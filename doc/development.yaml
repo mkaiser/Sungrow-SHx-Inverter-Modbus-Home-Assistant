@@ -238,6 +238,15 @@ real_hardware:
       FRITZ!Box default /24 a probe can reach the wrong
       inverter without any error. See doc/maintainer_setup.md section 4.
 
+  maintainer_instance: >-
+    The maintainer's SH10RT has one instance: `make dev-real`, on :8125
+    against config-real/ (development.md's Pitfalls for its clock and for what
+    a restart costs an armed auto repeat). Its entities are prefixed
+    hwr_sh10rt_. *Diagnosis: test summary* is refreshed only by a run or a
+    restart, so read config-real/.storage/ for what the ledger actually holds.
+    Two owner settings there are deliberate and stay as they are:
+    battery_max_soc 90 % and the entry option battery_max_power 5000 W.
+
   one_off_watches: |
     A script that writes to a real house for an hour -- a plan's hardware run,
     not the shipped capability test -- presses through scripts/dev/ha_watch.py
