@@ -52,7 +52,8 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   a reason each; a network (last octet 0) and the maintainer's own house,
   which they chose to publish, pass. The diagnosis's closing summary, the
   part that gets pasted into issues, names `<host>` in its run-later command
-  and an unreadable port by its tail, and the tail only with leave.
+  and an unreadable port by its last two octets, which the maintainer
+  accepts as publishable (2026-11-28).
 
 In tests, use an obviously fake serial: `A123456789`, or `A987654321` where
 two must differ, and an address from `192.0.2.0/24`. A document carries

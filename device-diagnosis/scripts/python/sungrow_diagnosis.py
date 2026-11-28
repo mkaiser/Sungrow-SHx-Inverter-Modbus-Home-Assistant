@@ -1256,7 +1256,7 @@ def _summary(results: list[Outcome], echo) -> None:
             # somebody had shrugged at it.
             echo(f"  said  {key:<16} {inputs[key] or '(not asked -- read instead)'}")
         echo("")
-        _summary_unreadable(echo, permitted=_tails_permitted(results))
+        _summary_unreadable(echo)
         echo("  Diagnosis has been written to")
         for path in result.written:
             echo(f"        {path}")
@@ -1340,19 +1340,7 @@ def _summary_blocks(result: Outcome, echo) -> None:
     echo("")
 
 
-def _tails_permitted(results: list[Outcome]) -> bool:
-    """Whether this run's owner let an address tail be published.
-
-    Asked once per device, and answered by one person for one network, so
-    a tail any document of the run carries is leave for the others too.
-    """
-    return any(
-        result.document.get("ip_address_last_two_octets") not in (None, "xxx.xxx")
-        for result in results
-    )
-
-
-def _summary_unreadable(echo, permitted: bool = False) -> None:
+def _summary_unreadable(echo) -> None:
     """Say what answered a port this tool cannot speak, or say nothing.
 
     One case today: a **WiNet-S serving Modbus over TLS on 516**. Measured on
@@ -1370,14 +1358,14 @@ def _summary_unreadable(echo, permitted: bool = False) -> None:
     It is **not** a way round the dongle's forwarding limits: 2612 and 2628
     refuse over TLS exactly as they do on 502.
 
-    The address is said by its tail, and only with the owner's leave
-    (`_tails_permitted`), because the summary is what gets pasted.
+    The address is said by its last two octets, never whole, because the
+    summary is what gets pasted.
     """
     if not _UNREADABLE:
         return
     echo("  Answered a port this tool cannot read")
     for host, port in _UNREADABLE:
-        tail = (probe.last_two_octets(host) if permitted else None) or "xxx.xxx"
+        tail = probe.last_two_octets(host) or "xxx.xxx"
         echo(f"  read  tail {tail}, port {port}")
     echo("        Modbus over TLS, which this diagnosis reads only from a wallbox,")
     echo("        a Logger or an iHomeManager. On a WiNet-S this is normal and")

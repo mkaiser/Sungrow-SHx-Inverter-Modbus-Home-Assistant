@@ -493,7 +493,7 @@ def test_a_port_that_cannot_be_read_is_reported_rather_than_dropped() -> None:
     sungrow_diagnosis._UNREADABLE.append(("192.0.2.7", 516))
     try:
         buffer = io.StringIO()
-        sungrow_diagnosis._summary_unreadable(buffer.write, permitted=True)
+        sungrow_diagnosis._summary_unreadable(buffer.write)
         text = " ".join(buffer.getvalue().split())
     finally:
         sungrow_diagnosis._UNREADABLE.clear()
@@ -505,19 +505,6 @@ def test_a_port_that_cannot_be_read_is_reported_rather_than_dropped() -> None:
     # And it says the port is not a fault, which is what measurement showed:
     # on a WiNet-S 516 works and serves the same registers as 502.
     assert "not a fault" in text
-
-
-def test_an_unreadable_port_hides_its_tail_without_leave() -> None:
-    sungrow_diagnosis._UNREADABLE.clear()
-    sungrow_diagnosis._UNREADABLE.append(("192.0.2.7", 516))
-    try:
-        buffer = io.StringIO()
-        sungrow_diagnosis._summary_unreadable(buffer.write, permitted=False)
-    finally:
-        sungrow_diagnosis._UNREADABLE.clear()
-
-    assert "tail xxx.xxx, port 516" in buffer.getvalue()
-    assert "007" not in buffer.getvalue()
 
 
 def test_nothing_is_said_when_every_port_could_be_read() -> None:

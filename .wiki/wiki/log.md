@@ -2314,5 +2314,5 @@ leaves no snapshot, and removing a wallbox entry removes its snapshot store. Fou
 
 [Serial anonymization](concepts/serial-anonymization.md): `tests/test_no_real_addresses.py` now holds every
 private-range address in the tree to a list of stand-ins, and the diagnosis summary no longer prints the host
-(`<host>` in the run-later command, the tail with leave for an unreadable port). Four test addresses that could not be
+(`<host>` in the run-later command, the last two octets for an unreadable port). Four test addresses that could not be
 traced to an invention moved to `192.0.2.0/24`.

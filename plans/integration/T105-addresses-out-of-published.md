@@ -12,6 +12,6 @@
   fails too. The maintainer's three (178.35, .36, .125) are listed as theirs; 192.168.178.3, .9 and .20 stay as an
   example, a sort key and a route prefix. Four test addresses that looked copied from readings (178.123 and .141, "one
   dongle read wired and over WiFi"; .205; .214, a diagnosis `HOST`) moved to `192.0.2.0/24`. No known other owner's
-  address was in the tree. The summary prints `<host>` in its run-later line and `tail xxx.xxx` for an unreadable port
-  unless a document of the run carries a tail. Left: the maintainer's read of `ALLOWED`; then this plan goes.
+  address was in the tree. The summary prints `<host>` in its run-later line and the last two octets for an unreadable
+  port; the maintainer accepts two octets as publishable (2026-11-28). Left: the maintainer's read of `ALLOWED`; then this plan goes.
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
