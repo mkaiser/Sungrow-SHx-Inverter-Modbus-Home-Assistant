@@ -149,8 +149,9 @@ The rest of what is removed before anything is published:
 * the address, except its last two octets and only with leave.
 
 The real serial and the full address are written to no file but the run's
-transcript. `tests/test_no_real_serials.py` checks every tracked file for the
-shape of a serial.
+transcript, and the closing summary names neither. `tests/test_no_real_serials.py`
+checks every tracked file for the shape of a serial, and `tests/test_no_real_addresses.py`
+for a private address that is not a known stand-in.
 
 ### How much of the address
 

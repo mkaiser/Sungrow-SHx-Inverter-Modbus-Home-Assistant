@@ -30,7 +30,7 @@ SCRIPT = (
 sys.path.insert(0, str(SCRIPT.parent))
 
 #: An address that must never reach a file.
-HOST = "192.168.178.123"
+HOST = "192.0.2.123"
 
 
 @pytest.fixture

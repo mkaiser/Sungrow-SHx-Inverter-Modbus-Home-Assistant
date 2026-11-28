@@ -65,7 +65,7 @@ Nothing can start now (T005, T006, T042).
 
 **T105. Keep other owners' addresses out of what is published** --
 [plan](plans/integration/T105-addresses-out-of-published.md).
-*Needs*: the maintainer's review of the guard test's allow-list.
+*Needs*: the maintainer's read of `ALLOWED` in `tests/test_no_real_addresses.py`; the guard and the summary fix are in.
 
 **T106. Correct the user-visible texts that the code contradicts** --
 [plan](plans/integration/T106-texts-the-code-contradicts.md).

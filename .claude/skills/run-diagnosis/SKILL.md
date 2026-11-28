@@ -158,7 +158,7 @@ folder its `document` key names, the source page, installation (by
 `log.md`; every claim cited. Code changes only where `ingest-diagnoses` step 6
 says. Do not touch `Todo.md` (its last-checked time is the maintainer's).
 Then `make gen` and
-`pytest tests/test_wiki.py tests/test_no_real_serials.py tests/test_pv_generation_cut.py`.
+`pytest tests/test_wiki.py tests/test_no_real_serials.py tests/test_no_real_addresses.py tests/test_pv_generation_cut.py`.
 
 ## 6. PR, or the file
 

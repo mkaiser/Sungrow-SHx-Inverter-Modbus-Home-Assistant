@@ -341,8 +341,8 @@ def test_the_address_tail_is_withheld_unless_its_owner_allowed_it() -> None:
     `xxx.xxx` is a truthful answer where a real value would be a guess about
     what somebody is willing to publish.
     """
-    assert diagnosis_document.address_tail("192.168.178.205", False) == "xxx.xxx"
-    assert diagnosis_document.address_tail("192.168.178.205", True) == "178.205"
+    assert diagnosis_document.address_tail("192.0.2.205", False) == "xxx.xxx"
+    assert diagnosis_document.address_tail("192.0.2.205", True) == "002.205"
     # Permission cannot conjure octets a hostname does not have.
     assert diagnosis_document.address_tail("winet.local", True) == "xxx.xxx"
 
@@ -1250,20 +1250,20 @@ def test_a_second_device_never_overwrites_the_first(tmp_path) -> None:
         }
         return raw, probed
 
-    first = _save(tmp_path, "one-machine", *reading("192.168.178.141"))
-    second = _save(tmp_path, "one-machine", *reading("192.168.178.123"))
+    first = _save(tmp_path, "one-machine", *reading("192.0.2.141"))
+    second = _save(tmp_path, "one-machine", *reading("192.0.2.123"))
 
     assert first[0].name == "one-machine.json"
     assert second[0].name != first[0].name, "the second reading overwrote the first"
     assert first[0].exists() and second[0].exists()
     # And the name says which address it came from, since that is the only
     # thing distinguishing them.
-    assert "178-123" in second[0].name
+    assert "002-123" in second[0].name
 
     import json
 
-    assert json.loads(first[0].read_text())["ip_address_last_two_octets"] == "178.141"
-    assert json.loads(second[0].read_text())["ip_address_last_two_octets"] == "178.123"
+    assert json.loads(first[0].read_text())["ip_address_last_two_octets"] == "002.141"
+    assert json.loads(second[0].read_text())["ip_address_last_two_octets"] == "002.123"
 
 
 def test_re_reading_the_same_device_does_overwrite(tmp_path) -> None:
@@ -1280,7 +1280,7 @@ def test_re_reading_the_same_device_does_overwrite(tmp_path) -> None:
         raw = {
             **raw,
             "serial": "A123456789",
-            "host": "192.168.178.141",
+            "host": "192.0.2.141",
             "address_detail": "two_octets",
             "read_at": "2026-09-08T18:00:00+00:00",
             "firmware": {"inverter": "SAPPHIRE-H_B001.V000.P022"},
@@ -1306,7 +1306,7 @@ def test_a_reading_writes_one_document_and_no_private_copy(tmp_path) -> None:
     raw = {
         **raw,
         "serial": "A123456789",
-        "host": "192.168.178.141",
+        "host": "192.0.2.141",
         "read_at": "2026-09-08T18:00:00+00:00",
     }
     written = _save(tmp_path, "one-machine", raw, probed)
@@ -1315,7 +1315,7 @@ def test_a_reading_writes_one_document_and_no_private_copy(tmp_path) -> None:
     assert sorted(path.name for path in tmp_path.rglob("*")) == ["one-machine.json"]
     text = written[0].read_text()
     assert "A123456789" not in text
-    assert "192.168.178.141" not in text
+    assert "192.0.2.141" not in text
 
 
 def test_a_withheld_address_never_overwrites_a_reading(tmp_path) -> None:
@@ -1328,7 +1328,7 @@ def test_a_withheld_address_never_overwrites_a_reading(tmp_path) -> None:
     from probe import _save
 
     probed, raw = _sbr_probed()
-    raw = {**raw, "serial": "A123456789", "host": "192.168.178.141"}
+    raw = {**raw, "serial": "A123456789", "host": "192.0.2.141"}
     first = _save(
         tmp_path,
         "one-machine",

@@ -42,7 +42,7 @@ ingest workflow); this is the order to apply them in.
    edit between its markers.
 8. `make gen` (`doc/compatibility.md`, `doc/firmware_support.md` and the
    coverage table), then
-   `pytest tests/test_wiki.py tests/test_no_real_serials.py tests/test_pv_generation_cut.py tests/test_diagnosis_issue_body.py`.
+   `pytest tests/test_wiki.py tests/test_no_real_serials.py tests/test_no_real_addresses.py tests/test_pv_generation_cut.py tests/test_diagnosis_issue_body.py`.
 9. **Commit** naming the contributor (no `@`) and the issue, unless the diagnosis
    says `anonymous`. Move the last-checked time in `Todo.md` on. Ask before
    pushing: the push is what rewrites the issue's body

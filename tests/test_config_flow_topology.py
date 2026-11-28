@@ -614,8 +614,8 @@ async def test_one_dongle_on_two_addresses_says_wifi_cannot_be_told_apart(
     returned identical documents, every probe and every field.
     """
     topology = {
-        "192.168.178.123": {1: "A123456789"},
-        "192.168.178.141": {1: "A123456789"},
+        "192.0.2.123": {1: "A123456789"},
+        "192.0.2.141": {1: "A123456789"},
     }
     result = await _pick_with_routes(hass, topology, direct=set())
     note = result["description_placeholders"]["note"]

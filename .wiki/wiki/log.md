@@ -2309,3 +2309,10 @@ answered, as `export_scale._ask` does; the field script's scan writes such an an
 timeout. The CLI's inverter snapshot is fsynced before the first write, a stopped wallbox run that put everything back
 leaves no snapshot, and removing a wallbox entry removes its snapshot store. Found from the source, not on hardware.
 
+
+## [2026-11-28] corrected | addresses held to stand-ins
+
+[Serial anonymization](concepts/serial-anonymization.md): `tests/test_no_real_addresses.py` now holds every
+private-range address in the tree to a list of stand-ins, and the diagnosis summary no longer prints the host
+(`<host>` in the run-later command, the tail with leave for an unreadable port). Four test addresses that could not be
+traced to an invention moved to `192.0.2.0/24`.

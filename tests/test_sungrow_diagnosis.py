@@ -174,7 +174,7 @@ def test_a_run_writes_beside_the_script_from_any_directory(
 
 #: A document shaped like a real one, with the two values that must never
 #: reach a summary: the address it was read from and the real serial.
-HOST = "192.168.178.214"
+HOST = "192.0.2.214"
 SERIAL = "A123456789"
 DOCUMENT = {
     "schema": SCHEMA,
@@ -184,7 +184,7 @@ DOCUMENT = {
         "modbus_proxy": "no",
         "comment": "",
     },
-    "ip_address_last_two_octets": "178.214",
+    "ip_address_last_two_octets": "002.214",
     "device": {
         "device_type_code": "0x0E0E",
         "output_type": "three phase 3P4L",
@@ -220,18 +220,18 @@ def _rendered(control_code: int | None = None) -> str:
     return buffer.getvalue()
 
 
-def test_the_summary_carries_the_control_address_but_no_real_serial() -> None:
-    """The local control command may include the address, but not the serial.
+def test_the_summary_carries_neither_the_address_nor_the_real_serial() -> None:
+    """The summary is what gets pasted into an issue, so it is as safe as the document.
 
-    The control command is intentionally executable against the device just
-    diagnosed. The diagnosis document and the diagnosis transcript retain their
-    separate privacy boundaries.
+    The run-later command names `<host>`, as every published command line
+    does; the run's own screen named the real one.
     """
     text = _rendered()
     assert SERIAL not in text
-    assert HOST in text
+    assert HOST not in text
+    assert "./diagnosis.sh tests <host> --port 502 --unit 1 --merge-into" in text
     # And the redacted forms it should carry instead.
-    assert "178.214" in text
+    assert "002.214" in text
     assert "anon-00267885816" in text
 
 
@@ -493,17 +493,31 @@ def test_a_port_that_cannot_be_read_is_reported_rather_than_dropped() -> None:
     sungrow_diagnosis._UNREADABLE.append(("192.0.2.7", 516))
     try:
         buffer = io.StringIO()
-        sungrow_diagnosis._summary_unreadable(buffer.write)
+        sungrow_diagnosis._summary_unreadable(buffer.write, permitted=True)
         text = " ".join(buffer.getvalue().split())
     finally:
         sungrow_diagnosis._UNREADABLE.clear()
 
-    assert "192.0.2.7:516" in text
+    assert "192.0.2.7" not in text, "the summary is pasted; it says the tail"
+    assert "tail 002.007, port 516" in text
     assert "cannot read" in text
     assert "TLS" in text
     # And it says the port is not a fault, which is what measurement showed:
     # on a WiNet-S 516 works and serves the same registers as 502.
     assert "not a fault" in text
+
+
+def test_an_unreadable_port_hides_its_tail_without_leave() -> None:
+    sungrow_diagnosis._UNREADABLE.clear()
+    sungrow_diagnosis._UNREADABLE.append(("192.0.2.7", 516))
+    try:
+        buffer = io.StringIO()
+        sungrow_diagnosis._summary_unreadable(buffer.write, permitted=False)
+    finally:
+        sungrow_diagnosis._UNREADABLE.clear()
+
+    assert "tail xxx.xxx, port 516" in buffer.getvalue()
+    assert "007" not in buffer.getvalue()
 
 
 def test_nothing_is_said_when_every_port_could_be_read() -> None:
