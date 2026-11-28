@@ -22,9 +22,6 @@ Battery, Wallbox, Logger, iHomeManager, and Integration and tooling.
 A holding area, not a queue: taken in only when the maintainer asks
 ([`workflow.md`](workflow.md)). An entry is numbered **I1**, **I2** ... to be addressed by; next: **I5**.
 
-**I4.** Use a real version number for the preview. How to do this? I kind of want to keep the current numbers.
-Is it suitable to only remove the alpha tag?
-
 # Next steps
 
 ## Inverter

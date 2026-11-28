@@ -61,7 +61,13 @@ jobs:
           # sync_version.py --check runs next and rejects the other -- but a
           # rule that is right either way costs nothing in a step that
           # publishes.
-          if printf '%s' "$VERSION" | grep -Eiq '^[0-9]+\.[0-9]+\.[0-9]+([-._]?(a|b|c|rc|alpha|beta|pre|preview)[-._]?[0-9]*)$'; then
+          #
+          # And every 0.x version: the integration is a preview until the
+          # merge, numbered 0.1.58, 0.1.59 ... in plain numbers, and a stable
+          # GitHub release on this repository is what HACS would offer the
+          # YAML package's users (`doc/maintainer_setup.md`, *Versioning*).
+          if printf '%s' "$VERSION" | grep -Eiq '^[0-9]+\.[0-9]+\.[0-9]+([-._]?(a|b|c|rc|alpha|beta|pre|preview)[-._]?[0-9]*)$' \
+            || printf '%s' "$VERSION" | grep -Eq '^0\.'; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           else
             echo "prerelease=false" >> "$GITHUB_OUTPUT"

@@ -19,9 +19,9 @@ A release is a tag:
 
 ```bash
 make check && make hassfest        # hassfest is not in make check; release.yml runs it
-make version VERSION=0.1.0a18      # pyproject, manifest, the scripts' PEP 723 pins
-git commit -am "Release 0.1.0a18"
-git tag -a v0.1.0a18               # the tag message is the published release note
+make version VERSION=0.1.58         # pyproject, manifest, the scripts' PEP 723 pins
+git commit -am "Release 0.1.58"
+git tag -a v0.1.58                 # the tag message is the published release note
 git push --follow-tags
 ```
 
@@ -69,11 +69,15 @@ Before tagging:
 **Versioning.** One version, in `pyproject.toml`, mirrored into the
 manifest and the diagnosis scripts by `scripts/release/sync_version.py` and
 checked in CI, pytest and at release. It accepts only the normalised PEP 440
-spellings (`0.1.0a1`, `b1`, `rc1`), which `release.yml` marks pre-release.
+spellings (`0.1.0a1`, `b1`, `rc1`) and plain numbers. **Previews are plain
+numbers from 0.1.58**, continuing the alpha count in the patch number
+(`0.1.0a58` sorts below `0.1.58`, so existing installs upgrade); `release.yml`
+marks every 0.x version, and every PEP 440 pre-release, as a GitHub
+pre-release, so nothing becomes the stable release HACS would offer on this
+repository until the merge (T047) cuts the first 1.x.
 `v*` tags are the integration; the YAML package keeps its dated scheme.
-Testers are told it is a preview in three places: the version (`pip` needs
-`--pre`), the "(preview)" name in `manifest.json` and `hacs.json`, and a
-`preview_release` repair. A rename during the preview is a registry
+Testers are told it is a preview in two places: the "(preview)" name in
+`manifest.json` and `hacs.json`, and a `preview_release` repair. A rename during the preview is a registry
 migration away, not a broken install.
 
 Uploads are immutable -- a version number can never be reused -- and PyPI
