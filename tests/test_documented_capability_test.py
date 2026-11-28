@@ -456,3 +456,31 @@ async def test_a_kept_snapshot_is_put_back_by_a_later_run(device, clock) -> None
     assert device.holding[5007] == 1000
     assert device.state == RUN
     assert outcome.code == 0
+
+
+async def test_a_setting_put_back_by_its_switch_counts_as_back(device, clock) -> None:
+    """An SG refuses 1100 % as a write but resets the setting to it at switch-off.
+
+    The setting goes back first and fails; once the switch is off the device
+    holds 1100 again, and the restore's read finds it back: no code 5.
+    """
+    device.holding[5007] = 1100
+    original = device.write
+
+    async def sg_like(address, words) -> None:
+        if address == 5007 and words[0] > 1000:
+            raise IllegalDataValueError("illegal data value")
+        await original(address, words)
+        if address == 5006 and words[0] == 0x55:
+            device.holding[5007] = 1100
+
+    device.write = sg_like  # type: ignore[method-assign]
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert device.holding[5006] == 0x55
+    assert device.holding[5007] == 1100
+    assert outcome.not_restored == ()
+    assert outcome.code == 0
+    rows = {r.control: r for r in outcome.restores}
+    assert rows["limit_setting"].restored

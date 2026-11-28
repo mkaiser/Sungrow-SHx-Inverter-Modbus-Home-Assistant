@@ -2323,3 +2323,9 @@ traced to an invention moved to `192.0.2.0/24`.
 and Logger 1.0.2.9, for the capability tests T119-T121. The SG's 5006 is Start/Stop and reads 0xCF in all
 four SG diagnoses; the SG15RT's 110 % limit reads 16.5 kW at 5039. The SG device pages, the iHomeManager's
 and the Logger's say what each documents as writable.
+
+## [2026-11-28] updated | the SG is written by its capability test
+
+The SG-RS page and the bleughb power limitation source now say the integration writes an SG's 5006-5008
+only in its capability test, with the owner's leave (`src/sungrow_modbus/string_inverter/capability_test.py`);
+nothing is watched until an SG owner runs it.

@@ -750,13 +750,14 @@ class DocumentedCapabilityTest:
             self._settle(
                 await self._restore_one(control, self._run.snapshot["raw"][name])
             )
+        await self._read_again()
         for name, spec in start_stop.items():
             if name not in self._run.snapshot["touched"]:
                 continue
             if self._run.snapshot["stopped_at"] is not None:
                 await self._ensure_running(spec)
             running = self._run.snapshot["stopped_at"] is None
-            self._run.restores.append(
+            self._settle(
                 RestoreResult(
                     name,
                     spec.start,
@@ -765,10 +766,38 @@ class DocumentedCapabilityTest:
                     "running" if running else "not seen running",
                 )
             )
-            if running:
-                self._run.snapshot["touched"].remove(name)
-            else:
-                self._worst(5)
+        # Code 5 is the house as the restore leaves it, decided here and only
+        # here: a control that failed in its check and came back since is not
+        # a house left changed, and one still out is, whatever came before.
+        self._run.codes[:] = [code for code in self._run.codes if code != 5]
+        left = any(
+            not row.restored and row.detail != UNVERIFIED for row in self._run.restores
+        )
+        if left or self._run.snapshot["stopped_at"] is not None:
+            self._worst(5)
+
+    async def _read_again(self) -> None:
+        """Read once more what did not come back, now that the rest is back.
+
+        Putting one control back can put another back with it: an SG resets
+        its limitation setting when the switch goes off. A control that now
+        holds its snapshot value is restored, whatever its own write said.
+        """
+        controls = self._controls()
+        for row in [r for r in self._run.restores if not r.restored]:
+            control = controls.get(row.control)
+            if control is None or control.readback != "word":
+                continue
+            if await self._held(control) == row.original:
+                self._settle(
+                    RestoreResult(
+                        row.control,
+                        row.original,
+                        True,
+                        row.attempts,
+                        "back once the other controls were",
+                    )
+                )
 
     async def _restore_one(self, control: Control, original: int) -> RestoreResult:
         """Write the snapshot's value back and check it, trying again on failure.

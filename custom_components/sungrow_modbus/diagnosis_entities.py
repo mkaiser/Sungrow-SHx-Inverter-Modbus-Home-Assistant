@@ -198,8 +198,8 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
 
     Restored, because it is a choice rather than a leave: choosing a mode
     starts nothing, and after a restart auto repeat runs only once a person
-    presses Start again. A string inverter has no capability test, so it is
-    offered read-only alone.
+    presses Start again. A string inverter is offered read-only and a single
+    extended run of its own test (`documented_capability_test.py`).
 
     A fresh entry sits at *Extended test (auto repeat)*; an entry that has
     chosen a mode before keeps its own.
@@ -211,8 +211,8 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         **Auto repeat is the mode the project wants run** (maintainer,
         2026-11-16): one read-only pass settles almost nothing that is still
         open, while a collection across a day and a night is what the
-        capability ledger is built from. A string inverter has no capability
-        test and is offered read-only alone, so it starts there.
+        capability ledger is built from. A string inverter has a single
+        extended run and no auto repeat, so it starts at read-only.
 
         It is still a choice and not a leave: this entity starts nothing.
         What starts a run is a press of *Diagnosis: start*, which on anything
@@ -223,8 +223,10 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         the restore.
         """
         super().__init__(runtime_data, "diagnosis_mode")
+        # An SG has its documented test as a single run; auto repeat waits
+        # for a run on hardware to show what it should wait for.
         self._attr_options = (
-            [DIAGNOSIS_MODE_READ_ONLY]
+            [DIAGNOSIS_MODE_READ_ONLY, DIAGNOSIS_MODE_EXTENDED]
             if runtime_data.is_string_inverter
             else list(DIAGNOSIS_MODES)
         )

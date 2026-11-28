@@ -20,7 +20,10 @@ Battery, Wallbox, Logger, iHomeManager, and Integration and tooling.
 # Incoming items by maintainer
 
 A holding area, not a queue: taken in only when the maintainer asks
-([`workflow.md`](workflow.md)). An entry is numbered **I1**, **I2** ... to be addressed by; next: **I4**.
+([`workflow.md`](workflow.md)). An entry is numbered **I1**, **I2** ... to be addressed by; next: **I5**.
+
+**I4.** Use a real version number for the preview. How to do this? I kind of want to keep the current numbers.
+Is it suitable to only remove the alpha tag?
 
 # Next steps
 
@@ -192,7 +195,7 @@ houses** (closed #756; `layout.py` changes only on measurement).
 
 **T119. Test the SG's start/stop and power limitation from SG protocol V1.1.58** --
 [plan](plans/inverter/T119-sg-capability-test.md).
-*Unblocked by*: T118.
+*Unblocked by*: a preview release with it, then an SG owner's run in daylight.
 
 **T033. Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS and SG10RT.**
 *Unblocked by*: a daylight diagnosis or a recording (T117) of any other SG, nicklas-la's SG15RT included

@@ -27,7 +27,8 @@ the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`.
 - **Holding 5007 and 5008 are the power limitation** (switch `0xAA` or `0x55`, then 0.1 % of
   rated power), and the owner writes both on two machines
   ([source](../sources/bleughb-sg-power-limitation-registers-786-summary.md)). Both diagnoses read the
-  limit switched on at 100.0 %. Not watched by this repository: the integration does not write to an SG.
+  limit switched on at 100.0 %. Not watched by this repository yet: the integration's SG capability test writes them only with the owner's
+  leave, and no SG has run it (`src/sungrow_modbus/string_inverter/capability_test.py`).
   **While the switch is off the inverter resets 5008 to 110 %**, so a writer sets the switch
   first and the limit second, as evcc's template does
   ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)); unmeasured here.

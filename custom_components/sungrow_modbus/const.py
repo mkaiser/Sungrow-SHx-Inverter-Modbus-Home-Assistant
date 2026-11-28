@@ -201,6 +201,25 @@ CAPABILITY_TEST_OPTIONS = (
 CONF_CAPABILITY_TEST_WALLBOX = "capability_test_wallbox"
 DEFAULT_CAPABILITY_TEST_WALLBOX = False
 
+#: Let an SG's capability test switch its power limitation on and write a
+#: setting, then put both back (holding 5007 and 5008, SG protocol V1.1.58).
+#: On until switched off, as the hybrid's permissions are: a limit held for a
+#: minute costs a minute's surplus at most.
+CONF_CAPABILITY_TEST_SG_LIMITATION = "capability_test_sg_limitation"
+DEFAULT_CAPABILITY_TEST_SG_LIMITATION = True
+
+#: Let an SG's capability test stop the inverter and start it again (holding
+#: 5006). **Off until switched on**: it costs generation for minutes, and no
+#: SG has been seen to come back from it yet.
+CONF_CAPABILITY_TEST_SG_START_STOP = "capability_test_sg_start_stop"
+DEFAULT_CAPABILITY_TEST_SG_START_STOP = False
+
+#: An SG's permissions, in the order the options page shows them.
+SG_CAPABILITY_TEST_OPTIONS: tuple[tuple[str, bool], ...] = (
+    (CONF_CAPABILITY_TEST_SG_LIMITATION, DEFAULT_CAPABILITY_TEST_SG_LIMITATION),
+    (CONF_CAPABILITY_TEST_SG_START_STOP, DEFAULT_CAPABILITY_TEST_SG_START_STOP),
+)
+
 #: The highest current the wallbox test may offer, in amperes. Never above the
 #: wallbox's own rating. Left unset it is `DEFAULT_WALLBOX_MAX_AMPS`, and the
 #: checks that go beyond that (above the rating, the fallback) wait until the

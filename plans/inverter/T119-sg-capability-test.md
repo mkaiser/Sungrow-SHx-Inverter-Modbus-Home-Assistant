@@ -33,4 +33,14 @@ check in the options, off by default for start/stop, and the extended modes on t
 
 ## Status
 
-- 2026-11-28: planned; waits for T118. T031 and T033 hang on it and on an SG recording (T117).
+- 2026-11-28: **built, not released.** The table is `src/sungrow_modbus/string_inverter/capability_test.py`, the
+  ledger `src/sungrow_modbus/capability_test/documented_ledger.py`, the integration
+  `custom_components/sungrow_modbus/documented_capability_test.py`: part B of an SG's diagnosis in the new
+  *Extended test (single run)* mode, the snapshot and the runs kept in Home Assistant's store, a leftover reported
+  in Repairs at setup and put back by the repair or the next run, and two consents in the options (the
+  limitation on until switched off, start/stop off until switched on). Every SG document carries the kept runs
+  as `sg_capability_test`. Engine change: the restore decides code 5 once, at its end, from what it leaves; and
+  `MappedDevice.async_write_words` writes raw words for it. Tests: `tests/test_sg_capability_test.py` (a fake SG,
+  the ledger, an SG entry end to end, the leftover and its repair). **No auto repeat** for an SG yet: what it
+  should wait for wants a run on hardware first. Left: a preview release, then an SG owner's run in daylight
+  (bleughb, nicklas-la), ingested; then T031 and T033 can close.

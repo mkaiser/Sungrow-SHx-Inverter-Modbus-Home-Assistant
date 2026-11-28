@@ -154,6 +154,7 @@ from .const import (
     SECTION_EXTERNAL,
     SECTION_PERMISSIONS,
     SECTION_POLLING,
+    SG_CAPABILITY_TEST_OPTIONS,
     UNIT_247_KINDS,
     UNIT_247_PORTS,
     WALLBOX_TLS_PORT,
@@ -2317,6 +2318,19 @@ class SungrowOptionsFlow(OptionsFlow):
         will allow their export to be limited, or their PV cut.
         """
         options = self.config_entry.options
+        if self.config_entry.data.get(CONF_KIND) == KIND_STRING_INVERTER:
+            # An SG's own: its documented controls, not the hybrid's.
+            return section(
+                probatio.Schema(
+                    {
+                        probatio.Required(
+                            key, default=options.get(key, default)
+                        ): BooleanSelector()
+                        for key, default in SG_CAPABILITY_TEST_OPTIONS
+                    }
+                ),
+                {"collapsed": True},
+            )
         return section(
             probatio.Schema(
                 {

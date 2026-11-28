@@ -56,8 +56,8 @@ async def async_setup_entry(
 ) -> None:
     """Set up the commands this device has, or the diagnosis's buttons.
 
-    No capability test button on an SG: nothing in this integration writes to
-    one, and a button that can only refuse is worse than none.
+    No command buttons on an SG: only its capability test writes to one, from
+    the diagnosis's extended mode.
     """
     runtime_data = entry.runtime_data
     # The recording's own, on every entry whatever its kind or mode.
@@ -86,8 +86,8 @@ async def async_setup_entry(
         [DiagnosisStartButton(runtime_data), DiagnosisStopButton(runtime_data)]
     )
     if runtime_data.is_string_inverter:
-        # No capability test on an SG, so no history of one to clear -- and
-        # nothing here writes to one, so none of the commands either.
+        # An SG's test keeps its runs per firmware and needs no clearing
+        # buttons yet; and no commands: only its capability test writes.
         return
     async_add_entities(
         [

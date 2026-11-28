@@ -96,6 +96,20 @@ Anything the test could not put back becomes a repair under **Settings →
 Repairs** that restores it. The terminal diagnosis has no such switches: it
 asks before writing anything, and the default is no.
 
+### An SG string inverter's entry
+
+An SG has its own test of the controls Sungrow's SG protocol documents, run by
+**Diagnosis: start** in *Extended test (single run)*; there is no auto repeat
+for an SG yet. The same section shows its two switches instead of the six above:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| *Switch the power limitation on and change it* | on | Switches the power limitation on (holding 5007), writes a setting (5008) and reads both back; in daylight, with the inverter making at least a fifth of its rating, limits it to about half of what it makes for half a minute and checks its output follows. Your setting goes back first, then your switch |
+| *Stop the string inverter and start it again* | **off** | Only while it runs in daylight: sends the stop command (5006), waits until it reports stopped, starts it again and waits until it feeds in. A few minutes without generation. If it is not seen running, the start is sent again and Repairs says so |
+
+The export limitation, the clock, reactive power and the overload setting are
+never written. Anything not put back becomes a repair, as for a hybrid.
+
 ### A wallbox's own entry
 
 A wallbox with a network connection of its own is set up as an entry of its

@@ -25,5 +25,6 @@ Where the note and a diagnosis differ: the note lists register 5039 as "5" and t
 (holding register 5039), which fits 5.0 kW at 0.1 kW; the diagnosis is the evidence.
 
 **No write has been watched by this repository**, so nothing here enters `CONFIRMED_ON_FIRMWARE`
-([firmware gating](../concepts/firmware-gating.md)), and the integration stays read only on an SG.
+([firmware gating](../concepts/firmware-gating.md)), and the integration writes an SG only in its capability test, with the owner's leave
+(`src/sungrow_modbus/string_inverter/capability_test.py`).
 The note's firmware is the placeholder `<FIRMWARE>`; the diagnoses carry the ARM and DSP names only.

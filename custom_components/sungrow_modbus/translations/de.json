@@ -1966,6 +1966,20 @@
     "capability_test_writing": {
       "title": "Ein Funktionstest ändert Einstellungen an {name}",
       "description": "Der Funktionstest von {by}, seit {since} im Gange, hat Testwerte auf dieses Gerät geschrieben und setzt deine Einstellungen zurück, wenn er endet. **Starte Home Assistant nicht neu, aktualisiere keine Integration und lade diesen Eintrag nicht neu, bis dieser Hinweis verschwunden ist.** Home Assistant kann einen Neustart nicht aufschieben, und einer jetzt lässt die Werte des Tests stehen, bis du die danach erscheinende Reparatur bestätigst.\n\nUm den Test vorzeitig zu beenden, drücke *Diagnose: stoppen*: Er setzt zuerst jede Einstellung zurück. Dieser Hinweis verschwindet von selbst, wenn der Test beendet ist."
+    },
+    "sg_capability_test_unfinished": {
+      "title": "Ein Funktionstest an {name} hat nicht alles zurückgesetzt",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Einstellungen des String-Wechselrichters zurücksetzen",
+            "description": "Ein Funktionstest dieses String-Wechselrichters konnte diese Werte nicht zurücksetzen:\n\n{settings}\n\nAbsenden schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen."
+          }
+        },
+        "abort": {
+          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
+        }
+      }
     }
   },
   "options": {
@@ -2066,14 +2080,16 @@
           },
           "capability_test": {
             "name": "Was der Funktionstest darf",
-            "description": "Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt jede Einstellung, liest sie sofort gegen Sungrows Spezifikation zurück und setzt deinen Wert wieder ein: die einzige Möglichkeit, einen Wert zu finden, der mit dem Zehnfachen des Gewünschten geschrieben wurde. Alles, was nicht zurückgesetzt werden konnte, wird zu einer Reparatur, die es wiederherstellt. Die sechs Schalter unten gehen weiter, und jeder ist an, bis du ihn ausschaltest: Starten in einem erweiterten Modus ist deine Zustimmung. Was du ausschaltest, bleibt aus.",
+            "description": "Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt jede Einstellung, liest sie sofort gegen Sungrows Spezifikation zurück und setzt deinen Wert wieder ein: die einzige Möglichkeit, einen Wert zu finden, der mit dem Zehnfachen des Gewünschten geschrieben wurde. Alles, was nicht zurückgesetzt werden konnte, wird zu einer Reparatur, die es wiederherstellt. Die Schalter unten gehen weiter, und jeder ist an, bis du ihn ausschaltest: Starten in einem erweiterten Modus ist deine Zustimmung. Was du ausschaltest, bleibt aus.",
             "data": {
               "capability_test_restart": "Wechselrichter stoppen und neu starten",
               "capability_test_export_limit": "Einspeisebegrenzung einschalten",
               "capability_test_pv_cut": "PV-Erzeugung etwa eine Minute abschalten",
               "capability_test_charge_window": "Zwangslade-Fenster um jetzt setzen",
               "capability_test_discharge_window": "Entladefenster von jetzt weg verschieben",
-              "capability_test_import_limit": "Netzbezug während kurzer Zwangsladung begrenzen"
+              "capability_test_import_limit": "Netzbezug während kurzer Zwangsladung begrenzen",
+              "capability_test_sg_limitation": "Leistungsbegrenzung einschalten und ändern",
+              "capability_test_sg_start_stop": "String-Wechselrichter stoppen und wieder starten"
             },
             "data_description": {
               "capability_test_restart": "An, sofern du es nicht ausschaltest. Mit dieser Einstellung schreibt der Test das Stoppregister, wartet, bis sich der Wechselrichter als gestoppt meldet, startet ihn wieder und misst alle drei Übergänge, damit die Zahlen jedes Modells festgehalten sind.\n\nWährend er gestoppt ist, erzeugst du nichts, die Batterie lädt und entlädt nicht, und alles am Backup-Ausgang verliert die Versorgung. Bisher gemessen: gestoppt nach etwa 2 Sekunden, wieder in Betrieb nach 3 bis 4 Minuten bei Tageslicht und über 6 nachts, Erzeugung bis zu 20 Sekunden später. Der Wechselrichter bleibt nie gestoppt: Der Start wird über frische Verbindungen wiederholt, er wird erneut gestartet, wenn Home Assistant mitten im Test herunterfährt, und schlägt all das fehl, bekommst du eine Reparatur, die ihn startet.",
@@ -2081,7 +2097,9 @@
               "capability_test_pv_cut": "An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter Register 31211 beantwortet, schreibt der Test den Code, der die PV-Erzeugung stoppt, prüft, dass die DC-Leistung auf null fällt, und erlaubt PV wieder. Die Erzeugung stoppt für etwa eine halbe Minute und braucht bis zu eine Minute mehr, um zurückzukommen, während der Wechselrichter seinen Arbeitspunkt neu sucht; Batterie und Netz versorgen das Haus in der Zwischenzeit.\n\nDieses Register steht nicht in Sungrows Dokumentation, weshalb der Schalter **PV-Erzeugung abschalten** nur für Firmware angeboten wird, auf der diese Prüfung bestanden wurde. Ein Lauf auf deiner ist der Weg, wie deine Firmware auf diese Liste kommt.",
               "capability_test_charge_window": "An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter den Zwangslade-Zeitplan hat und dieser aus ist, schreibt der Test ein Fenster um die eigene Uhr des Wechselrichters mit einem Ziel einige Prozent über der Batterie, schaltet den Zeitplan ein, prüft, dass die Batterie zu laden beginnt, und schaltet ihn wieder aus. Die Batterie lädt ein bis zwei Minuten, aus dem Netz, wenn keine Sonne scheint. Jedes Wort des Zeitplans wird danach zurückgesetzt. Übersprungen, wo dein eigener Zeitplan an ist.",
               "capability_test_discharge_window": "An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter die Entladezeitpläne beantwortet (Register 33151–33187), verschiebt der Test jedes Entladefenster an Werktagen und am Wochenende von jetzt weg, prüft, dass die Batterie nicht mehr entlädt, und setzt jedes Fenster zurück. Ein bis zwei Minuten bezieht das Haus Strom, statt die Batterie zu nutzen.\n\nDiese Register stehen nicht in Sungrows Dokumentation, weshalb sie nur als Messwerte angeboten werden. Ein Lauf auf deiner ist der Beleg, dass Schreiben darauf tut, was es soll.",
-              "capability_test_import_limit": "An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter Register 32998 beantwortet, das Netzbezugslimit, lädt der Test die Batterie zwangsweise, setzt das Limit auf die Mitte zwischen dem, was das Haus dann bezieht, und dem, was es ohne die Ladung beziehen würde, prüft, dass der Netzbezug darauf sinkt, und setzt dein Limit zurück. Danach schreibt er drei Limits an den Enden des Bereichs je einmal, um festzuhalten, welche der Wechselrichter ablehnt. Die Batterie lädt etwa zwei Minuten, aus dem Netz, wenn keine Sonne scheint.\n\nDieses Register steht nicht in Sungrows Dokumentation, weshalb es nur als Messwert angeboten wird. Ein Lauf auf deiner ist der Beleg, dass Schreiben darauf tut, was es soll."
+              "capability_test_import_limit": "An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter Register 32998 beantwortet, das Netzbezugslimit, lädt der Test die Batterie zwangsweise, setzt das Limit auf die Mitte zwischen dem, was das Haus dann bezieht, und dem, was es ohne die Ladung beziehen würde, prüft, dass der Netzbezug darauf sinkt, und setzt dein Limit zurück. Danach schreibt er drei Limits an den Enden des Bereichs je einmal, um festzuhalten, welche der Wechselrichter ablehnt. Die Batterie lädt etwa zwei Minuten, aus dem Netz, wenn keine Sonne scheint.\n\nDieses Register steht nicht in Sungrows Dokumentation, weshalb es nur als Messwert angeboten wird. Ein Lauf auf deiner ist der Beleg, dass Schreiben darauf tut, was es soll.",
+              "capability_test_sg_limitation": "An, sofern du es nicht ausschaltest. Nur bei einem SG-String-Wechselrichter. Damit schaltet der Test die Leistungsbegrenzung ein, schreibt einen Wert und liest ihn zurück; bei Tageslicht begrenzt er die Leistung außerdem eine halbe Minute auf etwa die Hälfte dessen, was er gerade erzeugt, und beobachtet, ob sie folgt. Dein Schalter und dein Wert werden danach zurückgeschrieben, der Wert zuerst.",
+              "capability_test_sg_start_stop": "Aus, sofern du es nicht einschaltest. Nur bei einem SG-String-Wechselrichter und nur, während er bei Tageslicht läuft. Damit sendet der Test den Stoppbefehl, wartet, bis der Wechselrichter gestoppt meldet, startet ihn wieder und wartet, bis er wieder einspeist. Die Erzeugung pausiert einige Minuten. Läuft er danach nicht, sendet der Test weiter den Start und meldet es unter Reparaturen."
             }
           }
         }

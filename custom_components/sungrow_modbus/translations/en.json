@@ -1966,6 +1966,20 @@
     "capability_test_writing": {
       "title": "A capability test is changing settings on {name}",
       "description": "The capability test of {by}, running since {since}, has written test values to this device and will put your settings back when it ends. **Do not restart Home Assistant, update an integration or reload this entry until this notice is gone.** Home Assistant cannot postpone a restart, and one now leaves the test's values in place until you confirm the repair that appears afterwards.\n\nTo end the test early, press *Diagnosis: stop*: it puts every setting back first. This notice goes away by itself when the test has finished."
+    },
+    "sg_capability_test_unfinished": {
+      "title": "A capability test on {name} did not put everything back",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Put the string inverter's settings back",
+            "description": "A capability test of this string inverter could not put these back:\n\n{settings}\n\nSubmitting writes them back and reads each one again; a stopped inverter is started and waited for. You can also set them in the app."
+          }
+        },
+        "abort": {
+          "restore_failed": "Could not put everything back: {error}"
+        }
+      }
     }
   },
   "options": {
@@ -2066,14 +2080,16 @@
           },
           "capability_test": {
             "name": "What the capability test may do",
-            "description": "An extended test, started on the device page with \"Diagnosis: start\", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The six switches below go further, and each is on until you switch it off: pressing Start in an extended mode is your consent. What you switch off stays off.",
+            "description": "An extended test, started on the device page with \"Diagnosis: start\", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The switches below go further, and each is on until you switch it off: pressing Start in an extended mode is your consent. What you switch off stays off.",
             "data": {
               "capability_test_restart": "Stop and restart the inverter",
               "capability_test_export_limit": "Switch feed-in limitation on",
               "capability_test_pv_cut": "Cut PV generation for about a minute",
               "capability_test_charge_window": "Set a forced-charging window around now",
               "capability_test_discharge_window": "Move the discharge windows away from now",
-              "capability_test_import_limit": "Limit grid import during a short forced charge"
+              "capability_test_import_limit": "Limit grid import during a short forced charge",
+              "capability_test_sg_limitation": "Switch the power limitation on and change it",
+              "capability_test_sg_start_stop": "Stop the string inverter and start it again"
             },
             "data_description": {
               "capability_test_restart": "On unless you switch it off. With this on, the test writes the stop register, waits for the inverter to report itself stopped, starts it again and times all three transitions, so each model's figures are on record.\n\nWhile it is stopped you generate nothing, the battery neither charges nor discharges, and anything on a backup circuit loses power. Measured so far: stopped within about 2 seconds, running again after 3 to 4 minutes in daylight and over 6 at night, generating up to 20 seconds later. The inverter is never left stopped: the start is retried on fresh connections, it is started again if Home Assistant shuts down mid-test, and if all of that fails you get a repair that starts it.",
@@ -2081,7 +2097,9 @@
               "capability_test_pv_cut": "On unless you switch it off. With this on, and where your inverter answers register 31211, the test writes the code that stops PV generation, checks that DC power falls to zero, and allows PV again. Generation stops for about half a minute and takes up to a minute more to come back while the inverter searches for its operating point again; the battery and the grid cover the house meanwhile.\n\nThis register is not in Sungrow's documentation, which is why the **Cut PV generation** switch is offered only on firmware where this check has passed. A run on yours is how your firmware gets on that list.",
               "capability_test_charge_window": "On unless you switch it off. With this on, and where your inverter has the forced-charging schedule and it is off, the test writes a window around the inverter's own clock with a target a few percent above the battery, switches the schedule on, checks that the battery starts charging, and switches it off again. The battery charges for a minute or two, from the grid if there is no sun. Every word of the schedule is put back afterwards. Skipped where your own schedule is on.",
               "capability_test_discharge_window": "On unless you switch it off. With this on, and where your inverter answers the discharge schedules (registers 33151-33187), the test moves every weekday and weekend discharge window away from now, checks that the battery stops discharging, and puts every window back. For a minute or two the house imports instead of using the battery.\n\nThese registers are not in Sungrow's documentation, which is why they are offered only as readings. A run on yours is the evidence that writing them does what it should.",
-              "capability_test_import_limit": "On unless you switch it off. With this on, and where your inverter answers register 32998, the grid import limit, the test force-charges the battery, sets the limit halfway between what the house then imports and what it would import without the charge, checks that grid import comes down to it, and puts your limit back. It then writes three limits at the ends of the range once each, to record which ones the inverter refuses. The battery charges for about two minutes, from the grid if there is no sun.\n\nThis register is not in Sungrow's documentation, which is why it is offered only as a reading. A run on yours is the evidence that writing it does what it should."
+              "capability_test_import_limit": "On unless you switch it off. With this on, and where your inverter answers register 32998, the grid import limit, the test force-charges the battery, sets the limit halfway between what the house then imports and what it would import without the charge, checks that grid import comes down to it, and puts your limit back. It then writes three limits at the ends of the range once each, to record which ones the inverter refuses. The battery charges for about two minutes, from the grid if there is no sun.\n\nThis register is not in Sungrow's documentation, which is why it is offered only as a reading. A run on yours is the evidence that writing it does what it should.",
+              "capability_test_sg_limitation": "On unless you switch it off. Only on an SG string inverter. With this on, the test switches the power limitation on, writes a setting and reads it back; in daylight it also limits the output to about half of what it makes for half a minute and watches it follow. Your switch and setting are put back afterwards, the setting first.",
+              "capability_test_sg_start_stop": "Off unless you switch it on. Only on an SG string inverter, and only while it is running in daylight. With this on, the test sends the stop command, waits until the inverter reports stopped, then starts it again and waits until it feeds in again. Generation pauses for a few minutes. If it is not seen running, the test keeps sending the start and tells you in Repairs."
             }
           }
         }

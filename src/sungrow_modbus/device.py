@@ -170,6 +170,18 @@ class MappedDevice:
         """Read one named block -- see `addresses`. Raises, like `async_read_words`."""
         return await read(self._unit, where)
 
+    async def async_write_words(self, address: int, words: list[int]) -> None:
+        """Write raw holding words: one with 0x06, more with 0x10.
+
+        Only a capability test calls it (`capability_test.documented`), which
+        writes what a document describes and puts the snapshot's words back.
+        Nothing in a device's own map writes. Raises, like `async_read_words`.
+        """
+        if len(words) == 1:
+            await self._unit.write_register(address, words[0])
+        else:
+            await self._unit.write_registers(address, list(words))
+
     async def _async_update_components(
         self, attributes: Iterable[str] | None = None
     ) -> UpdateReport:

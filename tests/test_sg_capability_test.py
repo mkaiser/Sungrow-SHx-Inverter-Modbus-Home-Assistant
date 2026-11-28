@@ -1,0 +1,347 @@
+"""The SG's table on the documented-device engine, against a fake SG.
+
+The fake answers by protocol address as SG protocol V1.1.58 describes the
+words (`.wiki/raw/protocol-controls-sg-ihomemanager-logger-2026-11-28.md`). A
+simulator cannot produce a finding: this checks the table and the ledger, not
+what an SG does.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Sequence
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from sungrow_modbus.capability_test import documented_ledger as ledger
+from sungrow_modbus.capability_test.documented import (
+    CONFIRMED,
+    INCONCLUSIVE,
+    MATCH,
+    NO_EFFECT,
+    SKIPPED,
+    DocumentedCapabilityTest,
+    Options,
+)
+from sungrow_modbus.string_inverter import capability_test as sg
+
+RUN, STOP, STANDBY = 0x0000, 0x8000, 0x1400
+
+
+class Clock:
+    """Time that passes only when the engine sleeps."""
+
+    def __init__(self) -> None:
+        """Start at zero."""
+        self.now = 0.0
+
+    def monotonic(self) -> float:
+        """Return the pretended time."""
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        """Move time on."""
+        self.now += seconds
+        await asyncio.sleep(0)
+
+
+class FakeSG:
+    """A 5 kW SG making `pv` W, limited while 5007 is 0xAA."""
+
+    fresh = False
+
+    def __init__(self) -> None:
+        """Start at 4 kW, the limitation on at 100 % as the diagnoses read."""
+        self.holding = {5005: 0xCF, 5006: 0xAA, 5007: 1000}
+        self.state = RUN
+        self.pv = 4000
+        self.ignores_limit = False
+        self.writes: list[tuple[int, list[int]]] = []
+
+    def power(self) -> int:
+        """Return the output now."""
+        if self.state != RUN:
+            return 0
+        if self.holding[5006] == 0xAA and not self.ignores_limit:
+            return min(self.pv, 5000 * self.holding[5007] // 1000)
+        return self.pv
+
+    async def read(self, space: str, address: int, count: int) -> list[int]:
+        """Answer the holding words, or the live input words."""
+        if space == "holding":
+            return [self.holding[a] for a in range(address, address + count)]
+        live = {
+            5030: self.power() & 0xFFFF,
+            5031: self.power() >> 16,
+            5037: self.state,
+            5000: 50,
+        }
+        return [live[a] for a in range(address, address + count)]
+
+    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
+        """Answer as `read`."""
+        return await self.read(space, address, count)
+
+    async def write(self, address: int, words: Sequence[int]) -> None:
+        """Take a write as the document describes it."""
+        self.writes.append((address, list(words)))
+        for offset, word in enumerate(words):
+            self.holding[address + offset] = word
+        if address == 5005:
+            self.state = STOP if words[0] == 0xCE else RUN
+
+
+async def _run(fake: FakeSG, checks: frozenset[str]) -> Any:
+    kept: list[dict[str, Any]] = []
+
+    async def keep(snapshot: dict[str, Any]) -> None:
+        kept.append(snapshot)
+
+    return await DocumentedCapabilityTest(
+        fake,
+        sg.TABLE,
+        Options(leave=True, checks=checks),
+        clock=Clock(),
+        on_snapshot=keep,
+    ).async_run()
+
+
+def _verdicts(outcome: Any) -> dict[str, str]:
+    return {step.name: step.verdict for step in outcome.steps}
+
+
+async def test_every_check_runs_and_the_sg_is_left_as_it_was() -> None:
+    fake = FakeSG()
+    before = dict(fake.holding)
+    outcome = await _run(fake, sg.LIMITATION_CHECKS | sg.START_STOP_CHECKS)
+    assert _verdicts(outcome) == {
+        "power_limitation_readback": MATCH,
+        "power_limitation_effect": CONFIRMED,
+        "start_stop": CONFIRMED,
+    }
+    assert outcome.code == 0
+    assert fake.holding == before
+    assert fake.state == RUN
+    # The setting goes back while the switch still allows it, then the switch.
+    effect_writes = [a for a, _w in fake.writes]
+    assert effect_writes.count(5007) >= 2
+
+
+async def test_only_the_documented_registers_are_written() -> None:
+    fake = FakeSG()
+    await _run(fake, sg.LIMITATION_CHECKS | sg.START_STOP_CHECKS)
+    # Protocol addresses of 5006, 5007 and 5008; never the export limit, the
+    # clock, reactive power or overload.
+    assert {address for address, _ in fake.writes} <= {5005, 5006, 5007}
+
+
+async def test_the_effect_waits_for_daylight() -> None:
+    fake = FakeSG()
+    fake.pv = 300
+    outcome = await _run(fake, sg.LIMITATION_CHECKS)
+    assert _verdicts(outcome)["power_limitation_effect"] == INCONCLUSIVE
+    assert _verdicts(outcome)["power_limitation_readback"] == MATCH
+
+
+async def test_an_sg_that_ignores_its_limit_is_no_effect() -> None:
+    fake = FakeSG()
+    fake.ignores_limit = True
+    outcome = await _run(fake, frozenset({"power_limitation_effect"}))
+    assert _verdicts(outcome)["power_limitation_effect"] == NO_EFFECT
+    assert fake.holding[5007] == 1000
+
+
+async def test_start_stop_needs_its_own_consent() -> None:
+    fake = FakeSG()
+    outcome = await _run(fake, sg.LIMITATION_CHECKS)
+    assert _verdicts(outcome)["start_stop"] == SKIPPED
+    assert all(address != 5005 for address, _ in fake.writes)
+
+
+async def test_start_stop_is_not_tried_in_standby() -> None:
+    fake = FakeSG()
+    fake.state = STANDBY
+    outcome = await _run(fake, sg.START_STOP_CHECKS)
+    assert _verdicts(outcome)["start_stop"] == INCONCLUSIVE
+    assert fake.writes == []
+
+
+async def test_the_ledger_folds_runs_per_check() -> None:
+    sunny = await _run(FakeSG(), sg.LIMITATION_CHECKS)
+    dark = FakeSG()
+    dark.pv = 100
+    cloudy = await _run(dark, sg.LIMITATION_CHECKS)
+    runs = [
+        ledger.block(
+            outcome,
+            Options(leave=True, checks=sg.LIMITATION_CHECKS),
+            device="SG",
+            firmware="0x2606/ARM/DSP",
+            read_at=at,
+        )
+        for outcome, at in (
+            (cloudy, "2026-11-28T08:00:00Z"),
+            (sunny, "2026-11-28T12:00:00Z"),
+        )
+    ]
+    assert ledger.established(runs) == frozenset(
+        {"power_limitation_readback", "power_limitation_effect"}
+    )
+    section = ledger.document(runs)
+    assert section["checks"]["power_limitation_effect"]["last"] == CONFIRMED
+    assert not section["left_changed"]
+
+
+def test_a_contradiction_keeps_a_check_open() -> None:
+    runs = [
+        {"read_at": "a", "steps": [{"check": "x", "verdict": CONFIRMED}]},
+        {"read_at": "b", "steps": [{"check": "x", "verdict": NO_EFFECT}]},
+    ]
+    row = ledger.checks(runs)["x"]
+    assert not row["established"]
+    assert row["open"]
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [(0x2606, "0x2606/ARM_X/DSP_X"), (None, "unknown/ARM_X/DSP_X")],
+)
+def test_the_firmware_key_is_type_code_arm_and_dsp(code, expected) -> None:
+    device = SimpleNamespace(
+        device_type_code=code,
+        identity=SimpleNamespace(arm_software="ARM_X ", dsp_software="DSP_X"),
+    )
+    assert sg.firmware_key(device) == expected
+
+
+# -- in Home Assistant ----------------------------------------------------------
+
+
+async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> None:
+    """Part B on an SG entry: the documented checks, put back, kept, published.
+
+    The mock SG holds its controls and takes writes; its output never moves,
+    so the limit's effect is NO_EFFECT, and start/stop is not consented.
+    """
+    from unittest.mock import patch
+
+    from modbus_connection import IllegalDataAddressError
+    from pytest_homeassistant.common import MockConfigEntry
+
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+    from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
+
+    from .test_string_inverter_entities import ENTRY_DATA, SG_INPUT, _sg
+
+    unit = _sg(SG_INPUT)
+    holding = {5005: 0xCF, 5006: 0xAA, 5007: 1000}
+    unit.holding = dict(holding)
+
+    async def answer(address: int, count: int) -> list[int]:
+        # The dump asks the whole holding band; only the controls answer.
+        if any(a not in unit.holding for a in range(address, address + count)):
+            raise IllegalDataAddressError("illegal data address")
+        return [unit.holding[a] for a in range(address, address + count)]
+
+    unit.read_holding_registers = answer  # type: ignore[method-assign]
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ENTRY_DATA, "mode": MODE_DIAGNOSTICS},
+        unique_id="STANDIN-SG",
+        title="SG5.0RS",
+    )
+    entry.add_to_hass(hass)
+    with (
+        patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
+        patch("sungrow_modbus.capability_test.documented.RealClock", Clock),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        runner = entry.runtime_data.diagnosis
+        assert runner.async_start(capability_test=True)
+        await hass.async_block_till_done()
+        await runner._task
+
+    state = runner.state
+    assert state.error is None
+    section = state.document[dct.DOCUMENT_KEY]
+    verdicts = {s["check"]: s["verdict"] for s in section["runs"][-1]["steps"]}
+    assert verdicts["power_limitation_readback"] == MATCH
+    assert verdicts["power_limitation_effect"] == NO_EFFECT
+    assert verdicts["start_stop"] == SKIPPED
+    assert not section["left_changed"]
+    assert {a: unit.holding[a] for a in holding} == holding
+    assert await dct.async_leftover(hass, entry) is None
+    assert (
+        len(await dct.async_ledger_runs(hass, entry, section["runs"][-1]["firmware"]))
+        == 1
+    )
+    assert "STANDIN-SG" not in str(section)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
+    hass,
+) -> None:
+    """A run that died leaves a snapshot: Repairs says so, setup writes nothing."""
+    from unittest.mock import patch
+
+    from modbus_connection import IllegalDataAddressError
+    from pytest_homeassistant.common import MockConfigEntry
+
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+    from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
+    from custom_components.sungrow_modbus.repairs import documented_issue_id
+    from homeassistant.helpers import issue_registry as ir
+
+    from .test_string_inverter_entities import ENTRY_DATA, SG_INPUT, _sg
+
+    unit = _sg(SG_INPUT)
+    # Left by the test: the limitation on at 45 %, where the owner had 100 %.
+    unit.holding = {5005: 0xCF, 5006: 0xAA, 5007: 450}
+    written: list[int] = []
+
+    async def answer(address: int, count: int) -> list[int]:
+        if any(a not in unit.holding for a in range(address, address + count)):
+            raise IllegalDataAddressError("illegal data address")
+        return [unit.holding[a] for a in range(address, address + count)]
+
+    real_write = unit.write_register
+
+    async def write(address: int, value: int) -> None:
+        written.append(address)
+        await real_write(address, value)
+
+    unit.read_holding_registers = answer  # type: ignore[method-assign]
+    unit.write_register = write  # type: ignore[method-assign]
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ENTRY_DATA, "mode": MODE_DIAGNOSTICS},
+        unique_id="STANDIN-SG",
+        title="SG5.0RS",
+    )
+    entry.add_to_hass(hass)
+    await dct.snapshot_store(hass, entry).async_save(
+        {
+            "raw": {"power_limitation_switch": 0xAA, "power_limitation_setting": 1000},
+            "touched": ["power_limitation_switch", "power_limitation_setting"],
+            "stopped_at": None,
+        }
+    )
+    with (
+        patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
+        patch("sungrow_modbus.capability_test.documented.RealClock", Clock),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        issues = ir.async_get(hass)
+        assert issues.async_get_issue(DOMAIN, documented_issue_id(entry)) is not None
+        assert written == []
+
+        assert await dct.async_restore_leftover(hass, entry)
+    assert unit.holding[5007] == 1000
+    assert issues.async_get_issue(DOMAIN, documented_issue_id(entry)) is None
+    assert await dct.async_leftover(hass, entry) is None
+    assert await hass.config_entries.async_unload(entry.entry_id)

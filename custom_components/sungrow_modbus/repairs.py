@@ -237,6 +237,101 @@ def async_clear(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ir.async_delete_issue(hass, DOMAIN, issue_id(entry))
 
 
+#: An SG's unfinished run (`documented_capability_test.py`).
+DOCUMENTED_ISSUE_PREFIX = "sg_capability_test_unfinished"
+
+
+def documented_issue_id(entry: ConfigEntry) -> str:
+    """Return the issue id for one entry's unfinished SG run."""
+    return f"{DOCUMENTED_ISSUE_PREFIX}_{entry.entry_id}"
+
+
+def documented_settings(leftover: dict[str, object]) -> str:
+    """List what is still changed: each control and the word it should hold."""
+    raw: dict[str, int] = leftover.get("raw") or {}  # type: ignore[assignment]
+    touched: list[str] = leftover.get("touched") or []  # type: ignore[assignment]
+    lines = [
+        f"- {name}: {raw[name]:#x} ({raw[name]})" for name in touched if name in raw
+    ]
+    if leftover.get("stopped_at") is not None:
+        lines.insert(0, "- start_stop: the inverter may still be stopped")
+    return "\n".join(lines)
+
+
+def async_raise_documented(
+    hass: HomeAssistant, entry: ConfigEntry, leftover: dict[str, object]
+) -> None:
+    """Tell the owner that an SG capability test did not put everything back.
+
+    An error where the inverter may still be stopped: that costs generation
+    every minute it lasts.
+    """
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        documented_issue_id(entry),
+        is_fixable=True,
+        severity=ir.IssueSeverity.ERROR
+        if leftover.get("stopped_at") is not None
+        else ir.IssueSeverity.WARNING,
+        translation_key=DOCUMENTED_ISSUE_PREFIX,
+        translation_placeholders={
+            "name": entry.title,
+            "settings": documented_settings(leftover),
+        },
+        data={"entry_id": entry.entry_id, "documented": True},
+    )
+
+
+def async_clear_documented(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Take the SG issue down, once the inverter is as it was."""
+    ir.async_delete_issue(hass, DOMAIN, documented_issue_id(entry))
+
+
+class DocumentedTestRepairFlow(RepairsFlow):
+    """Show what an SG test left changed, and put it back on confirmation."""
+
+    def __init__(self, entry: ConfigEntry, leftover: dict[str, object]) -> None:
+        """Hold the entry and what it left."""
+        self.entry = entry
+        self.leftover = leftover
+
+    async def async_step_init(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Offer to put it back."""
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Write it back and read it again; on failure say so and keep the issue."""
+        if user_input is None:
+            return self.async_show_form(
+                step_id="confirm",
+                description_placeholders={
+                    "settings": documented_settings(self.leftover)
+                },
+            )
+        from .documented_capability_test import async_restore_leftover
+
+        try:
+            done = await async_restore_leftover(self.hass, self.entry)
+        except Exception as err:  # a failed restore must not also crash the flow
+            _LOGGER.exception("Could not restore %s", self.entry.title)
+            return self.async_abort(
+                reason="restore_failed", description_placeholders={"error": str(err)}
+            )
+        if not done:
+            return self.async_abort(
+                reason="restore_failed",
+                description_placeholders={
+                    "error": (await async_texts(self.hass))("restore_some_refused")
+                },
+            )
+        return self.async_create_entry(data={})
+
+
 class CapabilityTestRepairFlow(RepairsFlow):
     """Show what is still changed, and put it back on confirmation."""
 
@@ -310,6 +405,13 @@ async def async_create_fix_flow(
     entry = hass.config_entries.async_get_entry(entry_id)
     if entry is None:
         return ConfirmRepairFlow()
+    if issue_id_.startswith(DOCUMENTED_ISSUE_PREFIX):
+        from .documented_capability_test import async_leftover as documented_leftover
+
+        leftover = await documented_leftover(hass, entry)
+        if leftover is None:
+            return ConfirmRepairFlow()
+        return DocumentedTestRepairFlow(entry, leftover)
     if issue_id_.startswith(WALLBOX_ISSUE_PREFIX):
         from .wallbox_capability_test import async_leftover as wallbox_leftover
 

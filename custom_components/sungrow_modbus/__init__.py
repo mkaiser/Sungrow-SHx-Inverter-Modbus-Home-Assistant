@@ -140,11 +140,12 @@ DIAGNOSTIC_PLATFORMS: list[Platform] = [
     Platform.SWITCH,
 ]
 
-#: What an ordinary SG entry sets up: its readings, and the diagnosis, and
-#: nothing that writes. Read only by decision, until a write has been watched
-#: on one -- so the button, select and switch platforms are here for the
-#: diagnosis's own entities, and `button.py`, `select.py` and `switch.py`
-#: return before the commands and the settings. The diagnosis is the point of
+#: What an ordinary SG entry sets up: its readings, and the diagnosis, and no
+#: controls. Only its capability test writes, with the owner's leave
+#: (`documented_capability_test.py`), until a write has been watched on one --
+#: so the button, select and switch platforms are here for the diagnosis's
+#: own entities, and `button.py`, `select.py` and `switch.py` return before
+#: the commands and the settings. The diagnosis is the point of
 #: an SG entry as much as the readings are: eight of them have been measured,
 #: against eighty hybrids.
 STRING_INVERTER_PLATFORMS: list[Platform] = [
@@ -432,7 +433,8 @@ async def _async_setup_string_inverter(
     """Set up an SG: its own map, read only, and none of the hybrid's machinery.
 
     No firmware gate, no capability table, no battery or wallbox probe, no
-    YAML package ids and no capability test: each is built on the hybrid's map
+    YAML package ids and not the hybrid's capability test: each is built on
+    the hybrid's map. Its own test is `documented_capability_test.py`
     and means nothing here. What it shares with a hybrid entry is the link,
     the device page, the tiers' intervals and the diagnosis.
     """
@@ -479,6 +481,11 @@ async def _async_setup_string_inverter(
     entry.runtime_data.diagnosis = DiagnosisRunner(hass, entry)
     entry.async_on_unload(entry.runtime_data.diagnosis.async_shutdown)
     recording.async_setup(hass, entry)
+    # A run that never finished putting its settings back: reported, not
+    # written, until the owner or the next run puts it back.
+    from .documented_capability_test import async_check_leftover
+
+    await async_check_leftover(hass, entry)
     _async_preview_notice(hass)
     entry.async_on_unload(entry.add_update_listener(_async_options_changed))
     entry.runtime_data.built_from = _built_from(entry)
@@ -1375,6 +1382,13 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     await async_ledger_clear(hass, entry)
     await plausibility_store(hass, entry).async_remove()
     await async_wallbox_ledger_clear(hass, entry)
+    from .documented_capability_test import (
+        async_clear as async_documented_clear,
+        snapshot_store as documented_snapshot_store,
+    )
+
+    await async_documented_clear(hass, entry)
+    await documented_snapshot_store(hass, entry).async_remove()
     await wallbox_plausibility_store(hass, entry).async_remove()
     await wallbox_snapshot_store(hass, entry).async_remove()
     if entry.data.get(CONF_KIND) == KIND_WALLBOX and entry.unique_id:

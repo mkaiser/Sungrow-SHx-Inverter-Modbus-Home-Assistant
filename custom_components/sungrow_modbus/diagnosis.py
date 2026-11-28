@@ -485,16 +485,6 @@ class DiagnosisRunner:
         if self._task is not None and not self._task.done():
             _LOGGER.debug("Diagnosis already running for %s", self.entry.title)
             return False
-        if capability_test and self.entry.runtime_data.is_string_inverter:
-            # Nothing here writes to an SG: its holding registers are not the
-            # hybrid's, and no write to one has been watched.
-            _LOGGER.warning(
-                "%s is a string inverter; the capability test writes only to a "
-                "hybrid, so it was not started",
-                self.entry.title,
-            )
-            return False
-
         # A run already announced has a timer waiting to mark its link
         # lapsed. Left alone it would fire later and overwrite *this* run's
         # notification -- same `notification_id` -- with the words "the link
@@ -811,7 +801,25 @@ class DiagnosisRunner:
                     # this device by itself: mDNS, DHCP name, MAC prefix.
                     allow_network_names=True,
                 )
-                if capability_test:
+                if self.entry.runtime_data.is_string_inverter:
+                    # An SG's own test, on its documented controls; its kept
+                    # runs ride along in every document, read-only included.
+                    from . import documented_capability_test as documented
+
+                    section = (
+                        await documented.async_run(
+                            self.hass,
+                            self.entry,
+                            on_progress=lambda label: self._on_progress(
+                                0.5, f"{PART_B}: {label}"
+                            ),
+                        )
+                        if capability_test
+                        else await documented.async_section(self.hass, self.entry)
+                    )
+                    if section is not None:
+                        document[documented.DOCUMENT_KEY] = section
+                elif capability_test:
                     block = await self._async_capability_test(share)
                     # Checked through the door on its own first, then kept
                     # and folded with the runs before it.

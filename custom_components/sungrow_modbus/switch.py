@@ -50,7 +50,7 @@ async def async_setup_entry(
     async_add_entities(recording_entities(runtime_data, "switch"))
     if runtime_data.is_device_only or runtime_data.is_string_inverter:
         # Nothing to skip and no controls: an SG, an iHomeManager and a Logger
-        # have no capability test yet, and nothing here writes to them.
+        # have no auto repeat to skip within, and no controls of their own.
         return
     # What a single extended run leaves out, on every entry with a capability
     # test to skip tests of: a hybrid's or a wallbox's.

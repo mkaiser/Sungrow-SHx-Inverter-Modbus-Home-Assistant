@@ -1,6 +1,6 @@
 # The texts, for review
 
-**402 texts**: everything in `strings.json` that is not an entity name, by its
+**410 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1524,7 +1524,7 @@ and bold are kept.
 > **DE** Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.
 
 
-## Repairs (16)
+## Repairs (20)
 
 ### `issues.preview_release.title`
 
@@ -1698,8 +1698,40 @@ and bold are kept.
 >
 > Um den Test vorzeitig zu beenden, drücke *Diagnose: stoppen*: Er setzt zuerst jede Einstellung zurück. Dieser Hinweis verschwindet von selbst, wenn der Test beendet ist.
 
+### `issues.sg_capability_test_unfinished.title`
 
-## Options flow (112)
+> **EN** A capability test on {name} did not put everything back
+
+> **DE** Ein Funktionstest an {name} hat nicht alles zurückgesetzt
+
+### `issues.sg_capability_test_unfinished.fix_flow.step.confirm.title`
+
+> **EN** Put the string inverter's settings back
+
+> **DE** Einstellungen des String-Wechselrichters zurücksetzen
+
+### `issues.sg_capability_test_unfinished.fix_flow.step.confirm.description`
+
+> **EN** A capability test of this string inverter could not put these back:
+>
+> {settings}
+>
+> Submitting writes them back and reads each one again; a stopped inverter is started and waited for. You can also set them in the app.
+
+> **DE** Ein Funktionstest dieses String-Wechselrichters konnte diese Werte nicht zurücksetzen:
+>
+> {settings}
+>
+> Absenden schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen.
+
+### `issues.sg_capability_test_unfinished.fix_flow.abort.restore_failed`
+
+> **EN** Could not put everything back: {error}
+
+> **DE** Es konnte nicht alles zurückgesetzt werden: {error}
+
+
+## Options flow (116)
 
 ### `options.step.init.title`
 
@@ -2061,9 +2093,9 @@ and bold are kept.
 
 ### `options.step.init.sections.capability_test.description`
 
-> **EN** An extended test, started on the device page with "Diagnosis: start", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The six switches below go further, and each is on until you switch it off: pressing Start in an extended mode is your consent. What you switch off stays off.
+> **EN** An extended test, started on the device page with "Diagnosis: start", writes each setting, reads it straight back against Sungrow's specification and puts your value back: the only way to catch a value written at ten times what you asked. Anything that could not be put back becomes a repair that restores it. The switches below go further, and each is on until you switch it off: pressing Start in an extended mode is your consent. What you switch off stays off.
 
-> **DE** Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt jede Einstellung, liest sie sofort gegen Sungrows Spezifikation zurück und setzt deinen Wert wieder ein: die einzige Möglichkeit, einen Wert zu finden, der mit dem Zehnfachen des Gewünschten geschrieben wurde. Alles, was nicht zurückgesetzt werden konnte, wird zu einer Reparatur, die es wiederherstellt. Die sechs Schalter unten gehen weiter, und jeder ist an, bis du ihn ausschaltest: Starten in einem erweiterten Modus ist deine Zustimmung. Was du ausschaltest, bleibt aus.
+> **DE** Ein erweiterter Test, auf der Geräteseite mit „Diagnose: starten“ gestartet, schreibt jede Einstellung, liest sie sofort gegen Sungrows Spezifikation zurück und setzt deinen Wert wieder ein: die einzige Möglichkeit, einen Wert zu finden, der mit dem Zehnfachen des Gewünschten geschrieben wurde. Alles, was nicht zurückgesetzt werden konnte, wird zu einer Reparatur, die es wiederherstellt. Die Schalter unten gehen weiter, und jeder ist an, bis du ihn ausschaltest: Starten in einem erweiterten Modus ist deine Zustimmung. Was du ausschaltest, bleibt aus.
 
 ### `options.step.init.sections.capability_test.data.capability_test_restart`
 
@@ -2100,6 +2132,18 @@ and bold are kept.
 > **EN** Limit grid import during a short forced charge
 
 > **DE** Netzbezug während kurzer Zwangsladung begrenzen
+
+### `options.step.init.sections.capability_test.data.capability_test_sg_limitation`
+
+> **EN** Switch the power limitation on and change it
+
+> **DE** Leistungsbegrenzung einschalten und ändern
+
+### `options.step.init.sections.capability_test.data.capability_test_sg_start_stop`
+
+> **EN** Stop the string inverter and start it again
+
+> **DE** String-Wechselrichter stoppen und wieder starten
 
 ### `options.step.init.sections.capability_test.data_description.capability_test_restart`
 
@@ -2156,6 +2200,18 @@ and bold are kept.
 > **DE** An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter Register 32998 beantwortet, das Netzbezugslimit, lädt der Test die Batterie zwangsweise, setzt das Limit auf die Mitte zwischen dem, was das Haus dann bezieht, und dem, was es ohne die Ladung beziehen würde, prüft, dass der Netzbezug darauf sinkt, und setzt dein Limit zurück. Danach schreibt er drei Limits an den Enden des Bereichs je einmal, um festzuhalten, welche der Wechselrichter ablehnt. Die Batterie lädt etwa zwei Minuten, aus dem Netz, wenn keine Sonne scheint.
 >
 > Dieses Register steht nicht in Sungrows Dokumentation, weshalb es nur als Messwert angeboten wird. Ein Lauf auf deiner ist der Beleg, dass Schreiben darauf tut, was es soll.
+
+### `options.step.init.sections.capability_test.data_description.capability_test_sg_limitation`
+
+> **EN** On unless you switch it off. Only on an SG string inverter. With this on, the test switches the power limitation on, writes a setting and reads it back; in daylight it also limits the output to about half of what it makes for half a minute and watches it follow. Your switch and setting are put back afterwards, the setting first.
+
+> **DE** An, sofern du es nicht ausschaltest. Nur bei einem SG-String-Wechselrichter. Damit schaltet der Test die Leistungsbegrenzung ein, schreibt einen Wert und liest ihn zurück; bei Tageslicht begrenzt er die Leistung außerdem eine halbe Minute auf etwa die Hälfte dessen, was er gerade erzeugt, und beobachtet, ob sie folgt. Dein Schalter und dein Wert werden danach zurückgeschrieben, der Wert zuerst.
+
+### `options.step.init.sections.capability_test.data_description.capability_test_sg_start_stop`
+
+> **EN** Off unless you switch it on. Only on an SG string inverter, and only while it is running in daylight. With this on, the test sends the stop command, waits until the inverter reports stopped, then starts it again and waits until it feeds in again. Generation pauses for a few minutes. If it is not seen running, the test keeps sending the start and tells you in Repairs.
+
+> **DE** Aus, sofern du es nicht einschaltest. Nur bei einem SG-String-Wechselrichter und nur, während er bei Tageslicht läuft. Damit sendet der Test den Stoppbefehl, wartet, bis der Wechselrichter gestoppt meldet, startet ihn wieder und wartet, bis er wieder einspeist. Die Erzeugung pausiert einige Minuten. Läuft er danach nicht, sendet der Test weiter den Start und meldet es unter Reparaturen.
 
 ### `options.step.promote.title`
 
