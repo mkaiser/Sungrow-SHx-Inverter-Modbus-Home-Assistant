@@ -1,0 +1,27 @@
+# T121 - The Logger's capability test, from its protocol 1.0.2.9
+
+On T118's engine. Unit 247; 516 over TLS on current firmware. *Logger Communication Protocol* 1.0.2.9 §4.2:
+"the holding register is set to support a single function only", and broadcasts pass straight to the
+inverters. Whether a Logger reads its commands back is unknown.
+
+- **8002 sub-array inverters on/off, 0/1: every inverter behind the Logger.**
+- 8003 active power, U32 0.1 kW; 8005 active power ratio, U32 0.1 %.
+- 8007/8009/8011 reactive power kVar, %, power factor.
+- 8013-8016 relays DO1-DO4; 8017-8019 gradient switch (0xAA/0x55), fall and rise %/min; 8020 Logger1000's WiFi
+  hotspot.
+
+## Checks (judged by the array's active power, 8058-8109)
+
+1. Gradient switch readback (8017): no output effect; it tells whether a Logger reads a command back. If not,
+   the checks below are judged by effect alone, and the restore re-writes the snapshot word and verifies by
+   effect.
+2. Active power ratio (8005): the array's power follows, and recovers.
+3. Sub-array on/off (8002), consent off by default; **it stops every inverter behind the Logger**, so the
+   options text names how many it counts (inputs 8005-8006).
+
+Never written: the relays, the hotspot, reactive power and power factor, the absolute power 8003.
+
+## Status
+
+- 2026-11-28: planned; waits for T118 and, first, a Logger recording (T117): nothing from a real Logger has been
+  read (T041).

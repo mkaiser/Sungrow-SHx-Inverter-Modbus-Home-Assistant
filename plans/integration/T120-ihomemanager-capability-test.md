@@ -1,0 +1,29 @@
+# T120 - The iHomeManager's capability test, from its protocol V1.0.2
+
+On T118's engine. Unit 247, one connection a port. Table 4 of *Communication Protocol of iHomeManager* V1.0.2:
+
+- 8024 energy management mode: 1 self-consumption, 4 VPP, 5 compulsory -- the house's whole EMS.
+- 8025 charge 0xAA / discharge 0xBB / stop 0xCC; 8026 power, U32, 0.1 kW (compulsory mode).
+- 8028 feed-in limitation, 8031 ratio 0.1 %. **The unit reads 0x55/0xAA where the document says 0/1**; on P015
+  0xAA with 20 % cut two SH10RT-20 (evcc cross-reference).
+- 8033 VPP heartbeat, s; what a lapse does is not documented.
+- **8047 Start/Stop, 0xCF/0xCE: the whole system.**
+- 8048-8050 charger mode, enable, grid draw (drives the wallbox).
+- 8051 active power limitation 0xAA/0x55, 8052 ratio 0.1 % -- at the inverters' AC port; the stricter of 8031
+  and 8052 wins (§3.1, note 2).
+
+## Checks
+
+1. Feed-in limitation readback: 8031 then 8028, in the encoding the unit read.
+2. Feed-in limitation effect, only while exporting: export falls toward the ratio.
+3. Active power limitation readback and effect (8051/8052), on the inverters' output.
+4. Forced charge and discharge, consent off by default, SoC 20-90 %: 8024 -> 5, 8025, 8026; battery power
+   follows in sign and size. **Restore 8024 first**, then 8025/8026. Record whether compulsory mode needs the
+   8033 heartbeat.
+5. Start/stop 8047, consent off by default: the whole system stops.
+
+Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own test), VPP mode 4.
+
+## Status
+
+- 2026-11-28: planned; waits for T118 and an iHomeManager recording (T117). T005 and T042 share the owner.

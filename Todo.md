@@ -6,7 +6,7 @@ plan under [`plans/`](plans/), and how items are numbered:
 (`/todo-housekeeping`). It has more than one writer: read it from disk and
 change only your part (`AGENTS.md`).
 
-**Next free item number: T117.** Numbers are minted in order, never reused and
+**Next free item number: T122.** Numbers are minted in order, never reused and
 never renumbered; a removed item retires its number.
 
 Sections: **Incoming items by maintainer** (a holding area, taken in when
@@ -47,6 +47,13 @@ Nothing can start now (T041).
 Nothing can start now (T005, T006, T042).
 
 ## Integration and tooling
+
+**T117. Record every device read-only until stopped, and carry the recording in the diagnosis document** --
+[plan](plans/integration/T117-recording.md).
+
+**T118. Build one capability-test engine for devices whose controls a protocol document describes** --
+[plan](plans/capability-test/T118-documented-device-engine.md).
+*Needs*: T117.
 
 **T101. Make the capability test's restore impossible to cut short** (hard constraint) --
 [plan](plans/capability-test/T101-restore-cut-short.md).
@@ -180,10 +187,15 @@ houses** (closed #756; `layout.py` changes only on measurement).
 
 **T031. Settle what an SG reads and whether its power limitation (holding 5007-5008) may be written**
 ([SG-RS](.wiki/wiki/entities/device-sg-rs.md)).
-*Unblocked by*: an SG on a cable, or one with its own meter, and a watched write.
+*Unblocked by*: an SG recording across a sunny day (T117) and the SG's capability test (T119).
+
+**T119. Test the SG's start/stop and power limitation from SG protocol V1.1.58** --
+[plan](plans/inverter/T119-sg-capability-test.md).
+*Unblocked by*: T118.
 
 **T033. Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS and SG10RT.**
-*Unblocked by*: a daylight diagnosis of any other SG, nicklas-la's SG15RT included (devices-wanted, row 9).
+*Unblocked by*: a daylight diagnosis or a recording (T117) of any other SG, nicklas-la's SG15RT included
+(devices-wanted, row 9).
 
 **T034. Extend the PV cut (31211) beyond its four confirmed firmwares, and learn whether a cut survives** --
 [plan](plans/inverter/T034-pv-cut-beyond-four-firmwares.md).
@@ -242,6 +254,10 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 [plan](plans/T041-first-logger-diagnosis.md).
 *Unblocked by*: a contributor with a Logger1000/3000/4000.
 
+**T121. Test the Logger's power ratio and sub-array on/off from its protocol 1.0.2.9** --
+[plan](plans/integration/T121-logger-capability-test.md).
+*Unblocked by*: T118, and a Logger recording first (T117).
+
 ## iHomeManager
 
 **T042. Ingest a second iHomeManager diagnosis**, which decides T006 and whether 4358-4362 are U32 (#786).
@@ -249,6 +265,10 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 
 **T005. See an iHomeManager entry in a real Home Assistant**, and how many connections a unit takes at once.
 *Unblocked by*: an iHomeManager owner running the preview.
+
+**T120. Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2** --
+[plan](plans/integration/T120-ihomemanager-capability-test.md).
+*Unblocked by*: T118, and an iHomeManager recording (T117).
 
 **T006. Map the iHomeManager fields left out of its entities** --
 [plan](plans/T006-ihomemanager-unmeasured-fields.md).
