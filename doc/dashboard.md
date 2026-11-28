@@ -138,7 +138,7 @@ the inverter is connected, a Modbus proxy, whether the end of its address may
 be published) is not. Each is saved when you leave the field, without
 interrupting a collection, and is fixed while a test runs.
 
-The *Info* buttons lead to the integration's page and the device's.
+The *Info* buttons lead to the integration's page, labelled with the installed version, and the device's.
 
 ## Options
 

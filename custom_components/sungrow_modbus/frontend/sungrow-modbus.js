@@ -145,9 +145,10 @@ const buildCard = (card, ctx) => {
     return [{ anchor: false, config: linkButton(say("device_page", lang), "mdi:chip", `/config/devices/device/${root}`) }];
   }
   if (card.type === "integration-link") {
+    const label = [say("integration_page", lang), ctx.version].filter(Boolean).join(" ");
     return [{
       anchor: false,
-      config: linkButton(say("integration_page", lang), "mdi:puzzle", `/config/integrations/integration/${DOMAIN}`),
+      config: linkButton(label, "mdi:puzzle", `/config/integrations/integration/${DOMAIN}`),
     }];
   }
   if (card.type === "tests") {
@@ -404,6 +405,18 @@ const joinViews = (parts, names) => ({
   })),
 });
 
+// The installed integration's version, for the Diagnosis view's integration
+// button. Home Assistant's own manifest lookup, so a development build shows
+// the version it carries; a failed ask shows the button without one.
+const integrationVersion = async (hass) => {
+  try {
+    return (await hass.callWS({ type: "manifest/get", integration: DOMAIN })).version;
+  } catch (error) {
+    console.warn("Sungrow Modbus: could not read the integration's version", error);
+    return undefined;
+  }
+};
+
 const messageView = (content) => ({
   views: [{ title: "Sungrow", path: "sungrow", type: "sections",
     sections: [{ type: "grid", cards: [{ type: "markdown", content }] }] }],
@@ -438,9 +451,10 @@ class SungrowModbusDashboardStrategy extends HTMLElement {
     const admins = views.some((view) => view.admin || view.sections.some((section) => section.control)) ? await adminVisibility(hass) : null;
 
     const energy = wanted.includes("energy") && (await energyIsSetUp(hass));
+    const version = views.some((view) => view.id === "diagnosis") ? await integrationVersion(hass) : undefined;
     let several = false;
     const context = (root, paths, family = house.families.get(root)) => ({
-      family, everywhere: house.everywhere, hass, lang, root, options, admins, energy, paths, several,
+      family, everywhere: house.everywhere, hass, lang, root, options, admins, energy, paths, several, version,
     });
 
     const { inverters, wallboxes, host, lent, merged } = guests(layout, roots, context, house.families);
