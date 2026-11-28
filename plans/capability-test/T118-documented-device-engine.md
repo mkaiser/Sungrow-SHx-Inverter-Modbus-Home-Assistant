@@ -48,4 +48,13 @@ INCONCLUSIVE. A simulator run proves the code, not a finding.
 
 ## Status
 
-- 2026-11-28: planned; waits for T117.
+- 2026-11-28: **the engine is built**, `src/sungrow_modbus/capability_test/documented.py`, with
+  `tests/test_documented_capability_test.py` (21 cases against a fake device and clock, the real exception
+  types). As designed above, and: a check the owner did not consent to is recorded without making the run
+  code 3; a refused stop removes the control from the restore, since nothing changed; a restore that failed in
+  its check is tried again at the end and reported once; `Outcome.not_restored` is code 5 only, and
+  `Outcome.unverified` lists what was written back where nothing reads it (code 3). The cancellation test
+  cancels on every pause from the stop until the device runs again, and fails against the three-cancellation
+  shield T101 names. **Moved to T119**: the ledger and the integration (stores, leftover, consents, the mode
+  select), which have nothing to run until a first table exists. Left here: the maintainer's review of the
+  restore, as T101's.

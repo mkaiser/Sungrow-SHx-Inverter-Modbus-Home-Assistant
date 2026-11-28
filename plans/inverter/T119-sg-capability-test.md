@@ -23,6 +23,14 @@ Protokoll SG 5.0 - 110* V1.1.58 §3.2 a), against the four SG dumps in `device-d
 Never written: export limitation (a site's grid setting), clock 5000-5005, power factor and reactive power 5019,
 5036, 5037, overload 5020.
 
+## Integration, moved here from T118
+
+The SG is the first table, so it brings the pieces T118 left: `capability_test/documented_ledger.py` (after
+`wallbox/ledger.py`, keyed by the `(type code, ARM, DSP)` firmware triple), and
+`custom_components/sungrow_modbus/documented_capability_test.py` (after `wallbox_capability_test.py`: the
+snapshot and ledger stores, a leftover logged at setup and put back first in the next run, a consent per
+check in the options, off by default for start/stop, and the extended modes on the SG's mode select).
+
 ## Status
 
 - 2026-11-28: planned; waits for T118. T031 and T033 hang on it and on an SG recording (T117).

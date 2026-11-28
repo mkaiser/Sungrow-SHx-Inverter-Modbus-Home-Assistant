@@ -1,0 +1,458 @@
+"""The documented-device engine against a fake device: every way a run can end.
+
+The table here is invented -- a start/stop word, a limitation switch and its
+setting, a 32-bit command register that does not read back -- so the engine is
+tested apart from any device's table. A simulator cannot produce a finding;
+this checks the engine, above all that the restore cannot be cut short.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Sequence
+from typing import Any
+
+from modbus_connection import (
+    IllegalDataValueError,
+    ModbusConnectionError,
+    ModbusTimeoutError,
+)
+import pytest
+
+from sungrow_modbus.capability_test.documented import (
+    CONFIRMED,
+    DROPPED,
+    INCONCLUSIVE,
+    MATCH,
+    NO_EFFECT,
+    REFUSED,
+    SKIPPED,
+    UNVERIFIED,
+    Check,
+    Control,
+    DocumentedCapabilityTest,
+    Options,
+    Port,
+    StartStop,
+    Table,
+    Write,
+    followed,
+    switch,
+)
+
+START, STOP = 0xCF, 0xCE
+RUN, STOPPED = 0x0000, 0x8000
+
+START_STOP = Control("start_stop", 5005)
+SWITCH = Control("limit_switch", 5006, encodings=((0xAA, 0x55), (1, 0)))
+SETTING = Control("limit_setting", 5007, low=0, high=1000, restore_rank=-1)
+COMMAND = Control("ratio", 8004, words=2, readback="unproven")
+
+
+class FakeClock:
+    """Time that passes only when the engine sleeps."""
+
+    def __init__(self) -> None:
+        """Start at zero, with nothing to call on a pause."""
+        self.now = 0.0
+        self.on_sleep: Any = None
+
+    def monotonic(self) -> float:
+        """Return the pretended time."""
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        """Move time on, and let the loop run once."""
+        self.now += seconds
+        if self.on_sleep is not None:
+            self.on_sleep()
+        await asyncio.sleep(0)
+
+
+class FakeDevice(Port):
+    """A device that limits its output to the setting while the switch is on."""
+
+    fresh = True
+
+    def __init__(self, clock: FakeClock) -> None:
+        """Run at full PV, the limit off, started."""
+        self.clock = clock
+        self.holding: dict[int, int] = {
+            5005: START,
+            5006: 0x55,
+            5007: 1000,
+            8004: 0,
+            8005: 0,
+        }
+        self.state = RUN
+        self.rated = 5000
+        self.pv = 4000
+        self.writes: list[tuple[int, list[int]]] = []
+        #: address -> exception raised by a write there.
+        self.refuse: dict[int, Exception] = {}
+        #: Writes that fail this many times before they land.
+        self.fail_times: dict[int, int] = {}
+        #: Ignore a start word: the device stays stopped.
+        self.never_starts = False
+        #: Holding reads of these addresses answer this instead.
+        self.reads_as: dict[int, int] = {}
+        self.stopped_at: float | None = None
+        #: Called on every write, to cancel a run in the middle of it.
+        self.on_write: Any = None
+
+    async def read(self, space: str, address: int, count: int) -> list[int]:
+        """Answer the holding words."""
+        return [
+            self.reads_as.get(a, self.holding.get(a, 0))
+            for a in range(address, address + count)
+        ]
+
+    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
+        """Answer as `read`: a fake has no stale session."""
+        return await self.read(space, address, count)
+
+    async def write(self, address: int, words: Sequence[int]) -> None:
+        """Take a write, or fail it as told."""
+        if self.on_write is not None:
+            self.on_write(address, list(words))
+        if address in self.refuse:
+            raise self.refuse[address]
+        if self.fail_times.get(address, 0) > 0:
+            self.fail_times[address] -= 1
+            raise ModbusTimeoutError("timed out")
+        self.writes.append((address, list(words)))
+        for offset, word in enumerate(words):
+            self.holding[address + offset] = word
+        if address == 5005:
+            if words[0] == STOP:
+                self.state = STOPPED
+            elif words[0] == START and not self.never_starts:
+                self.state = RUN
+
+    def power(self) -> int:
+        """Return the output: PV, limited while the switch is on."""
+        if self.state != RUN:
+            return 0
+        if self.holding[5006] in (0xAA, 1):
+            return min(self.pv, self.rated * self.holding[5007] // 1000)
+        return self.pv
+
+
+async def _sample(port: Any) -> dict[str, Any]:
+    return {"state": port.state, "power": port.power()}
+
+
+def _half_of_now(snapshot, sample) -> int:
+    return max(0, min(1000, int(sample["power"] / 5000 * 1000 / 2)))
+
+
+TABLE = Table(
+    device="fake",
+    sample=_sample,
+    checks=(
+        Check(
+            name="limit_readback",
+            writes=(switch(SWITCH, True), Write(SETTING, lambda snap, s: 500)),
+        ),
+        Check(
+            name="limit_effect",
+            gate=lambda s: None if s["power"] > 1000 else "too little power to judge",
+            writes=(switch(SWITCH, True), Write(SETTING, _half_of_now)),
+            effect=followed("power", lambda w: w["limit_setting"] * 5, tolerance=100),
+        ),
+        Check(
+            name="start_stop",
+            start_stop=StartStop(
+                START_STOP,
+                start=START,
+                stop=STOP,
+                is_stopped=lambda s: s["state"] == STOPPED,
+                is_running=lambda s: s["state"] == RUN,
+            ),
+        ),
+        Check(name="ratio", writes=(Write(COMMAND, lambda snap, s: 70000),)),
+    ),
+)
+
+ALL = frozenset({"limit_readback", "limit_effect", "start_stop", "ratio"})
+
+
+def _run(
+    device: FakeDevice, clock: FakeClock, checks=ALL, leave=True, kept=None
+) -> DocumentedCapabilityTest:
+    kept = kept if kept is not None else []
+
+    async def keep(snapshot: dict[str, Any]) -> None:
+        kept.append(
+            {
+                "raw": dict(snapshot["raw"]),
+                "touched": list(snapshot["touched"]),
+                "stopped_at": snapshot["stopped_at"],
+            }
+        )
+
+    return DocumentedCapabilityTest(
+        device,
+        TABLE,
+        Options(leave=leave, checks=checks),
+        clock=clock,
+        on_snapshot=keep,
+    )
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()
+
+
+@pytest.fixture
+def device(clock: FakeClock) -> FakeDevice:
+    return FakeDevice(clock)
+
+
+def _verdicts(outcome) -> dict[str, str]:
+    return {step.name: step.verdict for step in outcome.steps}
+
+
+async def test_a_full_run_measures_and_puts_everything_back(device, clock) -> None:
+    before = dict(device.holding)
+    outcome = await _run(device, clock).async_run()
+
+    verdicts = _verdicts(outcome)
+    assert verdicts["limit_readback"] == MATCH
+    assert verdicts["limit_effect"] == CONFIRMED
+    assert verdicts["start_stop"] == CONFIRMED
+    # The command register cannot be read back: written, and back unverified.
+    assert verdicts["ratio"] == MATCH
+    assert {r.control: r.detail for r in outcome.restores}["ratio"] == UNVERIFIED
+    assert outcome.code == 3
+    assert device.holding == before
+    assert device.state == RUN
+    assert outcome.not_restored == ()
+    assert [r.control for r in outcome.unverified] == ["ratio"]
+    # A 32-bit value, low word first: 70000 is 0x0001_1170.
+    assert (8004, [0x1170, 0x0001]) in device.writes
+
+
+async def test_a_dry_run_writes_nothing(device, clock) -> None:
+    outcome = await _run(device, clock, leave=False).async_run()
+    assert device.writes == []
+    assert outcome.code == 0
+    assert "dry_run" in outcome.conditions
+
+
+async def test_nothing_is_written_without_a_snapshot_keeper(device, clock) -> None:
+    run = DocumentedCapabilityTest(
+        device, TABLE, Options(leave=True, checks=ALL), clock=clock
+    )
+    outcome = await run.async_run()
+    assert device.writes == []
+    assert outcome.code == 2
+
+
+async def test_the_snapshot_is_kept_before_the_first_write(device, clock) -> None:
+    kept: list[dict] = []
+    seen_at_first_write: list[int] = []
+
+    def first(address, words) -> None:
+        if not seen_at_first_write:
+            seen_at_first_write.append(len(kept))
+
+    device.on_write = first
+    await _run(device, clock, kept=kept).async_run()
+    assert seen_at_first_write[0] >= 1
+    assert kept[0]["raw"]["limit_setting"] == 1000
+
+
+async def test_a_failing_store_stops_the_write_it_was_to_precede(device, clock) -> None:
+    async def broken(snapshot) -> None:
+        raise OSError("disk full")
+
+    run = DocumentedCapabilityTest(
+        device, TABLE, Options(leave=True, checks=ALL), clock=clock, on_snapshot=broken
+    )
+    outcome = await run.async_run()
+    assert device.writes == []
+    assert outcome.code == 2
+
+
+async def test_the_device_s_own_encoding_is_written(device, clock) -> None:
+    device.holding[5006] = 0  # documented as 0 off, 1 on
+    await _run(device, clock, checks=frozenset({"limit_readback"})).async_run()
+    assert (5006, [1]) in device.writes
+    assert device.holding[5006] == 0
+    assert all(words != [0xAA] for _a, words in device.writes)
+
+
+async def test_a_switch_word_in_no_known_encoding_is_not_written(device, clock) -> None:
+    device.holding[5006] = 0x1234
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == SKIPPED
+    assert all(address != 5006 for address, _ in device.writes)
+
+
+async def test_the_setting_goes_back_before_the_switch(device, clock) -> None:
+    await _run(device, clock, checks=frozenset({"limit_readback"})).async_run()
+    back = [address for address, words in device.writes][-2:]
+    assert back == [5007, 5006]
+
+
+async def test_a_refused_write_is_an_answer_and_the_rest_goes_back(
+    device, clock
+) -> None:
+    device.refuse[5007] = IllegalDataValueError("illegal data value")
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == REFUSED
+    assert device.holding[5006] == 0x55
+
+
+async def test_a_dropped_write_is_not_a_refusal(device, clock) -> None:
+    device.fail_times[5007] = 1
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == DROPPED
+    assert device.holding[5006] == 0x55
+    assert device.holding[5007] == 1000
+
+
+async def test_a_restore_that_fails_first_is_tried_again(device, clock) -> None:
+    run = _run(device, clock, checks=frozenset({"limit_readback"}))
+
+    def drop_restores(address, words) -> None:
+        if words == [0x55]:
+            device.fail_times[5006] = 2
+            device.on_write = None
+
+    device.on_write = drop_restores
+    outcome = await run.async_run()
+    assert device.holding[5006] == 0x55
+    assert outcome.code == 0
+    assert {r.control: r.attempts for r in outcome.restores}["limit_switch"] == 3
+
+
+async def test_a_word_that_will_not_go_back_is_code_5(device, clock) -> None:
+    run = _run(device, clock, checks=frozenset({"limit_readback"}))
+
+    def refuse_restore(address, words) -> None:
+        if words == [0x55]:
+            device.refuse[5006] = ModbusConnectionError("gone")
+
+    device.on_write = refuse_restore
+    outcome = await run.async_run()
+    assert outcome.code == 5
+    assert [r.control for r in outcome.not_restored] == ["limit_switch"]
+
+
+async def test_a_device_that_never_starts_again_is_code_5(device, clock) -> None:
+    device.never_starts = True
+    outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
+    assert outcome.code == 5
+    assert "not_running" in outcome.conditions
+    starts = [w for a, w in device.writes if a == 5005 and w == [START]]
+    # Sent again while it stays stopped, until the deadline.
+    assert len(starts) > 2
+
+
+async def test_a_dropped_stop_still_sends_the_start(device, clock) -> None:
+    # The stop lands, but the answer is lost: the device is stopped.
+    original = device.write
+
+    async def lost_answer(address, words) -> None:
+        await original(address, words)
+        if words == [STOP]:
+            raise ModbusTimeoutError("no answer")
+
+    device.write = lost_answer  # type: ignore[method-assign]
+    outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
+    assert device.state == RUN
+    assert outcome.code in (0, 3)
+    assert not outcome.not_restored
+
+
+async def test_a_refused_stop_is_not_started_or_claimed(device, clock) -> None:
+    device.refuse[5005] = IllegalDataValueError("illegal data value")
+    outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
+    assert _verdicts(outcome)["start_stop"] == REFUSED
+    assert outcome.restores == ()
+
+
+async def test_start_stop_only_from_running_and_the_start_word(device, clock) -> None:
+    device.holding[5005] = STOP
+    outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
+    assert _verdicts(outcome)["start_stop"] == SKIPPED
+    assert device.writes == []
+
+
+async def test_too_little_power_is_inconclusive_never_no_effect(device, clock) -> None:
+    device.pv = 300
+    outcome = await _run(device, clock, checks=frozenset({"limit_effect"})).async_run()
+    assert _verdicts(outcome)["limit_effect"] == INCONCLUSIVE
+    assert device.writes == []
+
+
+async def test_a_limit_the_device_ignores_is_no_effect(device, clock) -> None:
+    device.rated = 10**9  # the setting changes nothing it produces
+    outcome = await _run(device, clock, checks=frozenset({"limit_effect"})).async_run()
+    assert _verdicts(outcome)["limit_effect"] == NO_EFFECT
+    assert device.holding[5006] == 0x55
+
+
+async def test_unconsented_checks_do_not_run_or_count(device, clock) -> None:
+    outcome = await _run(device, clock, checks=frozenset()).async_run()
+    assert device.writes == []
+    assert outcome.code == 0
+    assert set(_verdicts(outcome).values()) == {SKIPPED}
+
+
+async def test_cancelled_again_and_again_the_restore_still_finishes(
+    device, clock
+) -> None:
+    """Cancelled on every pause from the stop on, the start still goes out.
+
+    The hybrid's shield gives way on a fourth cancellation (T101); this one
+    holds until the restore is done.
+    """
+    run = _run(device, clock, checks=frozenset({"start_stop"}))
+    task = asyncio.ensure_future(run.async_run())
+    cancels = 0
+
+    def cancel() -> None:
+        nonlocal cancels
+        if device.state == STOPPED:
+            cancels += 1
+            task.cancel()
+            # It boots only after the shield has taken five, so the start is
+            # sent again under cancellation, as a slow inverter needs.
+            device.never_starts = cancels < 5
+
+    device.never_starts = True
+    clock.on_sleep = cancel
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert cancels > 3
+    assert device.state == RUN
+    assert device.holding[5005] == START
+
+
+async def test_a_kept_snapshot_is_put_back_by_a_later_run(device, clock) -> None:
+    device.holding[5006] = 0xAA
+    device.holding[5007] = 300
+    device.state = STOPPED
+    later = DocumentedCapabilityTest(device, TABLE, clock=clock)
+    later.load_snapshot(
+        {
+            "raw": {"limit_switch": 0x55, "limit_setting": 1000, "start_stop": START},
+            "touched": ["limit_switch", "limit_setting", "start_stop"],
+            "stopped_at": 12.0,
+        }
+    )
+    outcome = await later.async_restore()
+    assert device.holding[5006] == 0x55
+    assert device.holding[5007] == 1000
+    assert device.state == RUN
+    assert outcome.code == 0

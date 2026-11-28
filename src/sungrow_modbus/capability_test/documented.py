@@ -1,0 +1,880 @@
+"""A capability test for a device whose controls a protocol document describes.
+
+The hybrid's capability test (`engine.py`) is built around the hybrid's map,
+and the wallbox's (`wallbox/capability_test.py`) around one disputed scale. An
+SG, an iHomeManager and a Logger each document a handful of controls -- a
+start/stop word, a limitation switch and its setting, a forced charge -- and
+nothing here has watched any of them. This engine runs **a table**: the
+device's `Control`s, the `Check`s that write them, and a `sample` that reads
+what the device is doing. A device is a table and a few effect observers, and
+there is one restore to get right, not three.
+
+**What keeps it safe, in the order it matters:**
+
+* *Writes need leave* (`Options.leave`), and each check its own consent
+  (`Options.checks`): without both a check records that it was not run.
+* *A snapshot is flushed before the first write* (`on_snapshot`). Without the
+  means to keep one nothing is written, and a flush that fails stops the write
+  it was to precede.
+* *A word is written in the encoding the device read.* A switch documented as
+  0/1 that reads 0xAA/0x55 (the iHomeManager's 8028) is written 0xAA/0x55; a
+  snapshot word in no known encoding is not understood, and its control is not
+  written at all.
+* *The restore* follows `.wiki/wiki/concepts/capability-test-restore.md`.
+  It runs in `finally`, behind a shield that holds **until it is done**, however
+  often the run is cancelled; it writes each snapshot word back by the table's
+  `restore_rank` and then newest first, checks it by a fresh read, tries again,
+  and a word not put back is code 5. A start/stop control that was stopped is
+  started again and waited for, and one not seen running is code 5 too.
+  Nothing in the restore flushes the snapshot, so a flush that fails cannot
+  leave the fields after it unrestored.
+* *A stop write that drops still sends the start.* Whether the stop landed is
+  not known, so the device is treated as stopped until it is seen running.
+* *Unproven readback* (a Logger's command register) is never taken for a
+  match: such a control's restore is written and recorded as unverified, code 3,
+  unless the table can see it in the device's behaviour.
+
+Nothing here talks to Home Assistant, opens a file or prints.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+import logging
+from typing import Any, Literal, NamedTuple, Protocol
+
+from modbus_connection import ModbusError, ModbusExceptionError
+
+from .procedure import (
+    CONFIRMED,
+    DROPPED,
+    INCONCLUSIVE,
+    MATCH,
+    NO_EFFECT,
+    OFF_BY,
+    REFUSED,
+    RESTART_DWELL,
+    RESTART_POLL,
+    RESTART_RESEND_AFTER,
+    RESTART_RUNNING_DEADLINE,
+    RESTART_STOP_DEADLINE,
+    SEVERITY,
+    SKIPPED,
+    Clock,
+    RealClock,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+#: Whatever a read or a write can raise. Only a `ModbusExceptionError` is the
+#: device answering; a timeout or a lost session is no answer
+#: (`.wiki/wiki/concepts/failed-read-is-not-refusal.md`).
+LOST = (ModbusError, TimeoutError, OSError)
+
+#: How many times a restore writes a word before it says the house is changed.
+RESTORE_ATTEMPTS = 5
+RESTORE_PAUSE = 3.0
+
+#: How long an effect is watched after its write, and how often it is read.
+SETTLE_SECONDS = 30.0
+SAMPLE_INTERVAL = 5.0
+
+#: What a run that wrote nothing reports.
+DRY_RUN = "dry run: the plan resolved, and nothing was written"
+
+#: A word restored by writing it, where nothing can read it back.
+UNVERIFIED = "written back; the device does not read it back"
+
+#: One reading of the device: named values, whatever the table decodes.
+Sample = Mapping[str, Any]
+
+
+class Port(Protocol):
+    """What the driver gives a run: reads, writes, and a fresh session."""
+
+    #: Whether `read_fresh` opens a new session. False, and a readback is
+    #: taken on the session that wrote, read twice, the second answer kept.
+    fresh: bool
+
+    async def read(self, space: str, address: int, count: int) -> list[int]:
+        """Read words on the open session. Raises, never guesses."""
+
+    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
+        """Read words on a new session, so a stale answer cannot be given."""
+
+    async def write(self, address: int, words: Sequence[int]) -> None:
+        """Write one or more holding words. Raises `ModbusError` when refused."""
+
+
+@dataclass(frozen=True)
+class Control:
+    """One documented holding register, or a 32-bit pair, that a check may write."""
+
+    name: str
+    #: Protocol address (`addresses.reg` of the document's register number).
+    address: int
+    #: 1 for U16/S16, 2 for a 32-bit value.
+    words: int = 1
+    #: For a 32-bit value: whether the low word comes first (the Logger's and
+    #: the iHomeManager's order).
+    low_word_first: bool = True
+    #: For a switch: each pair is (on, off) in one encoding the device may use.
+    #: Empty for a setting.
+    encodings: tuple[tuple[int, int], ...] = ()
+    #: The documented range of a setting, inclusive; `high` None is the
+    #: largest value the control's words hold.
+    low: int = 0
+    high: int | None = None
+    #: `word`: a fresh read shows what was written. `unproven`: the document
+    #: does not say a command register reads back.
+    readback: Literal["word", "unproven"] = "word"
+    #: Restored in ascending rank, newest first within a rank. The iHomeManager
+    #: puts its EMS mode back before the forced charge's command and power.
+    restore_rank: int = 0
+
+    @property
+    def ceiling(self) -> int:
+        """The largest value a write may give this control."""
+        return self.high if self.high is not None else (1 << (16 * self.words)) - 1
+
+    def value(self, words: Sequence[int]) -> int:
+        """Return the value these words hold."""
+        if self.words == 1:
+            return words[0]
+        low, high = (
+            (words[0], words[1]) if self.low_word_first else (words[1], words[0])
+        )
+        return (high << 16) | low
+
+    def encode(self, value: int) -> list[int]:
+        """Return the words a value is written as."""
+        if self.words == 1:
+            return [value & 0xFFFF]
+        low, high = value & 0xFFFF, (value >> 16) & 0xFFFF
+        return [low, high] if self.low_word_first else [high, low]
+
+    def encoding_of(self, word: int) -> tuple[int, int] | None:
+        """Return the (on, off) pair a switch's word belongs to, or None."""
+        for pair in self.encodings:
+            if word in pair:
+                return pair
+        return None
+
+
+@dataclass(frozen=True)
+class StartStop:
+    """A start/stop word and how to tell the device's state from a sample."""
+
+    control: Control
+    start: int
+    stop: int
+    is_stopped: Callable[[Sample], bool]
+    is_running: Callable[[Sample], bool]
+
+
+class Write(NamedTuple):
+    """One write a check makes: which control, and the value to give it."""
+
+    control: Control
+    #: (the snapshot's values by control name, the sample before) -> value, or
+    #: None when nothing safe can be chosen, which skips the check.
+    choose: Callable[[Mapping[str, int], Sample], int | None]
+
+
+class Verdict(NamedTuple):
+    """What an effect observer found."""
+
+    verdict: str
+    detail: str
+
+
+#: (samples before, samples after, the values written by control name) -> verdict.
+Effect = Callable[[Sequence[Sample], Sequence[Sample], Mapping[str, int]], Verdict]
+
+
+@dataclass(frozen=True)
+class Check:
+    """One thing a run may do: write some controls, and judge what happens.
+
+    A check with `writes` and no `effect` is a readback; with an `effect` the
+    device's behaviour is watched for `settle` seconds and judged, and its
+    controls are put back before the next check starts. A check with
+    `start_stop` stops the device and starts it again.
+    """
+
+    name: str
+    #: Why it cannot run now, from the sample before it, or None to go ahead.
+    #: A check that cannot be judged now is INCONCLUSIVE, never NO_EFFECT.
+    gate: Callable[[Sample], str | None] = lambda _sample: None
+    writes: tuple[Write, ...] = ()
+    effect: Effect | None = None
+    settle: float = SETTLE_SECONDS
+    start_stop: StartStop | None = None
+
+
+@dataclass(frozen=True)
+class Table:
+    """A device's documented controls and the checks run on them."""
+
+    device: str
+    checks: tuple[Check, ...]
+    #: Reads what the device is doing, from the port. Raises on a lost link.
+    sample: Callable[[Port], Awaitable[Sample]]
+
+    def controls(self, names: frozenset[str] | None = None) -> dict[str, Control]:
+        """Return every control the named checks (all by default) may write."""
+        found: dict[str, Control] = {}
+        for check in self.checks:
+            if names is not None and check.name not in names:
+                continue
+            for write in check.writes:
+                found[write.control.name] = write.control
+            if check.start_stop is not None:
+                found[check.start_stop.control.name] = check.start_stop.control
+        return found
+
+
+@dataclass(frozen=True)
+class Options:
+    """What a run has been given leave to do."""
+
+    #: Write at all. False is a dry run: the plan resolves, nothing is sent.
+    leave: bool = False
+    #: The checks the owner consented to, by name. Nothing else runs.
+    checks: frozenset[str] = frozenset()
+
+
+class Step(NamedTuple):
+    """One check: what it found, and why."""
+
+    name: str
+    verdict: str
+    detail: str
+
+
+class RestoreResult(NamedTuple):
+    """One control put back, and whether it is seen back."""
+
+    control: str
+    original: int
+    restored: bool
+    attempts: int
+    detail: str
+
+
+class Outcome(NamedTuple):
+    """Everything one run established, and what it left."""
+
+    code: int
+    steps: tuple[Step, ...]
+    restores: tuple[RestoreResult, ...]
+    conditions: dict[str, Any]
+
+    @property
+    def not_restored(self) -> tuple[RestoreResult, ...]:
+        """Anything the house still carries: code 5. Reported first, always."""
+        return tuple(
+            row
+            for row in self.restores
+            if not row.restored and row.detail != UNVERIFIED
+        )
+
+    @property
+    def unverified(self) -> tuple[RestoreResult, ...]:
+        """What was written back where nothing can read it: code 3."""
+        return tuple(row for row in self.restores if row.detail == UNVERIFIED)
+
+
+class Guard(Exception):
+    """The run cannot go on; carries the code it ends with."""
+
+    def __init__(self, code: int, reason: str) -> None:
+        """Say which code and why."""
+        super().__init__(reason)
+        self.code = code
+        self.reason = reason
+
+
+@dataclass
+class _Run:
+    """What one run has written and found, kept apart from the table."""
+
+    snapshot: dict[str, Any] = field(
+        default_factory=lambda: {"raw": {}, "touched": [], "stopped_at": None}
+    )
+    steps: list[Step] = field(default_factory=list)
+    restores: list[RestoreResult] = field(default_factory=list)
+    conditions: dict[str, Any] = field(default_factory=dict)
+    codes: list[int] = field(default_factory=lambda: [0])
+
+
+class DocumentedCapabilityTest:
+    """One run of a table against one device. Construct it, call `async_run`."""
+
+    def __init__(
+        self,
+        port: Port,
+        table: Table,
+        options: Options | None = None,
+        *,
+        clock: Clock | None = None,
+        on_snapshot: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
+        on_step: Callable[[str], None] | None = None,
+    ) -> None:
+        """Bind a port and a table; nothing is read or written until `async_run`."""
+        self.port = port
+        self.table = table
+        self.options = options or Options()
+        self.clock: Clock = clock or RealClock()
+        self._on_snapshot = on_snapshot
+        self._on_step = on_step
+        self._run = _Run()
+
+    # -- state ---------------------------------------------------------------
+
+    @property
+    def snapshot(self) -> dict[str, Any]:
+        """The words this run found and the controls it touched, as kept."""
+        return self._run.snapshot
+
+    @property
+    def code(self) -> int:
+        """The worst code so far, by `SEVERITY`."""
+        return max(self._run.codes, key=SEVERITY.index)
+
+    def _worst(self, code: int) -> None:
+        self._run.codes.append(code)
+
+    def _step(self, label: str) -> None:
+        if self._on_step is not None:
+            self._on_step(label)
+
+    def _record(
+        self, name: str, verdict: str, detail: str, *, counts: bool = True
+    ) -> None:
+        """Keep a step; one that measured nothing makes the run code 3."""
+        self._run.steps.append(Step(name, verdict, detail))
+        if counts and verdict in (
+            SKIPPED,
+            INCONCLUSIVE,
+            DROPPED,
+            NO_EFFECT,
+            OFF_BY,
+            REFUSED,
+        ):
+            self._worst(3)
+
+    def _controls(self) -> dict[str, Control]:
+        return self.table.controls()
+
+    # -- the run ---------------------------------------------------------------
+
+    async def async_run(self) -> Outcome:
+        """Run the consented checks and put everything back, whatever happens."""
+        try:
+            await self._preflight()
+            if not self.options.leave:
+                self._run.conditions["dry_run"] = DRY_RUN
+            else:
+                for check in self.table.checks:
+                    if check.name not in self.options.checks:
+                        self._record(
+                            check.name, SKIPPED, "not consented to", counts=False
+                        )
+                        continue
+                    await self._check(check)
+        except Guard as guard:
+            self._worst(guard.code)
+            self._run.conditions["guard"] = guard.reason
+        except LOST as err:
+            _LOGGER.warning(
+                "%s capability test: lost the device: %s", self.table.device, err
+            )
+            self._worst(1 if not self._run.snapshot["touched"] else 3)
+            self._run.conditions["guard"] = f"the device stopped answering: {err}"
+        finally:
+            await self._shielded(self._restore())
+        return Outcome(
+            self.code,
+            tuple(self._run.steps),
+            tuple(self._run.restores),
+            self._run.conditions,
+        )
+
+    async def async_restore(self) -> Outcome:
+        """Put back a snapshot a driver kept from a run that died, and report it."""
+        await self._shielded(self._restore())
+        return Outcome(
+            self.code,
+            tuple(self._run.steps),
+            tuple(self._run.restores),
+            self._run.conditions,
+        )
+
+    def load_snapshot(self, snapshot: Mapping[str, Any]) -> None:
+        """Take back a kept snapshot, so `async_restore` can put it back."""
+        raw = {str(name): int(word) for name, word in snapshot.get("raw", {}).items()}
+        self._run.snapshot = {
+            "raw": raw,
+            "touched": [str(name) for name in snapshot.get("touched", [])],
+            "stopped_at": snapshot.get("stopped_at"),
+        }
+
+    async def _shielded(self, coro: Awaitable[None]) -> None:
+        """Finish the restore, however often this run is cancelled meanwhile."""
+        task = asyncio.ensure_future(coro)
+        while True:
+            try:
+                await asyncio.shield(task)
+                return
+            except asyncio.CancelledError:
+                if task.done():
+                    raise
+                _LOGGER.warning(
+                    "%s capability test: cancelled, the restore continues",
+                    self.table.device,
+                )
+
+    # -- preflight -------------------------------------------------------------
+
+    async def _preflight(self) -> None:
+        self._step("snapshot")
+        wanted = self.table.controls(
+            self.options.checks if self.options.leave else None
+        )
+        for name, control in wanted.items():
+            try:
+                words = await self.port.read("holding", control.address, control.words)
+            except LOST as err:
+                # Never write what could not be read: the check that needs it
+                # is skipped, and the run goes on with the rest.
+                self._run.conditions.setdefault("unreadable", {})[name] = (
+                    f"{type(err).__name__}: {err}"
+                )
+                continue
+            self._run.snapshot["raw"][name] = control.value(words)
+        try:
+            sample = await self.table.sample(self.port)
+        except LOST as err:
+            raise Guard(1, f"could not read the device: {err}") from err
+        self._run.conditions["before"] = dict(sample)
+        self._run.conditions["snapshot"] = dict(self._run.snapshot["raw"])
+        if self.options.leave:
+            if self._on_snapshot is None:
+                raise Guard(2, "writes need a snapshot callback to keep the snapshot")
+            await self._flush()
+
+    async def _flush(self) -> None:
+        """Keep the snapshot. Raises: a write it was to precede must not happen."""
+        assert self._on_snapshot is not None
+        try:
+            await self._on_snapshot(self._run.snapshot)
+        except Exception as err:  # the caller's store; any failure stops the write
+            _LOGGER.exception(
+                "%s capability test: snapshot not kept", self.table.device
+            )
+            raise Guard(2, f"the snapshot could not be kept: {err}") from err
+
+    # -- one check -------------------------------------------------------------
+
+    async def _check(self, check: Check) -> None:
+        self._step(check.name)
+        needed = [write.control for write in check.writes]
+        if check.start_stop is not None:
+            needed.append(check.start_stop.control)
+        missing = [c.name for c in needed if c.name not in self._run.snapshot["raw"]]
+        if missing:
+            self._record(check.name, SKIPPED, f"not read before: {', '.join(missing)}")
+            return
+        before = await self.table.sample(self.port)
+        if (reason := check.gate(before)) is not None:
+            self._record(check.name, INCONCLUSIVE, reason)
+            return
+        if check.start_stop is not None:
+            await self._start_stop(check, check.start_stop, before)
+            return
+        values: dict[str, int] = {}
+        for write in check.writes:
+            value = write.choose(self._run.snapshot["raw"], before)
+            if value is None:
+                self._record(
+                    check.name, SKIPPED, f"no safe value for {write.control.name}"
+                )
+                await self._put_back([w.control for w in check.writes])
+                return
+            verdict = await self._write_and_read(write.control, value)
+            values[write.control.name] = value
+            if verdict is not None:
+                self._record(check.name, verdict[0], verdict[1])
+                await self._put_back([w.control for w in check.writes])
+                return
+        if check.effect is None:
+            self._record(
+                check.name,
+                MATCH,
+                ", ".join(
+                    f"{name} read back {value}" for name, value in values.items()
+                ),
+            )
+            await self._put_back([w.control for w in check.writes])
+            return
+        after = await self._watch(check.settle)
+        found = check.effect([before], after, values)
+        self._record(check.name, found.verdict, found.detail)
+        await self._put_back([w.control for w in check.writes])
+
+    async def _watch(self, seconds: float) -> list[Sample]:
+        """Read the device for `seconds`, so the session never goes quiet."""
+        samples: list[Sample] = []
+        end = self.clock.monotonic() + seconds
+        while True:
+            samples.append(await self.table.sample(self.port))
+            if self.clock.monotonic() >= end:
+                return samples
+            await self.clock.sleep(SAMPLE_INTERVAL)
+
+    async def _touch(self, control: Control) -> None:
+        """Record that `control` is about to be written, and keep that first."""
+        touched: list[str] = self._run.snapshot["touched"]
+        if control.name not in touched:
+            touched.append(control.name)
+            await self._flush()
+
+    async def _send(self, control: Control, value: int) -> str | None:
+        """Write one value. Returns REFUSED or DROPPED on failure, None on success."""
+        await self._touch(control)
+        try:
+            await self.port.write(control.address, control.encode(value))
+        except ModbusExceptionError as err:
+            self._run.conditions.setdefault("refusals", {})[control.name] = str(err)
+            return REFUSED
+        except LOST as err:
+            self._run.conditions.setdefault("refusals", {})[control.name] = (
+                f"{type(err).__name__}: {err}"
+            )
+            return DROPPED
+        return None
+
+    async def _held(self, control: Control) -> int | None:
+        """Read what a control holds now: fresh where the port can, else twice."""
+        try:
+            if self.port.fresh:
+                words = await self.port.read_fresh(
+                    "holding", control.address, control.words
+                )
+            else:
+                await self.port.read("holding", control.address, control.words)
+                words = await self.port.read("holding", control.address, control.words)
+        except LOST:
+            return None
+        return control.value(words)
+
+    async def _write_and_read(
+        self, control: Control, value: int
+    ) -> tuple[str, str] | None:
+        """Write and read back. Returns (verdict, detail) unless it matched."""
+        if not control.low <= value <= control.ceiling:
+            return SKIPPED, f"{value} is outside {control.name}'s documented range"
+        if (failed := await self._send(control, value)) is not None:
+            return failed, f"{control.name}: the write of {value} was {failed}"
+        if control.readback == "unproven":
+            return None
+        held = await self._held(control)
+        if held is None:
+            return DROPPED, f"{control.name}: wrote {value}, the readback was lost"
+        if held != value:
+            return OFF_BY, f"{control.name}: wrote {value}, read back {held}"
+        return None
+
+    # -- start and stop --------------------------------------------------------
+
+    async def _start_stop(self, check: Check, spec: StartStop, before: Sample) -> None:
+        """Stop the device, see it stopped, start it, see it running."""
+        held = self._run.snapshot["raw"][spec.control.name]
+        if held != spec.start:
+            self._record(
+                check.name,
+                SKIPPED,
+                f"{spec.control.name} reads {held:#x}, not the start word",
+            )
+            return
+        if not spec.is_running(before):
+            self._record(check.name, INCONCLUSIVE, "the device is not running")
+            return
+        # Kept before the stop goes out: a run that dies after it leaves a
+        # snapshot that says the device may be stopped.
+        self._run.snapshot["stopped_at"] = self.clock.monotonic()
+        await self._flush()
+        stop_failed = await self._send(spec.control, spec.stop)
+        if stop_failed == REFUSED:
+            # Answered, and changed nothing: there is no stop to undo.
+            self._run.snapshot["stopped_at"] = None
+            self._run.snapshot["touched"].remove(spec.control.name)
+            self._record(check.name, REFUSED, "the stop word was refused")
+            return
+        stopped_in = await self._until(spec.is_stopped, RESTART_STOP_DEADLINE)
+        await self.clock.sleep(RESTART_DWELL)
+        running_in = await self._ensure_running(spec)
+        if running_in is None:
+            # Code 5 already: the restore tries the start again.
+            self._record(
+                check.name,
+                INCONCLUSIVE,
+                ("stopped, " if stopped_in is not None else "")
+                + "and not seen running again",
+            )
+            return
+        if stopped_in is None:
+            self._record(
+                check.name,
+                DROPPED if stop_failed == DROPPED else NO_EFFECT,
+                "the device was not seen stopped"
+                + (" (the stop write dropped)" if stop_failed else ""),
+            )
+            return
+        self._record(
+            check.name,
+            CONFIRMED,
+            f"stopped after {stopped_in:.0f} s, "
+            f"running {running_in:.0f} s after the start",
+        )
+
+    async def _until(
+        self, condition: Callable[[Sample], bool], deadline: float
+    ) -> float | None:
+        """Seconds until a sample meets `condition`, or None at the deadline."""
+        start = self.clock.monotonic()
+        while self.clock.monotonic() - start < deadline:
+            try:
+                if condition(await self.table.sample(self.port)):
+                    return self.clock.monotonic() - start
+            except LOST:
+                pass
+            await self.clock.sleep(RESTART_POLL)
+        return None
+
+    async def _ensure_running(self, spec: StartStop) -> float | None:
+        """Send the start and wait for it; send it again while it stays stopped.
+
+        Returns the seconds it took, or None: not running at the deadline, which
+        is code 5, the house left changed.
+        """
+        start = self.clock.monotonic()
+        last_sent: float | None = None
+        while self.clock.monotonic() - start < RESTART_RUNNING_DEADLINE:
+            now = self.clock.monotonic()
+            if last_sent is None or now - last_sent >= RESTART_RESEND_AFTER:
+                try:
+                    await self.port.write(spec.control.address, [spec.start])
+                except LOST as err:
+                    _LOGGER.warning(
+                        "%s capability test: the start write failed: %s",
+                        self.table.device,
+                        err,
+                    )
+                last_sent = now
+            try:
+                sample = await self.table.sample(self.port)
+            except LOST:
+                sample = None
+            if sample is not None and spec.is_running(sample):
+                self._run.snapshot["stopped_at"] = None
+                return self.clock.monotonic() - start
+            await self.clock.sleep(RESTART_POLL)
+        self._worst(5)
+        self._run.conditions["not_running"] = (
+            f"not running {RESTART_RUNNING_DEADLINE:.0f} s after the start"
+        )
+        return None
+
+    # -- the restore ------------------------------------------------------------
+
+    def _order(self, names: Sequence[str]) -> list[str]:
+        controls = self._controls()
+        newest_first = list(reversed(names))
+        return sorted(
+            newest_first,
+            key=lambda name: controls[name].restore_rank if name in controls else 0,
+        )
+
+    async def _put_back(self, controls: Sequence[Control]) -> None:
+        """Restore one check's controls before the next check starts."""
+        touched = [c.name for c in controls if c.name in self._run.snapshot["touched"]]
+        for name in self._order(touched):
+            control = self._controls()[name]
+            self._settle(
+                await self._restore_one(control, self._run.snapshot["raw"][name])
+            )
+
+    def _settle(self, row: RestoreResult) -> None:
+        """Keep a restore's result: back, back unverified (3), or not back (5).
+
+        A control tried again at the end, after failing in its check, is
+        reported once, by its last attempt.
+        """
+        self._run.restores[:] = [
+            kept for kept in self._run.restores if kept.control != row.control
+        ]
+        self._run.restores.append(row)
+        if row.restored or row.detail == UNVERIFIED:
+            self._run.snapshot["touched"].remove(row.control)
+            if not row.restored:
+                self._worst(3)
+        else:
+            self._worst(5)
+
+    async def _restore(self) -> None:
+        """Put back everything still touched, then make sure a stopped device runs.
+
+        Never budgeted, never deadlined, never skipped; no flush in here, so a
+        store that fails cannot cut it short.
+        """
+        controls = self._controls()
+        start_stop = {
+            check.start_stop.control.name: check.start_stop
+            for check in self.table.checks
+            if check.start_stop is not None
+        }
+        for name in self._order(list(self._run.snapshot["touched"])):
+            if name in start_stop:
+                continue
+            control = controls.get(name)
+            if control is None:
+                self._worst(5)
+                self._run.restores.append(
+                    RestoreResult(name, -1, False, 0, "not in this table")
+                )
+                continue
+            self._settle(
+                await self._restore_one(control, self._run.snapshot["raw"][name])
+            )
+        for name, spec in start_stop.items():
+            if name not in self._run.snapshot["touched"]:
+                continue
+            if self._run.snapshot["stopped_at"] is not None:
+                await self._ensure_running(spec)
+            running = self._run.snapshot["stopped_at"] is None
+            self._run.restores.append(
+                RestoreResult(
+                    name,
+                    spec.start,
+                    running,
+                    1,
+                    "running" if running else "not seen running",
+                )
+            )
+            if running:
+                self._run.snapshot["touched"].remove(name)
+            else:
+                self._worst(5)
+
+    async def _restore_one(self, control: Control, original: int) -> RestoreResult:
+        """Write the snapshot's value back and check it, trying again on failure.
+
+        Every attempt writes; a write that fails is still followed by a read,
+        because a register that already holds the original is restored
+        whatever the write said.
+        """
+        detail = ""
+        for attempt in range(1, RESTORE_ATTEMPTS + 1):
+            written = False
+            try:
+                await self.port.write(control.address, control.encode(original))
+                written = True
+            except LOST as err:
+                detail = f"{type(err).__name__}: {err}"
+                _LOGGER.warning(
+                    "%s capability test: restore of %s failed (%s), attempt %s",
+                    self.table.device,
+                    control.name,
+                    detail,
+                    attempt,
+                )
+            if control.readback == "unproven":
+                if written:
+                    return RestoreResult(
+                        control.name, original, False, attempt, UNVERIFIED
+                    )
+            else:
+                held = await self._held(control)
+                if held == original:
+                    return RestoreResult(control.name, original, True, attempt, detail)
+                detail = detail or f"read {held}, wanted {original}"
+            await self.clock.sleep(RESTORE_PAUSE)
+        return RestoreResult(control.name, original, False, RESTORE_ATTEMPTS, detail)
+
+
+# -- what tables share ---------------------------------------------------------
+
+
+def switch(control: Control, on: bool) -> Write:
+    """Return the write that sets a switch on or off, in the device's own encoding."""
+
+    def choose(snapshot: Mapping[str, int], _sample: Sample) -> int | None:
+        pair = control.encoding_of(snapshot[control.name])
+        if pair is None:
+            return None
+        return pair[0] if on else pair[1]
+
+    return Write(control, choose)
+
+
+def followed(
+    reading: str,
+    expected: Callable[[Mapping[str, int]], float],
+    tolerance: float,
+) -> Effect:
+    """Return an effect: `reading` settles within `tolerance` of what was written.
+
+    The last third of the samples after the write is judged, so a ramp is not
+    held against the device. A reading missing from them is INCONCLUSIVE.
+    """
+
+    def judge(
+        before: Sequence[Sample], after: Sequence[Sample], written: Mapping[str, int]
+    ) -> Verdict:
+        tail = after[-max(1, len(after) // 3) :]
+        values = [s.get(reading) for s in tail]
+        if not values or any(not isinstance(v, int | float) for v in values):
+            return Verdict(INCONCLUSIVE, f"{reading} did not read")
+        want = expected(written)
+        worst = max(abs(float(v) - want) for v in values)  # type: ignore[arg-type]
+        start = before[0].get(reading) if before else None
+        detail = f"{reading} went from {start} to {values[-1]}, wanted {want:g}"
+        if worst <= tolerance:
+            return Verdict(CONFIRMED, detail)
+        return Verdict(NO_EFFECT if start is not None else INCONCLUSIVE, detail)
+
+    return judge
+
+
+__all__ = [
+    "CONFIRMED",
+    "DROPPED",
+    "INCONCLUSIVE",
+    "MATCH",
+    "NO_EFFECT",
+    "OFF_BY",
+    "REFUSED",
+    "SKIPPED",
+    "UNVERIFIED",
+    "Check",
+    "Control",
+    "DocumentedCapabilityTest",
+    "Effect",
+    "Guard",
+    "Options",
+    "Outcome",
+    "Port",
+    "RestoreResult",
+    "Sample",
+    "StartStop",
+    "Step",
+    "Table",
+    "Verdict",
+    "Write",
+    "followed",
+    "switch",
+]
