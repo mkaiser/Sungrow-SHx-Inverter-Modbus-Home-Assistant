@@ -6,6 +6,9 @@ Nothing to install from HACS.
 
 ## Status log
 
+- **2026-11-28**: left, moved from `Todo.md`: the maintainer's look, a release of the History fixes, 13017
+  switched on *before* the battery is low, and at gerd's whether it replaces the two hand-made dashboards.
+
 - **2026-11-25**, gerd's house on 0.1.0a55 and device-scoped ids: the Home view of his copy (`Sungrow_neu`) was seen in Chromium, German,
   desktop, after the rename: values everywhere, no error card. The other views were not opened.
 

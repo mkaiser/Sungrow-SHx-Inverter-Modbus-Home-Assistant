@@ -91,6 +91,16 @@ the only path still answering:
 # fine; the file you meant to download is the link above.
 ```
 
+## T067 - The *Add integration* badge, once the merge lands.** The preview
+channel's badge (`marketplace_repository`, owner, repository and *Integration*
+prefilled) is in the README and in step 1 of `doc/installing_a_preview.md`.
+Left is `config_flow_start` (`?domain=sungrow_modbus`), which does nothing
+until the integration is installed, so it belongs beside the install
+instructions on `main` rather than above them. The redirect is
+`marketplace_repository`, not HACS's old `hacs_repository`, and *add
+integration* is `config_flow_start`, not `config_flow` (my.home-assistant.io's
+FAQ lists them). Needs T047's merge.
+
 ## T048 - Submitting to the catalog, when the merge is decided.** The catalog
 is `hacs/default`, run by the HACS team and read by the Marketplace; a PR
 from a personal account adds `owner/repository` to its `integration`

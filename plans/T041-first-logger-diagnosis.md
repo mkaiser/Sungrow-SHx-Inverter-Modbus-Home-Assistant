@@ -14,6 +14,9 @@ It reached diagnoses with 0.1.0a26, which the diagnosis pins. Missing:
    forwarding address (the Logger's Device List page), not at a unit the
    diagnosis guesses; `identify` looks at units 1-5 only. A DTSU666 is a
    device nothing maps.
+   Decided, not built: the network search says which inverters sit behind a
+   Logger. A Logger is offered as a diagnosis-only entry; how it is handled
+   beyond that is open.
 3. **A contributor with one.** Nobody has offered; the #262 participants
    are the leads: horstvogel (2025-12-23, a Logger1000 EU read over
    Modbus TCP at unit 247), RafAustralia, purcell-lab and NBS23.
