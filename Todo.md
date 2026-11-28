@@ -535,13 +535,14 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-11-28T08:24:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-11-28T08:24:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-11-28T10:38:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-11-28T10:38:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-11-28 08:24 UTC**: nicklas-la's SG15RT (#786, at night under snow) is ingested.
-Firetribe asked on 2026-11-26 whether an update stops a diagnosis that is running; answer drafted, not posted.
+Last checked **2026-11-28 10:38 UTC**: nicklas-la's SG15RT (#786, at night under snow) is ingested; the maintainer
+asked there for a continuous run and the house's string and MPPT count, which settle T033 for the SG15RT. Firetribe's
+question about updates during a run is answered.
 Maximo101's
 **AC22E-01** was not ingested: the 0.1.0a44 download carried `"diagnosis": null`. Since 0.1.0a45 a wallbox entry's download
 reads the wallbox on the spot, so **Download diagnostics on a current version is worth asking that house for**.
