@@ -2300,3 +2300,12 @@ SG10RT's BERYL-S firmware; the SG read block answers through the dongle as on th
 power limitation on at 110.0 %, where every other SG read 100.0 %. Every tracker and the meter block read 0, so the
 SG15RT's tracker count of 2 stays unmeasured. The owner answered *direct LAN*; the mDNS record marks the address read
 as the WiNet-S. New page installation-nicklas-la; updated device-sg-rt, does-a-winet-s-advertise-over-mdns.
+
+## [2026-11-28] corrected | T103 and T104 fixed in the code
+
+The shortfalls these two tasks named are gone from capability-test-restore and failed-read-is-not-refusal. The managed
+wallbox test asks a 0x04 or 0x06 again and believes a refusal only when every ask was refused and a read after each
+answered, as `export_scale._ask` does; the field script's scan writes such an answer down as unsettled and goes on past a
+timeout. The CLI's inverter snapshot is fsynced before the first write, a stopped wallbox run that put everything back
+leaves no snapshot, and removing a wallbox entry removes its snapshot store. Found from the source, not on hardware.
+

@@ -19,7 +19,11 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from modbus_connection import ModbusExceptionError
+from modbus_connection import (
+    ModbusTimeoutError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
+)
 import pytest
 
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
@@ -101,12 +105,12 @@ class FakeHouse:
         ):
             raise TimeoutError("the link dropped")
         if self.restore_refused and word == self.original.get(address) and self.writes:
-            raise ModbusExceptionError(4, "server device failure")
+            raise ServerDeviceFailureError(4, "server device failure")
         if address == ev.USER_CURRENT:
             if self.block[ev.MODE] != ev.USER_DEFINED:
-                raise ModbusExceptionError(4, "server device failure")
+                raise ServerDeviceFailureError(4, "server device failure")
             if word < 60 and self.floor_refused:
-                raise ModbusExceptionError(4, "server device failure")
+                raise ServerDeviceFailureError(4, "server device failure")
         self.writes.append((address, word))
         old = self.block.get(address)
         self.block[address] = word
@@ -293,6 +297,78 @@ async def test_an_inverter_that_takes_five_amperes_gets_six_back_at_once() -> No
         60,
     )
     assert house.block == house.original
+
+
+# -- a busy dongle's answer is not a refusal ---------------------------------------
+
+
+class BusyOnce(FakeHouse):
+    """A WiNet-S other clients poll: the first write of each word answers 0x06."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        """Remember which words were already refused once."""
+        super().__init__(**kwargs)
+        self.busy_for: set[tuple[int, int]] = set()
+
+    async def write(self, address: int, word: int) -> None:
+        """Answer busy once per word, then as gerd's inverter."""
+        if (address, word) not in self.busy_for:
+            self.busy_for.add((address, word))
+            raise ServerDeviceBusyError(6, "server device busy")
+        await super().write(address, word)
+
+
+async def test_a_busy_answer_is_asked_again_and_the_car_still_follows() -> None:
+    house = BusyOnce()
+    outcome, _ = await _run(house, floor=False)
+
+    verdicts = _verdicts(outcome)
+    for amps in (6, 8, 10):
+        assert verdicts[f"user current {amps} A"] == mt.CONFIRMED
+    assert outcome.code == 0, outcome
+    assert house.block == house.original
+
+
+class RefusesThenFallsSilent(FakeHouse):
+    """5 A answers 0x04, and the read after it times out: nothing is settled."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        """Start with the link answering."""
+        super().__init__(**kwargs)
+        self.silent = False
+
+    async def write(self, address: int, word: int) -> None:
+        """Fall silent for one read after the floor's refusal."""
+        try:
+            await super().write(address, word)
+        except ServerDeviceFailureError:
+            self.silent = word < 60
+            raise
+
+    async def read(self, address: int, count: int) -> list[int]:
+        """Time out once, straight after the refusal."""
+        if self.silent:
+            self.silent = False
+            raise ModbusTimeoutError("no answer")
+        return await super().read(address, count)
+
+
+async def test_a_refusal_whose_read_fails_does_not_confirm_the_floor() -> None:
+    house = RefusesThenFallsSilent()
+    outcome, _ = await _run(house, current=False)
+
+    assert _verdicts(outcome)["floor"] == mt.INCONCLUSIVE
+    assert outcome.code == 3
+    assert house.block == house.original
+
+
+async def test_the_floor_is_confirmed_only_after_every_ask_was_refused() -> None:
+    house = FakeHouse()
+    outcome, _ = await _run(house, current=False)
+
+    step = next(step for step in outcome.steps if step.name == "floor")
+    assert step.verdict == mt.CONFIRMED
+    assert f"refused {mt.ASKS} times" in step.detail
 
 
 async def test_the_cap_never_goes_above_the_rating() -> None:

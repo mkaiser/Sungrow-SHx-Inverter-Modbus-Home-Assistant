@@ -9,6 +9,8 @@ nothing, so auto repeat does not wait for a run that could not write.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 from typing import Any
 from unittest.mock import patch
 
@@ -158,6 +160,38 @@ async def test_a_run_writes_the_inverter_not_the_wallbox_and_puts_it_back(
     checks = wallbox.runtime_data.diagnosis._wallbox_folded["checks"]
     assert checks["user current"]["verdict"] == mt.CONFIRMED  # 10 A, the car's draw
     assert "output current" not in checks
+
+
+async def test_a_managed_run_the_owner_stops_keeps_no_snapshot_once_all_is_back(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Stopped mid-write, the restore runs to its end: nothing left to repair."""
+    units, wallbox, _inverter = await _both(
+        hass,
+        sungrow_unit,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
+    )
+    runner = wallbox.runtime_data.diagnosis
+    writing = asyncio.Event()
+    real_write = units.inverter.write_register
+
+    async def first_write_hangs(address: int, value: int) -> Any:
+        if not writing.is_set():
+            writing.set()
+            await asyncio.Event().wait()
+        return await real_write(address, value)
+
+    with patch.object(units.inverter, "write_register", first_write_hangs):
+        assert runner.async_start_wallbox()
+        await writing.wait()
+        runner.async_stop()
+        assert runner._task is not None
+        with contextlib.suppress(asyncio.CancelledError):
+            await runner._task
+        await hass.async_block_till_done()
+
+    assert [units.inverter.holding[ev.CHARGING + i] for i in range(11)] == BLOCK
+    assert await wbt.async_leftover(hass, wallbox) is None
 
 
 async def test_without_leave_nothing_is_written(

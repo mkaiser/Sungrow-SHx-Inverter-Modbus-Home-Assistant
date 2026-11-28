@@ -18,6 +18,11 @@ The checks, as measured at gerd's on 2026-11-14:
   6, 8 and 10 A by default, never above `max_amps` or the wallbox's rating;
 * *floor*: 5 A is refused by the inverter (exception 0x04). If it is taken,
   6 A is written straight back;
+
+A refusal is believed only as `export_scale` believes one (`_ask`): 0x04 is
+also what a busy WiNet-S answers (`model.SETTLES_NOTHING`), so such an answer
+is asked again, and counts only when every ask was refused and a read straight
+after each was answered. Anything less is "could not tell".
 * *start/stop*: charging off stops the car within seconds, charging on starts
   it again. A car left stopped too long falls asleep and needs a replug, so
   the pause is short.
@@ -48,6 +53,7 @@ from modbus_connection import ModbusError, ModbusExceptionError
 
 from ..capability_test.procedure import Clock, RealClock
 from ..hybrid_inverter import ev_charger as ev
+from ..model import SETTLES_NOTHING
 from . import capability_test as wct
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
 from .registers import CHARGING_STATUS
@@ -65,6 +71,11 @@ DEFAULT_MAX_AMPS = 10.0
 
 #: Below the floor, for the refusal check. 5.0 A was refused at gerd's.
 BELOW_FLOOR_A = 5.0
+
+#: How many times a busy-looking refusal is asked before it is believed, and
+#: the pause between asks: as `hybrid_inverter.export_scale.ASKS`.
+ASKS = 3
+ASK_PAUSE = 1.5
 
 #: A car within this of the offer follows it. It drew about 0.5 A under.
 TOLERANCE_A = 1.5
@@ -184,6 +195,15 @@ class Guard(Exception):
         self.reason = reason
 
 
+class Answer(NamedTuple):
+    """What the inverter made of one write, asked as often as it took."""
+
+    accepted: bool
+    refused: bool
+    """Believed refused. Neither accepted nor refused: could not tell."""
+    detail: str
+
+
 class Block(NamedTuple):
     """The inverter's block at one moment."""
 
@@ -233,6 +253,9 @@ class ManagedWallboxTest:
         self.snapshot: dict[str, Any] = {}
         self.written: list[tuple[int, int]] = []
         self.restored = True
+        self.put_back = False
+        """The restore ran to its end and found the house as it was. Read by a
+        caller whose run was cancelled, which gets no `Outcome`."""
         self._charging_at_start = False
 
     # -- reading -------------------------------------------------------------
@@ -286,6 +309,41 @@ class ManagedWallboxTest:
                 await self._on_snapshot(self.snapshot)
         await self.inverter.write(address, word)
         self.written.append((address, word))
+
+    async def _ask(self, address: int, word: int) -> Answer:
+        """Write one word until it is accepted or the refusal can be believed.
+
+        A refusal outside `SETTLES_NOTHING` is believed at once. One inside it
+        is asked `ASKS` times, with a read of the block after each: a busy
+        dongle refuses that read too, and then nothing is settled. A lost link
+        raises, as `_write` does.
+        """
+        refusals: list[str] = []
+        for attempt in range(ASKS):
+            if attempt:
+                await self.clock.sleep(ASK_PAUSE)
+            try:
+                await self._write(address, word)
+            except SETTLES_NOTHING as err:
+                code = getattr(err, "exception_code", None) or 0
+                refusals.append(f"0x{code:02X}")
+            except ModbusExceptionError as err:
+                return Answer(False, True, f"{type(err).__name__}: {err}")
+            else:
+                after = f" after {len(refusals)} refusal(s)" if refusals else ""
+                return Answer(True, False, f"accepted{after}")
+            try:
+                await self._block()
+            except (ModbusError, *_LOST) as err:
+                return Answer(
+                    False,
+                    False,
+                    f"refused with {refusals[-1]}, and the read after it failed "
+                    f"({type(err).__name__}), so the refusal may be a busy link's",
+                )
+        return Answer(
+            False, True, f"refused {ASKS} times, exception {', '.join(refusals)}"
+        )
 
     # -- the run -------------------------------------------------------------
 
@@ -385,12 +443,11 @@ class ManagedWallboxTest:
         if self.snapshot["raw"][ev.MODE] == ev.USER_DEFINED:
             return True
         self._step("switch to user-defined mode")
-        try:
-            await self._write(ev.MODE, ev.USER_DEFINED)
-        except ModbusExceptionError as err:
-            self._record("user-defined mode", REFUSED, f"{type(err).__name__}: {err}")
-            return False
-        return True
+        answer = await self._ask(ev.MODE, ev.USER_DEFINED)
+        if not answer.accepted:
+            verdict = REFUSED if answer.refused else INCONCLUSIVE
+            self._record("user-defined mode", verdict, answer.detail)
+        return answer.accepted
 
     async def _current(self) -> None:
         cap = self.conditions["cap_a"]
@@ -404,10 +461,10 @@ class ManagedWallboxTest:
         self.conditions["user_current"] = rows
         for amps in plan:
             self._step(f"user current {amps:.0f} A")
-            try:
-                await self._write(ev.USER_CURRENT, ev.user_current_word(amps, cap))
-            except ModbusExceptionError as err:
-                self._record(f"user current {amps:.0f} A", REFUSED, str(err))
+            answer = await self._ask(ev.USER_CURRENT, ev.user_current_word(amps, cap))
+            if not answer.accepted:
+                verdict = REFUSED if answer.refused else INCONCLUSIVE
+                self._record(f"user current {amps:.0f} A", verdict, answer.detail)
                 return
             seconds, sample = await self._until(_follows(amps), FOLLOW_TIMEOUT)
             rows.append(
@@ -434,10 +491,14 @@ class ManagedWallboxTest:
         if not await self._user_defined():
             return
         self._step("offer under the floor")
-        try:
-            await self._write(ev.USER_CURRENT, round(BELOW_FLOOR_A / ev.AMPS_PER_COUNT))
-        except ModbusExceptionError as err:
-            self.steps.append(Step("floor", CONFIRMED, f"5 A refused: {err}"))
+        answer = await self._ask(
+            ev.USER_CURRENT, round(BELOW_FLOOR_A / ev.AMPS_PER_COUNT)
+        )
+        if answer.refused:
+            self.steps.append(Step("floor", CONFIRMED, f"5 A {answer.detail}"))
+            return
+        if not answer.accepted:
+            self._record("floor", INCONCLUSIVE, f"5 A {answer.detail}")
             return
         # Taken: the inverter's floor is not where it was measured. Put 6 A
         # back at once, before the car is offered what it may not take.
@@ -486,6 +547,7 @@ class ManagedWallboxTest:
                 if await self._restore_once(raw):
                     self.restored = await self._charge_is_back()
                     if self.restored:
+                        self.put_back = True
                         return
             except (ModbusError, *_LOST):
                 _LOGGER.exception("managed wallbox test: restore, round %s", round_ + 1)

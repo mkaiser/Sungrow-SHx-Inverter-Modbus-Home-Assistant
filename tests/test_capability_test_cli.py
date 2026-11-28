@@ -356,6 +356,23 @@ async def test_a_clean_run_removes_its_snapshot(cli, wired, tmp_path) -> None:
     assert list(tmp_path.glob("*-capability_test.json"))
 
 
+async def test_the_snapshot_reaches_the_disk_before_the_first_write(
+    cli, wired, tmp_path, monkeypatch
+) -> None:
+    """Through `_save`, which fsyncs: a cached file is lost with the power."""
+    synced: list[str] = []
+    real_fsync = cli.os.fsync
+
+    def fsync(fd: int) -> None:
+        synced.append(Path(f"/proc/self/fd/{fd}").resolve().name)
+        real_fsync(fd)
+
+    monkeypatch.setattr(cli.os, "fsync", fsync)
+    await cli._run(_args())
+
+    assert any(name.endswith("-snapshot.json") for name in synced), synced
+
+
 async def test_a_run_that_left_something_keeps_its_snapshot(
     cli, wired, tmp_path, monkeypatch, capsys
 ) -> None:

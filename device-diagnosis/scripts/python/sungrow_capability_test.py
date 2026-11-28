@@ -616,7 +616,14 @@ async def _run(args: argparse.Namespace) -> int:
             return CANCELLED
 
         async def keep(snapshot: Snapshot) -> None:
-            snapshot_path.write_text(json.dumps(snapshot.to_dict(), indent=2))
+            # On the disk, not in a cache, before the write it was taken to
+            # undo: a power cut between the two leaves `--restore` nothing.
+            _save(
+                directory,
+                stamp,
+                "snapshot.json",
+                json.dumps(snapshot.to_dict(), indent=2),
+            )
 
         options = Options(
             allow_dark=args.allow_dark,

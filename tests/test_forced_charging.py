@@ -12,7 +12,9 @@ from datetime import time
 from typing import Any
 from unittest.mock import patch
 
+from modbus_connection import ServerDeviceFailureError
 from modbus_connection.mock import MockModbusUnit
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
@@ -24,6 +26,7 @@ from custom_components.sungrow_modbus.const import (
 )
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.hybrid_inverter.capabilities import ABSENT_IN, Capability, Family
 
@@ -117,6 +120,56 @@ async def test_setting_a_time_writes_its_hour_and_its_minute(
     assert sungrow_unit.holding[END_1_HOUR] == 5
     assert sungrow_unit.holding[START_2_HOUR] == 0
     assert hass.states.get(start).state == "23:45:00"
+
+
+async def test_a_refused_minute_leaves_the_hour_the_owners_in_a_leftover(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """The hour went through, so a capability test's leftover must not put it back.
+
+    The minute did not, so it stays in the leftover for the repair.
+    """
+    from custom_components.sungrow_modbus.capability_test import _store, async_leftover
+
+    sungrow_unit.holding.update(SCHEDULE)
+    entry = await _setup(hass, sungrow_unit)
+    hour, minute = "forced_charging_start_1_hour", "forced_charging_start_1_minute"
+    await _store(hass, entry).async_save(
+        {
+            "taken_at": 1.0,
+            "values": {hour: 2.0, minute: 0.0},
+            "raw": {hour: 2, minute: 0},
+            "bounds": {},
+            "unreadable": {},
+            "battery_ceiling": 5000,
+            "stopped_at": None,
+            "touched": [hour, minute],
+        }
+    )
+    start = _entity(hass, "time", "forced_charging_start_1")
+    assert start is not None
+    real_write = sungrow_unit.write_register
+
+    async def minute_refused(address: int, value: int) -> Any:
+        if address == START_1_MINUTE:
+            raise ServerDeviceFailureError(4, "server device failure")
+        return await real_write(address, value)
+
+    with (
+        patch.object(sungrow_unit, "write_register", minute_refused),
+        pytest.raises(HomeAssistantError),
+    ):
+        await hass.services.async_call(
+            "time",
+            "set_value",
+            {"entity_id": start, "time": time(23, 45)},
+            blocking=True,
+        )
+
+    assert sungrow_unit.holding[START_1_HOUR] == 23
+    snapshot = await async_leftover(hass, entry)
+    assert snapshot is not None
+    assert set(snapshot.values) == {minute}
 
 
 async def test_turning_the_schedule_on_writes_the_enable_code(

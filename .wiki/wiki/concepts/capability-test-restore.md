@@ -98,7 +98,3 @@ Found by the code review of 2026-11-28, from the source, not on hardware; each i
   (T101).
 - **13074's probe lifts feed-in limitation outside its own restore**, and its `_put_back` stops at the
   first failed read (`hybrid_inverter/export_scale.py`, T102).
-- **The CLI's inverter snapshot is not flushed to disk**: `sungrow_capability_test.py` writes it with
-  `Path.write_text`, without the `fsync` the wallbox scripts' `_save` does (T103).
-- **A wallbox snapshot can outlive a full restore**: a run the owner stops, and a removed wallbox entry,
-  leave it in `.storage/` (T103).

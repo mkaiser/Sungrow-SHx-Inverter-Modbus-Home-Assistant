@@ -32,6 +32,7 @@ from here at all: nothing an entry has can say no inverter manages it.
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
@@ -379,6 +380,17 @@ def _snapshot_data(snapshot: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _all_put_back(test: wct.WallboxCapabilityTest) -> bool:
+    """Say whether every register a cancelled run wrote was restored and read back.
+
+    A cancelled run returns no `Outcome`; its restore rows say what came back.
+    A restore cut short has no row for what it did not reach.
+    """
+    touched = set(test.snapshot["touched"])
+    back = {row.address for row in test.restores if row.restored}
+    return touched <= back
+
+
 async def async_keep_leftover(
     hass: HomeAssistant, entry: SungrowConfigEntry, leftover: dict[str, Any]
 ) -> None:
@@ -594,7 +606,14 @@ class WallboxTestRunner:
                 "wallbox's settings and puts each one back.",
                 self.entry.title,
             )
-            outcome = await self._test.async_run()
+            try:
+                outcome = await self._test.async_run()
+            except asyncio.CancelledError:
+                # The owner stopped it: the library finished its restore first.
+                if _all_put_back(self._test):
+                    await store.async_remove()
+                    async_clear_wallbox(self.hass, self.entry)
+                raise
         if outcome.not_restored:
             _LOGGER.error(
                 "%s: the wallbox capability test could not put %s back; the "
@@ -661,7 +680,14 @@ class WallboxTestRunner:
                 self.entry.title,
                 inverter_entry.title,
             )
-            outcome = await test.async_run()
+            try:
+                outcome = await test.async_run()
+            except asyncio.CancelledError:
+                # As for the wallbox's own test: nothing written, or all back.
+                if not test.written or test.put_back:
+                    await store.async_remove()
+                    async_clear_wallbox(self.hass, self.entry)
+                raise
         if outcome.restored:
             await store.async_remove()
             async_clear_wallbox(self.hass, self.entry)

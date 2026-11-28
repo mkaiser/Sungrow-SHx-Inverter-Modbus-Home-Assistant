@@ -51,6 +51,7 @@ import wallbox_direct
 
 from sungrow_modbus.addresses import reg
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
+from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.wallbox import capability_test as wct
 
 #: The inverter's block with the two words below it (33538, 33539), to grid surplus.
@@ -73,6 +74,10 @@ SESSION_ENERGY = reg(21310)
 VOLTAGE_A = reg(21302)
 
 LOST = (ModbusError, TimeoutError, OSError)
+#: How often `scan` asks a read a busy WiNet-S answered (0x04 or 0x06,
+#: `model.SETTLES_NOTHING`) before it writes down "unsettled", and the pause.
+ASKS = 3
+ASK_PAUSE = 1.5
 WORDS = {"on": ev.ON, "off": ev.OFF}
 
 
@@ -274,22 +279,47 @@ async def cmd_phase(house: House, args: argparse.Namespace) -> int:
     return 0
 
 
+async def _ask_read(house: House, address: int, count: int) -> list[int] | str:
+    """Read holding words, or say why not: refused, unsettled or no answer.
+
+    An answer in `SETTLES_NOTHING` is asked again, and written down as
+    "unsettled", never as "refused": a busy WiNet-S answers it to a register
+    it holds. A lost answer is written down too; the scan goes on.
+    """
+    unsettled = ""
+    for attempt in range(ASKS):
+        if attempt:
+            await asyncio.sleep(ASK_PAUSE)
+        try:
+            return list(await house.inverter.read_holding_registers(address, count))
+        except SETTLES_NOTHING as err:
+            code = getattr(err, "exception_code", None) or 0
+            unsettled = f"unsettled: 0x{code:02X} x{ASKS}"
+        except ModbusExceptionError as err:
+            return f"refused: {err}"[:40]
+        except LOST as err:
+            return f"no answer: {type(err).__name__}"
+    return unsettled
+
+
 async def cmd_scan(house: House, args: argparse.Namespace) -> int:
     """Read holding 33501-33600 (registers) and the wallbox's phases, to JSON."""
     words: dict[int, Any] = {}
     for start in range(SCAN_FROM, SCAN_TO, 10):
-        try:
-            ten = await house.inverter.read_holding_registers(start, 10)
+        ten = await _ask_read(house, start, 10)
+        if isinstance(ten, list):
             for i, word in enumerate(ten):
                 words[start + i + 1] = word
-        except ModbusExceptionError:
+        elif ten.startswith("no answer"):
+            # One word at a time would wait out ten timeouts; a fresh session
+            # is what a lost answer needs.
             for address in range(start, start + 10):
-                try:
-                    words[address + 1] = (
-                        await house.inverter.read_holding_registers(address, 1)
-                    )[0]
-                except ModbusExceptionError as err:
-                    words[address + 1] = f"refused: {err}"[:40]
+                words[address + 1] = ten
+            await house.reopen_inverter()
+        else:
+            for address in range(start, start + 10):
+                one = await _ask_read(house, address, 1)
+                words[address + 1] = one[0] if isinstance(one, list) else one
         await asyncio.sleep(0.3)
     data = {
         "label": args.label,

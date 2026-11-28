@@ -505,7 +505,7 @@ async def test_removing_the_entry_takes_the_snapshot_with_it(
 async def test_removing_the_entry_takes_the_kept_runs_and_checks_with_it(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
-    """The ledgers and the readings' checks are files keyed by entry id too."""
+    """The ledgers, the readings' checks and the wallbox's snapshot are files too."""
     from custom_components.sungrow_modbus import (
         capability_test,
         wallbox_capability_test,
@@ -517,6 +517,7 @@ async def test_removing_the_entry_takes_the_kept_runs_and_checks_with_it(
         capability_test.plausibility_store,
         wallbox_capability_test._ledger_store,
         wallbox_capability_test.plausibility_store,
+        wallbox_capability_test.snapshot_store,
     )
     for store in stores:
         await store(hass, entry).async_save({"runs": []})

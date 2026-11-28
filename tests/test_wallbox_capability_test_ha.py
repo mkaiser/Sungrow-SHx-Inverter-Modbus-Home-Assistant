@@ -253,6 +253,8 @@ async def test_a_wallbox_run_the_owner_stops_ends_stopped_with_everything_back(
     assert runner.state.stopped
     assert runner.state.error is None
     assert {k: box.holding[k] for k in original} == original
+    # Everything is back, so nothing is left for a repair to write again.
+    assert await wbt.async_leftover(hass, entry) is None
 
 
 @pytest.mark.usefixtures("standalone")

@@ -132,17 +132,6 @@ outside the `try` that restores 13087, and `_put_back` stops at its first failed
 ends the run as code 1.
 *Needs*: the maintainer's review, as T101.
 
-**T103. Snapshots left behind or not on disk**: a wallbox run the owner stops keeps its snapshot although
-everything was restored (`wallbox_capability_test.py`); removing a wallbox entry leaves its snapshot in
-`.storage/` (`__init__.py`); the inverter script's snapshot is not `fsync`ed before the first write
-(`sungrow_capability_test.py`, where the wallbox scripts' `_save` is); a two-word owner write whose second word
-fails never records the first, so a leftover snapshot's repair writes it back (`entity.py`).
-
-**T104. A busy dongle's answer read as a refusal**: any `ModbusExceptionError` confirms "5 A refused" or
-stops the user-current check in `wallbox/managed_test.py`, and `scripts/dev/managed_wallbox_field.py scan`
-files a WiNet-S's 0x04/0x06 as refused and stops at its first timeout; both should ask a
-`SETTLES_NOTHING` answer again, as `export_scale._ask` does.
-
 **T105. Addresses kept out of what is published**: a guard test that every IPv4 literal in a tracked file is a
 listed stand-in (the allow-list wants the maintainer's review before it gates, as the wiki and `doc/` carry
 addresses too); the diagnosis summary, which says it is safe to paste, prints the real host in its run-later

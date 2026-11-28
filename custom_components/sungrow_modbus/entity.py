@@ -392,10 +392,21 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         refuse_while_test_writes(self._runtime_data, self.entity_id)
         name = self.entity_description.component
         component = self.coordinator.device.component(name)
+        done: list[tuple[str, float]] = []
         try:
             for field, value in writes:
                 await component.write(field, value)
+                done.append((field, value))
         except ModbusError as err:
+            # What went through is the owner's, even if the rest did not: a
+            # leftover snapshot must not write it back.
+            if done:
+                await async_owner_wrote(
+                    self.hass,
+                    self.coordinator.config_entry,
+                    name,
+                    written(component, done),
+                )
             raise write_failed(self.entity_id, err) from err
         await async_owner_wrote(
             self.hass, self.coordinator.config_entry, name, written(component, writes)

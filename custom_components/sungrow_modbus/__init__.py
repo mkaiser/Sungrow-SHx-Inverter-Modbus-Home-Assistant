@@ -1359,6 +1359,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     from .wallbox_capability_test import (
         async_ledger_clear as async_wallbox_ledger_clear,
         plausibility_store as wallbox_plausibility_store,
+        snapshot_store as wallbox_snapshot_store,
     )
 
     await async_forget(hass, entry)
@@ -1366,6 +1367,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     await plausibility_store(hass, entry).async_remove()
     await async_wallbox_ledger_clear(hass, entry)
     await wallbox_plausibility_store(hass, entry).async_remove()
+    await wallbox_snapshot_store(hass, entry).async_remove()
     if entry.data.get(CONF_KIND) == KIND_WALLBOX and entry.unique_id:
         # The inverter entry that left this wallbox to it reads it again.
         for other in hass.config_entries.async_entries(DOMAIN):
