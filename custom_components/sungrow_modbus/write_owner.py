@@ -16,6 +16,10 @@ run steps aside for the owner the other way round:
   The controls stay available: Home Assistant drops a call to an unavailable
   entity without a word, and an automation would believe it had written.
   *Diagnosis: controls held by test* shows the hold on a dashboard.
+- **Repairs says not to restart while a run holds them** (`RESTART_NOTICE`).
+  Home Assistant lets nothing postpone a restart, and a restart mid-run leaves
+  the test's values for the leftover snapshot's repair. The notice is a warning
+  without a fix, not kept over a restart, and gone when the hold ends.
 - **Auto repeat waits after the owner wrote** (`owner_quiet_until`): a run
   would read the house still answering the owner's change. `OWNER_QUIET` for
   the inverter, `OWNER_QUIET_EV` for a wallbox an inverter manages, whose
@@ -41,7 +45,9 @@ from typing import TYPE_CHECKING, Any
 
 from modbus_connection.model import PackedBitsField, RegisterField
 
+from homeassistant.core import async_get_hass_or_none
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
@@ -69,6 +75,10 @@ OWNER_QUIET = timedelta(minutes=10)
 #: charge for about two minutes, and a check that has passed is not run again.
 OWNER_QUIET_EV = timedelta(minutes=10)
 
+#: Translation key of the Repairs notice shown while a run holds an entry's
+#: controls; the issue id adds the entry id.
+RESTART_NOTICE = "capability_test_writing"
+
 #: The component the managed wallbox's controls write.
 EV_CHARGER = "ev_charger"
 
@@ -94,6 +104,39 @@ def holder(runtime: SungrowRuntimeData) -> WriteOwner | None:
     return runtime.write_owners[0] if runtime.write_owners else None
 
 
+def restart_notice_id(entry: SungrowConfigEntry) -> str:
+    """Return the issue id of this entry's do-not-restart notice."""
+    return f"{RESTART_NOTICE}_{entry.entry_id}"
+
+
+def _async_restart_notice(entry: SungrowConfigEntry) -> None:
+    """Show the notice while a run holds this entry's controls, drop it after.
+
+    Not persistent: after a restart the leftover snapshot's own repair speaks.
+    """
+    hass = async_get_hass_or_none()
+    if hass is None:
+        return
+    owner = holder(entry.runtime_data)
+    if owner is None:
+        ir.async_delete_issue(hass, DOMAIN, restart_notice_id(entry))
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        restart_notice_id(entry),
+        is_fixable=False,
+        is_persistent=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=RESTART_NOTICE,
+        translation_placeholders={
+            "name": entry.title,
+            "by": owner.by,
+            "since": f"{dt_util.as_local(owner.since):%H:%M}",
+        },
+    )
+
+
 def _notify(entry: SungrowConfigEntry) -> None:
     """Tell the entry's diagnosis entities the hold changed."""
     runner = getattr(entry.runtime_data, "diagnosis", None)
@@ -115,12 +158,14 @@ async def async_test_owns_writes(
     held = list(entries)
     for entry in held:
         entry.runtime_data.write_owners.append(owner)
+        _async_restart_notice(entry)
         _notify(entry)
     try:
         yield
     finally:
         for entry in held:
             entry.runtime_data.write_owners.remove(owner)
+            _async_restart_notice(entry)
             _notify(entry)
 
 

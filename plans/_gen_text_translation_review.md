@@ -1,6 +1,6 @@
 # The texts, for review
 
-**397 texts**: everything in `strings.json` that is not an entity name, by its
+**399 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1506,7 +1506,7 @@ and bold are kept.
 > **DE** Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.
 
 
-## Repairs (14)
+## Repairs (16)
 
 ### `issues.preview_release.title`
 
@@ -1663,6 +1663,22 @@ and bold are kept.
 > **DE** Es konnte nicht abgeschlossen werden: {error}
 >
 > **Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst.
+
+### `issues.capability_test_writing.title`
+
+> **EN** A capability test is changing settings on {name}
+
+> **DE** Ein Funktionstest ändert Einstellungen an {name}
+
+### `issues.capability_test_writing.description`
+
+> **EN** The capability test of {by}, running since {since}, has written test values to this device and will put your settings back when it ends. **Do not restart Home Assistant, update an integration or reload this entry until this notice is gone.** Home Assistant cannot postpone a restart, and one now leaves the test's values in place until you confirm the repair that appears afterwards.
+>
+> To end the test early, press *Diagnosis: stop*: it puts every setting back first. This notice goes away by itself when the test has finished.
+
+> **DE** Der Funktionstest von {by}, seit {since} im Gange, hat Testwerte auf dieses Gerät geschrieben und setzt deine Einstellungen zurück, wenn er endet. **Starte Home Assistant nicht neu, aktualisiere keine Integration und lade diesen Eintrag nicht neu, bis dieser Hinweis verschwunden ist.** Home Assistant kann einen Neustart nicht aufschieben, und einer jetzt lässt die Werte des Tests stehen, bis du die danach erscheinende Reparatur bestätigst.
+>
+> Um den Test vorzeitig zu beenden, drücke *Diagnose: stoppen*: Er setzt zuerst jede Einstellung zurück. Dieser Hinweis verschwindet von selbst, wenn der Test beendet ist.
 
 
 ## Options flow (112)

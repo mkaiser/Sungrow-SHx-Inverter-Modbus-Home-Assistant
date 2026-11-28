@@ -1953,6 +1953,10 @@
           "restore_failed": "Es konnte nicht abgeschlossen werden: {error}\n\n**Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst."
         }
       }
+    },
+    "capability_test_writing": {
+      "title": "Ein Funktionstest ändert Einstellungen an {name}",
+      "description": "Der Funktionstest von {by}, seit {since} im Gange, hat Testwerte auf dieses Gerät geschrieben und setzt deine Einstellungen zurück, wenn er endet. **Starte Home Assistant nicht neu, aktualisiere keine Integration und lade diesen Eintrag nicht neu, bis dieser Hinweis verschwunden ist.** Home Assistant kann einen Neustart nicht aufschieben, und einer jetzt lässt die Werte des Tests stehen, bis du die danach erscheinende Reparatur bestätigst.\n\nUm den Test vorzeitig zu beenden, drücke *Diagnose: stoppen*: Er setzt zuerst jede Einstellung zurück. Dieser Hinweis verschwindet von selbst, wenn der Test beendet ist."
     }
   },
   "options": {

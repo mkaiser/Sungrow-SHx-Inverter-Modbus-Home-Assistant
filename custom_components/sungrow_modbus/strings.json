@@ -1953,6 +1953,10 @@
           "restore_failed": "Could not finish: {error}\n\n**Check whether your inverter is running.** This repair stays open so you can try again."
         }
       }
+    },
+    "capability_test_writing": {
+      "title": "A capability test is changing settings on {name}",
+      "description": "The capability test of {by}, running since {since}, has written test values to this device and will put your settings back when it ends. **Do not restart Home Assistant, update an integration or reload this entry until this notice is gone.** Home Assistant cannot postpone a restart, and one now leaves the test's values in place until you confirm the repair that appears afterwards.\n\nTo end the test early, press *Diagnosis: stop*: it puts every setting back first. This notice goes away by itself when the test has finished."
     }
   },
   "options": {

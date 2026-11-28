@@ -6,7 +6,7 @@ plan under [`plans/`](plans/), and how items are numbered:
 (`/todo-housekeeping`). It has more than one writer: read it from disk and
 change only your part (`AGENTS.md`).
 
-**Next free item number: T115.** Numbers are minted in order, never reused and
+**Next free item number: T116.** Numbers are minted in order, never reused and
 never renumbered; a removed item retires its number.
 
 Sections: **Incoming items by maintainer** (a holding area, taken in when
@@ -117,6 +117,14 @@ cancellation, where `wallbox/managed_test._shielded` loops until done; a stop wr
 sends no start and ends without exit 5 (`capability_test/restore.py`, beside T079); a snapshot flush that raises
 inside the restore (`base._touch`) leaves the fields after it unrestored.
 *Needs*: the maintainer's review of each change, since it touches the restore and exit 5's meaning.
+
+**T115. Restore safety: write back what fits in a shutdown** (hard constraint). Home Assistant cannot
+postpone a restart, and a run interrupted by one leaves every changed setting to the leftover snapshot's
+repair; only a stopped inverter is started, by the 20 s shutdown job (`_arm_shutdown_guard`,
+`capability_test.py`). Proposed: on `EVENT_HOMEASSISTANT_STOP` ask the run to restore within the 100 s
+stop stage, keep the snapshot until each field is read back, and leave the rest to the repair as now.
+Repairs already warns against a restart while a run holds the controls (`write_owner.RESTART_NOTICE`).
+*Needs*: the maintainer's call, since it is a restore under a deadline, beside T101.
 
 **T102. Restore safety: 13074's probe** (hard constraint). The write that lifts feed-in limitation sits
 outside the `try` that restores 13087, and `_put_back` stops at its first failed read

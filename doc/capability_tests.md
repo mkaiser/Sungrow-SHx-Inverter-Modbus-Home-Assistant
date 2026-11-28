@@ -133,6 +133,11 @@ A run and the owner's controls never write at the same time
   automation would believe it had written. Instead it gets the error, and can catch it with
   `continue_on_error`. *Diagnosis: controls held by test* is on for the duration, naming the run
   in `held_by`; a dashboard can hide the controls behind it.
+- **Repairs warns against a restart.** Home Assistant lets nothing postpone a restart, so for
+  the duration of the hold Repairs shows *A capability test is changing settings on ...*, a warning
+  without a fix: a restart, an update or a reload now leaves the test's values until the owner
+  confirms the repair that the leftover snapshot raises afterwards. It is not kept over a restart
+  and goes when the hold ends; *Diagnosis: stop* ends the run with a full restore first.
 - **Auto repeat waits after the owner wrote**: 10 minutes after a change to any control, before
   an inverter run, and an hour after a change to the wallbox's charging, before a wallbox run.
   *Diagnosis: current step* says until when. A run started by hand does not wait.

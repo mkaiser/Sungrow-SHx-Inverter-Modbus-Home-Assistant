@@ -22,9 +22,11 @@ from custom_components.sungrow_modbus.write_owner import (
     EV_CHARGER,
     OWNER_QUIET,
     OWNER_QUIET_EV,
+    RESTART_NOTICE,
     async_test_owns_writes,
     holder,
     owner_quiet_until,
+    restart_notice_id,
 )
 from homeassistant.components.number import (
     ATTR_VALUE,
@@ -234,6 +236,33 @@ async def test_the_binary_sensor_shows_the_hold(
 
     await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == "off"
+
+
+async def test_repairs_says_not_to_restart_while_held(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Nothing can postpone a restart, so the owner is told while it matters.
+
+    The notice names the run, is not kept over a restart (the leftover
+    snapshot's repair speaks then), and is gone once the outer hold ends.
+    """
+    issues = ir.async_get(hass)
+    notice = restart_notice_id(entry)
+    assert issues.async_get_issue(DOMAIN, notice) is None
+
+    async with async_test_owns_writes([entry], "first"):
+        issue = issues.async_get_issue(DOMAIN, notice)
+        assert issue is not None
+        assert issue.translation_key == RESTART_NOTICE
+        assert issue.translation_placeholders["by"] == "first"
+        assert issue.translation_placeholders["name"] == entry.title
+        assert not issue.is_fixable
+        assert not issue.is_persistent
+        async with async_test_owns_writes([entry], "second"):
+            pass
+        assert issues.async_get_issue(DOMAIN, notice) is not None
+
+    assert issues.async_get_issue(DOMAIN, notice) is None
 
 
 # --- a run holds them ---------------------------------------------------------
