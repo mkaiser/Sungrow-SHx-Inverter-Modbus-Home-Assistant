@@ -20,7 +20,7 @@ details are under [Why each one](#why-each-one).
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066 and P067 only |
-| 9 | **Any SG string inverter other than an SG5.0RS or SG10RT** | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks |
+| 9 | **Any SG string inverter other than an SG5.0RS or SG10RT**, or an SG15RT in daylight | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. The one SG15RT so far was read at night, every tracker at 0 |
 | 10 | **Any inverter on a three-wire grid (3P3L, no neutral)**: the diagnosis shows the output type it reads from register 5002 | On 3P3L, registers 5019-5021 carry line voltages, and the integration creates no phase voltages or phase powers there. One reading shows what to create instead |
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022 and P023 only, so the switch is created there only: an SH-T above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
 | 12 | **A Sungrow wallbox switched off (disabled) in the app**, once with a car plugged in and once without | What the control pilot (register 21312) reads then, which is what *Car connected* is made from: it has been read unplugged, connected and charging, but never while the wallbox is disabled |
@@ -54,13 +54,13 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-37 inverters, each counted once by its stand-in serial however many times it was read: 34 hybrids and 3 SG string inverters. Beside them 3 wallboxes read, 2 at their own address and 1 on an inverter's bus, and an iHomeManager.
+38 inverters, each counted once by its stand-in serial however many times it was read: 34 hybrids and 4 SG string inverters. Beside them 3 wallboxes read, 2 at their own address and 1 on an inverter's bus, and an iHomeManager.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
 | Hybrid inverter model | **13 of 61**: SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT-V112 | the other models |
 | Product family | RS, RT, T | CX, K, MG, RL, TL |
-| SG string inverter model | **2 of 40**: SG10RT, SG5.0RS | the other models |
+| SG string inverter model | **3 of 40**: SG10RT, SG15RT, SG5.0RS | the other models |
 | Phase / output type | single phase, three phase 3P4L | three phase 3P3L |
 | Inverter firmware | PEARL-H `B000.V000.P067`, `B000.V000.P071`, `B001.V001.P038`; SAPPHIRE-H `B001.V000.P020`, `B001.V000.P022`, `B001.V000.P023`; SUNSTONE-H `B000.V001.P066`, `B000.V001.P068`, `B000.V002.P057`, `B000.V002.P059`, `B000.V002.P065`, `B000.V002.P067` | any other |
 | Version 1 | PEARL-H `01011.01.42`, `01011.01.45`, `01011.94.41`, `01011.95.41`; SAPPHIRE-H `01011.95.03`, `01011.95.11`, `01011.95.12`, `01011.95.13`, `01011.95.14`; SUNSTONE-H `01011.02.61`, `01011.02.65`, `01011.02.67`, `01011.02.69`, `01011.03.68` | see item 7 |
@@ -161,11 +161,13 @@ on P065, P066 and P067, so the integration offers the switch on those
 in daylight, with the PV cut allowed, watches it on one more. P066 was settled
 on 2026-11-20 over RS485: 811 W before, 0 W during, 576 W after.
 
-### 9. An SG string inverter other than an SG5.0RS or SG10RT
+### 9. An SG string inverter other than an SG5.0RS or SG10RT, or an SG15RT in daylight
 
 The SG map is from another project's source and unmeasured for most models,
 and an SG answers 0 for hardware it lacks, so its tracker and phase count
 decide its entities ([SG-RS](../.wiki/wiki/entities/device-sg-rs.md), [SG-RT](../.wiki/wiki/entities/device-sg-rt.md)).
+An SG15RT was read at night under snow, with every tracker at 0, which says nothing
+about its count; one read while the panels produce does.
 
 ### 10. An inverter on a three-wire grid (3P3L)
 

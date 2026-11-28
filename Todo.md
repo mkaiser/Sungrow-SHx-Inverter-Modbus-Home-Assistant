@@ -289,9 +289,9 @@ holding 5020 read nothing; writing the power limitation (holding 5007-5008)
 waits for a watched write.
 *Unblocked by*: an SG on a cable, or one with its own meter.
 
-**T033. The SG's tracker counts beyond the SG5.0RS.** `MPPT_COUNTS` is the
-source's model table, many rows unverified.
-*Unblocked by*: a diagnosis of any other SG (devices-wanted, row 9).
+**T033. The SG's tracker counts beyond the SG5.0RS and SG10RT.** `MPPT_COUNTS` is the
+source's model table, many rows unverified; nicklas-la's SG15RT was read at night, every tracker at 0.
+*Unblocked by*: a daylight diagnosis of any other SG, the SG15RT included (devices-wanted, row 9).
 
 **T034. The PV cut (31211, #738) beyond the four confirmed firmwares**, and
 whether a cut survives a night or a restart or iSolarCloud rewrites it.
@@ -398,8 +398,9 @@ car charging, then a cable read of every snapshot register; and ra1k_0
 checking the forced-charging schedule's days in iSolarCloud.
 
 **T045. 33213 at peter_sm's: the register or the house?** Every write of 33213
-there lost the connection, nine of nine over five days, and since 0.1.0a32
-other writes drop too. If it is the register, the time entity *Forced charging
+there lost the connection, thirteen of thirteen from 2026-11-02 to 2026-11-18, and since 0.1.0a32
+other writes drop too; the same window went through over the cable on P023 at fwitten
+([the query](.wiki/wiki/queries/does-writing-33213-drop-the-link-at-peter-sm.md)). If it is the register, the time entity *Forced charging
 end 1* must write the window in one frame or not be offered there. No code
 changes before the run.
 *Unblocked by*: one run at peter_sm's with `--charge-window` only, then a
@@ -526,15 +527,13 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-11-25T14:24:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-11-25T14:24:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-11-28T08:24:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-11-28T08:24:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-11-25 14:24 UTC**: Firetribe's second cable reading (#786) is ingested; benji-beit's SH5.0RT
-was offered for Wednesday 2026-11-25, and the maintainer answered to wait; what it was wanted for (13074 on a `.95.14`
-that is not 10 kW) is settled by Firetribe's.
-Firetribe also asked why 0.1.0a57's dashboard does not show: answered 2026-11-25, waiting for Firetribe.
+Last checked **2026-11-28 08:24 UTC**: nicklas-la's SG15RT (#786, at night under snow) is ingested.
+Firetribe asked on 2026-11-26 whether an update stops a diagnosis that is running; answer drafted, not posted.
 Maximo101's
 **AC22E-01** was not ingested: the 0.1.0a44 download carried `"diagnosis": null`. Since 0.1.0a45 a wallbox entry's download
 reads the wallbox on the spot, so **Download diagnostics on a current version is worth asking that house for**.

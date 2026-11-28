@@ -48,6 +48,10 @@ inverter and the board
 So the layout extends to a second pack with units of its own, and the record is where a house's
 **per-pack serials** are legible at all. Its `inverter` field ends `1;3` where the two SH-RTs
 measured end `1;4`, on a machine with four trackers, so that field is not the tracker count.
+On [nicklas-la](../entities/installation-nicklas-la.md)'s SG15RT the record, heard from Home
+Assistant's diagnosis entry, has the same layout, with the type code in decimal (9269, `0x2435`)
+and the field ending `1;2`
+([the reading](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)).
 
 **Two dongles at one house are told apart**: at [swo14](../entities/installation-swo14.md) the browse heard
 `WiNet-WebServer` and `WiNet-WebServer-2`, each naming its own inverter, the trailing pair `1;4` at the host and

@@ -2292,3 +2292,11 @@ cancel, a lost stop answer, a failed flush; 13074's probe; snapshots not on disk
 (an absent key measured again), failed-read-is-not-refusal (busy answers and a unit-2 timeout). Found from the
 source, not on hardware; the pages' rules stand as the intended behaviour.
 
+## [2026-11-28] ingested | nicklas-la's SG15RT (#786)
+
+nicklas-la's SG15RT, no battery, read through its WiNet-S from Home Assistant's diagnosis entry at night with the
+panels under snow ([the source](sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)). Type code `0x2435`, the
+SG10RT's BERYL-S firmware; the SG read block answers through the dongle as on the SG10RT; holding 5007 / 5008 read the
+power limitation on at 110.0 %, where every other SG read 100.0 %. Every tracker and the meter block read 0, so the
+SG15RT's tracker count of 2 stays unmeasured. The owner answered *direct LAN*; the mDNS record marks the address read
+as the WiNet-S. New page installation-nicklas-la; updated device-sg-rt, does-a-winet-s-advertise-over-mdns.
