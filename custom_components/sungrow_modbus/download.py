@@ -20,6 +20,7 @@ carries the link.
 
 from __future__ import annotations
 
+import gzip
 from http import HTTPStatus
 import json
 import logging
@@ -40,6 +41,10 @@ from .const import DOMAIN, LINK_VALID
 _LOGGER = logging.getLogger(__name__)
 
 URL = "/api/sungrow_modbus/diagnosis/{entry_id}"
+
+#: Above this a document is served gzipped: a long recording (`recording.py`)
+#: runs to megabytes, past what an issue attachment takes comfortably.
+GZIP_ABOVE = 5 * 1024 * 1024
 
 
 class DiagnosisDownloadView(HomeAssistantView):
@@ -80,8 +85,19 @@ class DiagnosisDownloadView(HomeAssistantView):
             )
 
         filename = _filename(document)
+        body = json.dumps(document, indent=2, sort_keys=False).encode()
+        if len(body) > GZIP_ABOVE:
+            # A recording of days. GitHub takes a .gz attachment, and the
+            # words of a dump compress tenfold.
+            return web.Response(
+                body=gzip.compress(body),
+                content_type="application/gzip",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{filename}.gz"'
+                },
+            )
         return web.Response(
-            body=json.dumps(document, indent=2, sort_keys=False).encode(),
+            body=body,
             content_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )

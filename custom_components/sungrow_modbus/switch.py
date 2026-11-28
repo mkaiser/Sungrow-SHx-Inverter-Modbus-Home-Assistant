@@ -31,7 +31,7 @@ from homeassistant.helpers.event import async_call_later
 
 from .const import CONF_MODE, MODE_DEVICES, MODE_DIAGNOSTICS
 from .coordinator import SungrowConfigEntry
-from .diagnosis_entities import SkipEstablishedCapabilityTestsSwitch
+from .diagnosis_entities import SkipEstablishedCapabilityTestsSwitch, recording_entities
 from .entity import SungrowEntity, SungrowSwitchDescription
 from .switch_descriptions import SWITCH_DESCRIPTIONS
 
@@ -46,10 +46,15 @@ async def async_setup_entry(
 ) -> None:
     """Set up the mode flags this device actually has."""
     runtime_data = entry.runtime_data
+    # The recording's own, on every entry whatever its kind or mode.
+    async_add_entities(recording_entities(runtime_data, "switch"))
+    if runtime_data.is_device_only or runtime_data.is_string_inverter:
+        # Nothing to skip and no controls: an SG, an iHomeManager and a Logger
+        # have no capability test yet, and nothing here writes to them.
+        return
     # What a single extended run leaves out, on every entry with a capability
-    # test to skip tests of. Only a hybrid has one.
-    if not runtime_data.is_string_inverter:
-        async_add_entities([SkipEstablishedCapabilityTestsSwitch(runtime_data)])
+    # test to skip tests of: a hybrid's or a wallbox's.
+    async_add_entities([SkipEstablishedCapabilityTestsSwitch(runtime_data)])
     if (
         runtime_data.is_wallbox_only
         or entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS

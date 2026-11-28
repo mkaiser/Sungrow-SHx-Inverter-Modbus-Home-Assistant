@@ -804,6 +804,12 @@ class SungrowRuntimeData:
     one (`write_owner.owner_quiet_until`).
     """
 
+    recording: Any = None
+    """The entry's `recording.RecordingRunner`, or None before setup finishes.
+
+    After `diagnosis`, for the reason it gives.
+    """
+
     pauses: int = 0
     """How many runs hold polling off now (`async_paused`).
 

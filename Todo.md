@@ -50,10 +50,11 @@ Nothing can start now (T005, T006, T042).
 
 **T117. Record every device read-only until stopped, and carry the recording in the diagnosis document** --
 [plan](plans/integration/T117-recording.md).
+*Needs*: a preview release, then the maintainer's go for the asks (devices-wanted rows 2, 4, 9; #786).
 
 **T118. Build one capability-test engine for devices whose controls a protocol document describes** --
 [plan](plans/capability-test/T118-documented-device-engine.md).
-*Needs*: T117.
+*Needs*: T117, and the maintainer's review of its restore, as T101.
 
 **T101. Make the capability test's restore impossible to cut short** (hard constraint) --
 [plan](plans/capability-test/T101-restore-cut-short.md).

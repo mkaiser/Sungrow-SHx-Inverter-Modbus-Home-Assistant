@@ -231,6 +231,9 @@
       "clear_capability_test_readings": {
         "name": "Diagnosis: readings, clear history"
       },
+      "clear_diagnosis_recording": {
+        "name": "Diagnosis: recording, clear"
+      },
       "diagnosis_start": {
         "name": "Diagnosis: start"
       },
@@ -1664,6 +1667,9 @@
       "cut_pv_generation": {
         "name": "Cut PV generation"
       },
+      "diagnosis_recording": {
+        "name": "Diagnosis: record"
+      },
       "ev_charger_charging": {
         "name": "Wallbox charge"
       },
@@ -1885,6 +1891,9 @@
         "notice_start_auto_repeat": "The extended test repeats on its own: whenever the house can answer a check still missing, a capability test starts, and leaves out what earlier runs established. The next one waits 5 minutes if that settled something, and 30 to 60 if not. Each writes its settings and puts your original values back. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.",
         "notice_start_background": "It runs in the background: you can leave this page. A notification tells you when it has finished. **Please do not restart Home Assistant meanwhile** — the test would still put everything back, but the run is lost. **Diagnosis: stop** ends a run early; every value it changed is still put back.",
         "notice_start_tells": "A notification tells you when it has finished.",
+        "notice_title_recording": "Diagnosis recording: {title}",
+        "notice_recording_stopped": "The recording has stopped and is kept. To send it, run **Diagnosis: start** (read-only is enough) or use **Download diagnostics** on the device page: the document carries the whole recording. **Diagnosis: recording, clear** deletes it.",
+        "notice_recording_full": "The recording reached its size limit and has stopped. Nothing was lost. Run **Diagnosis: start** (read-only is enough) or use **Download diagnostics** to hand it over, then **Diagnosis: recording, clear** to start a new one.",
         "notice_wallbox_extended": "An extended test is running: the diagnosis, then the wallbox capability test. Most checks need a car charging; one that has none to judge is recorded as waiting. Every setting it changes is put back and read again.",
         "notice_wallbox_auto_repeat": "The wallbox capability test repeats on its own: whenever a check still missing can be answered (most need a car charging), a run starts, at most every 15 minutes, and leaves out what earlier runs established. **A charge in progress is interrupted** by some checks. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.",
         "notice_wallbox_background": "It runs in the background: you can leave this page. **Diagnosis: stop** ends a run early; every value it changed is still put back.",

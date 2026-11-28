@@ -197,6 +197,9 @@ async def test_a_logger_entry_is_a_diagnosis_and_nothing_measured(
         "diagnosis_progress",
         "diagnosis_step",
         "diagnosis_finished",
+        # The recording, read only: a Logger's dump is its readings.
+        "diagnosis_recording",
+        "clear_diagnosis_recording",
     }
 
 

@@ -18,6 +18,9 @@ inverters have been read *through* one ([code-imstillalive](installation-code-im
   `src/sungrow_modbus/logger/registers.py` maps all of it: identity
   8000-8006, inputs 8021-8036, the array 8058-8109, and the plant controls at
   holding 8002-8020, read and never written. Every field is held `spec`.
+- **What 1.0.2.9 documents as writable**: on/off for every inverter behind it (8002), their active and
+  reactive power and power factor (8003-8011), four relays, a gradient and the Logger1000's hotspot;
+  "a single function only", so whether a command reads back is unknown ([controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)).
 - **Where it answers:** unit 247, fixed, like the
   [iHomeManager](device-ihomemanager.md), in the same protocol family.
 - **How it is told apart:** by the type code at input 8000. 0x0705 is a

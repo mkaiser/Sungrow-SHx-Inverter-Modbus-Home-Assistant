@@ -16,9 +16,9 @@ three restores to get right. One declarative engine instead; the hybrid and the 
   floor, SoC inside bounds), an `effect` observer over readings in time -> CONFIRMED / NO_EFFECT /
   INCONCLUSIVE (a cloud or an unmet gate is INCONCLUSIVE, never NO_EFFECT), its consent key.
 - **Core**: `capability_test.procedure`'s `Clock`, `CODES`, `SEVERITY`; the shield of `engine.py:48-65`.
-  **The snapshot is flushed before the first write; the restore runs in `finally`, shielded, never budgeted,
-  deadlined or skipped**, in `restore_order`, verified by word (by effect where readback is unproven), and
-  anything not put back is code 5 ([the restore](../../.wiki/wiki/concepts/capability-test-restore.md)).
+  **The snapshot is flushed before the first write, and the restore is
+  [the restore](../../.wiki/wiki/concepts/capability-test-restore.md)'s**, run in `finally` and shielded, in
+  `restore_order`, verified by word (by effect where readback is unproven); anything not put back is code 5.
 - **Start/stop** (SG 5006, iHomeManager 8047, Logger 8002): `stopped_at` in the snapshot before the stop word;
   `ensure_running` re-sends the start and is code 5 if not running after 600 s (the hybrid restart's deadlines,
   `restore.py::_restart`, `procedure.py:149-176`).
@@ -31,6 +31,13 @@ three restores to get right. One declarative engine instead; the hybrid and the 
   a device or moves a battery**; the mode select offers the extended modes once a table exists (lifting
   `diagnosis.py:487-497`, `diagnosis_entities.py:224-233`, `device_diagnosis.py`'s `async_start` and
   `_NeverRepeats`); auto repeat on `continuous.py`'s gate.
+
+**Not the hybrid's restore as it stands**: T101 found three ways it can still be cut short. This engine starts
+from the fixed shape -- the shield loops until the restore is done (as `wallbox/managed_test._shielded` does,
+not the three-cancellation version in `capability_test/engine.py`), a dropped stop write still sends the start
+and ends in code 5 if the device is not seen running, and a snapshot flush that fails does not skip the fields
+after it. T115's shutdown deadline applies here the same way. The maintainer reviews this engine's restore as
+they review T101's.
 
 ## Tests
 

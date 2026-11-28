@@ -35,6 +35,7 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.management import MANAGED
 
+from . import recording
 from .const import (
     CONF_WALLBOX_MANAGED_BY,
     DIAGNOSIS_ISSUE_URL,
@@ -185,6 +186,7 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
                 if test:
                     await self._async_wallbox_test()
                 self.attach_kept(document)
+                await recording.async_attach(document, self.entry)
         except Exception as err:  # a button press must not crash the loop
             _LOGGER.exception("Diagnosis failed for %s", self.entry.title)
             self._set(

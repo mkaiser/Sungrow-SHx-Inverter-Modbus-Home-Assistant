@@ -38,6 +38,7 @@ from .diagnosis_entities import (
     ClearCapabilityTestReadingsButton,
     DiagnosisStartButton,
     DiagnosisStopButton,
+    recording_entities,
 )
 from .entity import SungrowButtonDescription, SungrowEntity
 
@@ -59,6 +60,8 @@ async def async_setup_entry(
     one, and a button that can only refuse is worse than none.
     """
     runtime_data = entry.runtime_data
+    # The recording's own, on every entry whatever its kind or mode.
+    async_add_entities(recording_entities(runtime_data, "button"))
     if runtime_data.is_wallbox_only:
         # Its diagnosis and capability test; the test writes only with leave.
         async_add_entities(

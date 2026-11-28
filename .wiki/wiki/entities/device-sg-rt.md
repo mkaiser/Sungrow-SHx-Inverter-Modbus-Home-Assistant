@@ -28,6 +28,12 @@ the same as for the [SG-RS](device-sg-rs.md).
 - **Holding 5007 / 5008 read `0xAA` / 100.0 % on the SG10RT**, the power limitation switched on at
   full power, as on the SG-RS. **The SG15RT reads `0xAA` / 110.0 %**: switched on, at the value the
   inverter is said to reset 5008 to while the switch is off.
+- **Holding 5006, Start/Stop, reads 0xCF on both**, the SG15RT's while its work state (5038) read
+  Standby: the word is the last command, not the state ([SG controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)).
+- **The SG15RT's 5039 reads 165**, 16.5 kW: 110 % of its 15 kW, the limit 5008 states in kW. Whether 110 %
+  is the overload ceiling (5020, "RT Series") or evcc's reset while off is open
+  ([SG controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)).
+- **The SG10RT has an export limitation set**: 5010 0xAA, 5011 866 W, 5015 69.9 %.
 - **The meter block reads 0**, and says nothing about a meter
   ([zero means absent](../concepts/zero-means-absent.md)).
 

@@ -51,7 +51,7 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import wifi_module
+from . import recording, wifi_module
 from .battery_descriptions import MODULE_DESCRIPTIONS
 from .const import (
     CONF_BATTERY_CAPACITY,
@@ -142,20 +142,22 @@ DIAGNOSTIC_PLATFORMS: list[Platform] = [
 
 #: What an ordinary SG entry sets up: its readings, and the diagnosis, and
 #: nothing that writes. Read only by decision, until a write has been watched
-#: on one -- so the button and select platforms are here for the diagnosis's
-#: own entities, and `button.py` and `select.py` return before the commands
-#: and the settings. The diagnosis is the point of an SG entry as much as the
-#: readings are: eight of them have been measured, against eighty hybrids.
+#: on one -- so the button, select and switch platforms are here for the
+#: diagnosis's own entities, and `button.py`, `select.py` and `switch.py`
+#: return before the commands and the settings. The diagnosis is the point of
+#: an SG entry as much as the readings are: eight of them have been measured,
+#: against eighty hybrids.
 STRING_INVERTER_PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.SELECT,
     Platform.SENSOR,
+    Platform.SWITCH,
 ]
 
-#: What an iHomeManager or Logger entry sets up: its diagnosis's buttons and
-#: sensors, which are also what gives it a device page.
-UNIT_247_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR]
+#: What an iHomeManager or Logger entry sets up: its diagnosis's buttons,
+#: sensors and recording switch, which are also what gives it a device page.
+UNIT_247_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
 #: What a wallbox entry sets up: the readings its device carries, and its
 #: diagnosis and capability test. Nothing writes outside that test, which
@@ -476,6 +478,7 @@ async def _async_setup_string_inverter(
     )
     entry.runtime_data.diagnosis = DiagnosisRunner(hass, entry)
     entry.async_on_unload(entry.runtime_data.diagnosis.async_shutdown)
+    recording.async_setup(hass, entry)
     _async_preview_notice(hass)
     entry.async_on_unload(entry.add_update_listener(_async_options_changed))
     entry.runtime_data.built_from = _built_from(entry)
@@ -523,6 +526,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     runner = WallboxDiagnosisRunner(hass, entry)
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
+    recording.async_setup(hass, entry)
     await runner.async_load_ledger()
     await _async_check_wallbox_capability_test(hass, entry)
     _async_preview_notice(hass)
@@ -664,6 +668,7 @@ async def _async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) 
     )
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
+    recording.async_setup(hass, entry, unit)
     _async_preview_notice(hass)
     await hass.config_entries.async_forward_entry_setups(entry, UNIT_247_PLATFORMS)
     return True
@@ -743,6 +748,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     # that exists *for* this.
     entry.runtime_data.diagnosis = DiagnosisRunner(hass, entry)
     entry.async_on_unload(entry.runtime_data.diagnosis.async_shutdown)
+    recording.async_setup(hass, entry)
     # Capability test runs kept from before a restart fold back in, so a
     # collection over a day survives one.
     await entry.runtime_data.diagnosis.async_load_ledger()
@@ -1363,6 +1369,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     )
 
     await async_forget(hass, entry)
+    await recording.RecordingRunner(
+        hass, entry, recording.Source(kind="hybrid", devices=dict, read=None)
+    ).async_remove()
     await async_ledger_clear(hass, entry)
     await plausibility_store(hass, entry).async_remove()
     await async_wallbox_ledger_clear(hass, entry)

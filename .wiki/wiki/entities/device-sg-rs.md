@@ -31,6 +31,8 @@ the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`.
   **While the switch is off the inverter resets 5008 to 110 %**, so a writer sets the switch
   first and the limit second, as evcc's template does
   ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)); unmeasured here.
+- **Holding 5006 is Start/Stop** (0xCF start, 0xCE stop, SG protocol V1.1.58) and reads 0xCF on both;
+  V1.1.58 documents the other writable registers too: [SG controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md). None is written here.
 - Two MPPTs carry current; MPPT3 and up read 0.
 - **Phases B and C read 0, not the unavailable value**, on a single-phase machine; so do
   MPPT3 to MPPT12. The integration therefore decides by the output type (input 5002) and the

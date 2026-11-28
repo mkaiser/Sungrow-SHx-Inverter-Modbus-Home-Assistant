@@ -37,4 +37,15 @@ It writes nothing.
 
 ## Status
 
-- 2026-11-28: planned; nothing built.
+- 2026-11-28: built, not yet released. `src/sungrow_modbus/recording.py` (records, deltas, `expand`, `words`,
+  `mask_serial_words`), `custom_components/sungrow_modbus/recording.py` (`RecordingRunner`, `Source` per kind),
+  the switch *Diagnosis: record* (an "-ing" name is reserved for binary sensors) and the button *Diagnosis:
+  recording, clear* on every entry, `recording` in every diagnosis document and *Download diagnostics*, a
+  document over 5 MB served gzipped (`download.py`). Tests: `tests/test_recording.py`,
+  `tests/test_recording_entry.py`. Two changes from the design above: **the Logger gets no coordinator** --
+  its readings are decoded from its own dump, every 5 min, which reads the same registers; and of the SG map
+  additions only **5006 (start/stop)** went in, into `SgPowerLimit`'s block, because every SG diagnosis
+  answers 5006-5008 while 5010-5040 hold refusals (5020) that would fail a block -- the dump records them all.
+  Left: a preview release; then the asks in `device-diagnosis/devices-wanted.md` (rows 2, 4, 9: an
+  iHomeManager, a Logger and an SG recording across a sunny day) and a #786 reply for nicklas-la, after the
+  maintainer's go; then this plan goes.

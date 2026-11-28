@@ -231,6 +231,9 @@
       "clear_capability_test_readings": {
         "name": "Diagnose: Messwertverlauf löschen"
       },
+      "clear_diagnosis_recording": {
+        "name": "Diagnose: Aufzeichnung löschen"
+      },
       "diagnosis_start": {
         "name": "Diagnose: starten"
       },
@@ -1664,6 +1667,9 @@
       "cut_pv_generation": {
         "name": "PV-Erzeugung abschalten"
       },
+      "diagnosis_recording": {
+        "name": "Diagnose: aufzeichnen"
+      },
       "ev_charger_charging": {
         "name": "Wallbox laden"
       },
@@ -1885,6 +1891,9 @@
         "notice_start_auto_repeat": "Der erweiterte Test wiederholt sich von selbst: Sobald das Haus eine noch fehlende Prüfung beantworten kann, startet ein Funktionstest und lässt aus, was frühere Läufe schon geklärt haben. Der nächste wartet 5 Minuten, wenn das etwas geklärt hat, sonst 30 bis 60. Jeder schreibt seine Einstellungen und stellt deine ursprünglichen Werte wieder her. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; **Diagnose: stoppen** beendet ihn, ein Neustart auch.",
         "notice_start_background": "Das läuft im Hintergrund, du kannst diese Seite verlassen. Eine Benachrichtigung sagt dir, wenn es fertig ist. **Bitte starte Home Assistant währenddessen nicht neu** — der Test würde trotzdem alles zurückstellen, aber der Lauf ist verloren. **Diagnose: stoppen** beendet einen Lauf vorzeitig; jeder geänderte Wert wird trotzdem zurückgestellt.",
         "notice_start_tells": "Eine Benachrichtigung sagt dir, wenn sie fertig ist.",
+        "notice_title_recording": "Diagnose-Aufzeichnung: {title}",
+        "notice_recording_stopped": "Die Aufzeichnung ist gestoppt und bleibt erhalten. Zum Senden **Diagnose: starten** ausführen (nur lesend genügt) oder auf der Geräteseite **Diagnosedaten herunterladen** wählen: Das Dokument enthält die ganze Aufzeichnung. **Diagnose: Aufzeichnung löschen** löscht sie.",
+        "notice_recording_full": "Die Aufzeichnung hat ihre Größengrenze erreicht und ist gestoppt. Es ging nichts verloren. Mit **Diagnose: starten** (nur lesend genügt) oder **Diagnosedaten herunterladen** übergeben, dann mit **Diagnose: Aufzeichnung löschen** eine neue beginnen.",
         "notice_wallbox_extended": "Ein erweiterter Test läuft: die Diagnose, dann der Funktionstest der Wallbox. Die meisten Prüfungen brauchen ein ladendes Auto; fehlt es, wird die Prüfung als wartend vermerkt. Jede geänderte Einstellung wird zurückgestellt und erneut gelesen.",
         "notice_wallbox_auto_repeat": "Der Funktionstest der Wallbox wiederholt sich von selbst: Sobald eine noch fehlende Prüfung beantwortet werden kann (die meisten brauchen ein ladendes Auto), startet ein Lauf, höchstens alle 15 Minuten, und lässt aus, was frühere Läufe schon geklärt haben. Einige Prüfungen **unterbrechen einen laufenden Ladevorgang**. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; **Diagnose: stoppen** beendet ihn, ein Neustart auch.",
         "notice_wallbox_background": "Das läuft im Hintergrund, du kannst diese Seite verlassen. **Diagnose: stoppen** beendet einen Lauf vorzeitig; jeder geänderte Wert wird trotzdem zurückgestellt.",

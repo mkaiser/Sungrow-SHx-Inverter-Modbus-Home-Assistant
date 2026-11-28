@@ -133,6 +133,9 @@ OVERRIDES: dict[str, str] = {
     "diagnosis_start": "Diagnosis: start",
     "diagnosis_stop": "Diagnosis: stop",
     "skip_established_capability_tests": "Diagnosis: skip completed tests",
+    # Read only, on every entry, until switched off (`recording.py`).
+    "diagnosis_recording": "Diagnosis: record",
+    "clear_diagnosis_recording": "Diagnosis: recording, clear",
     "diagnosis_progress": "Diagnosis: progress",
     "diagnosis_step": "Diagnosis: current step",
     "diagnosis_finished": "Diagnosis: last finished",
@@ -788,6 +791,8 @@ GERMAN: dict[str, str] = {
     "skip_established_capability_tests": (
         "Diagnose: abgeschlossene Tests überspringen"
     ),
+    "diagnosis_recording": "Diagnose: aufzeichnen",
+    "clear_diagnosis_recording": "Diagnose: Aufzeichnung löschen",
     "diagnosis_progress": "Diagnose: Fortschritt",
     "diagnosis_step": "Diagnose: aktueller Schritt",
     "diagnosis_finished": "Diagnose: zuletzt beendet",

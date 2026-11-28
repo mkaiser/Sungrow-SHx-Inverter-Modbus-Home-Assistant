@@ -2316,3 +2316,10 @@ leaves no snapshot, and removing a wallbox entry removes its snapshot store. Fou
 private-range address in the tree to a list of stand-ins, and the diagnosis summary no longer prints the host
 (`<host>` in the run-later command, the last two octets for an unreadable port). Four test addresses that could not be
 traced to an invention moved to `192.0.2.0/24`.
+
+## [2026-11-28] ingested | the SG's, iHomeManager's and Logger's documented controls
+
+`raw/protocol-controls-sg-ihomemanager-logger-2026-11-28.md`, from SG protocol V1.1.58, iHomeManager V1.0.2
+and Logger 1.0.2.9, for the capability tests T119-T121. The SG's 5006 is Start/Stop and reads 0xCF in all
+four SG diagnoses; the SG15RT's 110 % limit reads 16.5 kW at 5039. The SG device pages, the iHomeManager's
+and the Logger's say what each documents as writable.

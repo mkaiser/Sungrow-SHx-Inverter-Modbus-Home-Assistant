@@ -232,6 +232,7 @@ async def test_the_entry_is_the_wallbox_and_nothing_else(hass: HomeAssistant) ->
     assert {e.unique_id for e in controls} == {
         f"{WALLBOX_SERIAL}_diagnosis_mode",
         f"{WALLBOX_SERIAL}_skip_established_capability_tests",
+        f"{WALLBOX_SERIAL}_diagnosis_recording",
     }
 
 

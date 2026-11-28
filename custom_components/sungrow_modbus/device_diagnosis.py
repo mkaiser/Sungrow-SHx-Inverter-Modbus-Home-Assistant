@@ -32,6 +32,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import diagnosis_document as diagnosis, dump as register_dump
 
+from . import recording
 from .const import (
     CONF_DIAGNOSIS_COMMENT,
     CONF_PUBLISH_ADDRESS,
@@ -166,6 +167,7 @@ class DeviceDiagnosisRunner:
                 document = await self._build(
                     lambda fraction, step: self._set(fraction=fraction, step=step)
                 )
+            await recording.async_attach(document, self.entry)
         except asyncio.CancelledError:
             if not self._stop_requested:
                 raise

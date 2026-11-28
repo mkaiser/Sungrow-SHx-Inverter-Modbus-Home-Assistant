@@ -63,6 +63,7 @@ from sungrow_modbus.wallbox import (
 from sungrow_modbus.wallbox.capability_test import CHARGING as WALLBOX_CHARGING
 from sungrow_modbus.wallbox.plausibility import LOAD_INCLUDES
 
+from . import recording
 from .const import (
     CONF_DIAGNOSIS_DUMP,
     DEFAULT_DIAGNOSIS_DUMP,
@@ -829,6 +830,7 @@ class DiagnosisRunner:
                     document["wallbox_plausibility"] = (
                         self.wallbox_plausibility.document()
                     )
+                await recording.async_attach(document, self.entry)
         except Exception as err:  # a button press must not be able to crash the loop
             # `exception`, not `warning`: this catches everything, so the type
             # alone is often useless -- a bare `KeyError: 'realtime'` says

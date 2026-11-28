@@ -1,6 +1,6 @@
 # The texts, for review
 
-**399 texts**: everything in `strings.json` that is not an entity name, by its
+**402 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -697,7 +697,7 @@ and bold are kept.
 > **DE** Über ein Kommunikationsmodul
 
 
-## Selector options (133)
+## Selector options (136)
 
 ### `selector.entity_ids.options.migrate`
 
@@ -1390,6 +1390,24 @@ and bold are kept.
 > **EN** A notification tells you when it has finished.
 
 > **DE** Eine Benachrichtigung sagt dir, wenn sie fertig ist.
+
+### `selector.flow_text.options.notice_title_recording`
+
+> **EN** Diagnosis recording: {title}
+
+> **DE** Diagnose-Aufzeichnung: {title}
+
+### `selector.flow_text.options.notice_recording_stopped`
+
+> **EN** The recording has stopped and is kept. To send it, run **Diagnosis: start** (read-only is enough) or use **Download diagnostics** on the device page: the document carries the whole recording. **Diagnosis: recording, clear** deletes it.
+
+> **DE** Die Aufzeichnung ist gestoppt und bleibt erhalten. Zum Senden **Diagnose: starten** ausführen (nur lesend genügt) oder auf der Geräteseite **Diagnosedaten herunterladen** wählen: Das Dokument enthält die ganze Aufzeichnung. **Diagnose: Aufzeichnung löschen** löscht sie.
+
+### `selector.flow_text.options.notice_recording_full`
+
+> **EN** The recording reached its size limit and has stopped. Nothing was lost. Run **Diagnosis: start** (read-only is enough) or use **Download diagnostics** to hand it over, then **Diagnosis: recording, clear** to start a new one.
+
+> **DE** Die Aufzeichnung hat ihre Größengrenze erreicht und ist gestoppt. Es ging nichts verloren. Mit **Diagnose: starten** (nur lesend genügt) oder **Diagnosedaten herunterladen** übergeben, dann mit **Diagnose: Aufzeichnung löschen** eine neue beginnen.
 
 ### `selector.flow_text.options.notice_wallbox_extended`
 

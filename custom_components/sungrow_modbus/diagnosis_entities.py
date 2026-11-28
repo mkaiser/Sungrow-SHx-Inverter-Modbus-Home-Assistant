@@ -83,6 +83,8 @@ DIAGNOSIS_ENTITIES: tuple[tuple[str, str], ...] = (
     ("sensor", "capability_test_status"),
     *(("sensor", f"diagnosis_tests_{bucket}") for bucket in ledger.BUCKETS),
     ("switch", "skip_established_capability_tests"),
+    ("switch", "diagnosis_recording"),
+    ("button", "clear_diagnosis_recording"),
 )
 
 #: The unique-id suffixes of entities this module no longer makes. Setup
@@ -774,6 +776,84 @@ class SkipEstablishedCapabilityTestsSwitch(
             )
         self._runner.skip_established = False
         self.async_write_ha_state()
+
+
+class DiagnosisRecordingSwitch(DiagnosisEntity, SwitchEntity, RestoreEntity):
+    """Whether this entry is being recorded (`recording.RecordingRunner`).
+
+    On every entry, whatever its kind. It writes nothing to any device, so it
+    asks no permission and **comes back on after a restart**: a recording a
+    restart ended without saying so is a week of evidence with a hole the
+    owner never knew about. The records kept so far stay until *Diagnosis:
+    clear recording*; turning this off only stops adding to them.
+    """
+
+    def __init__(self, runtime_data: SungrowRuntimeData) -> None:
+        """Attach to the entry's recording."""
+        super().__init__(runtime_data, "diagnosis_recording")
+        self._recording = runtime_data.recording
+
+    async def async_added_to_hass(self) -> None:
+        """Resume a recording that was on before the restart."""
+        await super().async_added_to_hass()
+        if (
+            last := await self.async_get_last_state()
+        ) is not None and last.state == "on":
+            await self._recording.async_start()
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Take a new entity id in place: the recording is not keyed on it.
+
+        Declared beside the add hook above, for the reason
+        `CapabilityTestStatusSensor.async_entity_id_changed` gives.
+        """
+        super().async_entity_id_changed(old_entity_id)
+
+    @property
+    def is_on(self) -> bool:
+        """Whether samples are being taken."""
+        return bool(self._recording.active)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """How long, how much, and why it stopped if it stopped itself."""
+        return dict(self._recording.attributes())
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Start recording, or carry on from what is already kept."""
+        await self._recording.async_start()
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Stop adding to the recording, and say how to hand it over."""
+        await self._recording.async_stop()
+        self._recording.async_notify_stopped()
+        self.async_write_ha_state()
+
+
+class ClearDiagnosisRecordingButton(DiagnosisEntity, ButtonEntity):
+    """Delete what the recording has kept; a running one starts afresh."""
+
+    def __init__(self, runtime_data: SungrowRuntimeData) -> None:
+        """Attach to the entry's recording."""
+        super().__init__(runtime_data, "clear_diagnosis_recording")
+        self._recording = runtime_data.recording
+
+    async def async_press(self) -> None:
+        """Delete the recording's file."""
+        await self._recording.async_clear()
+
+
+def recording_entities(
+    runtime_data: SungrowRuntimeData, domain: str
+) -> list[DiagnosisEntity]:
+    """Return the recording's entities of one platform, where the entry has one."""
+    if getattr(runtime_data, "recording", None) is None:
+        return []
+    if domain == "switch":
+        return [DiagnosisRecordingSwitch(runtime_data)]
+    return [ClearDiagnosisRecordingButton(runtime_data)]
 
 
 class ControlsHeldByTestBinarySensor(DiagnosisEntity, BinarySensorEntity):

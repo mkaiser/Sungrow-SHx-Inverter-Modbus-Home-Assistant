@@ -59,7 +59,7 @@ from sungrow_modbus.addresses import field_address
 from sungrow_modbus.hybrid_inverter.capabilities import OUTPUT_TYPES, known_absent
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
-from . import wifi_module
+from . import recording, wifi_module
 from .const import (
     CONF_KIND,
     CONF_REGISTER_DUMP,
@@ -96,7 +96,16 @@ SERIAL_ADDRESSES = range(_SERIAL.address, _SERIAL.address + _SERIAL.length)
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> dict[str, Any]:
-    """Return everything worth knowing about this entry."""
+    """Return everything worth knowing about this entry, its recording included."""
+    report = await _async_report(hass, entry)
+    await recording.async_attach(report, entry)
+    return report
+
+
+async def _async_report(
+    hass: HomeAssistant, entry: SungrowConfigEntry
+) -> dict[str, Any]:
+    """Return everything worth knowing about this entry but its recording."""
     runtime = entry.runtime_data
     if runtime.is_device_only:
         document = getattr(runtime.diagnosis, "state", None)

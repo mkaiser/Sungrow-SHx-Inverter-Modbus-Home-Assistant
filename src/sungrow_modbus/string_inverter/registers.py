@@ -147,6 +147,11 @@ FAULT_STATES = frozenset({"fault", "communicate fault"})
 #: The power limitation switch, holding 5007.
 SWITCH: dict[int, str] = {0xAA: "on", 0x55: "off"}
 
+#: Start/Stop, holding 5006 (SG protocol V1.1.58, parameter 7). Every SG
+#: diagnosis reads 0xCF, a Standby at night included: the word is the last
+#: command, not the work state (input 5038 is that).
+START_STOP: dict[int, str] = {0xCF: "start", 0xCE: "stop"}
+
 
 def model_for(device_type_code: int | None) -> str | None:
     """Return the SG model a type code names, or None for anything else."""
@@ -418,9 +423,15 @@ class SgPrecision(Component):
 
 
 class SgPowerLimit(Component):
-    """The power limitation as set, holding 5007-5008. Slowest tier, read only."""
+    """Start/stop and the power limitation as set, holding 5006-5008.
+
+    Slowest tier, read only: nothing here writes to an SG.
+    """
 
     register_space = "holding"
+
+    start_stop_raw = integer(reg(5006), signed=False)
+    """0xCF start, 0xCE stop: the last command, not the work state."""
 
     power_limitation_raw = integer(reg(5007), signed=False)
     """0xAA on, 0x55 off; `power_limitation` is what it means."""
@@ -436,6 +447,11 @@ class SgPowerLimit(Component):
     def power_limitation(self) -> str | None:
         """Whether the inverter is limiting its output."""
         return _meaning(SWITCH, self.power_limitation_raw)
+
+    @property
+    def start_stop(self) -> str | None:
+        """The last start or stop command the inverter holds."""
+        return _meaning(START_STOP, self.start_stop_raw)
 
 
 #: Every component, by the attribute a device holds it under.

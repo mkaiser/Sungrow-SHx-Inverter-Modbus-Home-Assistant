@@ -77,6 +77,9 @@ DIAGNOSTIC_ENTITIES = {
     "sensor.sh10rt_diagnosis_test_summary",
     # Whether a single run leaves out what earlier runs established; kept.
     "switch.sh10rt_diagnosis_skip_completed_tests",
+    # A recording, read only, on every entry until switched off.
+    "switch.sh10rt_diagnosis_record",
+    "button.sh10rt_diagnosis_recording_clear",
     # The kept runs' checks, counted by outcome; the five add up to the total.
     "sensor.sh10rt_diagnosis_tests_passed",
     "sensor.sh10rt_diagnosis_tests_failed",

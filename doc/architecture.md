@@ -195,6 +195,15 @@ uses. An inverter entry has no option for a wallbox's own address: minor
 version 3 of the entry removes a `wallbox_host` option, and the sub-device it
 made, from an entry that carries one (`entry_migration.py`).
 
+**Every entry can record itself** (`recording.RecordingRunner`, the switch
+*Diagnosis: record*): its readings every minute from what the coordinators
+last polled, and its raw bands now and then under the polling pause, kept as
+changes in `.storage/sungrow_modbus/recording.<entry_id>.jsonl` until the
+owner clears them. It writes nothing, so it resumes after a restart, and the
+diagnosis document carries it as `recording`; the library's
+`sungrow_modbus.recording` does the encoding. A Logger, which has no
+coordinator, records the readings decoded from its dump.
+
 The sweep also asks **unit 247** on every open port 502-505, and over TLS on
 516 where no wallbox answered there: an iHomeManager (type code 0x072A) or a
 Sungrow Logger (`logger.MODELS`) is offered as an entry of kind `ihomemanager`

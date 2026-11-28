@@ -39,6 +39,10 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   - **Phase-to-neutral voltages are at input 4358, 4360 and 4362** (0.1 V, a 0 between each),
     which no document lists; 8555-8557 are line to line on a three-phase site. Read as
     `phase_voltages`, held `field`.
+- **What V1.0.2 documents as writable**: the EMS mode (8024), a forced charge or discharge (8025, 8026),
+  the feed-in limitation (8028, 8031), the VPP heartbeat (8033), **Start/Stop for the whole system (8047)**,
+  the charger (8048-8050) and the active power limitation (8051, 8052); none written here
+  ([controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)).
 - **No serial number** in either revision of Sungrow's document, nor in the
   MIT template. What it says about itself is a type code (`0x072A`), the
   protocol number ("AW0"), the protocol version and its application software
