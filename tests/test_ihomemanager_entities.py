@@ -242,3 +242,34 @@ async def test_a_field_that_reads_nothing_gets_no_entity(
     keys = _keys(hass, entry)
     assert f"{PREFIX}battery_power" not in keys
     assert f"{PREFIX}battery_level" in keys
+
+
+async def test_a_component_going_quiet_is_logged_once_and_its_return_too(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """`log-when-unavailable` holds on an iHomeManager as on an inverter."""
+    from sungrow_modbus.model import UpdateReport
+
+    entry = await _setup(hass)
+    coordinator = next(iter(entry.runtime_data.ihomemanager.values()))
+    (component, *_) = TIER_COMPONENTS[coordinator.tier]
+    lost = UpdateReport(failed={component: ModbusConnectionError("gone")})
+    other = frozenset({"elsewhere"})
+    back = UpdateReport(updated=frozenset({component}))
+    replies = [
+        lost | UpdateReport(updated=other),
+        lost | UpdateReport(updated=other),
+        back,
+    ]
+
+    async def reply(tier: str) -> UpdateReport:
+        return replies.pop(0)
+
+    with patch.object(coordinator.device, "async_update_tier", reply):
+        for _ in range(3):
+            await coordinator.async_refresh()
+
+    quiet = [r for r in caplog.records if "did not answer" in r.getMessage()]
+    again = [r for r in caplog.records if "answering again" in r.getMessage()]
+    assert len(quiet) == 1 and component in quiet[0].getMessage()
+    assert len(again) == 1 and component in again[0].getMessage()

@@ -11,8 +11,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataAddressError
-from modbus_connection.mock import MockModbusConnection, MockModbusUnit
+from modbus_connection.mock import MockModbusConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -40,89 +39,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus import SungrowStringInverter
 
-from .conftest import SERIAL, encode_string
-
-ENTRY_DATA = {
-    CONF_HOST: "127.0.0.1",
-    CONF_PORT: 5020,
-    CONF_UNIT_ID: 1,
-    CONF_KIND: KIND_STRING_INVERTER,
-}
-
-#: An SG5.0RS at midday, by protocol address: two trackers, one phase.
-SG_INPUT: dict[int, int] = {
-    **dict(enumerate(encode_string("ARM_TEST_V1", 15), start=4953)),
-    **dict(enumerate(encode_string("DSP_TEST_V1", 15), start=4968)),
-    **dict(enumerate(encode_string(SERIAL, 10), start=4989)),
-    4999: 0x2606,  # SG5.0RS
-    5000: 50,  # 5.0 kW
-    5001: 0,  # single phase
-    5002: 123,
-    5003: 4567,
-    5004: 0,
-    5007: 412,
-    5010: 3601,  # MPPT1 360.1 V
-    5011: 52,
-    5012: 3550,  # MPPT2
-    5013: 48,
-    5014: 0xFFFF,  # no MPPT3
-    5015: 0xFFFF,
-    5016: 1890,
-    5017: 0,
-    5018: 2301,  # phase A
-    5019: 0xFFFF,  # no phase B or C
-    5020: 0xFFFF,
-    5021: 80,
-    5022: 0xFFFF,
-    5023: 0xFFFF,
-    5030: 1850,
-    5031: 0,
-    5034: 999,
-    5035: 500,
-    5037: 0x0000,
-}
-
-
-def _sg(words: dict[int, int] = SG_INPUT) -> MockModbusUnit:
-    """Return an SG answering its realtime and identity blocks, refusing the rest.
-
-    Refused, as an RS refuses the meter block the source calls undocumented
-    on it: a block that refuses gets no entities, and a refusal is an answer.
-    """
-    unit = MockModbusConnection().for_unit(1)
-    unit.input = dict(words)
-    unit.holding = {}
-    real = unit.read_input_registers
-
-    async def answer(address: int, count: int) -> list[int]:
-        unmapped = any(a not in words for a in range(address, address + count))
-        if unmapped and not 4949 <= address < 5038:
-            raise IllegalDataAddressError("illegal data address")
-        return list(await real(address, count))
-
-    async def refuse(address: int, count: int) -> list[int]:
-        raise IllegalDataAddressError("illegal data address")
-
-    unit.read_input_registers = answer  # type: ignore[method-assign]
-    unit.read_holding_registers = refuse  # type: ignore[method-assign]
-    return unit
-
-
-async def _setup(
-    hass: HomeAssistant, mode: str = MODE_DEVICES, words: dict[int, int] = SG_INPUT
-) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_MODE: mode},
-        unique_id=SERIAL,
-        title="SG5.0RS",
-    )
-    entry.add_to_hass(hass)
-    unit = _sg(words)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+from .conftest import SERIAL
+from .sg_helpers import SG_INPUT, setup_sg
 
 
 def _unique_ids(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
@@ -171,7 +89,7 @@ async def test_an_sg_entry_is_its_own_device_with_only_what_answered(
 
     A refusal is the device answering; only a tier that hears nothing fails.
     """
-    entry = await _setup(hass)
+    entry = await setup_sg(hass)
 
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert [(d.model, d.serial_number, d.sw_version) for d in devices] == [
@@ -197,7 +115,7 @@ async def test_an_sg_entry_is_its_own_device_with_only_what_answered(
 
 
 async def test_a_fault_code_reports_a_fault(hass: HomeAssistant) -> None:
-    await _setup(hass, words={**SG_INPUT, 5037: 0x5500})
+    await setup_sg(hass, words={**SG_INPUT, 5037: 0x5500})
 
     assert hass.states.get("sensor.sg5_0rs_running_state").state == "fault"
     assert hass.states.get("binary_sensor.sg5_0rs_fault_reported").state == "on"
@@ -212,7 +130,7 @@ async def test_an_sg5_0rs_gets_no_phase_or_tracker_it_lacks_from_their_zeros(
     entities that never move; the output type and the tracker count decide.
     """
     zeros = {5014: 0, 5015: 0, 5019: 0, 5020: 0, 5022: 0, 5023: 0}
-    entry = await _setup(hass, words={**SG_INPUT, **zeros})
+    entry = await setup_sg(hass, words={**SG_INPUT, **zeros})
 
     ids = _unique_ids(hass, entry)
     assert f"{SERIAL}_sg_phase_a_voltage" in ids
@@ -226,7 +144,7 @@ async def test_an_sg5_0rs_gets_no_phase_or_tracker_it_lacks_from_their_zeros(
 async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
     hass: HomeAssistant,
 ) -> None:
-    entry = await _setup(hass, MODE_DIAGNOSTICS)
+    entry = await setup_sg(hass, MODE_DIAGNOSTICS)
     ids = _unique_ids(hass, entry)
     assert f"{SERIAL}_diagnosis_start" in ids
     assert f"{SERIAL}_skip_established_capability_tests" not in ids, (
@@ -257,7 +175,7 @@ async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
 
 @pytest.mark.parametrize("action", ["run_capability_test", "start_inverter"])
 async def test_a_writing_action_refuses_an_sg(hass: HomeAssistant, action) -> None:
-    entry = await _setup(hass, MODE_DIAGNOSTICS)
+    entry = await setup_sg(hass, MODE_DIAGNOSTICS)
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
 
     with pytest.raises(HomeAssistantError) as raised:
@@ -270,7 +188,7 @@ async def test_a_writing_action_refuses_an_sg(hass: HomeAssistant, action) -> No
 async def test_the_diagnostics_download_carries_the_sg_document(
     hass: HomeAssistant,
 ) -> None:
-    entry = await _setup(hass)
+    entry = await setup_sg(hass)
     report = await async_get_config_entry_diagnostics(hass, entry)
 
     assert report["entry"]["kind"] == KIND_STRING_INVERTER

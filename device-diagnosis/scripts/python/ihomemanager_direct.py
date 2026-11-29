@@ -148,17 +148,20 @@ async def async_diagnosis(
         # Nothing read: the link, not the device. Not written, and exit 1.
         return Reading(document, None, 1)
     directory.mkdir(parents=True, exist_ok=True)
-    path = _destination(directory, package.label_for(document), address_tail)
+    path = _destination(directory, package.label_for(document), address_tail, read_at)
     path.write_text(json.dumps(document, indent=2) + "\n")
     return Reading(document, path, 0)
 
 
-def _destination(directory: Path, label: str, tail: str) -> Path:
+def _destination(directory: Path, label: str, tail: str, read_at: str) -> Path:
     """Overwrite a reading from this address; never one from another.
 
     The rule the inverter diagnosis follows, smaller: there is no stand-in
     serial to tell two iHomeManagers apart, so the address tail does it, and
-    where it was withheld a numbered name is used rather than overwrite.
+    where it was withheld a numbered name is used rather than overwrite. Past
+    the numbered names, the time of the reading goes into the name, as
+    `probe._destination` does: overwriting the last one is still another
+    device's reading lost.
     """
     first = directory / f"{label}.json"
     known = bool(tail) and tail != ADDRESS_HIDDEN
@@ -175,4 +178,4 @@ def _destination(directory: Path, label: str, tail: str) -> Path:
             continue
         if known and theirs.get("ip_address_last_two_octets") == tail:
             return path
-    return candidates[-1]
+    return directory / f"{label}-{read_at.replace(':', '')}.json"

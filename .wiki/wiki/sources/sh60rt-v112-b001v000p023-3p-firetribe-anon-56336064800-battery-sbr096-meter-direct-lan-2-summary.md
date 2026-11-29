@@ -67,7 +67,8 @@ apart. It is a readback; the export limit's effect was not watched, since there 
 The battery was **already charging at 5244 W** before the 1250 W forced charge, 5303 W during and 5339 W after, then
 5358 W before the forced discharge and 0 W during and after. The run commanded none of that charge; what did is not
 known. The document records "nothing measurable happened" for the forced charge, which ranks as established and so is
-not asked again, and it says nothing about whether the inverter obeys. In the import limit check, later in the same run,
+not asked again, and it says nothing about whether the inverter obeys. Since revision 2 of the forced charge check
+(2026-11-29) the same windows read as not measured, and the integration asks the check again. In the import limit check, later in the same run,
 import stood at 2217.5 W under a forced charge and followed the cap.
 
 The charge reached 5394 W, above the 4860 W the run takes as this pack's maximum.

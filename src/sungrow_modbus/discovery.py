@@ -38,6 +38,9 @@ from .ihomemanager.registers import TYPE_CODE as IHOMEMANAGER_TYPE_CODE
 from .logger.registers import MODELS as LOGGER_MODELS
 from .model import words_text
 
+# `probe.py mdns` imports it from here, through the diagnosis's pinned wheel.
+from .network_names import async_mdns_services as async_mdns_services
+
 #: Sweeping more than this many addresses at once is almost always a mistake —
 #: a mistyped prefix rather than an intent. A /24 is 254 hosts.
 MAX_HOSTS = 1024
@@ -51,88 +54,6 @@ CONCURRENCY = 64
 TIMEOUT = 1.0
 
 DEFAULT_PORT = 502
-
-
-async def async_mdns_services(seconds: float = 2.0) -> dict[str, dict[str, object]]:
-    """Browse available mDNS services when the optional extra is installed.
-
-    Importing ``zeroconf`` lazily keeps the base wheel suitable for headless
-    Modbus clients and Home Assistant. Callers can catch ``RuntimeError`` and
-    offer the package extra or a regular network sweep instead.
-    """
-    try:
-        from zeroconf import ServiceBrowser, ServiceStateChange
-        from zeroconf.asyncio import AsyncZeroconf
-    except ModuleNotFoundError as err:
-        raise RuntimeError(
-            "mDNS discovery requires the optional 'discovery' extra "
-            "(pip install sungrow-modbus[discovery])"
-        ) from err
-
-    found: dict[str, dict[str, object]] = {}
-    discovered_types: set[str] = set()
-    azc = AsyncZeroconf()
-    zc = azc.zeroconf
-
-    def on_type(
-        zeroconf: Any,
-        service_type: str,
-        name: str,
-        state_change: object,
-        **kwargs: object,
-    ) -> None:
-        if state_change is ServiceStateChange.Added:
-            discovered_types.add(name)
-
-    def on_change(
-        zeroconf: Any,
-        service_type: str,
-        name: str,
-        state_change: object,
-        **kwargs: object,
-    ) -> None:
-        if state_change is not ServiceStateChange.Added:
-            return
-        info = zeroconf.get_service_info(service_type, name, timeout=2000)
-        if info is None:
-            return
-        properties = {
-            (key.decode(errors="replace") if isinstance(key, bytes) else key): (
-                value.decode(errors="replace") if isinstance(value, bytes) else value
-            )
-            for key, value in (info.properties or {}).items()
-        }
-        found[name] = {
-            "type": service_type,
-            "addresses": [str(address) for address in info.parsed_addresses()],
-            "port": info.port,
-            "properties": properties,
-        }
-
-    # Closed however the browse ends: a cancelled or failing caller would
-    # otherwise leave the browsers' threads running and port 5353 bound.
-    browsers: list[Any] = []
-    try:
-        browsers.append(
-            ServiceBrowser(zc, "_services._dns-sd._udp.local.", handlers=[on_type])
-        )
-        await asyncio.sleep(seconds)
-        browsers.pop().cancel()
-        types = sorted(discovered_types) or (
-            "_http._tcp.local.",
-            "_workstation._tcp.local.",
-            "_device-info._tcp.local.",
-        )
-        browsers = [
-            ServiceBrowser(zc, service_type, handlers=[on_change])
-            for service_type in types
-        ]
-        await asyncio.sleep(seconds)
-    finally:
-        for browser in browsers:
-            browser.cancel()
-        await azc.async_close()
-    return found
 
 
 #: Unit ids tried when looking for an inverter at an address, in order.

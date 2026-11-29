@@ -731,6 +731,48 @@ async def test_nothing_happening_is_reported_as_nothing_happening(
     assert result.verdict == NO_EFFECT
 
 
+async def test_a_battery_already_charging_past_the_command_is_not_measured(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """Charging 5244 W before a 1250 W forced charge, and still after (T094).
+
+    Nothing moved because nothing had to: the answer is "could not tell",
+    which is asked again, never `NO_EFFECT`, which is not.
+    """
+    run = _runner(sungrow_unit)
+    _scripted(run, [5244.0] * 10, [5303.0] * 10, [5339.0] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert result.verdict == INCONCLUSIVE
+    assert result.detail == "it was already at the commanded power"
+    assert run.code == 3
+
+
+async def test_a_battery_already_charging_brought_to_the_command_confirms(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """Already charging, but the command set the rate: that is obedience."""
+    run = _runner(sungrow_unit)
+    _scripted(run, [5244.0] * 10, [1250.0] * 10, [5244.0] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert result.verdict == CONFIRMED
+
+
+async def test_a_battery_already_charging_that_jumps_a_decade_is_still_found(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """A clear move to ten times the command stays the decade finding."""
+    run = _runner(sungrow_unit)
+    _scripted(run, [1300.0] * 10, [12500.0] * 10, [1300.0] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert result.verdict == EFFECT_SCALED
+
+
 async def test_one_spike_does_not_move_the_verdict(
     sungrow_unit: MockModbusUnit,
 ) -> None:

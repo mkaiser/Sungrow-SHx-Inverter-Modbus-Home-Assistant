@@ -66,7 +66,7 @@ rules:
   integration-owner: done
   log-when-unavailable:
     status: done
-    comment: The coordinator warns once when a component stops answering and logs at info when it answers again.
+    comment: The inverter's and the iHomeManager's coordinators warn once when a component stops answering and log at info when it answers again (`coordinator.TransitionLog`).
   parallel-updates: done
   reauthentication-flow:
     status: exempt

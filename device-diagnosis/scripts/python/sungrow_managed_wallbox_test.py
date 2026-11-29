@@ -26,9 +26,12 @@ charge for fifteen seconds and starts it again.
     python python/sungrow_managed_wallbox_test.py INVERTER --wallbox WALLBOX --leave
     python python/sungrow_managed_wallbox_test.py INVERTER --restore SNAPSHOT
 
-`INVERTER` is the inverter's own LAN port or its WiNet-S (port 502, unit 1).
+`INVERTER` is the inverter's own LAN port or its WiNet-S (port 502, unit 1;
+`--unit` for the one whose EV charger block it is, a slave in a cluster).
 `--wallbox` is the wallbox's own address (TLS, port 516, unit 248); without it
-the wallbox is read through `INVERTER` at `--wallbox-unit` (3 behind a WiNet-S).
+the wallbox is read through `INVERTER`, at `--wallbox-unit` where given, and
+otherwise at the first of units 3, 2 and 4 that answers a wallbox's name: 3
+behind a WiNet-S, with 2 and 4 reported too.
 
 Before you start:
 
@@ -62,7 +65,15 @@ from modbus_connection.tmodbus import ModbusConnection
 import probe
 import wallbox_direct
 
-from sungrow_modbus.wallbox import managed_test as mt
+from sungrow_modbus.wallbox import (
+    UNITS as WALLBOX_UNITS,
+    managed_test as mt,
+    probe_units,
+)
+
+#: The units a wallbox is looked for at through the inverter's path: every one
+#: but the TLS port's own, in the order the integration tries them.
+THROUGH_INVERTER_UNITS = tuple(u for u in WALLBOX_UNITS if u != wallbox_direct.UNIT)
 
 #: Left in the way a person at a terminal is asked a last time.
 CANCELLED = -2
@@ -96,14 +107,14 @@ def _save(path: Path, text: str) -> Path:
 
 
 class InverterPort:
-    """The inverter at unit 1, one session kept open."""
+    """The inverter at its unit (1 unless a slave's), one session kept open."""
 
-    def __init__(self, host: str, port: int, timeout: float) -> None:
+    def __init__(self, host: str, port: int, timeout: float, unit: int = 1) -> None:
         """Remember where to connect; nothing is opened yet."""
         self.connection = ModbusConnection(
             ModbusTcpParams(host=host, port=port), timeout=timeout
         )
-        self.unit = self.connection.for_unit(1)
+        self.unit = self.connection.for_unit(unit)
 
     async def read(self, address: int, count: int) -> list[int]:
         """Read holding words."""
@@ -165,14 +176,19 @@ def report(outcome: mt.Outcome, *, leave: bool) -> str:
     return "\n".join(lines)
 
 
-def document(outcome: mt.Outcome, args: argparse.Namespace) -> dict[str, Any]:
+def document(
+    outcome: mt.Outcome, args: argparse.Namespace, wallbox_unit: int | None
+) -> dict[str, Any]:
     """Return the run as JSON-able data, with no address."""
     return {
         "document": "managed_wallbox_capability_test",
         "script": Path(__file__).name,
         "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "leave": args.leave,
-        "wallbox_path": "tls" if args.wallbox else f"unit {args.wallbox_unit}",
+        "inverter_unit": args.unit,
+        "wallbox_path": "tls"
+        if args.wallbox
+        else wallbox_unit and f"unit {wallbox_unit}",
         "options": {
             "max_amps": args.max_amps,
             "start_stop": args.start_stop,
@@ -193,8 +209,9 @@ async def _run(
 ) -> int:
     """Do the whole thing, and return the exit code."""
     closers: list[Any] = []
+    wallbox_unit = args.wallbox_unit
     if inverter is None:
-        port = InverterPort(args.host, args.port, args.timeout)
+        port = InverterPort(args.host, args.port, args.timeout, args.unit)
         closers.append(port.connection)
         inverter = port
     if wallbox is None:
@@ -206,7 +223,19 @@ async def _run(
             wallbox = WallboxReader(connection, wallbox_direct.UNIT)
         else:
             assert isinstance(inverter, InverterPort)
-            wallbox = WallboxReader(inverter.connection, args.wallbox_unit)
+            if wallbox_unit is None:
+                wallbox_unit = await _find_wallbox_unit(inverter.connection)
+            if wallbox_unit is None:
+                for closer in closers:
+                    await closer.close()
+                print(
+                    "No wallbox answered its name at units "
+                    f"{', '.join(map(str, THROUGH_INVERTER_UNITS))}: give "
+                    "--wallbox-unit, or the wallbox's own address with --wallbox.",
+                    file=sys.stderr,
+                )
+                return 1
+            wallbox = WallboxReader(inverter.connection, wallbox_unit)
     directory = _workspace()
     snapshot_path = directory / f"{_stamp()}-managed-wallbox-snapshot.json"
     try:
@@ -243,12 +272,24 @@ async def _run(
     print(report(outcome, leave=args.leave), file=sys.stderr)
     path = _save(
         directory / f"{_stamp()}-managed-wallbox-capability-test.json",
-        json.dumps(document(outcome, args), indent=2, default=str),
+        json.dumps(document(outcome, args, wallbox_unit), indent=2, default=str),
     )
     print(f"\n  {path}", file=sys.stderr)
     if outcome.restored and snapshot_path.exists():
         snapshot_path.unlink()
     return outcome.code
+
+
+async def _find_wallbox_unit(connection: ModbusConnection) -> int | None:
+    """Return the first unit behind the inverter's path a wallbox names itself at."""
+    try:
+        unit = await probe_units(connection.for_unit, THROUGH_INVERTER_UNITS)
+    except (ModbusError, TimeoutError, OSError):
+        logging.getLogger(__name__).exception("lost the path looking for a wallbox")
+        return None
+    if unit is not None:
+        print(f"  the wallbox answers at unit {unit}", file=sys.stderr)
+    return unit
 
 
 async def _restore_mode(
@@ -277,13 +318,19 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("host", nargs="?", help="the inverter or its WiNet-S")
     parser.add_argument("--port", type=int, default=502)
     parser.add_argument(
+        "--unit",
+        type=int,
+        default=1,
+        help="the inverter whose EV charger block it is (default 1; a slave's own)",
+    )
+    parser.add_argument(
         "--wallbox", help="the wallbox's own address (TLS 516); read only"
     )
     parser.add_argument(
         "--wallbox-unit",
         type=int,
-        default=3,
-        help="without --wallbox: its unit behind the WiNet-S (default 3)",
+        help="without --wallbox: its unit behind the inverter's path "
+        "(default: the first of 3, 2 and 4 that names itself a wallbox)",
     )
     parser.add_argument("--leave", action="store_true", help="write (default: dry run)")
     parser.add_argument("--yes", action="store_true", help="answer the last question")

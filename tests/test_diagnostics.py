@@ -33,7 +33,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 from .conftest import SERIAL
-from .test_wallbox_entry import WALLBOX_SERIAL, _setup as _setup_wallbox
+from .wallbox_helpers import WALLBOX_SERIAL, setup_wallbox_entry as _setup_wallbox
 
 ENTRY_DATA = {
     CONF_HOST: "192.168.1.50",

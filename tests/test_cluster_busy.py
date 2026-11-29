@@ -32,7 +32,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
-from .test_capability_test_ha import _setup
+from .capability_test_helpers import setup_capability_entry
 
 CLUSTER_MODE_ADDRESS = 33499
 MEMBER = frozenset({Capability.CLUSTER_MEMBER})
@@ -62,7 +62,7 @@ def member_unit(ready_unit: MockModbusUnit) -> MockModbusUnit:
 async def test_a_run_is_refused_before_it_saves_or_writes(
     hass: HomeAssistant, member_unit: MockModbusUnit
 ) -> None:
-    entry = await _setup(hass, member_unit)
+    entry = await setup_capability_entry(hass, member_unit)
     _other(hass)
     writes: list[Any] = []
     member_unit.on_write(writes.append)
@@ -78,7 +78,7 @@ async def test_a_run_is_refused_before_it_saves_or_writes(
 async def test_the_action_says_which_inverter_is_under_test(
     hass: HomeAssistant, member_unit: MockModbusUnit
 ) -> None:
-    entry = await _setup(hass, member_unit)
+    entry = await setup_capability_entry(hass, member_unit)
     _other(hass)
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
 
@@ -94,7 +94,7 @@ async def test_the_action_says_which_inverter_is_under_test(
 async def test_the_button_refuses_too(
     hass: HomeAssistant, member_unit: MockModbusUnit
 ) -> None:
-    entry = await _setup(hass, member_unit)
+    entry = await setup_capability_entry(hass, member_unit)
     _other(hass)
     await hass.services.async_call(
         "select",
@@ -136,7 +136,7 @@ async def test_only_two_members_of_a_cluster_exclude_each_other(
     busy: bool,
 ) -> None:
     ready_unit.holding[CLUSTER_MODE_ADDRESS] = ours
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     _other(hass, member=theirs, testing=testing)
 
     assert (cluster_busy(hass, entry) is not None) is busy
@@ -145,7 +145,7 @@ async def test_only_two_members_of_a_cluster_exclude_each_other(
 async def test_its_own_run_does_not_refuse_it(
     hass: HomeAssistant, member_unit: MockModbusUnit
 ) -> None:
-    entry = await _setup(hass, member_unit)
+    entry = await setup_capability_entry(hass, member_unit)
 
     async with async_test_owns_writes([entry], entry.title):
         assert cluster_busy(hass, entry) is None
@@ -155,7 +155,7 @@ async def test_a_restore_is_never_refused(
     hass: HomeAssistant, member_unit: MockModbusUnit
 ) -> None:
     """The one thing that must go through is putting a house back."""
-    entry = await _setup(hass, member_unit)
+    entry = await setup_capability_entry(hass, member_unit)
     _other(hass)
 
     with patch(
@@ -174,7 +174,7 @@ async def test_a_restore_is_never_refused(
 async def test_auto_repeat_waits_rather_than_failing(
     hass: HomeAssistant, member_unit: MockModbusUnit
 ) -> None:
-    entry = await _setup(hass, member_unit)
+    entry = await setup_capability_entry(hass, member_unit)
     runner = entry.runtime_data.diagnosis
     other = _other(hass)
 

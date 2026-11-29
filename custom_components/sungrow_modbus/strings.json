@@ -1992,7 +1992,7 @@
           "entity_ids": "Entity IDs"
         },
         "data_description": {
-          "add_devices": "This entry was set up for diagnostics only, so it has no entities. Ticking this asks the one question that was skipped — whether to take over the YAML package's entity ids — and then creates them.{devices_mode}",
+          "add_devices": "This entry was set up for diagnostics only, so it has no entities. Ticking this asks the one question that was skipped — whether to take over the YAML package's entity ids — and then creates them.",
           "entity_ids": "Which IDs this inverter's entities have. Changing it moves them, with their history and statistics; the next page says exactly what moves before anything does."
         },
         "sections": {
@@ -2074,7 +2074,7 @@
               "diagnosis_battery": "No register reports it. \"SBR096\" or \"Pylontech Force H1, 14.4 kWh\" is more useful than a capacity the inverter already reports.",
               "diagnosis_comment": "Anything unusual about the installation — a cluster, a second inverter, a wallbox, a firmware update you remember.",
               "publish_address": "On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.",
-              "diagnosis_register_dump": "On, and worth turning off if you are in a hurry. Without it a diagnosis reads the registers this integration already knows about and takes a couple of seconds. With it, it also sweeps 2181 addresses across sixteen bands, including the ones no specification documents — which is how every undocumented register this project knows was found. That is slow because an address with nothing behind it goes quiet rather than refusing, so each empty one costs a full timeout: about five minutes on a direct cable, and considerably longer through a WiNet-S or a VPN. Your inverter keeps being polled throughout, and the diagnosis button on the device page shows how far along it is.",
+              "diagnosis_register_dump": "On, and worth turning off if you are in a hurry. Without it a diagnosis reads the registers this integration already knows about and takes a couple of seconds. With it, it also sweeps 2197 addresses across eighteen bands, including the ones no specification documents — which is how every undocumented register this project knows was found. That is slow because an address with nothing behind it goes quiet rather than refusing, so each empty one costs a full timeout: about five minutes on a direct cable, and considerably longer through a WiNet-S or a VPN. Your inverter keeps being polled throughout, and the diagnosis button on the device page shows how far along it is.",
               "register_dump": "Not the sweep above: this one adds every mapped register's raw value to Download diagnostics on the device page, which describes this setup with the serial number and address removed. Only useful when a value looks wrong and the decoding itself is in question. Producing it is a second full read of the register map on top of normal polling, which is slow over a WiNet-S dongle, so leave it off unless you have been asked for it."
             }
           },
@@ -2150,7 +2150,7 @@
               "capability_test_wallbox": "Off until you switch it on. A wallbox a hybrid inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where the inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here is not written. The checks wait for a car to charge, so a run is a few minutes of a charging session, repeated every 15 minutes in *Extended test (auto repeat)* until each question has an answer.",
               "wallbox_standalone": "Off until you switch it on, and your answer rather than a guess. Where an inverter manages the wallbox (its EV charger in iSolarCloud) it rewrites the wallbox's own output current within seconds, so writing those registers measures nothing -- the test writes that inverter's settings instead. Switch this on only for a wallbox nothing else drives, and the test may then write the wallbox's own registers: its charging current, its phases and a stop and start. What the integration itself makes of this is on the device page, as the `management` attribute of *Diagnosis: test summary*: \"managed\" means it saw the setting move while a car charged, \"standalone\" that it held still through a charge, and \"unknown\" that no car has charged since Home Assistant started.",
               "wallbox_managed_by": "The inverter whose EV charger this wallbox is in iSolarCloud. Needed only where that inverter is set up here over its own LAN cable: behind a WiNet-S the inverter finds the wallbox on its bus by itself, over the cable it never sees it. Named here, the inverter's EV charger controls appear on its device, and the wallbox test writes that inverter's settings rather than the wallbox's. Leave it empty for a wallbox no inverter manages.",
-              "wallbox_max_amps": "The most current any wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A, and the checks that go beyond that wait: an offer below the 6 A minimum, an offer above the rating, and the silence test, which needs a cap no higher than the setting your wallbox had. Set it to what your installation and your car can take."
+              "wallbox_max_amps": "The most current any wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A, and the checks that go beyond that wait: an offer above the rating, and the silence test, which needs a cap no higher than the setting your wallbox had. Set it to what your installation and your car can take."
             }
           },
           "diagnosis": {
@@ -2180,14 +2180,13 @@
       "running_diagnosis": "Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute."
     },
     "abort": {
-      "devices_mode_not_offered": "Setting up sensors and controls is not in this release. This alpha creates diagnostics-only entries; start again and choose **Perform the device diagnosis**.",
       "unit_247_entry": "This entry shows an iHomeManager's readings and its diagnosis, or a Sungrow Logger's diagnosis, and has no settings. If the device moves to another address or port, search your network again and add it there."
     }
   },
   "services": {
     "run_capability_test": {
       "name": "Run extended diagnosis",
-      "description": "Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. The restart and export-limit permissions are set in the integration's options and are off by default.",
+      "description": "Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -2211,7 +2210,7 @@
     },
     "start_inverter": {
       "name": "Start inverter",
-      "description": "Boots an inverter that has been shut down. Deliberately an action rather than a button: Home Assistant has no confirmation dialog for a button press, and admin rights are required to call this.",
+      "description": "Boots an inverter that has been shut down. Deliberately an action rather than a button: Home Assistant has no confirmation dialog for a button press, and only an administrator may call this unless the integration's options allow every user.",
       "fields": {
         "device_id": {
           "name": "Inverter",
@@ -2221,7 +2220,7 @@
     },
     "stop_inverter": {
       "name": "Stop inverter",
-      "description": "Shuts the inverter down. It stops generating, stops charging and stops discharging until it is started again. Deliberately an action rather than a button, and admin rights are required to call it — a dashboard card cannot do this by accident.",
+      "description": "Shuts the inverter down. It stops generating, stops charging and stops discharging until it is started again. Deliberately an action rather than a button, and only an administrator may call this unless the integration's options allow every user — a dashboard card cannot do this by accident.",
       "fields": {
         "device_id": {
           "name": "Inverter",

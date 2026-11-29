@@ -31,15 +31,13 @@ from custom_components.sungrow_modbus.const import (
     CONF_UNIT_ID,
     CONF_WALLBOX_MAX_AMPS,
     DOMAIN,
-    WALLBOX_TLS_UNIT,
 )
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.wallbox import capability_test as wct, ledger
 
 from .conftest import SERIAL, InstantClock
-from .test_wallbox_entities import WORDS
-from .test_wallbox_entry import DATA, WALLBOX_SERIAL, _serial_words
+from .wallbox_capability_helpers import charging_wallbox, setup_wallbox_capability_entry
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
@@ -50,23 +48,6 @@ def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(wct, "RealClock", InstantClock)
 
 
-def _wallbox(*, charging: bool, setting: int = 160) -> MockModbusUnit:
-    """Return a mock wallbox, with a car on it or without."""
-    unit = MockModbusConnection().for_unit(WALLBOX_TLS_UNIT)
-    unit.input = {**WORDS["input"], **_serial_words(WALLBOX_SERIAL)}
-    unit.holding = dict(WORDS["holding"])
-    unit.input[wct.RATED_CURRENT] = 320
-    unit.input[wct.CHARGING_STATUS_ADDRESS] = 3 if charging else 1
-    for address in (wct.PHASE_A_CURRENT, wct.PHASE_B_CURRENT, wct.PHASE_C_CURRENT):
-        unit.input[address] = 100 if charging else 0
-    unit.input[wct.AVAILABLE_CURRENT] = setting
-    unit.holding[wct.OUTPUT_CURRENT] = setting if charging else 0
-    unit.holding[wct.START_STOP] = 0
-    unit.holding[wct.ENABLED] = 1
-    unit.holding[wct.PHASE_SETPOINT] = 0
-    return unit
-
-
 @pytest.fixture
 def standalone(monkeypatch: pytest.MonkeyPatch) -> None:
     """Run as on a wallbox declared standalone, which no option can say yet.
@@ -75,20 +56,6 @@ def standalone(monkeypatch: pytest.MonkeyPatch) -> None:
     is what these tests are about, and it is the same once it may write.
     """
     monkeypatch.setattr(wbt, "declared_standalone", lambda _entry: True)
-
-
-async def _setup(
-    hass: HomeAssistant, wallbox: MockModbusUnit, **options: Any
-) -> MockConfigEntry:
-    """Set up a wallbox entry of its own, at its own address."""
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=DATA, options=options, unique_id=WALLBOX_SERIAL
-    )
-    entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=wallbox):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def _setup_inverter(
@@ -130,8 +97,8 @@ async def _run(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 async def test_without_the_owners_leave_a_wallbox_run_is_refused(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box)
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(hass, box)
     before = dict(box.holding)
 
     assert not entry.runtime_data.diagnosis.async_start_wallbox()
@@ -143,7 +110,7 @@ async def test_a_wallbox_behind_a_dongle_is_never_written(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     """Even with a leave an older version stored: only the direct path writes."""
-    box = _wallbox(charging=True)
+    box = charging_wallbox(charging=True)
     entry = await _setup_inverter(
         hass, sungrow_unit, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
     )
@@ -160,8 +127,8 @@ async def test_a_run_from_home_assistant_never_writes_to_the_wallbox(
     hass: HomeAssistant,
 ) -> None:
     """With the owner's leave too: the entry cannot tell it no inverter manages it."""
-    box = _wallbox(charging=True)
-    entry = await _setup(
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
         hass,
         box,
         **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
@@ -188,8 +155,8 @@ async def test_a_run_from_home_assistant_never_writes_to_the_wallbox(
 async def test_a_run_writes_with_polling_held_off_and_puts_everything_back(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
         hass,
         box,
         **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
@@ -223,8 +190,8 @@ async def test_a_wallbox_run_the_owner_stops_ends_stopped_with_everything_back(
     hass: HomeAssistant,
 ) -> None:
     """Auto repeat's wallbox run, stopped mid-write: no run left showing as running."""
-    box = _wallbox(charging=True)
-    entry = await _setup(
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
         hass,
         box,
         **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
@@ -261,8 +228,10 @@ async def test_a_wallbox_run_the_owner_stops_ends_stopped_with_everything_back(
 async def test_the_snapshot_is_on_disk_before_the_first_write(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     seen: list[Any] = []
     real_write = box.write_register
 
@@ -283,8 +252,10 @@ async def test_the_snapshot_is_on_disk_before_the_first_write(
 async def test_a_leftover_snapshot_is_put_back_before_a_new_run_takes_its_own(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     # A run that died: the register holds its 6 A, the snapshot holds the house's.
     box.holding[wct.OUTPUT_CURRENT] = 60
     await wbt.snapshot_store(hass, entry).async_save(
@@ -307,8 +278,10 @@ async def test_a_leftover_snapshot_is_put_back_before_a_new_run_takes_its_own(
 async def test_the_cap_is_never_above_the_rating_and_a_default_is_not_consent(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     options = wbt.run_options(entry)
 
     assert options.leave
@@ -326,8 +299,10 @@ async def test_the_cap_is_never_above_the_rating_and_a_default_is_not_consent(
 async def test_established_checks_are_left_out_of_the_next_run(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
 
     options = wbt.run_options(entry, frozenset({"output current", "phase"}))
     assert not options.current
@@ -339,8 +314,10 @@ async def test_established_checks_are_left_out_of_the_next_run(
 async def test_the_counters_count_the_wallbox_with_the_inverters_checks(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     runner = entry.runtime_data.diagnosis
     await _run(hass, entry)
 
@@ -352,8 +329,10 @@ async def test_the_counters_count_the_wallbox_with_the_inverters_checks(
 async def test_auto_repeat_starts_a_wallbox_run_only_while_a_car_charges(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=False)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     runner = entry.runtime_data.diagnosis
     from homeassistant.util import dt as dt_util
 
@@ -386,8 +365,10 @@ async def test_auto_repeat_starts_a_wallbox_run_only_while_a_car_charges(
 async def test_a_wallbox_run_and_an_inverter_run_never_overlap(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     runner = entry.runtime_data.diagnosis
 
     assert runner.async_start_wallbox()
@@ -400,8 +381,10 @@ async def test_a_wallbox_run_and_an_inverter_run_never_overlap(
 async def test_clearing_the_history_forgets_the_wallbox_runs(
     hass: HomeAssistant,
 ) -> None:
-    box = _wallbox(charging=True)
-    entry = await _setup(hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True})
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass, box, **{CONF_CAPABILITY_TEST_WALLBOX: True}
+    )
     runner = entry.runtime_data.diagnosis
     await _run(hass, entry)
     firmware = wbt.firmware_of(runner._wallbox_device())

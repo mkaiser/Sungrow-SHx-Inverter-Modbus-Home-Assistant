@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import sys
 
+from modbus_connection import IllegalDataAddressError
 import pytest
 
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
@@ -123,3 +124,46 @@ async def test_restore_puts_a_saved_snapshot_back(cli, tmp_path):
     assert house.block[ev.MODE] == ev.FAST
     assert house.block[ev.USER_CURRENT] == 160
     assert house.session
+
+
+class _Unit:
+    """One unit behind a fake path: refuses, or answers a model name."""
+
+    def __init__(self, name: str | None) -> None:
+        self.name = name
+
+    async def read_input_registers(self, address: int, count: int) -> list[int]:
+        if self.name is None:
+            raise IllegalDataAddressError("no such unit")
+        raw = self.name.encode().ljust(count * 2, b"\0")
+        return [int.from_bytes(raw[i : i + 2], "big") for i in range(0, count * 2, 2)]
+
+
+class _Path:
+    """A WiNet-S whose wallbox is at `wallbox`; every other unit refuses."""
+
+    def __init__(self, wallbox: int) -> None:
+        self.wallbox = wallbox
+        self.asked: list[int] = []
+
+    def for_unit(self, unit: int) -> _Unit:
+        self.asked.append(unit)
+        return _Unit("AC22E-01" if unit == self.wallbox else None)
+
+
+@pytest.mark.parametrize("unit", [3, 2, 4])
+async def test_a_wallbox_is_found_at_unit_3_2_or_4(cli, unit) -> None:
+    path = _Path(unit)
+
+    assert await cli._find_wallbox_unit(path) == unit
+    assert 248 not in path.asked
+
+
+async def test_no_wallbox_behind_the_path_is_none(cli) -> None:
+    assert await cli._find_wallbox_unit(_Path(99)) is None
+
+
+def test_the_inverter_unit_is_1_unless_given(cli) -> None:
+    assert _args(cli).unit == 1
+    assert _args(cli, "--unit", "2").unit == 2
+    assert _args(cli).wallbox_unit is None

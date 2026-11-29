@@ -489,7 +489,7 @@ $ make hacs ARGS=--reset          # delete config-hacs/ and start over
 ## Screenshots for the docs
 
 The images in `doc/images/` are taken headless, against the simulator, from a **second**
-Home Assistant. Never the one on :8123: its entry
+Home Assistant. Never the one on :8123 or :8125: their entries
 may point at real hardware, and a screenshot session clicks through flows.
 
 1. **The browser.** `scripts/dev/setup.sh` installs it with the container:
@@ -498,13 +498,14 @@ may point at real hardware, and a screenshot session clicks through flows.
    shell, whose system libraries `playwright install --with-deps` takes from
    apt. Its Python is `~/.local/share/sungrow-screenshots/bin/python`. Where
    that venv is missing, run the `SCREENSHOT_VENV` lines of `setup.sh`.
-2. **A scratch instance on :8125.** Copy `config/configuration.yaml` into a
-   new directory outside the repository and symlink `custom_components` into
-   it as `develop.sh` does. Boot `hass --config <dir>` once and stop it;
-   `scripts/dev/ha_http_port.py <dir> 8125` then moves it off :8123 for good
+2. **A scratch instance on :8127**, `screenshot.py`'s default and no `make`
+   target's. Copy `config/configuration.yaml` into a new directory outside
+   the repository and symlink `custom_components` into it as `develop.sh`
+   does. Boot `hass --config <dir>` once and stop it;
+   `scripts/dev/ha_http_port.py <dir> 8127` then moves it off :8123 for good
    (it needs the first boot's `.storage/http`). Start the simulator
    (`make sim-bg`), boot the instance again, and run
-   `scripts/dev/ha_onboard.py --url http://127.0.0.1:8125`.
+   `scripts/dev/ha_onboard.py --url http://127.0.0.1:8127`.
 3. **An entry on the simulator.** Add the integration with host `127.0.0.1`,
    port `5020`, in the browser or through the config flow's REST API
    (`POST /api/config/config_entries/flow`, then each step's form).
@@ -513,13 +514,14 @@ may point at real hardware, and a screenshot session clicks through flows.
 
    ```bash
    ~/.local/share/sungrow-screenshots/bin/python scripts/dev/screenshot.py \
-       options-capability-test --url http://127.0.0.1:8125
+       options-capability-test
    ```
 
    Each shot is one function in its `SHOTS` table; a new one is a new
    function. Look at the result before committing it. The `dashboard-*`
    shots create the strategy dashboard on the scratch instance if it is
-   missing.
+   missing. `diagnosis-running` starts an extended run, which writes, so it
+   refuses unless every Sungrow entry answers the simulator's serial.
 
 The dashboard's module (`custom_components/sungrow_modbus/frontend/`) has no
 JavaScript test runner here: `tests/test_dashboard_layout.py` guards its

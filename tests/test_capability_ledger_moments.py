@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from sungrow_modbus.capability_test import CONFIRMED, ledger
+from sungrow_modbus.capability_test.coverage import CHECK_REVISIONS
 
 
 def _run(read_at: str, pv: float, check: str = "forced charge") -> dict[str, Any]:
@@ -16,6 +17,7 @@ def _run(read_at: str, pv: float, check: str = "forced charge") -> dict[str, Any
             "readback": [],
             "effects": [{"check": check, "verdict": CONFIRMED}],
             "not_established": [],
+            "revisions": dict(CHECK_REVISIONS),
         },
     }
 

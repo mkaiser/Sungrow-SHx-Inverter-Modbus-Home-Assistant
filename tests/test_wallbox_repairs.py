@@ -22,7 +22,7 @@ from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .conftest import InstantClock
-from .test_wallbox_capability_test_ha import _setup, _wallbox
+from .wallbox_capability_helpers import charging_wallbox, setup_wallbox_capability_entry
 
 
 @pytest.fixture(autouse=True)
@@ -59,8 +59,8 @@ def _issue(hass: HomeAssistant, entry: Any) -> ir.IssueEntry | None:
 async def test_a_wallbox_left_disabled_is_an_error_naming_the_apps_switch(
     hass: HomeAssistant,
 ) -> None:
-    wallbox = _wallbox(charging=False)
-    entry = await _setup(hass, wallbox)
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
     wallbox.holding[wct.ENABLED] = 0
     wallbox.input[wct.CHARGING_STATUS_ADDRESS] = wct.DISABLED_STATUS
 
@@ -76,8 +76,8 @@ async def test_a_wallbox_left_disabled_is_an_error_naming_the_apps_switch(
 
 
 async def test_a_changed_setpoint_alone_is_a_warning(hass: HomeAssistant) -> None:
-    wallbox = _wallbox(charging=False)
-    entry = await _setup(hass, wallbox)
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
 
     await _reload_with(hass, entry, _leftover(OUTPUT_CURRENT=160))
 
@@ -87,15 +87,15 @@ async def test_a_changed_setpoint_alone_is_a_warning(hass: HomeAssistant) -> Non
 
 
 async def test_no_leftover_no_issue(hass: HomeAssistant) -> None:
-    entry = await _setup(hass, _wallbox(charging=False))
+    entry = await setup_wallbox_capability_entry(hass, charging_wallbox(charging=False))
     assert _issue(hass, entry) is None
 
 
 async def test_the_fix_puts_it_back_and_takes_the_issue_down(
     hass: HomeAssistant,
 ) -> None:
-    wallbox = _wallbox(charging=False)
-    entry = await _setup(hass, wallbox)
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
     wallbox.holding[wct.PHASE_SETPOINT] = 1
     await _reload_with(hass, entry, _leftover(PHASE_SETPOINT=0))
     assert _issue(hass, entry) is not None
@@ -111,8 +111,8 @@ async def test_a_wallbox_still_disabled_is_not_called_restored(
     hass: HomeAssistant,
 ) -> None:
     """The word may read back as written; the house is judged by the status."""
-    wallbox = _wallbox(charging=False)
-    entry = await _setup(hass, wallbox)
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
     wallbox.holding[wct.ENABLED] = 0
     wallbox.input[wct.CHARGING_STATUS_ADDRESS] = wct.DISABLED_STATUS
     await _reload_with(hass, entry, _leftover(ENABLED=1))
@@ -126,8 +126,8 @@ async def test_a_wallbox_still_disabled_is_not_called_restored(
 async def test_the_fix_flow_says_what_to_do_by_hand_when_it_cannot(
     hass: HomeAssistant,
 ) -> None:
-    wallbox = _wallbox(charging=False)
-    entry = await _setup(hass, wallbox)
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
     wallbox.holding[wct.ENABLED] = 0
     wallbox.input[wct.CHARGING_STATUS_ADDRESS] = wct.DISABLED_STATUS
     await _reload_with(hass, entry, _leftover(ENABLED=1))

@@ -26,8 +26,8 @@ from homeassistant.core import HomeAssistant, State
 from sungrow_modbus import recording
 
 from .conftest import SERIAL, encode_string
-from .test_string_inverter_entities import _setup as setup_sg, _sg
-from .test_unit_247_entry import GAP_TEXT, _setup as setup_247
+from .sg_helpers import setup_sg as setup_sg, sg_unit
+from .unit_247_helpers import GAP_TEXT, setup_unit_247 as setup_247
 
 SG_SWITCH = "switch.sg5_0rs_diagnosis_record"
 
@@ -105,7 +105,9 @@ async def test_a_recording_resumes_after_a_restart(hass: HomeAssistant) -> None:
 
     # Set up again on the same file: the samples before carry on, and a new
     # start record marks the gap; nothing unchanged is written twice.
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=_sg()):
+    with patch(
+        "custom_components.sungrow_modbus.async_get_unit", return_value=sg_unit()
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     resumed = entry.runtime_data.recording

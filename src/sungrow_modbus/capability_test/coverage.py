@@ -88,8 +88,11 @@ RESTART = "restart"
 CHECK_REVISIONS: dict[str, int] = {
     READBACK: 1,
     RESTART: 1,
-    "forced charge": 1,
-    "forced discharge": 1,
+    # 2 since 2026-11-29: a battery already charging (or discharging) at or
+    # above the command, and holding there, read as `NO_EFFECT` -- established,
+    # so never asked again. It is now not measured.
+    "forced charge": 2,
+    "forced discharge": 2,
     # 2 since 2026-11-21, with the two below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to

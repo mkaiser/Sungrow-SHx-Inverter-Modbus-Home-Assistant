@@ -384,6 +384,9 @@ async def test_a_second_press_while_one_runs_is_refused(
         )
 
         holding.set()
+        # A background task, which `async_block_till_done` does not wait for.
+        assert runner._task is not None
+        await runner._task
         await hass.async_block_till_done()
 
     # Once it is over, it can run again.

@@ -39,7 +39,7 @@ from sungrow_modbus.wallbox import management
 from sungrow_modbus.wallbox.plausibility import LOAD_INCLUDES
 
 from .conftest import SERIAL, encode_string
-from .test_wallbox_entry import DATA, WALLBOX_SERIAL, _wallbox
+from .wallbox_helpers import DATA, WALLBOX_SERIAL, tls_wallbox
 
 INVERTER = {CONF_HOST: "127.0.0.1", CONF_PORT: 502, CONF_UNIT_ID: 1}
 OTHER_SERIAL = "B987654321"
@@ -52,7 +52,7 @@ def _units(sungrow_unit: MockModbusUnit):
     An inverter answers nothing at unit 3, as one on its own cable never shows
     a wallbox.
     """
-    wallbox = _wallbox()
+    wallbox = tls_wallbox()
     other = MockModbusConnection().for_unit(1)
     other.input = {**sungrow_unit.input, 4989: encode_string(OTHER_SERIAL, 10)}
     other.holding = dict(sungrow_unit.holding)

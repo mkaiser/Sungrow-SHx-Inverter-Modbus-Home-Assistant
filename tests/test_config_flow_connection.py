@@ -28,7 +28,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from .test_config_flow_topology import SERIAL_A, SERIAL_B, _house
+from .flow_helpers import SERIAL_A, SERIAL_B, patch_house
 
 DONGLE = "192.168.60.20"
 CABLE = "192.168.60.26"
@@ -69,7 +69,7 @@ async def test_reconfigure_moves_the_entry_to_a_cable(hass: HomeAssistant) -> No
     result = await entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "reconfigure"
 
-    with _house(TOPOLOGY):
+    with patch_house(TOPOLOGY):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], _address(CABLE)
         )
@@ -91,7 +91,7 @@ async def test_reconfigure_never_moves_to_another_inverter(hass: HomeAssistant) 
     """Another serial there is another machine: abort, and change nothing."""
     entry = _entry(hass)
     result = await entry.start_reconfigure_flow(hass)
-    with _house(TOPOLOGY):
+    with patch_house(TOPOLOGY):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], _address(OTHER)
         )
@@ -106,7 +106,7 @@ async def test_reconfigure_to_nothing_keeps_the_form_and_the_entry(
     """An address that does not answer is an error to correct, not a move."""
     entry = _entry(hass)
     result = await entry.start_reconfigure_flow(hass)
-    with _house(TOPOLOGY):
+    with patch_house(TOPOLOGY):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], _address("192.168.60.99")
         )
@@ -120,7 +120,7 @@ async def test_reconfigure_to_the_same_connection_changes_nothing(
 ) -> None:
     entry = _entry(hass)
     result = await entry.start_reconfigure_flow(hass)
-    with _house(TOPOLOGY):
+    with patch_house(TOPOLOGY):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], _address(DONGLE)
         )
@@ -135,7 +135,7 @@ async def _add_by_address(hass: HomeAssistant, host: str) -> dict:
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"next_step_id": "manual"}
     )
-    with _house(TOPOLOGY):
+    with patch_house(TOPOLOGY):
         return await hass.config_entries.flow.async_configure(
             result["flow_id"], _address(host)
         )

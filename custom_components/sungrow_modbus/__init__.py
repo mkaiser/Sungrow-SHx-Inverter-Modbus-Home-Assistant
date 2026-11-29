@@ -31,7 +31,7 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
-from homeassistant.helpers.typing import ConfigType
+from homeassistant.helpers.typing import UNDEFINED, ConfigType
 from sungrow_modbus import (
     DEFAULT_INTERVALS,
     TIER_COMPONENTS,
@@ -1337,15 +1337,20 @@ async def async_remove_config_entry_device(
     if runtime.is_device_only:
         # An iHomeManager or Logger entry has its own device, and nothing else.
         _prefix, info = runtime.device
-        return not device_entry.identifiers & info["identifiers"]
+        return not device_entry.identifiers & _identifiers(info)
     infos = (
         [] if runtime.is_wallbox_only else [runtime.inverter_coordinator.device_info]
     )
     infos += [
         c.device_info for c in (runtime.battery, runtime.wallbox) if c is not None
     ]
-    in_use = set().union(*(info["identifiers"] for info in infos))
+    in_use = set().union(*(_identifiers(info) for info in infos))
     return not device_entry.identifiers & in_use
+
+
+def _identifiers(info: dr.DeviceInfo) -> set[tuple[str, str]]:
+    """Return a device info's identifiers, read by attribute; none if unset."""
+    return set() if info.identifiers is UNDEFINED else info.identifiers
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:

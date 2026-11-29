@@ -105,14 +105,14 @@ async def test_the_picker_s_rows_are_german_on_a_german_system(
     """
     from custom_components.sungrow_modbus.config_flow_schemas import _described
 
-    from .test_config_flow_proxy import CABLE, PROXY, _found
+    from .flow_helpers import CABLE, PROXY, identified_address
 
     hass.config.language = "de"
     texts = await async_texts(hass)
     described = _described(
         {
-            PROXY: _found(PROXY, direct=True, mac=None),
-            CABLE: _found(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True, mac=None),
+            CABLE: identified_address(CABLE, direct=True),
         },
         {PROXY},
         texts=texts,

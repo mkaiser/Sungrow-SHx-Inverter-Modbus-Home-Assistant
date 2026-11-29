@@ -2348,3 +2348,10 @@ grants `Capability.EV_CHARGER_PORT`, which `has_wallbox` counts, so an inverter 
 controls without a wallbox entry named; a port or a wallbox at unit 3 behind the WiNet-S make the diagnosis say
 *managed* ahead of the 21203 inference, and Off stops the managed test before it writes. Updated
 [the wallbox](entities/device-wallbox.md).
+
+## [2026-11-29] updated | a forced charge into a battery already charging is not measured
+
+T094: the forced charge and discharge answer "not measured" when the battery already stood at or above the
+command and held there, and their revisions are raised to 2, so firetribe's established `NO_EFFECT` is asked
+again. Updated [the capability test](concepts/capability-test.md) and
+[firetribe's run](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md).

@@ -33,16 +33,13 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 from .conftest import english_texts
-from .test_config_flow_topology import SERIAL_A, _house
+from .flow_helpers import CABLE, PROXY, SERIAL_A, identified_address, patch_house
 
 
 def _described(found, local=()):
     return config_flow_schemas._described(found, local, texts=english_texts())
 
 
-#: Home Assistant's own address, where a proxy add-on listens.
-PROXY = "192.168.60.125"
-CABLE = "192.168.60.26"
 DONGLE = "192.168.60.20"
 
 
@@ -65,23 +62,6 @@ def _adapters(*addresses: str):
     )
 
 
-def _found(host: str, *, direct: bool, mac: str | None = "AC:19:9F") -> dict:
-    """One identified address, as `_async_identify` builds it."""
-    return {
-        "mac_prefix": mac,
-        CONF_HOST: host,
-        CONF_PORT: 502,
-        CONF_UNIT_ID: 1,
-        "serial": SERIAL_A,
-        "model": "SH10RT",
-        "kind": {},
-        "hostname": None,
-        "direct": direct,
-        "battery": True,
-        "label": "",
-    }
-
-
 def test_home_assistants_own_address_is_named_as_a_proxy() -> None:
     """Otherwise two cards read the same and only the address differs.
 
@@ -91,7 +71,10 @@ def test_home_assistants_own_address_is_named_as_a_proxy() -> None:
     Home Assistant's IP address on sight.
     """
     described = _described(
-        {CABLE: _found(CABLE, direct=True), PROXY: _found(PROXY, direct=True)},
+        {
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True),
+        },
         local={PROXY},
     )
 
@@ -105,7 +88,10 @@ def test_home_assistants_own_address_is_named_as_a_proxy() -> None:
 def test_the_proxy_is_offered_first() -> None:
     """It reaches the same path and shares the port rather than taking it."""
     described = _described(
-        {CABLE: _found(CABLE, direct=True), PROXY: _found(PROXY, direct=True)},
+        {
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True),
+        },
         local={PROXY},
     )
 
@@ -120,7 +106,10 @@ def test_a_proxy_in_front_of_a_dongle_never_outranks_a_cable() -> None:
     forwards 1461. Ranking it first would cost entities to save sessions.
     """
     described = _described(
-        {CABLE: _found(CABLE, direct=True), PROXY: _found(PROXY, direct=False)},
+        {
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=False),
+        },
         local={PROXY},
     )
 
@@ -138,7 +127,7 @@ def test_untold_apart_cards_fall_back_to_the_numeric_address() -> None:
     """
     hosts = ["192.168.178.125", "192.168.178.35", "192.168.178.9"]
     described = _described(
-        {host: _found(host, direct=True, mac=None) for host in hosts}
+        {host: identified_address(host, direct=True, mac=None) for host in hosts}
     )
 
     assert list(described) == [
@@ -152,8 +141,12 @@ def test_a_hostname_sorts_after_the_addresses() -> None:
     """A name has no numeric order, and must not break the sort either."""
     described = _described(
         {
-            "inverter.local": _found("inverter.local", direct=True, mac=None),
-            "192.168.178.35": _found("192.168.178.35", direct=True, mac=None),
+            "inverter.local": identified_address(
+                "inverter.local", direct=True, mac=None
+            ),
+            "192.168.178.35": identified_address(
+                "192.168.178.35", direct=True, mac=None
+            ),
         }
     )
 
@@ -163,7 +156,10 @@ def test_a_hostname_sorts_after_the_addresses() -> None:
 def test_nothing_is_a_proxy_when_no_address_is_ours() -> None:
     """The default: `local` empty says nothing rather than guessing."""
     described = _described(
-        {CABLE: _found(CABLE, direct=True), DONGLE: _found(DONGLE, direct=False)}
+        {
+            CABLE: identified_address(CABLE, direct=True),
+            DONGLE: identified_address(DONGLE, direct=False),
+        }
     )
 
     assert not any("proxy" in entry["label"] for entry in described.values())
@@ -191,7 +187,7 @@ async def _move_to(hass: HomeAssistant, entry: MockConfigEntry, host: str) -> di
     """Reconfigure `entry` onto `host` and return the move dialog."""
     result = await entry.start_reconfigure_flow(hass)
     with (
-        _house({PROXY: {1: SERIAL_A}, CABLE: {1: SERIAL_A}}),
+        patch_house({PROXY: {1: SERIAL_A}, CABLE: {1: SERIAL_A}}),
         _adapters(PROXY),
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -236,8 +232,8 @@ def test_a_foreign_mac_says_something_is_relaying() -> None:
     """
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True),
-            PROXY: _found(PROXY, direct=True, mac="B8:27:EB"),
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True, mac="B8:27:EB"),
         }
     )
 
@@ -282,8 +278,8 @@ def test_an_invented_mac_is_decided_and_not_merely_noted() -> None:
     """
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True),
-            PROXY: _found(PROXY, direct=True, mac="02:42:AC"),
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True, mac="02:42:AC"),
         }
     )
 
@@ -303,8 +299,8 @@ def test_an_invented_mac_in_front_of_a_dongle_is_still_a_proxy() -> None:
     """
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True),
-            PROXY: _found(PROXY, direct=False, mac="02:42:AC"),
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=False, mac="02:42:AC"),
         }
     )
 
@@ -342,8 +338,8 @@ def test_a_hypervisors_prefix_ranks_like_an_invented_one() -> None:
     """Both say a host is relaying; only the evidence differs."""
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True),
-            PROXY: _found(PROXY, direct=True, mac="BC:24:11"),
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True, mac="BC:24:11"),
         }
     )
 
@@ -360,8 +356,8 @@ def test_a_registered_foreign_mac_stays_a_note() -> None:
     """
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True),
-            PROXY: _found(PROXY, direct=True, mac="B8:27:EB"),
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True, mac="B8:27:EB"),
         }
     )
 
@@ -378,8 +374,8 @@ def test_no_arp_entry_accuses_nobody() -> None:
     """
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True, mac=None),
-            DONGLE: _found(DONGLE, direct=False, mac=None),
+            CABLE: identified_address(CABLE, direct=True, mac=None),
+            DONGLE: identified_address(DONGLE, direct=False, mac=None),
         }
     )
 
@@ -388,7 +384,7 @@ def test_no_arp_entry_accuses_nobody() -> None:
 
 def test_a_sungrow_mac_is_left_unremarked() -> None:
     """The ordinary case says nothing: a note everybody gets is noise."""
-    described = _described({CABLE: _found(CABLE, direct=True)})
+    described = _described({CABLE: identified_address(CABLE, direct=True)})
 
     assert "AC:19:9F" not in described[CABLE]["label"]
 
@@ -397,8 +393,8 @@ def test_the_two_proxy_tests_agree_and_do_not_repeat_each_other() -> None:
     """Home Assistant's own address *and* a foreign MAC: both said, once each."""
     described = _described(
         {
-            CABLE: _found(CABLE, direct=True),
-            PROXY: _found(PROXY, direct=True, mac="B8:27:EB"),
+            CABLE: identified_address(CABLE, direct=True),
+            PROXY: identified_address(PROXY, direct=True, mac="B8:27:EB"),
         },
         local={PROXY},
     )

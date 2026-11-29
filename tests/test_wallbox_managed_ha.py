@@ -30,8 +30,8 @@ from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct, managed_test as mt
 
 from .conftest import InstantClock
-from .test_wallbox_entry import DATA, WALLBOX_SERIAL
-from .test_wallbox_one_device import _inverter_entry, _set_up, _Units
+from .one_device_helpers import Units, inverter_entry, set_up_entries
+from .wallbox_helpers import DATA, WALLBOX_SERIAL
 
 #: The inverter's block as gerd's read: charging on, fast charge, 16 A.
 BLOCK = [ev.ON, ev.FAST, 0, 0, 0, 160, 0, 0, 0, 0, ev.OFF]
@@ -57,9 +57,9 @@ def _wallbox_entry(hass: HomeAssistant, **options: Any) -> MockConfigEntry:
     return entry
 
 
-def _house(sungrow_unit: MockModbusUnit) -> _Units:
+def _house(sungrow_unit: MockModbusUnit) -> Units:
     """Return the inverter with its EV charger block, and a car charging at 10 A."""
-    units = _Units(sungrow_unit)
+    units = Units(sungrow_unit)
     for offset, word in enumerate(BLOCK):
         sungrow_unit.holding[ev.CHARGING + offset] = word
     units.direct.input[wct.RATED_CURRENT] = 320
@@ -71,11 +71,11 @@ def _house(sungrow_unit: MockModbusUnit) -> _Units:
 
 async def _both(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit, **options: Any
-) -> tuple[_Units, MockConfigEntry, MockConfigEntry]:
+) -> tuple[Units, MockConfigEntry, MockConfigEntry]:
     units = _house(sungrow_unit)
     wallbox = _wallbox_entry(hass, **options)
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, units, wallbox, inverter)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, units, wallbox, inverter)
     assert inverter.runtime_data.wallbox_elsewhere == WALLBOX_SERIAL
     return units, wallbox, inverter
 
@@ -209,7 +209,7 @@ async def test_a_wallbox_no_inverter_entry_manages_awaits_nothing(
 ) -> None:
     units = _house(sungrow_unit)
     wallbox = _wallbox_entry(hass, **{CONF_CAPABILITY_TEST_WALLBOX: True})
-    await _set_up(hass, units, wallbox)
+    await set_up_entries(hass, units, wallbox)
 
     assert wbt.managing_entry(hass, wallbox) is None
     assert not any(wbt.check_options(wallbox, hass).values())

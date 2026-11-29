@@ -30,7 +30,9 @@ class DailyCycle:
     (`holding`). One that comes back to what it was had not been reset: a
     misread, and the wait is called off. A fall seen after a gap longer than
     the hold -- a restart of Home Assistant, a night offline -- is a reset at
-    once, since a counter may by then have passed where it was.
+    once, since a counter may by then have passed where it was. With one
+    counter alone above `_WORTH_WAITING_FOR`, there is no other to wait for,
+    so its misread as zero reads as a reset and that day is counted twice.
     """
 
     def __init__(self, counters: Sequence[float] | None = None) -> None:

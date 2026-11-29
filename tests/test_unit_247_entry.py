@@ -30,42 +30,9 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
-from sungrow_modbus.dump import IHOMEMANAGER_BANDS, LOGGER_BANDS
 
-from .test_config_flow_search import _finish_sweep
-
-HOST = "192.168.1.70"
-#: Text where a serial could be, planted in a gap no field reads.
-GAP_TEXT = [0x4131, 0x3233, 0x3435, 0x3637, 0x3839]
-
-
-def _filled(inputs: dict[int, int], bands) -> dict[int, int]:
-    for space, start, count, _why in bands:
-        if space == "input":
-            for address in range(start, start + count):
-                inputs.setdefault(address, 0)
-    return inputs
-
-
-def _unit(kind: str) -> MockModbusUnit:
-    unit = MockModbusConnection().for_unit(247)
-    if kind == KIND_IHOMEMANAGER:
-        # 8001-8002 low word first, as the unit measured on 2026-11-10 sends "AW0".
-        inputs = {7999: 0x072A, 8000: 0x3000, 8001: 0x4157, 8002: 0x0200, 8003: 0x0100}
-        inputs.update({8400 + i: w for i, w in enumerate(GAP_TEXT)})
-        unit.input = _filled(inputs, IHOMEMANAGER_BANDS)
-        unit.holding = {
-            a: 0
-            for space, start, count, _ in IHOMEMANAGER_BANDS
-            if space == "holding"
-            for a in range(start, start + count)
-        }
-    else:
-        inputs = {7999: 0x0710, 8000: 0x4157, 8001: 0x3000, 8002: 0x0200, 8003: 0x0100}
-        inputs.update({8039 + i: w for i, w in enumerate(GAP_TEXT)})
-        unit.input = _filled(inputs, LOGGER_BANDS)
-        unit.holding = dict.fromkeys(range(7999, 8199), 0)
-    return unit
+from .flow_helpers import finish_sweep
+from .unit_247_helpers import HOST, setup_unit_247, unit_247
 
 
 class _Unit:
@@ -89,7 +56,7 @@ async def _scan(hass: HomeAssistant, answers: dict[int, str]) -> dict:
         kind = answers.get(params.port)
         if unit_id != 247 or kind is None:
             raise ModbusConnectionError("nothing here")
-        return _Unit(_unit(kind))
+        return _Unit(unit_247(kind))
 
     with (
         patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
@@ -111,7 +78,7 @@ async def _scan(hass: HomeAssistant, answers: dict[int, str]) -> dict:
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_NETWORK: "192.168.1.0/24"}
         )
-        return await _finish_sweep(hass, result)
+        return await finish_sweep(hass, result)
 
 
 def _values(result: dict) -> list[str]:
@@ -158,33 +125,11 @@ async def test_the_search_offers_a_logger_over_tls_where_no_wallbox_answers(
     assert created["data"][CONF_KIND] == KIND_LOGGER
 
 
-async def _setup(hass: HomeAssistant, kind: str, port: int = 502) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={
-            CONF_HOST: HOST,
-            CONF_PORT: port,
-            CONF_UNIT_ID: 247,
-            CONF_KIND: kind,
-            CONF_TLS: False,
-        },
-        unique_id=f"{kind}-{HOST}-{port}",
-        title=kind,
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=_unit(kind)
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
-
-
 async def test_a_logger_entry_is_a_diagnosis_and_nothing_measured(
     hass: HomeAssistant,
 ) -> None:
     """An iHomeManager's readings are `tests/test_ihomemanager_entities.py`'s."""
-    entry = await _setup(hass, KIND_LOGGER)
+    entry = await setup_unit_247(hass, KIND_LOGGER)
 
     assert entry.state is ConfigEntryState.LOADED
     keys = {
@@ -207,7 +152,7 @@ async def test_a_logger_entry_is_a_diagnosis_and_nothing_measured(
 async def test_its_diagnosis_masks_text_that_could_be_a_serial(
     hass: HomeAssistant, kind: str
 ) -> None:
-    entry = await _setup(hass, kind)
+    entry = await setup_unit_247(hass, kind)
     runner = entry.runtime_data.diagnosis
     with patch(
         "custom_components.sungrow_modbus.device_diagnosis.persistent_notification"
@@ -249,7 +194,7 @@ async def test_a_device_that_no_longer_answers_waits(hass: HomeAssistant) -> Non
 
 
 async def test_it_has_no_options(hass: HomeAssistant) -> None:
-    entry = await _setup(hass, KIND_IHOMEMANAGER)
+    entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
     result = await hass.config_entries.options.async_init(entry.entry_id)
 
     assert result["type"] is FlowResultType.ABORT

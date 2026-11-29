@@ -51,7 +51,7 @@ from homeassistant.util import dt as dt_util
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 
 from .conftest import SERIAL, encode_string
-from .test_wallbox_entities import _wallbox_unit
+from .wallbox_helpers import wallbox_unit
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
@@ -98,7 +98,7 @@ async def entry(hass: HomeAssistant, sungrow_unit: MockModbusUnit) -> MockConfig
     def units(_hass, _entry, _params, unit_id):
         if unit_id == 1:
             return sungrow_unit
-        return _wallbox_unit(unit_id) if unit_id == 3 else empty
+        return wallbox_unit(unit_id) if unit_id == 3 else empty
 
     with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
         assert await hass.config_entries.async_setup(entry.entry_id)

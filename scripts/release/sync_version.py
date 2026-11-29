@@ -175,7 +175,11 @@ def manifest_requirement_version(manifest: dict) -> str | None:
     return None
 
 
-def write_pyproject(version: str) -> None:
+#: A file's new text, ready to write: its path, the text, and its line ending.
+Edit = tuple[Path, str, str]
+
+
+def pyproject_edit(version: str) -> Edit:
     """Rewrite only the project's own version line, leaving the rest alone."""
     text, newline = _read(PYPROJECT)
     new_text, count = re.subn(
@@ -183,10 +187,10 @@ def write_pyproject(version: str) -> None:
     )
     if count != 1:
         raise SystemExit(f"Could not find a version line to replace in {PYPROJECT}")
-    _write(PYPROJECT, new_text, newline)
+    return PYPROJECT, new_text, newline
 
 
-def write_manifest(version: str) -> None:
+def manifest_edit(version: str) -> Edit:
     """Mirror the version into the manifest, keeping key order and formatting.
 
     Home Assistant's hassfest enforces manifest key order, so this edits the
@@ -203,7 +207,7 @@ def write_manifest(version: str) -> None:
         raise SystemExit(f'No "version" key found in {MANIFEST}')
     if requirement_count != 1:
         raise SystemExit(f"No pinned {REQUIREMENT_NAME} requirement in {MANIFEST}")
-    _write(MANIFEST, text, newline)
+    return MANIFEST, text, newline
 
 
 def script_pin(path: Path) -> str | None:
@@ -213,13 +217,26 @@ def script_pin(path: Path) -> str | None:
     return match.group(2) if match else None
 
 
-def write_scripts(version: str) -> None:
+def script_edits(version: str) -> list[Edit]:
     """Move each script's pin, touching nothing else in the file."""
+    edits: list[Edit] = []
     for path in SCRIPTS:
         text, newline = _read(path)
         text, count = SCRIPT_PIN.subn(rf"\g<1>{version}\g<3>", text, count=1)
         if count != 1:
             raise SystemExit(f"No pinned {REQUIREMENT_NAME} in the header of {path}")
+        edits.append((path, text, newline))
+    return edits
+
+
+def apply(edits: list[Edit]) -> None:
+    """Write every edit, once all of them are known to be writable.
+
+    Each edit is built first and any file it cannot be made for stops the run
+    before anything is written, so a failed bump never leaves `pyproject.toml`
+    at a version the manifest and the scripts do not carry.
+    """
+    for path, text, newline in edits:
         _write(path, text, newline)
 
 
@@ -291,6 +308,8 @@ def main() -> int:
         help="with --check, also require this version (used by the release workflow)",
     )
     args = parser.parse_args()
+    if args.expect is not None and not args.check:
+        parser.error("--expect is checked only with --check")
 
     if args.set:
         if not VERSION.match(args.set):
@@ -303,9 +322,13 @@ def main() -> int:
                     "normalised one."
                 )
             raise SystemExit(f"Not a version number: {args.set}")
-        write_pyproject(args.set)
-        write_manifest(args.set)
-        write_scripts(args.set)
+        apply(
+            [
+                pyproject_edit(args.set),
+                manifest_edit(args.set),
+                *script_edits(args.set),
+            ]
+        )
         print(
             f"Set version {args.set} in pyproject.toml, manifest.json and the "
             "script headers"
@@ -317,8 +340,7 @@ def main() -> int:
         return check(args.expect)
 
     version = project_version()
-    write_manifest(version)
-    write_scripts(version)
+    apply([manifest_edit(version), *script_edits(version)])
     print(
         f"Mirrored version {version} into {MANIFEST.relative_to(REPO)} and the "
         "script headers"

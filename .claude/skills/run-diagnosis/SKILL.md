@@ -79,8 +79,10 @@ them in two or three short rounds, then the capability test on its own.
 | The battery's brand, only if it is **not** a Sungrow pack | `--battery` | `''` when it is a Sungrow, or there is none: the registers settle those |
 | Unit id | `--unit` | only when `units` found the inverter somewhere other than 1, or they changed it |
 
-A wallbox, Logger or iHomeManager at its own address is asked only the address,
-reporter and comment.
+A wallbox, Logger, iHomeManager or SG string inverter at its own address is
+asked only the address, reporter and comment (`_ask_consent` in
+`sungrow_diagnosis.py`): no pollers, transport, proxy, battery or capability
+test.
 
 **The capability test** writes to their inverter. Ask it last, alone, with
 read-only as the first option and nothing marked recommended. Quote what it does

@@ -18,47 +18,31 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus import wallbox_capability_test as wbt
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_WALLBOX,
-    CONF_KIND,
     CONF_NETWORK,
     CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
-    CONF_UNIT_ID,
     CONF_WALLBOX_MAX_AMPS,
     DOMAIN,
-    KIND_WALLBOX,
     WALLBOX_TLS_PORT,
     WALLBOX_TLS_UNIT,
 )
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .conftest import InstantClock
-from .test_config_flow_search import _finish_sweep
-from .test_wallbox_entities import WORDS, _wallbox_unit
-
-#: A stand-in serial, in the registers a wallbox keeps it: input 21201-21206.
-WALLBOX_SERIAL = "W123456789"
-HOST = "192.168.1.60"
-DATA = {
-    CONF_HOST: HOST,
-    CONF_PORT: WALLBOX_TLS_PORT,
-    CONF_UNIT_ID: WALLBOX_TLS_UNIT,
-    CONF_KIND: KIND_WALLBOX,
-}
-
-
-def _serial_words(text: str) -> dict[int, int]:
-    raw = text.encode("ascii").ljust(12, b"\x00")
-    return {21201 + i: int.from_bytes(raw[2 * i : 2 * i + 2], "big") for i in range(6)}
-
-
-def _wallbox() -> MockModbusUnit:
-    words = {**WORDS, "input": {**WORDS["input"], **_serial_words(WALLBOX_SERIAL)}}
-    return _wallbox_unit(WALLBOX_TLS_UNIT, words)
+from .flow_helpers import finish_sweep
+from .wallbox_helpers import (
+    DATA,
+    HOST,
+    WALLBOX_SERIAL,
+    WORDS,
+    setup_wallbox_entry,
+    tls_wallbox,
+)
 
 
 class _Unit:
@@ -81,7 +65,7 @@ async def _scan(hass: HomeAssistant, wallbox_hosts: list[str]) -> dict:
     def temporary(hass, params, unit_id):
         if params.port != WALLBOX_TLS_PORT:
             raise ModbusConnectionError("not here")
-        return _Unit(_wallbox())
+        return _Unit(tls_wallbox())
 
     with (
         patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
@@ -103,7 +87,7 @@ async def _scan(hass: HomeAssistant, wallbox_hosts: list[str]) -> dict:
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_NETWORK: "192.168.1.0/24"}
         )
-        return await _finish_sweep(hass, result)
+        return await finish_sweep(hass, result)
 
 
 async def test_the_scan_offers_a_wallbox_at_its_own_address(
@@ -178,28 +162,13 @@ async def test_an_address_that_is_not_a_wallbox_is_not_offered(
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_NETWORK: "192.168.1.0/24"}
         )
-        result = await _finish_sweep(hass, result)
+        result = await finish_sweep(hass, result)
 
     assert result["step_id"] == "nothing_found"
 
 
-async def _setup(hass: HomeAssistant) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id=WALLBOX_SERIAL)
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=_wallbox()
-    ) as get_unit:
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    # Over TLS at the wallbox's own address, never the inverter's endpoint.
-    params = get_unit.call_args.args[2]
-    assert (params.host, params.port) == (HOST, WALLBOX_TLS_PORT)
-    assert get_unit.call_args.args[3] == WALLBOX_TLS_UNIT
-    return entry
-
-
 async def test_the_entry_is_the_wallbox_and_nothing_else(hass: HomeAssistant) -> None:
-    entry = await _setup(hass)
+    entry = await setup_wallbox_entry(hass)
 
     assert entry.state is ConfigEntryState.LOADED
     device = dr.async_get(hass).async_get_device_by_identifier(
@@ -253,7 +222,7 @@ async def test_a_wallbox_with_no_readable_serial_is_not_ready(
 async def test_its_options_are_the_capability_tests_leave_and_the_report(
     hass: HomeAssistant,
 ) -> None:
-    entry = await _setup(hass)
+    entry = await setup_wallbox_entry(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
 
     assert result["type"] is FlowResultType.FORM
@@ -290,7 +259,7 @@ async def test_its_options_are_the_capability_tests_leave_and_the_report(
 
 
 async def test_reconfigure_still_has_nothing_to_change(hass: HomeAssistant) -> None:
-    entry = await _setup(hass)
+    entry = await setup_wallbox_entry(hass)
     result = await entry.start_reconfigure_flow(hass)
 
     assert result["type"] is FlowResultType.ABORT
@@ -300,7 +269,7 @@ async def test_reconfigure_still_has_nothing_to_change(hass: HomeAssistant) -> N
 async def test_its_diagnosis_reads_it_and_publishes_only_a_stand_in(
     hass: HomeAssistant,
 ) -> None:
-    entry = await _setup(hass)
+    entry = await setup_wallbox_entry(hass)
     runner = entry.runtime_data.diagnosis
     with patch(
         "custom_components.sungrow_modbus.wallbox_diagnosis.persistent_notification"
@@ -350,7 +319,7 @@ def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _testable(*, charging: bool, setting: int = 160) -> MockModbusUnit:
     """Return the wallbox with the registers its capability test reads."""
-    unit = _wallbox()
+    unit = tls_wallbox()
     unit.input[wct.RATED_CURRENT] = 320
     unit.input[wct.CHARGING_STATUS_ADDRESS] = 3 if charging else 1
     for address in (wct.PHASE_A_CURRENT, wct.PHASE_B_CURRENT, wct.PHASE_C_CURRENT):

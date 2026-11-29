@@ -28,20 +28,14 @@ from unittest.mock import patch
 from freezegun.api import FrozenDateTimeFactory
 from modbus_connection.mock import MockModbusUnit
 import pytest
-from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 import custom_components.sungrow_modbus as component
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_EXPORT,
     CONF_CAPABILITY_TEST_PV_CUT,
     CONF_CAPABILITY_TEST_RESTART,
-    CONF_DIAGNOSIS_OTHER_INVERTER,
-    CONF_DIAGNOSIS_PROXY,
-    CONF_DIAGNOSIS_TRANSPORT,
-    CONF_MODE,
-    CONF_UNIT_ID,
     DOMAIN,
-    MODE_DIAGNOSTICS,
 )
 from custom_components.sungrow_modbus.diagnosis import PART_A, PART_B
 from custom_components.sungrow_modbus.diagnosis_entities import (
@@ -50,7 +44,7 @@ from custom_components.sungrow_modbus.diagnosis_entities import (
     elapsed,
 )
 from homeassistant.components import persistent_notification
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import (
@@ -61,9 +55,8 @@ from homeassistant.helpers import (
 from homeassistant.util import dt as dt_util
 from sungrow_modbus.capability_test import ledger
 
+from .capability_test_helpers import setup_capability_entry
 from .conftest import SERIAL, InstantClock
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 #: The modes *Diagnosis: start* runs, chosen in *Diagnosis: mode*; `_press`
 #: takes one of these as well as a button's entity id.
@@ -91,44 +84,6 @@ def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
     from sungrow_modbus.capability_test import base
 
     monkeypatch.setattr(base, "RealClock", InstantClock)
-
-
-#: The capability test's permissions, each switched off.
-REFUSED: dict[str, bool] = {
-    CONF_CAPABILITY_TEST_RESTART: False,
-    CONF_CAPABILITY_TEST_EXPORT: False,
-    CONF_CAPABILITY_TEST_PV_CUT: False,
-}
-
-
-#: The three questions an extended run is refused without (`testimony.py`).
-#: Answered here, so that every test below is about the capability test
-#: rather than about the options form.
-ANSWERED: dict[str, str] = {
-    CONF_DIAGNOSIS_TRANSPORT: "direct_lan",
-    CONF_DIAGNOSIS_PROXY: "no",
-    CONF_DIAGNOSIS_OTHER_INVERTER: "no",
-}
-
-
-async def _setup(
-    hass: HomeAssistant, unit: MockModbusUnit, **options: Any
-) -> MockConfigEntry:
-    # Every permission refused unless the test grants it: they default to on,
-    # and a restart nobody asked for costs a test its whole deadline.
-    options = {**REFUSED, **ANSWERED, **options}
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_MODE: MODE_DIAGNOSTICS},
-        options=options,
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def _choose(hass: HomeAssistant, mode: str) -> None:
@@ -171,7 +126,7 @@ async def test_the_diagnosis_button_never_writes(
     Asserted on the registers rather than on a flag: a diagnosis that wrote one
     word would be a diagnosis that wrote, whatever the code said it was doing.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     before = dict(ready_unit.holding)
 
     await _press(hass, DIAGNOSIS_BUTTON)
@@ -185,7 +140,7 @@ async def test_the_capability_test_button_writes_and_puts_everything_back(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """And the document it leaves carries both halves, in one file."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
 
     await _press(hass, CONTROL_BUTTON)
 
@@ -209,7 +164,7 @@ async def test_the_diagnostics_download_never_runs_part_b(
         async_get_config_entry_diagnostics,
     )
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     before = dict(ready_unit.holding)
 
     report = await async_get_config_entry_diagnostics(hass, entry)
@@ -224,7 +179,7 @@ async def test_the_action_refuses_a_second_run(
     """Two runs writing at once would restore each other's probe values."""
     from homeassistant.exceptions import HomeAssistantError
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
     entry.runtime_data.diagnosis.async_start(capability_test=True)
 
@@ -247,7 +202,7 @@ async def test_one_bar_covers_both_parts_and_never_goes_backwards(
     the parts, or a total that grew halfway through, would be worse than no bar
     -- the lesson `diagnosis_document.async_build` already carries in a comment.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     seen: list[float] = []
     parts: set[str] = set()
 
@@ -287,7 +242,9 @@ async def test_a_shutdown_hook_is_armed_before_the_stop_and_removed_after(
             ready_unit.input[12999] = 0x0008 if event.values[0] == 0xCE else 0x0000
 
     ready_unit.on_write(obey)
-    await _setup(hass, ready_unit, **{CONF_CAPABILITY_TEST_RESTART: True})
+    await setup_capability_entry(
+        hass, ready_unit, **{CONF_CAPABILITY_TEST_RESTART: True}
+    )
 
     armed_at: list[str] = []
     real_add = hass.async_add_shutdown_job
@@ -319,7 +276,7 @@ async def test_an_unfinished_run_becomes_a_repair_rather_than_a_log_line(
     from custom_components.sungrow_modbus.capability_test import _store
     from custom_components.sungrow_modbus.repairs import issue_id
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _store(hass, entry).async_save(
         {
             "taken_at": 1.0,
@@ -368,7 +325,7 @@ async def test_a_kept_snapshot_refuses_the_next_run_and_raises_the_repair(
     from custom_components.sungrow_modbus.capability_test import _store
     from custom_components.sungrow_modbus.repairs import issue_id
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _store(hass, entry).async_save(KEPT)
     writes: list[Any] = []
     ready_unit.on_write(writes.append)
@@ -391,7 +348,7 @@ async def test_a_failed_restore_raises_the_repair_at_once(
     from custom_components.sungrow_modbus.repairs import issue_id
     from sungrow_modbus.capability_test import Snapshot
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
 
     class LeavesOne:
         def __init__(self, *_args: Any, on_snapshot: Any, **_kwargs: Any) -> None:
@@ -438,7 +395,7 @@ async def test_a_run_that_left_something_changed_stops_auto_repeat(
         self.left_changed = True
         return block
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     with patch.object(ct.CapabilityTestRunner, "async_run", left):
         await _auto_repeat(hass, True)
 
@@ -454,7 +411,7 @@ async def test_a_finished_run_leaves_no_repair_behind(
     from custom_components.sungrow_modbus.capability_test import async_leftover
     from custom_components.sungrow_modbus.repairs import issue_id
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
 
     await _press(hass, CONTROL_BUTTON)
 
@@ -479,7 +436,7 @@ async def test_removing_the_entry_takes_the_snapshot_with_it(
     """
     from custom_components.sungrow_modbus.capability_test import _store
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     store = _store(hass, entry)
     await store.async_save(
         {
@@ -511,7 +468,7 @@ async def test_removing_the_entry_takes_the_kept_runs_and_checks_with_it(
         wallbox_capability_test,
     )
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     stores = (
         capability_test._ledger_store,
         capability_test.plausibility_store,
@@ -545,7 +502,7 @@ async def test_the_button_runs_after_dark_where_the_cli_would_refuse(
     """
     from custom_components.sungrow_modbus.capability_test import CapabilityTestRunner
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     # An entry whose options were never saved: what a new install runs with.
     with patch(
         "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
@@ -567,7 +524,7 @@ async def test_a_permission_switched_off_stays_off(
     """The opt-out: a switch the owner turned off is what the run gets."""
     from custom_components.sungrow_modbus.capability_test import CapabilityTestRunner
 
-    entry = await _setup(
+    entry = await setup_capability_entry(
         hass,
         ready_unit,
         **{
@@ -589,7 +546,7 @@ async def test_the_action_can_ask_for_forced_startup_alone(
     """`forced_startup` reaches part B's options, and nothing else asks for it."""
     from custom_components.sungrow_modbus.capability_test import CapabilityTestRunner
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     assert CapabilityTestRunner(hass, entry)._options().forced_startup is False
     assert (
         CapabilityTestRunner(hass, entry, forced_startup=True)._options().forced_startup
@@ -625,7 +582,7 @@ async def test_runs_are_kept_folded_and_survive_a_reload(
     the grid -- is answered by one run of several, so the runs are kept
     rather than each replacing the last.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
 
     await _press(hass, CONTROL_BUTTON)
     await _press(hass, CONTROL_BUTTON)
@@ -707,7 +664,7 @@ async def test_the_summary_says_how_long_an_extended_run_is_running(
     being collected from the first minute, and the summary says so. Only the
     timing is asserted here.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
 
     runner._set(running=True, extended=False, started=dt_util.now())
@@ -742,7 +699,7 @@ async def test_a_read_only_run_carries_the_kept_runs_forward(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """A new reading does not throw away a day's writes; they are dated."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _press(hass, CONTROL_BUTTON)
     before = dict(ready_unit.holding)
 
@@ -763,7 +720,7 @@ async def test_the_clear_button_forgets_every_run(
     runs in it -- which is also what a fresh entry shows, since watching the
     readings does not wait on a run.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _press(hass, CONTROL_BUTTON)
 
     await _press(hass, CLEAR_BUTTON)
@@ -808,7 +765,7 @@ async def test_the_readings_are_observed_whether_or_not_auto_repeat_is_on(
     house did meanwhile. Measured on 2026-11-17, where a 4.5 kW forced
     charge, an expensive condition to arrange, produced none at all.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     assert not runner.continuous.active
 
@@ -824,7 +781,7 @@ async def test_observing_stands_back_while_a_run_has_the_link(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """A run's own writes are not the undisturbed house these checks are about."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     # `DiagnosisState` is frozen, as a run's state should be.
     runner.state = dataclasses.replace(runner.state, running=True)
@@ -839,7 +796,7 @@ async def test_auto_repeat_runs_at_once_then_waits_out_the_gap(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Start is the leave: a first run starts, and the next waits out the gap."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     assert not runner.continuous.active
 
@@ -878,7 +835,7 @@ async def test_auto_repeat_says_what_it_waits_for_as_soon_as_a_run_ends(
     Looking again at the end of a run cannot start the next one early: both
     the inverter's and the wallbox's paths keep the quiet after a run first.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
 
     await _auto_repeat(hass, True)
@@ -896,7 +853,7 @@ async def test_auto_repeat_leaves_out_what_is_established_and_the_restart(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """A second auto run writes only for what is missing, and never restarts again."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     await _auto_repeat(hass, True)
     established = ledger.established(runner.state.capability_test)
@@ -923,7 +880,7 @@ async def test_auto_repeat_turns_skipping_completed_tests_on(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Auto repeat always skips them, and the switch shows it."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await hass.services.async_call(
         "switch", "turn_off", {"entity_id": SKIP}, blocking=True
     )
@@ -949,7 +906,7 @@ async def test_auto_repeat_is_off_after_a_reload(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """A restart never resumes writing by itself; the chosen mode is kept."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _auto_repeat(hass, True)
 
     with patch(
@@ -967,7 +924,7 @@ async def test_auto_repeat_stops_when_nothing_is_left_to_wait_for(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Once every check a moment can answer is answered, it switches itself off."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _auto_repeat(hass, True)
     runner = entry.runtime_data.diagnosis
 
@@ -993,7 +950,7 @@ async def test_auto_repeat_keeps_watching_the_readings(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """No run is awaited, but a plausibility check is unsettled: it stays on."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await _auto_repeat(hass, True)
     runner = entry.runtime_data.diagnosis
 
@@ -1025,7 +982,7 @@ async def test_the_tick_feeds_the_readings_and_the_counters_count_them(
     The tick is the runner's own, not auto repeat's: observing writes nothing,
     so it does not wait on the leave to write.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     runner._async_observe_tick(dt_util.utcnow())
     observed = runner.plausibility.observations
@@ -1055,7 +1012,7 @@ async def test_clearing_the_runs_keeps_what_the_readings_gathered(
     every minute for days, and one clear for both meant starting the runs
     afresh discarded observations nothing could get back quickly.
     """
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     runner._async_observe_tick(dt_util.utcnow())
     observed = runner.plausibility.observations
@@ -1074,7 +1031,7 @@ async def test_clearing_the_readings_keeps_the_runs(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """The other half, and the expensive one to press."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     runner._async_observe_tick(dt_util.utcnow())
     assert runner.plausibility.observations
@@ -1092,7 +1049,7 @@ async def test_both_clears_are_offered_as_buttons(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """And both are held to the capability test's permission."""
-    await _setup(hass, ready_unit)
+    await setup_capability_entry(hass, ready_unit)
     registry = er.async_get(hass)
     for key in ("clear_capability_test_history", "clear_capability_test_readings"):
         assert registry.async_get_entity_id("button", DOMAIN, f"{SERIAL}_{key}")
@@ -1105,7 +1062,7 @@ async def test_stop_during_the_capability_test_puts_everything_back(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Stop ends part B at its next check, keeps the run and restores every word."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     before = dict(ready_unit.holding)
     stopped = False
@@ -1146,7 +1103,7 @@ async def test_stop_during_the_reading_part_cancels_it(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Part A only reads, so Stop simply ends it, with no document."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     holding = asyncio.Event()
 
@@ -1176,7 +1133,7 @@ async def test_start_announces_the_run_in_a_notification(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """A button shows no text, so Start says what to expect where it can."""
-    await _setup(hass, ready_unit)
+    await setup_capability_entry(hass, ready_unit)
     shown: list[str] = []
     with patch(
         "custom_components.sungrow_modbus.diagnosis.persistent_notification.async_create",
@@ -1196,7 +1153,7 @@ async def test_skipping_established_checks_narrows_the_next_run(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Off, a run is the full test; on, it writes only for what is missing."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     assert hass.states.get(SKIP).state == "on"  # on by default
     await hass.services.async_call(
@@ -1225,7 +1182,7 @@ async def test_skipping_established_checks_survives_a_reload(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """It gives no leave to write, so unlike auto repeat it is kept."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     await hass.services.async_call(
         "switch", "turn_off", {"entity_id": SKIP}, blocking=True
     )
@@ -1250,7 +1207,7 @@ async def test_the_wait_is_what_the_last_run_was_worth(
         INTERVAL,
     )
 
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     continuous = runner.continuous
     assert continuous.next_start(dt_util.utcnow()) is None, "off"
@@ -1341,7 +1298,7 @@ async def test_auto_repeat_waits_while_the_inverter_is_not_running(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Low-SoC Standby at night starts no run."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     continuous = entry.runtime_data.diagnosis.continuous
     await _auto_repeat(hass, True)
     assert continuous.started_at is not None
@@ -1365,7 +1322,7 @@ async def test_auto_repeat_runs_the_forced_startup_in_low_soc_standby(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """The one check that needs the inverter asleep is run alone."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     continuous = entry.runtime_data.diagnosis.continuous
     await _auto_repeat(hass, True)
     assert continuous.started_at is not None
@@ -1393,7 +1350,7 @@ async def test_auto_repeat_waits_for_low_soc_standby_when_only_that_is_left(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """Nothing else missing: it says what it waits for and stays on."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     continuous = entry.runtime_data.diagnosis.continuous
     await _auto_repeat(hass, True)
     assert continuous.started_at is not None
@@ -1422,7 +1379,7 @@ async def test_auto_repeat_keeps_quiet_after_a_run(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """A wait that ends just after another run waits for the link to settle."""
-    entry = await _setup(hass, ready_unit)
+    entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     continuous = runner.continuous
     await _auto_repeat(hass, True)

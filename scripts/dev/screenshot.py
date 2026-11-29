@@ -5,13 +5,16 @@ Runs on the Playwright venv `scripts/dev/setup.sh` makes, not on the dev
 environment's Python, so its pins never meet Home Assistant's:
 
     ~/.local/share/sungrow-screenshots/bin/python scripts/dev/screenshot.py \
-        options-capability-test --url http://127.0.0.1:8125
+        options-capability-test
 
 The instance must be a **scratch** one with a Sungrow entry on the simulator
 (`doc/development.md`, "Screenshots for the docs"): a shot clicks through
 flows, and never belongs on an instance whose entry reaches real hardware.
 So, like `ha_onboard.py`, this refuses a non-loopback URL and logs in as the
-public `dev` / `dev`.
+public `dev` / `dev`. Its default port, :8127, is its own: :8123 is `make
+dev`'s and :8125 `make dev-real`'s, whose entry is real hardware. A shot that
+starts a run that writes refuses, too, unless every Sungrow entry is on the
+simulator.
 
 Each shot writes its file into `doc/images/`; look at it before committing it.
 """
@@ -31,6 +34,12 @@ IMAGES = REPO / "doc" / "images"
 #: The strategy dashboard the dashboard shots create if it is missing.
 DASHBOARD = "dashboard-sungrow"
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+#: The scratch instance's port, which no `make` target boots.
+PORT = 8127
+#: The serial the simulator answers, `generate_simulator_registers.STRINGS`'
+#: stand-in, which `tests/test_screenshot.py` holds this to. An inverter that
+#: answers any other is a real one.
+SIMULATOR_SERIAL = "A123456789"
 
 
 def log_in(page: Page, url: str, username: str, password: str) -> None:
@@ -129,7 +138,10 @@ def dialog_surface(item: Locator) -> dict[str, float]:
 
 
 def setup_menu(page: Page, url: str) -> Path:
-    """Shoot the first screen of Add integration, clipped to the dialog."""
+    """Shoot the first screen of Add integration, clipped to the dialog.
+
+    That screen is the choice of how to find the inverter.
+    """
     settle(page)
     page.goto(f"{url}/config/integrations/dashboard")
     page.wait_for_load_state("networkidle")
@@ -138,7 +150,7 @@ def setup_menu(page: Page, url: str) -> Path:
     page.keyboard.type("Sungrow")
     page.wait_for_timeout(2_000)
     page.locator("dialog-add-integration").get_by_text("Sungrow Modbus").first.click()
-    item = page.get_by_text("Perform the device diagnosis").first
+    item = page.get_by_text("Search my network for it").first
     item.wait_for()
     page.wait_for_timeout(1_000)
     box = dialog_surface(item)
@@ -349,10 +361,38 @@ def diagnosis_start(page: Page, url: str) -> Path:
     return target
 
 
+def refuse_unless_simulator(page: Page) -> None:
+    """Stop unless every Sungrow entry has a device answering the simulator's serial.
+
+    An extended run writes to the inverter, and the instance's URL says
+    nothing about where its entry points.
+    """
+    serials = page.evaluate(
+        """async () => {
+            const hass = document.querySelector("home-assistant").hass;
+            const entries = await hass.callWS(
+                {type: "config_entries/get", domain: "sungrow_modbus"});
+            const devices = await hass.callWS({type: "config/device_registry/list"});
+            return entries.map((entry) => devices
+                .filter((device) => device.config_entries.includes(entry.entry_id))
+                .map((device) => device.serial_number));
+        }"""
+    )
+    if not serials or not all(SIMULATOR_SERIAL in each for each in serials):
+        raise SystemExit(
+            "A Sungrow entry here is not on the simulator, and this shot starts a "
+            "run that writes: refused"
+        )
+
+
 def diagnosis_running(page: Page, url: str) -> Path:
-    """Shoot Now while an extended run is going. It takes some minutes to end."""
+    """Shoot Now while an extended run is going. It takes some minutes to end.
+
+    The run writes, so it starts only where every entry is on the simulator.
+    """
     page.set_viewport_size({"width": 1280, "height": 5000})
     open_dashboard(page, url, "diagnosis")
+    refuse_unless_simulator(page)
     answer_questions(page)
     choose_mode(page, "extended")
     unlock(page)
@@ -400,7 +440,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("shot", choices=sorted(SHOTS))
-    parser.add_argument("--url", default="http://127.0.0.1:8125")
+    parser.add_argument("--url", default=f"http://127.0.0.1:{PORT}")
     parser.add_argument("--username", default="dev")
     parser.add_argument("--password", default="dev")
     args = parser.parse_args()

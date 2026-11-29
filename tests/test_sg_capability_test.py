@@ -233,9 +233,9 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     from custom_components.sungrow_modbus import documented_capability_test as dct
     from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
 
-    from .test_string_inverter_entities import ENTRY_DATA, SG_INPUT, _sg
+    from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
-    unit = _sg(SG_INPUT)
+    unit = sg_unit(SG_INPUT)
     holding = {5005: 0xCF, 5006: 0xAA, 5007: 1000}
     unit.holding = dict(holding)
 
@@ -296,9 +296,9 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
     from custom_components.sungrow_modbus.repairs import documented_issue_id
     from homeassistant.helpers import issue_registry as ir
 
-    from .test_string_inverter_entities import ENTRY_DATA, SG_INPUT, _sg
+    from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
-    unit = _sg(SG_INPUT)
+    unit = sg_unit(SG_INPUT)
     # Left by the test: the limitation on at 45 %, where the owner had 100 %.
     unit.holding = {5005: 0xCF, 5006: 0xAA, 5007: 450}
     written: list[int] = []

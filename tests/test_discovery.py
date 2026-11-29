@@ -134,7 +134,7 @@ async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
     """
     import types
 
-    from sungrow_modbus.discovery import async_mdns_services
+    from sungrow_modbus.network_names import async_mdns_services
 
     browsers: list[object] = []
     closed: list[bool] = []

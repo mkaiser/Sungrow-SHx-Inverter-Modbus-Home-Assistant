@@ -11,7 +11,6 @@ off an AC22E-01 through a WiNet-S at unit 3.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
@@ -31,28 +30,10 @@ from sungrow_modbus.diagnosis_document import stand_in
 from sungrow_modbus.wallbox.registers import COMPONENTS
 
 from .conftest import SERIAL
+from .wallbox_helpers import SESSION_DOCUMENT, WORDS, wallbox_unit
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
-REPO = Path(__file__).resolve().parent.parent
-#: A session that had just completed (status 6), which the published document
-#: no longer is: it was replaced by an idle reading. Completed is the state
-#: that tells the status table apart from a guess, so the tests keep it.
-SESSION_DOCUMENT = REPO / "tests" / "data" / "wallbox_ac22e01_completed_session.json"
-
-
-def _words() -> dict[str, dict[int, int]]:
-    """Return what the AC22E-01 answered, by register space."""
-    dump = json.loads(SESSION_DOCUMENT.read_text(encoding="utf-8"))["wallbox"][
-        "register_dump"
-    ]
-    return {
-        space: {int(a): v for a, v in values.items() if v is not None}
-        for space, values in dump.items()
-    }
-
-
-WORDS = _words()
 
 #: The wallbox's own unique ids. A substring match will not do: the inverter
 #: has `battery_charging` and the pack has `battery_pack_voltage`, and both
@@ -60,15 +41,6 @@ WORDS = _words()
 WALLBOX_UNIQUE_IDS = frozenset(
     f"{SERIAL}_{d.key}" for d in (*WALLBOX_DESCRIPTIONS, *WALLBOX_BINARY_DESCRIPTIONS)
 )
-
-
-def _wallbox_unit(unit_id: int, words: dict | None = None) -> MockModbusUnit:
-    """Return a mock wallbox answering on its unit."""
-    unit = MockModbusConnection().for_unit(unit_id)
-    source = WORDS if words is None else words
-    unit.input = dict(source.get("input", {}))
-    unit.holding = dict(source.get("holding", {}))
-    return unit
 
 
 def _entities(hass: HomeAssistant, entry_id: str) -> list:
@@ -99,7 +71,7 @@ async def _setup(
         if unit_id == 1:
             return inverter
         if wallbox_at is not None and unit_id == wallbox_at:
-            return _wallbox_unit(unit_id, words)
+            return wallbox_unit(unit_id, words)
         return empty
 
     with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
@@ -412,7 +384,7 @@ async def test_a_wallbox_back_from_an_outage_is_available_on_its_next_poll(
     """
     from modbus_connection import ModbusTimeoutError
 
-    wallbox = _wallbox_unit(3)
+    wallbox = wallbox_unit(3)
     entry = MockConfigEntry(
         domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
     )

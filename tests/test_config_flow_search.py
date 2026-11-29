@@ -14,7 +14,6 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -37,64 +36,7 @@ from sungrow_modbus import hosts_in
 from sungrow_modbus.discovery import CONCURRENCY, TIMEOUT
 
 from .conftest import SERIAL
-
-# No port: the form stopped asking for one. A sweep tries every port this
-# project knows equipment answers on, which is a two-item list.
-SEARCH_INPUT = {CONF_NETWORK: "192.168.1.0/24"}
-
-
-def _probe(sungrow_unit: MockModbusUnit, only: set[str] | None = None):
-    """Answer the identity probe for `only` hosts, and fail for the rest."""
-
-    class _Unit:
-        async def __aenter__(self) -> MockModbusUnit:
-            return sungrow_unit
-
-        async def __aexit__(self, *args: object) -> None:
-            return None
-
-    def temporary_unit(hass, params, unit_id):
-        if only is not None and params.host not in only:
-            raise ModbusConnectionError("nothing listening")
-        return _Unit()
-
-    return patch(
-        "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
-        side_effect=temporary_unit,
-    )
-
-
-async def _search(hass: HomeAssistant, user_input: dict | None = None) -> dict:
-    """Open the flow, choose Search, and submit the range."""
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_USER}
-    )
-    # The flow opens by asking what the entry is for; these
-    # tests are about the ordinary one.
-    assert result["type"] is FlowResultType.MENU
-    assert set(result["menu_options"]) == {"search", "manual"}
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "search"}
-    )
-    assert result["step_id"] == "search"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], user_input or SEARCH_INPUT
-    )
-    return await _finish_sweep(hass, result)
-
-
-async def _finish_sweep(hass: HomeAssistant, result: dict) -> dict:
-    """Let the progress step run to completion and return what follows.
-
-    The sweep happens behind a progress bar now, which is a step of its own:
-    it yields immediately and Home Assistant resumes the flow when the task
-    ends. A test that stopped at the first result would be asserting on the
-    spinner.
-    """
-    while result["type"] is FlowResultType.SHOW_PROGRESS:
-        await hass.async_block_till_done()
-        result = await hass.config_entries.flow.async_configure(result["flow_id"])
-    return result
+from .flow_helpers import SEARCH_INPUT, finish_sweep, open_search, patch_probe
 
 
 async def test_the_range_is_prefilled_with_the_network_home_assistant_is_on(
@@ -147,9 +89,9 @@ async def test_a_sweep_that_found_nothing_is_tried_again_more_slowly(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
 
     assert result["step_id"] == "pick"
 
@@ -184,9 +126,9 @@ async def test_a_sweep_that_found_something_is_not_swept_twice(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
 
     assert result["step_id"] == "pick"
     assert not [call for call in calls if "concurrency" in call]
@@ -204,9 +146,9 @@ async def test_an_inverter_that_answers_is_offered(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value="inverter.fritz.box",
         ),
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
 
         assert result["step_id"] == "pick"
         assert result["description_placeholders"]["count"] == "1"
@@ -240,9 +182,9 @@ async def test_an_open_port_that_is_not_an_inverter_is_not_offered(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _probe(sungrow_unit, only={"192.168.1.50"}),
+        patch_probe(sungrow_unit, only={"192.168.1.50"}),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
 
     assert result["step_id"] == "pick"
     # One of the two, and it is the one that answered.
@@ -266,9 +208,9 @@ async def test_nothing_found_offers_a_way_out_rather_than_an_error(
             "custom_components.sungrow_modbus.config_flow.async_sweep",
             return_value=["192.168.1.36"],
         ),
-        _probe(sungrow_unit, only=set()),
+        patch_probe(sungrow_unit, only=set()),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
 
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "nothing_found"
@@ -288,9 +230,9 @@ async def test_the_dead_end_leads_back_to_the_first_menu(
             "custom_components.sungrow_modbus.config_flow.async_sweep",
             return_value=[],
         ),
-        _probe(sungrow_unit, only=set()),
+        patch_probe(sungrow_unit, only=set()),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"next_step_id": "start_over"}
         )
@@ -307,9 +249,9 @@ async def test_the_dead_end_leads_to_entering_an_address(
             "custom_components.sungrow_modbus.config_flow.async_sweep",
             return_value=[],
         ),
-        _probe(sungrow_unit, only=set()),
+        patch_probe(sungrow_unit, only=set()),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"next_step_id": "manual"}
         )
@@ -332,9 +274,9 @@ async def test_the_search_form_can_be_retried_with_another_range(
             "custom_components.sungrow_modbus.config_flow.async_sweep",
             return_value=[],
         ),
-        _probe(sungrow_unit, only=set()),
+        patch_probe(sungrow_unit, only=set()),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"next_step_id": "search"}
         )
@@ -364,9 +306,9 @@ async def test_none_of_these_leads_to_entering_an_address(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
         assert result["step_id"] == "pick"
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: NOT_LISTED}
@@ -379,7 +321,7 @@ async def test_a_range_too_large_is_refused_before_it_is_swept(
     hass: HomeAssistant,
 ) -> None:
     """Not after twenty seconds of sweeping: the size is knowable up front."""
-    result = await _search(hass, {CONF_NETWORK: "10.0.0.0/8"})
+    result = await open_search(hass, {CONF_NETWORK: "10.0.0.0/8"})
 
     assert result["step_id"] == "search"
     assert result["errors"] == {"base": "network_too_large"}
@@ -389,7 +331,7 @@ async def test_a_range_too_large_is_refused_before_it_is_swept(
 async def test_a_nonsense_range_is_reported_on_its_own_field(
     hass: HomeAssistant,
 ) -> None:
-    result = await _search(hass, {CONF_NETWORK: "not a network"})
+    result = await open_search(hass, {CONF_NETWORK: "not a network"})
 
     assert result["step_id"] == "search"
     assert result["errors"] == {CONF_NETWORK: "invalid_network"}
@@ -408,9 +350,9 @@ async def test_the_label_falls_back_to_the_address_without_dns(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
     ):
-        result = await _search(hass)
+        result = await open_search(hass)
 
     labels = [
         option["label"]
@@ -686,7 +628,7 @@ async def test_the_sweep_reports_progress_while_it_runs(
         assert result["progress_action"] == "searching"
         assert result["description_placeholders"]["network"] == "192.168.1.0/24"
 
-        result = await _finish_sweep(hass, result)
+        result = await finish_sweep(hass, result)
 
     assert updates, "the bar never moved"
     assert max(updates) == pytest.approx(1.0)

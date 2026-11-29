@@ -35,7 +35,7 @@ from sungrow_modbus.ihomemanager import SungrowIHomeManager
 from sungrow_modbus.model import UpdateReport
 
 from .const import DOMAIN
-from .coordinator import PausableCoordinator
+from .coordinator import PausableCoordinator, TransitionLog
 from .entity import EnglishEntityId, SungrowSensorDescription, as_reading
 
 if TYPE_CHECKING:
@@ -45,7 +45,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class SungrowIHomeManagerCoordinator(
-    PausableCoordinator, DataUpdateCoordinator[UpdateReport]
+    PausableCoordinator, TransitionLog, DataUpdateCoordinator[UpdateReport]
 ):
     """Poll one tier of an iHomeManager's registers."""
 
@@ -71,6 +71,7 @@ class SungrowIHomeManagerCoordinator(
         self.device = device
         self.tier = tier
         self.device_info = device_info
+        self._failing: set[str] = set()
 
     async def _async_update_data(self) -> UpdateReport:
         """Poll the tier, unless a diagnosis has asked for the link."""
@@ -90,6 +91,7 @@ class SungrowIHomeManagerCoordinator(
                 translation_key="communication_error",
                 translation_placeholders={"error": str(err)},
             ) from err
+        self._log_transitions(report)
         # A refused block is the device answering: its entities do not
         # exist, and the entry stays up. Only a tier that heard nothing fails.
         if not report.updated and not all(

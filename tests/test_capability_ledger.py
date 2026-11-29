@@ -58,6 +58,9 @@ def _block(
         "restored": [],
         "restart": None,
         "not_established": notes or [],
+        # Measured with the logic this library runs, so a raised revision
+        # does not make every kept row here outdated.
+        "revisions": dict(CHECK_REVISIONS),
     }
 
 
@@ -438,9 +441,8 @@ def test_a_check_whose_logic_changed_is_measured_again(
         ledger.established(ledger.fold(runs))
     )
 
-    monkeypatch.setitem(CHECK_REVISIONS, "PV generation cut", 2)
-    monkeypatch.setitem(CHECK_REVISIONS, "forced charge", 2)
-    monkeypatch.setitem(CHECK_REVISIONS, ledger.RESTART, 2)
+    for name in ("PV generation cut", "forced charge", ledger.RESTART):
+        monkeypatch.setitem(CHECK_REVISIONS, name, CHECK_REVISIONS[name] + 1)
     folded = ledger.fold(runs)
     assert ledger.established(folded) == {"battery_max_soc"}
     assert folded["summary"]["forced charge"]["outdated"]

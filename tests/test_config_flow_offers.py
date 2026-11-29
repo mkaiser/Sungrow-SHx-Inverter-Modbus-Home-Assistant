@@ -33,7 +33,7 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from .test_config_flow_search import _search
+from .flow_helpers import open_search
 
 FLOW = "custom_components.sungrow_modbus.config_flow"
 SECOND = "A987654321"
@@ -105,7 +105,7 @@ def _offers(hass: HomeAssistant) -> dict[str, dict]:
 
 
 async def _pick(hass: HomeAssistant, host: str) -> dict:
-    result = await _search(hass)
+    result = await open_search(hass)
     assert result["step_id"] == "pick"
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: host}
@@ -214,7 +214,7 @@ async def test_a_wallbox_beside_a_dongle_is_said_to_be_read_on_its_own(
         self._unit_247 = dict(UNIT_247)
 
     with patch.object(SungrowConfigFlow, "_async_sweep_and_identify", sweep):
-        result = await _search(hass)
+        result = await open_search(hass)
 
     note = result["description_placeholders"]["note"]
     assert ("The wallbox has an address of its own" in note) is expected

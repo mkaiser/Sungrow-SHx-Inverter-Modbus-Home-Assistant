@@ -83,8 +83,36 @@ class PausableCoordinator:
         return self.data if self.data is not None else UpdateReport()
 
 
+class TransitionLog:
+    """Log a component going quiet, and coming back, exactly once.
+
+    A mixin beside `PausableCoordinator`, shared by every coordinator whose
+    poll reports per component (`log-when-unavailable` on the quality scale).
+    A subclass sets `_failing` to an empty set in its `__init__`.
+    """
+
+    name: str
+    logger: logging.Logger
+    _failing: set[str]
+
+    def _log_transitions(self, report: UpdateReport) -> None:
+        """Log each component that stopped, or started, answering this poll."""
+        for name, cause in report.failed.items():
+            if name not in self._failing:
+                self._failing.add(name)
+                self.logger.warning(
+                    "%s: %s did not answer and keeps its previous values: %s",
+                    self.name,
+                    name,
+                    cause,
+                )
+        for name in report.updated & self._failing:
+            self._failing.discard(name)
+            self.logger.info("%s: %s is answering again", self.name, name)
+
+
 class InverterCoordinator[DeviceT: Inverter](
-    PausableCoordinator, DataUpdateCoordinator[UpdateReport]
+    PausableCoordinator, TransitionLog, DataUpdateCoordinator[UpdateReport]
 ):
     """Poll one group of an entry's own inverter's registers, hybrid or string.
 
@@ -201,21 +229,6 @@ class InverterCoordinator[DeviceT: Inverter](
     def _nothing_answered(self, report: UpdateReport) -> bool:
         """Whether this poll got no answer worth keeping the entry up for."""
         return not report.updated
-
-    def _log_transitions(self, report: UpdateReport) -> None:
-        """Log a component going quiet, and coming back, exactly once."""
-        for name, cause in report.failed.items():
-            if name not in self._failing:
-                self._failing.add(name)
-                _LOGGER.warning(
-                    "%s: %s did not answer and keeps its previous values: %s",
-                    self.name,
-                    name,
-                    cause,
-                )
-        for name in report.updated & self._failing:
-            self._failing.discard(name)
-            _LOGGER.info("%s: %s is answering again", self.name, name)
 
 
 class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):

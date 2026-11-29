@@ -43,8 +43,8 @@ from sungrow_modbus.hybrid_inverter.capabilities import Capability, probe, resol
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .conftest import SERIAL, encode_string
-from .test_wallbox_entities import WORDS, _wallbox_unit
-from .test_wallbox_one_device import _inverter_entry, _set_up, _Units, _wallbox_entry
+from .one_device_helpers import Units, inverter_entry, set_up_entries, wallbox_entry
+from .wallbox_helpers import WORDS, wallbox_unit
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
@@ -101,7 +101,7 @@ async def _setup(
         if unit_id == 1:
             return unit
         if wallbox_at is not None and unit_id == wallbox_at:
-            return _wallbox_unit(unit_id, _rated(rated))
+            return wallbox_unit(unit_id, _rated(rated))
         return empty
 
     with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
@@ -544,11 +544,11 @@ async def test_the_rating_is_reached_in_a_wallbox_entry_of_its_own(
     the same hardware, at no session's cost.
     """
     _seed(sungrow_unit, mode=ev.USER_DEFINED)
-    units = _Units(sungrow_unit)
+    units = Units(sungrow_unit)
     units.direct.input[wct.RATED_CURRENT] = 160
-    wallbox = _wallbox_entry(hass)
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, units, wallbox, inverter)
+    wallbox = wallbox_entry(hass)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, units, wallbox, inverter)
     assert inverter.runtime_data.wallbox is None
     assert inverter.runtime_data.wallbox_elsewhere is not None
 

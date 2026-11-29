@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from sungrow_modbus.capability_test import labels, ledger, plausibility, results
-from sungrow_modbus.capability_test.coverage import EFFECT_FIELDS
+from sungrow_modbus.capability_test.coverage import CHECK_REVISIONS, EFFECT_FIELDS
 from sungrow_modbus.capability_test.labels import OUTCOMES, STEPS, label
 from sungrow_modbus.capability_test.procedure import (
     CLAMPED,
@@ -156,6 +156,7 @@ def _block(**more: Any) -> dict[str, Any]:
         "effects": [],
         "restored": [],
         "not_established": [],
+        "revisions": dict(CHECK_REVISIONS),
         **more,
     }
 

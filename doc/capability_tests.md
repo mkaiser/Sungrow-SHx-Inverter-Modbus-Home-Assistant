@@ -103,6 +103,8 @@ A **managed** wallbox has a test of its own, `sungrow_managed_wallbox_test.py`
 and reads the wallbox for what the car does. With a car charging it switches to user-defined mode,
 offers 6, 8 and 10 A (never above the cap or the rating) and times the car following each, offers
 5 A for the inverter to refuse, and with `--start-stop` stops the charge for 15 s and starts it.
+`--unit` names a slave inverter whose EV charger block it is; without `--wallbox` the wallbox is read
+through the inverter's path at the first of units 3, 2 and 4 that names itself one.
 The restore puts the house back: the user current while still in user-defined mode, then the mode,
 then charging on, and it waits for the car to charge again; a car that does not is exit 5, with
 what to do on site. In Home Assistant it runs from the wallbox's own entry, in the extended

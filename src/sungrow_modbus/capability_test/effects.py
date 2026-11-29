@@ -335,6 +335,28 @@ class EffectSteps(ReadbackSteps):
             )
             return measured._replace(detail="the input drifted across the measurement")
 
+        if (
+            setpoint
+            and commanded
+            and before_mid >= commanded * (1 - self.EFFECT_TOLERANCE)
+            and not math.isclose(during_mid, commanded, rel_tol=self.EFFECT_TOLERANCE)
+            and abs(delta)
+            <= max(SIGNIFICANCE * max(before_mad, after_mad_), EFFECT_FLOOR_W)
+        ):
+            # Already there before the command: a battery charging 5244 W
+            # from something else under a 1250 W forced charge (measured) held
+            # its 5244 W throughout, and "nothing moved" then said nothing
+            # about the command -- yet `NO_EFFECT` ranks as established and is
+            # never asked again. Landing on the setpoint still confirms, and a
+            # clear move still goes on to the decade and the sign below.
+            self._worst(3)
+            self._note(
+                f"{check}: not measured -- {observable_label} was already "
+                f"{before_mid:.0f} W before {commanded:.0f} W was commanded, "
+                "and stayed there"
+            )
+            return measured._replace(detail="it was already at the commanded power")
+
         if setpoint and commanded:
             decade = self._decade(during_mid, commanded)
             if decade is not None and decade != 1.0:

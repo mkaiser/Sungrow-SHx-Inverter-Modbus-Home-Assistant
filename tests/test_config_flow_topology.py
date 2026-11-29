@@ -16,7 +16,6 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
-from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 
 from custom_components.sungrow_modbus.const import (
     CONF_NETWORK,
@@ -29,67 +28,18 @@ from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS
+from .flow_helpers import SERIAL_A, SERIAL_B, patch_house, unit_for
 
 # No port: the search form stopped asking. `SCAN_PORTS` is swept instead.
 SEARCH_INPUT = {CONF_NETWORK: "192.168.60.0/24"}
 
 
-#: The house this is all measured from. Two inverters, four endpoints: serial
-#: A answers unit 1 at both of its addresses, and serial B answers unit **2**
-#: at its own LAN port and unit 1 through its dongle -- because a cluster
-#: slave's own device address is 2, and a dongle presents whatever is behind
-#: it as unit 1 regardless.
-SERIAL_A = "A123456789"
-SERIAL_B = "A987654321"
 TOPOLOGY: dict[str, dict[int, str]] = {
     "192.168.60.26": {1: SERIAL_A},  # A, its own LAN port
     "192.168.60.20": {1: SERIAL_A},  # A, through its WiNet-S
     "192.168.60.21": {2: SERIAL_B},  # B, its own LAN port -- unit 1 is silent
     "192.168.60.24": {1: SERIAL_B},  # B, through its WiNet-S
 }
-
-
-def _serial_words(serial: str) -> list[int]:
-    """Encode a serial the way the inverter reports it at input 4989."""
-    raw = serial.encode("ascii").ljust(20, b"\x00")
-    return [int.from_bytes(raw[i : i + 2], "big") for i in range(0, 20, 2)]
-
-
-def _unit_for(serial: str) -> MockModbusUnit:
-    """Return a mock inverter reporting that serial."""
-    unit = MockModbusConnection().for_unit(1)
-    unit.input = dict(SH10RT_INPUT_REGISTERS)
-    unit.holding = dict(SH10RT_HOLDING_REGISTERS)
-    for offset, word in enumerate(_serial_words(serial)):
-        unit.input[4989 + offset] = word
-    return unit
-
-
-def _house(topology: dict[str, dict[int, str]]):
-    """Patch the probe so each (host, unit) answers as that topology says."""
-
-    class _Unit:
-        def __init__(self, unit: MockModbusUnit) -> None:
-            self._unit = unit
-
-        async def __aenter__(self) -> MockModbusUnit:
-            return self._unit
-
-        async def __aexit__(self, *args: object) -> None:
-            return None
-
-    def temporary_unit(hass, params, unit_id):
-        serial = topology.get(params.host, {}).get(unit_id)
-        if serial is None:
-            # Silent, which is what unit 1 does at a slave's own LAN port.
-            raise ModbusTimeoutError("no answer")
-        return _Unit(_unit_for(serial))
-
-    return patch(
-        "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
-        side_effect=temporary_unit,
-    )
 
 
 async def _pick_options(
@@ -105,7 +55,7 @@ async def _pick_options(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _house(topology),
+        patch_house(topology),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_USER}
@@ -285,7 +235,7 @@ async def test_a_device_that_answers_without_naming_itself_stops_the_sweep(
     address whose unit 1 is occupied by something else -- and one of five
     endpoints measured on a real subnet was not a Sungrow at all.
     """
-    nameless = _unit_for("")
+    nameless = unit_for("")
     for offset in range(10):
         nameless.input[4989 + offset] = 0
 
@@ -302,7 +252,7 @@ async def test_a_device_that_answers_without_naming_itself_stops_the_sweep(
     def temporary_unit(hass_, params, unit_id):
         if unit_id == 1:
             return _Unit(nameless)
-        return _Unit(_unit_for(SERIAL_B))
+        return _Unit(unit_for(SERIAL_B))
 
     with (
         patch(
@@ -355,7 +305,7 @@ async def _to_name_step(hass: HomeAssistant, topology, host: str):
             "custom_components.sungrow_modbus.config_flow.async_hostname",
             return_value=None,
         ),
-        _house(topology),
+        patch_house(topology),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_USER}
@@ -525,7 +475,7 @@ def _house_with_routes(topology, direct: set[str], capacity: dict | None = None)
         serial = topology.get(params.host, {}).get(unit_id)
         if serial is None:
             raise ModbusTimeoutError("no answer")
-        unit = _unit_for(serial)
+        unit = unit_for(serial)
         if capacity is not None:
             # Input 5639, battery capacity: the master's pack, the slave's 0.
             unit.input[5638] = capacity[serial]

@@ -321,6 +321,22 @@ async def test_a_second_reading_from_another_address_does_not_overwrite(
     assert second.written.name.endswith("-000-040.json")
 
 
+def test_past_the_numbered_names_a_reading_takes_its_time_not_the_last_name(
+    tmp_path,
+) -> None:
+    """Every numbered name taken by another device: the time, never an overwrite."""
+    other = json.dumps({"ip_address_last_two_octets": probe.ADDRESS_HIDDEN})
+    for stem in ("ihm", *(f"ihm-{number}" for number in range(2, 20))):
+        (tmp_path / f"{stem}.json").write_text(other)
+
+    path = ihomemanager_direct._destination(
+        tmp_path, "ihm", probe.ADDRESS_HIDDEN, "2026-01-01T00:00:00+00:00"
+    )
+
+    assert not path.exists()
+    assert path.name == "ihm-2026-01-01T000000+0000.json"
+
+
 async def test_the_diagnosis_reads_an_ihomemanager_instead_of_skipping_it() -> None:
     """Found by `identify`, it is collected for reading, not reported and dropped."""
     args = argparse.Namespace(host=["192.0.2.40"], port=503, unit=None)

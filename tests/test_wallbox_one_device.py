@@ -9,91 +9,31 @@ option an inverter entry once had is gone, with no migration of its device.
 
 from __future__ import annotations
 
-from typing import Any
 from unittest.mock import patch
 
-from modbus_connection.mock import MockModbusConnection, MockModbusUnit
+from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import (
-    CONF_CAPABILITY_TEST_RESTART,
-    CONF_UNIT_ID,
-    DOMAIN,
-    WALLBOX_TLS_UNIT,
-)
+from custom_components.sungrow_modbus.const import CONF_CAPABILITY_TEST_RESTART, DOMAIN
 from custom_components.sungrow_modbus.entry_migration import (
     MINOR_VERSION,
     async_migrate_entry,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
 from .conftest import SERIAL
-from .test_wallbox_entities import WORDS, _wallbox_unit
-from .test_wallbox_entry import DATA, WALLBOX_SERIAL, _serial_words
+from .one_device_helpers import (
+    ENTRY_DATA,
+    Units,
+    inverter_entry,
+    set_up_entries,
+    wallbox_entry,
+)
+from .wallbox_helpers import DATA, WALLBOX_SERIAL
 
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 WALLBOX_DEVICE = (DOMAIN, f"{SERIAL}-wallbox")
-
-
-def _words() -> dict[str, dict[int, int]]:
-    return {**WORDS, "input": {**WORDS["input"], **_serial_words(WALLBOX_SERIAL)}}
-
-
-class _Units:
-    """Stand in for `async_get_unit`: the inverter, and the wallbox two ways."""
-
-    def __init__(self, inverter: MockModbusUnit) -> None:
-        self.inverter = inverter
-        self.dongle = _wallbox_unit(3, _words())
-        self.direct = _wallbox_unit(WALLBOX_TLS_UNIT, _words())
-        self.empty = MockModbusConnection().for_unit(9)
-        self.empty.input = {}
-        self.empty.holding = {}
-
-    def __call__(self, _hass: Any, _entry: Any, params: Any, unit_id: int) -> Any:
-        if type(params).__name__ == "ModbusTlsParams":
-            return self.direct if unit_id == WALLBOX_TLS_UNIT else self.empty
-        if unit_id == 1:
-            return self.inverter
-        return self.dongle if unit_id == 3 else self.empty
-
-
-def _inverter_entry(hass: HomeAssistant, **options: Any) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options,
-        unique_id=SERIAL,
-        title="SH10RT",
-        minor_version=MINOR_VERSION,
-    )
-    entry.add_to_hass(hass)
-    return entry
-
-
-def _wallbox_entry(hass: HomeAssistant) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=DATA,
-        unique_id=WALLBOX_SERIAL,
-        title="AC22E-01",
-        minor_version=MINOR_VERSION,
-    )
-    entry.add_to_hass(hass)
-    return entry
-
-
-async def _set_up(hass: HomeAssistant, units: _Units, *entries: MockConfigEntry):
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
-        for entry in entries:
-            # The first setup loads the integration, which sets up every
-            # entry already added; only the ones still waiting are asked.
-            if entry.state is ConfigEntryState.NOT_LOADED:
-                assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
 
 
 def _sub_device(hass: HomeAssistant, entry: MockConfigEntry) -> bool:
@@ -108,8 +48,8 @@ def _sub_device(hass: HomeAssistant, entry: MockConfigEntry) -> bool:
 async def test_without_an_entry_of_its_own_the_dongle_carries_it(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, _Units(sungrow_unit), inverter)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, Units(sungrow_unit), inverter)
 
     assert inverter.runtime_data.wallbox is not None
     assert inverter.runtime_data.wallbox_elsewhere is None
@@ -120,10 +60,10 @@ async def test_an_inverter_entry_leaves_a_wallbox_to_its_own_entry(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     """Both set up: the wallbox is one device, its own entry's."""
-    units = _Units(sungrow_unit)
-    wallbox = _wallbox_entry(hass)
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, units, wallbox, inverter)
+    units = Units(sungrow_unit)
+    wallbox = wallbox_entry(hass)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, units, wallbox, inverter)
 
     assert wallbox.state is ConfigEntryState.LOADED
     assert inverter.state is ConfigEntryState.LOADED
@@ -141,13 +81,13 @@ async def test_adding_the_wallbox_entry_takes_it_from_the_inverter_entry(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     """No restart needed: the inverter entry reloads and gives it up."""
-    units = _Units(sungrow_unit)
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, units, inverter)
+    units = Units(sungrow_unit)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, units, inverter)
     assert _sub_device(hass, inverter)
 
-    wallbox = _wallbox_entry(hass)
-    await _set_up(hass, units, wallbox)
+    wallbox = wallbox_entry(hass)
+    await set_up_entries(hass, units, wallbox)
 
     assert inverter.state is ConfigEntryState.LOADED
     assert inverter.runtime_data.wallbox is None
@@ -157,10 +97,10 @@ async def test_adding_the_wallbox_entry_takes_it_from_the_inverter_entry(
 async def test_deleting_the_wallbox_entry_hands_it_back_to_the_dongle(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    units = _Units(sungrow_unit)
-    wallbox = _wallbox_entry(hass)
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, units, wallbox, inverter)
+    units = Units(sungrow_unit)
+    wallbox = wallbox_entry(hass)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, units, wallbox, inverter)
     assert inverter.runtime_data.wallbox is None
 
     with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
@@ -237,8 +177,8 @@ async def test_the_migration_keeps_a_dongle_wallbox_and_a_wallbox_entry(
 async def test_an_inverter_entry_offers_no_wallbox_fields(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    inverter = _inverter_entry(hass)
-    await _set_up(hass, _Units(sungrow_unit), inverter)
+    inverter = inverter_entry(hass)
+    await set_up_entries(hass, Units(sungrow_unit), inverter)
 
     result = await hass.config_entries.options.async_init(inverter.entry_id)
 

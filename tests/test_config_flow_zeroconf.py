@@ -31,27 +31,11 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .conftest import SERIAL
-from .test_config_flow_search import _probe
+from .flow_helpers import DONGLE_HOST, dongle_advert, patch_probe
 
-DONGLE_HOST = "192.168.1.60"
 WALLBOX_HOST = "192.168.1.70"
 WALLBOX_SERIAL = "W123456789"
 FLOW = "custom_components.sungrow_modbus.config_flow"
-
-
-def _dongle(serial: str = SERIAL, inverter: bool = True) -> ZeroconfServiceInfo:
-    properties = {"board": "SUNGROW;1;WiNet-S;B123456789;1;", "ethinfo": ""}
-    if inverter:
-        properties["inverter"] = f"1;3598;{serial};1;516;SH10RT;1;4;"
-    return ZeroconfServiceInfo(
-        ip_address=ip_address(DONGLE_HOST),
-        ip_addresses=[ip_address(DONGLE_HOST)],
-        port=80,
-        hostname="SUNGROWB123456789.local.",
-        type="_http._tcp.local.",
-        name="WiNet-WebServer._http._tcp.local.",
-        properties=properties,
-    )
 
 
 def _wallbox() -> ZeroconfServiceInfo:
@@ -93,7 +77,7 @@ async def test_a_dongle_is_offered_without_a_modbus_read(
     hass: HomeAssistant,
 ) -> None:
     with patch(f"{FLOW}.async_get_temporary_unit") as connect:
-        result = await _discover(hass, _dongle())
+        result = await _discover(hass, dongle_advert())
     connect.assert_not_called()
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "discovery_confirm"
@@ -110,9 +94,9 @@ async def test_a_dongle_is_offered_without_a_modbus_read(
 async def test_confirming_identifies_over_modbus_and_creates_the_entry(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit, no_setup: None
 ) -> None:
-    result = await _discover(hass, _dongle())
+    result = await _discover(hass, dongle_advert())
     with (
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
         patch(f"{FLOW}.async_hostname", return_value=None),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -126,8 +110,8 @@ async def test_confirming_identifies_over_modbus_and_creates_the_entry(
 async def test_a_dongle_that_does_not_answer_is_not_added(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    result = await _discover(hass, _dongle())
-    with _probe(sungrow_unit, only=set()):
+    result = await _discover(hass, dongle_advert())
+    with patch_probe(sungrow_unit, only=set()):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "not_identified"
@@ -141,7 +125,7 @@ async def test_an_inverter_already_set_up_is_left_alone(hass: HomeAssistant) -> 
         data={CONF_HOST: "192.168.1.50", CONF_PORT: 502, CONF_UNIT_ID: 1},
     )
     entry.add_to_hass(hass)
-    result = await _discover(hass, _dongle())
+    result = await _discover(hass, dongle_advert())
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == "192.168.1.50"
@@ -153,19 +137,19 @@ async def test_an_address_already_set_up_is_left_alone(hass: HomeAssistant) -> N
         unique_id="A987654321",
         data={CONF_HOST: DONGLE_HOST, CONF_PORT: 502, CONF_UNIT_ID: 1},
     ).add_to_hass(hass)
-    result = await _discover(hass, _dongle(serial="not-a-serial"))
+    result = await _discover(hass, dongle_advert(serial="not-a-serial"))
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
 
 
 async def test_a_dongle_naming_no_inverter_is_not_offered(hass: HomeAssistant) -> None:
-    result = await _discover(hass, _dongle(inverter=False))
+    result = await _discover(hass, dongle_advert(inverter=False))
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "not_supported"
 
 
 async def test_something_else_on_http_is_not_offered(hass: HomeAssistant) -> None:
-    info = _dongle()
+    info = dongle_advert()
     info.properties = {"board": "OTHER;1;Thing;X;1;"}
     info.name = "Sungrow-lookalike._http._tcp.local."
     result = await _discover(hass, info)

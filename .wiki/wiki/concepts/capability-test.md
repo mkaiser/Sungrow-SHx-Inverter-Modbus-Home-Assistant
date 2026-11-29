@@ -293,7 +293,12 @@ kept rows stop counting as established, so it is measured again once, while ever
 fix of 2026-11-21, signed power where `abs` took a charging battery for a discharge ignored
 ([gerd's auto repeat](../sources/gerd-auto-repeat-2026-11-21-summary.md)), raised the charge
 ceiling, the discharge windows away from now and the discharging start threshold to 2 in 0.1.0a48;
-the PV cut shares the branch but PV power is never negative.
+the PV cut shares the branch but PV power is never negative. The forced charge and discharge are at 2
+since 2026-11-29: a battery already charging at or above the command, and holding there, is now not
+measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W forced charge and
+5303 W during, which revision 1 recorded as established
+([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+Landing on the command still confirms, and a clear move to a decade is still the decade finding.
 
 The heavier instruments are still there and still mean what they meant: *Diagnosis: tests, clear
 history* (`async_clear_ledger` removes the plausibility store with the ledger), and raising

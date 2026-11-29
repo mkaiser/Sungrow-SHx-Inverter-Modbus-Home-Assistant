@@ -81,3 +81,37 @@ def test_nonsense_is_still_just_refused() -> None:
     """Not every rejection is a pre-release spelling."""
     assert not VERSION.match("nonsense")
     assert not NORMALISES_AWAY.match("nonsense")
+
+
+def test_a_failed_set_writes_nothing(tmp_path, monkeypatch) -> None:
+    """A script whose pin cannot be moved stops `--set` before any file is written."""
+    import sync_version
+
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text('[project]\nversion = "0.1.0"\n')
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        '{\n  "requirements": ["sungrow-modbus==0.1.0"],\n  "version": "0.1.0"\n}\n'
+    )
+    script = tmp_path / "script.py"
+    script.write_text("# /// script\n# dependencies = []\n# ///\n")
+    monkeypatch.setattr(sync_version, "PYPROJECT", pyproject)
+    monkeypatch.setattr(sync_version, "MANIFEST", manifest)
+    monkeypatch.setattr(sync_version, "SCRIPTS", (script,))
+    monkeypatch.setattr(sys, "argv", ["sync_version.py", "--set", "0.2.0"])
+
+    with pytest.raises(SystemExit):
+        sync_version.main()
+
+    assert '"0.1.0"' in pyproject.read_text()
+    assert "0.2.0" not in manifest.read_text()
+
+
+def test_expect_without_check_is_refused(monkeypatch) -> None:
+    """`--expect` means nothing without `--check`, so it is refused, not ignored."""
+    import sync_version
+
+    monkeypatch.setattr(sys, "argv", ["sync_version.py", "--expect", "0.1.0"])
+    with pytest.raises(SystemExit) as raised:
+        sync_version.main()
+    assert raised.value.code == 2

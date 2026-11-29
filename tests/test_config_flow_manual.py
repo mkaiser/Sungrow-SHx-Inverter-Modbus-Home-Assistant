@@ -134,10 +134,10 @@ async def test_an_address_typed_while_a_card_offers_the_same_inverter_goes_on(
     """
     from homeassistant.config_entries import SOURCE_ZEROCONF
 
-    from .test_config_flow_zeroconf import _dongle
+    from .flow_helpers import dongle_advert
 
     card = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_dongle()
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=dongle_advert()
     )
     assert card["step_id"] == "discovery_confirm"
 
@@ -160,13 +160,13 @@ async def test_a_second_card_for_the_same_inverter_still_gives_way(
     """Only a flow the owner started takes a device a card holds."""
     from homeassistant.config_entries import SOURCE_ZEROCONF
 
-    from .test_config_flow_zeroconf import _dongle
+    from .flow_helpers import dongle_advert
 
     first = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_dongle()
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=dongle_advert()
     )
     second = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_dongle()
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=dongle_advert()
     )
     assert first["step_id"] == "discovery_confirm"
     assert second["type"] is FlowResultType.ABORT

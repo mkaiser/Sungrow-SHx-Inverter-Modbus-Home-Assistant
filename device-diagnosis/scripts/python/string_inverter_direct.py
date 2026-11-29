@@ -105,6 +105,8 @@ async def async_diagnosis(
         # Nothing read: the link, not the device. Not written, and exit 1.
         return Reading(document, None, 1)
     directory.mkdir(parents=True, exist_ok=True)
-    path = _destination(directory, string_inverter.label_for(document), address_tail)
+    path = _destination(
+        directory, string_inverter.label_for(document), address_tail, read_at
+    )
     path.write_text(json.dumps(document, indent=2) + "\n")
     return Reading(document, path, 0)

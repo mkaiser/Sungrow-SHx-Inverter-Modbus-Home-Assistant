@@ -1,6 +1,6 @@
 # The texts, for review
 
-**410 texts**: everything in `strings.json` that is not an entity name, by its
+**409 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1731,7 +1731,7 @@ and bold are kept.
 > **DE** Es konnte nicht alles zurückgesetzt werden: {error}
 
 
-## Options flow (116)
+## Options flow (115)
 
 ### `options.step.init.title`
 
@@ -1763,9 +1763,9 @@ and bold are kept.
 
 ### `options.step.init.data_description.add_devices`
 
-> **EN** This entry was set up for diagnostics only, so it has no entities. Ticking this asks the one question that was skipped — whether to take over the YAML package's entity ids — and then creates them.{devices_mode}
+> **EN** This entry was set up for diagnostics only, so it has no entities. Ticking this asks the one question that was skipped — whether to take over the YAML package's entity ids — and then creates them.
 
-> **DE** Dieser Eintrag wurde nur für die Diagnose eingerichtet und hat deshalb keine Entitäten. Das Anhaken stellt die eine übersprungene Frage – ob die Entitäts-IDs des YAML-Pakets übernommen werden sollen – und legt sie dann an.{devices_mode}
+> **DE** Dieser Eintrag wurde nur für die Diagnose eingerichtet und hat deshalb keine Entitäten. Das Anhaken stellt die eine übersprungene Frage – ob die Entitäts-IDs des YAML-Pakets übernommen werden sollen – und legt sie dann an.
 
 ### `options.step.init.data_description.entity_ids`
 
@@ -2075,9 +2075,9 @@ and bold are kept.
 
 ### `options.step.init.sections.diagnosis.data_description.diagnosis_register_dump`
 
-> **EN** On, and worth turning off if you are in a hurry. Without it a diagnosis reads the registers this integration already knows about and takes a couple of seconds. With it, it also sweeps 2181 addresses across sixteen bands, including the ones no specification documents — which is how every undocumented register this project knows was found. That is slow because an address with nothing behind it goes quiet rather than refusing, so each empty one costs a full timeout: about five minutes on a direct cable, and considerably longer through a WiNet-S or a VPN. Your inverter keeps being polled throughout, and the diagnosis button on the device page shows how far along it is.
+> **EN** On, and worth turning off if you are in a hurry. Without it a diagnosis reads the registers this integration already knows about and takes a couple of seconds. With it, it also sweeps 2197 addresses across eighteen bands, including the ones no specification documents — which is how every undocumented register this project knows was found. That is slow because an address with nothing behind it goes quiet rather than refusing, so each empty one costs a full timeout: about five minutes on a direct cable, and considerably longer through a WiNet-S or a VPN. Your inverter keeps being polled throughout, and the diagnosis button on the device page shows how far along it is.
 
-> **DE** An, und besser auszuschalten, wenn du es eilig hast. Ohne sie liest die Diagnose die Register, die diese Integration bereits kennt, und braucht ein paar Sekunden. Mit ihr durchsucht sie zusätzlich 2181 Adressen in sechzehn Bereichen, auch die, die keine Spezifikation dokumentiert – so wurde jedes undokumentierte Register gefunden, das dieses Projekt kennt. Das ist langsam, weil eine Adresse ohne Inhalt verstummt statt abzulehnen, sodass jede leere ein volles Timeout kostet: etwa fünf Minuten am direkten Kabel und deutlich länger über ein WiNet-S oder ein VPN. Dein Wechselrichter wird die ganze Zeit weiter abgefragt, und die Diagnose-Schaltfläche auf der Geräteseite zeigt den Fortschritt.
+> **DE** An, und besser auszuschalten, wenn du es eilig hast. Ohne sie liest die Diagnose die Register, die diese Integration bereits kennt, und braucht ein paar Sekunden. Mit ihr durchsucht sie zusätzlich 2197 Adressen in achtzehn Bereichen, auch die, die keine Spezifikation dokumentiert – so wurde jedes undokumentierte Register gefunden, das dieses Projekt kennt. Das ist langsam, weil eine Adresse ohne Inhalt verstummt statt abzulehnen, sodass jede leere ein volles Timeout kostet: etwa fünf Minuten am direkten Kabel und deutlich länger über ein WiNet-S oder ein VPN. Dein Wechselrichter wird die ganze Zeit weiter abgefragt, und die Diagnose-Schaltfläche auf der Geräteseite zeigt den Fortschritt.
 
 ### `options.step.init.sections.diagnosis.data_description.register_dump`
 
@@ -2407,9 +2407,9 @@ and bold are kept.
 
 ### `options.step.wallbox.sections.capability_test.data_description.wallbox_max_amps`
 
-> **EN** The most current any wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A, and the checks that go beyond that wait: an offer below the 6 A minimum, an offer above the rating, and the silence test, which needs a cap no higher than the setting your wallbox had. Set it to what your installation and your car can take.
+> **EN** The most current any wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A, and the checks that go beyond that wait: an offer above the rating, and the silence test, which needs a cap no higher than the setting your wallbox had. Set it to what your installation and your car can take.
 
-> **DE** Der höchste Strom, den ein Wallbox-Test einem Auto anbieten darf, nie mehr als die Nennleistung der Wallbox. Leer sind es 10 A, und die Prüfungen darüber hinaus warten: ein Angebot unter dem Minimum von 6 A, ein Angebot über der Nennleistung und der Stille-Test, der eine Grenze nicht über der Einstellung braucht, die deine Wallbox hatte. Stelle ein, was deine Installation und dein Auto vertragen.
+> **DE** Der höchste Strom, den ein Wallbox-Test einem Auto anbieten darf, nie mehr als die Nennleistung der Wallbox. Leer sind es 10 A, und die Prüfungen darüber hinaus warten: ein Angebot über der Nennleistung und der Stille-Test, der eine Grenze nicht über der Einstellung braucht, die deine Wallbox hatte. Stelle ein, was deine Installation und dein Auto vertragen.
 
 ### `options.step.wallbox.sections.diagnosis.name`
 
@@ -2489,12 +2489,6 @@ and bold are kept.
 
 > **DE** Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern.
 
-### `options.abort.devices_mode_not_offered`
-
-> **EN** Setting up sensors and controls is not in this release. This alpha creates diagnostics-only entries; start again and choose **Perform the device diagnosis**.
-
-> **DE** Sensoren und Steuerungen einzurichten ist in dieser Version nicht enthalten. Diese Alpha legt nur Einträge für die Diagnose an; beginne erneut und wähle **Geräte-Diagnose durchführen**.
-
 ### `options.abort.unit_247_entry`
 
 > **EN** This entry shows an iHomeManager's readings and its diagnosis, or a Sungrow Logger's diagnosis, and has no settings. If the device moves to another address or port, search your network again and add it there.
@@ -2512,9 +2506,9 @@ and bold are kept.
 
 ### `services.run_capability_test.description`
 
-> **EN** Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. The restart and export-limit permissions are set in the integration's options and are off by default.
+> **EN** Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there.
 
-> **DE** Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Die Berechtigungen für Neustart und Einspeisebegrenzung werden in den Optionen der Integration gesetzt und sind standardmäßig aus.
+> **DE** Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird.
 
 ### `services.run_capability_test.fields.device_id.name`
 
@@ -2572,9 +2566,9 @@ and bold are kept.
 
 ### `services.start_inverter.description`
 
-> **EN** Boots an inverter that has been shut down. Deliberately an action rather than a button: Home Assistant has no confirmation dialog for a button press, and admin rights are required to call this.
+> **EN** Boots an inverter that has been shut down. Deliberately an action rather than a button: Home Assistant has no confirmation dialog for a button press, and only an administrator may call this unless the integration's options allow every user.
 
-> **DE** Fährt einen heruntergefahrenen Wechselrichter hoch. Bewusst eine Aktion statt einer Schaltfläche: Home Assistant hat keinen Bestätigungsdialog für einen Tastendruck, und zum Aufruf sind Administratorrechte nötig.
+> **DE** Fährt einen heruntergefahrenen Wechselrichter hoch. Bewusst eine Aktion statt einer Schaltfläche: Home Assistant hat keinen Bestätigungsdialog für einen Tastendruck, und nur ein Administrator darf sie aufrufen, sofern die Optionen der Integration es nicht jedem Benutzer erlauben.
 
 ### `services.start_inverter.fields.device_id.name`
 
@@ -2596,9 +2590,9 @@ and bold are kept.
 
 ### `services.stop_inverter.description`
 
-> **EN** Shuts the inverter down. It stops generating, stops charging and stops discharging until it is started again. Deliberately an action rather than a button, and admin rights are required to call it — a dashboard card cannot do this by accident.
+> **EN** Shuts the inverter down. It stops generating, stops charging and stops discharging until it is started again. Deliberately an action rather than a button, and only an administrator may call this unless the integration's options allow every user — a dashboard card cannot do this by accident.
 
-> **DE** Fährt den Wechselrichter herunter. Er hört auf zu erzeugen, zu laden und zu entladen, bis er wieder gestartet wird. Bewusst eine Aktion statt einer Schaltfläche, und zum Aufruf sind Administratorrechte nötig – eine Dashboard-Karte kann das nicht versehentlich tun.
+> **DE** Fährt den Wechselrichter herunter. Er hört auf zu erzeugen, zu laden und zu entladen, bis er wieder gestartet wird. Bewusst eine Aktion statt einer Schaltfläche, und nur ein Administrator darf sie aufrufen, sofern die Optionen der Integration es nicht jedem Benutzer erlauben – eine Dashboard-Karte kann das nicht versehentlich tun.
 
 ### `services.stop_inverter.fields.device_id.name`
 

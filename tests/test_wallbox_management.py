@@ -174,9 +174,9 @@ async def test_a_wallbox_entry_is_asked_the_question_in_configure(
     hass: HomeAssistant,
 ) -> None:
     """Beside the leave it depends on, and off until it is answered."""
-    from .test_wallbox_entry import _setup
+    from .wallbox_helpers import setup_wallbox_entry
 
-    entry = await _setup(hass)
+    entry = await setup_wallbox_entry(hass)
     assert not wbt.declared_standalone(entry)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -210,9 +210,9 @@ async def test_the_runner_feeds_it_the_polls_the_readings_checks_get(
     asked; an inverter entry reading a wallbox at unit 3 keeps the same
     inference from the same polls.
     """
-    from .test_wallbox_entry import _setup
+    from .wallbox_helpers import setup_wallbox_entry
 
-    entry = await _setup(hass)
+    entry = await setup_wallbox_entry(hass)
     runner = entry.runtime_data.diagnosis
     assert runner.wallbox_present
 
@@ -257,7 +257,7 @@ async def test_no_wallbox_no_attribute(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     """An inverter with no wallbox gets no claim about one, not "unknown"."""
-    from .test_wallbox_one_device import ENTRY_DATA
+    from .one_device_helpers import ENTRY_DATA
 
     entry = MockConfigEntry(
         domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"

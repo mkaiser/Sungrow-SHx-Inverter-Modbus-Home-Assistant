@@ -38,9 +38,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .conftest import SERIAL
-from .test_config_flow_search import _probe
-from .test_config_flow_zeroconf import DONGLE_HOST, _dongle
-from .test_init import ENTRY_DATA
+from .flow_helpers import DONGLE_HOST, ENTRY_DATA, dongle_advert, patch_probe
 
 PORT_HOST = "192.168.1.61"
 MODULE_HOST = "192.168.1.62"
@@ -106,7 +104,7 @@ async def test_confirming_identifies_over_modbus_and_creates_the_entry(
 ) -> None:
     result = await _discover(hass, _port())
     with (
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
         patch(f"{FLOW}.async_hostname", return_value=None),
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),
     ):
@@ -127,7 +125,7 @@ async def test_an_inverter_the_owner_ignored_stays_ignored(
     ignored.add_to_hass(hass)
     result = await _discover(hass, _port())
     with (
-        _probe(sungrow_unit),
+        patch_probe(sungrow_unit),
         patch(f"{FLOW}.async_hostname", return_value=None),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -141,7 +139,7 @@ async def test_a_port_that_does_not_answer_is_not_added(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     result = await _discover(hass, _port())
-    with _probe(sungrow_unit, only=set()):
+    with patch_probe(sungrow_unit, only=set()):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "not_identified"
@@ -166,7 +164,7 @@ async def test_one_device_seen_both_ways_is_offered_once(hass: HomeAssistant) ->
     first = await _discover(hass, _port(DONGLE_HOST))
     assert first["step_id"] == "dhcp_confirm"
     await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=_dongle()
+        DOMAIN, context={"source": SOURCE_ZEROCONF}, data=dongle_advert()
     )
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert [flow["context"]["source"] for flow in flows] == [SOURCE_ZEROCONF]

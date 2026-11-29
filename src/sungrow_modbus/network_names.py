@@ -254,22 +254,27 @@ async def async_browse(
     return adverts
 
 
-async def _async_browse(
-    seconds: float, *, zeroconf: Any = None
-) -> tuple[list[Advert], int]:
-    """Browse once, returning the Sungrow records and every instance heard."""
+def _require_zeroconf() -> None:
+    """Raise ``RuntimeError`` naming the extra when `zeroconf` is missing.
+
+    Imported lazily, so the base wheel stays fit for a headless Modbus client.
+    """
     try:
-        from zeroconf import ServiceStateChange
-        from zeroconf.asyncio import (
-            AsyncServiceBrowser,
-            AsyncServiceInfo,
-            AsyncZeroconf,
-        )
+        import zeroconf.asyncio  # noqa: F401
     except ModuleNotFoundError as err:
         raise RuntimeError(
             "mDNS needs the optional 'discovery' extra "
             "(pip install sungrow-modbus[discovery])"
         ) from err
+
+
+async def _async_browse(
+    seconds: float, *, zeroconf: Any = None
+) -> tuple[list[Advert], int]:
+    """Browse once, returning the Sungrow records and every instance heard."""
+    _require_zeroconf()
+    from zeroconf import ServiceStateChange
+    from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
 
     own = zeroconf is None
     azc = AsyncZeroconf() if own else None
@@ -310,6 +315,84 @@ async def _async_browse(
             await browser.async_cancel()
         if azc is not None:
             await azc.async_close()
+
+
+async def async_mdns_services(seconds: float = 2.0) -> dict[str, dict[str, object]]:
+    """Browse available mDNS services when the optional extra is installed.
+
+    Every service type, not only `SERVICE_TYPE`: this is `probe.py mdns`'s
+    look at what a LAN advertises at all. Raises ``RuntimeError`` when the
+    optional `zeroconf` package is missing; a caller can offer the extra or a
+    network sweep instead.
+    """
+    _require_zeroconf()
+    from zeroconf import ServiceBrowser, ServiceStateChange
+    from zeroconf.asyncio import AsyncZeroconf
+
+    found: dict[str, dict[str, object]] = {}
+    discovered_types: set[str] = set()
+    azc = AsyncZeroconf()
+    zc = azc.zeroconf
+
+    def on_type(
+        zeroconf: Any,
+        service_type: str,
+        name: str,
+        state_change: object,
+        **kwargs: object,
+    ) -> None:
+        if state_change is ServiceStateChange.Added:
+            discovered_types.add(name)
+
+    def on_change(
+        zeroconf: Any,
+        service_type: str,
+        name: str,
+        state_change: object,
+        **kwargs: object,
+    ) -> None:
+        if state_change is not ServiceStateChange.Added:
+            return
+        info = zeroconf.get_service_info(service_type, name, timeout=2000)
+        if info is None:
+            return
+        properties = {
+            (key.decode(errors="replace") if isinstance(key, bytes) else key): (
+                value.decode(errors="replace") if isinstance(value, bytes) else value
+            )
+            for key, value in (info.properties or {}).items()
+        }
+        found[name] = {
+            "type": service_type,
+            "addresses": [str(address) for address in info.parsed_addresses()],
+            "port": info.port,
+            "properties": properties,
+        }
+
+    # Closed however the browse ends: a cancelled or failing caller would
+    # otherwise leave the browsers' threads running and port 5353 bound.
+    browsers: list[Any] = []
+    try:
+        browsers.append(
+            ServiceBrowser(zc, "_services._dns-sd._udp.local.", handlers=[on_type])
+        )
+        await asyncio.sleep(seconds)
+        browsers.pop().cancel()
+        types = sorted(discovered_types) or (
+            "_http._tcp.local.",
+            "_workstation._tcp.local.",
+            "_device-info._tcp.local.",
+        )
+        browsers = [
+            ServiceBrowser(zc, service_type, handlers=[on_change])
+            for service_type in types
+        ]
+        await asyncio.sleep(seconds)
+    finally:
+        for browser in browsers:
+            browser.cancel()
+        await azc.async_close()
+    return found
 
 
 def _arp_lines_linux() -> str:

@@ -66,33 +66,8 @@ Nothing can start now (T005, T006, T042).
 [plan](plans/capability-test/T102-export-scale-probe-restore.md).
 *Needs*: the maintainer's review, as T101.
 
-**T094. Make the forced-charge check answer "could not tell" when the battery is already charging** --
-[plan](plans/capability-test/T094-forced-charge-already-charging.md).
-
-**T105. Keep other owners' addresses out of what is published** --
-[plan](plans/integration/T105-addresses-out-of-published.md).
-*Needs*: the maintainer's read of `ALLOWED` in `tests/test_no_real_addresses.py`; the guard and the summary fix are in.
-
-**T106. Correct the user-visible texts that the code contradicts** --
-[plan](plans/integration/T106-texts-the-code-contradicts.md).
-*Needs*: the maintainer's leave to edit those keys in `strings.json`.
-
-**T091. Ask #797's reporter to confirm *Daily consumed energy*'s `last_reset`** --
-[plan](plans/integration/T091-daily-consumed-last-reset.md).
-*Needs*: the maintainer's go to post on
-[#797](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/797).
-
-**T107. Fix the dev and release scripts the code review found wrong** --
-[plan](plans/integration/T107-tooling-fixes.md).
-
 **T108. Restructure what the code review named, with no behaviour change** --
 [plan](plans/integration/T108-structure.md).
-
-**T113. Measure `config_flow.py`'s test coverage** and confirm or correct the 97 % in `quality_scale.yaml`'s
-`config-flow-test-coverage`.
-
-**T114. Check which questions the diagnosis asks a wallbox, Logger or iHomeManager at its own address**, and
-correct whichever of `sungrow_diagnosis.py` and `.claude/skills/run-diagnosis/SKILL.md` is wrong.
 
 # Open decisions
 
