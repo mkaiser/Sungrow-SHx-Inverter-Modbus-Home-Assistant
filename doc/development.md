@@ -325,7 +325,9 @@ Each of these is verified in a container or against hardware.
   `setup.sh` pip-installs there, and plain `python` finds it. `python -I`
   (isolated mode, right for reading an untrusted file) drops the user site,
   so the library then fails on `import modbus_connection`. A `.venv/` in the
-  checkout is not the environment; nothing here creates or uses one.
+  checkout is not the environment; nothing here creates or uses one. `uv run`
+  does: it syncs a `.venv/` without `serialx`, so `modbus_connection.tmodbus` fails
+  to import, and it leaves an untracked `uv.lock`. Run scripts with plain `python3`.
 - **Core's `modbus` drives `modbus-connection` with the _tmodbus_ backend,
   not pymodbus.** `import homeassistant.components.modbus` fails outright
   without `modbus-connection[tmodbus]`. `requirements_dev.txt` mirrors the
