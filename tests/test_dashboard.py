@@ -1,7 +1,7 @@
 """The dashboard module is served, and added to every page.
 
 The strategy and the lock card live in `frontend/sungrow-modbus.js`
-(`plans/T055-generated-dashboard.md`); what is tested here is the part in
+(`doc/architecture.md`); what is tested here is the part in
 Python: the static path, the module URL and its version.
 """
 

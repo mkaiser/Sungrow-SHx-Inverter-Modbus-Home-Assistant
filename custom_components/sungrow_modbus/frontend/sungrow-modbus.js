@@ -1,7 +1,7 @@
 // Sungrow Modbus: the integration's dashboard strategy and its cards.
 //
 // Served by the integration itself (dashboard.py), so nothing comes from HACS.
-// plans/T055-generated-dashboard.md is the design; layout.json is the layout,
+// doc/architecture.md (Decisions) is the design; layout.json is the layout,
 // and tests/test_dashboard_layout.py holds its keys to the integration's.
 //
 // The strategy finds entities by what the integration owns -- platform,

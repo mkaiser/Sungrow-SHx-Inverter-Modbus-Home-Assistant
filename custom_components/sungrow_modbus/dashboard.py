@@ -1,7 +1,7 @@
 """Serve the dashboard module: the strategy and the controls lock card.
 
 The integration's dashboard is built in the browser, from the entities a
-house has (`frontend/sungrow-modbus.js`, `plans/T055-generated-dashboard.md`).
+house has (`frontend/sungrow-modbus.js`, `doc/architecture.md`).
 Home Assistant loads the module on every page once it is added as an extra
 module URL, so neither the strategy nor the lock card needs HACS or a
 dashboard resource. `frontend/layout.json` is served beside it and fetched

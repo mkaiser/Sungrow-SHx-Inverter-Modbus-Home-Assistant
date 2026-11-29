@@ -79,9 +79,6 @@ Nothing can start now (T005, T006, T042).
 [plan](plans/integration/T106-texts-the-code-contradicts.md).
 *Needs*: the maintainer's leave to edit those keys in `strings.json`.
 
-**T055. Finish the integration's own dashboard** -- [plan](plans/T055-generated-dashboard.md).
-*Needs*: the maintainer's look, and gerd's verdict on replacing his two hand-made dashboards.
-
 **T091. Ask #797's reporter to confirm *Daily consumed energy*'s `last_reset`** --
 [plan](plans/integration/T091-daily-consumed-last-reset.md).
 *Needs*: the maintainer's go to post on

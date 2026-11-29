@@ -453,7 +453,51 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   it through its options or Home Assistant's *Take control*; a copy taken over
   is told of a newer layout by a revision it carries. The diagnosis's results
   come over a websocket command, administrators only (`websocket.py`)
-  ([dashboard.md](dashboard.md), `plans/T055-generated-dashboard.md`).
+  ([dashboard.md](dashboard.md)). What the build settled:
+  - **Families.** An inverter is a device with a `sungrow_modbus` entity and
+    no `via_device_id`; its family is every device whose `via_device_id`
+    leads to it. A wallbox entry of its own is its own family, but beside a
+    single inverter it lends its entities to that inverter's Home, Controls
+    and Diagnosis (`guests`). With several inverters every view is built per
+    inverter, suffixed with the device name.
+  - **`layout.json` is hand-written source**, and its `_comment` is its
+    syntax. A card, section or view that resolves nothing is left out; the
+    condition is the entity existing, not its state, so an offline device
+    reads *unavailable*. `tests/test_dashboard_layout.py` holds every key to
+    `translations/en.json` and every text to English and German.
+  - **Names are `{type: entity}`**, nothing typed in, so a copy taken over
+    keeps speaking the house's language. The frontend takes entity names
+    from the server, so they follow Home Assistant's system language;
+    headings and the lock follow the viewer.
+  - **The lock is a hold alone**, without a confirm: a held press is already
+    deliberate, and `confirm()` is unreliable in the companion apps' web
+    views. Its cards share a group, so one hold opens a view, in that browser
+    tab only. Values stay readable (`inert` under an overlay). A setting
+    outside the lock opens no dialog, since the dialog would change it past
+    the lock; Stop is never locked; what writes is for administrators, and a
+    plain user gets no Controls view. The layout test holds all of that.
+  - **Rebuilt on a registry change only** (`registryDependencies =
+    ["entities", "devices"]`), not on every state change.
+  - **A change to `layout.json`'s views raises `revision`** and adds to
+    `changes`, enforced by a digest in the layout test;
+    `sungrow-modbus-update-card` tells a copy taken over. A module older than
+    the layout says *reload* instead of failing (`module` against `BUILDS`).
+  - **The diagnosis's settings are the entry's options**
+    (`diagnosis_settings.py`), saved over the websocket by administrators.
+    Saving does not reload (`_built_from` leaves `RUN_OPTIONS` out), since a
+    reload would end a collection, and the server refuses a save during a run.
+  - **The flow cards are fetched, not vendored**: `fetch_cards.py` puts the
+    pinned, digest-checked `power-flow-card-plus` and `energy-flow-card-plus`
+    into the wheel, renamed and out of the card picker; a source checkout
+    without them falls back to tiles.
+  - **What the frontend offers** was read in the frontend Home Assistant
+    2026.11 pins (`home-assistant-frontend` 20261028.6): a custom strategy is
+    `ll-strategy-dashboard-<name>` with `static async generate(config, hass)`
+    (`get-strategy.ts`); the add-dashboard dialog lists
+    `window.customStrategies` (`lovelace_custom_strategies.ts`);
+    `hass.entities` carries `platform`, `translation_key` and `device_id`;
+    *Take control* works on a custom strategy as long as it sets no
+    `noEditor` (`hui-root.ts`).
 - **A wallbox's own registers are read-only.** No manufacturer document
   covers its map, and an inverter that manages a wallbox overwrites them. A
   managed wallbox is controlled through the inverter's EV charger block
