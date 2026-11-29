@@ -41,7 +41,8 @@ lets an owner, an installer or a Modbus client choose it.
   ([evcc, 2026-11-26](../sources/cross-reference-evcc-2026-11-26-summary.md)).
 - **The inverter's charger block (33540-33550) has no phase word.** The two words below it,
   33538 and 33539, refused writes with charging off in fast charge and in PV surplus alike, and
-  **did not move in a one-phase session** ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
+  **did not move in a one-phase session** ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)). 33539 is the
+  charger access port that couples the wallbox ([register 33539](../entities/register-33539.md)), not a phase word.
 - **Grid purchase (33550) decides in PV surplus, measured** ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)): off, one phase at 5.4 A,
   1.24 kW, the inverter switching its charging word on and off by itself, and no attempt lasting over 30 s at up to 1.6 kW over the house; on, three phase at the 6 A minimum whatever
   the surplus. Switched off in a three-phase charge it ends the session rather than change the phases.

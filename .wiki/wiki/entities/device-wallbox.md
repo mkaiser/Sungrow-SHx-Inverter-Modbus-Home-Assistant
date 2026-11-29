@@ -76,8 +76,14 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   within 10 s, whatever the word was; off, the wallbox stays in *standby* until charging is switched on. Switching it
   on with a car in starts a charge. An unplug switches the word off. User defined to fast ends a session from the app,
   not from Home Assistant, whose select writes charging on after the mode.
+- **What couples it is [register 33539](register-33539.md)**, the inverter's *Charger access port* (161 RS485-1,
+  162 RS485-2, 85 Off), set only from the installer's iSolarCloud. At gerd's the wallbox has no RS485 link at all,
+  only LAN: on RS485-1 the WiNet-S reaches it (unit 3) and the inverter manages it; on Off or RS485-2 neither
+  ([2026-11-29](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)). Uncoupled, a plug-in charges at the
+  offline current and the house battery discharges into the car; writes to 21203 over TLS didn't move the car
+  ([what a wallbox does without its inverter](../queries/what-does-a-wallbox-do-without-its-inverter.md)).
 - Nothing on the wallbox alone tells a managed wallbox from a standalone one (input 21314 read 1
-  idle and 3 charging, as on every earlier reading), so the capability test needs the owner to
+  idle and 3 charging on earlier readings, and 3 idle on 2026-11-29, coupled and uncoupled alike), so the capability test needs the owner to
   say so (`Options.standalone`), and refuses a setting that moves with nothing written. In Home
   Assistant that is a wallbox entry's own option, *No inverter manages this wallbox*, off
   until it is switched on. **Behaviour is what can be inferred**, and it is shown rather than
@@ -86,7 +92,7 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   manages it says managed outright), and an idle wallbox says nothing
   (`src/sungrow_modbus/wallbox/management.py`, the `management` attribute of *Diagnosis: test
   summary*).
-- **And nothing on the inverter alone tells it either.** Holding 33541 reads **161**, a named
+- **On the inverter, 33541 doesn't tell it; 33539 does.** Holding 33541 reads **161**, a named
   mode (*PV surplus*), with the user current at 16.0 A and energy purchase on, at
   [mkaiser](installation-mkaiser.md)'s, [swo14](installation-swo14.md)'s and
   [peter-sm](installation-peter-sm.md)'s -- three houses with no wallbox at all. So that is the
@@ -94,7 +100,8 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   (`src/sungrow_modbus/hybrid_inverter/capabilities.py`), which grants itself on a named code,
   is granted where there is nothing to charge. The one reading that differs is the house with
   the [AC011E-01](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md):
-  163 (*user defined*) at 10.0 A. **What does tell**: a wallbox answering on the inverter's bus,
+  163 (*user defined*) at 10.0 A. **What does tell**: [33539](register-33539.md) other than 85 (85 at three houses with no wallbox, 161 at
+  gerd's), a wallbox answering at unit 3 through the WiNet-S (only while 33539 is 161 at gerd's),
   the app showing EV charger settings under the inverter, and 21203 moving with nothing writing
   it. So the four controls ask for a wallbox on the bus as well as the capability
   (`SungrowRuntimeData.has_wallbox`, `custom_components/sungrow_modbus/coordinator.py`): without

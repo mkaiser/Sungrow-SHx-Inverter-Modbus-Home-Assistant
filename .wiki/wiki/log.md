@@ -2329,3 +2329,14 @@ and the Logger's say what each documents as writable.
 The SG-RS page and the bleughb power limitation source now say the integration writes an SG's 5006-5008
 only in its capability test, with the owner's leave (`src/sungrow_modbus/string_inverter/capability_test.py`);
 nothing is watched until an SG owner runs it.
+
+## [2026-11-29] ingested | gerd's wallbox uncoupled, tested standalone, coupled again
+
+`raw/gerd-wallbox-uncoupling-2026-11-29.md` (T122, on site and over the VPN). The wallbox has no RS485 link; the
+coupling is the inverter's *Charger access port*, the new [register 33539](entities/register-33539.md) page (161
+RS485-1, 162 RS485-2, 85 Off), which the bigz2012, peter-sm and firetribe dumps read as 85. Unit 3 through the WiNet-S
+answers only on RS485-1. Standalone, five runs wrote 21203 and 21204 over TLS without the car following, all exit 5;
+a new open query, [what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).
+Updated [the wallbox](entities/device-wallbox.md) (33539 tells a coupled wallbox; 21314 read 3 idle, unlike earlier
+readings), [gerd](entities/installation-gerd.md), [the phase query](queries/can-a-managed-wallbox-be-set-to-one-phase.md)
+and [a managed wallbox's phases](concepts/managed-wallbox-phases.md).

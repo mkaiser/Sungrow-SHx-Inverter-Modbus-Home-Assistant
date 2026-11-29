@@ -56,6 +56,13 @@ Standby at night, which the engine had answered with re-sends
 **2026-11-25**: his Home Assistant went to device-scoped ids, the Energy dashboard with it
 ([the switch](../sources/gerd-entity-id-switch-2026-11-25-summary.md)).
 
+**2026-11-29, uncoupled and coupled again**: the wallbox has only a LAN cable, no RS485 link to the inverter; the
+coupling is the inverter's *Charger access port*, [register 33539](register-33539.md) (RS485-1). Set Off, the
+wallbox stopped answering at unit 3 through the WiNet-S, charged a plug-in at its 32 A offline current with the
+battery feeding the car, and didn't follow any current written over TLS in five standalone runs, each ending in
+exit 5. RS485-2 uncouples too. Left on RS485-1, as found
+([the day](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)).
+
 ## Diagnoses
 
 - [The wallbox beside Sungrow's portal](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md), 2026-10-30

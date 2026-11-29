@@ -1,0 +1,29 @@
+---
+type: entity
+title: Register 33539 (charger access port)
+tags: [register, holding, wallbox, ems, undocumented]
+created: '2026-11-29'
+---
+
+# Register 33539 (charger access port)
+
+A holding register at the inverter (protocol 33538), in no Sungrow document here, just below the EV charger block
+(33540-33550, [the wallbox](device-wallbox.md)). It is iSolarCloud's *Charger access port* in the installer's
+settings (*Device Parameters*, *Energy management parameters*), measured at [gerd](installation-gerd.md)
+([2026-11-29](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)):
+
+| Value | iSolarCloud | A WiNet-S's unit 3 (the wallbox) |
+| --- | --- | --- |
+| 161 (0xA1) | RS485-1 | answers |
+| 162 (0xA2) | RS485-2 | no answer |
+| 85 (0x55) | Off | no answer |
+
+- **It couples the wallbox to the inverter's energy management**, even where the wallbox has only a LAN cable: with
+  RS485-1 the WiNet-S reaches it and the app shows the charger online; with Off or RS485-2 the app shows it offline.
+- **It refuses a write over Modbus** (exception 0x04), in fast charge and in PV surplus alike
+  ([2026-11-14](../sources/gerd-wallbox-inverter-control-2026-11-14-summary.md)); only the installer's iSolarCloud
+  changes it.
+- It held 161 through every charge and mode at gerd's until it was changed by hand
+  ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
+- **85 where there is no wallbox**: the bigz2012, peter-sm and firetribe diagnoses read it in their dump of 33538-33550
+  (`src/sungrow_modbus/dump.py`); gerd's is the one other value. Older diagnoses don't dump this range.

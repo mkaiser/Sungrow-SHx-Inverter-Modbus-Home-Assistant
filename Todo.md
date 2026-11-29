@@ -6,7 +6,7 @@ plan under [`plans/`](plans/), and how items are numbered:
 (`/todo-housekeeping`). It has more than one writer: read it from disk and
 change only your part (`AGENTS.md`).
 
-**Next free item number: T122.** Numbers are minted in order, never reused and
+**Next free item number: T124.** Numbers are minted in order, never reused and
 never renumbered; a removed item retires its number.
 
 Sections: **Incoming items by maintainer** (a holding area, taken in when
@@ -224,6 +224,9 @@ it).
 *Unblocked by*: a diagnosis recording what a pack at unit 2 answers to 5000 through a WiNet-S.
 
 ## Wallbox
+
+**T123. Tell a managed wallbox by register 33539** (the inverter's *Charger access port*: 85 Off, 161/162 a port) in `has_wallbox` and the management inference, ahead of the behaviour-based guess; behind a WiNet-S, unit 3 answering says the same ([register 33539](.wiki/wiki/entities/register-33539.md), [the plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), 2026-11-29 row).
+*Unblocked by*: nothing; measured at gerd's, 85 in three diagnoses without a wallbox.
 
 **T116. Find out why one-phase surplus charging at gerd's ends after 10-30 s, and what a plug-in does in PV
 surplus** ([the source](.wiki/wiki/sources/gerd-wallbox-2026-11-24-summary.md)).
