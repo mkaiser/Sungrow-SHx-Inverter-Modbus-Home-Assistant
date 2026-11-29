@@ -48,9 +48,11 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   placeholder serial's words are the ones to use.
 
 - **So are addresses.** `tests/test_no_real_addresses.py` holds every
-  private-range address in a tracked file to a list of known stand-ins, with
-  a reason each; a network (last octet 0) and the maintainer's own house,
-  which they chose to publish, pass. The diagnosis's closing summary, the
+  link-local and carrier-grade (100.64.0.0/10) address in a tracked file to a
+  list of known stand-ins, with a reason each; a network (last octet 0)
+  passes. The maintainer allowed every RFC 1918 address (10/8, 172.16/12,
+  192.168/16) outright (2026-11-29), so in those ranges a reviewer, not the
+  test, keeps another owner's address out. The diagnosis's closing summary, the
   part that gets pasted into issues, names `<host>` in its run-later command
   and an unreadable port by its last two octets, which the maintainer
   accepts as publishable (2026-11-28).

@@ -2355,3 +2355,9 @@ T094: the forced charge and discharge answer "not measured" when the battery alr
 command and held there, and their revisions are raised to 2, so firetribe's established `NO_EFFECT` is asked
 again. Updated [the capability test](concepts/capability-test.md) and
 [firetribe's run](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md).
+
+## [2026-11-29] decided | every RFC 1918 address may stand in the tree
+
+T105: the maintainer allowed every address in 10/8, 172.16/12 and 192.168/16; the address guard now watches only
+link-local and carrier-grade addresses, and its list of exceptions is empty. Updated
+[serial anonymization](concepts/serial-anonymization.md).
