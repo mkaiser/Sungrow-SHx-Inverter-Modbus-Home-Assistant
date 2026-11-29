@@ -80,6 +80,12 @@ CHECK_REVISIONS: dict[str, int] = {
     # polls were never sorted by current.
     "mppt3 carries a string": 2,
     "mppt4 carries a string": 2,
+    # 2 since 2026-11-29: the poll before a capability test was compared with
+    # the one after it, and the test's own stop and start restarts a session
+    # in between, so a session's energy "fell" (gerd's AC22E-01, twice on
+    # 2026-11-25). A run now breaks every chain (`Plausibility.interrupt`),
+    # and the failure the old feeding recorded has to go with it.
+    "wallbox energy counters never fall": 2,
 }
 
 
@@ -169,6 +175,13 @@ class Check:
     def observe(self, values: Values, at: datetime) -> None:
         """Take one poll's readings."""
         raise NotImplementedError
+
+    def interrupt(self) -> None:
+        """Forget the previous poll: the next one starts afresh.
+
+        A check that compares a poll with the one before it, or integrates
+        between them, must not bridge what it did not see.
+        """
 
     def verdict(self) -> tuple[str | None, str]:
         """Return (verdict, detail); None until `minimum` is reached."""
@@ -260,6 +273,11 @@ class CounterCheck(Check):
         self._base = None
         self._other = 0.0
 
+    def interrupt(self) -> None:
+        """Close the trail; the next poll is the first again."""
+        self._last_at = None
+        self._restart()
+
     def observe(self, values: Values, at: datetime) -> None:
         """Advance the trail by one poll."""
         now = at.timestamp()
@@ -346,6 +364,11 @@ class EventCheck(Check):
     _previous: dict[str, float | None] | None = None
     _last_at: float | None = None
 
+    def interrupt(self) -> None:
+        """Judge no step across what was not seen."""
+        self._previous = None
+        self._last_at = None
+
     def observe(self, values: Values, at: datetime) -> None:
         """Judge the step from the previous poll to this one."""
         now = at.timestamp()
@@ -425,6 +448,10 @@ class DailyKeepsUp(Check):
     failures: list[str] = field(default_factory=list)
     _bases: dict[str, tuple[float, float]] = field(default_factory=dict)
     _last_at: float | None = None
+
+    def interrupt(self) -> None:
+        """Start every pair's base again at the next poll."""
+        self._last_at = None
 
     def observe(self, values: Values, at: datetime) -> None:
         """Advance every pair by one poll."""
@@ -976,6 +1003,11 @@ class SocDirection(EventCheck):
     _at: float | None = None
     _power: float | None = None
 
+    def interrupt(self) -> None:
+        """Integrate nothing across what was not seen."""
+        super().interrupt()
+        self._at = None
+
     def observe(self, values: Values, at: datetime) -> None:
         """Integrate, and judge when enough has moved."""
         now = at.timestamp()
@@ -1251,6 +1283,17 @@ class Plausibility:
             if values.get(check.fields[0]) is not None:
                 self._present.add(check.name)
             check.observe(values, at)
+
+    def interrupt(self) -> None:
+        """Break every check's chain: the next poll is compared with nothing.
+
+        For a run, which holds polling off and changes on purpose what the
+        checks compare -- a wallbox's stop and start restarts its session's
+        energy. A run shorter than `MAX_GAP_S` would otherwise have the poll
+        after it judged against the one before it.
+        """
+        for check in self.checks:
+            check.interrupt()
 
     def applies(self, check: Check) -> bool:
         """Whether this device has what `check` reads."""

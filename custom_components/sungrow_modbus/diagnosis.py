@@ -480,7 +480,14 @@ class DiagnosisRunner:
         until the next tick. So it looks again at once (T077). That cannot
         start the next run early: every way a run ends sets `finished`, and
         both of its paths keep the quiet after a run before starting one.
+
+        A run starting breaks the plausibility checks' chains: polling stops
+        for it, and what it writes -- a wallbox's stop and start restarts the
+        session's energy -- must not read as a fault once polling resumes.
         """
+        if not self.state.running and changes.get("running") is True:
+            self.plausibility.interrupt()
+            self.wallbox_plausibility.interrupt()
         ended = self.state.running and changes.get("running") is False
         self.state = replace(self.state, **changes)
         async_dispatcher_send(self.hass, self.signal)

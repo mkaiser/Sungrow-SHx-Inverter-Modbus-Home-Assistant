@@ -37,6 +37,7 @@ from ..capability_test.plausibility import (
     _get,
     _power,
     judge_ratios,
+    revision_of,
 )
 from ..capability_test.procedure import INCONCLUSIVE, OFF_BY
 from .registers import PILOT_CHARGING, PILOT_CONNECTED, PILOT_FREE
@@ -150,6 +151,10 @@ class LoadFollows(Check):
     ratios: list[float] = field(default_factory=list)
     tolerance: float = 0.1
     _previous: tuple[float, float, float] | None = None
+
+    def interrupt(self) -> None:
+        """Take no step across what was not seen."""
+        self._previous = None
 
     def observe(self, values: Values, at: datetime) -> None:
         """Keep the load's step over the power's, when the power steps."""
@@ -311,8 +316,12 @@ class WallboxPlausibility(Plausibility):
         out._present = base._present
         kept = state.get("checks") or {}
         for check in out.checks:
-            if check.name in kept:
-                check.load(kept[check.name])
+            held = kept.get(check.name)
+            # Judged by logic this library no longer runs: dropped, as
+            # `Plausibility.from_dict` does (`CHECK_REVISIONS`).
+            if held is None or int(held.get("revision", 1)) != revision_of(check.name):
+                continue
+            check.load(held)
         out.log = [dict(row) for row in state.get("log") or []][-MAX_LOG:]
         # The log is of changes: the word it last logged is what the first
         # poll after a restart is compared with.

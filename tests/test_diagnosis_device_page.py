@@ -392,6 +392,26 @@ async def test_a_second_press_while_one_runs_is_refused(
     await hass.async_block_till_done()
 
 
+async def test_a_run_starting_breaks_the_plausibility_chains(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """T095: polling stops for a run, and the poll after it starts afresh.
+
+    Otherwise a run shorter than five minutes has the poll after it judged
+    against the one before it, across whatever the run wrote.
+    """
+    entry = await _setup(hass, sungrow_unit, mode=MODE_DIAGNOSTICS)
+    runner = entry.runtime_data.diagnosis
+    with (
+        patch.object(runner.plausibility, "interrupt") as inverter,
+        patch.object(runner.wallbox_plausibility, "interrupt") as wallbox,
+    ):
+        assert runner.async_start() is True
+        await hass.async_block_till_done()
+    assert inverter.call_count == 1
+    assert wallbox.call_count == 1
+
+
 async def test_a_failed_diagnosis_is_reported_rather_than_swallowed(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

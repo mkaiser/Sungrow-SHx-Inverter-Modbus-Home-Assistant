@@ -775,7 +775,9 @@ def test_every_check_writes_its_revision() -> None:
 
 def test_every_raised_revision_names_a_check_that_exists() -> None:
     """A typo in the table would silently correct nothing."""
-    names = {check.name for check in plausibility.checks()}
+    from sungrow_modbus.wallbox import plausibility as wallbox
+
+    names = {check.name for check in [*plausibility.checks(), *wallbox.checks()]}
     assert set(plausibility.CHECK_REVISIONS) <= names
 
 

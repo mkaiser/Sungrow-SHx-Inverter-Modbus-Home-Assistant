@@ -1219,6 +1219,50 @@ def test_a_counter_that_falls_during_a_session_is_reported_and_21313_is_logged()
     assert state.log[1]["status"] == 3
 
 
+def test_a_session_restarted_by_a_run_is_not_a_counter_that_fell() -> None:
+    """T095: the test's stop and start restarts the session between two polls.
+
+    Polling stops for a run, so without the interrupt the poll after it is
+    judged against the one before it, both charging, a minute apart.
+    """
+    start = datetime(2026, 11, 9, 12, tzinfo=UTC)
+    state = plausibility.WallboxPlausibility()
+    state.observe(plausibility.values(_reading(session_energy=1600.0)), start)
+    state.interrupt()
+    state.observe(
+        plausibility.values(_reading(session_energy=218.0)),
+        start + timedelta(seconds=90),
+    )
+    state.observe(
+        plausibility.values(_reading(session_energy=230.0)),
+        start + timedelta(seconds=100),
+    )
+
+    row = state.summary()["wallbox energy counters never fall"]
+    assert "fell" not in row["detail"]
+    assert row["verdict"] is None  # one event judged, a pass
+
+
+def test_a_fall_recorded_by_the_old_feeding_is_dropped_on_load() -> None:
+    """A failure kept under revision 1 was judged across a run: it goes."""
+    name = "wallbox energy counters never fall"
+    start = datetime(2026, 11, 9, 12, tzinfo=UTC)
+    state = plausibility.WallboxPlausibility()
+    state.observe(plausibility.values(_reading(session_energy=1600.0)), start)
+    state.observe(
+        plausibility.values(_reading(session_energy=218.0)),
+        start + timedelta(seconds=10),
+    )
+    kept = state.as_dict()
+    assert kept["checks"][name]["failures"]
+    kept["checks"][name]["revision"] = 1
+
+    again = plausibility.WallboxPlausibility.from_dict(kept)
+    assert "fell" not in again.summary()[name]["detail"]
+    other = "wallbox control pilot against status"
+    assert again.summary()[other] == state.summary()[other]
+
+
 def test_the_plausibility_state_survives_a_restart() -> None:
     start = datetime(2026, 11, 9, 12, tzinfo=UTC)
     state = plausibility.WallboxPlausibility()

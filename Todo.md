@@ -34,9 +34,7 @@ Nothing can start now (T038, T064, T112).
 
 ## Wallbox
 
-**T095. Make the capability test ignore a wallbox's session energy falling in the test's own stop and start**
--- [plan](plans/capability-test/T095-wallbox-session-energy-fall.md).
-*Needs*: gerd's Home Assistant history, to match the two falls of 2026-11-25 to the test's stop by time.
+Nothing can start now (T003, T004, T020, T039, T040, T116).
 
 ## Logger
 
