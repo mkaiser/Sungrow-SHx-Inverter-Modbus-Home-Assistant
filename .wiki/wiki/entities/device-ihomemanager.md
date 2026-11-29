@@ -47,8 +47,15 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   MIT template. What it says about itself is a type code (`0x072A`), the
   protocol number ("AW0"), the protocol version and its application software
   version.
-- **What it is not:** a gateway. It forwards system energy dispatch data,
-  not the devices behind it, so its inverters are separate endpoints.
+- **What it is not, by its document:** a gateway. It forwards system energy dispatch data,
+  not the devices behind it, so its inverters are separate endpoints. **One reading contradicts
+  that, in part**: an SH15T "connected with IHomemanager", read in 0.1.0a43, anonymous
+  ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). Units 1 and 2 answered through it, but the inverter's identity did not
+  (5000 0xFFFF, no firmware block), and at night its live values read 0 or 0xFFFF, phase voltages
+  included; the nominal power (150, 15 kW), the battery capacity (1520) and the SBH150's cells
+  at unit 2 were right. One alpha reading at night, through a proxy, so it narrows the claim
+  rather than settles it: something answers for the inverter behind it, and what it answers is
+  not a reading to trust.
 - **How it is noticed:** `identify()` probes input 8000 on unit 247, and
   calls it an iHomeManager **only for type code 0x072A**. A Sungrow Logger
   answers a type code there too, with its device counts at 8005-8006, by the

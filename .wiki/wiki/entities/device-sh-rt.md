@@ -64,5 +64,6 @@ Every SH-RT diagnosis is listed in the [index](../index.md) under Sources.
 The ones with a capability test:
 [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md),
 [bar12](installation-bar12.md), [fwitten](installation-fwitten.md),
-[peter-sm](installation-peter-sm.md) and [firetribe](installation-firetribe.md). Read only:
+[peter-sm](installation-peter-sm.md) and [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
+forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Read only:
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and others published as `anonymous`.

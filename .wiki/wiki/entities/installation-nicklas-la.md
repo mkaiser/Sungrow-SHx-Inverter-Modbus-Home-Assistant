@@ -13,8 +13,11 @@ the panels under snow.
 
 - **The SG read block answers through the dongle** as on the SG10RT, and the power limitation
   (holding 5007 / 5008) reads switched on at 110.0 %.
-- Every tracker and the meter block read 0 at night, so the SG15RT's tracker count waits for a
-  daylight reading.
+- Every tracker and the meter block read 0 at night. **The owner reports four strings on two
+  MPPTs** ([#786, 2026-11-28](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7244214127)),
+  which is the 2 `MPPT_COUNTS` gives the SG15RT (`src/sungrow_modbus/string_inverter/registers.py`); a
+  daylight reading would still show the third tracker answering 0.
+- The owner found only the read-only diagnosis in Home Assistant, not the recording (same comment).
 
 ## Diagnoses
 

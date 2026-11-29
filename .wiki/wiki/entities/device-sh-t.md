@@ -10,7 +10,8 @@ created: '2026-10-29'
 The larger three-phase hybrids: SH10T (`0x0E23`), SH15T, SH20T and SH25T in this corpus, on firmware
 family `PEARL-H`: [`P071`](firmware-pearl-h-b000-v000-p071.md) through a WiNet-S,
 [`P067`](firmware-pearl-h-b000-v000-p067.md) through a [Logger](device-logger.md), and
-[`B001.V001.P038`](firmware-pearl-h-b001-v001-p038.md) on an SH10T through a WiNet-S2. They pair
+[`B001.V001.P038`](firmware-pearl-h-b001-v001-p038.md) and [`B001.V001.P041`](firmware-pearl-h-b001-v001-p041.md)
+on an SH10T through a WiNet-S2. They pair
 with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
 [SBR](device-sbr-battery.md) at FullHD23 and code-imstillalive.
 
@@ -32,6 +33,15 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   145 s and 181 s (GalKar) and 147.5 s (ra1k-0) after the start command. Its readbacks matched the specification except [13074](register-13074.md), which
   P071 stores as handed, by one watched limit ([GalKar](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)). Everything else about writes on this family is
   carried over from SH-RT, not measured.
+- **The first SH10T capability test**, on [P041](firmware-pearl-h-b001-v001-p041.md) at
+  [Omar](installation-omar.md), through a WiNet-S2 behind a proxy ([the diagnosis](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)): two runs at 5-14 %, both
+  outcome 5. The battery's live ceiling is **enforced** on [33047, 33048](register-33047-and-33048.md) and
+  [13052](register-13052.md), where SH-RT P022/P023 store a step over it, so a house value above it (15000 W) cannot
+  be written back; 13074 stores as handed by the no-op probe; the forced charge, 33209 and EMS modes 0 and 2 were
+  refused with 0x04 through a dongle that refused reads too.
+- **Through an [iHomeManager](device-ihomemanager.md)** an SH15T answered with no identity (5000 0xFFFF, no
+  firmware) and zeros at night, but its rating, capacity and pack right; one anonymous 0.1.0a43 reading
+  ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).
 
 ## Version strings are their own series
 
@@ -44,6 +54,7 @@ never compares the numeric tail across platforms.
 
 ## Diagnoses
 
-[BiergitKraft](installation-biergitkraft.md) (SH10T, a WiNet-S2), [fullhd23](installation-fullhd23.md), [GalKar](installation-galkar.md),
+[BiergitKraft](installation-biergitkraft.md) and [Omar](installation-omar.md) (SH10T, a WiNet-S2), [fullhd23](installation-fullhd23.md), [GalKar](installation-galkar.md),
 [jm493](installation-jm493.md) and [ra1k-0](installation-ra1k-0.md), all through a WiNet-S;
-[code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger.
+[code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
+through an iHomeManager ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).

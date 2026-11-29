@@ -237,6 +237,11 @@ wallbox's clock, 3574 s after its start, hours before the reading; 21313 read 0,
 and the phase voltages 0 with no charge
 ([the diagnosis](../sources/ac22e01-anonymous-anon-12522147000-wallbox-tls-summary.md)).
 
+A third AC22E-01 on `LE-01.1E1.001.901.25`, at [Omar](installation-omar.md), read over TLS on 2026-11-29 with a
+day of plausibility: control pilot against status matched in 553 events, 21313 read 0 throughout with status 1. It
+is cabled to the LAN but answers only over WLAN, by the owner's account, and nothing couples it to the SH10T beside
+it, whose [33539](register-33539.md) reads 0xFFFF ([the diagnosis](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md)).
+
 The [capability test's dry run](../sources/gerd-wallbox-dry-run-2026-11-06-summary.md) on
 2026-11-06, with no car: the output current setting (holding 21203) read **0**, against 160
 and 151 while charging, and input 21322 read 161 beside it, so 21322 is not the setting

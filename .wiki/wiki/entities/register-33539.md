@@ -27,6 +27,9 @@ settings (*Device Parameters*, *Energy management parameters*), measured at [ger
   ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
 - **85 where there is no wallbox**: the bigz2012, peter-sm and firetribe diagnoses read it in their dump of 33538-33550
   (`src/sungrow_modbus/dump.py`); gerd's is the one other value. Older diagnoses don't dump this range.
+- **0xFFFF on an SH10T** ([P041](firmware-pearl-h-b001-v001-p041.md), through a WiNet-S2, [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)): 33539 to
+  33541 all read 0xFFFF, a blank rather than Off, which grants nothing. That house's wallbox runs on its own, read
+  over TLS, with an iHomeManager running the EMS by the owner's account.
 - **The integration reads it** with the EV charger block (`ev_charger_access_port_raw` in
   `src/sungrow_modbus/hybrid_inverter/ev_charger.py`). A port grants `Capability.EV_CHARGER_PORT`, which
   `has_wallbox` counts as a wallbox there, so an inverter on its LAN cable gets the EV charger controls

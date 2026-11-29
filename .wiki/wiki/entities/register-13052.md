@@ -18,8 +18,11 @@ the [capability test](../concepts/capability-test.md) commands through.
   ([P022](firmware-sapphire-h-b001-v000-p022.md)) 8000 W is stored and 8100, 9000 and 10000 W are
   refused with exception 0x04; an SH10RT's limit is 10000 W, the maintainer reports
   ([the day](../sources/gerd-auto-repeat-2026-11-21-summary.md)).
-- **The battery-derived maximum is not enforced**: one step over it is stored, on P022 (4960 W over
+- **The battery-derived maximum is not enforced on SH-RT**: one step over it is stored, on P022 (4960 W over
   4860 W, gerd) and on P023 ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)).
+  **On the SH10T's [P041](firmware-pearl-h-b001-v001-p041.md) it is**: 1550 W refused with 0x04 over a 1450 W
+  maximum, and a 1250 W forced charge refused too, through a WiNet-S2 ([Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)).
+- **The forced charge obeys on SH6.0RT-V112 P023**: 1248 W for 1250 W at firetribe ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)).
 - **A house can hold a value the register would now refuse**: gerd's held 10000 W, written before the
   integration by some other path, so a run that wrote over it could not put it back (exit 5). Such a
   value is written back to itself before a run touches the register, and the register is left out of the

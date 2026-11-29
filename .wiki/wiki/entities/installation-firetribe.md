@@ -18,6 +18,7 @@ inverter's own port, a month later through a Modbus proxy.
 - [SH6.0RT-V112, B001.V000.P023, firetribe, the inverter's own LAN port](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-summary.md)
 - [SH6.0RT-V112, B001.V000.P023, firetribe, a WiNet-S on Ethernet](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-winet-lan-summary.md)
 - [SH6.0RT-V112, B001.V000.P023, firetribe, through a Modbus proxy, second cable reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)
+- [SH6.0RT-V112, B001.V000.P023, firetribe, through a Modbus proxy, third cable reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)
 
 ## What it shows
 
@@ -25,6 +26,10 @@ inverter's own port, a month later through a Modbus proxy.
 - The first SH6.0RT-V112 capability test ([second reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)): [13074](register-13074.md) writes in
   10 W counts on a 6 kW inverter, and the discharge windows obey on P023. A charge of about 5.3 kW that the run
   did not command spoiled its forced charge check.
+- **Eight runs over three days** ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)): the forced charge (1248 W for 1250 W) and discharge
+  (1251 W), the export limit's effect (2328.5 → 1134.5 W under 1250 W) and the charge ceiling all did as told,
+  nothing was left unrestored, and every plausibility check matched but one: the battery's level fell while 1 kWh
+  went in, twice, near empty ([open](../queries/does-the-battery-level-fall-while-charging-near-empty.md)).
 - Through the busy WiNet-S, holding reads and control writes were refused with
   **0x04** in some attempts, while the forced charge was obeyed: a busy
   dongle's 0x04, reproduced at gerd. See

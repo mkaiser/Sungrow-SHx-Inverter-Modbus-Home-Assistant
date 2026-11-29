@@ -298,7 +298,8 @@ since 2026-11-29: a battery already charging at or above the command, and holdin
 measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W forced charge and
 5303 W during, which revision 1 recorded as established
 ([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
-Landing on the command still confirms, and a clear move to a decade is still the decade finding.
+A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that is the kept verdict
+([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
 
 The heavier instruments are still there and still mean what they meant: *Diagnosis: tests, clear
 history* (`async_clear_ledger` removes the plausibility store with the ledger), and raising

@@ -6,7 +6,7 @@ plan under [`plans/`](plans/), and how items are numbered:
 (`/todo-housekeeping`). It has more than one writer: read it from disk and
 change only your part (`AGENTS.md`).
 
-**Next free item number: T124.** Numbers are minted in order, never reused and
+**Next free item number: T125.** Numbers are minted in order, never reused and
 never renumbered; a removed item retires its number.
 
 Sections: **Incoming items by maintainer** (a holding area, taken in when
@@ -64,6 +64,10 @@ Nothing can start now (T005, T006, T042).
 
 **T102. Make 13074's scale probe restore 13087 on every path** (hard constraint) --
 [plan](plans/capability-test/T102-export-scale-probe-restore.md).
+*Needs*: the maintainer's review, as T101.
+
+**T124. Find what Omar's SH10T on P041 was left with, and make a repair the device cannot satisfy say so** (hard
+constraint) -- [plan](plans/capability-test/T124-restore-refused-sh10t-p041.md).
 *Needs*: the maintainer's review, as T101.
 
 **T108. Restructure what the code review named, with no behaviour change** --
@@ -164,9 +168,8 @@ houses** (closed #756; `layout.py` changes only on measurement).
 [plan](plans/inverter/T119-sg-capability-test.md).
 *Unblocked by*: a preview release with it, then an SG owner's run in daylight.
 
-**T033. Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS and SG10RT.**
-*Unblocked by*: a daylight diagnosis or a recording (T117) of any other SG, nicklas-la's SG15RT included
-(devices-wanted, row 9).
+**T033. Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS and SG10RT** (the SG15RT's 2 is its owner's word, #786).
+*Unblocked by*: a daylight diagnosis or a recording (T117) of any other SG (devices-wanted, row 9).
 
 **T034. Extend the PV cut (31211) beyond its four confirmed firmwares, and learn whether a cut survives** --
 [plan](plans/inverter/T034-pv-cut-beyond-four-firmwares.md).
@@ -327,14 +330,14 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-11-28T10:38:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-11-28T10:38:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-11-29T21:52:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-11-29T21:52:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-11-28 10:38 UTC**: nicklas-la's SG15RT (#786, at night under snow) is ingested; the maintainer
-asked there for a continuous run and the house's string and MPPT count, which settle T033 for the SG15RT. Firetribe's
-question about updates during a run is answered.
+Last checked **2026-11-29 21:52 UTC**: Firetribe's third cable reading, Omar's SH10T and AC22E-01, and an anonymous
+SH15T read through an iHomeManager (#786) are ingested; Omar's iHomeManager download carried `"diagnosis": null`.
+nicklas-la's SG15RT has four strings on two MPPTs.
 Maximo101's
 **AC22E-01** was not ingested: the 0.1.0a44 download carried `"diagnosis": null`. Since 0.1.0a45 a wallbox entry's download
 reads the wallbox on the spot, so **Download diagnostics on a current version is worth asking that house for**.

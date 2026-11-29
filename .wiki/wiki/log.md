@@ -2361,3 +2361,41 @@ again. Updated [the capability test](concepts/capability-test.md) and
 T105: the maintainer allowed every address in 10/8, 172.16/12 and 192.168/16; the address guard now watches only
 link-local and carrier-grade addresses, and its list of exceptions is empty. Updated
 [serial anonymization](concepts/serial-anonymization.md).
+
+## [2026-11-29] ingested | firetribe's SH6.0RT-V112, third cable reading: eight runs
+
+[The reading](sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md),
+#786: the forced charge (1248 W for 1250 W) and discharge (1251 W), the export limit's effect and the charge ceiling
+did as told on P023, nothing left unrestored. Every plausibility check matched but the battery level, which fell
+while 1 kWh went in, twice: [an open query](queries/does-the-battery-level-fall-while-charging-near-empty.md).
+Updated [firetribe](entities/installation-firetribe.md), [the SH-RT](entities/device-sh-rt.md),
+[13052](entities/register-13052.md), [13074](entities/register-13074.md) and
+[the capability test](concepts/capability-test.md), whose T094 case now has its kept verdict.
+
+## [2026-11-29] ingested | Omar's SH10T on P041: two capability tests, outcome 5
+
+[The diagnosis](sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), #786,
+through a WiNet-S2 behind a proxy. New [P041](entities/firmware-pearl-h-b001-v001-p041.md): 13074 stored as handed;
+the battery's live ceiling enforced on [33047, 33048](entities/register-33047-and-33048.md) and 13052, so the house's
+15000 W and 5000 W could not be written back (run 1's outcome 5; run 2 left them alone); run 2's outcome 5 is
+[33209](entities/register-33209.md), refused as on P066 and P071. New [Omar](entities/installation-omar.md); updated
+[the SH-T](entities/device-sh-t.md), [13052](entities/register-13052.md), [13074](entities/register-13074.md) and
+[33539](entities/register-33539.md) (0xFFFF). The iHomeManager entry's download carried no diagnosis.
+
+## [2026-11-29] ingested | Omar's AC22E-01 over TLS
+
+[The diagnosis](sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md), #786: the third AC22E-01 on
+`LE-01.1E1.001.901.25`; control pilot against status matched over a day; cabled but reachable only over WLAN, and
+not coupled to the inverter. Updated [the wallbox](entities/device-wallbox.md).
+
+## [2026-11-29] ingested | an SH15T through an iHomeManager, anonymous
+
+[The diagnosis](sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md), #786, a
+diagnostics download from 0.1.0a43: through the iHomeManager the inverter answered with no identity and zeros at
+night, its rating, capacity and pack right. Narrows "not a gateway" on [the iHomeManager](entities/device-ihomemanager.md);
+updated [the SH-T](entities/device-sh-t.md).
+
+## [2026-11-30] updated | nicklas-la's SG15RT has two MPPTs
+
+The owner reports four strings on two MPPTs (#786), the 2 `MPPT_COUNTS` already gives the SG15RT; the read-only
+diagnosis was all they found in Home Assistant. Updated [installation nicklas-la](entities/installation-nicklas-la.md).
