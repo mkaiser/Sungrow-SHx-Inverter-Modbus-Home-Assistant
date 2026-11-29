@@ -139,5 +139,38 @@ def test_an_unknown_mode_is_never_written() -> None:
 def test_a_managed_wallbox_is_told_only_by_a_named_mode(
     mode: int | None, managed: bool | None
 ) -> None:
-    """What an inverter without a wallbox reads here is not measured."""
+    """With the access port unread, a named mode is the only sign left."""
     assert ev.manages_a_wallbox(mode) is managed
+
+
+def test_the_charger_access_port_sits_just_below_the_block() -> None:
+    """Register 33539, read with the block, never written."""
+    field = ev.EvChargerControl.declared_fields["ev_charger_access_port_raw"]
+    assert field.address == ev.ACCESS_PORT == ev.CHARGING - 1
+
+
+@pytest.mark.parametrize(
+    ("port", "on_port"),
+    [(0xA1, True), (0xA2, True), (0x55, False), (0, None), (None, None), (7, None)],
+)
+def test_only_a_port_couples_a_wallbox(port: int | None, on_port: bool | None) -> None:
+    """gerd's, 2026-11-29: 161 RS485-1, 162 RS485-2, 85 Off; 0 says nothing."""
+    assert ev.wallbox_on_port(port) is on_port
+
+
+@pytest.mark.parametrize(
+    ("mode", "port", "managed"),
+    [
+        (ev.PV_SURPLUS, 0x55, False),
+        (ev.FAST, 0xA1, True),
+        (ev.FAST, 0xA2, True),
+        (ev.FAST, 0, True),
+        (9999, 0xA1, None),
+        (None, 0xA1, None),
+    ],
+)
+def test_the_access_port_outranks_the_mode(
+    mode: int | None, port: int, managed: bool | None
+) -> None:
+    """Off is no wallbox, though the mode reads its factory PV surplus."""
+    assert ev.manages_a_wallbox(mode, port) is managed

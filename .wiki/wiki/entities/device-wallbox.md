@@ -103,9 +103,12 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   163 (*user defined*) at 10.0 A. **What does tell**: [33539](register-33539.md) other than 85 (85 at three houses with no wallbox, 161 at
   gerd's), a wallbox answering at unit 3 through the WiNet-S (only while 33539 is 161 at gerd's),
   the app showing EV charger settings under the inverter, and 21203 moving with nothing writing
-  it. So the four controls ask for a wallbox on the bus as well as the capability
-  (`SungrowRuntimeData.has_wallbox`, `custom_components/sungrow_modbus/coordinator.py`): without
-  one they are not created, whatever 33541 reads.
+  it. So the four controls ask for a coupled wallbox as well as the capability
+  (`SungrowRuntimeData.has_wallbox`, `custom_components/sungrow_modbus/coordinator.py`): 33539
+  reading a port (`Capability.EV_CHARGER_PORT`), or a wallbox answering at unit 3 behind the
+  WiNet-S, or one left to its own entry. Without one they are not created, whatever 33541 reads.
+  The same signs make the diagnosis say *managed* ahead of the 21203 inference, and 33539 reading
+  Off stops the managed test before it writes.
 
 - **The control pilot (input 21312) tells whether a car is plugged in; the status does not.** Read at
   [gerd](installation-gerd.md): 11.9 V after an unplug, with the status back at idle

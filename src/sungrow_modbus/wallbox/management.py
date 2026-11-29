@@ -1,15 +1,19 @@
 """Whether a wallbox is under an inverter's management, inferred from 21203.
 
-Nothing the wallbox reports says who drives it. Input 21314 reads 1 idle and
-3 charging on every wallbox read, and an inverter's EV charger block reads its
+Nothing the wallbox reports says who drives it. Input 21314 reads 1 idle and 3
+charging on every wallbox read, and an inverter's EV charger block reads its
 factory state -- PV surplus at 16.0 A -- on houses with no wallbox at all
-(wiki: device-wallbox). So the only evidence is behaviour, and there is one
-piece of it: **an inverter under whose management a wallbox charges rewrites
-the wallbox's output current (holding 21203) every few seconds.** Measured at
-gerd's over the cable and through the WiNet-S alike: in user-defined mode
-21203 settles at the inverter's user current, in fast charge it is the
-inverter's own offer of 24-28 A, and either way it follows what the inverter
-decides rather than staying where it was.
+(wiki: device-wallbox). What does say it is on the inverter: its charger access
+port (holding 33539, `ev_charger.wallbox_on_port`), and the wallbox answering
+at unit 3 behind its WiNet-S. Where an entry can read either, its diagnosis
+says *managed* from that and this inference is only a fallback
+(`DiagnosisRunner.wallbox_management_view`). From the wallbox alone the only
+evidence is behaviour, and there is one piece of it: **an inverter under whose
+management a wallbox charges rewrites the wallbox's output current (holding
+21203) every few seconds.** Measured at gerd's over the cable and through the
+WiNet-S alike: in user-defined mode 21203 settles at the inverter's user
+current, in fast charge it is the inverter's own offer of 24-28 A, and either
+way it follows what the inverter decides rather than staying where it was.
 
 Nothing here writes, and nothing here reads anything of its own: it is fed the
 polls the readings checks are already fed. What it answers decides what is

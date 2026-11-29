@@ -399,6 +399,20 @@ async def test_an_inverter_that_names_no_mode_manages_no_wallbox() -> None:
     assert house.writes == []
 
 
+async def test_a_charger_port_off_is_no_wallbox_to_write_for() -> None:
+    """Off couples nothing, though the mode reads a named code.
+
+    Wiki: register-33539.
+    """
+    house = FakeHouse()
+    house.block[ev.ACCESS_PORT] = ev.ACCESS_OFF
+    outcome, _ = await _run(house)
+
+    assert outcome.code == 2
+    assert "Off" in outcome.conditions["guard"]
+    assert house.writes == []
+
+
 async def test_without_a_snapshot_callback_nothing_is_written() -> None:
     house = FakeHouse()
     outcome, _ = await _run(house, snapshot=False)

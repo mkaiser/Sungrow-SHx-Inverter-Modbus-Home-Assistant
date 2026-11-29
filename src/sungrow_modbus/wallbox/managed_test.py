@@ -63,7 +63,9 @@ _LOGGER = logging.getLogger(__name__)
 _LOST = (TimeoutError, OSError)
 
 #: The block, read whole: on/off, mode, three words nobody has named, the
-#: user current, two times, and the grid flag. Eleven words from on/off.
+#: user current, two times, and the grid flag. Eleven words from on/off. The
+#: charger access port below it is read once, before anything is written, so
+#: the restore reads nothing it did not read before (wiki: register-33539).
 BLOCK_COUNT = 11
 
 PLAN_AMPS = (6.0, 8.0, 10.0)
@@ -393,6 +395,7 @@ class ManagedWallboxTest:
                 )
             )
             block = await self._block()
+            port = (await self.inverter.read(ev.ACCESS_PORT, 1))[0]
             rated = (await self.wallbox.read("input", wct.RATED_CURRENT, 1))[0]
             sample = await self._sample()
         except (ModbusError, *_LOST) as err:
@@ -407,10 +410,17 @@ class ManagedWallboxTest:
             mode=ev.MODES.get(block.mode, block.mode),
             user_current_a=round(block.user_current * ev.AMPS_PER_COUNT, 1),
             grid_word=block.grid,
+            access_port=ev.ACCESS_PORTS.get(port, port),
             status=_status(sample.status),
             draw_a=round(sample.draw_a, 1),
         )
-        if ev.manages_a_wallbox(block.mode) is not True:
+        if ev.wallbox_on_port(port) is False:
+            raise Guard(
+                2,
+                "the inverter's charger access port reads Off: no wallbox is "
+                "coupled to it, so nothing written here reaches the car",
+            )
+        if ev.manages_a_wallbox(block.mode, port) is not True:
             raise Guard(
                 2,
                 f"the inverter's charging mode reads {block.mode}, no mode anybody "

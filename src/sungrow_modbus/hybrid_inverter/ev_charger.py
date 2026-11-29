@@ -19,6 +19,13 @@ medium tier. The four words are writable; the integration's write table
 
 **What was measured** (register numbers, one above the protocol address):
 
+* 33539, the charger access port: iSolarCloud's *Charger access port* in the
+  installer's energy management parameters, 161 (0xA1) RS485-1, 162 (0xA2)
+  RS485-2, 85 (0x55) Off. **It is what couples a wallbox to the inverter**,
+  and the one word here that says a wallbox is there: 85 in every diagnosis
+  of a house without one, 161 at gerd's while coupled, where a WiNet-S's
+  unit 3 answered only on RS485-1 (gerd's, 2026-11-29). It refuses a write
+  over Modbus (exception 0x04); only the installer's app changes it.
 * 33540, charging on/off: 0xAA on, 0x55 off. Writing off stops a charge
   within a second; writing on starts one within about ten seconds, the car
   ramped up from 6 A as the inverter raises the wallbox's offer.
@@ -76,6 +83,10 @@ MODES: dict[int, str] = {
     USER_DEFINED: "user_defined",
 }
 
+#: The charger access port's codes: a port, or Off.
+ACCESS_OFF = 0x55
+ACCESS_PORTS: dict[int, str] = {0xA1: "rs485_1", 0xA2: "rs485_2"}
+
 #: The user-defined current's scale, in amperes per count. Settled by what the
 #: car drew, not by a readback.
 AMPS_PER_COUNT = 0.1
@@ -88,6 +99,10 @@ class EvChargerControl(Component):
     """The inverter's settings for the wallbox it manages, at unit 1."""
 
     register_space = "holding"
+
+    ev_charger_access_port_raw = integer(reg(33539), signed=False, nan=0xFFFF)
+    """The charger access port: 161 RS485-1, 162 RS485-2, 85 Off. Measured
+    here; read only, it refuses a write."""
 
     ev_charger_charging_raw = integer(
         reg(33540), signed=False, nan=0xFFFF, writable=True
@@ -139,7 +154,8 @@ class EvChargerControl(Component):
         return None if raw is None else MODES.get(raw)
 
 
-#: The protocol addresses, for a caller that writes them.
+#: The protocol addresses, for a caller that reads or writes them.
+ACCESS_PORT = reg(33539)
 CHARGING = reg(33540)
 MODE = reg(33541)
 USER_CURRENT = reg(33545)
@@ -169,13 +185,32 @@ def window_times(start: int | None, end: int | None) -> tuple[str, str] | None:
     return begins.strftime("%H:%M"), until
 
 
-def manages_a_wallbox(mode_raw: int | None) -> bool | None:
+def wallbox_on_port(port_raw: int | None) -> bool | None:
+    """Return whether the inverter's charger access port couples a wallbox.
+
+    True for a port (161, 162), False for Off (85), None for anything else: a
+    register that did not answer, or a dongle's 0, says nothing either way
+    (wiki: zero-means-absent).
+    """
+    if port_raw in ACCESS_PORTS:
+        return True
+    if port_raw == ACCESS_OFF:
+        return False
+    return None
+
+
+def manages_a_wallbox(mode_raw: int | None, port_raw: int | None = None) -> bool | None:
     """Return True when the inverter's block shows a wallbox under its management.
 
-    None when it cannot be told: the register did not answer, or holds a code
-    nobody has named. What an inverter with no wallbox reads here is not
-    measured, so a 0 says nothing either way.
+    The access port decides first: Off is no wallbox, whatever the mode reads,
+    because the mode's factory state (161, PV surplus) is read on houses with
+    none. A port and a named mode is a managed wallbox. Where the port says
+    nothing, a named mode is the only sign left, and it is taken as before.
+    None when it cannot be told: the mode did not answer, or holds a code
+    nobody has named.
     """
+    if wallbox_on_port(port_raw) is False:
+        return False
     if mode_raw is None:
         return None
     return True if mode_raw in MODES else None

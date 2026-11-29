@@ -238,6 +238,18 @@ class Capability(StrEnum):
     bus besides (`SungrowRuntimeData.has_wallbox`).
     """
 
+    EV_CHARGER_PORT = "ev_charger_port"
+    """A wallbox is coupled to the inverter: its charger access port (33539)
+    reads a port, RS485-1 (161) or RS485-2 (162).
+
+    Outside Sungrow's document; the installer's iSolarCloud sets it, and a
+    write over Modbus is refused. Granted only by a port's code
+    (`EV_CHARGER_PORT_CODES_ONLY`): 85 is Off, read on every house without a
+    wallbox, and 0 says nothing (wiki: register-33539). **This is the sign
+    that a wallbox is there**, where `EV_CHARGER` is not, and so one of the
+    ways `SungrowRuntimeData.has_wallbox` answers yes.
+    """
+
     EV_CHARGER_CONTROL = "ev_charger_control"
     """The inverter's EV charger block may be written, because writes were
     watched here.
@@ -718,6 +730,7 @@ PROBES: dict[Capability, tuple[str, ...]] = {
     Capability.SITE_IMPORT_LIMIT: ("site_import_power_limit",),
     Capability.CLUSTER_MEMBER: ("cluster_mode_raw",),
     Capability.EV_CHARGER: ("ev_charger_mode_raw",),
+    Capability.EV_CHARGER_PORT: ("ev_charger_access_port_raw",),
     Capability.FORCED_CHARGING: ("forced_charging_raw",),
     Capability.DISCHARGE_SCHEDULE: ("weekend_discharge_raw",),
     Capability.ENERGY_HISTORY: tuple(
@@ -747,6 +760,11 @@ CLUSTER_CODES_ONLY: frozenset[Capability] = frozenset({Capability.CLUSTER_MEMBER
 
 #: Capabilities granted only by a charging mode somebody has named.
 EV_CHARGER_CODES_ONLY: frozenset[Capability] = frozenset({Capability.EV_CHARGER})
+
+#: Capabilities granted only by a charger access port's code, never by Off.
+EV_CHARGER_PORT_CODES_ONLY: frozenset[Capability] = frozenset(
+    {Capability.EV_CHARGER_PORT}
+)
 
 
 #: Capabilities that an all-zero answer must **not** grant.
@@ -835,6 +853,10 @@ def probe(read: Callable[[str], object]) -> frozenset[Capability]:
             continue
         if capability in EV_CHARGER_CODES_ONLY and not all(
             v in ev_charger.MODES for v in values
+        ):
+            continue
+        if capability in EV_CHARGER_PORT_CODES_ONLY and not all(
+            v in ev_charger.ACCESS_PORTS for v in values
         ):
             continue
         found.add(capability)

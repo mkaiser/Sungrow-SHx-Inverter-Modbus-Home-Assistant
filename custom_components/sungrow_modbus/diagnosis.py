@@ -48,7 +48,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
-from sungrow_modbus import block_test, string_inverter
+from sungrow_modbus import Capability, block_test, string_inverter
 from sungrow_modbus.capability_test import (
     Options as ControlOptions,
     ledger,
@@ -338,8 +338,34 @@ class DiagnosisRunner:
         ]
 
     def wallbox_management_view(self) -> dict[str, Any]:
-        """Return what drives the wallbox, as the status sensor shows it."""
-        return self.wallbox_management.as_dict()
+        """Return what drives the wallbox, as the status sensor shows it.
+
+        What the inverter says outranks how the wallbox behaves: in
+        user-defined mode a managed wallbox's setting stands at the owner's
+        current, so the inference alone would read it as standalone.
+        """
+        view = self.wallbox_management.as_dict()
+        if (coupled := self._wallbox_coupling()) is not None:
+            view["management"] = wallbox_management.MANAGED
+            view["management_detail"] = coupled
+        return view
+
+    def _wallbox_coupling(self) -> str | None:
+        """Return what says this entry's inverter manages the wallbox, or None.
+
+        Its charger access port reading a port, or the wallbox answering at
+        unit 3 behind this entry's WiNet-S, which it does only on the
+        inverter's RS485-1 (wiki: register-33539).
+        """
+        runtime = self.entry.runtime_data
+        if Capability.EV_CHARGER_PORT in runtime.capabilities:
+            return "the inverter's charger access port (register 33539) reads a port"
+        if runtime.wallbox is not None and not runtime.is_wallbox_only:
+            return (
+                "it answers at unit 3 behind the inverter's WiNet-S, which it does "
+                "only on the inverter's RS485-1"
+            )
+        return None
 
     def wallbox_awaited(self) -> list[tuple[str, str]]:
         """Return the wallbox checks still unanswered, empty without leave."""

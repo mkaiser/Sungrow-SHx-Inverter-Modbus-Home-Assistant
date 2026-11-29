@@ -27,3 +27,9 @@ settings (*Device Parameters*, *Energy management parameters*), measured at [ger
   ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
 - **85 where there is no wallbox**: the bigz2012, peter-sm and firetribe diagnoses read it in their dump of 33538-33550
   (`src/sungrow_modbus/dump.py`); gerd's is the one other value. Older diagnoses don't dump this range.
+- **The integration reads it** with the EV charger block (`ev_charger_access_port_raw` in
+  `src/sungrow_modbus/hybrid_inverter/ev_charger.py`). A port grants `Capability.EV_CHARGER_PORT`, which
+  `has_wallbox` counts as a wallbox there, so an inverter on its LAN cable gets the EV charger controls
+  without a wallbox entry named; Off never grants it, and 0 or no answer says nothing
+  ([zero means absent](../concepts/zero-means-absent.md)). The managed wallbox test refuses to write when it
+  reads Off.

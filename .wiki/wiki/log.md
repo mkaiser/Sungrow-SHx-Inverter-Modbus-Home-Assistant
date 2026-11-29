@@ -2340,3 +2340,11 @@ a new open query, [what a wallbox does without its inverter](queries/what-does-a
 Updated [the wallbox](entities/device-wallbox.md) (33539 tells a coupled wallbox; 21314 read 3 idle, unlike earlier
 readings), [gerd](entities/installation-gerd.md), [the phase query](queries/can-a-managed-wallbox-be-set-to-one-phase.md)
 and [a managed wallbox's phases](concepts/managed-wallbox-phases.md).
+
+## [2026-11-29] built | register 33539 tells a coupled wallbox
+
+T123: the integration reads [register 33539](entities/register-33539.md) with the EV charger block. A port (161, 162)
+grants `Capability.EV_CHARGER_PORT`, which `has_wallbox` counts, so an inverter on its LAN cable gets the EV charger
+controls without a wallbox entry named; a port or a wallbox at unit 3 behind the WiNet-S make the diagnosis say
+*managed* ahead of the 21203 inference, and Off stops the managed test before it writes. Updated
+[the wallbox](entities/device-wallbox.md).

@@ -34,9 +34,6 @@ Nothing can start now (T038, T064, T112).
 
 ## Wallbox
 
-**T123. Tell a managed wallbox by register 33539** (the inverter's *Charger access port*: 85 Off, 161/162 a port) in `has_wallbox` and the management inference, ahead of the behaviour-based guess; behind a WiNet-S, unit 3 answering says the same ([register 33539](.wiki/wiki/entities/register-33539.md), [the plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), 2026-11-29 row).
-*Unblocked by*: nothing; measured at gerd's, 85 in three diagnoses without a wallbox.
-
 **T095. Make the capability test ignore a wallbox's session energy falling in the test's own stop and start**
 -- [plan](plans/capability-test/T095-wallbox-session-energy-fall.md).
 *Needs*: gerd's Home Assistant history, to match the two falls of 2026-11-25 to the test's stop by time.

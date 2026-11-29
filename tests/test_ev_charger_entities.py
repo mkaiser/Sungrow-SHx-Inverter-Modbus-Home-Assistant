@@ -60,9 +60,12 @@ def _seed(
     firmware: str = WATCHED,
     mode: int = ev.FAST,
     charging: int = ev.ON,
+    port: int | None = None,
 ) -> None:
     """Give the inverter its firmware and its EV charger block."""
     unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(firmware, 15)
+    if port is not None:
+        unit.holding[ev.ACCESS_PORT] = port
     unit.holding[ev.CHARGING] = charging
     unit.holding[ev.MODE] = mode
     unit.holding[ev.USER_CURRENT] = 160
@@ -83,8 +86,9 @@ async def _setup(
     charging: int = ev.ON,
     wallbox_at: int | None = 3,
     rated: int = 320,
+    port: int | None = None,
 ) -> MockConfigEntry:
-    _seed(unit, firmware=firmware, mode=mode, charging=charging)
+    _seed(unit, firmware=firmware, mode=mode, charging=charging, port=port)
     entry = MockConfigEntry(
         domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
     )
@@ -192,6 +196,60 @@ async def test_no_controls_where_no_wallbox_answers_on_the_bus(
         ("number", "ev_charger_user_current"),
     ):
         assert _entity_id(hass, domain, key) is None
+
+
+@pytest.mark.parametrize(
+    ("word", "granted"), [(0xA1, True), (0xA2, True), (0x55, False), (0, False)]
+)
+def test_only_a_port_grants_the_charger_port(word: int, granted: bool) -> None:
+    """85 is Off, read on every house without a wallbox; 0 says nothing."""
+    found = probe(lambda field: word if field == "ev_charger_access_port_raw" else None)
+    assert (Capability.EV_CHARGER_PORT in found) is granted
+
+
+async def test_a_wallbox_on_the_charger_port_gets_the_controls_unseen(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """The port says a wallbox is coupled where nothing here reaches it.
+
+    An inverter on its LAN cable never sees the wallbox at unit 3; its
+    charger access port reading RS485-1 is the sign (wiki: register-33539).
+    """
+    entry = await _setup(
+        hass, sungrow_unit, mode=ev.PV_SURPLUS, wallbox_at=None, port=0xA1
+    )
+
+    assert entry.runtime_data.wallbox is None
+    assert entry.runtime_data.has_wallbox
+    assert _entity_id(hass, "select", "ev_charger_mode") is not None
+
+
+async def test_a_charger_port_off_and_nothing_answering_is_no_wallbox(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    entry = await _setup(
+        hass, sungrow_unit, mode=ev.PV_SURPLUS, wallbox_at=None, port=ev.ACCESS_OFF
+    )
+
+    assert Capability.EV_CHARGER_PORT not in entry.runtime_data.capabilities
+    assert not entry.runtime_data.has_wallbox
+    assert _entity_id(hass, "select", "ev_charger_mode") is None
+
+
+@pytest.mark.parametrize("port", [None, 0xA1])
+async def test_a_wallbox_the_inverter_couples_is_shown_as_managed(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, port: int | None
+) -> None:
+    """Behind the WiNet-S at unit 3, or on the port: managed, not inferred.
+
+    Unit 3 answers through a WiNet-S only on the inverter's RS485-1, so the
+    wallbox answering there says the same as the port does.
+    """
+    entry = await _setup(hass, sungrow_unit, port=port)
+
+    view = entry.runtime_data.diagnosis.wallbox_management_view()
+    assert view["management"] == "managed"
+    assert ("33539" in view["management_detail"]) is (port is not None)
 
 
 async def test_the_charging_switch_writes_the_on_and_off_words(
