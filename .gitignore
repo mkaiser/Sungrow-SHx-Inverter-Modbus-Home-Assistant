@@ -57,3 +57,6 @@ device-diagnosis/sungrow-scan-*.log
 device-diagnosis/*-capability_test.json
 device-diagnosis/*-snapshot.json
 device-diagnosis/*-wallbox-capability-test.json
+
+# `uv run` leaves one; nothing here uses uv (doc/development.md, Pitfalls).
+uv.lock
