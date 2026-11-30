@@ -51,18 +51,28 @@ class CapabilityTest(WritePathSteps):
         Home Assistant cancels a background task when the entry unloads or the
         instance shuts down, and a restore interrupted halfway is the one
         outcome this module exists to prevent. The inner work runs as its own
-        task so a cancellation delivered here does not reach it; this end
-        absorbs a bounded number of cancellations while it finishes.
+        task so a cancellation delivered here does not reach it, and this end
+        absorbs **every** cancellation until it is done: a bounded number gives
+        way on the next one and left the restore half done. Home
+        Assistant waits up to 100 s for a cancelled task when it stops, which
+        is what lets a restart finish the restore.
         """
         task = asyncio.ensure_future(coro)
-        for _attempt in range(3):
+        cancelled = False
+        while True:
             try:
-                return await asyncio.shield(task)
+                result = await asyncio.shield(task)
             except asyncio.CancelledError:
                 if task.done():
                     raise
+                cancelled = True
                 _LOGGER.warning("capability test: cancelled, but the restore continues")
-        return await task
+                continue
+            if cancelled:
+                # Done, and the cancellation goes on: a run cancelled during its
+                # restore must not carry on into a restart.
+                raise asyncio.CancelledError
+            return result
 
     async def async_run(self) -> Outcome:
         """Run the whole procedure and put everything back, whatever happens."""

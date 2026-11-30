@@ -56,23 +56,7 @@ Nothing can start now (T005, T006, T042).
 
 **T118. Build one capability-test engine for devices whose controls a protocol document describes** --
 [plan](plans/capability-test/T118-documented-device-engine.md).
-*Needs*: T117, and the maintainer's review of its restore, as T101.
-
-**T101. Make the capability test's restore impossible to cut short** (hard constraint) --
-[plan](plans/capability-test/T101-restore-cut-short.md).
-*Needs*: the maintainer's review of each change.
-
-**T115. Write back what fits when Home Assistant shuts down during a capability test** (hard constraint) --
-[plan](plans/capability-test/T115-restore-in-a-shutdown.md).
-*Needs*: the maintainer's call, beside T101.
-
-**T102. Make 13074's scale probe restore 13087 on every path** (hard constraint) --
-[plan](plans/capability-test/T102-export-scale-probe-restore.md).
-*Needs*: the maintainer's review, as T101.
-
-**T124. Find what Omar's SH10T on P041 was left with, and make a repair the device cannot satisfy say so** (hard
-constraint) -- [plan](plans/capability-test/T124-restore-refused-sh10t-p041.md).
-*Needs*: the maintainer's review, as T101.
+*Needs*: the maintainer's review of its restore, now the hybrid's and the wallbox's shape too.
 
 # Open decisions
 

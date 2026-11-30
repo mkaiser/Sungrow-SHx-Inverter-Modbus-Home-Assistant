@@ -18,6 +18,7 @@ from .procedure import (
     ENUMERATIONS,
     INCONCLUSIVE,
     PROBES,
+    REFUSED,
     RESTART_DWELL,
     RESTART_GENERATING_DEADLINE,
     RESTART_POLL,
@@ -83,7 +84,14 @@ class RestoreSteps(CapabilityTestBase):
         proves nothing, but a register given back what it held is unchanged
         either way.
         """
-        snapshot = snapshot or self.snapshot
+        self._restoring = True
+        try:
+            return await self._async_restore(snapshot or self.snapshot)
+        finally:
+            self._restoring = False
+
+    async def _async_restore(self, snapshot: Snapshot) -> list[RestoreResult]:
+        """Restore `snapshot`; `async_restore` says how."""
         if not self._transport_checked:
             self.direct = await self._detect_transport()
             self._transport_checked = True
@@ -187,6 +195,7 @@ class RestoreSteps(CapabilityTestBase):
             results.append(await self._restore_one(probe, float(original), word))
         if any(not row.restored for row in results):
             self._worst(5)
+        self.last_restores = results
         return results
 
     async def _restore_one(
@@ -469,10 +478,27 @@ class RestoreSteps(CapabilityTestBase):
             await self._on_snapshot(self.snapshot)
 
         self._step("stopping the inverter; the restart may take some minutes")
-        if (failure := await self._write(START_WORD_PROBE, STOP_WORD)) is not None:
+        failure = await self._write(START_WORD_PROBE, STOP_WORD)
+        if failure == REFUSED:
+            # Answered: the inverter said no, so nothing was stopped.
             self.snapshot.stopped_at = None
             return RestartResult(
                 None, None, None, None, 0, None, SKIPPED, f"the stop {failure}"
+            )
+        if failure is not None:
+            # No answer is not a "no": the stop may have landed. So the start
+            # goes out and the inverter has to be seen running, or it is code 5.
+            started = await self.async_ensure_running()
+            return RestartResult(
+                None,
+                None,
+                None,
+                None,
+                0,
+                None,
+                DROPPED,
+                f"the stop {failure}; the start was sent, and the inverter "
+                + ("was seen running" if started else "was not seen running"),
             )
 
         stopped, word, refused = await self._await_state(

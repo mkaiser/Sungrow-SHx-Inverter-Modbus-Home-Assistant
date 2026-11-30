@@ -220,6 +220,11 @@ def word_for(watts: float, write_units_per_count: int) -> int:
     return round(float(watts) / write_units_per_count)
 
 
+#: Whatever a read or a write can raise that is not the device answering:
+#: `ModbusError` (a refusal included), a timeout and a lost socket.
+LOST = (ModbusError, TimeoutError, OSError)
+
+
 async def _word(device: Device, where: Address) -> int:
     """Read one register's raw word."""
     return (await device.async_read(where))[0]
@@ -282,16 +287,18 @@ async def async_probe(
             mode_lifted=False,
         )
 
-    if lift:
-        await device.async_write_word(MODE.address, MODE_ON)
     try:
+        # Inside the `try`: a lift whose answer is lost may have landed, and
+        # only the `finally` puts 13087 back.
+        if lift:
+            await device.async_write_word(MODE.address, MODE_ON)
         response, answer = await _ask(device, plan)
     finally:
         mode_back = not lift or await _restore_mode(device, mode)
 
     try:
         after = await _word(device, LIMIT)
-    except ModbusError as err:
+    except LOST as err:
         return Result(
             None,
             f"the write was answered with {response}, and the read after it "
@@ -307,7 +314,7 @@ async def async_probe(
     if after != held:
         try:
             put_back = await _put_back(device, held, after, plan.word)
-        except ModbusError:
+        except LOST:
             put_back = False
         left_changed = not put_back
         answer = None
@@ -378,7 +385,7 @@ async def _restore_mode(device: Device, mode: int) -> bool:
             await device.async_write_word(MODE.address, mode)
             if await _word(device, MODE) == mode:
                 return True
-        except ModbusError:
+        except LOST:
             continue
     return False
 
@@ -396,8 +403,13 @@ async def _put_back(device: Device, held: int, now: int, wrote: int) -> bool:
     for word in candidates:
         try:
             await device.async_write_word(LIMIT.address, word)
-        except ModbusError:
+        except LOST:
             continue
-        if await _word(device, LIMIT) == held:
-            return True
+        # A read that fails says nothing about the register: the next
+        # candidate still goes out, and only a read of `held` is "back".
+        try:
+            if await _word(device, LIMIT) == held:
+                return True
+        except LOST:
+            continue
     return False

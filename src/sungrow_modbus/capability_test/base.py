@@ -35,6 +35,7 @@ from .procedure import (
     Probe,
     Progress,
     RealClock,
+    RestoreResult,
     Sample,
     Snapshot,
 )
@@ -108,6 +109,12 @@ class CapabilityTestBase:
         self._word_error: str | None = None
         """The exception the last failed `_write_word` came back with."""
         self.unrestorable: dict[str, str] = {}
+        #: True while `async_restore` runs: a failed snapshot save is then
+        #: logged, not raised (`_touch`).
+        self._restoring = False
+        #: What the last restore found, kept on the run: a run cancelled after
+        #: its restore still leaves the driver what went back.
+        self.last_restores: list[RestoreResult] | None = None
         """Field name to why it is never written: its own value would not go
         back (`procedure.UNRESTORABLE`). `_write` and `_write_word` refuse
         these without touching the register, whoever asks."""
@@ -390,7 +397,18 @@ class CapabilityTestBase:
             moved.append(field)
             changed = True
         if changed and self._on_snapshot is not None:
-            await self._on_snapshot(self.snapshot)
+            try:
+                await self._on_snapshot(self.snapshot)
+            except Exception:
+                if not self._restoring:
+                    raise
+                # In the restore, the write it precedes puts a word back: a
+                # store that fails must not keep the fields after it changed
+                # Before the restore it still stops the write.
+                _LOGGER.exception(
+                    "capability test: the snapshot could not be saved during the "
+                    "restore; putting back the rest anyway"
+                )
 
     def _word_for(self, probe: Probe, value: float) -> int | None:
         """Return the one word a component write of `value` sends, or None.

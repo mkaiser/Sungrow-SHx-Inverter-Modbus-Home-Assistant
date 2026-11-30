@@ -517,17 +517,22 @@ class WallboxCapabilityTest:
         )
 
     async def _shielded(self, coro: Awaitable[None]) -> None:
-        """Finish a restore even if this run is being cancelled."""
+        """Finish a restore, however often this run is cancelled meanwhile."""
         task = asyncio.ensure_future(coro)
-        for _attempt in range(3):
+        cancelled = False
+        while True:
             try:
                 await asyncio.shield(task)
-                return
             except asyncio.CancelledError:
                 if task.done():
                     raise
+                cancelled = True
                 _LOGGER.warning("wallbox capability test: cancelled, restore continues")
-        await task
+                continue
+            if cancelled:
+                # Done, and the cancellation goes on to whoever asked for it.
+                raise asyncio.CancelledError
+            return
 
     # -- preflight ---------------------------------------------------------
 

@@ -7,7 +7,7 @@ Drafts for the maintainer to post. **No agent posts or opens anything on GitHub 
 
 - **Omar** (`omarr1000`): why *Reset these settings* never cleared, and what to press. His repair was raised by a
   run whose snapshot predates `Snapshot.moved`, so it lists the whole snapshot: *Try again* fails once on 33209,
-  then *Keep the current value* closes it, and auto repeat can be switched on again (T124).
+  then *Keep the current value* closes it, and auto repeat can be switched on again.
 - **nicklas-la**: the SG capability test and its auto repeat, and the recording, for a sunny day after the snow.
 - **The announcement**: recording, and auto repeat for an SG and an iHomeManager, pointing at
   `device-diagnosis/devices-wanted.md` rather than at a person (the asks are its rows 2, 4 and 9). The

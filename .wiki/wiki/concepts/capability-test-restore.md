@@ -11,7 +11,16 @@ What the [capability test](capability-test.md) changes, it puts back. These rule
 exist so that a house is never left changed without anyone knowing.
 
 - **The restore is never budgeted, never deadlined and never skipped.** Every
-  early exit goes through it. **Seen on hardware**: *Diagnosis: stop* pressed
+  early exit goes through it, and **no number of cancellations cuts it short**:
+  each driver's shield absorbs every one until the restore is done, then passes
+  the cancellation on, so a run cancelled in its restore does not go on into a
+  restart (`_shielded` in `capability_test/engine.py`, `capability_test/documented.py`,
+  `wallbox/capability_test.py`, `wallbox/managed_test.py`). **The one deadline
+  is Home Assistant's own**: stopping, it cancels a run and waits up to 100 s
+  for it, which a restore fits (about 50 s seen); what is back leaves the
+  snapshot, and what is not becomes the repair at the next setup
+  (`custom_components/sungrow_modbus/capability_test.py`). A failed snapshot
+  save during the restore is logged and the restore goes on. **Seen on hardware**: *Diagnosis: stop* pressed
   60 s into part B, after six settings had been written and during the forced
   charge probe, put all seventeen back with zero mismatches in about 50 s,
   dropped the snapshot store, released the owner's controls and started no
@@ -80,6 +89,14 @@ exist so that a house is never left changed without anyone knowing.
   1550 W to 33047 and 33048, which preflight had left out for holding 15000 W and 5000 W above a 1450 W live
   ceiling; the refused write made them touched, and the restore failed five times each to put back a value the
   device does not take.
+- **A stop whose answer was lost still gets its start.** A lost answer is not a
+  "no" ([a failed read is not a refusal](failed-read-is-not-refusal.md)): the
+  start goes out and the inverter has to be seen running, or it is exit 5
+  (`capability_test/restore.py`, `_restart`). Only a stop the inverter refused
+  is taken as nothing stopped.
+- **13074's scale probe puts 13087 back on every path**: the lift of feed-in
+  limitation sits inside the `try` whose `finally` restores it, and its put-back
+  tries on past a lost read (`hybrid_inverter/export_scale.py`).
 - **A restore on its own measures the transport first.** `--restore` and
   Home Assistant's repair run with no preflight, and the default is a cable.
 - **A restore that depends on a credential which can expire mid-run is not a
@@ -101,19 +118,3 @@ exist so that a house is never left changed without anyone knowing.
   `repairs.py`). It is the only record of why somebody's inverter still
   carries a test's values.
 - `--restore <snapshot>` is the way out of a run that died halfway.
-
-## Where the code falls short of these rules
-
-Found by the code review of 2026-11-28, from the source, not on hardware; each is a task in `Todo.md`:
-
-- **A restore can be cut short.** Both `_shielded` helpers (`src/sungrow_modbus/capability_test/engine.py`,
-  `src/sungrow_modbus/wallbox/capability_test.py`) absorb three cancellations, then await the restore
-  unshielded, so a fourth cancels it; `wallbox/managed_test._shielded` loops until done (T101).
-- **A stop whose answer was lost sends no start.** A stop write that comes back `DROPPED` clears
-  `stopped_at` and is reported skipped (`capability_test/restore.py`), so a stop that landed leaves the
-  inverter stopped with no exit 5 (T101).
-- **A failed snapshot flush ends the restore.** The restore writes through `_write`, which flushes the
-  snapshot (`capability_test/base.py`, `_touch`); a flush that raises leaves the fields after it unrestored
-  (T101).
-- **13074's probe lifts feed-in limitation outside its own restore**, and its `_put_back` stops at the
-  first failed read (`hybrid_inverter/export_scale.py`, T102).

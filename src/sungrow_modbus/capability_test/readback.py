@@ -396,7 +396,7 @@ class ReadbackSteps(PreflightSteps):
             result = await export_scale.async_probe(
                 self.inverter, dry_run=self.options.dry_run
             )
-        except ModbusError as err:
+        except (ModbusError, TimeoutError, OSError) as err:
             self.conditions["export_write_scale"] = None
             self._note(
                 "the export limit's write scale could not be asked, so it was "

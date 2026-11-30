@@ -25,6 +25,7 @@ click.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Sequence
 from datetime import timedelta
 import logging
@@ -395,6 +396,16 @@ class CapabilityTestRunner:
             # and read as this run's effect.
             async with async_test_owns_writes([self.entry], self.entry.title):
                 outcome = await self._test.async_run()
+        except asyncio.CancelledError:
+            # A restart or an unload: the engine finished its restore before
+            # this reached here, and Home Assistant waits up to 100 s for
+            # it when it stops. Keep only what did not go back, so a restore
+            # that completed leaves no repair behind.
+            restores = self._test.last_restores
+            leftover = await async_leftover(self.hass, self.entry)
+            if restores is not None and leftover is not None:
+                await async_keep_unrestored(self.hass, self.entry, leftover, restores)
+            raise
         finally:
             self._disarm_shutdown_guard()
 

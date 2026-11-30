@@ -414,8 +414,8 @@ async def test_cancelled_again_and_again_the_restore_still_finishes(
 ) -> None:
     """Cancelled on every pause from the stop on, the start still goes out.
 
-    The hybrid's shield gives way on a fourth cancellation (T101); this one
-    holds until the restore is done.
+    The shield holds until the restore is done, however often the run is
+    cancelled meanwhile.
     """
     run = _run(device, clock, checks=frozenset({"start_stop"}))
     task = asyncio.ensure_future(run.async_run())

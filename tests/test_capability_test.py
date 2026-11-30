@@ -1551,6 +1551,41 @@ async def test_a_field_is_recorded_as_touched_before_its_write_goes_out(
     assert run.snapshot.touched == [CHARGE_POWER]
 
 
+async def test_a_store_that_fails_during_the_restore_does_not_stop_it(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Before the restore a failed save stops the write; in it, it must not.
+
+    Over a cable the restore writes back what it finds changed, and a field
+    the run never touched is saved as touched first. A store failing there
+    left every field after it changed.
+    """
+    failing = [False]
+
+    async def on_snapshot(_snapshot: Snapshot) -> None:
+        if failing[0]:
+            raise OSError("the store is full")
+
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    full_unit.holding[33047] = 500
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, clock=FakeClock(), on_snapshot=on_snapshot)
+    await run._preflight()
+    run.direct = True
+    # Changed behind the run's back, so the restore has to write both.
+    full_unit.holding[CHARGE_ADDRESS] = 400
+    full_unit.holding[33047] = 400
+    failing[0] = True
+
+    restores = await run.async_restore()
+
+    assert full_unit.holding[CHARGE_ADDRESS] == 500
+    assert full_unit.holding[33047] == 500
+    assert all(row.restored for row in restores)
+    assert run.last_restores == restores
+
+
 async def test_a_restore_on_its_own_measures_the_transport_first(
     full_unit: MockModbusUnit,
 ) -> None:
@@ -1641,6 +1676,35 @@ async def test_a_cancelled_run_still_puts_everything_back(
         await run.async_run()
 
     assert _same(full_unit.holding, before)
+
+
+async def test_the_restore_outlasts_any_number_of_cancellations(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Unload, shutdown, a repeated stop: none of them may cut a restore short.
+
+    A shield that absorbed three gave way on the fourth.
+    """
+    inverter = SungrowInverter(full_unit)
+    run = CapabilityTest(inverter, clock=FakeClock())
+    finished = asyncio.Event()
+    release = asyncio.Event()
+
+    async def restore() -> str:
+        await release.wait()
+        finished.set()
+        return "back"
+
+    outer = asyncio.ensure_future(run._shielded(restore()))
+    for _ in range(10):
+        await asyncio.sleep(0)
+        outer.cancel()
+        await asyncio.sleep(0)
+        assert not outer.done()
+    release.set()
+    with pytest.raises(asyncio.CancelledError):
+        await outer
+    assert finished.is_set()
 
 
 # -- the restart -------------------------------------------------------------
@@ -1789,6 +1853,36 @@ async def test_a_refused_stop_is_reported_and_leaves_nothing_stopped(
     assert run.snapshot.stopped_at is None
     # Never stopped: the running state was never written, and reads Running.
     assert restartable.input.get(12999, 0x0000) == 0x0000
+
+
+async def test_a_stop_whose_answer_was_lost_still_gets_its_start(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The stop landed and its answer never came: the inverter is started anyway.
+
+    Read as "not stopped", no start went out and the inverter stayed stopped
+    with no exit 5.
+    """
+    lost = [True]
+
+    def obey(event: Any) -> None:
+        if event.address != 12999:
+            return
+        word = event.values[0]
+        full_unit.input[12999] = 0x0008 if word == 0xCE else 0x0000
+        if word == 0xCE and lost[0]:
+            lost[0] = False
+            raise ModbusConnectionError("the answer was lost")
+
+    full_unit.on_write(obey)
+
+    _run, outcome = await _restart_only(full_unit)
+
+    assert outcome.restart is not None
+    assert outcome.restart.verdict == DROPPED
+    assert "the start was sent" in (outcome.restart.detail or "")
+    assert full_unit.input[12999] == 0x0000  # running again
+    assert outcome.code != 5
 
 
 async def test_an_inverter_that_never_reports_stopped_is_inconclusive(

@@ -1455,3 +1455,61 @@ def test_each_permission_sets_its_own_field_of_the_run() -> None:
         (field,) = [name for name, on in allowed.items() if on]
         turned_on.add(field)
     assert turned_on == set(nothing)
+
+
+@pytest.mark.parametrize("back", [True, False])
+async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back(
+    hass: HomeAssistant, ready_unit: MockModbusUnit, back: bool
+) -> None:
+    """A restart cancels the run; the engine's restore finished first.
+
+    All back, no snapshot is left to become a repair at the next setup; one
+    field not back, the snapshot holds that one alone.
+    """
+    from custom_components.sungrow_modbus.capability_test import (
+        CapabilityTestRunner,
+        async_leftover,
+    )
+    from sungrow_modbus.capability_test import RestoreResult, Snapshot
+
+    entry = await setup_capability_entry(hass, ready_unit)
+    kept = {
+        **KEPT,
+        "values": {"battery_min_soc": 10.0, "battery_max_soc": 90.0},
+        "raw": {"battery_min_soc": 100, "battery_max_soc": 900},
+        "touched": ["battery_min_soc", "battery_max_soc"],
+        "moved": ["battery_min_soc", "battery_max_soc"],
+    }
+
+    class CancelledAfterItsRestore:
+        def __init__(self, *_args: Any, on_snapshot: Any, **_kwargs: Any) -> None:
+            self.on_snapshot = on_snapshot
+            self.last_restores = None
+
+        def request_stop(self) -> None:
+            pass
+
+        async def async_run(self) -> Any:
+            await self.on_snapshot(Snapshot.from_dict(kept))
+            self.last_restores = [
+                RestoreResult("battery_min_soc", 10.0, 10.0, True, 1, None),
+                RestoreResult("battery_max_soc", 90.0, 95.0, back, 5, "refused"),
+            ]
+            raise asyncio.CancelledError
+
+    runner = CapabilityTestRunner(hass, entry)
+    with (
+        patch(
+            "custom_components.sungrow_modbus.capability_test.CapabilityTest",
+            CancelledAfterItsRestore,
+        ),
+        pytest.raises(asyncio.CancelledError),
+    ):
+        await runner.async_run()
+
+    leftover = await async_leftover(hass, entry)
+    if back:
+        assert leftover is None
+    else:
+        assert leftover is not None
+        assert list(leftover.values) == ["battery_max_soc"]

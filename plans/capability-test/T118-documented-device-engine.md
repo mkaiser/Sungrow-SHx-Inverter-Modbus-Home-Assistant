@@ -32,12 +32,10 @@ three restores to get right. One declarative engine instead; the hybrid and the 
   `diagnosis.py:487-497`, `diagnosis_entities.py:224-233`, `device_diagnosis.py`'s `async_start` and
   `_NeverRepeats`); auto repeat on `continuous.py`'s gate.
 
-**Not the hybrid's restore as it stands**: T101 found three ways it can still be cut short. This engine starts
-from the fixed shape -- the shield loops until the restore is done (as `wallbox/managed_test._shielded` does,
-not the three-cancellation version in `capability_test/engine.py`), a dropped stop write still sends the start
-and ends in code 5 if the device is not seen running, and a snapshot flush that fails does not skip the fields
-after it. T115's shutdown deadline applies here the same way. The maintainer reviews this engine's restore as
-they review T101's.
+**The restore's shape** ([the restore](../../.wiki/wiki/concepts/capability-test-restore.md)): the shield loops
+until the restore is done, a dropped stop write still sends the start and ends in code 5 if the device is not
+seen running, and a snapshot flush that fails does not skip the fields after it; a restart finishes it within
+Home Assistant's 100 s. The maintainer reviews this engine's restore.
 
 ## Tests
 
@@ -54,7 +52,10 @@ INCONCLUSIVE. A simulator run proves the code, not a finding.
   code 3; a refused stop removes the control from the restore, since nothing changed; a restore that failed in
   its check is tried again at the end and reported once; `Outcome.not_restored` is code 5 only, and
   `Outcome.unverified` lists what was written back where nothing reads it (code 3). The cancellation test
-  cancels on every pause from the stop until the device runs again, and fails against the three-cancellation
-  shield T101 names. **Moved to T119**: the ledger and the integration (stores, leftover, consents, the mode
+  cancels on every pause from the stop until the device runs again, and fails against a shield that gives way
+  after three. **Moved to T119**: the ledger and the integration (stores, leftover, consents, the mode
   select), which have nothing to run until a first table exists. Left here: the maintainer's review of the
-  restore, as T101's.
+  restore.
+- 2026-11-30: the iHomeManager is its second table (T120), and an SG and an iHomeManager repeat their runs
+  (`continuous._documented_tick`). The hybrid's and the standalone wallbox's restores now have this engine's
+  shape too (the shield, the lost stop answer, the failed save). Left: the maintainer's review of the restore.

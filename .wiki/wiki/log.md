@@ -2416,3 +2416,10 @@ the device refuses can be kept as the owner's. Updated [the restore](concepts/ca
 The iHomeManager's two limitation readbacks are built, writing only from a documented state with the
 limitation off; an SG and an iHomeManager now repeat their tests. Updated
 [iHomeManager](entities/device-ihomemanager.md).
+
+## [2026-11-30] updated | the restore's last gaps from the code review are closed
+
+No number of cancellations cuts a restore short, a stop whose answer was lost still gets its start, a failed
+snapshot save during the restore no longer ends it, and 13074's probe puts 13087 back on every path; a restart
+finishes the restore within Home Assistant's 100 s. Updated [the restore](concepts/capability-test-restore.md).
+

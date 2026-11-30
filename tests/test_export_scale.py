@@ -437,3 +437,48 @@ async def test_a_lifted_mode_that_will_not_go_back_is_reported() -> None:
     assert result.left_changed
     assert "could not be put back to 0x55" in result.reason
     assert inverter.mode == MODE_ON
+
+
+class LiftAnswerLost(Inverter):
+    """Takes the lift of 13087, and its answer never arrives."""
+
+    async def async_write_word(self, address: int, word: int) -> None:
+        """Store the lift, then lose its answer."""
+        await super().async_write_word(address, word)
+        if address == MODE.address and word == MODE_ON:
+            raise TimeoutError("the answer was lost")
+
+
+async def test_a_lift_whose_answer_was_lost_is_still_put_back() -> None:
+    """The lift landed, its answer did not: 13087 goes back all the same.
+
+    The lift sat outside the `try` whose `finally` puts the mode back, so a
+    lost answer left feed-in limitation switched on.
+    """
+    inverter = LiftAnswerLost(True, 10000, 0, 10000, OFF)
+
+    with pytest.raises(TimeoutError):
+        await async_probe(inverter, lift_mode=True)
+
+    assert inverter.mode == OFF
+
+
+async def test_a_put_back_tries_on_past_a_read_that_fails() -> None:
+    """One lost check read is not the end of the restore."""
+    from sungrow_modbus.hybrid_inverter.export_scale import _put_back
+
+    class OneReadLost(Inverter):
+        lost = 1
+
+        async def async_read(self, where: Address) -> list[int]:
+            if where == LIMIT and self.lost:
+                self.lost -= 1
+                raise TimeoutError("lost")
+            return await super().async_read(where)
+
+    # Moved from 3000 to 30000 by a word of 3000: the factor-10 candidate 300
+    # goes out first, its check read is lost, then 3000 as handed.
+    inverter = OneReadLost(False, 30000, 0, 40000)
+
+    assert await _put_back(inverter, 3000, 30000, 3000)
+    assert inverter.held == 3000
