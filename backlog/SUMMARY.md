@@ -181,7 +181,7 @@ Open tasks: 69. Drafts (the maintainer's incoming items): 0.
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Ready, due 2026-11-30 |  |  |  | 2026-11-30 | diagnosis, agent | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Ready, due 2026-12-01 |  |  |  | 2026-11-30 | diagnosis, agent | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 
