@@ -31,6 +31,7 @@ from typing import Any
 
 from .addresses import field_address
 from .capability_test import procedure
+from .diagnosis_document import capability_test_block
 from .hybrid_inverter.capabilities import Capability
 
 CONFIRMED = "confirmed"
@@ -217,11 +218,7 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
 
 def _block(document: Mapping[str, Any]) -> Mapping[str, Any]:
     """Return the capability test block, under either schema's key, or {}."""
-    block = document.get("capability_test")
-    schema = document.get("schema")
-    if block is None and isinstance(schema, int) and schema < 25:
-        block = document.get("control_test")
-    return block if isinstance(block, Mapping) else {}
+    return capability_test_block(document) or {}
 
 
 def _evidence(block: Mapping[str, Any]) -> bool:

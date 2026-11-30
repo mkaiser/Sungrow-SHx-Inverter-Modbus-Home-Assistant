@@ -125,10 +125,15 @@ ZERO_MEANS_ABSENT_COLUMNS = ("MPPT3", "MPPT4", "Meter direct")
 #:
 #: Unlike the dongle case there is no ambiguity to footnote. A battery reading
 #: 0 V *and* 0% *and* 0 degrees is not a battery at nightfall; it is a device
-#: telling you it has none. All three are required, so a real pack that
-#: happens to sit at 0% keeps its yes.
+#: telling you it has none. Voltage and level must both have been read, as the
+#: filename's rule requires, so a real pack at 0% whose voltage read was lost
+#: keeps its yes; the temperature, where it was read, must be 0 too.
 ALL_ZERO_MEANS_ABSENT: dict[str, tuple[str, ...]] = {
     "Battery": ("battery level", "battery voltage", "battery temperature"),
+}
+#: Of those, the ones that must have answered for the zeros to count.
+ALL_ZERO_REQUIRED: dict[str, tuple[str, ...]] = {
+    "Battery": ("battery level", "battery voltage"),
 }
 
 #: What such a cell says instead. A footnote rather than a "no", because this
@@ -589,8 +594,12 @@ def render() -> str:
                     # A pack read on its own unit outweighs the zeros: the
                     # anonymous SH15T behind an iHomeManager reads 0/0/0 here
                     # and an SBH150's real cells at the pack's unit.
+                    answered = all(
+                        (registers.get(probe) or {}).get("values")
+                        for probe in ALL_ZERO_REQUIRED[name]
+                    )
                     if (
-                        read
+                        answered
                         and all(all(word == 0 for word in values) for values in read)
                         and not _pack_decoded(document)
                     ):
@@ -651,8 +660,10 @@ def render() -> str:
         "",
         "Every model in Appendix 1 of the protocol document. **Untested** means",
         "nobody has sent a diagnosis — not that it does not work. What the",
-        "library will do on an untested model is decided by its family, and the",
-        "last column says what that rules out before anything is even read.",
+        "library offers on any model is decided by what the device answers; the",
+        "last column is what Sungrow's document and the YAML package's reports",
+        "say the family lacks, so a device that answers for one of them is a",
+        "finding, not a reason to hide it.",
         "",
     ]
     tested_codes = {

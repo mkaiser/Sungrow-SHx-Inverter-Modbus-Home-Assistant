@@ -49,7 +49,11 @@ from naming import (
 from writes import BUTTONS, NUMBERS, SELECTS, SWITCHES, TIMES, WINDOW_ENDS
 
 from sungrow_modbus.hybrid_inverter.faults import FAULT_WORDS
-from sungrow_modbus.hybrid_inverter.registers import COMPONENTS
+from sungrow_modbus.hybrid_inverter.registers import (
+    COMPONENTS,
+    HISTORY_FIRST_YEAR,
+    HISTORY_YEARS,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 COMPONENT = REPO / "custom_components" / "sungrow_modbus"
@@ -282,7 +286,7 @@ HISTORY: dict[str, tuple[str, ...]] = {
         "system_clock_year",
         "system_clock_month",
         *(f"{quantity}_month_{month:02d}" for month in range(1, 13)),
-        *(f"{quantity}_year_{2015 + i}" for i in range(15)),
+        *(f"{quantity}_year_{HISTORY_FIRST_YEAR + i}" for i in range(HISTORY_YEARS)),
     )
     for quantity in ("pv_generation", "direct_consumption", "export_from_pv")
     for period in ("month", "year")
@@ -760,9 +764,9 @@ SWITCHES_HEADER = '''"""Switch descriptions, generated from the write table.
 Do not edit by hand: `scripts/generate/descriptions.py switches` writes this
 file from `scripts/generate/tables/writes.py`, and CI checks that it matches.
 
-Each is one holding register carrying 0xAA or 0x55. The specification states
-both values for the first three, and the owner of an SH10RT observed both by
-their effect for the fourth -- the `on` and `off` codes travel with the
+Each is one holding register with an on and an off word -- 0xAA and 0x55 for
+most, an hour of 24 and 23 for a discharge window's end -- stated by the
+specification or watched by its effect on hardware. The codes travel with the
 description rather than being assumed.
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),

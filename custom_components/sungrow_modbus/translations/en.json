@@ -1838,6 +1838,7 @@
         "battery_bms": "{reported}, which is not a Sungrow SBR or SBH. Its BMS reports a maximum charge current that works out to about {suggestion} W at the pack's current voltage — which reads high at a high state of charge, so treat it as a starting point.",
         "battery_no_bms": "{reported}, and its BMS does not report a maximum charge current, so there is nothing to derive one from. Without a value here the integration falls back to {fallback} W, which is the YAML package's default rather than a recommendation.",
         "restore_some_refused": "some registers would not take the write. Check that nothing else is polling the inverter, then try again.",
+        "restore_not_seen_running": "every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.",
         "switch_renames": "**{count}** move, history and statistics with them:",
         "switch_joins": "**{count}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:",
         "switch_archives": "**{count}** ids already hold older history, which is renamed aside first, not deleted:",

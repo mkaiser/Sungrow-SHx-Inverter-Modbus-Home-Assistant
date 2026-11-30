@@ -120,6 +120,30 @@ async def test_migrate_mode_claims_the_legacy_id(
     assert _entity_id(entity_registry, "total_pv_generation") == LEGACY_ID
 
 
+async def test_a_3p3l_inverter_claims_no_phase_voltage_it_will_never_create(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A claim follows what the platforms create, not only `requires`.
+
+    On a 3P3L inverter (register 5002 reads 2) the phase voltages are line
+    voltages and are not created; claiming their legacy ids would leave
+    registry entries nothing ever fills.
+    """
+    _register_yaml_package(entity_registry)
+    entity_registry.async_get_or_create(
+        "sensor", "modbus", "sg_phase_a_voltage", suggested_object_id="phase_a_voltage"
+    )
+    sungrow_unit.input[5001] = 2
+
+    await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+
+    assert _entity_id(entity_registry, "phase_a_voltage") is None
+    assert entity_registry.async_get("sensor.phase_a_voltage").platform == "modbus"
+    assert _entity_id(entity_registry, "total_pv_generation") == LEGACY_ID
+
+
 async def test_migrating_after_a_deleted_new_entry_still_claims_the_legacy_id(
     hass: HomeAssistant,
     sungrow_unit: MockModbusUnit,

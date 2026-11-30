@@ -59,7 +59,6 @@ DOCUMENTS = [
     (path, json.loads(path.read_text(encoding="utf-8"))) for path in INVERTER_DOCUMENTS
 ]
 
-SH10RT = 0x0E03
 PV_CUT_ADDRESS = 31210
 VERSION_ADDRESS = 2581
 INVERTER_FIRMWARE_ADDRESS = 13249
@@ -110,7 +109,7 @@ def test_the_control_is_never_probed() -> None:
     # On a firmware no capability test has confirmed, the answer alone grants
     # nothing. P068 reads 0x55 as P023 does, and nobody has watched it cut.
     assert Capability.PV_GENERATION_CUT_CONTROL not in resolve(
-        SH10RT, 1, found, ("SUNSTONE-H_B000.V001.P068",)
+        1, found, ("SUNSTONE-H_B000.V001.P068",)
     )
 
 
@@ -125,16 +124,12 @@ def test_confirmed_firmware_grants_the_control_where_the_register_answers(
     answered = frozenset({Capability.PV_GENERATION_CUT})
     firmware = ("SAPPHIRE-H_01011.95.14", "SAPPHIRE-H_B001.V000.P023")
 
-    assert Capability.PV_GENERATION_CUT_CONTROL in resolve(
-        SH10RT, 1, answered, firmware
-    )
+    assert Capability.PV_GENERATION_CUT_CONTROL in resolve(1, answered, firmware)
     # The same firmware on a device whose register did not answer: nothing.
-    assert Capability.PV_GENERATION_CUT_CONTROL not in resolve(
-        SH10RT, 1, frozenset(), firmware
-    )
+    assert Capability.PV_GENERATION_CUT_CONTROL not in resolve(1, frozenset(), firmware)
     # The register answering on firmware nobody confirmed: the read only.
     other = ("SAPPHIRE-H_01011.95.13", "SAPPHIRE-H_B001.V000.P022")
-    resolved = resolve(SH10RT, 1, answered, other)
+    resolved = resolve(1, answered, other)
     assert Capability.PV_GENERATION_CUT in resolved
     assert Capability.PV_GENERATION_CUT_CONTROL not in resolved
 

@@ -105,12 +105,6 @@ def missing_keys(
     ]
 
 
-def unanswered(hass: HomeAssistant, entry: SungrowConfigEntry) -> list[str]:
-    """Return the labels of the `REQUIRED` questions this entry has no answer for."""
-    labels = dict(REQUIRED)
-    return [labels[key] for key in missing_keys(hass, entry)[1]]
-
-
 @callback
 def async_refuse_if_unanswered(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
     """Raise rather than start an extended run on an unanswered entry.

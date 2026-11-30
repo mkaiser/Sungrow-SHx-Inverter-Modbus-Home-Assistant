@@ -164,8 +164,8 @@ class Derived:
 
         Documented in Sungrow's protocol V1.1.10 as a mode and not a power --
         `0xAA` limit, `0x55` allow -- and "Only SHT are supported", which is
-        why all three diagnosed SH inverters answer `0xFFFF` and this reads
-        None on every one of them.
+        why every SH-RS and SH-RT diagnosed answers `0xFFFF` and this reads
+        None there, where every SH-T read `0x55`.
         """
         return self._mode_flag("pv_power_limitation_raw")
 

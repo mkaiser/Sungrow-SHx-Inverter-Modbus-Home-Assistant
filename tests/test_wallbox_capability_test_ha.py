@@ -225,6 +225,48 @@ async def test_a_wallbox_run_the_owner_stops_ends_stopped_with_everything_back(
 
 
 @pytest.mark.usefixtures("standalone")
+async def test_a_stopped_run_that_left_a_setting_changed_raises_the_repair_now(
+    hass: HomeAssistant,
+) -> None:
+    """Stopped by the owner, the restore failing: the repair is up at once.
+
+    Not at the next restart -- the car may not charge tonight.
+    """
+    from modbus_connection import ModbusConnectionError
+
+    from custom_components.sungrow_modbus.repairs import wallbox_issue_id
+    from homeassistant.helpers import issue_registry as ir
+
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass,
+        box,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
+    )
+    runner = entry.runtime_data.diagnosis
+    writing = asyncio.Event()
+    real_write = box.write_register
+
+    async def lands_then_link_goes(address: int, value: int) -> Any:
+        if not writing.is_set():
+            await real_write(address, value)
+            writing.set()
+            await asyncio.Event().wait()
+        raise ModbusConnectionError("the link went away")
+
+    with patch.object(box, "write_register", lands_then_link_goes):
+        assert runner.async_start_wallbox()
+        await writing.wait()
+        runner.async_stop()
+        with contextlib.suppress(asyncio.CancelledError):
+            await runner._task
+        await hass.async_block_till_done()
+
+    assert await wbt.async_leftover(hass, entry) is not None
+    assert ir.async_get(hass).async_get_issue(DOMAIN, wallbox_issue_id(entry))
+
+
+@pytest.mark.usefixtures("standalone")
 async def test_the_snapshot_is_on_disk_before_the_first_write(
     hass: HomeAssistant,
 ) -> None:

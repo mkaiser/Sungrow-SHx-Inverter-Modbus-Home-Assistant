@@ -494,3 +494,63 @@ def test_the_parser_is_what_the_diagnosis_builds_its_run_from(cli) -> None:
     assert args.yes is True
     assert args.restart is True
     assert args.enable_export_limit is False
+
+
+@pytest.mark.parametrize("on_disk", [False, True])
+def test_an_interrupt_exits_5_only_with_a_snapshot_on_disk(
+    cli, monkeypatch, tmp_path, capsys, on_disk: bool
+) -> None:
+    """Exit 5 means a house may be left changed: a snapshot says so, or nothing.
+
+    Interrupted at a prompt, or before the first write, there is no snapshot,
+    and 5 would make the one code that means a changed house mean nothing.
+    """
+    snapshot = tmp_path / "x-snapshot.json"
+    if on_disk:
+        snapshot.write_text("{}")
+
+    def interrupted(coroutine: object, *_args: object) -> int:
+        coroutine.close()  # type: ignore[attr-defined]
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "_resolve_paths", lambda _args: True)
+    monkeypatch.setattr(cli.probe, "run", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [snapshot])
+
+    code = cli.main(["192.0.2.1"])
+
+    assert code == (5 if on_disk else cli.COULD_NOT_RUN)
+    assert ("--restore" in capsys.readouterr().err) is on_disk
+
+
+@pytest.mark.parametrize(
+    ("state", "code"), [("never reached", 1), ("put back", 1), ("left", 5)]
+)
+def test_the_diagnosis_interrupted_reads_the_capability_test_s_snapshot(
+    monkeypatch, tmp_path, state: str, code: int
+) -> None:
+    """Leave given at the prompt is not on `args`; the snapshot file decides."""
+    import sys
+
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    spec = importlib.util.spec_from_file_location(
+        "sungrow_diagnosis", SCRIPT.parent / "sungrow_diagnosis.py"
+    )
+    assert spec and spec.loader
+    diagnosis = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(diagnosis)
+    test = sys.modules["sungrow_capability_test"]
+
+    snapshot = tmp_path / "x-snapshot.json"
+    started = [] if state == "never reached" else [snapshot]
+    if state == "left":
+        snapshot.write_text("{}")
+
+    def interrupted(coroutine: object, *_args: object) -> int:
+        coroutine.close()  # type: ignore[attr-defined]
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(diagnosis.probe, "run", interrupted)
+    monkeypatch.setattr(test, "_SNAPSHOTS", started)
+
+    assert diagnosis.main(["192.0.2.1"]) == code

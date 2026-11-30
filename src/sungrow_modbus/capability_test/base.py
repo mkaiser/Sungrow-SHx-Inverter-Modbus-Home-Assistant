@@ -109,15 +109,15 @@ class CapabilityTestBase:
         self._word_error: str | None = None
         """The exception the last failed `_write_word` came back with."""
         self.unrestorable: dict[str, str] = {}
+        """Field name to why it is never written: its own value would not go
+        back (`procedure.UNRESTORABLE`). `_write` and `_write_word` refuse
+        these without touching the register, whoever asks."""
         #: True while `async_restore` runs: a failed snapshot save is then
         #: logged, not raised (`_touch`).
         self._restoring = False
         #: What the last restore found, kept on the run: a run cancelled after
         #: its restore still leaves the driver what went back.
         self.last_restores: list[RestoreResult] | None = None
-        """Field name to why it is never written: its own value would not go
-        back (`procedure.UNRESTORABLE`). `_write` and `_write_word` refuse
-        these without touching the register, whoever asks."""
         self.refusals: dict[str, str] = {}
         """Field name to the exception a write came back with, verbatim.
 
@@ -403,7 +403,7 @@ class CapabilityTestBase:
                 if not self._restoring:
                     raise
                 # In the restore, the write it precedes puts a word back: a
-                # store that fails must not keep the fields after it changed
+                # store that fails must not leave the fields after it changed.
                 # Before the restore it still stops the write.
                 _LOGGER.exception(
                     "capability test: the snapshot could not be saved during the "

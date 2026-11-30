@@ -34,6 +34,11 @@ on:
   schedule:
     - cron: "17 4 * * 1"
 
+# Read only: nothing here writes to the repository, and the jobs install and
+# run third-party code.
+permissions:
+  contents: read
+
 jobs:
   hassfest:
     name: hassfest

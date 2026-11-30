@@ -100,11 +100,11 @@ class SungrowSwitch(SungrowEntity, SwitchEntity):
         if value in self.entity_description.also_on:
             return True
         if self.entity_description.minute_field is not None:
-            # A window's end: any hour but 24 is a time the `time` entity
-            # beside this one holds, so the switch is simply off. There is no
-            # third state to report, because an hour the inverter cannot mean
-            # is already None above.
-            return False
+            # A window's end: an hour 0-23 is a time the `time` entity beside
+            # this one holds, so the switch is simply off. Any other hour is
+            # one the inverter cannot mean -- the time entity shows unknown
+            # for it -- so this is unknown too, never "off".
+            return False if 0 <= value <= 23 else None
         if value == self.entity_description.off_value:
             return False
         return None

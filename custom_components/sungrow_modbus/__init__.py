@@ -979,7 +979,7 @@ async def _async_check_capability_test(
         "%s: a capability test did not finish putting things back. %d register(s) "
         "may still hold its values%s. See Settings -> Repairs.",
         entry.title,
-        len(snapshot.values),
+        len(snapshot.narrowed().values),
         ", and the inverter may still be stopped"
         if snapshot.stopped_at is not None
         else "",
@@ -1344,7 +1344,11 @@ async def async_remove_config_entry_device(
             data={k: v for k, v in entry.data.items() if k != CONF_WIFI_MODULE},
         )
         return True
-    runtime = entry.runtime_data
+    runtime = getattr(entry, "runtime_data", None)
+    if runtime is None:
+        # Not loaded -- the device is offline and setup is retrying -- so this
+        # setup has not said what it found; refuse rather than guess.
+        return False
     if runtime.is_device_only:
         # An iHomeManager or Logger entry has its own device, and nothing else.
         _prefix, info = runtime.device

@@ -157,6 +157,9 @@ def async_register(
     module = entry.data.get(CONF_WIFI_MODULE)
     wanted = (DOMAIN, IDENTIFIER_PREFIX + _bare(module[MAC])) if module else None
     if module:
+        # By device id: `via_device` by identifier is deprecated (2027.8).
+        # The inverter is registered before this runs (`_async_register_inverter`).
+        parent = registry.async_get_device(identifiers=inverter["identifiers"])
         registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             identifiers={wanted},  # type: ignore[arg-type]
@@ -165,7 +168,7 @@ def async_register(
             model="WiFi module",
             name=f"{entry.title} WiFi module",
             configuration_url=web_page(module),
-            via_device=next(iter(inverter["identifiers"])),
+            via_device_id=None if parent is None else parent.id,
         )
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if is_module_device(device) and wanted not in device.identifiers:

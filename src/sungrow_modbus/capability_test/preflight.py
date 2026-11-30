@@ -111,7 +111,7 @@ class PreflightSteps(RestoreSteps):
         pv = self._value("total_dc_power")
         self.conditions["pv_w"] = pv
         # A restart alone writes no control and needs no sun: its generating
-        # time is simply not measured in the dark (T-032 runs it at night).
+        # time is simply not measured in the dark.
         dark_is_fine = self.options.allow_dark or self.options.restart_only
         if not dark_is_fine and (pv is None or pv < MIN_PV_W):
             raise Guard(
@@ -218,6 +218,9 @@ class PreflightSteps(RestoreSteps):
         word = self.snapshot.raw.get(probe.field)
         if resolved is None or resolved.count != 1 or word is None:
             return f"{held}, and it is not one register word to write back"
+        # Touched like every other write: its own word moves nothing, except
+        # into 13074, whose firmware may multiply it (`Snapshot.moved`).
+        await self._touch(probe.field, int(word))
         try:
             await self.inverter.async_write_word(resolved.address, int(word))
         except (ModbusError, TimeoutError, OSError) as err:

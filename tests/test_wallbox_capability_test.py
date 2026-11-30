@@ -22,7 +22,11 @@ import itertools
 import math
 from typing import Any
 
-from modbus_connection import ModbusExceptionError, ModbusTimeoutError
+from modbus_connection import (
+    ModbusExceptionError,
+    ModbusTimeoutError,
+    ServerDeviceBusyError,
+)
 import pytest
 
 from sungrow_modbus.wallbox import capability_test as wct
@@ -264,6 +268,22 @@ async def test_a_refused_write_is_recorded_with_its_exception_and_nothing_is_lef
     assert outcome.steps[0].verdict == wct.REFUSED
     assert "ModbusExceptionError" in outcome.conditions["refusals"][wct.OUTPUT_CURRENT]
     assert outcome.code == 3
+    assert box.holding == box.original
+
+
+async def test_a_busy_answer_is_dropped_not_refused() -> None:
+    """0x06 is an exception response that says nothing about the register."""
+
+    class Busy(FakeWallbox):
+        async def write(self, address: int, word: int) -> None:
+            if address == wct.OUTPUT_CURRENT and word != self.original[address]:
+                raise ServerDeviceBusyError(6, "busy")
+            await super().write(address, word)
+
+    box = Busy()
+    outcome, _ = await _run(box)
+
+    assert outcome.steps[0].verdict == wct.DROPPED
     assert box.holding == box.original
 
 

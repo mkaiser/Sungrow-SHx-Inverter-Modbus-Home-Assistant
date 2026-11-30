@@ -1908,14 +1908,19 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return probe.run(run(args))
     except KeyboardInterrupt:
-        if args.capability_test == "yes":
-            # Leave was given, so the run may have reached the capability test,
-            # which puts back whatever it wrote before it lets go.
+        # What the capability test recorded, not the flag: leave given at the
+        # prompt is on `answers`, never on `args`.
+        started = sungrow_capability_test._SNAPSHOTS
+        left = [path for path in started if path.exists()]
+        if left:
             print(
-                "\nStopped. If the capability test had started, it put back what it "
-                "wrote; a snapshot file beside the script means something was "
-                "not, and `./diagnosis.sh tests <host> --restore <file>` restores it."
+                "\nStopped during the capability test. Its snapshot is still on "
+                "disk, so the house may carry its values: "
+                f"`./diagnosis.sh tests <host> --restore {left[-1]}` restores it."
             )
+            return 5
+        if started:
+            print("\nStopped. The capability test put back what it wrote.")
             return 1
         print("\nStopped. Nothing was written to your inverter.")
         return 1

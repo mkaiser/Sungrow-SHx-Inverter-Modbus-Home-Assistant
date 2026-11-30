@@ -34,6 +34,8 @@ import json
 from pathlib import Path
 import re
 
+from sungrow_modbus.hybrid_inverter.registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
+
 #: Words that keep their capitals wherever they appear: initialisms, plus
 #: Sungrow's own spelling of state of charge and state of health. One canonical
 #: spelling each, which is what stops `SoC` and `Soc` naming one concept.
@@ -740,7 +742,10 @@ DIAGNOSTIC: frozenset[str] = frozenset(
     # Up to eighty entities a house, which would bury its readings.
     f"{_quantity}_{_period}_{_n}"
     for _quantity in ("pv_generation", "direct_consumption", "export_from_pv")
-    for _period, _numbers in (("month", range(1, 13)), ("year", range(2015, 2030)))
+    for _period, _numbers in (
+        ("month", range(1, 13)),
+        ("year", range(HISTORY_FIRST_YEAR, HISTORY_FIRST_YEAR + HISTORY_YEARS)),
+    )
     for _n in _numbers
 )
 
@@ -1167,7 +1172,7 @@ GERMAN: dict[str, str] = {
 }
 
 #: A word in an English name, and the German stem the name must then contain,
-#: so one idea has one German word across 319 names. Matched on whole English
+#: so one idea has one German word across every name. Matched on whole English
 #: words and on the lower-cased German name.
 GERMAN_TERMS: dict[str, str] = {
     "alarm": "alarm",
@@ -1287,7 +1292,7 @@ for _key, (_en, _de) in _HISTORY_QUANTITIES.items():
     for _number, (_month_en, _month_de) in enumerate(_HISTORY_MONTHS, start=1):
         OVERRIDES[f"{_key}_month_{_number}"] = f"{_en} {_month_en}"
         GERMAN[f"{_key}_month_{_number}"] = f"{_de} {_month_de}"
-    for _year in range(2015, 2030):
+    for _year in range(HISTORY_FIRST_YEAR, HISTORY_FIRST_YEAR + HISTORY_YEARS):
         OVERRIDES[f"{_key}_year_{_year}"] = f"{_en} {_year}"
         GERMAN[f"{_key}_year_{_year}"] = f"{_de} {_year}"
 

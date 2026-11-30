@@ -166,6 +166,9 @@ class SungrowOptionsFlow(OptionsFlow):
         #: promoted on the way out would otherwise lose everything typed
         #: beside the checkbox that promoted it.
         self._pending_options: dict[str, Any] | None = None
+        #: *Add devices* ticked on the page that also asked the other-inverter
+        #: question: promotion follows that question rather than being lost.
+        self._then_promote = False
         self._slot: str | None = None
         #: The entity id style asked for, and what moving to it will do.
         self._switch_to = ENTITY_IDS_NEW
@@ -254,6 +257,7 @@ class SungrowOptionsFlow(OptionsFlow):
                     # to edit once it has a value -- there is nothing to
                     # reveal after the first time.
                     self._pending_options = options
+                    self._then_promote = bool(user_input.get(CONF_ADD_DEVICES))
                     return await self.async_step_other_inverter()
                 elif user_input.get(CONF_ADD_DEVICES):
                     # The promotion question is asked on its own page, and
@@ -834,6 +838,10 @@ class SungrowOptionsFlow(OptionsFlow):
         """
         options = self._pending_options or dict(self.config_entry.options)
         if user_input is not None:
+            if self._then_promote:
+                self._then_promote = False
+                self._pending_options = {**options, **user_input}
+                return await self.async_step_promote()
             self._pending_options = None
             return self.async_create_entry(data={**options, **user_input})
 

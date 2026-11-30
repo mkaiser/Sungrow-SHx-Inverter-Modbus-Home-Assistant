@@ -194,11 +194,11 @@ class SungrowNumber(SungrowEntity, NumberEntity):
 class SungrowExportLimitNumber(SungrowNumber):
     """The export power limit, written at this inverter's own scale.
 
-    Register 13074 reads in watts everywhere, but its write side depends on
-    the firmware: three houses multiply the word they are handed by ten, and
-    fwitten's master/slave pair stores it as handed. The library's field
-    divides every write by ten -- one constant, shared by every inverter in
-    Home Assistant -- which sets a tenth of what was asked on the second kind.
+    Register 13074 reads in watts everywhere, but its write side follows the
+    firmware: some multiply the word they are handed by ten, others store it
+    as handed (wiki: register-13074 has which). The library's field divides
+    every write by ten -- one constant, shared by every inverter in Home
+    Assistant -- which sets a tenth of what was asked on the second kind.
 
     So this entity asks. The first write runs `export_scale.async_probe`,
     whose one write changes nothing on either firmware, keeps the answer in
@@ -228,8 +228,8 @@ class SungrowExportLimitNumber(SungrowNumber):
     async def _async_write_scale(self) -> int:
         """Return this inverter's write factor, measuring it if it is not known.
 
-        A probe that cannot answer falls back to ten, the factor measured at
-        three houses of four, and is **not** stored, so the next write asks
+        A probe that cannot answer falls back to ten, the factor every B001
+        firmware measured, and is **not** stored, so the next write asks
         again. It cannot answer while feed-in limitation is off and the held
         limit caps something -- and then the register ignores the write
         anyway, so nothing is lost.
@@ -243,9 +243,9 @@ class SungrowExportLimitNumber(SungrowNumber):
                 self.coordinator.device, lift_mode=True
             )
         except ModbusError as err:
-            # The reads that decide whether to write failed: nothing was
-            # written, and guessing a factor here would be guessing at a
-            # real house's export limit.
+            # The probe failed before it could answer: guessing a factor here
+            # would be guessing at a real house's export limit. It puts back
+            # what it lifted on its way out (`export_scale.async_probe`).
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="write_scale_unread",

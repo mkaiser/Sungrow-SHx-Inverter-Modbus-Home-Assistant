@@ -3,9 +3,9 @@
 Do not edit by hand: `scripts/generate/descriptions.py switches` writes this
 file from `scripts/generate/tables/writes.py`, and CI checks that it matches.
 
-Each is one holding register carrying 0xAA or 0x55. The specification states
-both values for the first three, and the owner of an SH10RT observed both by
-their effect for the fourth -- the `on` and `off` codes travel with the
+Each is one holding register with an on and an off word -- 0xAA and 0x55 for
+most, an hour of 24 and 23 for a discharge window's end -- stated by the
+specification or watched by its effect on hardware. The codes travel with the
 description rather than being assumed.
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),

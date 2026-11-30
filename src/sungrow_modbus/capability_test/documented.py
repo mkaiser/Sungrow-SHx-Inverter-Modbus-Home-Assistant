@@ -48,7 +48,7 @@ from dataclasses import dataclass, field
 import logging
 from typing import Any, Literal, NamedTuple, Protocol
 
-from modbus_connection import ModbusError, ModbusExceptionError
+from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
 from .procedure import (
     CONFIRMED,
@@ -607,6 +607,13 @@ class DocumentedCapabilityTest:
         await self._touch(control)
         try:
             await self.port.write(control.address, control.encode(value))
+        except ServerDeviceBusyError as err:
+            # 0x06, ask me later: an exception response that says nothing
+            # about the register, so no refusal.
+            self._run.conditions.setdefault("refusals", {})[control.name] = (
+                f"{type(err).__name__}: {err}"
+            )
+            return DROPPED
         except ModbusExceptionError as err:
             self._run.conditions.setdefault("refusals", {})[control.name] = str(err)
             return REFUSED
@@ -683,7 +690,7 @@ class DocumentedCapabilityTest:
             self._run.snapshot["touched"].remove(spec.control.name)
             self._record(check.name, REFUSED, "the stop word was refused")
             return
-        stopped_in = await self._until(spec.is_stopped, RESTART_STOP_DEADLINE)
+        stopped_in, read = await self._until(spec.is_stopped, RESTART_STOP_DEADLINE)
         await self.clock.sleep(RESTART_DWELL)
         running_in = await self._ensure_running(spec)
         if running_in is None:
@@ -696,11 +703,15 @@ class DocumentedCapabilityTest:
             )
             return
         if stopped_in is None:
+            # Not seen stopped is an answer only where the device was read
+            # and the stop is known to have gone out.
+            answered = read and stop_failed is None
             self._record(
                 check.name,
-                DROPPED if stop_failed == DROPPED else NO_EFFECT,
+                NO_EFFECT if answered else DROPPED if stop_failed else INCONCLUSIVE,
                 "the device was not seen stopped"
-                + (" (the stop write dropped)" if stop_failed else ""),
+                + (" (the stop write dropped)" if stop_failed else "")
+                + ("" if read else " (no sample read while it was watched)"),
             )
             return
         self._record(
@@ -712,17 +723,25 @@ class DocumentedCapabilityTest:
 
     async def _until(
         self, condition: Callable[[Sample], bool], deadline: float
-    ) -> float | None:
-        """Seconds until a sample meets `condition`, or None at the deadline."""
+    ) -> tuple[float | None, bool]:
+        """Seconds until a sample meets `condition`, or None at the deadline.
+
+        With whether any sample read at all: a deadline passed on lost reads
+        saw nothing, which is not the condition failing.
+        """
         start = self.clock.monotonic()
+        read = False
         while self.clock.monotonic() - start < deadline:
             try:
-                if condition(await self.table.sample(self.port)):
-                    return self.clock.monotonic() - start
+                sample = await self.table.sample(self.port)
             except LOST:
                 pass
+            else:
+                read = True
+                if condition(sample):
+                    return self.clock.monotonic() - start, True
             await self.clock.sleep(RESTART_POLL)
-        return None
+        return None, read
 
     async def _ensure_running(self, spec: StartStop) -> float | None:
         """Send the start and wait for it; send it again while it stays stopped.

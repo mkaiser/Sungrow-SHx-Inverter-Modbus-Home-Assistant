@@ -274,8 +274,10 @@ that has only one would make the next pair.
 
 Every model in Appendix 1 of the protocol document. **Untested** means
 nobody has sent a diagnosis — not that it does not work. What the
-library will do on an untested model is decided by its family, and the
-last column says what that rules out before anything is even read.
+library offers on any model is decided by what the device answers; the
+last column is what Sungrow's document and the YAML package's reports
+say the family lacks, so a device that answers for one of them is a
+finding, not a reason to hide it.
 
 | Code | Model | Family | Tested | Known absent |
 | --- | --- | --- | --- | --- |
@@ -293,16 +295,16 @@ last column says what that rules out before anything is even read.
 | `0x0D18` | SH4.0RS | RS | untested | battery_start_power, firmware_versions, meter_channel_2, mppt3, pv_power_limitation, three_phase |
 | `0x0D1A` | SH8.0RS | RS | untested | battery_start_power, firmware_versions, meter_channel_2, mppt3, pv_power_limitation, three_phase |
 | `0x0D1B` | SH10RS | RS | **yes** | battery_start_power, firmware_versions, meter_channel_2, mppt3, pv_power_limitation, three_phase |
-| `0x0D27` | MG5RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt3, mppt4, pv_power_limitation |
-| `0x0D28` | MG6RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt3, mppt4, pv_power_limitation |
-| `0x0D29` | MG8RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt3, mppt4, pv_power_limitation |
-| `0x0D2A` | MG10RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt3, mppt4, pv_power_limitation |
+| `0x0D27` | MG5RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
+| `0x0D28` | MG6RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
+| `0x0D29` | MG8RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
+| `0x0D2A` | MG10RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
 | `0x0D2B` | SH5RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |
 | `0x0D2C` | SH6RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |
 | `0x0D2D` | SH8RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |
 | `0x0D2E` | SH10RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |
-| `0x0D2F` | MG12RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt3, mppt4, pv_power_limitation |
-| `0x0D31` | MG7.5RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt3, mppt4, pv_power_limitation |
+| `0x0D2F` | MG12RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
+| `0x0D31` | MG7.5RL | MG | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, mppt4, pv_power_limitation |
 | `0x0D41` | SH3RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |
 | `0x0D42` | SH3.6RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |
 | `0x0D43` | SH4RL | RL | untested | active_power_limit, feed_in_limitation_ratio, firmware_versions, forced_charging, meter_channel_2, pv_power_limitation, three_phase |

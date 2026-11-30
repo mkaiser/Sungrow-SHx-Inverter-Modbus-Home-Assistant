@@ -1,6 +1,6 @@
 # The texts, for review
 
-**437 texts**: everything in `strings.json` that is not an entity name, by its
+**438 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -697,7 +697,7 @@ and bold are kept.
 > **DE** Über ein Kommunikationsmodul
 
 
-## Selector options (136)
+## Selector options (137)
 
 ### `selector.entity_ids.options.migrate`
 
@@ -1072,6 +1072,12 @@ and bold are kept.
 > **EN** some registers would not take the write. Check that nothing else is polling the inverter, then try again.
 
 > **DE** einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut.
+
+### `selector.flow_text.options.restore_not_seen_running`
+
+> **EN** every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.
+
+> **DE** alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.
 
 ### `selector.flow_text.options.switch_renames`
 

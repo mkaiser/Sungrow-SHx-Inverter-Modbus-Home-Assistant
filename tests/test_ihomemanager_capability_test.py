@@ -241,6 +241,24 @@ async def test_the_cap_is_never_written_over_a_limitation_that_is_on() -> None:
     assert fake.writes == []
 
 
+async def test_an_unavailable_reading_is_none_not_a_figure() -> None:
+    """0xFFFFFFFF and 0x7FFFFFFF are the document's "unavailable", not watts."""
+
+    class Unavailable:
+        async def read(self, space: str, address: int, count: int) -> list[int]:
+            words = [0] * count
+            words[0:2] = [0xFFFF, 0xFFFF]  # rated power, U32
+            words[12:14] = [0xFFFF, 0x7FFF]  # grid power, S32, low word first
+            words[14:16] = [0x2710, 0]  # load: 10000 * 10 W
+            return words
+
+    sample = await ihm.sample(Unavailable())  # type: ignore[arg-type]
+    assert sample["rated_w"] is None
+    assert sample["grid_w"] is None
+    assert sample["load_w"] == 100000
+    assert ihm._exporting(sample) == "the system's power did not read"
+
+
 def test_the_cap_waits_for_export_on_the_last_poll() -> None:
     needs = ihm.NEEDS["feed_in_limitation_effect"][1]
     exporting = {"rated_w": 10_000, "inverter_w": 6_000, "load_w": 1_000}

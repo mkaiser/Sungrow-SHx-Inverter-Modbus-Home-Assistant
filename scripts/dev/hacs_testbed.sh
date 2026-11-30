@@ -351,7 +351,7 @@ print(json.loads(pathlib.Path('${CONFIG}/custom_components/hacs/manifest.json').
 
   What to watch for, because this is the install a user gets
 
-  - The version HACS shows is a **commit hash**, not 0.1.0aN. The preview
+  - The version HACS shows is a **commit hash**, not a release number. The preview
     channel publishes no releases of its own, so that hash is what a bug
     report should quote.
   - The library is pip-installed from PyPI against the pin in

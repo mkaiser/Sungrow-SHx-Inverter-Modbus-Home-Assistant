@@ -283,6 +283,7 @@
  "selector.flow_text.options.battery_bms": "{reported}, und das ist kein Sungrow SBR oder SBH. Sein BMS meldet einen maximalen Ladestrom, der bei der aktuellen Spannung des Akkus etwa {suggestion} W ergibt — bei hohem Ladestand ist das zu hoch, nimm es also als Ausgangspunkt.",
  "selector.flow_text.options.battery_no_bms": "{reported}, und sein BMS meldet keinen maximalen Ladestrom, es gibt also nichts, woraus sich einer ableiten ließe. Ohne einen Wert hier nimmt die Integration {fallback} W, den Standardwert des YAML-Pakets und keine Empfehlung.",
  "selector.flow_text.options.restore_some_refused": "einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut.",
+ "selector.flow_text.options.restore_not_seen_running": "alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.",
  "selector.flow_text.options.switch_renames": "**{count}** ziehen um, Verlauf und Statistiken mit ihnen:",
  "selector.flow_text.options.switch_joins": "**{count}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:",
  "selector.flow_text.options.switch_archives": "**{count}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:",

@@ -133,19 +133,25 @@ def test_the_yaml_comments_became_gates() -> None:
     assert Capability.FIRMWARE_VERSIONS not in known_absent(SH10RT)
 
 
-def test_register_5002_outranks_the_model_for_phases() -> None:
-    # An RS is single-phase by family, and 5002 agreeing changes nothing.
-    assert Capability.THREE_PHASE not in resolve(SH10RS, output_type=0)
-    # But if one ever reported 3P4L, believe the register.
-    assert Capability.THREE_PHASE in resolve(SH10RS, output_type=1)
-    # And an RT reporting single phase is taken at its word.
-    assert Capability.THREE_PHASE not in resolve(SH10RT, output_type=0)
+def test_register_5002_decides_the_phases() -> None:
+    # 3P4L and 3P3L are three-phase, whatever answered the phase probe.
+    assert Capability.THREE_PHASE in resolve(output_type=1)
+    assert Capability.THREE_PHASE in resolve(output_type=2)
+    # And single phase is taken at its word over a probe that said otherwise.
+    probed = frozenset({Capability.THREE_PHASE})
+    assert Capability.THREE_PHASE not in resolve(output_type=0, probed=probed)
 
 
-def test_a_probe_outranks_the_family_table() -> None:
-    # The table is a record of bug reports, not a specification. A device that
-    # actually answers is the better authority.
-    assert Capability.MPPT3 in resolve(SH10RT, probed=frozenset({Capability.MPPT3}))
+def test_the_family_table_never_removes_what_answered() -> None:
+    # The table is a record of bug reports, not a specification: an RT is
+    # recorded without a third tracker, and one that answers keeps it.
+    assert Capability.MPPT3 in known_absent(SH10RT)
+    assert Capability.MPPT3 in resolve(probed=frozenset({Capability.MPPT3}))
+
+
+def test_a_mixed_family_is_not_recorded_without_a_third_tracker() -> None:
+    # MG5RL and MG6RL have two trackers, MG7.5RL and up three.
+    assert Capability.MPPT3 not in known_absent(MG5RL)
 
 
 def test_the_reference_inverter_resolves_as_measured() -> None:
@@ -154,7 +160,7 @@ def test_the_reference_inverter_resolves_as_measured() -> None:
     probed = frozenset(
         {Capability.METER_DIRECT, Capability.BATTERY, Capability.FIRMWARE_VERSIONS}
     )
-    resolved = resolve(SH10RT, output_type=1, probed=probed)
+    resolved = resolve(output_type=1, probed=probed)
 
     assert Capability.THREE_PHASE in resolved
     assert Capability.METER_DIRECT in resolved

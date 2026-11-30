@@ -221,3 +221,25 @@ def test_the_discharge_entities_need_a_watched_write() -> None:
             assert description.requires is Capability.DISCHARGE_SCHEDULE_CONTROL, (
                 description.key
             )
+
+
+@pytest.mark.parametrize(
+    ("hour", "expected"),
+    [(24, True), (23, False), (0, False), (25, None), (65534, None)],
+)
+def test_a_window_end_hour_the_inverter_cannot_mean_is_unknown(
+    hour: int, expected: bool | None
+) -> None:
+    """Off means "the time entity holds the end"; an hour past 24 holds none."""
+    from unittest.mock import PropertyMock, patch
+
+    from custom_components.sungrow_modbus.switch import SungrowSwitch
+
+    switch = SungrowSwitch.__new__(SungrowSwitch)
+    switch.entity_description = _switch(ALL_DAY)
+    switch._release_hold = None
+    with patch.object(
+        SungrowSwitch, "native_value_source", new_callable=PropertyMock
+    ) as source:
+        source.return_value = hour
+        assert switch.is_on is expected

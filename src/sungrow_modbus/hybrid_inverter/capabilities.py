@@ -1,22 +1,24 @@
 """What a particular inverter exposes, and how that is decided.
 
 There is one register map for every model. What varies is which parts of it a
-given device answers, and that comes from four different places — so it is
-resolved from four different sources rather than guessed from one:
+given device answers, and that is decided by what the device itself says:
 
-* the **model**, from the device type code in register 5000;
 * the **phase count**, which register 5002 states outright, so it is never
   inferred;
-* the **wiring** — a battery, a directly connected meter — which no register
-  identifies, so it is probed;
-* the **firmware**, which nothing predicts at all.
+* the **wiring** -- a battery, a directly connected meter -- and the model's
+  options, which no register identifies, so they are probed;
+* the **firmware**, which nothing predicts at all: a measured firmware that
+  closes the connection on a block is never asked it
+  (`ABSENT_ON_FIRMWARE`), and a write is offered only where it was watched
+  (`CONFIRMED_ON_FIRMWARE`).
 
-The knowledge encoded here is prose in `modbus_sungrow.yaml`: comments like
-"only for SH*T inverters with 3 MPPTs" and "not available on SHxRS". Prose
-cannot gate an entity. Note the shape of what those comments
-say — they record where a feature is **absent**, on which model, learned from
-somebody's bug report. So absence is what this module models, and presence is
-what probing establishes.
+The **model**, from the device type code in register 5000, decides nothing.
+What is known about it is prose in `modbus_sungrow.yaml`: comments like
+"only for SH*T inverters with 3 MPPTs" and "not available on SHxRS", which
+record where a feature is **absent**, on which model, learned from somebody's
+bug report. `ABSENT_IN` keeps them as data, published beside what the probe
+found (`known_absent`), so a table the hardware contradicts is visible
+rather than obeyed.
 """
 
 from __future__ import annotations
@@ -172,7 +174,7 @@ class Capability(StrEnum):
     Outside Sungrow's protocol document (#785), so probed on the weekend
     enable register and granted only by 0xAA or 0x55 (`MODE_CODES_ONLY`): the
     hours beside it read 0 on a house that never set them, which says nothing.
-    Read only until a watched write confirms what writing does.
+    This is the read; writing is `DISCHARGE_SCHEDULE_CONTROL`.
     """
 
     ENERGY_HISTORY = "energy_history"
@@ -371,11 +373,10 @@ _K_SERIES: frozenset[int] = frozenset(
 #: probing is for.
 ABSENT_IN: dict[Capability, frozenset[Family]] = {
     # "only for SH*T inverters with 3 MPPTs". Not CX, which has ten, and not
-    # RL: SH8RL and SH10RL have three where SH3RL to SH6RL have two, so the
-    # family is mixed and only a probe can tell them apart. The same is now
-    # true of MG -- MG7.5RL and up have three -- but a probed capability
-    # survives this table, so the stale entry costs an MG8RL nothing.
-    Capability.MPPT3: frozenset({Family.RS, Family.MG, Family.RT, Family.K}),
+    # RL or MG: SH8RL and SH10RL have three where SH3RL to SH6RL have two, and
+    # MG7.5RL and up have three, so both families are mixed and only a probe
+    # can tell them apart.
+    Capability.MPPT3: frozenset({Family.RS, Family.RT, Family.K}),
     # "only for inverters with 4 MPPTs (SH8|10RS)"
     Capability.MPPT4: frozenset({Family.MG, Family.RT, Family.T, Family.K, Family.TL}),
     # V1.1.16 reg 13089/13090: "MG5-12RL and SH3-10RL are not supported.
@@ -429,12 +430,12 @@ ABSENT_IN: dict[Capability, frozenset[Family]] = {
     # `phases: 3` for MG5RL through MG12RL. Sungrow's own Appendix 1 lists
     # MPPT and strings per model but not phases, so it does not settle it.
     #
-    # Behaviourally this costs nothing either way: register 5002 states the
-    # output type outright and `resolve` lets it lift or impose this veto, so
-    # a real MG gets the right answer from the device. What changes is the
-    # claim `doc/compatibility.md` publishes for a model nobody has read, and
-    # asserting single-phase there on no evidence was the weaker of the two
-    # options. One MG diagnosis settles it.
+    # Behaviourally this costs nothing either way: no entry here gates
+    # anything (`resolve`), and register 5002 states the output type
+    # outright, so a real MG gets the right answer from the device. What
+    # changes is the claim `doc/compatibility.md` publishes for a model nobody
+    # has read, and asserting single-phase there on no evidence was the weaker
+    # of the two options. One MG diagnosis settles it.
     #
     # SH*RL stays, and is why RL is a separate family from MG.
     Capability.THREE_PHASE: frozenset({Family.RS, Family.RL, Family.K}),
@@ -623,9 +624,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SUNSTONE-H_B000.V001.P066",
         }
     ),
-    # The discharge windows, watched twice by moving every window away from
-    # now and seeing the battery stop and come back (wiki: the capability
-    # test, "the discharge window works on P020 and P022"):
+    # The discharge windows, watched by moving every window away from now
+    # and seeing the battery stop and come back (wiki: the capability test,
+    # "the discharge window works on P020, P022 and P023"):
     # gerd's SH8.0RT on P022 over the cable, 2026-10-30: 3799 W discharging,
     # 0 W while the windows were away, 3800 W after.
     #   sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3.json  # noqa: E501
@@ -864,38 +865,30 @@ def probe(read: Callable[[str], object]) -> frozenset[Capability]:
 
 
 def resolve(
-    device_type_code: int | None,
     output_type: int | None = None,
     probed: frozenset[Capability] | None = None,
     firmware: str | Iterable[str | None] | None = None,
 ) -> frozenset[Capability]:
     """Work out what a device has, from what it said and what answered.
 
-    Sources are applied in order of authority: what the device states about
-    itself outranks what its model implies, and what actually answered a probe
-    outranks both. Anything a probe found is kept even where the family table
-    said it should not be there — the table is a record of bug reports, not a
-    specification, and a device that answers is the better authority.
+    What answered a probe is what the device has, and register 5002 decides
+    the phases outright. The family table (`known_absent`) takes no part: it
+    is a record of bug reports, not a specification, so it could only ever
+    remove what a probe found, and a device that answers is the better
+    authority. It is published beside the probe instead, in the diagnostics
+    and `doc/compatibility.md`, where a contradiction is a finding.
 
     A write in `CONFIRMED_ON_FIRMWARE` is added last, and only where the read
     it acts on is among the result: a firmware entry says the write does what
     it should, and only the device can say the register is there. One in
     `WITHHELD_FROM` is left out where the device is known not to obey it.
     """
-    absent = known_absent(device_type_code, firmware)
     resolved = set(probed or frozenset())
-
     if output_type is not None:
-        # Register 5002 is definitive about phases, so it lifts the family
-        # table's veto rather than merely adding alongside it.
         if output_type in (1, 2):
             resolved.add(Capability.THREE_PHASE)
-            absent = absent - {Capability.THREE_PHASE}
         else:
             resolved.discard(Capability.THREE_PHASE)
-            absent = absent | {Capability.THREE_PHASE}
-
-    resolved -= absent - set(probed or frozenset())
     for capability in confirmed_on_firmware(firmware):
         if CONTROL_REQUIRES.get(capability) not in resolved:
             continue

@@ -9,7 +9,12 @@ from datetime import timedelta
 import logging
 from typing import Any
 
-from modbus_connection import ModbusConnectionError, ModbusError, ModbusExceptionError
+from modbus_connection import (
+    ModbusConnectionError,
+    ModbusError,
+    ModbusExceptionError,
+    ServerDeviceBusyError,
+)
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME
@@ -307,6 +312,21 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
         return None
 
 
+def nothing_answered(report: UpdateReport) -> bool:
+    """Whether a poll heard nothing: no block read, and no block refused.
+
+    A refused block is the device answering, so its entities do not exist and
+    the entry stays up. A busy answer (0x06, ask me later) is an exception
+    response and no answer about the block: a tier that heard only that has
+    heard nothing.
+    """
+    return not report.updated and not all(
+        isinstance(err, ModbusExceptionError)
+        and not isinstance(err, ServerDeviceBusyError)
+        for err in report.failed.values()
+    )
+
+
 class SungrowStringInverterCoordinator(InverterCoordinator[SungrowStringInverter]):
     """Poll one group of an SG's registers.
 
@@ -322,9 +342,7 @@ class SungrowStringInverterCoordinator(InverterCoordinator[SungrowStringInverter
         the device answering, so its entities do not exist and the entry
         stays up; only a tier that heard nothing at all fails.
         """
-        return not report.updated and not all(
-            isinstance(err, ModbusExceptionError) for err in report.failed.values()
-        )
+        return nothing_answered(report)
 
 
 class SungrowSubDeviceCoordinator(

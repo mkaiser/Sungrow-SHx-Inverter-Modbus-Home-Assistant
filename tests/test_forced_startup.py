@@ -67,9 +67,9 @@ def test_p020_p022_and_p023_are_confirmed_to_start_on_13017() -> None:
 
 
 def test_a_confirmed_firmware_grants_the_switch_only_where_13017_answers() -> None:
-    answered = resolve(0x0E03, 1, frozenset({Capability.FORCED_STARTUP}), FIRMWARE)
-    silent = resolve(0x0E03, 1, frozenset(), FIRMWARE)
-    other = resolve(0x0E03, 1, frozenset({Capability.FORCED_STARTUP}), UNCONFIRMED)
+    answered = resolve(1, frozenset({Capability.FORCED_STARTUP}), FIRMWARE)
+    silent = resolve(1, frozenset(), FIRMWARE)
+    other = resolve(1, frozenset({Capability.FORCED_STARTUP}), UNCONFIRMED)
 
     assert Capability.FORCED_STARTUP_CONTROL in answered
     assert Capability.FORCED_STARTUP_CONTROL not in silent

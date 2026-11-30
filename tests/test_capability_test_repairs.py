@@ -104,6 +104,21 @@ async def test_setup_raises_the_issue_and_writes_nothing(
     assert issue.severity == ir.IssueSeverity.WARNING
 
 
+async def test_a_leftover_whose_run_moved_nothing_is_dropped(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """Saved before the first write, and nothing moved: no leftover at all.
+
+    Kept, it raised a repair with nothing to put back, a confirm that left
+    the store, and every later run refused for good.
+    """
+    entry = await _with_leftover(hass, ready_unit, touched=[], moved=[])
+
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is None
+    assert await async_leftover(hass, entry) is None
+    assert await _store(hass, entry).async_load() is None
+
+
 async def test_confirming_the_repair_puts_the_value_back(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:

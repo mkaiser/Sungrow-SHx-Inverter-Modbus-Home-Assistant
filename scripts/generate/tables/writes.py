@@ -322,9 +322,10 @@ class Switch(TypedDict):
     hold_off_seconds: NotRequired[float]
 
 
-#: Step 3: the three mode flags. Each is one holding register holding 0xAA or
-#: 0x55, which the specification states outright for all three, so there is no
-#: decoding to get wrong -- only the question of what turning it off does.
+#: Step 3: the switches. Each is one holding register with an on and an off
+#: word, stated by the specification or watched on hardware and kept with the
+#: row, so there is no decoding to get wrong -- only the question of what
+#: turning it off does.
 #:
 #: Note the names. The YAML's are what users have, so they are kept, but they
 #: are not the specification's, and knowing which is which saves a reader
@@ -488,7 +489,7 @@ SELECTS: tuple[Select, ...] = (
         ),
     },
     # Spec reg 13051: 0xAA charge, 0xBB discharge, 0xCC stop. The power it
-    # uses is register 13052, which is a separate setting and not yet written.
+    # uses is register 13052, a separate setting: its own number.
     {
         "key": "battery_forced_charge_discharge",
         "field": "battery_forced_charge_discharge_cmd_raw",

@@ -142,6 +142,44 @@ async def test_a_house_without_the_yaml_package_is_promoted_without_a_question(
     assert entry.data[CONF_LEGACY_SLOT] == ""
 
 
+async def test_add_devices_is_kept_through_the_other_inverter_question(
+    hass: HomeAssistant,
+) -> None:
+    """Ticked on the same visit as "yes, another inverter": both are honoured.
+
+    The follow-up question used to end the flow, and the tick was lost.
+    """
+    from custom_components.sungrow_modbus.const import (
+        CONF_DIAGNOSIS_OTHER_INVERTER,
+        CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
+    )
+    from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
+
+    entry = await _diagnostics_entry(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_ADD_DEVICES: True,
+            SECTION_POLLING: INTERVALS,
+            SECTION_PERMISSIONS: {},
+            SECTION_EXTERNAL: {},
+            SECTION_ADVANCED: {},
+            SECTION_DIAGNOSIS: {CONF_DIAGNOSIS_OTHER_INVERTER: OTHER_INVERTER_YES},
+            SECTION_CAPABILITY_TEST: {},
+        },
+    )
+    assert result["step_id"] == "other_inverter"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL: "Fronius Symo 8.2"}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    _assert_promoted(entry, ENTITY_IDS_NEW)
+    assert entry.options[CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL] == "Fronius Symo 8.2"
+
+
 async def test_the_yaml_package_s_ids_are_offered_and_taken_over(
     hass: HomeAssistant,
 ) -> None:

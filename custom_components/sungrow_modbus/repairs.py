@@ -405,7 +405,7 @@ class CapabilityTestRepairFlow(RepairsFlow):
             return self.async_abort(
                 reason="restore_failed",
                 description_placeholders={
-                    "error": (await async_texts(self.hass))("restore_some_refused")
+                    "error": (await async_texts(self.hass))("restore_not_seen_running")
                 },
             )
         return await self.async_step_not_restored()
@@ -494,14 +494,8 @@ async def async_create_fix_flow(
         if leftover is None:
             return ConfirmRepairFlow()
         return WallboxTestRepairFlow(entry, leftover)
+    # None too where the run moved nothing: `async_leftover` drops that.
     snapshot = await async_leftover(hass, entry)
-    if (
-        snapshot is not None
-        and not snapshot.narrowed().values
-        and (snapshot.stopped_at is None)
-    ):
-        # Nothing this run may still have changed: no write to offer.
-        snapshot = None
     if snapshot is None:
         # Already put back, by a later run or by hand. Confirming is then just
         # a way of taking the issue down, which is exactly what it should do.

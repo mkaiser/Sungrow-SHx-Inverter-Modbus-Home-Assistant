@@ -229,7 +229,7 @@ async def test_a_browse_that_fails_to_start_closes_its_own_zeroconf() -> None:
     import types
     from unittest.mock import patch
 
-    from sungrow_modbus.network_names import async_browse
+    from sungrow_modbus.network_names import async_browse_result
 
     closed: list[bool] = []
 
@@ -253,5 +253,5 @@ async def test_a_browse_that_fails_to_start_closes_its_own_zeroconf() -> None:
         patch.dict("sys.modules", modules),
         pytest.raises(OSError, match="no multicast"),
     ):
-        await async_browse(0)
+        await async_browse_result(0)
     assert closed == [True]

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from modbus_connection import IllegalDataValueError, ModbusConnectionError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -21,7 +22,9 @@ from sungrow_modbus.capability_test.procedure import (
     FORCED_STARTUP_OFF,
     FORCED_STARTUP_ON,
     FORCED_STARTUP_WAKE,
+    INCONCLUSIVE,
     NO_EFFECT,
+    REFUSED,
     SKIPPED,
 )
 
@@ -118,6 +121,52 @@ async def test_an_inverter_that_never_wakes_is_reported_as_no_effect(
     assert run.clock.now < FORCED_STARTUP_WAKE + 60
     address = field_address(FORCED_STARTUP.field).address
     assert asleep.holding[address] == FORCED_STARTUP_OFF
+
+
+async def test_a_wake_watched_through_lost_reads_is_inconclusive(
+    asleep: MockModbusUnit,
+) -> None:
+    """No running state read is not "still in standby": it saw nothing.
+
+    `NO_EFFECT` counts as established, so a lost link read as one would
+    record that 13017 wakes nothing and never ask again.
+    """
+    inverter = SungrowInverter(asleep)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter, options=Options(forced_startup=True), clock=FakeClock()
+    )
+
+    async def lost() -> None:
+        return None
+
+    run._running_word = lost  # type: ignore[method-assign]
+    outcome = await run.async_run()
+
+    (effect,) = outcome.effects
+    assert effect.verdict == INCONCLUSIVE
+    assert "no running state read" in str(effect.detail)
+
+
+async def test_a_lost_wake_write_is_inconclusive(asleep: MockModbusUnit) -> None:
+    """A write whose answer was lost may have landed: no verdict either way."""
+    address = field_address(FORCED_STARTUP.field).address
+    asleep.fail_write(address, ModbusConnectionError("the answer was lost"))
+    _run_obj, outcome = await _run(asleep)
+
+    (effect,) = outcome.effects
+    assert effect.verdict == INCONCLUSIVE
+
+
+async def test_a_refused_wake_write_over_a_cable_is_a_refusal(
+    asleep: MockModbusUnit,
+) -> None:
+    address = field_address(FORCED_STARTUP.field).address
+    asleep.fail_write(address, IllegalDataValueError("refused"))
+    _run_obj, outcome = await _run(asleep)
+
+    (effect,) = outcome.effects
+    assert effect.verdict == REFUSED
 
 
 async def test_a_dry_run_writes_nothing_and_waits_for_no_wake(

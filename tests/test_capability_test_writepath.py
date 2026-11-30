@@ -24,6 +24,7 @@ from sungrow_modbus.capability_test.coverage import (
 from sungrow_modbus.capability_test.procedure import (
     CLAMPED,
     CONFIRMED,
+    INCONCLUSIVE,
     NO_EFFECT,
     REFUSED,
     bound_check,
@@ -176,6 +177,17 @@ async def test_window_2_reads_back_the_words_written_and_goes_back(
     assert {address: house.holding[address] for address in CHARGE_BLOCK} == before
 
 
+async def test_window_2_whose_reads_were_lost_is_inconclusive(
+    house: MockModbusUnit,
+) -> None:
+    """A lost read is not a mismatch: nothing is known about the encoding."""
+    run = await _run(house, charge_window=True)
+    _lose_reads(run)
+    row = _by_check(await run._write_paths())[WINDOW_2_CHECK]
+    assert row.verdict == INCONCLUSIVE, row
+    assert "the read was lost" in row.detail
+
+
 async def test_window_2_is_never_written_with_the_schedule_on(
     house: MockModbusUnit,
 ) -> None:
@@ -223,6 +235,31 @@ async def test_a_bound_not_enforced_is_named_and_put_back(
     assert row.verdict == NO_EFFECT
     assert "not enforced" in row.detail
     assert house.holding[MAX_SOC] == 1000
+
+
+def _lose_reads(run: CapabilityTest) -> None:
+    """Make every holding read after preflight time out, as a lost link does."""
+
+    async def lost(*_args: Any, **_kwargs: Any) -> list[int]:
+        raise TimeoutError("no answer")
+
+    run.inverter.async_read_words = lost  # type: ignore[method-assign]
+
+
+async def test_a_bound_whose_read_was_lost_is_inconclusive(
+    house: MockModbusUnit,
+) -> None:
+    """A lost read is not a stored value, so not a bound left unenforced.
+
+    `NO_EFFECT` counts as established; a timeout read as one would record
+    the bound as not enforced and never ask again.
+    """
+    run = await _run(house)
+    _lose_reads(run)
+    row = _by_check(await run._write_paths())[bound_check("battery_max_soc")]
+    assert row.verdict == INCONCLUSIVE
+    assert "lost" in row.detail
+    assert run.code == 3
 
 
 async def test_a_bound_clamped_is_recorded(house: MockModbusUnit) -> None:

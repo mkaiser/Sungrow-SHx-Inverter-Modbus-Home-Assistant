@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence
+import dataclasses
 from typing import Any
 
 from modbus_connection import (
     IllegalDataValueError,
     ModbusConnectionError,
     ModbusTimeoutError,
+    ServerDeviceBusyError,
 )
 import pytest
 
@@ -318,6 +320,31 @@ async def test_a_dropped_write_is_not_a_refusal(device, clock) -> None:
     assert _verdicts(outcome)["limit_readback"] == DROPPED
     assert device.holding[5006] == 0x55
     assert device.holding[5007] == 1000
+
+
+async def test_a_busy_answer_is_not_a_refusal(device, clock) -> None:
+    """0x06 is an exception response that says nothing about the register."""
+    device.refuse[5007] = ServerDeviceBusyError("busy")
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == DROPPED
+
+
+async def test_a_stop_watched_through_lost_reads_is_inconclusive(device, clock) -> None:
+    """Not seen stopped, with nothing read, is no evidence it did not stop."""
+
+    async def lost_while_stopped(port: Any) -> dict[str, Any]:
+        if port.state == STOPPED:
+            raise ModbusTimeoutError("no answer")
+        return await _sample(port)
+
+    run = _run(device, clock, checks=frozenset({"start_stop"}))
+    run.table = dataclasses.replace(TABLE, sample=lost_while_stopped)
+    outcome = await run.async_run()
+    assert _verdicts(outcome)["start_stop"] == INCONCLUSIVE
+    assert device.state == RUN
+    assert not outcome.not_restored
 
 
 async def test_a_restore_that_fails_first_is_tried_again(device, clock) -> None:

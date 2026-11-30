@@ -16,7 +16,7 @@ the question. The question is whether
 each name is the right words for the thing, and nothing but a person reading
 them can answer that.
 
-Reading `strings.json` is the wrong way to do it: some three hundred names in
+Reading `strings.json` is the wrong way to do it: hundreds of names in
 alphabetical order, with no units, no domains, no devices and no sight of what
 a migrating user currently calls the same reading. So this prints what the
 judgement needs -- the modern name, the entity id it produces, the unit, and

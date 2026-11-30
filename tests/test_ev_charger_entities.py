@@ -132,9 +132,9 @@ def test_only_a_named_mode_grants_the_ev_charger(word: int, granted: bool) -> No
 
 def test_control_needs_the_read_and_the_firmware() -> None:
     answered = frozenset({Capability.EV_CHARGER})
-    assert Capability.EV_CHARGER_CONTROL in resolve(0x0E03, 1, answered, WATCHED)
-    assert Capability.EV_CHARGER_CONTROL not in resolve(0x0E03, 1, frozenset(), WATCHED)
-    assert Capability.EV_CHARGER_CONTROL not in resolve(0x0E03, 1, answered, UNWATCHED)
+    assert Capability.EV_CHARGER_CONTROL in resolve(1, answered, WATCHED)
+    assert Capability.EV_CHARGER_CONTROL not in resolve(1, frozenset(), WATCHED)
+    assert Capability.EV_CHARGER_CONTROL not in resolve(1, answered, UNWATCHED)
 
 
 async def test_watched_firmware_gets_the_four_controls(
@@ -421,6 +421,24 @@ async def _select(hass: HomeAssistant, option: str) -> None:
         },
         blocking=True,
     )
+
+
+async def test_an_unknown_charging_word_writes_the_mode_alone(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Neither on nor off (a dongle's 0) is no session to switch off."""
+    await _setup(hass, sungrow_unit, mode=ev.FAST, charging=0)
+    writes: list[tuple[int, int]] = []
+    original = sungrow_unit.write_register
+
+    async def record(address: int, value: int, *args: object, **kwargs: object) -> None:
+        writes.append((address, value))
+        await original(address, value, *args, **kwargs)
+
+    with patch.object(sungrow_unit, "write_register", record):
+        await _select(hass, "user_defined")
+
+    assert writes == [(ev.MODE, ev.USER_DEFINED)]
 
 
 async def test_a_mode_change_that_ends_the_session_switches_charging_on_again(

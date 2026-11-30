@@ -167,9 +167,7 @@ class SungrowInverter:
         """
         if probed is None:
             probed = probe(self._read_or_none)
-        return resolve(
-            self.device_type_code, self.output_type, probed, self.firmware_strings
-        )
+        return resolve(self.output_type, probed, self.firmware_strings)
 
     def probed_capabilities(self) -> frozenset[Capability]:
         """Return the capabilities whose registers actually answered.

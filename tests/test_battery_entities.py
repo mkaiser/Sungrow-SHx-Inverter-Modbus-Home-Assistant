@@ -472,6 +472,11 @@ async def test_a_pack_that_is_gone_can_be_deleted_and_one_that_answers_cannot(
     assert not await async_remove_config_entry_device(hass, entry, inverter)
 
     assert await hass.config_entries.async_unload(entry.entry_id)
+    # Not loaded: this setup has said nothing about what it finds, so nothing
+    # is deletable -- the hook is called whatever the entry's state.
+    if hasattr(entry, "runtime_data"):
+        del entry.runtime_data
+    assert not await async_remove_config_entry_device(hass, entry, pack)
     with patch(
         "custom_components.sungrow_modbus.async_get_unit",
         side_effect=lambda _h, _e, _p, unit_id: (

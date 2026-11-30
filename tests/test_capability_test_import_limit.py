@@ -11,7 +11,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from modbus_connection import ModbusConnectionError, ServerDeviceFailureError
+from modbus_connection import (
+    ModbusConnectionError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
+)
 from modbus_connection.mock import MockModbusUnit
 
 from sungrow_modbus import SungrowInverter
@@ -179,6 +183,29 @@ async def test_a_lost_link_on_a_probe_word_is_not_a_refusal(
 
     assert run.conditions["import_limit_words"]["5001"].startswith(
         "not answered: ModbusConnectionError"
+    )
+    assert house.holding[LIMIT] == SNAPSHOT_WORD
+
+
+async def test_a_busy_answer_on_a_probe_word_is_not_a_refusal(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """0x06 is an exception response that says nothing about the register."""
+    house = _house(sungrow_unit)
+    run = await _run(house, import_limit=True)
+    obeying = house.write_register
+
+    async def busy_on_0(address: int, value: int) -> None:
+        if address == LIMIT and value == 0:
+            raise ServerDeviceBusyError("busy")
+        await obeying(address, value)
+
+    house.write_register = busy_on_0  # type: ignore[method-assign]
+
+    await run._import_limit_effect()
+
+    assert run.conditions["import_limit_words"]["0"].startswith(
+        "not answered: ServerDeviceBusyError"
     )
     assert house.holding[LIMIT] == SNAPSHOT_WORD
 

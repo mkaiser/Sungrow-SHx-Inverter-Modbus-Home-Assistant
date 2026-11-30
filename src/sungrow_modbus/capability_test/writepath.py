@@ -30,9 +30,6 @@ every word back again, checked.
 
 from __future__ import annotations
 
-from modbus_connection import ModbusError
-
-from .base import refused
 from .effects import EffectSteps
 from .procedure import (
     BACKUP_MODE,
@@ -120,21 +117,10 @@ class WritePathSteps(EffectSteps):
 
     async def _word(self, probe: Probe, word: int) -> str | None:
         """Write one raw word, keeping the exception a refusal came back with."""
-        if self.options.dry_run:
-            return None
-        if probe.field in self.unrestorable:
-            return REFUSED
-        await self._touch(probe.field, word)
-        component = self.inverter.component(probe.component)
-        resolved = component.resolved_fields.get(probe.field)
-        if resolved is None or resolved.count != 1:
-            return REFUSED
-        try:
-            await self.inverter.async_write_word(resolved.address, word)
-        except (ModbusError, TimeoutError, OSError) as err:
-            self.refusals[probe.field] = f"{type(err).__name__}: {err}"
-            return REFUSED if refused(err) else DROPPED
-        return None
+        failure = await self._write_word(probe, word)
+        if failure is not None and self._word_error is not None:
+            self.refusals[probe.field] = self._word_error
+        return failure
 
     def _ready(self, check: str, probes: tuple[Probe, ...]) -> bool:
         """Whether this run may write `probes` for `check`, noting why not."""
@@ -210,6 +196,7 @@ class WritePathSteps(EffectSteps):
         self._step(WINDOW_2_CHECK)
         mismatches: list[str] = []
         failures: list[str] = []
+        unread: list[str] = []
         for probe in WINDOW_2:
             original = self.snapshot.raw[probe.field]
             word = _elsewhere(probe, original)
@@ -219,16 +206,24 @@ class WritePathSteps(EffectSteps):
                 continue
             await self.clock.sleep(self.WRITE_SETTLE)
             raw = await self._raw(probe)
-            if raw != word:
+            if raw is None:
+                # A lost read is not a mismatch: it says nothing either way.
+                unread.append(f"{probe.spec_register} wrote {word}, the read was lost")
+            elif raw != word:
                 mismatches.append(f"{probe.spec_register} wrote {word}, read {raw}")
             await self._word(probe, original)
         if failures:
             self._worst(3)
             verdict = DROPPED if any(DROPPED in f for f in failures) else REFUSED
-            return [row(WINDOW_2_CHECK, verdict, "; ".join(failures + mismatches))]
+            return [
+                row(WINDOW_2_CHECK, verdict, "; ".join(failures + mismatches + unread))
+            ]
+        if unread and not mismatches:
+            self._worst(3)
+            return [row(WINDOW_2_CHECK, INCONCLUSIVE, "; ".join(unread))]
         if mismatches:
             self._worst(3)
-            return [row(WINDOW_2_CHECK, NO_EFFECT, "; ".join(mismatches))]
+            return [row(WINDOW_2_CHECK, NO_EFFECT, "; ".join(mismatches + unread))]
         return [
             row(
                 WINDOW_2_CHECK,
@@ -296,7 +291,21 @@ class WritePathSteps(EffectSteps):
                     unit=probe.unit,
                 )
             ]
-        if raw is not None and raw < word:
+        if raw is None:
+            # A lost read is not a stored value: `NO_EFFECT` would record the
+            # bound as not enforced, established, and never ask again.
+            self._worst(3)
+            return [
+                row(
+                    check,
+                    INCONCLUSIVE,
+                    f"took {value:g} {probe.unit}; the read after it was lost, so "
+                    "whether it was stored is not known",
+                    commanded=value,
+                    unit=probe.unit,
+                )
+            ]
+        if raw < word:
             # A word below the one written is not a clamp by itself. A register
             # that rounds to its own step stores less than it was given and
             # still lands above the maximum, and reporting that as a clamp

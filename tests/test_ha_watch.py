@@ -459,3 +459,28 @@ def test_the_newest_press_goes_back_first(tmp_path: Path) -> None:
         call[2] for call in instance.calls if call[3].get("value") in (10.0, 90.0)
     ]
     assert restored == ["number.battery_max_soc", "number.battery_min_soc"]
+
+
+def test_a_restore_goes_to_the_instance_the_note_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not to the default :8125, and never to an instance the note does not name.
+
+    A note from the simulator's :8123 restored against :8125 would write one
+    house's states into another.
+    """
+    note = tmp_path / "note.json"
+    note.write_text(
+        json.dumps({"url": "http://127.0.0.1:8123", "what": "x", "pressed": []}),
+        encoding="utf-8",
+    )
+    reached: list[str] = []
+    monkeypatch.setattr(
+        watch_module, "dev_instance", lambda url: reached.append(url) or object()
+    )
+    monkeypatch.setattr(watch_module, "restore_note", lambda _i, _n: 0)
+
+    assert watch_module.main(["--restore", str(note)]) == 0
+    assert reached == ["http://127.0.0.1:8123"]
+    with pytest.raises(SystemExit):
+        watch_module.main(["--restore", str(note), "--url", "http://127.0.0.1:8125"])

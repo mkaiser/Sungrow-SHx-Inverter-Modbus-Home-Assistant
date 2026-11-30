@@ -3,9 +3,8 @@
 The record existing users' history hangs on: an `entity_id`, the `unique_id`
 it is claimed through, and the unit and `state_class` long-term statistics
 pin. `scripts/generate/descriptions.py` emits the legacy ids, names, units
-and state classes of the generated descriptions from these rows, the
-simulator seed takes the addresses the YAML never read, and the migration
-testbed rehearses legacy-id adoption against them.
+and state classes of the generated descriptions from these rows, and the
+migration testbed rehearses legacy-id adoption against them.
 
 Edited by hand, and only to add a row: a changed `entity_id`, `unique_id`,
 unit or `state_class` detaches somebody's history -- `AGENTS.md`'s rules.

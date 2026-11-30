@@ -119,8 +119,8 @@ class SbrBatteryCells(Component):
     pack quoted, in the same reading, with no appeal to a second house. Cell
     19 also puts a floor under the twenty-cell claim.
 
-    The same reading counts the modules: 10767-10771 and 10775-10779 read 0
-    and the cell types at 10783-10787 read 0, so this pack is **three**
+    The same reading counts the modules: 10768-10772 and 10776-10780 read 0
+    and the cell types at 10784-10788 read 0, so this pack is **three**
     modules -- 9.6 kWh at 3.2 kWh each, which is what an SBR096 is.
 
     One thing still does not close: 60 cells at the measured 3.34 V is

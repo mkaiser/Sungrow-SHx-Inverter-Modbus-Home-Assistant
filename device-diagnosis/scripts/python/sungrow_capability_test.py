@@ -90,6 +90,11 @@ RESTORED = -1
 #: Cancelled at the last prompt, before anything was written.
 CANCELLED = -2
 
+#: The snapshot this process may leave the house described by: the one a
+#: run writes, or the one `--restore` works from. An interrupt reads it, so
+#: exit 5 is only ever "a snapshot is on disk", never a guess.
+_SNAPSHOTS: list[Path] = []
+
 #: The schema that admits `export_scale`. A merge stamps this number on an
 #: older document and no higher: a higher one would claim what the merge did
 #: not record, such as schema 24's "no step was lost".
@@ -478,6 +483,7 @@ async def _restore_mode(inverter: SungrowInverter, args: argparse.Namespace) -> 
     whatever the dongle's cache says.
     """
     saved = Snapshot.from_dict(json.loads(Path(args.restore).read_text()))
+    _SNAPSHOTS.append(Path(args.restore))
     terminal = _Terminal()
     run = CapabilityTest(
         inverter, options=Options(dry_run=args.dry_run), on_wait=terminal.dot
@@ -488,8 +494,18 @@ async def _restore_mode(inverter: SungrowInverter, args: argparse.Namespace) -> 
             "before anything else; this may take some minutes.",
             file=sys.stderr,
         )
-        await run.async_ensure_running()
+        started = await run.async_ensure_running()
         terminal.end()
+        if not started:
+            # The snapshot is kept: it is the record that the house may be
+            # changed, and a settings restore cannot make the inverter run.
+            print(
+                "\nThe inverter was not seen running again. Start it by hand "
+                "(or check it is booting), then run this again -- it is safe "
+                "to repeat.",
+                file=sys.stderr,
+            )
+            return 5
     results = await run.async_restore(saved)
     for row in results:
         mark = "restored" if row.restored else "COULD NOT RESTORE"
@@ -587,6 +603,7 @@ async def _run(args: argparse.Namespace) -> int:
     directory = _workspace()
     stamp = _stamp()
     snapshot_path = directory / f"{stamp}-snapshot.json"
+    _SNAPSHOTS.append(snapshot_path)
 
     connection, unit = await _connect(args.host, args.port, args.unit, args.timeout)
     inverter = SungrowInverter(unit)
@@ -1034,9 +1051,13 @@ def main(argv: list[str] | None = None) -> int:
         return probe.run(async_main(args, drops))
     except KeyboardInterrupt:
         _say_drops(drops)
+        left = [path for path in _SNAPSHOTS if path.exists()]
+        if not left:
+            print("\nInterrupted before anything was written.", file=sys.stderr)
+            return COULD_NOT_RUN
         print(
-            "\nInterrupted. Everything this run wrote has been put back; if the "
-            "last line below says otherwise, use --restore.",
+            "\nInterrupted. The snapshot is still on disk, so the house may "
+            f"still carry this run's values: run --restore {left[-1]}",
             file=sys.stderr,
         )
         return 5

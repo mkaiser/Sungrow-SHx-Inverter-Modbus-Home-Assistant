@@ -62,7 +62,7 @@ import logging
 import statistics
 from typing import Any, NamedTuple, Protocol
 
-from modbus_connection import ModbusError, ModbusExceptionError
+from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
 from ..capability_test.procedure import Clock, RealClock
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
@@ -446,6 +446,12 @@ class WallboxCapabilityTest:
         await self._touch(address)
         try:
             await self.port.write(address, word)
+        except ServerDeviceBusyError as err:
+            # 0x06, ask me later: an exception response, and no refusal.
+            self.conditions.setdefault("refusals", {})[address] = (
+                f"{type(err).__name__}: {err}"
+            )
+            return DROPPED
         except ModbusExceptionError as err:
             self.conditions.setdefault("refusals", {})[address] = (
                 f"{type(err).__name__}: {err}"

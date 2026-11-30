@@ -22,7 +22,6 @@ import pytest
 
 from sungrow_modbus import ihomemanager
 from sungrow_modbus.dump import IHOMEMANAGER_BANDS, block_count
-from sungrow_modbus.ihomemanager.registers import TEXT_FIELDS
 
 DIAGNOSIS = (
     Path(__file__).resolve().parents[1] / "device-diagnosis" / "scripts" / "python"
@@ -151,7 +150,6 @@ def test_the_documented_strings_are_not_masked() -> None:
 
     assert all(record["register"] not in (8001, 8318) for record in records)
     assert masked["input"]["8317"] is not None
-    assert {"protocol_number", "application_software_version"} == TEXT_FIELDS
 
 
 @pytest.mark.parametrize(

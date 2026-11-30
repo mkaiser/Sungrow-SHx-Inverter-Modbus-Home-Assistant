@@ -20,7 +20,7 @@ A release is a tag:
 ```bash
 make check && make hassfest        # hassfest is not in make check; release.yml runs it
 make version VERSION=0.1.58         # pyproject, manifest, the scripts' PEP 723 pins
-git commit -am "Release 0.1.58"
+git commit -m "Release 0.1.58" -- pyproject.toml custom_components/sungrow_modbus/manifest.json device-diagnosis/scripts/python
 git tag -a v0.1.58                 # the tag message is the published release note
 git push --follow-tags
 ```

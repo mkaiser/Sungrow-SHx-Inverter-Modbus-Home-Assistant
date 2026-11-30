@@ -10,10 +10,10 @@ MANUFACTURER = "Sungrow"
 #: Residential and Small Industrial Hybrid Inverter* V1.1.16 (2026-07-03),
 #: which lists 49 models. All 49 are here and the names agree.
 #:
-#: Seven entries are **not** in that appendix: the SH*K series, which protocol
-#: V1.1.0 removed from the list of valid device types in 2023. They stay,
-#: because the hardware is still in the field even where the current
-#: specification has stopped describing it.
+#: Twelve entries are **not** in that appendix: the seven SH*K, which protocol
+#: V1.1.0 removed from the list of valid device types in 2023, and the five
+#: MG*TL that V1.1.17 added. The SH*K stay because the hardware is still in
+#: the field even where the current specification has stopped describing it.
 #:
 #: **The codes are not allocated in one block per family**, so a family is
 #: never read off a code range. MG and SH*RL interleave inside 0x0D2x -- MG5RL

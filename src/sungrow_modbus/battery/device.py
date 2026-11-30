@@ -81,18 +81,6 @@ class SungrowBattery(MappedDevice):
         """
         super().__init__(unit, {**COMPONENTS, **DIAGNOSIS_COMPONENTS}, unit_id)
 
-    @property
-    def capacity_kwh(self) -> float | None:
-        """Nothing: the pack does not report its own capacity.
-
-        Worth stating rather than leaving to be discovered. The capacity that
-        names the model is register **5639 on the inverter**, not anything
-        here, so `model` takes it as an argument. Measured: this pack's own
-        registers carry voltage, current, temperature, charge and health, and
-        no size at all.
-        """
-        return None
-
     def model(self, capacity_kwh: float | None) -> str | None:
         """Name the pack from the capacity the *inverter* reports for it."""
         found = model_for_capacity(capacity_kwh)

@@ -46,7 +46,7 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts" / "helpers"))
 sys.path.insert(0, str(REPO / "scripts" / "generate"))
 
-from generate_compatibility import _model, _reports  # noqa: E402
+from generate_compatibility import _model, _pack_decoded, _reports  # noqa: E402
 from modbus_connection import ModbusExceptionError  # noqa: E402
 from modbus_connection.model import Component  # noqa: E402
 import review_names  # noqa: E402
@@ -242,24 +242,21 @@ def _capabilities(
 ) -> frozenset[Capability]:
     """Return what the integration would grant this device, from its dump."""
     device = document.get("device") or {}
-    raw = str(device.get("device_type_code") or "")
-    code = int(raw, 16) if raw.startswith("0x") else None
-    # Published as words ("single phase"), and 5002 is what lifts or imposes
-    # the family table's THREE_PHASE, so it has to reach `resolve` as a code.
+    # Published as words ("single phase"), and 5002 decides THREE_PHASE, so
+    # it has to reach `resolve` as a code.
     codes = {text: code for code, text in OUTPUT_TYPES.items()}
     output_type = codes.get(str(device.get("output_type")))
     found = capabilities.resolve(
-        code, output_type, capabilities.probe(_reader(dump)), firmware
+        output_type, capabilities.probe(_reader(dump)), firmware
     )
-    probes = document.get("capability_probes") or {}
-    pack = (probes.get("unit 200 SBR battery module block") or {}).get("state")
     try:
         capacity = _decode(dump, "battery_capacity_high_precision")
     except NotRead:
         capacity = None
     return capabilities.with_sungrow_battery(
         found,
-        pack_found=pack == "present",
+        # A pack on its own unit, 200 or (behind a dongle) 2.
+        pack_found=_pack_decoded(document),
         capacity_kwh=float(capacity) if isinstance(capacity, int | float) else None,
     )
 
@@ -288,14 +285,12 @@ def _parts(
     cable; a Sungrow pack from its own unit answering.
     """
     verdict = str((document.get("connection") or {}).get("verdict") or "")
-    probes = document.get("capability_probes") or {}
-    pack = (probes.get("unit 200 SBR battery module block") or {}).get("state")
     found = set()
     if Capability.METER_DIRECT in granted:
         found.add("meter")
     if dongle or "communication module fitted" in verdict:
         found.add("communication module")
-    if pack == "present":
+    if _pack_decoded(document):
         found.add("Sungrow pack")
     return frozenset(found)
 

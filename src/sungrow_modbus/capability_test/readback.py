@@ -283,7 +283,7 @@ class ReadbackSteps(PreflightSteps):
         second = await self._probe_once(probe, second_value, bounds)
         if second.raw_word is None or first.raw_word is None:
             return first._replace(
-                detail="one point only: the second read did not answer"
+                detail=f"one point only: the second point came back {second.verdict!r}"
             )
         span = first.written - second_value  # type: ignore[operator]
         if span == 0:

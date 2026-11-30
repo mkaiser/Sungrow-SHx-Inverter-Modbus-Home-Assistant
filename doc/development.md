@@ -206,12 +206,12 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `develop.sh` | Boot HA on <http://localhost:8123> against `config/` |
 | `ha_onboard.py` | Walk a fresh instance through onboarding over the API, so nobody types `dev`/`dev` into a wizard. Both boot scripts run it in the background; idempotent, and it refuses a non-loopback URL |
 | `hacs_testbed.sh` | Boot a **second** HA: with `--marketplace` (`make marketplace`) 2026.11 on :8126 against `config-marketplace/`, the install a user gets; without it, on :8124 against `config-hacs/` with HACS installed, the upgrade from HACS only; see [Testing the install a user actually gets](#testing-the-install-a-user-actually-gets) |
-| `ha_http_port.py` | Write a scripted instance's HTTP port where Home Assistant reads it (since 2026.9), the `stable` config in `.storage/http`. `http:` in `configuration.yaml` only becomes a pending config that reverts after five minutes unless somebody promotes it. `hacs_testbed.sh` calls it |
+| `ha_http_port.py` | Write a scripted instance's HTTP port where Home Assistant reads it (since 2026.9), the `stable` config in `.storage/http`. `http:` in `configuration.yaml` only becomes a pending config that reverts after five minutes unless somebody promotes it. `hacs_testbed.sh` and `develop.sh` call it |
 | `simulate.sh` | Regenerate the register seed and serve it on :5020 (`simulator.py`, seed in `simulator_registers.json`) |
 | `simulator.py` | Serve a seed over Modbus TCP, each run of registers as one dense block; `--port`, `--unit-id` and `--seed` pick the device, which is how `make sim-ihm-bg`, `sim-logger-bg` and `sim-sg-bg` serve the other seeds |
 | `hassfest.sh` | Run hassfest the way CI does (`make hassfest`), in the 2026.11 venv `.venv-marketplace/`, with core's hassfest from the `make refs` clone |
 | `fetch_references.sh` | Clone HA core + libs into `.reference/` (gitignored) |
-| `pre-commit.sh` | The git pre-commit hook `make hooks` installs: `make quick` |
+| `pre-commit.sh` | The git pre-commit hook `make hooks` installs: renders `backlog/SUMMARY.md` into the commit, checks the staged backlog and wiki, then `make quick` |
 | `screenshot.py` | Retake a documentation screenshot from a scratch instance, on the screenshot venv's Python; see [Screenshots for the docs](#screenshots-for-the-docs) |
 | `seed_migration_testbed.py` | Make the dev instance look like a house that ran the YAML package for years; refuses while it runs, or a second time without `--reset`; see [Reviewing the migration by hand](#reviewing-the-migration-by-hand) |
 | `ha_watch.py` | The helper a one-off hardware watch imports: presses through a dev instance on loopback only, with a note on disk before the first write and a restore that reads back, newest press first; `--restore <note>` finishes a dead watch's, `--quiet` says whether a diagnosis run is in flight |
@@ -228,7 +228,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `generate_firmware_support.py` | Build `doc/firmware_support.md`: every inverter entity against every platform and firmware the diagnoses cover, each diagnosis's register dump replayed through the integration's decoding and capability probe; then every SBR/SBH pack entity against every BCU firmware, from the diagnoses' decoded pack readings |
 | `generate_simulator_registers.py` | The simulator's seed, from the library's inverter map |
 | **`scripts/release/`** | **Release gates** |
-| `sync_version.py` | Single source of truth for the version: moves it into `manifest.json` and into the PEP 723 header of the diagnosis and the capability test; `--check` in CI, `--set X.Y.Z` to release |
+| `sync_version.py` | Single source of truth for the version: moves it into `manifest.json` and into the PEP 723 header of every script that pins the library (found by its pin); `--check` in CI, `--set X.Y.Z` to release |
 | `fetch_cards.py` | Put the pinned power and energy flow cards into `src/sungrow_modbus/cards/` (not committed) for the wheel; `--check dist/*` says whether a build carries it. `make build` and the release run both. A new upstream version is a new version and digest there (`POWER`, `ENERGY`) |
 | `check_pinned_library.py` | Do the integration's `sungrow_modbus` imports resolve against the library version `manifest.json` pins? `--wheel dist/*.whl` asks it of a local build and gates CI; with no argument it asks it of **PyPI**, which is legitimately red between releases. It reads the **working tree**, so another agent's uncommitted library change fails it too; to judge a release, run it in a clean `git worktree` of the tag |
 | **`scripts/helpers/`** | **One-off tools** |
@@ -315,6 +315,13 @@ Each of these is verified in a container or against hardware.
   100644 and fails. Run `git update-index --chmod=+x <path>` and check
   `git ls-files -s <path>` shows 100755. `git commit -- <path>` re-adds the
   file from disk and drops that bit; commit through the index.
+- **A file moved or deleted but not yet staged fails the gate.** Several tests
+  walk `git ls-files` and open each path, so `backlog task archive` before the
+  commit reads as `FileNotFoundError` in `test_one_rule_one_home.py`. Run the
+  gate against a temporary index holding the change, built as
+  `AGENTS.workflow.md`, *Git*, builds one for a commit (with `git add -A --
+  <paths>`), and `make check` in the same shell; the real index stays as it
+  was.
 - **Only :8123 reliably reaches the host's browser.** `devcontainer.json`
   forwards 8124-8126 too, but an instance on :8125 was refused from the
   Windows browser while :8123 worked. For a walkthrough someone clicks

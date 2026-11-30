@@ -522,6 +522,11 @@ def async_claim_legacy_ids(
             and description.requires not in capabilities
         ):
             continue
+        # The same answer the platforms give: a 3P3L inverter's phase
+        # voltages and powers, a tier set to never, are never created.
+        runtime = getattr(entry, "runtime_data", None)
+        if runtime is not None and not runtime.serves(description):
+            continue
 
         unique_id = f"{serial}_{description.key}"
         if registry.async_get_entity_id(platform, DOMAIN, unique_id) is not None:

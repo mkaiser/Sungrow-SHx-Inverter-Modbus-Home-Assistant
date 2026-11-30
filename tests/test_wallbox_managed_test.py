@@ -332,6 +332,30 @@ async def test_a_lost_link_mid_run_is_still_put_back() -> None:
     assert outcome.code == 3
 
 
+async def test_a_first_write_whose_answer_is_lost_is_still_put_back() -> None:
+    """It landed; only the answer was lost. The restore must not be skipped.
+
+    `written` is filled once a write returns, so a run that lost the answer
+    to its very first write used to skip the restore and report restored.
+    """
+    house = FakeHouse()
+    real = house.write
+    lost = {"done": False}
+
+    async def write(address: int, word: int) -> None:
+        await real(address, word)
+        if not lost["done"]:
+            lost["done"] = True
+            raise ModbusTimeoutError("the answer was lost")
+
+    house.write = write  # type: ignore[method-assign]
+    outcome, _ = await _run(house)
+
+    assert house.block == house.original
+    assert outcome.restored
+    assert outcome.code == 3
+
+
 async def test_a_restore_the_inverter_refuses_is_code_five() -> None:
     house = FakeHouse(restore_refused=True)
     outcome, _ = await _run(house, floor=False)

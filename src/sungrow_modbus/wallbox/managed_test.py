@@ -302,6 +302,11 @@ class ManagedWallboxTest:
         if verdict not in (CONFIRMED,):
             self._worst(3)
 
+    @property
+    def touched(self) -> bool:
+        """Whether this run sent any write, landed or not: what the restore owes."""
+        return bool(self.snapshot.get("touched"))
+
     async def _write(self, address: int, word: int) -> None:
         """Write one word, after the snapshot is on disk. Raises as the port does."""
         touched: list[int] = self.snapshot["touched"]
@@ -367,10 +372,12 @@ class ManagedWallboxTest:
             self.conditions["guard"] = guard.reason
         except (ModbusError, *_LOST) as err:
             _LOGGER.exception("managed wallbox test: lost a device")
-            self._worst(1 if not self.written else 3)
+            self._worst(1 if not self.touched else 3)
             self.conditions["guard"] = f"a device stopped answering: {err}"
         finally:
-            if self.written:
+            # Touched, not `written`: a write whose answer was lost may have
+            # landed, and only `touched` is recorded before it goes out.
+            if self.touched:
                 await self._shielded(self.async_restore())
         return Outcome(self.code, tuple(self.steps), self.restored, self.conditions)
 

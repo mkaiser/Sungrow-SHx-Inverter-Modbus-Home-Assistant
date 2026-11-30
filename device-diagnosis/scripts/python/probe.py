@@ -250,6 +250,7 @@ async def cmd_units(args: argparse.Namespace) -> int:
             )
             unit = connection.for_unit(unit_id)
             kinds = []
+            lost = 0
             for space, address, count, label in IDENTITY_PROBES:
                 # Retried, because a device that accepts one Modbus session at
                 # a time drops this one whenever something else is polling it,
@@ -268,6 +269,8 @@ async def cmd_units(args: argparse.Namespace) -> int:
                 # facts, and only saying "ANSWERED" would hide the difference.
                 if values is None:
                     print(f"      {label:<32} -- {type(error).__name__}")
+                    # A refusal is the unit answering; anything else is not.
+                    lost += not isinstance(error, ModbusExceptionError)
                 elif any(v not in (0, 0xFFFF) for v in values):
                     print(f"      {label:<32} == {values}")
                     kinds.append(f"{label}={values}")
@@ -276,6 +279,9 @@ async def cmd_units(args: argparse.Namespace) -> int:
             if kinds:
                 answered += 1
                 print(f"  --> unit {unit_id} IS A DEVICE: {'; '.join(kinds)}\n")
+            elif lost == len(IDENTITY_PROBES):
+                # Every probe lost on the link: no answer, not "nothing here".
+                print(f"  --> unit {unit_id}: no answer (the link)\n")
             else:
                 print(f"  --> unit {unit_id}: nothing here\n")
     finally:
@@ -284,90 +290,8 @@ async def cmd_units(args: argparse.Namespace) -> int:
     return 0
 
 
-#: The document format's history, by schema number; the number itself is
-#: `sungrow_modbus.diagnosis_document.SCHEMA`. Bumped when the shape changes, so a
-#: reader can tell a document written
-#: before the two files were merged from one written after. 4 added `comment`
-#: and `ip_address_last_octet`, the latter a zero-filled string, not a number.
-#: 5 gathered everything a person typed into one `user_inputs` section at the
-#: top, so that the boundary between what a device said and what somebody
-#: claimed is a structural property of the file rather than something a reader
-#: has to know from suffixes on four scattered keys. 6 added `read_at_local`
-#: and dropped `transport_disagrees_with_measurement`, which was neither a
-#: user input nor a measurement but a comparison of the two. 7 added
-#: `modbus_proxy`, which changes how the whole document should be read. 8
-#: replaced `collected_by`, which named the tool, with `command_line`, which
-#: is the whole invocation and reproduces the reading -- **with the host
-#: replaced by a placeholder**, because the document exists not to carry it.
-#: 9 replaced `ip_address_last_octet` with `ip_address_last_two_octets`, which
-#: is only filled in when its owner said it could be: the third octet is what
-#: separates one contributor's network from another's, so it is asked for
-#: rather than taken, and withheld as `xxx.xxx` otherwise. 10 prefixed the
-#: stand-in serial with `anon-`, because keeping the real serial's leading
-#: letters turned `A123456789` into `A5155200572` -- not a serial, and
-#: indistinguishable from one. 11 renamed `provided_by` to `reporter`: the
-#: field names a person, and "provided by" described the transaction rather
-#: than them. 12 changed what the *filename* says about a device, which is
-#: recorded here because a document is found by its name: the identity word
-#: is now the document's own `serial_anonymized_hashed` rather than
-#: `sha256(real serial)[:6]`, so a name can be checked against the file
-#: -- the two used to be different derivations of one serial that shared
-#: four characters by chance -- and a firmware word follows it, because which
-#: registers a device answers moves between versions and the version was in
-#: the file but not in the name anybody sorts by. 12 also stopped publishing
-#: the *values* of a probe named for a serial. 13 added the `wallbox`
-#: section: the whole register space of a wallbox that answered, masked at its
-#: own serial, because Sungrow publishes no register document for these at all
-#: and a document saying only "a wallbox answered" recorded none of what it
-#: holds. 14 decoded that dump in place -- 32 named readings, each carrying the
-#: register it came from and how many independent sources hold it, so the
-#: section says what the wallbox *is* and what it is *doing* rather than only
-#: which addresses answered. 16 added `block_read_test`: which of the
-#: integration's block reads this device answered, which never did, and which
-#: answered only sometimes. That measurement is the one
-#: `src/sungrow_modbus/hybrid_inverter/layout.py` is ever changed from, and until now it
-#: existed only in the transcript -- the file a contributor is told to keep, because it
-#: carries their real address. So a submitted document carried no block evidence at all.
-#: 15 added `battery_pack`, which closes the same
-#: gap for the SBR: the diagnosis probed unit 200 and unit 2 with a
-#: two-register read, recorded "present", and stopped -- so no document
-#: anywhere carried a single battery reading, and whether a WiNet-S withholds
-#: the per-module cell data stayed open on one path's evidence until somebody
-#: read nine registers by hand. It is `battery_pack` and not `battery`
-#: because that key already holds what the owner *typed* about their
-#: battery, and the first attempt overwrote their testimony with a
-#: measurement. 17 admits a **second producer**: the integration can write
-#: one of these from Home Assistant's diagnostics download, so `command_line`
-#: may name a tool rather than an invocation -- a download cannot be
-#: reproduced by typing anything. The shape is otherwise identical, which is
-#: the point: one generator keeps building `doc/compatibility.md` from both,
-#: and a reading from somebody who only ever clicked a button counts the same
-#: as one from a terminal. 18 asks whether the installation holds a **non-Sungrow
-#: inverter**, in `user_inputs.other_inverter` and its free-text
-#: `other_inverter_detail`. It is a schema bump rather than an addition
-#: because the question changes how an existing field should be read: a
-#: Sungrow computes house load from its own output plus grid import, so a
-#: second inverter on the same meter makes every `load_power` figure low by
-#: exactly that inverter's output while every register answers normally. A
-#: document at 17 or below is silent on it, and silence there cannot be
-#: distinguished from "no". 19 admits an
-#: optional **`capability_test`** block: what happened when each control was
-#: written, read back and watched. Nothing in this directory produces it --
-#: nothing here can write a register -- but the number is shared, so it moves
-#: when the shape of the document does. `connection.latency_ms` was then
-#: **removed without a bump**, on 2026-10-09: nothing ever read it, so its
-#: absence tells a reader nothing, and it was stripped from every committed
-#: document at the same time. 20 admits an optional **`export_scale`** block,
-#: how the firmware writes register 13074; like `capability_test` it is written by
-#: `device-diagnosis/scripts/python/sungrow_capability_test.py`, never from here.
-#: 21 admits `wallbox.serial_anonymized_hashed`, a stand-in for the wallbox's
-#: serial. 22 gives `readings` one meaning whichever producer wrote it, and
-#: widens Home Assistant's `battery_pack` to this diagnosis's. 23 admits
-#: `connection.link_drops`, the connections the device closed while this
-#: diagnosis read it (`LINK_DROPS`). 24 admits `steps_lost`, each diagnosis step
-#: the link lost, with the exception's type. The number is the
-#: library's (`sungrow_modbus.diagnosis_document.SCHEMA`), and the full reason
-#: for each bump is beside it there.
+#: The document format's history is beside its number,
+#: `sungrow_modbus.diagnosis_document.SCHEMA`.
 
 
 class LinkDrops(logging.Handler):

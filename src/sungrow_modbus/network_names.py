@@ -229,29 +229,17 @@ async def async_browse_result(
 ) -> BrowseResult:
     """Browse `_http._tcp` and return the Sungrow records with the total heard.
 
-    `async_browse` is this without the count, for a caller that does not
-    publish one.
-    """
-    adverts, heard = await _async_browse(seconds, zeroconf=zeroconf)
-    return BrowseResult(adverts=tuple(adverts), heard=heard)
-
-
-async def async_browse(
-    seconds: float = BROWSE_SECONDS, *, zeroconf: Any = None
-) -> list[Advert]:
-    """Browse `_http._tcp` and return every Sungrow record that answered.
-
     Pass ``zeroconf`` (a `zeroconf.Zeroconf`, such as Home Assistant's shared
     instance) to browse through it; without one, a private instance is
     opened and closed, which binds port 5353. Raises ``RuntimeError`` when the
     optional `zeroconf` package is missing.
 
-    An empty list means nothing Sungrow answered **here**: a container, a
+    No Sungrow record means nothing Sungrow answered **here**: a container, a
     VLAN or a firewall keeps multicast out as surely as an absent dongle,
-    which is what `async_browse_result` measures and this drops.
+    which the count of everything heard tells apart.
     """
-    adverts, _ = await _async_browse(seconds, zeroconf=zeroconf)
-    return adverts
+    adverts, heard = await _async_browse(seconds, zeroconf=zeroconf)
+    return BrowseResult(adverts=tuple(adverts), heard=heard)
 
 
 def _require_zeroconf() -> None:

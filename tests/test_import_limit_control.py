@@ -68,15 +68,11 @@ def test_the_watched_firmwares_are_confirmed() -> None:
 
 def test_control_is_granted_only_where_32998_answers() -> None:
     answered = frozenset({Capability.SITE_IMPORT_LIMIT})
-    assert Capability.SITE_IMPORT_LIMIT_CONTROL in resolve(
-        0x0E03, 1, answered, CONFIRMED[0]
-    )
+    assert Capability.SITE_IMPORT_LIMIT_CONTROL in resolve(1, answered, CONFIRMED[0])
     assert Capability.SITE_IMPORT_LIMIT_CONTROL not in resolve(
-        0x0E03, 1, frozenset(), CONFIRMED[0]
+        1, frozenset(), CONFIRMED[0]
     )
-    assert Capability.SITE_IMPORT_LIMIT_CONTROL not in resolve(
-        0x0E03, 1, answered, UNCONFIRMED
-    )
+    assert Capability.SITE_IMPORT_LIMIT_CONTROL not in resolve(1, answered, UNCONFIRMED)
 
 
 def test_a_zero_is_not_an_import_limit() -> None:

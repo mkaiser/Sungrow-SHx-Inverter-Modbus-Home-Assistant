@@ -173,22 +173,27 @@ async def sample(port: Port) -> dict[str, Any]:
 
     Input 8145 to 8160 in one read: the rated power (U32, 0.1 kW), then the
     inverters', the grid's and the load's power (S32, 0.01 kW), each low word
-    first. Raises on a lost link, as a sample must.
+    first. Raises on a lost link, as a sample must. A value the document
+    marks unavailable (0xFFFFFFFF unsigned, 0x7FFFFFFF signed) is None, as
+    the register map decodes it, never a figure.
     """
     words = await port.read("input", reg(8145), 16)
 
-    def u32(at: int) -> int:
-        return words[at] | (words[at + 1] << 16)
+    def u32(at: int, scale: int) -> int | None:
+        value = words[at] | (words[at + 1] << 16)
+        return None if value == 0xFFFFFFFF else value * scale
 
-    def s32(at: int) -> int:
-        value = u32(at)
-        return value - (1 << 32) if value & 0x80000000 else value
+    def s32(at: int, scale: int) -> int | None:
+        value = words[at] | (words[at + 1] << 16)
+        if value == 0x7FFFFFFF:
+            return None
+        return (value - (1 << 32) if value & 0x80000000 else value) * scale
 
     return {
-        "rated_w": u32(0) * 100,
-        "inverter_w": s32(10) * 10,
-        "grid_w": s32(12) * 10,
-        "load_w": s32(14) * 10,
+        "rated_w": u32(0, 100),
+        "inverter_w": s32(10, 10),
+        "grid_w": s32(12, 10),
+        "load_w": s32(14, 10),
     }
 
 

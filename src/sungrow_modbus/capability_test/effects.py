@@ -7,7 +7,7 @@ from datetime import datetime
 import logging
 import math
 
-from modbus_connection import ModbusError, ModbusExceptionError
+from modbus_connection import ModbusError
 
 from ..addresses import reg
 from ..hybrid_inverter.capabilities import Capability
@@ -529,7 +529,7 @@ class EffectSteps(ReadbackSteps):
             )
             if not clamped:
                 self._note(
-                    f"forced charge was not commanded: register "
+                    f"the forced command was not sent: register "
                     f"{probe.spec_register} holds {raw} where {expected} was "
                     f"expected ({verdict})"
                 )
@@ -897,14 +897,26 @@ class EffectSteps(ReadbackSteps):
         detail: list[str] = []
         failure = await self._write(FORCED_STARTUP, FORCED_STARTUP_ON)
         if failure is not None:
+            # As `_bracket` judges a failed write: a refusal over a confirmed
+            # cable is the device's answer, anything else settles nothing.
+            settled = failure == REFUSED and self.direct is True
             return [
                 self._state_result(
-                    before, None, None, None, NO_EFFECT, f"0xAA was {failure}"
+                    before,
+                    None,
+                    None,
+                    None,
+                    REFUSED if settled else INCONCLUSIVE,
+                    f"0xAA was {failure}",
                 )
             ]
-        starting, _word, _ = await self._await_state(
-            FORCED_STARTUP_WAKE, lambda word: is_starting(word) or is_running(word)
-        )
+        seen: list[int] = []
+
+        def woke(word: int) -> bool:
+            seen.append(word)
+            return is_starting(word) or is_running(word)
+
+        starting, _word, _ = await self._await_state(FORCED_STARTUP_WAKE, woke)
         # One deadline for the whole wake: an inverter that never left standby
         # has already had it, and is not given a second one to reach Running.
         running, during = None, None
@@ -916,12 +928,20 @@ class EffectSteps(ReadbackSteps):
             detail.append(f"left standby after {starting:.0f} s")
         if running is None:
             await self._write(FORCED_STARTUP, FORCED_STARTUP_OFF)
-            verdict = NO_EFFECT if starting is None else INCONCLUSIVE
-            detail.append(
-                f"not running {FORCED_STARTUP_WAKE:.0f} s after 0xAA"
-                if starting is not None
-                else f"still in standby {FORCED_STARTUP_WAKE:.0f} s after 0xAA"
-            )
+            # Still in standby is an answer only if a state was read: a wake
+            # watched through lost reads saw nothing either way.
+            verdict = NO_EFFECT if starting is None and seen else INCONCLUSIVE
+            if starting is not None:
+                detail.append(f"not running {FORCED_STARTUP_WAKE:.0f} s after 0xAA")
+            elif seen:
+                detail.append(
+                    f"still in standby {FORCED_STARTUP_WAKE:.0f} s after 0xAA"
+                )
+            else:
+                detail.append(
+                    f"no running state read in the {FORCED_STARTUP_WAKE:.0f} s "
+                    "after 0xAA"
+                )
             return [
                 self._state_result(
                     before, during, None, starting, verdict, "; ".join(detail)
@@ -1335,22 +1355,15 @@ class EffectSteps(ReadbackSteps):
         """
         if self.options.dry_run or self._expired("effect"):
             return
-        address = (
-            self.inverter.component(IMPORT_LIMIT.component)
-            .resolved_fields[IMPORT_LIMIT.field]
-            .address
-        )
         answers: dict[str, str] = {}
         for word in IMPORT_LIMIT_PROBE_WORDS:
-            await self._touch(IMPORT_LIMIT.field, word)
-            try:
-                await self.inverter.async_write_word(address, word)
-            except ModbusExceptionError as err:
-                answers[str(word)] = f"refused: {type(err).__name__}: {err}"
-            except (ModbusError, TimeoutError, OSError) as err:
-                answers[str(word)] = f"not answered: {type(err).__name__}: {err}"
-            else:
+            failure = await self._write_word(IMPORT_LIMIT, word)
+            if failure is None:
                 answers[str(word)] = "taken"
+            else:
+                # A busy answer (0x06) is no refusal: `base.refused`.
+                said = "refused" if failure == REFUSED else "not answered"
+                answers[str(word)] = f"{said}: {self._word_error}"
             await self._write_word(IMPORT_LIMIT, original)
         self.conditions["import_limit_words"] = answers
 

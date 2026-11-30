@@ -125,5 +125,9 @@ class EvChargerModeSelect(SungrowSelect):
         charging = getattr(block, "ev_charger_charging", None)
         mode = description.values[option]
         writes = ev_charger.mode_writes(mode, charge=bool(charging))
+        if charging is None:
+            # A word that is neither on nor off says nothing about a session:
+            # the mode alone, rather than an off nobody asked for.
+            writes = writes[:1]
         fields = {ev_charger.MODE: description.field, ev_charger.CHARGING: CHARGING}
         await self._async_write(*((fields[address], word) for address, word in writes))

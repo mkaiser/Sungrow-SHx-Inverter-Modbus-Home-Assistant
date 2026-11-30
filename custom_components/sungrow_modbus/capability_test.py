@@ -88,11 +88,20 @@ async def async_leftover(
     of its restore -- Home Assistant was restarted, the entry was reloaded, the
     link went away -- and the registers it names may still hold this run's
     values rather than the owner's.
+
+    A snapshot whose run moved nothing (`Snapshot.narrowed` empty, the
+    inverter not possibly stopped) is no leftover: the run died after saving
+    it and before any write but a register's own word. It is dropped here,
+    or it would hold every later run off with nothing for a repair to do.
     """
     data = await _store(hass, entry).async_load()
     if not data:
         return None
-    return Snapshot.from_dict(data)
+    snapshot = Snapshot.from_dict(data)
+    if not snapshot.narrowed().values and snapshot.stopped_at is None:
+        await async_forget(hass, entry)
+        return None
+    return snapshot
 
 
 async def async_forget(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
@@ -357,7 +366,7 @@ class CapabilityTestRunner:
             async_raise(self.hass, self.entry, leftover)
             raise UnfinishedRestoreError(
                 "an earlier capability test did not put back "
-                + ", ".join(leftover.values)
+                + ", ".join(leftover.narrowed().values)
                 + "; see Settings -> Repairs before running another"
             )
 
@@ -451,7 +460,12 @@ class CapabilityTestRunner:
         coordinator = next(iter(runtime.coordinators.values()))
         test = CapabilityTest(coordinator.device)
         snapshot = snapshot.narrowed()
-        async with async_test_owns_writes([self.entry], self.entry.title):
+        # Polling paused, as the wallbox's and the documented repairs do: a
+        # dongle grants few sessions, and the restore must not share them.
+        async with (
+            async_test_owns_writes([self.entry], self.entry.title),
+            runtime.async_paused(),
+        ):
             if snapshot.stopped_at is not None and await test.async_ensure_running():
                 snapshot.stopped_at = None
             results = await test.async_restore(snapshot)

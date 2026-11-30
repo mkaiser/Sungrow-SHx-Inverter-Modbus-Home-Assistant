@@ -3,12 +3,14 @@
 Register 13074, the export power limit, reads in watts everywhere it has been
 measured. Its **write** side differs between firmwares:
 
-* three houses (`.95.12` to `.95.14`) multiply the word they are handed by ten
-  before storing it -- write 60, hold 600;
-* fwitten's pair (`.95.03`) stores the word as handed -- write 60, hold 60.
+* every SH-RT B001 firmware measured (P020, P022, P023) multiplies the word
+  it is handed by ten before storing it -- write 60, hold 600;
+* `01011.95.03`, and the SH-RS and SH-T firmware measured, store the word as
+  handed -- write 60, hold 60.
 
-`registers.AsymmetricNumberField` divides every write by ten, which is right at
-the first three and sets a tenth of what was asked at the fourth. Nothing any
+The wiki's `register-13074` page has the houses behind each.
+`registers.AsymmetricNumberField` divides every write by ten, which is right on
+the first and sets a tenth of what was asked on the second. Nothing any
 register reports tells the two apart. This asks the inverter instead.
 
 **The probe changes nothing, on either firmware, by construction.** Two facts

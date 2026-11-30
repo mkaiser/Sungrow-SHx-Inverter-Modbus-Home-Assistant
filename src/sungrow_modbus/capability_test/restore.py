@@ -523,7 +523,17 @@ class RestoreSteps(CapabilityTestBase):
             )
 
         generating, more_refused = await self._await_generation()
-        await self._refresh("fast_holding")
+        # Every component the snapshot covers: one left unread would compare
+        # its pre-stop cache with the snapshot and call that surviving.
+        await self._refresh(
+            *sorted(
+                {
+                    probe.component
+                    for name in before
+                    if (probe := self._probe_for(name)) is not None
+                }
+            )
+        )
         # Compared explicitly against None rather than for truth. Half of these
         # registers legitimately hold zero, and `value or default` treats a
         # restored 0 % as a missing reading -- which reported a perfectly

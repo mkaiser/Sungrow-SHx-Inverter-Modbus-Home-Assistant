@@ -74,6 +74,11 @@ dongle says so above its readback table.
   before and after readings disagree, the run reports `INCONCLUSIVE`, never a
   failure. It uses medians, not means: a cloud edge is a step, and an MPPT
   search is a spike.
+- **A check that saw nothing reports nothing.** A write whose answer was lost,
+  a busy answer (0x06), or a wait whose every read was lost is `INCONCLUSIVE`
+  (or the link dropped), never `NO_EFFECT`, which the ledger keeps as settled:
+  the forced startup check, the documented-device engine's start/stop and the
+  write paths alike ([a failed read is not a refusal](failed-read-is-not-refusal.md)).
 - **A stop is judged by its bracket, ahead of drift.** A check whose outcome
   is that something ceases (the PV cut, the charge ceiling) is `CONFIRMED`
   when the window during is under 200 W and both neighbours are at least
@@ -242,7 +247,9 @@ Two kinds of check settle what a scale readback and a watched effect cannot
   discharge enable written with their own word; the second forced-charging
   window read back with the schedule off, over a cable; each EMS mode option
   once, put back at once; and each number offered a step above its maximum,
-  so a refusal records the bound the firmware enforces.
+  so a refusal records the bound the firmware enforces. A readback lost
+  after the write is inconclusive, never "not enforced" or a mismatch
+  ([a failed read is not a refusal](failed-read-is-not-refusal.md)).
 - **Readings checked against each other**, between runs while auto repeat is
   on: power against voltage times current, daily counters against the power
   that fills them, lifetime against daily counters, a meter's phases against

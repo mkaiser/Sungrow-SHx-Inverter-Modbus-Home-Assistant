@@ -109,10 +109,16 @@ CHECK_REVISIONS: dict[str, int] = {
     "forced-charging window": 2,
     "discharge windows away from now": 2,
     "site import limit": 1,
-    "forced startup under low SoC": 1,
+    # 2 since 2026-12-01: a 0xAA write that was lost, or a wake watched
+    # through lost reads, read `NO_EFFECT` -- established, so never asked
+    # again. Now `INCONCLUSIVE`.
+    "forced startup under low SoC": 2,
     "charging start threshold": 1,
     "discharging start threshold": 2,
     **dict.fromkeys(WRITE_PATH_CHECKS, 1),
+    # 2 since 2026-12-01: a readback lost after the write read as a mismatch
+    # (`NO_EFFECT`, established). Now `INCONCLUSIVE`.
+    "forced-charging window 2 encoding": 2,
     # 2 since 2026-11-17: the upper-bound check used to call any readback
     # word below the one written a clamp, without asking whether the stored
     # value was inside the bound. A register that rounds to its own step
@@ -120,9 +126,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # bound the device does **not** enforce was recorded as enforced -- and
     # `CLAMPED` counts as established, so it would never be asked again.
     # Measured at a real house: 7374 W written, 7370 stored, bound 7274.
-    # Only these are raised: the other write-path checks are unchanged, and
-    # their kept evidence stands.
-    **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 2),
+    # 3 since 2026-12-01: a readback lost after the write read as a bound not
+    # enforced (`NO_EFFECT`, established). Now `INCONCLUSIVE`.
+    **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 3),
 }
 
 #: Every field the readback walk writes and checks by raw word.

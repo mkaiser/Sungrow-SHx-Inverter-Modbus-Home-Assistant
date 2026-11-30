@@ -4,7 +4,7 @@
 # was released:
 #
 #   scripts/release/sync_version.py --set 0.2.0
-#   git commit -am "Release 0.2.0" && git tag v0.2.0 && git push --follow-tags
+#   git commit (the version files) && git tag -a v0.2.0 && git push --follow-tags
 #
 # The version in pyproject.toml and manifest.json must match the tag. That is
 # checked here rather than trusted, because a manifest whose version does not
@@ -44,8 +44,11 @@ jobs:
 
       - name: Resolve version from the tag
         id: version
+        # Through the environment, never pasted into the script: an input is
+        # text somebody typed, and `run:` would execute it.
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
@@ -74,7 +77,9 @@ jobs:
           fi
 
       - name: The tag, pyproject.toml and manifest.json must agree
-        run: python scripts/release/sync_version.py --check --expect "${{ steps.version.outputs.version }}"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python scripts/release/sync_version.py --check --expect "$VERSION"
 
       - name: Install
         run: |
@@ -113,8 +118,9 @@ jobs:
       # instead.
       - name: Release notes from the tag message
         id: notes
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          TAG="${{ steps.version.outputs.tag }}"
           git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
           NOTES="$(git tag -l --format='%(contents)' "$TAG")"
           if [ -z "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ]; then

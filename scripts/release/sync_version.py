@@ -40,29 +40,22 @@ MANIFEST = REPO / "custom_components" / "sungrow_modbus" / "manifest.json"
 #: has to move with the version too.
 REQUIREMENT_NAME = "sungrow-modbus"
 
-#: Scripts that declare their dependencies inline (PEP 723), so `uv run
-#: --script` and the diagnosis's launchers can fetch the library for somebody who
-#: has no checkout. Each pins the library exactly, as the manifest does.
-SCRIPTS = (
-    REPO / "device-diagnosis" / "scripts" / "python" / "sungrow_diagnosis.py",
-    REPO / "device-diagnosis" / "scripts" / "python" / "sungrow_capability_test.py",
-    REPO
-    / "device-diagnosis"
-    / "scripts"
-    / "python"
-    / "sungrow_wallbox_capability_test.py",
-    REPO
-    / "device-diagnosis"
-    / "scripts"
-    / "python"
-    / "sungrow_managed_wallbox_test.py",
-)
 
 #: The pin inside a script's `# /// script` block, where the dependency list
 #: is written one quoted entry per comment line. Anchored to a line that is
 #: nothing but that entry, so a mention of the requirement in prose is never
 #: rewritten.
 SCRIPT_PIN = re.compile(rf'(?m)^(#\s+"{REQUIREMENT_NAME}==)([^"]*)(",?)$')
+
+#: Scripts that declare their dependencies inline (PEP 723), so `uv run
+#: --script` and the diagnosis's launchers can fetch the library for somebody who
+#: has no checkout. Each pins the library exactly, as the manifest does. Found
+#: by the pin itself, so a new launcher script cannot be left on an old one.
+SCRIPTS = tuple(
+    path
+    for path in sorted((REPO / "device-diagnosis" / "scripts" / "python").glob("*.py"))
+    if SCRIPT_PIN.search(path.read_text(encoding="utf-8"))
+)
 
 #: A release, or a pre-release in the **one** spelling that is safe here.
 #:

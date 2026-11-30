@@ -30,7 +30,7 @@ from typing import Any
 from modbus_connection.model.fields import StringField
 
 from sungrow_modbus.addresses import reg
-from sungrow_modbus.hybrid_inverter.registers import COMPONENTS
+from sungrow_modbus.hybrid_inverter.registers import COMPONENTS, HISTORY_FIRST_YEAR
 
 REPO = Path(__file__).resolve().parents[2]
 TARGET = REPO / "scripts" / "dev" / "simulator_registers.json"
@@ -187,8 +187,9 @@ def _apply_fixtures(spaces: dict[str, dict[int, list[int]]]) -> None:
         for offset, word in enumerate(months):
             spaces["input"][monthly + offset] = [word]
         for index, total in enumerate(years):
-            # 2024 is the tenth slot after 2015; low word first.
-            address = HISTORY_YEARS_AT[monthly] + 2 * (9 + index)
+            # From 2024 on, low word first.
+            slot = 2024 - HISTORY_FIRST_YEAR + index
+            address = HISTORY_YEARS_AT[monthly] + 2 * slot
             spaces["input"][address] = [total & 0xFFFF, total >> 16]
 
     for address, words in HOLDING_ONLY.items():

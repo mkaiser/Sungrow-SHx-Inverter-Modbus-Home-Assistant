@@ -1543,7 +1543,10 @@ async def test_a_field_is_recorded_as_touched_before_its_write_goes_out(
     await inverter.async_update()
     run = CapabilityTest(inverter, clock=FakeClock(), on_snapshot=on_snapshot)
     await run._preflight()
-    assert flushed[-1] == []
+    # Preflight writes only own words back, to the controls it found out of
+    # bounds: touched, like any write, and never moved.
+    assert run.snapshot.moved == []
+    run.snapshot.touched = []
 
     await run._write(_probe(), 400.0)
 
@@ -1911,6 +1914,37 @@ async def test_a_setting_the_restart_did_not_keep_is_reported(
 
     assert outcome.restart is not None
     assert outcome.restart.running_after is not None
+    assert outcome.restart.settings_survived is False
+
+
+async def test_a_schedule_setting_the_restart_did_not_keep_is_reported(
+    restartable: MockModbusUnit,
+) -> None:
+    """Every snapshotted component is read after the restart, not only one.
+
+    The forced-charging schedule is its own component; compared from its
+    pre-stop cache it would always read as having survived.
+    """
+    days = 33208  # holding 33209, forced_charging_days_raw
+    # The schedule answers, off, every window unused.
+    restartable.holding.update({**dict.fromkeys(range(33207, 33219), 0), 33207: 0x55})
+
+    def forget(event: Any) -> None:
+        if event.address == 12999 and event.values[0] != 0xCE:
+            restartable.holding[days] = 1 - restartable.holding.get(days, 0)
+
+    restartable.on_write(forget)
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter,
+        options=Options(restart=True, restart_only=True, charge_window=True),
+        clock=FakeClock(),
+    )
+    outcome = await run.async_run()
+
+    assert "forced_charging_days_raw" in run.snapshot.values
+    assert outcome.restart is not None
     assert outcome.restart.settings_survived is False
 
 

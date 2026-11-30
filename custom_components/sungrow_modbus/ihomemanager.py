@@ -21,7 +21,7 @@ from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING
 
-from modbus_connection import ModbusConnectionError, ModbusError, ModbusExceptionError
+from modbus_connection import ModbusConnectionError, ModbusError
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant
@@ -35,7 +35,7 @@ from sungrow_modbus.ihomemanager import SungrowIHomeManager
 from sungrow_modbus.model import UpdateReport
 
 from .const import DOMAIN
-from .coordinator import PausableCoordinator, TransitionLog
+from .coordinator import PausableCoordinator, TransitionLog, nothing_answered
 from .entity import EnglishEntityId, SungrowSensorDescription, as_reading
 
 if TYPE_CHECKING:
@@ -92,11 +92,7 @@ class SungrowIHomeManagerCoordinator(
                 translation_placeholders={"error": str(err)},
             ) from err
         self._log_transitions(report)
-        # A refused block is the device answering: its entities do not
-        # exist, and the entry stays up. Only a tier that heard nothing fails.
-        if not report.updated and not all(
-            isinstance(err, ModbusExceptionError) for err in report.failed.values()
-        ):
+        if nothing_answered(report):
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="no_block_answered",

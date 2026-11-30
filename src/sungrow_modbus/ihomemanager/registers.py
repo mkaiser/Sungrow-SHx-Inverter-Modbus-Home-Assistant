@@ -365,12 +365,6 @@ COMPONENTS: dict[str, type[Component]] = {
     "settings": IHomeManagerSettings,
 }
 
-#: The two fields the document defines as text. Text anywhere else is
-#: masked before publishing (`document.masked_text`).
-TEXT_FIELDS: frozenset[str] = frozenset(
-    {"protocol_number", "application_software_version"}
-)
-
 _V101 = "spec V1.0.1"
 _V102 = "spec V1.0.2"
 

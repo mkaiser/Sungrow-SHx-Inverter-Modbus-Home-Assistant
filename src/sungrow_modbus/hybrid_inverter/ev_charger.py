@@ -75,7 +75,8 @@ PV_SURPLUS = 161
 QUANTITY_AND_TIME = 162
 USER_DEFINED = 163
 
-#: What the charging mode's codes mean. 162 is from the ioBroker thread only.
+#: What the charging mode's codes mean. 162 is the app's scheduled charging,
+#: watched at gerd's (wiki: device-wallbox).
 MODES: dict[int, str] = {
     FAST: "fast",
     PV_SURPLUS: "pv_surplus",

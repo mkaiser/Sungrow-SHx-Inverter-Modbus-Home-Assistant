@@ -1548,13 +1548,11 @@ def window_away(now: datetime) -> tuple[int, int, int, int]:
 
 
 def restore_order(fields: Iterable[str]) -> tuple[str, ...]:
-    """Return the fields to restore, in the order it is safe to restore them.
+    """Return the fields to restore, `RESTORE_FIRST` first, `RESTORE_LAST` last.
 
-    The state-of-charge pair is the part that has to be computed rather than
-    fixed. The inverter enforces `min < max`, so whichever direction the pair
-    is moving decides which half must move first -- restore them in the wrong
-    order and the device refuses one of the two writes, leaving the house with
-    exactly one of the run's values still in place.
+    The state-of-charge pair is not ordered here: which half moves first
+    depends on the values, so the restore puts it after these in the order
+    `soc_pair_order` computes.
     """
     remaining = list(fields)
     first = [name for name in RESTORE_FIRST if name in remaining]
@@ -1603,7 +1601,7 @@ SOC_CHARGE_CEILING = 90.0
 #: whatever `battery_min_soc` says.
 #:
 #: A pack keeps a floor of its own under the owner's. A Pylontech Force H1
-#: behind an SH10RT with 13058 at 0 % sat at 0 W under a 2 kW load at 8.0 %,
+#: behind an SH10RT with 13059 at 0 % sat at 0 W under a 2 kW load at 8.0 %,
 #: 8.8 % and 10.0 %, and a forced discharge there read "nothing measurable
 #: happened": the pack's floor, not the command, which held 1250 W at 59 %.
 #: The ledger waits for more than this before starting a run for the check

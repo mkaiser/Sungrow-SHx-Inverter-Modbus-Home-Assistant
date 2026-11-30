@@ -481,7 +481,7 @@ class DiagnosisRunner:
 
         A run ending is the moment auto repeat's line goes stale: it said
         "running for ..." or "a run is in progress", and would keep saying it
-        until the next tick. So it looks again at once (T-077). That cannot
+        until the next tick. So it looks again at once. That cannot
         start the next run early: every way a run ends sets `finished`, and
         both of its paths keep the quiet after a run before starting one.
 

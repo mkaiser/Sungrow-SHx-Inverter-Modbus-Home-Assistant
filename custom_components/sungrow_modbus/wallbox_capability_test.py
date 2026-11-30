@@ -611,9 +611,13 @@ class WallboxTestRunner:
                 outcome = await self._test.async_run()
             except asyncio.CancelledError:
                 # The owner stopped it: the library finished its restore first.
+                # What it could not put back is a repair now, not at the next
+                # restart: the car may not charge tonight.
                 if _all_put_back(self._test):
                     await store.async_remove()
                     async_clear_wallbox(self.hass, self.entry)
+                else:
+                    await self._async_raise()
                 raise
         if outcome.not_restored:
             _LOGGER.error(
@@ -684,10 +688,13 @@ class WallboxTestRunner:
             try:
                 outcome = await test.async_run()
             except asyncio.CancelledError:
-                # As for the wallbox's own test: nothing written, or all back.
-                if not test.written or test.put_back:
+                # As for the wallbox's own test: nothing written, or all back;
+                # otherwise the repair now.
+                if not test.touched or test.put_back:
                     await store.async_remove()
                     async_clear_wallbox(self.hass, self.entry)
+                else:
+                    await self._async_raise()
                 raise
         if outcome.restored:
             await store.async_remove()

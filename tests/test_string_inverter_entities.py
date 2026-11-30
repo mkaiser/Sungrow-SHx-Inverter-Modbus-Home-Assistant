@@ -11,6 +11,11 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusTimeoutError,
+    ServerDeviceBusyError,
+)
 from modbus_connection.mock import MockModbusConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -231,3 +236,25 @@ async def test_the_config_flow_records_an_sg_and_skips_the_battery(
     assert result["title"] == "SG5.0RS"
     assert result["data"][CONF_KIND] == KIND_STRING_INVERTER
     assert result["data"][CONF_MODE] == MODE_DEVICES
+
+
+@pytest.mark.parametrize(
+    ("errors", "nothing"),
+    [
+        ((IllegalDataAddressError("undocumented block"),), False),
+        ((ServerDeviceBusyError("busy"),), True),
+        ((IllegalDataAddressError("x"), ServerDeviceBusyError("busy")), True),
+        ((ModbusTimeoutError("no answer"),), True),
+    ],
+)
+def test_a_tier_that_heard_only_busy_answers_heard_nothing(
+    errors: tuple[Exception, ...], nothing: bool
+) -> None:
+    """A refusal is an answer; 0x06, ask me later, is not one about the block."""
+    from modbus_connection.model.device import UpdateReport
+
+    from custom_components.sungrow_modbus.coordinator import nothing_answered
+
+    # The SG's and the iHomeManager's coordinators both ask this.
+    report = UpdateReport(failed={f"block{i}": e for i, e in enumerate(errors)})
+    assert nothing_answered(report) is nothing

@@ -476,7 +476,11 @@ def restore_note(instance: Instance, note: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Read whether a run is in flight, or finish a note's restore."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--url", default="http://127.0.0.1:8125")
+    parser.add_argument(
+        "--url",
+        default=None,
+        help="the instance (default :8125; --restore takes the note's own)",
+    )
     parser.add_argument(
         "--quiet",
         metavar="SUMMARY_ENTITY",
@@ -488,7 +492,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.quiet and not args.restore:
         parser.error("one of --quiet or --restore is needed")
-    instance = dev_instance(args.url)
+    url = args.url or "http://127.0.0.1:8125"
+    if args.restore:
+        # The instance the watch pressed on, which the note records: a
+        # restore aimed anywhere else writes one house's states into another.
+        noted = json.loads(args.restore.read_text(encoding="utf-8")).get("url")
+        if noted and args.url and args.url != noted:
+            parser.error(f"{args.restore} was pressed on {noted}, not {args.url}")
+        url = noted or url
+    instance = dev_instance(url)
     if args.quiet:
         since = Watch(instance, Path("unused"), "read").run_in_flight(args.quiet)
         print("quiet" if since is None else f"a run has been in flight since {since}")

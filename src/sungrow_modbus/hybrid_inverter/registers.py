@@ -103,8 +103,9 @@ class AsymmetricNumberField(NumberField[int]):
     divided. The capability test's `spec_units_per_count` stays 1 for the same
     reason, and its leg B is what checks this on hardware.
 
-    **Not every firmware multiplies**: fwitten's SH10RT-V112 pair stores the
-    word as handed. This field carries the common case; `export_scale` asks a
+    **Not every firmware multiplies**: 01011.95.03, the SH-RS and the SH-T
+    firmware measured store the word as handed (wiki: register-13074). This
+    field carries the SH-RT B001 case; `export_scale` asks a
     device which one it is, and the integration and the capability test write the
     raw word at the factor it answers.
     """
@@ -660,7 +661,7 @@ class InverterForcedCharging(Component):
 
 
 class InverterDischargeWeekday(Component):
-    """8 holding fields, polled every 60s, read only.
+    """8 holding fields, polled every 60s.
 
     The weekday discharge schedule, registers 33151-33158: two windows of a
     start and an end time, each time an hour and a minute. **Not in Sungrow's
@@ -670,8 +671,9 @@ class InverterDischargeWeekday(Component):
     block, so the twenty unknown registers between them are never read.
 
     **Writable, and only where a write was watched**: moving every window
-    away from now stopped a discharge and the restore brought it back, at two
-    houses on two firmwares (`Capability.DISCHARGE_SCHEDULE_CONTROL`). The
+    away from now stopped a discharge and the restore brought it back, at
+    three houses on P020, P022 and P023
+    (`Capability.DISCHARGE_SCHEDULE_CONTROL`). The
     entities are gated on that capability, not on these fields answering.
 
     **Hour 24 is why the end of a window is not a `time` entity alone.** A
@@ -717,7 +719,7 @@ class InverterDischargeWeekday(Component):
 
 
 class InverterDischargeWeekend(Component):
-    """9 holding fields, polled every 60s, read only.
+    """9 holding fields, polled every 60s.
 
     The weekend discharge schedule, registers 33179-33187: an enable flag
     (`0xAA` on, `0x55` off) and two windows laid out as on weekdays. Not in

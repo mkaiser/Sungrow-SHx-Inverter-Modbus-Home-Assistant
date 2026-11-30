@@ -33,6 +33,8 @@ from enum import Enum
 import math
 from typing import Any
 
+from .diagnosis_document import publishable
+
 #: The recording's own schema, inside the diagnosis document's.
 SCHEMA = 1
 
@@ -76,7 +78,7 @@ def masked_readings(
     known = {serial for serial in serials if serial}
     out: dict[str, Scalar] = {}
     for name, value in values.items():
-        if "serial" in name:
+        if not publishable(name):
             continue
         kept = scalar(value)
         if isinstance(kept, str) and any(serial in kept for serial in known):

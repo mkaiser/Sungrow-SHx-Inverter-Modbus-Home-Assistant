@@ -2449,3 +2449,35 @@ fragment in `serial-anonymization`.
 T-099 (Forced-charge 300 W floor): in `capability-test`, a clear rise confirms a forced-charging
 window whatever charged before; the `WINDOW_START_W` floor now meets only a window that raised
 nothing, and stays fixed rather than following the battery's estimated ceiling.
+
+## [2026-11-30] updated | a lost readback in the write-path checks is inconclusive
+
+T-127 (Code review round), unit *Capability test: running it*: in `capability-test`, an upper-bound
+or window 2 check whose readback was lost now reads inconclusive; before, it read as a bound not
+enforced or a mismatch, which the ledger keeps as established.
+
+## [2026-12-01] updated | a check that saw nothing reports nothing
+
+T-127 (Code review round), unit *Capability test: judging it*: in `capability-test`, the forced
+startup check and the documented-device engine's start/stop no longer read a lost write or a wait
+through lost reads as `NO_EFFECT`, and a busy answer (0x06) is no refusal there or in the import
+limit's probe words. The revisions of forced startup, window 2 and the upper bounds were raised, so
+each house measures them again.
+
+## [2026-12-01] updated | the managed wallbox test restores a write whose answer was lost
+
+T-127 (Code review round), units *Other devices*, *Library core* and the integration's setup and
+entities: in `capability-test-restore`'s terms, the managed wallbox test (`wallbox/managed_test.py`)
+and its Home Assistant driver decided whether to restore by the writes that were *answered*; a
+first write that landed and lost its answer left the house changed with `restored` true. They now
+decide by `touched`, recorded before each write, as every other engine does. A busy answer (0x06)
+is no refusal in the standalone wallbox test, and the SG coordinator no longer counts a tier that
+heard only busy answers as answered.
+
+## [2026-12-01] updated | an empty leftover, a stopped run's repair, exit 5 on interrupt
+
+T-127 (Code review round), units *Integration: diagnosis and capability test*, *Diagnosis scripts*,
+*Generators and helpers* and *Dev, release and CI*: in `capability-test-restore`, a leftover whose run
+moved nothing is dropped when read; an owner's stop that leaves a wallbox or documented device changed
+raises its repair at once; the capability test's CLI exits 5 on an interrupt only with a snapshot on
+disk, and its `--restore` keeps the snapshot when the inverter is not seen running.

@@ -473,9 +473,15 @@ async def async_run(
         try:
             outcome = await test.async_run()
         except asyncio.CancelledError:
-            # The engine finished its restore before this arrives.
+            # The engine finished its restore before this arrives. What it
+            # could not put back is a repair now, listing only that: the
+            # store still holds the touched list from before the restore.
             if _all_back(test):
                 await store.async_remove()
+            else:
+                await keep(test.snapshot)
+                if (leftover := await async_leftover(hass, entry)) is not None:
+                    async_raise_documented(hass, entry, leftover)
             raise
     if outcome.code == 5:
         _LOGGER.error(
@@ -484,6 +490,8 @@ async def async_run(
             entry.title,
             ", ".join(row.control for row in outcome.not_restored) or "the start",
         )
+        # The restore's own result, not the touched list from before it.
+        await keep(test.snapshot)
         leftover = await async_leftover(hass, entry)
         if leftover is not None:
             async_raise_documented(hass, entry, leftover)

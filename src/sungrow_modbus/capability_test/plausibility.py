@@ -37,6 +37,7 @@ from datetime import datetime
 from typing import Any
 
 from ..hybrid_inverter.derived import RUNNING_STATES
+from ..hybrid_inverter.registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
 from .procedure import (
     DECADES,
     INCONCLUSIVE,
@@ -745,7 +746,9 @@ def _history_fields(quantity: str) -> tuple[str, ...]:
 
 
 def _history_years(quantity: str) -> tuple[str, ...]:
-    return tuple(f"{quantity}_year_{year}" for year in range(2015, 2030))
+    return tuple(
+        f"{quantity}_year_{HISTORY_FIRST_YEAR + i}" for i in range(HISTORY_YEARS)
+    )
 
 
 def _this_month(quantity: str) -> Callable[[Values], float | None]:
@@ -1038,7 +1041,7 @@ class SocDirection(EventCheck):
             )
             if sentence not in self.failures:
                 self.failures.append(sentence)
-                del self.failures[:-5]
+                del self.failures[:-MAX_FAILURES]
         self._energy, self._soc = 0.0, soc
 
 

@@ -47,6 +47,7 @@ from ..capability_test.documented import (
     Write,
     switch,
 )
+from .registers import WORK_STATES
 
 START_WORD = 0xCF
 STOP_WORD = 0xCE
@@ -63,8 +64,14 @@ LIMITATION_SETTING = Control(
 
 #: Input 5038's codes that mean the inverter feeds the grid, and that it is
 #: stopped by a command (Appendix 1).
-RUNNING = frozenset({0x0000, 0x8100, 0x9100, 0x8200})
-STOPPED = frozenset({0x8000, 0x1300})
+RUNNING = frozenset(
+    code
+    for code, name in WORK_STATES.items()
+    if name in ("run", "derating run", "alarm run", "dispatch run")
+)
+STOPPED = frozenset(
+    code for code, name in WORK_STATES.items() if name in ("stop", "key stop")
+)
 
 #: Below this share of its rating an SG's output is too small to judge a limit
 #: against: half of a little is within what a passing cloud does.

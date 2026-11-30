@@ -1,0 +1,21 @@
+---
+id: T-143
+title: Field script restore
+status: Blocked
+assignee: []
+created_date: '2026-12-01T07:00:00Z'
+labels:
+  - wallbox
+  - agent
+milestone: m-1
+dependencies: []
+ordinal: 49000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Decide whether scripts/dev/managed_wallbox_field.py gets a --restore path.
+
+Found by T-127 (Code review round), unit Dev, release and CI. Its charge subcommand writes charge_snapshot.json before writing the inverter, but nothing ever reads that file back: no restore subcommand, and a Ctrl-C during _restore or a killed process leaves the charging word changed with no loud message and no exit 5 (wiki: capability-test-restore, '--restore <snapshot> is the way out of a run that died halfway'). Options: a restore subcommand reading the snapshot, and on an interrupted or failed restore the command printed and exit 5, as ha_watch does; or retire the script if the managed wallbox test (wallbox/managed_test.py) has replaced it.
+<!-- SECTION:DESCRIPTION:END -->

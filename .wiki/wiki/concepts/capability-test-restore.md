@@ -56,7 +56,9 @@ exist so that a house is never left changed without anyone knowing.
   repair again tries only the rest, in the restore's own safe order. What the device still refuses is
   offered as *Try again* or *Keep the current value*; keeping is the owner's decision, as setting the
   control is, and takes the field out of the leftover. A possibly stopped inverter keeps the issue up.
-  A snapshot saved before `moved` was kept is offered whole.
+  A snapshot saved before `moved` was kept is offered whole. A leftover whose run moved nothing -- saved
+  before the first write, or only ever sent its own words -- is no leftover: it is dropped when read
+  (`async_leftover`), where it used to raise an empty repair and hold every later run off for good.
 - **A restore is a statement about where the register is**, not about
   whether a write succeeded. **Over a confirmed cable** it reads before it
   writes, so a register that held its value throughout is never reported
@@ -125,6 +127,11 @@ exist so that a house is never left changed without anyone knowing.
   host's run was under way, and 0 six minutes later ([the run](../sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-2-summary.md),
   a slave's 13050 [follows the master's](../queries/does-a-cluster-slave-mirror-the-masters-ems-mode.md)). Home Assistant refuses a second
   run in a cluster (`custom_components/sungrow_modbus/write_owner.py`); from a terminal, test one inverter at a time.
+- **A run the owner stops raises its repair at once** when its restore left something changed, for the
+  wallbox's, the managed wallbox's and the documented devices' runs alike, and the documented driver saves
+  the restore's own result first, so the repair lists only what is still out. A CLI interrupt exits 5 only
+  while a snapshot is on disk, and a `--restore` whose inverter is not seen running keeps its snapshot and
+  exits 5.
 - **A failed restore is logged with its traceback** (`_LOGGER.exception` in
   `repairs.py`). It is the only record of why somebody's inverter still
   carries a test's values.
