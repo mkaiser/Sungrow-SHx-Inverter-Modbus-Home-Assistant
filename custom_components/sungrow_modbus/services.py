@@ -277,7 +277,7 @@ async def _async_write(call: ServiceCall, value: int, what: str) -> None:
 
 
 def _refuse_on_string_inverter(entry: SungrowConfigEntry) -> None:
-    """Refuse a writing action on an SG: nothing here writes to one."""
+    """Refuse a hybrid's writing action on an SG; its own test runs in the diagnosis."""
     if entry.runtime_data.is_string_inverter:
         raise HomeAssistantError(
             translation_domain=DOMAIN,

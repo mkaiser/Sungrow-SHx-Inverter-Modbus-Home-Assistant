@@ -41,8 +41,8 @@ under **Configure → Permissions**; both default to administrators.
 
 An action that cannot be carried out says why: the device is not loaded, a
 diagnosis is already running, the inverter did not take the write, or a
-capability test holds the controls. Start, stop and the capability test are
-refused on an SG string inverter. The capability test also waits until three
+capability test holds the controls. The three writing actions are refused on an SG string
+inverter, whose own test is **Diagnosis: start** in an extended mode. The capability test also waits until three
 of the diagnosis's questions under **Configure** are answered (see
 [the options](integration_options.md#contribute-a-capability-diagnosis)), and
 while another inverter of the same master/slave cluster is being tested.
@@ -108,8 +108,8 @@ automation:
   phase name and powers about 1.7 times too high. The phase currents are
   created as usual. No 3P3L inverter has been diagnosed yet.
 - **Not supported yet:** the Sungrow Logger (its entry runs only the
-  diagnosis), writing to a wallbox's own settings, and writing to an SG string
-  inverter.
+  diagnosis), and controls for a wallbox's own settings or an SG string
+  inverter; only their capability tests write to them.
 - **A wallbox the inverter manages** (set up as its EV charger in
   iSolarCloud) is controlled through the inverter: its entry offers *Wallbox
   charge*, *Wallbox charge mode*, *Wallbox user-defined current* (taken only
@@ -153,7 +153,8 @@ automation:
 An SG (SG5.0RS and the rest of Sungrow's PV-only inverters) is set up like a
 hybrid and gets a map of its own, **read only**: what it makes, its trackers
 and phases, its totals, its work state, `Fault reported`, and the power
-limitation as set.
+limitation as set. Only its own capability test writes to it
+([what it may do](integration_options.md#an-sg-string-inverters-entry)).
 
 - **Energy dashboard**: under *Solar production*, add **Total PV generation**.
   Not *Daily PV generation*: the dashboard wants a total that only climbs

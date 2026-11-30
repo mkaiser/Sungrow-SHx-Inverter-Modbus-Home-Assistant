@@ -135,11 +135,11 @@ when it has finished, and **Download diagnostics** then carries the document.
 Please do not restart Home Assistant while a run is going.
 
 - *Read-only* reads and never writes. The sensors beside it show progress.
-  It is the only mode on an SG string inverter.
 - *Extended test (single run)* adds the capability test, which writes
   settings and puts every one back, checked by reading it again. Read
   [what it does, and how to opt out](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests)
-  first.
+  first. On an SG string inverter it is the SG's own test
+  ([its switches](integration_options.md#an-sg-string-inverters-entry)).
 - *Extended test (auto repeat)* starts a capability test on its own
   whenever the inverter is running and the house can answer a check still
   missing. The next one waits 5 minutes after a run that settled something,

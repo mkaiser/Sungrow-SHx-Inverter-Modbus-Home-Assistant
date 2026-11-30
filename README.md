@@ -39,9 +39,8 @@ actions, the known limitations and what to try when something fails.
 
 ## What this is
 
-A Home Assistant integration on the Modbus architecture Home Assistant
-introduced in 2026.9 (it needs 2026.11 or later), meant to **replace** the
-YAML package. The hard requirement is that existing users keep their recorder history, long-term statistics and
+A Home Assistant integration on core's Modbus connection, meant to
+**replace** the YAML package. The hard requirement is that existing users keep their recorder history, long-term statistics and
 dashboards when they switch ([doc/integration_migration.md](doc/integration_migration.md)).
 
 **What it does:**

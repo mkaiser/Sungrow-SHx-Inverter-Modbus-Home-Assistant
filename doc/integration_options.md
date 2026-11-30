@@ -2,9 +2,10 @@
 
 Everything **Settings → Devices & services → Sungrow Modbus (preview) →
 Configure** offers, with its default. The dialog explains each option in
-more detail; this page is where to find one before opening it. Every
-section but Polling starts collapsed, and a section you do not open stays as
-it is.
+more detail; this page is where to find one before opening it. On an
+inverter's entry every section but Polling starts collapsed; a wallbox's and
+an iHomeManager's open at their capability test. A section you do not open
+stays as it is.
 
 The host and unit id are not here: changing them means a different device,
 which is **Reconfigure** on the same page. A Logger's entry has no options at

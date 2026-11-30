@@ -2311,7 +2311,7 @@
       "message": "Auf diesem Wechselrichter läuft bereits eine Diagnose. Zwei gleichzeitig würden um eine seiner sehr wenigen Modbus-Verbindungen konkurrieren."
     },
     "not_on_string_inverter": {
-      "message": "{title} ist ein String-Wechselrichter. Diese Aktion schreibt in die Register eines Hybrid-Wechselrichters, und nichts in dieser Integration schreibt in einen String-Wechselrichter."
+      "message": "{title} ist ein String-Wechselrichter. Diese Aktion schreibt in die Register eines Hybrid-Wechselrichters; den eigenen Funktionstest eines String-Wechselrichters startet **Diagnose: starten** auf seiner Geräteseite, in einem erweiterten Modus."
     },
     "ev_charger_user_current_mode": {
       "message": "Der benutzerdefinierte Ladestrom wird nur im Lademodus „Benutzerdefiniert“ übernommen; der Wechselrichter lehnt ihn in jedem anderen ab. Stellen Sie zuerst {mode_entity} auf „Benutzerdefiniert“."
@@ -2362,7 +2362,7 @@
       "message": "Fehler beim Lesen von {device}: {error}"
     },
     "not_on_wallbox": {
-      "message": "{title} ist kein Wechselrichter. Diese Aktion arbeitet an einem Wechselrichter; ein Eintrag für eine Wallbox, einen iHomeManager oder einen Logger hat nur seine eigenen Diagnose-Schaltflächen, und nichts in dieser Integration schreibt in eines dieser Geräte."
+      "message": "{title} ist kein Wechselrichter. Diese Aktion arbeitet an einem Wechselrichter; ein Eintrag für eine Wallbox, einen iHomeManager oder einen Logger hat nur seine eigenen Diagnose-Schaltflächen, die seinen eigenen Test starten."
     },
     "testimony_missing": {
       "message": "{title}: Beantworte die Fragen der Diagnose, bevor ein erweiterter Test läuft. Ein erweiterter Test schreibt Einstellungen und liest sie zurück, und was er findet, lässt sich nur zusammen mit dem Haus verstehen, in dem er lief — kein Register meldet davon etwas. Unter Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren, im Abschnitt „Eine Funktionsdiagnose beisteuern“, beantworte: „Wie dieser Wechselrichter angebunden ist“, „Befindet sich ein Modbus-Proxy im Pfad?“ und „Gibt es hier einen weiteren Wechselrichter, der kein Sungrow ist?“. Jede davon hat für jedes Haus eine Antwort — „nicht sicher“, „weiß ich nicht“, „nein“ — keine verlangt also zu raten. Eine rein lesende Diagnose läuft auch ohne sie."

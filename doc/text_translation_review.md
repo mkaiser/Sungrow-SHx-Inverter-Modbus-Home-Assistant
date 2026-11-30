@@ -2855,9 +2855,9 @@ and bold are kept.
 
 ### `exceptions.not_on_string_inverter.message`
 
-> **EN** {title} is a string inverter. This action writes to a hybrid inverter's registers, and nothing in this integration writes to a string inverter.
+> **EN** {title} is a string inverter. This action writes to a hybrid inverter's registers; a string inverter's own capability test is **Diagnosis: start** on its device page, in an extended mode.
 
-> **DE** {title} ist ein String-Wechselrichter. Diese Aktion schreibt in die Register eines Hybrid-Wechselrichters, und nichts in dieser Integration schreibt in einen String-Wechselrichter.
+> **DE** {title} ist ein String-Wechselrichter. Diese Aktion schreibt in die Register eines Hybrid-Wechselrichters; den eigenen Funktionstest eines String-Wechselrichters startet **Diagnose: starten** auf seiner Geräteseite, in einem erweiterten Modus.
 
 ### `exceptions.ev_charger_user_current_mode.message`
 
@@ -2957,9 +2957,9 @@ and bold are kept.
 
 ### `exceptions.not_on_wallbox.message`
 
-> **EN** {title} is not an inverter. This action works on an inverter; a wallbox, iHomeManager or Logger entry has only its own diagnosis buttons, and nothing in this integration writes to one.
+> **EN** {title} is not an inverter. This action works on an inverter; a wallbox, iHomeManager or Logger entry has only its own diagnosis buttons, which run its own test.
 
-> **DE** {title} ist kein Wechselrichter. Diese Aktion arbeitet an einem Wechselrichter; ein Eintrag für eine Wallbox, einen iHomeManager oder einen Logger hat nur seine eigenen Diagnose-Schaltflächen, und nichts in dieser Integration schreibt in eines dieser Geräte.
+> **DE** {title} ist kein Wechselrichter. Diese Aktion arbeitet an einem Wechselrichter; ein Eintrag für eine Wallbox, einen iHomeManager oder einen Logger hat nur seine eigenen Diagnose-Schaltflächen, die seinen eigenen Test starten.
 
 ### `exceptions.testimony_missing.message`
 

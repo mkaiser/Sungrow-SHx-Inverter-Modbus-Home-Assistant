@@ -15,6 +15,7 @@ Open tasks: 69. Drafts (the maintainer's incoming items): 0.
 | [T-021 (Entity names final)](tasks/t-021%20-%20Entity-names-final.md) | Blocked |  |  |  | 2026-11-30 | integration, agent, legacy-ids | Are the entity names final? |  |  |
 | [T-023 (Rediscovery while running)](tasks/t-023%20-%20Rediscovery-while-running.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Should a battery or wallbox be looked for again while an entry runs? |  |  |
 | [T-024 (Disabled-by-default entities)](tasks/t-024%20-%20Disabled-by-default-entities.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Which entities should start disabled? |  |  |
+| [T-133 (SG capability action)](tasks/t-133%20-%20SG-capability-action.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Decide whether the run_capability_test action runs an SG string inverter's own capability test, as Diagnosis: start in an extended mode does, instead of refusing it (services._refuse_on_string_inverter). |  |  |
 
 ### capability-test
 
