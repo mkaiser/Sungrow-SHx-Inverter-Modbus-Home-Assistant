@@ -355,25 +355,25 @@ NOON = {"state": RUN, "power": 4000, "rated_w": 5000}
 
 
 def _kept(*steps: tuple[str, str, bool]) -> list[dict[str, Any]]:
-    """Return one kept run per step: (check, verdict, whether it ran)."""
+    """Return one kept run per step: (check, verdict, whether it was tried)."""
     return [
         {
             "read_at": f"t{i}",
-            "steps": [{"check": check, "verdict": verdict, "ran": ran}],
+            "steps": [{"check": check, "verdict": verdict, "tried": tried}],
         }
-        for i, (check, verdict, ran) in enumerate(steps)
+        for i, (check, verdict, tried) in enumerate(steps)
     ]
 
 
 async def test_a_check_stopped_by_its_gate_did_not_run() -> None:
-    """INCONCLUSIVE either way; only `ran` tells a cloud from a night."""
+    """INCONCLUSIVE either way; only `tried` tells a cloud from a night."""
     fake = FakeSG()
     fake.pv = 300
     outcome = await _run(fake, sg.LIMITATION_CHECKS)
-    ran = {step.name: step.ran for step in outcome.steps}
-    assert ran["power_limitation_effect"] is False
-    assert ran["power_limitation_readback"] is True
-    assert ran["start_stop"] is False  # not consented
+    tried = {step.name: step.tried for step in outcome.steps}
+    assert tried["power_limitation_effect"] is False
+    assert tried["power_limitation_readback"] is True
+    assert tried["start_stop"] is False  # not consented
 
 
 async def test_a_check_established_before_is_left_out_and_says_so() -> None:
@@ -437,7 +437,7 @@ def test_a_check_is_due_only_while_the_sg_can_answer_it() -> None:
 async def test_auto_repeat_starts_an_sg_run_when_due_and_ends_when_settled(
     hass,
 ) -> None:
-    """The hybrid's scheduler, on the SG's own ledger (`continuous._sg_tick`)."""
+    """The hybrid's scheduler, on the SG's own ledger (`_documented_tick`)."""
     from unittest.mock import patch
 
     from custom_components.sungrow_modbus.const import MODE_DIAGNOSTICS
@@ -475,7 +475,7 @@ async def test_auto_repeat_starts_an_sg_run_when_due_and_ends_when_settled(
         assert started == [{"capability_test": True}]
         assert runner.continuous.waiting.startswith("running for")
 
-    runner.sg_runs = _kept(
+    runner.documented_runs = _kept(
         ("power_limitation_readback", MATCH, True),
         ("power_limitation_effect", CONFIRMED, True),
     )
@@ -483,4 +483,21 @@ async def test_auto_repeat_starts_an_sg_run_when_due_and_ends_when_settled(
     runner.continuous.async_turn_on()
     assert not runner.continuous.active
     assert runner.continuous.waiting.startswith("nothing left")
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_skip_completed_tests_governs_an_sg_single_run(hass) -> None:
+    """On, a single run leaves out what is established; off, it does it all."""
+    from custom_components.sungrow_modbus.const import MODE_DIAGNOSTICS
+
+    from .sg_helpers import setup_sg
+
+    entry = await setup_sg(hass, MODE_DIAGNOSTICS)
+    runner = entry.runtime_data.diagnosis
+    runner.documented_runs = _kept(("power_limitation_readback", MATCH, True))
+
+    runner.skip_established = True
+    assert runner._documented_established() == {"power_limitation_readback"}
+    runner.skip_established = False
+    assert runner._documented_established() == frozenset()
     assert await hass.config_entries.async_unload(entry.entry_id)

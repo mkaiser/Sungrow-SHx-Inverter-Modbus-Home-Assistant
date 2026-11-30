@@ -234,9 +234,9 @@ class DiagnosisRunner:
         #: Survives a read-only run and a restart (`capability_test.LEDGER_KEY`).
         self._folded: dict[str, Any] | None = None
         #: An SG's kept runs of its own test, for this firmware, oldest first
-        #: (`documented_capability_test.LEDGER_KEY`): what its auto repeat
+        #: (`documented_capability_test.ledger_store`): what its auto repeat
         #: waits on.
-        self.sg_runs: list[dict[str, Any]] = []
+        self.documented_runs: list[dict[str, Any]] = []
         #: Runs started on their own while a person has switched it on.
         self.continuous = ContinuousCapabilityTest(hass, entry, self)
         #: Whether a capability test leaves out the checks earlier runs
@@ -850,14 +850,14 @@ class DiagnosisRunner:
                             on_progress=lambda label: self._on_progress(
                                 0.5, f"{PART_B}: {label}"
                             ),
-                            skip=self._sg_established(),
+                            skip=self._documented_established(),
                         )
                         if capability_test
                         else await documented.async_section(self.hass, self.entry)
                     )
                     if section is not None:
                         document[documented.DOCUMENT_KEY] = section
-                        self.sg_runs = list(section.get("runs") or [])
+                        self.documented_runs = list(section.get("runs") or [])
                     if capability_test and documented.left_changed(section):
                         # The next run would save the test's values as the
                         # owner's, as on a hybrid.
@@ -936,40 +936,36 @@ class DiagnosisRunner:
                 self.entry.title,
             )
 
-    def _sg_established(self) -> frozenset[str]:
-        """Return the SG checks a run leaves out: what kept runs established.
+    @property
+    def documented_tests(self) -> bool:
+        """Whether this entry's test is a documented device's (an SG's) table."""
+        from .documented_capability_test import kind_of
 
-        Only under auto repeat. An SG entry has no *skip completed tests*
-        switch, so a single run does every check the owner allows.
+        return kind_of(self.entry) is not None
+
+    def _documented_established(self) -> frozenset[str]:
+        """Return the checks a documented run leaves out: what kept runs established.
+
+        Always under auto repeat; in a single run while *skip completed
+        tests* is on, as on a hybrid.
         """
         from sungrow_modbus.capability_test import documented_ledger
 
-        if not self.continuous.active:
+        if not (self.skip_established or self.continuous.active):
             return frozenset()
-        return documented_ledger.established(self.sg_runs)
+        return documented_ledger.established(self.documented_runs)
 
-    def sg_awaited(self) -> list[tuple[str, str]]:
-        """Return (check, what it needs) for every SG check auto repeat waits on."""
-        from sungrow_modbus.capability_test import documented_ledger
-        from sungrow_modbus.string_inverter import capability_test as sg
+    def documented_awaited(self) -> list[tuple[str, str]]:
+        """Return (check, what it needs) for every check auto repeat waits on."""
+        from . import documented_capability_test as documented
 
-        from .documented_capability_test import consented
+        return documented.awaited(self.entry, self.documented_runs)
 
-        return documented_ledger.awaited(self.sg_runs, sg.NEEDS, consented(self.entry))
+    def documented_due(self) -> list[str]:
+        """Return the awaited checks the device's last poll can answer."""
+        from . import documented_capability_test as documented
 
-    def sg_due(self) -> list[str]:
-        """Return the awaited SG checks the inverter's last poll can answer."""
-        from sungrow_modbus.capability_test import documented_ledger
-        from sungrow_modbus.string_inverter import capability_test as sg
-
-        from .documented_capability_test import consented, polled_sample
-
-        return documented_ledger.due(
-            self.sg_runs,
-            sg.NEEDS,
-            consented(self.entry),
-            polled_sample(self.entry),
-        )
+        return documented.due(self.entry, self.documented_runs)
 
     async def async_load_ledger(self) -> None:
         """Fold the runs kept from before a restart, for this firmware."""
@@ -979,13 +975,11 @@ class DiagnosisRunner:
             firmware_of,
         )
 
-        if self.entry.runtime_data.is_string_inverter:
-            from sungrow_modbus.string_inverter import capability_test as sg
+        if self.documented_tests:
+            from . import documented_capability_test as documented
 
-            from .documented_capability_test import async_ledger_runs as sg_runs
-
-            self.sg_runs = await sg_runs(
-                self.hass, self.entry, sg.firmware_key(self._device())
+            self.documented_runs = await documented.async_ledger_runs(
+                self.hass, self.entry, documented.firmware_of(self.entry)
             )
 
         firmware = firmware_of(self._device())

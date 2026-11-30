@@ -27,3 +27,13 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 ## Status
 
 - 2026-11-28: planned; waits for T118 and an iHomeManager recording (T117). T005 and T042 share the owner.
+- 2026-11-30: **checks 1 and 3's readbacks built, with auto repeat**, at the maintainer's request:
+  `src/sungrow_modbus/ihomemanager/capability_test.py` (`feed_in_limitation_readback`,
+  `active_power_limitation_readback`), on the documented engine and the entry's own runner
+  (`device_diagnosis.py`, a `Kind` in `documented_capability_test.py`; mode select and *skip completed tests* on
+  the entry). Each sets its ratio to 100 % first, switches the limitation on in the device's own encoding, reads
+  both back, and restores the switch before the ratio. **Each writes only from a documented state with the
+  limitation off**: the one unit read here holds 8051 = 0 and 8052 = 0x7FFF, so the active limitation is
+  skipped there (a try: three and auto repeat stops asking), and a limitation that is on is a site's grid
+  setting, never lifted. No option of its own: neither moves power, so the press of *Diagnosis: start* in an
+  extended mode is the leave. Not built: the feed-in effect (check 2), forced charge (4), start/stop (5).

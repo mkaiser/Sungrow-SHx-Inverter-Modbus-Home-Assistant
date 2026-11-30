@@ -1996,6 +1996,20 @@
           "restore_failed": "Could not put everything back: {error}"
         }
       }
+    },
+    "ihomemanager_capability_test_unfinished": {
+      "title": "A capability test on {name} did not put everything back",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Put the iHomeManager's settings back",
+            "description": "A capability test of this iHomeManager could not put these back:\n\n{settings}\n\nSubmitting writes them back and reads each one again. You can also set them in the iSolarCloud app."
+          }
+        },
+        "abort": {
+          "restore_failed": "Could not put everything back: {error}"
+        }
+      }
     }
   },
   "options": {

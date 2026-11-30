@@ -37,9 +37,9 @@ SCHEMA = 1
 MEASURED = frozenset({CONFIRMED, MATCH})
 CONTRADICTED = frozenset({NO_EFFECT, OFF_BY})
 
-#: A check that ran this many times without being established is no longer
+#: A check tried this many times without being established is no longer
 #: waited for by auto repeat, as the hybrid's (`ledger.MAX_ATTEMPTS`) and the
-#: wallbox's. Only a run in which it wrote counts (`Step.ran`).
+#: wallbox's. Only a run that tried it against the device counts (`Step.tried`).
 MAX_ATTEMPTS = 3
 
 #: What each check needs the device to be doing before auto repeat starts a
@@ -77,7 +77,7 @@ def block(
                 "check": step.name,
                 "verdict": step.verdict,
                 "detail": step.detail,
-                "ran": step.ran,
+                "tried": step.tried,
             }
             for step in outcome.steps
         ],
@@ -111,8 +111,8 @@ def checks(runs: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
             row["verdicts"].append(
                 {"verdict": step["verdict"], "read_at": run.get("read_at")}
             )
-            # A step kept before `ran` was is not counted: waiting on is safe.
-            if step.get("ran") and step["verdict"] not in MEASURED:
+            # A step kept before `tried` was is not counted: waiting on is safe.
+            if step.get("tried") and step["verdict"] not in MEASURED:
                 row["attempts"] += 1
     for row in folded.values():
         seen = {entry["verdict"] for entry in row["verdicts"]}
@@ -127,7 +127,7 @@ def awaited(
 ) -> list[tuple[str, str]]:
     """Return (check, what it needs) for every allowed check still to settle.
 
-    A check is left out once established, or once it ran `MAX_ATTEMPTS` times
+    A check is left out once established, or once it was tried `MAX_ATTEMPTS` times
     without being established: it stays in the document's checks as it is.
     """
     rows = checks(runs)

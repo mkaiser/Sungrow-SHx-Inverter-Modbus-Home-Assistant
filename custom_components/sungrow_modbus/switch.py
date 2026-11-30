@@ -48,15 +48,18 @@ async def async_setup_entry(
     runtime_data = entry.runtime_data
     # The recording's own, on every entry whatever its kind or mode.
     async_add_entities(recording_entities(runtime_data, "switch"))
-    if runtime_data.is_device_only or runtime_data.is_string_inverter:
-        # Nothing to skip and no controls: an SG, an iHomeManager and a Logger
-        # have no auto repeat to skip within, and no controls of their own.
+    if runtime_data.is_device_only:
+        # No controls: an iHomeManager has its own test to skip within, and a
+        # Logger has none yet.
+        if runtime_data.diagnosis.documented_tests:
+            async_add_entities([SkipEstablishedCapabilityTestsSwitch(runtime_data)])
         return
     # What a single extended run leaves out, on every entry with a capability
-    # test to skip tests of: a hybrid's or a wallbox's.
+    # test to skip tests of: a hybrid's, an SG's or a wallbox's.
     async_add_entities([SkipEstablishedCapabilityTestsSwitch(runtime_data)])
     if (
-        runtime_data.is_wallbox_only
+        runtime_data.is_string_inverter
+        or runtime_data.is_wallbox_only
         or entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS
     ):
         # Neither has controls to offer beside it.

@@ -160,6 +160,9 @@ STRING_INVERTER_PLATFORMS: list[Platform] = [
 #: sensors and recording switch, which are also what gives it a device page.
 UNIT_247_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
+#: An iHomeManager's, which also has a capability test: the mode select too.
+IHOMEMANAGER_PLATFORMS: list[Platform] = [*UNIT_247_PLATFORMS, Platform.SELECT]
+
 #: What a wallbox entry sets up: the readings its device carries, and its
 #: diagnosis and capability test. Nothing writes outside that test, which
 #: writes only with the owner's leave.
@@ -174,6 +177,8 @@ WALLBOX_PLATFORMS: list[Platform] = [
 
 def _platforms(entry: SungrowConfigEntry) -> list[Platform]:
     """Return what this entry forwards, so setup and unload cannot disagree."""
+    if entry.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
+        return IHOMEMANAGER_PLATFORMS
     if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
         return UNIT_247_PLATFORMS
     if (
@@ -676,8 +681,14 @@ async def _async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) 
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry, unit)
+    # An iHomeManager's own test: its kept runs, and a run that never finished
+    # putting its settings back, reported and not written.
+    await runner.async_load_ledger()
+    from .documented_capability_test import async_check_leftover
+
+    await async_check_leftover(hass, entry)
     _async_preview_notice(hass)
-    await hass.config_entries.async_forward_entry_setups(entry, UNIT_247_PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     return True
 
 
@@ -1387,13 +1398,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     await async_ledger_clear(hass, entry)
     await plausibility_store(hass, entry).async_remove()
     await async_wallbox_ledger_clear(hass, entry)
-    from .documented_capability_test import (
-        async_clear as async_documented_clear,
-        snapshot_store as documented_snapshot_store,
-    )
+    from .documented_capability_test import async_clear as async_documented_clear
 
     await async_documented_clear(hass, entry)
-    await documented_snapshot_store(hass, entry).async_remove()
     await wallbox_plausibility_store(hass, entry).async_remove()
     await wallbox_snapshot_store(hass, entry).async_remove()
     if entry.data.get(CONF_KIND) == KIND_WALLBOX and entry.unique_id:

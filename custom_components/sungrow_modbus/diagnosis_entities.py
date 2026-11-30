@@ -222,7 +222,7 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         the restore.
         """
         super().__init__(runtime_data, "diagnosis_mode")
-        # An SG repeats its own documented test (`continuous._sg_tick`).
+        # An SG repeats its own documented test (`continuous._documented_tick`).
         self._attr_options = list(DIAGNOSIS_MODES)
         self._attr_current_option = DIAGNOSIS_MODE_AUTO_REPEAT
 

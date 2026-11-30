@@ -1996,6 +1996,20 @@
           "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
         }
       }
+    },
+    "ihomemanager_capability_test_unfinished": {
+      "title": "Ein Funktionstest an {name} hat nicht alles zurückgesetzt",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Einstellungen des iHomeManagers zurücksetzen",
+            "description": "Ein Funktionstest dieses iHomeManagers konnte diese Werte nicht zurücksetzen:\n\n{settings}\n\nAbsenden schreibt sie zurück und liest jeden erneut. Du kannst sie auch in der iSolarCloud-App einstellen."
+          }
+        },
+        "abort": {
+          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
+        }
+      }
     }
   },
   "options": {

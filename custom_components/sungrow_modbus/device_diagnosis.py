@@ -12,7 +12,11 @@ read it (`state`, `signal`, `mode`, `continuous`, `async_start`, `async_stop`,
 sensors work unchanged. The download view serves `state.document` as it does
 for an inverter.
 
-Nothing here writes to a device.
+**An iHomeManager has a capability test of its own**, its documented table
+(`documented_capability_test.IHOMEMANAGER`): an extended run reads it, then
+runs the table and puts it back, and auto repeat is the inverter's scheduler
+(`continuous.ContinuousCapabilityTest`) on its ledger. A wallbox at its own
+address has its own runner, and a Logger only reads, until it has a table.
 """
 
 from __future__ import annotations
@@ -92,14 +96,31 @@ class DeviceDiagnosisRunner:
         """Prepare a runner. Nothing runs until `async_start`."""
         # Imported here: `diagnosis.py` imports the platforms' helpers, and
         # the state class is all this needs from it.
+        from .continuous import ContinuousCapabilityTest
         from .diagnosis import SIGNAL_DIAGNOSIS, DiagnosisState
+        from .documented_capability_test import kind_of
 
         self.hass = hass
         self.entry = entry
         self.state = DiagnosisState()
         self.signal = SIGNAL_DIAGNOSIS.format(entry.entry_id)
         self.mode = DIAGNOSIS_MODE_READ_ONLY
-        self.continuous = _NeverRepeats()
+        #: Whether this device has a capability test: a table of its own.
+        self.documented_tests = kind_of(entry) is not None
+        #: No inverter checks, no wallbox beside it: auto repeat here is the
+        #: documented table's alone (`continuous._documented_tick`).
+        self.inverter_tests = False
+        self.wallbox_present = False
+        #: Kept runs of its own test, for this firmware, oldest first.
+        self.documented_runs: list[dict[str, Any]] = []
+        #: As on the inverter's runner: leave out established checks in a
+        #: single run; auto repeat always does. Set by its switch.
+        self.skip_established = True
+        self.continuous: Any = (
+            ContinuousCapabilityTest(hass, entry, self)  # type: ignore[arg-type]
+            if self.documented_tests
+            else _NeverRepeats()
+        )
         self._build = build
         self._summary = summary
         self._task: asyncio.Task[None] | None = None
@@ -108,13 +129,60 @@ class DeviceDiagnosisRunner:
 
     @callback
     def _set(self, **changes: Any) -> None:
+        ended = self.state.running and changes.get("running") is False
         self.state = replace(self.state, **changes)
         async_dispatcher_send(self.hass, self.signal)
+        if ended and self.continuous.active:
+            # As on the inverter's runner: say what it waits for now.
+            self.continuous.async_run_ended()
+
+    @callback
+    def async_notify(self) -> None:
+        """Tell the entities something changed that is not in the state."""
+        async_dispatcher_send(self.hass, self.signal)
+
+    def _documented_established(self) -> frozenset[str]:
+        """Return the checks a run leaves out: what kept runs established."""
+        from sungrow_modbus.capability_test import documented_ledger
+
+        if not (self.skip_established or self.continuous.active):
+            return frozenset()
+        return documented_ledger.established(self.documented_runs)
+
+    def documented_awaited(self) -> list[tuple[str, str]]:
+        """Return (check, what it needs) for every check auto repeat waits on."""
+        from . import documented_capability_test as documented
+
+        return documented.awaited(self.entry, self.documented_runs)
+
+    def documented_due(self) -> list[str]:
+        """Return the awaited checks the device's last poll can answer."""
+        from . import documented_capability_test as documented
+
+        return documented.due(self.entry, self.documented_runs)
+
+    async def async_load_ledger(self) -> None:
+        """Take the runs kept from before a restart, for this firmware."""
+        if not self.documented_tests:
+            return
+        from . import documented_capability_test as documented
+
+        if documented.kind_of(self.entry) is None or not self._has_device():
+            return
+        self.documented_runs = await documented.async_ledger_runs(
+            self.hass, self.entry, documented.firmware_of(self.entry)
+        )
+
+    def _has_device(self) -> bool:
+        from . import documented_capability_test as documented
+
+        kind = documented.kind_of(self.entry)
+        return kind is not None and kind.device(self.entry) is not None
 
     @callback
     def async_start(self, *, capability_test: bool = False, **_: Any) -> bool:
-        """Begin a read. False while one runs, or when a write test is asked for."""
-        if capability_test:
+        """Begin a read, and the device's own test after it if asked and it has one."""
+        if capability_test and not (self.documented_tests and self._has_device()):
             _LOGGER.warning(
                 "%s has no capability test; only the read-only diagnosis runs",
                 self.entry.title,
@@ -130,7 +198,7 @@ class DeviceDiagnosisRunner:
             step=None,
             started=dt_util.now(),
             finished=None,
-            extended=False,
+            extended=capability_test,
             error=None,
             fields_read=None,
             part="diagnosis",
@@ -138,35 +206,59 @@ class DeviceDiagnosisRunner:
         )
         self._task = self.entry.async_create_background_task(
             self.hass,
-            self._async_run(),
+            self._async_run(capability_test),
             name=f"sungrow diagnosis {self.entry.entry_id}",
         )
         return True
 
     @callback
     def async_stop(self) -> None:
-        """End the read in flight. It only reads, so nothing is put back."""
+        """End auto repeat and the run in flight.
+
+        A read is simply cancelled. The capability test's engine finishes its
+        restore before a cancellation reaches past it, as on an SG.
+        """
+        self.continuous.async_turn_off("stopped by the owner")
         if self._task is not None and not self._task.done():
             self._stop_requested = True
             self._task.cancel()
 
     @callback
-    def async_announce_start(self, _mode: str) -> None:
-        """Say a read started, until the result replaces it."""
+    def async_announce_start(self, mode: str) -> None:
+        """Say what started, until the result replaces it."""
+        from .const import DIAGNOSIS_MODE_AUTO_REPEAT, DIAGNOSIS_MODE_EXTENDED
+
         texts = async_cached_texts(self.hass)
+        if mode == DIAGNOSIS_MODE_EXTENDED:
+            message = (
+                f"{texts('notice_start_extended')}\n\n"
+                f"{texts('notice_start_background')}"
+            )
+        elif mode == DIAGNOSIS_MODE_AUTO_REPEAT:
+            message = (
+                f"{texts('notice_start_auto_repeat')}\n\n"
+                f"{texts('notice_start_background')}"
+            )
+        else:
+            message = f"{texts('notice_start_read_only')} {texts('notice_start_tells')}"
         persistent_notification.async_create(
             self.hass,
-            f"{texts('notice_start_read_only')} {texts('notice_start_tells')}",
+            message,
             title=texts("notice_title_started", title=self.entry.title),
             notification_id=self._notification_id,
         )
 
-    async def _async_run(self) -> None:
+    async def _async_run(self, capability_test: bool = False) -> None:
         try:
             async with self.entry.runtime_data.async_paused():
                 document = await self._build(
-                    lambda fraction, step: self._set(fraction=fraction, step=step)
+                    lambda fraction, step: self._set(
+                        fraction=fraction * (0.5 if capability_test else 1.0),
+                        step=step,
+                    )
                 )
+                if self.documented_tests and self._has_device():
+                    await self._async_documented(document, capability_test)
             await recording.async_attach(document, self.entry)
         except asyncio.CancelledError:
             if not self._stop_requested:
@@ -202,6 +294,33 @@ class DeviceDiagnosisRunner:
             fields_read=_fields(document),
         )
         self._async_offer(document)
+
+    async def _async_documented(
+        self, document: dict[str, Any], capability_test: bool
+    ) -> None:
+        """Run the device's own test after its read, or attach the kept runs."""
+        from . import documented_capability_test as documented
+        from .diagnosis import LEFT_CHANGED, PART_B
+
+        kind = documented.kind_of(self.entry)
+        assert kind is not None
+        if capability_test:
+            self._set(part=PART_B, fraction=0.5)
+            section: dict[str, Any] | None = await documented.async_run(
+                self.hass,
+                self.entry,
+                on_progress=lambda label: self._set(step=f"{PART_B}: {label}"),
+                skip=self._documented_established(),
+            )
+        else:
+            section = await documented.async_section(self.hass, self.entry)
+        if section is None:
+            return
+        document[kind.document_key] = section
+        self.documented_runs = list(section.get("runs") or [])
+        if capability_test and documented.left_changed(section):
+            # The next run would save the test's values as the owner's.
+            self.continuous.async_turn_off(LEFT_CHANGED)
 
     @callback
     def _async_offer(self, document: dict[str, Any]) -> None:
@@ -253,6 +372,7 @@ class DeviceDiagnosisRunner:
     def async_shutdown(self) -> None:
         """Drop the pending timer and any read in flight when the entry unloads."""
         self._async_cancel_lapse()
+        self.continuous.async_turn_off("the entry was unloaded")
         if self._task is not None and not self._task.done():
             self._task.cancel()
 

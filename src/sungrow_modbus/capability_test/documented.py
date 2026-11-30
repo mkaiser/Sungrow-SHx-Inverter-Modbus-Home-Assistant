@@ -255,11 +255,13 @@ class Step(NamedTuple):
     name: str
     verdict: str
     detail: str
-    #: Whether it wrote: False where a gate, a missing reading or the owner's
-    #: consent stopped it first. A verdict alone does not say, because an
-    #: unmet gate is INCONCLUSIVE too; auto repeat counts only the runs in
-    #: which a check ran (`documented_ledger.MAX_ATTEMPTS`).
-    ran: bool = True
+    #: Whether this run tried it against the device: False only where the
+    #: moment (a gate, a device not running), a lost reading, the owner's
+    #: consent or an earlier run kept it out. A device whose own state leaves
+    #: no safe value was tried. A verdict alone does not say, because an unmet
+    #: gate is INCONCLUSIVE too; auto repeat counts only tries
+    #: (`documented_ledger.MAX_ATTEMPTS`).
+    tried: bool = True
 
 
 class RestoreResult(NamedTuple):
@@ -366,14 +368,14 @@ class DocumentedCapabilityTest:
         detail: str,
         *,
         counts: bool = True,
-        ran: bool | None = None,
+        tried: bool | None = None,
     ) -> None:
         """Keep a step; one that measured nothing makes the run code 3.
 
-        `ran` defaults to whether the verdict is anything but SKIPPED.
+        `tried` defaults to whether the verdict is anything but SKIPPED.
         """
         self._run.steps.append(
-            Step(name, verdict, detail, verdict != SKIPPED if ran is None else ran)
+            Step(name, verdict, detail, verdict != SKIPPED if tried is None else tried)
         )
         if counts and verdict in (
             SKIPPED,
@@ -517,7 +519,7 @@ class DocumentedCapabilityTest:
             return
         before = await self.table.sample(self.port)
         if (reason := check.gate(before)) is not None:
-            self._record(check.name, INCONCLUSIVE, reason, ran=False)
+            self._record(check.name, INCONCLUSIVE, reason, tried=False)
             return
         if check.start_stop is not None:
             await self._start_stop(check, check.start_stop, before)
@@ -526,15 +528,19 @@ class DocumentedCapabilityTest:
         for write in check.writes:
             value = write.choose(self._run.snapshot["raw"], before)
             if value is None:
+                # The device's own state, not the moment: a try.
                 self._record(
-                    check.name, SKIPPED, f"no safe value for {write.control.name}"
+                    check.name,
+                    SKIPPED,
+                    f"no safe value for {write.control.name}",
+                    tried=True,
                 )
                 await self._put_back([w.control for w in check.writes])
                 return
             verdict = await self._write_and_read(write.control, value)
             values[write.control.name] = value
             if verdict is not None:
-                self._record(check.name, verdict[0], verdict[1])
+                self._record(check.name, verdict[0], verdict[1], tried=True)
                 await self._put_back([w.control for w in check.writes])
                 return
         if check.effect is None:
@@ -629,7 +635,7 @@ class DocumentedCapabilityTest:
             return
         if not spec.is_running(before):
             self._record(
-                check.name, INCONCLUSIVE, "the device is not running", ran=False
+                check.name, INCONCLUSIVE, "the device is not running", tried=False
             )
             return
         # Kept before the stop goes out: a run that dies after it leaves a

@@ -2410,3 +2410,9 @@ unrestorable, and a restore through a WiNet-S leaves alone a register the run se
 
 The leftover holds only what a run may still have changed and is cut down as each field goes back; what
 the device refuses can be kept as the owner's. Updated [the restore](concepts/capability-test-restore.md).
+
+## [2026-11-30] updated | the iHomeManager has a capability test, the SG and it auto repeat
+
+The iHomeManager's two limitation readbacks are built, writing only from a documented state with the
+limitation off; an SG and an iHomeManager now repeat their tests. Updated
+[iHomeManager](entities/device-ihomemanager.md).

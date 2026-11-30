@@ -228,8 +228,8 @@ class ContinuousCapabilityTest:
 
     def _missing(self, folded: dict[str, Any] | None) -> frozenset[str]:
         """Return the names a run could still settle, the forced startup's too."""
-        if self.entry.runtime_data.is_string_inverter:
-            return frozenset(name for name, _need in self.runner.sg_awaited())
+        if self.runner.documented_tests:
+            return frozenset(name for name, _need in self.runner.documented_awaited())
         names = {name for name, _need in ledger.awaited(folded)}
         if self._forced_startup_wanted(folded):
             names.add(ledger.FORCED_STARTUP_CHECK)
@@ -296,8 +296,8 @@ class ContinuousCapabilityTest:
         # they are not the leave's to give (`DiagnosisRunner.OBSERVE_EVERY`).
         folded = self.runner.state.capability_test
         self._judge_last_run(now, folded)
-        if self.entry.runtime_data.is_string_inverter:
-            self._sg_tick(now)
+        if self.runner.documented_tests:
+            self._documented_tick(now)
             return
         # A wallbox at its own address has no inverter checks to wait for.
         inverter = self.runner.inverter_tests
@@ -417,19 +417,20 @@ class ContinuousCapabilityTest:
             return True
         return False
 
-    def _sg_tick(self, now: datetime) -> None:
-        """Start an SG run when one is allowed and a check it waits on is due.
+    def _documented_tick(self, now: datetime) -> None:
+        """Start a documented device's run when allowed and a check it waits on is due.
 
-        The hybrid's gaps and quiet, on the SG's own ledger
-        (`documented_ledger.awaited`): a run only while the inverter feeds the
-        grid, for the checks the owner consented to and no run established,
-        each tried at most `documented_ledger.MAX_ATTEMPTS` times.
+        An SG's or an iHomeManager's: the hybrid's gaps and quiet, on the
+        device's own ledger (`documented_ledger.awaited`), judged by its table's
+        needs on the last poll (an SG only while it feeds the grid), for the
+        checks the owner allows and no run established, each tried at most
+        `documented_ledger.MAX_ATTEMPTS` times.
         """
-        waiting = self.runner.sg_awaited()
+        waiting = self.runner.documented_awaited()
         if not waiting:
             self.async_turn_off("nothing left that a run at another moment can answer")
             return
-        due = self.runner.sg_due()
+        due = self.runner.documented_due()
         if not self._may_start(now, due):
             assert self._ready_at is not None
             at = self._early_at or self._ready_at
@@ -544,7 +545,7 @@ class ContinuousCapabilityTest:
             or self._missing_before is not None
         ):
             return None
-        if not self.runner.inverter_tests:
+        if not self.runner.inverter_tests and not self.runner.documented_tests:
             if (
                 self._last_wallbox_slot is not None
                 and self._wallbox_slot(now) <= self._last_wallbox_slot

@@ -147,12 +147,11 @@ async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
     entry = await setup_sg(hass, MODE_DIAGNOSTICS)
     ids = _unique_ids(hass, entry)
     assert f"{SERIAL}_diagnosis_start" in ids
-    assert f"{SERIAL}_skip_established_capability_tests" not in ids, (
-        "nothing here writes to an SG"
-    )
+    # Its own test has established checks to leave out, as a hybrid's does.
+    assert f"{SERIAL}_skip_established_capability_tests" in ids
     mode = hass.states.get("select.sg5_0rs_diagnosis_mode")
     assert mode is not None
-    # Its own documented test, once or repeated (`continuous._sg_tick`).
+    # Its own documented test, once or repeated (`continuous._documented_tick`).
     assert mode.attributes["options"] == [
         "read_only",
         "extended",

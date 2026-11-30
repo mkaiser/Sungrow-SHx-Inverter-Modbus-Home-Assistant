@@ -48,10 +48,12 @@ async def async_setup_entry(
     if (
         runtime_data.is_wallbox_only
         or runtime_data.is_string_inverter
+        or runtime_data.is_device_only
         or entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS
     ):
-        # None of them has settings to offer beside it: an SG is read only by
-        # decision, and the other two have no settings at all.
+        # None of them has settings to offer beside it: an SG and an
+        # iHomeManager are read only by decision, and the others have no
+        # settings at all.
         return
     async_add_entities(
         (EvChargerModeSelect if description.key == EV_CHARGER_MODE else SungrowSelect)(

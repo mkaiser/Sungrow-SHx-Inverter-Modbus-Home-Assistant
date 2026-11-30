@@ -1,6 +1,6 @@
 # The texts, for review
 
-**417 texts**: everything in `strings.json` that is not an entity name, by its
+**421 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1524,7 +1524,7 @@ and bold are kept.
 > **DE** Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.
 
 
-## Repairs (28)
+## Repairs (32)
 
 ### `issues.preview_release.title`
 
@@ -1805,6 +1805,38 @@ and bold are kept.
 > Absenden schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen.
 
 ### `issues.sg_capability_test_unfinished.fix_flow.abort.restore_failed`
+
+> **EN** Could not put everything back: {error}
+
+> **DE** Es konnte nicht alles zurückgesetzt werden: {error}
+
+### `issues.ihomemanager_capability_test_unfinished.title`
+
+> **EN** A capability test on {name} did not put everything back
+
+> **DE** Ein Funktionstest an {name} hat nicht alles zurückgesetzt
+
+### `issues.ihomemanager_capability_test_unfinished.fix_flow.step.confirm.title`
+
+> **EN** Put the iHomeManager's settings back
+
+> **DE** Einstellungen des iHomeManagers zurücksetzen
+
+### `issues.ihomemanager_capability_test_unfinished.fix_flow.step.confirm.description`
+
+> **EN** A capability test of this iHomeManager could not put these back:
+>
+> {settings}
+>
+> Submitting writes them back and reads each one again. You can also set them in the iSolarCloud app.
+
+> **DE** Ein Funktionstest dieses iHomeManagers konnte diese Werte nicht zurücksetzen:
+>
+> {settings}
+>
+> Absenden schreibt sie zurück und liest jeden erneut. Du kannst sie auch in der iSolarCloud-App einstellen.
+
+### `issues.ihomemanager_capability_test_unfinished.fix_flow.abort.restore_failed`
 
 > **EN** Could not put everything back: {error}
 

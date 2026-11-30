@@ -238,7 +238,7 @@ def async_clear(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ir.async_delete_issue(hass, DOMAIN, issue_id(entry))
 
 
-#: An SG's unfinished run (`documented_capability_test.py`).
+#: An SG's or an iHomeManager's unfinished run (`documented_capability_test.py`).
 DOCUMENTED_ISSUE_PREFIX = "sg_capability_test_unfinished"
 
 
@@ -259,6 +259,14 @@ def documented_settings(leftover: dict[str, object]) -> str:
     return "\n".join(lines)
 
 
+def _documented_translation(entry: ConfigEntry) -> str:
+    """Return the issue's wording for the entry's device: an SG or an iHomeManager."""
+    from .documented_capability_test import kind_of
+
+    kind = kind_of(entry)
+    return f"{kind.key}_capability_test_unfinished" if kind else DOCUMENTED_ISSUE_PREFIX
+
+
 def async_raise_documented(
     hass: HomeAssistant, entry: ConfigEntry, leftover: dict[str, object]
 ) -> None:
@@ -275,7 +283,7 @@ def async_raise_documented(
         severity=ir.IssueSeverity.ERROR
         if leftover.get("stopped_at") is not None
         else ir.IssueSeverity.WARNING,
-        translation_key=DOCUMENTED_ISSUE_PREFIX,
+        translation_key=_documented_translation(entry),
         translation_placeholders={
             "name": entry.title,
             "settings": documented_settings(leftover),

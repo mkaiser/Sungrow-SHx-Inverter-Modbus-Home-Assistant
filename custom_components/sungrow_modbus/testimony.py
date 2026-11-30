@@ -22,6 +22,9 @@ wallbox's run is read against the house of the inverter entry that manages
 it, so that entry's answers are the ones asked for; a wallbox no inverter
 entry manages has no inverter to describe, and is asked none.
 
+**An iHomeManager entry is asked none**: its test is read against the energy
+manager, which none of the three describes.
+
 **Only an extended run.** A read-only diagnosis writes nothing, and a
 reading with no testimony is still a reading worth having -- refusing it
 would turn the easiest contribution into a form to fill in first. It gets
@@ -44,6 +47,7 @@ from .const import (
     CONF_KIND,
     CONF_REPORTER,
     DOMAIN,
+    KIND_IHOMEMANAGER,
     KIND_WALLBOX,
 )
 from .texts import async_cached_texts
@@ -79,6 +83,9 @@ def answering_entry(
     it, and None when no inverter entry does: its options have no inverter
     questions, and there is no inverter to describe.
     """
+    if entry.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
+        # Its own test, read against the energy manager, not an inverter.
+        return None
     if entry.data.get(CONF_KIND) != KIND_WALLBOX:
         return entry
     from .wallbox_capability_test import managing_entry
