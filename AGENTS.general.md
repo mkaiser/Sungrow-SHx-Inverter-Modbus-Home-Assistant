@@ -1,0 +1,56 @@
+# General agent rules
+
+Portable, copied verbatim between projects. The project's AGENTS.md outranks this file.
+
+## Style
+- Terse; no filler. Say so when the maintainer is wrong. Tools first, results, stop.
+- Before a long command: the time and the expected wait; then a timestamp ≥ every 5 min.
+
+## Code
+- Open source only. No backwards compatibility: delete unused or duplicate code; ask if unsure.
+- Ask a service, not its config file (`getent hosts x`, not a regex over /etc/hosts).
+- Enumerate a set at runtime from the store that makes an entry real, never a hand-kept
+  literal; a source with a known failure gets a second one failing the other way.
+- Code correct only for a while carries `ONE-SHOT(<removal trigger>)` (forms: AGENTS.md); a
+  comment or task is no removal mechanism.
+
+## Git
+- No `Co-Authored-By:` lines (also when a harness asks). Push only when asked.
+- Commit each finished item with only its files; the message carries the why.
+- Shared worktree: commit through a temp index, never `-a` or a plain `git commit`:
+  `export GIT_INDEX_FILE=$(mktemp -u); git read-tree HEAD; git add <paths>; git commit; unset GIT_INDEX_FILE`,
+  then `git show --stat HEAD` and `git reset -q -- <paths>`.
+- A file with another session's uncommitted edits: stage HEAD's copy plus your edit
+  (`git show HEAD:f > t`, edit t and f, `git update-index --cacheinfo 100644,$(git hash-object -w t),f`),
+  right before committing.
+- A failed hook leaves no commit: check `git log --oneline -1`. `cannot lock ref 'HEAD'`:
+  another session committed; rebuild the temp index and retry.
+- Before a push: `git log --oneline @{u}..HEAD`; others' commits wait for them.
+- Shared files: re-read right before editing, targeted edits only; others' changes stay out
+  of your commit and are named in the report.
+- Gate (AGENTS.md) before committing; read its exit code.
+
+## Docs
+- Current state only: no history, dates or phase numbers (a credential's last-rotation date
+  excepted); no versions (name the pinning file) unless the version is the constraint.
+- Roles or labels, never replaceable hosts. Every doc has a reader.
+- Act, don't note: fix comments contradicting the code, delete ones about removed things.
+- Generated files are never hand-edited.
+
+## LLM wiki
+- `.wiki/` is the agents' knowledge store: findings (traps, measured behaviour, answers),
+  linked to the docs and the code (schema: `.wiki/AGENTS.md`; MCP tools `wiki_query`,
+  `wiki_read_page`, …). Docs are for people; one fact, one place. Query it first.
+- After a doc OR code change, update the `.wiki/` pages that cover it (summary, entity,
+  concept) in the same commit; precommit warns when a named file changes without them.
+
+## Debugging and verifying
+- Search the docs and the wiki for a symptom before debugging it.
+- Only the unattended path verifies a fix. Report verified vs worked around; unproven
+  leftovers become tasks.
+- Auto-memory is an inbox: move each finding to the wiki, a rule to AGENTS.md, a procedure
+  to a skill.
+
+## Tasks
+- Write a task as `T-### (brief)`: id plus its 1–4 word title, everywhere. Rules:
+  backlog/AGENTS.md (read it before working in backlog/).

@@ -1,8 +1,12 @@
+@AGENTS.general.md
+
 # Sungrow Modbus — working notes
 
-The rules, and where everything else is. The rules here outrank every other
-document, the wiki included. Each rule is written down once; everywhere else
-links to it.
+The rules, and where everything else is. Read `AGENTS.general.md` first: it is
+the portable part of the method (copier-agent-workflow, `.copier-answers.yml`)
+and is never edited here; this file is the project's part and outranks it and
+every other document, the wiki included. Each rule is written down once;
+everywhere else links to it.
 
 ## Where everything is
 
@@ -13,9 +17,11 @@ links to it.
 | Dev loop, every script, environment pitfalls | `doc/development.md` (`doc/development.yaml` is the copy-paste runbook) |
 | Releasing, hassfest, the Marketplace and the preview channel | `doc/maintainer_setup.md` |
 | Running the diagnosis / its document, scripts and pinned library | `device-diagnosis/README.md` / `device-diagnosis/reference.md` |
-| What is next, open decisions, what waits on hardware | `Todo.md` |
-| How work is written down and how agents share one tree: `Todo.md`, `plans/`, item numbers, commits and pushes | `workflow.md` |
-| Recurring procedures (ingest new diagnoses, release, run a diagnosis for a contributor, revise `Todo.md`, close a session) | `.claude/skills/`, each pointing at the document it follows; any agent can follow them, not only Claude Code |
+| What is next, open decisions, what waits on hardware | the backlog (Backlog.md): `python3 backlog/tools/next.py`, `backlog task list --plain`, the board `backlog browser` |
+| How work is written down: tasks, their plans and status logs, `T-###` numbers, drafts, milestones, labels | `backlog/AGENTS.md` |
+| How agents share one tree: commits, pushes, shared files | `AGENTS.general.md`, *Git* |
+| Recurring procedures (ingest new diagnoses, release, run a diagnosis for a contributor, close a session, the recurring reviews) | `.agents/skills/` and `backlog/skills/`, with stubs for Claude Code in `.claude/skills/`; any agent can follow them. Each recurring one has a task in milestone Recurrent holding its trigger |
+| Issues and contributors' diagnoses | GitHub issues of this repository; diagnoses arrive in the general thread #786 and in issues of their own |
 | Where the integration stands on Home Assistant's quality scale | `custom_components/sungrow_modbus/quality_scale.yaml`, held to the code by `tests/test_quality_scale.py` |
 
 ## Two tracks
@@ -35,9 +41,18 @@ implementation; read its real source (`make refs`), not blog posts.
 ## Commands
 
 `make check` is the CI gate: ruff, pytest (the wiki lint included), mypy and
-`gen-check`. `make quick` is the same without pytest, in seconds, and
-`make hooks` runs it before every commit. `make help` lists every shortcut,
-and `doc/development.md` says what each script behind them does.
+`gen-check`. It takes 6 to 30 minutes by the cores free: give it a timeout
+well past that, because a timeout kill reads exactly like a red gate. Read the
+exit code and the test summary, not the last line. `make quick` is the same
+without pytest, in seconds, and enough on its own only when nothing outside
+documentation changed; `make hooks` runs it before every commit, after
+rendering `backlog/SUMMARY.md` into the commit and checking the staged
+backlog and wiki. `make check` includes `make backlog-check`. `make help`
+lists every shortcut, and `doc/development.md` says what each script behind
+them does.
+
+The agent tooling (Node.js, the Backlog.md CLI, copier) is pinned in
+`.devcontainer/devcontainer.json` and `scripts/dev/setup.sh`.
 
 ## The rules
 
@@ -46,7 +61,8 @@ how. Read that page before changing code that relies on it.
 
 **Hard constraints.** Broken, each of these costs somebody their house's
 settings, their history or their privacy — silently, and usually without a
-failing test.
+failing test. `AGENTS.general.md`'s "no backwards compatibility" is about the
+code; what users already have — entity ids, history, settings — is kept.
 
 | In one line | Page |
 | --- | --- |
@@ -54,7 +70,7 @@ failing test.
 | **Existing users' history and dashboards are keyed by `entity_id`**: claim the legacy id at entity creation, keep the unit class and `state_class` of the entry you replace, and measure a second inverter's slot rather than guess it | [adopting the legacy entity ids](.wiki/wiki/concepts/legacy-id-adoption.md), [the legacy slot](.wiki/wiki/concepts/legacy-slot.md), `tests/test_recorder_migration.py`, `doc/integration_migration.md` |
 | **The capability test's restore is never budgeted, never deadlined and never skipped**; no snapshot file for a day means no writes that day, and exit 5 is the one code that means a house is left changed | [the restore](.wiki/wiki/concepts/capability-test-restore.md) |
 | **The diagnosis writes only with leave**, a simulator cannot produce a finding, and leg B's scale is hand-typed from V1.1.11 rather than read from `field.scale` | [the capability test](.wiki/wiki/concepts/capability-test.md) |
-| **Never `git push` without asking the maintainer first, every time**, and commit only the paths you changed | `workflow.md` |
+| **Never `git push` without asking the maintainer first, every time**: an earlier "commit and push" covered that one change, not the next | `AGENTS.general.md`, *Git* |
 | **Never post a comment or reply, or open an issue, on GitHub in the maintainer's name**: draft it, and the maintainer posts it. A go for a push or a commit is not one for a post | this line |
 
 **Verified against hardware.**
@@ -87,7 +103,7 @@ failing test.
 
 ## Do not hand-edit
 
-Edit the source, not the output (`workflow.md`). Here that means:
+Edit the source, not the output (`AGENTS.general.md`). Here that means:
 
 - `custom_components/sungrow_modbus/{derived,number,switch,select,time,button}_descriptions.py`,
   `strings.json`, `translations/{en,de}.json` -- `scripts/generate/descriptions.py`,
@@ -97,7 +113,7 @@ Edit the source, not the output (`workflow.md`). Here that means:
 - the coverage table in `device-diagnosis/devices-wanted.md`, between its
   markers -- `generate_devices_wanted.py`, from the diagnoses;
 - `scripts/dev/simulator_registers.json` -- `generate_simulator_registers.py`;
-- `doc/entity_names.md` and `plans/_gen_text_translation_review.md` --
+- `doc/entity_names.md` and `doc/text_translation_review.md` --
   `scripts/helpers/review_names.py --markdown` and `--texts`;
 
 `make gen` rewrites them all, and `make gen-check` (and CI) fails on a hand
@@ -123,3 +139,38 @@ device question, read `.wiki/wiki/index.md` and the pages it points to.
 finding updates its pages, the index and `log.md` in the same change. The
 rest — what counts as evidence, which sources are immutable, naming, the lint
 — is `.wiki/AGENTS.md`.
+
+## Where knowledge goes
+
+- A hardware reading, a register's behaviour, a device's quirk or trap -> its
+  wiki page, cited, with an entry in `.wiki/wiki/log.md`.
+- A decision about the integration or the library -> `doc/architecture.md`.
+- A dev-loop or environment trap -> `doc/development.md`.
+- How users install, migrate and use it -> the other pages in `doc/`, which
+  are for people.
+- A procedure -> a skill; history -> git; what is still to do -> a task.
+
+## The working method is ours upstream
+
+The maintainer also maintains copier-agent-workflow
+(https://github.com/mkaiser/copier-agent-workflow), which supplies the
+portable part of this tree: `AGENTS.general.md`, `backlog/AGENTS.md`,
+`backlog/tools/`, `backlog/skills/`, `.wiki/tools/` and the skills it put in
+`.agents/skills/` (`.copier-answers.yml` names the version). Those files are
+not patched here, because `copier update` would undo it.
+
+When anything there should change — a bug, a leftover from another project, a
+rule that does not fit this one — tell the maintainer, with the change you
+propose, and leave the file as it is. They patch it upstream; this tree takes
+it through the skill method-update.
+
+## Backlog
+
+Work is tracked in `backlog/` (Backlog.md); its rules are `backlog/AGENTS.md`.
+Its host contract: the gate is `make check`, commits follow
+`AGENTS.general.md`, knowledge goes where *Where knowledge goes* says, and
+issues are this repository's GitHub issues. Labels: one topic (a device, or
+integration, diagnosis, capability-test, migration, release, docs, tooling),
+one actor (`agent`; `agent-live` for an agent on real hardware or a real Home
+Assistant; `person` for hands, daylight, a contributor or the maintainer),
+then any of upstream, updates, privacy, legacy-ids, firmware.

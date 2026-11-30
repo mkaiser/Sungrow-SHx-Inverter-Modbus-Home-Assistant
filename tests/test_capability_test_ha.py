@@ -829,7 +829,7 @@ async def test_auto_repeat_runs_at_once_then_waits_out_the_gap(
 async def test_auto_repeat_says_what_it_waits_for_as_soon_as_a_run_ends(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
-    """Not "a run is in progress" until the next tick, as at gerd's (T077).
+    """Not "a run is in progress" until the next tick, as at gerd's (T-077).
 
     Looking again at the end of a run cannot start the next one early: both
     the inverter's and the wallbox's paths keep the quiet after a run first.

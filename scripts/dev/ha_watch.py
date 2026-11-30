@@ -2,7 +2,7 @@
 """A one-off hardware watch that puts the house back, whatever happens.
 
 For the scripts that drive a real inverter through Home Assistant for an hour
-to answer one question -- `plans/`'s hardware runs, not the shipped capability
+to answer one question -- the backlog's hardware runs, not the shipped capability
 test, which restores over its own Modbus connection and holds no credential
 that can expire. Import it:
 

@@ -1,7 +1,7 @@
 # Maintainer setup
 
 Things only the maintainer can do, because they need an account, a credential,
-or physical access to hardware. Everything else in `Todo.md` can proceed
+or physical access to hardware. Everything else in the backlog can proceed
 without them.
 
 Applies to the **integration** track only. The YAML package needs none of it.
@@ -74,7 +74,7 @@ numbers from 0.1.58**, continuing the alpha count in the patch number
 (`0.1.0a58` sorts below `0.1.58`, so existing installs upgrade); `release.yml`
 marks every 0.x version, and every PEP 440 pre-release, as a GitHub
 pre-release, so nothing becomes the stable release HACS would offer on this
-repository until the merge (T047) cuts the first 1.x.
+repository until the merge (T-047 (Merge into main)) cuts the first 1.x.
 `v*` tags are the integration; the YAML package keeps its dated scheme.
 Testers are told it is a preview in two places: the "(preview)" name in
 `manifest.json` and `hacs.json`, and a `preview_release` repair. A rename during the preview is a registry
@@ -148,7 +148,7 @@ What the diagnosis does and writes is in
 document, move it into `device-diagnosis/results/inverter/` (or
 `string_inverter/`, `wallbox/`, `ihomemanager/`), run `make gen` for the
 generated pages that read the diagnoses, and ingest it into the wiki
-(`.wiki/AGENTS.md`). Never the `sungrow-scan-*.log` transcript: it carries
+(`.wiki/schema/ingest.md`). Never the `sungrow-scan-*.log` transcript: it carries
 the real serial and addresses. **Ask an owner before publishing their
 readings**; a stand-in serial is not consent.
 
@@ -182,8 +182,8 @@ repository. The icons are at `custom_components/sungrow_modbus/brand/`
 fallback.
 
 Submitting `sungrow_modbus` to the brands repository puts a real icon in
-Home Assistant's own UI, not only in HACS; it is part of the merge decision
-in `Todo.md`.
+Home Assistant's own UI, not only in HACS; it is part of the merge decision,
+T-047 (Merge into main).
 
 HACS reads a repository's *default branch* unless there is a stable release
 (`version_to_download()` in HACS's `repositories/base.py`), and this
@@ -245,7 +245,7 @@ Two routes that do not help:
   (`_async_take_over_catalog_entry`), but two repositories cannot be merged
   into one, so no rename moves the mirror's users.
 
-Which route to take at the release is open, in `Todo.md` (T052).
+Which route to take at the release is open, in T-052 (Preview users handover).
 
 ## 6. Keeping data out of the cloud
 
@@ -292,7 +292,7 @@ print it.
 The default store is the Marketplace's catalog from 2026.11. It is still the
 `hacs/default` repository, run by the HACS team: the route is a pull request
 there (the guide is at contributors.home-assistant.io/marketplace). What stands in the way, and what
-is open, is in `Todo.md`.
+is open, is in T-048 (HACS catalog submission).
 
 Needed before submitting to `hacs/default`, and free to do now: a repository
 **description**, **topics**, and **issues enabled**. The brand icon exists.

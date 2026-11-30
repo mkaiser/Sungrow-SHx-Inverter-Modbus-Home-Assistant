@@ -1,0 +1,37 @@
+---
+id: T-014
+title: Fresh entry wording
+status: Blocked
+assignee: []
+created_date: '2026-11-30T15:30:00Z'
+labels:
+  - capability-test
+  - agent
+milestone: m-1
+dependencies: []
+ordinal: 9000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+What should a fresh entry show where no capability test has run?
+<!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**The wording a fresh entry shows**
+
+Watching the readings is decoupled from auto repeat, so a fresh entry shows "0/23 established - waiting for: ..."
+where it said "no runs kept", on a house that may never run a capability test. *Diagnosis: tests, clear history*
+leaves the same, since it keeps the readings.
+
+Needs: the maintainer's call, and a look at a real device page.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
+<!-- SECTION:NOTES:END -->

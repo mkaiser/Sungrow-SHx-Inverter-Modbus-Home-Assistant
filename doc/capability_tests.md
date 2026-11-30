@@ -171,7 +171,7 @@ finding; a ratio merely off (losses, reactive power) is *could not tell*, never 
 | lifetime counters never fall | — | a day of polls | a wrong register or word order |
 | lifetime battery counters contain each other | charge ≥ charge from PV, and ≥ discharge | 100 kWh through the battery | a broken word in a lifetime counter |
 | daily counters reset at midnight | a fall only between 23:30 and 00:30 **of the inverter's clock**, to under 0.5 kWh | a midnight | a counter that is not daily |
-| daily counters keep up with the totals | each daily counter moves while its lifetime counter rises; a total rising 1 kWh with its daily counter unmoved names it | 100 moves | a daily counter stuck at 0, as #797's daily import through a night on the grid (T072) |
+| daily counters keep up with the totals | each daily counter moves while its lifetime counter rises; a total rising 1 kWh with its daily counter unmoved names it | 100 moves | a daily counter stuck at 0, as #797's daily import through a night on the grid (T-072 (Daily import at night)) |
 | battery level follows its power | 1 kWh out lowers the level, 1 kWh in raises it | 1 kWh through the battery | a level read from the wrong register |
 | running states | every 13000 code seen is in the table | a day of polls | a code nobody has named |
 | mppt3 / mppt4 carries a string | a voltage **and** current in daylight; the voltage alone only where the model reports no tracker current | PV above 1000 W | a tracker granted with nothing on it, which an unloaded input's drift above 50 V looks like |

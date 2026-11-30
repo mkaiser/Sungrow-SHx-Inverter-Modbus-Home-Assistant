@@ -31,7 +31,7 @@ nothing written at the house. Source: `raw/gerd-wallbox-2026-11-20-pairing.md`.
 
 ## What it means
 
-- T059's step 2 is done: one entry per address holds on hardware, both ways
+- T-059's step 2 is done: one entry per address holds on hardware, both ways
   ([the wallbox](../entities/device-wallbox.md)).
 - The pairing is ready for the managed capability test from Home Assistant at gerd's; what is left is the
   run itself, with leave and a car charging.

@@ -43,3 +43,25 @@ python3 -m venv "$SCREENSHOT_VENV"
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
     wireguard-tools poppler-utils ffmpeg libturbojpeg0 libpcap0.8
+
+# The agent tooling of the working method (AGENTS.md, copier-agent-workflow);
+# Node.js itself comes from the devcontainer's node feature.
+#
+#   backlog.md  the Backlog.md CLI and board, for backlog/
+#   copier      `copier update` of the method (skill method-update)
+#   llmwiki     the wiki's MCP server `llmwiki-mcp`, built from source because
+#               it is not on npm. Its tag is the version the wiki follows
+#               (.wiki/AGENTS.md); the recurring llmwiki check moves both.
+BACKLOG_MD_VERSION=1.55.3
+COPIER_VERSION=9.19.1
+LLMWIKI_TAG=v1.0.1
+npm install --global "backlog.md@$BACKLOG_MD_VERSION"
+pipx install --force "copier==$COPIER_VERSION"
+LLMWIKI_DIR="$HOME/.local/share/llmwiki"
+rm -rf "$LLMWIKI_DIR"
+git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LLMWIKI_TAG" \
+    https://github.com/microsoft/llmwiki.git "$LLMWIKI_DIR"
+(cd "$LLMWIKI_DIR" && npm ci && npm run build --workspace=packages/core)
+mkdir -p "$HOME/.local/bin"
+chmod +x "$LLMWIKI_DIR/packages/core/dist/mcp/bin.js"
+ln -sf "$LLMWIKI_DIR/packages/core/dist/mcp/bin.js" "$HOME/.local/bin/llmwiki-mcp"

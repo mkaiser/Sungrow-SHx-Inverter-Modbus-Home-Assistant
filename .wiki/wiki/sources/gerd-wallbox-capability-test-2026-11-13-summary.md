@@ -41,7 +41,7 @@ same note. Source: `raw/gerd-wallbox-capability-test-2026-11-13.md`.
   app. A run that cannot put everything back raises a Repairs issue naming each setting
   (`custom_components/sungrow_modbus/repairs.py`).
 - The mileage check is removed from the capability test (`src/sungrow_modbus/wallbox/capability_test.py`);
-  how 55552 came to be stored is still open (`plans/T003-T004-T020-T039-T040-T059-wallbox.md`, section 3.2).
+  how 55552 came to be stored is still open (doc-001 (Wallbox plan) in `backlog/docs/`, section 3.2).
 - A read-back on a session that has desynced says nothing; a restore is checked on a fresh session.
 
 ## Not answered

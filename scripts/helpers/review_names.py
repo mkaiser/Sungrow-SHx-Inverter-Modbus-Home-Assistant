@@ -5,7 +5,7 @@
     python scripts/helpers/review_names.py --markdown # the same, for a document
     python scripts/helpers/review_names.py --texts    # every other text, EN and DE
 
-`Todo.md` carries this as an open decision: *are the entity
+T-021 (Entity names final) carries this as an open decision: *are the entity
 names final?* With `has_entity_name` a name supplies the entity id, and it
 does so **at creation** -- so a rename later leaves an existing install's id
 alone and only diverges it from a fresh one, which is a support problem rather
@@ -423,7 +423,7 @@ def _quote(label: str, text: str) -> str:
 
 
 REVIEW_DOC = Path(__file__).resolve().parents[2] / "doc" / "entity_names.md"
-TEXTS_DOC = REVIEW_DOC.parents[1] / "plans" / "_gen_text_translation_review.md"
+TEXTS_DOC = REVIEW_DOC.parent / "text_translation_review.md"
 
 
 def _render(markdown: bool) -> str:
@@ -477,7 +477,7 @@ def _render(markdown: bool) -> str:
             "recurring idea\nmust use (`GERMAN_TERMS`). Every other text in "
             "`strings.json` -- the setup and\noptions flows, repairs, actions "
             "and error messages -- is in\n"
-            "[text_translation_review.md](../plans/_gen_text_translation_review.md), "
+            "[text_translation_review.md](text_translation_review.md), "
             "English above German.\n"
         )
         print(

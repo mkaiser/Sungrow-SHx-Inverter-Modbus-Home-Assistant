@@ -48,14 +48,14 @@ One thing does *not* follow automatically: Claude Code keys project memory by
 workspace path, and the workspace is `C:\...` on the host but
 `/workspaces/...` in the container, so the two resolve to different project
 directories. That is why the durable repo context lives in `AGENTS.md`, the
-wiki in `.wiki/` and `Todo.md` instead - all committed and
+wiki in `.wiki/` and the backlog in `backlog/` instead - all committed and
 path-independent. `CLAUDE.md`, which includes `AGENTS.md`, is loaded
 automatically wherever the repo is opened, and `AGENTS.md` points into the
 wiki.
 
 ## A diagnosis of your own inverter, with an AI agent
 
-[`.claude/skills/run-diagnosis/SKILL.md`](../.claude/skills/run-diagnosis/SKILL.md)
+[`.agents/skills/run-diagnosis/SKILL.md`](../.agents/skills/run-diagnosis/SKILL.md)
 is a procedure any coding agent can follow (Claude Code loads it as the
 `run-diagnosis` skill; Codex, Copilot and others read it when told to). It
 runs the device diagnosis against real hardware from this container: it
@@ -66,7 +66,7 @@ writes to the inverter only after an explicit yes to the capability test.
 Paste:
 
 ```text
-Follow .claude/skills/run-diagnosis/SKILL.md: run the device diagnosis on my
+Follow .agents/skills/run-diagnosis/SKILL.md: run the device diagnosis on my
 inverter at 192.168.x.y, read-only. Ingest what it finds and tell me
 whether it is news.
 ```
@@ -215,13 +215,13 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `screenshot.py` | Retake a documentation screenshot from a scratch instance, on the screenshot venv's Python; see [Screenshots for the docs](#screenshots-for-the-docs) |
 | `seed_migration_testbed.py` | Make the dev instance look like a house that ran the YAML package for years; refuses while it runs, or a second time without `--reset`; see [Reviewing the migration by hand](#reviewing-the-migration-by-hand) |
 | `ha_watch.py` | The helper a one-off hardware watch imports: presses through a dev instance on loopback only, with a note on disk before the first write and a restore that reads back, newest press first; `--restore <note>` finishes a dead watch's, `--quiet` says whether a diagnosis run is in flight |
-| `managed_wallbox_field.py` | Watch a wallbox an inverter manages, on this tree's library: its block, energy, a session, a phase switch, a scan of the inverter's 33501-33600; `charge` writes charging on/off and puts it back. Addresses as arguments; see `plans/T003-T004-T020-T039-T040-T059-wallbox.md` |
+| `managed_wallbox_field.py` | Watch a wallbox an inverter manages, on this tree's library: its block, energy, a session, a phase switch, a scan of the inverter's 33501-33600; `charge` writes charging on/off and puts it back. Addresses as arguments; see doc-001 (Wallbox plan) in `backlog/docs/` |
 | **`scripts/generate/`** | **Everything that writes a committed file; each has `--check`, which `make gen-check` and CI run** |
 | `descriptions.py` | The entity descriptions and names: `derived`, `numbers`, `switches`, `selects`, `times`, `buttons`, `strings`, `german`, or all eight with no argument (`strings` and `german` last, since they read the others) |
 | `tables/writes.py` | **Input table**: which registers the integration may write and within what bounds. Feeds the number/switch/select/time/button descriptions |
 | `tables/legacy_entities.py` | **Input table**: every entity the YAML package defines, plus the specification registers it never read: entity id, unique id, name, unit, state class, address. Feeds the legacy ids, units and state classes of the generated descriptions, the simulator seed, `review_names.py` and `scripts/dev/seed_migration_testbed.py`; a row is added, never changed |
 | `tables/naming.py` | **Input table**: the entity-name convention, and the German name for every key (`GERMAN`). Feeds `strings.json`, `translations/de.json`, `review_names.py` and the Influx helper |
-| `tables/german_texts.json` | **Input table**: German for every `strings.json` text that is not an entity name, by path; read through `naming.GERMAN_TEXTS`. Feeds `translations/de.json` and `review_names.py --texts` (`plans/_gen_text_translation_review.md`) |
+| `tables/german_texts.json` | **Input table**: German for every `strings.json` text that is not an entity name, by path; read through `naming.GERMAN_TEXTS`. Feeds `translations/de.json` and `review_names.py --texts` (`doc/text_translation_review.md`) |
 | `tables/datasheet_names.json` | **Input table**: Sungrow's own name for every register an entity reads, as the hybrid's V1.1.11 and the SG's V1.1.58 datasheets print it, by `space:register`. Feeds the **Datasheet** column of `review_names.py` |
 | `generate_compatibility.py` | Build `doc/compatibility.md` from the committed diagnoses |
 | `generate_devices_wanted.py` | Rewrite the coverage table of `device-diagnosis/devices-wanted.md` (and so of the pinned diagnosis issue) from the committed diagnoses, each device counted once by its stand-in serial; the wanted list above it stays hand-written |
@@ -233,7 +233,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `check_pinned_library.py` | Do the integration's `sungrow_modbus` imports resolve against the library version `manifest.json` pins? `--wheel dist/*.whl` asks it of a local build and gates CI; with no argument it asks it of **PyPI**, which is legitimately red between releases. It reads the **working tree**, so another agent's uncommitted library change fails it too; to judge a release, run it in a clean `git worktree` of the tag |
 | **`scripts/helpers/`** | **One-off tools** |
 | `influx_migration.py` | Print Grafana regexes and rewrite recipes for InfluxDB users; connects to nothing |
-| `review_names.py` | Lay the entity names out for the open naming decision -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `plans/_gen_text_translation_review.md`); `--check` fails when either file has drifted |
+| `review_names.py` | Lay the entity names out for the open naming decision -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `doc/text_translation_review.md`); `--check` fails when either file has drifted |
 | `diagnosis_issue_body.py` | Build the body of the pinned diagnosis issue (#786) from `device-diagnosis/diagnosis-issue.md` and `devices-wanted.md`, links made absolute; `.github/workflows/diagnosis-issue.yml` runs it. Prints to stdout |
 | `make_brand_icon.py` | Regenerate the integration's `brand/` icons and wide logos, light and dark (`--preview` also renders a check sheet of the icons, at the sizes they are shown at and on both backgrounds, to `build/brand_preview.png`) |
 
@@ -262,7 +262,7 @@ Each of these is verified in a container or against hardware.
 - **`pkill -f` matches the shell that runs it** when the pattern stands anywhere in its command line, a heredoc
   included. Put the script in a file, or bracket a letter and keep the plain word out of the rest.
 - **The gate tests the tree as it is while it runs.** A file changed under it makes its result worthless, so batch the
-  edits; what it does not read (`Todo.md`) is safe.
+  edits; what it does not read (`backlog/`) is safe.
 - **A remote owner's WireGuard tunnel runs in here, or on the host, never in
   both.** The container has `wg` and `wg-quick` and the NET_ADMIN that
   `runArgs` grants, so `sudo wg-quick up <copy>.conf` brings a site's tunnel
@@ -284,7 +284,7 @@ Each of these is verified in a container or against hardware.
   nothing about whether the gate passed. Read the exit code and pytest's own
   summary instead.
 - **`ruff format` reformats Python inside Markdown.** A fenced ```python
-  block in any tracked `.md` -- a wiki page, a note, `Todo.md` -- is formatted
+  block in any tracked `.md` -- a wiki page, a note, a task -- is formatted
   like a source file, so a snippet with an elision (`...` standing for omitted
   arguments) fails `make quick` with "File would be reformatted" pointing at
   the Markdown file. Either paste a snippet that is genuinely formatted, or

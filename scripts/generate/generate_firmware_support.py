@@ -4,7 +4,7 @@
     python scripts/generate/generate_firmware_support.py           # write the page
     python scripts/generate/generate_firmware_support.py --check   # or check it
 
-The question it answers is `Todo.md`'s: *do inverters on the same firmware
+The question it answers: *do inverters on the same firmware
 support the same registers?* So a column is a **platform and firmware**
 (`SAPPHIRE-H B001.V000.P023`), every model seen on it pooled, and a row is an
 entity the integration can create on the inverter. Where the models in one

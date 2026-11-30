@@ -63,4 +63,4 @@ dongle again at [ra1k-0](installation-ra1k-0.md)'s SH20T (20421 W, 28 W, 20395 W
 full within about 20 s. `PV_CUT_SETTLE` (35 s) waits out the ramp.
 
 Whether it works on P022 and P071 is [answered: yes on both](../queries/does-the-pv-cut-work-on-p022-and-p071.md).
-What is still open is in `Todo.md`.
+What is still open is T-034 (PV cut beyond four).

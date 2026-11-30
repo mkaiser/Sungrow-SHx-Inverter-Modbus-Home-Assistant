@@ -54,7 +54,9 @@ include = [
 
 [tool.ruff]
 target-version = "py313"
-extend-exclude = [".reference"]
+# backlog/tools and .wiki/tools belong to copier-agent-workflow (.copier-answers.yml):
+# fixed upstream, not here, or every `copier update` conflicts.
+extend-exclude = [".reference", "backlog/tools", ".wiki/tools"]
 
 [tool.ruff.lint]
 select = [

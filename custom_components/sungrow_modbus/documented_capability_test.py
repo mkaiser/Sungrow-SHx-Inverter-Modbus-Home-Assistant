@@ -185,7 +185,8 @@ IHOMEMANAGER = Kind(
     polled=_ihm_polled,
 )
 
-#: Each entry kind that has a table. A Logger has none yet (T121).
+#: Each entry kind that has a table. A Logger has none yet
+#: (T-121 (Logger capability test)).
 KINDS: dict[str, Kind] = {KIND_STRING_INVERTER: SG, KIND_IHOMEMANAGER: IHOMEMANAGER}
 
 #: The SG's document key, which tests and older callers name.

@@ -107,7 +107,7 @@ refs: ## Clone HA core and the Modbus libraries into .reference/
 
 ##@ Check
 
-check: version-check line-endings gen-check lint typecheck test ## Everything CI gates on, fast
+check: version-check line-endings gen-check backlog-check lint typecheck test ## Everything CI gates on, fast
 .PHONY: check
 
 ci: check build ## check, plus the package -- the full CI job
@@ -115,6 +115,13 @@ ci: check build ## check, plus the package -- the full CI job
 
 quick: version-check line-endings gen-check lint typecheck ## `check` without the test suite, in seconds; the pre-commit hook
 .PHONY: quick
+
+backlog-check: ## Validate backlog/ (tasks, references, SUMMARY.md, skill stubs)
+	@# Without the Backlog.md CLI (CI) it checks the index, which a fresh
+	@# checkout makes HEAD: all but `backlog doctor`.
+	@if command -v backlog >/dev/null; then $(PY) backlog/tools/check.py; \
+	else $(PY) backlog/tools/check.py --staged; fi
+.PHONY: backlog-check
 
 line-endings: ## Fail on files checked out with CRLF where the repository has LF
 	@$(PY) scripts/dev/check_line_endings.py

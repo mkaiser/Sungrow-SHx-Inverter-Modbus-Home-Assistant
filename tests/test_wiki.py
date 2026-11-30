@@ -215,7 +215,7 @@ def test_every_document_has_a_source_page() -> None:
     ]
     assert not missing, (
         "diagnoses with no wiki page (see the ingest workflow in "
-        f".wiki/AGENTS.md): {missing}"
+        f".wiki/schema/ingest.md): {missing}"
     )
 
 

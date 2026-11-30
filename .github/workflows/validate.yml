@@ -88,6 +88,10 @@ jobs:
         run: python scripts/generate/generate_simulator_registers.py --check
       - name: The entity name review sheet matches the descriptions
         run: python scripts/helpers/review_names.py --check
+      - name: The backlog is valid
+        # --staged reads the index, which the checkout makes HEAD: all but
+        # `backlog doctor`, which needs the Backlog.md CLI.
+        run: python backlog/tools/check.py --staged
       - name: Ruff
         run: |
           ruff check .

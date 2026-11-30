@@ -13,7 +13,10 @@
     // The apt packages are in scripts/dev/setup.sh, which already needs sudo
     // for wireguard-tools: ffmpeg, libturbojpeg0 and libpcap0.8 go in there,
     // and that file says what each is for.
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Node.js, for the agent tooling scripts/dev/setup.sh installs: the
+    // Backlog.md CLI and the wiki's MCP server.
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   },
 
   "remoteUser": "vscode",
@@ -42,7 +45,7 @@
   //
   // Caveat: Claude Code keys project memory by workspace path, and that path
   // differs inside the container, so repo context lives in CLAUDE.md and
-  // Todo.md instead - those are path-independent and
+  // backlog/ instead - those are path-independent and
   // committed.
   //
   // The same bind keeps `gh auth login` across rebuilds: GH_CONFIG_DIR below
@@ -117,6 +120,7 @@
         "mhutchie.git-graph",
         "redhat.vscode-yaml",
         "github.vscode-pull-request-github",
+        "ysamlan.vscode-backlog-md",
         "Anthropic.claude-code"
       ],
       "settings": {

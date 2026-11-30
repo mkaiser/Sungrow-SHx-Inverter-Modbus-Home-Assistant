@@ -52,5 +52,5 @@ The code review of 2026-11-28 found that the options flow (`custom_components/su
 `SungrowOptionsFlow._async_slot`) measures the slot again for an **absent** key too, not only for a stored
 `None`, and writes what it measured when the entry switches **Entity IDs**. That contradicts "an absent key
 is the unsuffixed slot" above: such an entry can be refused the way back to legacy ids (`None`), or be given
-another slot. The rules on this page are the intended behaviour; the fix is the maintainer's call (T109 in
-`Todo.md`).
+another slot. The rules on this page are the intended behaviour; the fix is the maintainer's call (T-109 (Entry without stored slot) in
+the backlog).

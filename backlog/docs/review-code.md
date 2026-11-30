@@ -1,0 +1,44 @@
+---
+id: doc-004
+title: Code review units
+type: other
+created_date: '2026-11-30T16:45:00Z'
+---
+
+# Code review: units, checklist, traps
+
+The project data of the skill review-code: one unit a round, the oldest *Last executed*
+first. Generated files are never reviewed by hand; their generator is (AGENTS.md, *Do not
+hand-edit*).
+
+## Units
+
+| Unit | Paths | Last executed |
+|---|---|---|
+| Hybrid inverter map | `src/sungrow_modbus/hybrid_inverter/` | never |
+| Capability test: running it | `src/sungrow_modbus/capability_test/` `procedure.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | never |
+| Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects.py`, `plausibility.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | never |
+| Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `cards/` | never |
+| Library core | `src/sungrow_modbus/*.py` | never |
+| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `coordinator.py`, `config_flow.py`, `config_flow_schemas.py`, `options_flow.py`, `migration.py`, `entry_migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `wifi_module.py` | never |
+| Integration: entities | `custom_components/sungrow_modbus/` `entity.py`, the platforms (`sensor.py`, `number.py`, `switch.py`, `select.py`, `time.py`, `button.py`, `binary_sensor.py`), `write_owner.py`, `continuous.py`, `external.py`, the hand-written `*_descriptions.py` | never |
+| Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py` | never |
+| Diagnosis scripts | `device-diagnosis/scripts/` | never |
+| Generators and helpers | `scripts/generate/`, `scripts/helpers/` | never |
+| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/` | never |
+
+## Checklist, per file
+
+- The rules of AGENTS.md, *The rules*, each against the code it covers: read the rule's page
+  before judging code that relies on it.
+- A test fixture raises the real exception type; a probe's `None` never reads as `False`.
+- No literal register address outside tests; maps use `reg()`.
+- No serial and no address, real or plausible, in code, comments or fixtures.
+- `device-diagnosis/scripts/`: only what the pinned wheel has (`device-diagnosis/reference.md`).
+
+## Traps
+
+- `registers.py` and `sensor_descriptions.py` are source, held to the YAML package by no
+  test: an address, scale or `state_class` changes only with its evidence.
+- A row of `scripts/generate/tables/legacy_entities.py` is never changed, only added.
+- `make check` runs 6 to 30 minutes; a timeout reads like a red gate.

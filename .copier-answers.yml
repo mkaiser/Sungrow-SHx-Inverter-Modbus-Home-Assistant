@@ -1,0 +1,29 @@
+# Changes here will be overwritten by copier; edit the answers with `copier update --data`.
+_commit: v0.1.0
+_src_path: gh:mkaiser/copier-agent-workflow
+actor_labels:
+- agent
+- agent-live
+- person
+cross_labels:
+- upstream
+- updates
+- privacy
+- legacy-ids
+- firmware
+docs_dir: doc
+gate_command: make check
+project_name: Sungrow Modbus
+topic_labels:
+- inverter
+- battery
+- wallbox
+- logger
+- ihomemanager
+- integration
+- diagnosis
+- capability-test
+- migration
+- release
+- docs
+- tooling

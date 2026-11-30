@@ -312,7 +312,7 @@ real_hardware:
 
   diagnosis_with_an_ai_agent: >-
     Any coding agent (Claude Code, Codex, Copilot, ...), inside the container:
-      Follow .claude/skills/run-diagnosis/SKILL.md: run the device diagnosis
+      Follow .agents/skills/run-diagnosis/SKILL.md: run the device diagnosis
       on my inverter at 192.168.x.y, read-only. Ingest what it finds and tell
       me whether it is news.
     In Claude Code, /run-diagnosis does the same. It searches the network you
@@ -586,7 +586,7 @@ generated_files:
     - script: scripts/helpers/review_names.py --markdown
       writes: doc/entity_names.md                     # --check is in gen-check
     - script: scripts/helpers/review_names.py --texts
-      writes: plans/_gen_text_translation_review.md          # --check is in gen-check
+      writes: doc/text_translation_review.md          # --check is in gen-check
   check_all: make gen-check
   # The list lives in the Makefile, next to the one in
   # .github/workflows/validate.yml it has to match; tests/test_makefile.py

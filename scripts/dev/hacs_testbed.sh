@@ -301,7 +301,7 @@ ${NAME}/                                  http://localhost:${PORT}
   3  Settings -> Devices & services -> Add integration ->
      Sungrow Modbus (preview).
 
-  What is still to find out (Todo.md, Release item 6), once main
+  What is still to find out (the backlog, milestone Release), once main
   carries the integration
 
   - Do the five steps from the preview to the main repository keep the

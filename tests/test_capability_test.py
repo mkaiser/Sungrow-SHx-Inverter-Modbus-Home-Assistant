@@ -734,7 +734,7 @@ async def test_nothing_happening_is_reported_as_nothing_happening(
 async def test_a_battery_already_charging_past_the_command_is_not_measured(
     sungrow_unit: MockModbusUnit,
 ) -> None:
-    """Charging 5244 W before a 1250 W forced charge, and still after (T094).
+    """Charging 5244 W before a 1250 W forced charge, and still after (T-094).
 
     Nothing moved because nothing had to: the answer is "could not tell",
     which is asked again, never `NO_EFFECT`, which is not.

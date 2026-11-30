@@ -39,7 +39,7 @@ Related: [contention](contention.md), which looks like refusal and is not.
 
 ## Where the code still reads a non-answer as an answer
 
-Found by the code review of 2026-11-28, from the source; each is a task in `Todo.md`:
+Found by the code review of 2026-11-28, from the source; each is a task in the backlog:
 
 - `src/sungrow_modbus/battery/discovery.py` reads a timeout on the device type read at unit 2 as "no type
-  code, a pack" (T112, which waits on a read of what a pack at unit 2 answers through a WiNet-S).
+  code, a pack" (T-112 (Unit 2 lost answer), which waits on a read of what a pack at unit 2 answers through a WiNet-S).

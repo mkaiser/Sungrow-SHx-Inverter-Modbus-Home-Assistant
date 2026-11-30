@@ -110,7 +110,7 @@ diagnosis, compares what it found with what is already known, and then
 opens a pull request or gives you the file for the issue. It writes to your
 inverter only if you say yes to the capability test. The procedure it
 follows is
-[`.claude/skills/run-diagnosis/SKILL.md`](../.claude/skills/run-diagnosis/SKILL.md).
+[`.agents/skills/run-diagnosis/SKILL.md`](../.agents/skills/run-diagnosis/SKILL.md).
 
 1. Clone the repository on the `proper-ha-integration` branch, open it in VS
    Code and choose *Dev Containers: Reopen in Container*. The first build
@@ -118,7 +118,7 @@ follows is
 2. Start your agent in the container and paste:
 
    ```text
-   Follow .claude/skills/run-diagnosis/SKILL.md to run the device diagnosis
+   Follow .agents/skills/run-diagnosis/SKILL.md to run the device diagnosis
    on my Sungrow inverter. My home network is 192.168.1.0/24 (or: my
    inverter is at 192.168.1.50). Read-only, please, unless I say otherwise.
    ```

@@ -13,8 +13,8 @@ tags: [specification, string-inverter, ihomemanager, logger, write]
 V1.1.58, iHomeManager protocol V1.0.2 and Logger protocol 1.0.2.9 document as writable. **Documented, not
 watched**: nothing here has written to any of the three, so every row is the document's claim
 ([firmware gating](../concepts/firmware-gating.md)). The tests that would watch them are planned
-(`plans/inverter/T119-sg-capability-test.md`, `plans/integration/T120-ihomemanager-capability-test.md`,
-`plans/integration/T121-logger-capability-test.md`).
+(T-119 (SG capability test), T-120 (iHomeManager capability test),
+T-121 (Logger capability test)).
 
 | Claim | Evidence | Status |
 | --- | --- | --- |

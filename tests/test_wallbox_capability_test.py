@@ -1068,7 +1068,7 @@ def test_a_counter_that_falls_during_a_session_is_reported_and_21313_is_logged()
 
 
 def test_a_session_restarted_by_a_run_is_not_a_counter_that_fell() -> None:
-    """T095: the test's stop and start restarts the session between two polls.
+    """T-095: the test's stop and start restarts the session between two polls.
 
     Polling stops for a run, so without the interrupt the poll after it is
     judged against the one before it, both charging, a minute apart.
