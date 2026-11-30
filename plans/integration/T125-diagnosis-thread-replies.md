@@ -20,8 +20,8 @@ Drafts for the maintainer to post. **No agent posts or opens anything on GitHub 
 > @omarr1000 Thanks, both your runs found real problems. The register that held your repair up is 33209
 > (forced-charging days): it refuses every write on your firmware, the test's own write of the value it
 > already held included, so it was most likely never changed. The repair kept asking to put back something it
-> cannot write, and while it stayed open, auto repeat stayed blocked. With the preview update: press *Try
-> again* once, then **Keep the current value**, and switch auto repeat on again. The test no longer counts a
+> cannot write, and while it stayed open, auto repeat stayed blocked. With 0.1.61 (preview channel): press
+> *Try again* once, then **Keep the current value**, and switch auto repeat on again. The test no longer counts a
 > register as changed when it only wrote back its own value.
 
 ### nicklas-la
@@ -37,13 +37,13 @@ Check against what has landed before posting.
 
 > Two things are new.
 >
-> **Recording (0.1.60).** Every device page has a **Diagnosis: record** switch. It only reads, keeps going
+> **Recording (since 0.1.59).** Every device page has a **Diagnosis: record** switch. It only reads, keeps going
 > through restarts until you switch it off, and travels inside the diagnosis file. A day or more shows what one
 > diagnosis, a moment, cannot. Most wanted for an iHomeManager, a Sungrow Logger and any SG string inverter
 > across a sunny day: which and why are in
 > [devices wanted](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/device-diagnosis/devices-wanted.md).
 >
-> **Auto repeat for SG inverters and the iHomeManager (preview channel).** Set *Diagnosis: mode* to *Extended
+> **Auto repeat for SG inverters and the iHomeManager (0.1.61, preview channel).** Set *Diagnosis: mode* to *Extended
 > test (auto repeat)* and press *Diagnosis: start*. It runs whenever the device can answer a check still open,
 > puts every setting back, and stops once nothing is left. An SG checks its power limitation in daylight; an
 > iHomeManager reads back its feed-in and active power limitations and caps export for half a minute while the
@@ -53,3 +53,5 @@ Check against what has landed before posting.
 ## Status
 
 - 2026-11-30: written; nothing posted.
+- 2026-11-30: 0.1.61 is released, carrying everything the three drafts name; the versions in them are
+  corrected (the recording shipped in 0.1.59). Nothing posted.

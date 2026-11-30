@@ -33,3 +33,5 @@ Never written: the relays, the hotspot, reactive power and power factor, the abs
   and a recording first; then the gradient switch readback (8017), which says whether a Logger reads a command
   back; then the active power ratio's effect (8005), on until switched off; then sub-array on/off (8002), off
   until switched on, its options text naming how many inverters it stops.
+- 2026-11-30: the maintainer's T118 review settled the unproven readback: judged by effect, restore too
+  (above). The engine's review is done; this waits only on a Logger.
