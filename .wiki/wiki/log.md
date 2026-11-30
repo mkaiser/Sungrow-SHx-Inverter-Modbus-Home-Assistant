@@ -2443,3 +2443,9 @@ From the agents' auto-memory (T-129 (Memory sweep)): a refusal by a closed conne
 as what tells it from contention, in `failed-read-is-not-refusal`; the wallbox's TLS port refusing
 connections in quick succession in `device-wallbox`; Git history not rewritten for an old serial
 fragment in `serial-anonymization`.
+
+## [2026-11-30] updated | a charge window's rise confirms over a battery already charging
+
+T-099 (Forced-charge 300 W floor): in `capability-test`, a clear rise confirms a forced-charging
+window whatever charged before; the `WINDOW_START_W` floor now meets only a window that raised
+nothing, and stays fixed rather than following the battery's estimated ceiling.

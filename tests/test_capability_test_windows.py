@@ -22,6 +22,7 @@ from sungrow_modbus.capability_test.procedure import (
     CHARGE_WINDOW,
     DISCHARGE_WINDOW,
     NO_EFFECT,
+    EffectResult,
     Sample,
     inverter_clock,
     window_around,
@@ -205,6 +206,35 @@ async def test_a_battery_already_charging_is_not_measured(
     assert result.verdict not in (CONFIRMED, NO_EFFECT)
     assert result.detail == "it was already running"
     assert any("nothing to start" in note for note in run.unestablished)
+
+
+async def test_a_clear_rise_confirms_a_battery_already_charging(
+    house: MockModbusUnit,
+) -> None:
+    """A slow PV charge with room above it still shows a window starting.
+
+    The bracket misses this one (1400 W stands only 260 W over the 1140 W
+    after), and the house moved too little for drift, so it falls to the rise
+    over before: 400 W, a start, although 1000 W was running already.
+    """
+    run = await _run(house, charge_window=True)
+    measured = EffectResult(
+        "forced-charging window", "battery charge power", None, "W",
+        1000.0, 1400.0, 1140.0, 10.0, 10.0, 10.0, 140.0, 400.0, None, "", None,
+    )  # fmt: skip
+
+    result = run._verdict(
+        measured,
+        "forced-charging window",
+        "battery charge power",
+        setpoint=False,
+        commanded=None,
+        expect_stop=False,
+        expect_start=True,
+    )
+
+    assert result.verdict == CONFIRMED
+    assert not any("nothing to start" in note for note in run.unestablished)
 
 
 # -- the discharge windows -------------------------------------------------------

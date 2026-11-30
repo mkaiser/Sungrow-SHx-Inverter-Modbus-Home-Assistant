@@ -416,9 +416,16 @@ class EffectSteps(ReadbackSteps):
             # So the question is only whether the quantity rose clearly while
             # the setting was in place and fell back once it was put back --
             # the second half is what the drift check above has already asked.
-            # `before` is the floor, as a stop's is: a battery already
-            # charging -- from PV, often at its ceiling -- has nothing for a
-            # window to start, and staying put then says nothing either way.
+            # A clear rise confirms whatever was running before. Only a
+            # non-rise meets the floor, as a stop does: a battery already
+            # charging -- from PV, often at its ceiling -- may have had no room
+            # to start anything, and staying put then says nothing either way.
+            # The floor is fixed, not the headroom under `battery_ceiling`:
+            # that is an estimate (2835 W at mkaiser, whose window charged at
+            # 4499 W), and one set too high would make a battery at its real
+            # limit a `NO_EFFECT`, which is never asked again.
+            if delta > max(SIGNIFICANCE * max(before_mad, after_mad_), WINDOW_START_W):
+                return measured._replace(verdict=CONFIRMED)
             if before_mid >= WINDOW_START_W:
                 self._worst(3)
                 self._note(
@@ -426,8 +433,6 @@ class EffectSteps(ReadbackSteps):
                     f"{before_mid:.0f} W, so there was nothing to start"
                 )
                 return measured._replace(detail="it was already running")
-            if delta > max(SIGNIFICANCE * max(before_mad, after_mad_), WINDOW_START_W):
-                return measured._replace(verdict=CONFIRMED)
             self._worst(3)
             return measured._replace(
                 verdict=NO_EFFECT,

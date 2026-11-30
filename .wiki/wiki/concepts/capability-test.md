@@ -141,6 +141,15 @@ bracket, ahead of drift**: a window standing `WINDOW_START_W` above both neighbo
 setting's doing, as a stop between two windows of real power is (`STOP_BRACKET_W`). And the wait
 after the window is 20 s, not 60. Replayed, all four runs confirm; at mkaiser the fixed check
 confirmed live.
+
+**A rise over before confirms even a battery already charging**; only a window that raised nothing
+meets the floor, a battery already at `WINDOW_START_W` or more, and is then not measured rather
+than `NO_EFFECT`: at mkaiser a battery charging 2747 W from PV close to its ceiling had about
+90 W left for the window to add ([fifth reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4-summary.md)).
+The floor is fixed rather than set under the battery's estimated ceiling, which can be wrong both
+ways: the same house's estimate was 2835 W, and a window there charged at 4499 W. Placed too high,
+it would make a battery at its real limit a `NO_EFFECT`, which a run never asks again
+(`src/sungrow_modbus/capability_test/effects.py`, `_verdict`).
 **The discharge window works on P020, P022 and P023**: moving every window away from now stopped the
 discharge and the restore brought it back (battery discharge power before, during, after):
 
