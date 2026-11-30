@@ -18,7 +18,7 @@ import pytest
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .conftest import FakeClock
-from .test_wallbox_capability_test import FakeWallbox
+from .wallbox_fakes import FakeWallbox
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]

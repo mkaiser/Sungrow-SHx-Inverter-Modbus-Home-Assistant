@@ -70,9 +70,6 @@ Nothing can start now (T005, T006, T042).
 constraint) -- [plan](plans/capability-test/T124-restore-refused-sh10t-p041.md).
 *Needs*: the maintainer's review, as T101.
 
-**T108. Restructure what the code review named, with no behaviour change** --
-[plan](plans/integration/T108-structure.md).
-
 # Open decisions
 
 Nothing is built on these until the maintainer answers them.
@@ -242,7 +239,8 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 
 **T120. Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2** --
 [plan](plans/integration/T120-ihomemanager-capability-test.md).
-*Unblocked by*: T118, and an iHomeManager recording (T117).
+The two limitation readbacks are built, with auto repeat; the feed-in effect, forced charge and start/stop are not.
+*Unblocked by*: a preview release with them, then an iHomeManager owner's run; for the rest, a recording (T117).
 
 **T006. Map the iHomeManager fields left out of its entities** --
 [plan](plans/T006-ihomemanager-unmeasured-fields.md).

@@ -194,7 +194,7 @@ async def test_an_undetermined_slot_is_said_and_promotes_on_new_ids(
     entry = await _diagnostics_entry(hass)
 
     with patch(
-        "custom_components.sungrow_modbus.config_flow.async_resolve_legacy_slot",
+        "custom_components.sungrow_modbus.options_flow.async_resolve_legacy_slot",
         return_value=None,
     ):
         result = await _promote(hass, entry)

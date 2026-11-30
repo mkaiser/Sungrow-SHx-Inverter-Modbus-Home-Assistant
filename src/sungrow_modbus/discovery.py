@@ -38,9 +38,6 @@ from .ihomemanager.registers import TYPE_CODE as IHOMEMANAGER_TYPE_CODE
 from .logger.registers import MODELS as LOGGER_MODELS
 from .model import words_text
 
-# `probe.py mdns` imports it from here, through the diagnosis's pinned wheel.
-from .network_names import async_mdns_services as async_mdns_services
-
 #: Sweeping more than this many addresses at once is almost always a mistake —
 #: a mistyped prefix rather than an intent. A /24 is 254 hosts.
 MAX_HOSTS = 1024

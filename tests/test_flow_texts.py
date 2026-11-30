@@ -17,7 +17,7 @@ from unittest.mock import patch
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus import config_flow
+from custom_components.sungrow_modbus import flow_entity_ids
 from custom_components.sungrow_modbus.const import (
     CONF_UNIT_ID,
     DIAGNOSIS_MODE_AUTO_REPEAT,
@@ -87,8 +87,8 @@ async def test_the_yaml_question_s_status_is_german_on_a_german_system(
     hass.config.language = "de"
     texts = await async_texts(hass)
 
-    free = config_flow._entity_ids_placeholders({"sensor.a"}, set(), texts)
-    held = config_flow._entity_ids_placeholders({"sensor.a"}, {"sensor.a"}, texts)
+    free = flow_entity_ids.entity_ids_placeholders({"sensor.a"}, set(), texts)
+    held = flow_entity_ids.entity_ids_placeholders({"sensor.a"}, {"sensor.a"}, texts)
 
     assert free["status"] == GERMAN["package_not_loaded"]
     assert "läuft noch" in held["status"]

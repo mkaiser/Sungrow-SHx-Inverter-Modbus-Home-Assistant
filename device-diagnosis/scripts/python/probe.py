@@ -87,9 +87,10 @@ from sungrow_modbus.diagnosis_document import (
     stand_in,
     transport_contradiction,
 )
-from sungrow_modbus.discovery import Identity, async_identify, async_mdns_services
+from sungrow_modbus.discovery import Identity, async_identify
 from sungrow_modbus.dump import DUMP_BANDS, WALLBOX_BANDS
 from sungrow_modbus.model import SETTLES_NOTHING, Silent, words_text
+from sungrow_modbus.network_names import async_mdns_services
 
 #: Where every file this folder's tools write goes: beside the scripts,
 #: whichever directory they were started from. `.gitignore` covers the names

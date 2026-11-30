@@ -18,7 +18,7 @@ import pytest
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 
 from .conftest import FakeClock
-from .test_wallbox_managed_test import FakeHouse, WallboxSide
+from .wallbox_fakes import FakeHouse, WallboxSide
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]

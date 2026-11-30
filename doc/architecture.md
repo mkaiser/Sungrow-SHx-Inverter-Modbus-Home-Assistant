@@ -68,8 +68,9 @@ lines are worth knowing before moving anything across them.
 
 **Decisions and data are separated where the data got big.**
 `config_flow_schemas.py` holds the `probatio` schemas, the option lists and
-the prose Home Assistant renders above them; `config_flow.py` holds the steps
-that decide which of those to show. The split keeps the flow readable as flow
+the prose Home Assistant renders above them; `config_flow.py` holds the setup
+flow's steps that decide which of those to show, `options_flow.py` the options
+flow's, and `flow_entity_ids.py` the YAML id question both put. The split keeps the flow readable as flow
 logic. The same instinct puts the `*_descriptions.py` files beside the
 platforms that consume them.
 

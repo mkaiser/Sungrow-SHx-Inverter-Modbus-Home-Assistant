@@ -36,6 +36,7 @@ from sungrow_modbus.diagnosis_document import (
 )
 
 from .const import (
+    CONF_BATTERY_CAPACITY_REPORTED,
     CONF_DIAGNOSIS_BATTERY,
     CONF_DIAGNOSIS_COMMENT,
     CONF_DIAGNOSIS_DUMP,
@@ -606,3 +607,13 @@ def _described(
             ),
         )
     )
+
+
+def battery_options(answers: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the Battery section's answers as options, without the reading.
+
+    The reported capacity is a read-only field, and the form sends it back
+    with the rest. Stored, it would be a frozen copy of a register that moves
+    when a pack gains a module.
+    """
+    return {k: v for k, v in answers.items() if k != CONF_BATTERY_CAPACITY_REPORTED}

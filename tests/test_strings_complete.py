@@ -72,7 +72,10 @@ def test_every_form_step_has_a_title_and_field_labels():
     }
 
     missing = sorted(
-        s for s in _steps_showing_a_form("config_flow.py") if s not in described
+        s
+        for module in ("config_flow.py", "options_flow.py")
+        for s in _steps_showing_a_form(module)
+        if s not in described
     )
     assert not missing, f"steps that show a form but have no strings: {missing}"
 
@@ -88,16 +91,17 @@ def test_every_abort_reason_has_a_message():
     setup stops.
     """
     strings = _strings()
-    used = {
-        kw.value.value
-        for node in ast.walk(ast.parse((INTEGRATION / "config_flow.py").read_text()))
-        if isinstance(node, ast.Call)
-        for kw in node.keywords
-        if kw.arg == "reason" and isinstance(kw.value, ast.Constant)
-    }
-
-    missing = sorted(r for r in used if r not in strings["config"].get("abort", {}))
-    assert not missing, f"abort reasons with no message: {missing}"
+    for module, flow in (("config_flow.py", "config"), ("options_flow.py", "options")):
+        used = {
+            kw.value.value
+            for node in ast.walk(ast.parse((INTEGRATION / module).read_text()))
+            if isinstance(node, ast.Call)
+            for kw in node.keywords
+            if kw.arg == "reason" and isinstance(kw.value, ast.Constant)
+        }
+        known = {**strings["config"].get("abort", {}), **strings[flow].get("abort", {})}
+        missing = sorted(r for r in used if r not in known)
+        assert not missing, f"{module}: abort reasons with no message: {missing}"
 
 
 def test_every_action_is_described_in_both_files():
