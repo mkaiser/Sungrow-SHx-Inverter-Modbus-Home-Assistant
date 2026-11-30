@@ -155,7 +155,10 @@ def test_no_honest_reading_in_the_corpus_is_above_the_ceiling(path: Any) -> None
     The ceiling has to stand far above every real house or it would take a
     working sensor away. The only readings above it in the whole corpus are
     Maximo101's two, whose `total_battery_charge` is the fault this was built
-    for; the largest honest counter anywhere is 79,459.6 kWh.
+    for, and the anonymous SH15T read through an iHomeManager by 0.1.0a43,
+    whose three lifetime counters are the double word 0xFFFFFFFF (429,496,729.5
+    kWh) the proxy answered with; the largest honest counter anywhere is
+    79,459.6 kWh.
     """
     above = {
         name: value
@@ -167,6 +170,22 @@ def test_no_honest_reading_in_the_corpus_is_above_the_ceiling(path: Any) -> None
     }
     if "maximo101" in path.name:
         assert set(above) == {"total_battery_charge"}
+        return
+    if path.stem == "unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan":
+        assert set(above) == {
+            "total_battery_charge",
+            "total_battery_discharge",
+            "total_pv_generation",
+        }
+        assert set(
+            map(
+                float,
+                (
+                    _values(json.loads(path.read_text(encoding="utf-8")))[n]
+                    for n in above
+                ),
+            )
+        ) == {429496729.5}
         return
     assert above == {}
 

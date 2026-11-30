@@ -18,8 +18,8 @@ tests on 2026-11-29, both ending in exit 5
 To do:
 
 1. Make a restore whose every write to a register was refused, the test's own included, report that register as
-   untouched rather than unrestored; the restore stays never budgeted, never deadlined, never skipped (hard
-   constraint).
+   untouched rather than unrestored, within the rules of
+   [the restore](../../.wiki/wiki/concepts/capability-test-restore.md) (hard constraint).
 2. Decide what the repair says and does for a field whose original the device refuses now: today it asks for a write
    that cannot succeed. *Needs*: the maintainer's review, as T101.
 3. Find why auto repeat made no progress for two days at this house.

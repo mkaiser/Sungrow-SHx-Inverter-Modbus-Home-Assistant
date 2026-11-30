@@ -1354,7 +1354,7 @@ def _table_rows() -> dict[str, dict[str, str]]:
     columns = [cell.strip() for cell in header.strip().strip("|").split("|")]
     rows = {}
     for line in lines:
-        if not line.startswith("| `sh"):
+        if not line.startswith(("| `sh", "| `unknown-")):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         rows[cells[0].strip("`")] = dict(zip(columns, cells, strict=False))

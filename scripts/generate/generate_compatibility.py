@@ -586,8 +586,13 @@ def render() -> str:
                     read = [
                         probe.get("values") for probe in probes if probe.get("values")
                     ]
-                    if read and all(
-                        all(word == 0 for word in values) for values in read
+                    # A pack read on its own unit outweighs the zeros: the
+                    # anonymous SH15T behind an iHomeManager reads 0/0/0 here
+                    # and an SBH150's real cells at the pack's unit.
+                    if (
+                        read
+                        and all(all(word == 0 for word in values) for values in read)
+                        and not _pack_decoded(document)
                     ):
                         mark = "no"
                 row.append(mark)

@@ -116,7 +116,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-3` | gerd | SH8.0RT-V112 (`0x0E0E`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan` | gerd | SH8.0RT-V112 (`0x0E0E`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh80rt-v112-b001v000p023-3p-tristangrichard-anon-04477133025-battery-sbr096-meter-direct-lan` | tristangrichard | SH8.0RT-V112 (`0x0E0E`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
-| `unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan` | anonymous | unknown (`0xFFFF`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH150 | `—` | single phase | yes | no | no | — | no | — | no |
+| `unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan` | anonymous | unknown (`0xFFFF`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH150 | `—` | single phase | yes | no | yes | — | no | — | no |
 
 [^dongle]: Read through a WiNet-S or Logger, which answers **0**
     where the inverter answers the specification's "unavailable"
