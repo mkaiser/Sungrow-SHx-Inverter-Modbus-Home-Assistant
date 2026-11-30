@@ -244,6 +244,9 @@ class Options:
     leave: bool = False
     #: The checks the owner consented to, by name. Nothing else runs.
     checks: frozenset[str] = frozenset()
+    #: Checks earlier runs established, left out of this one (auto repeat,
+    #: *skip completed tests*). Recorded as such, not as unconsented.
+    skip: frozenset[str] = frozenset()
 
 
 class Step(NamedTuple):
@@ -252,6 +255,11 @@ class Step(NamedTuple):
     name: str
     verdict: str
     detail: str
+    #: Whether it wrote: False where a gate, a missing reading or the owner's
+    #: consent stopped it first. A verdict alone does not say, because an
+    #: unmet gate is INCONCLUSIVE too; auto repeat counts only the runs in
+    #: which a check ran (`documented_ledger.MAX_ATTEMPTS`).
+    ran: bool = True
 
 
 class RestoreResult(NamedTuple):
@@ -352,10 +360,21 @@ class DocumentedCapabilityTest:
             self._on_step(label)
 
     def _record(
-        self, name: str, verdict: str, detail: str, *, counts: bool = True
+        self,
+        name: str,
+        verdict: str,
+        detail: str,
+        *,
+        counts: bool = True,
+        ran: bool | None = None,
     ) -> None:
-        """Keep a step; one that measured nothing makes the run code 3."""
-        self._run.steps.append(Step(name, verdict, detail))
+        """Keep a step; one that measured nothing makes the run code 3.
+
+        `ran` defaults to whether the verdict is anything but SKIPPED.
+        """
+        self._run.steps.append(
+            Step(name, verdict, detail, verdict != SKIPPED if ran is None else ran)
+        )
         if counts and verdict in (
             SKIPPED,
             INCONCLUSIVE,
@@ -379,6 +398,14 @@ class DocumentedCapabilityTest:
                 self._run.conditions["dry_run"] = DRY_RUN
             else:
                 for check in self.table.checks:
+                    if check.name in self.options.skip:
+                        self._record(
+                            check.name,
+                            SKIPPED,
+                            "established by an earlier run",
+                            counts=False,
+                        )
+                        continue
                     if check.name not in self.options.checks:
                         self._record(
                             check.name, SKIPPED, "not consented to", counts=False
@@ -490,7 +517,7 @@ class DocumentedCapabilityTest:
             return
         before = await self.table.sample(self.port)
         if (reason := check.gate(before)) is not None:
-            self._record(check.name, INCONCLUSIVE, reason)
+            self._record(check.name, INCONCLUSIVE, reason, ran=False)
             return
         if check.start_stop is not None:
             await self._start_stop(check, check.start_stop, before)
@@ -601,7 +628,9 @@ class DocumentedCapabilityTest:
             )
             return
         if not spec.is_running(before):
-            self._record(check.name, INCONCLUSIVE, "the device is not running")
+            self._record(
+                check.name, INCONCLUSIVE, "the device is not running", ran=False
+            )
             return
         # Kept before the stop goes out: a run that dies after it leaves a
         # snapshot that says the device may be stopped.

@@ -20,7 +20,7 @@ polling pause and with its controls held (`write_owner`).
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import timedelta
 import logging
 from typing import Any
@@ -110,6 +110,37 @@ def consented(entry: SungrowConfigEntry) -> frozenset[str]:
 
 def _device(entry: SungrowConfigEntry) -> Any:
     return entry.runtime_data.inverter_coordinator.device
+
+
+def polled_sample(entry: SungrowConfigEntry) -> dict[str, Any]:
+    """Return the SG as its coordinators last polled it, in `sg.sample`'s shape.
+
+    What auto repeat judges `sg.NEEDS` against between runs: no read of its
+    own. A field not polled yet is None, and no need is met by None.
+    """
+    device = _device(entry)
+
+    def field(name: str) -> Any:
+        try:
+            return device.field(name)
+        except AttributeError:
+            return None
+
+    rated = getattr(device.identity, "nominal_output_power", None)
+    power = field("total_active_power")
+    return {
+        "state": field("work_state_raw"),
+        "power": None if power is None else int(power),
+        "rated_w": None if rated is None else int(rated),
+    }
+
+
+def left_changed(section: Mapping[str, Any] | None) -> bool:
+    """Whether the latest run in a document's section left settings changed."""
+    runs = (section or {}).get("runs") or []
+    return bool(runs) and bool(
+        runs[-1].get("not_restored") or runs[-1].get("code") == 5
+    )
 
 
 # -- the snapshot ---------------------------------------------------------------
@@ -230,12 +261,15 @@ async def async_run(
     hass: HomeAssistant,
     entry: SungrowConfigEntry,
     on_progress: Callable[[str], None] | None = None,
+    skip: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Run the SG's checks the owner allows, and return the document's section.
 
     Called inside the diagnosis's polling pause. A leftover is put back first;
     one that will not go back refuses the run, because a new snapshot would
-    record the test's values as the owner's.
+    record the test's values as the owner's. `skip` names checks kept runs
+    already established, which auto repeat and *skip completed tests* leave
+    out; nothing is left out of what the owner allows otherwise.
     """
     from .repairs import async_clear_documented, async_raise_documented
 
@@ -243,7 +277,7 @@ async def async_run(
     firmware = sg.firmware_key(device)
     port = DevicePort(device)
     store = snapshot_store(hass, entry)
-    options = documented.Options(leave=True, checks=consented(entry))
+    options = documented.Options(leave=True, checks=consented(entry), skip=skip)
 
     async def keep(snapshot: dict[str, Any]) -> None:
         # Awaited before the write it precedes: a snapshot that reaches the

@@ -14,7 +14,7 @@ changed (code 5) is kept, and says so first.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from .documented import (
@@ -26,6 +26,7 @@ from .documented import (
     UNVERIFIED,
     Options,
     Outcome,
+    Sample,
 )
 from .procedure import CODES, DRY_RUN_MEANS
 
@@ -35,6 +36,15 @@ SCHEMA = 1
 #: Verdicts that measured the check, and verdicts that contradict one.
 MEASURED = frozenset({CONFIRMED, MATCH})
 CONTRADICTED = frozenset({NO_EFFECT, OFF_BY})
+
+#: A check that ran this many times without being established is no longer
+#: waited for by auto repeat, as the hybrid's (`ledger.MAX_ATTEMPTS`) and the
+#: wallbox's. Only a run in which it wrote counts (`Step.ran`).
+MAX_ATTEMPTS = 3
+
+#: What each check needs the device to be doing before auto repeat starts a
+#: run for it: in words, and as a test on a sample of the table's own shape.
+Needs = Mapping[str, tuple[str, Callable[[Sample], bool]]]
 
 
 def block(
@@ -63,7 +73,12 @@ def block(
         "not_restored": [row.control for row in outcome.not_restored],
         "unverified": [row.control for row in outcome.unverified],
         "steps": [
-            {"check": step.name, "verdict": step.verdict, "detail": step.detail}
+            {
+                "check": step.name,
+                "verdict": step.verdict,
+                "detail": step.detail,
+                "ran": step.ran,
+            }
             for step in outcome.steps
         ],
         "restores": [
@@ -90,17 +105,52 @@ def checks(runs: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
     for run in runs:
         for step in run.get("steps", ()):
             row = folded.setdefault(
-                step["check"], {"verdicts": [], "established": False, "open": False}
+                step["check"],
+                {"verdicts": [], "established": False, "open": False, "attempts": 0},
             )
             row["verdicts"].append(
                 {"verdict": step["verdict"], "read_at": run.get("read_at")}
             )
+            # A step kept before `ran` was is not counted: waiting on is safe.
+            if step.get("ran") and step["verdict"] not in MEASURED:
+                row["attempts"] += 1
     for row in folded.values():
         seen = {entry["verdict"] for entry in row["verdicts"]}
         row["established"] = bool(seen & MEASURED) and not seen & CONTRADICTED
         row["open"] = bool(seen & MEASURED) and bool(seen & CONTRADICTED)
         row["last"] = row["verdicts"][-1]["verdict"]
     return folded
+
+
+def awaited(
+    runs: Iterable[Mapping[str, Any]], needs: Needs, allowed: Iterable[str]
+) -> list[tuple[str, str]]:
+    """Return (check, what it needs) for every allowed check still to settle.
+
+    A check is left out once established, or once it ran `MAX_ATTEMPTS` times
+    without being established: it stays in the document's checks as it is.
+    """
+    rows = checks(runs)
+    out = []
+    for name in sorted(allowed):
+        row = rows.get(name)
+        if row is not None and (row["established"] or row["attempts"] >= MAX_ATTEMPTS):
+            continue
+        if name in needs:
+            out.append((name, needs[name][0]))
+    return out
+
+
+def due(
+    runs: Iterable[Mapping[str, Any]],
+    needs: Needs,
+    allowed: Iterable[str],
+    sample: Sample,
+) -> list[str]:
+    """Return the awaited checks the device is in a state to answer now."""
+    return [
+        name for name, _words in awaited(runs, needs, allowed) if needs[name][1](sample)
+    ]
 
 
 def established(runs: Iterable[Mapping[str, Any]]) -> frozenset[str]:

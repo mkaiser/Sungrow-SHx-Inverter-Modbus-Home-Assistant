@@ -345,3 +345,142 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
     assert issues.async_get_issue(DOMAIN, documented_issue_id(entry)) is None
     assert await dct.async_leftover(hass, entry) is None
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+# -- auto repeat -------------------------------------------------------------------
+
+#: What the scheduler judges `sg.NEEDS` against: a 5 kW SG at night, and at noon.
+NIGHT = {"state": STANDBY, "power": 0, "rated_w": 5000}
+NOON = {"state": RUN, "power": 4000, "rated_w": 5000}
+
+
+def _kept(*steps: tuple[str, str, bool]) -> list[dict[str, Any]]:
+    """Return one kept run per step: (check, verdict, whether it ran)."""
+    return [
+        {
+            "read_at": f"t{i}",
+            "steps": [{"check": check, "verdict": verdict, "ran": ran}],
+        }
+        for i, (check, verdict, ran) in enumerate(steps)
+    ]
+
+
+async def test_a_check_stopped_by_its_gate_did_not_run() -> None:
+    """INCONCLUSIVE either way; only `ran` tells a cloud from a night."""
+    fake = FakeSG()
+    fake.pv = 300
+    outcome = await _run(fake, sg.LIMITATION_CHECKS)
+    ran = {step.name: step.ran for step in outcome.steps}
+    assert ran["power_limitation_effect"] is False
+    assert ran["power_limitation_readback"] is True
+    assert ran["start_stop"] is False  # not consented
+
+
+async def test_a_check_established_before_is_left_out_and_says_so() -> None:
+    fake = FakeSG()
+    fake.pv = 300  # the effect is gated, so nothing at all is written
+
+    async def keep(_snapshot: dict[str, Any]) -> None:
+        return None
+
+    outcome = await DocumentedCapabilityTest(
+        fake,
+        sg.TABLE,
+        Options(
+            leave=True,
+            checks=sg.LIMITATION_CHECKS,
+            skip=frozenset({"power_limitation_readback"}),
+        ),
+        clock=Clock(),
+        on_snapshot=keep,
+    ).async_run()
+    step = next(s for s in outcome.steps if s.name == "power_limitation_readback")
+    assert step.verdict == SKIPPED
+    assert step.detail == "established by an earlier run"
+    assert fake.writes == []
+
+
+def test_auto_repeat_waits_on_what_is_allowed_and_not_established() -> None:
+    allowed = sg.LIMITATION_CHECKS
+    assert [name for name, _ in ledger.awaited([], sg.NEEDS, allowed)] == sorted(
+        allowed
+    )
+    runs = _kept(("power_limitation_readback", MATCH, True))
+    assert [name for name, _ in ledger.awaited(runs, sg.NEEDS, allowed)] == [
+        "power_limitation_effect"
+    ]
+    # Start/stop is never waited on without its own consent.
+    assert "start_stop" not in dict(ledger.awaited([], sg.NEEDS, allowed))
+
+
+def test_auto_repeat_gives_up_on_a_check_after_three_tries() -> None:
+    allowed = frozenset({"power_limitation_effect"})
+    tried = ("power_limitation_effect", INCONCLUSIVE, True)
+    twice = _kept(tried, tried)
+    assert ledger.awaited(twice, sg.NEEDS, allowed)
+    assert ledger.awaited(_kept(tried, tried, tried), sg.NEEDS, allowed) == []
+    # Nights the gate turned it away are not tries.
+    gated = ("power_limitation_effect", INCONCLUSIVE, False)
+    assert ledger.awaited(_kept(gated, gated, gated, tried), sg.NEEDS, allowed)
+
+
+def test_a_check_is_due_only_while_the_sg_can_answer_it() -> None:
+    allowed = sg.LIMITATION_CHECKS | sg.START_STOP_CHECKS
+    assert ledger.due([], sg.NEEDS, allowed, NIGHT) == []
+    assert set(ledger.due([], sg.NEEDS, allowed, NOON)) == allowed
+    dim = {**NOON, "power": 500}  # running, under a fifth of its rating
+    assert ledger.due([], sg.NEEDS, allowed, dim) == ["power_limitation_readback"]
+    unpolled = {"state": None, "power": None, "rated_w": None}
+    assert ledger.due([], sg.NEEDS, allowed, unpolled) == []
+
+
+async def test_auto_repeat_starts_an_sg_run_when_due_and_ends_when_settled(
+    hass,
+) -> None:
+    """The hybrid's scheduler, on the SG's own ledger (`continuous._sg_tick`)."""
+    from unittest.mock import patch
+
+    from custom_components.sungrow_modbus.const import MODE_DIAGNOSTICS
+
+    from .sg_helpers import setup_sg
+
+    entry = await setup_sg(hass, MODE_DIAGNOSTICS)
+    runner = entry.runtime_data.diagnosis
+    started: list[dict[str, Any]] = []
+
+    def start(**kwargs: Any) -> bool:
+        started.append(kwargs)
+        return True
+
+    with (
+        patch.object(runner, "async_start", side_effect=start),
+        patch(
+            "custom_components.sungrow_modbus.documented_capability_test.polled_sample",
+            return_value=NIGHT,
+        ),
+    ):
+        runner.continuous.async_turn_on()
+        assert started == []
+        assert "waiting for" in runner.continuous.waiting
+
+    with (
+        patch.object(runner, "async_start", side_effect=start),
+        patch(
+            "custom_components.sungrow_modbus.documented_capability_test.polled_sample",
+            return_value=NOON,
+        ),
+    ):
+        runner.continuous.async_turn_off()
+        runner.continuous.async_turn_on()
+        assert started == [{"capability_test": True}]
+        assert runner.continuous.waiting.startswith("running for")
+
+    runner.sg_runs = _kept(
+        ("power_limitation_readback", MATCH, True),
+        ("power_limitation_effect", CONFIRMED, True),
+    )
+    runner.continuous.async_turn_off()
+    runner.continuous.async_turn_on()
+    assert not runner.continuous.active
+    assert runner.continuous.waiting.startswith("nothing left")
+    assert await hass.config_entries.async_unload(entry.entry_id)

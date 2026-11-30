@@ -228,6 +228,8 @@ class ContinuousCapabilityTest:
 
     def _missing(self, folded: dict[str, Any] | None) -> frozenset[str]:
         """Return the names a run could still settle, the forced startup's too."""
+        if self.entry.runtime_data.is_string_inverter:
+            return frozenset(name for name, _need in self.runner.sg_awaited())
         names = {name for name, _need in ledger.awaited(folded)}
         if self._forced_startup_wanted(folded):
             names.add(ledger.FORCED_STARTUP_CHECK)
@@ -294,6 +296,9 @@ class ContinuousCapabilityTest:
         # they are not the leave's to give (`DiagnosisRunner.OBSERVE_EVERY`).
         folded = self.runner.state.capability_test
         self._judge_last_run(now, folded)
+        if self.entry.runtime_data.is_string_inverter:
+            self._sg_tick(now)
+            return
         # A wallbox at its own address has no inverter checks to wait for.
         inverter = self.runner.inverter_tests
         waiting = ledger.awaited(folded) if inverter else []
@@ -411,6 +416,49 @@ class ContinuousCapabilityTest:
             self._say("running for " + ", ".join(due))
             return True
         return False
+
+    def _sg_tick(self, now: datetime) -> None:
+        """Start an SG run when one is allowed and a check it waits on is due.
+
+        The hybrid's gaps and quiet, on the SG's own ledger
+        (`documented_ledger.awaited`): a run only while the inverter feeds the
+        grid, for the checks the owner consented to and no run established,
+        each tried at most `documented_ledger.MAX_ATTEMPTS` times.
+        """
+        waiting = self.runner.sg_awaited()
+        if not waiting:
+            self.async_turn_off("nothing left that a run at another moment can answer")
+            return
+        due = self.runner.sg_due()
+        if not self._may_start(now, due):
+            assert self._ready_at is not None
+            at = self._early_at or self._ready_at
+            self._say(f"the next run at {dt_util.as_local(at):%H:%M}")
+            return
+        if self._quiet(now):
+            self._say("a moment of quiet after the last run")
+            return
+        held = owner_quiet_until(self.entry.runtime_data, OWNER_QUIET, now=now)
+        if held is not None:
+            self._say(
+                "the owner changed a control; the next run not before "
+                f"{dt_util.as_local(held):%H:%M}"
+            )
+            return
+        if not due:
+            self._say(
+                "waiting for " + "; ".join(f"{name}: {need}" for name, need in waiting)
+            )
+            return
+        if self.runner.async_start(capability_test=True):
+            self._note_start(now, None, due)
+            _LOGGER.info(
+                "%s: continuous capability testing started run %d, for %s",
+                self.entry.title,
+                self.runs_started,
+                ", ".join(due),
+            )
+            self._say("running for " + ", ".join(due))
 
     def _wallbox_tick(
         self, now: datetime, waiting: list[tuple[str, str]], *, said: bool

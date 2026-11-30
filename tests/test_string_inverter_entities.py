@@ -152,8 +152,12 @@ async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
     )
     mode = hass.states.get("select.sg5_0rs_diagnosis_mode")
     assert mode is not None
-    # A single extended run of its own documented test; no auto repeat yet.
-    assert mode.attributes["options"] == ["read_only", "extended"]
+    # Its own documented test, once or repeated (`continuous._sg_tick`).
+    assert mode.attributes["options"] == [
+        "read_only",
+        "extended",
+        "extended_auto_repeat",
+    ]
 
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
     await hass.services.async_call(

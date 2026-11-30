@@ -44,3 +44,12 @@ check in the options, off by default for start/stop, and the extended modes on t
   the ledger, an SG entry end to end, the leftover and its repair). **No auto repeat** for an SG yet: what it
   should wait for wants a run on hardware first. Left: a preview release, then an SG owner's run in daylight
   (bleughb, nicklas-la), ingested; then T031 and T033 can close.
+- 2026-11-30: **auto repeat for an SG**, at the maintainer's request, to collect the measurements faster. The mode
+  select offers *Extended test (auto repeat)* on an SG and starts there, as on a hybrid; `continuous._sg_tick`
+  runs the hybrid's gaps and quiet on the SG's own ledger: `documented_ledger.awaited` / `due` against
+  `sg.NEEDS` (the readback needs the inverter feeding the grid, the effect and start/stop output over 20 % of
+  the rating, judged on the last poll, `documented_capability_test.polled_sample`), each check tried at most
+  `documented_ledger.MAX_ATTEMPTS` (3) runs in which it ran (`Step.ran`: an unmet gate is INCONCLUSIVE but did
+  not run). Auto repeat leaves out what kept runs established (`Options.skip`, recorded as such); a single run
+  still does every consented check. A run that leaves settings changed switches it off, as on a hybrid. The
+  iHomeManager and the Logger have no test to repeat yet (T120, T121).

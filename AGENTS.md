@@ -55,6 +55,7 @@ failing test.
 | **The capability test's restore is never budgeted, never deadlined and never skipped**; no snapshot file for a day means no writes that day, and exit 5 is the one code that means a house is left changed | [the restore](.wiki/wiki/concepts/capability-test-restore.md) |
 | **The diagnosis writes only with leave**, a simulator cannot produce a finding, and leg B's scale is hand-typed from V1.1.11 rather than read from `field.scale` | [the capability test](.wiki/wiki/concepts/capability-test.md) |
 | **Never `git push` without asking the maintainer first, every time**, and commit only the paths you changed | `workflow.md` |
+| **Never post a comment or reply, or open an issue, on GitHub in the maintainer's name**: draft it, and the maintainer posts it. A go for a push or a commit is not one for a post | this line |
 
 **Verified against hardware.**
 

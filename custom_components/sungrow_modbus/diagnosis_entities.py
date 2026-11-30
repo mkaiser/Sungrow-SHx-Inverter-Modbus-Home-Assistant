@@ -198,8 +198,8 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
 
     Restored, because it is a choice rather than a leave: choosing a mode
     starts nothing, and after a restart auto repeat runs only once a person
-    presses Start again. A string inverter is offered read-only and a single
-    extended run of its own test (`documented_capability_test.py`).
+    presses Start again. A string inverter's extended modes run its own test
+    (`documented_capability_test.py`).
 
     A fresh entry sits at *Extended test (auto repeat)*; an entry that has
     chosen a mode before keeps its own.
@@ -211,8 +211,7 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         **Auto repeat is the mode the project wants run** (maintainer,
         2026-11-16): one read-only pass settles almost nothing that is still
         open, while a collection across a day and a night is what the
-        capability ledger is built from. A string inverter has a single
-        extended run and no auto repeat, so it starts at read-only.
+        capability ledger is built from, a string inverter's included.
 
         It is still a choice and not a leave: this entity starts nothing.
         What starts a run is a press of *Diagnosis: start*, which on anything
@@ -223,18 +222,9 @@ class DiagnosisModeSelect(DiagnosisEntity, SelectEntity, RestoreEntity):
         the restore.
         """
         super().__init__(runtime_data, "diagnosis_mode")
-        # An SG has its documented test as a single run; auto repeat waits
-        # for a run on hardware to show what it should wait for.
-        self._attr_options = (
-            [DIAGNOSIS_MODE_READ_ONLY, DIAGNOSIS_MODE_EXTENDED]
-            if runtime_data.is_string_inverter
-            else list(DIAGNOSIS_MODES)
-        )
-        self._attr_current_option = (
-            DIAGNOSIS_MODE_READ_ONLY
-            if runtime_data.is_string_inverter
-            else DIAGNOSIS_MODE_AUTO_REPEAT
-        )
+        # An SG repeats its own documented test (`continuous._sg_tick`).
+        self._attr_options = list(DIAGNOSIS_MODES)
+        self._attr_current_option = DIAGNOSIS_MODE_AUTO_REPEAT
 
     async def async_added_to_hass(self) -> None:
         """Take the last choice back, then listen like every diagnosis entity."""

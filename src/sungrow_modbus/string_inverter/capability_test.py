@@ -29,7 +29,7 @@ The engine is `capability_test.documented`; this is only the SG's table.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from ..addresses import reg
@@ -185,6 +185,25 @@ TABLE = Table(
         ),
     ),
 )
+
+#: What auto repeat waits for before it starts a run for each check, tested
+#: on a sample of `sample`'s shape: the same gates the checks apply, so a run
+#: started for a check does not skip it at once. The readback needs the
+#: inverter feeding the grid: an SG at night may not answer at all.
+NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
+    "power_limitation_readback": (
+        "the inverter feeding the grid",
+        _running,
+    ),
+    "power_limitation_effect": (
+        f"output over {EFFECT_FLOOR:.0%} of the inverter's rating",
+        lambda s: s.get("state") is not None and _producing(s) is None,
+    ),
+    "start_stop": (
+        f"output over {EFFECT_FLOOR:.0%} of the inverter's rating",
+        lambda s: s.get("state") is not None and _producing(s) is None,
+    ),
+}
 
 #: The checks a run may do, by the consent each needs.
 LIMITATION_CHECKS = frozenset({"power_limitation_readback", "power_limitation_effect"})

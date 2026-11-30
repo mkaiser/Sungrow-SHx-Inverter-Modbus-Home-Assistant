@@ -166,7 +166,7 @@ houses** (closed #756; `layout.py` changes only on measurement).
 
 **T119. Test the SG's start/stop and power limitation from SG protocol V1.1.58** --
 [plan](plans/inverter/T119-sg-capability-test.md).
-*Unblocked by*: a preview release with it, then an SG owner's run in daylight.
+*Unblocked by*: a preview release with its auto repeat, then an SG owner's runs in daylight.
 
 **T033. Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS and SG10RT** (the SG15RT's 2 is its owner's word, #786).
 *Unblocked by*: a daylight diagnosis or a recording (T117) of any other SG (devices-wanted, row 9).
