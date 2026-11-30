@@ -2004,6 +2004,46 @@ def test_a_commanded_state_of_charge_is_not_reported_as_watts() -> None:
         assert "commanded_unit" not in source
 
 
+async def test_a_refused_behavioural_write_is_an_answer_only_over_a_cable(
+    full_unit: MockModbusUnit,
+) -> None:
+    """0x04 over a confirmed cable settles the check; through a dongle it does not.
+
+    A busy WiNet-S answers 0x04 to writes it would take, so there the check
+    stays "could not tell" and auto repeat's three tries end the wait.
+    """
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    full_unit.fail_write(
+        CHARGE_ADDRESS, ServerDeviceFailureError("exception 0x04: out of range")
+    )
+    probe = _probe()
+    verdicts = {}
+    for direct in (True, False, None):
+        run = _runner(full_unit)
+        run.direct = direct
+        _scripted(run, [3000.0] * 12)
+
+        async def apply(run: CapabilityTest = run) -> str | None:
+            return await run._write(probe, 700.0)
+
+        async def undo() -> None:
+            return None
+
+        result = await run._bracket(
+            "capped",
+            run._charging,
+            "battery charge power",
+            700.0,
+            apply,
+            undo,
+            setpoint=False,
+        )
+        verdicts[direct] = result.verdict
+
+    assert verdicts == {True: REFUSED, False: INCONCLUSIVE, None: INCONCLUSIVE}
+
+
 async def test_a_refused_behavioural_write_names_the_exception_too(
     full_unit: MockModbusUnit,
 ) -> None:

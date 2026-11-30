@@ -6,7 +6,7 @@ plan under [`plans/`](plans/), and how items are numbered:
 (`/todo-housekeeping`). It has more than one writer: read it from disk and
 change only your part (`AGENTS.md`).
 
-**Next free item number: T125.** Numbers are minted in order, never reused and
+**Next free item number: T127.** Numbers are minted in order, never reused and
 never renumbered; a removed item retires its number.
 
 Sections: **Incoming items by maintainer** (a holding area, taken in when
@@ -46,9 +46,13 @@ Nothing can start now (T005, T006, T042).
 
 ## Integration and tooling
 
+**T125. Post the replies owed in the diagnosis thread (#786)** --
+[plan](plans/integration/T125-diagnosis-thread-replies.md).
+*Needs*: the maintainer, who posts them; an agent only drafts.
+
 **T117. Record every device read-only until stopped, and carry the recording in the diagnosis document** --
 [plan](plans/integration/T117-recording.md).
-*Needs*: the maintainer's go for the asks (devices-wanted rows 2, 4, 9; #786); 0.1.60, which it builds on, is released (2026-11-30).
+*Needs*: the #786 announcement (T125); the asks are in devices-wanted rows 2, 4 and 9.
 
 **T118. Build one capability-test engine for devices whose controls a protocol document describes** --
 [plan](plans/capability-test/T118-documented-device-engine.md).
@@ -239,8 +243,9 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 
 **T120. Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2** --
 [plan](plans/integration/T120-ihomemanager-capability-test.md).
-The two limitation readbacks are built, with auto repeat; the feed-in effect, forced charge and start/stop are not.
-*Unblocked by*: a preview release with them, then an iHomeManager owner's run; for the rest, a recording (T117).
+The two limitation readbacks and the feed-in cap are built, with auto repeat and an options page.
+*Unblocked by*: a preview release with them, then an iHomeManager owner's run; forced charge waits for a recording
+(T117), start/stop for a unit that reads 0xCF.
 
 **T006. Map the iHomeManager fields left out of its entities** --
 [plan](plans/T006-ihomemanager-unmeasured-fields.md).
@@ -309,6 +314,11 @@ Wanted, not scheduled.
 **T060. Watch evcc drive a Sungrow through Home Assistant**, following [the guide](doc/evcc.md) --
 [plan](plans/T060-evcc-integration.md).
 *Needs*: evcc at gerd's with a car, and `verifybatterymodes` on the maintainer's SH10RT.
+
+**T126. Show version numbers, not commit hashes, for the preview channel in the Marketplace.** The mirror has no
+releases, so HACS runs it in commit mode (`doc/preview-mirror/sync.yml`); a full release per sync, tagged with the
+manifest's version, would show the version, at the cost of following tags rather than every green commit.
+*Needs*: the maintainer's wish before the integration reaches `main`, when the mirror is archived anyway.
 
 **T099. Decide whether the forced-charge window's 300 W floor should follow the battery's headroom**
 (`src/sungrow_modbus/capability_test/effects.py`).

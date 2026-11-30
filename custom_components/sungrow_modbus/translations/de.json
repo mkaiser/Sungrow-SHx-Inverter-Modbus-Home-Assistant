@@ -2198,6 +2198,38 @@
             }
           }
         }
+      },
+      "ihomemanager": {
+        "title": "iHomeManager-Einstellungen",
+        "description": "Ein iHomeManager, gelesen an seiner eigenen Adresse. Um ihm zu einer neuen Adresse oder einem neuen Port zu folgen, durchsuche dein Netzwerk erneut und füge ihn dort hinzu.",
+        "sections": {
+          "capability_test": {
+            "name": "Was der Funktionstest des iHomeManagers darf",
+            "description": "Ein erweiterter Test, gestartet auf der Geräteseite mit „Diagnose: starten“, schreibt die Begrenzungen des iHomeManagers, liest jede zurück und setzt deinen Wert zurück. Eine Begrenzung, die schon an ist, schreibt er nie: Das ist deine Netzeinstellung.",
+            "data": {
+              "capability_test_ihm_readback": "Einspeise- und Wirkleistungsbegrenzung bei 100 % einschalten und zurücklesen",
+              "capability_test_ihm_feed_in": "Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist"
+            },
+            "data_description": {
+              "capability_test_ihm_readback": "An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet, zurückgelesen und zurückgesetzt, der Schalter zuerst. Bei 100 % begrenzt sie nichts.",
+              "capability_test_ihm_feed_in": "An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung."
+            }
+          },
+          "diagnosis": {
+            "name": "Eine iHomeManager-Diagnose beisteuern",
+            "description": "Alles unten ist optional. Um die Diagnose auszuführen, wähle auf der Geräteseite in „Diagnose: Modus“ „Nur lesend“ und drücke „Diagnose: starten“: Sie liest nur, schreibt nie und ersetzt die Seriennummer durch einen Platzhalter.",
+            "data": {
+              "reporter": "Dein Name oder Pseudonym",
+              "diagnosis_comment": "Sonst noch etwas Wissenswertes",
+              "publish_address": "Die letzten zwei Oktette der Adresse veröffentlichen"
+            },
+            "data_description": {
+              "reporter": "Wird in der veröffentlichten Messung genannt und gefragt, wenn eine Zeile Fragen aufwirft. Leer lassen, um anonym beizutragen.",
+              "diagnosis_comment": "Alles Ungewöhnliche an der Installation: die Wechselrichter und Batterien, die er verwaltet, ein anderes Programm, das ihn steuert (evcc, eine Cloud-App), ein Firmware-Update, an das du dich erinnerst.",
+              "publish_address": "An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -2210,7 +2242,7 @@
       "running_diagnosis": "Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern."
     },
     "abort": {
-      "unit_247_entry": "Dieser Eintrag zeigt die Messwerte und die Diagnose eines iHomeManagers oder die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, durchsuche dein Netzwerk erneut und füge es dort hinzu."
+      "unit_247_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, durchsuche dein Netzwerk erneut und füge es dort hinzu."
     }
   },
   "services": {

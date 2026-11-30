@@ -2198,6 +2198,38 @@
             }
           }
         }
+      },
+      "ihomemanager": {
+        "title": "iHomeManager settings",
+        "description": "An iHomeManager read at its own address. To follow it to a new address or port, search your network again and add it there.",
+        "sections": {
+          "capability_test": {
+            "name": "What the iHomeManager capability test may do",
+            "description": "An extended test, started on the device page with \"Diagnosis: start\", writes the iHomeManager's limitations, reads each one back and puts your value back. It never writes a limitation that is already on: that is your grid setting.",
+            "data": {
+              "capability_test_ihm_readback": "Switch the feed-in and active power limitation on at 100 % and read them back",
+              "capability_test_ihm_feed_in": "Cap export for half a minute while the house exports"
+            },
+            "data_description": {
+              "capability_test_ihm_readback": "On unless you switch it off. Each limitation is set to 100 %, switched on, read back and put back, the switch first. At 100 % it limits nothing.",
+              "capability_test_ihm_feed_in": "On unless you switch it off. Only while the house exports over 1 kW: the feed-in limitation is set to about half of what it exports, for half a minute, and the export is watched following it. Your setting is put back afterwards. It costs half a minute's export."
+            }
+          },
+          "diagnosis": {
+            "name": "Contribute an iHomeManager diagnosis",
+            "description": "Everything below is optional. To run the diagnosis, choose \"Read-only\" in \"Diagnosis: mode\" on the device page and press \"Diagnosis: start\": it reads and never writes, and replaces the serial number with a stand-in.",
+            "data": {
+              "reporter": "Your name or handle",
+              "diagnosis_comment": "Anything else worth knowing",
+              "publish_address": "Publish the last two octets of the address"
+            },
+            "data_description": {
+              "reporter": "Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.",
+              "diagnosis_comment": "Anything unusual about the installation: the inverters and battery it manages, another program controlling it (evcc, a cloud app), a firmware update you remember.",
+              "publish_address": "On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike."
+            }
+          }
+        }
       }
     },
     "error": {
@@ -2210,7 +2242,7 @@
       "running_diagnosis": "Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute."
     },
     "abort": {
-      "unit_247_entry": "This entry shows an iHomeManager's readings and its diagnosis, or a Sungrow Logger's diagnosis, and has no settings. If the device moves to another address or port, search your network again and add it there."
+      "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, search your network again and add it there."
     }
   },
   "services": {

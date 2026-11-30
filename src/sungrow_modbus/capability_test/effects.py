@@ -55,6 +55,7 @@ from .procedure import (
     PV_CUT_ON,
     PV_CUT_SETTLE,
     PV_RECOVERY,
+    REFUSED,
     RUNNING_STATES_STOPPED,
     SAMPLE_INTERVAL,
     SCALED,
@@ -217,8 +218,18 @@ class EffectSteps(ReadbackSteps):
             detail = f"the write {failure}"
             if because:
                 detail = f"{detail}: {because}"
+            # Over a confirmed cable an exception response is the device's
+            # answer, and the check is settled by it, as a readback's refusal
+            # is. Through a dongle 0x04 settles nothing: a busy WiNet-S
+            # answers it to writes it would take (wiki: busy WiNet-S), so
+            # there it stays "could not tell", and auto repeat's three tries
+            # end the wait (`ledger.MAX_ATTEMPTS`).
+            settled = failure == REFUSED and self.direct is True
             return blank._replace(
-                before=before_mid, before_mad=before_mad, detail=detail
+                before=before_mid,
+                before_mad=before_mad,
+                detail=detail,
+                verdict=REFUSED if settled else INCONCLUSIVE,
             )
         try:
             await self.clock.sleep(SETTLE if settle is None else settle)

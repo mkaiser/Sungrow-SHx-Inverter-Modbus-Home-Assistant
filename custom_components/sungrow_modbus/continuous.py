@@ -24,8 +24,9 @@ each run may do is still the entry's options, exactly as for the button.
 
 Every tick between runs also feeds the polled readings to the plausibility
 checks (`sungrow_modbus.capability_test.plausibility`), which need days of
-readings rather than a moment; auto repeat stays on while any of them is
-still unsettled, and writes nothing for them.
+readings rather than a moment; once no run is left to start, auto repeat stays
+on while any of them is still unsettled, writing nothing for them, for at most
+`OBSERVE_LIMIT`.
 
 Bounded so a forgotten switch cannot become a nuisance: the gaps above, never
 a run while the inverter is not running -- except the forced startup check,
@@ -88,6 +89,12 @@ GAP_VAIN = timedelta(minutes=60)
 #: run, each at most `ledger.MAX_ATTEMPTS` times, so it cannot run for ever.
 WALLBOX_ALONE_INTERVAL = timedelta(minutes=15)
 
+#: How long auto repeat stays on only to watch the readings' checks, once no
+#: run is left to start: some need 100 kWh through the battery or 3 kWh of
+#: export, which a house may never give (maintainer, 2026-11-30). After this it
+#: switches itself off and says what they still need.
+OBSERVE_LIMIT = timedelta(days=3)
+
 #: The least time from the end of one run to the start of the next, when a
 #: late run in one slot ends near the next slot's start: the link's few
 #: sessions need it (wiki: contention, 90 s to recover).
@@ -122,6 +129,8 @@ class ContinuousCapabilityTest:
         #: The wallbox's own slots, counted from the press: its runs and the
         #: inverter's are counted apart, so neither uses up the other's time.
         self._last_wallbox_slot: int | None = None
+        #: Since when it has only watched the readings (`OBSERVE_LIMIT`).
+        self._observing_since: datetime | None = None
         self.runs_started = 0
         self.waiting: str = "off"
 
@@ -151,6 +160,7 @@ class ContinuousCapabilityTest:
         self._attempted = self._tried = frozenset()
         self._vain = 0
         self._last_wallbox_slot = None
+        self._observing_since = None
         self.runs_started = 0
         self._cancel = async_track_time_interval(self.hass, self._async_tick, TICK)
         self._async_tick(now)
@@ -314,13 +324,20 @@ class ContinuousCapabilityTest:
                 ),
             ]
             if observing:
-                self._say(
-                    "watching the readings for "
-                    + "; ".join(f"{name}: {need}" for name, need in observing)
-                )
+                needs = "; ".join(f"{name}: {need}" for name, need in observing)
+                if self._observing_since is None:
+                    self._observing_since = now
+                if now - self._observing_since >= OBSERVE_LIMIT:
+                    self.async_turn_off(
+                        f"watched the readings for {OBSERVE_LIMIT.days} days with "
+                        f"no run left to start; still open: {needs}"
+                    )
+                    return
+                self._say("watching the readings for " + needs)
                 return
             self.async_turn_off("nothing left that a run at another moment can answer")
             return
+        self._observing_since = None
         started = False
         if waiting or forced:
             started = self._inverter_tick(now, folded, waiting, forced=forced)

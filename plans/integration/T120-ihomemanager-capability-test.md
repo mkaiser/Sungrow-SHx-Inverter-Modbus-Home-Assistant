@@ -37,3 +37,12 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
   skipped there (a try: three and auto repeat stops asking), and a limitation that is on is a site's grid
   setting, never lifted. No option of its own: neither moves power, so the press of *Diagnosis: start* in an
   extended mode is the leave. Not built: the feed-in effect (check 2), forced charge (4), start/stop (5).
+- 2026-11-30: **check 2 built, and an options page**, the maintainer's decisions: `feed_in_limitation_effect`
+  caps export at about half for 30 s while the house exports over 1 kW, judged by the size of 8157 (its sign
+  undocumented; each run records it), only from the limitation off. The entry's options page
+  (`options_flow.async_step_ihomemanager`) has both permissions, on until switched off, and the report's name,
+  comment and address. Decided: **forced charge (check 4) waits for a recording**, then is built **off until
+  switched on** for the first owner's run, and on by default once one run has been watched putting 8024-8026
+  back (it overrides the whole EMS, 8025/8026 read live values outside compulsory mode on the one unit, and
+  whether compulsory mode needs the 8033 heartbeat is unknown); start/stop (check 5) waits until a unit reads
+  0xCF there.

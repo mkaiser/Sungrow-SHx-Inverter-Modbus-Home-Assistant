@@ -43,9 +43,11 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   the feed-in limitation (8028, 8031), the VPP heartbeat (8033), **Start/Stop for the whole system (8047)**,
   the charger (8048-8050) and the active power limitation (8051, 8052); none written on hardware yet
   ([controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)). The integration's
-  capability test reads back the two limitations at 100 %, only from a documented state with the
-  limitation off (`src/sungrow_modbus/ihomemanager/capability_test.py`); on the one unit read here
-  that leaves the active limitation out, since 8051 reads 0 and 8052 0x7FFF.
+  capability test reads back the two limitations at 100 %, and caps export at about half for half a
+  minute while the house exports, only from a documented state with the limitation off
+  (`src/sungrow_modbus/ihomemanager/capability_test.py`); on the one unit read here that leaves the
+  active limitation out, since 8051 reads 0 and 8052 0x7FFF. **8157's sign is undocumented**: the
+  cap is judged by its size, and each run records which sign export read.
 - **No serial number** in either revision of Sungrow's document, nor in the
   MIT template. What it says about itself is a type code (`0x072A`), the
   protocol number ("AW0"), the protocol version and its application software

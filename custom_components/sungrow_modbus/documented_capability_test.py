@@ -13,10 +13,9 @@ run, as `wallbox_capability_test.py` does for the wallbox:
 * **the ledger**: every run kept for the device's firmware (an SG's type
   code, ARM and DSP; an iHomeManager's application version) for 30 days,
   folded per check into the diagnosis document.
-* **the consents**: an SG's from the entry's options, the limitation checks
-  until switched off and start/stop only once switched on. An iHomeManager's
-  two readbacks move no power and need only the press of *Diagnosis: start*
-  in an extended mode, which is the leave every run needs.
+* **the consents**: from the entry's options. An SG's limitation checks until
+  switched off and start/stop only once switched on; an iHomeManager's
+  readbacks and its feed-in cap until switched off (its own options page).
 
 The run itself is part B of the diagnosis (`diagnosis.py` for an SG,
 `device_diagnosis.py` for an iHomeManager), under the entry's polling pause
@@ -40,9 +39,13 @@ from sungrow_modbus.ihomemanager import capability_test as ihm
 from sungrow_modbus.string_inverter import capability_test as sg
 
 from .const import (
+    CONF_CAPABILITY_TEST_IHM_FEED_IN,
+    CONF_CAPABILITY_TEST_IHM_READBACK,
     CONF_CAPABILITY_TEST_SG_LIMITATION,
     CONF_CAPABILITY_TEST_SG_START_STOP,
     CONF_KIND,
+    DEFAULT_CAPABILITY_TEST_IHM_FEED_IN,
+    DEFAULT_CAPABILITY_TEST_IHM_READBACK,
     DEFAULT_CAPABILITY_TEST_SG_LIMITATION,
     DEFAULT_CAPABILITY_TEST_SG_START_STOP,
     DOMAIN,
@@ -74,6 +77,39 @@ def _sg_checks(entry: SungrowConfigEntry) -> frozenset[str]:
     ):
         allowed |= sg.START_STOP_CHECKS
     return frozenset(allowed)
+
+
+def _ihm_checks(entry: SungrowConfigEntry) -> frozenset[str]:
+    """Return the iHomeManager checks the owner allows, from the entry's options."""
+    options = entry.options
+    allowed: set[str] = set()
+    if options.get(
+        CONF_CAPABILITY_TEST_IHM_READBACK, DEFAULT_CAPABILITY_TEST_IHM_READBACK
+    ):
+        allowed |= ihm.READBACK_CHECKS
+    if options.get(
+        CONF_CAPABILITY_TEST_IHM_FEED_IN, DEFAULT_CAPABILITY_TEST_IHM_FEED_IN
+    ):
+        allowed |= ihm.EFFECT_CHECKS
+    return frozenset(allowed)
+
+
+def _ihm_polled(entry: SungrowConfigEntry) -> dict[str, Any]:
+    """Return the iHomeManager as last polled, in W, in `ihm.sample`'s shape."""
+    device = _ihm_device(entry)
+    if device is None:
+        return {}
+
+    def watts(name: str) -> int | None:
+        kw = _field(device, name)
+        return None if kw is None else round(float(kw) * 1000)
+
+    return {
+        "rated_w": watts("total_rated_active_power"),
+        "inverter_w": watts("inverter_active_power"),
+        "grid_w": watts("grid_active_power"),
+        "load_w": watts("load_active_power"),
+    }
 
 
 def _sg_device(entry: SungrowConfigEntry) -> Any:
@@ -144,10 +180,9 @@ IHOMEMANAGER = Kind(
     table=ihm.TABLE,
     needs=ihm.NEEDS,
     firmware_key=ihm.firmware_key,
-    checks=lambda _entry: ihm.LIMITATION_CHECKS,
+    checks=_ihm_checks,
     device=_ihm_device,
-    # Its needs ask nothing of the moment.
-    polled=lambda _entry: {},
+    polled=_ihm_polled,
 )
 
 #: Each entry kind that has a table. A Logger has none yet (T121).

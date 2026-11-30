@@ -25,7 +25,10 @@ from custom_components.sungrow_modbus.const import (
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.capability_test.documented import (
+    CONFIRMED,
+    INCONCLUSIVE,
     MATCH,
+    NO_EFFECT,
     SKIPPED,
     DocumentedCapabilityTest,
     Options,
@@ -55,12 +58,40 @@ class FakeIHomeManager:
             ACTIVE: 0,
             ACTIVE_RATIO: 0x7FFF,
         }
-        self.input = dict.fromkeys(range(8154, 8158), 0)
+        #: A 10 kW system: what it makes, what the house uses and what it
+        #: would export unlimited. Export reads negative at 8157 here.
+        self.rated_w = 10_000
+        self.inverter_w = 6_000
+        self.load_w = 1_000
+        self.ignores_cap = False
         self.writes: list[tuple[int, int]] = []
+
+    def _grid_w(self) -> int:
+        surplus = self.inverter_w - self.load_w
+        if self.holding[FEED_IN] in (0xAA, 1) and not self.ignores_cap:
+            surplus = min(surplus, self.holding[FEED_IN_RATIO] * self.rated_w // 1000)
+        return -surplus
+
+    def _inputs(self) -> dict[int, int]:
+        """Input 8145-8160 by protocol address: U32 and S32, low word first."""
+
+        def words(value: int, scale: int) -> tuple[int, int]:
+            raw = (value // scale) & 0xFFFFFFFF
+            return raw & 0xFFFF, raw >> 16
+
+        out = dict.fromkeys(range(8144, 8160), 0)
+        for at, value, scale in (
+            (8144, self.rated_w, 100),
+            (8154, self.inverter_w, 10),
+            (8156, self._grid_w(), 10),
+            (8158, self.load_w, 10),
+        ):
+            out[at], out[at + 1] = words(value, scale)
+        return out
 
     async def read(self, space: str, address: int, count: int) -> list[int]:
         """Answer from the registers it holds."""
-        table = self.holding if space == "holding" else self.input
+        table = self.holding if space == "holding" else self._inputs()
         return [table[a] for a in range(address, address + count)]
 
     async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
@@ -76,14 +107,16 @@ class FakeIHomeManager:
             self.holding[address + offset] = word
 
 
-async def _run(fake: FakeIHomeManager) -> Any:
+async def _run(
+    fake: FakeIHomeManager, checks: frozenset[str] = ihm.READBACK_CHECKS
+) -> Any:
     async def keep(_snapshot: dict[str, Any]) -> None:
         return None
 
     return await DocumentedCapabilityTest(
         fake,
         ihm.TABLE,
-        Options(leave=True, checks=ihm.LIMITATION_CHECKS),
+        Options(leave=True, checks=checks),
         clock=FakeClock(),
         on_snapshot=keep,
     ).async_run()
@@ -159,6 +192,63 @@ async def test_a_ratio_already_at_100_is_written_99() -> None:
     assert _steps(outcome)["active_power_limitation_readback"].verdict == MATCH
     assert (ACTIVE_RATIO, 990) in fake.writes
     assert fake.holding[ACTIVE_RATIO] == 1000
+
+
+async def test_export_follows_the_cap_and_the_sign_is_recorded() -> None:
+    fake = FakeIHomeManager()
+    before = dict(fake.holding)
+
+    outcome = await _run(fake, ihm.EFFECT_CHECKS)
+
+    step = _steps(outcome)["feed_in_limitation_effect"]
+    assert step.verdict == CONFIRMED, step.detail
+    assert "export reads negative" in step.detail
+    # 5 kW of export: a cap near half of it, 25 % of 10 kW.
+    assert (FEED_IN_RATIO, 250) in fake.writes
+    assert fake.holding == before
+
+
+async def test_a_cap_that_changes_nothing_is_no_effect() -> None:
+    fake = FakeIHomeManager()
+    fake.ignores_cap = True
+
+    outcome = await _run(fake, ihm.EFFECT_CHECKS)
+
+    assert _steps(outcome)["feed_in_limitation_effect"].verdict == NO_EFFECT
+
+
+async def test_no_export_is_not_a_try_and_writes_nothing() -> None:
+    """A night, or a house using what it makes: the moment, not the device."""
+    fake = FakeIHomeManager()
+    fake.inverter_w = 800
+
+    outcome = await _run(fake, ihm.EFFECT_CHECKS)
+
+    step = _steps(outcome)["feed_in_limitation_effect"]
+    assert step.verdict == INCONCLUSIVE
+    assert not step.tried
+    assert fake.writes == []
+
+
+async def test_the_cap_is_never_written_over_a_limitation_that_is_on() -> None:
+    fake = FakeIHomeManager()
+    fake.holding[FEED_IN] = 0xAA
+    fake.holding[FEED_IN_RATIO] = 700
+
+    outcome = await _run(fake, ihm.EFFECT_CHECKS)
+
+    assert _steps(outcome)["feed_in_limitation_effect"].verdict == SKIPPED
+    assert fake.writes == []
+
+
+def test_the_cap_waits_for_export_on_the_last_poll() -> None:
+    needs = ihm.NEEDS["feed_in_limitation_effect"][1]
+    exporting = {"rated_w": 10_000, "inverter_w": 6_000, "load_w": 1_000}
+    assert needs({**exporting, "grid_w": -5_000})
+    assert needs({**exporting, "grid_w": 5_000}), "whichever sign export has"
+    assert not needs({**exporting, "grid_w": -200})
+    assert not needs({**exporting, "inverter_w": 900, "grid_w": 3_000})
+    assert not needs({})
 
 
 # -- the entry ---------------------------------------------------------------------
@@ -237,9 +327,13 @@ async def test_an_extended_run_writes_the_table_and_puts_it_back(
     assert unit.holding == before
     assert await dct.async_leftover(hass, entry) is None
     assert runner.documented_runs == section["runs"]
-    # Auto repeat waits on what is not settled: the active limitation only.
+    # The mock exports nothing, so the cap was not tried.
+    assert verdicts["feed_in_limitation_effect"] == INCONCLUSIVE
+    # Auto repeat waits on what is not settled: the active limitation, and
+    # the cap until the house exports.
     assert [name for name, _ in runner.documented_awaited()] == [
-        "active_power_limitation_readback"
+        "active_power_limitation_readback",
+        "feed_in_limitation_effect",
     ]
     assert await hass.config_entries.async_unload(entry.entry_id)
 
@@ -261,4 +355,37 @@ async def test_auto_repeat_runs_an_ihomemanager_at_any_hour(
     assert started == [{"capability_test": True}]
     assert runner.continuous.waiting.startswith("running for")
     runner.continuous.async_turn_off()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -> None:
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+    from custom_components.sungrow_modbus.const import (
+        CONF_CAPABILITY_TEST_IHM_FEED_IN,
+        CONF_CAPABILITY_TEST_IHM_READBACK,
+        CONF_REPORTER,
+        SECTION_CAPABILITY_TEST,
+        SECTION_DIAGNOSIS,
+    )
+    from homeassistant.data_entry_flow import FlowResultType
+
+    entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
+    assert dct.consented(entry) == ihm.READBACK_CHECKS | ihm.EFFECT_CHECKS
+
+    form = await hass.config_entries.options.async_init(entry.entry_id)
+    assert form["type"] is FlowResultType.FORM
+    assert form["step_id"] == "ihomemanager"
+    done = await hass.config_entries.options.async_configure(
+        form["flow_id"],
+        {
+            SECTION_CAPABILITY_TEST: {
+                CONF_CAPABILITY_TEST_IHM_READBACK: True,
+                CONF_CAPABILITY_TEST_IHM_FEED_IN: False,
+            },
+            SECTION_DIAGNOSIS: {CONF_REPORTER: "stand-in"},
+        },
+    )
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_REPORTER] == "stand-in"
+    assert dct.consented(entry) == ihm.READBACK_CHECKS
     assert await hass.config_entries.async_unload(entry.entry_id)

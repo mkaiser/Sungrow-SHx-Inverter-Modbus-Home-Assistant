@@ -48,3 +48,7 @@ To do:
   *Try again* or *Keep the current value*. The 13074 scale probe now marks 13074 and 13087 touched and
   moved before it writes. Omar's stored snapshot predates `moved`, so his repair lists it whole; *Keep
   the current value* on 33209 closes it.
+- 2026-11-30: item 3's last two, as the maintainer decided: a behavioural write refused with an exception over a
+  confirmed cable is REFUSED, an answer (`effects._bracket`); through a dongle it stays "could not tell". Auto
+  repeat watching only the readings' checks switches itself off after three days (`continuous.OBSERVE_LIMIT`),
+  naming what they still need. The replies to Omar are T125's.

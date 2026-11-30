@@ -973,6 +973,41 @@ async def test_auto_repeat_keeps_watching_the_readings(
     assert waiting.startswith("watching the readings for ")
 
 
+async def test_auto_repeat_stops_watching_the_readings_after_three_days(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """Some readings' checks need what a house may never give: three days, then off."""
+    from datetime import timedelta
+
+    from custom_components.sungrow_modbus.continuous import OBSERVE_LIMIT
+
+    entry = await setup_capability_entry(hass, ready_unit)
+    await _auto_repeat(hass, True)
+    runner = entry.runtime_data.diagnosis
+    start = dt_util.utcnow()
+
+    with (
+        patch(
+            "custom_components.sungrow_modbus.continuous.ledger.awaited",
+            return_value=[],
+        ),
+        patch(
+            "custom_components.sungrow_modbus.continuous.ledger.forced_startup_awaited",
+            return_value=False,
+        ),
+    ):
+        runner.continuous._async_tick(start)
+        runner.continuous._async_tick(start + OBSERVE_LIMIT - timedelta(minutes=1))
+        assert runner.continuous.active
+        runner.continuous._async_tick(start + OBSERVE_LIMIT)
+    await hass.async_block_till_done()
+
+    assert not runner.continuous.active
+    waiting = hass.states.get(STATUS).attributes["continuous_waiting"]
+    assert waiting.startswith("watched the readings for 3 days")
+    assert "still open:" in waiting
+
+
 async def test_the_tick_feeds_the_readings_and_the_counters_count_them(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:

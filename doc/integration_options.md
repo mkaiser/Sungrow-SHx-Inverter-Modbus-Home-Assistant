@@ -7,9 +7,9 @@ section but Polling starts collapsed, and a section you do not open stays as
 it is.
 
 The host and unit id are not here: changing them means a different device,
-which is **Reconfigure** on the same page. An iHomeManager's or a Logger's
-entry has no options at all, and a wallbox's own entry has its own short list
-([below](#a-wallboxs-own-entry)).
+which is **Reconfigure** on the same page. A Logger's entry has no options at
+all; an iHomeManager's ([below](#an-ihomemanagers-entry)) and a wallbox's own
+entry ([below](#a-wallboxs-own-entry)) have their own short lists.
 
 ## At the top
 
@@ -99,8 +99,9 @@ asks before writing anything, and the default is no.
 ### An SG string inverter's entry
 
 An SG has its own test of the controls Sungrow's SG protocol documents, run by
-**Diagnosis: start** in *Extended test (single run)*; there is no auto repeat
-for an SG yet. The same section shows its two switches instead of the six above:
+**Diagnosis: start** in *Extended test (single run)* or *Extended test (auto
+repeat)*, which runs whenever the inverter feeds in enough to answer a check
+still open. The same section shows its two switches instead of the six above:
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -109,6 +110,23 @@ for an SG yet. The same section shows its two switches instead of the six above:
 
 The export limitation, the clock, reactive power and the overload setting are
 never written. Anything not put back becomes a repair, as for a hybrid.
+
+### An iHomeManager's entry
+
+An iHomeManager has its own test of the limitations Sungrow's iHomeManager
+protocol V1.0.2 documents, run by **Diagnosis: start** in *Extended test
+(single run)* or *Extended test (auto repeat)*. **It never writes a limitation
+that is already on**: that is the site's grid setting. Its options:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| *Switch the feed-in and active power limitation on at 100 % and read them back* | on | Sets each ratio (holding 8031, 8052) to 100 %, switches the limitation on (8028, 8051) in the words the device uses, reads both back, and puts the switch back first, then the ratio. At 100 % neither limits anything. Skipped where a limitation reads a value the document does not describe |
+| *Cap export for half a minute while the house exports* | on | Only while the house exports over 1 kW: sets the feed-in ratio to about half of the export, switches the limitation on, and watches the grid power follow for half a minute, then puts both back. It costs half a minute's export |
+
+The EMS mode, a forced charge or discharge, start/stop, the VPP heartbeat and
+the charger are never written. Anything not put back becomes a repair. The
+rest of the page is the diagnosis section above, for the iHomeManager's own
+document.
 
 ### A wallbox's own entry
 

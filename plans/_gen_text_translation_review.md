@@ -1,6 +1,6 @@
 # The texts, for review
 
-**421 texts**: everything in `strings.json` that is not an entity name, by its
+**437 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1843,7 +1843,7 @@ and bold are kept.
 > **DE** Es konnte nicht alles zurückgesetzt werden: {error}
 
 
-## Options flow (115)
+## Options flow (131)
 
 ### `options.step.init.title`
 
@@ -2571,6 +2571,102 @@ and bold are kept.
 
 > **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
 
+### `options.step.ihomemanager.title`
+
+> **EN** iHomeManager settings
+
+> **DE** iHomeManager-Einstellungen
+
+### `options.step.ihomemanager.description`
+
+> **EN** An iHomeManager read at its own address. To follow it to a new address or port, search your network again and add it there.
+
+> **DE** Ein iHomeManager, gelesen an seiner eigenen Adresse. Um ihm zu einer neuen Adresse oder einem neuen Port zu folgen, durchsuche dein Netzwerk erneut und füge ihn dort hinzu.
+
+### `options.step.ihomemanager.sections.capability_test.name`
+
+> **EN** What the iHomeManager capability test may do
+
+> **DE** Was der Funktionstest des iHomeManagers darf
+
+### `options.step.ihomemanager.sections.capability_test.description`
+
+> **EN** An extended test, started on the device page with "Diagnosis: start", writes the iHomeManager's limitations, reads each one back and puts your value back. It never writes a limitation that is already on: that is your grid setting.
+
+> **DE** Ein erweiterter Test, gestartet auf der Geräteseite mit „Diagnose: starten“, schreibt die Begrenzungen des iHomeManagers, liest jede zurück und setzt deinen Wert zurück. Eine Begrenzung, die schon an ist, schreibt er nie: Das ist deine Netzeinstellung.
+
+### `options.step.ihomemanager.sections.capability_test.data.capability_test_ihm_readback`
+
+> **EN** Switch the feed-in and active power limitation on at 100 % and read them back
+
+> **DE** Einspeise- und Wirkleistungsbegrenzung bei 100 % einschalten und zurücklesen
+
+### `options.step.ihomemanager.sections.capability_test.data.capability_test_ihm_feed_in`
+
+> **EN** Cap export for half a minute while the house exports
+
+> **DE** Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist
+
+### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_readback`
+
+> **EN** On unless you switch it off. Each limitation is set to 100 %, switched on, read back and put back, the switch first. At 100 % it limits nothing.
+
+> **DE** An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet, zurückgelesen und zurückgesetzt, der Schalter zuerst. Bei 100 % begrenzt sie nichts.
+
+### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_feed_in`
+
+> **EN** On unless you switch it off. Only while the house exports over 1 kW: the feed-in limitation is set to about half of what it exports, for half a minute, and the export is watched following it. Your setting is put back afterwards. It costs half a minute's export.
+
+> **DE** An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung.
+
+### `options.step.ihomemanager.sections.diagnosis.name`
+
+> **EN** Contribute an iHomeManager diagnosis
+
+> **DE** Eine iHomeManager-Diagnose beisteuern
+
+### `options.step.ihomemanager.sections.diagnosis.description`
+
+> **EN** Everything below is optional. To run the diagnosis, choose "Read-only" in "Diagnosis: mode" on the device page and press "Diagnosis: start": it reads and never writes, and replaces the serial number with a stand-in.
+
+> **DE** Alles unten ist optional. Um die Diagnose auszuführen, wähle auf der Geräteseite in „Diagnose: Modus“ „Nur lesend“ und drücke „Diagnose: starten“: Sie liest nur, schreibt nie und ersetzt die Seriennummer durch einen Platzhalter.
+
+### `options.step.ihomemanager.sections.diagnosis.data.reporter`
+
+> **EN** Your name or handle
+
+> **DE** Dein Name oder Pseudonym
+
+### `options.step.ihomemanager.sections.diagnosis.data.diagnosis_comment`
+
+> **EN** Anything else worth knowing
+
+> **DE** Sonst noch etwas Wissenswertes
+
+### `options.step.ihomemanager.sections.diagnosis.data.publish_address`
+
+> **EN** Publish the last two octets of the address
+
+> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
+
+### `options.step.ihomemanager.sections.diagnosis.data_description.reporter`
+
+> **EN** Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.
+
+> **DE** Wird in der veröffentlichten Messung genannt und gefragt, wenn eine Zeile Fragen aufwirft. Leer lassen, um anonym beizutragen.
+
+### `options.step.ihomemanager.sections.diagnosis.data_description.diagnosis_comment`
+
+> **EN** Anything unusual about the installation: the inverters and battery it manages, another program controlling it (evcc, a cloud app), a firmware update you remember.
+
+> **DE** Alles Ungewöhnliche an der Installation: die Wechselrichter und Batterien, die er verwaltet, ein anderes Programm, das ihn steuert (evcc, eine Cloud-App), ein Firmware-Update, an das du dich erinnerst.
+
+### `options.step.ihomemanager.sections.diagnosis.data_description.publish_address`
+
+> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
+
+> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
+
 ### `options.error.nothing_left_to_poll`
 
 > **EN** Every group is set to never, which would leave the integration with nothing to read and no entities at all. Leave at least one group with an interval.
@@ -2603,9 +2699,9 @@ and bold are kept.
 
 ### `options.abort.unit_247_entry`
 
-> **EN** This entry shows an iHomeManager's readings and its diagnosis, or a Sungrow Logger's diagnosis, and has no settings. If the device moves to another address or port, search your network again and add it there.
+> **EN** This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, search your network again and add it there.
 
-> **DE** Dieser Eintrag zeigt die Messwerte und die Diagnose eines iHomeManagers oder die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, durchsuche dein Netzwerk erneut und füge es dort hinzu.
+> **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, durchsuche dein Netzwerk erneut und füge es dort hinzu.
 
 
 ## Actions (18)

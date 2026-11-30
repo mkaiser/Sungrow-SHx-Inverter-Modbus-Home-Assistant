@@ -49,3 +49,6 @@ It writes nothing.
   Left: a preview release; then the asks in `device-diagnosis/devices-wanted.md` (rows 2, 4, 9: an
   iHomeManager, a Logger and an SG recording across a sunny day) and a #786 reply for nicklas-la, after the
   maintainer's go; then this plan goes.
+- 2026-11-30: the maintainer's go for the asks. devices-wanted rows 2 (iHomeManager) and 9 (SG) ask for a
+  recording and the extended test on auto repeat; row 4 (Logger) for a recording. Left: the #786 announcement,
+  which the maintainer posts (a draft, never posted by an agent).

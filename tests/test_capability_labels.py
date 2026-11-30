@@ -23,6 +23,7 @@ from sungrow_modbus.capability_test.procedure import (
     NO_EFFECT,
     PROBES,
 )
+from sungrow_modbus.ihomemanager import capability_test as ihm
 from sungrow_modbus.string_inverter import capability_test as sg
 from sungrow_modbus.wallbox import (
     ledger as wallbox_ledger,
@@ -118,6 +119,7 @@ def test_every_need_has_german() -> None:
         *(check.needs for check in wallbox_plausibility.checks()),
         *(words for words, _option in wallbox_ledger.CHECKS.values()),
         *(words for words, _due in sg.NEEDS.values()),
+        *(words for words, _due in ihm.NEEDS.values()),
     }
     assert set(labels.NEEDS_DE) == needs
 

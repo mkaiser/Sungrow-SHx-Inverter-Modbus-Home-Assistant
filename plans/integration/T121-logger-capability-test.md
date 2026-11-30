@@ -25,3 +25,7 @@ Never written: the relays, the hotspot, reactive power and power factor, the abs
 
 - 2026-11-28: planned; waits for T118 and, first, a Logger recording (T117): nothing from a real Logger has been
   read (T041).
+- 2026-11-30: the maintainer's order, once a Logger has been read (devices-wanted row 4): its read-only diagnosis
+  and a recording first; then the gradient switch readback (8017), which says whether a Logger reads a command
+  back; then the active power ratio's effect (8005), on until switched off; then sub-array on/off (8002), off
+  until switched on, its options text naming how many inverters it stops.

@@ -193,8 +193,9 @@ async def test_a_device_that_no_longer_answers_waits(hass: HomeAssistant) -> Non
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
-async def test_it_has_no_options(hass: HomeAssistant) -> None:
-    entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
+async def test_a_logger_has_no_options(hass: HomeAssistant) -> None:
+    """An iHomeManager has its test's (`test_ihomemanager_capability_test`)."""
+    entry = await setup_unit_247(hass, KIND_LOGGER)
     result = await hass.config_entries.options.async_init(entry.entry_id)
 
     assert result["type"] is FlowResultType.ABORT

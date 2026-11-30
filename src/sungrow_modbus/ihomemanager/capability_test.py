@@ -2,7 +2,7 @@
 
 Sungrow's *Communication Protocol of iHomeManager* V1.0.2, table 4; the notes
 are `.wiki/raw/protocol-controls-sg-ihomemanager-logger-2026-11-28.md`. Two
-readbacks, and nothing that moves power:
+readbacks, and one check that caps export for half a minute:
 
 * **`feed_in_limitation_readback`**: holding 8031, the feed-in ratio, set to
   100 %, then 8028, the feed-in limitation, switched on; each read back; the
@@ -10,6 +10,14 @@ readbacks, and nothing that moves power:
   at the system's whole rated power, so it limits nothing while on.
 * **`active_power_limitation_readback`**: the same with 8052 and 8051, the
   limitation at the inverters' AC port.
+* **`feed_in_limitation_effect`**: while the house exports over
+  `EXPORT_FLOOR_W`, the feed-in ratio set to about half of what it exports,
+  as a share of the system's rated power (8145), then switched on; the grid
+  power (8157) has to settle at or under it, and recovers once both are put
+  back. **8157's sign is not documented**, so the check judges its size, and
+  runs only where the inverters make more than the house uses (8155 against
+  8159) and the grid carries over the floor: export, whichever sign it has.
+  Each run records the sign it saw, which settles it.
 
 **Each writes only from a state the document describes, and only while the
 limitation is off.** The switch must read one of its documented words for
@@ -28,16 +36,20 @@ the charger (8048-8050).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from ..addresses import reg
 from ..capability_test.documented import (
+    CONFIRMED,
+    INCONCLUSIVE,
+    NO_EFFECT,
     Check,
     Control,
     Port,
     Sample,
     Table,
+    Verdict,
     Write,
     switch,
 )
@@ -66,6 +78,74 @@ FULL = 1000
 NEARLY_FULL = 990
 
 
+#: Export under this is too little to judge a cap against: half of it is
+#: within what a passing cloud or a kettle does.
+EXPORT_FLOOR_W = 1000
+
+#: How close to the cap export has to settle: a share of the rated power.
+EFFECT_TOLERANCE = 0.03
+
+#: The lowest ratio the effect writes, in 0.1 %: never a cap at nothing.
+LOWEST_RATIO = 50
+
+
+def _exporting(sample_: Sample) -> str | None:
+    """Why the house is not exporting enough to judge a cap against, or None."""
+    inverter = sample_.get("inverter_w")
+    load = sample_.get("load_w")
+    grid = sample_.get("grid_w")
+    if inverter is None or load is None or grid is None or not sample_.get("rated_w"):
+        return "the system's power did not read"
+    if inverter - load < EXPORT_FLOOR_W or abs(grid) < EXPORT_FLOOR_W:
+        return (
+            f"not exporting {EXPORT_FLOOR_W} W: the inverters make {inverter} W, "
+            f"the house uses {load} W, the grid carries {grid} W"
+        )
+    return None
+
+
+def _half_of_export(snapshot: Mapping[str, int], before: Sample) -> int | None:
+    """Return a feed-in ratio near half of what the house exports now.
+
+    None, writing nothing, unless the limitation reads off in a documented
+    encoding and the ratio a documented value, as for the readbacks.
+    """
+    if _full_while_off(FEED_IN_SWITCH, FEED_IN_RATIO)(snapshot, before) is None:
+        return None
+    rated = before.get("rated_w") or 0
+    if rated <= 0:
+        return None
+    share = int(abs(before.get("grid_w", 0)) / rated * 1000 / 2)
+    return max(LOWEST_RATIO, min(FULL - 1, share))
+
+
+def _capped(
+    before: Sequence[Sample], after: Sequence[Sample], written: Mapping[str, int]
+) -> Verdict:
+    """Judge the grid power's size against the cap written, over the last third."""
+    rated = before[0].get("rated_w") or 0
+    cap_w = written[FEED_IN_RATIO.name] / 1000 * rated
+    tolerance = EFFECT_TOLERANCE * rated
+    tail = after[-max(1, len(after) // 3) :]
+    grids = [s.get("grid_w") for s in tail]
+    if not grids or any(not isinstance(g, int) for g in grids):
+        return Verdict(INCONCLUSIVE, "the grid power did not read")
+    start = before[0].get("grid_w", 0)
+    sizes = [abs(g) for g in grids]  # type: ignore[arg-type]
+    sign = "negative" if start < 0 else "positive"
+    detail = (
+        f"grid {start} W before (export reads {sign}), "
+        f"{grids[-1]} W after a cap of {written[FEED_IN_RATIO.name] / 10:g} % "
+        f"({cap_w:.0f} W)"
+    )
+    if all(size <= cap_w + tolerance for size in sizes):
+        return Verdict(CONFIRMED, detail)
+    if all(size >= abs(start) - tolerance for size in sizes):
+        return Verdict(NO_EFFECT, detail)
+    # Fell, but not under the cap: the sun or the cap, not told apart.
+    return Verdict(INCONCLUSIVE, detail)
+
+
 def _full_while_off(
     switch_: Control, ratio: Control
 ) -> Callable[[Mapping[str, int], Sample], int | None]:
@@ -89,20 +169,26 @@ def _full_while_off(
 
 
 async def sample(port: Port) -> dict[str, Any]:
-    """Read what the system is doing: the inverters' and the grid's power.
+    """Read what the system is doing: its rating and the power flows, in W.
 
-    The readbacks judge nothing by it; it says what the house was doing while
-    a limitation at 100 % was on. Raises on a lost link, as a sample must.
+    Input 8145 to 8160 in one read: the rated power (U32, 0.1 kW), then the
+    inverters', the grid's and the load's power (S32, 0.01 kW), each low word
+    first. Raises on a lost link, as a sample must.
     """
-    words = await port.read("input", reg(8155), 4)
+    words = await port.read("input", reg(8145), 16)
 
-    def signed(low: int, high: int) -> int:
-        value = (high << 16) | low
+    def u32(at: int) -> int:
+        return words[at] | (words[at + 1] << 16)
+
+    def s32(at: int) -> int:
+        value = u32(at)
         return value - (1 << 32) if value & 0x80000000 else value
 
     return {
-        "inverter_w": signed(words[0], words[1]) * 10,
-        "grid_w": signed(words[2], words[3]) * 10,
+        "rated_w": u32(0) * 100,
+        "inverter_w": s32(10) * 10,
+        "grid_w": s32(12) * 10,
+        "load_w": s32(14) * 10,
     }
 
 
@@ -118,6 +204,15 @@ TABLE = Table(
             ),
         ),
         Check(
+            name="feed_in_limitation_effect",
+            gate=_exporting,
+            writes=(
+                Write(FEED_IN_RATIO, _half_of_export),
+                switch(FEED_IN_SWITCH, True),
+            ),
+            effect=_capped,
+        ),
+        Check(
             name="active_power_limitation_readback",
             writes=(
                 Write(ACTIVE_RATIO, _full_while_off(ACTIVE_SWITCH, ACTIVE_RATIO)),
@@ -127,16 +222,22 @@ TABLE = Table(
     ),
 )
 
-#: Every check, by the leave each needs: pressing *Diagnosis: start* in an
-#: extended mode. None of them moves power, so none has an option of its own.
-LIMITATION_CHECKS = frozenset(
+#: The checks, by the consent each needs in the entry's options; both on
+#: until switched off.
+READBACK_CHECKS = frozenset(
     {"feed_in_limitation_readback", "active_power_limitation_readback"}
 )
+EFFECT_CHECKS = frozenset({"feed_in_limitation_effect"})
 
-#: What auto repeat waits for: nothing. The iHomeManager is powered from the
-#: grid and answers day and night, and a readback needs no sun.
+#: What auto repeat waits for. The iHomeManager is powered from the grid and
+#: answers day and night, so a readback needs only a run; the effect needs the
+#: house exporting, judged on the last poll, as the check's own gate judges.
 NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
-    name: ("a run", lambda _sample: True) for name in LIMITATION_CHECKS
+    **{name: ("a run", lambda _sample: True) for name in READBACK_CHECKS},
+    "feed_in_limitation_effect": (
+        f"the house exporting over {EXPORT_FLOOR_W} W",
+        lambda s: _exporting(s) is None,
+    ),
 }
 
 

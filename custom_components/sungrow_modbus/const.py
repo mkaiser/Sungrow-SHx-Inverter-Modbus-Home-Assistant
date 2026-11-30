@@ -214,6 +214,25 @@ DEFAULT_CAPABILITY_TEST_SG_LIMITATION = True
 CONF_CAPABILITY_TEST_SG_START_STOP = "capability_test_sg_start_stop"
 DEFAULT_CAPABILITY_TEST_SG_START_STOP = False
 
+#: Let an iHomeManager's capability test switch its feed-in and active power
+#: limitations on at 100 %, read them back and put them back (holding 8028,
+#: 8031, 8051, 8052, V1.0.2). On until switched off: at 100 % neither limits
+#: anything, and neither is written where it is on already.
+CONF_CAPABILITY_TEST_IHM_READBACK = "capability_test_ihm_readback"
+DEFAULT_CAPABILITY_TEST_IHM_READBACK = True
+
+#: Let an iHomeManager's capability test cap export at about half for half a
+#: minute while the house exports (8028, 8031), and watch it follow. On until
+#: switched off, as the SG's limitation is: it costs half a minute's export.
+CONF_CAPABILITY_TEST_IHM_FEED_IN = "capability_test_ihm_feed_in"
+DEFAULT_CAPABILITY_TEST_IHM_FEED_IN = True
+
+#: An iHomeManager's permissions, in the order its options page shows them.
+IHM_CAPABILITY_TEST_OPTIONS: tuple[tuple[str, bool], ...] = (
+    (CONF_CAPABILITY_TEST_IHM_READBACK, DEFAULT_CAPABILITY_TEST_IHM_READBACK),
+    (CONF_CAPABILITY_TEST_IHM_FEED_IN, DEFAULT_CAPABILITY_TEST_IHM_FEED_IN),
+)
+
 #: An SG's permissions, in the order the options page shows them.
 SG_CAPABILITY_TEST_OPTIONS: tuple[tuple[str, bool], ...] = (
     (CONF_CAPABILITY_TEST_SG_LIMITATION, DEFAULT_CAPABILITY_TEST_SG_LIMITATION),

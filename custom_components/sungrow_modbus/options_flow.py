@@ -80,8 +80,10 @@ from .const import (
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
+    IHM_CAPABILITY_TEST_OPTIONS,
     INTERVAL_MINIMUM,
     INTERVAL_NEVER,
+    KIND_IHOMEMANAGER,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
     MODE_DEVICES,
@@ -189,6 +191,8 @@ class SungrowOptionsFlow(OptionsFlow):
         """
         if self.config_entry.data.get(CONF_KIND) == KIND_WALLBOX:
             return await self.async_step_wallbox()
+        if self.config_entry.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
+            return await self.async_step_ihomemanager()
         if self.config_entry.data.get(CONF_KIND) in UNIT_247_KINDS:
             return self.async_abort(reason="unit_247_entry")
         errors: dict[str, str] = {}
@@ -620,6 +624,61 @@ class SungrowOptionsFlow(OptionsFlow):
                                         unit_of_measurement="A",
                                     )
                                 ),
+                            }
+                        ),
+                        {"collapsed": False},
+                    ),
+                    probatio.Required(SECTION_DIAGNOSIS): section(
+                        probatio.Schema(
+                            {
+                                probatio.Optional(
+                                    CONF_REPORTER,
+                                    default=current.get(CONF_REPORTER, ""),
+                                ): TextSelector(),
+                                probatio.Optional(
+                                    CONF_DIAGNOSIS_COMMENT,
+                                    default=current.get(CONF_DIAGNOSIS_COMMENT, ""),
+                                ): TextSelector(TextSelectorConfig(multiline=True)),
+                                probatio.Required(
+                                    CONF_PUBLISH_ADDRESS,
+                                    default=current.get(CONF_PUBLISH_ADDRESS, True),
+                                ): BooleanSelector(),
+                            }
+                        ),
+                        {"collapsed": True},
+                    ),
+                }
+            ),
+        )
+
+    async def async_step_ihomemanager(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Set what an iHomeManager's capability test may do, and its report.
+
+        No polling, permissions or ids: its entry writes nothing outside its
+        capability test, and has no YAML history.
+        """
+        if user_input is not None:
+            return self.async_create_entry(
+                data={
+                    **self.config_entry.options,
+                    **user_input[SECTION_CAPABILITY_TEST],
+                    **user_input[SECTION_DIAGNOSIS],
+                }
+            )
+        current = self.config_entry.options
+        return self.async_show_form(
+            step_id="ihomemanager",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Required(SECTION_CAPABILITY_TEST): section(
+                        probatio.Schema(
+                            {
+                                probatio.Required(
+                                    key, default=current.get(key, default)
+                                ): BooleanSelector()
+                                for key, default in IHM_CAPABILITY_TEST_OPTIONS
                             }
                         ),
                         {"collapsed": False},
