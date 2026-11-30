@@ -46,13 +46,7 @@ Nothing can start now (T005, T006, T042).
 
 ## Integration and tooling
 
-**T125. Post the replies owed in the diagnosis thread (#786)** --
-[plan](plans/integration/T125-diagnosis-thread-replies.md).
-*Needs*: the maintainer, who posts them; an agent only drafts.
-
-**T117. Record every device read-only until stopped, and carry the recording in the diagnosis document** --
-[plan](plans/integration/T117-recording.md).
-*Needs*: the #786 announcement (T125); the asks are in devices-wanted rows 2, 4 and 9.
+Nothing can start now (T043, T044, T045).
 
 # Open decisions
 
@@ -143,14 +137,14 @@ houses** (closed #756; `layout.py` changes only on measurement).
 
 **T031. Settle what an SG reads and whether its power limitation (holding 5007-5008) may be written**
 ([SG-RS](.wiki/wiki/entities/device-sg-rs.md)).
-*Unblocked by*: an SG recording across a sunny day (T117) and the SG's capability test (T119).
+*Unblocked by*: an SG recording across a sunny day (devices-wanted, row 9) and the SG's capability test (T119).
 
 **T119. Test the SG's start/stop and power limitation from SG protocol V1.1.58** --
 [plan](plans/inverter/T119-sg-capability-test.md).
-*Unblocked by*: a preview release with its auto repeat, then an SG owner's runs in daylight.
+*Unblocked by*: an SG owner's runs in daylight on 0.1.61 or later.
 
 **T033. Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS and SG10RT** (the SG15RT's 2 is its owner's word, #786).
-*Unblocked by*: a daylight diagnosis or a recording (T117) of any other SG (devices-wanted, row 9).
+*Unblocked by*: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9).
 
 **T034. Extend the PV cut (31211) beyond its four confirmed firmwares, and learn whether a cut survives** --
 [plan](plans/inverter/T034-pv-cut-beyond-four-firmwares.md).
@@ -211,7 +205,7 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 
 **T121. Test the Logger's power ratio and sub-array on/off from its protocol 1.0.2.9** --
 [plan](plans/integration/T121-logger-capability-test.md).
-*Unblocked by*: a Logger recording first (T117).
+*Unblocked by*: a Logger recording first (devices-wanted, row 4).
 
 ## iHomeManager
 
@@ -224,8 +218,8 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 **T120. Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2** --
 [plan](plans/integration/T120-ihomemanager-capability-test.md).
 The two limitation readbacks and the feed-in cap are built, with auto repeat and an options page.
-*Unblocked by*: a preview release with them, then an iHomeManager owner's run; forced charge waits for a recording
-(T117), start/stop for a unit that reads 0xCF.
+*Unblocked by*: an iHomeManager owner's run on 0.1.61 or later; forced charge waits for a recording
+(devices-wanted, row 2), start/stop for a unit that reads 0xCF.
 
 **T006. Map the iHomeManager fields left out of its entities** --
 [plan](plans/T006-ihomemanager-unmeasured-fields.md).
