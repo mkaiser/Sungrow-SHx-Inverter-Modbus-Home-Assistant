@@ -194,7 +194,7 @@ pre-release it reaches HACS users through the preview channel: a second
 repository whose default branch *is* the integration, synced by
 `doc/preview-mirror/sync.yml`, which must stay byte-identical to the copy
 running there. Validate's *documented preview sync matches* step fails until
-an edit is pushed to that repository's `.github/workflows/sync.yml` too, and
+an edit is pushed to that repository's copy of the workflow too, and
 since the sync takes only green commits, the preview stalls meanwhile. A
 backlog-only commit is skipped by CI's path filter, so push one CI checks. Its cron runs some time within the hour;
 `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`
