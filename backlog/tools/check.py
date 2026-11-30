@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Validate backlog/ beyond `backlog doctor` (duplicates, self-dependencies, cycles).
+"""Validate backlog/ beyond `backlog doctor` (duplicates, self-dependencies, cycles; skipped
+where the Backlog.md CLI is not installed, as in CI).
 
   check.py            check the worktree
   check.py --staged   check what the commit carries (the git index; honours GIT_INDEX_FILE)
@@ -32,6 +33,7 @@ Run from the repository root; exits non-zero on any finding.
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -210,7 +212,9 @@ def check_conflicts(staged, errs):
 def main(argv):
     staged = "--staged" in argv
     errs = []
-    if not staged:
+    if not staged and shutil.which("backlog") is None:
+        print("check.py: backlog doctor skipped, the Backlog.md CLI is not installed", file=sys.stderr)
+    elif not staged:
         r = subprocess.run(["backlog", "doctor"], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append("backlog doctor: " + (r.stdout + r.stderr).strip())

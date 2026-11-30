@@ -10,7 +10,8 @@ project and run `backlog/tools/stubs.py` (*Porting*). Tool: [Backlog.md](https:/
 - `archive/tasks/`: finished tasks; their ids stay reserved.
 - `drafts/`: the maintainer's incoming items (`DRAFT-n`).
 - `milestones/`: the sections: Next, Decision, Blocker, Release, Future, Recurrent.
-- `docs/`: reusable prompts and multi-file plans (id frontmatter, `doc-###`).
+- `docs/`: reusable prompts and multi-file plans (id frontmatter, `doc-###`); a doc a skill
+  names by path (`review-code.md`, `review-docs.md`) keeps that filename.
 - `SUMMARY.md`: GENERATED index (`tools/summary.py`); never edit it.
 - `tools/check.py`: the validator, part of the gate. `tools/derive.py`: sets the derived
   fields. `tools/next.py`: what to start next.

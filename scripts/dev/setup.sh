@@ -49,14 +49,16 @@ sudo apt-get install -y --no-install-recommends \
 #
 #   backlog.md  the Backlog.md CLI and board, for backlog/
 #   copier      `copier update` of the method (skill method-update)
-#   llmwiki     the wiki's MCP server `llmwiki-mcp`, built from source because
-#               it is not on npm. Its tag is the version the wiki follows
-#               (.wiki/AGENTS.md); the recurring llmwiki check moves both.
+#   llmwiki     the wiki's MCP server `llmwiki-mcp` (.mcp.json), built from
+#               source because it is not on npm. Not pinned: the newest
+#               release, always; T-062 (llmwiki upstream check) adapts the
+#               wiki when one changes its format.
 BACKLOG_MD_VERSION=1.55.3
 COPIER_VERSION=9.19.1
-LLMWIKI_TAG=v1.0.1
 npm install --global "backlog.md@$BACKLOG_MD_VERSION"
 pipx install --force "copier==$COPIER_VERSION"
+LLMWIKI_TAG=$(git ls-remote --tags --refs https://github.com/microsoft/llmwiki.git \
+    | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
 LLMWIKI_DIR="$HOME/.local/share/llmwiki"
 rm -rf "$LLMWIKI_DIR"
 git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LLMWIKI_TAG" \

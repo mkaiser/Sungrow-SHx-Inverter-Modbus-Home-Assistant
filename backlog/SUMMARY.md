@@ -195,7 +195,7 @@ Open tasks: 69. Drafts (the maintainer's incoming items): 0.
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-062 (llmwiki upstream check)](tasks/t-062%20-%20llmwiki-upstream-check.md) | Ready, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream | Check llmwiki upstream for changes to the wiki's format and lint, every 6 weeks. |  |  |
+| [T-062 (llmwiki upstream check)](tasks/t-062%20-%20llmwiki-upstream-check.md) | Ready, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream | Move the wiki to llmwiki's newest release when there is one, checked every 6 weeks. llmwiki is not pinned: `scripts/dev/setup.sh` installs the newest release. |  |  |
 | [T-127 (Code review round)](tasks/t-127%20-%20Code-review-round.md) | Ready, due 2026-12-07 |  |  |  | 2026-11-30 | tooling, agent | Review the code unit with the oldest Last executed in doc-004 (Code review units), every 2 weeks (skill review-code). |  |  |
 | [T-130 (Agent tooling updates)](tasks/t-130%20-%20Agent-tooling-updates.md) | Ready, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream, updates | Check Backlog.md, copier, llmwiki and the editor extensions for upstream changes that matter here, every 6 weeks (skill tool-updates). |  |  |
 | [T-132 (Backlog audit)](tasks/t-132%20-%20Backlog-audit.md) | Ready, due 2026-12-30 |  |  |  | 2026-11-30 | tooling, agent | Audit every task not updated since the last audit, monthly (skill backlog-housekeeping, audit mode). |  |  |

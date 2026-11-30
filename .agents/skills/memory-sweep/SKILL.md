@@ -12,7 +12,7 @@ Where the memory lives: the project's AGENTS.md (or the agent's memory directory
    - a finding (trap, measured or system behaviour, cited external fact) → a wiki page
      (entity or concept), with its evidence;
    - design or how-to people need → the doc it concerns;
-   - a procedure → a skill; a working rule → AGENTS.md / AGENTS.general.md;
+   - a procedure → a skill; a working rule → AGENTS.md / AGENTS.workflow.md;
    - already there, wrong, or only about one session → nothing to move.
 3. Delete the moved or obsolete fact and its index line.
 4. Gate green; one commit with the target files (memory itself is usually not tracked), plus

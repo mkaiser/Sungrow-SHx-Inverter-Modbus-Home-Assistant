@@ -11,10 +11,9 @@ here `backlog/docs/review-docs.md`. The code (and the live system) is the source
 1. Unit: the one named, else the oldest *Last executed*. One unit per session.
 2. Each doc against the code: fix the doc; fix every code comment that contradicts the code.
    Code that looks wrong → new task (milestone Decision); the doc still describes it as it is.
-3. Wiki: the doc's summary and the entity/concept pages it covers (`.wiki/AGENTS.md`, incl.
-   the forced-ingest trap).
-4. A fixed comment that deploys (block scalars, node userData): roll it out; the project's
-   traps say which ones do. Push only when the maintainer says so.
+3. Wiki: the doc's summary and the entity/concept pages it covers (`.wiki/AGENTS.md`).
+4. A fixed comment that deploys with its file: roll it out; the review doc's *Traps* say
+   which do. Push only when the maintainer says so.
 5. Gate green; one commit per unit with the unit's *Last executed* date and the recurring
    task's status-log note and next `due_date`.
 6. Report: docs changed, moved, tasks filed.

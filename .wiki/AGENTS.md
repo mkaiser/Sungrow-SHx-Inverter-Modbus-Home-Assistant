@@ -31,4 +31,4 @@ finding holds on: `../doc/attribution.md`.
 - **Repository files in backticks, never by link**: llmwiki's lint reads any
   `.md` link as a wiki page.
 
-Seed: llmwiki template v1.0.1
+Seed: llmwiki template v1.1.0

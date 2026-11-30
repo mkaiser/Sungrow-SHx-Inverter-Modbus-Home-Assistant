@@ -6,7 +6,7 @@ description: Code review round, one unit of the project's code per session, long
 # Code review round
 
 Project data (units, per-file checklist, traps, *Last executed* dates): the project's code
-review doc, here `backlog/docs/review-code.md`. Rules: AGENTS.md, AGENTS.general.md.
+review doc, here `backlog/docs/review-code.md`. Rules: AGENTS.md, AGENTS.workflow.md.
 
 1. Unit: the one named, else the oldest *Last executed*. One unit per session.
 2. Every file of the unit, by the doc's checklist; always also:
@@ -16,8 +16,8 @@ review doc, here `backlog/docs/review-code.md`. Rules: AGENTS.md, AGENTS.general
    - a test for what changed, where the project has one.
 3. Minor issue → fix it now. Needs a decision → new task (milestone Decision, the options in
    its body), then move on.
-4. Deployed content (manifests, scripts in YAML, node userData): roll it out and verify on the
-   object (doc *Traps*); push only when the maintainer says so.
+4. Content that deploys with its file (the review doc's *Traps* name which): roll it out and
+   verify it where it runs; push only when the maintainer says so.
 5. Gate green; one commit per unit with: the docs and wiki pages the change made wrong, the
    unit's *Last executed* date, and the recurring task's status-log note and next `due_date`
    (`backlog task edit <id> --append-notes … --due-date <next>`).

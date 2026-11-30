@@ -36,7 +36,7 @@ INDEX = "AGENTS.md"
 
 # marker phrase -> the document that owns the rule, relative to the root.
 OWNERS: dict[str, str] = {
-    "GIT_INDEX_FILE": "AGENTS.general.md",
+    "GIT_INDEX_FILE": "AGENTS.workflow.md",
     "20 setup errors": "doc/development.md",
     "PYTHONPATH": "doc/development.md",
     "catch `Exception`": "doc/architecture.md",

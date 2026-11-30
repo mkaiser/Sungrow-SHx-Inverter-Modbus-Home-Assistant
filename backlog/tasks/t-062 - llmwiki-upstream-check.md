@@ -4,6 +4,7 @@ title: llmwiki upstream check
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-11-30T17:05:00Z'
 due_date: '2026-12-10'
 labels:
   - tooling
@@ -17,12 +18,20 @@ ordinal: 2000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Check llmwiki upstream for changes to the wiki's format and lint, every 6 weeks.
+Move the wiki to llmwiki's newest release when there is one, checked every 6 weeks.
 
-The wiki follows `@llmwiki/core` **0.1.2** (microsoft/llmwiki at `e09126f`).
-Check upstream for changes to the index, log or frontmatter format
-(`packages/core/src/init.ts`, `lint.ts`, `index-ops.ts`, `log.ts`) and to its
-lint rules. If something changed, update `tests/test_wiki.py` and
-`.wiki/AGENTS.md` together, and bump the version named in both and in
-`.wiki/wiki/log.md`. Then move the date above six weeks on.
+llmwiki is not pinned: `scripts/dev/setup.sh` installs the newest release.
+The wiki follows **v1.1.0** (`@llmwiki/core` 0.1.2), named in the `Seed:` line
+of `.wiki/AGENTS.md`. When a newer release is out, compare it with that one
+for changes to the index, log or frontmatter format (`packages/core/src/init.ts`,
+`lint.ts`, `index-ops.ts`, `log.ts`) and to its lint rules. If something
+changed, update `tests/test_wiki.py`, `.wiki/AGENTS.md` and `.wiki/schema/`
+together; then move the `Seed:` line, log the move in `.wiki/wiki/log.md`, and
+move the due date six weeks on.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-30: moved to v1.1.0 (formats and lint rules unchanged from v1.0.1, @llmwiki/core still 0.1.2; wiki_fix and wiki_delete_page new). setup.sh now builds the newest release; the Seed line and log.md say v1.1.0. Next: the next release, checked on the due date.
+<!-- SECTION:NOTES:END -->

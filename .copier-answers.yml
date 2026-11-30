@@ -1,5 +1,5 @@
 # Changes here will be overwritten by copier; edit the answers with `copier update --data`.
-_commit: v0.1.0
+_commit: v0.2.1
 _src_path: gh:mkaiser/copier-agent-workflow
 actor_labels:
 - agent

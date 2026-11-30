@@ -2430,3 +2430,9 @@ wallbox test as in the hybrid's; only a word that changes the device is sent; a 
 repair's, never written at setup; an unproven readback is judged by effect. Updated
 [the restore](concepts/capability-test-restore.md).
 
+
+## [2026-11-30] updated | llmwiki v1.1.0, the schema split into a core and schema/
+
+The wiki follows llmwiki v1.1.0 (`@llmwiki/core` 0.1.2, unchanged): the index, log and frontmatter
+formats and the lint rules are as before; `wiki_fix` and `wiki_delete_page` are new. The schema is a
+short core in `.wiki/AGENTS.md`, read at session start, and its detail in `.wiki/schema/`.
