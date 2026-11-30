@@ -2436,3 +2436,10 @@ repair's, never written at setup; an unproven readback is judged by effect. Upda
 The wiki follows llmwiki v1.1.0 (`@llmwiki/core` 0.1.2, unchanged): the index, log and frontmatter
 formats and the lint rules are as before; `wiki_fix` and `wiki_delete_page` are new. The schema is a
 short core in `.wiki/AGENTS.md`, read at session start, and its detail in `.wiki/schema/`.
+
+## [2026-11-30] updated | the memory sweep's findings
+
+From the agents' auto-memory (T-129 (Memory sweep)): a refusal by a closed connection, and repetition
+as what tells it from contention, in `failed-read-is-not-refusal`; the wallbox's TLS port refusing
+connections in quick succession in `device-wallbox`; Git history not rewritten for an old serial
+fragment in `serial-anonymization`.

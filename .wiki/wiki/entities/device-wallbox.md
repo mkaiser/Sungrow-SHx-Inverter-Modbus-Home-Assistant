@@ -183,6 +183,10 @@ so the defaults sit on that edge and a shorter fast tier would cross it.
 
 - **Over TLS a read must start on a data point's first register.** 21295 ×24
   answers, 21296 ×10 times out. A pooled block must begin at one.
+- **The TLS port refuses connections opened in quick succession**, for about
+  ten seconds to two minutes, the checking client's own included
+  ([night of 2026-11-16](../sources/gerd-wallbox-night-2026-11-16-summary.md)):
+  keep one session open rather than reconnect per read.
 - **A dongle forwards any start**, and answers 0 for several registers the
   direct path reads.
 - **The serial (input 21201-21206) sits just below the model name.**

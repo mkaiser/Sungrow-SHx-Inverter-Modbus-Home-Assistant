@@ -46,6 +46,10 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   words. `tests/test_no_real_serials.py` decodes runs of word-shaped integers
   in every tracked file and holds what they spell to the same list, so the
   placeholder serial's words are the ones to use.
+- **History is not rewritten.** The first four characters of a wallbox serial,
+  carried in old fixture commits as a supposed model prefix
+  ([the source](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md)),
+  stay in Git history by the maintainer's decision; the tree carries stand-ins only.
 
 - **So are addresses.** `tests/test_no_real_addresses.py` holds every
   link-local and carrier-grade (100.64.0.0/10) address in a tracked file to a

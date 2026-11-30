@@ -188,7 +188,7 @@ Open tasks: 69. Drafts (the maintainer's incoming items): 0.
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Ready, due 2026-12-14 |  |  |  | 2026-11-30 | docs, agent | Review the doc unit with the oldest Last executed in doc-005 (Doc review units), every 2 weeks (skill doc-round). |  |  |
-| [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Ready, due 2026-12-01 |  |  |  | 2026-11-30 | docs, agent | Move the agents' auto-memory facts to where they are read, monthly (skill memory-sweep). |  |  |
+| [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Ready, due 2026-12-30 |  |  |  | 2026-11-30 | docs, agent | Move the agents' auto-memory facts to where they are read, monthly (skill memory-sweep). |  |  |
 | [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Ready, due 2026-12-15 |  |  |  | 2026-11-30 | docs, agent | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill wiki-cleanup). |  |  |
 
 ### tooling

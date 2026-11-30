@@ -36,6 +36,8 @@ gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-p
 The last line publishes to the preview channel now instead of within the
 hour; it commits only once CI on the commit is green and the pin is on
 PyPI, so it is safe to run early, and a run with nothing new commits nothing.
+uv caches the index: run `uv cache clean sungrow-modbus` before trying
+`diagnosis.sh` on the new version, or it reports the version as missing.
 
 `.github/workflows/release.yml` then checks the tag against the files, runs
 `make ci` (the whole gate, the build and the wheel gate), hassfest and the
@@ -191,7 +193,10 @@ repository's default branch is the YAML package. So while the integration is
 pre-release it reaches HACS users through the preview channel: a second
 repository whose default branch *is* the integration, synced by
 `doc/preview-mirror/sync.yml`, which must stay byte-identical to the copy
-running there. Its cron runs some time within the hour;
+running there. Validate's *documented preview sync matches* step fails until
+an edit is pushed to that repository's `.github/workflows/sync.yml` too, and
+since the sync takes only green commits, the preview stalls meanwhile. A
+backlog-only commit is skipped by CI's path filter, so push one CI checks. Its cron runs some time within the hour;
 `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`
 runs it now. See [installing_a_preview.md](installing_a_preview.md);
 `make marketplace` installs from it the way a user does. Adding it from a

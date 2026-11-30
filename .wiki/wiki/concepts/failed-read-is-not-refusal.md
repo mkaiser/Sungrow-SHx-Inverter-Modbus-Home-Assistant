@@ -34,6 +34,13 @@ Consequences:
   blocks and marks what it did not reach. Over a slow link, check for
   `not narrowed` before believing a range. Never put a timeout-only finding
   in `layout.py`.
+- **A refusal can arrive as a closed connection**, which on the wire is
+  `ModbusConnectionError`, the same as [contention](contention.md): fwitten's
+  01011.95.03 closed it on the 13250 block
+  ([firmware page](../entities/firmware-sapphire-h-01011-95-03.md)). A pooled
+  component then loses every field. Only repetition tells them apart: a refusing
+  register fails at the same address each time while its neighbours read in the
+  same session; contention fails at moving addresses that read fine alone.
 
 Related: [contention](contention.md), which looks like refusal and is not.
 

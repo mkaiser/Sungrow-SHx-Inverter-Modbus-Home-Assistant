@@ -309,6 +309,24 @@ Each of these is verified in a container or against hardware.
   a restart**: it is the owner's leave to write, and it is deliberately never
   restored on, so press *Diagnosis: start* again afterwards.
 
+- **`core.fileMode` is off in a clone made on Windows**, so `chmod +x` on a
+  new script changes the disk, not what Git records:
+  `test_the_shell_scripts_are_executable` reads the disk and passes, CI reads
+  100644 and fails. Run `git update-index --chmod=+x <path>` and check
+  `git ls-files -s <path>` shows 100755. `git commit -- <path>` re-adds the
+  file from disk and drops that bit; commit through the index.
+- **Only :8123 reliably reaches the host's browser.** `devcontainer.json`
+  forwards 8124-8126 too, but an instance on :8125 was refused from the
+  Windows browser while :8123 worked. For a walkthrough someone clicks
+  through, stop the simulator instance and run the other on 8123
+  (`scripts/dev/ha_http_port.py <config> 8123`, then `SUNGROW_DEV_CONFIG=<config>
+  SUNGROW_DEV_PORT=8123 scripts/dev/develop.sh`). A fresh `config-real/` may hold
+  Home Assistant's stock `configuration.yaml`, whose `default_config:` fails on
+  go2rtc here and takes the Settings pages with it: copy `config/configuration.yaml`
+  over it.
+- **An access token from the login flow expires after 30 minutes**, so a
+  long-running watcher that logged in once reads 401s as state. Log in per poll,
+  or use a long-lived token.
 - **A clone made on Windows and opened in the devcontainer** has CRLF line
   endings: Git for Windows' `core.autocrlf=true` writes them on checkout.
   In the container every file then shows as modified, a shell script's first

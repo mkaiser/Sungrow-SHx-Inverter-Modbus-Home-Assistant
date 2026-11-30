@@ -74,6 +74,7 @@ failing test.
 | **The diagnosis writes only with leave**, a simulator cannot produce a finding, and leg B's scale is hand-typed from V1.1.11 rather than read from `field.scale` | [the capability test](.wiki/wiki/concepts/capability-test.md) |
 | **Never `git push` without asking the maintainer first, every time**: an earlier "commit and push" covered that one change, not the next | `AGENTS.workflow.md`, *Git* |
 | **Never post a comment or reply, or open an issue, on GitHub in the maintainer's name**: draft it, and the maintainer posts it. A go for a push or a commit is not one for a post | this line |
+| **Nothing read from a production Home Assistant** (history, statistics, registry, InfluxDB, even metadata without values) goes into a commit, fixture or release: compare in the scratchpad or `.testdata/`, and test what it shows with synthetic values | this line |
 
 **Verified against hardware.**
 
@@ -102,6 +103,15 @@ failing test.
 | The diagnosis's PEP 723 header is its whole install, so it can use only what the pinned wheel has. Read this before touching `device-diagnosis/scripts/` | `device-diagnosis/reference.md` |
 | The maintainer's inverter details live in their own `secrets.yaml`, never here; use the simulator unless you need real hardware | `doc/development.md`, `doc/development.yaml`'s `real_hardware` |
 | **Reuse from this tree is named**: carry a copied map's, page's or YAML file's provenance line with it, and name the project in an answer drawn from here. A request, not a licence condition | `doc/attribution.md` |
+
+**In a working session.**
+
+| In one line | Where |
+| --- | --- |
+| Status reports to the maintainer open with the current CET time; a quoted timestamp keeps its stored zone and says which (the dev instance keeps UTC, the inverter local time) | this line |
+| In a long session, append each touched task's status log about every 30 minutes and at each milestone; a `/loop` or cron dies with the session, so re-arm it | `backlog/AGENTS.md` |
+| During a hardware session, each finding goes into the day's `.wiki/raw/` note before the next test, and before every commit | `.wiki/AGENTS.md` |
+| A measurement the diagnosis takes is asked for in `device-diagnosis/devices-wanted.md`'s *Most wanted*, never from a named person | `device-diagnosis/devices-wanted.md` |
 
 ## Do not hand-edit
 
