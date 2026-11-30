@@ -375,16 +375,25 @@ class ManagedWallboxTest:
         return Outcome(self.code, tuple(self.steps), self.restored, self.conditions)
 
     async def _shielded(self, coro: Awaitable[None]) -> None:
-        """Finish a restore even if this run is being cancelled."""
+        """Finish a restore even if this run is being cancelled.
+
+        Once it is done, a cancellation absorbed here goes on: a run cancelled
+        in its restore stops there, and Home Assistant's wait ends.
+        """
         task = asyncio.ensure_future(coro)
+        cancelled = False
         while True:
             try:
                 await asyncio.shield(task)
-                return
             except asyncio.CancelledError:
                 if task.done():
                     raise
+                cancelled = True
                 _LOGGER.warning("managed wallbox test: cancelled, restore continues")
+                continue
+            if cancelled:
+                raise asyncio.CancelledError
+            return
 
     async def _preflight(self) -> None:
         self._step("identify the wallbox and the inverter's block")

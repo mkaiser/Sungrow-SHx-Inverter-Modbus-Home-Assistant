@@ -19,6 +19,10 @@ inverters. Whether a Logger reads its commands back is unknown.
 3. Sub-array on/off (8002), consent off by default; **it stops every inverter behind the Logger**, so the
    options text names how many it counts (inputs 8005-8006).
 
+**A command the Logger does not read back is judged by effect, its restore too**: if 8017 does not read back,
+8005 and 8002 carry an effect check that sees them go back (the array's power returns), so the engine's
+"unverified" restore (code 3) is never what a Logger run reports.
+
 Never written: the relays, the hotspot, reactive power and power factor, the absolute power 8003.
 
 ## Status

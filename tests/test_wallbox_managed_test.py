@@ -374,6 +374,37 @@ async def test_a_cancelled_run_still_puts_the_house_back() -> None:
     assert house.block == house.original
 
 
+async def test_a_cancellation_during_the_restore_goes_on_once_it_is_done() -> None:
+    """Cancelled only in its restore, the run finishes it and is then cancelled."""
+    house = FakeHouse()
+
+    async def keep(_data: dict[str, Any]) -> None:
+        return None
+
+    run = mt.ManagedWallboxTest(
+        house,
+        WallboxSide(house),
+        mt.Options(leave=True, start_stop=True),
+        clock=FakeClock(),
+        on_snapshot=keep,
+    )
+    started = asyncio.Event()
+    restore = run.async_restore
+
+    async def slow_restore() -> None:
+        started.set()
+        await asyncio.sleep(0.01)
+        await restore()
+
+    run.async_restore = slow_restore  # type: ignore[method-assign]
+    task = asyncio.ensure_future(run.async_run())
+    await started.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert house.block == house.original
+
+
 @pytest.mark.parametrize("delay", [1.0, 16.0])
 async def test_the_restore_waits_for_a_mode_change_to_end_the_session(
     delay: float,

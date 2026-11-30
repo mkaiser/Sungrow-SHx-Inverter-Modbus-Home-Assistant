@@ -402,11 +402,67 @@ async def test_a_limit_the_device_ignores_is_no_effect(device, clock) -> None:
     assert device.holding[5006] == 0x55
 
 
+async def test_a_word_the_device_already_holds_is_never_written(device, clock) -> None:
+    """Only a word that changes the device is written, so touched means moved.
+
+    The rest of the check still runs: an SG's limitation switch is often on
+    already, and its setting is what the check is about.
+    """
+    device.holding[5006] = 0xAA  # the switch already on
+    kept: list[dict[str, Any]] = []
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"}), kept=kept
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == MATCH
+    assert [address for address, _ in device.writes] == [5007, 5007]
+    assert all("limit_switch" not in snap["touched"] for snap in kept)
+    assert device.holding[5006] == 0xAA
+    assert device.holding[5007] == 1000
+    assert outcome.code == 0
+
+
+async def test_a_check_with_nothing_to_change_writes_nothing(device, clock) -> None:
+    device.holding[5006] = 0xAA
+    device.holding[5007] = 500
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == SKIPPED
+    assert device.writes == []
+
+
 async def test_unconsented_checks_do_not_run_or_count(device, clock) -> None:
     outcome = await _run(device, clock, checks=frozenset()).async_run()
     assert device.writes == []
     assert outcome.code == 0
     assert set(_verdicts(outcome).values()) == {SKIPPED}
+
+
+async def test_a_cancellation_during_the_restore_goes_on_once_it_is_done(
+    device, clock
+) -> None:
+    """Cancelled only in its restore, the run finishes it and is then cancelled.
+
+    Home Assistant waits for a cancelled run; one that returned normally would
+    go on into its ledger and document while Home Assistant is stopping.
+    """
+    run = _run(device, clock, checks=frozenset({"limit_readback"}))
+    started = asyncio.Event()
+    restore = run._restore
+
+    async def slow_restore() -> None:
+        started.set()
+        await asyncio.sleep(0.01)
+        await restore()
+
+    run._restore = slow_restore  # type: ignore[method-assign]
+    task = asyncio.ensure_future(run.async_run())
+    await started.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert device.holding[5006] == 0x55
+    assert device.holding[5007] == 1000
 
 
 async def test_cancelled_again_and_again_the_restore_still_finishes(

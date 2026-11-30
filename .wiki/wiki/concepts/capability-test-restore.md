@@ -85,6 +85,17 @@ exist so that a house is never left changed without anyone knowing.
   other. At [Omar's](../entities/installation-omar.md) SH10T on P041, [33209](../entities/register-33209.md)
   refused the run's write of 1, the word it held, then five restores of 1: an exit 5 and a repair that could not
   clear, for a register the run could not have moved.
+- **The documented-device engine sends only a word that changes the device** (an SG, an iHomeManager, a
+  Logger: `capability_test/documented.py`). A write of the word the snapshot found is not sent and the check
+  goes on without it, so every control it touched was moved and it needs no `moved` of its own.
+- **A leftover is never written at setup, a possibly stopped device included.** The start goes out the moment
+  the restore begins and again every 60 s; if Home Assistant stops before the device is seen running, the
+  leftover keeps `stopped_at` and the next setup raises the repair as an error, "may still be stopped", whose
+  press sends the start again (`custom_components/sungrow_modbus/repairs.py`).
+- **A restore that cannot be read back is judged by effect.** A control whose readback is unproven (a
+  Logger's command register) is restored as unverified, code 3, only where nothing can see it; a table that
+  writes one carries an effect check that sees the restore. Where the device reads its commands back, the
+  control is read back like any other.
 - **A control left out as unrestorable is written by no check.** At Omar's the upper-bound check still offered
   1550 W to 33047 and 33048, which preflight had left out for holding 15000 W and 5000 W above a 1450 W live
   ceiling; the refused write made them touched, and the restore failed five times each to put back a value the

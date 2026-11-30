@@ -54,10 +54,6 @@ Nothing can start now (T005, T006, T042).
 [plan](plans/integration/T117-recording.md).
 *Needs*: the #786 announcement (T125); the asks are in devices-wanted rows 2, 4 and 9.
 
-**T118. Build one capability-test engine for devices whose controls a protocol document describes** --
-[plan](plans/capability-test/T118-documented-device-engine.md).
-*Needs*: the maintainer's review of its restore, now the hybrid's and the wallbox's shape too.
-
 # Open decisions
 
 Nothing is built on these until the maintainer answers them.
@@ -215,7 +211,7 @@ wallbox** -- [plan](plans/T003-T004-T020-T039-T040-T059-wallbox.md), sections 10
 
 **T121. Test the Logger's power ratio and sub-array on/off from its protocol 1.0.2.9** --
 [plan](plans/integration/T121-logger-capability-test.md).
-*Unblocked by*: T118, and a Logger recording first (T117).
+*Unblocked by*: a Logger recording first (T117).
 
 ## iHomeManager
 

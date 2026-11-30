@@ -20,6 +20,9 @@ there is one restore to get right, not three.
   0/1 that reads 0xAA/0x55 (the iHomeManager's 8028) is written 0xAA/0x55; a
   snapshot word in no known encoding is not understood, and its control is not
   written at all.
+* *Only a word that changes the device is written.* A write of the word the
+  snapshot found is not sent, so every control the restore puts back is one
+  the run moved.
 * *The restore* follows `.wiki/wiki/concepts/capability-test-restore.md`.
   It runs in `finally`, behind a shield that holds **until it is done**, however
   often the run is cancelled; it writes each snapshot word back by the table's
@@ -452,19 +455,28 @@ class DocumentedCapabilityTest:
         }
 
     async def _shielded(self, coro: Awaitable[None]) -> None:
-        """Finish the restore, however often this run is cancelled meanwhile."""
+        """Finish the restore, however often this run is cancelled meanwhile.
+
+        Once it is done, a cancellation absorbed here goes on: a run cancelled
+        in its restore stops there, and Home Assistant's wait ends.
+        """
         task = asyncio.ensure_future(coro)
+        cancelled = False
         while True:
             try:
                 await asyncio.shield(task)
-                return
             except asyncio.CancelledError:
                 if task.done():
                     raise
+                cancelled = True
                 _LOGGER.warning(
                     "%s capability test: cancelled, the restore continues",
                     self.table.device,
                 )
+                continue
+            if cancelled:
+                raise asyncio.CancelledError
+            return
 
     # -- preflight -------------------------------------------------------------
 
@@ -525,6 +537,7 @@ class DocumentedCapabilityTest:
             await self._start_stop(check, check.start_stop, before)
             return
         values: dict[str, int] = {}
+        held: list[str] = []
         for write in check.writes:
             value = write.choose(self._run.snapshot["raw"], before)
             if value is None:
@@ -537,18 +550,32 @@ class DocumentedCapabilityTest:
                 )
                 await self._put_back([w.control for w in check.writes])
                 return
-            verdict = await self._write_and_read(write.control, value)
             values[write.control.name] = value
+            if self._holds(write.control, value):
+                # Not sent: only a word that changes the device is ever
+                # written, so everything touched was moved.
+                held.append(write.control.name)
+                continue
+            verdict = await self._write_and_read(write.control, value)
             if verdict is not None:
                 self._record(check.name, verdict[0], verdict[1], tried=True)
                 await self._put_back([w.control for w in check.writes])
                 return
+        if len(held) == len(values):
+            self._record(
+                check.name,
+                SKIPPED,
+                "the device already holds what the check writes",
+                tried=True,
+            )
+            return
         if check.effect is None:
             self._record(
                 check.name,
                 MATCH,
                 ", ".join(
-                    f"{name} read back {value}" for name, value in values.items()
+                    f"{name} {'already held' if name in held else 'read back'} {value}"
+                    for name, value in values.items()
                 ),
             )
             await self._put_back([w.control for w in check.writes])
@@ -603,6 +630,13 @@ class DocumentedCapabilityTest:
         except LOST:
             return None
         return control.value(words)
+
+    def _holds(self, control: Control, value: int) -> bool:
+        """Whether the device still holds `value` as the snapshot found it."""
+        return (
+            control.name not in self._run.snapshot["touched"]
+            and value == self._run.snapshot["raw"][control.name]
+        )
 
     async def _write_and_read(
         self, control: Control, value: int

@@ -2423,3 +2423,10 @@ No number of cancellations cuts a restore short, a stop whose answer was lost st
 snapshot save during the restore no longer ends it, and 13074's probe puts 13087 back on every path; a restart
 finishes the restore within Home Assistant's 100 s. Updated [the restore](concepts/capability-test-restore.md).
 
+## [2026-11-30] updated | the maintainer's review of the documented-device engine's restore
+
+A run cancelled in its restore is cancelled once the restore is done, in the documented engine and the managed
+wallbox test as in the hybrid's; only a word that changes the device is sent; a leftover stopped device is the
+repair's, never written at setup; an unproven readback is judged by effect. Updated
+[the restore](concepts/capability-test-restore.md).
+
