@@ -326,14 +326,7 @@ async def _async_amend_inverter_leftover(
     ]
     if not dropped:
         return
-    for name in dropped:
-        snapshot.values.pop(name, None)
-        snapshot.raw.pop(name, None)
-        snapshot.bounds.pop(name, None)
-        if snapshot.touched is not None and name in snapshot.touched:
-            snapshot.touched.remove(name)
-        if snapshot.moved is not None and name in snapshot.moved:
-            snapshot.moved.remove(name)
+    snapshot.without(dropped)
     _LOGGER.warning(
         "%s: the owner set %s after a capability test left it changed; the "
         "test's leftover no longer puts it back",

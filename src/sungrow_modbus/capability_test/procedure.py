@@ -1436,6 +1436,30 @@ class Snapshot:
     whose firmware may multiply even its own word. `None` is a snapshot saved
     before this was kept, and then every touched field counts as moved."""
 
+    def narrowed(self) -> Snapshot:
+        """Return a copy holding only what this run may still have changed.
+
+        The leftover a repair lists and puts back. A field never sent another
+        word than its own cannot have been moved by this run, so a repair has
+        nothing to do there, and listing it hides the few that matter among
+        seventy. A snapshot saved before `moved` was kept is returned whole.
+        """
+        copy = Snapshot.from_dict(self.to_dict())
+        if self.moved is not None:
+            copy.without([name for name in self.values if name not in self.moved])
+        return copy
+
+    def without(self, names: Iterable[str]) -> None:
+        """Drop `names` from every part: put back, or the owner's value now."""
+        for name in list(names):
+            self.values.pop(name, None)
+            self.raw.pop(name, None)
+            self.bounds.pop(name, None)
+            self.unreadable.pop(name, None)
+            for kept in (self.touched, self.moved):
+                if kept is not None and name in kept:
+                    kept.remove(name)
+
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-safe copy, for a file or Home Assistant's store."""
         return {

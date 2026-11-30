@@ -359,9 +359,8 @@ async def test_a_failed_restore_raises_the_repair_at_once(
 
         async def async_run(self) -> Any:
             await self.on_snapshot(Snapshot.from_dict(KEPT))
-            return SimpleNamespace(
-                not_restored=(SimpleNamespace(field="battery_min_soc"),)
-            )
+            row = SimpleNamespace(field="battery_min_soc", restored=False)
+            return SimpleNamespace(not_restored=(row,), restores=(row,))
 
     runner = CapabilityTestRunner(hass, entry)
     with (

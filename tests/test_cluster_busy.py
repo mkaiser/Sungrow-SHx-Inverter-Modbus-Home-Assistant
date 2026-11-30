@@ -30,6 +30,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
+from sungrow_modbus.capability_test import Snapshot
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .capability_test_helpers import setup_capability_entry
@@ -167,8 +168,9 @@ async def test_a_restore_is_never_refused(
             return []
 
         test.return_value.async_restore = restored
-        snapshot = SimpleNamespace(stopped_at=None)
-        assert await CapabilityTestRunner(hass, entry).async_restore(snapshot)
+        snapshot = Snapshot(taken_at=0.0)
+        # Nothing left that would not go back: the restore went through.
+        assert await CapabilityTestRunner(hass, entry).async_restore(snapshot) == []
 
 
 async def test_auto_repeat_waits_rather_than_failing(

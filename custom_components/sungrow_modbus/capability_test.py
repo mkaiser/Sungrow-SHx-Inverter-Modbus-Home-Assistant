@@ -25,6 +25,7 @@ click.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
@@ -33,7 +34,13 @@ from homeassistant.core import HassJob, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
-from sungrow_modbus.capability_test import CapabilityTest, Options, Snapshot, document
+from sungrow_modbus.capability_test import (
+    CapabilityTest,
+    Options,
+    RestoreResult,
+    Snapshot,
+    document,
+)
 from sungrow_modbus.capability_test.ledger import fold_key
 
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
@@ -97,6 +104,32 @@ async def async_keep(
 ) -> None:
     """Save a leftover snapshot again, after the owner's write replaced a field."""
     await _store(hass, entry).async_save(snapshot.to_dict())
+
+
+async def async_keep_unrestored(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    snapshot: Snapshot,
+    results: Sequence[RestoreResult],
+) -> Snapshot | None:
+    """Keep only what a restore could not put back; None once nothing is left.
+
+    The change log a repair works from: a field leaves it once its restore
+    put it back and checked it, and what remains is what the house may still
+    carry. A field the restore made no row for has no control it could be
+    written through, and is dropped with the rest.
+    """
+    left = snapshot.narrowed()
+    left.without([name for name in left.values if name not in _unrestored(results)])
+    if not left.values and left.stopped_at is None:
+        await async_forget(hass, entry)
+        return None
+    await async_keep(hass, entry, left)
+    return left
+
+
+def _unrestored(results: Sequence[RestoreResult]) -> set[str]:
+    return {row.field for row in results if not row.restored}
 
 
 #: The ledger: every finished run's block, so runs at different moments of a
@@ -375,18 +408,29 @@ class CapabilityTestRunner:
                 self.entry.title,
                 ", ".join(row.field for row in outcome.not_restored),
             )
-            # Now rather than at the next setup: auto repeat goes on running in
-            # this session, and the owner is owed the repair while it does.
+            # Cut down to what is still changed, so the repair lists and
+            # writes only that, then raised now rather than at the next setup:
+            # auto repeat goes on running in this session, and the owner is
+            # owed the repair while it does.
             if (leftover := await async_leftover(self.hass, self.entry)) is not None:
-                async_raise(self.hass, self.entry, leftover)
+                leftover = await async_keep_unrestored(
+                    self.hass, self.entry, leftover, outcome.restores
+                )
+                if leftover is not None:
+                    async_raise(self.hass, self.entry, leftover)
         else:
             await store.async_remove()
 
         await coordinator.async_refresh()
         return document(outcome)
 
-    async def async_restore(self, snapshot: Snapshot) -> bool:
-        """Put a leftover snapshot back. Used by the repair flow.
+    async def async_restore(self, snapshot: Snapshot) -> list[RestoreResult]:
+        """Put a leftover snapshot back, and return what would not go back.
+
+        Used by the repair flow. Only what the run may still have changed
+        (`Snapshot.narrowed`), in the restore's own safe order. What went back
+        leaves the stored snapshot at once, so pressing again tries only the
+        rest; an empty one is removed.
 
         Starts the inverter first where the snapshot says it was stopped,
         because a register written to a stopped inverter is a register written
@@ -395,12 +439,11 @@ class CapabilityTestRunner:
         runtime = self.entry.runtime_data
         coordinator = next(iter(runtime.coordinators.values()))
         test = CapabilityTest(coordinator.device)
+        snapshot = snapshot.narrowed()
         async with async_test_owns_writes([self.entry], self.entry.title):
-            if snapshot.stopped_at is not None:
-                await test.async_ensure_running()
+            if snapshot.stopped_at is not None and await test.async_ensure_running():
+                snapshot.stopped_at = None
             results = await test.async_restore(snapshot)
         await coordinator.async_refresh()
-        if all(row.restored for row in results):
-            await async_forget(self.hass, self.entry)
-            return True
-        return False
+        await async_keep_unrestored(self.hass, self.entry, snapshot, results)
+        return [row for row in results if not row.restored]

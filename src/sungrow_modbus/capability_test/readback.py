@@ -385,6 +385,13 @@ class ReadbackSteps(PreflightSteps):
                 "was written 1:1 rather than asked"
             )
             return
+        if not self.options.dry_run:
+            # The probe writes 13074, and may lift 13087, past `_write`: both
+            # count as touched and moved before it does, so neither a dongle
+            # restore nor a repair can leave them out (`Snapshot.moved`).
+            for name in ("export_power_limit", "export_power_limit_mode_raw"):
+                if name in self.snapshot.values:
+                    await self._touch(name)
         try:
             result = await export_scale.async_probe(
                 self.inverter, dry_run=self.options.dry_run

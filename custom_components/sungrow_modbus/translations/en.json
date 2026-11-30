@@ -1928,6 +1928,14 @@
           "confirm": {
             "title": "Put these settings back",
             "description": "The capability test changes a setting, checks it, and changes it back. This one did not get to the changing-back part — Home Assistant was restarted, the entry was reloaded, or the inverter stopped answering partway through.\n\nThese settings may still be holding the test's values rather than yours:\n\n{registers}\n\nFixing this writes each of them back and reads it again to check it took.\n\nThe following will be written back to your inverter and then read again to confirm:\n\n{registers}\n\nIf anything refuses the write, nothing is hidden — you will be told which and this will stay here. The usual cause is something else polling the inverter at the same time."
+          },
+          "not_restored": {
+            "title": "Some settings would not go back",
+            "description": "The settings below were written back and the inverter refused, or did not answer:\n\n{registers}\n\nThe rest went back and are no longer listed.\n\n**Try again** writes only these. If the inverter refuses the same value again, it will not take it now: a battery's live limit can be lower than a value set earlier, for example. Through a WiNet-S a refused write cannot be read back, so whether the setting changed at all is not known; the Sungrow app, or a read over the inverter's own port, shows what it holds.\n\n**Keep the current value** leaves these settings as the inverter holds them now, as if you had set them yourself, and stops this repair asking about them.",
+            "menu_options": {
+              "confirm_again": "Try again",
+              "keep": "Keep the current value"
+            }
           }
         },
         "abort": {
@@ -1956,6 +1964,14 @@
           "confirm": {
             "title": "Start the inverter and put these settings back",
             "description": "**Check whether your inverter is generating.** A capability test was given permission to stop and restart it, and did not get to the restart — Home Assistant was restarted, the entry was reloaded, or the inverter stopped answering partway through.\n\nFixing this starts the inverter, then puts these settings back and reads each one again to check it took:\n\n{registers}\n\nThe inverter will be started first, then the following written back and read again to confirm:\n\n{registers}\n\nIf anything refuses, you will be told which and this will stay here."
+          },
+          "not_restored": {
+            "title": "Some settings would not go back",
+            "description": "The settings below were written back and the inverter refused, or did not answer:\n\n{registers}\n\nThe rest went back and are no longer listed.\n\n**Try again** writes only these. If the inverter refuses the same value again, it will not take it now: a battery's live limit can be lower than a value set earlier, for example. Through a WiNet-S a refused write cannot be read back, so whether the setting changed at all is not known; the Sungrow app, or a read over the inverter's own port, shows what it holds.\n\n**Keep the current value** leaves these settings as the inverter holds them now, as if you had set them yourself, and stops this repair asking about them.",
+            "menu_options": {
+              "confirm_again": "Try again",
+              "keep": "Keep the current value"
+            }
           }
         },
         "abort": {

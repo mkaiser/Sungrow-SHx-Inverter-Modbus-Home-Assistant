@@ -36,7 +36,7 @@ from homeassistant.components.repairs import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
-from sungrow_modbus.capability_test import Snapshot
+from sungrow_modbus.capability_test import RestoreResult, Snapshot
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct
 
@@ -63,7 +63,8 @@ def async_raise(hass: HomeAssistant, entry: ConfigEntry, snapshot: Snapshot) -> 
     is an inverter left with a 3 % minimum state of charge.
     """
     registers = ", ".join(
-        f"{name} (should be {value:g})" for name, value in snapshot.values.items()
+        f"{name} (should be {value:g})"
+        for name, value in snapshot.narrowed().values.items()
     )
     # A stopped inverter is not the same problem as a changed setting, and the
     # severity should not say it is. `stopped_at` is set the moment 0xCE goes
@@ -333,12 +334,21 @@ class DocumentedTestRepairFlow(RepairsFlow):
 
 
 class CapabilityTestRepairFlow(RepairsFlow):
-    """Show what is still changed, and put it back on confirmation."""
+    """Show what is still changed, put it back on confirmation, and say what would not.
+
+    Works from the change log (`Snapshot.narrowed`): only what the run may
+    still have changed is listed and written, and what went back leaves the
+    stored snapshot at once (`async_keep_unrestored`). What the device will
+    not take back is the owner's to decide: try again, or keep the value it
+    holds now, which takes it out of the leftover as a value the owner sets
+    does (`write_owner`).
+    """
 
     def __init__(self, entry: ConfigEntry, snapshot: Snapshot) -> None:
         """Hold the entry and the values to restore."""
         self.entry = entry
-        self.snapshot = snapshot
+        self.snapshot = snapshot.narrowed()
+        self.left: list[RestoreResult] = []
 
     async def async_step_init(
         self, user_input: dict[str, str] | None = None
@@ -349,7 +359,7 @@ class CapabilityTestRepairFlow(RepairsFlow):
     async def async_step_confirm(
         self, user_input: dict[str, str] | None = None
     ) -> RepairsFlowResult:
-        """Write every register back, then check the writes took.
+        """Write what is still changed back, then check the writes took.
 
         A failure here is reported rather than swallowed, and the issue stays
         up. The commonest reason is the same one that caused the leftovers --
@@ -359,19 +369,14 @@ class CapabilityTestRepairFlow(RepairsFlow):
         if user_input is None:
             return self.async_show_form(
                 step_id="confirm",
-                description_placeholders={
-                    "registers": "\n".join(
-                        f"- {name}: {value:g}"
-                        for name, value in self.snapshot.values.items()
-                    )
-                },
+                description_placeholders={"registers": _lines(self.snapshot)},
             )
 
-        from .capability_test import CapabilityTestRunner
+        from .capability_test import CapabilityTestRunner, async_leftover
 
         runner = CapabilityTestRunner(self.hass, self.entry)
         try:
-            restored = await runner.async_restore(self.snapshot)
+            self.left = await runner.async_restore(self.snapshot)
         except Exception as err:  # a failed restore must not also crash the flow
             # `exception`, and of all the places in this integration this is
             # the one that most needs a traceback: getting here means a repair
@@ -382,15 +387,77 @@ class CapabilityTestRepairFlow(RepairsFlow):
             return self.async_abort(
                 reason="restore_failed", description_placeholders={"error": str(err)}
             )
-        if not restored:
+        leftover = await async_leftover(self.hass, self.entry)
+        if leftover is None:
+            async_clear(self.hass, self.entry)
+            return self.async_create_entry(data={})
+        self.snapshot = leftover.narrowed()
+        if not self.left:
+            # Every setting went back, but the inverter was not seen running.
             return self.async_abort(
                 reason="restore_failed",
                 description_placeholders={
                     "error": (await async_texts(self.hass))("restore_some_refused")
                 },
             )
+        return await self.async_step_not_restored()
+
+    async def async_step_not_restored(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Name what would not go back, and why, and let the owner decide."""
+        return self.async_show_menu(
+            step_id="not_restored",
+            menu_options=["confirm_again", "keep"],
+            description_placeholders={
+                "registers": "\n".join(
+                    f"- {row.field}: should be {row.original:g} ({row.detail})"
+                    if row.original is not None
+                    else f"- {row.field} ({row.detail})"
+                    for row in self.left
+                )
+            },
+        )
+
+    async def async_step_confirm_again(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Try again, with only what is still left."""
+        return await self.async_step_confirm({})
+
+    async def async_step_keep(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Keep what the device holds now, as the owner's, and stop asking.
+
+        The owner's decision, as setting the control would be: the fields
+        leave the leftover, and the issue goes once nothing else is in it. An
+        inverter that may still be stopped keeps the issue up.
+        """
+        from .capability_test import async_forget, async_keep, async_leftover
+
+        leftover = await async_leftover(self.hass, self.entry)
+        if leftover is not None:
+            names = [row.field for row in self.left]
+            _LOGGER.warning(
+                "%s: the owner kept the current value of %s, which a capability "
+                "test could not put back; the repair no longer writes them",
+                self.entry.title,
+                ", ".join(names),
+            )
+            leftover.without(names)
+            if leftover.narrowed().values or leftover.stopped_at is not None:
+                await async_keep(self.hass, self.entry, leftover)
+                async_raise(self.hass, self.entry, leftover)
+                return self.async_create_entry(data={})
+            await async_forget(self.hass, self.entry)
         async_clear(self.hass, self.entry)
         return self.async_create_entry(data={})
+
+
+def _lines(snapshot: Snapshot) -> str:
+    """List each setting still to put back, one line each."""
+    return "\n".join(f"- {name}: {value:g}" for name, value in snapshot.values.items())
 
 
 async def async_create_fix_flow(
@@ -420,6 +487,13 @@ async def async_create_fix_flow(
             return ConfirmRepairFlow()
         return WallboxTestRepairFlow(entry, leftover)
     snapshot = await async_leftover(hass, entry)
+    if (
+        snapshot is not None
+        and not snapshot.narrowed().values
+        and (snapshot.stopped_at is None)
+    ):
+        # Nothing this run may still have changed: no write to offer.
+        snapshot = None
     if snapshot is None:
         # Already put back, by a later run or by hand. Confirming is then just
         # a way of taking the issue down, which is exactly what it should do.

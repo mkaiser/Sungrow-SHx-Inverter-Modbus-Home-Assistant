@@ -13,12 +13,16 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
+from modbus_connection import ModbusConnectionError, ServerDeviceFailureError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.capability_test import _store, async_leftover
+from custom_components.sungrow_modbus.capability_test import (
+    _store,
+    async_keep_unrestored,
+    async_leftover,
+)
 from custom_components.sungrow_modbus.const import (
     CONF_MODE,
     CONF_UNIT_ID,
@@ -30,6 +34,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
+from sungrow_modbus.capability_test import RestoreResult, Snapshot
 
 from .conftest import SERIAL
 
@@ -153,8 +158,9 @@ async def test_a_write_that_does_not_land_leaves_the_repair_standing(
 
     result = await flow.async_step_confirm({})
 
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "restore_failed"
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "not_restored"
+    assert "battery_min_soc" in result["description_placeholders"]["registers"]
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is not None
     assert await async_leftover(hass, entry) is not None
 
@@ -213,3 +219,129 @@ async def test_an_already_tidy_entry_offers_a_plain_confirmation(
     )
 
     assert isinstance(flow, ConfirmRepairFlow)
+
+
+#: Two settings the run moved, and one it only gave back its own word.
+LOGGED = {
+    **LEFTOVER,
+    "values": {"battery_min_soc": 10.0, "battery_max_soc": 90.0, "backup_mode_raw": 85},
+    "raw": {"battery_min_soc": 100, "battery_max_soc": 900, "backup_mode_raw": 85},
+    "touched": ["battery_min_soc", "battery_max_soc", "backup_mode_raw"],
+    "moved": ["battery_min_soc", "battery_max_soc"],
+}
+MAX_SOC = 13057  # holding 13058
+
+
+async def _flow(hass: HomeAssistant, entry: MockConfigEntry) -> Any:
+    flow = await async_create_fix_flow(
+        hass, issue_id(entry), {"entry_id": entry.entry_id}
+    )
+    flow.hass = hass
+    return flow
+
+
+async def test_the_repair_lists_only_what_the_run_may_still_have_changed(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """A setting only ever given back its own word is not the repair's."""
+    ready_unit.holding[MAX_SOC] = 950
+    entry = await _with_leftover(hass, ready_unit, **LOGGED)
+    flow = await _flow(hass, entry)
+
+    result = await flow.async_step_confirm()
+
+    registers = result["description_placeholders"]["registers"]
+    assert "battery_min_soc" in registers
+    assert "battery_max_soc" in registers
+    assert "backup_mode_raw" not in registers
+
+
+async def test_what_went_back_leaves_the_leftover_and_the_rest_is_offered(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """One setting refused: only it stays, and pressing again tries only it."""
+    ready_unit.holding[MAX_SOC] = 950
+    ready_unit.fail_write(13058, ServerDeviceFailureError("exception 0x04"))
+    entry = await _with_leftover(hass, ready_unit, **LOGGED)
+    flow = await _flow(hass, entry)
+
+    result = await flow.async_step_confirm({})
+
+    assert result["type"] is FlowResultType.MENU
+    assert ready_unit.holding[MAX_SOC] == 900  # put back
+    leftover = await async_leftover(hass, entry)
+    assert leftover is not None
+    assert list(leftover.values) == ["battery_min_soc"]
+    writes: list[int] = []
+    ready_unit.on_write(lambda event: writes.append(event.address))
+
+    again = await flow.async_step_confirm_again()
+
+    assert again["type"] is FlowResultType.MENU
+    assert MAX_SOC not in writes
+
+
+async def test_keeping_the_current_value_closes_the_repair_and_writes_nothing(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """The owner's decision, as setting the control would be (write_owner)."""
+    ready_unit.fail_write(13058, ServerDeviceFailureError("exception 0x04"))
+    entry = await _with_leftover(hass, ready_unit)
+    flow = await _flow(hass, entry)
+    await flow.async_step_confirm({})
+    writes: list[int] = []
+    ready_unit.on_write(lambda event: writes.append(event.address))
+
+    result = await flow.async_step_keep()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert writes == []
+    assert ready_unit.holding[13058] == 30
+    assert await async_leftover(hass, entry) is None
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is None
+
+
+async def test_keeping_a_value_leaves_a_stopped_inverter_in_the_repair(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """The settings are the owner's to keep; a possibly stopped inverter is not."""
+    ready_unit.input[12999] = 0x0008  # standby, and it will not start
+    entry = await _with_leftover(hass, ready_unit, stopped_at=1.0)
+    ready_unit.fail_write(13058, ServerDeviceFailureError("exception 0x04"))
+    flow = await _flow(hass, entry)
+    flow.left = [
+        RestoreResult("battery_min_soc", 10.0, 3.0, False, 5, "the write refused")
+    ]
+
+    await flow.async_step_keep()
+
+    leftover = await async_leftover(hass, entry)
+    assert leftover is not None
+    assert leftover.stopped_at == 1.0
+    assert "battery_min_soc" not in leftover.values
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is not None
+
+
+async def test_a_run_keeps_only_what_it_could_not_put_back(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """After an exit 5, the stored snapshot is the change log's remainder."""
+    entry = await _setup(hass, ready_unit)
+    snapshot = Snapshot.from_dict(LOGGED)
+    results = [
+        RestoreResult("battery_min_soc", 10.0, 3.0, False, 5, "refused"),
+        RestoreResult("battery_max_soc", 90.0, 90.0, True, 1, None),
+        RestoreResult("backup_mode_raw", 85, 85, True, 0, None),
+    ]
+
+    left = await async_keep_unrestored(hass, entry, snapshot, results)
+
+    assert left is not None
+    assert list(left.values) == ["battery_min_soc"]
+    stored = await async_leftover(hass, entry)
+    assert stored is not None
+    assert list(stored.values) == ["battery_min_soc"]
+
+    done = [row._replace(restored=True) for row in results]
+    assert await async_keep_unrestored(hass, entry, snapshot, done) is None
+    assert await async_leftover(hass, entry) is None

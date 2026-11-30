@@ -40,6 +40,14 @@ exist so that a house is never left changed without anyone knowing.
   that did not finish and its repair (`custom_components/sungrow_modbus/write_owner.py`,
   `tests/test_write_owner.py`; the maintainer's decision of 2026-11-15, in
   `doc/architecture.md`).
+- **The leftover is a change log, and the repair works only from what is left in it.** It holds only
+  what the run may still have changed (`Snapshot.narrowed`: the fields in `moved`), and a field leaves
+  it once a restore put it back and checked it, both at the end of a run and in each repair
+  (`async_keep_unrestored` in `custom_components/sungrow_modbus/capability_test.py`). Pressing the
+  repair again tries only the rest, in the restore's own safe order. What the device still refuses is
+  offered as *Try again* or *Keep the current value*; keeping is the owner's decision, as setting the
+  control is, and takes the field out of the leftover. A possibly stopped inverter keeps the issue up.
+  A snapshot saved before `moved` was kept is offered whole.
 - **A restore is a statement about where the register is**, not about
   whether a write succeeded. **Over a confirmed cable** it reads before it
   writes, so a register that held its value throughout is never reported

@@ -1592,6 +1592,25 @@ def test_a_snapshot_keeps_what_was_touched_and_an_old_one_means_everything() -> 
     assert Snapshot.from_dict({"taken_at": 1.0}).touched is None
 
 
+def test_a_narrowed_snapshot_holds_only_what_may_still_be_changed() -> None:
+    """The repair's change log: a field never sent another word is not in it."""
+    snapshot = Snapshot(
+        taken_at=1.0,
+        values={CHARGE_POWER: 5000.0, "backup_mode_raw": 85},
+        raw={CHARGE_POWER: 500, "backup_mode_raw": 85},
+        touched=[CHARGE_POWER, "backup_mode_raw"],
+        moved=[CHARGE_POWER],
+    )
+    narrowed = snapshot.narrowed()
+    assert list(narrowed.values) == [CHARGE_POWER]
+    assert list(narrowed.raw) == [CHARGE_POWER]
+    assert narrowed.touched == [CHARGE_POWER]
+    # The original is untouched, and an old snapshot is returned whole.
+    assert "backup_mode_raw" in snapshot.values
+    snapshot.moved = None
+    assert set(snapshot.narrowed().values) == {CHARGE_POWER, "backup_mode_raw"}
+
+
 def test_a_snapshot_keeps_what_was_moved_and_an_old_one_means_every_touched() -> None:
     """`None` is a snapshot saved before `moved` was kept: every touched field moved."""
     snapshot = Snapshot(taken_at=1.0, touched=[CHARGE_POWER], moved=[CHARGE_POWER])

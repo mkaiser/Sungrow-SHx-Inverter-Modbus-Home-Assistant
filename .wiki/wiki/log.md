@@ -2405,3 +2405,8 @@ diagnosis was all they found in Home Assistant. Updated [installation nicklas-la
 From Omar's two exit 5 runs (#786): the upper-bound check no longer writes a control preflight left out as
 unrestorable, and a restore through a WiNet-S leaves alone a register the run sent only its own word. Updated
 [the restore](concepts/capability-test-restore.md).
+
+## [2026-11-30] updated | the repair works from a change log
+
+The leftover holds only what a run may still have changed and is cut down as each field goes back; what
+the device refuses can be kept as the owner's. Updated [the restore](concepts/capability-test-restore.md).

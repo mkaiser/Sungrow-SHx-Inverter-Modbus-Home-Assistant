@@ -1,6 +1,6 @@
 # The texts, for review
 
-**409 texts**: everything in `strings.json` that is not an entity name, by its
+**417 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1524,7 +1524,7 @@ and bold are kept.
 > **DE** Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.
 
 
-## Repairs (20)
+## Repairs (28)
 
 ### `issues.preview_release.title`
 
@@ -1591,6 +1591,46 @@ and bold are kept.
 > {registers}
 >
 > Verweigert etwas das Schreiben, wird nichts verschwiegen – du erfährst, was, und die Reparatur bleibt bestehen. Die übliche Ursache ist, dass gleichzeitig etwas anderes den Wechselrichter abfragt.
+
+### `issues.capability_test_unfinished.fix_flow.step.not_restored.title`
+
+> **EN** Some settings would not go back
+
+> **DE** Einige Einstellungen ließen sich nicht zurücksetzen
+
+### `issues.capability_test_unfinished.fix_flow.step.not_restored.description`
+
+> **EN** The settings below were written back and the inverter refused, or did not answer:
+>
+> {registers}
+>
+> The rest went back and are no longer listed.
+>
+> **Try again** writes only these. If the inverter refuses the same value again, it will not take it now: a battery's live limit can be lower than a value set earlier, for example. Through a WiNet-S a refused write cannot be read back, so whether the setting changed at all is not known; the Sungrow app, or a read over the inverter's own port, shows what it holds.
+>
+> **Keep the current value** leaves these settings as the inverter holds them now, as if you had set them yourself, and stops this repair asking about them.
+
+> **DE** Diese Einstellungen wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:
+>
+> {registers}
+>
+> Der Rest wurde zurückgesetzt und steht nicht mehr in der Liste.
+>
+> **Erneut versuchen** schreibt nur diese. Lehnt der Wechselrichter denselben Wert erneut ab, nimmt er ihn derzeit nicht an: Die aktuelle Grenze einer Batterie kann zum Beispiel niedriger sein als ein früher gesetzter Wert. Über einen WiNet-S lässt sich ein abgelehnter Schreibbefehl nicht zurücklesen, ob sich die Einstellung überhaupt geändert hat, ist also nicht bekannt; die Sungrow-App oder ein Lesen über den eigenen Anschluss des Wechselrichters zeigt, was er hält.
+>
+> **Aktuellen Wert behalten** lässt diese Einstellungen so, wie der Wechselrichter sie jetzt hält, als hättest du sie selbst gesetzt, und diese Reparatur fragt nicht mehr danach.
+
+### `issues.capability_test_unfinished.fix_flow.step.not_restored.menu_options.confirm_again`
+
+> **EN** Try again
+
+> **DE** Erneut versuchen
+
+### `issues.capability_test_unfinished.fix_flow.step.not_restored.menu_options.keep`
+
+> **EN** Keep the current value
+
+> **DE** Aktuellen Wert behalten
 
 ### `issues.capability_test_unfinished.fix_flow.abort.restore_failed`
 
@@ -1671,6 +1711,46 @@ and bold are kept.
 > {registers}
 >
 > Verweigert etwas, erfährst du, was, und die Reparatur bleibt bestehen.
+
+### `issues.capability_test_left_stopped.fix_flow.step.not_restored.title`
+
+> **EN** Some settings would not go back
+
+> **DE** Einige Einstellungen ließen sich nicht zurücksetzen
+
+### `issues.capability_test_left_stopped.fix_flow.step.not_restored.description`
+
+> **EN** The settings below were written back and the inverter refused, or did not answer:
+>
+> {registers}
+>
+> The rest went back and are no longer listed.
+>
+> **Try again** writes only these. If the inverter refuses the same value again, it will not take it now: a battery's live limit can be lower than a value set earlier, for example. Through a WiNet-S a refused write cannot be read back, so whether the setting changed at all is not known; the Sungrow app, or a read over the inverter's own port, shows what it holds.
+>
+> **Keep the current value** leaves these settings as the inverter holds them now, as if you had set them yourself, and stops this repair asking about them.
+
+> **DE** Diese Einstellungen wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:
+>
+> {registers}
+>
+> Der Rest wurde zurückgesetzt und steht nicht mehr in der Liste.
+>
+> **Erneut versuchen** schreibt nur diese. Lehnt der Wechselrichter denselben Wert erneut ab, nimmt er ihn derzeit nicht an: Die aktuelle Grenze einer Batterie kann zum Beispiel niedriger sein als ein früher gesetzter Wert. Über einen WiNet-S lässt sich ein abgelehnter Schreibbefehl nicht zurücklesen, ob sich die Einstellung überhaupt geändert hat, ist also nicht bekannt; die Sungrow-App oder ein Lesen über den eigenen Anschluss des Wechselrichters zeigt, was er hält.
+>
+> **Aktuellen Wert behalten** lässt diese Einstellungen so, wie der Wechselrichter sie jetzt hält, als hättest du sie selbst gesetzt, und diese Reparatur fragt nicht mehr danach.
+
+### `issues.capability_test_left_stopped.fix_flow.step.not_restored.menu_options.confirm_again`
+
+> **EN** Try again
+
+> **DE** Erneut versuchen
+
+### `issues.capability_test_left_stopped.fix_flow.step.not_restored.menu_options.keep`
+
+> **EN** Keep the current value
+
+> **DE** Aktuellen Wert behalten
 
 ### `issues.capability_test_left_stopped.fix_flow.abort.restore_failed`
 

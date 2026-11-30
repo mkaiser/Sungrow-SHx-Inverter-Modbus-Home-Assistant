@@ -42,5 +42,9 @@ To do:
 - 2026-11-30: the maintainer approved two item 3 fixes, both built: `ledger.MAX_ATTEMPTS` (3 runs in
   which a check ran and could not tell, or dropped, and it is no longer awaited), and the discharge
   windows due only from `STOP_BRACKET_W`. Item 2 is being redesigned as a change log: the leftover holds
-  only what is still changed. An existing leftover snapshot has no `moved`, so the
-  repair at Omar's still fails until item 2 is decided.
+  only what is still changed.
+- 2026-11-30: item 2 built as the maintainer chose: the leftover is a change log (`Snapshot.narrowed`,
+  `async_keep_unrestored`), cut down after the run's restore and after each repair; what is refused gets
+  *Try again* or *Keep the current value*. The 13074 scale probe now marks 13074 and 13087 touched and
+  moved before it writes. Omar's stored snapshot predates `moved`, so his repair lists it whole; *Keep
+  the current value* on 33209 closes it.
