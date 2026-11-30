@@ -27,3 +27,20 @@ To do:
 ## Status
 
 - 2026-11-29: written at ingest; nothing started.
+- 2026-11-30: item 1 built, uncommitted, awaiting the maintainer's review. Not "every write refused means
+  untouched" -- through a WiNet-S a refused write has landed (gerd) -- but the narrower, transport-proof
+  rule: a field the run sent only its own snapshot word is left alone by a dongle restore
+  (`Snapshot.moved`, `base._touch`, `restore.async_restore`). That covers run 2 (33209 was sent 1, held 1).
+  Run 1's cause was a separate defect: `writepath._word` and `_ready` ignored `unrestorable`, so the
+  upper-bound check wrote 33047/33048 after preflight had left them out; both now refuse.
+  Item 3, from the code: the kept snapshot blocks every later start (`UnfinishedRestoreError`, auto repeat
+  switches off), the repair cannot clear it, and without that block forced charge and the window end
+  "could not tell" (refused with 0x04, not settled, not needing leave), so they are due on every tick at
+  5-14 % with no attempt cap; plausibility checks then keep it watching with no time limit; and the
+  discharge window counts as due from 200 W while its check needs 500 W.
+  Item 2 and the item 3 fixes wait on the maintainer.
+- 2026-11-30: the maintainer approved two item 3 fixes, both built: `ledger.MAX_ATTEMPTS` (3 runs in
+  which a check ran and could not tell, or dropped, and it is no longer awaited), and the discharge
+  windows due only from `STOP_BRACKET_W`. Item 2 is being redesigned as a change log: the leftover holds
+  only what is still changed. An existing leftover snapshot has no `moved`, so the
+  repair at Omar's still fails until item 2 is decided.

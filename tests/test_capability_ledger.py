@@ -329,6 +329,49 @@ def test_a_check_refused_by_the_options_is_not_waited_for() -> None:
     assert ledger.due(folded, NOON) == []
 
 
+def _vain(check: str, runs: int, skipped: int = 0) -> dict[str, Any]:
+    """Fold `runs` runs where `check` could not tell, and `skipped` that skipped it."""
+    blocks = [
+        _run(f"t{i}", _block(outcome=3, effects=[_effect(check, INCONCLUSIVE)]))
+        for i in range(runs)
+    ] + [
+        _run(f"s{i}", _block(outcome=3, notes=[f"no {check} check: not this moment"]))
+        for i in range(skipped)
+    ]
+    return ledger.fold(blocks)
+
+
+def test_a_check_tried_in_vain_three_times_is_no_longer_waited_for() -> None:
+    """Omar's forced charge, refused through a WiNet-S on every run for two days."""
+    twice = _vain("forced charge", ledger.MAX_ATTEMPTS - 1)
+    assert "forced charge" in dict(ledger.awaited(twice))
+    assert twice["summary"]["forced charge"]["attempts"] == ledger.MAX_ATTEMPTS - 1
+
+    thrice = _vain("forced charge", ledger.MAX_ATTEMPTS)
+    assert "forced charge" not in dict(ledger.awaited(thrice))
+    assert ledger.due(thrice, NIGHT) == []
+    # Still missing, and said so.
+    item = next(i for i in thrice["still_missing"] if i["name"] == "forced charge")
+    assert ledger.gave_up(item)
+    assert "not settled after 3 tries" in ledger.markdown(thrice)
+
+
+def test_a_run_that_skipped_the_check_is_not_a_try() -> None:
+    folded = _vain("forced charge", 1, skipped=5)
+    assert folded["summary"]["forced charge"]["attempts"] == 1
+    assert "forced charge" in dict(ledger.awaited(folded))
+
+
+def test_the_discharge_windows_wait_for_the_discharge_their_check_needs() -> None:
+    """The check skips itself under 500 W, so 200 to 500 W starts no run for it."""
+    folded = _missing("discharge window")
+    assert "discharge windows away from now" in dict(ledger.awaited(folded))
+    soft = ledger.Live(pv=0.0, battery=300.0, export=0.0, soc=60.0)
+    hard = ledger.Live(pv=0.0, battery=600.0, export=0.0, soc=60.0)
+    assert "discharge windows away from now" not in ledger.due(folded, soft)
+    assert "discharge windows away from now" in ledger.due(folded, hard)
+
+
 def test_with_nothing_kept_a_first_run_is_due() -> None:
     assert ledger.due(None, NIGHT) == ["every check"]
 

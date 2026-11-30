@@ -69,6 +69,7 @@ from .procedure import (
     SOC_CEILING_FLOOR,
     SOC_CHARGE_CEILING,
     STALE_READBACK,
+    STOP_BRACKET_W,
     STOPPED,
     STOPPED_W,
     UNCHANGED,
@@ -78,6 +79,18 @@ from .procedure import (
     WINDOW_START_W,
     bound_check,
 )
+
+#: A check that ran this many times and settled nothing is no longer waited
+#: for: `awaited` leaves it out, and it stays in `still_missing` with its tries.
+#: Only a run in which the check ran counts (its row says it could not tell, or
+#: the link dropped); a run that skipped it for the moment does not. At Omar's
+#: SH10T through a WiNet-S, forced charge and the forced-charging window were
+#: refused with 0x04 on every run, which through a dongle settles nothing, and
+#: were due again every 30 to 60 minutes for two days.
+MAX_ATTEMPTS = 3
+
+#: The verdicts of a run in which a check ran and settled nothing.
+_UNSETTLED = frozenset({INCONCLUSIVE, DROPPED})
 
 #: The folded block's schema. A single run's block is `BLOCK_SCHEMA` (2); a
 #: reader that finds 3 finds every key a 2 has, plus the ones below.
@@ -322,6 +335,7 @@ def fold(
                 "run": index,
                 "read_at": runs[index].get("read_at"),
                 "established": _rank(row) >= ESTABLISHED and not stale,
+                "attempts": sum(1 for _i, r in fresh if r.get("verdict") in _UNSETTLED),
             }
             if stale:
                 summary[name]["outdated"] = True
@@ -371,7 +385,14 @@ def fold(
             source = (readback if row["kind"] == "readback" else effects)[name]
             latest = source[-1][1]
             why = str(latest.get("detail") or latest.get("verdict"))
-        still_missing.append({"name": name, "kind": row["kind"], "why": why})
+        still_missing.append(
+            {
+                "name": name,
+                "kind": row["kind"],
+                "why": why,
+                "attempts": row.get("attempts", 0),
+            }
+        )
 
     code = _worst_code([int(run["block"].get("outcome", 1)) for run in runs])
     last = runs[-1]["block"]
@@ -644,7 +665,15 @@ def markdown(folded: Mapping[str, Any], *, log_lines: int = 30) -> str:
     missing = folded.get("still_missing") or []
     if missing:
         out.append("**Still waiting for:**")
-        out.extend(f"- **{item['name']}**: {item['why']}" for item in missing)
+        out.extend(
+            f"- **{item['name']}**: {item['why']}"
+            + (
+                f" (not settled after {item['attempts']} tries; not waited for)"
+                if gave_up(item)
+                else ""
+            )
+            for item in missing
+        )
         out.append("")
     done = [
         (name, row)
@@ -761,8 +790,10 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
         ),
     ),
     "discharge windows away from now": (
-        "the battery discharging",
-        lambda live: _above(live.battery, EFFECT_FLOOR_W),
+        f"the battery discharging over {STOP_BRACKET_W:.0f} W",
+        # The check's own floor (`effects._discharge_window_effect`): from
+        # EFFECT_FLOOR_W, 200 to 500 W started runs that skipped it.
+        lambda live: _above(live.battery, STOP_BRACKET_W),
     ),
     "site import limit": (
         f"dark (PV under {MIN_PV_W:.0f} W), the battery under {_ROOM:.0f} %",
@@ -808,19 +839,29 @@ def _modes_only(folded: Mapping[str, Any]) -> bool:
     return bool(tried) and tried <= MODES
 
 
+def gave_up(item: Mapping[str, Any]) -> bool:
+    """Whether a missing check ran `MAX_ATTEMPTS` times and settled nothing."""
+    return int(item.get("attempts") or 0) >= MAX_ATTEMPTS
+
+
 def awaited(folded: Mapping[str, Any] | None) -> list[tuple[str, str]]:
     """Return (check, what it needs) for every check waiting can still answer.
 
     A readback field without a need of its own needs nothing but a run. Checks
     that wait on leave, and the modes of their own, are left out: no moment of
-    the day answers them.
+    the day answers them. So is a check tried `MAX_ATTEMPTS` times in vain.
     """
     if folded is None or _modes_only(folded):
         return [("every check", "a first run")]
     out = []
     for item in folded.get("still_missing") or []:
         name = str(item["name"])
-        if needs_leave(item) or name in MODES or item.get("kind") == PLAUSIBILITY:
+        if (
+            needs_leave(item)
+            or name in MODES
+            or item.get("kind") == PLAUSIBILITY
+            or gave_up(item)
+        ):
             continue
         need = NEEDS.get(name)
         out.append((name, need[0] if need else "another run"))

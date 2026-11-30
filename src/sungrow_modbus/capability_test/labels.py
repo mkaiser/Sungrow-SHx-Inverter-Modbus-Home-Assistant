@@ -353,7 +353,7 @@ NEEDS_DE: dict[str, str] = {
         "Batterie lädt mit 200 bis 800 W, keine Einspeisung"
     ),
     "the battery charging, above 55 %": "Batterie lädt, über 55 %",
-    "the battery discharging": "Batterie entlädt",
+    "the battery discharging over 500 W": "Batterie entlädt mit über 500 W",
     "the battery discharging 200 to 800 W, nothing imported": (
         "Batterie entlädt mit 200 bis 800 W, kein Netzbezug"
     ),

@@ -1326,7 +1326,7 @@ class EffectSteps(ReadbackSteps):
         )
         answers: dict[str, str] = {}
         for word in IMPORT_LIMIT_PROBE_WORDS:
-            await self._touch(IMPORT_LIMIT.field)
+            await self._touch(IMPORT_LIMIT.field, word)
             try:
                 await self.inverter.async_write_word(address, word)
             except ModbusExceptionError as err:

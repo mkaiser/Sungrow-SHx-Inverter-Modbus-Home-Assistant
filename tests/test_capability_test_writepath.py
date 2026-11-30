@@ -266,6 +266,44 @@ async def test_rounding_to_the_registers_step_is_not_a_clamp(
     assert house.holding[MAX_SOC] == 1000
 
 
+async def test_a_bound_is_not_probed_on_a_control_left_out_as_unrestorable(
+    house: MockModbusUnit,
+) -> None:
+    """Preflight left it out, so no check writes it, the bound's included.
+
+    Omar's SH10T (P041) held 15000 W in 33047 above a 1450 W live ceiling;
+    preflight left it out, the bound check still offered 1550 W, the write
+    made it touched, and the restore then failed five times to write 15000
+    back: exit 5, and a repair that could never clear.
+    """
+    writes: list[int] = []
+    house.on_write(lambda event: writes.append(event.address))
+    run = await _run(house)
+    run.unrestorable["battery_max_soc"] = "the house holds a value it would refuse"
+
+    rows = _by_check(await run._write_paths())
+
+    assert bound_check("battery_max_soc") not in rows
+    assert MAX_SOC not in writes
+    assert "battery_max_soc" not in (run.snapshot.touched or [])
+    assert any(
+        bound_check("battery_max_soc") in note and "could not be undone" in note
+        for note in run.unestablished
+    )
+
+
+async def test_a_no_op_write_does_not_count_as_moving_the_register(
+    house: MockModbusUnit,
+) -> None:
+    """Each control's own word, written back, is touched and not moved."""
+    run = await _run(house)
+    await run._write_paths()
+    assert "backup_mode_raw" in (run.snapshot.touched or [])
+    assert "backup_mode_raw" not in (run.snapshot.moved or [])
+    # The bound check offers a word above the maximum: that one moved.
+    assert "battery_max_soc" in (run.snapshot.moved or [])
+
+
 async def test_a_floor_is_raised_past_its_maximum_only_under_a_full_battery(
     house: MockModbusUnit,
 ) -> None:

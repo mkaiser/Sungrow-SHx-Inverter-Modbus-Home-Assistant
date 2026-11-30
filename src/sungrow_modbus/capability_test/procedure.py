@@ -1424,6 +1424,17 @@ class Snapshot:
     writes back only what this run touched: writing a cached word into a
     register the run never changed could only do harm. `None` is a snapshot
     saved before this was kept, and then every field is put back."""
+    moved: list[str] | None = None
+    """Every touched field this run sent a word other than the snapshot's own,
+    refused writes included, recorded and flushed **before** the write, as
+    `touched` is. A touched field missing here was only ever sent its own word,
+    which cannot have changed it whether the write landed or not, so a restore
+    through a WiNet-S has nothing to put back there and leaves it alone (Omar,
+    2026-11-29: 33209 refused the run's own word and then five restores of it,
+    an exit 5 for a register the run could not have moved). A write whose word
+    is not known beforehand counts as moved, and so does every write to 13074,
+    whose firmware may multiply even its own word. `None` is a snapshot saved
+    before this was kept, and then every touched field counts as moved."""
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-safe copy, for a file or Home Assistant's store."""
@@ -1436,6 +1447,7 @@ class Snapshot:
             "battery_ceiling": self.battery_ceiling,
             "stopped_at": self.stopped_at,
             "touched": None if self.touched is None else list(self.touched),
+            "moved": None if self.moved is None else list(self.moved),
         }
 
     @classmethod
@@ -1452,6 +1464,7 @@ class Snapshot:
             battery_ceiling=data.get("battery_ceiling"),
             stopped_at=data.get("stopped_at"),
             touched=None if data.get("touched") is None else list(data["touched"]),
+            moved=None if data.get("moved") is None else list(data["moved"]),
         )
 
 

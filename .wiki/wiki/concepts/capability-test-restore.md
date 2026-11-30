@@ -61,6 +61,17 @@ exist so that a house is never left changed without anyone knowing.
   (`Snapshot.touched`). A register the run did write goes back to the word the
   dongle reported, which is wrong only if it was changed over another path
   since the dongle last read it.
+- **Through a dongle it leaves alone what was only ever sent its own word.** A refusal there proves nothing,
+  but a register given back the word the snapshot found is unchanged whether the write landed or not. The
+  snapshot records, before each write, every field sent any other word (`Snapshot.moved`); an unknown word and
+  every write to [13074](../entities/register-13074.md), whose firmware may multiply even its own word, count as
+  other. At [Omar's](../entities/installation-omar.md) SH10T on P041, [33209](../entities/register-33209.md)
+  refused the run's write of 1, the word it held, then five restores of 1: an exit 5 and a repair that could not
+  clear, for a register the run could not have moved.
+- **A control left out as unrestorable is written by no check.** At Omar's the upper-bound check still offered
+  1550 W to 33047 and 33048, which preflight had left out for holding 15000 W and 5000 W above a 1450 W live
+  ceiling; the refused write made them touched, and the restore failed five times each to put back a value the
+  device does not take.
 - **A restore on its own measures the transport first.** `--restore` and
   Home Assistant's repair run with no preflight, and the default is a cable.
 - **A restore that depends on a credential which can expire mid-run is not a

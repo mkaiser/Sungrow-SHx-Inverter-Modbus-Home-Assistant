@@ -1428,6 +1428,95 @@ async def test_a_dongle_restore_leaves_alone_what_the_run_never_wrote(
     assert full_unit.holding[CHARGE_ADDRESS] == 500
 
 
+async def test_a_dongle_restore_leaves_alone_what_was_only_sent_its_own_word(
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every write refused, and every word the run sent the register's own.
+
+    Omar's SH10T (P041) through a WiNet-S: the charge window's first write is
+    the days, 1, which the register already held; 33209 refused it with 0x04,
+    then refused the restore's five writes of 1, and the run ended in exit 5
+    with a repair that could never clear. Landed or not, a register given
+    back its own word is unchanged, so there is nothing to put back.
+    """
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await _preflighted(full_unit)
+    run.direct = False
+    _stale(full_unit, monkeypatch)
+    full_unit.fail_write(CHARGE_ADDRESS, ServerDeviceFailureError("exception 0x04"))
+    assert await run._write(_probe(), 5000.0) is not None
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == CHARGE_POWER)
+    assert CHARGE_POWER in (run.snapshot.touched or [])
+    assert CHARGE_POWER not in (run.snapshot.moved or [])
+    assert row.restored
+    assert row.attempts == 0
+    assert "only its own word" in (row.detail or "")
+    assert run.code != 5
+
+
+async def test_a_dongle_restore_still_writes_what_was_sent_another_word(
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its own word first and another after: moved, and put back as before."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await _preflighted(full_unit)
+    run.direct = False
+    _stale(full_unit, monkeypatch)
+    await run._write(_probe(), 5000.0)
+    await run._write(_probe(), 4000.0)
+    assert full_unit.holding[CHARGE_ADDRESS] == 400
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == CHARGE_POWER)
+    assert CHARGE_POWER in (run.snapshot.moved or [])
+    assert row.restored
+    assert row.attempts == 1
+    assert full_unit.holding[CHARGE_ADDRESS] == 500
+
+
+async def test_any_write_to_the_export_limit_counts_as_moving_it(
+    full_unit: MockModbusUnit,
+) -> None:
+    """A multiplying firmware stores even 13074's own word ten times over."""
+    full_unit.holding[13073] = 500
+    run = await _preflighted(full_unit)
+    export = next(row for row in PROBES if row.field == "export_power_limit")
+    await run._write_word(export, 500)
+    assert "export_power_limit" in (run.snapshot.moved or [])
+
+
+async def test_a_field_is_recorded_as_moved_before_its_write_goes_out(
+    full_unit: MockModbusUnit,
+) -> None:
+    """`moved` is flushed before the write, as `touched` is."""
+    flushed: list[list[str]] = []
+
+    async def on_snapshot(snapshot: Snapshot) -> None:
+        flushed.append(list(snapshot.moved or []))
+
+    seen_at_write: list[bool] = []
+    full_unit.on_write(
+        lambda event: (
+            seen_at_write.append(CHARGE_POWER in flushed[-1])
+            if event.address == CHARGE_ADDRESS
+            else None
+        )
+    )
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, clock=FakeClock(), on_snapshot=on_snapshot)
+    await run._preflight()
+
+    await run._write(_probe(), 4000.0)
+
+    assert seen_at_write == [True]
+
+
 async def test_a_field_is_recorded_as_touched_before_its_write_goes_out(
     full_unit: MockModbusUnit,
 ) -> None:
@@ -1501,6 +1590,13 @@ def test_a_snapshot_keeps_what_was_touched_and_an_old_one_means_everything() -> 
     snapshot = Snapshot(taken_at=1.0, touched=[CHARGE_POWER])
     assert Snapshot.from_dict(snapshot.to_dict()).touched == [CHARGE_POWER]
     assert Snapshot.from_dict({"taken_at": 1.0}).touched is None
+
+
+def test_a_snapshot_keeps_what_was_moved_and_an_old_one_means_every_touched() -> None:
+    """`None` is a snapshot saved before `moved` was kept: every touched field moved."""
+    snapshot = Snapshot(taken_at=1.0, touched=[CHARGE_POWER], moved=[CHARGE_POWER])
+    assert Snapshot.from_dict(snapshot.to_dict()).moved == [CHARGE_POWER]
+    assert Snapshot.from_dict({"taken_at": 1.0, "touched": []}).moved is None
 
 
 async def test_a_cancelled_run_still_puts_everything_back(

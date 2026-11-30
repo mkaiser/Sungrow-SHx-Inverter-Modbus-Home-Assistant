@@ -78,7 +78,10 @@ class RestoreSteps(CapabilityTestBase):
         been changed by it; writing the cached word into it could only put an
         older figure in place of the real one. A restore with no preflight
         behind it measures the transport first, because it may be running
-        through a dongle that the snapshot's run was not.
+        through a dongle that the snapshot's run was not. **And not what it
+        sent only its own word** (`Snapshot.moved`): a refusal through a dongle
+        proves nothing, but a register given back what it held is unchanged
+        either way.
         """
         snapshot = snapshot or self.snapshot
         if not self._transport_checked:
@@ -122,6 +125,29 @@ class RestoreSteps(CapabilityTestBase):
                 )
                 continue
             word = snapshot.raw.get(name)
+            if (
+                self.direct is not True
+                and snapshot.moved is not None
+                and name not in snapshot.moved
+            ):
+                # Touched, but only ever sent the word the snapshot found, so
+                # nothing this run wrote can have moved it, landed or not. A
+                # cable reads first and needs no such argument.
+                results.append(
+                    RestoreResult(
+                        field=name,
+                        original=float(original),
+                        readback=self._value(name),
+                        restored=True,
+                        attempts=0,
+                        detail=(
+                            "this run sent it only its own word"
+                            + ("" if word is None else f" {word}")
+                            + ", which cannot have changed it, so left alone"
+                        ),
+                    )
+                )
+                continue
             equivalent = (
                 None if word is None else RESTORE_EQUIVALENT.get(name, {}).get(word)
             )

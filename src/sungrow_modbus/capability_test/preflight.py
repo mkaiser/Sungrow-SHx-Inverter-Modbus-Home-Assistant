@@ -310,7 +310,7 @@ class PreflightSteps(RestoreSteps):
         self.conditions["model"] = self.inverter.model
         self._guards()
 
-        snapshot = Snapshot(taken_at=self.clock.monotonic(), touched=[])
+        snapshot = Snapshot(taken_at=self.clock.monotonic(), touched=[], moved=[])
         snapshot.battery_ceiling = self._battery_ceiling()
         self.snapshot = snapshot
         self.conditions["battery_ceiling_w"] = snapshot.battery_ceiling

@@ -8,6 +8,7 @@ import math
 from typing import Any
 
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
+from modbus_connection.model import RegisterField
 
 from ..addresses import DIRECT_ONLY_PROBE
 from ..hybrid_inverter import export_scale
@@ -359,19 +360,61 @@ class CapabilityTestBase:
                 await self.clock.sleep(self.TRANSPORT_PAUSE)
         return None
 
-    async def _touch(self, field: str) -> None:
-        """Record that this run is about to write `field`, and flush it first.
+    async def _touch(self, field: str, word: int | None = None) -> None:
+        """Record that this run is about to write `word` to `field`, and flush it first.
 
         Before the write, for the snapshot's reason: a write that lands and a
         process that dies before saying so would leave a register changed that
         the snapshot does not know was touched. See `Snapshot.touched`.
+
+        `word` is the raw word about to go out, where it is known. Anything
+        but the snapshot's own word -- an unknown one included, and any word
+        to 13074, whose firmware may multiply it -- marks the field as moved
+        (`Snapshot.moved`).
         """
+        changed = False
         touched = self.snapshot.touched
-        if touched is None or field in touched:
-            return
-        touched.append(field)
-        if self._on_snapshot is not None:
+        if touched is not None and field not in touched:
+            touched.append(field)
+            changed = True
+        moved = self.snapshot.moved
+        if (
+            moved is not None
+            and field not in moved
+            and (
+                word is None
+                or field == "export_power_limit"
+                or word != self.snapshot.raw.get(field)
+            )
+        ):
+            moved.append(field)
+            changed = True
+        if changed and self._on_snapshot is not None:
             await self._on_snapshot(self.snapshot)
+
+    def _word_for(self, probe: Probe, value: float) -> int | None:
+        """Return the one word a component write of `value` sends, or None.
+
+        None wherever the library does more than encode: a validator that
+        rewrites the value, a scale read from the device, or more than one
+        register.
+        """
+        resolved = self.inverter.component(probe.component).resolved_fields.get(
+            probe.field
+        )
+        if (
+            resolved is None
+            or not isinstance(resolved.field, RegisterField)
+            or resolved.count != 1
+            or resolved.scale_address is not None
+            or resolved.field.writable is not True
+        ):
+            return None
+        try:
+            words = resolved.field.encode(value)
+        except (ValueError, TypeError, NotImplementedError):
+            return None
+        return words[0] if len(words) == 1 else None
 
     async def _write(self, probe: Probe, value: float) -> str | None:
         """Write one control. Returns a verdict word on failure, None on success.
@@ -388,7 +431,12 @@ class CapabilityTestBase:
             return None
         if probe.field in self.unrestorable:
             return REFUSED
-        await self._touch(probe.field)
+        await self._touch(
+            probe.field,
+            round(value / probe.spec_units_per_count)
+            if probe.raw_only
+            else self._word_for(probe, value),
+        )
         if probe.raw_only:
             # A value, like every other write: the register's own counts are
             # `spec_units_per_count`, which is 1 for the discharge windows and
@@ -447,7 +495,7 @@ class CapabilityTestBase:
             return None
         if probe.field in self.unrestorable:
             return REFUSED
-        await self._touch(probe.field)
+        await self._touch(probe.field, word)
         component = self.inverter.component(probe.component)
         resolved = component.resolved_fields.get(probe.field)
         self._word_error = None

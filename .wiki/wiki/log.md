@@ -2399,3 +2399,9 @@ updated [the SH-T](entities/device-sh-t.md).
 
 The owner reports four strings on two MPPTs (#786), the 2 `MPPT_COUNTS` already gives the SG15RT; the read-only
 diagnosis was all they found in Home Assistant. Updated [installation nicklas-la](entities/installation-nicklas-la.md).
+
+## [2026-11-30] updated | a dongle restore leaves alone what was only sent its own word
+
+From Omar's two exit 5 runs (#786): the upper-bound check no longer writes a control preflight left out as
+unrestorable, and a restore through a WiNet-S leaves alone a register the run sent only its own word. Updated
+[the restore](concepts/capability-test-restore.md).

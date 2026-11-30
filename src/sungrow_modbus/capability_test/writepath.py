@@ -122,7 +122,9 @@ class WritePathSteps(EffectSteps):
         """Write one raw word, keeping the exception a refusal came back with."""
         if self.options.dry_run:
             return None
-        await self._touch(probe.field)
+        if probe.field in self.unrestorable:
+            return REFUSED
+        await self._touch(probe.field, word)
         component = self.inverter.component(probe.component)
         resolved = component.resolved_fields.get(probe.field)
         if resolved is None or resolved.count != 1:
@@ -140,6 +142,15 @@ class WritePathSteps(EffectSteps):
             return False
         if self._expired("effect"):
             self._note(f"{check}: not run, the run ran out of time")
+            return False
+        unrestorable = [p.field for p in probes if p.field in self.unrestorable]
+        if unrestorable:
+            # Preflight left these out because their own value would not go
+            # back; a write here would make the restore try, and fail, anyway.
+            self._note(
+                f"{check}: not run, {', '.join(unrestorable)} holds a value the "
+                "device does not take back now, so a write could not be undone"
+            )
             return False
         leave = next((p.leave for p in probes if p.leave is not None), None)
         if leave is not None and not getattr(self.options, leave):
