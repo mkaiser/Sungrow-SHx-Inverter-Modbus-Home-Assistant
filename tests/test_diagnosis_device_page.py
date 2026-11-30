@@ -17,6 +17,7 @@ import asyncio
 from datetime import timedelta
 import json
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from modbus_connection import ModbusTimeoutError
@@ -104,6 +105,17 @@ class _TemporaryUnit:
 
     async def __aexit__(self, *args: object) -> None:
         return None
+
+
+async def _finished(hass: HomeAssistant, runner: Any) -> None:
+    """Wait for a run, a background task `async_block_till_done` does not wait for.
+
+    Without it a test asserting on the run's notification passes on a fast
+    machine and fails on a slow CI runner.
+    """
+    if runner._task is not None:
+        await runner._task
+    await hass.async_block_till_done()
 
 
 async def _setup(
@@ -339,7 +351,7 @@ async def test_the_step_sensor_records_what_is_being_read(
 
     hass.bus.async_listen("state_changed", _watch)
     entry.runtime_data.diagnosis.async_start()
-    await hass.async_block_till_done()
+    await _finished(hass, entry.runtime_data.diagnosis)
 
     # Every probe announced itself, in order, before the run ended.
     assert len(seen) > 10
@@ -392,7 +404,7 @@ async def test_a_second_press_while_one_runs_is_refused(
     # Once it is over, it can run again.
     assert runner.state.running is False
     assert runner.async_start() is True
-    await hass.async_block_till_done()
+    await _finished(hass, runner)
 
 
 async def test_a_run_starting_breaks_the_plausibility_chains(
@@ -410,7 +422,7 @@ async def test_a_run_starting_breaks_the_plausibility_chains(
         patch.object(runner.wallbox_plausibility, "interrupt") as wallbox,
     ):
         assert runner.async_start() is True
-        await hass.async_block_till_done()
+        await _finished(hass, runner)
     assert inverter.call_count == 1
     assert wallbox.call_count == 1
 
@@ -426,7 +438,7 @@ async def test_a_failed_diagnosis_is_reported_rather_than_swallowed(
         side_effect=ModbusTimeoutError("Response timeout after 10.0 seconds"),
     ):
         entry.runtime_data.diagnosis.async_start()
-        await hass.async_block_till_done()
+        await _finished(hass, entry.runtime_data.diagnosis)
 
     state = entry.runtime_data.diagnosis.state
     assert state.running is False
@@ -448,7 +460,7 @@ async def test_the_finished_diagnosis_offers_the_document(
         "homeassistant.components.persistent_notification.async_create"
     ) as notify:
         entry.runtime_data.diagnosis.async_start()
-        await hass.async_block_till_done()
+        await _finished(hass, entry.runtime_data.diagnosis)
 
     assert notify.called
     message = notify.call_args.args[1]
@@ -481,7 +493,7 @@ async def test_the_download_link_is_an_anchor_the_frontend_will_follow(
         "homeassistant.components.persistent_notification.async_create"
     ) as notify:
         entry.runtime_data.diagnosis.async_start()
-        await hass.async_block_till_done()
+        await _finished(hass, entry.runtime_data.diagnosis)
 
     message = notify.call_args.args[1]
     assert f'<a href="/api/sungrow_modbus/diagnosis/{entry.entry_id}' in message
@@ -508,7 +520,7 @@ async def test_the_notification_says_when_the_link_stops_working(
         "homeassistant.components.persistent_notification.async_create"
     ) as notify:
         entry.runtime_data.diagnosis.async_start()
-        await hass.async_block_till_done()
+        await _finished(hass, entry.runtime_data.diagnosis)
 
     message = notify.call_args.args[1]
     assert "stops working at" in message
@@ -526,7 +538,7 @@ async def test_an_expired_link_says_so_rather_than_sitting_there(
     """
     entry = await _setup(hass, sungrow_unit, mode=MODE_DIAGNOSTICS)
     entry.runtime_data.diagnosis.async_start()
-    await hass.async_block_till_done()
+    await _finished(hass, entry.runtime_data.diagnosis)
 
     with patch(
         "homeassistant.components.persistent_notification.async_create"
@@ -555,12 +567,12 @@ async def test_a_second_run_does_not_inherit_the_first_one_s_expiry(
     runner = entry.runtime_data.diagnosis
 
     runner.async_start()
-    await hass.async_block_till_done()
+    await _finished(hass, runner)
     # Most of the hour passes, then a second diagnosis replaces the link.
     async_fire_time_changed(hass, dt_util.utcnow() + LINK_VALID - timedelta(minutes=1))
     await hass.async_block_till_done()
     runner.async_start()
-    await hass.async_block_till_done()
+    await _finished(hass, runner)
 
     with patch(
         "homeassistant.components.persistent_notification.async_create"
@@ -653,7 +665,7 @@ async def test_the_answers_reach_the_document(
         await hass.async_block_till_done()
 
     entry.runtime_data.diagnosis.async_start()
-    await hass.async_block_till_done()
+    await _finished(hass, entry.runtime_data.diagnosis)
 
     said = entry.runtime_data.diagnosis.state.document["user_inputs"]
     assert said["reporter"] == "gerd"
