@@ -1,8 +1,11 @@
 {
   "mcpServers": {
     "llmwiki": {
+      "type": "stdio",
       "command": "llmwiki-mcp",
-      "args": [".wiki"]
+      "args": [
+        ".wiki"
+      ]
     }
   }
 }

@@ -3,16 +3,17 @@
 # Agent instructions (Sungrow Modbus)
 
 Read AGENTS.workflow.md first. This file is project-specific and outranks it. Written by the
-port-method skill with the maintainer; keep it short and itemized.
+copier-agent-workflow-port-method skill with the maintainer; keep it short and itemized.
 
 ## Project
 - What it is, stack, where it runs. Overview: README.md.
-- Gate: `make check` (runs `backlog/tools/check.py`); precommit runs
-  `backlog/tools/summary.py --staged`, `backlog/tools/check.py --staged`,
-  `.wiki/tools/check.py --staged`.
+- Gate: `make check` (runs `backlog/tools/check.py`); precommit `.githooks/pre-commit`
+  (the project's; enabled by `setup.sh`) calls `.agents/tools/precommit.sh` (upstream:
+  `summary.py --staged`, `check.py --staged`, the wiki check, `mcp.py --check`).
 - Issues: <tracker>.
 - Git: <branching and push rules beyond AGENTS.workflow.md>.
-- Install script (pins of the agent tooling): <path>.
+- Install script: <path>; it calls `.agents/tools/setup.sh` (the agent tooling at its newest
+  releases, upstream). MCP servers: `.agents/mcp.json`, rendered by `.agents/tools/mcp.py`.
 
 ## Code
 - <project rules: generated files, conventions, ONE-SHOT forms, what deploys>.
@@ -22,10 +23,11 @@ port-method skill with the maintainer; keep it short and itemized.
 - Where knowledge goes: design, how-to, a code decision → `doc/`; what agents find
   out (traps, measured behaviour, cited external facts) → a `.wiki/` page; a procedure → a
   skill; history → git.
+- Agent memory: <where it lives>. Wikis of vendored layers: <MCP server name → its repo>.
 
 ## Backlog
 - Work tracking: backlog/AGENTS.md (Backlog.md). Its host contract: the gate and tracker
   above, commits per AGENTS.workflow.md, knowledge per *Docs*.
 
-Procedures: `.agents/skills/<name>/SKILL.md` and `backlog/skills/<name>/SKILL.md` (stubs for
-Claude Code in `.claude/skills/`); read the matching one before acting.
+Procedures: `.agents/skills/<name>/SKILL.md` (Claude Code: entries in `.claude/skills/`); read
+the matching one before acting.

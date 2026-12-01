@@ -1,0 +1,2 @@
+# bash runs these in Linux containers: LF even on Windows checkouts (copier-agent-workflow)
+* text eol=lf

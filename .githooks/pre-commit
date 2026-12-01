@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# pre-commit: the working method's checks (.agents/tools/precommit.sh, upstream: renders
+# backlog/SUMMARY.md into the commit, checks the staged backlog, wiki and MCP files), then
+# `make quick`, everything `make check` runs except the test suite. Enabled by
+# .agents/tools/setup.sh or `make hooks` (core.hooksPath .githooks); skip once with
+# `git commit --no-verify`.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+bash .agents/tools/precommit.sh
+exec make --no-print-directory quick

@@ -1,7 +1,7 @@
 project_name: "Sungrow Modbus"
 default_status: "Ready"
 statuses: ["Blocked", "Ready", "WIP", "Built", "Done"]
-labels: ["inverter", "battery", "wallbox", "logger", "ihomemanager", "integration", "diagnosis", "capability-test", "migration", "release", "docs", "tooling", "agent", "agent-live", "person", "upstream", "updates", "privacy", "legacy-ids", "firmware"]
+labels: ["inverter", "battery", "wallbox", "logger", "ihomemanager", "integration", "diagnosis", "capability-test", "migration", "release", "docs", "tooling", "agent", "agent-live", "person", "upstream", "updates", "privacy", "legacy-ids", "firmware", "recurring"]
 date_format: "yyyy-mm-dd"
 max_column_width: 20
 auto_open_browser: false
@@ -18,3 +18,5 @@ task_prefix: "T"
 topic_labels: ["inverter", "battery", "wallbox", "logger", "ihomemanager", "integration", "diagnosis", "capability-test", "migration", "release", "docs", "tooling"]
 actor_labels: ["agent", "agent-live", "person"]
 docs_dir: "doc"
+skill_dirs: []
+claude_skill_links: "stub"

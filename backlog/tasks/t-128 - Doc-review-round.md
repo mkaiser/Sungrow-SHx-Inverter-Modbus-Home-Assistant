@@ -9,6 +9,7 @@ due_date: '2026-12-14'
 labels:
   - docs
   - agent
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 34000
@@ -17,7 +18,7 @@ ordinal: 34000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review the doc unit with the oldest Last executed in doc-005 (Doc review units), every 2 weeks (skill doc-round).
+Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

@@ -8,6 +8,7 @@ due_date: '2026-12-30'
 labels:
   - docs
   - agent
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 35000
@@ -16,7 +17,7 @@ ordinal: 35000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Move the agents' auto-memory facts to where they are read, monthly (skill memory-sweep).
+Move the agents' auto-memory facts to where they are read, monthly (skill copier-agent-workflow-memory-sweep).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

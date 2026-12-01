@@ -4,18 +4,26 @@
   check.py --staged   precommit: a staged doc whose source summary is not staged, and a
                       staged file a wiki page names when no .wiki page is staged at all
   check.py            report pages that name a repo path which no longer exists (for the
-                      wiki-cleanup skill)
+                      copier-agent-workflow-wiki-cleanup skill)
 
-A page "names" a path when it writes it in backticks and the path is (or was) tracked.
-Summaries map to their doc through `source_path: ../<doc>`. Run from the repository root.
+A page "names" a path when it writes it in backticks and the path is (or was) tracked. A
+named file covers itself; a named folder covers the files directly in it, not its subfolders.
+The working method's own and generated files (backlog/, .agents/, .claude/, .wiki/, .githooks/,
+.codex/, .cursor/, .mcp.json, AGENTS.workflow.md, .copier-answers.yml) never trigger the
+staged warning. Summaries map to their doc through
+`source_path: ../<doc>`. Runs in its own copy's root (.wiki/tools/../..), from any directory.
 """
 import os
 import re
 import subprocess
 import sys
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WIKI = ".wiki/wiki"
+PAGE_DIRS = ("entities", "concepts", "sources", "queries")
 TICKED = re.compile(r"`([^`\s]+/[^`\s]*)`")
+METHOD = ("backlog/", ".agents/", ".claude/", ".wiki/", ".githooks/", ".codex/", ".cursor/", ".mcp.json",
+          "AGENTS.workflow.md", ".copier-answers.yml")
 
 
 def git(*args):
@@ -23,19 +31,26 @@ def git(*args):
 
 
 def pages():
-    for sub in ("entities", "concepts", "sources"):
+    for sub in PAGE_DIRS:
         d = os.path.join(WIKI, sub)
         for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             path = os.path.join(d, name)
-            with open(path, encoding="utf-8") as f:
-                yield path, f.read()
+            if name.endswith(".md"):
+                with open(path, encoding="utf-8") as f:
+                    yield path, f.read()
 
 
 def named_paths(text):
     return {m.rstrip("/").rstrip(".,;:") for m in TICKED.findall(text)}
 
 
+def covers(named, rel):
+    """a named path covers the file itself or a file directly in the named folder"""
+    return rel == named or os.path.dirname(rel) == named
+
+
 def main(argv):
+    os.chdir(ROOT)
     tracked = set(git("ls-files").splitlines())
     dirs = {os.path.dirname(p) for p in tracked}
     while "" not in dirs and dirs:
@@ -45,7 +60,8 @@ def main(argv):
         dirs |= more
     exists = tracked | dirs
     if "--staged" in argv:
-        files = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=ACMR").splitlines() if f]
+        files = [f for f in git("diff", "--cached", "--relative", "--name-only",
+                                "--diff-filter=ACMR").splitlines() if f]
         staged_wiki = any(f.startswith(".wiki/") for f in files)
         summaries, refs = {}, {}
         for path, text in pages():
@@ -59,13 +75,13 @@ def main(argv):
             s = summaries.get(rel)
             if s and s not in files:
                 print(f"wiki: warning: {rel} changed, {s} not staged (.wiki/AGENTS.md)", file=sys.stderr)
-            if not staged_wiki and not rel.startswith(".wiki/"):
-                hit = set().union(*(v for k, v in refs.items() if rel == k or rel.startswith(k + "/")))
+            if not staged_wiki and not rel.startswith(METHOD):
+                hit = set().union(*(v for k, v in refs.items() if covers(k, rel)))
                 if hit:
                     print(f"wiki: warning: {rel} changed and no .wiki page is staged; check "
                           f"{', '.join(sorted(hit)[:3])} (.wiki/AGENTS.md)", file=sys.stderr)
         return 0
-    ever = set(git("log", "--all", "--format=", "--name-only", "--diff-filter=D").splitlines())
+    ever = set(git("log", "--all", "--relative", "--format=", "--name-only", "--diff-filter=D").splitlines())
     for path, text in pages():
         gone = sorted(p for p in named_paths(text) if p in ever and p not in exists)
         if gone:

@@ -9,6 +9,7 @@ due_date: '2026-12-14'
 labels:
   - tooling
   - agent
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 33000
@@ -17,7 +18,7 @@ ordinal: 33000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review the code unit with the oldest Last executed in doc-004 (Code review units), every 2 weeks (skill review-code).
+Review the code unit with the oldest Last executed in `backlog/recurring/review-code.md`, every 2 weeks (skill copier-agent-workflow-review-code).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

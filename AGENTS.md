@@ -20,7 +20,7 @@ everywhere else links to it.
 | What is next, open decisions, what waits on hardware | the backlog (Backlog.md): `python3 backlog/tools/next.py`, `backlog task list --plain`, the board `backlog browser` |
 | How work is written down: tasks, their plans and status logs, `T-###` numbers, drafts, milestones, labels | `backlog/AGENTS.md` |
 | How agents share one tree: commits, pushes, shared files | `AGENTS.workflow.md`, *Git* |
-| Recurring procedures (ingest new diagnoses, release, run a diagnosis for a contributor, close a session, the recurring reviews) | `.agents/skills/` and `backlog/skills/`, with stubs for Claude Code in `.claude/skills/`; any agent can follow them. Each recurring one has a task in milestone Recurrent holding its trigger |
+| Recurring procedures (ingest new diagnoses, release, run a diagnosis for a contributor, close a session, the recurring reviews) | `.agents/skills/`, with stubs for Claude Code in `.claude/skills/`; any agent can follow them. Each recurring one has a task in milestone Recurring holding its trigger, and its project data (units, checklists) in `backlog/recurring/` |
 | Issues and contributors' diagnoses | GitHub issues of this repository; diagnoses arrive in the general thread #786 and in issues of their own |
 | Where the integration stands on Home Assistant's quality scale | `custom_components/sungrow_modbus/quality_scale.yaml`, held to the code by `tests/test_quality_scale.py` |
 
@@ -46,17 +46,20 @@ implementation; read its real source (`make refs`), not blog posts.
 well past that, because a timeout kill reads exactly like a red gate. Read the
 exit code and the test summary, not the last line. `make quick` is the same
 without pytest, in seconds, and enough on its own only when nothing outside
-documentation changed; `make hooks` runs it before every commit, after
+documentation changed; the pre-commit hook (`.githooks/pre-commit`) runs it before every commit, after
 rendering `backlog/SUMMARY.md` into the commit and checking the staged
-backlog and wiki. `make check` includes `make backlog-check`. `make help`
+backlog, wiki and MCP files (`.agents/tools/precommit.sh`). `make check` includes `make backlog-check`. `make help`
 lists every shortcut, and `doc/development.md` says what each script behind
 them does.
 
-The agent tooling (Node.js, the Backlog.md CLI, copier) is pinned in
-`.devcontainer/devcontainer.json` and `scripts/dev/setup.sh`; llmwiki is not
-pinned, `setup.sh` builds its newest release. Its MCP server is registered in
-`.mcp.json`, its read-only tools allowed in `.claude/settings.json`; how agents
-use it is `AGENTS.workflow.md`, *LLM wiki*.
+Node.js comes from `.devcontainer/devcontainer.json`; the rest of the agent
+tooling (Backlog.md, copier, llmwiki, uv, gh, Claude Code) is installed at its
+newest release by `.agents/tools/setup.sh`, which `scripts/dev/setup.sh` and
+every container start call; it also enables the hook (`core.hooksPath
+.githooks`). MCP servers are listed in `.agents/mcp.json` and rendered by
+`.agents/tools/mcp.py` into `.mcp.json` and `.claude/settings.json`'s
+read-only allow list; how agents use the wiki's is `AGENTS.workflow.md`,
+*LLM wiki*.
 
 ## The rules
 
@@ -168,14 +171,14 @@ rest — what counts as evidence, which sources are immutable, naming, the lint
 The maintainer also maintains copier-agent-workflow
 (https://github.com/mkaiser/copier-agent-workflow), which supplies the
 portable part of this tree: `AGENTS.workflow.md`, `backlog/AGENTS.md`,
-`backlog/tools/`, `backlog/skills/`, `.wiki/tools/` and the skills it put in
+`backlog/tools/`, `.agents/tools/`, `.wiki/tools/` and the skills it put in
 `.agents/skills/` (`.copier-answers.yml` names the version). Those files are
 not patched here, because `copier update` would undo it.
 
 When anything there should change — a bug, a leftover from another project, a
 rule that does not fit this one — tell the maintainer, with the change you
 propose, and leave the file as it is. They patch it upstream; this tree takes
-it through the skill method-update.
+it through the skill copier-agent-workflow-method-update.
 
 ## Backlog
 

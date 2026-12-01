@@ -10,6 +10,7 @@ labels:
   - agent
   - upstream
   - updates
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 36000
@@ -18,5 +19,5 @@ ordinal: 36000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Check Backlog.md, copier, llmwiki and the editor extensions for upstream changes that matter here, every 6 weeks (skill tool-updates).
+Check Backlog.md, copier, llmwiki and the editor extensions for upstream changes that matter here, every 6 weeks (skill copier-agent-workflow-tool-updates).
 <!-- SECTION:DESCRIPTION:END -->

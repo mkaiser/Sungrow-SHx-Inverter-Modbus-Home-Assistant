@@ -8,8 +8,23 @@ import json
 import os
 import re
 import subprocess
+import sys
 
 BACKLOG = "backlog"
+# The repository (or nested copy) this backlog belongs to: backlog/tools/.. /.. . Every tool
+# chdirs there first, so it checks its own copy from any working directory, also a copy
+# vendored in a subfolder of a larger repository (subtree, submodule).
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def chdir_root():
+    os.chdir(ROOT)
+
+
+def git_prefix():
+    """ROOT relative to the git toplevel ('' at the top, 'sub/' in a nested copy): paths
+    git takes from the toplevel (update-index --cacheinfo) need it."""
+    return _git("rev-parse", "--show-prefix").strip()
 SECTION = re.compile(r"<!-- SECTION:DESCRIPTION:BEGIN -->\n(.*?)\n<!-- SECTION:DESCRIPTION:END -->", re.S)
 
 
@@ -31,14 +46,14 @@ def _flow_list(v):
 
 def parse(text):
     """-> (frontmatter dict, body str). Raises ValueError on a missing frontmatter."""
-    m = re.match(r"---\n(.*?)\n---\n?(.*)", text, re.S)
+    m = re.match(r"\ufeff?---\n(.*?)\n---\n?(.*)", text, re.S)
     if not m:
         raise ValueError("no frontmatter")
     fm, key = {}, None
     for line in m.group(1).split("\n"):
         if not line.strip():
             continue
-        item = re.match(r"^\s+-\s*(.*)$", line)
+        item = re.match(r"^\s*-\s*(.*)$", line)
         if item and key is not None:
             fm.setdefault(key, [])
             if not isinstance(fm[key], list):
@@ -67,25 +82,36 @@ def _git(*args):
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
 
-def staged_blobs(*pathspecs):
-    """{path: text} of every staged file under the pathspecs, in two git calls (one per file
-    is far too slow on WSL)."""
+def staged_entries(*pathspecs):
+    """{path: (mode, text)} of every staged file under the pathspecs, in two git calls (one
+    per file is far too slow on WSL). NUL-separated, so non-ASCII paths come through unquoted;
+    gitlinks (submodules, mode 160000) have no blob and are skipped; a symlink's (120000) text
+    is its target."""
     entries = []
-    for line in _git("ls-files", "-s", "--", *pathspecs).splitlines():
-        meta, path = line.split("\t", 1)
-        entries.append((path, meta.split()[1]))
+    for rec in _git("ls-files", "-s", "-z", "--", *pathspecs).split("\0"):
+        if not rec:
+            continue
+        meta, path = rec.split("\t", 1)
+        mode, obj = meta.split()[:2]
+        if mode != "160000":
+            entries.append((path, mode, obj))
     if not entries:
         return {}
     out = subprocess.run(["git", "cat-file", "--batch"],
-                         input=("\n".join(o for _, o in entries) + "\n").encode(),
+                         input=("\n".join(o for _, _, o in entries) + "\n").encode(),
                          capture_output=True, check=True).stdout
     result, pos = {}, 0
-    for path, _ in entries:
+    for path, mode, _ in entries:
         nl = out.index(b"\n", pos)
         size = int(out[pos:nl].split()[2])
-        result[path] = out[nl + 1:nl + 1 + size].decode("utf-8", errors="replace")
+        result[path] = (mode, out[nl + 1:nl + 1 + size].decode("utf-8", errors="replace"))
         pos = nl + 1 + size + 1
     return result
+
+
+def staged_blobs(*pathspecs):
+    """{path: text} of every staged file under the pathspecs (see staged_entries)"""
+    return {p: t for p, (_, t) in staged_entries(*pathspecs).items()}
 
 
 def read_files(subdir, staged=False):
@@ -107,18 +133,37 @@ def read_files(subdir, staged=False):
     return out
 
 
-def load(subdir, staged=False):
-    """[(path, frontmatter, body)] for the files of one Backlog.md folder."""
+def load(subdir, staged=False, errors=None):
+    """[(path, frontmatter, body)] for the files of one Backlog.md folder. A file that does
+    not parse or has no `id` is left out: reported into `errors` (a list) if given, else on
+    stderr."""
     items = []
     for path, text in read_files(subdir, staged).items():
-        fm, body = parse(text)
+        try:
+            fm, body = parse(text)
+            if not fm.get("id"):
+                raise ValueError("no id in the frontmatter")
+        except ValueError as e:
+            msg = f"{path}: {e}"
+            if errors is None:
+                print(f"skipped {msg}", file=sys.stderr)
+            else:
+                errors.append(msg)
+            continue
         items.append((path, fm, body))
     return items
 
 
+def as_list(v):
+    """a frontmatter value as a list (a scalar `requires: x` is one item, not its letters)"""
+    if v is None or v == "":
+        return []
+    return list(v) if isinstance(v, list) else [v]
+
+
 def config(staged=False):
     path = f"{BACKLOG}/config.yml"
-    text = _git("show", f":{path}") if staged else open(path, encoding="utf-8").read()
+    text = _git("show", f":./{path}") if staged else open(path, encoding="utf-8").read()
     cfg = {}
     for line in text.splitlines():
         kv = re.match(r"^([a-z_]+):\s*(.*)$", line)
@@ -128,12 +173,50 @@ def config(staged=False):
     return cfg
 
 
+STUB_BODY = re.compile(r"\A---\n.*?\n---\n\s*(?:Claude Code stub|Stub): follow `[^`]+`[^\n]*\s*\Z", re.S)
+
+
+def is_stub(text):
+    """True for a discovery stub (frontmatter plus one 'Stub: follow `...`' line)."""
+    return bool(STUB_BODY.match(text or ""))
+
+
+def skill_names(files, d):
+    """names of the skills <d>/<name>/SKILL.md among files ({path: text})"""
+    return sorted({p.split("/")[-2] for p in files if p.startswith(d + "/") and p.endswith("/SKILL.md")
+                   and p.count("/") == d.count("/") + 2})
+
+
+def own_skills(files):
+    """{name: .agents/skills/<name>/SKILL.md} of the project's own skills (real, not stubs)"""
+    return {n: f".agents/skills/{n}/SKILL.md" for n in skill_names(files, ".agents/skills")
+            if not is_stub(files.get(f".agents/skills/{n}/SKILL.md"))}
+
+
+def skill_canons(files, skill_dirs):
+    """{name: canonical SKILL.md} of the skills of a vendored layer (each skill_dirs folder,
+    in order): they get stubs in .agents/skills and .claude/skills. files: {path: text}
+    holding .agents/skills and the skill_dirs folders. An entry is skipped when it is a stub
+    itself or the project has a skill of that name of its own."""
+    own = own_skills(files)
+    out = {}
+    for d in skill_dirs:
+        d = d.rstrip("/")
+        for n in skill_names(files, d):
+            canon = f"{d}/{n}/SKILL.md"
+            if n not in out and n not in own and not is_stub(files[canon]):
+                out[n] = canon
+    return out
+
+
 def task_num(task_id):
     m = re.match(r"^T-(\d+)$", str(task_id), re.I)
     return int(m.group(1)) if m else None
 
 
 BLOCKING_MILESTONES = ("Blocker", "Decision")
+RECURRING = "Recurring"            # the milestone of recurring work (skill + trigger)
+RECURRING_LABEL = "recurring"      # set by derive.py on exactly its tasks
 
 
 def blocked_reasons(fm, tasks, milestone_titles):
@@ -142,7 +225,7 @@ def blocked_reasons(fm, tasks, milestone_titles):
     tasks: {id: frontmatter} of the open tasks; milestone_titles: {milestone id: title}."""
     why = [d for d in fm.get("dependencies", []) or []
            if d in tasks and tasks[d].get("status") != "Done"]
-    why += list(fm.get("requires", []) or [])
+    why += as_list(fm.get("requires"))
     title = milestone_titles.get(fm.get("milestone"), "")
     if title in BLOCKING_MILESTONES:
         why.append(f"milestone {title}")

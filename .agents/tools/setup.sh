@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# The agent toolchain of copier-agent-workflow: installs what is missing, wires the git hook,
+# writes the skill entries and the agents' MCP files. Upstream-owned (never edited in a
+# project): a change goes upstream and arrives with copier update.
+#   bash .agents/tools/setup.sh   install what is missing or older than its newest release,
+#                                 then wire the hook, write the skill entries and MCP files
+# No options (an argument is ignored). Call it from the project's install script or
+# devcontainer (postCreate and postStart); a second run only checks and rewrites. Linux/WSL.
+# A failed download only warns; a failing stubs.py or mcp.py makes the exit code 1.
+# uv, gh, copier, llmwiki-mcp, claude go to ~/.local/bin (put it first on PATH: the run warns
+# when the caller's PATH misses it or another copy shadows a tool); npm globals (Backlog.md,
+# codex) to npm's prefix.
+AGENTS="claude-code"   # copier answer `agents`
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT" || exit 1
+CALLER_PATH="$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+
+# Nothing is pinned: every tool is looked up on every run and moved to its newest release
+# (offline: the installed one stays).
+RERUN="rerun: bash .agents/tools/setup.sh"
+
+npm_global() {   # npm -g, with sudo where the global prefix belongs to root (devcontainers)
+    local prefix; prefix=$(npm prefix -g 2>/dev/null)
+    if [[ -w "$prefix/lib" || -w "$prefix" ]]; then npm install -g "$@"; else sudo npm install -g "$@"; fi
+}
+
+latest_github() {   # latest_github <owner/repo>: version of its latest release (no leading v)
+    curl -fsSI --max-time 20 "https://github.com/$1/releases/latest" 2>/dev/null \
+        | sed -n 's#^location:.*/tag/v\{0,1\}\([0-9][0-9.]*\).*#\1#Ip' | tr -d '\r'
+}
+
+current() {   # current <name> <installed> <newest>: true when nothing is to install (says why)
+    if [[ -z "$3" ]]; then
+        if [[ -n "$2" ]]; then echo "[$1] $2 (newest release unknown, offline?)"
+        else echo "[$1] WARNING: newest release unknown and none installed (network?) - $RERUN" >&2; fi
+        return 0
+    fi
+    [[ "$2" == "$3" ]] && echo "[$1] $2 (newest)"
+}
+
+ensure_uv() {
+    local have new
+    have=$(uv --version 2>/dev/null | awk '{print $2}')
+    new=$(latest_github astral-sh/uv)
+    current uv "$have" "$new" && return
+    curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null \
+        && echo "[uv] Installed $new" || echo "[uv] WARNING: install failed (network?) - $RERUN" >&2
+}
+
+ensure_gh() {    # GitHub CLI: release tarball, bin/gh into ~/.local/bin
+    local have new arch tmp
+    have=$(gh --version 2>/dev/null | sed -n '1s/^gh version \([0-9.]*\).*/\1/p')
+    new=$(latest_github cli/cli)
+    current gh "$have" "$new" && return
+    arch=$(dpkg --print-architecture 2>/dev/null || { case "$(uname -m)" in aarch64|arm64) echo arm64;; armv*) echo armv6;; *) echo amd64;; esac; })
+    tmp=$(mktemp -d)
+    if curl -fsSL "https://github.com/cli/cli/releases/download/v$new/gh_${new}_linux_${arch}.tar.gz" | tar -xz -C "$tmp" \
+        && mkdir -p "$HOME/.local/bin" \
+        && install -m 755 "$tmp/gh_${new}_linux_${arch}/bin/gh" "$HOME/.local/bin/gh"; then
+        echo "[gh] Installed $new"
+    else
+        echo "[gh] WARNING: install failed (network?) - $RERUN" >&2
+    fi
+    rm -rf "$tmp"
+}
+
+ensure_copier() {
+    local have new
+    have=$(copier --version 2>/dev/null | sed -n 's/^copier //p')
+    new=$(curl -fsSL --max-time 20 https://pypi.org/pypi/copier/json 2>/dev/null \
+        | python3 -c 'import json, sys; print(json.load(sys.stdin)["info"]["version"])' 2>/dev/null)
+    current copier "$have" "$new" && return
+    command -v uv >/dev/null 2>&1 || { echo "[copier] WARNING: uv not found" >&2; return; }
+    uv tool install --force "copier==$new" \
+        && echo "[copier] Installed $new" || echo "[copier] WARNING: install failed - $RERUN" >&2
+}
+
+ensure_backlog_md() {
+    command -v npm >/dev/null 2>&1 || { echo "[backlog] WARNING: Node.js/npm not found" >&2; return; }
+    local have new
+    have=$(backlog --version 2>/dev/null | tr -d '[:space:]')
+    new=$(npm view backlog.md version 2>/dev/null)
+    current backlog "$have" "$new" && return
+    npm_global "backlog.md@$new" \
+        && echo "[backlog] Installed $new" || echo "[backlog] WARNING: npm install failed - $RERUN" >&2
+}
+
+# llmwiki MCP server (`llmwiki-mcp`): not on npm, so cloned at its newest v* tag, built, and
+# started through a wrapper in ~/.local/bin.
+LLMWIKI_DIR="$HOME/.local/share/llmwiki"
+ensure_llmwiki() {
+    local url=https://github.com/microsoft/llmwiki have="" tag new="$LLMWIKI_DIR.new"
+    [[ -x "$HOME/.local/bin/llmwiki-mcp" && -f "$LLMWIKI_DIR/packages/core/dist/mcp/bin.js" ]] \
+        && have=$(git -C "$LLMWIKI_DIR" describe --tags 2>/dev/null)
+    tag=$(git ls-remote --tags --refs "$url" 'v*' 2>/dev/null | sed 's#.*refs/tags/##' | sort -V | tail -1)
+    current llmwiki "$have" "$tag" && return
+    command -v npm >/dev/null 2>&1 || { echo "[llmwiki] WARNING: Node.js/npm not found" >&2; return; }
+    rm -rf "$new"
+    # built beside the old one and swapped in only on success: an offline run keeps a working build
+    if git clone -q --depth 1 --branch "$tag" "$url" "$new" \
+        && (cd "$new" && npm ci --silent && npm run build --silent --workspace=packages/core); then
+        rm -rf "$LLMWIKI_DIR" && mv "$new" "$LLMWIKI_DIR"
+        mkdir -p "$HOME/.local/bin"
+        printf '#!/bin/sh\nexec node "%s/packages/core/dist/mcp/bin.js" "$@"\n' "$LLMWIKI_DIR" > "$HOME/.local/bin/llmwiki-mcp"
+        chmod 755 "$HOME/.local/bin/llmwiki-mcp"
+        echo "[llmwiki] Installed $tag"
+    else
+        rm -rf "$new"
+        echo "[llmwiki] WARNING: build failed (network?) - $RERUN" >&2
+    fi
+}
+
+# Agents (copier answer `agents`): CLI installs; an IDE agent (cursor) needs none here.
+ensure_agent_claude_code() {   # `claude update` looks up the newest release itself
+    if command -v claude >/dev/null 2>&1; then
+        local before after
+        before=$(claude --version 2>/dev/null | awk '{print $1}')
+        claude update >/dev/null 2>&1 </dev/null || { echo "[claude-code] $before (update failed, offline?)"; return; }
+        after=$(claude --version 2>/dev/null | awk '{print $1}')
+        if [[ "$before" == "$after" ]]; then echo "[claude-code] $after (newest)"; else echo "[claude-code] Installed $after"; fi
+        return
+    fi
+    curl -fsSL https://claude.ai/install.sh | bash \
+        && echo "[claude-code] Installed" || echo "[claude-code] WARNING: install failed - $RERUN" >&2
+}
+ensure_agent_codex() {
+    command -v npm >/dev/null 2>&1 || { echo "[codex] WARNING: Node.js/npm not found" >&2; return; }
+    local have new
+    have=$(codex --version 2>/dev/null | awk '{print $NF}')
+    new=$(npm view @openai/codex version 2>/dev/null)
+    current codex "$have" "$new" && return
+    npm_global "@openai/codex@$new" \
+        && echo "[codex] Installed $new" || echo "[codex] WARNING: npm install failed - $RERUN" >&2
+}
+ensure_agent_cursor() { echo "[cursor] IDE agent, nothing to install"; }
+
+ensure_githooks() {   # .githooks/pre-commit; a core.hooksPath of the project's own is left alone
+    git rev-parse --git-dir >/dev/null 2>&1 && [[ -f .githooks/pre-commit ]] || return 0
+    # a copy vendored into a subfolder: core.hooksPath belongs to the outer repository
+    if [[ -n "$(git rev-parse --show-prefix)" ]]; then echo "[githooks] nested copy, core.hooksPath left to the outer repo"; return 0; fi
+    local have; have=$(git config --get core.hooksPath || true)
+    if [[ -z "$have" ]]; then git config core.hooksPath .githooks && echo "[githooks] core.hooksPath = .githooks"
+    elif [[ "$have" == .githooks ]]; then echo "[githooks] core.hooksPath = .githooks"
+    else echo "[githooks] WARNING: core.hooksPath is '$have', not '.githooks' - pre-commit checks not active" >&2
+    fi
+}
+
+ensure_uv
+ensure_gh
+ensure_copier
+ensure_backlog_md
+ensure_llmwiki
+for a in $AGENTS; do
+    if declare -F "ensure_agent_${a//-/_}" >/dev/null; then "ensure_agent_${a//-/_}"
+    else echo "[agents] WARNING: unknown agent '$a' in the copier answers (agents: claude-code, codex, cursor)" >&2; fi
+done
+check_path() {   # the caller's shell must run what was installed here, not another copy
+    case ":$CALLER_PATH:" in
+        *":$HOME/.local/bin:"*) ;;
+        *) echo "[path] WARNING: ~/.local/bin is not on PATH: put it first (devcontainer: ENV PATH in the image)" >&2; return ;;
+    esac
+    local t want got
+    for t in uv gh copier backlog llmwiki-mcp claude codex; do
+        want=$(command -v "$t") || continue
+        got=$(PATH="$CALLER_PATH"; hash -r; command -v "$t") || got="nothing"
+        [[ "$got" == "$want" ]] || echo "[path] WARNING: $t runs $got, not $want: remove it or put ~/.local/bin first" >&2
+    done
+}
+
+ensure_githooks
+check_path
+rc=0
+python3 backlog/tools/stubs.py || rc=1
+python3 .agents/tools/mcp.py || rc=1
+exit $rc

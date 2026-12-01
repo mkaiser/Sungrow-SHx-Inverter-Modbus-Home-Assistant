@@ -19,16 +19,23 @@ Fails on:
   - a `parent_task_id` naming no task, or an archived parent with open subtasks;
   - a label in config.yml's `topic_labels` or `actor_labels` that `labels` (Backlog.md's list
     of all labels) does not contain;
-  - a task in milestone Recurrent with neither a `due_date` (time-based) nor a `requires:`
+  - the label `recurring` not on exactly the tasks of milestone Recurring (derive.py), or
+    missing from config.yml `labels`; a milestone still titled Recurrent;
+  - a task in milestone Recurring with neither a `due_date` (time-based) nor a `requires:`
     trigger (event-based);
   - a reference to an open or archived task without its brief (`T-182` instead of
     `T-182 (brief)`), or in the old `T182` form, in backlog/ and the docs (`docs_dir`) markdown (a bare id of a
     task closed before the archive existed passes: it has no brief to show);
   - backlog/SUMMARY.md that differs from its render;
-  - a skill stub missing or out of sync: backlog/skills/<name> needs stubs in .agents/skills
-    and .claude/skills (backlog/tools/stubs.py), .agents/skills/<name> one in .claude/skills;
-  - a conflict marker in backlog/.
-Run from the repository root; exits non-zero on any finding.
+  - a skill entry missing or out of sync: every skill in .agents/skills/<name> needs a Claude
+    Code entry in .claude/skills (stub or symlink), the skills of each `skill_dirs` folder
+    (config.yml) a stub in .agents/skills too; an entry whose skill is gone (all written by
+    backlog/tools/stubs.py);
+  - a conflict marker in backlog/;
+  - a milestone id defined twice, a milestone or task file that does not parse;
+  - (worktree mode) `.agents/tools/mcp.py --check`: a rendered MCP file out of date.
+Runs in its own copy's root (backlog/tools/../..), from any directory; exits non-zero on any
+finding.
 """
 import glob
 import os
@@ -50,7 +57,7 @@ CODE = re.compile(r"`[^`\n]*`")
 
 
 def staged_text(path):
-    r = subprocess.run(["git", "show", f":{path}"], capture_output=True, text=True)
+    r = subprocess.run(["git", "show", f":./{path}"], capture_output=True, text=True)
     return r.stdout if r.returncode == 0 else None
 
 
@@ -62,14 +69,25 @@ def check_tasks(staged, errs):
     for key, subset in (("topic_labels", topics), ("actor_labels", actors)):
         for x in sorted(subset - labels):
             errs.append(f"backlog/config.yml: {key} names {x!r}, which `labels` lacks: add it there")
-    milestones = {fm["id"] for _, fm, _ in bf.load("milestones", staged)}
+    mlist = bf.load("milestones", staged, errs)
+    milestones = {fm["id"] for _, fm, _ in mlist}
+    for mid in sorted(milestones):
+        dup = [p for p, fm, _ in mlist if fm["id"] == mid]
+        if len(dup) > 1:
+            errs.append(f"backlog/milestones: {mid} defined twice ({', '.join(dup)}): keep one")
     archived = set()
     for path, text in bf.read_files("archive/tasks", staged).items():
         try:
             archived.add(bf.parse(text)[0].get("id"))
         except ValueError:
             pass
-    titles = {fm["id"]: fm.get("title", "") for _, fm, _ in bf.load("milestones", staged)}
+    titles = {fm["id"]: fm.get("title", "") for _, fm, _ in mlist}
+    for mid, t in titles.items():
+        if t == "Recurrent":
+            errs.append(f"backlog/milestones: {mid} is titled 'Recurrent': rename it to '{bf.RECURRING}'"
+                        " (copier-agent-workflow v0.5.0)")
+    if bf.RECURRING_LABEL not in labels:
+        errs.append(f"backlog/config.yml: `labels` lacks {bf.RECURRING_LABEL!r} (set by derive.py on recurring tasks)")
     tasks = {}
     for path, text in bf.read_files("tasks", staged).items():
         try:
@@ -113,8 +131,12 @@ def check_tasks(staged, errs):
                 errs.append(f"{path}: depends on archived {dep}: remove the dependency")
             elif dep not in tasks:
                 errs.append(f"{path}: depends on unknown {dep}")
-        if titles.get(fm.get("milestone")) == "Recurrent" and not (fm.get("due_date") or fm.get("requires")):
-            errs.append(f"{path}: a Recurrent task needs a due_date or a requires: trigger")
+        recurring = titles.get(fm.get("milestone")) == bf.RECURRING
+        if recurring != (bf.RECURRING_LABEL in tl):
+            errs.append(f"{path}: label {bf.RECURRING_LABEL!r} goes on exactly the tasks of milestone"
+                        f" {bf.RECURRING}: run backlog/tools/derive.py")
+        if recurring and not (fm.get("due_date") or fm.get("requires")):
+            errs.append(f"{path}: a Recurring task needs a due_date or a requires: trigger")
         parent = fm.get("parent_task_id")
         if parent and parent not in tasks:
             errs.append(f"{path}: parent {parent} " + ("is archived but this subtask is open"
@@ -163,36 +185,62 @@ def frontmatter(text):
 
 
 def check_stubs(staged, errs):
-    """Canonical skills: backlog/skills/<name> (stubs in .agents/skills and .claude/skills,
-    written by stubs.py) and .agents/skills/<name> (stub in .claude/skills). A stub carries
-    its skill's frontmatter and points to it."""
-    globs = ("backlog/skills/*/SKILL.md", ".agents/skills/*/SKILL.md", ".claude/skills/*/SKILL.md")
+    """Skills live in .agents/skills/<name> (the project's own) and in each `skill_dirs` folder
+    of config.yml (a vendored layer: a stub in .agents/skills too). Each gets a Claude Code
+    entry in .claude/skills/<name>: a stub (its skill's frontmatter plus a pointer) or a
+    relative symlink to the skill's folder; both are accepted. All written by stubs.py.
+    Skills in `skill_dirs` are read from the worktree (a vendored layer may be a submodule,
+    outside this index)."""
+    skill_dirs = [d.rstrip("/") for d in bf.config(staged).get("skill_dirs", []) or []]
+    files, links = {}, {}
     if staged:
-        files = bf.staged_blobs("backlog/skills", ".agents/skills", ".claude/skills")
+        for p, (mode, t) in bf.staged_entries(".agents/skills", ".claude/skills").items():
+            if mode == "120000" and p.startswith(".claude/skills/") and p.count("/") == 2:
+                links[p.split("/")[2]] = t.strip()       # a symlink's blob is its target
+            else:
+                files[p] = t
     else:
-        files = {}
-        for g in globs:
-            for p in glob.glob(g):
+        for p in glob.glob(".claude/skills/*"):
+            if os.path.islink(p):
+                links[os.path.basename(p)] = os.readlink(p)
+        for p in glob.glob(".agents/skills/*/SKILL.md") + glob.glob(".claude/skills/*/SKILL.md"):
+            if not os.path.islink(os.path.dirname(p)):
                 with open(p, encoding="utf-8") as f:
                     files[p] = f.read()
-    names = lambda d: {p.split("/")[-2] for p in files if p.startswith(d + "/") and p.endswith("/SKILL.md")}  # noqa: E731
-    backlog_skills = names("backlog/skills")
-    for name in sorted(names("backlog/skills") | names(".agents/skills") | names(".claude/skills")):
-        if name in backlog_skills:
-            canon, stubs = f"backlog/skills/{name}/SKILL.md", [f".agents/skills/{name}/SKILL.md",
-                                                             f".claude/skills/{name}/SKILL.md"]
-        else:
-            canon, stubs = f".agents/skills/{name}/SKILL.md", [f".claude/skills/{name}/SKILL.md"]
-        want = files.get(canon)
-        if want is None:
-            errs.append(f"{name}: stub without a skill (backlog/skills/ or .agents/skills/)")
+    for d in skill_dirs:
+        for p in glob.glob(f"{d}/*/SKILL.md"):
+            with open(p, encoding="utf-8") as f:
+                files[p] = f.read()
+    layer = bf.skill_canons(files, skill_dirs)
+    canon_of = {**bf.own_skills(files), **layer}
+    seen = set(canon_of) | set(bf.skill_names(files, ".agents/skills")) | set(bf.skill_names(files, ".claude/skills")) | set(links)
+    for name in sorted(seen):
+        canon = canon_of.get(name)
+        if canon is None:
+            claude = files.get(f".claude/skills/{name}/SKILL.md")
+            if claude is not None and not bf.is_stub(claude) and name not in links:
+                errs.append(f".claude/skills/{name}/SKILL.md: a skill only Claude Code sees: move it to"
+                            f" .agents/skills/{name}/ (git mv), then run backlog/tools/stubs.py")
+                continue
+            stale = f".agents/skills/{name}/SKILL.md"
+            errs.append(f"{stale if stale in files else '.claude/skills/' + name}: entry of a skill that no longer"
+                        f" exists (or is shadowed): delete .agents/skills/{name}/ (if a stub) and .claude/skills/{name}")
             continue
+        want = files[canon]
+        stubs = [f".agents/skills/{name}/SKILL.md"] if name in layer else []
         for stub in stubs:
             have = files.get(stub)
             if have is None or frontmatter(have) != frontmatter(want) or canon not in have:
-                errs.append(f"{stub}: missing or out of sync with {canon}: run backlog/tools/stubs.py"
-                            if name in backlog_skills else
-                            f"{stub}: missing or out of sync with {canon}")
+                errs.append(f"{stub}: missing or out of sync with {canon}: run backlog/tools/stubs.py")
+        if name in links:
+            if os.path.normpath(os.path.join(".claude/skills", links[name])) != os.path.dirname(canon):
+                errs.append(f".claude/skills/{name}: symlink to {links[name]}, not to {os.path.dirname(canon)}:"
+                            " run backlog/tools/stubs.py")
+            continue
+        have = files.get(f".claude/skills/{name}/SKILL.md")
+        if have is None or frontmatter(have) != frontmatter(want) or canon not in have:
+            errs.append(f".claude/skills/{name}/SKILL.md: missing or out of sync with {canon}:"
+                        " run backlog/tools/stubs.py")
 
 
 def check_conflicts(staged, errs):
@@ -210,6 +258,7 @@ def check_conflicts(staged, errs):
 
 
 def main(argv):
+    bf.chdir_root()
     staged = "--staged" in argv
     errs = []
     if not staged and shutil.which("backlog") is None:
@@ -218,6 +267,10 @@ def main(argv):
         r = subprocess.run(["backlog", "doctor"], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append("backlog doctor: " + (r.stdout + r.stderr).strip())
+    if not staged and os.path.exists(".agents/tools/mcp.py"):
+        r = subprocess.run([sys.executable, ".agents/tools/mcp.py", "--check"], capture_output=True, text=True)
+        if r.returncode != 0:
+            errs.append(r.stderr.strip() or "mcp.py --check failed")
     known = check_tasks(staged, errs)
     check_refs(staged, errs, known)
     check_summary(staged, errs)

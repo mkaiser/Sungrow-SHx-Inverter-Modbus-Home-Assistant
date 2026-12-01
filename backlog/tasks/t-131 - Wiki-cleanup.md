@@ -9,6 +9,7 @@ due_date: '2026-12-15'
 labels:
   - docs
   - agent
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 37000
@@ -17,7 +18,7 @@ ordinal: 37000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill wiki-cleanup).
+Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

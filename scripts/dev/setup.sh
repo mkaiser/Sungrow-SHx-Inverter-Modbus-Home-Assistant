@@ -44,26 +44,9 @@ sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
     wireguard-tools poppler-utils ffmpeg libturbojpeg0 libpcap0.8
 
-# The agent tooling of the working method (AGENTS.md, copier-agent-workflow);
+# The agent tooling of the working method (AGENTS.md, copier-agent-workflow):
+# Backlog.md, copier, llmwiki's MCP server, uv, gh and Claude Code, each at its
+# newest release; the git hook (core.hooksPath .githooks), the skill stubs and
+# the MCP files. Upstream-owned; the devcontainer runs it again on every start.
 # Node.js itself comes from the devcontainer's node feature.
-#
-#   backlog.md  the Backlog.md CLI and board, for backlog/
-#   copier      `copier update` of the method (skill method-update)
-#   llmwiki     the wiki's MCP server `llmwiki-mcp` (.mcp.json), built from
-#               source because it is not on npm. Not pinned: the newest
-#               release, always; T-062 (llmwiki upstream check) adapts the
-#               wiki when one changes its format.
-BACKLOG_MD_VERSION=1.55.3
-COPIER_VERSION=9.19.1
-npm install --global "backlog.md@$BACKLOG_MD_VERSION"
-pipx install --force "copier==$COPIER_VERSION"
-LLMWIKI_TAG=$(git ls-remote --tags --refs https://github.com/microsoft/llmwiki.git \
-    | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-LLMWIKI_DIR="$HOME/.local/share/llmwiki"
-rm -rf "$LLMWIKI_DIR"
-git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LLMWIKI_TAG" \
-    https://github.com/microsoft/llmwiki.git "$LLMWIKI_DIR"
-(cd "$LLMWIKI_DIR" && npm ci && npm run build --workspace=packages/core)
-mkdir -p "$HOME/.local/bin"
-chmod +x "$LLMWIKI_DIR/packages/core/dist/mcp/bin.js"
-ln -sf "$LLMWIKI_DIR/packages/core/dist/mcp/bin.js" "$HOME/.local/bin/llmwiki-mcp"
+bash .agents/tools/setup.sh

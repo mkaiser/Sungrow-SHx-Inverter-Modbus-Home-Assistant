@@ -1,7 +1,6 @@
 # backlog/: how work is written down
 
-Portable: copy backlog/ (plus the recurring skills you want from `.agents/skills/`) to another
-project and run `backlog/tools/stubs.py` (*Porting*). Tool: [Backlog.md](https://github.com/MrLesk/Backlog.md)
+Part of copier-agent-workflow (*Porting*). Tool: [Backlog.md](https://github.com/MrLesk/Backlog.md)
 (`backlog` CLI, config `config.yml`). Project specifics come from the root AGENTS.md
 (*Host contract*).
 
@@ -9,9 +8,10 @@ project and run `backlog/tools/stubs.py` (*Porting*). Tool: [Backlog.md](https:/
 - `tasks/t-### - <Title>.md`: one file per open task. Plan, steps and status log in its body.
 - `archive/tasks/`: finished tasks; their ids stay reserved.
 - `drafts/`: the maintainer's incoming items (`DRAFT-n`).
-- `milestones/`: the sections: Next, Decision, Blocker, Release, Future, Recurrent.
-- `docs/`: reusable prompts and multi-file plans (id frontmatter, `doc-###`); a doc a skill
-  names by path (`review-code.md`, `review-docs.md`) keeps that filename.
+- `milestones/`: the sections: Next, Decision, Blocker, Release, Future, Recurring.
+- `docs/`: reusable prompts and multi-file plans (id frontmatter, `doc-###`).
+- `recurring/`: the project data of the recurring skills, under the names the skills use
+  (`review-code.md`, `review-docs.md`: units, checklist, *Last executed*).
 - `SUMMARY.md`: GENERATED index (`tools/summary.py`); never edit it.
 - `tools/check.py`: the validator, part of the gate. `tools/derive.py`: sets the derived
   fields. `tools/next.py`: what to start next.
@@ -54,9 +54,10 @@ project and run `backlog/tools/stubs.py` (*Porting*). Tool: [Backlog.md](https:/
     task; what must go in first is its dependency, what can only happen at or after it
     depends on it. Archive the event when it happened; derive.py then makes its dependents
     Ready.
-- Recurring work: the procedure is a skill (portable); the task in milestone Recurrent holds
+- Recurring work: the procedure is a skill (portable); the task in milestone Recurring holds
   only this project's trigger: `due_date` (time) or `requires:` (event), plus the skill's
-  name. A run appends a status-log note and moves `due_date` on; the task stays open.
+  name, and the label `recurring` (derive.py). A run appends a status-log note and moves
+  `due_date` on; the task stays open. The skill's project data: `recurring/`.
 - After creating a task or changing a dependency, `requires:` or milestone:
   `python3 backlog/tools/derive.py` (status Blocked/Ready, label order).
 - What to start: `python3 backlog/tools/next.py [--actor <actor label>] [--all]`;
@@ -64,33 +65,42 @@ project and run `backlog/tools/stubs.py` (*Porting*). Tool: [Backlog.md](https:/
 - Board: `backlog browser` (web), `backlog board` (terminal), the VS Code extension.
 
 ## Skills and tools
-Skills: the backlog's own in `backlog/skills/<name>/SKILL.md` (agents find them through stubs
-in `.agents/skills/` and `.claude/skills/`, written by `tools/stubs.py`); the recurring ones in
-`.agents/skills/<name>/SKILL.md`.
-- `backlog-housekeeping`: take in drafts (with the maintainer), close done/decided tasks,
-  report due recurring runs, reorder Next; audit mode for the recurring backlog audit.
-- `close-session`: status logs, knowledge where it is read, housekeeping, gate, commit, report.
-- Recurring (each has a Recurrent task holding its trigger): `review-code`, `doc-round`,
-  `memory-sweep`, `tool-updates`, `wiki-cleanup`.
+Skills: `.agents/skills/<name>/SKILL.md` (the Agent Skills location; Codex and Cursor read
+it). Claude Code reads only `.claude/skills/`: `tools/stubs.py` writes an entry there per skill
+(stub, or symlink with `claude_skill_links: symlink`), and stubs for the skills of a vendored
+layer (`skill_dirs`).
+- `copier-agent-workflow-backlog-housekeeping`: take in drafts (with the maintainer), close
+  done/decided tasks, report due recurring runs, reorder Next; audit mode for the recurring
+  backlog audit.
+- `copier-agent-workflow-close-session`: status logs, knowledge where it is read, housekeeping,
+  gate, commit, report.
+- Recurring (each has a Recurring task holding its trigger):
+  `copier-agent-workflow-review-code`, `copier-agent-workflow-doc-round`,
+  `copier-agent-workflow-memory-sweep`, `copier-agent-workflow-tool-updates`,
+  `copier-agent-workflow-wiki-cleanup`.
 
-Tools (`backlog/tools/`, run from the repo root):
+Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
 - `next.py [--actor …] [--all]`: what to start next.
 - `derive.py`: status Blocked/Ready and label order, after any change to dependencies,
   `requires:`, milestone, or a new task.
 - `summary.py [--staged]`: renders SUMMARY.md (precommit does it for commits).
 - `check.py [--staged]`: the validator (gate and precommit).
-- `stubs.py`: the discovery stubs of `backlog/skills/`.
+- `stubs.py`: the Claude Code entries in `.claude/skills/` and the stubs of `skill_dirs`.
 - CLI and board: `backlog task …`, `backlog browser`, `backlog board`, the VS Code extension.
 
 ## Drafts (incoming)
 - Only the maintainer creates drafts. An agent's note to a later session is a task or a
   status-log entry.
-- Taken in only when the maintainer asks (skill backlog-housekeeping), with them:
-  `backlog draft promote <id>`. Otherwise left standing and listed in the report.
+- Taken in only when the maintainer asks (skill copier-agent-workflow-backlog-housekeeping),
+  with them: `backlog draft promote <id>`. Otherwise left standing and listed in the report.
 
 ## Committing
-- Stage your task files; precommit renders SUMMARY.md from the staged tasks
-  (`tools/summary.py --staged`) and runs `tools/check.py --staged`.
+- Stage your task files; precommit (`.githooks/pre-commit` → `.agents/tools/precommit.sh`)
+  renders SUMMARY.md from the staged tasks (`tools/summary.py --staged`) and runs
+  `tools/check.py --staged`, the wiki check and `.agents/tools/mcp.py --check`.
+- A partial commit (`git commit -- <paths>`) lets the hook render into git's temporary index:
+  afterwards `git status` shows SUMMARY.md staged with the old content; the next commit through
+  the hook fixes it (or `python3 backlog/tools/summary.py --staged`).
 - `python3 backlog/tools/summary.py` re-renders the worktree copy for reading.
 
 ## Host contract
@@ -98,13 +108,9 @@ The project's root AGENTS.md names: the gate, the commit procedure, where knowle
 (docs, tests), and the issue tracker.
 
 ## Porting
-1. Copy backlog/ without tasks/, archive/, drafts/, SUMMARY.md; run
-   `python3 backlog/tools/stubs.py` (writes the skill stubs agents discover).
-2. `backlog init` (no agent instructions, `auto_commit: false`, `remote_operations: false`,
-   `check_active_branches: false`, `task_prefix: "T"`, `zero_padded_ids: 3`); set
-   `statuses`, `labels` and the custom `topic_labels` (the topic subset); add the six
-   milestones.
-3. For each recurring skill copied (review-code, doc-round, memory-sweep, tool-updates,
-   wiki-cleanup), create its Recurrent task with a `due_date`; add a backlog audit task.
-4. Wire `tools/check.py` into the gate and `summary.py --staged` + `check.py --staged` into
-   precommit; add the host-contract lines to the root AGENTS.md.
+With copier: `copier copy gh:mkaiser/copier-agent-workflow` into the project, then the skill
+copier-agent-workflow-port-method (README of copier-agent-workflow, *Use*). backlog/ alone
+(without copier) needs what `backlog/config.yml` and the milestones of the template hold
+(labels incl. `recurring`, `topic_labels`, `actor_labels`, `docs_dir`, `skill_dirs`,
+`claude_skill_links`, the six milestones), the skills in `.agents/skills/`, `stubs.py`, and
+`.agents/tools/precommit.sh` called from a pre-commit hook.

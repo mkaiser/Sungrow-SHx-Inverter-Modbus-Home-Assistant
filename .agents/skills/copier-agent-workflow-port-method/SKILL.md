@@ -1,0 +1,72 @@
+---
+name: copier-agent-workflow-port-method
+description: Finish moving a project onto copier-agent-workflow after `copier copy`: AGENTS.md with the maintainer, tools, gate wiring, wiki, migrating the existing todo list into tasks, recurring tasks. Use once per project.
+---
+
+# Port a project onto the method
+
+`copier copy` has written the generic files and `backlog/config.yml` from the answers; a file
+it overwrote shows in `git diff`. What copier cannot do, with the maintainer, one commit per
+step:
+
+1. **AGENTS.md**: fill it from `.agents/AGENTS.skeleton.md` together (project, gate, tracker,
+   git rules, code rules, where docs live, where knowledge goes). Move rules from an older
+   CLAUDE.md/AGENTS.md in; delete what AGENTS.workflow.md already says; merge back the
+   project specifics of any skill copier overwrote. Keep it short and itemized.
+2. **Tools**: `.agents/tools/setup.sh` (upstream-owned) installs uv, gh, copier, Backlog.md,
+   llmwiki (built, `llmwiki-mcp` on PATH) and the CLIs of the chosen `agents`, each at its
+   newest release on every run; it sets `core.hooksPath .githooks`, writes the skill entries
+   (`stubs.py`) and the agents' MCP files (`mcp.py`). Call it from the project's install
+   script, or from the devcontainer (`devcontainer` answer: a skeleton calls it post-create
+   and post-start); never copy its functions. Needs Linux or WSL, bash, Node.js 22+, Python 3, git, curl; a global
+   npm install falls back to sudo. The VS Code extension `ysamlan.vscode-backlog-md` shows
+   the board.
+   MCP servers: one list, `.agents/mcp.json` (project-owned; `readOnlyTools` per server are
+   allowed without asking, `agents` limits a server); `python3 .agents/tools/mcp.py` renders
+   `.mcp.json` (+ Claude's `permissions.allow`), `.cursor/mcp.json`, the marked block of
+   and `.codex/config.toml`. Move servers from an existing
+   `.mcp.json` into the source first. Commit the rendered files (`.mcp.json`,
+   `.claude/settings.json`, `.cursor/mcp.json`, `.codex/config.toml`): the pre-commit hook
+   compares them with the source. Then restart the agent session (approve the project's MCP
+   servers, trust the project in Codex): step 5 needs the llmwiki tools.
+   Project skills that live only in `.claude/skills/` move to `.agents/skills/` (`git mv`);
+   skills of a vendored layer (subtree, submodule) stay there: list their folder in
+   `skill_dirs` (`backlog/config.yml`). MCP tools read files outside the agent's file tools:
+   a guard hook on Read/Bash (secrets, NDA paths) must also match the MCP tools
+   (`mcp__llmwiki.*`).
+3. **Gate and precommit**: the gate runs `python3 backlog/tools/check.py` (without the
+   Backlog.md CLI, as in CI, it skips `backlog doctor`); the pre-commit hook
+   `.githooks/pre-commit` (written once, then the project's; enabled by `setup.sh`) runs
+   `bash .agents/tools/precommit.sh` (upstream: `summary.py --staged`, `check.py --staged`,
+   the wiki check, `mcp.py --check`). A project with a hook of its own calls
+   `.agents/tools/precommit.sh` from it, never copies its lines. Exclude
+   `backlog/tools/`, `.wiki/tools/` and `.agents/tools/` from
+   the project's linters and formatters: they are fixed upstream, and a local reformat
+   conflicts on every update.
+4. **Existing backlog**: every item of the old todo list/issue list becomes a task with its
+   number kept where it has one (write the files directly; `backlog task create` mints new
+   ids): title = 1–4 word brief, first description line = one sentence, the rest and any plan
+   in the body, nothing dropped; milestone, topic and actor labels, `dependencies`,
+   `requires:`.
+   - A plan for one item: the task's plan section; its status log the task's notes, newest
+     last (reverse a log kept newest first).
+   - A plan for several items: a doc in `backlog/docs/`, linked from each task.
+   - What the old list's section heads said: the matching milestone's description. A
+     section of dated runs: milestone Next, each with its `due_date`.
+   - Then `python3 backlog/tools/derive.py`, `summary.py`, `check.py`, and prove nothing was
+     dropped: every word of the old list and plans appears in the tasks and docs, bar the
+     headings and number prefixes. Old task references in docs and code become
+     `T-### (brief)`; history (logs, raw sources) keeps the old form.
+5. **Wiki**: `wiki_init` (llmwiki) where there is none, then adapt `.wiki/AGENTS.md` from the
+   seed to this project, with a `Seed: llmwiki template <v>` line. It is injected at session
+   start: keep it under ~2 KB, and move detail to files it names (e.g. `.wiki/schema/`)
+   rather than dropping it. Agent findings scattered in docs or memory become wiki pages.
+6. **Recurring tasks** (milestone Recurring, `due_date` or a `requires:` trigger, the skill
+   name in the description): copier-agent-workflow-review-code and
+   copier-agent-workflow-doc-round (write their project docs: `backlog/recurring/review-code.md`,
+   `review-docs.md` with units and *Last executed*), copier-agent-workflow-memory-sweep,
+   copier-agent-workflow-tool-updates, copier-agent-workflow-wiki-cleanup, a backlog audit
+   (copier-agent-workflow-backlog-housekeeping, audit mode). Then
+   `python3 backlog/tools/derive.py` (it sets the label `recurring`).
+7. Gate green; commit per step; report what is left for the maintainer, and every place the
+   template did not fit, for its maintainer.

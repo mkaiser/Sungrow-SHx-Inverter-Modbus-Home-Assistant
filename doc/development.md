@@ -107,7 +107,7 @@ The preview mirror's sync, for one, is then
 | `ruff check . && ruff format .` | Lint and format |
 | `mypy` | `--strict` over the library and the integration |
 | `make quick` | `make check` without the test suite, in about ten seconds |
-| `make hooks` | Run `make quick` before every commit (`scripts/dev/pre-commit.sh`); `git commit --no-verify` skips it once |
+| `make hooks` | Run the method's checks and `make quick` before every commit (`.githooks/pre-commit`; `setup.sh` enables it too); `git commit --no-verify` skips it once |
 
 Add the integration from *Settings → Devices & Services → Add Integration →
 Sungrow Modbus*. It offers a network search or an address typed by hand; for
@@ -211,7 +211,6 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `simulator.py` | Serve a seed over Modbus TCP, each run of registers as one dense block; `--port`, `--unit-id` and `--seed` pick the device, which is how `make sim-ihm-bg`, `sim-logger-bg` and `sim-sg-bg` serve the other seeds |
 | `hassfest.sh` | Run hassfest the way CI does (`make hassfest`), in the 2026.11 venv `.venv-marketplace/`, with core's hassfest from the `make refs` clone |
 | `fetch_references.sh` | Clone HA core + libs into `.reference/` (gitignored) |
-| `pre-commit.sh` | The git pre-commit hook `make hooks` installs: renders `backlog/SUMMARY.md` into the commit, checks the staged backlog and wiki, then `make quick` |
 | `screenshot.py` | Retake a documentation screenshot from a scratch instance, on the screenshot venv's Python; see [Screenshots for the docs](#screenshots-for-the-docs) |
 | `seed_migration_testbed.py` | Make the dev instance look like a house that ran the YAML package for years; refuses while it runs, or a second time without `--reset`; see [Reviewing the migration by hand](#reviewing-the-migration-by-hand) |
 | `ha_watch.py` | The helper a one-off hardware watch imports: presses through a dev instance on loopback only, with a note on disk before the first write and a restore that reads back, newest press first; `--restore <note>` finishes a dead watch's, `--quiet` says whether a diagnosis run is in flight |

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "llmwiki": {
+      "type": "stdio",
+      "command": "llmwiki-mcp",
+      "args": [".wiki"],
+      "readOnlyTools": ["wiki_status", "wiki_query", "wiki_lint", "wiki_list_pages", "wiki_list_sources", "wiki_read_page", "wiki_read_index"]
+    }
+  }
+}

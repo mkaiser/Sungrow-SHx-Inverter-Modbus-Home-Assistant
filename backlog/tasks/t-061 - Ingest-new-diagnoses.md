@@ -9,6 +9,7 @@ due_date: '2026-12-02'
 labels:
   - diagnosis
   - agent
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 1000

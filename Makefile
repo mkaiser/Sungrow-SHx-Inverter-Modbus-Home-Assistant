@@ -128,7 +128,7 @@ line-endings: ## Fail on files checked out with CRLF where the repository has LF
 .PHONY: line-endings
 
 hooks: ## Run `make quick` before every commit, through a git pre-commit hook
-	ln -sf "$(CURDIR)/scripts/dev/pre-commit.sh" "$$(git rev-parse --git-path hooks)/pre-commit"
+	git config core.hooksPath .githooks
 .PHONY: hooks
 
 test: ## Run the test suite, in parallel; with ARGS, those tests in one process

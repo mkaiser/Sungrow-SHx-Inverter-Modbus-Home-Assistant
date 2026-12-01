@@ -1,0 +1,2 @@
+# Backlog files stay LF, also where Windows tools write CRLF (copier-agent-workflow).
+* text=auto eol=lf

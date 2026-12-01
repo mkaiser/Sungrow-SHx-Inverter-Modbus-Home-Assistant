@@ -54,8 +54,8 @@ GitHub's own generator would list every commit since 2022.
 
 hassfest and the HACS action are pinned to commit SHAs, the branch named in
 a comment beside each, in `release.yml` and `validate.yml` alike, so an
-upstream push cannot change what gates a release unseen. The tool-updates
-review (`.agents/skills/tool-updates/`) bumps them, both files in one commit.
+upstream push cannot change what gates a release unseen. The copier-agent-workflow-tool-updates
+review (`.agents/skills/copier-agent-workflow-tool-updates/`) bumps them, both files in one commit.
 
 Before tagging:
 

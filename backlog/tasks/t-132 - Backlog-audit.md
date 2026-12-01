@@ -8,6 +8,7 @@ due_date: '2026-12-30'
 labels:
   - tooling
   - agent
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 38000
@@ -16,5 +17,5 @@ ordinal: 38000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Audit every task not updated since the last audit, monthly (skill backlog-housekeeping, audit mode).
+Audit every task not updated since the last audit, monthly (skill copier-agent-workflow-backlog-housekeeping, audit mode).
 <!-- SECTION:DESCRIPTION:END -->

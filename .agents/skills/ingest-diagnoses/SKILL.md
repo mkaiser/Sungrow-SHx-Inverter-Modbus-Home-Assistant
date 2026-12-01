@@ -8,7 +8,7 @@ description: Check the diagnosis issues for new device diagnoses and ingest them
 The rules are in `AGENTS.md` (serials, the wiki) and `.wiki/schema/ingest.md` (the
 ingest workflow); this is the order to apply them in.
 
-1. **Find what is new.** T-061 (Ingest new diagnoses), in milestone Recurrent, holds
+1. **Find what is new.** T-061 (Ingest new diagnoses), in milestone Recurring, holds
    the last-checked time and the two `gh` commands; read only comments newer
    than it. Bug reports there are for the maintainer, not for ingest.
 2. **Fetch each attachment into its own empty scratch folder** and read it with

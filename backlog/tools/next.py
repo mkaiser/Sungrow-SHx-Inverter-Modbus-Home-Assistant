@@ -5,12 +5,12 @@
 
 Prints, in order:
   1. Ready tasks in milestone Next, by priority (ordinal);
-  2. Recurrent tasks whose due_date has passed (Ready ones; event-triggered ones show when
+  2. Recurring tasks whose due_date has passed (Ready ones; event-triggered ones show when
      their trigger is cleared);
   3. with --all: Ready tasks elsewhere (Future …), candidates to move to Next, most-unblocking
      first.
 Each line: id (title), actor, how many tasks it unblocks. An epic with open subtasks is not
-listed (its parts are). Run from the repository root.
+listed (its parts are). Runs in its own copy's root (backlog/tools/../..), from any directory.
 """
 import argparse
 import datetime
@@ -22,6 +22,7 @@ import backlog_files as bf  # noqa: E402
 
 
 def main(argv):
+    bf.chdir_root()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--actor")
     ap.add_argument("--all", action="store_true", help="also Ready tasks outside Next")
@@ -49,14 +50,14 @@ def main(argv):
     groups = [
         ("Next, by priority", sorted((t for t in ready if titles.get(t.get("milestone")) == "Next"),
                                      key=ordinal), lambda t: ""),
-        ("Recurrent, due", sorted((t for t in ready if titles.get(t.get("milestone")) == "Recurrent"
+        ("Recurring, due", sorted((t for t in ready if titles.get(t.get("milestone")) == "Recurring"
                                    and str(t.get("due_date") or "9999")[:10] <= today),
                                   key=lambda t: str(t.get("due_date"))),
          lambda t: f"  due {str(t.get('due_date'))[:10]}"),
     ]
     if args.all:
         groups.append(("Ready elsewhere (move to Next to schedule)",
-                       sorted((t for t in ready if titles.get(t.get("milestone")) not in ("Next", "Recurrent")),
+                       sorted((t for t in ready if titles.get(t.get("milestone")) not in ("Next", "Recurring")),
                               key=lambda t: (-len(bf.unblocks(t["id"], tasks)), ordinal(t))),
                        lambda t: f"  ({titles.get(t.get('milestone'))})"))
     for title, items, extra in groups:

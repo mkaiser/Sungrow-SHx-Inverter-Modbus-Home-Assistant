@@ -10,6 +10,7 @@ labels:
   - tooling
   - agent
   - upstream
+  - recurring
 milestone: m-5
 dependencies: []
 ordinal: 2000
