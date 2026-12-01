@@ -298,6 +298,10 @@ PACK_PROBES: dict[int, str] = {
     unit: f"unit {unit} SBR battery module block" for unit in PACK_UNITS
 }
 
+#: The sibling probe that asks a unit for an inverter's device type code, by
+#: unit: a slave inverter answers it, a pack does not.
+DEVICE_TYPE_PROBES: dict[int, str] = {2: "unit 2 inverter device type code"}
+
 #: Devices that live on unit ids of their own behind the inverter's endpoint,
 #: as (published label, unit, input address). Any answer is `present`; a
 #: failure is `refused` or `no answer` as `diagnosis.failure_state` tells
@@ -309,10 +313,9 @@ PACK_PROBES: dict[int, str] = {
 #: type code is read there too: a slave answers it and a battery does not.
 SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
     *((label, unit, PACK_VOLTAGE.address) for unit, label in PACK_PROBES.items()),
-    (
-        "unit 2 inverter device type code",
-        2,
-        field_address("device_type_code").address,
+    *(
+        (label, unit, field_address("device_type_code").address)
+        for unit, label in DEVICE_TYPE_PROBES.items()
     ),
     ("unit 3 wallbox serial", 3, WALLBOX_SERIAL.address),
     ("unit 248 wallbox serial (direct)", 248, WALLBOX_SERIAL.address),
@@ -327,7 +330,8 @@ WALLBOX_PROBES: dict[int, str] = {
 
 def slave_inverter_at(states: Mapping[str, object], unit: int) -> bool:
     """Whether an inverter, not a battery, answered at this sibling unit."""
-    return states.get(f"unit {unit} inverter device type code") == State.PRESENT
+    label = DEVICE_TYPE_PROBES.get(unit)
+    return label is not None and states.get(label) == State.PRESENT
 
 
 def battery_pack_unit(states: Mapping[str, object]) -> int | None:
@@ -1265,10 +1269,11 @@ def _battery_word(document: dict[str, Any]) -> str:
     document whose pack units were never asked.
 
     A `battery_pack` section is the same evidence: a pack decoded at a unit
-    of its own. Home Assistant's document carries that section and not the
-    sibling probes, because the integration found the pack when it was set
-    up rather than by probing for it during the diagnosis. So when the link
-    lost that step (`steps_lost`), the silence is not a third-party pack's.
+    of its own. Home Assistant's document carries that section, and the pack
+    units' states from the search that set the entry up
+    (`diagnosis.pack_probe_states`) rather than from probing again. When the
+    link lost the battery step (`steps_lost`), the silence is not a
+    third-party pack's.
     """
     probe_states = {
         label: entry.get("state")

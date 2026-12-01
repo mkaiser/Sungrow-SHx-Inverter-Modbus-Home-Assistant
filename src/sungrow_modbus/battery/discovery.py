@@ -7,6 +7,7 @@ found by what answers where, never by configuration.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 from ..addresses import field_address, read
@@ -41,10 +42,38 @@ PACK_VOLTAGE = field_address("voltage", "battery")
 IMPLAUSIBLE = (0, 0xFFFF)
 
 
-async def probe_units(
+#: What one read returned: the words, or the exception that ended it.
+Answer = list[int] | BaseException
+
+
+@dataclass(frozen=True)
+class PackSearch:
+    """Where the pack was found, and what every unit asked said.
+
+    `voltage` holds each pack unit's answer to `PACK_VOLTAGE`, and
+    `device_type` unit 2's to `INVERTER_TYPE` when it was asked. A unit not
+    in `voltage` was never asked: the search stops at the first pack. The
+    answers are kept because a refusal and a silence are different evidence
+    (`diagnosis.pack_probe_states` publishes them), and `unit` alone cannot
+    tell them apart.
+    """
+
+    unit: int | None
+    voltage: dict[int, Answer] = field(default_factory=dict)
+    device_type: dict[int, Answer] = field(default_factory=dict)
+
+
+def plausible(answer: Answer | None) -> bool:
+    """Whether a read answered with a value that is not `IMPLAUSIBLE`."""
+    if not isinstance(answer, list) or not answer:
+        return False
+    return int(answer[0]) not in IMPLAUSIBLE
+
+
+async def search_units(
     unit_for: Callable[[int], Any], units: tuple[int, ...] = PACK_UNITS
-) -> int | None:
-    """Return the unit id an SBR answers on, or None.
+) -> PackSearch:
+    """Find the unit an SBR answers on, keeping what every unit asked said.
 
     `unit_for` is called with a unit id and returns something with
     `read_input_registers`, which is how this stays testable without a device
@@ -60,27 +89,35 @@ async def probe_units(
     """
     from modbus_connection import ModbusError
 
-    for unit in units:
+    async def answer(unit: int, address: Any) -> Answer:
         try:
-            words = await read(unit_for(unit), PACK_VOLTAGE)
-        except (ModbusError, TimeoutError, OSError):
-            continue
-        if not words or int(words[0]) in IMPLAUSIBLE:
+            return list(await read(unit_for(unit), address))
+        except (ModbusError, TimeoutError, OSError) as error:
+            return error
+
+    voltage: dict[int, Answer] = {}
+    device_type: dict[int, Answer] = {}
+    for unit in units:
+        voltage[unit] = await answer(unit, PACK_VOLTAGE)
+        if not plausible(voltage[unit]):
             continue
         if unit == 200:
             # Only a battery answers here, so nothing further to ask.
-            return unit
-        try:
-            code = await read(unit_for(unit), INVERTER_TYPE)
-        except (ModbusError, TimeoutError, OSError):
-            # No device type code at all: a battery rather than an inverter.
-            return unit
-        if not code or int(code[0]) in IMPLAUSIBLE:
-            # Answered, but with nothing: still a battery. A slave inverter
-            # names itself here, and every model code in `const.DEVICE_TYPES`
-            # is non-zero.
-            return unit
+            return PackSearch(unit, voltage, device_type)
+        device_type[unit] = await answer(unit, INVERTER_TYPE)
+        if not plausible(device_type[unit]):
+            # No device type code, or one answered with nothing: a battery
+            # rather than an inverter. A slave inverter names itself here,
+            # and every model code in `const.DEVICE_TYPES` is non-zero.
+            return PackSearch(unit, voltage, device_type)
         # A device type code, so this is an inverter -- a master/slave site
         # read through a dongle, which is a real shape and not a battery.
-        return None
-    return None
+        return PackSearch(None, voltage, device_type)
+    return PackSearch(None, voltage, device_type)
+
+
+async def probe_units(
+    unit_for: Callable[[int], Any], units: tuple[int, ...] = PACK_UNITS
+) -> int | None:
+    """Return the unit an SBR answers on, or None: `search_units`'s unit alone."""
+    return (await search_units(unit_for, units)).unit

@@ -32,6 +32,7 @@ from .diagnosis import (
     async_read_retrying,
     failure_state,
     next_steps,
+    pack_probe_states,
     summarise,
     word_reader,
 )
@@ -149,6 +150,7 @@ __all__ = [
     "model_for_capacity",
     "network_of",
     "next_steps",
+    "pack_probe_states",
     "power_from_bms",
     "present",
     "publish_document",

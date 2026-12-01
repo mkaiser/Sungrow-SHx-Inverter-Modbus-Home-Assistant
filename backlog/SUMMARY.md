@@ -11,6 +11,7 @@ Open tasks: 68. Drafts (the maintainer's incoming items): 0.
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-153 (Preview README badge)](tasks/t-153%20-%20Preview-README-badge.md) | Ready |  |  |  | 2026-12-01 | release, agent | Put the "open in your Home Assistant" badge into the preview repository's README, and its current install path. |  |  |
+| [T-149 (Pack evidence follow-ups)](tasks/t-149%20-%20Pack-evidence-follow-ups.md) | Built |  |  |  | 2026-12-01 | diagnosis, agent-live | Decide two edges left by T-137 (Pack probe evidence). 1. |  |  |
 
 ## Decision
 
@@ -19,12 +20,6 @@ Open tasks: 68. Drafts (the maintainer's incoming items): 0.
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-133 (SG capability action)](tasks/t-133%20-%20SG-capability-action.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Decide whether the run_capability_test action runs an SG string inverter's own capability test, as Diagnosis: start in an extended mode does, instead of refusing it (services._refuse_on_string_inverter). |  |  |
-
-### diagnosis
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-149 (Pack evidence follow-ups)](tasks/t-149%20-%20Pack-evidence-follow-ups.md) | Blocked |  |  |  | 2026-12-01 | diagnosis, agent | Decide two edges left by T-137 (Pack probe evidence). 1. |  |  |
 
 ### capability-test
 

@@ -154,7 +154,7 @@ on moves with the transport**, so none of them is asked for:
 | Device | Unit | Found by |
 | --- | --- | --- |
 | Inverter | **1**, or **2** for a cluster slave on its own LAN port | `identify()` sweeping 1 to 5. A dongle presents whatever is behind it as unit 1 regardless, so the address is only the role on a direct path |
-| SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
+| SBR pack | **200** direct, **2** through a WiNet-S | `battery.search_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not. What each unit answered is kept for the diagnosis document (`diagnosis.pack_probe_states`) |
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
 
 **The SBR pack and the wallbox are looked for at setup only.** Nothing probes

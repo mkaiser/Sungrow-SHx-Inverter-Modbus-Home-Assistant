@@ -49,6 +49,11 @@ Consequences:
   Before 30 every failure there was `no answer`, and silence read as no Sungrow
   pack: [peter-sm](../entities/installation-peter-sm.md)'s SBR160 was named
   third-party from a document whose pack units were never asked.
+  Home Assistant's document does not probe again: it publishes what setup's
+  pack search got at each unit under the same labels
+  (`diagnosis.pack_probe_states`), so one rule names both producers' files.
+  A gateway's 0x0B ("target failed to respond") still counts as refused there;
+  no document records one, and documents do not keep the exception code.
 - **A dump keeps its lost reads apart.** From schema 31 `register_dump.no_answer`
   lists the addresses that got no answer (`dump.no_answer_addresses`); every
   other `null` was refused. `doc/firmware_support.md` marks a lost read `?`, and a

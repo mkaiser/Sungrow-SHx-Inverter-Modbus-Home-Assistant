@@ -19,6 +19,7 @@ from modbus_connection.model import Component
 
 from . import diagnosis_document
 from .addresses import DIRECT_ONLY_PROBE, declared_field, field_address, read
+from .battery.discovery import PackSearch, plausible
 from .diagnosis_document import OTHER_INVERTER_YES, State, classify
 from .dump import CONTENTION_BACKOFF, async_read_retrying as async_read_retrying
 from .hybrid_inverter.device import SungrowInverter
@@ -220,6 +221,38 @@ async def async_probe_siblings(
         if on_probe is not None:
             on_probe(label, values)
     return raw, states
+
+
+def pack_probe_states(search: PackSearch | None) -> dict[str, str]:
+    """Publish what a pack search found as the pack units' sibling-probe states.
+
+    Home Assistant finds the pack once, at setup (`battery.search_units`),
+    and does not probe the siblings again for a document; this puts that
+    search's evidence under the labels the terminal diagnosis writes, so
+    `diagnosis_document.no_sungrow_pack` decides one rule for both.
+
+    A failure is `refused` or `no answer` as `failure_state` says; a plausible
+    answer is `present`; an answer of 0 or 0xFFFF is `unavailable`, which is
+    neither a pack nor a refusal. A unit the search never asked has no state.
+    """
+    if search is None:
+        return {}
+    states: dict[str, str] = {}
+    for answers, labels in (
+        (search.voltage, diagnosis_document.PACK_PROBES),
+        (search.device_type, diagnosis_document.DEVICE_TYPE_PROBES),
+    ):
+        for unit, answer in answers.items():
+            label = labels.get(unit)
+            if label is None:
+                continue
+            if isinstance(answer, BaseException):
+                states[label] = failure_state(answer)
+            elif plausible(answer):
+                states[label] = str(State.PRESENT)
+            else:
+                states[label] = str(State.UNAVAILABLE)
+    return states
 
 
 def word_reader(unit: Any) -> Callable[[str, int, int], Awaitable[list[int]]]:

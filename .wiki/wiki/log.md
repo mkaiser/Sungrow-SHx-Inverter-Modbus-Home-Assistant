@@ -2501,3 +2501,10 @@ apart, name an unproven battery `battery-unknown`, and keep a lost read out of t
 T-139 (Owner writes and tests) and T-140 (Setup checks the serial) in `doc/architecture.md`; T-145
 (Restore without full poll) in `capability-test-restore`; T-074 (Energy sums after gap) in
 `legacy-id-adoption`.
+
+## [2026-12-01] updated | Home Assistant documents carry the pack evidence
+
+T-149 (Pack evidence follow-ups), decided by the maintainer: setup's pack search keeps what units 200
+and 2 answered (`battery.search_units`), and the integration's diagnosis document publishes it as the
+pack units' probe states, so a refusal at both can name a third-party pack there too
+(`failed-read-is-not-refusal`). Gateway exceptions stay refusals until a diagnosis shows 0x0B.

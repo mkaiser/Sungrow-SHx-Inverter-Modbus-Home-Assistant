@@ -333,6 +333,29 @@ async def test_the_unavailable_sentinel_is_not_a_reading(
     assert probes["MPPT4 voltage"]["state"] == "unavailable"
 
 
+async def test_the_pack_search_from_setup_is_the_documents_pack_evidence(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Both pack units refusing at setup is published as refused.
+
+    That, beside battery registers answering, is what names a third-party
+    pack; a document that dropped it could only ever say battery-unknown.
+    """
+    from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
+
+    from sungrow_modbus.battery import PackSearch
+
+    entry = await _setup(hass, sungrow_unit)
+    entry.runtime_data.battery_search = PackSearch(
+        None,
+        {200: IllegalDataAddressError("refused"), 2: ModbusTimeoutError("lost")},
+    )
+    probes = (await async_build(hass, entry))["capability_probes"]
+
+    assert probes[diagnosis.PACK_PROBES[200]]["state"] == "refused"
+    assert probes[diagnosis.PACK_PROBES[2]]["state"] == "no answer"
+
+
 async def test_every_curated_probe_is_attempted(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -346,7 +369,11 @@ async def test_every_curated_probe_is_attempted(
     document = await async_build(hass, entry)
 
     probes = document["capability_probes"]
-    assert set(probes) == {label for label, *_ in diagnosis.PROBES}
+    curated = {label for label, *_ in diagnosis.PROBES}
+    pack = {*diagnosis.PACK_PROBES.values(), *diagnosis.DEVICE_TYPE_PROBES.values()}
+    assert curated <= set(probes)
+    # Beside them, only what setup's pack search asked (`pack_probe_states`).
+    assert set(probes) - curated <= pack
     known = {state.value for state in diagnosis.State}
     assert all(entry["state"] in known for entry in probes.values())
 
