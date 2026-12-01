@@ -135,4 +135,8 @@ exist so that a house is never left changed without anyone knowing.
 - **A failed restore is logged with its traceback** (`_LOGGER.exception` in
   `repairs.py`). It is the only record of why somebody's inverter still
   carries a test's values.
-- `--restore <snapshot>` is the way out of a run that died halfway.
+- `--restore <snapshot>` is the way out of a run that died halfway. It reads
+  identity and the battery settings only (`fast_holding`, where the min/max SoC pair is ordered
+  from), never the full poll and its minutes of back-off; one that cannot reach the device exits 5,
+  keeps the snapshot and prints the command to repeat
+  (`device-diagnosis/scripts/python/sungrow_capability_test.py`, `_restore_run`).

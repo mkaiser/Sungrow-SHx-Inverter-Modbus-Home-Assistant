@@ -394,6 +394,71 @@ async def test_a_run_that_left_something_keeps_its_snapshot(
     assert f"--restore {snapshot}" in capsys.readouterr().err
 
 
+def _snapshot_file(cli, tmp_path: Path) -> Path:
+    """Write the snapshot of a run that died with both SoC bounds moved."""
+    path = tmp_path / "x-snapshot.json"
+    snapshot = cli.Snapshot(
+        taken_at=0.0, values={"battery_min_soc": 10.0, "battery_max_soc": 95.0}
+    )
+    path.write_text(json.dumps(snapshot.to_dict()))
+    return path
+
+
+async def test_a_restore_reads_identity_and_the_battery_settings_only(
+    cli, wired, tmp_path, monkeypatch, sungrow_unit
+) -> None:
+    """The full poll's minutes of back-off are minutes the house stays changed.
+
+    The restore needs identity and the battery settings, where `soc_pair_order`
+    finds the current bounds; every control it re-reads itself.
+    """
+
+    async def full_poll(_self):
+        pytest.fail("a restore ran the full poll")
+
+    monkeypatch.setattr(cli.SungrowInverter, "async_update", full_poll)
+    snapshot = _snapshot_file(cli, tmp_path)
+
+    code = await cli._run(_args(restore=str(snapshot)))
+
+    assert code == cli.RESTORED
+    assert not snapshot.exists()
+    assert sungrow_unit.holding[13057] == 950
+    assert sungrow_unit.holding[13058] == 100
+
+
+class _Unreachable:
+    """A unit whose every read loses the link, as a session-starved inverter does."""
+
+    def __getattr__(self, _name: str):
+        async def lost(*_args, **_kwargs):
+            raise ConnectionResetError("Connection lost before response was received")
+
+        return lost
+
+
+async def test_a_restore_that_cannot_connect_exits_5_and_keeps_its_snapshot(
+    cli, wired, tmp_path, monkeypatch, capsys
+) -> None:
+    """Exit 1 says nothing ran; a snapshot on disk says the house may be changed."""
+
+    async def connect(*_args):
+        return _Connection(), _Unreachable()
+
+    monkeypatch.setattr(cli, "_connect", connect)
+    monkeypatch.setattr(cli, "OPENING_BACKOFF", ())
+    snapshot = _snapshot_file(cli, tmp_path)
+
+    code = await cli._run(_args(restore=str(snapshot)))
+
+    assert code == 5
+    assert snapshot.exists()
+    assert (
+        "./diagnosis.sh tests 192.0.2.10 --port 502 --unit 1 "
+        f"--restore {snapshot}" in capsys.readouterr().err
+    )
+
+
 async def test_a_dry_run_never_writes_a_snapshot(cli, wired, tmp_path) -> None:
     await cli._run(_args(dry_run=True))
 

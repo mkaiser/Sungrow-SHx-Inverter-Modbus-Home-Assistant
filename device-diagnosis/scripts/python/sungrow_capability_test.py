@@ -463,6 +463,31 @@ async def _prepare(inverter: SungrowInverter) -> None:
     await _retrying("first full read", inverter.async_update)
 
 
+#: The one component a restore reads before it writes: the battery settings,
+#: where `soc_pair_order` finds the current minimum and maximum state of charge
+#: to order the pair so they never cross. Every other control the restore
+#: re-reads itself, one component at a time, just before putting it back.
+RESTORE_READS = "fast_holding"
+
+
+async def _prepare_restore(inverter: SungrowInverter) -> None:
+    """Read what a restore needs, and nothing else.
+
+    Not the full poll: on a contended link it costs minutes of back-off, and
+    every minute of it is a minute the house stays changed.
+    """
+    await _retrying("identity", inverter.async_update_identity)
+    await _retrying("battery settings", inverter.component(RESTORE_READS).async_update)
+
+
+def _restore_command(args: argparse.Namespace, snapshot: Path | str) -> str:
+    """Return the command that puts `snapshot` back, as a person types it."""
+    return (
+        f"./diagnosis.sh tests {args.host} --port {args.port} --unit {args.unit} "
+        f"--restore {snapshot}"
+    )
+
+
 def _save(directory: Path, stamp: str, name: str, text: str) -> Path:
     """Write one of this run's files, flushed to the disk before returning."""
     path = directory / f"{stamp}-{name}"
@@ -473,7 +498,42 @@ def _save(directory: Path, stamp: str, name: str, text: str) -> Path:
     return path
 
 
-async def _restore_mode(inverter: SungrowInverter, args: argparse.Namespace) -> int:
+async def _restore_run(args: argparse.Namespace) -> int:
+    """Connect, read what a restore needs, and put the snapshot back.
+
+    Exit 5 for anything that keeps the device from being reached, never 1:
+    the snapshot on disk says the house may be changed, and 1 says nothing
+    ran. The snapshot is kept and the command to repeat is printed.
+    """
+    snapshot = Path(args.restore)
+    saved = Snapshot.from_dict(json.loads(snapshot.read_text()))
+    _SNAPSHOTS.append(snapshot)
+    try:
+        connection, unit = await _connect(args.host, args.port, args.unit, args.timeout)
+        try:
+            inverter = SungrowInverter(unit)
+            await _prepare_restore(inverter)
+            return await _restore_mode(inverter, args, saved)
+        finally:
+            await connection.close()
+    except (ModbusError, TimeoutError, OSError) as err:
+        print(f"\n{err}", file=sys.stderr)
+        print(
+            "\nThe inverter could not be reached, so nothing in the snapshot is "
+            "known to be back, and the house may still carry the test's values. "
+            "A Sungrow grants few Modbus sessions and wants about 90 seconds of "
+            "quiet to reclaim them: stop whatever else is polling it, then run "
+            "this again -- it is safe to repeat:\n  "
+            + _restore_command(args, snapshot),
+            file=sys.stderr,
+        )
+        print(f"\nThe snapshot is kept: {snapshot}", file=sys.stderr)
+        return 5
+
+
+async def _restore_mode(
+    inverter: SungrowInverter, args: argparse.Namespace, saved: Snapshot
+) -> int:
     """Put a saved snapshot back, and report what could not be put back.
 
     The way out of a run that died halfway. Idempotent by construction: over
@@ -482,8 +542,6 @@ async def _restore_mode(inverter: SungrowInverter, args: argparse.Namespace) -> 
     Through a WiNet-S it writes back only what the run touched, and writes it
     whatever the dongle's cache says.
     """
-    saved = Snapshot.from_dict(json.loads(Path(args.restore).read_text()))
-    _SNAPSHOTS.append(Path(args.restore))
     terminal = _Terminal()
     run = CapabilityTest(
         inverter, options=Options(dry_run=args.dry_run), on_wait=terminal.dot
@@ -600,6 +658,9 @@ async def _start_only_mode(inverter: SungrowInverter) -> int:
 
 async def _run(args: argparse.Namespace) -> int:
     """Do the whole thing, and return the exit code."""
+    if args.restore:
+        return await _restore_run(args)
+
     directory = _workspace()
     stamp = _stamp()
     snapshot_path = directory / f"{stamp}-snapshot.json"
@@ -610,9 +671,6 @@ async def _run(args: argparse.Namespace) -> int:
     try:
         await _prepare(inverter)
         serial = inverter.serial_number
-
-        if args.restore:
-            return await _restore_mode(inverter, args)
 
         if args.start_only:
             return await _start_only_mode(inverter)
@@ -740,9 +798,8 @@ async def _run(args: argparse.Namespace) -> int:
         )
     if outcome.not_restored:
         print(
-            "\nSomething was not put back. Run:\n"
-            f"  ./diagnosis.sh tests {args.host} --port {args.port} --unit {args.unit} "
-            f"--restore {snapshot_path}",
+            "\nSomething was not put back. Run:\n  "
+            + _restore_command(args, snapshot_path),
             file=sys.stderr,
         )
     return outcome.code
