@@ -42,7 +42,6 @@ Nothing here talks to Home Assistant, opens a file or prints.
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 import logging
@@ -50,6 +49,7 @@ from typing import Any, Literal, NamedTuple, Protocol
 
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
+from ..shield import shielded
 from .procedure import (
     CONFIRMED,
     DROPPED,
@@ -427,7 +427,7 @@ class DocumentedCapabilityTest:
             self._worst(1 if not self._run.snapshot["touched"] else 3)
             self._run.conditions["guard"] = f"the device stopped answering: {err}"
         finally:
-            await self._shielded(self._restore())
+            await shielded(self._restore(), f"{self.table.device} capability test")
         return Outcome(
             self.code,
             tuple(self._run.steps),
@@ -437,7 +437,7 @@ class DocumentedCapabilityTest:
 
     async def async_restore(self) -> Outcome:
         """Put back a snapshot a driver kept from a run that died, and report it."""
-        await self._shielded(self._restore())
+        await shielded(self._restore(), f"{self.table.device} capability test")
         return Outcome(
             self.code,
             tuple(self._run.steps),
@@ -453,30 +453,6 @@ class DocumentedCapabilityTest:
             "touched": [str(name) for name in snapshot.get("touched", [])],
             "stopped_at": snapshot.get("stopped_at"),
         }
-
-    async def _shielded(self, coro: Awaitable[None]) -> None:
-        """Finish the restore, however often this run is cancelled meanwhile.
-
-        Once it is done, a cancellation absorbed here goes on: a run cancelled
-        in its restore stops there, and Home Assistant's wait ends.
-        """
-        task = asyncio.ensure_future(coro)
-        cancelled = False
-        while True:
-            try:
-                await asyncio.shield(task)
-            except asyncio.CancelledError:
-                if task.done():
-                    raise
-                cancelled = True
-                _LOGGER.warning(
-                    "%s capability test: cancelled, the restore continues",
-                    self.table.device,
-                )
-                continue
-            if cancelled:
-                raise asyncio.CancelledError
-            return
 
     # -- preflight -------------------------------------------------------------
 

@@ -12,10 +12,10 @@ exist so that a house is never left changed without anyone knowing.
 
 - **The restore is never budgeted, never deadlined and never skipped.** Every
   early exit goes through it, and **no number of cancellations cuts it short**:
-  each driver's shield absorbs every one until the restore is done, then passes
-  the cancellation on, so a run cancelled in its restore does not go on into a
-  restart (`_shielded` in `capability_test/engine.py`, `capability_test/documented.py`,
-  `wallbox/capability_test.py`, `wallbox/managed_test.py`). **The one deadline
+  one shield absorbs every one until the restore is done, then passes the
+  cancellation on, so a run cancelled in its restore does not go on into a
+  restart (`src/sungrow_modbus/shield.py`, which the inverter's engine, the
+  documented-device engine and both wallbox tests await their restores through). **The one deadline
   is Home Assistant's own**: stopping, it cancels a run and waits up to 100 s
   for it, which a restore fits (about 50 s seen); what is back leaves the
   snapshot, and what is not becomes the repair at the next setup

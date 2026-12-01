@@ -1688,8 +1688,8 @@ async def test_the_restore_outlasts_any_number_of_cancellations(
 
     A shield that absorbed three gave way on the fourth.
     """
-    inverter = SungrowInverter(full_unit)
-    run = CapabilityTest(inverter, clock=FakeClock())
+    from sungrow_modbus.shield import shielded
+
     finished = asyncio.Event()
     release = asyncio.Event()
 
@@ -1698,7 +1698,7 @@ async def test_the_restore_outlasts_any_number_of_cancellations(
         finished.set()
         return "back"
 
-    outer = asyncio.ensure_future(run._shielded(restore()))
+    outer = asyncio.ensure_future(shielded(restore(), "test"))
     for _ in range(10):
         await asyncio.sleep(0)
         outer.cancel()

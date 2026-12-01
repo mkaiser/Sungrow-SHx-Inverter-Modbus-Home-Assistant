@@ -43,7 +43,6 @@ Nothing here talks to Home Assistant, opens a file or prints.
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 import logging
@@ -54,6 +53,7 @@ from modbus_connection import ModbusError, ModbusExceptionError
 from ..capability_test.procedure import Clock, RealClock
 from ..hybrid_inverter import ev_charger as ev
 from ..model import SETTLES_NOTHING
+from ..shield import shielded
 from . import capability_test as wct
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
 from .registers import CHARGING_STATUS
@@ -378,29 +378,8 @@ class ManagedWallboxTest:
             # Touched, not `written`: a write whose answer was lost may have
             # landed, and only `touched` is recorded before it goes out.
             if self.touched:
-                await self._shielded(self.async_restore())
+                await shielded(self.async_restore(), "managed wallbox test")
         return Outcome(self.code, tuple(self.steps), self.restored, self.conditions)
-
-    async def _shielded(self, coro: Awaitable[None]) -> None:
-        """Finish a restore even if this run is being cancelled.
-
-        Once it is done, a cancellation absorbed here goes on: a run cancelled
-        in its restore stops there, and Home Assistant's wait ends.
-        """
-        task = asyncio.ensure_future(coro)
-        cancelled = False
-        while True:
-            try:
-                await asyncio.shield(task)
-            except asyncio.CancelledError:
-                if task.done():
-                    raise
-                cancelled = True
-                _LOGGER.warning("managed wallbox test: cancelled, restore continues")
-                continue
-            if cancelled:
-                raise asyncio.CancelledError
-            return
 
     async def _preflight(self) -> None:
         self._step("identify the wallbox and the inverter's block")

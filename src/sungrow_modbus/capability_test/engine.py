@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import asyncio
-from collections.abc import Awaitable
 import logging
 from typing import Any
 
 from modbus_connection import ModbusError
 
+from ..shield import shielded
 from .coverage import CHECK_REVISIONS
 from .procedure import (
     BLOCK_SCHEMA,
@@ -45,35 +44,6 @@ class CapabilityTest(WritePathSteps):
         """Count this run's progress units. See `planned_steps`."""
         return planned_steps(self.options)
 
-    async def _shielded(self, coro: Awaitable[Any]) -> Any:
-        """Await something that must finish even if this run is being cancelled.
-
-        Home Assistant cancels a background task when the entry unloads or the
-        instance shuts down, and a restore interrupted halfway is the one
-        outcome this module exists to prevent. The inner work runs as its own
-        task so a cancellation delivered here does not reach it, and this end
-        absorbs **every** cancellation until it is done: a bounded number gives
-        way on the next one and left the restore half done. Home
-        Assistant waits up to 100 s for a cancelled task when it stops, which
-        is what lets a restart finish the restore.
-        """
-        task = asyncio.ensure_future(coro)
-        cancelled = False
-        while True:
-            try:
-                result = await asyncio.shield(task)
-            except asyncio.CancelledError:
-                if task.done():
-                    raise
-                cancelled = True
-                _LOGGER.warning("capability test: cancelled, but the restore continues")
-                continue
-            if cancelled:
-                # Done, and the cancellation goes on: a run cancelled during its
-                # restore must not carry on into a restart.
-                raise asyncio.CancelledError
-            return result
-
     async def async_run(self) -> Outcome:
         """Run the whole procedure and put everything back, whatever happens."""
         self._plan_budget()
@@ -101,7 +71,7 @@ class CapabilityTest(WritePathSteps):
             _LOGGER.warning("capability test stopped: %s", err)
         finally:
             if self.snapshot.values:
-                restores = await self._shielded(self.async_restore())
+                restores = await shielded(self.async_restore(), "capability test")
 
         if self.options.forced_startup:
             # Its own mode: the inverter was asleep, and a restart would

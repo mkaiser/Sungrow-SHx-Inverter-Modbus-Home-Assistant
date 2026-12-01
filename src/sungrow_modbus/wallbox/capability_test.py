@@ -55,7 +55,6 @@ Nothing here talks to Home Assistant, opens a file or prints.
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 import logging
@@ -65,6 +64,7 @@ from typing import Any, NamedTuple, Protocol
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
 from ..capability_test.procedure import Clock, RealClock
+from ..shield import shielded
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
 from .registers import CHARGING_STATUS, WallboxLive, WallboxRatings, WallboxSettings
 
@@ -513,7 +513,7 @@ class WallboxCapabilityTest:
             self._worst(1 if not self.written else 3)
             self.conditions["guard"] = "the wallbox stopped answering"
         finally:
-            await self._shielded(self._restore())
+            await shielded(self._restore(), "wallbox capability test")
         return Outcome(
             self.code,
             tuple(self.steps),
@@ -521,24 +521,6 @@ class WallboxCapabilityTest:
             self.conditions,
             tuple(self.unestablished),
         )
-
-    async def _shielded(self, coro: Awaitable[None]) -> None:
-        """Finish a restore, however often this run is cancelled meanwhile."""
-        task = asyncio.ensure_future(coro)
-        cancelled = False
-        while True:
-            try:
-                await asyncio.shield(task)
-            except asyncio.CancelledError:
-                if task.done():
-                    raise
-                cancelled = True
-                _LOGGER.warning("wallbox capability test: cancelled, restore continues")
-                continue
-            if cancelled:
-                # Done, and the cancellation goes on to whoever asked for it.
-                raise asyncio.CancelledError
-            return
 
     # -- preflight ---------------------------------------------------------
 
@@ -1241,7 +1223,7 @@ class WallboxCapabilityTest:
         For a driver restoring a saved snapshot after a run died; a run does it
         itself, last, whatever happened.
         """
-        await self._shielded(self._restore())
+        await shielded(self._restore(), "wallbox capability test")
 
     # -- the restore: never budgeted, never deadlined, never skipped --------
 
