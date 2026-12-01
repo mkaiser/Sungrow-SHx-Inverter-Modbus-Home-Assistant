@@ -714,10 +714,9 @@ async def test_the_clear_button_forgets_every_run(
 ) -> None:
     """And a reload afterwards finds nothing to fold back in.
 
-    The summary does not go back to "no runs kept": the readings' checks keep
-    what they have gathered, so what it shows is their collection with no
-    runs in it -- which is also what a fresh entry shows, since watching the
-    readings does not wait on a run.
+    The summary says no run is kept, and the readings' checks keep what they
+    have gathered beside it -- which is also what a fresh entry shows, since
+    watching the readings does not wait on a run.
     """
     entry = await setup_capability_entry(hass, ready_unit)
     await _press(hass, CONTROL_BUTTON)
@@ -725,7 +724,7 @@ async def test_the_clear_button_forgets_every_run(
     await _press(hass, CLEAR_BUTTON)
 
     assert entry.runtime_data.diagnosis.state.capability_test is None
-    assert "established" in hass.states.get(STATUS).state
+    assert hass.states.get(STATUS).state.startswith("no capability test run yet")
     assert hass.states.get("sensor.sh10rt_diagnosis_test_runs").state == "0"
     with patch(
         "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit

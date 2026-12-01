@@ -569,3 +569,17 @@ def test_a_kept_dongle_readback_of_the_old_value_settles_nothing(
         assert "battery_max_charge_power" not in dict(ledger.awaited(folded))
         # The run itself is kept as it was recorded.
         assert folded["runs"][0]["readback"][0]["verdict"] == UNCHANGED
+
+
+def test_with_no_run_the_status_says_so_and_shows_the_readings() -> None:
+    """A fresh entry: no test waiting to run, the readings' checks collecting."""
+    folded = {
+        "summary": {
+            "power balance": {"kind": ledger.PLAUSIBILITY, "established": True},
+            "running states": {"kind": ledger.PLAUSIBILITY, "established": False},
+        },
+        "runs": [],
+    }
+    line = ledger.status_line(folded)
+    assert line == "no capability test run yet · readings: 1/2 settled"
+    assert ledger.status_line({"summary": {}, "runs": []}) == ledger.NO_RUN_YET

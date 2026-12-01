@@ -619,7 +619,7 @@ class CapabilityTestStatusSensor(DiagnosisEntity, SensorEntity):
 
     @property
     def native_value(self) -> str:
-        """The one-line progress, or that nothing has been kept."""
+        """The one-line progress, or that no capability test has run yet."""
         state = self._runner.state
         folded = self._runner.tests
         if self._timing():
@@ -630,7 +630,7 @@ class CapabilityTestStatusSensor(DiagnosisEntity, SensorEntity):
         else:
             prefix = ""
         if not folded or "summary" not in folded:
-            return f"{prefix}no runs kept"
+            return f"{prefix}{ledger.NO_RUN_YET}"
         return prefix + ledger.status_line(folded, limit=MAX_STATE - len(prefix))
 
     @property

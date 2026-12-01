@@ -572,10 +572,31 @@ def counts(folded: Mapping[str, Any]) -> dict[str, int]:
     return out
 
 
+#: What a status line says while no run is kept: a fresh entry, or one whose
+#: history was cleared, where only the readings' checks are collecting.
+NO_RUN_YET = "no capability test run yet"
+
+
 def status_line(folded: Mapping[str, Any], *, limit: int = 255) -> str:
-    """One line for a sensor state: how far, how many runs, what is awaited."""
+    """One line for a sensor state: how far, how many runs, what is awaited.
+
+    With no run kept it says so first, and then only the readings' progress:
+    "0/23 established · 0 runs · waiting for ..." read as a test waiting to
+    run, on a house that may never run one.
+    """
     established, total = progress(folded)
     runs = len(folded.get("runs") or [])
+    if not runs:
+        readings = [
+            row
+            for row in (folded.get("summary") or {}).values()
+            if row.get("kind") == PLAUSIBILITY
+        ]
+        line = NO_RUN_YET
+        if readings:
+            settled = sum(1 for row in readings if row.get("established"))
+            line += f" · readings: {settled}/{len(readings)} settled"
+        return line[:limit]
     missing = [item["name"] for item in folded.get("still_missing") or []]
     line = f"{established}/{total} established · {runs} run{'s' if runs != 1 else ''}"
     if missing:
