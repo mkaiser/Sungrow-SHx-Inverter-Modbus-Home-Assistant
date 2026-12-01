@@ -131,6 +131,10 @@ OVERRIDES: dict[str, str] = {
     # One select chooses what runs, one button starts it, one stops it: the
     # mode names say plainly which of them write (`DIAGNOSIS_MODE_LABELS`).
     "connection": "Connection",
+    # On the inverter entry, a configuration button: setup looks for a
+    # battery and a wallbox, and this reloads the entry so it looks again
+    # (`button.LookForNewDevicesButton`).
+    "look_for_new_devices": "Look for new devices",
     "diagnosis_mode": "Diagnosis: mode",
     "diagnosis_start": "Diagnosis: start",
     "diagnosis_stop": "Diagnosis: stop",
@@ -790,6 +794,7 @@ GERMAN: dict[str, str] = {
     "weekend_discharge": "Entladung am Wochenende",
     # -- the diagnosis -------------------------------------------------------
     "connection": "Verbindung",
+    "look_for_new_devices": "Nach neuen Geräten suchen",
     "diagnosis_mode": "Diagnose: Modus",
     "diagnosis_start": "Diagnose: starten",
     "diagnosis_stop": "Diagnose: stoppen",

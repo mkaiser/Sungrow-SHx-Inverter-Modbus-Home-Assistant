@@ -1,6 +1,6 @@
 # The entity names
 
-**499 entities** that modern mode can create (Hybrid inverter 315, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**500 entities** that modern mode can create (Hybrid inverter 316, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -37,7 +37,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (315)
+## Hybrid inverter (316)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -87,7 +87,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Weekend discharge window 1 | Entladefenster Wochenende 1 | `sensor.sh10rt_weekend_discharge_window_1` |  |  |
 |  |  | Weekend discharge window 2 | Entladefenster Wochenende 2 | `sensor.sh10rt_weekend_discharge_window_2` |  |  |
 
-### Everything else (35)
+### Everything else (36)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -112,6 +112,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Diagnosis: tests not supported | Diagnose: Tests nicht unterstützt | `sensor.sh10rt_diagnosis_tests_not_supported` |  |  |
 |  |  | Diagnosis: tests passed | Diagnose: Tests bestanden | `sensor.sh10rt_diagnosis_tests_passed` |  |  |
 |  |  | Diagnosis: tests, clear history | Diagnose: Testverlauf löschen | `button.sh10rt_diagnosis_tests_clear_history` |  |  |
+|  |  | Look for new devices | Nach neuen Geräten suchen | `button.sh10rt_look_for_new_devices` |  |  |
 | Forced Startup Under Low SOC Standby (13017) |  | Low-SoC standby | Standby bei leerem Akku | `switch.sh10rt_low_soc_standby` |  |  |
 | Power factor (5035) | Power factor | Power factor | Leistungsfaktor | `sensor.sh10rt_power_factor` | `sensor.power_factor` |  |
 | Power Flow Status (13001) | Power Flow Status **←** | Power flow code | Leistungsfluss Code | `sensor.sh10rt_power_flow_code` | `sensor.power_flow_status` |  |

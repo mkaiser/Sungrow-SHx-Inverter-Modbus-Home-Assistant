@@ -107,7 +107,7 @@ rules:
     comment: doc/integration_help.md, "What people use it for".
   dynamic-devices:
     status: todo
-    comment: A battery or wallbox is looked for at setup; one added later appears after a reload.
+    comment: A battery or wallbox is looked for at setup, and one fitted later is found on request, by the button Look for new devices or a reload; never in the background, because each look costs sessions on an inverter that grants very few. The rule asks for automatic, so it stays todo.
   entity-category: done
   entity-device-class: done
   entity-disabled-by-default:

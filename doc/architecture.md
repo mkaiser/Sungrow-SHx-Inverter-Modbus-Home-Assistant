@@ -157,6 +157,13 @@ on moves with the transport**, so none of them is asked for:
 | SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
 
+**The SBR pack and the wallbox are looked for at setup only.** Nothing probes
+for them while the entry runs, because each look costs sessions on an
+inverter that grants very few (wiki: contention). One fitted later is found
+on request: *Look for new devices* (`button.LookForNewDevicesButton`, refused
+while a capability test holds the controls) reloads the entry, as a reload
+does.
+
 Each extra device gets its **own device registry entry**, hung off the
 inverter with `via_device`, identified by the *inverter's* serial plus a
 suffix: an SBR has no serial anywhere in its registers, and a wallbox's is

@@ -239,6 +239,9 @@
       },
       "diagnosis_stop": {
         "name": "Diagnose: stoppen"
+      },
+      "look_for_new_devices": {
+        "name": "Nach neuen Geräten suchen"
       }
     },
     "number": {

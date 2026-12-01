@@ -22,11 +22,18 @@ but the capability test's own probes, and nothing here writes to an SG at all.
 
 The same runs are reachable as the `run_diagnosis` and `run_capability_test`
 actions, which is what a script or an automation can call.
+
+**Look for new devices** is on every hybrid inverter entry that shows its
+devices: setup looks for a battery and a wallbox, and nothing looks again
+while the entry runs, because each look costs sessions on an inverter that
+grants very few. A battery or wallbox fitted later is found on request --
+this button, or a reload, which is all it does.
 """
 
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -40,13 +47,18 @@ from .diagnosis_entities import (
     DiagnosisStopButton,
     recording_entities,
 )
-from .entity import SungrowButtonDescription, SungrowEntity
+from .entity import EnglishEntityId, SungrowButtonDescription, SungrowEntity
+from .write_owner import refuse_while_test_writes
 
 # One at a time, as on every platform that writes (see `number.py`):
 # everything on this endpoint shares one serialized connection. The diagnosis
 # buttons schedule their run and return, and the runner refuses a second run
 # itself, so the limit costs them nothing.
 PARALLEL_UPDATES = 1
+
+#: Domain and translation key of the entry's own buttons, named in
+#: `naming.OVERRIDES` like the diagnosis's (`descriptions.names` reads this).
+ENTRY_BUTTONS: tuple[tuple[str, str], ...] = (("button", "look_for_new_devices"),)
 
 
 async def async_setup_entry(
@@ -101,6 +113,7 @@ async def async_setup_entry(
     if entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS:
         return
 
+    async_add_entities([LookForNewDevicesButton(entry)])
     async_add_entities(
         SungrowButton(runtime_data, description)
         for description in BUTTON_DESCRIPTIONS
@@ -118,3 +131,31 @@ class SungrowButton(SungrowEntity, ButtonEntity):
         await self._async_write(
             (self.entity_description.field, self.entity_description.press_value)
         )
+
+
+class LookForNewDevicesButton(EnglishEntityId, ButtonEntity):
+    """Reload the entry, so setup looks for a battery and a wallbox again.
+
+    Never in the background: a look costs sessions on an inverter that grants
+    very few. Refused while a capability test holds the controls, because a
+    reload would end the run in the middle of its writes.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_translation_key = "look_for_new_devices"
+
+    def __init__(self, entry: SungrowConfigEntry) -> None:
+        """Sit on the entry's inverter device."""
+        self._entry = entry
+        coordinator = entry.runtime_data.inverter_coordinator
+        serial = coordinator.device.serial_number
+        assert serial is not None
+        self._attr_unique_id = f"{serial}_look_for_new_devices"
+        self._attr_device_info = coordinator.device_info
+
+    async def async_press(self) -> None:
+        """Schedule the reload, unless a test run holds the controls."""
+        refuse_while_test_writes(self._entry.runtime_data, self.entity_id)
+        self.hass.config_entries.async_schedule_reload(self._entry.entry_id)

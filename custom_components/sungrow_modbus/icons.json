@@ -12,6 +12,9 @@
       },
       "diagnosis_stop": {
         "default": "mdi:stop-circle-outline"
+      },
+      "look_for_new_devices": {
+        "default": "mdi:magnify-scan"
       }
     },
     "select": {

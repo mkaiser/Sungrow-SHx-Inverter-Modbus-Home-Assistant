@@ -184,6 +184,12 @@ Remove `modbus_sungrow.yaml` from your configuration, restart, and try again;
 its entities hold the ids while it runs.
 [integration_migration.md](integration_migration.md) has the whole move.
 
+**A battery or wallbox fitted later** is not found by itself: the
+integration looks for them when the entry starts, never in the background,
+because every look costs one of the inverter's few Modbus connections. Press
+**Look for new devices** on the inverter's device page (or reload the entry),
+and it looks again.
+
 **A battery or wallbox that is gone** stays as a device, because one that
 misses a single start-up usually answers at the next. Delete it from its
 device page once you know it is gone; the integration refuses while it still

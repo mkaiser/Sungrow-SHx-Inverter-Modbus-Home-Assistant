@@ -220,6 +220,7 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
     one added there cannot be missing here: the inverter entry's diagnosis,
     route and control entities, and the SG entry's Start and Stop.
     """
+    from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
     from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
     from custom_components.sungrow_modbus.route import ROUTE_ENTITIES
     from custom_components.sungrow_modbus.write_owner import CONTROL_ENTITIES
@@ -227,7 +228,12 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
     return (
         *(
             (INVERTER, domain, key)
-            for domain, key in (*DIAGNOSIS_ENTITIES, *ROUTE_ENTITIES, *CONTROL_ENTITIES)
+            for domain, key in (
+                *DIAGNOSIS_ENTITIES,
+                *ROUTE_ENTITIES,
+                *CONTROL_ENTITIES,
+                *ENTRY_BUTTONS,
+            )
         ),
         (STRING_INVERTER, "button", "diagnosis_start"),
         (STRING_INVERTER, "button", "diagnosis_stop"),
