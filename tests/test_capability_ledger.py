@@ -45,7 +45,7 @@ def _block(
     readback: list[dict[str, Any]] | None = None,
     effects: list[dict[str, Any]] | None = None,
     notes: list[str] | None = None,
-    direct: bool = True,
+    direct: bool | None = True,
     simulated: bool = False,
 ) -> dict[str, Any]:
     return {
@@ -154,13 +154,51 @@ def test_any_run_left_unrestored_marks_the_whole_fold() -> None:
 
 
 @pytest.mark.parametrize(
-    "other", [_block(direct=False), _block(simulated=True)], ids=["dongle", "simulator"]
+    "others",
+    [
+        [_block(direct=False)],
+        [_block(simulated=True)],
+        [_block(direct=None), _block(direct=False)],
+    ],
+    ids=["dongle", "simulator", "unknown-then-dongle"],
 )
 def test_runs_that_speak_for_different_things_are_not_folded(
-    other: dict[str, Any],
+    others: list[dict[str, Any]],
 ) -> None:
+    runs = [_run(f"t{index}", block) for index, block in enumerate(others)]
     with pytest.raises(ValueError, match="cannot be folded"):
-        ledger.fold([_run("t1", _block()), _run("t2", other)])
+        ledger.fold([_run("t", _block()), *runs])
+
+
+@pytest.mark.parametrize("kept", [True, False], ids=["cable", "dongle"])
+def test_a_run_whose_transport_is_unknown_folds_with_either(kept: bool) -> None:
+    """One lost read of 6100 must not wipe days of kept runs.
+
+    Its behavioural checks count like any run's; its readback is read as a
+    dongle's, so an old value it read back settles nothing.
+    """
+    unknown = _block(
+        direct=None,
+        readback=[_probe("battery_max_charge_power", UNCHANGED)],
+        effects=[_effect("forced charge", CONFIRMED)],
+    )
+
+    folded = ledger.fold(
+        [
+            _run("t1", _block(direct=kept)),
+            _run("t2", unknown),
+            _run("t3", _block(direct=kept)),
+        ]
+    )
+
+    assert len(folded["runs"]) == 3
+    assert folded["summary"]["forced charge"]["verdict"] == CONFIRMED
+    row = folded["summary"]["battery_max_charge_power"]
+    assert row["verdict"] == INCONCLUSIVE and not row["established"]
+    assert ledger.can_fold([(None, False, False), (kept, False, False)])
+    assert not ledger.can_fold(
+        [(True, False, False), (None, False, False), (False, False, False)]
+    )
 
 
 def test_each_run_carries_only_the_readings_that_moved() -> None:
@@ -538,9 +576,9 @@ def test_the_fold_lists_only_restores_that_did_something() -> None:
     )
 
 
-@pytest.mark.parametrize("direct", [True, False])
+@pytest.mark.parametrize("direct", [True, False, None])
 def test_a_kept_dongle_readback_of_the_old_value_settles_nothing(
-    direct: bool,
+    direct: bool | None,
 ) -> None:
     """A run kept before the probe knew better is read as the probe now records it.
 
@@ -548,6 +586,7 @@ def test_a_kept_dongle_readback_of_the_old_value_settles_nothing(
     missing, counted inconclusive rather than not supported, and auto repeat
     does not wait for it: no moment of the day makes the dongle's answer
     fresh. Over a cable the old value is the register refusing, and settles it.
+    A run that could not settle its transport is read as a dongle's.
     """
     block = _block(
         readback=[_probe("battery_max_charge_power", UNCHANGED)], direct=direct

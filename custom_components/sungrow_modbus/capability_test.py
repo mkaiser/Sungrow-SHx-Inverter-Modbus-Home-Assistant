@@ -42,7 +42,7 @@ from sungrow_modbus.capability_test import (
     Snapshot,
     document,
 )
-from sungrow_modbus.capability_test.ledger import fold_key
+from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
 from .diagnosis_settings import permissions
@@ -192,16 +192,17 @@ async def async_ledger_add(
 ) -> list[dict[str, Any]]:
     """Add a finished run and return the runs that fold with it.
 
-    A run that cannot fold with the kept ones -- another transport, or a
-    simulated run beside real ones -- starts the ledger again rather than
-    being dropped: the newest run is the one somebody just asked for. A dry
-    run is never kept; it wrote nothing.
+    A run that cannot fold with the kept ones -- a cable run beside dongle
+    runs, or a simulated run beside real ones -- starts the ledger again rather
+    than being dropped: the newest run is the one somebody just asked for. A
+    run whose transport is unknown folds with either (`can_fold`), so it never
+    wipes the ledger. A dry run is never kept; it wrote nothing.
     """
     block = run["block"]
     if (block.get("conditions") or {}).get("dry_run"):
         return [run]
     runs = await async_ledger_runs(hass, entry, firmware)
-    if runs and fold_key(runs[-1]["block"]) != fold_key(block):
+    if runs and not can_fold(fold_key(kept["block"]) for kept in [*runs, run]):
         runs = []
     runs = [*runs, run][-LEDGER_MAX_RUNS:]
     await _ledger_store(hass, entry).async_save({"firmware": firmware, "runs": runs})

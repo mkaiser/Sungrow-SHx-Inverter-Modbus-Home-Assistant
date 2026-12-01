@@ -383,8 +383,9 @@ it) and folds them (`sungrow_modbus.capability_test.ledger`):
   another found right. Read every run of it; the fold does not choose.
 
 Runs fold only when they share the transport and are all real, or all
-simulated. A run on the other path, or a new firmware, starts the collection
-again. A read-only diagnosis made while runs are kept carries them, dated.
+simulated. A run whose transport could not be settled folds with either, its
+readback read as a dongle's. A run on the other path, or a new firmware,
+starts the collection again. A read-only diagnosis made while runs are kept carries them, dated.
 
 The terminal folds the same way: `sungrow_capability_test.py --merge-into`
 adds its run to the runs the document carries, dating a schema-2 block found

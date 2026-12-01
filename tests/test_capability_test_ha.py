@@ -1512,3 +1512,39 @@ async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back
     else:
         assert leftover is not None
         assert list(leftover.values) == ["battery_max_soc"]
+
+
+async def test_a_run_whose_transport_is_unknown_never_wipes_the_ledger(
+    hass: HomeAssistant,
+) -> None:
+    """One lost read of 6100 used to be filed as a dongle's run.
+
+    On a cable house that started the ledger again and dropped up to 30 days
+    of kept cable runs. An unknown transport folds with either; only a cable
+    beside a dongle starts again.
+    """
+    from pytest_homeassistant.common import MockConfigEntry
+
+    from custom_components.sungrow_modbus import capability_test as cct
+
+    entry = MockConfigEntry(domain=DOMAIN, entry_id="ledger")
+    read_at = dt_util.utcnow().isoformat()
+
+    async def add(direct: bool | None) -> list[dict[str, Any]]:
+        block = {"conditions": {"direct_connection": direct}}
+        return await cct.async_ledger_add(
+            hass,
+            entry,  # type: ignore[arg-type]
+            "firmware",
+            {"read_at": read_at, "block": block},
+        )
+
+    assert len(await add(True)) == 1
+    assert len(await add(None)) == 2
+    assert len(await add(True)) == 3  # cable after cable and unknown keeps them
+    kept = await add(None)
+    assert len(kept) == 4
+    ledger.fold(kept)
+    assert len(await add(False)) == 1  # a dongle beside cable runs starts again
+    assert len(await add(None)) == 2
+    assert len(await add(False)) == 3

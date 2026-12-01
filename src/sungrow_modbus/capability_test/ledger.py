@@ -32,7 +32,7 @@ Nothing here talks to a device, opens a file or knows about Home Assistant.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
 from .coverage import (
@@ -190,19 +190,35 @@ def note_check(note: str) -> str | None:
     return None
 
 
-def fold_key(block: Mapping[str, Any]) -> tuple[bool, bool, bool]:
+def fold_key(block: Mapping[str, Any]) -> tuple[bool | None, bool, bool]:
     """Return what two runs must share to be folded together.
 
     The transport, because through a WiNet-S a readback is the dongle's cache
-    and not the register; and whether the run was simulated or dry, because
-    neither is evidence about a device and must not dilute a run that is.
+    and not the register: True for a cable, False for a dongle, None where the
+    run could not settle it (`can_fold` folds that with either); and whether
+    the run was simulated or dry, because neither is evidence about a device
+    and must not dilute a run that is.
     """
     conditions = block.get("conditions") or {}
+    direct = conditions.get("direct_connection")
     return (
-        bool(conditions.get("direct_connection")),
+        None if direct is None else bool(direct),
         bool(conditions.get("simulated")),
         bool(conditions.get("dry_run")),
     )
+
+
+def can_fold(keys: Iterable[tuple[bool | None, bool, bool]]) -> bool:
+    """Return whether runs with these `fold_key`s fold together.
+
+    A cable and a dongle never do. A run whose transport is unknown folds with
+    either, so one lost read of 6100 does not wipe days of kept runs: its
+    behavioural checks count, and `fold` reads its readback rows as a
+    dongle's, so nothing it read back establishes a scale.
+    """
+    keys = list(keys)
+    transports = {key[0] for key in keys} - {None}
+    return len(transports) <= 1 and len({key[1:] for key in keys}) <= 1
 
 
 def _rank(row: Mapping[str, Any]) -> int:
@@ -236,11 +252,13 @@ def _worst_code(codes: Sequence[int]) -> int:
 
 
 def _through_dongle(row: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return a readback row of a run through a WiNet-S, as far as it is evidence.
+    """Return a readback row of a run not known to be on a cable, as evidence.
 
     A dongle answers with the word it held before it forwarded a write, so
-    its "kept its old value" settles nothing. A run kept before the probe
-    recorded it so is read the way the probe now records it.
+    its "kept its old value" settles nothing, and neither does that of a run
+    that could not settle its transport, which may have been a dongle's. A
+    run kept before the probe recorded it so is read the way the probe now
+    records it.
     """
     if row.get("verdict") != UNCHANGED:
         return row
@@ -260,13 +278,12 @@ def fold(
     run then carries only the fields that differed from it, so a setting
     changed during the day shows up without every run copying ~245 fields.
 
-    Raises ValueError when the runs cannot be folded (`fold_key` differs), so
-    a caller never publishes a cable run's readback beside a dongle's.
+    Raises ValueError when the runs cannot be folded (`can_fold`), so a
+    caller never publishes a cable run's readback beside a dongle's.
     """
     if not runs:
         raise ValueError("nothing to fold")
-    keys = {fold_key(run["block"]) for run in runs}
-    if len(keys) > 1:
+    if not can_fold(fold_key(run["block"]) for run in runs):
         raise ValueError(
             "these runs cannot be folded: they differ in transport, or in "
             "whether they were simulated or dry"

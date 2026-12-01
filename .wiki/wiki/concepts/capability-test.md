@@ -209,8 +209,12 @@ counters (**Diagnosis: tests passed**, *failed*, *not supported*,
 *inconclusive*, *not run yet*, from `ledger.counts`) split the checks by
 outcome as `n/total`; **Download diagnostics** carries every run.
 
-Runs on different transports are never folded: through a
-[WiNet-S](../entities/device-winet-s.md) a readback is the dongle's cache.
+A cable's runs and a dongle's are never folded: through a
+[WiNet-S](../entities/device-winet-s.md) a readback is the dongle's cache. A run
+whose transport could not be settled (6100 neither answered nor refused) folds
+with either, so one contended read does not wipe days of kept runs: its
+behavioural checks count, and its readback rows are read as a dongle's, so
+nothing it read back establishes a scale (`ledger.can_fold`).
 
 The terminal's `--merge-into` folds a run into a document's runs the same way.
 
@@ -301,7 +305,7 @@ no longer runs, while its neighbours keep days of ratios and trails. Nothing has
 afterwards, because ordinary polling fills a dropped row again.
 
 **An update voids no kept run by itself.** The integration's ledger starts again only on a new
-firmware, another transport, a simulated run, or runs older than 30 days
+firmware, a cable run beside a dongle's or the reverse, a simulated run, or runs older than 30 days
 (`custom_components/sungrow_modbus/capability_test.py`). A fix to a behavioural check's verdict
 reaches a house only through `CHECK_REVISIONS` in `coverage.py`: a raised number makes the check's
 kept rows stop counting as established, so it is measured again once, while every row stays in
