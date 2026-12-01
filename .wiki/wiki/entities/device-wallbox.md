@@ -130,6 +130,12 @@ maximum current at input 21263 and the nominal power at 21273 follow); a disable
 status **8** ([the app's settings](../sources/gerd-wallbox-app-settings-2026-11-14-summary.md)). A disable written
 over Modbus on 2026-11-13 ended a charge that the enable written back did not resume, and offers
 of 5 A and 0 left the wallbox suspended ([the run](../sources/gerd-wallbox-capability-test-2026-11-13-summary.md)); the capability test no longer writes either.
+A car that stops during the capability test's current steps or follow is read as the setting a
+decade too low only on a run where no earlier offer was followed, and only into standby (2) or
+suspended by the charge point (4); a stop into any other status (unplugged, suspended by the
+vehicle, completed) is inconclusive. A car unplugged at 14 A had read as a decade
+([gerd, 2026-11-29](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md);
+`src/sungrow_modbus/wallbox/capability_test.py`, `tests/test_wallbox_capability_test.py`).
 
 ## Two ways in
 

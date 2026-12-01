@@ -168,6 +168,41 @@ async def test_a_car_that_stops_when_offered_6_a_is_a_decade_error_too() -> None
     assert box.holding == box.original
 
 
+async def test_a_car_that_stops_after_following_is_not_a_decade_error() -> None:
+    """6 A followed already proves 0.1 A per count; a stop at 8 A is the car's."""
+    box = FakeWallbox(car_stops_at_a=8.0, car_stop_status=6)
+    outcome, _ = await _run(box)
+
+    assert [s.verdict for s in outcome.steps] == [wct.CONFIRMED, wct.INCONCLUSIVE]
+    assert outcome.steps[1].detail == "the car stopped at 8.0 A (status completed)"
+    assert outcome.code == 3
+    assert box.holding == box.original
+
+
+async def test_a_car_that_suspends_itself_at_the_first_step_is_not_a_decade() -> None:
+    """Status 5 is the vehicle's own pause, not the pilot it was offered."""
+    box = FakeWallbox(
+        scale=0.01, setting=160, until_first_write_reads_as=0.1, stop_status=5
+    )
+    outcome, _ = await _run(box)
+
+    assert [s.verdict for s in outcome.steps] == [wct.INCONCLUSIVE]
+    assert outcome.steps[0].detail == (
+        "the car stopped at 6.0 A (status suspended by the vehicle)"
+    )
+    assert outcome.code == 3
+
+
+async def test_a_first_stop_into_standby_is_still_a_decade_error() -> None:
+    box = FakeWallbox(
+        scale=0.01, setting=160, until_first_write_reads_as=0.1, stop_status=2
+    )
+    outcome, _ = await _run(box)
+
+    assert [s.verdict for s in outcome.steps] == [wct.DECADE]
+    assert outcome.code == 4
+
+
 # -- what it declines to do -------------------------------------------------------
 
 
@@ -725,6 +760,45 @@ async def test_a_car_that_stops_following_is_the_cars_limit_not_a_failure() -> N
     assert "stopped following" in next(
         s.detail for s in outcome.steps if s.name == "current follow"
     )
+
+
+async def test_a_stop_in_the_follow_after_a_followed_step_is_inconclusive() -> None:
+    box = FakeWallbox(setting=160, car_stops_at_a=8.0, car_stop_status=6)
+    outcome, _ = await _run(
+        box, current=False, follow=True, max_amps=12.0, cap_explicit=True
+    )
+
+    step = next(s for s in outcome.steps if s.name == "current follow")
+    assert (step.verdict, step.detail) == (
+        wct.INCONCLUSIVE,
+        "the car stopped at 8.0 A (status completed)",
+    )
+    assert [r["offered_a"] for r in outcome.conditions["follow"]] == [6.0, 8.0]
+    assert outcome.code == 3
+    assert box.holding == box.original
+
+
+@pytest.mark.parametrize(
+    ("status", "verdict", "code"),
+    [
+        (2, wct.DECADE, 4),
+        (4, wct.DECADE, 4),
+        (5, wct.INCONCLUSIVE, 3),
+        (1, wct.INCONCLUSIVE, 3),
+    ],
+)
+async def test_a_first_stop_in_the_follow_is_a_decade_only_into_standby_or_suspended(
+    status: int, verdict: str, code: int
+) -> None:
+    box = FakeWallbox(
+        scale=0.01, setting=160, until_first_write_reads_as=0.1, stop_status=status
+    )
+    outcome, _ = await _run(
+        box, current=False, follow=True, max_amps=12.0, cap_explicit=True
+    )
+
+    assert _verdicts(outcome)["current follow"] == verdict
+    assert outcome.code == code
 
 
 async def test_follow_needs_a_car() -> None:

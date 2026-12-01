@@ -167,6 +167,12 @@ SILENCE_SECONDS = 75.0
 #: A stop is seen when the status is not charging and the draw is under this.
 STOPPED_DRAW_A = 1.0
 
+#: The statuses a stop must end in to read as the wallbox's decade: standby
+#: and suspended by the charge point, what a pilot under 6 A leaves. A car
+#: unplugged (1), suspending itself (5) or finished (6) ends its own session,
+#: as at gerd's on 2026-11-29, where a car unplugged at 14 A read as a decade.
+DECADE_STOP_STATUSES = (2, 4)
+
 # -- what a run can say --------------------------------------------------------
 
 MATCHED = "matched"
@@ -388,6 +394,11 @@ class WallboxCapabilityTest:
         self.written: list[tuple[int, int]] = []
         self._codes: list[int] = [0]
         self._charging_at_start = False
+        #: Whether a car has followed or confirmed an offer in this run: after
+        #: that, a stop cannot be a decade, because the scale already held.
+        self._followed = False
+        #: Whether the car stopped during the current steps.
+        self._car_stopped = False
         #: (offered A, available A, draw A) from every step that watched a car.
         self._pairs: list[tuple[float, float | None, float]] = []
 
@@ -408,6 +419,20 @@ class WallboxCapabilityTest:
     def _note(self, sentence: str) -> None:
         if sentence not in self.unestablished:
             self.unestablished.append(sentence)
+
+    def _stop_verdict(self, offered: float, status: int | None) -> tuple[str, str]:
+        """Judge a car that stopped when offered `offered` A.
+
+        A decade only on a first stop, with nothing followed before it, into a
+        status the wallbox itself chose; anything else is not evidence.
+        """
+        name = CHARGING_STATUS.get(status or 0, status)
+        if not self._followed and status in DECADE_STOP_STATUSES:
+            return DECADE, (
+                f"offered {offered:.1f} A at 0.1 A per count and the car stopped "
+                f"({name}), as if offered a tenth of that"
+            )
+        return INCONCLUSIVE, f"the car stopped at {offered:.1f} A (status {name})"
 
     async def _read_one(self, space: str, address: int) -> int:
         return (await self.port.read(space, address, 1))[0]
@@ -656,7 +681,9 @@ class WallboxCapabilityTest:
             step = await self._current_step(word)
             self.steps.append(step)
             results.append(step.verdict)
-            if step.verdict in (REFUSED, DROPPED, MISMATCH, DECADE):
+            if step.verdict in (REFUSED, DROPPED, MISMATCH, DECADE) or (
+                self._car_stopped
+            ):
                 break
         if not results:
             self._note("max_amps is below the lowest step: nothing was written")
@@ -664,7 +691,9 @@ class WallboxCapabilityTest:
             return
         if DECADE in results:
             self._worst(4)
-        elif any(v in (REFUSED, DROPPED, MISMATCH) for v in results):
+        elif self._car_stopped or any(
+            v in (REFUSED, DROPPED, MISMATCH) for v in results
+        ):
             self._worst(3)
         elif CONFIRMED in results:
             return
@@ -716,17 +745,13 @@ class WallboxCapabilityTest:
         charging = all(s.status == CHARGING for s in tail)
         self._pairs.append((offered, tail[-1].available_a, draw))
         if charging and abs(draw - offered) <= TOLERANCE_A:
+            self._followed = True
             return Step(
                 name, CONFIRMED, f"offered {offered:.1f} A, the car draws {draw:.1f} A"
             )
         if not charging and draw < MIN_CURRENT_A:
-            return Step(
-                name,
-                DECADE,
-                f"offered {offered:.1f} A at 0.1 A per count and the car stopped "
-                f"({CHARGING_STATUS.get(tail[-1].status or 0, tail[-1].status)}), "
-                "as if offered a tenth of that",
-            )
+            self._car_stopped = True
+            return Step(name, *self._stop_verdict(offered, tail[-1].status))
         return Step(
             name,
             INCONCLUSIVE,
@@ -969,19 +994,13 @@ class WallboxCapabilityTest:
             if seconds is not None or limited:
                 self._pairs.append((amps, sample.available_a, sample.draw_a))
             if stopped:
-                break
+                verdict, detail = self._stop_verdict(amps, sample.status)
+                self.steps.append(Step("current follow", verdict, detail))
+                self._worst(4 if verdict == DECADE else 3)
+                return
+            if seconds is not None:
+                self._followed = True
             previous = sample.draw_a
-        if any(row["stopped"] for row in rows):
-            self.steps.append(
-                Step(
-                    "current follow",
-                    DECADE,
-                    f"the car stopped when offered {rows[-1]['offered_a']:.1f} A at "
-                    "0.1 A per count, as if offered a tenth of that",
-                )
-            )
-            self._worst(4)
-            return
         missed = [r for r in rows if r["seconds"] is None and not r["limited"]]
         followed = [r for r in rows if r["seconds"] is not None]
         if missed or not followed:

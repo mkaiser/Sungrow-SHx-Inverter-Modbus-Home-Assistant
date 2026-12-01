@@ -49,9 +49,20 @@ class FakeWallbox:
         available_offset_a: float = 0.0,
         stays_on_after_stop: bool = False,
         driven: bool = False,
+        stop_status: int = 4,
+        car_stops_at_a: float | None = None,
+        car_stop_status: int = 6,
     ) -> None:
-        """Set the wallbox up; every argument is a way for it to be different."""
+        """Set the wallbox up; every argument is a way for it to be different.
+
+        `stop_status` is what an offer under the pilot minimum leaves the
+        wallbox in; `car_stops_at_a` is an offer, once something was written,
+        at which the car ends its own session, leaving `car_stop_status`.
+        """
         self.scale = scale
+        self.stop_status = stop_status
+        self.car_stops_at_a = car_stops_at_a
+        self.car_stop_status = car_stop_status
         self.charging = charging
         self.car_max_a = car_max_a
         self.name = name
@@ -99,7 +110,13 @@ class FakeWallbox:
             scale = self.until_first_write_reads_as
         offered = self.holding[wct.OUTPUT_CURRENT] * scale
         if offered < wct.MIN_CURRENT_A:
-            return 5, 0.0
+            return self.stop_status, 0.0
+        if (
+            self.car_stops_at_a is not None
+            and self.writes
+            and offered >= self.car_stops_at_a
+        ):
+            return self.car_stop_status, 0.0
         return 3, min(offered, self.car_max_a)
 
     # -- the port ----------------------------------------------------------
