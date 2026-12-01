@@ -44,6 +44,7 @@ from modbus_connection import (
     ModbusExceptionError,
     ModbusProtocolError,
     ModbusTimeoutError,
+    ServerDeviceBusyError,
 )
 
 from . import raw_client
@@ -53,7 +54,7 @@ from .identity import InverterIdentity
 if TYPE_CHECKING:
     from modbus_connection.model import Component
 
-#: How a block read came back. The same words as `blocks.py`.
+#: How a block read came back; `blocks.py` and the diagnosis import these.
 OK = "ok"
 DROPPED = "dropped the connection"
 REFUSED = "refused with an exception"
@@ -69,6 +70,11 @@ PADDED = "padded the frame"
 #: No answer within the timeout -- the link, not the device. Its own word so
 #: that neither "refused" nor "dropped the connection" is claimed for it.
 TIMED_OUT = "timed out"
+
+#: Exception 0x06, ask me later: an exception response that says nothing
+#: about the register, so never evidence for `layout.py` (`EVIDENCE`).
+BUSY = "answered busy"
+BUSY_CODE = 0x06
 
 #: Answered some attempts and not others: contention, not a fault. A block
 #: that answers *any* attempt is never narrowed and never offered to
@@ -230,6 +236,8 @@ def _describe(err: ModbusError) -> tuple[str, str]:
     `.wiki/wiki/concepts/failed-read-is-not-refusal.md` says what
     confusing the two costs.
     """
+    if isinstance(err, ServerDeviceBusyError):
+        return BUSY, "exception 0x06"
     if isinstance(err, ModbusExceptionError):
         code = err.exception_code
         return REFUSED, f"exception 0x{code:02X}" if code is not None else str(err)
@@ -275,7 +283,8 @@ async def attempt(
         except raw_client.WrongLength as err:
             outcomes.append((WRONG_LENGTH, f"got {err.got} registers"))
         except raw_client.Refused as err:
-            outcomes.append((REFUSED, str(err)))
+            busy = err.exception_code == BUSY_CODE
+            outcomes.append((BUSY if busy else REFUSED, str(err)))
         except ModbusError as err:
             outcomes.append(_describe(err))
         except TimeoutError as err:
@@ -406,7 +415,7 @@ class Advice(StrEnum):
     NOT_NARROWED = "not narrowed"
     """The budget stopped first, so the range names no single register."""
     NOT_EVIDENCE = "not evidence"
-    """It timed out rather than refusing, which says nothing about it."""
+    """It timed out or answered busy rather than refusing: nothing about it."""
     ALREADY_ISOLATED = "already isolated"
     """The device refuses it, and `layout.ISOLATE` already holds it."""
     ISOLATE = "isolate"

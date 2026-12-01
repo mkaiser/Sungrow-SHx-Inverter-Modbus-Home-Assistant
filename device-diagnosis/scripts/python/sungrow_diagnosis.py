@@ -459,7 +459,8 @@ async def _find(args, echo) -> list[Found]:
         for host in args.host:
             # A wallbox at its own address has no 502, so asking it as an
             # inverter would only produce a document of nothing.
-            if found_wallbox := await wallbox_direct.async_identify(host):
+            found_wallbox = await wallbox_direct.async_identify(host)
+            if isinstance(found_wallbox, wallbox_direct.Found):
                 wallboxes.append(found_wallbox)
                 echo(f"  {host}:{wallbox_direct.PORT}  a {found_wallbox.model} wallbox")
                 if not await probe._tcp_open(host, args.port, 2.0):
@@ -497,7 +498,8 @@ async def _find(args, echo) -> list[Found]:
             # dongle answers here would otherwise conclude it has no Modbus
             # at all, when it has Modbus this tool does not read.
             for host in hosts:
-                if found_wallbox := await wallbox_direct.async_identify(host):
+                found_wallbox = await wallbox_direct.async_identify(host)
+                if isinstance(found_wallbox, wallbox_direct.Found):
                     wallboxes.append(found_wallbox)
                     echo(f"    {host}:{port} a {found_wallbox.model} wallbox")
                     continue
@@ -505,6 +507,13 @@ async def _find(args, echo) -> list[Found]:
                     if not any(manager.host == host for manager in managers):
                         managers.append(found_tls)
                     echo(f"    {host}:{port} {found_tls.model}, over TLS")
+                    continue
+                if isinstance(found_wallbox, wallbox_direct.NoAnswer):
+                    # Lost on the link, not refused: no claim about the port.
+                    echo(
+                        f"    {host}:{port} answered the sweep, then the link lost "
+                        f"the question ({found_wallbox.error}); run again to know"
+                    )
                     continue
                 unreadable.append((host, port))
                 echo(f"    {host}:{port} answered, and cannot be read -- see below")
@@ -1003,7 +1012,8 @@ async def _block_test(
         return None
     finally:
         await client.close()
-    blocks.report(outcome, echo=echo)
+    # Its own advice follows (`_advice`), worded for the transport it measured.
+    blocks.report(outcome, echo=echo, advise=False)
     echo("")
     return outcome, client.label
 
@@ -1400,8 +1410,9 @@ def _advice(finding: block_test.Finding) -> str:
         )
     if finding.advice is Advice.NOT_EVIDENCE:
         return (
-            "This failed by timing out rather than by refusing. A timeout cannot "
-            "tell a silent inverter from an answer lost on the way, so it is not "
+            "This failed by timing out or by a busy answer rather than by "
+            "refusing. Neither tells a silent inverter from an answer lost or "
+            "deferred on the way, so it is not "
             "evidence about the register -- do not add it to "
             "src/sungrow_modbus/hybrid_inverter/layout.py. Re-read these "
             "registers from a link that fails fast."

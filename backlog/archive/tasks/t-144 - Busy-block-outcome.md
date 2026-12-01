@@ -1,9 +1,11 @@
 ---
 id: T-144
 title: Busy block outcome
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-01T07:00:00Z'
+updated_date: '2026-12-01T07:43:00Z'
 labels:
   - diagnosis
   - agent
@@ -21,3 +23,9 @@ Found by T-127 (Code review round), units Library core and Diagnosis scripts. sr
 
 Plan: BUSY = 'busy -- settles nothing' in block_test, for SETTLES_NOTHING in _describe and for Refused with code 0x06 (and 0x04 only through a module, where a busy WiNet-S answers it; on a cable 0x04 can be a real refusal the layout relies on), kept out of EVIDENCE; _advice's NOT_EVIDENCE wording covers busy; blocks.report builds its advice from findings(outcome, through_module=...) with a --through-module flag and prints the layout.py line only for Advice.ISOLATE; tests with the real exception types in tests/test_block_read_test.py and tests/test_block_test.py. The scripts see the library change only after a release and pin bump.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01 08:43 CET: done. block_test.BUSY for ServerDeviceBusyError and the raw client's 0x06, kept out of EVIDENCE (findings: NOT_EVIDENCE); 0x04 stays REFUSED (on a cable it can be a real refusal; through a module findings already says FORWARDING_LIMIT). blocks.report advises layout.py only for Advice.ISOLATE, with --through-module; the diagnosis passes advise=False and words it in _advice, whose NOT_EVIDENCE text names busy. Tests in test_block_test.py and test_block_read_test.py. The scripts see BUSY after the next release and pin bump.
+<!-- SECTION:NOTES:END -->

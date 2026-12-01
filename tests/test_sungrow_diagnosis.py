@@ -450,7 +450,7 @@ def test_a_timeout_only_failure_is_not_evidence_about_the_register() -> None:
             )
         )
     )
-    assert "timing out rather than by refusing" in text
+    assert "timing out or by a busy answer rather than by refusing" in text
     assert "do not add it to src/sungrow_modbus/hybrid_inverter/layout.py" in text
     assert "fails fast" in text
     assert "this is the device refusing" not in text

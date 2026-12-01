@@ -554,6 +554,36 @@ def test_a_deterministic_hangup_is_evidence_and_a_timeout_is_not() -> None:
     )
 
 
+def test_a_busy_answer_is_not_evidence() -> None:
+    """0x06 every round, on a cable: busy, not a register to isolate."""
+    assert _finding(block_test.BUSY, "3/3, exception 0x06").advice is (
+        block_test.Advice.NOT_EVIDENCE
+    )
+
+
+def test_the_terminal_tool_advises_layout_py_only_for_what_findings_isolates() -> None:
+    """A timeout culprit used to get "put the fields in layout.py" too."""
+    lines: list[str] = []
+    timed_out = Outcome(
+        failing=[Block("meter", "input", 13199, 1)],
+        culprits=[(Block("meter", "input", 13199, 1), TIMED_OUT, "3/3, timed out")],
+    )
+    blocks.report(timed_out, echo=lines.append)
+    assert not any("Put the fields" in line for line in lines)
+    assert any("None of these is evidence" in line for line in lines)
+
+    lines.clear()
+    refused = Outcome(
+        failing=[Block("meter", "input", 13199, 1)],
+        culprits=[(Block("meter", "input", 13199, 1), REFUSED, "3/3, exception 0x02")],
+    )
+    blocks.report(refused, echo=lines.append)
+    assert any("Put the fields" in line for line in lines)
+    lines.clear()
+    blocks.report(refused, echo=lines.append, through_module=True)
+    assert not any("Put the fields" in line for line in lines)
+
+
 def test_a_refusal_through_a_dongle_may_be_a_forwarding_limit() -> None:
     assert _finding(REFUSED, "3/3, exception 0x02", through=True).advice is (
         block_test.Advice.FORWARDING_LIMIT

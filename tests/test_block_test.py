@@ -27,6 +27,7 @@ from modbus_connection import (
     ModbusConnectionError,
     ModbusDesyncError,
     ModbusTimeoutError,
+    ServerDeviceBusyError,
 )
 import pytest
 
@@ -162,6 +163,8 @@ async def test_the_terminal_tool_measures_through_the_library() -> None:
     ("error", "expected"),
     [
         (IllegalDataAddressError(2), REFUSED),
+        # 0x06, ask me later: an exception response, and no refusal.
+        (ServerDeviceBusyError(6), block_test.BUSY),
         (ModbusTimeoutError("Response timeout after 10.0 seconds"), TIMED_OUT),
         (ModbusConnectionError("Connection lost"), DROPPED),
         (ModbusDesyncError("PDU length mismatch"), REJECTED),

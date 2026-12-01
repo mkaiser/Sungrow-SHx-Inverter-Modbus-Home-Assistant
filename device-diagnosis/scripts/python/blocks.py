@@ -211,8 +211,20 @@ async def measure(
     return outcome
 
 
-def report(outcome: Outcome, echo: Callable[[str], None] = print) -> None:
-    """Say what the measurement means, and what to do about it."""
+def report(
+    outcome: Outcome,
+    echo: Callable[[str], None] = print,
+    *,
+    through_module: bool = False,
+    advise: bool = True,
+) -> None:
+    """Say what the measurement means, and what to do about it.
+
+    The `layout.py` line comes from `block_test.findings`, and only for what
+    it calls `ISOLATE`: a timeout, a busy answer, a refusal through a module
+    or an un-narrowed range is no evidence for it. `advise=False` leaves the
+    advice to a caller that words it itself (the diagnosis's `_advice`).
+    """
     if outcome.intermittent:
         echo("\nIntermittent, so contention rather than a fault:")
         for block in outcome.intermittent:
@@ -282,13 +294,26 @@ def report(outcome: Outcome, echo: Callable[[str], None] = print) -> None:
         echo("\nA lower --timeout, or --attempts 1, buys depth on a link like this.")
         echo("")
 
-    if len(stopped) < len(outcome.culprits):
+    if not advise:
+        return
+    found = block_test.findings(outcome, through_module=through_module)
+    isolate = [f for f in found if f.advice is block_test.Advice.ISOLATE]
+    if isolate:
         echo(
             "Put the fields these belong to in "
             "src/sungrow_modbus/hybrid_inverter/layout.py, and quote this"
         )
         echo("output in the comment: that module is only ever added to from a")
-        echo("measurement, and this is the measurement.")
+        echo("measurement, and this is the measurement:")
+        for finding in isolate:
+            echo(f"  {finding.component}: registers {finding.registers}")
+    elif any(f.advice is not block_test.Advice.NOT_NARROWED for f in found):
+        echo(
+            "None of these is evidence for "
+            "src/sungrow_modbus/hybrid_inverter/layout.py: a timeout, a busy"
+        )
+        echo("answer or a refusal through a communication module says nothing")
+        echo("about the register. Re-run over the inverter's own port.")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -342,6 +367,12 @@ def _parser() -> argparse.ArgumentParser:
         "what the integration uses, so whatever it cannot read the integration "
         "cannot either; `raw` is a strict socket that additionally reports the "
         "count which reconciles a padded frame",
+    )
+    parser.add_argument(
+        "--through-module",
+        action="store_true",
+        help="the host is a communication module (WiNet-S, Logger), where a "
+        "refusal may be the module's and is no evidence for layout.py",
     )
     parser.add_argument("-c", "--component", help="test only this component")
     parser.add_argument(
@@ -399,7 +430,7 @@ def main() -> int:
     # client makes them. A clean result from a client that reconnects and
     # retries mid-block is worth less: the integration cannot do either.
     print("  plan   the library's own block reads, recorded from the poll")
-    report(probe.run(_run(args, blocks)))
+    report(probe.run(_run(args, blocks)), through_module=args.through_module)
     return 0
 
 
