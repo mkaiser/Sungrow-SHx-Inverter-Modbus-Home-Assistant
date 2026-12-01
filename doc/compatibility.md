@@ -38,7 +38,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-meter-direct-lan` | sisu70 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-lan` | sisu70 | SH10RT-20 (`0x0E13`) | WiNet-S, wired (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-wlan` | sisu70 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | Sungrow SBR128 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
-| `sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter` | anonymous | SH10RT (`0x0E03`) | not determined: register 6100 got no answer, so the route could not be told | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
+| `sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter` | anonymous | SH10RT (`0x0E03`) | not determined | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-2` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported) | Pylontech Force H1, 14.4kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported) | Pylontech Force H1 14.4kwh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported) | Pylontech Force H1 14,4 kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
@@ -175,8 +175,10 @@ every model on one firmware to ask whether they agree.
 ### SH10RS, winet_lan
 
 Same model, same transport, different firmware — so a difference
-here is the firmware's. What a house has fitted (battery, meter,
-wallbox) is left out.
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
 same way on B000.V002.P059 and B000.V002.P065 and B000.V002.P067, which is a result worth having: it says this firmware
@@ -185,8 +187,10 @@ change moved nothing this project reads.
 ### SH10RT-20, winet_lan
 
 Same model, same transport, different firmware — so a difference
-here is the firmware's. What a house has fitted (battery, meter,
-wallbox) is left out.
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
 same way on B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
@@ -195,8 +199,10 @@ change moved nothing this project reads.
 ### SH10RT-20, winet_wlan
 
 Same model, same transport, different firmware — so a difference
-here is the firmware's. What a house has fitted (battery, meter,
-wallbox) is left out.
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
 same way on B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
@@ -205,8 +211,10 @@ change moved nothing this project reads.
 ### SH10RT-V112, direct_lan
 
 Same model, same transport, different firmware — so a difference
-here is the firmware's. What a house has fitted (battery, meter,
-wallbox) is left out.
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
 same way on B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
@@ -215,8 +223,10 @@ change moved nothing this project reads.
 ### SH8.0RT-V112, direct_lan
 
 Same model, same transport, different firmware — so a difference
-here is the firmware's. What a house has fitted (battery, meter,
-wallbox) is left out.
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
 
 **No capability differs.** Every curated probe answered the
 same way on B001.V000.P022 and B001.V000.P023, which is a result worth having: it says this firmware
@@ -242,11 +252,11 @@ that has only one would make the next pair.
 | SH10RT-20 | winet_lan | B001.V000.P023 (1 reading) |
 | SH10RT-20 | winet_wlan | B001.V000.P020 (1 reading) |
 | SH10RT-20 | winet_wlan | B001.V000.P023 (3 readings) |
+| SH10RT-V112 | direct (measured) | B001.V000.P023 (1 reading) |
 | SH10RT-V112 | direct_lan | B001.V000.P020 (2 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P023 (27 readings) |
 | SH10RT-V112 | direct_lan | unknown (2 readings) |
-| SH10RT-V112 | unstated | B001.V000.P023 (1 reading) |
-| SH10RT-V112 | unsure | B001.V000.P023 (1 reading) |
+| SH10RT-V112 | module (measured) | B001.V000.P023 (1 reading) |
 | SH10RT-V112 | winet | B001.V000.P023 (2 readings) |
 | SH10RT-V112 | winet | unknown (2 readings) |
 | SH10T | direct_lan | B001.V001.P041 (1 reading) |
@@ -257,18 +267,18 @@ that has only one would make the next pair.
 | SH25T | logger | B000.V000.P067 (1 reading) |
 | SH5.0RT-V112 | direct_lan | B001.V000.P023 (1 reading) |
 | SH5.0RT-V112 | winet_wlan | B001.V000.P023 (1 reading) |
+| SH6.0RS | direct (measured) | B000.V001.P066 (1 reading) |
 | SH6.0RS | direct_lan | B000.V001.P066 (1 reading) |
-| SH6.0RS | unstated | B000.V001.P066 (1 reading) |
 | SH6.0RS | winet | B000.V001.P068 (1 reading) |
 | SH6.0RS | winet_lan | B000.V001.P066 (1 reading) |
+| SH6.0RT-20 | direct (measured) | B001.V000.P022 (1 reading) |
 | SH6.0RT-20 | direct_lan | B001.V000.P023 (2 readings) |
-| SH6.0RT-20 | unstated | B001.V000.P022 (1 reading) |
 | SH6.0RT-V112 | direct_lan | B001.V000.P023 (3 readings) |
 | SH6.0RT-V112 | winet_lan | B001.V000.P023 (1 reading) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P022 (4 readings) |
 | SH8.0RT-V112 | direct_lan | B001.V000.P023 (1 reading) |
 | SH8.0RT-V112 | winet_wlan | B001.V000.P022 (3 readings) |
-| unknown | unsure | unknown (1 reading) |
+| unknown | direct (measured) | unknown (1 reading) |
 
 ## Models this library knows, and whether anybody has tested one
 

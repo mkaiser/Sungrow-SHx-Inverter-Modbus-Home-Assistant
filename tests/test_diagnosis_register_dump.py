@@ -132,8 +132,9 @@ async def test_an_asked_for_dump_covers_every_band(
     document = await async_build(hass, entry, allow_dump=True)
 
     dump = document["register_dump"]
-    assert set(dump) == {"input", "holding"}
-    assert sum(len(values) for values in dump.values()) == sum(
+    # `no_answer` (schema 31): the None addresses that were not refused.
+    assert set(dump) == {"input", "holding", "no_answer"}
+    assert sum(len(dump[space]) for space in ("input", "holding")) == sum(
         count for _space, _start, count, _why in DUMP_BANDS
     )
     for space, start, count, _why in DUMP_BANDS:

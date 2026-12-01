@@ -49,6 +49,12 @@ Consequences:
   Before 30 every failure there was `no answer`, and silence read as no Sungrow
   pack: [peter-sm](../entities/installation-peter-sm.md)'s SBR160 was named
   third-party from a document whose pack units were never asked.
+- **A dump keeps its lost reads apart.** From schema 31 `register_dump.no_answer`
+  lists the addresses that got no answer (`dump.no_answer_addresses`); every
+  other `null` was refused. `doc/firmware_support.md` marks a lost read `?`, and a
+  ✗ from a document before 31 never counts as a firmware difference.
+  `doc/compatibility.md` merges every reading of a firmware and compares a probe
+  only where both firmwares answered it.
 
 Related: [contention](contention.md), which looks like refusal and is not.
 

@@ -36,7 +36,7 @@ from generate_firmware_support import NotRead, _decode  # noqa: E402
 
 from sungrow_modbus import DEVICE_TYPES, family_for  # noqa: E402
 from sungrow_modbus.battery.power import MODELS as BATTERY_MODELS  # noqa: E402
-from sungrow_modbus.diagnosis_document import OUTPUT_TYPES, _battery_word  # noqa: E402
+from sungrow_modbus.diagnosis_document import OUTPUT_TYPES, _battery_word, claim_of  # noqa: E402
 from sungrow_modbus.hybrid_inverter.capabilities import Family  # noqa: E402
 from sungrow_modbus.string_inverter import MODELS as SG_MODELS  # noqa: E402
 
@@ -62,12 +62,8 @@ REPORTED_ROUTES = {
     "logger": "Logger",
 }
 
-#: What a measured verdict that starts so is called in the transport row.
-VERDICT_ROUTES = (
-    ("direct", "direct LAN"),
-    ("through a WiNet-S", "WiNet-S"),
-    ("through a communication module", "WiNet-S or Logger"),
-)
+#: What a measured verdict claims (`claim_of`), as the transport row names it.
+VERDICT_ROUTES = {"direct": "direct LAN", "module": "WiNet-S or Logger"}
 
 
 @dataclass
@@ -98,10 +94,7 @@ def _route(document: dict[str, Any]) -> str:
     if said in REPORTED_ROUTES:
         return REPORTED_ROUTES[said]
     verdict = str((document.get("connection") or {}).get("verdict") or "")
-    for start, name in VERDICT_ROUTES:
-        if verdict.startswith(start):
-            return name
-    return ""
+    return VERDICT_ROUTES.get(claim_of(verdict) or "", "")
 
 
 def _code(device: dict[str, Any]) -> int | None:

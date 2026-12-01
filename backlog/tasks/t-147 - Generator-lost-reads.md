@@ -1,10 +1,10 @@
 ---
 id: T-147
 title: Generator lost reads
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-01T07:00:00Z'
-updated_date: '2026-12-01T09:46:00Z'
+updated_date: '2026-12-01T11:04:00Z'
 labels:
   - diagnosis
   - agent
@@ -29,4 +29,6 @@ Found by T-127 (Code review round), unit Generators and helpers.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: both. The register dump records timed-out addresses separately from refused ones (a schema bump in the diagnosis document, generators show 'no answer' as its own mark); for documents already committed, a ✗ never counts as evidence of a firmware difference (_firmware_differences, _capability_answer, _sg_mark). Parts 1-3 go in too: merge every reading of a firmware and compare only probes answered on both sides; no pooling of direct and dongle readings (claim_of fallback); one verdict parser (claim_of) for the three generators.
+
+2026-12-01 CET: done as decided. dump.async_dump records register_dump.no_answer (timed-out, lost-link and settles-nothing addresses, as runs) apart from refused ones; dump.no_answer_addresses reads it, None before. Schema 31. generate_firmware_support: ? for a recorded no answer (drops out beside any answer), a pre-31 failed read is UNSETTLED, shown as before as ✗ and never counted by _firmware_differences or _capability_answer. generate_compatibility: _attribution merges every reading of a firmware and compares only probes answered on both sides; _comparable falls back to claim_of(verdict) ('direct (measured)' / 'module (measured)'); _sg_mark says no only for a recorded refusal. One verdict parser: _connection_cell, _dongle and devices-wanted's VERDICT_ROUTES go through claim_of. Generated: firmware_support SAPPHIRE-H direct differences 6 -> 4 (01011.95.03's firmware and battery firmware version rested on unread words); compatibility's 'not determined' cell shortened and the unstated/unsure transport rows now name the measured claim.
 <!-- SECTION:NOTES:END -->

@@ -21,7 +21,7 @@ import sys
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts" / "generate"))
 
-from generate_compatibility import _attribution, _capability_marks, _comparable
+from generate_compatibility import _answered_states, _attribution, _comparable
 
 from .corpus import INVERTER_DOCUMENTS
 
@@ -181,8 +181,61 @@ def test_the_committed_documents_are_analysed_without_error() -> None:
         assert transport in text, transport
     # And the marks helper reads real documents.
     for _label, document in reports:
-        marks = _capability_marks(document)
+        marks = _answered_states([document])
         assert marks, "a committed diagnosis carries curated probes"
+
+
+def test_every_reading_of_a_firmware_is_merged_and_a_lost_read_is_no_answer() -> None:
+    """A probe one reading lost is not a firmware difference.
+
+    The 27 direct readings of one SH10RT-V112 firmware disagree among
+    themselves on MPPT2 voltage, 5001 and 6100 by lost reads, so whichever
+    sorted first published "present | no answer" as a difference.
+    """
+    lost = {"MPPT3 voltage": {"state": "no answer"}}
+    reports = [
+        ("a-old", _document(capability_probes=lost)),
+        ("b-old", _document()),
+        (
+            "c-new",
+            _document(
+                firmware={"inverter": "SAPPHIRE-H_B001.V000.P022"},
+                capability_probes=lost,
+            ),
+        ),
+    ]
+    text = "\n".join(_attribution(reports))
+    assert "MPPT3 voltage" not in text
+    assert "No capability differs" in text
+
+    # Answered on both sides and differently: that one is a difference.
+    reports.append(
+        (
+            "d-new",
+            _document(
+                firmware={"inverter": "SAPPHIRE-H_B001.V000.P022"},
+                capability_probes={"MPPT3 voltage": {"state": "present"}},
+            ),
+        )
+    )
+    text = "\n".join(_attribution(reports))
+    assert "| MPPT3 voltage | unavailable | present |" in text
+
+
+def test_an_unstated_transport_falls_back_to_the_measured_claim() -> None:
+    """A cable and a dongle reading are never pooled as one transport."""
+    cable = {"verdict": "direct to the inverter's LAN port"}
+    dongle = {"verdict": "through a communication module (WiNet-S, WiNet-S2 or Logger)"}
+    unsure = {"transport": "unsure"}
+    unstated = {"transport": ""}
+
+    assert _comparable(_document(user_inputs=unstated, connection=cable))[1] == (
+        "direct (measured)"
+    )
+    assert _comparable(_document(user_inputs=unsure, connection=dongle))[1] == (
+        "module (measured)"
+    )
+    assert _comparable(_document(user_inputs=unstated))[1] == "unstated"
 
 
 def test_what_a_house_has_fitted_is_not_the_firmware() -> None:

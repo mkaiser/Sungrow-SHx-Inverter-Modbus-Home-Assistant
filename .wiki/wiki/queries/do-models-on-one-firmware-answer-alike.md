@@ -28,10 +28,13 @@ Five columns pool more than one model, and only these test the question:
 
 What does move is the firmware, within one platform and one link: the PV cut
 at [register 31211](../entities/register-31211.md) is absent on P020 and
-present from P022, and
+present from P022. That
 [01011.95.03](../entities/firmware-sapphire-h-01011-95-03.md) lacks the
-firmware block, as `ABSENT_ON_FIRMWARE` in
-`src/sungrow_modbus/hybrid_inverter/capabilities.py` already records.
+firmware block is recorded in `ABSENT_ON_FIRMWARE`
+(`src/sungrow_modbus/hybrid_inverter/capabilities.py`), but the page no longer
+lists it as a difference: its dumps hold the block as words that did not read,
+and a document before schema 31 cannot tell a refusal from a lost read, so
+such a ✗ never counts ([a failed read is not a refusal](../concepts/failed-read-is-not-refusal.md)).
 
 **Battery packs: yes, too.** The pack table columns by BCU firmware, the
 string the inverter reports at 13280, with the model the capacity register

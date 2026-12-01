@@ -290,6 +290,7 @@ async def _async_narrow(
     address: int,
     size: int,
     into: dict[str, int | None],
+    lost: set[int],
     on_narrow: Narrowing | None = None,
     silent: Silent | None = None,
 ) -> None:
@@ -305,23 +306,29 @@ async def _async_narrow(
     does not have a register says so in milliseconds -- and retrying 32 of them
     on a slow link costs minutes to learn nothing. An address that fails is
     recorded as `None`, which is a reading of "asked, and it would not say",
-    not a gap. An address `silent` already knows timed out is recorded so
-    without asking again.
+    not a gap; one that got no answer at all (a timeout, a lost link, an
+    exception that settles nothing) is added to `lost` too, because that says
+    nothing about the register. An address `silent` already knows timed out is
+    recorded so without asking again.
     """
     for number, single in enumerate(range(address, address + size), 1):
+        into[str(single)] = None
         if silent is not None and silent.covers(space, single, 1):
-            into[str(single)] = None
+            lost.add(single)
             continue
         if on_narrow is not None:
             on_narrow(single, number, size)
         try:
             value = await read(space, single, 1)
         except TimeoutError:
-            into[str(single)] = None
+            lost.add(single)
             if silent is not None:
                 silent.note(space, single, 1)
+        except ModbusExceptionError as err:
+            if isinstance(err, SETTLES_NOTHING):
+                lost.add(single)
         except (ModbusError, OSError):
-            into[str(single)] = None
+            lost.add(single)
         else:
             into[str(single)] = value[0]
 
@@ -340,7 +347,9 @@ async def async_dump(
 
     Returns `{"input": {address: word or None}, "holding": {...}}` keyed by
     address as a string, which is the shape every published document already
-    uses, plus `bands_not_reached` when the budget ran out.
+    uses, plus `bands_not_reached` when the budget ran out, and always
+    `no_answer` (`NO_ANSWER`): the None addresses that got no answer at all,
+    as against the ones the device refused (`no_answer_addresses` reads it).
 
     **A refused address is not retried.** Refusal is the expected answer over
     most of these bands, and retrying each one with a pause between attempts
@@ -353,6 +362,7 @@ async def async_dump(
     """
     dump: dict[str, dict[str, int | None] | list[str]] = {}
     skipped: list[str] = []
+    lost: dict[str, set[int]] = {}
     started = time.perf_counter()
     total = block_count(bands, block)
     done = 0
@@ -383,13 +393,69 @@ async def async_dump(
             try:
                 words = await _async_read_retrying(read, space, address, size)
             except (ModbusError, TimeoutError, OSError):
-                await _async_narrow(read, space, address, size, into, on_narrow, silent)
+                await _async_narrow(
+                    read,
+                    space,
+                    address,
+                    size,
+                    into,
+                    lost.setdefault(space, set()),
+                    on_narrow,
+                    silent,
+                )
                 continue
             for index, word in enumerate(words):
                 into[str(address + index)] = word
+                lost.get(space, set()).discard(address + index)
     if skipped:
         dump["bands_not_reached"] = skipped
+    dump[NO_ANSWER] = [
+        span
+        for space, addresses in sorted(lost.items())
+        for span in _spans(space, addresses)
+    ]
     return dump
+
+
+#: The key under which `async_dump` lists the addresses that got no answer at
+#: all -- a timeout, a lost link, an exception that settles nothing -- as
+#: `"<space> <first>-<last>"` runs, or `"<space> <address>"`. Every other None
+#: in a band was refused. Written from schema 31, always, so its absence says
+#: the dump could not tell the two apart.
+NO_ANSWER = "no_answer"
+
+
+def _spans(space: str, addresses: set[int]) -> list[str]:
+    """Return sorted addresses as `NO_ANSWER` runs."""
+    runs: list[list[int]] = []
+    for address in sorted(addresses):
+        if runs and address == runs[-1][1] + 1:
+            runs[-1][1] = address
+        else:
+            runs.append([address, address])
+    return [
+        f"{space} {first}" if first == last else f"{space} {first}-{last}"
+        for first, last in runs
+    ]
+
+
+def no_answer_addresses(
+    dump: Mapping[str, object],
+) -> frozenset[tuple[str, int]] | None:
+    """Return the (space, address) pairs a dump got no answer from.
+
+    None for a dump that did not record them (before schema 31), where a
+    None word is a refusal or a lost read and nobody can say which.
+    """
+    spans = dump.get(NO_ANSWER)
+    if not isinstance(spans, list):
+        return None
+    found: set[tuple[str, int]] = set()
+    for span in spans:
+        space, _, run = str(span).partition(" ")
+        first, _, last = run.partition("-")
+        found.update((space, a) for a in range(int(first), int(last or first) + 1))
+    return frozenset(found)
 
 
 def masked(

@@ -55,8 +55,13 @@ from sungrow_modbus import Capability  # noqa: E402
 from sungrow_modbus.battery.device import PUBLISHED_NAMES  # noqa: E402
 from sungrow_modbus.battery.power import model_for_capacity  # noqa: E402
 from sungrow_modbus.capability_test import coverage, procedure  # noqa: E402
-from sungrow_modbus.diagnosis_document import OUTPUT_TYPES, capability_test_block  # noqa: E402
-from sungrow_modbus.dump import DUMP_BANDS, DUMP_MASKED  # noqa: E402
+from sungrow_modbus.diagnosis_document import (  # noqa: E402
+    OUTPUT_TYPES,
+    REPORTED_TRANSPORTS,
+    capability_test_block,
+    claim_of,
+)
+from sungrow_modbus.dump import DUMP_BANDS, DUMP_MASKED, no_answer_addresses  # noqa: E402
 from sungrow_modbus.hybrid_inverter import capabilities, components, layout, registers  # noqa: E402
 from sungrow_modbus.model import SETTLES_NOTHING, present  # noqa: E402
 
@@ -102,13 +107,38 @@ WRITABLE = frozenset({"number", "switch", "select", "time"})
 #: combine is decided by `_cell`.
 YES, ZERO, NO, NOT_FITTED, UNTESTED = "yes", "zero", "no", "not fitted", "untested"
 
+#: A read that got no answer (`register_dump.no_answer`, from schema 31): no
+#: evidence about the register. And a failed read in a document before 31,
+#: which cannot tell a refusal from no answer: shown as a ✗, never counted as
+#: a firmware difference (`Mark.settled`).
+LOST, UNSETTLED = "no answer", "refused or no answer"
+
 MARKS = {
     YES: "✓",
     ZERO: "0?",
     NO: "✗",
+    UNSETTLED: "✗",
+    LOST: "?",
     NOT_FITTED: "\u2013",
     UNTESTED: "",
 }
+
+
+class Mark(str):
+    """A cell's text, and whether a ✗ in it rests on an answer.
+
+    False where every ✗ behind it is `UNSETTLED`: the cell reads as it always
+    did, and `_firmware_differences` leaves it out.
+    """
+
+    settled = True
+
+
+def _mark(text: str, *, settled: bool = True) -> Mark:
+    """Return a cell's text as a `Mark`."""
+    mark = Mark(text)
+    mark.settled = settled
+    return mark
 
 
 @dataclass(frozen=True)
@@ -130,6 +160,9 @@ class Reading:
     capability_test: dict[str, Any] = dataclass_field(default_factory=dict)
     #: The document's `export_scale` block, empty where it was not asked.
     export_scale: dict[str, Any] = dataclass_field(default_factory=dict)
+    #: The dump's addresses that got no answer (`dump.no_answer_addresses`),
+    #: None before schema 31, where a None word cannot say which it was.
+    lost: frozenset[tuple[str, int]] | None = None
 
 
 @dataclass(frozen=True)
@@ -262,18 +295,17 @@ def _capabilities(
 
 
 def _dongle(document: dict) -> bool | None:
-    """Return whether a communication module was in the path, None if unknown."""
+    """Return whether a communication module was in the path, None if unknown.
+
+    The measured verdict first, then the owner's answer, both read by
+    `claim_of`: a Logger is a module as a WiNet-S is.
+    """
     verdict = str((document.get("connection") or {}).get("verdict") or "")
-    if verdict.startswith("direct"):
-        return False
-    if verdict.startswith("through"):
-        return True
-    reported = str((document.get("user_inputs") or {}).get("transport") or "")
-    if reported.startswith("direct"):
-        return False
-    if reported.startswith("winet"):
-        return True
-    return None
+    reported = REPORTED_TRANSPORTS.get(
+        str((document.get("user_inputs") or {}).get("transport") or "")
+    )
+    claim = claim_of(verdict) or (claim_of(reported.verdict) if reported else None)
+    return None if claim is None else claim == "module"
 
 
 def _parts(
@@ -361,6 +393,7 @@ def _readings() -> tuple[list[Reading], list[str]]:
                 written=_written(document, dongle),
                 capability_test=dict(capability_test_block(document) or {}),
                 export_scale=document.get("export_scale") or {},
+                lost=no_answer_addresses(dump),
             )
         )
     return readings, skipped
@@ -398,6 +431,41 @@ def _capability_answer(reading: Reading, capability: Capability) -> str:
     )
     if values and zero_absent and all(value == 0 for value in values):
         return ZERO
+    unread = zip(probe_fields, values, strict=True)
+    return _failure(reading, [name for name, value in unread if value is None])
+
+
+def _failure(reading: Reading, names: list[str]) -> str:
+    """Return what the fields that read as None say: refused, or not at all.
+
+    `NO` where one answered with its "unavailable" value or was refused. A
+    word that failed to read is `LOST` where the dump recorded no answer for
+    it, and `UNSETTLED` in a dump from before it could
+    (`.wiki/wiki/concepts/failed-read-is-not-refusal.md`).
+    """
+    states = set()
+    for name in names:
+        space, field = FIELDS[name]
+        failed = [
+            address
+            for address, word in zip(
+                range(field.address, field.address + field.count),
+                _words(reading.dump, name),
+                strict=True,
+            )
+            if word is None
+        ]
+        if not failed:
+            states.add(NO)
+        elif reading.lost is None:
+            states.add(UNSETTLED)
+        elif all((space, address) in reading.lost for address in failed):
+            states.add(LOST)
+        else:
+            states.add(NO)
+    for state in (NO, UNSETTLED, LOST):
+        if state in states:
+            return state
     return NO
 
 
@@ -433,8 +501,8 @@ def _answer(reading: Reading, description: object) -> str:
             and all(word == 0 for word in _words(reading.dump, name))
             for name in missing
         )
-        answer = ZERO if zeros else NO
-    if answer == NO and any(
+        answer = ZERO if zeros else _failure(reading, missing)
+    if answer in (NO, UNSETTLED, LOST) and any(
         name in PART_FIELDS[part] and part not in reading.parts
         for name in fields
         for part in PART_FIELDS
@@ -498,11 +566,14 @@ def _coverage(domain: str, description: object) -> str:
     return " + ".join(levels)
 
 
-def _cell(answers: list[tuple[Any, str]], write: bool) -> str:
+def _cell(answers: list[tuple[Any, str]], write: bool) -> Mark:
     """Combine one column's diagnoses into a cell.
 
     Untested and not-fitted readings say nothing about the firmware, so they
-    drop out first; what remains either agrees or is a **split**.
+    drop out first; what remains either agrees or is a **split**. A read that
+    got no answer drops out beside any other answer, as a zero does beside a
+    yes. A ✗ from a document before schema 31 (`UNSETTLED`) shows as any ✗
+    does; the cell is `settled` only where some ✗ behind it is an answer.
     """
     evidence = [(r, a) for r, a in answers if a not in (UNTESTED, NOT_FITTED)]
     # A zero cannot tell (MPPT3 at night, a dongle's "unavailable"), so beside
@@ -510,14 +581,22 @@ def _cell(answers: list[tuple[Any, str]], write: bool) -> str:
     # by day and 0? by night, which is one inverter, not a split.
     if any(a == YES for _, a in evidence):
         evidence = [(r, a) for r, a in evidence if a != ZERO]
+    if any(a != LOST for _, a in evidence):
+        evidence = [(r, a) for r, a in evidence if a != LOST]
     if not evidence:
         if any(a == NOT_FITTED for _, a in answers):
-            return MARKS[NOT_FITTED]
-        return MARKS[UNTESTED]
+            return _mark(MARKS[NOT_FITTED])
+        return _mark(MARKS[UNTESTED])
+    settled = any(a == NO for _, a in evidence) or not any(
+        a == UNSETTLED for _, a in evidence
+    )
+    evidence = [(r, NO if a == UNSETTLED else a) for r, a in evidence]
     states = {a for _, a in evidence}
     if len(states) == 1:
         mark = MARKS[states.pop()]
-        return f"{mark} W" if write and mark == MARKS[YES] else mark
+        return _mark(
+            f"{mark} W" if write and mark == MARKS[YES] else mark, settled=settled
+        )
     by_state: dict[str, set[str]] = defaultdict(set)
     for reading, answer in evidence:
         by_state[answer].add(reading.model)
@@ -526,7 +605,7 @@ def _cell(answers: list[tuple[Any, str]], write: bool) -> str:
         for state in (YES, ZERO, NO)
         if state in by_state
     ]
-    return "**split**: " + "; ".join(parts)
+    return _mark("**split**: " + "; ".join(parts), settled=settled)
 
 
 def _columns(readings: list[Any]) -> dict[Column, list[Any]]:
@@ -728,9 +807,10 @@ def _firmware_differences(
     """Return the lines naming each entity whose answer moves with firmware.
 
     Within one platform and one link, so neither the model family nor the
-    dongle can be what differs. Untested, not-fitted and cannot-tell cells
-    are no answer, and a write mark is not a difference in what the device
-    answers.
+    dongle can be what differs. Untested, not-fitted, cannot-tell and
+    no-answer cells are no answer, and so is a ✗ that rests only on documents
+    before schema 31 (`Mark.settled`), which cannot tell a refusal from a lost
+    read. A write mark is not a difference in what the device answers.
     """
     groups: dict[tuple[str, bool], list[int]] = defaultdict(list)
     for index, column in enumerate(columns):
@@ -746,7 +826,9 @@ def _firmware_differences(
             answered = {
                 i: cells[i].removesuffix(" W")
                 for i in indexes
-                if cells[i] not in (MARKS[UNTESTED], MARKS[NOT_FITTED], MARKS[ZERO])
+                if cells[i]
+                not in (MARKS[UNTESTED], MARKS[NOT_FITTED], MARKS[ZERO], MARKS[LOST])
+                and getattr(cells[i], "settled", True)
             }
             if len(set(answered.values())) > 1:
                 moved.append(
@@ -1045,7 +1127,11 @@ def render() -> str:
         "(../.wiki/wiki/concepts/capability-test.md),"
         " or its effect watched (`CONFIRMED_ON_FIRMWARE`). A writable entity"
         " without the W has not had its write confirmed here. |",
-        '| ✗ | Answered "unavailable", refused, or did not answer. |',
+        '| ✗ | Answered "unavailable" or refused. In a diagnosis before'
+        " schema 31 also a read that got no answer, which it cannot tell from a"
+        " refusal: such a ✗ never counts as a firmware difference. |",
+        f"| {MARKS[LOST]} | Did not answer: the read timed out or the link failed"
+        " (recorded from schema 31). No evidence either way. |",
         "| 0? | Answered only zeros where the integration reads zero as absent"
         ' (MPPT3 at night, a dongle\'s stand-in for "unavailable"): cannot tell. |',
         f"| {MARKS[NOT_FITTED]} | Not fitted: needs a part (battery, meter,"

@@ -22,6 +22,7 @@ diagnosis is listed as untested rather than assumed to work, because
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 import json
 from pathlib import Path
 import sys
@@ -29,13 +30,22 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from sungrow_modbus import DEVICE_TYPES, family_for, known_absent
-from sungrow_modbus.diagnosis_document import REPORTED_TRANSPORTS, battery_pack_unit
+from sungrow_modbus.diagnosis_document import (
+    REPORTED_TRANSPORTS,
+    State,
+    battery_pack_unit,
+    claim_of,
+)
+from sungrow_modbus.dump import no_answer_addresses
 from sungrow_modbus.string_inverter import MODELS as SG_MODELS
 from sungrow_modbus.string_inverter.registers import COMPONENTS as SG_COMPONENTS
 
 REPO = Path(__file__).resolve().parents[2]
 DOCUMENTS = REPO / "device-diagnosis" / "results" / "inverter"
 SG_DOCUMENTS = REPO / "device-diagnosis" / "results" / "string_inverter"
+
+#: What a measured verdict claims (`claim_of`), as a table cell.
+MEASURED_CELLS = {"direct": "direct LAN port", "module": "WiNet-S / Logger"}
 
 
 def _connection_cell(connection: dict, user_inputs: dict) -> str:
@@ -63,16 +73,9 @@ def _connection_cell(connection: dict, user_inputs: dict) -> str:
         cell = f"{REPORTED_TRANSPORTS[reported].table} (reported)"
     else:
         verdict = str(connection.get("verdict", "") or "")
-        if verdict.startswith("direct"):
-            cell = "direct LAN port"
-        elif verdict.startswith(
-            ("through a communication module", "through a WiNet-S")
-        ):
-            cell = "WiNet-S / Logger"
-        elif verdict.startswith("not determinable"):
-            cell = "not determinable"
-        else:
-            cell = verdict or "—"
+        cell = MEASURED_CELLS.get(claim_of(verdict) or "", "")
+        if not cell:
+            cell = "not determined" if verdict else "—"
 
     if user_inputs.get("modbus_proxy") == "yes":
         cell += ", **via a Modbus proxy**"
@@ -221,6 +224,10 @@ def _sg_mark(document: dict, component: str, prefix: str) -> str:
     "0 only" is kept apart from "yes" because an SG answers 0 where the
     source promises the unavailable value (meter, trackers past its own), and
     a zero is not evidence of a capability.
+
+    A word that did not read is "no" only where the dump says it was refused:
+    "no answer" where it recorded none (from schema 31), and "refused or no
+    answer" in a dump from before, which cannot tell the two apart.
     """
     section = document.get("string_inverter") or {}
     block = SG_COMPONENTS[component]
@@ -229,12 +236,20 @@ def _sg_mark(document: dict, component: str, prefix: str) -> str:
         for name, field in block.declared_fields.items()
         if name.startswith(prefix)
     }
-    words = (section.get("register_dump") or {}).get(block.register_space) or {}
-    if any(
-        words.get(str(field.address + i)) is None
+    dump = section.get("register_dump") or {}
+    words = dump.get(block.register_space) or {}
+    failed = {
+        field.address + i
         for field in fields.values()
         for i in range(field.count)
-    ):
+        if words.get(str(field.address + i)) is None
+    }
+    if failed:
+        lost = no_answer_addresses(dump)
+        if lost is None:
+            return "refused or no answer"
+        if all((block.register_space, address) in lost for address in failed):
+            return "no answer"
         return "no"
     readings = section.get("readings") or {}
     read = [
@@ -329,11 +344,21 @@ def _model(document: dict) -> tuple[str, str]:
 #: contributor who says `winet` and a measurement that agrees are the same
 #: path, and the claim is what a reader of two documents compares.
 def _comparable(document: dict) -> tuple[str, str, str]:
-    """Return (model, transport, inverter firmware) for one reading."""
+    """Return (model, transport, inverter firmware) for one reading.
+
+    Where the owner did not say, or was unsure, the measured verdict's claim
+    stands in (`claim_of`: `direct` or `module`), so a cable and a dongle
+    reading are never pooled as one transport. "unstated" only where the
+    measurement concluded nothing either.
+    """
     firmware = (document.get("firmware") or {}).get("inverter")
+    said = str((document.get("user_inputs") or {}).get("transport") or "")
+    if not said or said == "unsure":
+        claim = claim_of(str((document.get("connection") or {}).get("verdict") or ""))
+        said = f"{claim} (measured)" if claim else "unstated"
     return (
         _model(document)[0],
-        str((document.get("user_inputs") or {}).get("transport") or "unstated"),
+        said,
         str(firmware) if firmware else "unknown",
     )
 
@@ -359,14 +384,37 @@ INSTALLATION_PROBES = frozenset(
 )
 
 
-def _capability_marks(document: dict) -> dict[str, str]:
-    """Return each curated probe's state, which is what varies."""
-    probes = document.get("capability_probes") or {}
-    return {
-        name: str((entry or {}).get("state"))
-        for name, entry in probes.items()
-        if isinstance(entry, dict)
-    }
+def _answered_states(documents: list[dict]) -> dict[str, set[str]]:
+    """Return each curated probe's answered states, over every reading given.
+
+    Every reading of one firmware, merged: a probe one reading lost and
+    another answered is answered. "no answer" is left out, because it is the
+    link and not the device (`.wiki/wiki/concepts/failed-read-is-not-refusal.md`):
+    27 direct readings of one SH10RT-V112 firmware disagree among themselves
+    only by lost reads.
+    """
+    merged: dict[str, set[str]] = defaultdict(set)
+    for document in documents:
+        for name, entry in (document.get("capability_probes") or {}).items():
+            state = (entry or {}).get("state") if isinstance(entry, dict) else None
+            if state and state != State.NO_ANSWER:
+                merged[name].add(str(state))
+    return merged
+
+
+def _differs(answers: list[set[str]]) -> bool:
+    """Whether two firmwares answered a probe, and answered it differently.
+
+    Only probes answered on both sides compare: two answered sets that share
+    no state. A firmware whose own readings disagree shares a state with
+    either side, so it is no evidence of a difference.
+    """
+    answered = [states for states in answers if states]
+    return any(
+        not (first & second)
+        for index, first in enumerate(answered)
+        for second in answered[index + 1 :]
+    )
 
 
 def _attribution(reports: list[tuple[str, dict]]) -> list[str]:
@@ -444,10 +492,11 @@ def _attribution(reports: list[tuple[str, dict]]) -> list[str]:
         lines.append("")
         return lines
 
+    by_label = dict(reports)
     for (model, transport), versions in sorted(pairs.items()):
         known = {fw: labels for fw, labels in versions.items() if fw != "unknown"}
         marks = {
-            fw: _capability_marks(dict(reports)[labels[0]])
+            fw: _answered_states([by_label[label] for label in labels])
             for fw, labels in known.items()
         }
         every = sorted({name for row in marks.values() for name in row})
@@ -455,14 +504,16 @@ def _attribution(reports: list[tuple[str, dict]]) -> list[str]:
             name
             for name in every
             if name not in INSTALLATION_PROBES
-            and len({row.get(name) for row in marks.values()}) > 1
+            and _differs([row.get(name, set()) for row in marks.values()])
         ]
         lines += [
             f"### {model}, {transport}",
             "",
             "Same model, same transport, different firmware — so a difference",
-            "here is the firmware's. What a house has fitted (battery, meter,",
-            "wallbox) is left out.",
+            "here is the firmware's. Every reading of a firmware is merged, and",
+            "a probe compares only where both firmwares answered it: a read",
+            "that got no answer is the link, not the firmware. What a house has",
+            "fitted (battery, meter, wallbox) is left out.",
             "",
         ]
         if not differing:
@@ -478,7 +529,10 @@ def _attribution(reports: list[tuple[str, dict]]) -> list[str]:
         lines += ["| Capability | " + " | ".join(sorted(known)) + " |"]
         lines.append("| --- " * (len(known) + 1) + "|")
         for name in differing:
-            row = " | ".join(marks[fw].get(name, "—") for fw in sorted(known))
+            row = " | ".join(
+                " / ".join(sorted(marks[fw].get(name, set()))) or "no answer"
+                for fw in sorted(known)
+            )
             lines.append(f"| {name} | {row} |")
         lines.append("")
     lines += [

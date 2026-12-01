@@ -36,7 +36,8 @@ async def test_a_band_that_answers_is_recorded_address_by_address() -> None:
 
     dump = await async_dump(read, bands=BANDS)
 
-    assert list(dump) == ["input"]
+    assert list(dump) == ["input", "no_answer"]
+    assert dump["no_answer"] == []
     assert len(dump["input"]) == 40
     assert dump["input"]["100"] == 100
     assert dump["input"]["139"] == 139
@@ -62,6 +63,44 @@ async def test_one_bad_address_does_not_lose_the_block_around_it() -> None:
     assert dump["input"]["116"] == 116
     assert dump["input"]["118"] == 118
     assert sum(1 for value in dump["input"].values() if value is None) == 1
+    # Refused, so it is not among the addresses that got no answer.
+    assert dump["no_answer"] == []
+
+
+async def test_a_timed_out_address_is_recorded_apart_from_a_refused_one() -> None:
+    """Both are None in the band; only `no_answer` says which said nothing.
+
+    A refusal is the device answering; a timeout says nothing about the
+    register, so a generator must not read one as the other.
+    """
+    from modbus_connection import ServerDeviceBusyError
+
+    from sungrow_modbus.dump import no_answer_addresses
+
+    async def read(space: str, address: int, count: int) -> list[int]:
+        if count > 1 and address <= 120 < address + count:
+            raise TimeoutError
+        if address in (110, 111, 112):
+            raise TimeoutError
+        if address == 115:
+            raise ServerDeviceBusyError(0x06)
+        if address == 117:
+            raise IllegalDataAddressError(0x02)
+        return [address + offset for offset in range(count)]
+
+    dump = await async_dump(read, bands=BANDS)
+
+    assert dump["input"]["110"] is None
+    assert dump["input"]["117"] is None
+    assert dump["no_answer"] == ["input 110-112", "input 115"]
+    assert no_answer_addresses(dump) == {
+        ("input", 110),
+        ("input", 111),
+        ("input", 112),
+        ("input", 115),
+    }
+    # A dump from before it was recorded cannot tell, and says so.
+    assert no_answer_addresses({"input": {"110": None}}) is None
 
 
 async def test_a_dropped_block_is_retried_before_it_is_believed() -> None:

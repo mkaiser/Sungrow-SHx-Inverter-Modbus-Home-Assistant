@@ -8,6 +8,7 @@ first generated from the committed diagnoses.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -17,16 +18,19 @@ sys.path.insert(0, str(REPO / "scripts" / "generate"))
 
 from generate_firmware_support import (
     FIELDS,
+    LOST,
     NO,
     NOT_FITTED,
     READ,
     TIMES_TEN,
+    UNSETTLED,
     UNTESTED,
     WATCHED,
     WRITABLE,
     WRITTEN,
     YES,
     ZERO,
+    Column,
     PackReading,
     Reading,
     _agreed,
@@ -36,6 +40,7 @@ from generate_firmware_support import (
     _columns,
     _coverage,
     _export_factor,
+    _firmware_differences,
     _pack_answer,
     _readings,
     _rows,
@@ -159,6 +164,52 @@ def test_a_cell_splits_only_on_evidence() -> None:
     assert _cell(split, write=False) == "**split**: ✓ SH10RT; ✗ SH8.0RT"
 
     assert _cell([(reading("SH10RT"), UNTESTED)], write=False) == ""
+
+
+def test_a_failed_read_is_refused_lost_or_cannot_tell_by_the_dump() -> None:
+    """A dump from schema 31 says which of its None words got no answer.
+
+    Before 31 it cannot, so such a ✗ is `UNSETTLED`: it shows as a ✗ and is
+    never a firmware difference. A sentinel is an answer either way.
+    """
+    entity = _entity("meter_active_power")
+    parts = frozenset({"meter"})
+    failed = _dump(meter_active_power=[None, None])
+    space, field = FIELDS["meter_active_power"]
+    every = frozenset((space, field.address + i) for i in range(field.count))
+
+    def answer(dump, lost) -> str:
+        return _answer(replace(_reading(dump, parts=parts), lost=lost), entity)
+
+    assert answer(failed, None) == UNSETTLED
+    assert answer(failed, every) == LOST
+    assert answer(failed, frozenset()) == NO
+    sentinel = _dump(meter_active_power=[0xFFFF, 0x7FFF])
+    assert answer(sentinel, None) == NO
+
+
+def test_no_answer_disagrees_with_nothing_and_an_old_cross_is_unsettled() -> None:
+    def reading(model: str) -> Reading:
+        return _reading(_dump(), model=model)
+
+    lost = [(reading("SH10RT"), YES), (reading("SH8.0RT"), LOST)]
+    assert _cell(lost, write=False) == "✓"
+    assert _cell([(reading("SH10RT"), LOST)], write=False) == "?"
+
+    old = _cell([(reading("SH10RT"), UNSETTLED)], write=False)
+    assert old == "✗"
+    assert not old.settled
+    assert _cell([(reading("SH10RT"), NO), (reading("SH8"), UNSETTLED)], False).settled
+
+    columns = [
+        Column("SAPPHIRE-H", "B001.V000.P020", False),
+        Column("SAPPHIRE-H", "B001.V000.P023", False),
+    ]
+    matrix = [("", "an entity", [_cell([(reading("SH10RT"), YES)], False), old])]
+    assert _firmware_differences(columns, matrix)[0].endswith("nothing differs.")
+    settled = _cell([(reading("SH10RT"), NO)], write=False)
+    matrix = [("", "an entity", [_cell([(reading("SH10RT"), YES)], False), settled])]
+    assert _firmware_differences(columns, matrix)[0].endswith("1 differ.")
 
 
 def test_a_dongle_read_back_confirms_no_write() -> None:

@@ -76,7 +76,7 @@ Unset, the launchers behave exactly as a contributor's.
 
 ## The document
 
-The format is `sungrow_modbus.diagnosis_document.SCHEMA`, **30**; the comment beside
+The format is `sungrow_modbus.diagnosis_document.SCHEMA`, **31**; the comment beside
 it says what each number from 17 admits, and `probe.py` keeps the older ones.
 A document is read by its own number, which is often older. Sections in
 order: `schema`, `command_line`, `read_at`,
@@ -258,6 +258,17 @@ in `layout.py`.
 A document from Home Assistant's **Download diagnostics** carries none; the
 diagnosis button's does. A document from Home Assistant also has a `contention`
 section, saying whether that entry's own polling was held off during the run.
+
+### The register dump
+
+`register_dump` holds every band `dump.DUMP_BANDS` names, raw, address by
+address: a word, or `null` where the address did not read. A block that fails
+is read again one address at a time, so one refused register costs only
+itself. From schema 31, **`register_dump.no_answer`** lists the `null`
+addresses that got no answer at all (`"input 13100-13109"`, a timeout or a lost
+link); every other `null` was refused. Before 31 a `null` is either, so
+`doc/firmware_support.md` shows it as ✗ and never counts it as a firmware
+difference. `bands_not_reached` names the bands the budget cut short.
 
 ### The `network_names` section
 

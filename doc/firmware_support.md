@@ -19,7 +19,8 @@ The wallbox and SG string inverters are not in this page.
 | --- | --- |
 | ✓ | Answered with a value. |
 | ✓ W | Answered, and a write was confirmed on this firmware: read back over a cable by the [capability test](../.wiki/wiki/concepts/capability-test.md), or its effect watched (`CONFIRMED_ON_FIRMWARE`). A writable entity without the W has not had its write confirmed here. |
-| ✗ | Answered "unavailable", refused, or did not answer. |
+| ✗ | Answered "unavailable" or refused. In a diagnosis before schema 31 also a read that got no answer, which it cannot tell from a refusal: such a ✗ never counts as a firmware difference. |
+| ? | Did not answer: the read timed out or the link failed (recorded from schema 31). No evidence either way. |
 | 0? | Answered only zeros where the integration reads zero as absent (MPPT3 at night, a dongle's stand-in for "unavailable"): cannot tell. |
 | – | Not fitted: needs a part (battery, meter, dual-channel meter, communication module, Sungrow pack, a pack module) none of these houses has. |
 | *(empty)* | Untested: no diagnosis reached these registers, or none can read them (the masked serial; the padded firmware strings at 2613 and 2629). |
@@ -59,13 +60,11 @@ What moves between firmware versions of one platform, over one kind of link:
   - Import power: B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
   - Inverter self consumption (estimated): B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
   - Inverter self consumption energy (estimated): B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-- **SAPPHIRE-H, direct** (01011.95.03, B001.V000.P020, B001.V000.P022, B001.V000.P023): 6 differ.
+- **SAPPHIRE-H, direct** (01011.95.03, B001.V000.P020, B001.V000.P022, B001.V000.P023): 4 differ.
   - Backup frequency: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
-  - Firmware version: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Cut PV generation *(switch)*: B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
   - PV generation cut *(binary_sensor)*: B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
   - PV generation cut code: B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
-  - Battery firmware version: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
 - **SAPPHIRE-H, dongle** (01011.95.03, B001.V000.P020, B001.V000.P022, B001.V000.P023): 8 differ.
   - Feed-in limit ratio: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Low-SoC standby *(switch)*: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓

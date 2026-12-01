@@ -142,7 +142,13 @@ from .const import model_for
 #: unit 200 from a third-party pack, and is named by the rules of its day:
 #: its `battery-thirdparty` is a `battery-unknown` now, and its measured
 #: `winet` a `module`.
-SCHEMA = 30
+#:
+#: 31 admits **`register_dump.no_answer`** (`dump.NO_ANSWER`), every dump's:
+#: the addresses whose single-address read got no answer at all, apart from
+#: the ones the device refused. Both are None in the bands. Before 31 a None
+#: word is either, so a generator never takes it as evidence that a firmware
+#: lacks the register (`dump.no_answer_addresses` is None there).
+SCHEMA = 31
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"
