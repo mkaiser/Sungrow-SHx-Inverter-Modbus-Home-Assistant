@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Field tools for a wallbox an inverter manages: watch it, and switch its charge.
+"""Field tools for a wallbox an inverter manages: watch it, read it, scan it.
 
 What doc-001 (Wallbox plan) in `backlog/docs/` (sections 8 and 9) runs on site or
-over a VPN, on this tree's library. Every command reads only, except
-`charge`, which writes the inverter's EV charger block, watches the car, and
-puts back the snapshot it flushed to disk first, checked by read. Nothing
-here writes the wallbox's own registers: on a managed wallbox the inverter
-owns them (rule 1 of the plan).
+over a VPN, on this tree's library. Every command reads only. Switching a
+charge is the managed wallbox test's job
+(`device-diagnosis/scripts/python/sungrow_managed_wallbox_test.py`), under the
+capability test's restore rules; nothing here writes the inverter or the
+wallbox.
 
     managed_wallbox_field.py --inverter HOST --wallbox HOST block
     managed_wallbox_field.py ... energy
@@ -15,16 +15,14 @@ owns them (rule 1 of the plan).
     managed_wallbox_field.py ... session           # every 2 min until the charge stops
     managed_wallbox_field.py ... phase 60          # a phase switch, 60 minutes
     managed_wallbox_field.py ... scan single-phase # holding 33501-33600 to JSON
-    managed_wallbox_field.py ... charge on 300     # charging on 5 min, then back
 
-`--inverter` is the inverter's LAN port or its WiNet-S (port 502, unit 1);
-through a WiNet-S a read-back after a write can be stale, so `charge` checks
-the restore on a fresh session. `--wallbox` is the wallbox's own address (TLS,
-port 516, unit 248). Both default to `$SUNGROW_INVERTER` and
-`$SUNGROW_WALLBOX`. **Stop other clients first**: two on one path time out,
-and the TLS port refuses connections opened in quick succession.
+`--inverter` is the inverter's LAN port or its WiNet-S (port 502, unit 1).
+`--wallbox` is the wallbox's own address (TLS, port 516, unit 248). Both
+default to `$SUNGROW_INVERTER` and `$SUNGROW_WALLBOX`. **Stop other clients
+first**: two on one path time out, and the TLS port refuses connections opened
+in quick succession.
 
-Files (logs, scans, the snapshot) go to the current directory; they carry no
+Files (logs, scans) go to the current directory; they carry no
 address. Keep them out of the repository (`tmp/` is gitignored).
 """
 
@@ -78,7 +76,6 @@ LOST = (ModbusError, TimeoutError, OSError)
 #: `model.SETTLES_NOTHING`) before it writes down "unsettled", and the pause.
 ASKS = 3
 ASK_PAUSE = 1.5
-WORDS = {"on": ev.ON, "off": ev.OFF}
 
 
 def _now() -> str:
@@ -337,52 +334,6 @@ async def cmd_scan(house: House, args: argparse.Namespace) -> int:
     return 0
 
 
-async def cmd_charge(house: House, args: argparse.Namespace) -> int:
-    """Write charging on or off, watch the car, then put the snapshot back."""
-    snapshot = (await house.inverter.read_holding_registers(ev.CHARGING, 1))[0]
-    path = Path("charge_snapshot.json")
-    text = json.dumps({"register": ev.CHARGING + 1, "word": snapshot})
-    await asyncio.to_thread(_save, path, text)
-    _out(f"{_now()} snapshot: charging word {snapshot}; {await house.car()}")
-    try:
-        await house.inverter.write_register(ev.CHARGING, WORDS[args.state])
-        _out(f"{_now()} wrote charging {args.state}")
-
-        async def step() -> bool:
-            _out(f"{_now()} {_block_text(await house.block())} | {await house.car()}")
-            return True
-
-        await _loop(args.seconds, 3, step, None)
-    finally:
-        await _restore(house, snapshot)
-    for _ in range(5):
-        _out(f"{_now()} after: {await house.car()}")
-        await asyncio.sleep(3)
-    await asyncio.to_thread(path.unlink)
-    return 0
-
-
-async def _restore(house: House, snapshot: int) -> None:
-    """Write the snapshot back until a fresh session reads it. Never gives up."""
-    attempt = 0
-    while True:
-        attempt += 1
-        try:
-            held = (await house.inverter.read_holding_registers(ev.CHARGING, 1))[0]
-            if held != snapshot:
-                await house.inverter.write_register(ev.CHARGING, snapshot)
-                _out(f"{_now()} wrote back charging word {snapshot}")
-            await house.reopen_inverter()
-            now = (await house.inverter.read_holding_registers(ev.CHARGING, 1))[0]
-            _out(f"{_now()} restore check {attempt}: {now}")
-            if now == snapshot:
-                return
-        except LOST as err:
-            _out(f"{_now()} restore attempt {attempt} lost: {type(err).__name__}")
-            await house.reopen_inverter()
-        await asyncio.sleep(5)
-
-
 #: The commands that keep a log file in the current directory.
 LOGGED = ("log", "session", "phase")
 
@@ -394,7 +345,6 @@ COMMANDS = {
     "session": cmd_session,
     "phase": cmd_phase,
     "scan": cmd_scan,
-    "charge": cmd_charge,
 }
 
 
@@ -417,9 +367,6 @@ def _parser() -> argparse.ArgumentParser:
             "minutes", type=float, nargs="?", default=default
         )
     sub.add_parser("scan", help="holding 33501-33600 to JSON").add_argument("label")
-    charge = sub.add_parser("charge", help="WRITES: charging on/off, then back")
-    charge.add_argument("state", choices=sorted(WORDS))
-    charge.add_argument("seconds", type=float)
     return parser
 
 

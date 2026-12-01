@@ -322,9 +322,9 @@ to near zero. gerd's cannot answer the first: his car draws at most 16 A on thre
 | `session MINUTES` | read only: the wallbox, the session's energy and the block every 2 min, until the charge stops |
 | `phase MINUTES` | read only: the block, PV, battery and the wallbox's 21204/21225/21270/21272 every 5 s; a changed row is marked |
 | `scan LABEL` | read only: the inverter's holding 33501-33600 and the wallbox's phases, to `scan_LABEL.json` |
-| `charge on\|off SECONDS` | **writes** the inverter's charging on/off, watches, puts the snapshot (flushed first) back, checked on a fresh session |
 
-For the user current and the mode use the managed test (section 4), which restores the house.
+Every command reads only. To switch a charge, set the user current or the mode, use the managed test (section 4,
+`device-diagnosis/scripts/python/sungrow_managed_wallbox_test.py`), which restores the house.
 2026-11-14's one-off scripts stay in the maintainer's `tmp/gerd-wallbox-2026-11-14/`.
 
 ## 9. Next at gerd's (on site, a car plugged in)
@@ -496,7 +496,8 @@ run, the right outcome).
 5. **The next session at gerd's**: sections 9 and 10 above
 (quantity-and-time mode, writes that repeat what is set, waking a
 sleeping car, phase switching, PV surplus in sun), with the field tool
-`scripts/dev/managed_wallbox_field.py` (read only, but `charge`).
+`scripts/dev/managed_wallbox_field.py` (read only) and the managed
+wallbox test for a switched charge.
 Inverter work there waits for his own Home Assistant to be stopped,
 on the current release, over the cable if it reaches one, the battery
 above 20 %, a car charging. Readback verdicts through a dongle are
