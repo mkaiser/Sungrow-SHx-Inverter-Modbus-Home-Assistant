@@ -6,70 +6,60 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 80. Drafts (the maintainer's incoming items): 0.
 
-## Decision
-
-### wallbox
+## Next
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-136 (Wallbox stop as decade)](tasks/t-136%20-%20Wallbox-stop-as-decade.md) | Blocked |  |  |  | 2026-12-01 | wallbox, agent | Decide when a car that stops during the wallbox's current steps may be read as a decade error. |  |  |
-| [T-143 (Field script restore)](tasks/t-143%20-%20Field-script-restore.md) | Blocked |  |  |  | 2026-12-01 | wallbox, agent | Decide whether scripts/dev/managed_wallbox_field.py gets a --restore path. |  |  |
+| [T-110 (Unknown-transport runs)](tasks/t-110%20-%20Unknown-transport-runs.md) | Ready |  |  |  | 2026-12-01 | capability-test, agent | Should a capability test run whose transport is unknown be kept? |  |  |
+| [T-074 (Energy sums after gap)](tasks/t-074%20-%20Energy-sums-after-gap.md) | Ready |  |  |  | 2026-12-01 | migration, agent, legacy-ids | Should the integration repair the Energy dashboard's sums after a long gap itself? |  |  |
+| [T-023 (Rediscovery while running)](tasks/t-023%20-%20Rediscovery-while-running.md) | Ready |  |  |  | 2026-12-01 | integration, agent | Should a battery or wallbox be looked for again while an entry runs? |  |  |
+| [T-014 (Fresh entry wording)](tasks/t-014%20-%20Fresh-entry-wording.md) | Ready |  |  |  | 2026-12-01 | capability-test, agent | What should a fresh entry show where no capability test has run? |  |  |
+| [T-134 (Restore order: SoC pair)](tasks/t-134%20-%20Restore-order-SoC-pair.md) | Ready |  |  |  | 2026-12-01 | capability-test, agent | Decide whether the restore puts the state-of-charge pair before 13087 (export limit mode), which RESTORE_LAST names as last. |  |  |
+| [T-136 (Wallbox stop as decade)](tasks/t-136%20-%20Wallbox-stop-as-decade.md) | Ready |  |  |  | 2026-12-01 | wallbox, agent | Decide when a car that stops during the wallbox's current steps may be read as a decade error. |  |  |
+| [T-137 (Pack probe evidence)](tasks/t-137%20-%20Pack-probe-evidence.md) | Ready |  |  |  | 2026-12-01 | diagnosis, agent | Decide how a diagnosis tells a lost read at unit 200 from an absent Sungrow pack, before it names a file battery-thirdparty. |  |  |
+| [T-138 (Export scale key)](tasks/t-138%20-%20Export-scale-keyed-on-firmware.md) | Ready |  |  |  | 2026-12-01 | integration, agent | Decide what the stored 13074 write scale is keyed on, and what happens while the firmware is unread. |  |  |
+| [T-139 (Owner writes and tests)](tasks/t-139%20-%20Owner-writes-and-tests.md) | Ready |  |  |  | 2026-12-01 | integration, agent | Decide two edges of the owner's controls against the capability test's interlock. |  |  |
+| [T-140 (Setup checks the serial)](tasks/t-140%20-%20Setup-checks-the-serial.md) | Ready |  |  |  | 2026-12-01 | integration, agent | Decide whether setup refuses an entry when a different device answers at its address. |  |  |
+| [T-141 (Release workflow order)](tasks/t-141%20-%20Release-workflow-order.md) | Ready |  |  |  | 2026-12-01 | release, agent | Decide the release workflow's order and what it pins. |  |  |
+| [T-142 (CI coverage and paths)](tasks/t-142%20-%20CI-coverage-and-paths.md) | Ready |  |  |  | 2026-12-01 | tooling, agent | Decide whether make check enforces the coverage floor, and what a push must touch for CI to run. |  |  |
+| [T-143 (Field script restore)](tasks/t-143%20-%20Field-script-restore.md) | Ready |  |  |  | 2026-12-01 | wallbox, agent | Decide whether scripts/dev/managed_wallbox_field.py gets a --restore path. |  |  |
+| [T-145 (Restore without full poll)](tasks/t-145%20-%20Restore-without-full-poll.md) | Ready |  |  |  | 2026-12-01 | capability-test, agent | Decide how the capability test's --restore behaves when it cannot prepare. |  |  |
+| [T-147 (Generator lost reads)](tasks/t-147%20-%20Generator-lost-reads.md) | Ready |  |  |  | 2026-12-01 | diagnosis, agent | Decide how the generated compatibility and firmware pages treat a lost read. |  |  |
+
+## Decision
 
 ### integration
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-021 (Entity names final)](tasks/t-021%20-%20Entity-names-final.md) | Blocked |  |  |  | 2026-11-30 | integration, agent, legacy-ids | Are the entity names final? |  |  |
-| [T-023 (Rediscovery while running)](tasks/t-023%20-%20Rediscovery-while-running.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Should a battery or wallbox be looked for again while an entry runs? |  |  |
-| [T-024 (Disabled-by-default entities)](tasks/t-024%20-%20Disabled-by-default-entities.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Which entities should start disabled? |  |  |
+| [T-021 (Entity names final)](tasks/t-021%20-%20Entity-names-final.md) | Blocked |  |  |  | 2026-12-01 | integration, agent, legacy-ids | Are the entity names final? |  |  |
+| [T-024 (Disabled-by-default entities)](tasks/t-024%20-%20Disabled-by-default-entities.md) | Blocked |  |  |  | 2026-12-01 | integration, agent | Which entities should start disabled? |  |  |
 | [T-133 (SG capability action)](tasks/t-133%20-%20SG-capability-action.md) | Blocked |  |  |  | 2026-11-30 | integration, agent | Decide whether the run_capability_test action runs an SG string inverter's own capability test, as Diagnosis: start in an extended mode does, instead of refusing it (services._refuse_on_string_inverter). |  |  |
-| [T-138 (Export scale key)](tasks/t-138%20-%20Export-scale-keyed-on-firmware.md) | Blocked |  |  |  | 2026-12-01 | integration, agent | Decide what the stored 13074 write scale is keyed on, and what happens while the firmware is unread. |  |  |
-| [T-139 (Owner writes and tests)](tasks/t-139%20-%20Owner-writes-and-tests.md) | Blocked |  |  |  | 2026-12-01 | integration, agent | Decide two edges of the owner's controls against the capability test's interlock. |  |  |
-| [T-140 (Setup checks the serial)](tasks/t-140%20-%20Setup-checks-the-serial.md) | Blocked |  |  |  | 2026-12-01 | integration, agent | Decide whether setup refuses an entry when a different device answers at its address. |  |  |
-
-### diagnosis
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-137 (Pack probe evidence)](tasks/t-137%20-%20Pack-probe-evidence.md) | Blocked |  |  |  | 2026-12-01 | diagnosis, agent | Decide how a diagnosis tells a lost read at unit 200 from an absent Sungrow pack, before it names a file battery-thirdparty. |  |  |
-| [T-147 (Generator lost reads)](tasks/t-147%20-%20Generator-lost-reads.md) | Blocked |  |  |  | 2026-12-01 | diagnosis, agent | Decide how the generated compatibility and firmware pages treat a lost read. |  |  |
 
 ### capability-test
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Blocked |  |  |  | 2026-11-30 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  |  |
-| [T-110 (Unknown-transport runs)](tasks/t-110%20-%20Unknown-transport-runs.md) | Blocked |  |  |  | 2026-11-30 | capability-test, agent | Should a capability test run whose transport is unknown be kept? |  |  |
-| [T-014 (Fresh entry wording)](tasks/t-014%20-%20Fresh-entry-wording.md) | Blocked |  |  |  | 2026-11-30 | capability-test, agent | What should a fresh entry show where no capability test has run? |  |  |
-| [T-134 (Restore order: SoC pair)](tasks/t-134%20-%20Restore-order-SoC-pair.md) | Blocked |  |  |  | 2026-11-30 | capability-test, agent | Decide whether the restore puts the state-of-charge pair before 13087 (export limit mode), which RESTORE_LAST names as last. |  |  |
-| [T-145 (Restore without full poll)](tasks/t-145%20-%20Restore-without-full-poll.md) | Blocked |  |  |  | 2026-12-01 | capability-test, agent | Decide how the capability test's --restore behaves when it cannot prepare. |  |  |
 
 ### migration
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-109 (Entry without stored slot)](tasks/t-109%20-%20Entry-without-stored-slot.md) | Blocked |  |  |  | 2026-11-30 | migration, agent, legacy-ids | How should an entry with no stored legacy slot be read? |  |  |
-| [T-074 (Energy sums after gap)](tasks/t-074%20-%20Energy-sums-after-gap.md) | Blocked |  |  |  | 2026-11-30 | migration, agent, legacy-ids | Should the integration repair the Energy dashboard's sums after a long gap itself? |  |  |
-
-### release
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-141 (Release workflow order)](tasks/t-141%20-%20Release-workflow-order.md) | Blocked |  |  |  | 2026-12-01 | release, agent | Decide the release workflow's order and what it pins. |  |  |
 
 ### docs
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md) | Blocked |  |  |  | 2026-11-30 | docs, agent, upstream, updates | Should the included cards be kept current by a weekly bump pull request, with their author credited? |  | Allow GitHub Actions to create pull requests switched on, once agreed |
-| [T-065 (Acknowledgements names)](tasks/t-065%20-%20Acknowledgements-names.md) | Blocked |  |  |  | 2026-11-30 | docs, agent | Whom should the README's *Acknowledgements* name among the people who answer others' questions? |  |  |
+| [T-065 (Acknowledgements names)](tasks/t-065%20-%20Acknowledgements-names.md) | Blocked |  |  |  | 2026-12-01 | docs, agent | Whom should the README's *Acknowledgements* name among the people who answer others' questions? |  |  |
 
 ### tooling
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-111 (Addresses in history)](tasks/t-111%20-%20Addresses-in-history.md) | Blocked |  |  |  | 2026-11-30 | tooling, person, privacy | Should the other owners' addresses still in the history of `tests/`, `doc/` and `.claude/skills/` be rewritten out of it? |  |  |
-| [T-142 (CI coverage and paths)](tasks/t-142%20-%20CI-coverage-and-paths.md) | Blocked |  |  |  | 2026-12-01 | tooling, agent | Decide whether make check enforces the coverage floor, and what a push must touch for CI to run. |  |  |
 
 ## Blocker
 

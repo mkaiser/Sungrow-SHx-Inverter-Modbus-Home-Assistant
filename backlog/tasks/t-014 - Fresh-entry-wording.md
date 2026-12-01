@@ -1,13 +1,14 @@
 ---
 id: T-014
 title: Fresh entry wording
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-01T10:13:00Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 9000
 ---
@@ -34,4 +35,6 @@ Needs: the maintainer's call, and a look at a real device page.
 
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
+
+2026-12-01: decided by the maintainer: with no run kept, the status reads 'no capability test run yet · readings: N/M settled' (the readings' progress, not a test waiting); after the first run, the current line. In strings through the generator tables, German beside it.
 <!-- SECTION:NOTES:END -->

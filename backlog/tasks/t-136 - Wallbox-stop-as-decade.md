@@ -1,13 +1,14 @@
 ---
 id: T-136
 title: Wallbox stop as decade
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-12-01T06:11:00Z'
+updated_date: '2026-12-01T09:22:00Z'
 labels:
   - wallbox
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 42000
 ---
@@ -26,3 +27,9 @@ Options:
 
 The wallbox ledger has no per-check revisions, so a changed rule does not re-ask kept runs; say whether kept DECADE rows should be cleared.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01: decided by the maintainer: DECADE only if no earlier step of the same run was followed or confirmed, and the car stopped while the wallbox reports standby (2) or suspended by the charge point (4); any other status (1 unplugged, 5 suspended by the vehicle, 6 completed, ...) gives INCONCLUSIVE 'the car stopped at X A (status)'. Gerd's run 4 (wiki: gerd-wallbox-uncoupling-2026-11-29) would have been inconclusive. No kept DECADE rows to clear: that ledger was cleared.
+<!-- SECTION:NOTES:END -->

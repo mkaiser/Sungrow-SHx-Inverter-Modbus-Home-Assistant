@@ -1,14 +1,14 @@
 ---
 id: T-138
 title: Export scale key
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-12-01T06:24:00Z'
-updated_date: '2026-12-01T06:28:00Z'
+updated_date: '2026-12-01T09:27:00Z'
 labels:
   - integration
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 44000
 ---
@@ -25,3 +25,9 @@ Options:
 2. Key on both strings, keep using a stored factor while unread.
 3. As now.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01: decided by the maintainer: store the factor with both firmware strings (2582 and 13250); a change in either probes again, so every existing entry probes once more after the update. While either string is unread, a write to the export limit is refused with a translated 'the firmware has not been read yet, try again in a moment': never written at a guessed factor, never stored against None. The 'stored before the firmware was recorded' adoption goes with it.
+<!-- SECTION:NOTES:END -->

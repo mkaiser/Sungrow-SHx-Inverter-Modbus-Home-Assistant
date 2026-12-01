@@ -1,14 +1,15 @@
 ---
 id: T-074
 title: Energy sums after gap
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-01T10:15:00Z'
 labels:
   - migration
   - agent
   - legacy-ids
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 5000
 ---
@@ -35,4 +36,6 @@ click, at the price of writing to the user's statistics. The maintainer's call.
 
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
+
+2026-12-01: decided by the maintainer: a Repairs issue with a one-click fix. On first start after a migration, detect the gap per lifetime counter; raise a Repairs issue naming the affected sensors and the size of the jump; its confirm calls recorder.adjust_sum_statistics. Writes to the owner's statistics only on that confirm. Never from production data in tests: synthetic values (AGENTS.md).
 <!-- SECTION:NOTES:END -->

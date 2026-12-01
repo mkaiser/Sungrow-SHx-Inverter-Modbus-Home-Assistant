@@ -1,13 +1,14 @@
 ---
 id: T-137
 title: Pack probe evidence
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-12-01T06:24:00Z'
+updated_date: '2026-12-01T09:25:00Z'
 labels:
   - diagnosis
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 43000
 ---
@@ -28,3 +29,9 @@ Options:
 3. As now.
 And for the transport word: a neutral 'module' for a measured module verdict without testimony (renames one committed document's future siblings, not the committed file), and delete the dead branches.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01: decided by the maintainer: (1) a refusal from unit 200/2 recorded as refused (failure_state, as async_probe_words does); (2) the pack probes that decide the filename use the contention back-off (5/20/45/90 s) before giving up; (3) the battery word is battery-unknown unless a pack unit gave a definite answer, battery-thirdparty only when the pack units answered or refused and the battery readings show a pack; (4) a measured module verdict without the owner's testimony is named 'module', winet and logger only from the answer; the two dead branches in _transport_word go. Committed documents are not renamed (raw sources are immutable); the generators and their docs follow. Evidence: peter-sm's SBR160 was once published as battery-thirdparty (schema 23, no unit probes recorded).
+<!-- SECTION:NOTES:END -->

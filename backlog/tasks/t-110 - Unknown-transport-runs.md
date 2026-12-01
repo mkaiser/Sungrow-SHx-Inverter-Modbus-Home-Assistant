@@ -1,13 +1,14 @@
 ---
 id: T-110
 title: Unknown-transport runs
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-01T09:06:00Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 4000
 ---
@@ -34,4 +35,6 @@ of auto repeat asking again. Open for the maintainer.
 
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
+
+2026-12-01: decided by the maintainer: fold it in, readback discounted. A run whose transport is unknown (direct_connection None) never wipes the ledger: fold_key treats an unknown transport as compatible with either, the run is kept in whatever ledger exists, its behavioural checks count, and its readback rows are read the way a dongle's are (UNCHANGED -> INCONCLUSIVE, ledger._through_dongle), so nothing it read back establishes a scale.
 <!-- SECTION:NOTES:END -->

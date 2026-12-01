@@ -1,13 +1,14 @@
 ---
 id: T-140
 title: Setup checks the serial
-status: Blocked
+status: Ready
 assignee: []
 created_date: '2026-12-01T06:24:00Z'
+updated_date: '2026-12-01T09:34:00Z'
 labels:
   - integration
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 46000
 ---
@@ -24,3 +25,9 @@ Options:
 2. The same with ConfigEntryError (no retry; the owner reconfigures).
 3. As now.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-01: decided by the maintainer: ConfigEntryNotReady with a translated 'a different device answers at this address' (the serial by stand-in only, never the real one), for the inverter entry (_async_read_identity) and the wallbox entry (own_serial); nothing is created, Home Assistant retries, and DHCP discovery moving the entry to the inverter's new address recovers it.
+<!-- SECTION:NOTES:END -->
