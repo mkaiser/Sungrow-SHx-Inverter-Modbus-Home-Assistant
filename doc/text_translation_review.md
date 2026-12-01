@@ -1,6 +1,6 @@
 # The texts, for review
 
-**440 texts**: everything in `strings.json` that is not an entity name, by its
+**443 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1530,7 +1530,7 @@ and bold are kept.
 > **DE** Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.
 
 
-## Repairs (32)
+## Repairs (35)
 
 ### `issues.preview_release.title`
 
@@ -1555,6 +1555,36 @@ and bold are kept.
 > **Was nicht im Fluss ist:** Messwerte, Einheiten und die Migration vom YAML-Paket. Wenn du dich für die Entitäts-IDs des YAML-Pakets entschieden hast, werden diese genau reproduziert, und nichts davon berührt sie.
 >
 > Bitte melde alles, was falsch aussieht – dafür ist eine Vorschau da.
+
+### `issues.energy_sum_restart.title`
+
+> **EN** The Energy dashboard shows a negative hour for {name}
+
+> **DE** Das Energie-Dashboard zeigt eine negative Stunde für {name}
+
+### `issues.energy_sum_restart.fix_flow.step.confirm.title`
+
+> **EN** Continue these energy sums
+
+> **DE** Diese Energiesummen fortsetzen
+
+### `issues.energy_sum_restart.fix_flow.step.confirm.description`
+
+> **EN** The YAML package's last statistics are older than the short-term statistics Home Assistant keeps (ten days unless you changed that), so at the integration's first start Home Assistant started each of these counters' running sums again at 0. The Energy dashboard shows that hour as minus everything the counter had built up:
+>
+> {sensors}
+>
+> Submitting shifts each of these series from that hour on by its jump, with Home Assistant's own statistics adjustment, so it continues where the YAML package left off. Your recorded readings are not changed, only the long-term sums. The energy produced during the gap stays in no hour, because nothing measured it.
+>
+> Take a backup first if you want to be able to go back. Nothing is changed until you submit.
+
+> **DE** Die letzten Statistiken des YAML-Pakets sind älter als die Kurzzeitstatistiken, die Home Assistant aufbewahrt (zehn Tage, sofern du das nicht geändert hast), daher hat Home Assistant beim ersten Start der Integration die laufenden Summen dieser Zähler wieder bei 0 begonnen. Das Energie-Dashboard zeigt diese Stunde als minus alles, was der Zähler bis dahin aufgebaut hatte:
+>
+> {sensors}
+>
+> Absenden verschiebt jede dieser Reihen ab dieser Stunde um ihren Sprung, mit der Statistikanpassung von Home Assistant selbst, sodass sie dort weitergeht, wo das YAML-Paket aufgehört hat. Deine aufgezeichneten Messwerte bleiben unverändert, nur die Langzeitsummen ändern sich. Die während der Lücke erzeugte Energie steht in keiner Stunde, weil niemand sie gemessen hat.
+>
+> Erstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert.
 
 ### `issues.capability_test_unfinished.title`
 

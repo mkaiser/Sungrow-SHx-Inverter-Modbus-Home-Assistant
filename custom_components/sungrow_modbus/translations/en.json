@@ -1925,6 +1925,17 @@
       "title": "Sungrow Modbus is a preview",
       "description": "This integration is a preview release, for testers rather than for a system you depend on.\n\n**Entity names may still change.** A name supplies an entity id when the entity is first created, so a change does not move the ids you already have -- your history and dashboards are safe. What it does mean is that your ids can end up differing from somebody who installs later. Where that matters, a rename will ship with a migration that moves yours across and carries the history with it.\n\n**What is not in flux:** readings, units, and the migration from the YAML package. If you chose to keep the YAML package's entity ids, those are reproduced exactly and none of this touches them.\n\nPlease report anything that looks wrong -- that is what a preview is for."
     },
+    "energy_sum_restart": {
+      "title": "The Energy dashboard shows a negative hour for {name}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Continue these energy sums",
+            "description": "The YAML package's last statistics are older than the short-term statistics Home Assistant keeps (ten days unless you changed that), so at the integration's first start Home Assistant started each of these counters' running sums again at 0. The Energy dashboard shows that hour as minus everything the counter had built up:\n\n{sensors}\n\nSubmitting shifts each of these series from that hour on by its jump, with Home Assistant's own statistics adjustment, so it continues where the YAML package left off. Your recorded readings are not changed, only the long-term sums. The energy produced during the gap stays in no hour, because nothing measured it.\n\nTake a backup first if you want to be able to go back. Nothing is changed until you submit."
+          }
+        }
+      }
+    },
     "capability_test_unfinished": {
       "title": "A capability test on {name} did not finish",
       "fix_flow": {

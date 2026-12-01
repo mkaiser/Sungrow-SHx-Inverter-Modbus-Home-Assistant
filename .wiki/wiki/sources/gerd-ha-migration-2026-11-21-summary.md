@@ -36,8 +36,8 @@ front of both paths. Source: `raw/gerd-ha-migration-2026-11-21.md`.
 ## What it means
 
 - The migration guide now says what a long gap does to the Energy dashboard and how to repair it
-  (`doc/integration_migration.md`); whether the integration should repair it itself is
-  an open decision in the backlog.
+  (`doc/integration_migration.md`), and the integration offers that repair as a Repairs issue
+  ([adopting the legacy entity ids](../concepts/legacy-id-adoption.md)).
 - The proxy's `devices:` behaviour belongs to the add-on, not to the integration; the integration
   needed nothing from the proxy beyond one session per path
   ([contention](../concepts/contention.md)).

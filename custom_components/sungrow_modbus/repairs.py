@@ -22,6 +22,9 @@ Two things it says, in this order, and the order is the point:
 The fix flow is the only path by which this integration writes a register
 outside an explicit user action -- and it stays inside that rule, because
 confirming the repair *is* the action.
+
+Every issue's fix flow starts at `async_create_fix_flow` here; the one for an
+Energy dashboard sum restarted by a long migration gap is `energy_sums.py`.
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .const import DOMAIN
+from .energy_sums import ISSUE_PREFIX as ENERGY_SUM_PREFIX
 from .texts import Texts, async_texts
 
 _LOGGER = logging.getLogger(__name__)
@@ -480,6 +484,10 @@ async def async_create_fix_flow(
     entry = hass.config_entries.async_get_entry(entry_id)
     if entry is None:
         return ConfirmRepairFlow()
+    if issue_id_.startswith(ENERGY_SUM_PREFIX):
+        from .energy_sums import EnergySumRepairFlow
+
+        return EnergySumRepairFlow(entry, str((data or {}).get("serial", "")))
     if issue_id_.startswith(DOCUMENTED_ISSUE_PREFIX):
         from .documented_capability_test import async_leftover as documented_leftover
 

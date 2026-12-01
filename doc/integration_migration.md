@@ -157,11 +157,21 @@ Energy dashboard can still show one hour with a huge **negative** amount: on
 the first house to meet it, solar read minus everything its series had built
 up. Home Assistant continues a lifetime counter's running sum from its
 short-term statistics, which it keeps for ten days; after a longer gap there
-is nothing to continue from, so the sum starts again at 0. Settings → System →
-Repairs says nothing about it.
+is nothing to continue from, so the sum starts again at 0. Home Assistant's
+own statistics check does not notice.
 
-It is repaired once per counter the Energy dashboard uses (solar, grid import
-and export, battery in and out) with Home Assistant's own
+**The integration does.** After its first hour on the YAML package's IDs it
+looks at each adopted energy counter, and where a sum started again it raises
+*The Energy dashboard shows a negative hour* under Settings → System →
+Repairs, listing each counter, the size of its jump and the hour. Submitting
+the repair shifts each of those series from that hour on, with the same
+adjustment as the steps below; nothing is changed before you submit, and
+ignoring it leaves your statistics as they are. Once the series are
+continuous the repair does not come back.
+
+By hand, for a counter the repair did not list or where you would rather do it
+yourself, each counter the Energy dashboard uses (solar, grid import and
+export, battery in and out) is repaired with Home Assistant's own
 `recorder/adjust_sum_statistics` command, which shifts the sum from a given
 hour on:
 
@@ -173,7 +183,7 @@ hour on:
    and `adjustment_unit_of_measurement` (`kWh`).
 
 The series is then continuous. The energy produced during the gap is in no
-hour, because nobody measured it. Take a backup first: it holds the
+hour, because nobody measured it. Take a backup first, either way: it holds the
 recorder only if that is the default SQLite database. Developer tools →
 Statistics also lists each statistic; whether its menu offers the same
 adjustment was not tried here.

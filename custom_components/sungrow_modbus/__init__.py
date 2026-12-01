@@ -802,6 +802,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     _async_remove_retired_controls(hass, serial)
 
     await _async_take_over_legacy_ids(hass, entry, serial, capabilities, legacy_ids)
+    if legacy_ids and entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DEVICES:
+        # A long gap before the first start restarts each adopted counter's
+        # sum. Looked for and offered as a repair; never written by itself.
+        from .energy_sums import async_setup as async_watch_energy_sums
+
+        async_watch_energy_sums(hass, entry, serial)
 
     _async_preview_notice(hass)
 

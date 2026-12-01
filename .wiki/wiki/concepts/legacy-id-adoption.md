@@ -62,6 +62,9 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   starts again, and the Energy dashboard shows the first hour as minus everything the series had built
   up. The ids and the history are right, only the sum is not continuous, and `validate_statistics` says
   nothing. `recorder/adjust_sum_statistics` repairs it
-  (`doc/integration_migration.md`, the section on the Energy dashboard).
+  (`doc/integration_migration.md`, the section on the Energy dashboard). The integration finds the
+  restart in each adopted counter's first new hour and raises a Repairs issue whose confirm makes
+  that adjustment; it writes nothing before the confirm (`custom_components/sungrow_modbus/energy_sums.py`,
+  `tests/test_energy_sums.py`, synthetic statistics only).
 
 A house with more than one inverter: see [the legacy slot](legacy-slot.md).
