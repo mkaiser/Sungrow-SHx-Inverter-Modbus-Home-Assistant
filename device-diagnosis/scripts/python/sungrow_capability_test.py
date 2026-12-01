@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "sungrow-modbus==0.1.61",
+#     "sungrow-modbus==0.1.62",
 #     "modbus-connection[tmodbus]==4.12.7",
 # ]
 # ///
@@ -73,6 +73,7 @@ from sungrow_modbus.diagnosis_document import (
     capability_test_block,
     stand_in,
 )
+from sungrow_modbus.dump import CONTENTION_BACKOFF
 from sungrow_modbus.hybrid_inverter import export_scale
 
 _LOGGER = logging.getLogger("capability_test")
@@ -431,9 +432,7 @@ async def _connect(host: str, port: int, unit_id: int, timeout: float) -> Any:
 #: four attempts inside the window where nothing can work, which is exactly
 #: what the first daylight run did, failing at 5010, then 5114, then 5241,
 #: each attempt getting a little further into a poll before the link dropped.
-#: ONE-SHOT(the pinned library has `sungrow_modbus.dump.CONTENTION_BACKOFF`):
-#: import that instead; the pinned 0.1.61 lacks it.
-OPENING_BACKOFF = (5.0, 20.0, 45.0, 90.0)
+OPENING_BACKOFF = CONTENTION_BACKOFF
 
 
 async def _retrying(what: str, read: Callable[[], Awaitable[Any]]) -> Any:
