@@ -2489,3 +2489,15 @@ function, `src/sungrow_modbus/shield.py`, where four copies were. T-144 (Busy bl
 test records 0x06 as `answered busy`, kept out of the evidence `layout.py` is changed from, and `blocks.py`
 advises `layout.py` only for what `block_test.findings` calls isolate. T-146 (Wallbox identify three-valued):
 the diagnosis sweep no longer reports a TLS read the link lost as an unreadable WiNet-S port.
+
+## [2026-12-01] updated | the maintainer's decisions, implemented
+
+The decided tasks went in, each with its pages: T-110 (Unknown-transport runs) folds a run of unknown
+transport with either ledger; T-134 (Restore order: SoC pair) names why 13087 goes back after 13074;
+T-136 (Wallbox stop as decade) reads a stop as a decade only first and into standby or suspended by the
+charge point; T-137 (Pack probe evidence) and T-147 (Generator lost reads) record refusals and lost reads
+apart, name an unproven battery `battery-unknown`, and keep a lost read out of the firmware differences
+(document schema 31); T-138 (Export scale key) keys 13074's write scale on both firmware strings;
+T-139 (Owner writes and tests) and T-140 (Setup checks the serial) in `doc/architecture.md`; T-145
+(Restore without full poll) in `capability-test-restore`; T-074 (Energy sums after gap) in
+`legacy-id-adoption`.
