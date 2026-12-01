@@ -40,13 +40,22 @@ uv caches the index: run `uv cache clean sungrow-modbus` before trying
 `diagnosis.sh` on the new version, or it reports the version as missing.
 
 `.github/workflows/release.yml` then checks the tag against the files, runs
-`make ci` (the whole gate, the build and the wheel gate), hassfest and the
-HACS check, publishes the GitHub release
-(marked pre-release by PEP 440's rule) and uploads the library to PyPI through
-Trusted Publishing -- the `pypi` environment and a publisher configured on
-PyPI for this repository and workflow, so **no API token is stored in
-secrets**. Write the tag message for users: it is the release note, and
+`make ci` (the whole gate and the build: the sdist
+and wheel, `twine check --strict` and the wheel gate), hassfest and the HACS
+check, all before anything is published. It builds once: the `pypi` job
+uploads exactly the files `make ci` checked, through Trusted Publishing --
+the `pypi` environment and a publisher configured on PyPI for this
+repository and workflow, so **no API token is stored in secrets** -- and only
+then does the last job create the GitHub release (marked pre-release by PEP
+440's rule), so HACS never offers a release whose pin is not on PyPI. A
+failed run is re-run from the Actions page: the upload skips the files PyPI
+already has. Write the tag message for users: it is the release note, and
 GitHub's own generator would list every commit since 2022.
+
+hassfest and the HACS action are pinned to commit SHAs, the branch named in
+a comment beside each, in `release.yml` and `validate.yml` alike, so an
+upstream push cannot change what gates a release unseen. The tool-updates
+review (`.agents/skills/tool-updates/`) bumps them, both files in one commit.
 
 Before tagging:
 

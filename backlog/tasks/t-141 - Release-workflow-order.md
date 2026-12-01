@@ -1,10 +1,10 @@
 ---
 id: T-141
 title: Release workflow order
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-01T07:00:00Z'
-updated_date: '2026-12-01T09:40:00Z'
+updated_date: '2026-12-01T10:25:00Z'
 labels:
   - release
   - agent
@@ -28,4 +28,6 @@ Found by T-127 (Code review round), unit Dev, release and CI.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: (1) build sdist and wheel once in the release job, after make ci and the strict twine check, hand dist/ on as an artifact; the PyPI job uploads exactly that with skip-existing; the GitHub release is created only after PyPI has the files. (2) Pin hassfest and hacs/action to commit SHAs (branch in a comment) in validate.yml and release.yml; the tool-updates review bumps them. (3) persist-credentials: false on the release checkout.
+
+2026-12-01: done. release.yml is three jobs: release (verify: version agreement, make ci, hassfest, HACS; make ci's build is the one build, uploaded as the dist artifact; checkout with persist-credentials: false, workflow token read-only), pypi (downloads that artifact and publishes it with skip-existing, no checkout, no build), github (needs pypi; creates the GitHub release from the release job's outputs, the only job with contents: write). hassfest and hacs/action pinned to commit SHAs (branch in a comment) in release.yml and validate.yml; doc/maintainer_setup.md names the tool-updates review as who bumps them. Not verified by a run: only the next tag proves the artifact hand-off and the job order.
 <!-- SECTION:NOTES:END -->

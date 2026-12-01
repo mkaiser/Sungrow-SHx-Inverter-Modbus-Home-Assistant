@@ -627,8 +627,9 @@ packaging:
   release: >-
     make version VERSION=X.Y.Z, commit, then an annotated tag vX.Y.Z and
     git push --follow-tags. release.yml checks the tag against the files,
-    runs make ci (the whole gate and the built wheel), hassfest and HACS, publishes the GitHub release with
-    the tag message as its notes, and uploads the library to PyPI over OIDC.
+    runs make ci (the whole gate and the build), hassfest and HACS, uploads
+    exactly the files make ci built to PyPI over OIDC, and only then
+    publishes the GitHub release with the tag message as its notes.
   published_pin: >-
     make pin-check asks PyPI whether the version the manifest pins serves this
     tree. Legitimately red between releases; run it after a release and
