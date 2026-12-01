@@ -115,7 +115,12 @@ jobs:
       # wheel providing what the integration imports. A tag can point at a
       # commit CI never saw pass, and this is the last check before an
       # upload PyPI will not take back.
+      # With coverage, which `make ci` leaves to CI: the floor is
+      # pyproject.toml's `fail_under`, and validate.yml enforces it the same
+      # way. pytest-cov combines the parallel workers' data before applying it.
       - name: Everything CI gates on, and the build
+        env:
+          PYTEST_ADDOPTS: --cov --cov-report=term:skip-covered
         run: make ci
 
       # Pinned to a commit, the branch named beside it: a push upstream must

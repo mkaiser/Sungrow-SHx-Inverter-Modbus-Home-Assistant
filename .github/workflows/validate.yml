@@ -18,13 +18,15 @@ on:
       # Every script, generators, tables, the diagnosis and the pin guard
       # alike, so a new one is covered without being listed here.
       - "scripts/**"
-      # The preview channel's workflow: the drift check compares this file
-      # to the copy running in that repository, so editing it must run the
-      # comparison.
-      - "doc/preview-mirror/sync.yml"
       - "device-diagnosis/**"
       - "LICENSE"
       - "README.md"
+      # pytest runs the wiki lint; gen-check holds the generated pages in
+      # doc/ (compatibility, firmware support, entity names); and the drift
+      # check compares doc/preview-mirror/sync.yml to the preview channel's
+      # running copy.
+      - "doc/**"
+      - ".wiki/**"
       - ".github/workflows/validate.yml"
   pull_request:
   workflow_dispatch:

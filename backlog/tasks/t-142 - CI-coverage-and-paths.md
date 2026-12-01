@@ -1,10 +1,10 @@
 ---
 id: T-142
 title: CI coverage and paths
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-01T07:00:00Z'
-updated_date: '2026-12-01T09:41:00Z'
+updated_date: '2026-12-01T10:29:00Z'
 labels:
   - tooling
   - agent
@@ -27,4 +27,6 @@ Found by T-127 (Code review round), unit Dev, release and CI.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: (1) the coverage floor stays CI's alone: AGENTS.md (Commands) and doc/development.md say so, and release.yml runs the suite with --cov so a release enforces it too; make check stays without coverage. (2) Add doc/** and .wiki/** to validate.yml's push path filter (backlog/** stays out).
+
+2026-12-01: done. AGENTS.md (Commands) and doc/development.md (make test) say the coverage floor is CI's and the release's alone; release.yml runs make ci with PYTEST_ADDOPTS='--cov --cov-report=term:skip-covered', so pyproject's fail_under gates a release; make check unchanged. validate.yml's push filter adds doc/** and .wiki/** (doc/** replaces the doc/preview-mirror/sync.yml entry); backlog/** stays out. Not verified by a run: the next push touching doc/ or .wiki/, and the next tag, prove them.
 <!-- SECTION:NOTES:END -->

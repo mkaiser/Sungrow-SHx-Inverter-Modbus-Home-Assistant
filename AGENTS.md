@@ -41,7 +41,8 @@ implementation; read its real source (`make refs`), not blog posts.
 ## Commands
 
 `make check` is the CI gate: ruff, pytest (the wiki lint included), mypy and
-`gen-check`. It takes 6 to 30 minutes by the cores free: give it a timeout
+`gen-check`. The coverage floor is CI's and the release's alone, not
+`make check`'s. It takes 6 to 30 minutes by the cores free: give it a timeout
 well past that, because a timeout kill reads exactly like a red gate. Read the
 exit code and the test summary, not the last line. `make quick` is the same
 without pytest, in seconds, and enough on its own only when nothing outside

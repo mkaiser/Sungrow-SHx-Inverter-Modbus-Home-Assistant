@@ -40,7 +40,7 @@ uv caches the index: run `uv cache clean sungrow-modbus` before trying
 `diagnosis.sh` on the new version, or it reports the version as missing.
 
 `.github/workflows/release.yml` then checks the tag against the files, runs
-`make ci` (the whole gate and the build: the sdist
+`make ci` (the whole gate, with the coverage floor, and the build: the sdist
 and wheel, `twine check --strict` and the wheel gate), hassfest and the HACS
 check, all before anything is published. It builds once: the `pypi` job
 uploads exactly the files `make ci` checked, through Trusted Publishing --
