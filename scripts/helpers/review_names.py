@@ -5,16 +5,15 @@
     python scripts/helpers/review_names.py --markdown # the same, for a document
     python scripts/helpers/review_names.py --texts    # every other text, EN and DE
 
-T-021 (Entity names final) carries this as an open decision: *are the entity
-names final?* With `has_entity_name` a name supplies the entity id, and it
-does so **at creation** -- so a rename later leaves an existing install's id
+With `has_entity_name` a name supplies the entity id, and it does so **at
+creation** -- so a rename after a release leaves an existing install's id
 alone and only diverges it from a fresh one, which is a support problem rather
-than a data one (`tests/test_entity_naming.py` pins that). Cheap now,
-awkward later. `scripts/generate/tables/naming.py` already enforces consistency -- one
+than a data one (`tests/test_entity_naming.py` pins that). So a rename wants
+the same review the names had before they shipped.
+`scripts/generate/tables/naming.py` already enforces consistency -- one
 spelling of SoC, no name repeating the device's own -- and consistency is not
-the question. The question is whether
-each name is the right words for the thing, and nothing but a person reading
-them can answer that.
+the question. The question is whether each name is the right words for the
+thing, and nothing but a person reading them can answer that.
 
 Reading `strings.json` is the wrong way to do it: hundreds of names in
 alphabetical order, with no units, no domains, no devices and no sight of what
@@ -44,13 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "generate" / "table
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from legacy_entities import ENTITIES
-from naming import (
-    GERMAN,
-    GERMAN_TEXTS,
-    LEGACY_ONLY_SENSORS,
-    NAME_DISCUSSION,
-    text_leaves,
-)
+from naming import GERMAN, GERMAN_TEXTS, LEGACY_ONLY, NAME_DISCUSSION, text_leaves
 
 REPO = Path(__file__).resolve().parents[2]
 STRINGS = REPO / "custom_components" / "sungrow_modbus" / "strings.json"
@@ -414,8 +407,8 @@ def _rows() -> tuple[list[Row], list[tuple[Row, str]]]:
         row = _row(
             device, domain, key, unit, legacy, legacy_id, _datasheet(device, field)
         )
-        if device is INVERTER and domain == "sensor" and key in LEGACY_ONLY_SENSORS:
-            dropped.append((row, LEGACY_ONLY_SENSORS[key]))
+        if device is INVERTER and f"{domain}.{key}" in LEGACY_ONLY:
+            dropped.append((row, LEGACY_ONLY[f"{domain}.{key}"]))
             continue
         rows.append(row)
     rows += [
@@ -507,7 +500,7 @@ def _render(markdown: bool) -> str:
             "(`NAME_DISCUSSION` in `naming.py`).\n"
         )
         print(
-            f"A further {len(dropped)} sensors exist **only in legacy mode** "
+            f"A further {len(dropped)} entities exist **only in legacy mode** "
             "and are listed at the\nend. Their ids are the YAML package's, "
             "kept so that history keyed to them\ncarries on, and modern mode "
             "replaces each with something better.\n"
@@ -570,7 +563,7 @@ def _render(markdown: bool) -> str:
         for heading in sorted(topics):
             table(topics[heading], "###", heading)
 
-    # `LEGACY_ONLY_SENSORS` names each replacement as `domain.translation_key`,
+    # `LEGACY_ONLY` names each replacement as `domain.translation_key`,
     # which is a handle, not an id: shown as the entity it resolves to.
     by_handle = {f"{row.domain}.{row.key}": row for row in rows}
 

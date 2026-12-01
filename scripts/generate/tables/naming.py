@@ -318,8 +318,10 @@ OVERRIDES: dict[str, str] = {
     # No legacy name, like the wallbox's: the YAML package had no concept of
     # a second inverter on the supply. Both are named for what makes them
     # different from the register beside them, because that is the only
-    # question a device page raises -- why are there two load figures?
-    "corrected_load_power": "Corrected load power",
+    # question a device page raises -- why are there two load figures? The
+    # qualifier in parentheses, as `(smoothed)` and `(estimated)` are, so it
+    # sorts beside the load power it corrects.
+    "corrected_load_power": "Load power (corrected)",
     # "Site" rather than "total": `total_dc_power` is already "Total PV
     # input power", so the distinguishing word has to be the one that says
     # *whose* production is counted, not that it is a total.
@@ -385,8 +387,9 @@ OVERRIDES: dict[str, str] = {
     # The raw number behind a decoded entity says "code": each is a value
     # looked up in a table (0xAA/0x55, a mode number, a state code), and one
     # word for all of them shows at a glance which entity is the raw one.
-    # The power flow register is one too: its bits are the on/off sensors.
-    "power_flow_status": "Power flow code",
+    # The power flow register is not a code but a bitmask, which the binary
+    # sensors decode one bit each; the name says which.
+    "power_flow_status": "Power flow bitmask",
     "running_state_raw": "Running state code",
     "backup_mode_raw": "Backup mode code",
     "ems_mode_selection_raw": "EMS mode selection code",
@@ -394,12 +397,34 @@ OVERRIDES: dict[str, str] = {
     "active_power_limitation_raw": "Active power limitation code",
     "pv_power_limitation_raw": "PV power limitation code",
     "pv_generation_cut_raw": "PV generation cut code",
-    # Not a code: a signed power, like "Battery charging power signed".
-    "export_power_raw": "Export power signed",
-    # The inverter's own alarm word (13050), and the summary of all four
-    # alarm words: "Device" says whose, as "Device temperature" does, where
-    # "Inverter alarm" would repeat the device's name.
-    "inverter_alarm": "Device alarm",
+    # Legacy mode only (`LEGACY_ONLY`), like the two signed battery powers
+    # and the load power bits: each exists to carry one sign, so the name
+    # says which way is positive. The id comes from the YAML name, so these
+    # names move no id.
+    "export_power_raw": "Grid power (export positive)",
+    "battery_charging_power_signed": "Battery power (charging positive)",
+    "battery_discharging_power_signed": "Battery power (discharging positive)",
+    "positive_load_power": "Load power positive",
+    "negative_load_power": "Load power negative",
+    # Appendix 4's fault and alarm words. Each sensor's state is how many
+    # of its flags are set (the flags themselves are an attribute), so each
+    # says "Active ...". 13050 is the inverter's own alarm word, and
+    # "Inverter alarms" would repeat the device's name.
+    "inverter_alarm": "Active alarms",
+    "grid_side_fault": "Active grid-side faults",
+    "system_fault_1": "Active system faults 1",
+    "system_fault_2": "Active system faults 2",
+    "dc_side_fault": "Active DC-side faults",
+    "permanent_fault": "Active permanent faults",
+    "bdc_side_fault": "Active BDC-side faults",
+    "bdc_side_permanent_fault": "Active BDC-side permanent faults",
+    "battery_fault": "Active battery faults",
+    "battery_alarm": "Active battery alarms",
+    "bms_alarm": "Active BMS alarms",
+    "bms_alarm_2": "Active BMS alarms 2",
+    "bms_protection": "Active BMS protections",
+    "bms_fault_1": "Active BMS faults 1",
+    "bms_fault_2": "Active BMS faults 2",
     "alarm_reported": "Any alarm",
     # Register 5017, Sungrow's "Total DC power" with the remark "Total PV
     # power": the trackers' inputs summed, on the DC side. "Total" because it
@@ -456,8 +481,8 @@ OVERRIDES: dict[str, str] = {
     "battery_discharging_delay": "Battery discharging (delayed)",
     "exporting_power_delay": "Exporting power (delayed)",
     "importing_power_delay": "Importing power (delayed)",
-    "negative_load_power_delay": "Negative load power (delayed)",
-    "positive_load_power_delay": "Positive load power (delayed)",
+    "negative_load_power_delay": "Load power negative (delayed)",
+    "positive_load_power_delay": "Load power positive (delayed)",
     "pv_generating_delay": "PV generating (delayed)",
     # It is a power in watts, with device class power; "output" alone reads
     # like a mode.
@@ -539,7 +564,7 @@ BANNED_WORDS: dict[str, str] = {
     "temp": "temperature",
 }
 
-#: Sensors that exist **only to carry the YAML package's history**, and are
+#: Entities that exist **only to carry the YAML package's history**, and are
 #: not created in modern mode. The maintainer's decision: "I prefer a clean
 #: cut more over 100% backwards compatibility. Also those values are not very
 #: valuable, so having them erased wouldn't be a big deal for the users."
@@ -547,7 +572,7 @@ BANNED_WORDS: dict[str, str] = {
 #: Each one **names what replaces it**, and that is the whole discipline
 #: here: a clean cut removes duplication, not capability, and the only way to
 #: know which is being removed is to say where the reading went instead.
-#: Two kinds, both a second copy of something the user already has:
+#: Three kinds, all a second copy of something the user already has:
 #:
 #: * **Nine read-only sensors duplicating a `number`.** A Home Assistant
 #:   number shows its value *and* sets it, so `sensor.battery_max_soc` beside
@@ -556,44 +581,61 @@ BANNED_WORDS: dict[str, str] = {
 #: * **`_raw` codes whose decoded counterpart exists.**
 #:   `backup_mode_raw` reads 170 or 85 where `switch.backup_mode` says on or
 #:   off. Nobody should have to know that 170 means enabled.
+#: * **The sign of another sensor.** The two signed battery powers are 5214
+#:   and its negation, where `sensor.battery_power` already is 5214, positive
+#:   discharging as Home Assistant's energy dashboard expects; the load power
+#:   bits of 13001 say whether `sensor.load_power` is above or below zero, and
+#:   the positive one is on whenever the house draws anything.
 #:
 #: `active_power_limitation_ratio_raw` is **not** here: it is the only
 #: exposure of its register, and not a code at all but a percentage.
 #:
-#: A field named here loses its *sensor* and keeps its switch, select or
-#: number: its description in `sensor_descriptions.py` carries
-#: `legacy_only=True`, for exactly the fields in this table.
-LEGACY_ONLY_SENSORS: dict[str, str] = {
+#: By `domain.translation_key` on both sides, because a key alone is
+#: ambiguous: `battery_max_soc` loses its *sensor* and keeps its number. The
+#: description carries `legacy_only=True` for exactly the entities named
+#: here -- by hand in `sensor_descriptions.py`, by
+#: `scripts/generate/descriptions.py` for the derived ones -- and
+#: `tests/test_entity_wiring.py` holds the two to each other.
+LEGACY_ONLY: dict[str, str] = {
     # A `number` of the same name shows the value and sets it.
-    "battery_charging_start_power": "number.battery_charging_start_power",
-    "battery_discharging_start_power": "number.battery_discharging_start_power",
-    "battery_forced_charge_discharge_power": (
+    "sensor.battery_charging_start_power": "number.battery_charging_start_power",
+    "sensor.battery_discharging_start_power": "number.battery_discharging_start_power",
+    "sensor.battery_forced_charge_discharge_power": (
         "number.battery_forced_charge_discharge_power"
     ),
-    "battery_max_charge_power": "number.battery_max_charge_power",
-    "battery_max_discharge_power": "number.battery_max_discharge_power",
-    "battery_max_soc": "number.battery_max_soc",
-    "battery_min_soc": "number.battery_min_soc",
-    "battery_reserved_soc_for_backup": "number.battery_reserved_soc_for_backup",
-    "export_power_limit": "number.export_power_limit",
+    "sensor.battery_max_charge_power": "number.battery_max_charge_power",
+    "sensor.battery_max_discharge_power": "number.battery_max_discharge_power",
+    "sensor.battery_max_soc": "number.battery_max_soc",
+    "sensor.battery_min_soc": "number.battery_min_soc",
+    "sensor.battery_reserved_soc_for_backup": "number.battery_reserved_soc_for_backup",
+    "sensor.export_power_limit": "number.export_power_limit",
     # A raw code, and the decoded entity that says the same thing in words.
-    "backup_mode_raw": "switch.backup_mode",
-    "battery_forced_charge_discharge_cmd_raw": (
+    "sensor.backup_mode_raw": "switch.backup_mode",
+    "sensor.battery_forced_charge_discharge_cmd_raw": (
         "select.battery_forced_charge_discharge"
     ),
-    "ems_mode_selection_raw": "select.ems_mode",
-    "export_power_limit_mode_raw": "switch.export_power_limit_mode",
-    "export_power_raw": "sensor.export_power",
-    "load_adjustment_mode_enable_raw": "switch.load_adjustment_mode_enable",
-    "load_adjustment_mode_selection_raw": "select.load_adjustment_mode",
+    "sensor.ems_mode_selection_raw": "select.ems_mode",
+    "sensor.export_power_limit_mode_raw": "switch.export_power_limit_mode",
+    "sensor.export_power_raw": "sensor.export_power",
+    "sensor.load_adjustment_mode_enable_raw": "switch.load_adjustment_mode_enable",
+    "sensor.load_adjustment_mode_selection_raw": "select.load_adjustment_mode",
     # The decoded state is a derived sensor, under its own key.
-    "running_state_raw": "sensor.sungrow_inverter_state",
+    "sensor.running_state_raw": "sensor.sungrow_inverter_state",
     # And the two mode registers, replaced by the binary sensors that decode
     # their 0xAA/0x55 rather than publishing 170 and 85.
-    "active_power_limitation_raw": "binary_sensor.active_power_limitation_enabled",
-    "pv_power_limitation_raw": "binary_sensor.pv_power_limitation_enabled",
-    "pv_generation_cut_raw": "binary_sensor.pv_generation_cut",
-    "apl_shutdown_at_zero_raw": "binary_sensor.apl_shutdown_at_zero",
+    "sensor.active_power_limitation_raw": (
+        "binary_sensor.active_power_limitation_enabled"
+    ),
+    "sensor.pv_power_limitation_raw": "binary_sensor.pv_power_limitation_enabled",
+    "sensor.pv_generation_cut_raw": "binary_sensor.pv_generation_cut",
+    "sensor.apl_shutdown_at_zero_raw": "binary_sensor.apl_shutdown_at_zero",
+    # The sign of another sensor.
+    "sensor.battery_charging_power_signed": "sensor.battery_power",
+    "sensor.battery_discharging_power_signed": "sensor.battery_power",
+    "binary_sensor.positive_load_power": "sensor.load_power",
+    "binary_sensor.positive_load_power_delay": "sensor.load_power",
+    "binary_sensor.negative_load_power": "sensor.load_power",
+    "binary_sensor.negative_load_power_delay": "sensor.load_power",
 }
 
 #: Entities that belong under the device page's Diagnostic heading rather than
@@ -778,10 +820,10 @@ GERMAN: dict[str, str] = {
     "fault_reported": "Fehler gemeldet",
     "importing_power": "Netzbezug",
     "importing_power_delay": "Netzbezug (verzögert)",
-    "negative_load_power": "Negative Leistungsaufnahme Verbraucher",
-    "negative_load_power_delay": "Negative Leistungsaufnahme Verbraucher (verzögert)",
-    "positive_load_power": "Positive Leistungsaufnahme Verbraucher",
-    "positive_load_power_delay": "Positive Leistungsaufnahme Verbraucher (verzögert)",
+    "negative_load_power": "Leistungsaufnahme Verbraucher negativ",
+    "negative_load_power_delay": "Leistungsaufnahme Verbraucher negativ (verzögert)",
+    "positive_load_power": "Leistungsaufnahme Verbraucher positiv",
+    "positive_load_power_delay": "Leistungsaufnahme Verbraucher positiv (verzögert)",
     "pv_generating": "PV-Erzeugung",
     "pv_generating_delay": "PV-Erzeugung (verzögert)",
     "pv_generation_cut": "PV-Erzeugung abgeschaltet",
@@ -870,7 +912,7 @@ GERMAN: dict[str, str] = {
     ),
     "ems_mode_selection_raw": "EMS-Modus Auswahl Code",
     "export_power_limit_mode_raw": "Einspeiselimit-Modus Code",
-    "export_power_raw": "Einspeiseleistung (mit Vorzeichen)",
+    "export_power_raw": "Netzleistung (Einspeisung positiv)",
     "load_adjustment_mode_enable_raw": "Laststeuerungsmodus Aktivierung Code",
     "load_adjustment_mode_selection_raw": "Laststeuerungsmodus Auswahl Code",
     "pv_generation_cut_raw": "PV-Erzeugung abgeschaltet Code",
@@ -886,16 +928,16 @@ GERMAN: dict[str, str] = {
     # -- the inverter's own readings --------------------------------------
     "backup_frequency": "Backup Frequenz",
     "bdc_rated_power": "BDC-Nennleistung",
-    "corrected_load_power": "Korrigierte Leistungsaufnahme Verbraucher",
+    "corrected_load_power": "Leistungsaufnahme Verbraucher (korrigiert)",
     "export_power": "Einspeiseleistung",
     "grid_frequency": "Netzfrequenz",
     "import_power": "Bezugsleistung",
-    "inverter_alarm": "Gerätealarm",
+    "inverter_alarm": "Aktive Alarme",
     "inverter_rated_output": "Nennausgangsleistung",
     "inverter_temperature": "Gerätetemperatur",
     "load_power": "Leistungsaufnahme Verbraucher",
     "power_factor": "Leistungsfaktor",
-    "power_flow_status": "Leistungsfluss Code",
+    "power_flow_status": "Leistungsfluss-Bitmaske",
     "reactive_power": "Blindleistung",
     "self_consumption_of_today": "Eigenverbrauch heute",
     "total_active_power": "Gesamte Wirkleistung",
@@ -903,20 +945,20 @@ GERMAN: dict[str, str] = {
     "total_dc_power": "Gesamte PV-Eingangsleistung",
     "total_site_pv_power": "Gesamte PV-Leistung der Anlage",
     # -- faults and alarms ------------------------------------------------
-    "battery_alarm": "Batteriealarm",
-    "battery_fault": "Batteriefehler",
-    "bdc_side_fault": "BDC-seitiger Fehler",
-    "bdc_side_permanent_fault": "BDC-seitiger permanenter Fehler",
-    "bms_alarm": "BMS-Alarm",
-    "bms_alarm_2": "BMS-Alarm 2",
-    "bms_fault_1": "BMS-Fehler 1",
-    "bms_fault_2": "BMS-Fehler 2",
-    "bms_protection": "BMS-Schutz",
-    "dc_side_fault": "DC-seitiger Fehler",
-    "grid_side_fault": "Netzseitiger Fehler",
-    "permanent_fault": "Permanenter Fehler",
-    "system_fault_1": "Systemfehler 1",
-    "system_fault_2": "Systemfehler 2",
+    "battery_alarm": "Aktive Batteriealarme",
+    "battery_fault": "Aktive Batteriefehler",
+    "bdc_side_fault": "Aktive BDC-seitige Fehler",
+    "bdc_side_permanent_fault": "Aktive BDC-seitige permanente Fehler",
+    "bms_alarm": "Aktive BMS-Alarme",
+    "bms_alarm_2": "Aktive BMS-Alarme 2",
+    "bms_fault_1": "Aktive BMS-Fehler 1",
+    "bms_fault_2": "Aktive BMS-Fehler 2",
+    "bms_protection": "Aktive BMS-Schutzfunktionen",
+    "dc_side_fault": "Aktive DC-seitige Fehler",
+    "grid_side_fault": "Aktive netzseitige Fehler",
+    "permanent_fault": "Aktive permanente Fehler",
+    "system_fault_1": "Aktive Systemfehler 1",
+    "system_fault_2": "Aktive Systemfehler 2",
     # -- identity and firmware --------------------------------------------
     "battery_firmware_version": "Batterie Firmware-Version",
     "communication_module_firmware_version": "Firmware-Version Kommunikationsmodul",
@@ -976,10 +1018,10 @@ GERMAN: dict[str, str] = {
     "battery_charge_health_rated": "Gespeicherte Energie (gesundheitsbereinigt)",
     "battery_charge_nominal": "Gespeicherte Energie (nominal)",
     "battery_charging_power": "Batterie-Ladeleistung",
-    "battery_charging_power_signed": "Batterie-Ladeleistung (mit Vorzeichen)",
+    "battery_charging_power_signed": "Batterieleistung (Laden positiv)",
     "battery_current": "Batteriestrom",
     "battery_discharging_power": "Batterie-Entladeleistung",
-    "battery_discharging_power_signed": "Batterie-Entladeleistung (mit Vorzeichen)",
+    "battery_discharging_power_signed": "Batterieleistung (Entladen positiv)",
     "battery_level": "Batterie-Ladestand",
     "battery_level_nominal": "Batterie-Ladestand (nominal)",
     "battery_power": "Batterieleistung",

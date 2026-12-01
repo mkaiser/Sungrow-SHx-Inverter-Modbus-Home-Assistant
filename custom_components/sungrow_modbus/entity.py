@@ -127,22 +127,22 @@ class SungrowEntityDescription(EntityDescription):
     legacy_platform: str | None = None
     """Which platform registered it: `modbus`, `template` or `filter`."""
 
+    legacy_only: bool = False
+    """Create this only when the entry keeps the YAML package's entity ids.
+
+    These entities are a second copy of something the user already has -- a
+    `number` of the same name, a raw code whose decoded counterpart exists,
+    or the sign of another sensor -- and they are here because the YAML
+    package had them, not because anybody wants them. Legacy mode has to
+    create them or history keyed to `sensor.battery_max_soc` stops; modern
+    mode is the clean cut, and does not. `scripts/generate/tables/naming.py`
+    holds the list and the reasoning.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class SungrowSensorDescription(SungrowEntityDescription, SensorEntityDescription):
     """Describe a Sungrow sensor."""
-
-    legacy_only: bool = False
-    """Create this only when the entry keeps the YAML package's entity ids.
-
-    These sensors are a second copy of something the user already has -- a
-    `number` of the same name, or a raw code whose decoded counterpart
-    exists -- and they are here because the YAML package
-    had them, not because anybody wants them. Legacy mode has to create them
-    or history keyed to `sensor.battery_max_soc` stops; modern mode is the
-    clean cut, and does not. `scripts/generate/tables/naming.py` holds the list and the
-    reasoning.
-    """
 
     flags: bool = False
     """The field is one of Appendix 4's fault or alarm words.

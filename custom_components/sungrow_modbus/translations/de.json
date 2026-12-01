@@ -182,16 +182,16 @@
         "name": "Netzbezug (verzögert)"
       },
       "negative_load_power": {
-        "name": "Negative Leistungsaufnahme Verbraucher"
+        "name": "Leistungsaufnahme Verbraucher negativ"
       },
       "negative_load_power_delay": {
-        "name": "Negative Leistungsaufnahme Verbraucher (verzögert)"
+        "name": "Leistungsaufnahme Verbraucher negativ (verzögert)"
       },
       "positive_load_power": {
-        "name": "Positive Leistungsaufnahme Verbraucher"
+        "name": "Leistungsaufnahme Verbraucher positiv"
       },
       "positive_load_power_delay": {
-        "name": "Positive Leistungsaufnahme Verbraucher (verzögert)"
+        "name": "Leistungsaufnahme Verbraucher positiv (verzögert)"
       },
       "pv_generating": {
         "name": "PV-Erzeugung"
@@ -380,7 +380,7 @@
         "name": "Backup Phase C Spannung"
       },
       "battery_alarm": {
-        "name": "Batteriealarm"
+        "name": "Aktive Batteriealarme"
       },
       "battery_capacity_high_precision": {
         "name": "Batteriekapazität (hohe Genauigkeit)"
@@ -401,7 +401,7 @@
         "name": "Batterie-Ladeleistung"
       },
       "battery_charging_power_signed": {
-        "name": "Batterie-Ladeleistung (mit Vorzeichen)"
+        "name": "Batterieleistung (Laden positiv)"
       },
       "battery_charging_start_power": {
         "name": "Batterie Ladestartleistung"
@@ -413,13 +413,13 @@
         "name": "Batterie-Entladeleistung"
       },
       "battery_discharging_power_signed": {
-        "name": "Batterie-Entladeleistung (mit Vorzeichen)"
+        "name": "Batterieleistung (Entladen positiv)"
       },
       "battery_discharging_start_power": {
         "name": "Batterie Entladestartleistung"
       },
       "battery_fault": {
-        "name": "Batteriefehler"
+        "name": "Aktive Batteriefehler"
       },
       "battery_firmware_version": {
         "name": "Batterie Firmware-Version"
@@ -566,22 +566,22 @@
         "name": "BDC-Nennleistung"
       },
       "bdc_side_fault": {
-        "name": "BDC-seitiger Fehler"
+        "name": "Aktive BDC-seitige Fehler"
       },
       "bdc_side_permanent_fault": {
-        "name": "BDC-seitiger permanenter Fehler"
+        "name": "Aktive BDC-seitige permanente Fehler"
       },
       "bms_alarm": {
-        "name": "BMS-Alarm"
+        "name": "Aktive BMS-Alarme"
       },
       "bms_alarm_2": {
-        "name": "BMS-Alarm 2"
+        "name": "Aktive BMS-Alarme 2"
       },
       "bms_fault_1": {
-        "name": "BMS-Fehler 1"
+        "name": "Aktive BMS-Fehler 1"
       },
       "bms_fault_2": {
-        "name": "BMS-Fehler 2"
+        "name": "Aktive BMS-Fehler 2"
       },
       "bms_max_charging_current": {
         "name": "BMS maximaler Ladestrom"
@@ -590,7 +590,7 @@
         "name": "BMS maximaler Entladestrom"
       },
       "bms_protection": {
-        "name": "BMS-Schutz"
+        "name": "Aktive BMS-Schutzfunktionen"
       },
       "capability_test_status": {
         "name": "Diagnose: Testübersicht"
@@ -607,7 +607,7 @@
         }
       },
       "corrected_load_power": {
-        "name": "Korrigierte Leistungsaufnahme Verbraucher"
+        "name": "Leistungsaufnahme Verbraucher (korrigiert)"
       },
       "daily_battery_charge": {
         "name": "Tägliche Batterie-Ladeenergie"
@@ -643,7 +643,7 @@
         "name": "Tägliche PV-Erzeugung und Batterieentladung"
       },
       "dc_side_fault": {
-        "name": "DC-seitiger Fehler"
+        "name": "Aktive DC-seitige Fehler"
       },
       "diagnosis_finished": {
         "name": "Diagnose: zuletzt beendet"
@@ -868,7 +868,7 @@
         "name": "Einspeiselimit-Modus Code"
       },
       "export_power_raw": {
-        "name": "Einspeiseleistung (mit Vorzeichen)"
+        "name": "Netzleistung (Einspeisung positiv)"
       },
       "feed_in_limitation_ratio": {
         "name": "Einspeiselimit prozentual"
@@ -877,7 +877,7 @@
         "name": "Netzfrequenz"
       },
       "grid_side_fault": {
-        "name": "Netzseitiger Fehler"
+        "name": "Aktive netzseitige Fehler"
       },
       "ihm_battery_level": {
         "name": "Batterie-Ladestand"
@@ -1003,7 +1003,7 @@
         "name": "Bezugsleistung"
       },
       "inverter_alarm": {
-        "name": "Gerätealarm"
+        "name": "Aktive Alarme"
       },
       "inverter_firmware_version": {
         "name": "Firmware-Version"
@@ -1120,7 +1120,7 @@
         "name": "MPPT4 Spannung"
       },
       "permanent_fault": {
-        "name": "Permanenter Fehler"
+        "name": "Aktive permanente Fehler"
       },
       "phase_a_current": {
         "name": "Phase A Strom"
@@ -1153,7 +1153,7 @@
         "name": "Leistungsfaktor"
       },
       "power_flow_status": {
-        "name": "Leistungsfluss Code"
+        "name": "Leistungsfluss-Bitmaske"
       },
       "pv_generation_cut_raw": {
         "name": "PV-Erzeugung abgeschaltet Code"
@@ -1540,10 +1540,10 @@
         "name": "Firmware-Version Teil 4 (Sungrow-Batterie)"
       },
       "system_fault_1": {
-        "name": "Systemfehler 1"
+        "name": "Aktive Systemfehler 1"
       },
       "system_fault_2": {
-        "name": "Systemfehler 2"
+        "name": "Aktive Systemfehler 2"
       },
       "total_active_power": {
         "name": "Gesamte Wirkleistung"

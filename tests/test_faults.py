@@ -103,7 +103,7 @@ async def test_a_quiet_inverter_reports_nothing(
         sungrow_unit.input[address] = 0
     await _setup(hass, sungrow_unit)
 
-    state = hass.states.get("sensor.sh10rt_grid_side_fault")
+    state = hass.states.get("sensor.sh10rt_active_grid_side_faults")
     assert state.state == "0"
     assert state.attributes["active"] == []
     assert hass.states.get("binary_sensor.sh10rt_fault_reported").state == "off"
@@ -119,7 +119,7 @@ async def test_a_set_flag_is_counted_named_and_reported(
     sungrow_unit.input[13051] = 0x0101
     await _setup(hass, sungrow_unit)
 
-    state = hass.states.get("sensor.sh10rt_grid_side_fault")
+    state = hass.states.get("sensor.sh10rt_active_grid_side_faults")
     assert state.state == "2"
     assert state.attributes["active"] == ["Grid Overvoltage", "Grid Power Outage"]
     assert hass.states.get("binary_sensor.sh10rt_fault_reported").state == "on"

@@ -44,6 +44,7 @@ from naming import (
     DIAGNOSTIC,
     GERMAN,
     GERMAN_TEXTS,
+    LEGACY_ONLY,
     modern_name,
 )
 from writes import BUTTONS, NUMBERS, SELECTS, SWITCHES, TIMES, WINDOW_ENDS
@@ -417,6 +418,8 @@ def _derived_description(
         lines.append(f"        requires=Capability.{capability},")
     if key in DIAGNOSTIC:
         lines.append("        entity_category=EntityCategory.DIAGNOSTIC,")
+    if f"sensor.{key}" in LEGACY_ONLY:
+        lines.append("        legacy_only=True,")
     if entry.get("device_class"):
         device_class = entry["device_class"].upper()
         lines.append(f"        device_class=SensorDeviceClass.{device_class},")
@@ -589,6 +592,8 @@ def render_derived() -> str:
                 lines.append(f"        requires=Capability.{capability},")
             if delay is not None:
                 lines.append(f"        delay_on={delay},")
+            if f"binary_sensor.{entity_key}" in LEGACY_ONLY:
+                lines.append("        legacy_only=True,")
             lines.append("    ),")
 
     for key, (field, register) in MODE_FLAGS.items():

@@ -100,7 +100,7 @@ def test_the_derived_layer_covers_the_yaml_template_sensors() -> None:
         MODE_FLAGS,
         PROBLEMS,
     )
-    from naming import LEGACY_ONLY_SENSORS
+    from naming import LEGACY_ONLY
 
     declared = {f"binary_sensor.{key}" for key in MODE_FLAGS}
     # Read from the specification's fault words, which the YAML never read,
@@ -129,10 +129,28 @@ def test_the_derived_layer_covers_the_yaml_template_sensors() -> None:
         - balanced
     ), "derived entities with no YAML counterpart and no declaration"
     for entity_id in declared:
-        assert entity_id in set(LEGACY_ONLY_SENSORS.values()), (
+        assert entity_id in set(LEGACY_ONLY.values()), (
             f"{entity_id} is a new entity that nothing names as its "
             "replacement, so nobody asked for it"
         )
+
+
+def test_legacy_only_is_exactly_the_table() -> None:
+    """A description is `legacy_only` if and only if `naming.LEGACY_ONLY` names it.
+
+    The table is what `doc/entity_names.md` shows as dropped, with where the
+    reading went; the flag is what decides creation. Set by hand in
+    `sensor_descriptions.py` and by the generator for derived ones, so
+    nothing else keeps the two together.
+    """
+    from naming import LEGACY_ONLY
+
+    flagged = {
+        f"{'binary_sensor' if d in DERIVED_BINARY_SENSORS else 'sensor'}.{d.key}"
+        for d in ALL
+        if d.legacy_only
+    }
+    assert flagged == set(LEGACY_ONLY)
 
 
 def test_no_entity_key_is_claimed_twice() -> None:

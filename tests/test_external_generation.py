@@ -48,7 +48,7 @@ ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 FOREIGN = "sensor.fronius_power"
 SECOND = "sensor.microinverter_power"
 
-CORRECTED = "sensor.sh10rt_corrected_load_power"
+CORRECTED = "sensor.sh10rt_load_power_corrected"
 SITE = "sensor.sh10rt_total_site_pv_power"
 REPORTED = "sensor.sh10rt_load_power"
 

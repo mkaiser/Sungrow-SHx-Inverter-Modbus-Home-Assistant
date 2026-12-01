@@ -151,6 +151,7 @@ DERIVED_SENSORS: tuple[SungrowSensorDescription, ...] = (
         legacy_platform="template",
         depends_on=("battery_power",),
         requires=Capability.BATTERY,
+        legacy_only=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="W",
@@ -179,6 +180,7 @@ DERIVED_SENSORS: tuple[SungrowSensorDescription, ...] = (
         legacy_platform="template",
         depends_on=("battery_power",),
         requires=Capability.BATTERY,
+        legacy_only=True,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="W",
@@ -834,6 +836,7 @@ DERIVED_BINARY_SENSORS: tuple[SungrowBinarySensorDescription, ...] = (
         legacy_unique_id="sg_positive_load_power",
         legacy_platform="template",
         depends_on=("power_flow_status",),
+        legacy_only=True,
     ),
     SungrowBinarySensorDescription(
         key="positive_load_power_delay",
@@ -845,6 +848,7 @@ DERIVED_BINARY_SENSORS: tuple[SungrowBinarySensorDescription, ...] = (
         legacy_platform="template",
         depends_on=("power_flow_status",),
         delay_on=60,
+        legacy_only=True,
     ),
     SungrowBinarySensorDescription(
         key="exporting_power",
@@ -897,6 +901,7 @@ DERIVED_BINARY_SENSORS: tuple[SungrowBinarySensorDescription, ...] = (
         legacy_unique_id="sg_negative_load_power",
         legacy_platform="template",
         depends_on=("power_flow_status",),
+        legacy_only=True,
     ),
     SungrowBinarySensorDescription(
         key="negative_load_power_delay",
@@ -908,6 +913,7 @@ DERIVED_BINARY_SENSORS: tuple[SungrowBinarySensorDescription, ...] = (
         legacy_platform="template",
         depends_on=("power_flow_status",),
         delay_on=60,
+        legacy_only=True,
     ),
     SungrowBinarySensorDescription(
         key="active_power_limitation_enabled",

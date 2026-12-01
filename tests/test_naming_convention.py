@@ -40,7 +40,7 @@ from naming import (
     GERMAN_EXEMPT,
     GERMAN_TERMS,
     GERMAN_TEXTS,
-    LEGACY_ONLY_SENSORS,
+    LEGACY_ONLY,
     NAME_DISCUSSION,
     text_leaves,
     violations,
@@ -373,14 +373,13 @@ def test_no_two_entities_a_user_sees_share_a_name() -> None:
     deliberately reproduces the YAML package's duplicates: it has both
     `number.battery_max_soc` and `sensor.battery_max_soc` because a YAML
     sensor cannot be written, and a migrating user's history depends on both
-    existing. Those seventeen are `legacy_only` and are not created here.
+    existing. Those are `legacy_only` (`naming.LEGACY_ONLY`) and are not
+    created here.
     """
-    from naming import LEGACY_ONLY_SENSORS
-
     seen: dict[tuple[str, str], str] = {}
     for domain, key, name in EVERY_NAME:
-        if domain == "sensor" and (
-            key in LEGACY_ONLY_SENSORS or key in REPLACED_SENSORS
+        if f"{domain}.{key}" in LEGACY_ONLY or (
+            domain == "sensor" and key in REPLACED_SENSORS
         ):
             continue
         where = (_device(key, domain), name)
@@ -499,8 +498,8 @@ def test_no_two_german_names_share_a_device_page() -> None:
     """The English rule, in German: one label, one entity, per device."""
     seen: dict[tuple[str, str], str] = {}
     for domain, key, _name in EVERY_NAME:
-        if domain == "sensor" and (
-            key in LEGACY_ONLY_SENSORS or key in REPLACED_SENSORS
+        if f"{domain}.{key}" in LEGACY_ONLY or (
+            domain == "sensor" and key in REPLACED_SENSORS
         ):
             continue
         where = (_device(key, domain), GERMAN[key])

@@ -42,7 +42,7 @@ The optional power sensors, which only draw the *Now* tab:
 | --- | --- |
 | **Grid power** | *Meter active power* |
 | **Solar production power** | *Total PV input power* |
-| **Battery power** | *Battery discharging power signed* |
+| **Battery power** | *Battery power*, positive while discharging as the dashboard expects |
 
 Leave out the *Daily …* and *… this month / this year* sensors (they reset on
 their own, and the dashboard keeps its own history), the *(smoothed)* ones

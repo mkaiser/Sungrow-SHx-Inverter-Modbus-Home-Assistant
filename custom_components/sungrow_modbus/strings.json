@@ -182,16 +182,16 @@
         "name": "Importing power (delayed)"
       },
       "negative_load_power": {
-        "name": "Negative load power"
+        "name": "Load power negative"
       },
       "negative_load_power_delay": {
-        "name": "Negative load power (delayed)"
+        "name": "Load power negative (delayed)"
       },
       "positive_load_power": {
-        "name": "Positive load power"
+        "name": "Load power positive"
       },
       "positive_load_power_delay": {
-        "name": "Positive load power (delayed)"
+        "name": "Load power positive (delayed)"
       },
       "pv_generating": {
         "name": "PV generating"
@@ -380,7 +380,7 @@
         "name": "Backup phase C voltage"
       },
       "battery_alarm": {
-        "name": "Battery alarm"
+        "name": "Active battery alarms"
       },
       "battery_capacity_high_precision": {
         "name": "Battery capacity high precision"
@@ -401,7 +401,7 @@
         "name": "Battery charging power"
       },
       "battery_charging_power_signed": {
-        "name": "Battery charging power signed"
+        "name": "Battery power (charging positive)"
       },
       "battery_charging_start_power": {
         "name": "Battery charging start power"
@@ -413,13 +413,13 @@
         "name": "Battery discharging power"
       },
       "battery_discharging_power_signed": {
-        "name": "Battery discharging power signed"
+        "name": "Battery power (discharging positive)"
       },
       "battery_discharging_start_power": {
         "name": "Battery discharging start power"
       },
       "battery_fault": {
-        "name": "Battery fault"
+        "name": "Active battery faults"
       },
       "battery_firmware_version": {
         "name": "Battery firmware version"
@@ -566,22 +566,22 @@
         "name": "BDC rated power"
       },
       "bdc_side_fault": {
-        "name": "BDC-side fault"
+        "name": "Active BDC-side faults"
       },
       "bdc_side_permanent_fault": {
-        "name": "BDC-side permanent fault"
+        "name": "Active BDC-side permanent faults"
       },
       "bms_alarm": {
-        "name": "BMS alarm"
+        "name": "Active BMS alarms"
       },
       "bms_alarm_2": {
-        "name": "BMS alarm 2"
+        "name": "Active BMS alarms 2"
       },
       "bms_fault_1": {
-        "name": "BMS fault 1"
+        "name": "Active BMS faults 1"
       },
       "bms_fault_2": {
-        "name": "BMS fault 2"
+        "name": "Active BMS faults 2"
       },
       "bms_max_charging_current": {
         "name": "BMS max charging current"
@@ -590,7 +590,7 @@
         "name": "BMS max discharging current"
       },
       "bms_protection": {
-        "name": "BMS protection"
+        "name": "Active BMS protections"
       },
       "capability_test_status": {
         "name": "Diagnosis: test summary"
@@ -607,7 +607,7 @@
         }
       },
       "corrected_load_power": {
-        "name": "Corrected load power"
+        "name": "Load power (corrected)"
       },
       "daily_battery_charge": {
         "name": "Daily battery charge energy"
@@ -643,7 +643,7 @@
         "name": "Daily PV generation & battery discharge"
       },
       "dc_side_fault": {
-        "name": "DC-side fault"
+        "name": "Active DC-side faults"
       },
       "diagnosis_finished": {
         "name": "Diagnosis: last finished"
@@ -868,7 +868,7 @@
         "name": "Feed-in limit mode code"
       },
       "export_power_raw": {
-        "name": "Export power signed"
+        "name": "Grid power (export positive)"
       },
       "feed_in_limitation_ratio": {
         "name": "Feed-in limit ratio"
@@ -877,7 +877,7 @@
         "name": "Grid frequency"
       },
       "grid_side_fault": {
-        "name": "Grid-side fault"
+        "name": "Active grid-side faults"
       },
       "ihm_battery_level": {
         "name": "Battery level"
@@ -1003,7 +1003,7 @@
         "name": "Import power"
       },
       "inverter_alarm": {
-        "name": "Device alarm"
+        "name": "Active alarms"
       },
       "inverter_firmware_version": {
         "name": "Firmware version"
@@ -1120,7 +1120,7 @@
         "name": "MPPT4 voltage"
       },
       "permanent_fault": {
-        "name": "Permanent fault"
+        "name": "Active permanent faults"
       },
       "phase_a_current": {
         "name": "Phase A current"
@@ -1153,7 +1153,7 @@
         "name": "Power factor"
       },
       "power_flow_status": {
-        "name": "Power flow code"
+        "name": "Power flow bitmask"
       },
       "pv_generation_cut_raw": {
         "name": "PV generation cut code"
@@ -1540,10 +1540,10 @@
         "name": "Firmware version part 4 (Sungrow battery)"
       },
       "system_fault_1": {
-        "name": "System fault 1"
+        "name": "Active system faults 1"
       },
       "system_fault_2": {
-        "name": "System fault 2"
+        "name": "Active system faults 2"
       },
       "total_active_power": {
         "name": "Total active power"

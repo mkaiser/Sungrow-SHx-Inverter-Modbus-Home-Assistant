@@ -1,6 +1,6 @@
 # The entity names
 
-**500 entities** that modern mode can create (Hybrid inverter 316, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**494 entities** that modern mode can create (Hybrid inverter 310, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -32,12 +32,12 @@ options flows, repairs, actions and error messages -- is in
 A name with an open question has it **To discuss** under its table: what the
 entity is and the names to choose from (`NAME_DISCUSSION` in `naming.py`).
 
-A further 21 sensors exist **only in legacy mode** and are listed at the
+A further 27 entities exist **only in legacy mode** and are listed at the
 end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (316)
+## Hybrid inverter (310)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -115,7 +115,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Look for new devices | Nach neuen Geräten suchen | `button.sh10rt_look_for_new_devices` |  |  |
 | Forced Startup Under Low SOC Standby (13017) |  | Low-SoC standby | Standby bei leerem Akku | `switch.sh10rt_low_soc_standby` |  |  |
 | Power factor (5035) | Power factor | Power factor | Leistungsfaktor | `sensor.sh10rt_power_factor` | `sensor.power_factor` |  |
-| Power Flow Status (13001) | Power Flow Status **←** | Power flow code | Leistungsfluss Code | `sensor.sh10rt_power_flow_code` | `sensor.power_flow_status` |  |
+| Power Flow Status (13001) | Power Flow Status **←** | Power flow bitmask | Leistungsfluss-Bitmaske | `sensor.sh10rt_power_flow_bitmask` | `sensor.power_flow_status` |  |
 |  | Sungrow inverter state **←** | Running state | Betriebszustand | `sensor.sh10rt_running_state` | `sensor.sungrow_inverter_state` |  |
 |  |  | Shutdown inverter when limited to 0 % power | Abschalten bei Begrenzung auf 0 % Leistung | `binary_sensor.sh10rt_shutdown_inverter_when_limited_to_0_power` |  |  |
 | *not in the datasheet* (33540) |  | Wallbox charge | Wallbox laden | `switch.sh10rt_wallbox_charge` |  |  |
@@ -132,15 +132,15 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
+| BDC-side fault (13062) |  | Active BDC-side faults | Aktive BDC-seitige Fehler | `sensor.sh10rt_active_bdc_side_faults` |  |  |
+| BDC-side permanent fault (13064) |  | Active BDC-side permanent faults | Aktive BDC-seitige permanente Fehler | `sensor.sh10rt_active_bdc_side_permanent_faults` |  |  |
+| DC-side fault (13058) |  | Active DC-side faults | Aktive DC-seitige Fehler | `sensor.sh10rt_active_dc_side_faults` |  |  |
+| Inverter alarm (13050) |  | Active alarms | Aktive Alarme | `sensor.sh10rt_active_alarms` |  |  |
+| Permanent fault (13060) |  | Active permanent faults | Aktive permanente Fehler | `sensor.sh10rt_active_permanent_faults` |  |  |
+| System fault 1 (13054) |  | Active system faults 1 | Aktive Systemfehler 1 | `sensor.sh10rt_active_system_faults_1` |  |  |
+| System fault 2 (13056) |  | Active system faults 2 | Aktive Systemfehler 2 | `sensor.sh10rt_active_system_faults_2` |  |  |
 |  |  | Any alarm | Alarm aktiv | `binary_sensor.sh10rt_any_alarm` |  |  |
-| BDC-side fault (13062) |  | BDC-side fault | BDC-seitiger Fehler | `sensor.sh10rt_bdc_side_fault` |  |  |
-| BDC-side permanent fault (13064) |  | BDC-side permanent fault | BDC-seitiger permanenter Fehler | `sensor.sh10rt_bdc_side_permanent_fault` |  |  |
-| DC-side fault (13058) |  | DC-side fault | DC-seitiger Fehler | `sensor.sh10rt_dc_side_fault` |  |  |
-| Inverter alarm (13050) |  | Device alarm | Gerätealarm | `sensor.sh10rt_device_alarm` |  |  |
 |  |  | Fault reported | Fehler gemeldet | `binary_sensor.sh10rt_fault_reported` |  |  |
-| Permanent fault (13060) |  | Permanent fault | Permanenter Fehler | `sensor.sh10rt_permanent_fault` |  |  |
-| System fault 1 (13054) |  | System fault 1 | Systemfehler 1 | `sensor.sh10rt_system_fault_1` |  |  |
-| System fault 2 (13056) |  | System fault 2 | Systemfehler 2 | `sensor.sh10rt_system_fault_2` |  |  |
 
 ### Identity and firmware (11)
 
@@ -277,18 +277,19 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Total export energy from PV (13006) | Total exported energy from PV | Total exported energy from PV | Gesamt aus PV eingespeiste Energie | `sensor.sh10rt_total_exported_energy_from_pv` | `sensor.total_exported_energy_from_pv` | kWh |
 | Total DC power (5017) |  | Total site PV power | Gesamte PV-Leistung der Anlage | `sensor.sh10rt_total_site_pv_power` |  | W |
 
-### The battery (47)
+### The battery (45)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
-| BMS alarm (13070) |  | BMS alarm | BMS-Alarm | `sensor.sh10rt_bms_alarm` |  |  |
-| BMS alarm 2 (13078) |  | BMS alarm 2 | BMS-Alarm 2 | `sensor.sh10rt_bms_alarm_2` |  |  |
-| BMS fault 1 (13074) |  | BMS fault 1 | BMS-Fehler 1 | `sensor.sh10rt_bms_fault_1` |  |  |
-| BMS fault 2 (13076) |  | BMS fault 2 | BMS-Fehler 2 | `sensor.sh10rt_bms_fault_2` |  |  |
+| BMS alarm (13070) |  | Active BMS alarms | Aktive BMS-Alarme | `sensor.sh10rt_active_bms_alarms` |  |  |
+| BMS alarm 2 (13078) |  | Active BMS alarms 2 | Aktive BMS-Alarme 2 | `sensor.sh10rt_active_bms_alarms_2` |  |  |
+| BMS fault 1 (13074) |  | Active BMS faults 1 | Aktive BMS-Fehler 1 | `sensor.sh10rt_active_bms_faults_1` |  |  |
+| BMS fault 2 (13076) |  | Active BMS faults 2 | Aktive BMS-Fehler 2 | `sensor.sh10rt_active_bms_faults_2` |  |  |
+| BMS protection (13072) |  | Active BMS protections | Aktive BMS-Schutzfunktionen | `sensor.sh10rt_active_bms_protections` |  |  |
+| Battery alarm (13068) |  | Active battery alarms | Aktive Batteriealarme | `sensor.sh10rt_active_battery_alarms` |  |  |
+| Battery fault (13066) |  | Active battery faults | Aktive Batteriefehler | `sensor.sh10rt_active_battery_faults` |  |  |
 | Max. Charging Current (BMS) (5635) | BMS max. charging current **←** | BMS max charging current | BMS maximaler Ladestrom | `sensor.sh10rt_bms_max_charging_current` | `sensor.bms_max_charging_current` | A |
 | Max. Discharging Current (BMS) (5636) | BMS max. discharging current **←** | BMS max discharging current | BMS maximaler Entladestrom | `sensor.sh10rt_bms_max_discharging_current` | `sensor.bms_max_discharging_current` | A |
-| BMS protection (13072) |  | BMS protection | BMS-Schutz | `sensor.sh10rt_bms_protection` |  |  |
-| Battery alarm (13068) |  | Battery alarm | Batteriealarm | `sensor.sh10rt_battery_alarm` |  |  |
 | Battery Capacity- High precision (5639) | Battery capacity high precision | Battery capacity high precision | Batteriekapazität (hohe Genauigkeit) | `sensor.sh10rt_battery_capacity_high_precision` | `sensor.battery_capacity_high_precision` | kWh |
 |  | Battery charge | Battery charge | Gespeicherte Energie | `sensor.sh10rt_battery_charge` | `sensor.battery_charge` | kWh |
 |  | Battery charge (health-rated) | Battery charge (health-rated) | Gespeicherte Energie (gesundheitsbereinigt) | `sensor.sh10rt_battery_charge_health_rated` | `sensor.battery_charge_health_rated` | kWh |
@@ -296,15 +297,12 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  | Battery charging | Battery charging | Batterie lädt | `binary_sensor.sh10rt_battery_charging` | `binary_sensor.battery_charging` |  |
 |  | Battery charging (delay) **←** | Battery charging (delayed) | Batterie lädt (verzögert) | `binary_sensor.sh10rt_battery_charging_delayed` | `binary_sensor.battery_charging_delay` |  |
 |  | Battery charging power | Battery charging power | Batterie-Ladeleistung | `sensor.sh10rt_battery_charging_power` | `sensor.battery_charging_power` | W |
-|  | Battery charging power signed | Battery charging power signed | Batterie-Ladeleistung (mit Vorzeichen) | `sensor.sh10rt_battery_charging_power_signed` | `sensor.battery_charging_power_signed` | W |
 | *not in the datasheet* (33149) | Battery charging start power | Battery charging start power | Batterie Ladestartleistung | `number.sh10rt_battery_charging_start_power` | `number.battery_charging_start_power` | W |
 | Battery Current (5631) | Battery current | Battery current | Batteriestrom | `sensor.sh10rt_battery_current` | `sensor.battery_current` | A |
 |  | Battery discharging | Battery discharging | Batterie entlädt | `binary_sensor.sh10rt_battery_discharging` | `binary_sensor.battery_discharging` |  |
 |  | Battery discharging (delay) **←** | Battery discharging (delayed) | Batterie entlädt (verzögert) | `binary_sensor.sh10rt_battery_discharging_delayed` | `binary_sensor.battery_discharging_delay` |  |
 |  | Battery discharging power | Battery discharging power | Batterie-Entladeleistung | `sensor.sh10rt_battery_discharging_power` | `sensor.battery_discharging_power` | W |
-|  | Battery discharging power signed | Battery discharging power signed | Batterie-Entladeleistung (mit Vorzeichen) | `sensor.sh10rt_battery_discharging_power_signed` | `sensor.battery_discharging_power_signed` | W |
 | *not in the datasheet* (33150) | Battery discharging start power | Battery discharging start power | Batterie Entladestartleistung | `number.sh10rt_battery_discharging_start_power` | `number.battery_discharging_start_power` | W |
-| Battery fault (13066) |  | Battery fault | Batteriefehler | `sensor.sh10rt_battery_fault` |  |  |
 | Battery Firmware Information (13280) | Battery Firmware Version **←** | Battery firmware version | Batterie Firmware-Version | `sensor.sh10rt_battery_firmware_version` | `sensor.battery_firmware_version` |  |
 | Charge/discharge command (13051) | Battery forced charge discharge **←** | Battery forced charge/discharge | Batterie Zwangsladung/-entladung | `select.sh10rt_battery_forced_charge_discharge` | `select.battery_forced_charge_discharge` |  |
 | Charge/discharge power (13052) | Battery forced charge discharge power **←** | Battery forced charge/discharge power | Batterie Zwangsladung/-entladung Leistung | `number.sh10rt_battery_forced_charge_discharge_power` | `number.battery_forced_charge_discharge_power` | W |
@@ -333,6 +331,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
+| Grid-side fault (13052) |  | Active grid-side faults | Aktive netzseitige Fehler | `sensor.sh10rt_active_grid_side_faults` |  |  |
 | Daily export energy (13045) | Daily exported energy | Daily exported energy | Täglich eingespeiste Energie | `sensor.sh10rt_daily_exported_energy` | `sensor.daily_exported_energy` | kWh |
 | Daily Import Energy (13036) | Daily imported energy | Daily imported energy | Täglich bezogene Energie | `sensor.sh10rt_daily_imported_energy` | `sensor.daily_imported_energy` | kWh |
 |  | Export power | Export power | Einspeiseleistung | `sensor.sh10rt_export_power` | `sensor.export_power` | W |
@@ -345,7 +344,6 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Grid Frequency (5242) | Grid frequency | Grid frequency | Netzfrequenz | `sensor.sh10rt_grid_frequency` | `sensor.grid_frequency` | Hz |
 | *not in the datasheet* (32998) |  | Grid import limit | Netzbezugslimit | `number.sh10rt_grid_import_limit` |  | W |
 | *not in the datasheet* (32998) |  | Grid import limit | Netzbezugslimit | `sensor.sh10rt_grid_import_limit` |  | kW |
-| Grid-side fault (13052) |  | Grid-side fault | Netzseitiger Fehler | `sensor.sh10rt_grid_side_fault` |  |  |
 |  | Import power | Import power | Bezugsleistung | `sensor.sh10rt_import_power` | `sensor.import_power` | W |
 |  | Importing Power **←** | Importing power | Netzbezug | `binary_sensor.sh10rt_importing_power` | `binary_sensor.importing_power` |  |
 |  | Importing Power (delay) **←** | Importing power (delayed) | Netzbezug (verzögert) | `binary_sensor.sh10rt_importing_power_delayed` | `binary_sensor.importing_power_delay` |  |
@@ -353,11 +351,10 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Total Import Energy (13037) | Total imported energy | Total imported energy | Gesamt bezogene Energie | `sensor.sh10rt_total_imported_energy` | `sensor.total_imported_energy` | kWh |
 | *not in the datasheet* (33550) |  | Wallbox grid purchase | Wallbox Netzbezug | `switch.sh10rt_wallbox_grid_purchase` |  |  |
 
-### The house (45)
+### The house (41)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
-| Load power (13008) |  | Corrected load power | Korrigierte Leistungsaufnahme Verbraucher | `sensor.sh10rt_corrected_load_power` |  | W |
 |  | Daily consumed energy | Daily consumed energy | Tägliche Energieaufnahme Verbraucher | `sensor.sh10rt_daily_consumed_energy` | `sensor.daily_consumed_energy` | kWh |
 |  | Daily consumed energy (filtered) **←** | Daily consumed energy (smoothed) | Tägliche Energieaufnahme Verbraucher (geglättet) | `sensor.sh10rt_daily_consumed_energy_smoothed` | `sensor.daily_consumed_energy_filtered` | kWh |
 | Daily direct energy consumption (13017) | Daily direct energy consumption | Daily direct energy consumption | Täglicher Direktverbrauch | `sensor.sh10rt_daily_direct_energy_consumption` | `sensor.daily_direct_energy_consumption` | kWh |
@@ -395,10 +392,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Load ON/OFF mode (13011) | Load adjustment mode **←** | Load control | Laststeuerung | `switch.sh10rt_load_control` | `switch.load_adjustment_mode` |  |
 | Load Control Mode (13002) | Load adjustment mode **←** | Load control mode | Laststeuerungsmodus | `select.sh10rt_load_control_mode` | `select.load_adjustment_mode` |  |
 | Load power (13008) | Load power | Load power | Leistungsaufnahme Verbraucher | `sensor.sh10rt_load_power` | `sensor.load_power` | W |
-|  | Negative Load Power **←** | Negative load power | Negative Leistungsaufnahme Verbraucher | `binary_sensor.sh10rt_negative_load_power` | `binary_sensor.negative_load_power` |  |
-|  | Negative Load Power (delay) **←** | Negative load power (delayed) | Negative Leistungsaufnahme Verbraucher (verzögert) | `binary_sensor.sh10rt_negative_load_power_delayed` | `binary_sensor.negative_load_power_delay` |  |
-|  | Positive Load Power **←** | Positive load power | Positive Leistungsaufnahme Verbraucher | `binary_sensor.sh10rt_positive_load_power` | `binary_sensor.positive_load_power` |  |
-|  | Positive Load Power (delay) **←** | Positive load power (delayed) | Positive Leistungsaufnahme Verbraucher (verzögert) | `binary_sensor.sh10rt_positive_load_power_delayed` | `binary_sensor.positive_load_power_delay` |  |
+| Load power (13008) |  | Load power (corrected) | Leistungsaufnahme Verbraucher (korrigiert) | `sensor.sh10rt_load_power_corrected` |  | W |
 | Self-consumption of today (13029) |  | Self-consumption of today | Eigenverbrauch heute | `sensor.sh10rt_self_consumption_of_today` |  | % |
 |  | Total consumed energy | Total consumed energy | Gesamte Energieaufnahme Verbraucher | `sensor.sh10rt_total_consumed_energy` | `sensor.total_consumed_energy` | kWh |
 | Total direct energy consumption (13018) | Total direct energy consumption | Total direct energy consumption | Gesamter Direktverbrauch | `sensor.sh10rt_total_direct_energy_consumption` | `sensor.total_direct_energy_consumption` | kWh |
@@ -642,7 +636,7 @@ An entry of its own at unit 247, read only. A field that read nothing gets no en
 |  |  | Total rated battery capacity | Gesamte Nennkapazität der Batterien | `sensor.ihomemanager_total_rated_battery_capacity` |  | kWh |
 |  |  | VPP heartbeat | VPP-Heartbeat | `sensor.ihomemanager_vpp_heartbeat` |  | s |
 
-## Legacy mode only (21)
+## Legacy mode only (27)
 
 Not created in modern mode. Each is a second copy of something a user
 already has, so the column on the right is where the reading went instead,
@@ -660,13 +654,19 @@ with its modern-mode id.
 | Max. Charging Power (33047) | Battery max charge power | Battery max charging power | Maximale Batterie-Ladeleistung | `sensor.battery_max_charge_power` | Battery max charging power (`number.sh10rt_battery_max_charging_power`) |
 | Max. Discharging Power (33048) | Battery max discharge power | Battery max discharging power | Maximale Batterie-Entladeleistung | `sensor.battery_max_discharge_power` | Battery max discharging power (`number.sh10rt_battery_max_discharging_power`) |
 | Min. SOC (13059) | Battery min SoC | Battery min SoC | Minimaler Batterie-Ladezustand | `sensor.battery_min_soc` | Battery min SoC (`number.sh10rt_battery_min_soc`) |
+|  | Battery charging power signed | Battery power (charging positive) | Batterieleistung (Laden positiv) | `sensor.battery_charging_power_signed` | Battery power (`sensor.sh10rt_battery_power`) |
+|  | Battery discharging power signed | Battery power (discharging positive) | Batterieleistung (Entladen positiv) | `sensor.battery_discharging_power_signed` | Battery power (`sensor.sh10rt_battery_power`) |
 | Reserved SOC for backup (13100) | Battery reserved SoC for backup | Battery reserved SoC for backup | Reservierter Batterie-Ladezustand für Backup | `sensor.battery_reserved_soc_for_backup` | Battery reserved SoC for backup (`number.sh10rt_battery_reserved_soc_for_backup`) |
 | EMS mode selection (13050) | EMS mode selection raw | EMS mode selection code | EMS-Modus Auswahl Code | `sensor.ems_mode_selection_raw` | EMS mode (`select.sh10rt_ems_mode`) |
-| Export power (13010) | Export power raw | Export power signed | Einspeiseleistung (mit Vorzeichen) | `sensor.export_power_raw` | Export power (`sensor.sh10rt_export_power`) |
 | Feed-in Limitation Value (13074) | Export power limit | Feed-in limit | Einspeiselimit | `sensor.export_power_limit` | Feed-in limit (`number.sh10rt_feed_in_limit`) |
 | Feed-in Limitation (13087) | Export power limit mode raw | Feed-in limit mode code | Einspeiselimit-Modus Code | `sensor.export_power_limit_mode_raw` | Feed-in limit mode (`switch.sh10rt_feed_in_limit_mode`) |
+| Export power (13010) | Export power raw | Grid power (export positive) | Netzleistung (Einspeisung positiv) | `sensor.export_power_raw` | Export power (`sensor.sh10rt_export_power`) |
 | Load ON/OFF mode (13011) | Load adjustment mode enable raw | Load control mode enable code | Laststeuerungsmodus Aktivierung Code | `sensor.load_adjustment_mode_enable_raw` | Load control (`switch.sh10rt_load_control`) |
 | Load Control Mode (13002) | Load adjustment mode selection raw | Load control mode selection code | Laststeuerungsmodus Auswahl Code | `sensor.load_adjustment_mode_selection_raw` | Load control mode (`select.sh10rt_load_control_mode`) |
+|  | Negative Load Power | Load power negative | Leistungsaufnahme Verbraucher negativ | `binary_sensor.negative_load_power` | Load power (`sensor.sh10rt_load_power`) |
+|  | Negative Load Power (delay) | Load power negative (delayed) | Leistungsaufnahme Verbraucher negativ (verzögert) | `binary_sensor.negative_load_power_delay` | Load power (`sensor.sh10rt_load_power`) |
+|  | Positive Load Power | Load power positive | Leistungsaufnahme Verbraucher positiv | `binary_sensor.positive_load_power` | Load power (`sensor.sh10rt_load_power`) |
+|  | Positive Load Power (delay) | Load power positive (delayed) | Leistungsaufnahme Verbraucher positiv (verzögert) | `binary_sensor.positive_load_power_delay` | Load power (`sensor.sh10rt_load_power`) |
 | *not in the datasheet* (31211) |  | PV generation cut code | PV-Erzeugung abgeschaltet Code | (not in the YAML) | PV generation cut (`binary_sensor.sh10rt_pv_generation_cut`) |
 | PV power limitation (13018) |  | PV power limitation code | PV-Leistungsbegrenzung Code | (not in the YAML) | PV power limitation (`binary_sensor.sh10rt_pv_power_limitation`) |
 | Running state (13000) | Running state raw | Running state code | Betriebszustand Code | `sensor.running_state_raw` | Running state (`sensor.sh10rt_running_state`) |
