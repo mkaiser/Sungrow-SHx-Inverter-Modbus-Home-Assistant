@@ -66,6 +66,26 @@ REPORTED_ROUTES = {
 VERDICT_ROUTES = {"direct": "direct LAN", "module": "WiNet-S or Logger"}
 
 
+#: A battery its owner named as a Sungrow one: the word, or a model the way
+#: owners write it ("SBR 096", "SB096", "SHB100 v11", "SBH400-V11").
+SUNGROW_SAID = re.compile(r"sungrow|\bs[bh]{1,2}[rh]?\s?\d", re.IGNORECASE)
+
+
+def third_party_said(said: str) -> bool:
+    """Whether an owner's battery answer names a pack that is not a Sungrow.
+
+    The filename never names a third-party pack (`_battery_word`): no register
+    says who made a battery, so the make is the owner's answer and nothing
+    else. Empty, "none" and anything naming Sungrow do not count.
+    """
+    said = said.strip()
+    return (
+        bool(said)
+        and not said.lower().startswith("none")
+        and not SUNGROW_SAID.search(said)
+    )
+
+
 @dataclass
 class Inverter:
     """What every document of one inverter, by its stand-in, says together."""
@@ -78,6 +98,7 @@ class Inverter:
     version_1: set[str] = field(default_factory=set)
     modules: set[str] = field(default_factory=set)
     batteries: set[str] = field(default_factory=set)
+    batteries_said: set[str] = field(default_factory=set)
     routes: set[str] = field(default_factory=set)
     proxy: bool = False
     capability_test: bool = False
@@ -140,6 +161,7 @@ def inverters() -> dict[str, Inverter]:
             if route := _route(document):
                 inverter.routes.add(route)
             said = document.get("user_inputs") or {}
+            inverter.batteries_said.add(str(said.get("battery") or ""))
             inverter.proxy |= said.get("modbus_proxy") == "yes"
             inverter.capability_test |= bool(
                 document.get("capability_test") or document.get("control_test")
@@ -250,7 +272,12 @@ def render_section(text: str) -> str:
     batteries = {b for i in hybrids.values() for b in i.batteries}
     sungrow_packs = {m.name for m in BATTERY_MODELS} & {b.upper() for b in batteries}
     missing_packs = sorted({m.name for m in BATTERY_MODELS} - sungrow_packs)
-    third_party = sum("thirdparty" in i.batteries for i in hybrids.values())
+    # Reported by the owner, and no Sungrow pack measured in any document.
+    third_party = sum(
+        any(third_party_said(said) for said in i.batteries_said)
+        and not i.batteries & ({m.name.lower() for m in BATTERY_MODELS} | {"sungrow"})
+        for i in hybrids.values()
+    )
     routes = {r for i in hybrids.values() for r in i.routes}
     proxies = sum(i.proxy for i in hybrids.values())
     tested = sum(i.capability_test for i in hybrids.values())
@@ -301,7 +328,7 @@ def render_section(text: str) -> str:
             _list(missing_packs),
         ),
         (
-            "Third-party battery",
+            "Third-party battery (as reported)",
             plural(third_party, "inverter"),
             "other packs",
         ),

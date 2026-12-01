@@ -41,19 +41,16 @@ Consequences:
   component then loses every field. Only repetition tells them apart: a refusing
   register fails at the same address each time while its neighbours read in the
   same session; contention fails at moving addresses that read fine alone.
-- **A pack unit's silence names no battery.** The sibling probes record an
-  exception response as `refused` and a lost read as `no answer`
-  (`diagnosis.async_probe_siblings`, schema 30), the pack units 200 and 2 after
-  the [contention](contention.md) back-off; a filename says `battery-thirdparty`
-  only when every pack unit refused (`diagnosis_document.no_sungrow_pack`).
-  Before 30 every failure there was `no answer`, and silence read as no Sungrow
-  pack: [peter-sm](../entities/installation-peter-sm.md)'s SBR160 was named
-  third-party from a document whose pack units were never asked.
-  Home Assistant's document does not probe again: it publishes what setup's
-  pack search got at each unit under the same labels
-  (`diagnosis.pack_probe_states`), so one rule names both producers' files.
-  A gateway's 0x0B ("target failed to respond") still counts as refused there;
-  no document records one, and documents do not keep the exception code.
+- **A pack unit's silence names no battery, and neither does anything else.** The sibling
+  probes record an exception response as `refused` and a lost read as `no answer`
+  (`diagnosis.async_probe_siblings`, schema 30), the pack units 200 and 2 after the
+  [contention](contention.md) back-off. Only a Sungrow pack is named from the wire. Battery
+  registers answering without one are `battery-unknown` (`diagnosis_document._battery_word`):
+  without an SBR, [mkaiser](../entities/installation-mkaiser.md)'s SH10RT drops the connection at
+  units 200 and 2 rather than refusing
+  ([the reads](../sources/mkaiser-pack-units-2026-12-01-summary.md)), and a lost read at unit 200
+  looks the same; [peter-sm](../entities/installation-peter-sm.md)'s SBR160 was once named
+  third-party from a document whose pack units were never asked. The make is the owner's answer.
 - **A dump keeps its lost reads apart.** From schema 31 `register_dump.no_answer`
   lists the addresses that got no answer (`dump.no_answer_addresses`); every
   other `null` was refused. `doc/firmware_support.md` marks a lost read `?`, and a

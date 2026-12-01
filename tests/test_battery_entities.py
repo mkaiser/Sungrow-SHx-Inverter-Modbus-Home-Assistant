@@ -287,8 +287,8 @@ async def test_a_pack_whose_size_the_inverter_does_not_report_is_still_a_device(
 
     The model name comes from register 5639 on the *inverter*, so a pack is
     nameable only where that reads a capacity matching the datasheet table --
-    and a third-party pack reports 0 there, which is how `battery-thirdparty`
-    is told from `battery-sbr096` in a diagnosis's filename. What must not
+    and a pack matching no entry is `battery-sungrow` rather than
+    `battery-sbr096` in a diagnosis's filename. What must not
     happen is the readings being withheld because the name could not be
     derived: these are the pack's own registers, and they read the same
     whatever the table says.

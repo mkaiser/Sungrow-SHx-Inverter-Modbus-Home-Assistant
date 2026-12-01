@@ -136,12 +136,9 @@ from .const import model_for
 #:
 #: 30 lets a sibling probe say **`refused`**: a unit that answered with an
 #: exception, where before 30 every failure at a sibling unit was `no answer`.
-#: The pack units are read with the contention back-off too, and the battery
-#: word says `battery-thirdparty` only when every pack unit refused
-#: (`no_sungrow_pack`). So a document before 30 cannot tell a lost read at
-#: unit 200 from a third-party pack, and is named by the rules of its day:
-#: its `battery-thirdparty` is a `battery-unknown` now, and its measured
-#: `winet` a `module`.
+#: The pack units are read with the contention back-off too. A document is
+#: named by the rules of its day: a `battery-thirdparty` before 30 is a
+#: `battery-unknown` now, and its measured `winet` a `module`.
 #:
 #: 31 admits **`register_dump.no_answer`** (`dump.NO_ANSWER`), every dump's:
 #: the addresses whose single-address read got no answer at all, apart from
@@ -298,10 +295,6 @@ PACK_PROBES: dict[int, str] = {
     unit: f"unit {unit} SBR battery module block" for unit in PACK_UNITS
 }
 
-#: The sibling probe that asks a unit for an inverter's device type code, by
-#: unit: a slave inverter answers it, a pack does not.
-DEVICE_TYPE_PROBES: dict[int, str] = {2: "unit 2 inverter device type code"}
-
 #: Devices that live on unit ids of their own behind the inverter's endpoint,
 #: as (published label, unit, input address). Any answer is `present`; a
 #: failure is `refused` or `no answer` as `diagnosis.failure_state` tells
@@ -313,9 +306,10 @@ DEVICE_TYPE_PROBES: dict[int, str] = {2: "unit 2 inverter device type code"}
 #: type code is read there too: a slave answers it and a battery does not.
 SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
     *((label, unit, PACK_VOLTAGE.address) for unit, label in PACK_PROBES.items()),
-    *(
-        (label, unit, field_address("device_type_code").address)
-        for unit, label in DEVICE_TYPE_PROBES.items()
+    (
+        "unit 2 inverter device type code",
+        2,
+        field_address("device_type_code").address,
     ),
     ("unit 3 wallbox serial", 3, WALLBOX_SERIAL.address),
     ("unit 248 wallbox serial (direct)", 248, WALLBOX_SERIAL.address),
@@ -330,8 +324,7 @@ WALLBOX_PROBES: dict[int, str] = {
 
 def slave_inverter_at(states: Mapping[str, object], unit: int) -> bool:
     """Whether an inverter, not a battery, answered at this sibling unit."""
-    label = DEVICE_TYPE_PROBES.get(unit)
-    return label is not None and states.get(label) == State.PRESENT
+    return states.get(f"unit {unit} inverter device type code") == State.PRESENT
 
 
 def battery_pack_unit(states: Mapping[str, object]) -> int | None:
@@ -348,21 +341,6 @@ def battery_pack_unit(states: Mapping[str, object]) -> int | None:
             continue
         return unit
     return None
-
-
-def no_sungrow_pack(states: Mapping[str, object]) -> bool:
-    """Whether every pack unit answered, and none of them as a Sungrow pack.
-
-    A unit that refused the module block said so (`State.REFUSED`), and a
-    slave inverter answering at unit 2 is not a pack there. A unit that got no
-    answer, or was never asked, says nothing: a lost read at unit 200 beside a
-    real SBR is how one was published as `battery-thirdparty`.
-    """
-    return all(
-        states.get(label) == State.REFUSED
-        or (unit != 200 and slave_inverter_at(states, unit))
-        for unit, label in PACK_PROBES.items()
-    )
 
 
 def wallbox_unit(states: Mapping[str, object]) -> int | None:
@@ -1260,20 +1238,15 @@ def _battery_word(document: dict[str, Any]) -> str:
     """Return what can honestly be said about the battery, in one word.
 
     Every state is prefixed `battery-` so the words sort together and read as
-    one field. The distinction that earns its keep is the last pair: battery
-    registers answering while every pack unit **refused** the module block
-    (`no_sungrow_pack`) is a third-party pack; the same registers beside a
-    pack unit that got no answer, or was never asked, are `battery-unknown`.
-    A lost read at unit 200 and an absent Sungrow pack look identical from
-    this end; peter-sm's SBR160 was once published as third-party from a
-    document whose pack units were never asked.
-
-    A `battery_pack` section is the same evidence: a pack decoded at a unit
-    of its own. Home Assistant's document carries that section, and the pack
-    units' states from the search that set the entry up
-    (`diagnosis.pack_probe_states`) rather than from probing again. When the
-    link lost the battery step (`steps_lost`), the silence is not a
-    third-party pack's.
+    one field. Only a Sungrow pack is named from the wire: a pack decoded at a
+    unit of its own (`battery_pack`, which Home Assistant's document carries)
+    or a pack unit answering a sibling probe. Battery registers answering
+    without one are `battery-unknown`, whatever the pack is: no register names
+    a battery's make, an inverter without a pack behind a unit id drops the
+    connection rather than refusing (the maintainer's SH10RT), and a lost read
+    at unit 200 looks the same -- peter-sm's SBR160 was once published as
+    third-party from a document whose pack units were never asked. The make
+    is the owner's answer (`user_inputs`).
     """
     probe_states = {
         label: entry.get("state")
@@ -1304,13 +1277,7 @@ def _battery_word(document: dict[str, Any]) -> str:
         # answers voltage 0 beside level 0xFFFF, and the zero decodes as a value.
         return "battery-none"
     if any(state == State.PRESENT for state in states):
-        # A pack's section lost to the link is not a pack that kept silent.
-        lost = "battery" in (document.get("steps_lost") or {})
-        return (
-            "battery-thirdparty"
-            if no_sungrow_pack(probe_states) and not lost
-            else "battery-unknown"
-        )
+        return "battery-unknown"
     return "battery-unreadable"
 
 

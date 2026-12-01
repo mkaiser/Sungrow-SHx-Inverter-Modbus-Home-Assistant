@@ -2508,3 +2508,11 @@ T-149 (Pack evidence follow-ups), decided by the maintainer: setup's pack search
 and 2 answered (`battery.search_units`), and the integration's diagnosis document publishes it as the
 pack units' probe states, so a refusal at both can name a third-party pack there too
 (`failed-read-is-not-refusal`). Gateway exceptions stay refusals until a diagnosis shows 0x0B.
+
+## [2026-12-01] ingested | mkaiser's pack units, and the filename stops naming third-party packs
+
+T-149 (Pack evidence follow-ups)'s live check: without an SBR the maintainer's SH10RT drops the
+connection at units 200 and 2 instead of refusing (`mkaiser-pack-units-2026-12-01`). Decided by the
+maintainer: `battery-thirdparty` is no longer a filename word, and the Home Assistant pack-search
+evidence added earlier today is removed again; the wanted list counts third-party packs from the
+owners' answers (`failed-read-is-not-refusal`, `installation-mkaiser`).

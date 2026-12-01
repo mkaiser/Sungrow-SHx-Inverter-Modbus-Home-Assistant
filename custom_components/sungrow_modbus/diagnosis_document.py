@@ -389,11 +389,7 @@ class _EntrySource:
         return _readings(self.runtime, self.device)
 
     async def probes(self) -> tuple[dict[str, list[int]], dict[str, str]]:
-        values, states = await _async_probe_words(self.device, self.step)
-        # The pack units are not probed again: setup's search is the evidence,
-        # and it is what decides between a third-party pack and an unknown one.
-        pack = diagnosis_api.pack_probe_states(self.runtime.battery_search)
-        return values, {**states, **pack}
+        return await _async_probe_words(self.device, self.step)
 
     async def connection(self, collected: Any) -> dict[str, Any]:
         answered_6100 = collected.probe_states.get(

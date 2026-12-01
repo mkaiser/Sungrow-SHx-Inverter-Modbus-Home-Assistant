@@ -31,7 +31,6 @@ from sungrow_modbus import (
     SungrowStringInverter,
     UpdateReport,
 )
-from sungrow_modbus.battery import PackSearch
 from sungrow_modbus.hybrid_inverter.capabilities import (
     LINE_VOLTAGE_OUTPUT_TYPE,
     WITHHELD_FROM,
@@ -653,15 +652,6 @@ class SungrowRuntimeData:
     `None` is the common case and not an error: most installations have no
     Sungrow pack, and a house on a WiNet-S may have one the dongle does not
     forward on this path.
-    """
-
-    battery_search: PackSearch | None = None
-    """What each pack unit answered when setup looked for the pack.
-
-    Kept for the diagnosis document, which publishes it as the pack units'
-    probe states (`diagnosis.pack_probe_states`): a refusal at both is what
-    names a third-party pack, and a silence names nothing. `None` where the
-    search itself failed, or the entry has no pack to look for.
     """
 
     wallbox: SungrowWallboxCoordinator | None = None

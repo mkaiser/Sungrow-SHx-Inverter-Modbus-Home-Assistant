@@ -41,7 +41,7 @@ from sungrow_modbus import (
     SungrowStringInverter,
 )
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
-from sungrow_modbus.battery import PackSearch, search_units
+from sungrow_modbus.battery import probe_units
 from sungrow_modbus.battery.device import SungrowBattery
 from sungrow_modbus.diagnosis_document import stand_in
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
@@ -747,7 +747,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         entry.title,
         ", ".join(sorted(c.value for c in capabilities)) or "none",
     )
-    battery_search, battery, battery_has_cells, battery_modules = await _async_battery(
+    battery, battery_has_cells, battery_modules = await _async_battery(
         hass, entry, inverter, intervals
     )
     # Only now: the pack is on a unit of its own, which the inverter's
@@ -772,7 +772,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         output_type=inverter.output_type,
         inverter_device_id=inverter_device_id,
         battery=battery,
-        battery_search=battery_search,
         wallbox=wallbox,
         wallbox_elsewhere=wallbox_elsewhere,
         battery_has_cells=battery_has_cells,
@@ -1035,17 +1034,15 @@ async def _async_battery(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
-) -> tuple[PackSearch | None, SungrowBatteryCoordinator | None, bool, tuple[int, ...]]:
+) -> tuple[SungrowBatteryCoordinator | None, bool, tuple[int, ...]]:
     """Find a Sungrow pack on this endpoint and start polling it, or not.
 
     Which unit id it answers on is **not** a setting and is never asked. It
     moves with the transport rather than with the hardware -- 200 over the
     inverter's own LAN port, 2 through a WiNet-S, measured at three houses --
-    so `battery.search_units` looks for it, discriminating against a slave
+    so `battery.probe_units` looks for it, discriminating against a slave
     inverter, which also lives at unit 2 on a direct connection and answers a
-    device type code where a pack does not. The search comes back too, for
-    the diagnosis document: what each pack unit answered is the evidence that
-    names a third-party pack (`diagnosis.pack_probe_states`).
+    device type code where a pack does not.
 
     Finding nothing is the common case and not a failure. Most installations
     have no Sungrow pack, and a house on a dongle may have one this path does
@@ -1054,17 +1051,16 @@ async def _async_battery(
     registers on a different unit.
     """
     try:
-        search = await search_units(_unit_factory(hass, entry))
+        pack_unit = await probe_units(_unit_factory(hass, entry))
     except (ModbusConnectionError, ModbusError) as err:
         # Not fatal, and not even worth a warning. The inverter is already
         # set up and working; this is an optional device that did not answer.
         _LOGGER.debug("%s: could not probe for a battery pack: %s", entry.title, err)
-        return None, None, False, ()
+        return None, False, ()
 
-    pack_unit = search.unit
     if pack_unit is None:
         _LOGGER.debug("%s: no Sungrow battery pack on this endpoint", entry.title)
-        return search, None, False, ()
+        return None, False, ()
 
     battery = SungrowBattery(_unit_factory(hass, entry)(pack_unit), pack_unit)
     coordinator = SungrowBatteryCoordinator(
@@ -1088,7 +1084,7 @@ async def _async_battery(
             entry.title,
             pack_unit,
         )
-        return search, None, False, ()
+        return None, False, ()
 
     _LOGGER.debug(
         "%s: battery pack on unit %s, cell data %s",
@@ -1098,7 +1094,7 @@ async def _async_battery(
     )
     modules = battery.modules.fitted_modules
     battery.poll_modules = _module_entity_enabled(hass, coordinator, modules)
-    return search, coordinator, battery.has_cell_data, modules
+    return coordinator, battery.has_cell_data, modules
 
 
 def _module_entity_enabled(

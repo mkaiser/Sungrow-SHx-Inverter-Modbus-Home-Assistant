@@ -1,10 +1,10 @@
 ---
 id: T-149
 title: Pack evidence follow-ups
-status: Built
+status: Done
 assignee: []
 created_date: '2026-12-01T11:14:00Z'
-updated_date: '2026-12-01T15:53:00Z'
+updated_date: '2026-12-01T17:08:00Z'
 labels:
   - diagnosis
   - agent-live
@@ -26,4 +26,6 @@ Decide two edges left by T-137 (Pack probe evidence).
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01 16:53 CET: decided by the maintainer: 1a, 2c. (1a) battery.search_units keeps what units 200 and 2 answered at setup (PackSearch; probe_units is its unit alone, for the capability test's pinned wheel); runtime_data.battery_search holds it; the integration's document publishes it under the pack-probe labels (diagnosis.pack_probe_states: failure_state for an exception, present for a plausible answer, unavailable for 0/0xFFFF, nothing for a unit not asked), so no_sungrow_pack decides both producers alike. DEVICE_TYPE_PROBES names the unit-2 device type label once. Tests: test_battery_discovery, test_gui_diagnosis_document. (2c) gateway exceptions stay refusals; note in the wiki's failed-read-is-not-refusal. Live check left: a Home Assistant diagnosis at the maintainer's SH10RT (direct LAN, Pylontech) shows refused or no answer at units 200 and 2; refused at both names it battery-thirdparty, otherwise battery-unknown stays correct.
+
+2026-12-01 18:08 CET: live check at the maintainer's SH10RT (read-only, .wiki/raw/mkaiser-pack-units-2026-12-01.md): without an SBR it drops the TCP connection at units 200 and 2 (0.2-0.5 s, two of two each, unit 1 fine before and after) instead of refusing, so battery-thirdparty was unreachable there. Decided by the maintainer: B, battery-thirdparty is no longer a filename word (_battery_word: battery registers without a Sungrow pack are battery-unknown; no_sungrow_pack deleted), and 1a's code (search_units, battery_search, pack_probe_states) removed again as purposeless. devices-wanted counts third-party packs from the owner's answer (generate_devices_wanted.third_party_said). Wiki: source page, failed-read-is-not-refusal, installation-mkaiser.
 <!-- SECTION:NOTES:END -->
