@@ -110,6 +110,13 @@ exist so that a house is never left changed without anyone knowing.
 - **13074's scale probe puts 13087 back on every path**: the lift of feed-in
   limitation sits inside the `try` whose `finally` restores it, and its put-back
   tries on past a lost read (`hybrid_inverter/export_scale.py`).
+- **13087 goes back after 13074.** On B001 firmware 13074 ignores every write
+  while feed-in limitation is off ([register 13074](../entities/register-13074.md)),
+  so a run that lifted the mode puts the limit back while the mode is still on
+  (`RESTORE_AFTER_EXPORT_LIMIT` in `capability_test/procedure.py`). The order
+  is the forced-charge command, EMS mode, PV cut and the forced-charging enable
+  first, then the rest, then 13087, then the state-of-charge pair in whichever
+  order never crosses (`capability_test/restore.py`).
 - **A restore on its own measures the transport first.** `--restore` and
   Home Assistant's repair run with no preflight, and the default is a cable.
 - **A restore that depends on a credential which can expire mid-run is not a

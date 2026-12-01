@@ -434,6 +434,60 @@ def test_the_soc_pair_never_crosses(
     assert order[0] == expected_first
 
 
+async def test_the_export_limit_goes_back_while_feed_in_limitation_is_still_on(
+    full_unit: MockModbusUnit,
+) -> None:
+    """On B001 firmware 13074 ignores every write while 13087 is off.
+
+    A run granted `enable_export_limit` lifts feed-in limitation to probe the
+    limit, so a restore that put the mode back first would send the limit's
+    original into a register that drops it, and the house would keep the
+    probe's value. Modelled here: the limit's writes land only while the mode
+    is on, and the state-of-charge pair moved too, because the restore appends
+    it after everything `restore_order` returns.
+    """
+    full_unit.holding[EXPORT_MODE_ADDRESS] = 0x55  # feed-in limitation off
+    full_unit.holding[EXPORT_LIMIT_ADDRESS] = 5000
+    full_unit.holding[13057] = 1000  # battery_max_soc, 100.0 %
+    full_unit.holding[13058] = 50  # battery_min_soc, 5.0 %
+    attempted: list[int] = []
+    plain = full_unit.write_register
+
+    async def write_register(address: int, value: int) -> None:
+        attempted.append(address)
+        if (
+            address == EXPORT_LIMIT_ADDRESS
+            and full_unit.holding.get(EXPORT_MODE_ADDRESS) != 0xAA
+        ):
+            return  # ignored, as B001 does with the mode off
+        await plain(address, value)
+
+    full_unit.write_register = write_register  # type: ignore[method-assign]
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter, options=Options(enable_export_limit=True), clock=FakeClock()
+    )
+    await run._preflight()
+    before = dict(full_unit.holding)
+    probes = {probe.field: probe for probe in PROBES}
+    assert await run._write(EXPORT_MODE, 0xAA) is None
+    assert await run._write(probes["export_power_limit"], 600.0) is None
+    assert await run._write(probes["battery_max_soc"], 90.0) is None
+    assert await run._write(probes["battery_min_soc"], 15.0) is None
+    moved = (EXPORT_MODE_ADDRESS, EXPORT_LIMIT_ADDRESS, 13057, 13058)
+    assert all(full_unit.holding[address] != before[address] for address in moved)
+    attempted.clear()
+
+    restores = await run.async_restore()
+
+    assert attempted.index(EXPORT_LIMIT_ADDRESS) < attempted.index(EXPORT_MODE_ADDRESS)
+    assert all(row.restored for row in restores)
+    assert all(full_unit.holding[address] == before[address] for address in moved)
+    assert _same(full_unit.holding, before)
+    assert run.code != 5
+
+
 # -- does the detector detect ------------------------------------------------
 
 

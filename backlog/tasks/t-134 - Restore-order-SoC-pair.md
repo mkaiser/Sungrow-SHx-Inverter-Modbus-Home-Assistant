@@ -1,10 +1,10 @@
 ---
 id: T-134
 title: 'Restore order: SoC pair'
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-11-30T22:32:00Z'
-updated_date: '2026-12-01T09:20:00Z'
+updated_date: '2026-12-01T10:35:00Z'
 labels:
   - capability-test
   - agent
@@ -30,4 +30,6 @@ Options:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: state the rule, add the test; no change to any restore's order. Replace RESTORE_LAST with a named rule 'after the export limit (13074), which B001 ignores while 13087 is off' (wiki: register-13074), so the code says why rather than a position. Test: a full restore after a run that lifted 13087 and moved the SoC pair writes 13074 before 13087 and ends with every register back, read back.
+
+2026-12-01: RESTORE_LAST replaced by RESTORE_AFTER_EXPORT_LIMIT in capability_test/procedure.py, whose comment says why: 13074 ignores writes on B001 while 13087 is off, so the limit goes back while the mode is still on. Restore order unchanged (RESTORE_FIRST, the rest, 13087, then the SoC pair). Test test_the_export_limit_goes_back_while_feed_in_limitation_is_still_on (tests/test_capability_test.py): a full async_restore after a run that lifted 13087 and moved 13074 and the SoC pair, on a unit whose 13074 drops writes while the mode is off, writes 13074 before 13087 and ends with every register on its original word; fails when 13087 is ordered before the rest. Rule added to the wiki page capability-test-restore. ruff, mypy, pytest (capability_test, _cli, _ha, _repairs, wiki: 1427 passed) green.
 <!-- SECTION:NOTES:END -->

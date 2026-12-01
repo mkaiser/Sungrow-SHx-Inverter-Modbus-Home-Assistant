@@ -1502,7 +1502,14 @@ class Snapshot:
 #: The forced-charging enable goes back with them, before its window, so a
 #: half-restored schedule is one that is off.
 RESTORE_FIRST = (FORCED_CMD.field, EMS_MODE.field, PV_CUT.field, CHARGE_ENABLE.field)
-RESTORE_LAST = (EXPORT_MODE.field,)
+#: What goes back after the export power limit (13074): feed-in limitation
+#: (13087), because on B001 firmware 13074 ignores every write while 13087 is
+#: off -- no exception, no change. A run that lifted the mode to probe the limit
+#: has to put the limit back while the mode is still on, or the limit's restore
+#: lands nowhere and the house keeps the probe's value. Placed after every other
+#: field `restore_order` orders; the state-of-charge pair the restore appends
+#: after it touches neither register.
+RESTORE_AFTER_EXPORT_LIMIT = (EXPORT_MODE.field,)
 
 
 def inverter_clock(words: Sequence[int]) -> datetime | None:
@@ -1548,7 +1555,10 @@ def window_away(now: datetime) -> tuple[int, int, int, int]:
 
 
 def restore_order(fields: Iterable[str]) -> tuple[str, ...]:
-    """Return the fields to restore, `RESTORE_FIRST` first, `RESTORE_LAST` last.
+    """Return the fields to restore, `RESTORE_FIRST` first.
+
+    `RESTORE_AFTER_EXPORT_LIMIT` goes after every other field here, which puts
+    it after the export power limit.
 
     The state-of-charge pair is not ordered here: which half moves first
     depends on the values, so the restore puts it after these in the order
@@ -1556,7 +1566,7 @@ def restore_order(fields: Iterable[str]) -> tuple[str, ...]:
     """
     remaining = list(fields)
     first = [name for name in RESTORE_FIRST if name in remaining]
-    last = [name for name in RESTORE_LAST if name in remaining]
+    last = [name for name in RESTORE_AFTER_EXPORT_LIMIT if name in remaining]
     middle = [name for name in remaining if name not in first and name not in last]
     return (*first, *middle, *last)
 
