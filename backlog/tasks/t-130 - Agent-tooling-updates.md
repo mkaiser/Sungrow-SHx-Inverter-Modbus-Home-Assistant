@@ -1,7 +1,7 @@
 ---
 id: T-130
 title: Agent tooling updates
-status: Ready
+status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
 due_date: '2026-12-10'

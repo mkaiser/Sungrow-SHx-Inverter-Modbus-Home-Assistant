@@ -1,6 +1,6 @@
 project_name: "Sungrow Modbus"
 default_status: "Ready"
-statuses: ["Blocked", "Ready", "WIP", "Built", "Done"]
+statuses: ["Blocked", "Ready", "WIP", "Built", "Done", "Recurring"]
 labels: ["inverter", "battery", "wallbox", "logger", "ihomemanager", "integration", "diagnosis", "capability-test", "migration", "release", "docs", "tooling", "agent", "agent-live", "person", "upstream", "updates", "privacy", "legacy-ids", "firmware", "recurring"]
 date_format: "yyyy-mm-dd"
 max_column_width: 20

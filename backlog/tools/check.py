@@ -19,8 +19,9 @@ Fails on:
   - a `parent_task_id` naming no task, or an archived parent with open subtasks;
   - a label in config.yml's `topic_labels` or `actor_labels` that `labels` (Backlog.md's list
     of all labels) does not contain;
-  - the label `recurring` not on exactly the tasks of milestone Recurring (derive.py), or
-    missing from config.yml `labels`; a milestone still titled Recurrent;
+  - the label `recurring` or the status Recurring not on exactly the tasks of milestone
+    Recurring (derive.py), or missing from config.yml `labels` / `statuses`; a milestone
+    still titled Recurrent;
   - a task in milestone Recurring with neither a `due_date` (time-based) nor a `requires:`
     trigger (event-based);
   - a reference to an open or archived task without its brief (`T-182` instead of
@@ -88,6 +89,8 @@ def check_tasks(staged, errs):
                         " (copier-agent-workflow v0.5.0)")
     if bf.RECURRING_LABEL not in labels:
         errs.append(f"backlog/config.yml: `labels` lacks {bf.RECURRING_LABEL!r} (set by derive.py on recurring tasks)")
+    if bf.RECURRING_STATUS not in statuses:
+        errs.append(f"backlog/config.yml: `statuses` lacks {bf.RECURRING_STATUS!r} (set by derive.py on recurring tasks)")
     tasks = {}
     for path, text in bf.read_files("tasks", staged).items():
         try:
@@ -134,6 +137,9 @@ def check_tasks(staged, errs):
         recurring = titles.get(fm.get("milestone")) == bf.RECURRING
         if recurring != (bf.RECURRING_LABEL in tl):
             errs.append(f"{path}: label {bf.RECURRING_LABEL!r} goes on exactly the tasks of milestone"
+                        f" {bf.RECURRING}: run backlog/tools/derive.py")
+        if recurring != (fm.get("status") == bf.RECURRING_STATUS):
+            errs.append(f"{path}: status {bf.RECURRING_STATUS} goes on exactly the tasks of milestone"
                         f" {bf.RECURRING}: run backlog/tools/derive.py")
         if recurring and not (fm.get("due_date") or fm.get("requires")):
             errs.append(f"{path}: a Recurring task needs a due_date or a requires: trigger")

@@ -217,6 +217,7 @@ def task_num(task_id):
 BLOCKING_MILESTONES = ("Blocker", "Decision")
 RECURRING = "Recurring"            # the milestone of recurring work (skill + trigger)
 RECURRING_LABEL = "recurring"      # set by derive.py on exactly its tasks
+RECURRING_STATUS = "Recurring"     # their status (derive.py): a board column of its own
 
 
 def blocked_reasons(fm, tasks, milestone_titles):

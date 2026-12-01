@@ -1,7 +1,7 @@
 ---
 id: T-127
 title: Code review round
-status: Ready
+status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
 updated_date: '2026-12-01T14:33:00Z'

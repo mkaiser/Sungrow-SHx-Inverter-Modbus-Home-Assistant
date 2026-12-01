@@ -184,21 +184,21 @@ Open tasks: 67. Drafts (the maintainer's incoming items): 0.
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Ready, due 2026-12-02 |  |  |  | 2026-12-01 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-02 |  |  |  | 2026-12-01 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Ready, due 2026-12-14 |  |  |  | 2026-11-30 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
-| [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Ready, due 2026-12-30 |  |  |  | 2026-11-30 | docs, agent, recurring | Move the agents' auto-memory facts to where they are read, monthly (skill copier-agent-workflow-memory-sweep). |  |  |
-| [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Ready, due 2026-12-15 |  |  |  | 2026-11-30 | docs, agent, recurring | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup). |  |  |
+| [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Recurring, due 2026-12-14 |  |  |  | 2026-11-30 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
+| [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Recurring, due 2026-12-30 |  |  |  | 2026-11-30 | docs, agent, recurring | Move the agents' auto-memory facts to where they are read, monthly (skill copier-agent-workflow-memory-sweep). |  |  |
+| [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Recurring, due 2026-12-15 |  |  |  | 2026-11-30 | docs, agent, recurring | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup). |  |  |
 
 ### tooling
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-062 (llmwiki upstream check)](tasks/t-062%20-%20llmwiki-upstream-check.md) | Ready, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream, recurring | Move the wiki to llmwiki's newest release when there is one, checked every 6 weeks. llmwiki is not pinned: `scripts/dev/setup.sh` installs the newest release. |  |  |
-| [T-127 (Code review round)](tasks/t-127%20-%20Code-review-round.md) | Ready, due 2026-12-14 |  |  |  | 2026-12-01 | tooling, agent, recurring | Review the code unit with the oldest Last executed in `backlog/recurring/review-code.md`, every 2 weeks (skill copier-agent-workflow-review-code). |  |  |
-| [T-130 (Agent tooling updates)](tasks/t-130%20-%20Agent-tooling-updates.md) | Ready, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream, updates, recurring | Check Backlog.md, copier, llmwiki and the editor extensions for upstream changes that matter here, every 6 weeks (skill copier-agent-workflow-tool-updates). |  |  |
-| [T-132 (Backlog audit)](tasks/t-132%20-%20Backlog-audit.md) | Ready, due 2026-12-30 |  |  |  | 2026-11-30 | tooling, agent, recurring | Audit every task not updated since the last audit, monthly (skill copier-agent-workflow-backlog-housekeeping, audit mode). |  |  |
+| [T-062 (llmwiki upstream check)](tasks/t-062%20-%20llmwiki-upstream-check.md) | Recurring, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream, recurring | Move the wiki to llmwiki's newest release when there is one, checked every 6 weeks. llmwiki is not pinned: `scripts/dev/setup.sh` installs the newest release. |  |  |
+| [T-127 (Code review round)](tasks/t-127%20-%20Code-review-round.md) | Recurring, due 2026-12-14 |  |  |  | 2026-12-01 | tooling, agent, recurring | Review the code unit with the oldest Last executed in `backlog/recurring/review-code.md`, every 2 weeks (skill copier-agent-workflow-review-code). |  |  |
+| [T-130 (Agent tooling updates)](tasks/t-130%20-%20Agent-tooling-updates.md) | Recurring, due 2026-12-10 |  |  |  | 2026-11-30 | tooling, agent, upstream, updates, recurring | Check Backlog.md, copier, llmwiki and the editor extensions for upstream changes that matter here, every 6 weeks (skill copier-agent-workflow-tool-updates). |  |  |
+| [T-132 (Backlog audit)](tasks/t-132%20-%20Backlog-audit.md) | Recurring, due 2026-12-30 |  |  |  | 2026-11-30 | tooling, agent, recurring | Audit every task not updated since the last audit, monthly (skill copier-agent-workflow-backlog-housekeeping, audit mode). |  |  |

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Set the derived fields of every open task, from its state (backlog_files.blocked_reasons):
   - status Blocked or Ready for a task not in progress (WIP, Built and Done stay);
-  - label order: topic, actor, cross-cutting (the VS Code board shows the first two);
-  - label `recurring` on exactly the tasks in milestone Recurring (bf.RECURRING).
+  - status Recurring and label `recurring` on exactly the tasks in milestone Recurring
+    (bf.RECURRING): a recurring task is never Ready, WIP or Done, its column is its own;
+  - label order: topic, actor, cross-cutting (the VS Code board shows the first two).
 Run after changing a dependency, `requires:` or milestone, or after `backlog task create`;
 check.py fails until the fields match. Runs in its own copy's root (backlog/tools/../..), from any directory.
 """
@@ -26,11 +27,14 @@ def main():
     for path, fm, _ in items:
         old_labels = list(fm.get("labels", []) or [])
         rest = [x for x in old_labels if x not in topics and x not in actors and x != bf.RECURRING_LABEL]
-        if titles.get(fm.get("milestone")) == bf.RECURRING:
+        recurring = titles.get(fm.get("milestone")) == bf.RECURRING
+        if recurring:
             rest.append(bf.RECURRING_LABEL)
         labels = [x for x in old_labels if x in topics] + [x for x in old_labels if x in actors] + rest
         status = fm.get("status", "")
-        if status in DERIVED or status not in cfg.get("statuses", []):
+        if recurring:
+            status = bf.RECURRING_STATUS
+        elif status in DERIVED + (bf.RECURRING_STATUS,) or status not in cfg.get("statuses", []):
             status = "Blocked" if bf.blocked_reasons(fm, tasks, titles) else "Ready"
         if labels == old_labels and status == fm.get("status"):
             continue

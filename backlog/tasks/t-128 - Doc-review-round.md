@@ -1,7 +1,7 @@
 ---
 id: T-128
 title: Doc review round
-status: Ready
+status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
 updated_date: '2026-11-30T21:05:00Z'

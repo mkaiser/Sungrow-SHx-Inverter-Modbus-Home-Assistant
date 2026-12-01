@@ -1,7 +1,7 @@
 ---
 id: T-061
 title: Ingest new diagnoses
-status: Ready
+status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-01T13:18:00Z'

@@ -27,6 +27,7 @@ Part of copier-agent-workflow (*Porting*). Tool: [Backlog.md](https://github.com
   - `status`: Blocked | Ready → WIP → Built (in the repo, awaiting live verification) → Done.
     Blocked/Ready are derived (`tools/derive.py`): Blocked = an open task dependency, a
     `requires:` need, or milestone Blocker/Decision. The board's columns show it.
+    Recurring (derived too): the tasks of milestone Recurring, in a column of their own.
   - `milestone`: the section; Next is in priority order (`ordinal`).
   - `labels`: exactly one topic label (`topic_labels` in `config.yml`) first, then exactly
     one actor label (`actor_labels`), then any cross-cutting label (the rest of `labels`).
@@ -56,10 +57,11 @@ Part of copier-agent-workflow (*Porting*). Tool: [Backlog.md](https://github.com
     Ready.
 - Recurring work: the procedure is a skill (portable); the task in milestone Recurring holds
   only this project's trigger: `due_date` (time) or `requires:` (event), plus the skill's
-  name, and the label `recurring` (derive.py). A run appends a status-log note and moves
-  `due_date` on; the task stays open. The skill's project data: `recurring/`.
+  name; derive.py gives it the status Recurring and the label `recurring`. It is never
+  Ready, WIP or Done: a run claims it by `assignee` only, appends a status-log note and moves
+  `due_date` on; the task stays open. Due runs: `next.py`. The skill's project data: `recurring/`.
 - After creating a task or changing a dependency, `requires:` or milestone:
-  `python3 backlog/tools/derive.py` (status Blocked/Ready, label order).
+  `python3 backlog/tools/derive.py` (status Blocked/Ready/Recurring, label order).
 - What to start: `python3 backlog/tools/next.py [--actor <actor label>] [--all]`;
   SUMMARY.md shows per task how many open tasks it waits on and unblocks (whole chain).
 - Board: `backlog browser` (web), `backlog board` (terminal), the VS Code extension.
@@ -81,7 +83,7 @@ layer (`skill_dirs`).
 
 Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
 - `next.py [--actor …] [--all]`: what to start next.
-- `derive.py`: status Blocked/Ready and label order, after any change to dependencies,
+- `derive.py`: status Blocked/Ready/Recurring and label order, after any change to dependencies,
   `requires:`, milestone, or a new task.
 - `summary.py [--staged]`: renders SUMMARY.md (precommit does it for commits).
 - `check.py [--staged]`: the validator (gate and precommit).
