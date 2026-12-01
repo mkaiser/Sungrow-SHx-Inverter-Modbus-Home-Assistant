@@ -1,6 +1,6 @@
 # The entity names
 
-**480 entities** that modern mode can create (Hybrid inverter 296, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**499 entities** that modern mode can create (Hybrid inverter 315, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -37,7 +37,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (296)
+## Hybrid inverter (315)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -87,12 +87,31 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Weekend discharge window 1 | Entladefenster Wochenende 1 | `sensor.sh10rt_weekend_discharge_window_1` |  |  |
 |  |  | Weekend discharge window 2 | Entladefenster Wochenende 2 | `sensor.sh10rt_weekend_discharge_window_2` |  |  |
 
-### Everything else (16)
+### Everything else (35)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
+|  |  | Connection | Verbindung | `sensor.sh10rt_connection` |  |  |
+|  |  | Diagnosis: controls held by test | Diagnose: Steuerung vom Test belegt | `binary_sensor.sh10rt_diagnosis_controls_held_by_test` |  |  |
+|  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.sh10rt_diagnosis_current_step` |  |  |
+|  |  | Diagnosis: last finished | Diagnose: zuletzt beendet | `sensor.sh10rt_diagnosis_last_finished` |  |  |
+|  |  | Diagnosis: mode | Diagnose: Modus | `select.sh10rt_diagnosis_mode` |  |  |
+|  |  | Diagnosis: next attempt | Diagnose: nächster Versuch | `sensor.sh10rt_diagnosis_next_attempt` |  |  |
+|  |  | Diagnosis: progress | Diagnose: Fortschritt | `sensor.sh10rt_diagnosis_progress` |  |  |
+|  |  | Diagnosis: readings, clear history | Diagnose: Messwertverlauf löschen | `button.sh10rt_diagnosis_readings_clear_history` |  |  |
+|  |  | Diagnosis: record | Diagnose: aufzeichnen | `switch.sh10rt_diagnosis_record` |  |  |
+|  |  | Diagnosis: recording, clear | Diagnose: Aufzeichnung löschen | `button.sh10rt_diagnosis_recording_clear` |  |  |
+|  |  | Diagnosis: skip completed tests | Diagnose: abgeschlossene Tests überspringen | `switch.sh10rt_diagnosis_skip_completed_tests` |  |  |
 |  |  | Diagnosis: start | Diagnose: starten | `button.sh10rt_diagnosis_start` |  |  |
 |  |  | Diagnosis: stop | Diagnose: stoppen | `button.sh10rt_diagnosis_stop` |  |  |
+|  |  | Diagnosis: test runs | Diagnose: Testläufe | `sensor.sh10rt_diagnosis_test_runs` |  |  |
+|  |  | Diagnosis: test summary | Diagnose: Testübersicht | `sensor.sh10rt_diagnosis_test_summary` |  |  |
+|  |  | Diagnosis: tests failed | Diagnose: Tests fehlgeschlagen | `sensor.sh10rt_diagnosis_tests_failed` |  |  |
+|  |  | Diagnosis: tests inconclusive | Diagnose: Tests nicht eindeutig | `sensor.sh10rt_diagnosis_tests_inconclusive` |  |  |
+|  |  | Diagnosis: tests not run yet | Diagnose: Tests noch nicht gelaufen | `sensor.sh10rt_diagnosis_tests_not_run_yet` |  |  |
+|  |  | Diagnosis: tests not supported | Diagnose: Tests nicht unterstützt | `sensor.sh10rt_diagnosis_tests_not_supported` |  |  |
+|  |  | Diagnosis: tests passed | Diagnose: Tests bestanden | `sensor.sh10rt_diagnosis_tests_passed` |  |  |
+|  |  | Diagnosis: tests, clear history | Diagnose: Testverlauf löschen | `button.sh10rt_diagnosis_tests_clear_history` |  |  |
 | Forced Startup Under Low SOC Standby (13017) |  | Low-SoC standby | Standby bei leerem Akku | `switch.sh10rt_low_soc_standby` |  |  |
 | Power factor (5035) | Power factor | Power factor | Leistungsfaktor | `sensor.sh10rt_power_factor` | `sensor.power_factor` |  |
 | Power Flow Status (13001) | Power Flow Status **←** | Power flow code | Leistungsfluss Code | `sensor.sh10rt_power_flow_code` | `sensor.power_flow_status` |  |

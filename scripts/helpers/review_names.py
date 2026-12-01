@@ -142,6 +142,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
     from custom_components.sungrow_modbus.battery_descriptions import (
         BATTERY_DESCRIPTIONS,
     )
+    from custom_components.sungrow_modbus.button_descriptions import BUTTON_DESCRIPTIONS
     from custom_components.sungrow_modbus.derived_descriptions import (
         DERIVED_BINARY_SENSORS,
         DERIVED_SENSORS,
@@ -179,6 +180,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
         (INVERTER, "switch", SWITCH_DESCRIPTIONS),
         (INVERTER, "select", SELECT_DESCRIPTIONS),
         (INVERTER, "time", TIME_DESCRIPTIONS),
+        (INVERTER, "button", BUTTON_DESCRIPTIONS),
         (BATTERY, "sensor", BATTERY_DESCRIPTIONS),
         (WALLBOX, "sensor", WALLBOX_DESCRIPTIONS),
         (WALLBOX, "binary_sensor", WALLBOX_BINARY_DESCRIPTIONS),
@@ -211,14 +213,25 @@ def _names() -> dict[tuple[str, str], str]:
     return names
 
 
-#: The diagnosis buttons have no descriptions, only a translation key each:
-#: Start and Stop on every diagnostics entry (`button.py`).
-BUTTONS: tuple[tuple[Device, str], ...] = (
-    (INVERTER, "diagnosis_start"),
-    (INVERTER, "diagnosis_stop"),
-    (STRING_INVERTER, "diagnosis_start"),
-    (STRING_INVERTER, "diagnosis_stop"),
-)
+def _named_entities() -> tuple[tuple[Device, str, str], ...]:
+    """Return the entities with no description, only a translation key each.
+
+    From the tuples the generator names them from (`descriptions.names`), so
+    one added there cannot be missing here: the inverter entry's diagnosis,
+    route and control entities, and the SG entry's Start and Stop.
+    """
+    from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
+    from custom_components.sungrow_modbus.route import ROUTE_ENTITIES
+    from custom_components.sungrow_modbus.write_owner import CONTROL_ENTITIES
+
+    return (
+        *(
+            (INVERTER, domain, key)
+            for domain, key in (*DIAGNOSIS_ENTITIES, *ROUTE_ENTITIES, *CONTROL_ENTITIES)
+        ),
+        (STRING_INVERTER, "button", "diagnosis_start"),
+        (STRING_INVERTER, "button", "diagnosis_stop"),
+    )
 
 
 def _row(
@@ -399,7 +412,9 @@ def _rows() -> tuple[list[Row], list[tuple[Row, str]]]:
             dropped.append((row, LEGACY_ONLY_SENSORS[key]))
             continue
         rows.append(row)
-    rows += [_row(device, "button", key, "", "") for device, key in BUTTONS]
+    rows += [
+        _row(device, domain, key, "", "") for device, domain, key in _named_entities()
+    ]
     return rows, dropped
 
 

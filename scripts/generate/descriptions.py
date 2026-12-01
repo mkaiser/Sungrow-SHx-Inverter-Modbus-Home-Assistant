@@ -58,9 +58,6 @@ from sungrow_modbus.hybrid_inverter.registers import (
 REPO = Path(__file__).resolve().parents[2]
 COMPONENT = REPO / "custom_components" / "sungrow_modbus"
 
-TIER_NAMES = {5: "realtime", 10: "fast", 60: "medium", 600: "slowest"}
-
-
 # --------------------------------------------------------------------------
 # Shared: the legacy entities, and how a register row names its component
 
@@ -70,21 +67,6 @@ def _entities() -> list[dict[str, Any]]:
     return list(ENTITIES)
 
 
-def _registers() -> dict[str, dict]:
-    """Return the modbus register rows, by field name."""
-    # Sensors only. `switch.export_power_limit` shares its object id with
-    # `sensor.export_power_limit` and points at a different register -- the
-    # mode flag at 13086 rather than the value at 13073 -- so a lookup keyed
-    # by object id alone silently takes whichever came last.
-    return {
-        e["entity_id"].split(".", 1)[1]: e
-        for e in _entities()
-        if e["layer"] == "modbus"
-        and e["domain"] == "sensor"
-        and e.get("address") is not None
-    }
-
-
 def _by_unique_id(domain: str) -> dict[str, dict]:
     """Return the YAML's entities of one domain, by unique_id."""
     return {
@@ -92,18 +74,6 @@ def _by_unique_id(domain: str) -> dict[str, dict]:
         for e in _entities()
         if e["domain"] == domain and e.get("unique_id")
     }
-
-
-def _component(register: dict) -> str:
-    """Return the component a register row is read by."""
-    return f"{TIER_NAMES[register['scan_interval']]}_{register['input_type']}"
-
-
-def _component_of(field: str, registers: dict[str, dict]) -> str:
-    """Return the component a field is read by, YAML row or not."""
-    if field in registers:
-        return _component(registers[field])
-    return _component_declaring(field)
 
 
 def _component_declaring(field: str) -> str:
@@ -704,7 +674,6 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
 
 def render_numbers() -> str:
     """Return the whole `number_descriptions.py` module."""
-    registers = _registers()
     legacy_numbers = _by_unique_id("number")
     lines = [NUMBERS_HEADER]
 
@@ -712,7 +681,7 @@ def render_numbers() -> str:
         key = row.get("key") or row["field"]
         lines.append("    SungrowNumberDescription(")
         lines.append(f'        key="{key}",')
-        lines.append(f'        component="{_component_of(row["field"], registers)}",')
+        lines.append(f'        component="{_component_declaring(row["field"])}",')
         lines.append(f'        field="{row["field"]}",')
         lines.append(f'        translation_key="{key}",')
         # The YAML's `number` entity is what a migrating user has, so its name
@@ -787,13 +756,12 @@ SWITCH_DESCRIPTIONS: tuple[SungrowSwitchDescription, ...] = (
 
 def render_switches() -> str:
     """Return the whole `switch_descriptions.py` module."""
-    registers = _registers()
     legacy = _by_unique_id("switch")
     lines = [SWITCHES_HEADER]
 
     for row in SWITCHES:
         key = row.get("key") or row["field"].removesuffix("_raw")
-        component = _component_of(row["field"], registers)
+        component = _component_declaring(row["field"])
 
         lines.append("    SungrowSwitchDescription(")
         lines.append(f'        key="{key}",')
@@ -820,7 +788,7 @@ def render_switches() -> str:
 
     # The "all day" switches, which write a time rather than a mode code.
     for end in WINDOW_ENDS:
-        component = _component_of(end["hour"], registers)
+        component = _component_declaring(end["hour"])
         lines.append("    SungrowSwitchDescription(")
         lines.append(f'        key="{end["key"]}",')
         lines.append(f'        component="{component}",')
@@ -871,7 +839,6 @@ SELECT_DESCRIPTIONS: tuple[SungrowSelectDescription, ...] = (
 
 def render_selects() -> str:
     """Return the whole `select_descriptions.py` module."""
-    registers = _registers()
     legacy = _by_unique_id("select")
     lines = [SELECTS_HEADER]
 
@@ -882,7 +849,7 @@ def render_selects() -> str:
 
         lines.append("    SungrowSelectDescription(")
         lines.append(f'        key="{key}",')
-        lines.append(f'        component="{_component_of(row["field"], registers)}",')
+        lines.append(f'        component="{_component_declaring(row["field"])}",')
         lines.append(f'        field="{row["field"]}",')
         lines.append(f'        translation_key="{key}",')
         if unique_id := row.get("legacy_unique_id"):
@@ -930,12 +897,11 @@ TIME_DESCRIPTIONS: tuple[SungrowTimeDescription, ...] = (
 
 def render_times() -> str:
     """Return the whole `time_descriptions.py` module."""
-    registers = _registers()
     lines = [TIMES_HEADER]
     for row in TIMES:
         lines.append("    SungrowTimeDescription(")
         lines.append(f'        key="{row["key"]}",')
-        lines.append(f'        component="{_component_of(row["hour"], registers)}",')
+        lines.append(f'        component="{_component_declaring(row["hour"])}",')
         lines.append(f'        field="{row["hour"]}",')
         lines.append(f'        minute_field="{row["minute"]}",')
         lines.append(f'        translation_key="{row["key"]}",')
@@ -980,14 +946,13 @@ from sungrow_modbus import Capability
 
 def render_buttons() -> str:
     """Return the whole `button_descriptions.py` module."""
-    registers = _registers()
     if not BUTTONS:
         return BUTTONS_HEADER.format(imports="").rstrip("\n") + ")\n"
     lines = [BUTTONS_HEADER.format(imports=BUTTONS_IMPORTS)]
     for row in BUTTONS:
         lines.append("    SungrowButtonDescription(")
         lines.append(f'        key="{row["key"]}",')
-        lines.append(f'        component="{_component_of(row["field"], registers)}",')
+        lines.append(f'        component="{_component_declaring(row["field"])}",')
         lines.append(f'        field="{row["field"]}",')
         lines.append(f'        translation_key="{row["key"]}",')
         lines.append(f"        requires=Capability.{row['requires']},")

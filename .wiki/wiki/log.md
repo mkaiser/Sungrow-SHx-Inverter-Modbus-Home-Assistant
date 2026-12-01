@@ -2481,3 +2481,11 @@ T-127 (Code review round), units *Integration: diagnosis and capability test*, *
 moved nothing is dropped when read; an owner's stop that leaves a wallbox or documented device changed
 raises its repair at once; the capability test's CLI exits 5 on an interrupt only with a snapshot on
 disk, and its `--restore` keeps the snapshot when the inverter is not seen running.
+
+## [2026-12-01] updated | one restore shield; a busy block read is no layout evidence
+
+T-135 (One restore shield): in `capability-test-restore`, the shield every restore runs behind is one
+function, `src/sungrow_modbus/shield.py`, where four copies were. T-144 (Busy block outcome): the block read
+test records 0x06 as `answered busy`, kept out of the evidence `layout.py` is changed from, and `blocks.py`
+advises `layout.py` only for what `block_test.findings` calls isolate. T-146 (Wallbox identify three-valued):
+the diagnosis sweep no longer reports a TLS read the link lost as an unreadable WiNet-S port.
