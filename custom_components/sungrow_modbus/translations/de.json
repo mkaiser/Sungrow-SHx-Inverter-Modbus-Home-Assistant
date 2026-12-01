@@ -2323,6 +2323,9 @@
     "test_has_link": {
       "message": "{target} wurde nicht geschrieben: Ein Funktionstest von {by} belegt die Steuerung seit {since}. Er setzt am Ende alles zurück, danach funktioniert die Steuerung wieder. Wo dieses Gerät Diagnose: stoppen hat, beendet das den Lauf früher."
     },
+    "firmware_not_read_yet": {
+      "message": "{entity_id} konnte nicht geschrieben werden: Die Firmware wurde noch nicht gelesen, versuche es gleich noch einmal"
+    },
     "write_scale_unread": {
       "message": "{entity_id} konnte nicht geschrieben werden: Die Grenzen der Einspeisebegrenzung konnten nicht gelesen werden, um den Schreibfaktor dieses Wechselrichters zu ermitteln: {error}"
     },

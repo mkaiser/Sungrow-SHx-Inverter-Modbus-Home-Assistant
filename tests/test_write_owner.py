@@ -22,6 +22,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
     CONF_EXPORT_WRITE_SCALE,
+    CONF_EXPORT_WRITE_SCALE_FIRMWARE,
     CONF_UNIT_ID,
     DOMAIN,
 )
@@ -67,6 +68,10 @@ ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 #: Protocol address of register 13250, the inverter's firmware.
 INVERTER_FIRMWARE_ADDRESS = 13249
 WATCHED = "SAPPHIRE-H_B001.V000.P022"
+#: Protocol address of register 2582, the ARM firmware: the export limit
+#: writes only with both strings read.
+FIRMWARE_ADDRESS = 2581
+FIRMWARE = "SAPPHIRE-H_01011.95.14"
 
 MIN_SOC = "number.sh10rt_battery_min_soc"
 EXPORT_LIMIT = "number.sh10rt_feed_in_limit"
@@ -84,6 +89,7 @@ async def entry(hass: HomeAssistant, sungrow_unit: MockModbusUnit) -> MockConfig
     """Set up an ordinary entry on watched firmware: SoC limits, EV controls."""
     sungrow_unit.input[12999] = 0x0000  # running
     sungrow_unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(WATCHED, 15)
+    sungrow_unit.input[FIRMWARE_ADDRESS] = encode_string(FIRMWARE, 11)
     sungrow_unit.holding[MIN_SOC_ADDRESS] = 100
     sungrow_unit.holding[MAX_SOC_ADDRESS] = 900
     sungrow_unit.holding[ev.CHARGING] = ev.ON
@@ -572,7 +578,12 @@ async def test_the_export_limit_counts_a_lost_answer_too(
     counts: bool,
 ) -> None:
     hass.config_entries.async_update_entry(
-        entry, data={**entry.data, CONF_EXPORT_WRITE_SCALE: 10}
+        entry,
+        data={
+            **entry.data,
+            CONF_EXPORT_WRITE_SCALE: 10,
+            CONF_EXPORT_WRITE_SCALE_FIRMWARE: [FIRMWARE, WATCHED],
+        },
     )
     sungrow_unit.fail_write(export_scale.LIMIT.address, error)
 

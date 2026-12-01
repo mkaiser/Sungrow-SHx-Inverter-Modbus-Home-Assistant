@@ -345,17 +345,18 @@ def attach_export_scale(document: dict[str, Any], entry: Any, device: Any) -> No
     """Put the export limit's measured write scale into a document, if known.
 
     The export limit entity measures it on its first write and keeps the
-    record in the entry's data; nothing here writes to ask. A record measured
-    on other firmware than the one this document names is left out, because
-    a firmware update is what changes the answer (#763) -- the block would
-    otherwise describe a firmware the document does not. Absent, it says "not
-    asked", as it does in a terminal diagnosis run without `--export-scale`.
+    record in the entry's data; nothing here writes to ask. A record not
+    measured on both firmware strings this document names (2582 and 13250)
+    is left out, because a firmware update is what changes the answer (#763)
+    -- the block would otherwise describe a firmware the document does not.
+    Absent, it says "not asked", as it does in a terminal diagnosis run
+    without `--export-scale`.
     """
     block = entry.data.get(CONF_EXPORT_WRITE_SCALE_PROBE)
     if not block:
         return
     measured_on = entry.data.get(CONF_EXPORT_WRITE_SCALE_FIRMWARE)
-    if measured_on is not None and measured_on != device.firmware:
+    if measured_on != list(device.firmware_strings):
         return
     serial = device.serial_number or ""
     # Anonymous by construction -- watts, a word, the reply -- and checked

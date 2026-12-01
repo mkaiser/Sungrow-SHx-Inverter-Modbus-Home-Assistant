@@ -108,9 +108,10 @@ limit above now agrees with, though a dongle may equally report the word it forw
   `export_scale` block to a diagnosis, and a full capability test run then
   writes 13074 at the factor the probe answered.
 - `number.SungrowExportLimitNumber` probes on the first write. It stores the
-  factor in entry data (`CONF_EXPORT_WRITE_SCALE`) together with the firmware
-  it was measured on, re-measures after a firmware change, and writes the raw
-  word itself, and keeps the probe's publishable record beside them
+  factor in entry data (`CONF_EXPORT_WRITE_SCALE`) together with both firmware
+  strings it was measured on, 2582 and 13250 (`CONF_EXPORT_WRITE_SCALE_FIRMWARE`),
+  re-measures after a change in either, refuses the write while either is
+  unread, and writes the raw word itself, and keeps the probe's publishable record beside them
   (`CONF_EXPORT_WRITE_SCALE_PROBE`), which the integration's diagnosis document
   carries as its `export_scale` block. An unanswered probe falls back to ten
   and is not stored. The

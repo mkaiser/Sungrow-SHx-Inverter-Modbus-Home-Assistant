@@ -2323,6 +2323,9 @@
     "test_has_link": {
       "message": "{target} was not written: a capability test run by {by} has held the controls since {since}. It puts everything back when it ends, and the controls work again then. Where that device has Diagnosis: stop, it ends the run sooner."
     },
+    "firmware_not_read_yet": {
+      "message": "Could not write {entity_id}: the firmware has not been read yet, try again in a moment"
+    },
     "write_scale_unread": {
       "message": "Could not write {entity_id}: could not read the export limit's bounds to work out this inverter's write scale: {error}"
     },

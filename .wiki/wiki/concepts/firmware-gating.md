@@ -21,7 +21,9 @@ The firmware decides what is read at all and what may be written, so it is
   after reading empty does not.
 - The firmware moves under an entry, so a per-device measurement such as
   [13074's write scale](../entities/register-13074.md) is stored together
-  with the firmware it was measured on.
+  with both firmware strings it was measured on; a change in either measures
+  again, and while either is unread the export limit refuses a write
+  (`custom_components/sungrow_modbus/number.py`).
 
 Example: [register 31211](../entities/register-31211.md), where a read gives
 the binary sensor and only a confirmed firmware gives the switch.

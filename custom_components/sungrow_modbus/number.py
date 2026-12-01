@@ -247,9 +247,22 @@ class SungrowExportLimitNumber(SungrowNumber):
         again. It cannot answer while feed-in limitation is off and the held
         limit caps something -- and then the register ignores the write
         anyway, so nothing is lost.
+
+        While either firmware string (2582, 13250) is unread, the write is
+        refused: a factor is kept with the firmware it was measured on, so
+        with one string unknown no stored factor can be trusted and no new
+        one can be stored -- and a guessed one would set a real house's
+        export limit a decade off.
         """
         entry = self.coordinator.config_entry
-        stored = self._stored_write_scale()
+        firmware = self.coordinator.device.firmware_strings
+        if None in firmware:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="firmware_not_read_yet",
+                translation_placeholders={"entity_id": self.entity_id},
+            )
+        stored = self._stored_write_scale(list(firmware))
         if stored is not None:
             return stored
         try:
@@ -294,7 +307,7 @@ class SungrowExportLimitNumber(SungrowNumber):
             data={
                 **entry.data,
                 CONF_EXPORT_WRITE_SCALE: result.write_units_per_count,
-                CONF_EXPORT_WRITE_SCALE_FIRMWARE: self.coordinator.device.firmware,
+                CONF_EXPORT_WRITE_SCALE_FIRMWARE: list(firmware),
                 CONF_EXPORT_WRITE_SCALE_PROBE: {
                     **export_scale.document(result),
                     "read_on": dt_util.now().date().isoformat(),
@@ -303,37 +316,29 @@ class SungrowExportLimitNumber(SungrowNumber):
         )
         return result.write_units_per_count
 
-    def _stored_write_scale(self) -> int | None:
-        """Return the stored factor, unless the firmware has changed since.
+    def _stored_write_scale(self, firmware: list[str | None]) -> int | None:
+        """Return the stored factor, unless either firmware string has changed.
 
         A factor measured on other firmware is discarded rather than trusted:
         the YAML package's users saw this register change behaviour across a
         firmware update (#763), and the probe that replaces it changes
-        nothing. One stored before the firmware was recorded is adopted for
-        the firmware running now -- the most likely one it was measured on,
-        and the alternative is re-probing every existing entry at once.
-        While the firmware string is unread, nothing can be compared, so the
-        stored factor stands.
+        nothing. Both strings count, because they move independently and the
+        times-ten behaviour follows 13250's. A factor stored without the
+        strings it was measured on is measured again as well.
         """
         entry = self.coordinator.config_entry
         stored = entry.data.get(CONF_EXPORT_WRITE_SCALE)
         if stored is None:
             return None
-        current = self.coordinator.device.firmware
         measured_on = entry.data.get(CONF_EXPORT_WRITE_SCALE_FIRMWARE)
-        if current is None or measured_on == current:
-            return int(stored)
-        if measured_on is None:
-            self.hass.config_entries.async_update_entry(
-                entry, data={**entry.data, CONF_EXPORT_WRITE_SCALE_FIRMWARE: current}
-            )
+        if measured_on == firmware:
             return int(stored)
         _LOGGER.info(
-            "Firmware of %s changed from %s to %s; measuring the export limit's "
-            "write scale again",
+            "Firmware of %s is %s, the export limit's write scale was measured "
+            "on %s; measuring it again",
             self.entity_id,
+            firmware,
             measured_on,
-            current,
         )
         data = {
             k: v

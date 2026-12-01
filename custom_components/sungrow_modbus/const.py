@@ -292,11 +292,15 @@ CONF_LEGACY_SLOT = "legacy_slot"
 #: nothing, so the next write asks again.
 CONF_EXPORT_WRITE_SCALE = "export_write_scale"
 
-#: The firmware `CONF_EXPORT_WRITE_SCALE` was measured on, as the device's
-#: `firmware` string. A different one discards the factor and measures again,
-#: because a firmware update is exactly what changed this register's behaviour
-#: for the YAML package's users (#763: "Firmware update changed the behaviour
-#: of Export Power Limit"). Kept beside the factor, in `data`, for its reasons.
+#: The firmware `CONF_EXPORT_WRITE_SCALE` was measured on: both strings, 2582
+#: and 13250, as the list `[firmware, inverter_firmware]` (the device's
+#: `firmware_strings`). A change in either discards the factor and measures
+#: again, because a firmware update is exactly what changed this register's
+#: behaviour for the YAML package's users (#763: "Firmware update changed the
+#: behaviour of Export Power Limit"), and the two strings move independently --
+#: the times-ten behaviour follows the B001 strings in 13250. A factor stored
+#: without them is measured again too. Kept beside the factor, in `data`, for
+#: its reasons.
 CONF_EXPORT_WRITE_SCALE_FIRMWARE = "export_write_scale_firmware"
 
 #: The publishable record of the write that measured `CONF_EXPORT_WRITE_SCALE`:

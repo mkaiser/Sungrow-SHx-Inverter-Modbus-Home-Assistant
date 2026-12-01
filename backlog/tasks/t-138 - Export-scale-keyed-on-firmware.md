@@ -1,10 +1,10 @@
 ---
 id: T-138
 title: Export scale key
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-01T06:24:00Z'
-updated_date: '2026-12-01T09:27:00Z'
+updated_date: '2026-12-01T11:04:00Z'
 labels:
   - integration
   - agent
@@ -30,4 +30,6 @@ Options:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: store the factor with both firmware strings (2582 and 13250); a change in either probes again, so every existing entry probes once more after the update. While either string is unread, a write to the export limit is refused with a translated 'the firmware has not been read yet, try again in a moment': never written at a guessed factor, never stored against None. The 'stored before the firmware was recorded' adoption goes with it.
+
+2026-12-01: built. The factor is stored with [2582, 13250] (CONF_EXPORT_WRITE_SCALE_FIRMWARE, now a list); a change in either, or no stored strings, measures again; while either string is unread the export limit refuses with exceptions.firmware_not_read_yet and writes nothing. The diagnosis document carries the export_scale block only when both strings match. Tests: tests/test_export_limit_entity.py (13250 alone re-probes, unread refuses, stored-without-firmware re-probes, probe stores both).
 <!-- SECTION:NOTES:END -->

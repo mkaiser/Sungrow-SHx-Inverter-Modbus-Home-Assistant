@@ -51,6 +51,11 @@ MINIMUM = 5621  # reg 5622, input, tens of watts
 MAXIMUM = 5622  # reg 5623, input, tens of watts
 
 VERSION_1 = 2581  # reg 2582, the ARM firmware version string
+INVERTER_FIRMWARE = 13249  # reg 13250, the inverter firmware version string
+
+#: The firmware every entry here runs unless a test says otherwise.
+FIRMWARE = "SAPPHIRE-H_01011.95.14"
+INVERTER = "SAPPHIRE-H_B001.V000.P023"
 
 ON, OFF = 0xAA, 0x55
 
@@ -86,12 +91,16 @@ async def _setup(
     maximum: int,
     mode: int,
     data: dict | None = None,
-    firmware: str | None = None,
+    firmware: str | None = FIRMWARE,
+    inverter_firmware: str | None = INVERTER,
 ) -> MockConfigEntry:
+    """Set an entry up; a firmware string of None is left unread."""
     unit.holding[LIMIT] = held
     unit.holding[MODE] = mode
     if firmware is not None:
         unit.input[VERSION_1] = encode_string(firmware, 11)
+    if inverter_firmware is not None:
+        unit.input[INVERTER_FIRMWARE] = encode_string(inverter_firmware, 15)
     unit.input[MINIMUM] = minimum // 10
     unit.input[MAXIMUM] = maximum // 10
     entry = MockConfigEntry(
@@ -163,6 +172,8 @@ async def test_the_first_write_measures_and_then_sets_what_was_asked(
         await hass.async_block_till_done()
 
     assert entry.data[CONF_EXPORT_WRITE_SCALE] == factor, house
+    # Measured on both strings, so a change in either measures again.
+    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [FIRMWARE, INVERTER]
     assert sungrow_unit.holding[LIMIT] == asked, house
     assert float(hass.states.get(LIMIT_ENTITY).state) == asked
     # Storing the factor is an entry update, and the update listener reloads
@@ -215,7 +226,10 @@ async def test_a_measured_factor_is_used_without_asking_again(
         minimum=11880,
         maximum=24990,
         mode=ON,
-        data={CONF_EXPORT_WRITE_SCALE: 1},
+        data={
+            CONF_EXPORT_WRITE_SCALE: 1,
+            CONF_EXPORT_WRITE_SCALE_FIRMWARE: [FIRMWARE, INVERTER],
+        },
     )
     writes: list[tuple[int, int]] = []
     firmware = _firmware(sungrow_unit, multiplies=False)
@@ -299,7 +313,7 @@ async def test_a_factor_from_other_firmware_is_measured_again(
         mode=ON,
         data={
             CONF_EXPORT_WRITE_SCALE: 1,
-            CONF_EXPORT_WRITE_SCALE_FIRMWARE: "SAPPHIRE-H_01011.95.03",
+            CONF_EXPORT_WRITE_SCALE_FIRMWARE: ["SAPPHIRE-H_01011.95.03", INVERTER],
         },
         firmware="SAPPHIRE-H_01011.95.14",
     )
@@ -315,42 +329,123 @@ async def test_a_factor_from_other_firmware_is_measured_again(
         await hass.async_block_till_done()
 
     assert entry.data[CONF_EXPORT_WRITE_SCALE] == 10
-    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == "SAPPHIRE-H_01011.95.14"
+    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [
+        "SAPPHIRE-H_01011.95.14",
+        INVERTER,
+    ]
     assert sungrow_unit.holding[LIMIT] == 600
     reload.assert_not_called()
 
 
-async def test_a_factor_stored_before_firmware_was_recorded_is_adopted(
+async def test_a_change_in_13250_alone_measures_again(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """An entry from before this existed keeps its factor and gains a firmware."""
+    """The two strings move independently, and times ten follows 13250's B001.
+
+    2582 unchanged, 13250 updated from 95.03's 1:1 to a B001 that multiplies:
+    keyed on 2582 alone, the stored 1 would set ten times what was asked.
+    """
     entry = await _setup(
         hass,
         sungrow_unit,
-        held=11880,
-        minimum=11880,
-        maximum=24990,
+        held=10000,
+        minimum=0,
+        maximum=10000,
+        mode=ON,
+        data={
+            CONF_EXPORT_WRITE_SCALE: 1,
+            CONF_EXPORT_WRITE_SCALE_FIRMWARE: [FIRMWARE, "SAPPHIRE-H_03011.95.03"],
+        },
+    )
+    with (
+        patch.object(
+            type(sungrow_unit),
+            "write_register",
+            side_effect=_firmware(sungrow_unit, multiplies=True),
+        ),
+        patch.object(hass.config_entries, "async_reload"),
+    ):
+        await _set(hass, 600)
+        await hass.async_block_till_done()
+
+    assert entry.data[CONF_EXPORT_WRITE_SCALE] == 10
+    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [FIRMWARE, INVERTER]
+    assert sungrow_unit.holding[LIMIT] == 600
+
+
+async def test_a_factor_stored_without_its_firmware_is_measured_again(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Nothing says which firmware it was measured on, so it is asked once more."""
+    entry = await _setup(
+        hass,
+        sungrow_unit,
+        held=10000,
+        minimum=0,
+        maximum=10000,
         mode=ON,
         data={CONF_EXPORT_WRITE_SCALE: 1},
-        firmware="SAPPHIRE-H_01011.95.03",
+    )
+    with (
+        patch.object(
+            type(sungrow_unit),
+            "write_register",
+            side_effect=_firmware(sungrow_unit, multiplies=True),
+        ),
+        patch.object(hass.config_entries, "async_reload"),
+    ):
+        await _set(hass, 600)
+        await hass.async_block_till_done()
+
+    assert entry.data[CONF_EXPORT_WRITE_SCALE] == 10
+    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [FIRMWARE, INVERTER]
+    assert sungrow_unit.holding[LIMIT] == 600
+
+
+@pytest.mark.parametrize(
+    ("firmware", "inverter_firmware"),
+    [(None, INVERTER), (FIRMWARE, None), (None, None)],
+)
+@pytest.mark.parametrize("stored", [None, 1])
+async def test_an_unread_firmware_refuses_the_write(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    firmware: str | None,
+    inverter_firmware: str | None,
+    stored: int | None,
+) -> None:
+    """Neither a stored factor nor a probe is trusted while a string is unread.
+
+    A stored one cannot be compared, a new one could not be stored against
+    the firmware it holds on, and a guessed one is a decade off at a house.
+    """
+    data = {} if stored is None else {CONF_EXPORT_WRITE_SCALE: stored}
+    entry = await _setup(
+        hass,
+        sungrow_unit,
+        held=10000,
+        minimum=0,
+        maximum=10000,
+        mode=ON,
+        data=data,
+        firmware=firmware,
+        inverter_firmware=inverter_firmware,
     )
     writes: list[tuple[int, int]] = []
-    firmware = _firmware(sungrow_unit, multiplies=False)
 
     async def recording(address: int, value: int) -> None:
         writes.append((address, value))
-        await firmware(address, value)
 
     with (
         patch.object(type(sungrow_unit), "write_register", side_effect=recording),
-        patch.object(hass.config_entries, "async_reload") as reload,
+        pytest.raises(HomeAssistantError) as raised,
     ):
-        await _set(hass, 20000)
-        await hass.async_block_till_done()
+        await _set(hass, 5000)
 
-    assert writes == [(LIMIT, 20000)]
-    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == "SAPPHIRE-H_01011.95.03"
-    reload.assert_not_called()
+    assert raised.value.translation_key == "firmware_not_read_yet"
+    assert writes == []
+    assert entry.data.get(CONF_EXPORT_WRITE_SCALE) == stored
+    assert CONF_EXPORT_WRITE_SCALE_FIRMWARE not in entry.data
 
 
 async def test_a_diagnosis_document_carries_the_write_that_measured_the_scale(
@@ -393,7 +488,7 @@ async def test_a_diagnosis_document_leaves_out_a_scale_measured_on_other_firmwar
         mode=ON,
         data={
             CONF_EXPORT_WRITE_SCALE: 1,
-            CONF_EXPORT_WRITE_SCALE_FIRMWARE: "SAPPHIRE-H_01011.95.03",
+            CONF_EXPORT_WRITE_SCALE_FIRMWARE: ["SAPPHIRE-H_01011.95.03", INVERTER],
             CONF_EXPORT_WRITE_SCALE_PROBE: {"write_units_per_count": 1},
         },
         firmware="SAPPHIRE-H_01011.95.14",
@@ -415,7 +510,7 @@ async def test_a_new_firmware_discards_the_record_with_the_factor(
         mode=ON,
         data={
             CONF_EXPORT_WRITE_SCALE: 1,
-            CONF_EXPORT_WRITE_SCALE_FIRMWARE: "SAPPHIRE-H_01011.95.03",
+            CONF_EXPORT_WRITE_SCALE_FIRMWARE: ["SAPPHIRE-H_01011.95.03", INVERTER],
             CONF_EXPORT_WRITE_SCALE_PROBE: {"write_units_per_count": 1},
         },
         firmware="SAPPHIRE-H_01011.95.14",

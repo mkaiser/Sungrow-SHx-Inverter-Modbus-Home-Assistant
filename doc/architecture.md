@@ -557,7 +557,8 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   `tests/test_entity_id_language.py` holds every id English on a German
   system.
 - **13074's write scale is measured per device** (`sungrow_modbus.hybrid_inverter.export_scale`)
-  and stored with the firmware it was measured on.
+  and stored with both firmware strings it was measured on (2582 and 13250); a change in either
+  measures again, and while either is unread the export limit refuses a write rather than guess.
 - **A cluster member is not offered *Grid import limit***, for the moment (T-090 (Import limit support)):
   fwitten's cluster stored 32998 and limited nothing, and lone inverters obey. Only a read 33500 = 0xAA
   withholds the number (`capabilities.WITHHELD_FROM`); the read-only sensor stays, and 0x55, a refusal or a
