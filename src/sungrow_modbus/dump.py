@@ -25,7 +25,7 @@ The standalone diagnosis imports these bands, and the wallbox's, from here.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable, Iterator, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -457,6 +457,17 @@ def decoded_fields(
             yield name.removesuffix("_raw"), field, field.decode(words)
 
 
+#: Seconds to wait before each retry of a read whose failure would be
+#: published as a claim: a Sungrow grants very few sessions and reclaims them
+#: slowly, and **90 seconds of quiet** is what recovers a contended link
+#: (wiki: contention). Retrying a few seconds apart spends every attempt
+#: inside the window where nothing can work -- the first daylight capability
+#: test failed at 5010, then 5114, then 5241, each attempt a little further
+#: into a poll before the link dropped. The capability test's opening reads
+#: and the pack probes that decide the filename's battery word back off so.
+CONTENTION_BACKOFF: tuple[float, ...] = (5.0, 20.0, 45.0, 90.0)
+
+
 async def async_read_retrying(
     read: Callable[[int, int], Awaitable[list[int]]],
     address: int,
@@ -464,6 +475,7 @@ async def async_read_retrying(
     attempts: int = 3,
     *,
     delay: float = 1.5,
+    backoff: Sequence[float] | None = None,
 ) -> list[int]:
     """Read one block, retrying what the link failed to carry.
 
@@ -475,20 +487,24 @@ async def async_read_retrying(
     published probe state. Except what `model.SETTLES_NOTHING` names, which
     settles nothing.
 
+    `backoff` replaces `attempts` and `delay`: one retry after each of its
+    pauses (`CONTENTION_BACKOFF` for a read that decides a published word).
+
     The one retry every raw read of a diagnosis goes through, the dump's and
     the probes' alike (`diagnosis` re-exports it).
     """
-    for attempt in range(1, max(1, attempts) + 1):
+    pauses = list(backoff) if backoff is not None else [delay] * (max(1, attempts) - 1)
+    for pause in [*pauses, None]:
         try:
             return list(await read(address, count))
         except ModbusExceptionError as err:
-            if not isinstance(err, SETTLES_NOTHING) or attempt >= attempts:
+            if not isinstance(err, SETTLES_NOTHING) or pause is None:
                 raise
-            await asyncio.sleep(delay)
+            await asyncio.sleep(pause)
         except (ModbusError, TimeoutError, OSError):
-            if attempt >= attempts:
+            if pause is None:
                 raise
-            await asyncio.sleep(delay)
+            await asyncio.sleep(pause)
     raise AssertionError("unreachable")
 
 

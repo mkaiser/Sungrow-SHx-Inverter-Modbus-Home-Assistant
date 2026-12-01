@@ -9,7 +9,7 @@ published document.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Protocol
@@ -20,7 +20,7 @@ from modbus_connection.model import Component
 from . import diagnosis_document
 from .addresses import DIRECT_ONLY_PROBE, declared_field, field_address, read
 from .diagnosis_document import OTHER_INVERTER_YES, State, classify
-from .dump import async_read_retrying as async_read_retrying
+from .dump import CONTENTION_BACKOFF, async_read_retrying as async_read_retrying
 from .hybrid_inverter.device import SungrowInverter
 from .hybrid_inverter.registers import COMPONENTS
 from .identity import STRING_INVERTER
@@ -179,20 +179,28 @@ async def async_probe_siblings(
     unit_for: Callable[[int], Any],
     *,
     attempts: int = 6,
+    backoff: Sequence[float] = CONTENTION_BACKOFF,
     on_probe: Callable[[str, list[int] | None], None] | None = None,
 ) -> tuple[dict[str, list[int]], dict[str, str]]:
     """Ask each unit in `diagnosis_document.SIBLING_PROBES` whether anything answers.
 
     `unit_for(unit_id)` returns a modbus-connection unit on the same link.
-    Retried with the long budget, because whether unit 200 or unit 2 answers
-    is what separates `battery-sbr096` from `battery-unknown` in a filename:
-    a miss here is a published claim about somebody's hardware, and a single
-    shot can miss an SBR that answered at 200 a minute earlier.
+    A failure is recorded as `failure_state` says, so an exception response
+    is `refused` and a lost read `no answer`: the pack units' refusal is the
+    one answer that names a file `battery-thirdparty` (`no_sungrow_pack`).
 
-    `on_probe(label, words)` follows each read, with None for no answer.
+    The pack units (`diagnosis_document.PACK_PROBES`) back off for
+    `backoff`, the contention back-off, because whether unit 200 or unit 2
+    answers is what separates `battery-sbr096` from `battery-unknown` in a
+    filename: a miss there is a published claim about somebody's hardware,
+    and a retry inside a contended link's 90 seconds is no retry. The other
+    units get `attempts` short retries.
+
+    `on_probe(label, words)` follows each read, with None for a failure.
     """
     raw: dict[str, list[int]] = {}
     states: dict[str, str] = {}
+    pack_labels = set(diagnosis_document.PACK_PROBES.values())
     for label, unit_id, address in diagnosis_document.SIBLING_PROBES:
         try:
             values = await async_read_retrying(
@@ -200,9 +208,10 @@ async def async_probe_siblings(
                 address,
                 diagnosis_document.PRESENCE_WORDS,
                 attempts,
+                backoff=backoff if label in pack_labels else None,
             )
-        except (ModbusError, TimeoutError, OSError):
-            states[label] = str(State.NO_ANSWER)
+        except (ModbusError, TimeoutError, OSError) as error:
+            states[label] = failure_state(error)
             if on_probe is not None:
                 on_probe(label, None)
             continue

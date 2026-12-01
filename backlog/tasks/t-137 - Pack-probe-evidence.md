@@ -1,10 +1,10 @@
 ---
 id: T-137
 title: Pack probe evidence
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-01T06:24:00Z'
-updated_date: '2026-12-01T09:25:00Z'
+updated_date: '2026-12-01T10:54:00Z'
 labels:
   - diagnosis
   - agent
@@ -34,4 +34,6 @@ And for the transport word: a neutral 'module' for a measured module verdict wit
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: (1) a refusal from unit 200/2 recorded as refused (failure_state, as async_probe_words does); (2) the pack probes that decide the filename use the contention back-off (5/20/45/90 s) before giving up; (3) the battery word is battery-unknown unless a pack unit gave a definite answer, battery-thirdparty only when the pack units answered or refused and the battery readings show a pack; (4) a measured module verdict without the owner's testimony is named 'module', winet and logger only from the answer; the two dead branches in _transport_word go. Committed documents are not renamed (raw sources are immutable); the generators and their docs follow. Evidence: peter-sm's SBR160 was once published as battery-thirdparty (schema 23, no unit probes recorded).
+
+2026-12-01 CET: done as decided. async_probe_siblings records failure_state (refused / no answer); the pack units 200 and 2 retry with dump.CONTENTION_BACKOFF (5/20/45/90 s, moved into the library from the capability test script, whose own copy carries a ONE-SHOT until the pin has it). _battery_word: battery-thirdparty only when every pack unit refused (no_sungrow_pack; a slave at unit 2 counts), else battery-unknown; the direct-path rule went. _transport_word: claim_of the measured verdict, module for a module; winet/logger only from the owner; dead branches gone. Schema 30. Committed documents keep their names: tests/test_document_filenames.py allows the old battery-thirdparty and measured winet before 30. Generated: devices-wanted's third-party row 4 -> 0 inverters (no document recorded a refusal). Home Assistant's documents carry no sibling probes, so they can no longer say battery-thirdparty.
 <!-- SECTION:NOTES:END -->

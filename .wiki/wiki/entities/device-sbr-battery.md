@@ -24,6 +24,15 @@ Sub-devices are found again whenever an entry's endpoint changes, so moving
 between cable and dongle keeps the pack. See
 [identify by what answers](../concepts/identify-by-what-answers.md).
 
+A diagnosis asks both units for the module block, with the
+[contention](../concepts/contention.md) back-off. A file is named
+`battery-thirdparty` only when both **refused**; a unit that got no answer leaves it
+`battery-unknown` ([a failed read is not a refusal](../concepts/failed-read-is-not-refusal.md)),
+because silence there named an SBR160 third-party once
+([peter-sm](installation-peter-sm.md)). Documents before schema 30 could not record a
+refusal there, so their `battery-thirdparty` cannot tell the two apart
+(`device-diagnosis/reference.md`, *The battery word*).
+
 ## Its write bounds
 
 Once a pack answers on its own unit and register 5639's capacity names an

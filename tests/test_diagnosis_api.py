@@ -550,6 +550,48 @@ async def test_6100_is_answered_refused_or_unanswered(raises, state) -> None:
     assert await async_read_6100(Unit(), attempts=1) == state
 
 
+@pytest.mark.asyncio
+async def test_a_sibling_refusal_is_recorded_as_one(monkeypatch) -> None:
+    """Unit 200 refusing is an answer; unit 2 timing out is not.
+
+    And only the pack units, whose answer decides the battery word, wait
+    out the contention back-off; the others get their short retries.
+    """
+    from sungrow_modbus import diagnosis
+    from sungrow_modbus.dump import CONTENTION_BACKOFF
+
+    pauses: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        pauses.append(seconds)
+
+    monkeypatch.setattr(diagnosis.asyncio, "sleep", sleep)
+    reads: dict[int, int] = {}
+
+    class Unit:
+        def __init__(self, unit: int) -> None:
+            self.unit = unit
+
+        async def read_input_registers(self, address: int, count: int) -> list[int]:
+            reads[self.unit] = reads.get(self.unit, 0) + 1
+            if self.unit == 200:
+                raise IllegalDataAddressError(0x02)
+            raise TimeoutError
+
+    _raw, states = await diagnosis.async_probe_siblings(Unit, attempts=2)
+
+    assert states["unit 200 SBR battery module block"] == "refused"
+    assert states["unit 2 SBR battery module block"] == "no answer"
+    assert states["unit 3 wallbox serial"] == "no answer"
+    assert reads[200] == 1
+    assert reads[3] == 2
+    # Unit 2 is asked twice: the module block with the back-off, then the
+    # device type code with two short attempts.
+    assert reads[2] == len(CONTENTION_BACKOFF) + 1 + 2
+    assert pauses.count(90.0) == 1
+    assert CONTENTION_BACKOFF == (5.0, 20.0, 45.0, 90.0)
+
+
 class _Source:
     """A diagnosis source that records the order it is asked in."""
 

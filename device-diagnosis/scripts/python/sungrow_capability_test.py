@@ -431,6 +431,8 @@ async def _connect(host: str, port: int, unit_id: int, timeout: float) -> Any:
 #: four attempts inside the window where nothing can work, which is exactly
 #: what the first daylight run did, failing at 5010, then 5114, then 5241,
 #: each attempt getting a little further into a poll before the link dropped.
+#: ONE-SHOT(the pinned library has `sungrow_modbus.dump.CONTENTION_BACKOFF`):
+#: import that instead; the pinned 0.1.61 lacks it.
 OPENING_BACKOFF = (5.0, 20.0, 45.0, 90.0)
 
 

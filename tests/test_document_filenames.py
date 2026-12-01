@@ -42,14 +42,45 @@ def test_a_committed_document_derives_its_own_filename(path: Path) -> None:
     scanner appends the address tail rather than overwriting. That is a
     property of the directory and not of the document — one dongle read on
     both its interfaces produces two legitimate readings with one label — so
-    the suffix is allowed for, and nothing else is.
+    the suffix is allowed for, and so are the words of a document's day.
     """
     document = json.loads(path.read_text(encoding="utf-8"))
-    label = label_for(document)
 
-    assert path.stem == label or path.stem.startswith(f"{label}-"), (
+    assert _derives(document, path.stem), (
         f"{path.name} does not derive from its own contents"
     )
+
+
+#: The schema from which the battery and transport words follow today's rules
+#: (`diagnosis_document.SCHEMA`'s note on 30). A committed document is never
+#: renamed, so one written before carries the words of its day.
+RULES_OF_30 = 30
+
+
+def _derives(document: dict, stem: str) -> bool:
+    """Whether `stem` is the name `document` derives, address suffix allowed.
+
+    Before 30 a sibling probe could not say `refused`, so silence at unit 200
+    on a cable was named a third-party pack (`battery-unknown` today), and a
+    measured module was named `winet` (`module` today).
+    """
+    label = label_for(document)
+    names = [label]
+    if int(document.get("schema") or 0) < RULES_OF_30:
+        names.append(label.replace("-battery-unknown", "-battery-thirdparty", 1))
+        if label.endswith("-module"):
+            names.append(label.removesuffix("-module") + "-winet")
+    return any(stem == name or stem.startswith(f"{name}-") for name in names)
+
+
+def test_the_words_of_before_30_do_not_name_a_new_document() -> None:
+    """The allowance is for the past only: from 30 the old words fail."""
+    path = next(p for p in INVERTER_DOCUMENTS if "-battery-thirdparty-" in p.name)
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert _derives(document, path.stem)
+
+    document["schema"] = RULES_OF_30
+    assert not _derives(document, path.stem)
 
 
 @pytest.mark.parametrize(

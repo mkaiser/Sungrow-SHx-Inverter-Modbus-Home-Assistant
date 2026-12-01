@@ -41,6 +41,14 @@ Consequences:
   component then loses every field. Only repetition tells them apart: a refusing
   register fails at the same address each time while its neighbours read in the
   same session; contention fails at moving addresses that read fine alone.
+- **A pack unit's silence names no battery.** The sibling probes record an
+  exception response as `refused` and a lost read as `no answer`
+  (`diagnosis.async_probe_siblings`, schema 30), the pack units 200 and 2 after
+  the [contention](contention.md) back-off; a filename says `battery-thirdparty`
+  only when every pack unit refused (`diagnosis_document.no_sungrow_pack`).
+  Before 30 every failure there was `no answer`, and silence read as no Sungrow
+  pack: [peter-sm](../entities/installation-peter-sm.md)'s SBR160 was named
+  third-party from a document whose pack units were never asked.
 
 Related: [contention](contention.md), which looks like refusal and is not.
 

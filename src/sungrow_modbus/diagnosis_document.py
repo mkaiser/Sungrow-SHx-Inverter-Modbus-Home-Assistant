@@ -133,7 +133,16 @@ from .const import model_for
 #: cannot say how it got there: a DHCP request heard, a router's device
 #: tracker and a network scan all fill the one table. An SG string inverter's
 #: document carries the section too, and the diagnostics download asks for it.
-SCHEMA = 29
+#:
+#: 30 lets a sibling probe say **`refused`**: a unit that answered with an
+#: exception, where before 30 every failure at a sibling unit was `no answer`.
+#: The pack units are read with the contention back-off too, and the battery
+#: word says `battery-thirdparty` only when every pack unit refused
+#: (`no_sungrow_pack`). So a document before 30 cannot tell a lost read at
+#: unit 200 from a third-party pack, and is named by the rules of its day:
+#: its `battery-thirdparty` is a `battery-unknown` now, and its measured
+#: `winet` a `module`.
+SCHEMA = 30
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"
@@ -276,16 +285,24 @@ FIRMWARE_STRINGS: tuple[tuple[str, str, int, int], ...] = tuple(
 #: a refusal, and the count every published document was read with.
 PRESENCE_WORDS = 2
 
+#: The sibling probe that asks a pack unit for the SBR module block, by unit.
+#: Its answer decides the filename's battery word, so it is read with the
+#: contention back-off (`diagnosis.async_probe_siblings`).
+PACK_PROBES: dict[int, str] = {
+    unit: f"unit {unit} SBR battery module block" for unit in PACK_UNITS
+}
+
 #: Devices that live on unit ids of their own behind the inverter's endpoint,
-#: as (published label, unit, input address). Any answer is `present`, any
-#: failure `no answer`: the question is only whether something is there.
+#: as (published label, unit, input address). Any answer is `present`; a
+#: failure is `refused` or `no answer` as `diagnosis.failure_state` tells
+#: them apart (from schema 30), because an exception response from a pack
+#: unit is what tells a third-party pack from a lost read.
 #:
 #: A WiNet-S forwards the SBR at unit 2 instead of 200 -- measured on three
 #: dongles -- and unit 2 is also where a slave inverter lives, so the device
 #: type code is read there too: a slave answers it and a battery does not.
 SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
-    ("unit 200 SBR battery module block", 200, PACK_VOLTAGE.address),
-    ("unit 2 SBR battery module block", 2, PACK_VOLTAGE.address),
+    *((label, unit, PACK_VOLTAGE.address) for unit, label in PACK_PROBES.items()),
     (
         "unit 2 inverter device type code",
         2,
@@ -314,13 +331,28 @@ def battery_pack_unit(states: Mapping[str, object]) -> int | None:
     specification places it; unit 2 only where no inverter answered there,
     or a master/slave pair would report the slave as the master's pack.
     """
-    for unit in PACK_UNITS:
-        if states.get(f"unit {unit} SBR battery module block") != State.PRESENT:
+    for unit, label in PACK_PROBES.items():
+        if states.get(label) != State.PRESENT:
             continue
         if unit != 200 and slave_inverter_at(states, unit):
             continue
         return unit
     return None
+
+
+def no_sungrow_pack(states: Mapping[str, object]) -> bool:
+    """Whether every pack unit answered, and none of them as a Sungrow pack.
+
+    A unit that refused the module block said so (`State.REFUSED`), and a
+    slave inverter answering at unit 2 is not a pack there. A unit that got no
+    answer, or was never asked, says nothing: a lost read at unit 200 beside a
+    real SBR is how one was published as `battery-thirdparty`.
+    """
+    return all(
+        states.get(label) == State.REFUSED
+        or (unit != 200 and slave_inverter_at(states, unit))
+        for unit, label in PACK_PROBES.items()
+    )
 
 
 def wallbox_unit(states: Mapping[str, object]) -> int | None:
@@ -1139,6 +1171,11 @@ TRANSPORT_WORDS: dict[str, str] = {
     key: reported.word for key, reported in REPORTED_TRANSPORTS.items()
 }
 
+#: The filename word for what a measured verdict claims (`claim_of`), where
+#: the owner said nothing. A WiNet-S and a Logger both refuse 6100, so the
+#: measurement names a module and never which one.
+MEASURED_TRANSPORT_WORDS: dict[str, str] = {"direct": "direct-lan", "module": "module"}
+
 
 def claim_of(verdict: str) -> str | None:
     """Return what a verdict actually claims: `direct`, `module`, or None.
@@ -1209,31 +1246,17 @@ def _answered(document: dict[str, Any], *names: str) -> bool:
     return any(_probe(document, name).get("state") == State.PRESENT for name in names)
 
 
-def _reached_directly(document: dict[str, Any]) -> bool:
-    """Whether this reading came through the inverter's own port.
-
-    Testimony outranks the measurement, which is the opposite of the rule
-    everywhere else here and has to be: a WiNet-S answers identically wired
-    and over WiFi, so the medium is knowable only to the person who plugged
-    the cable in. `unsure` is not testimony and overrides nothing.
-    """
-    said = str((document.get("user_inputs") or {}).get("transport") or "")
-    if said and said != "unsure":
-        return said == "direct_lan"
-    verdict = str((document.get("connection") or {}).get("verdict") or "")
-    return verdict.startswith("direct")
-
-
 def _battery_word(document: dict[str, Any]) -> str:
     """Return what can honestly be said about the battery, in one word.
 
     Every state is prefixed `battery-` so the words sort together and read as
     one field. The distinction that earns its keep is the last pair: battery
-    registers answering while unit 200 stays silent means a third-party pack
-    **on a direct path**, where the specification puts the Sungrow module
-    block at unit 200 -- and means nothing at all behind a dongle, which
-    forwards the pack at an address of its own choosing. The two look
-    identical over the wire and are not the same fact.
+    registers answering while every pack unit **refused** the module block
+    (`no_sungrow_pack`) is a third-party pack; the same registers beside a
+    pack unit that got no answer, or was never asked, are `battery-unknown`.
+    A lost read at unit 200 and an absent Sungrow pack look identical from
+    this end; peter-sm's SBR160 was once published as third-party from a
+    document whose pack units were never asked.
 
     A `battery_pack` section is the same evidence: a pack decoded at a unit
     of its own. Home Assistant's document carries that section and not the
@@ -1274,7 +1297,7 @@ def _battery_word(document: dict[str, Any]) -> str:
         lost = "battery" in (document.get("steps_lost") or {})
         return (
             "battery-thirdparty"
-            if _reached_directly(document) and not lost
+            if no_sungrow_pack(probe_states) and not lost
             else "battery-unknown"
         )
     return "battery-unreadable"
@@ -1406,19 +1429,14 @@ def _transport_word(document: dict[str, Any], said: dict[str, Any]) -> list[str]
     Testimony first, because the owner knows what is plugged in and no register
     reports it. Where they did not say, the connection verdict is the
     measurement -- input 6100 answers on a cable and is refused through a
-    WiNet-S, at every site measured -- and that is worth a word in the filename
+    WiNet-S or a Logger alike -- and that is worth a word in the filename
     because a dongle forwards less than a cable does, so two documents from one
-    machine can legitimately disagree about which registers exist.
+    machine can legitimately disagree about which registers exist. A measured
+    module is `module`: which one it is, `winet` or `logger`, only its owner
+    can say.
     """
     word = TRANSPORT_WORDS.get(str(said.get("transport") or ""), "")
     if not word:
         verdict = str((document.get("connection") or {}).get("verdict") or "")
-        if verdict.startswith("direct"):
-            word = "direct-lan"
-        elif verdict.startswith(
-            ("through a communication module", "through a WiNet-S")
-        ):
-            word = "winet"
-        elif verdict.startswith("through a Logger"):
-            word = "logger"
+        word = MEASURED_TRANSPORT_WORDS.get(claim_of(verdict) or "", "")
     return [word] if word else []

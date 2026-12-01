@@ -14,7 +14,8 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   poll. A bad block fails at the same address every time. Repetition tells
   them apart.
 - **A short retry is not a retry.** The capability test's opening reads back off
-  for **5, 20, 45 and 90** seconds.
+  for **5, 20, 45 and 90** seconds (`dump.CONTENTION_BACKOFF`), and so do the
+  diagnosis's probes of the pack units, whose answer names the battery in a filename.
 - **The contention is often self-inflicted**: probes and runs opened back to
   back, on top of a polling YAML package.
 - **This is why one config entry is one serialized connection.** Home

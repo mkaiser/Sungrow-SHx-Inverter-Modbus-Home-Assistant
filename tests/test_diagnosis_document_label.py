@@ -121,9 +121,11 @@ DONGLE = {"verdict": "behind a WiNet-S dongle"}
 
 
 def _probed(module_block: str, battery: str) -> dict:
+    """Both pack units answering the module block alike, and the battery pair."""
     return {
         "registers": {
             "unit 200 SBR battery module block": module_block,
+            "unit 2 SBR battery module block": module_block,
             "battery voltage": battery,
             "battery level": battery,
         }
@@ -142,16 +144,35 @@ def test_a_cluster_slave_answering_zero_has_no_battery() -> None:
 
 def test_a_third_party_pack_is_still_named() -> None:
     # The maintainer's own inverter: a Pylontech answers the battery
-    # registers, and unit 200 stays silent because it is not a Sungrow pack.
-    probed = _probed("no answer", "present")
+    # registers, and the pack units refuse because it is not a Sungrow pack.
+    probed = _probed("refused", "present")
     raw = {"registers": {"battery voltage": [1992], "battery level": [1000]}}
     assert _battery_token(probed, DIRECT, raw) == "battery-thirdparty"
 
 
-def test_behind_a_dongle_the_same_silence_claims_nothing() -> None:
+def test_a_lost_read_at_the_pack_units_claims_nothing_about_the_maker() -> None:
+    # A lost read at the pack units on a cable used to read as no Sungrow
+    # pack. A failed read is not a refusal, on a cable as behind a dongle.
     probed = _probed("no answer", "present")
     raw = {"registers": {"battery voltage": [1992], "battery level": [1000]}}
+    assert _battery_token(probed, DIRECT, raw) == "battery-unknown"
     assert _battery_token(probed, DONGLE, raw) == "battery-unknown"
+
+
+def test_one_pack_unit_lost_is_not_every_pack_unit_refusing() -> None:
+    # Unit 2 refused and unit 200 got no answer: the SBR could be at 200.
+    probed = _probed("refused", "present")
+    probed["registers"]["unit 200 SBR battery module block"] = "no answer"
+    raw = {"registers": {"battery voltage": [1992], "battery level": [1000]}}
+    assert _battery_token(probed, DIRECT, raw) == "battery-unknown"
+
+
+def test_refusals_at_the_pack_units_name_a_third_party_pack_on_any_path() -> None:
+    # An exception response from both pack units is the device answering,
+    # whichever path carried it: a dongle forwards a Sungrow pack at unit 2.
+    probed = _probed("refused", "present")
+    raw = {"registers": {"battery voltage": [1992], "battery level": [1000]}}
+    assert _battery_token(probed, DONGLE, raw) == "battery-thirdparty"
 
 
 def test_a_sungrow_pack_that_answers_unit_200_names_its_family() -> None:
@@ -190,7 +211,7 @@ def test_a_pack_section_the_link_lost_claims_nothing_about_the_maker() -> None:
     # peter_sm's tenth reading: a direct path, the battery registers
     # answering, and the pack's section lost to the link after a capability
     # test. Silence that was never asked for is not a third-party pack's.
-    probed = {"registers": {"battery voltage": "present", "battery level": "present"}}
+    probed = _probed("refused", "present")
     raw = {"registers": {"battery voltage": [2593], "battery level": [826]}}
     document = _document_for(probed, DIRECT, "", raw)
     assert _battery_word(document) == "battery-thirdparty"
@@ -257,7 +278,7 @@ def test_a_zero_beside_the_sentinel_is_no_battery() -> None:
 def test_one_zero_among_readings_is_a_measurement_not_an_absence() -> None:
     # An idle pack reports 0 current at a real voltage. Requiring every named
     # register to be zero is what keeps that a reading.
-    probed = _probed("no answer", "present")
+    probed = _probed("refused", "present")
     raw = {"registers": {"battery voltage": [1992], "battery level": [0]}}
     assert _battery_token(probed, DIRECT, raw) == "battery-thirdparty"
 
@@ -420,7 +441,7 @@ def test_one_machine_read_two_ways_shares_a_prefix() -> None:
         "fwitten",
     )
 
-    assert through == f"sh10rt-v112-3p-fwitten-{STAND_IN}-battery-unknown-winet"
+    assert through == f"sh10rt-v112-3p-fwitten-{STAND_IN}-battery-unknown-module"
     prefix = f"sh10rt-v112-3p-fwitten-{STAND_IN}-"
     assert direct.startswith(prefix)
     assert through.startswith(prefix)
@@ -478,7 +499,11 @@ def test_a_slave_inverter_at_unit_2_is_not_a_battery() -> None:
     # Unit 2 is also where a slave inverter lives. It answers the device type
     # code and a battery does not, which is what separates them -- without
     # that, a master/slave pair would report the slave as the master's pack.
+    # The slave is a definite answer at unit 2, so with unit 200 refusing
+    # the pack is a third-party one; with unit 200 lost, nobody can tell.
     probed, raw = _forwarded_pack("present")
+    assert _battery_token(probed, DIRECT, raw) == "battery-unknown"
+    probed["registers"]["unit 200 SBR battery module block"] = "refused"
     assert _battery_token(probed, DIRECT, raw) == "battery-thirdparty"
 
 
@@ -563,12 +588,16 @@ def test_a_refused_6100_means_a_module_even_when_it_does_not_name_itself() -> No
     # Measured on fwitten's two dongles: 6100 refused, and register 13265
     # came back an empty string -- exactly what an inverter with no module
     # returns. So an empty module string must not stop the refusal counting.
+    # `module`, not `winet`: a Logger refuses 6100 too, and only the owner
+    # can say which it is.
     probed, raw = _forwarded_pack("no answer")
     unnamed = {
         "verdict": "through a communication module (WiNet-S, WiNet-S2 or Logger), "
         "which did not name itself"
     }
-    assert _derive_label(probed, unnamed, "A123456789", raw).endswith("winet")
+    assert _derive_label(probed, unnamed, "A123456789", raw).endswith("-module")
+    unnamed["reported_by_hand"] = "logger"
+    assert _derive_label(probed, unnamed, "A123456789", raw).endswith("-logger")
 
 
 def test_every_menu_option_is_a_valid_flag_value() -> None:

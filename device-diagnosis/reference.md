@@ -76,7 +76,7 @@ Unset, the launchers behave exactly as a contributor's.
 
 ## The document
 
-The format is `sungrow_modbus.diagnosis_document.SCHEMA`, **29**; the comment beside
+The format is `sungrow_modbus.diagnosis_document.SCHEMA`, **30**; the comment beside
 it says what each number from 17 admits, and `probe.py` keeps the older ones.
 A document is read by its own number, which is often older. Sections in
 order: `schema`, `command_line`, `read_at`,
@@ -638,8 +638,11 @@ this is the one field no measurement can correct.
 | `unsure` | not sure — **the default** | falls back to the measurement |
 
 `unsure` overrides nothing: the measured verdict decides, so register 6100
-answering still gives `direct-lan`, and a refusal gives `winet`. Where the
-measurement cannot say either, the name carries no transport word. What a
+answering still gives `direct-lan`, and a refusal gives `module`: a WiNet-S
+and a Logger both refuse it, so only the owner's answer says `winet` or
+`logger`. Where the measurement cannot say either, the name carries no
+transport word. A document before schema 30 named a measured module `winet`,
+and keeps its name. What a
 reader should take from `winet-lan` against `winet-wlan` is which cable, not
 any expectation that different registers answer — they do not.
 
@@ -657,8 +660,8 @@ field.
 | --- | --- | --- |
 | `battery-sbr096` / `battery-sbh200` / … | the module block answered at unit 200 **or** at unit 2, and the capacity matches one model | a Sungrow pack, and which **model** |
 | `battery-sungrow` | the module block answered, capacity unreadable or unmatched | certainly Sungrow, model unclear |
-| `battery-thirdparty` | battery registers answered, no module block did, **connection is direct** | not a Sungrow pack — unit 200 would have answered |
-| `battery-unknown` | the same silence, **behind a dongle** | cannot be told either way |
+| `battery-thirdparty` | battery registers answered, and **every pack unit refused** the module block (a slave inverter at unit 2 counts as a refusal there) | not a Sungrow pack |
+| `battery-unknown` | battery registers answered, and a pack unit **got no answer** or was not asked | cannot be told either way |
 | `battery-none` | battery registers reported the unavailable sentinel, **or all answered zero** | no battery attached — the zero case is a cluster slave, whose battery belongs to the master |
 | `battery-unreadable` | the reads failed | something is wrong, and that is worth recording |
 
@@ -679,11 +682,17 @@ their own LAN port. Unit 2 is also where a *slave* inverter lives, so the
 device type code is read there too: a slave answers it and a battery does
 not.
 
-**The two middle rows look identical over the wire and are not the same
-fact.** The specification puts the module block at unit 200 only on a direct
-path, so a silent unit 200 is evidence on a direct connection and **no
-evidence whatsoever** behind a dongle, where calling it third-party would be
-inventing a fact.
+**A refusal is evidence; silence is not.** An exception response from a pack
+unit is the device answering, and a lost read is the link failing to carry
+the question (`.wiki/wiki/concepts/failed-read-is-not-refusal.md`).
+So the pack units are read with the contention back-off (5, 20, 45 and 90
+seconds, `dump.CONTENTION_BACKOFF`) before a miss is recorded, and a unit that
+still got no answer, or was never asked, leaves the word at `battery-unknown`. A
+Sungrow SBR160 was once named `battery-thirdparty` from a document whose pack
+units were never asked. Before
+schema 30 a sibling probe could not say `refused` at all, so a document from
+then that says `battery-thirdparty` keeps its name and would be
+`battery-unknown` today.
 
 Capacity is only consulted once the module block has established the pack is
 a Sungrow one. It is not a general signal: the reference Pylontech reports
