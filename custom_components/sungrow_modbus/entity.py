@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modbus_connection import ModbusError
+from modbus_connection import ModbusError, ModbusExceptionError
 
 from homeassistant.components.binary_sensor import BinarySensorEntityDescription
 from homeassistant.components.button import ButtonEntityDescription
@@ -25,7 +25,12 @@ from .coordinator import (
     SungrowStringInverterCoordinator,
     SungrowSubDeviceCoordinator,
 )
-from .write_owner import async_owner_wrote, refuse_while_test_writes, written
+from .write_owner import (
+    async_owner_wrote,
+    refuse_while_cluster_tested,
+    refuse_while_test_writes,
+    written,
+)
 
 
 class EnglishEntityId(Entity):
@@ -387,9 +392,12 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         to exist.
 
         Refused, before anything is sent, while a capability test holds this
-        entry's controls (`write_owner`).
+        entry's controls or another cluster member's (`write_owner`).
         """
         refuse_while_test_writes(self._runtime_data, self.entity_id)
+        refuse_while_cluster_tested(
+            self.hass, self.coordinator.config_entry, self.entity_id
+        )
         name = self.entity_description.component
         component = self.coordinator.device.component(name)
         done: list[tuple[str, float]] = []
@@ -399,7 +407,10 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
                 done.append((field, value))
         except ModbusError as err:
             # What went through is the owner's, even if the rest did not: a
-            # leftover snapshot must not write it back.
+            # leftover snapshot must not write it back. So is the write whose
+            # answer was lost, which may have landed; a refusal has not.
+            if not isinstance(err, ModbusExceptionError):
+                done.append(writes[len(done)])
             if done:
                 await async_owner_wrote(
                     self.hass,

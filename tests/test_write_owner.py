@@ -3,7 +3,9 @@
 `custom_components/sungrow_modbus/write_owner.py`: while a run holds an entry's
 controls they refuse before a byte is sent, the binary sensor says so, a run
 holds them from before its snapshot until its restore, auto repeat waits after
-the owner wrote, and the owner's write replaces a leftover snapshot's entry.
+the owner wrote, and the owner's write replaces a leftover snapshot's entry,
+a write whose answer was lost included. A cluster member's controls refuse
+while another member's run holds its own.
 """
 
 from __future__ import annotations
@@ -13,16 +15,22 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
+from modbus_connection import ModbusExceptionError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import (
+    CONF_EXPORT_WRITE_SCALE,
+    CONF_UNIT_ID,
+    DOMAIN,
+)
 from custom_components.sungrow_modbus.write_owner import (
     EV_CHARGER,
     OWNER_QUIET,
     OWNER_QUIET_EV,
     RESTART_NOTICE,
+    WriteOwner,
     async_test_owns_writes,
     holder,
     owner_quiet_until,
@@ -41,14 +49,15 @@ from homeassistant.components.select import (
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SERVICE_TURN_OFF
 from homeassistant.const import ATTR_ENTITY_ID, CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
     issue_registry as ir,
 )
 from homeassistant.util import dt as dt_util
-from sungrow_modbus.hybrid_inverter import ev_charger as ev
+from sungrow_modbus.hybrid_inverter import ev_charger as ev, export_scale
+from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .conftest import SERIAL, encode_string
 from .wallbox_helpers import wallbox_unit
@@ -514,3 +523,95 @@ async def test_an_owner_write_takes_its_word_into_a_managed_leftover(
     assert leftover["raw"][ev.USER_CURRENT] == 80
     assert leftover["charging_at_start"] is False
     assert raised.await_count == 2
+
+
+# --- a write whose answer was lost is the owner's too ---------------------------
+
+LOST_OR_REFUSED = [
+    pytest.param(ModbusTimeoutError("no answer"), True, id="lost"),
+    pytest.param(ModbusExceptionError(2, "illegal address"), False, id="refused"),
+]
+
+
+@pytest.mark.parametrize(("error", "counts"), LOST_OR_REFUSED)
+async def test_a_lost_answer_counts_and_a_refusal_does_not(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sungrow_unit: MockModbusUnit,
+    *,
+    error: Exception,
+    counts: bool,
+) -> None:
+    """A lost write may have landed; a leftover must not write the old value back."""
+    from custom_components.sungrow_modbus.capability_test import async_leftover
+
+    await _leave_snapshot(
+        hass, entry, {"battery_min_soc": 5.0, "battery_max_soc": 95.0}
+    )
+    sungrow_unit.fail_write(MIN_SOC_ADDRESS, error)
+
+    # The owner still sees the error.
+    with pytest.raises(HomeAssistantError) as raised:
+        await _set(hass, MIN_SOC, 20)
+    assert raised.value.translation_key == "write_failed"
+
+    snapshot = await async_leftover(hass, entry)
+    assert snapshot is not None
+    kept = {"battery_max_soc"} if counts else {"battery_min_soc", "battery_max_soc"}
+    assert set(snapshot.values) == kept
+    assert (owner_quiet_until(entry.runtime_data, OWNER_QUIET) is not None) is counts
+
+
+@pytest.mark.parametrize(("error", "counts"), LOST_OR_REFUSED)
+async def test_the_export_limit_counts_a_lost_answer_too(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sungrow_unit: MockModbusUnit,
+    *,
+    error: Exception,
+    counts: bool,
+) -> None:
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_EXPORT_WRITE_SCALE: 10}
+    )
+    sungrow_unit.fail_write(export_scale.LIMIT.address, error)
+
+    with pytest.raises(HomeAssistantError) as raised:
+        await _set(hass, EXPORT_LIMIT, 500)
+    assert raised.value.translation_key == "write_failed"
+
+    assert (owner_quiet_until(entry.runtime_data, OWNER_QUIET) is not None) is counts
+
+
+# --- a cluster member's run holds every member's controls -----------------------
+
+CLUSTER_RUN_BY = "SH10RT master"
+
+
+async def test_a_cluster_members_controls_refuse_while_another_member_is_tested(
+    hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
+) -> None:
+    """A slave's 13050 follows the master's: the owner's write would change the run."""
+    runtime = entry.runtime_data
+    runtime.capabilities = runtime.capabilities | {Capability.CLUSTER_MEMBER}
+    other = MockConfigEntry(domain=DOMAIN, unique_id="the-other", title=CLUSTER_RUN_BY)
+    other.add_to_hass(hass)
+    other.runtime_data = SimpleNamespace(
+        capabilities=frozenset({Capability.CLUSTER_MEMBER}),
+        write_owners=[WriteOwner(by=CLUSTER_RUN_BY, since=dt_util.utcnow())],
+    )
+    seen = _writes(sungrow_unit)
+
+    for entity_id, value in ((MIN_SOC, 20), (EXPORT_LIMIT, 500)):
+        with pytest.raises(ServiceValidationError) as raised:
+            await _set(hass, entity_id, value)
+        assert raised.value.translation_key == "test_has_link"
+        assert raised.value.translation_placeholders["by"] == CLUSTER_RUN_BY
+        assert raised.value.translation_placeholders["target"] == entity_id
+
+    assert seen == []
+    assert owner_quiet_until(runtime, OWNER_QUIET) is None
+
+    other.runtime_data.write_owners.clear()
+    await _set(hass, MIN_SOC, 20)
+    assert sungrow_unit.holding[MIN_SOC_ADDRESS] == 200

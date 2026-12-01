@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 
-from modbus_connection import ModbusError
+from modbus_connection import ModbusError, ModbusExceptionError
 
 from homeassistant.components.number import NumberEntity
 from homeassistant.core import HomeAssistant
@@ -38,7 +38,11 @@ from .const import (
 from .coordinator import SungrowConfigEntry, SungrowWallboxCoordinator
 from .entity import SungrowEntity, SungrowNumberDescription, write_failed
 from .number_descriptions import NUMBER_DESCRIPTIONS
-from .write_owner import async_owner_wrote, refuse_while_test_writes
+from .write_owner import (
+    async_owner_wrote,
+    refuse_while_cluster_tested,
+    refuse_while_test_writes,
+)
 
 # One at a time, and not for the usual reason. A Sungrow accepts very few
 # simultaneous Modbus sessions, and everything on this endpoint is already
@@ -209,6 +213,9 @@ class SungrowExportLimitNumber(SungrowNumber):
         """Write the limit at the measured scale, probing for it first if need be."""
         # Before the probe too: its one write is a write.
         refuse_while_test_writes(self._runtime_data, self.entity_id)
+        refuse_while_cluster_tested(
+            self.hass, self.coordinator.config_entry, self.entity_id
+        )
         factor = await self._async_write_scale()
         word = export_scale.word_for(value, factor)
         try:
@@ -216,14 +223,21 @@ class SungrowExportLimitNumber(SungrowNumber):
                 export_scale.LIMIT.address, word
             )
         except ModbusError as err:
+            # A lost answer may have landed: the owner's all the same.
+            if not isinstance(err, ModbusExceptionError):
+                await self._async_owner_wrote(word)
             raise write_failed(self.entity_id, err) from err
+        await self._async_owner_wrote(word)
+        await self.async_refresh_after_write()
+
+    async def _async_owner_wrote(self, word: int) -> None:
+        """Record the limit as the owner's write (`write_owner`)."""
         await async_owner_wrote(
             self.hass,
             self.coordinator.config_entry,
             self.entity_description.component,
             [(export_scale.LIMIT.address, word)],
         )
-        await self.async_refresh_after_write()
 
     async def _async_write_scale(self) -> int:
         """Return this inverter's write factor, measuring it if it is not known.

@@ -108,13 +108,20 @@ effect. So a run holds its entry's controls from before the snapshot until
 the restore is checked (`async_test_owns_writes`, on both entries when a
 wallbox run writes an inverter's EV charger block), and `_async_write`, the
 feed-in limit and the start and stop actions refuse meanwhile, before a byte
-is sent. They refuse rather than go unavailable, because Home Assistant drops
+is sent. In a cluster, `_async_write` and the feed-in limit refuse while
+another member's run holds its own controls too, with the same message
+(`refuse_while_cluster_tested`): a slave's 13050 follows the master's, so an
+owner's write on one member changes what the other's run reads. They
+refuse rather than go unavailable, because Home Assistant drops
 a call to an unavailable entity silently; *Diagnosis: controls held by test*
 shows the hold. The other way round, auto repeat waits after an owner's write
 (`OWNER_QUIET`, `OWNER_QUIET_EV`, ten minutes each: an hour outlasted a charging session, and a passed check is
 not run again -- decided 2026-11-24), and an owner's write replaces its register's
 entry in a leftover snapshot (decided 2026-11-15): the inverter's drops the
-field, a managed wallbox's takes the owner's word.
+field, a managed wallbox's takes the owner's word. A write whose answer was
+lost (a timeout, a lost connection) counts as the owner's too, because it may
+have landed; a refusal (an exception response) does not. The owner still sees
+the error.
 
 **And `async_setup_entry` reads as a list of steps.** Connect and identify
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators

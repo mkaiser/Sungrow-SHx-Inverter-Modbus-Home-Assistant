@@ -16,6 +16,10 @@ run steps aside for the owner the other way round:
   The controls stay available: Home Assistant drops a call to an unavailable
   entity without a word, and an automation would believe it had written.
   *Diagnosis: controls held by test* shows the hold on a dashboard.
+- **A cluster member's controls refuse while another member's run holds
+  its own** (`refuse_while_cluster_tested` with a target), with the same
+  message: a slave's 13050 follows the master's, so the owner's write on one
+  member changes what the other's run reads.
 - **Repairs says not to restart while a run holds them** (`RESTART_NOTICE`).
   Home Assistant lets nothing postpone a restart, and a restart mid-run leaves
   the test's values for the leftover snapshot's repair. The notice is a warning
@@ -28,7 +32,10 @@ run steps aside for the owner the other way round:
   (`async_owner_wrote`). A run that did not finish leaves its snapshot, and
   the next restore would write it back over a value the owner has set since.
   The owner's value is the one the house should keep: the inverter's snapshot
-  drops that field, a managed wallbox's takes the owner's word.
+  drops that field, a managed wallbox's takes the owner's word. A write whose
+  answer was lost (a timeout, a lost connection) may have landed, so it counts
+  the same, quiet period included; only a refusal (an exception response) is
+  known not to have.
 
 What none of this can hold: a write that does not go through these entities,
 `modbus.write_register` or another program on its own connection.
@@ -215,10 +222,19 @@ def cluster_busy(
     return None
 
 
-def refuse_while_cluster_tested(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
-    """Raise when another member of the cluster is under test."""
+def refuse_while_cluster_tested(
+    hass: HomeAssistant, entry: SungrowConfigEntry, target: str | None = None
+) -> None:
+    """Raise when another member of the cluster is under test.
+
+    With a `target`, the refused write is the owner's control, and the message
+    is the one its own entry's hold gives, naming the other member's run.
+    Without, it is a run asking to start.
+    """
     if (other := cluster_busy(hass, entry)) is None:
         return
+    if target is not None:
+        refuse_while_test_writes(other.runtime_data, target)
     raise ServiceValidationError(
         translation_domain=DOMAIN,
         translation_key="cluster_under_test",
