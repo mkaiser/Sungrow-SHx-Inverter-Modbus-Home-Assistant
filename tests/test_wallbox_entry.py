@@ -205,6 +205,24 @@ async def test_the_entry_is_the_wallbox_and_nothing_else(hass: HomeAssistant) ->
     }
 
 
+async def test_another_wallbox_at_the_address_is_not_adopted(
+    hass: HomeAssistant,
+) -> None:
+    """The entry's own wallbox moved; the one answering now is not set up as it."""
+    entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id="W000000001")
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.sungrow_modbus.async_get_unit", return_value=tls_wallbox()
+    ):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert WALLBOX_SERIAL not in str(entry.reason)
+    assert er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id) == []
+    assert dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id) == []
+
+
 async def test_a_wallbox_with_no_readable_serial_is_not_ready(
     hass: HomeAssistant,
 ) -> None:

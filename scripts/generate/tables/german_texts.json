@@ -234,6 +234,7 @@
  "exceptions.stop_failed.message": "{device} konnte nicht gestoppt werden: {error}",
  "exceptions.setup_unreachable.message": "{title} konnte nicht erreicht werden: {error}. Ein Sungrow-Wechselrichter nimmt nur sehr wenige Modbus-Verbindungen gleichzeitig an, prüfe daher, ob etwas anderes ihn abfragt – das Paket modbus_sungrow.yaml, ein anderes Home Assistant oder ein anderes Werkzeug.",
  "exceptions.identity_unread.message": "Die Identität von {title} konnte nicht gelesen werden: {error}",
+ "exceptions.another_device_answers.message": "An der Adresse von {title} antwortet ein anderes Gerät ({answering}, nicht {expected}), deshalb wurde nichts eingerichtet. Home Assistant versucht es erneut: Der Eintrag lädt, sobald sein Gerät hier wieder antwortet oder der Eintrag zur neuen Adresse des Geräts umgezogen ist.",
  "exceptions.no_serial.message": "{title} hat geantwortet, aber keine Seriennummer gemeldet, daher können seine Entitäten nicht identifiziert werden. Bitte eröffne ein Issue mit Modell und Firmware-Version.",
  "exceptions.firmware_unread.message": "Die Firmware von {title} konnte nicht gelesen werden: {error}",
  "exceptions.nothing_to_poll.message": "Jede Abfragestufe von {title} steht auf „nie“, es gibt also nichts zu lesen. Setze in den Optionen der Integration mindestens ein Intervall.",

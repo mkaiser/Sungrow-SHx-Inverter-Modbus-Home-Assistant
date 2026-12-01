@@ -233,6 +233,7 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     from custom_components.sungrow_modbus import documented_capability_test as dct
     from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
 
+    from .conftest import SERIAL
     from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
     unit = sg_unit(SG_INPUT)
@@ -249,7 +250,7 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     entry = MockConfigEntry(
         domain=DOMAIN,
         data={**ENTRY_DATA, "mode": MODE_DIAGNOSTICS},
-        unique_id="STANDIN-SG",
+        unique_id=SERIAL,
         title="SG5.0RS",
     )
     entry.add_to_hass(hass)
@@ -278,7 +279,7 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
         len(await dct.async_ledger_runs(hass, entry, section["runs"][-1]["firmware"]))
         == 1
     )
-    assert "STANDIN-SG" not in str(section)
+    assert SERIAL not in str(section)
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -296,6 +297,7 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
     from custom_components.sungrow_modbus.repairs import documented_issue_id
     from homeassistant.helpers import issue_registry as ir
 
+    from .conftest import SERIAL
     from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
     unit = sg_unit(SG_INPUT)
@@ -319,7 +321,7 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
     entry = MockConfigEntry(
         domain=DOMAIN,
         data={**ENTRY_DATA, "mode": MODE_DIAGNOSTICS},
-        unique_id="STANDIN-SG",
+        unique_id=SERIAL,
         title="SG5.0RS",
     )
     entry.add_to_hass(hass)

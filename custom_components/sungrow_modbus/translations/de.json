@@ -2338,6 +2338,9 @@
     "identity_unread": {
       "message": "Die Identität von {title} konnte nicht gelesen werden: {error}"
     },
+    "another_device_answers": {
+      "message": "An der Adresse von {title} antwortet ein anderes Gerät ({answering}, nicht {expected}), deshalb wurde nichts eingerichtet. Home Assistant versucht es erneut: Der Eintrag lädt, sobald sein Gerät hier wieder antwortet oder der Eintrag zur neuen Adresse des Geräts umgezogen ist."
+    },
     "no_serial": {
       "message": "{title} hat geantwortet, aber keine Seriennummer gemeldet, daher können seine Entitäten nicht identifiziert werden. Bitte eröffne ein Issue mit Modell und Firmware-Version."
     },

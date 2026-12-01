@@ -43,6 +43,7 @@ from sungrow_modbus import (
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.battery import probe_units
 from sungrow_modbus.battery.device import SungrowBattery
+from sungrow_modbus.diagnosis_document import stand_in
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 from sungrow_modbus.wallbox import (
@@ -303,7 +304,32 @@ async def _async_read_identity(entry: SungrowConfigEntry, inverter: Inverter) ->
             translation_key="no_serial",
             translation_placeholders={"title": entry.title},
         )
+    _refuse_another_device(entry, serial)
     return serial
+
+
+def _refuse_another_device(entry: SungrowConfigEntry, serial: str) -> None:
+    """Raise `ConfigEntryNotReady` when the device answering is not this entry's.
+
+    An inverter's or a wallbox's entry has its device's serial as unique id.
+    A house whose DHCP swaps two inverters' addresses would otherwise have
+    entry A poll inverter B, create B's unique ids under A with A's legacy
+    slot, and collide with B's own entry; a wallbox entry would adopt another
+    wallbox the same way. Nothing is created, Home Assistant retries, and DHCP
+    discovery moving the entry to its device's new address recovers it. The
+    message names both devices by stand-in, never by serial.
+    """
+    if not entry.unique_id or serial == entry.unique_id:
+        return
+    raise ConfigEntryNotReady(
+        translation_domain=DOMAIN,
+        translation_key="another_device_answers",
+        translation_placeholders={
+            "title": entry.title,
+            "answering": stand_in(serial),
+            "expected": stand_in(entry.unique_id),
+        },
+    )
 
 
 async def _async_read_firmware(
@@ -526,6 +552,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
                 "error": "the wallbox serial did not read",
             },
         )
+    _refuse_another_device(entry, coordinator.own_serial)
     entry.runtime_data = SungrowRuntimeData(
         {}, intervals=intervals, wallbox=coordinator
     )

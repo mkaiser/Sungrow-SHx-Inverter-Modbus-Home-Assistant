@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import Capability
+from sungrow_modbus.diagnosis_document import stand_in
 
 from .conftest import SERIAL, encode_string
 from .flow_helpers import ENTRY_DATA
@@ -190,6 +191,48 @@ async def test_a_dropped_connection_names_its_usual_cause(
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert "accepts very few Modbus connections" in str(entry.reason)
+
+
+@pytest.mark.parametrize(
+    ("unique_id", "state"),
+    [
+        (SERIAL, ConfigEntryState.LOADED),
+        ("A000000001", ConfigEntryState.SETUP_RETRY),
+    ],
+    ids=["its-own", "another"],
+)
+async def test_setup_refuses_a_different_device_at_the_address(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    unique_id: str,
+    state: ConfigEntryState,
+) -> None:
+    """Two inverters whose addresses swapped must not take each other's ids.
+
+    Retried, so it recovers when the entry's own inverter is back; the message
+    names the devices by stand-in, never by serial.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=unique_id, title="SH10RT"
+    )
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is state
+    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    if state is ConfigEntryState.LOADED:
+        assert entities
+        return
+    assert entities == []
+    assert devices == []
+    assert stand_in(SERIAL) in str(entry.reason)
+    assert SERIAL not in str(entry.reason)
+    assert unique_id not in str(entry.reason)
 
 
 async def test_a_capability_that_appears_later_reloads_the_entry(

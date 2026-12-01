@@ -1,10 +1,10 @@
 ---
 id: T-140
 title: Setup checks the serial
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-01T06:24:00Z'
-updated_date: '2026-12-01T09:34:00Z'
+updated_date: '2026-12-01T10:54:00Z'
 labels:
   - integration
   - agent
@@ -30,4 +30,6 @@ Options:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: decided by the maintainer: ConfigEntryNotReady with a translated 'a different device answers at this address' (the serial by stand-in only, never the real one), for the inverter entry (_async_read_identity) and the wallbox entry (own_serial); nothing is created, Home Assistant retries, and DHCP discovery moving the entry to the inverter's new address recovers it.
+
+2026-12-01: built. Setup compares the serial read with entry.unique_id (_refuse_another_device in __init__.py), for hybrid and SG inverter entries in _async_read_identity and the wallbox entry after own_serial; iHomeManager and Logger entries have no serial-based unique id and are not checked, nor is an entry without a unique id. A mismatch raises ConfigEntryNotReady with exceptions.another_device_answers, naming both devices by stand-in (sungrow_modbus.diagnosis_document.stand_in). Tests: tests/test_init.py (matching loads; another serial stays SETUP_RETRY with no entities or devices, and no serial in the reason), tests/test_wallbox_entry.py (another wallbox is not adopted). test_sg_capability_test.py's entries now carry the serial their mock answers with.
 <!-- SECTION:NOTES:END -->

@@ -245,7 +245,13 @@ what answers rather than by unit id.
 The unique id is the inverter's serial; the endpoint is the owner's choice.
 Reconfigure, or Add integration finding the same serial at another address,
 moves the entry there (`async_step_move`) with every entity id and its history
-intact, and refuses an endpoint that answers with a different serial.
+intact, and refuses an endpoint that answers with a different serial. Setup
+refuses one too, for an inverter's and a wallbox's entry
+(`_refuse_another_device`): a house whose DHCP swaps two inverters' addresses
+would otherwise have each entry create the other's unique ids. It is
+`ConfigEntryNotReady`, naming both devices by stand-in, so nothing is created
+and the entry loads once its own device answers there again or the entry has
+moved to its new address.
 
 An entry is one of two modes (`CONF_MODE`), and **setup makes only the first
 one**. **Devices** is the integration: entities, migration, controls, and the

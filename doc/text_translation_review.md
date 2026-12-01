@@ -1,6 +1,6 @@
 # The texts, for review
 
-**438 texts**: everything in `strings.json` that is not an entity name, by its
+**439 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2821,7 +2821,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (25)
+## Error messages (26)
 
 ### `exceptions.device_not_found.message`
 
@@ -2912,6 +2912,12 @@ and bold are kept.
 > **EN** Could not read the identity of {title}: {error}
 
 > **DE** Die Identität von {title} konnte nicht gelesen werden: {error}
+
+### `exceptions.another_device_answers.message`
+
+> **EN** A different device answers at the address of {title} ({answering}, not {expected}), so nothing was set up. Home Assistant tries again: the entry loads once its device answers here again, or once the entry has moved to the device's new address.
+
+> **DE** An der Adresse von {title} antwortet ein anderes Gerät ({answering}, nicht {expected}), deshalb wurde nichts eingerichtet. Home Assistant versucht es erneut: Der Eintrag lädt, sobald sein Gerät hier wieder antwortet oder der Eintrag zur neuen Adresse des Geräts umgezogen ist.
 
 ### `exceptions.no_serial.message`
 

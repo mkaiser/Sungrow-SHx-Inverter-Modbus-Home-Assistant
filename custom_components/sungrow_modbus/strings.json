@@ -2338,6 +2338,9 @@
     "identity_unread": {
       "message": "Could not read the identity of {title}: {error}"
     },
+    "another_device_answers": {
+      "message": "A different device answers at the address of {title} ({answering}, not {expected}), so nothing was set up. Home Assistant tries again: the entry loads once its device answers here again, or once the entry has moved to the device's new address."
+    },
     "no_serial": {
       "message": "{title} answered but reported no serial number, so its entities cannot be identified. Please open an issue with the model and firmware version."
     },
