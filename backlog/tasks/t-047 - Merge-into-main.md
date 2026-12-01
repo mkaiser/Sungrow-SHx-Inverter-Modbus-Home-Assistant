@@ -4,16 +4,18 @@ title: Merge into main
 status: Blocked
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-01T13:17:00Z'
 labels:
   - release
   - person
   - upstream
 milestone: m-3
-dependencies: []
+dependencies:
+  - T-150
+ordinal: 1000
 requires:
   - the brand in home-assistant/brands
   - the proper-ha-integration links moved to main
-ordinal: 1000
 ---
 
 ## Description
