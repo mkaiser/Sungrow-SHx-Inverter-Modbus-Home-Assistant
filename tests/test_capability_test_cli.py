@@ -554,3 +554,51 @@ def test_the_diagnosis_interrupted_reads_the_capability_test_s_snapshot(
     monkeypatch.setattr(test, "_SNAPSHOTS", started)
 
     assert diagnosis.main(["192.0.2.1"]) == code
+
+
+@pytest.mark.parametrize(
+    ("raised", "expected"),
+    [("timeout", "NoAnswer"), ("refused", None)],
+)
+async def test_a_wallbox_probe_tells_a_lost_read_from_a_refusal(
+    monkeypatch, raised: str, expected: str | None
+) -> None:
+    """A TLS read the link lost is no answer, not "no wallbox here"."""
+    from modbus_connection import IllegalFunctionError, ModbusTimeoutError
+
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    spec = importlib.util.spec_from_file_location(
+        "wallbox_direct", SCRIPT.parent / "wallbox_direct.py"
+    )
+    assert spec and spec.loader
+    direct = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(direct)
+
+    error = (
+        ModbusTimeoutError("no answer")
+        if raised == "timeout"
+        else IllegalFunctionError("refused")
+    )
+
+    class Connection:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def for_unit(self, _unit: int) -> object:
+            return object()
+
+        async def close(self) -> None:
+            pass
+
+    async def probe_units(*_args: object) -> object:
+        raise error
+
+    monkeypatch.setattr(direct, "ModbusConnection", Connection)
+    monkeypatch.setattr(direct.wallbox_reader, "probe_units", probe_units)
+
+    found = await direct.async_identify("192.0.2.1")
+
+    if expected is None:
+        assert found is None
+    else:
+        assert type(found).__name__ == expected

@@ -30,7 +30,7 @@ import json
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from modbus_connection import ModbusError, ModbusTlsParams
+from modbus_connection import ModbusError, ModbusExceptionError, ModbusTlsParams
 from modbus_connection.tmodbus import ModbusConnection
 
 from sungrow_modbus import dump as register_dump, wallbox as wallbox_reader
@@ -68,12 +68,25 @@ def params(host: str) -> ModbusTlsParams:
     return ModbusTlsParams(host=host, port=PORT, verify=False, check_hostname=False)
 
 
-async def async_identify(host: str, timeout: float = 6.0) -> Found | None:
+class NoAnswer(NamedTuple):
+    """The link lost the question: a timeout, a dropped session, a failed TLS.
+
+    Not "no wallbox here": a lost read is not a refusal, and a sweep reporting
+    it as an unreadable WiNet-S port would send the owner after the wrong
+    device (wiki: failed-read-is-not-refusal).
+    """
+
+    host: str
+    error: str
+
+
+async def async_identify(host: str, timeout: float = 6.0) -> Found | NoAnswer | None:
     """Return the wallbox answering at this address over TLS, or None.
 
     The model *name*, never the serial just below it -- the same
     probe the integration and `probe.py` use. A host whose 516 is a WiNet-S
-    answers nothing at unit 248, and comes back None.
+    answers nothing at unit 248, and comes back None; one whose link lost the
+    question comes back `NoAnswer`.
     """
     connection = ModbusConnection(params(host), timeout=timeout)
     try:
@@ -82,8 +95,11 @@ async def async_identify(host: str, timeout: float = 6.0) -> Found | None:
             return None
         words = await read(unit, wallbox_reader.MODEL_NAME)
         model = wallbox_reader.model_name(words)
-    except (ModbusError, TimeoutError, OSError):
+    except ModbusExceptionError:
+        # The device answered, with a refusal: not a wallbox's name.
         return None
+    except (ModbusError, TimeoutError, OSError) as err:
+        return NoAnswer(host, f"{type(err).__name__}: {err}")
     finally:
         await connection.close()
     return Found(host, model) if model else None
