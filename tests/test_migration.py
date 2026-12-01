@@ -599,3 +599,44 @@ async def test_a_delayed_flag_claims_its_own_id_not_its_twins(
 
     assert claimed("pv_generating") == "binary_sensor.pv_generating"
     assert claimed("pv_generating_delay") == "binary_sensor.pv_generating_delay"
+
+
+async def test_a_migrated_entity_keeps_its_enabled_state(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """A YAML-era entity stays enabled where a fresh one starts disabled.
+
+    Power flow bitmask is disabled by default, and is the one entity with a
+    legacy id that is: the default applies only to a registry entry created
+    new, and a migrating user's entry exists before the platform runs.
+    """
+    yaml = entity_registry.async_get_or_create(
+        "sensor",
+        "modbus",
+        "uid_power_flow_status",
+        suggested_object_id="power_flow_status",
+    )
+    await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+
+    migrated = entity_registry.async_get(yaml.entity_id)
+    assert migrated is not None
+    assert migrated.platform == DOMAIN
+    assert migrated.disabled_by is None
+
+
+async def test_a_fresh_install_starts_the_power_flow_bitmask_disabled(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Without a YAML package to inherit from, the default applies."""
+    await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
+
+    entity_id = _entity_id(entity_registry, "power_flow_status")
+    assert entity_id is not None
+    assert (
+        entity_registry.async_get(entity_id).disabled_by
+        is er.RegistryEntryDisabler.INTEGRATION
+    )
