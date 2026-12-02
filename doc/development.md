@@ -42,7 +42,12 @@ where the other left off; a container rebuild loses nothing.
 
 The mount source is written as `${localEnv:HOME}${localEnv:USERPROFILE}`.
 Exactly one of those is set on any given host, so the same line works on
-Windows and on Linux/macOS.
+Windows and on Linux/macOS. `initializeCommand` creates the folder on the
+host first (`.agents/tools/init-host.ps1` on Windows, `init-host.sh`
+elsewhere), because a missing mount source stops the container from starting.
+`CLAUDE_CONFIG_DIR` points Claude Code at the bind, so `.claude.json`
+(onboarding, project trust, MCP approvals), which otherwise sits beside
+`~/.claude` and goes with a rebuild, is kept as well.
 
 One thing does *not* follow automatically: Claude Code keys project memory by
 workspace path, and the workspace is `C:\...` on the host but

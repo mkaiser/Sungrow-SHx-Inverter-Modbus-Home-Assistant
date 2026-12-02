@@ -21,6 +21,12 @@
 
   "remoteUser": "vscode",
 
+  // Runs on the HOST before the container is created: creates the bind-mount
+  // sources under "mounts" (a missing source stops the start). Windows runs
+  // init-host.ps1, Linux/macOS init-host.sh (copier-agent-workflow). No double
+  // quotes in this string: cmd.exe gets them as \".
+  "initializeCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/tools/init-host.ps1 || sh .agents/tools/init-host.sh",
+
   // WireGuard inside the container, so a tunnel to another owner's inverter
   // touches only this container, never the host's network. NET_ADMIN lets
   // wg-quick create the interface and its routes; /dev/net/tun is there for
@@ -76,8 +82,12 @@
   "waitFor": "postStartCommand",
   "postAttachCommand": "git config --global --unset-all safe.directory '^[A-Za-z]:' || true",
 
+  // CLAUDE_CONFIG_DIR: Claude Code keeps ~/.claude.json (onboarding, project
+  // trust, MCP approvals) outside ~/.claude; pointed into the bind, it
+  // survives a rebuild too.
   "containerEnv": {
     "TZ": "Europe/Berlin",
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
     "GH_CONFIG_DIR": "/home/vscode/.claude/gh-devcontainer"
   },
 
@@ -125,8 +135,7 @@
         "mhutchie.git-graph",
         "redhat.vscode-yaml",
         "github.vscode-pull-request-github",
-        "ysamlan.vscode-backlog-md",
-        "Anthropic.claude-code"
+        "ysamlan.vscode-backlog-md"
       ],
       "settings": {
         "files.eol": "\n",
