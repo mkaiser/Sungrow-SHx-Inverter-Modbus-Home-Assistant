@@ -4,8 +4,8 @@ title: llmwiki upstream check
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-11-30T17:05:00Z'
-due_date: '2026-12-10'
+updated_date: '2026-12-02T16:47:59Z'
+due_date: '2027-01-13'
 labels:
   - tooling
   - agent
@@ -35,4 +35,6 @@ move the due date six weeks on.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-30: moved to v1.1.0 (formats and lint rules unchanged from v1.0.1, @llmwiki/core still 0.1.2; wiki_fix and wiki_delete_page new). setup.sh now builds the newest release; the Seed line and log.md say v1.1.0. Next: the next release, checked on the due date.
+
+2026-12-02 17:45 CET: checked during T-130 (Method and tool updates): v1.1.0 is still the newest release and installed; the Seed line matches. wiki_lint clean after 1beb31e. Next: the next release, checked on the due date.
 <!-- SECTION:NOTES:END -->
