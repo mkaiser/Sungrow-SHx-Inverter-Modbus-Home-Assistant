@@ -2548,3 +2548,9 @@ upper bound taken through a known dongle is noted so the first time. Pages: `cap
 T-111 (Addresses in history): the private-range addresses old test fixtures carried, one other
 owner's network among them, are not rewritten out of history, and that owner is not told; the
 tree carries stand-ins only, as for the wallbox serial prefix. Pages: `serial-anonymization`.
+
+## [2026-12-02] decided | four installations' addresses may be published
+
+The maintainer cleared the plain device addresses of the installations mkaiser, gerd, fwitten and
+bar12 for anything tracked; every other owner's address, and every serial, stays a stand-in.
+Pages: `serial-anonymization`; the rule in `AGENTS.md` and `.wiki/AGENTS.md`.

@@ -26,7 +26,8 @@ finding holds on: `../doc/attribution.md`.
 - **Register numbers, not protocol addresses**, unless the text says
   "protocol".
 - **Devices by stand-in** (`anon-86493117545`), never by a real serial. No
-  addresses, not even the last two octets.
+  addresses, not even the last two octets, but those of the installations
+  mkaiser, gerd, fwitten and bar12, which the maintainer cleared.
 - **Generated files are linked, never copied.**
 - **Repository files in backticks, never by link**: llmwiki's lint reads any
   `.md` link as a wiki page.
