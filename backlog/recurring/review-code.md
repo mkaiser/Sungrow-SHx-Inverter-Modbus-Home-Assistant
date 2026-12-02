@@ -32,6 +32,20 @@ hand-edit*).
 - The rules of AGENTS.md, *The rules*, each against the code it covers: read the rule's page
   before judging code that relies on it.
 - A test fixture raises the real exception type; a probe's `None` never reads as `False`.
+- A busy answer (exception 0x06) is neither a refusal nor a finding.
+- A restore or cleanup is gated on what was touched, not on what answered: a write whose
+  answer was lost may have landed.
+- Every failure path cleans up as the normal one does: `try/finally` around writes; nothing
+  swallows `asyncio.CancelledError`; Ctrl+C, unload and timeouts still reach the restore.
+- Async: no blocking I/O on the event loop (file reads, `time.sleep`, a synchronous client);
+  every coroutine awaited; a background task is tied to its entry
+  (`entry.async_create_background_task`, `async_on_unload`) so unload cancels it; no
+  read-modify-write of shared state across an `await` outside the write interlock.
+- Every `except` names what it expects; one that passes silently says why in a comment.
+- Untrusted input (contributors' diagnosis files, issue text, workflow inputs, tags) is
+  parsed, never evaluated: no `pickle` or `yaml.load`, no `${{ }}` inside a `run:` line,
+  nothing unquoted into a shell.
+- No speculative generality: a parameter, option or abstraction nothing uses goes.
 - No literal register address outside tests; maps use `reg()`.
 - No serial and no address, real or plausible, in code, comments or fixtures.
 - `device-diagnosis/scripts/`: only what the pinned wheel has (`device-diagnosis/reference.md`).
