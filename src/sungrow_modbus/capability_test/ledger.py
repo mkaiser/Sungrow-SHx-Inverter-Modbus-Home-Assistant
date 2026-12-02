@@ -882,6 +882,27 @@ def gave_up(item: Mapping[str, Any]) -> bool:
     return int(item.get("attempts") or 0) >= MAX_ATTEMPTS
 
 
+def futile(folded: Mapping[str, Any] | None) -> frozenset[str]:
+    """Return the checks a run may leave out because no run here will settle them.
+
+    `Options.futile`: a check tried `MAX_ATTEMPTS` times in vain, or one whose
+    latest reason is something waiting cannot change (`UNCURABLE`). `awaited`
+    already starts no run for either; this keeps a run started for another
+    check from writing them again. A check that waits on the owner's leave is
+    not among them: given leave, it runs. Clearing the history, or a firmware
+    change, which starts the ledger again, measures them afresh.
+    """
+    if folded is None:
+        return frozenset()
+    return frozenset(
+        str(item["name"])
+        for item in folded.get("still_missing") or []
+        if item.get("kind") != PLAUSIBILITY
+        and str(item["name"]) not in MODES
+        and (gave_up(item) or UNCURABLE in str(item.get("why")))
+    )
+
+
 def awaited(folded: Mapping[str, Any] | None) -> list[tuple[str, str]]:
     """Return (check, what it needs) for every check waiting can still answer.
 

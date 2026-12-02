@@ -281,12 +281,18 @@ class WritePathSteps(EffectSteps):
             raw = await self._raw(probe)
         await self._word(probe, original)
         if self.direct is not True:
+            # Through a known dongle every later run would take it again and
+            # say the same, so it is noted as waiting cannot change it: the
+            # next runs leave it out (`ledger.futile`) rather than write a
+            # value over the battery's ceiling each time. An unknown transport
+            # may be a cable next time, so it is left to `MAX_ATTEMPTS`.
+            cure = f", {UNCURABLE}" if self.direct is False else ""
             return [
                 row(
                     check,
                     INCONCLUSIVE,
                     f"took {value:g} {probe.unit}; a dongle's readback cannot say "
-                    "whether it was stored",
+                    f"whether it was stored{cure}",
                     commanded=value,
                     unit=probe.unit,
                 )

@@ -1,9 +1,11 @@
 ---
 id: T-154
 title: Stop futile dongle retries
-status: Ready
-assignee: []
+status: Built
+assignee:
+  - '@claude'
 created_date: '2026-12-02T11:08:42Z'
+updated_date: '2026-12-02T11:45:15Z'
 labels:
   - capability-test
   - agent
@@ -30,3 +32,9 @@ same word on the same firmware is unlikely to), give those the same 'waiting can
 and test it against the document
 `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json`.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02: built. ledger.futile names every check tried MAX_ATTEMPTS times in vain or noted UNCURABLE; auto repeat passes it as Options.futile, so a run started for another check leaves those out too, recorded in conditions.skipped_futile (never as established). An upper bound taken through a known dongle is noted UNCURABLE the first time; an unknown transport falls to the 3-try cap. Verified by unit tests only; live verification: an auto-repeat run behind a WiNet-S that lists skipped_futile.
+<!-- SECTION:NOTES:END -->

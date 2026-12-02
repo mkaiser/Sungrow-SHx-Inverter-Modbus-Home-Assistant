@@ -699,21 +699,25 @@ class DiagnosisRunner:
         from .capability_test import CapabilityTestRunner, UnfinishedRestoreError
 
         self._set(part=PART_B, step="starting the capability test")
+        leave_out = self.skip_established or self.continuous.active
         runner = CapabilityTestRunner(
             self.hass,
             self.entry,
             forced_startup=self._forced_startup,
             # Auto repeat always leaves out what is established, the restart
             # included: a run every half hour must not stop the inverter or
-            # write every control again for answers already kept.
+            # write every control again for answers already kept. Nor what no
+            # run here will settle, which a run started for another check
+            # would otherwise write again (`ledger.futile`).
             skip=(
                 ledger.established(
                     self._folded,
                     moment=ledger.live_moment(self.continuous.live()),
                 )
-                if self.skip_established or self.continuous.active
+                if leave_out
                 else frozenset()
             ),
+            futile=ledger.futile(self._folded) if leave_out else frozenset(),
         )
         self._capability_runner = runner
         try:

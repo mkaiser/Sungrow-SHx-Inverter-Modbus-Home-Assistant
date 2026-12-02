@@ -259,17 +259,20 @@ class CapabilityTestRunner:
         *,
         forced_startup: bool = False,
         skip: frozenset[str] = frozenset(),
+        futile: frozenset[str] = frozenset(),
     ) -> None:
         """Prepare a runner. Nothing is read or written until `async_run`.
 
         `forced_startup` runs the forced startup check alone, the mode that
         needs the inverter in low-SoC standby. `skip` names the checks this run
-        leaves out (`Options.skip`), the ones earlier runs established.
+        leaves out (`Options.skip`), the ones earlier runs established, and
+        `futile` the ones no run here will settle (`Options.futile`).
         """
         self.hass = hass
         self.entry = entry
         self.forced_startup = forced_startup
         self.skip = skip
+        self.futile = futile
         self._remove_shutdown_job: Any = None
         self._test: CapabilityTest | None = None
         self._stop_requested = False
@@ -311,6 +314,7 @@ class CapabilityTestRunner:
             allow_dark=True,
             forced_startup=self.forced_startup,
             skip=self.skip,
+            futile=self.futile,
             # The same figure the number entities take. Without it this run
             # would compute the unconstrained ceiling and could ask the pack
             # for more than its owner has said it should ever be asked for.

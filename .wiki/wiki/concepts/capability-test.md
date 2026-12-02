@@ -224,7 +224,12 @@ The mode *Extended test (auto repeat)* does the coming back, on any entry:
 under *Diagnostic*, and `sungrow_modbus.run_capability_test` is the same run
 for a script. Pressing *Diagnosis: start* in that mode is the leave: it lasts until *Diagnosis: stop*, and ends at every
 restart. Every run it starts leaves out what the kept runs established, the
-inverter restart included, so a restart is measured once per collection.
+inverter restart included, so a restart is measured once per collection, and what no run there
+will settle (`ledger.futile`): a check tried three times in vain, and one noted as waiting cannot
+change it, such as an upper bound a dongle took. Before that a run started for another check wrote
+them again: at [Mike Grant's](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md) SH15T through a WiNet-S2 the forced-charging window was refused
+in 31 runs and 13052's upper bound written in 24, in three days. They are recorded in
+`conditions.skipped_futile`, apart from `skipped_established`.
 *Diagnosis: current step* says what it waits for. Once a minute it compares the polled readings with what each missing
 check needs (`ledger.NEEDS`: the import limit needs PV under 200 W and room in
 the battery, the PV cut needs PV above 700 W) and starts the ordinary run when

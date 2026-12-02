@@ -3182,6 +3182,24 @@ async def test_a_skipped_check_is_neither_written_nor_reported(
     assert _same(full_unit.holding, before)
 
 
+async def test_a_futile_check_is_left_out_and_recorded_apart(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Left out like an established one, but not called established."""
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    futile = frozenset({"forced charge", "battery_min_soc"})
+    run = CapabilityTest(inverter, options=Options(futile=futile), clock=FakeClock())
+
+    outcome = await run.async_run()
+
+    assert "forced charge" not in {row.check for row in outcome.effects}
+    assert "battery_min_soc" not in {row.field for row in outcome.probes}
+    assert set(outcome.conditions["skipped_futile"]) == futile
+    assert "skipped_established" not in outcome.conditions
+    assert outcome.not_restored == ()
+
+
 async def test_the_export_scale_is_asked_while_the_export_check_still_writes(
     full_unit: MockModbusUnit,
 ) -> None:

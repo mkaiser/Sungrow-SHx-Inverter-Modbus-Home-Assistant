@@ -218,10 +218,17 @@ class CapabilityTestBase:
         return self.clock.monotonic() >= self._deadlines.get(phase, math.inf)
 
     def _skips(self, name: str) -> bool:
-        """Whether `Options.skip` leaves this check out, recording it if so."""
-        if name not in self.options.skip:
+        """Whether `Options.skip` or `Options.futile` leaves this check out.
+
+        Recorded in `skipped_established` or `skipped_futile`, by which.
+        """
+        if name in self.options.skip:
+            key = "skipped_established"
+        elif name in self.options.futile:
+            key = "skipped_futile"
+        else:
             return False
-        skipped = self.conditions.setdefault("skipped_established", [])
+        skipped = self.conditions.setdefault(key, [])
         if name not in skipped:
             skipped.append(name)
         return True

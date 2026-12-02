@@ -143,6 +143,10 @@ A run and the owner's controls never write at the same time
 - **Auto repeat waits after the owner wrote**: 10 minutes after a change to any control, before
   an inverter run, and an hour after a change to the wallbox's charging, before a wallbox run.
   *Diagnosis: current step* says until when. A run started by hand does not wait.
+- **Auto repeat stops writing what it cannot settle.** A check that ran three times without an
+  answer, or one that waiting cannot change (an upper bound a WiNet-S took, which its readback
+  can never confirm), is left out of every later run, not only not waited for. The results list
+  it as still missing; clearing the history, or new firmware, tries it again.
 - **The owner's value beats a leftover snapshot.** A run that did not finish leaves its
   snapshot, and its repair (or, for a wallbox, the next run) writes it back. A control the owner
   set since then is taken out of it: the inverter's snapshot drops that setting, and a managed

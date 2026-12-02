@@ -11,7 +11,7 @@ Open tasks: 71. Drafts (the maintainer's incoming items): 0.
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-153 (Preview README badge)](tasks/t-153%20-%20Preview-README-badge.md) | Built |  |  |  | 2026-12-02 | release, agent | Put the "open in your Home Assistant" badge into the preview repository's README, and its current install path. |  |  |
-| [T-154 (Stop futile dongle retries)](tasks/t-154%20-%20Stop-futile-dongle-retries.md) | Ready |  |  |  | 2026-12-02 | capability-test, agent | Stop the capability test from repeating, run after run, a check that cannot conclude on this device. |  |  |
+| [T-154 (Stop futile dongle retries)](tasks/t-154%20-%20Stop-futile-dongle-retries.md) | Built |  |  | @claude | 2026-12-02 | capability-test, agent | Stop the capability test from repeating, run after run, a check that cannot conclude on this device. |  |  |
 
 ## Decision
 

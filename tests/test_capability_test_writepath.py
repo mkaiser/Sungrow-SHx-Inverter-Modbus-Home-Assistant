@@ -27,6 +27,7 @@ from sungrow_modbus.capability_test.procedure import (
     INCONCLUSIVE,
     NO_EFFECT,
     REFUSED,
+    UNCURABLE,
     bound_check,
     bounded_probes,
 )
@@ -234,6 +235,24 @@ async def test_a_bound_not_enforced_is_named_and_put_back(
     row = _by_check(await run._write_paths())[bound_check("battery_max_soc")]
     assert row.verdict == NO_EFFECT
     assert "not enforced" in row.detail
+    assert house.holding[MAX_SOC] == 1000
+
+
+@pytest.mark.parametrize(("direct", "uncurable"), [(False, True), (None, False)])
+async def test_a_bound_taken_through_a_dongle_is_not_asked_again(
+    house: MockModbusUnit, direct: bool | None, uncurable: bool
+) -> None:
+    """Every later run through the dongle would take it again and say the same.
+
+    Mike Grant's SH15T through a WiNet-S2 took 13052's bound in 24 runs. An
+    unknown transport may be a cable next time, so only a known dongle's is
+    noted as waiting cannot change it.
+    """
+    run = await _run(house)
+    run.direct = direct
+    row = _by_check(await run._write_paths())[bound_check("battery_max_soc")]
+    assert row.verdict == INCONCLUSIVE
+    assert (UNCURABLE in row.detail) is uncurable
     assert house.holding[MAX_SOC] == 1000
 
 

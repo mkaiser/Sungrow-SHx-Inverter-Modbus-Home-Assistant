@@ -27,6 +27,7 @@ from sungrow_modbus.capability_test.procedure import (
     STALE_READBACK,
     STOPPED,
     UNCHANGED,
+    UNCURABLE,
     bound_check,
 )
 
@@ -392,6 +393,35 @@ def test_a_check_tried_in_vain_three_times_is_no_longer_waited_for() -> None:
     item = next(i for i in thrice["still_missing"] if i["name"] == "forced charge")
     assert ledger.gave_up(item)
     assert "not settled after 3 tries" in ledger.markdown(thrice)
+
+
+def test_a_check_given_up_is_left_out_of_a_run_started_for_another() -> None:
+    """Mike Grant's forced-charging window, refused in 31 runs started for others."""
+    assert "forced charge" not in ledger.futile(_vain("forced charge", 2))
+    thrice = _vain("forced charge", ledger.MAX_ATTEMPTS)
+    assert ledger.futile(thrice) == {"forced charge"}
+    # Left out, not established: it stays missing, and the run says which.
+    assert "forced charge" not in ledger.established(thrice)
+    assert ledger.futile(None) == frozenset()
+
+
+def test_a_check_waiting_cannot_change_is_futile_and_one_awaiting_leave_is_not() -> (
+    None
+):
+    bound = bound_check("battery_forced_charge_discharge_power")
+    took = {
+        **_effect(bound, INCONCLUSIVE),
+        "detail": "took 2092 W; a dongle's readback cannot say whether it was "
+        f"stored, {UNCURABLE}",
+    }
+    folded = ledger.fold([_run("t0", _block(effects=[took], direct=False))])
+    assert ledger.futile(folded) == {bound}
+    assert bound not in dict(ledger.awaited(folded))
+
+    leave = _missing(
+        "PV cut", why="no {} check: this run was not given leave to cut PV"
+    )
+    assert ledger.futile(leave) == frozenset()
 
 
 def test_a_run_that_skipped_the_check_is_not_a_try() -> None:

@@ -1361,6 +1361,15 @@ class Options:
     the restore are never skipped, and neither is the export limit's write
     scale while anything here still writes 13074."""
 
+    futile: frozenset[str] = frozenset()
+    """Checks this run leaves out because no run here will settle them
+    (`ledger.futile`): tried `ledger.MAX_ATTEMPTS` times in vain, or noted as
+    something waiting cannot change. Named like `skip`, left out the same way,
+    and recorded apart, in `conditions.skipped_futile`, because they are not
+    established. Without it a run started for another check wrote them again:
+    at Mike Grant's SH15T through a WiNet-S2 the forced-charging window was
+    refused 31 times and 13052's upper bound written 24 times in three days."""
+
     configured_battery_w: float | None = None
     """The owner's own ceiling for battery power, in watts, or None.
 

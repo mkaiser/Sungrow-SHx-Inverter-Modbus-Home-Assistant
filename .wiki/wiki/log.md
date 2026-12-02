@@ -2536,3 +2536,9 @@ dongle cannot give. Cross-checked against Sungrow's protocol, which lists the fo
 block for the SH-T while every SH-T firmware refuses 33209: T-155 (Forced-charging schedule gate).
 Pages: `capability-test`, `firmware-pearl-h-b000-v000-p067`, `register-33209`.
 
+## [2026-12-02] updated | auto repeat stops writing what it cannot settle
+
+T-154 (Stop futile dongle retries): a run started by auto repeat now also leaves out every check
+`ledger.futile` names, tried three times in vain or noted as waiting cannot change it, and an
+upper bound taken through a known dongle is noted so the first time. Pages: `capability-test`.
+
