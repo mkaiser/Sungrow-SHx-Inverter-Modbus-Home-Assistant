@@ -271,6 +271,9 @@ Each of these is verified in a container or against hardware.
   included. Put the script in a file, or bracket a letter and keep the plain word out of the rest.
 - **The gate tests the tree as it is while it runs.** A file changed under it makes its result worthless, so batch the
   edits; what it does not read (`backlog/`) is safe.
+- **A task edit stops `make check` at `backlog-check`, before lint and tests**, until `backlog/SUMMARY.md` is re-rendered
+  (`python3 backlog/tools/summary.py`). The commit hook renders it by itself, so only the gate trips on it; render
+  before starting a long run.
 - **A remote owner's WireGuard tunnel runs in here, or on the host, never in
   both.** The container has `wg` and `wg-quick` and the NET_ADMIN that
   `runArgs` grants, so `sudo wg-quick up <copy>.conf` brings a site's tunnel
