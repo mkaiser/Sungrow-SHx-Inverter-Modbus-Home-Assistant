@@ -10,6 +10,7 @@
 Runs in its own copy's root (backlog/tools/../..), from any directory.
 """
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -33,7 +34,8 @@ def rebase(text):
         if re.match(r"^[a-z]+:|^#", target):
             return m.group(0)
         path, sep, frag = target.partition("#")
-        return f"[{m.group(1)}]({os.path.normpath(os.path.join('tasks', path))}{sep}{frag})"
+        # posixpath: a link is a URL path, also when SUMMARY.md is rendered on Windows
+        return f"[{m.group(1)}]({posixpath.normpath(posixpath.join('tasks', path))}{sep}{frag})"
     return re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", fix, text)
 
 
@@ -48,7 +50,8 @@ def ref(task):
 
 
 def link(path, task):
-    rel = os.path.relpath(path, bf.BACKLOG).replace(" ", "%20")
+    # '/' also on Windows (relpath gives '\\' there): the link must work on GitLab / GitHub and Linux
+    rel = os.path.relpath(path, bf.BACKLOG).replace(os.sep, "/").replace(" ", "%20")
     return f"[{ref(task)}]({rel})"
 
 

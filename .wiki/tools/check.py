@@ -11,7 +11,8 @@ named file covers itself; a named folder covers the files directly in it, not it
 The working method's own and generated files (backlog/, .agents/, .claude/, .wiki/, .githooks/,
 .codex/, .cursor/, .mcp.json, AGENTS.workflow.md, .copier-answers.yml) never trigger the
 staged warning, nor do files of nested copies (`nested_copies` in backlog/config.yml: they
-have their own wiki). Summaries map to their doc through
+have their own wiki), nor does a change of line endings alone (a CRLF / LF renormalization
+stages hundreds of files). Summaries map to their doc through
 `source_path: ../<doc>`. Runs in its own copy's root (.wiki/tools/../..), from any directory.
 """
 import os
@@ -38,6 +39,18 @@ def nested_copies():
 
 def git(*args):
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+
+
+def content_changed():
+    """staged paths whose change is more than line endings: --numstat leaves out a file whose diff is empty under
+    --ignore-cr-at-eol (--name-only would list it); binary files show as '-' and stay"""
+    out = git("diff", "--cached", "--relative", "--no-renames", "--ignore-cr-at-eol", "--numstat", "-z")
+    paths = set()
+    for rec in out.split("\0"):
+        parts = rec.split("\t", 2)
+        if len(parts) == 3 and parts[:2] != ["0", "0"]:
+            paths.add(parts[2])
+    return paths
 
 
 def pages():
@@ -74,6 +87,8 @@ def main(argv):
         files = [f for f in git("diff", "--cached", "--relative", "--name-only",
                                 "--diff-filter=ACMR").splitlines() if f and not (nested and f.startswith(nested))]
         staged_wiki = any(f.startswith(".wiki/") for f in files)
+        real = content_changed()
+        files = [f for f in files if f in real]
         summaries, refs = {}, {}
         for path, text in pages():
             m = re.search(r"^source_path: \.\./(\S+)$", text, re.M)

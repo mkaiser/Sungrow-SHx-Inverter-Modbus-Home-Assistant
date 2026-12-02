@@ -216,17 +216,24 @@ def own_skills(files):
             if not is_stub(files.get(f".agents/skills/{n}/SKILL.md"))}
 
 
+METHOD_SKILL_PREFIX = "copier-agent-workflow-"   # the skills this template ships
+
+
 def skill_canons(files, skill_dirs):
     """{name: canonical SKILL.md} of the skills of a vendored layer (each skill_dirs folder,
     in order): they get stubs in .agents/skills and .claude/skills. files: {path: text}
     holding .agents/skills and the skill_dirs folders. An entry is skipped when it is a stub
-    itself or the project has a skill of that name of its own."""
+    itself, the project has a skill of that name of its own, or it is one of the method's
+    skills (METHOD_SKILL_PREFIX): a layer on the method runs its own copy at its own version,
+    the project's copy is the one that applies here."""
     own = own_skills(files)
     out = {}
     for d in skill_dirs:
         d = d.rstrip("/")
         for n in skill_names(files, d):
             canon = f"{d}/{n}/SKILL.md"
+            if n.startswith(METHOD_SKILL_PREFIX):
+                continue
             if n not in out and n not in own and not is_stub(files[canon]):
                 out[n] = canon
     return out
