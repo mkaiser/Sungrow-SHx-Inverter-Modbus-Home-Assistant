@@ -1,10 +1,10 @@
 ---
 id: T-153
 title: Preview README badge
-status: Ready
+status: Built
 assignee: []
-created_date: 2026-12-01 13:14
-updated_date: '2026-12-01T13:22:00Z'
+created_date: '2026-12-01T13:14:00Z'
+updated_date: '2026-12-02T11:18:56Z'
 labels:
   - release
   - agent
@@ -28,4 +28,6 @@ from link*. Fix the block; the maintainer copies `sync.yml` into the preview rep
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: taken in with the maintainer.
+
+2026-12-02: the README block in doc/preview-mirror/sync.yml carries the my.home-assistant badge and Settings → Marketplace → Add from link, the repository taken from GITHUB_REPOSITORY; rendered locally, the badge URL equals README.md's. Waits on the maintainer copying sync.yml into the preview repository.
 <!-- SECTION:NOTES:END -->
