@@ -397,4 +397,4 @@ a slot runs this mode alone, until a kept run has established it. No option
 guards it -- a few minutes awake at night with the register put back to off --
 and a house whose battery never empties keeps auto repeat waiting for it.
 Every diagnosis with such a block is tagged `capability-test` in the
-[index](../index.md).
+index (`.wiki/wiki/index.md`).

@@ -2554,3 +2554,11 @@ tree carries stand-ins only, as for the wallbox serial prefix. Pages: `serial-an
 The maintainer cleared the plain device addresses of the installations mkaiser, gerd, fwitten and
 bar12 for anything tracked; every other owner's address, and every serial, stays a stand-in.
 Pages: `serial-anonymization`; the rule in `AGENTS.md` and `.wiki/AGENTS.md`.
+
+## [2026-12-02] fixed | no page links the index
+
+llmwiki's lint counts only pages as link targets, never `index.md` or
+`log.md`, so the links to the index in [the SH-RT](entities/device-sh-rt.md)
+and [the capability test](concepts/capability-test.md) were broken links
+there while `tests/test_wiki.py` passed them. Both name the index in
+backticks now, and the test applies llmwiki's rule (`.wiki/schema/lint.md`).

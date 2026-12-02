@@ -60,7 +60,7 @@ the integration knows was measured on these.
 
 ## Diagnoses
 
-Every SH-RT diagnosis is listed in the [index](../index.md) under Sources.
+Every SH-RT diagnosis is listed in the index (`.wiki/wiki/index.md`) under Sources.
 The ones with a capability test:
 [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md),
 [bar12](installation-bar12.md), [fwitten](installation-fwitten.md),

@@ -153,6 +153,9 @@ def test_links_resolve_to_wiki_pages(page: Path) -> None:
     llmwiki treats every `.md` link as a wiki page, so a link to
     `doc/architecture.md` would be one of its broken links. Any other
     relative link points outside the wiki, where its lint cannot follow.
+    A link to `index.md` or `log.md` is broken too: llmwiki's lint counts
+    only pages as link targets (`existingPagePaths` in lint.ts), so a page
+    names the index in backticks.
     """
     for _, target in LINK.findall(page.read_text(encoding="utf-8")):
         if target.startswith(("http://", "https://", "#")):
@@ -162,7 +165,7 @@ def test_links_resolve_to_wiki_pages(page: Path) -> None:
             "backticks instead of linking it."
         )
         resolved = (page.parent / target).resolve()
-        assert resolved.is_relative_to(WIKI) and resolved.is_file(), (
+        assert resolved in PAGES, (
             f"{_rel(page)} links to {target}, which is not a wiki page"
         )
 

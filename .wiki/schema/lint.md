@@ -6,7 +6,8 @@ llmwiki's rules, enforced in CI by `tests/test_wiki.py` with no extension
 needed:
 
 - **broken-links** (error): a link to a `.md` page that does not exist in
-  `wiki/`
+  `wiki/`. `index.md` and `log.md` are not pages: a page names them in
+  backticks, never links them
 - **orphan-pages** (error here): a page with no inbound links that is not in
   the index
 - **index-completeness** (error here): a page missing from `wiki/index.md`
