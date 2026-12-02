@@ -222,7 +222,7 @@ async def test_an_ordinary_entry_can_also_run_one_as_an_action(
         {"device_id": device.id},
         blocking=True,
     )
-    await hass.async_block_till_done()
+    await _finished(hass, entry.runtime_data.diagnosis)
 
     assert entry.runtime_data.diagnosis.state.document is not None
 
@@ -278,7 +278,7 @@ async def test_the_button_runs_a_diagnosis_and_the_sensors_follow(
         {"entity_id": "button.sh10rt_diagnosis_start"},
         blocking=True,
     )
-    await hass.async_block_till_done()
+    await _finished(hass, entry.runtime_data.diagnosis)
 
     state = entry.runtime_data.diagnosis.state
     assert state.running is False
@@ -315,7 +315,7 @@ async def test_the_button_runs_the_block_read_test_first(
         {"entity_id": "button.sh10rt_diagnosis_start"},
         blocking=True,
     )
-    await hass.async_block_till_done()
+    await _finished(hass, entry.runtime_data.diagnosis)
 
     document = entry.runtime_data.diagnosis.state.document
     measured = document["block_read_test"]
