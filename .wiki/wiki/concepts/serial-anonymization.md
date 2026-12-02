@@ -50,6 +50,11 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   carried in old fixture commits as a supposed model prefix
   ([the source](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md)),
   stay in Git history by the maintainer's decision; the tree carries stand-ins only.
+  So do the LAN addresses old test fixtures carried, one other owner's
+  among them (T-111 (Addresses in history)): private-range, unreachable from
+  outside the owner's router, and a rewrite would move every release tag off
+  the commit released while forks kept the old objects. The maintainer
+  decided against a rewrite and against telling that owner (2026-12-02).
 
 - **So are addresses.** `tests/test_no_real_addresses.py` holds every
   link-local and carrier-grade (100.64.0.0/10) address in a tracked file to a

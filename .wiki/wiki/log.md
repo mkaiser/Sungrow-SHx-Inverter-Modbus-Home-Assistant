@@ -2542,3 +2542,9 @@ T-154 (Stop futile dongle retries): a run started by auto repeat now also leaves
 `ledger.futile` names, tried three times in vain or noted as waiting cannot change it, and an
 upper bound taken through a known dongle is noted so the first time. Pages: `capability-test`.
 
+
+## [2026-12-02] decided | LAN addresses stay in Git history
+
+T-111 (Addresses in history): the private-range addresses old test fixtures carried, one other
+owner's network among them, are not rewritten out of history, and that owner is not told; the
+tree carries stand-ins only, as for the wallbox serial prefix. Pages: `serial-anonymization`.

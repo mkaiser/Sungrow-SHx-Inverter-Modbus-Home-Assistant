@@ -4,7 +4,7 @@ title: Addresses in history
 status: Blocked
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-02T12:26:33Z'
+updated_date: '2026-12-02T12:37:26Z'
 labels:
   - tooling
   - person
@@ -33,4 +33,6 @@ Should the other owners' addresses still in the history of `tests/`, `doc/` and 
 What a rewrite costs: `git filter-repo --replace-text` over every branch and tag, a force-push of `proper-ha-integration`, `main`, both `archive/*` and every tag (release tags then point at commits other than the ones released and published to PyPI); every clone and open branch must re-clone; forks and GitHub's cached commit views keep the old objects unless GitHub support purges them. So it removes the addresses from this repository's default views, not from the world.
 Weighed against it: these are private-range LAN addresses, unreachable from outside the owner's router, with no name, serial or site beside them in the fixtures; the precedent is the maintainer's decision not to rewrite history for a wallbox serial prefix (wiki, serial anonymization).
 Recommendation: do not rewrite; close as decided "history stays", record it beside the serial precedent on the wiki page, and, if the maintainer wants, tell the owner of the cluster site that their old LAN addresses remain in history. Open for the maintainer: rewrite or not; if not, whether to tell that owner.
+
+2026-12-02: decided by the maintainer: no rewrite, and the cluster site's owner is not told. Recorded on the wiki page serial anonymization beside the serial precedent.
 <!-- SECTION:NOTES:END -->
