@@ -361,14 +361,16 @@ async def _ask(device: Device, plan: Plan) -> tuple[str, int | None]:
             await device.async_write_word(LIMIT.address, plan.word)
         except OUT_OF_RANGE as err:
             refusals.append(f"0x{err.exception_code or 0:02X}")
-        except ModbusError as err:
+        except LOST as err:
+            # Busy, timed out or dropped: the write may have landed, so this
+            # returns to the read and the put-back rather than raising past them.
             return f"{type(err).__name__}: {err}", None
         else:
             after = f" after {len(refusals)} refusal(s)" if refusals else ""
             return f"accepted{after}", plan.if_accepted
         try:
             await _word(device, LIMIT)
-        except ModbusError as err:
+        except LOST as err:
             return (
                 f"refused with {refusals[-1]}, and the read after it failed "
                 f"({type(err).__name__}), so the refusal may be a busy link's"

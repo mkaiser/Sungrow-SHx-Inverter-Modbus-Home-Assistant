@@ -416,7 +416,7 @@ def _capability_answer(reading: Reading, capability: Capability) -> str:
 
     YES where the integration granted it. Otherwise the probe's own registers
     decide between absent and *cannot tell*: an all-zero answer is absent to
-    the integration (`ZERO_MEANS_ABSENT`, `MODE_CODES_ONLY`) but is also what
+    the integration (`ZERO_MEANS_ABSENT`, `GRANTED_ONLY_BY`) but is also what
     a real tracker reads at night and what a dongle answers for "unavailable".
     """
     if capability in reading.capabilities:
@@ -426,8 +426,9 @@ def _capability_answer(reading: Reading, capability: Capability) -> str:
         values = [_decode(reading.dump, name) for name in probe_fields]
     except NotRead:
         return UNTESTED
-    zero_absent = capability in (
-        capabilities.ZERO_MEANS_ABSENT | capabilities.MODE_CODES_ONLY
+    zero_absent = (
+        capability in capabilities.ZERO_MEANS_ABSENT
+        or capability in capabilities.GRANTED_ONLY_BY
     )
     if values and zero_absent and all(value == 0 for value in values):
         return ZERO

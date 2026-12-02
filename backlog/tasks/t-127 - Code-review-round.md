@@ -4,8 +4,8 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-01T14:33:00Z'
-due_date: '2026-12-14'
+updated_date: '2026-12-02T16:39:52Z'
+due_date: '2026-12-16'
 labels:
   - tooling
   - agent
@@ -37,4 +37,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-01 08:00 CET: units Integration: diagnosis and capability test, Diagnosis scripts, Generators and helpers, Dev, release and CI reviewed (reviewer agents read, each finding checked here). Every unit now has a Last executed date. Fixed: a leftover whose run moved nothing locked the capability test for good (dropped when read now); an owner's stop that left a wallbox or documented device changed raised no repair until restart; the inverter's repair restore ran with polling on; the 'not seen running' repair showed the 'registers refused' text (own text now); iHomeManager shares the SG's busy-aware nothing_answered; the CLI's --restore ignored an inverter not seen running and deleted its snapshot; Ctrl+C exited 5 with no snapshot and the diagnosis's handler read leave from args; probe units 'nothing here' on lost reads; ha_watch --restore went to :8125 whatever the note said; tag input pasted into run scripts; validate.yml without a read-only token; sync_version's script list hand-kept; make gen did not write the two review docs; the generated battery 'no' from a 0 % level alone; firmware_support missed packs on unit 2; history year range literals in four generators; stale comments and doc drift. Dead: testimony.unanswered. Filed T-141 (Release workflow order), T-142 (CI coverage and paths), T-143 (Field script restore), T-144 (Busy block outcome), T-145 (Restore without full poll), T-146 (Wallbox identify three-valued), T-147 (Generator lost reads), T-148 (Name review covers all). The managed wallbox restore fix reaches the diagnosis scripts only with a release and pin bump (they pin 0.1.61). Next round: due date, oldest unit first.
 
 2026-12-01 15:30 CET: every task the round filed, T-134 (Restore order: SoC pair) through T-148 (Name review covers all), is done and archived. T-149 (Pack evidence follow-ups) is still open: T-137 (Pack probe evidence)'s fix raised it, and it and waits on the maintainer. The library fixes reach the diagnosis scripts only with a release and pin bump (they pin 0.1.61). Next round: due date, oldest unit first.
+
+2026-12-02 17:45 CET: unit Hybrid inverter map reviewed (all 12 files), the first round with the extended checklist. Fixed: export_scale._ask caught ModbusError where the rest of the probe catches LOST, so a bare socket error on the probe write escaped before the read and put-back (test added, fails without the fix); faults.FaultWord carried each word's address beside registers.py's, read only by the test that held the two together, now the map alone; capabilities' four *_CODES_ONLY sets and their four copies of one branch in probe() are one table, GRANTED_ONLY_BY, and generate_firmware_support reads it (generated docs unchanged). Left as written: the schedule and history fields stay one declaration per register, because that is what makes registers.py reviewable against the specification. No ONE-SHOT markers, no literal addresses, no dead code. The 5214-only battery power sensors are T-046 (Battery power fallback), already filed. Next round: Capability test: running it.
 <!-- SECTION:NOTES:END -->

@@ -164,7 +164,7 @@ class Capability(StrEnum):
     """The forced-charging schedule, registers 33208-33219 (V1.1.16).
 
     Probed on its enable register, and granted only by 0xAA or 0x55
-    (`MODE_CODES_ONLY`): a dongle's 0 for an absent register would otherwise
+    (`GRANTED_ONLY_BY`): a dongle's 0 for an absent register would otherwise
     create eleven writable entities against nothing.
     """
 
@@ -172,7 +172,7 @@ class Capability(StrEnum):
     """The weekday and weekend discharge schedules, registers 33151-33187.
 
     Outside Sungrow's protocol document (#785), so probed on the weekend
-    enable register and granted only by 0xAA or 0x55 (`MODE_CODES_ONLY`): the
+    enable register and granted only by 0xAA or 0x55 (`GRANTED_ONLY_BY`): the
     hours beside it read 0 on a house that never set them, which says nothing.
     This is the read; writing is `DISCHARGE_SCHEDULE_CONTROL`.
     """
@@ -196,7 +196,7 @@ class Capability(StrEnum):
 
     Undocumented by Sungrow (#554, #738), and present by firmware rather than
     by model -- see `InverterPvGenerationCut`. Granted only by one of its two
-    codes, 0xAA or 0x55 (`MODE_CODES_ONLY`), never by 0xFFFF or a dongle's 0.
+    codes, 0xAA or 0x55 (`GRANTED_ONLY_BY`), never by 0xFFFF or a dongle's 0.
     This is the *read*; writing it is `PV_GENERATION_CUT_CONTROL`.
     """
 
@@ -213,7 +213,7 @@ class Capability(StrEnum):
     CLUSTER_MEMBER = "cluster_member"
     """Register 33500 reads 0xAA: this inverter is in a master/slave cluster.
 
-    Granted by 0xAA alone (`CLUSTER_CODES_ONLY`): 0x55, 0, a refusal and a
+    Granted by 0xAA alone (`GRANTED_ONLY_BY`): 0x55, 0, a refusal and a
     missed read all mean "not known to be one", and withhold nothing.
     """
 
@@ -232,7 +232,7 @@ class Capability(StrEnum):
     reads a named code (`ev_charger.MODES`).
 
     Outside Sungrow's document; the app's EV charger settings write it.
-    Granted only by a named code (`EV_CHARGER_CODES_ONLY`), so neither 0 nor
+    Granted only by a named code (`GRANTED_ONLY_BY`), so neither 0 nor
     0xFFFF grants it. **It does not say a wallbox is there**: 161 (PV surplus)
     with the user current at 16.0 A is the block's factory state, read on
     houses with no wallbox at all (wiki: device-wallbox). So this is the read,
@@ -246,7 +246,7 @@ class Capability(StrEnum):
 
     Outside Sungrow's document; the installer's iSolarCloud sets it, and a
     write over Modbus is refused. Granted only by a port's code
-    (`EV_CHARGER_PORT_CODES_ONLY`): 85 is Off, read on every house without a
+    (`GRANTED_ONLY_BY`): 85 is Off, read on every house without a
     wallbox, and 0 says nothing (wiki: register-33539). **This is the sign
     that a wallbox is there**, where `EV_CHARGER` is not, and so one of the
     ways `SungrowRuntimeData.has_wallbox` answers yes.
@@ -748,33 +748,25 @@ PROBES: dict[Capability, tuple[str, ...]] = {
     ),
 }
 
-#: Capabilities granted only by a Sungrow mode code, 0xAA or 0x55.
-#:
-#: Stricter than `ZERO_MEANS_ABSENT`, for a register outside the
-#: specification: the specification's sentinel is not promised there, and a
-#: dongle answers 0 where the inverter answers 0xFFFF. A mode register that
-#: holds neither code is not one this integration knows how to drive.
-MODE_CODES_ONLY: frozenset[Capability] = frozenset(
-    {
-        Capability.PV_GENERATION_CUT,
-        Capability.FORCED_CHARGING,
-        Capability.DISCHARGE_SCHEDULE,
-    }
-)
-
 #: The two codes every Sungrow mode register uses.
 MODE_CODES: frozenset[int] = frozenset({0xAA, 0x55})
 
-#: Capabilities granted only by the "on" code, where 0x55 means "no".
-CLUSTER_CODES_ONLY: frozenset[Capability] = frozenset({Capability.CLUSTER_MEMBER})
-
-#: Capabilities granted only by a charging mode somebody has named.
-EV_CHARGER_CODES_ONLY: frozenset[Capability] = frozenset({Capability.EV_CHARGER})
-
-#: Capabilities granted only by a charger access port's code, never by Off.
-EV_CHARGER_PORT_CODES_ONLY: frozenset[Capability] = frozenset(
-    {Capability.EV_CHARGER_PORT}
-)
+#: Capabilities granted only by one of a closed set of codes.
+#:
+#: Stricter than `ZERO_MEANS_ABSENT`, for registers outside the
+#: specification: its sentinel is not promised there, and a dongle answers 0
+#: where the inverter answers 0xFFFF. A mode register that holds neither mode
+#: code is not one this integration knows how to drive; 0x55 in the cluster
+#: register means "no"; a charging mode nobody has named, or the access port
+#: at Off, says no wallbox is managed.
+GRANTED_ONLY_BY: dict[Capability, frozenset[int]] = {
+    Capability.PV_GENERATION_CUT: MODE_CODES,
+    Capability.FORCED_CHARGING: MODE_CODES,
+    Capability.DISCHARGE_SCHEDULE: MODE_CODES,
+    Capability.CLUSTER_MEMBER: frozenset({0xAA}),
+    Capability.EV_CHARGER: frozenset(ev_charger.MODES),
+    Capability.EV_CHARGER_PORT: frozenset(ev_charger.ACCESS_PORTS),
+}
 
 
 #: Capabilities that an all-zero answer must **not** grant.
@@ -857,17 +849,8 @@ def probe(read: Callable[[str], object]) -> frozenset[Capability]:
             continue
         if capability in ZERO_MEANS_ABSENT and all(v == 0 for v in values):
             continue
-        if capability in MODE_CODES_ONLY and not all(v in MODE_CODES for v in values):
-            continue
-        if capability in CLUSTER_CODES_ONLY and not all(v == 0xAA for v in values):
-            continue
-        if capability in EV_CHARGER_CODES_ONLY and not all(
-            v in ev_charger.MODES for v in values
-        ):
-            continue
-        if capability in EV_CHARGER_PORT_CODES_ONLY and not all(
-            v in ev_charger.ACCESS_PORTS for v in values
-        ):
+        codes = GRANTED_ONLY_BY.get(capability)
+        if codes is not None and not all(v in codes for v in values):
             continue
         found.add(capability)
     return frozenset(found)

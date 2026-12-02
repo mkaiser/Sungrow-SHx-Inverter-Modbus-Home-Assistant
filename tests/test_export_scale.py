@@ -463,6 +463,29 @@ async def test_a_lift_whose_answer_was_lost_is_still_put_back() -> None:
     assert inverter.mode == OFF
 
 
+async def test_a_probe_write_whose_answer_was_lost_is_still_checked() -> None:
+    """The probe word landed and moved the register, and its answer was lost.
+
+    A bare socket error from the write escaped `_ask` before the read after it,
+    so a register that moved was never put back.
+    """
+
+    class LosesTheAnswer(UnknownFirmware):
+        async def async_write_word(self, address: int, word: int) -> None:
+            first = not self.writes
+            await super().async_write_word(address, word)
+            if first:
+                raise OSError("connection reset")
+
+    inverter = LosesTheAnswer(3000, 0, 10000, num=3)
+
+    result = await async_probe(inverter)
+
+    assert result.write_units_per_count is None
+    assert not result.left_changed
+    assert inverter.unchanged
+
+
 async def test_a_put_back_tries_on_past_a_read_that_fails() -> None:
     """One lost check read is not the end of the restore."""
     from sungrow_modbus.hybrid_inverter.export_scale import _put_back

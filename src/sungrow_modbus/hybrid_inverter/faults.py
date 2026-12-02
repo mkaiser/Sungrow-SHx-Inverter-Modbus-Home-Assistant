@@ -29,8 +29,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Literal, NamedTuple
 
-from ..addresses import reg
-
 Kind = Literal["alarm", "fault"]
 
 #: A whole word of ones is the specification's "unavailable", not 32 flags.
@@ -38,12 +36,10 @@ UNAVAILABLE = 0xFFFFFFFF
 
 
 class FaultWord(NamedTuple):
-    """One of the fifteen words: where it is, what kind, and its named bits."""
+    """One of the fifteen words: its field in the map, what kind, its named bits."""
 
     field: str
     name: str
-    address: int
-    """The protocol address, from `reg()` -- one below Sungrow's number."""
     kind: Kind
     bits: Mapping[int, str]
 
@@ -52,7 +48,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "inverter_alarm",
         "Inverter alarm",
-        reg(13050),
         "alarm",
         {
             0: "Fan Alarm",
@@ -95,7 +90,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "grid_side_fault",
         "Grid-side fault",
-        reg(13052),
         "fault",
         {
             0: "Grid Overvoltage",
@@ -133,7 +127,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "system_fault_1",
         "System fault 1",
-        reg(13054),
         "fault",
         {
             0: "Inversion Switch Tube Over-temperature",
@@ -167,7 +160,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "system_fault_2",
         "System fault 2",
-        reg(13056),
         "fault",
         {
             0: "Module Over-temperature",
@@ -191,7 +183,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "dc_side_fault",
         "DC-side fault",
-        reg(13058),
         "fault",
         {
             0: "Device Abnormality",
@@ -226,7 +217,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "permanent_fault",
         "Permanent fault",
-        reg(13060),
         "fault",
         {
             0: "PV Overcurrent Permanent Fault",
@@ -246,7 +236,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "bdc_side_fault",
         "BDC-side fault",
-        reg(13062),
         "fault",
         {
             0: "BDC Charge Transient I-over",
@@ -266,7 +255,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "bdc_side_permanent_fault",
         "BDC-side permanent fault",
-        reg(13064),
         "fault",
         {
             0: "BDC I-over Perm. Flt",
@@ -278,7 +266,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "battery_fault",
         "Battery fault",
-        reg(13066),
         "fault",
         {
             3: "Battery Average Under-voltage Fault",
@@ -295,7 +282,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "battery_alarm",
         "Battery alarm",
-        reg(13068),
         "alarm",
         {
             0: "BDC T Sensor Open Circuit Alarm",
@@ -305,7 +291,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "bms_alarm",
         "BMS alarm",
-        reg(13070),
         "alarm",
         {
             0: "Overvoltage Alarm",
@@ -324,7 +309,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "bms_protection",
         "BMS protection",
-        reg(13072),
         "fault",
         {
             0: "Overvoltage Protection",
@@ -347,7 +331,6 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "bms_fault_1",
         "BMS fault 1",
-        reg(13074),
         "fault",
         {
             0: "FET Failure/Battery Switch Failure",
@@ -365,14 +348,12 @@ FAULT_WORDS: tuple[FaultWord, ...] = (
     FaultWord(
         "bms_fault_2",
         "BMS fault 2",
-        reg(13076),
         "fault",
         {},  # every bit reserved
     ),
     FaultWord(
         "bms_alarm_2",
         "BMS alarm 2",
-        reg(13078),
         "alarm",
         {
             0: "BMS Internal Alarm",

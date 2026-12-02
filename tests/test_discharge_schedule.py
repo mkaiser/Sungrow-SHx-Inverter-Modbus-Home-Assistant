@@ -26,7 +26,8 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.hybrid_inverter.capabilities import (
-    MODE_CODES_ONLY,
+    GRANTED_ONLY_BY,
+    MODE_CODES,
     PROBES,
     Capability,
 )
@@ -101,7 +102,7 @@ def test_the_weekend_flag_is_a_mode_code(raw: int, on: bool | None) -> None:
 def test_only_a_mode_code_grants_the_schedule() -> None:
     """The hours read 0 on a house that never set them; the flag decides."""
     assert PROBES[Capability.DISCHARGE_SCHEDULE] == ("weekend_discharge_raw",)
-    assert Capability.DISCHARGE_SCHEDULE in MODE_CODES_ONLY
+    assert GRANTED_ONLY_BY[Capability.DISCHARGE_SCHEDULE] == MODE_CODES
 
 
 async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
