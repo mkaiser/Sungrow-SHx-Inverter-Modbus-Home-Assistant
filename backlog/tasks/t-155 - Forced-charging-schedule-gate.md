@@ -1,0 +1,41 @@
+---
+id: T-155
+title: Forced-charging schedule gate
+status: Blocked
+assignee: []
+created_date: '2026-12-02T11:18:25Z'
+labels:
+  - capability-test
+  - agent
+  - firmware
+milestone: m-1
+dependencies: []
+ordinal: 41000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Decide whether the forced-charging schedule's writes are offered only on firmware where a write was watched, since every SH-T and an SH-RS refuse them.
+
+Sungrow's protocol (V1.1.11 to V1.1.17) lists 33208-33219 for the SH-T: only MG5-12RL, SH3-10RL,
+MG10-25TL and the CX are excluded, and the table allows function codes 0x03, 0x06 and 0x10.
+The hardware disagrees. The capability test's forced-charging window check, across every diagnosis:
+
+- **works** on SH-RT P020, P022 and P023 (the inverter did as it was told, cable and WiNet-S);
+- **33209 refused with 0x04, every time**, on SH-T P067 (Mike Grant, 31 of 31 runs, #786), P071
+  (GalKar, ra1k-0) and P041 (Omar), and on SH-RS P066 (icefest, over RS485 too).
+
+The enable (33208) was 0x55 before every run at every house, so the refusal follows the firmware
+family, not the house's state. Today the schedule's entities require only `Capability.FORCED_CHARGING`
+(a read of 33208), so an SH-T owner gets a days select and window times that cannot be written.
+
+Options: a `FORCED_CHARGING_CONTROL` entry in `CONFIRMED_ON_FIRMWARE` (P020, P022, P023) gating
+the writes, as the discharge windows are; or the refusal recorded per firmware. Either way the
+reads stay.
+
+Evidence still wanted, from an SH-T owner (asked of Mike Grant on #786): the schedule set in
+iSolarCloud and read back by a diagnosis (are 33208-33219 its store on PEARL, and the days word's
+encoding), and whether a 0x10 block write of 33208-33214 is taken where 0x06 is refused. 33539
+is a precedent for a register the app sets and Modbus may not write.
+<!-- SECTION:DESCRIPTION:END -->

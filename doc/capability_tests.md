@@ -198,8 +198,9 @@ Sungrow's own counters cross each other honestly by up to about 4 %.
 **The discharge windows can be written where a watched write is on record.**
 They are in no Sungrow document (#785), so answering the registers says
 nothing about what writing them does; moving every window away from now and
-watching the battery stop does, and that is on record at two houses on
-`SAPPHIRE-H_B001.V000.P020` and `SAPPHIRE-H_B001.V000.P022`. On those two the
+watching the battery stop does, and that is on record on the SH-RT's
+`SAPPHIRE-H_B001.V000.P020`, `P022` and `P023` and the SH-T's
+`PEARL-H_B000.V000.P067`. On those the
 windows become entities you can set; everywhere else they stay sensors until
 the same check runs there. **A window's end carries an *all day* switch**
 beside its time, because the end of the day is hour **24** and a Home

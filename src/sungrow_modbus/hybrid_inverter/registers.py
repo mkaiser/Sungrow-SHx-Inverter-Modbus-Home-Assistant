@@ -672,8 +672,8 @@ class InverterDischargeWeekday(Component):
 
     **Writable, and only where a write was watched**: moving every window
     away from now stopped a discharge and the restore brought it back, at
-    three houses on P020, P022 and P023
-    (`Capability.DISCHARGE_SCHEDULE_CONTROL`). The
+    three houses on P020, P022 and P023 over the cable, and on the SH-T's
+    P067 through a WiNet-S2 (`Capability.DISCHARGE_SCHEDULE_CONTROL`). The
     entities are gated on that capability, not on these fields answering.
 
     **Hour 24 is why the end of a window is not a `time` entity alone.** A

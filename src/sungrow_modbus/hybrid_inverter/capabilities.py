@@ -589,8 +589,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # icefest's SH6.0RS over RS485 through a Waveshare converter, 2026-11-20:
     # 811 W before, 0 W during, 576 W after; 31211 read 0x55 after each run.
     #   sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
+    # Mike Grant's SH15T through a WiNet-S2, 2026-11-29: 1828 W before, 2 W
+    # during, 1762 W after; the behavioural leg again.
+    #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
     Capability.PV_GENERATION_CUT_CONTROL: frozenset(
         {
+            "PEARL-H_B000.V000.P067",
             "PEARL-H_B000.V000.P071",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -626,7 +630,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     ),
     # The discharge windows, watched by moving every window away from now
     # and seeing the battery stop and come back (wiki: the capability test,
-    # "the discharge window works on P020, P022 and P023"):
+    # "the discharge window works on P020, P022, P023 and P067"):
     # gerd's SH8.0RT on P022 over the cable, 2026-10-30: 3799 W discharging,
     # 0 W while the windows were away, 3800 W after.
     #   sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3.json  # noqa: E501
@@ -637,8 +641,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # 2026-11-25: 958.5 W, 0 W, 993.5 W.
     #   sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
     # All restored whole.
+    # Mike Grant's SH15T through a WiNet-S2, 2026-11-29: 1889 W, 0 W, 1996 W.
+    # The dongle cannot read the restored words back; the behaviour is the
+    # evidence, and the battery discharged normally after (1524 W, 12-01).
+    #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
     Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
         {
+            "PEARL-H_B000.V000.P067",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",

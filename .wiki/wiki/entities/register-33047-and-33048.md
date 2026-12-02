@@ -16,6 +16,7 @@ Holding registers 33047 and 33048 (protocol 33046 and 33047), the most the batte
 | Firmware | A write above the run's maximum | Measured at |
 | --- | --- | --- |
 | SH-RT [P022](firmware-sapphire-h-b001-v000-p022.md), [P023](firmware-sapphire-h-b001-v000-p023.md) | **stored**: 4960 W over 4860 W | gerd; [firetribe](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md) |
+| SH-T [P067](firmware-pearl-h-b000-v000-p067.md) | **taken** (stored unknown through the dongle): 2101-2166 W on 33047 and 2113 W on 33048, 100 W over the live ceiling; **30000 W refused** with 0x04 | [Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), through a WiNet-S2 |
 | SH-T [P041](firmware-pearl-h-b001-v001-p041.md) | **refused** with 0x04: 1550 W over 1450 W, the battery's live ceiling at 5-14 % | [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), through a WiNet-S2 |
 
 ## A held value a write cannot return
@@ -26,3 +27,9 @@ through the dongle. Its own writes, 1550 W, had been refused, and the diagnosis 
 most likely the registers never changed. The second run left them alone, as the capability test now does with a held
 value the device will not take back (as gerd's 10000 W on [13052](register-13052.md)): "the house's own value is one
 the device does not take back now, so a restore could not return it".
+
+Mike Grant's house held **30000 W and 15000 W** against a ~2013 W ceiling. The first run (0.1.58) wrote its upper
+bound, 2113 W, to both, though its notes said it would leave them alone, and writing 30000 and 15000 back was
+refused five times each: outcome 5. A day later 33047 read 2000 W, neither the house's 30000 nor the 2113 written,
+and 33048 15000 W ([the diagnosis](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)). The later runs tried 33047's upper bound only while it held 2000 W,
+and left 33048 alone.

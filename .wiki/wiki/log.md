@@ -2516,3 +2516,23 @@ connection at units 200 and 2 instead of refusing (`mkaiser-pack-units-2026-12-0
 maintainer: `battery-thirdparty` is no longer a filename word, and the Home Assistant pack-search
 evidence added earlier today is removed again; the wanted list counts third-party packs from the
 owners' answers (`failed-read-is-not-refusal`, `installation-mkaiser`).
+
+## [2026-12-02] ingested | Mike Grant's SH15T on P067 (#786)
+
+The first capability test on P067 (`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan`),
+31 runs through a WiNet-S2: the PV cut acts on P067 (now in `CONFIRMED_ON_FIRMWARE`), and so do the forced
+charge and discharge, the discharge windows and a restart. Writes 100 W over the battery's ceiling to 33047,
+33048 and 13052 are taken there, where P041 refuses them; 13074 stores as handed by the no-op probe; 33209
+refuses every write. The first run's outcome 5: it wrote 33047/33048's upper bound over a house value of
+30000/15000 W, which could not be written back. Pages: `installation-mike-grant`,
+`firmware-pearl-h-b000-v000-p067`, `device-sh-t`, `register-31211`, `register-13074`, `register-13052`,
+`register-33047-and-33048`, `register-33209`.
+
+## [2026-12-02] updated | the discharge windows confirmed on P067; 33209 against the protocol
+
+Decided with the maintainer: P067 joins `DISCHARGE_SCHEDULE_CONTROL` on Mike Grant's watched
+window (1889 W, 0 W, 1996 W) through a WiNet-S2, the behaviour standing in for the readback a
+dongle cannot give. Cross-checked against Sungrow's protocol, which lists the forced-charging
+block for the SH-T while every SH-T firmware refuses 33209: T-155 (Forced-charging schedule gate).
+Pages: `capability-test`, `firmware-pearl-h-b000-v000-p067`, `register-33209`.
+

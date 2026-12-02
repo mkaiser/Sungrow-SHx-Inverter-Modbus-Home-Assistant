@@ -22,6 +22,9 @@ the [capability test](../concepts/capability-test.md) commands through.
   4860 W, gerd) and on P023 ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)).
   **On the SH10T's [P041](firmware-pearl-h-b001-v001-p041.md) it is**: 1550 W refused with 0x04 over a 1450 W
   maximum, and a 1250 W forced charge refused too, through a WiNet-S2 ([Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)).
+  **On the SH15T's [P067](firmware-pearl-h-b000-v000-p067.md) it is not refused**: 2078-2113 W, 100 W over each run's
+  maximum, taken in 24 runs through a WiNet-S2, whether stored unknown; the 1250 W forced charge obeyed by day and
+  at night ([Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)).
 - **The forced charge obeys on SH6.0RT-V112 P023**: 1248 W for 1250 W at firetribe ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)).
 - **A house can hold a value the register would now refuse**: gerd's held 10000 W, written before the
   integration by some other path, so a run that wrote over it could not put it back (exit 5). Such a

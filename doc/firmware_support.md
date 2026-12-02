@@ -46,20 +46,24 @@ answered for the registers that entity reads.
 
 ### What the diagnoses say so far
 
-**No cell is split.** Wherever two models on one firmware were both
-diagnosed, they answered every entity's registers alike, once what a
-house has fitted is set aside. The assumption holds on this evidence;
-it is tested only where a column pools more than one of the models.
+**6 cell(s) split**: models on one firmware disagree.
+
+- Communication module firmware version, in PEARL-H B000.V000.P067 dongle
+- Export power, in PEARL-H B000.V000.P067 dongle
+- Grid power (export positive), in PEARL-H B000.V000.P067 dongle
+- Import power, in PEARL-H B000.V000.P067 dongle
+- Inverter self consumption (estimated), in PEARL-H B000.V000.P067 dongle
+- Inverter self consumption energy (estimated), in PEARL-H B000.V000.P067 dongle
 
 What moves between firmware versions of one platform, over one kind of link:
 
 - **PEARL-H, dongle** (B000.V000.P067, B000.V000.P071, B001.V001.P038, B001.V001.P041): 6 differ.
-  - Communication module firmware version: B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Export power: B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Grid power (export positive): B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Import power: B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Inverter self consumption (estimated): B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Inverter self consumption energy (estimated): B000.V000.P067 ✗, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+  - Communication module firmware version: B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+  - Export power: B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+  - Grid power (export positive): B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+  - Import power: B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+  - Inverter self consumption (estimated): B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+  - Inverter self consumption energy (estimated): B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
 - **SAPPHIRE-H, direct** (01011.95.03, B001.V000.P020, B001.V000.P022, B001.V000.P023): 4 differ.
   - Backup frequency: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Cut PV generation *(switch)*: B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
@@ -80,7 +84,7 @@ What moves between firmware versions of one platform, over one kind of link:
 
 | Column | Platform | Firmware | Link | Models | Diagnoses |
 | --- | --- | --- | --- | --- | --- |
-| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T, SH25T | 2 |
+| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T, SH25T | 3 |
 | 2 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 6 |
 | 3 | PEARL-H | B001.V001.P038 | dongle | SH10T | 1 |
 | 4 | PEARL-H | B001.V001.P041 | dongle | SH10T | 1 |
@@ -141,30 +145,30 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 
 | Measurement | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Export power limit write scale (13074) |  |  |  | 1:1 | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 |  |  | 1:1 |  |
+| Export power limit write scale (13074) | 1:1 |  |  | 1:1 | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 |  |  | 1:1 |  |
 | Settings read back as written, over a cable |  |  |  |  | 12/12 |  | 16/16 |  | 36/36 |  | 219/219 |  |  |  |  |  |
-| Restart: running again after |  | 148 s |  | 143 s | 170–197 s |  | 186–187 s |  | 181–185 s | 181 s | 168–363 s | 186 s |  |  |  |  |
-| Behaviour: forced charge |  | ? 1 |  | ? 1 |  |  | ✓ 1 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 12, ✗ 2 | ✓ 2 |  |  |  | ✓ 1 |
-| Behaviour: forced discharge |  | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 14, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |
+| Restart: running again after | 142 s | 148 s |  | 143 s | 170–197 s |  | 186–187 s |  | 181–185 s | 181 s | 168–363 s | 186 s |  |  |  |  |
+| Behaviour: forced charge | ✓ 1 | ? 1 |  | ? 1 |  |  | ✓ 1 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 12, ✗ 2 | ✓ 2 |  |  |  | ✓ 1 |
+| Behaviour: forced discharge | ✓ 1 | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 14, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |
 | Behaviour: charge ceiling |  |  |  |  |  |  |  | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |
 | Behaviour: export power limit |  |  |  |  | ✗ 1 |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 15, ? 3 | ✓ 1 |  |  | ? 1 |  |
-| Behaviour: PV generation cut |  | ✓ 1 |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 |  |  | ✓ 1 | ✓ 1 |
-| Behaviour: forced-charging window |  | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |
-| Behaviour: discharge windows away from now |  | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 2, ? 11 |  |  |  |  |  |
-| Behaviour: site import limit |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6 |  |  |  |  |  |
+| Behaviour: PV generation cut | ✓ 1 | ✓ 1 |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 |  |  | ✓ 1 | ✓ 1 |
+| Behaviour: forced-charging window | ? 1 | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |
+| Behaviour: discharge windows away from now | ✓ 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 2, ? 11 |  |  |  |  |  |
+| Behaviour: site import limit | ✗ 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6 |  |  |  |  |  |
 | Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |
-| Behaviour: backup mode write path |  | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: load control write path |  | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: weekend discharge enable write path |  | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  |  |
+| Behaviour: backup mode write path | ✓ 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: load control write path | ✓ 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: weekend discharge enable write path | ✓ 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  |  |
 | Behaviour: forced-charging window 2 encoding |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 9 |  |  |  |  |  |
-| Behaviour: EMS mode options |  | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 8 |  |  |  |  | ✓ 1 |
+| Behaviour: EMS mode options | ✓ 1 | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 8 |  |  |  |  | ✓ 1 |
 | Behaviour: upper bound of battery_min_soc |  | ✓ 1 |  |  |  |  |  |  |  |  | ✓ 7 |  |  |  |  |  |
-| Behaviour: upper bound of battery_max_soc |  | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_max_charge_power |  | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 8 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_max_discharge_power |  | ✓ 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_forced_charge_discharge_power |  | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_max_soc | ✓ 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_max_charge_power | ? 1 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 8 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_max_discharge_power | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 1 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |
 | Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  |  |
 | Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  |  |
 
@@ -207,13 +211,13 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Weekday discharge window 1 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge window 2 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Weekend discharge *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 1 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 1 all day *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 2 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 2 all day *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge schedule *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge start 1 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge start 2 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge end 2 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge schedule *(switch)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge start 1 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge start 2 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
 | Weekend discharge window 1 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Weekend discharge window 2 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
@@ -228,15 +232,15 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Running state code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power code | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox charge *(switch)* | read |  |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
-| Wallbox charge mode *(select)* | read |  |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
-| Wallbox user-defined current *(number)* | read |  |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
-| Weekday discharge end 1 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge end 1 all day *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge end 2 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge end 2 all day *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge start 1 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge start 2 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Wallbox charge *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
+| Wallbox charge mode *(select)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
+| Wallbox user-defined current *(number)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
+| Weekday discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge end 2 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge start 1 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge start 2 *(time)* | read + watched | ✓ W | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
 
 ### Faults and alarms
 
@@ -257,7 +261,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ARM software version | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Communication module firmware version | read | ✗ | ✓ | ✓ | ✓ | – | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Communication module firmware version | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | – | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | DSP software version | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Device type | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Device type code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -302,7 +306,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 
 | Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cut PV generation *(switch)* | read + watched | ✓ | ✓ W | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ W | ✓ W |
+| Cut PV generation *(switch)* | read + watched | ✓ W | ✓ W | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ W | ✓ W |
 | Daily PV generation | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Daily exported energy from PV | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Export from PV 2015 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
@@ -457,7 +461,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Active grid-side faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Daily exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Daily imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Export power | read | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Export power | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Exporting power (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Exporting power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Feed-in limit | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -469,13 +473,13 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Grid frequency | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Grid import limit | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Grid import limit *(number)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
-| Grid power (export positive) | read | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Import power | read | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Grid power (export positive) | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Import power | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Importing power (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Importing power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox grid purchase *(switch)* | read |  |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
+| Wallbox grid purchase *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
 
 ### The house
 
@@ -513,8 +517,8 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Direct consumption September | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Direct consumption this month | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Direct consumption this year | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Inverter self consumption (estimated) | read | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Inverter self consumption energy (estimated) | read | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Inverter self consumption (estimated) | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Inverter self consumption energy (estimated) | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Load control *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Load control mode *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Load control mode enable code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -582,7 +586,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | --- | --- | --- | --- | --- | --- |
 | B1 | SBHBCU-S | 22011.04.07 | unit 2 (dongle) | 25.34 kWh, no single model | 1 |
 | B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 |
-| B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100 | 1 |
+| B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 2 |
 | B4 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | SBH100, SBH150, SBH200, SBH400 | 8 |
 | B5 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 1 |
 | B6 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 |
