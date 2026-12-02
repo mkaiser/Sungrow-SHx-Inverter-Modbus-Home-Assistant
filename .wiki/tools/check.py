@@ -10,7 +10,8 @@ A page "names" a path when it writes it in backticks and the path is (or was) tr
 named file covers itself; a named folder covers the files directly in it, not its subfolders.
 The working method's own and generated files (backlog/, .agents/, .claude/, .wiki/, .githooks/,
 .codex/, .cursor/, .mcp.json, AGENTS.workflow.md, .copier-answers.yml) never trigger the
-staged warning. Summaries map to their doc through
+staged warning, nor do files of nested copies (`nested_copies` in backlog/config.yml: they
+have their own wiki). Summaries map to their doc through
 `source_path: ../<doc>`. Runs in its own copy's root (.wiki/tools/../..), from any directory.
 """
 import os
@@ -24,6 +25,15 @@ PAGE_DIRS = ("entities", "concepts", "sources", "queries")
 TICKED = re.compile(r"`([^`\s]+/[^`\s]*)`")
 METHOD = ("backlog/", ".agents/", ".claude/", ".wiki/", ".githooks/", ".codex/", ".cursor/", ".mcp.json",
           "AGENTS.workflow.md", ".copier-answers.yml")
+
+
+def nested_copies():
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "backlog", "tools"))
+        import backlog_files as bf
+        return bf.nested_copies()
+    except (ImportError, OSError):
+        return []
 
 
 def git(*args):
@@ -60,8 +70,9 @@ def main(argv):
         dirs |= more
     exists = tracked | dirs
     if "--staged" in argv:
+        nested = tuple(d + "/" for d in nested_copies())
         files = [f for f in git("diff", "--cached", "--relative", "--name-only",
-                                "--diff-filter=ACMR").splitlines() if f]
+                                "--diff-filter=ACMR").splitlines() if f and not (nested and f.startswith(nested))]
         staged_wiki = any(f.startswith(".wiki/") for f in files)
         summaries, refs = {}, {}
         for path, text in pages():

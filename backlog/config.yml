@@ -20,3 +20,4 @@ actor_labels: ["agent", "agent-live", "person"]
 docs_dir: "doc"
 skill_dirs: []
 claude_skill_links: "stub"
+nested_copies: []

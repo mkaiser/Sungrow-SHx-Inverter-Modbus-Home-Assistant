@@ -24,11 +24,16 @@ Per agent of the copier answer `agents` (.copier-answers.yml):
   cursor       .cursor/mcp.json
   mcp.py            write the project files
   mcp.py --check    exit 1 when a project file differs from its render (gate, precommit)
+Nested copies (`nested_copies` in backlog/config.yml): each with an initialised wiki
+(<dir>/.wiki/wiki) gets a server `llmwiki-<folder name>` here, read-only tools as the source's
+`llmwiki` (a source server of that name wins). A copy that is itself nested in a larger
+repository (git prefix not empty) renders nothing: the agents read the outer repository's files.
 Runs in its own copy's root (.agents/tools/../..), from any directory. Upstream-owned.
 """
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -208,12 +213,45 @@ def renders(source):
 
 
 
+READ_ONLY = ["wiki_status", "wiki_query", "wiki_lint", "wiki_list_pages", "wiki_list_sources", "wiki_read_page",
+             "wiki_read_index"]
+
+
+def nested_copies():
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "backlog", "tools"))
+        import backlog_files as bf
+        return bf.nested_copies()
+    except (ImportError, OSError):
+        return []
+
+
+def with_nested(source):
+    """the source plus an llmwiki server per nested copy's wiki"""
+    servers = dict(source.get("mcpServers", {}))
+    ro = servers.get("llmwiki", {}).get("readOnlyTools", READ_ONLY)
+    for d in nested_copies():
+        name = "llmwiki-" + re.sub(r"[^a-z0-9-]+", "-", os.path.basename(d).lower()).strip("-")
+        if os.path.isdir(os.path.join(d, ".wiki", "wiki")) and name not in servers:
+            servers[name] = {"type": "stdio", "command": "llmwiki-mcp", "args": [f"{d}/.wiki"], "readOnlyTools": list(ro)}
+    return {**source, "mcpServers": servers}
+
+
+def nested_in_outer_repo():
+    r = subprocess.run(["git", "rev-parse", "--show-prefix"], capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() != ""
+
+
 def main(argv):
     os.chdir(ROOT)
     if not os.path.exists(SOURCE):
         print(f"mcp.py: no {SOURCE}, nothing to render", file=sys.stderr)
         return 0
-    source = json.loads(read(SOURCE))
+    if nested_in_outer_repo():
+        if "--check" not in argv:
+            print("mcp.py: nested copy, the outer repository renders the agents' files")
+        return 0
+    source = with_nested(json.loads(read(SOURCE)))
     try:
         validate(source)
         rendered = renders(source)

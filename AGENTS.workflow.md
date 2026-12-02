@@ -2,7 +2,7 @@
 
 Portable, copied verbatim between projects by copier-agent-workflow (version:
 `.copier-answers.yml`). Never edited in a project: a change goes upstream and arrives through
-the skill copier-agent-workflow-method-update. The project's AGENTS.md outranks this file.
+the skill copier-agent-workflow-update. The project's AGENTS.md outranks this file.
 
 ## Style
 - Terse; no filler. Say so when the maintainer is wrong. Tools first, results, stop.
@@ -25,8 +25,9 @@ the skill copier-agent-workflow-method-update. The project's AGENTS.md outranks 
   `export GIT_INDEX_FILE=$(mktemp -u); git read-tree HEAD; git add <paths>; git commit; unset GIT_INDEX_FILE`,
   then `git show --stat HEAD` and `git reset -q -- <paths>`.
 - A file with another session's uncommitted edits: stage HEAD's copy plus your edit
-  (`git show HEAD:f > t`, edit t and f, `git update-index --cacheinfo 100644,$(git hash-object -w t),f`),
-  right before committing.
+  (`git show HEAD:f > t`, edit t and f, `git update-index --cacheinfo
+  "$(git ls-files -s f | cut -c1-6),$(git hash-object -w t),f"`: the mode stays), right before
+  committing.
 - A failed hook leaves no commit: check `git log --oneline -1`. `cannot lock ref 'HEAD'`:
   another session committed; rebuild the temp index and retry.
 - Before a push: `git log --oneline @{u}..HEAD`; others' commits wait for them.

@@ -78,7 +78,7 @@ layer (`skill_dirs`).
   gate, commit, report.
 - Recurring (each has a Recurring task holding its trigger):
   `copier-agent-workflow-review-code`, `copier-agent-workflow-doc-round`,
-  `copier-agent-workflow-memory-sweep`, `copier-agent-workflow-tool-updates`,
+  `copier-agent-workflow-memory-sweep`, `copier-agent-workflow-update`,
   `copier-agent-workflow-wiki-cleanup`.
 
 Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
@@ -104,6 +104,8 @@ Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
   afterwards `git status` shows SUMMARY.md staged with the old content; the next commit through
   the hook fixes it (or `python3 backlog/tools/summary.py --staged`).
 - `python3 backlog/tools/summary.py` re-renders the worktree copy for reading.
+- Nested copies (`nested_copies` in `config.yml`, e.g. a board revision with a backlog of its
+  own): precommit and `tools/check.py` run their checks too; their tasks stay in their backlog.
 
 ## Host contract
 The project's root AGENTS.md names: the gate, the commit procedure, where knowledge goes

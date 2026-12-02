@@ -9,6 +9,13 @@ description: Finish moving a project onto copier-agent-workflow after `copier co
 it overwrote shows in `git diff`. What copier cannot do, with the maintainer, one commit per
 step:
 
+0. **Vendored layers first**: update every layer vendored into the project (submodule,
+   subtree) to its newest version and read its changelog for project follow-ups before step 1:
+   a layer already on the method may ship what the later steps would otherwise hand-build
+   (includes, skills, wiki, gate). Temporary worktree: `git worktree add --detach` under `~/`
+   when `../` is not writable; init only the submodules the port needs; fast-forward with
+   `git -c submodule.recurse=false merge --ff-only` when submodule.recurse is set;
+   `git worktree remove --force` for one holding submodules, after checking it and them clean.
 1. **AGENTS.md**: fill it from `.agents/AGENTS.skeleton.md` together (project, gate, tracker,
    git rules, code rules, where docs live, where knowledge goes). Move rules from an older
    CLAUDE.md/AGENTS.md in; delete what AGENTS.workflow.md already says; merge back the
@@ -20,11 +27,11 @@ step:
    script, or from the devcontainer (`devcontainer` answer: a skeleton calls it post-create
    and post-start); never copy its functions. Needs Linux or WSL, bash, Node.js 22+, Python 3, git, curl; a global
    npm install falls back to sudo. The VS Code extension `ysamlan.vscode-backlog-md` shows
-   the board.
+   the board (recommended by `.vscode/extensions.json`, or the devcontainer's extensions).
    MCP servers: one list, `.agents/mcp.json` (project-owned; `readOnlyTools` per server are
    allowed without asking, `agents` limits a server); `python3 .agents/tools/mcp.py` renders
-   `.mcp.json` (+ Claude's `permissions.allow`), `.cursor/mcp.json`, the marked block of
-   and `.codex/config.toml`. Move servers from an existing
+   `.mcp.json` (+ Claude's `permissions.allow`), `.cursor/mcp.json` and the marked block of
+   `.codex/config.toml`. Move servers from an existing
    `.mcp.json` into the source first. Commit the rendered files (`.mcp.json`,
    `.claude/settings.json`, `.cursor/mcp.json`, `.codex/config.toml`): the pre-commit hook
    compares them with the source. Then restart the agent session (approve the project's MCP
@@ -34,11 +41,19 @@ step:
    `skill_dirs` (`backlog/config.yml`). MCP tools read files outside the agent's file tools:
    a guard hook on Read/Bash (secrets, NDA paths) must also match the MCP tools
    (`mcp__llmwiki.*`).
+   **Nested copies**: a part with work and knowledge of its own (a board revision, a vendored
+   layer on the method) can carry a second copy: `copier copy … <dir>`, then list `<dir>` in
+   `nested_copies` of the root `backlog/config.yml`. The root precommit and check.py run its
+   checks, the root mcp.py gives its wiki the server `llmwiki-<folder name>`; the nested copy
+   renders no agent files of its own and sets no hooksPath.
 3. **Gate and precommit**: the gate runs `python3 backlog/tools/check.py` (without the
    Backlog.md CLI, as in CI, it skips `backlog doctor`); the pre-commit hook
    `.githooks/pre-commit` (written once, then the project's; enabled by `setup.sh`) runs
    `bash .agents/tools/precommit.sh` (upstream: `summary.py --staged`, `check.py --staged`,
-   the wiki check, `mcp.py --check`). A project with a hook of its own calls
+   the wiki check, `mcp.py --check`, then each nested copy's precommit). The hook runs only
+   when git records it executable: with `core.fileMode=false` (Windows checkouts) `git add`
+   drops the bit and git skips the hook silently; `setup.sh` sets it again and check.py fails
+   on it. A project with a hook of its own calls
    `.agents/tools/precommit.sh` from it, never copies its lines. Exclude
    `backlog/tools/`, `.wiki/tools/` and `.agents/tools/` from
    the project's linters and formatters: they are fixed upstream, and a local reformat
@@ -57,7 +72,14 @@ step:
      dropped: every word of the old list and plans appears in the tasks and docs, bar the
      headings and number prefixes. Old task references in docs and code become
      `T-### (brief)`; history (logs, raw sources) keeps the old form.
-5. **Wiki**: `wiki_init` (llmwiki) where there is none, then adapt `.wiki/AGENTS.md` from the
+5. **Wiki**: an existing wiki in another format is migrated, not re-initialised: llmwiki's
+   layout (`wiki/{entities,concepts,sources,queries}`, other folders map to a type plus a tag),
+   relative markdown links ending in `.md` (also inside front-matter lists such as `related:`),
+   index and log in llmwiki's formats, front matter as strict YAML; a vendored layer may ship a
+   migration script. A script that `git rm`s old files needs the old wiki committed first.
+   Splitting it for a nested copy: links across the two wikis become repo paths in backticks; a
+   link-rewrite regex must not let the link text contain `[` (it would start at the YAML list
+   bracket). `wiki_lint` both. Otherwise `wiki_init` (llmwiki) where there is none, then adapt `.wiki/AGENTS.md` from the
    seed to this project, with a `Seed: llmwiki template <v>` line. It is injected at session
    start: keep it under ~2 KB, and move detail to files it names (e.g. `.wiki/schema/`)
    rather than dropping it. Agent findings scattered in docs or memory become wiki pages.
@@ -65,7 +87,7 @@ step:
    name in the description): copier-agent-workflow-review-code and
    copier-agent-workflow-doc-round (write their project docs: `backlog/recurring/review-code.md`,
    `review-docs.md` with units and *Last executed*), copier-agent-workflow-memory-sweep,
-   copier-agent-workflow-tool-updates, copier-agent-workflow-wiki-cleanup, a backlog audit
+   copier-agent-workflow-update, copier-agent-workflow-wiki-cleanup, a backlog audit
    (copier-agent-workflow-backlog-housekeeping, audit mode). Then
    `python3 backlog/tools/derive.py` (it sets the label `recurring`).
 7. Gate green; commit per step; report what is left for the maintainer, and every place the

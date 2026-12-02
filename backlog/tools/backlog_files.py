@@ -173,6 +173,29 @@ def config(staged=False):
     return cfg
 
 
+def nested_copies(cfg=None):
+    """`nested_copies` of config.yml: folders (relative to this copy's root) holding a copy of the
+    method of their own (backlog/, .wiki/, .agents/tools/), e.g. a board revision in a monorepo.
+    This copy's precommit and check.py run their checks; its mcp.py gives their wiki a server."""
+    cfg = config() if cfg is None else cfg
+    return [d.strip("/") for d in as_list(cfg.get("nested_copies")) if d.strip("/")]
+
+
+# Files the template ships executable. core.fileMode=false (Windows checkouts) drops the bit on
+# `git add`, and git then skips .githooks/pre-commit without an error.
+EXECUTABLE = (".githooks/pre-commit", ".agents/tools/setup.sh", ".agents/tools/mcp.py", ".agents/tools/init-host.sh")
+
+
+def unexecutable():
+    """the EXECUTABLE files git records without the executable bit (mode 100644)"""
+    out = []
+    for line in _git("ls-files", "-s", "--", *EXECUTABLE).splitlines():
+        meta, path = line.split("\t", 1)
+        if meta.split()[0] == "100644":
+            out.append(path)
+    return out
+
+
 STUB_BODY = re.compile(r"\A---\n.*?\n---\n\s*(?:Claude Code stub|Stub): follow `[^`]+`[^\n]*\s*\Z", re.S)
 
 
@@ -257,3 +280,11 @@ def unblocks(tid, tasks):
         for d in fm.get("dependencies", []) or []:
             rev.setdefault(d, []).append(t)
     return _closure(tid, rev)
+
+
+if __name__ == "__main__":
+    # `backlog_files.py nested`: the nested copies, one per line (for .agents/tools/precommit.sh)
+    chdir_root()
+    if sys.argv[1:] == ["nested"]:
+        for d in nested_copies():
+            print(d)

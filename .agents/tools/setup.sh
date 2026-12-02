@@ -80,11 +80,20 @@ ensure_copier() {
 ensure_backlog_md() {
     command -v npm >/dev/null 2>&1 || { echo "[backlog] WARNING: Node.js/npm not found" >&2; return; }
     local have new
-    have=$(backlog --version 2>/dev/null | tr -d '[:space:]')
+    # the installed package's version, not `backlog --version`: a binary that does not run
+    # here would otherwise be reinstalled on every run; `--version` only for a CLI installed
+    # some other way (no global npm package), so that one is not reinstalled either
+    have=$(node -p 'require(process.argv[1]).version' "$(npm root -g)/backlog.md/package.json" 2>/dev/null) \
+        || have=$(backlog --version 2>/dev/null | tr -d '[:space:]')
     new=$(npm view backlog.md version 2>/dev/null)
-    current backlog "$have" "$new" && return
-    npm_global "backlog.md@$new" \
-        && echo "[backlog] Installed $new" || echo "[backlog] WARNING: npm install failed - $RERUN" >&2
+    if ! current backlog "$have" "$new"; then
+        npm_global "backlog.md@$new" \
+            && echo "[backlog] Installed $new" || { echo "[backlog] WARNING: npm install failed - $RERUN" >&2; return; }
+    fi
+    local err
+    command -v backlog >/dev/null 2>&1 && ! err=$(backlog --version 2>&1 >/dev/null) \
+        && echo "[backlog] WARNING: installed but does not run here (${err%%$'\n'*}); its npm package ships glibc binaries only (musl/Alpine: no build): check.py skips backlog doctor" >&2
+    return 0
 }
 
 # llmwiki MCP server (`llmwiki-mcp`): not on npm, so cloned at its newest v* tag, built, and
@@ -136,6 +145,25 @@ ensure_agent_codex() {
 }
 ensure_agent_cursor() { echo "[cursor] IDE agent, nothing to install"; }
 
+# core.fileMode=false (Windows checkouts) drops the executable bit on `git add`; git then skips
+# .githooks/pre-commit without an error. Sets the bit on disk and stages it in git: only the mode,
+# on the blob the index holds (`update-index --chmod` would also stage the file's unstaged edits,
+# another session's in a shared worktree). --cacheinfo takes the path from the repository root.
+ensure_exec_bits() {
+    git rev-parse --git-dir >/dev/null 2>&1 || return 0
+    local f mode sha path fixed=()
+    for f in .githooks/pre-commit .agents/tools/setup.sh .agents/tools/mcp.py .agents/tools/init-host.sh; do
+        [[ -f $f ]] || continue
+        chmod +x "$f"
+        read -r mode sha _ path < <(git ls-files -s --full-name -- "$f")
+        if [[ $mode == 100644 ]]; then
+            git update-index --cacheinfo "100755,$sha,$path" && fixed+=("$f")
+        fi
+    done
+    if (( ${#fixed[@]} )); then echo "[githooks] executable bit staged for ${fixed[*]} (core.fileMode=false?): commit it"; fi
+    return 0
+}
+
 ensure_githooks() {   # .githooks/pre-commit; a core.hooksPath of the project's own is left alone
     git rev-parse --git-dir >/dev/null 2>&1 && [[ -f .githooks/pre-commit ]] || return 0
     # a copy vendored into a subfolder: core.hooksPath belongs to the outer repository
@@ -169,6 +197,7 @@ check_path() {   # the caller's shell must run what was installed here, not anot
     done
 }
 
+ensure_exec_bits
 ensure_githooks
 check_path
 rc=0

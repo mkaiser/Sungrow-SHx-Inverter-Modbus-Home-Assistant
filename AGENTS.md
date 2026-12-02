@@ -178,7 +178,7 @@ not patched here, because `copier update` would undo it.
 When anything there should change — a bug, a leftover from another project, a
 rule that does not fit this one — tell the maintainer, with the change you
 propose, and leave the file as it is. They patch it upstream; this tree takes
-it through the skill copier-agent-workflow-method-update.
+it through the skill copier-agent-workflow-update.
 
 ## Backlog
 

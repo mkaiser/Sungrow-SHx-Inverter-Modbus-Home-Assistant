@@ -1,7 +1,7 @@
 # Changes here will be overwritten by copier; edit the answers with `copier update --data`.
 # Answers copied into backlog/config.yml (labels, docs_dir, skill_dirs, claude_skill_links)
 # change there; agents and devcontainer follow this file.
-_commit: v0.5.5
+_commit: v0.8.0
 _src_path: gh:mkaiser/copier-agent-workflow
 actor_labels:
 - agent
@@ -19,6 +19,7 @@ cross_labels:
 devcontainer: false
 docs_dir: doc
 gate_command: make check
+own_devcontainer: true
 project_name: Sungrow Modbus
 skill_dirs: []
 topic_labels:

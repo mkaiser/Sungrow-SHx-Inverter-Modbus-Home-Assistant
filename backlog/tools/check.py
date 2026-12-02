@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate backlog/ beyond `backlog doctor` (duplicates, self-dependencies, cycles; skipped
-where the Backlog.md CLI is not installed, as in CI).
+where the Backlog.md CLI is not installed, as in CI, or does not run on the host).
 
   check.py            check the worktree
   check.py --staged   check what the commit carries (the git index; honours GIT_INDEX_FILE)
@@ -35,6 +35,11 @@ Fails on:
   - a conflict marker in backlog/;
   - a milestone id defined twice, a milestone or task file that does not parse;
   - (worktree mode) `.agents/tools/mcp.py --check`: a rendered MCP file out of date.
+  - a file the template ships executable (`.githooks/pre-commit`, `.agents/tools/*.sh`, `mcp.py`)
+    recorded in git without the executable bit (core.fileMode=false drops it on `git add`; git
+    then skips the hook silently): `bash .agents/tools/setup.sh` stages the bit;
+  - a `nested_copies` entry (config.yml) that holds no copy of the method; (worktree mode) a
+    finding of a nested copy's own check.py.
 Runs in its own copy's root (backlog/tools/../..), from any directory; exits non-zero on any
 finding.
 """
@@ -263,12 +268,36 @@ def check_conflicts(staged, errs):
             errs.append(f"{path}: conflict marker")
 
 
+def check_modes(errs):
+    for p in bf.unexecutable():
+        errs.append(f"{p}: not executable in git (core.fileMode=false drops the bit on git add; git"
+                    f" skips a hook without it): bash .agents/tools/setup.sh stages the bit")
+
+
+def check_nested(staged, errs):
+    for d in bf.nested_copies(bf.config(staged)):
+        if not os.path.isfile(os.path.join(d, "backlog", "tools", "check.py")):
+            errs.append(f"backlog/config.yml: nested_copies: {d} holds no copy of the method (backlog/tools/check.py)")
+        elif not staged:   # staged: precommit.sh runs the nested copy's own precommit
+            r = subprocess.run([sys.executable, os.path.join(d, "backlog", "tools", "check.py")],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                errs += [f"{d}: {line}" for line in r.stderr.strip().splitlines()]
+
+
 def main(argv):
     bf.chdir_root()
     staged = "--staged" in argv
     errs = []
-    if not staged and shutil.which("backlog") is None:
+    runs = None if staged or shutil.which("backlog") is None else \
+        subprocess.run(["backlog", "--version"], capture_output=True, text=True)
+    if not staged and runs is None:
         print("check.py: backlog doctor skipped, the Backlog.md CLI is not installed", file=sys.stderr)
+    elif not staged and runs.returncode != 0:
+        # installed but does not execute here (e.g. its glibc binary on musl): a host problem
+        # for setup.sh and copier-agent-workflow-update to report, not a backlog finding
+        why = ((runs.stderr or runs.stdout).strip().splitlines() or ["exit %d" % runs.returncode])[0]
+        print(f"check.py: backlog doctor skipped, the Backlog.md CLI does not run here ({why})", file=sys.stderr)
     elif not staged:
         r = subprocess.run(["backlog", "doctor"], capture_output=True, text=True)
         if r.returncode != 0:
@@ -282,6 +311,8 @@ def main(argv):
     check_summary(staged, errs)
     check_stubs(staged, errs)
     check_conflicts(staged, errs)
+    check_modes(errs)
+    check_nested(staged, errs)
     for e in errs:
         print(e, file=sys.stderr)
     if errs:

@@ -124,7 +124,7 @@ jobs:
         run: make ci
 
       # Pinned to a commit, the branch named beside it: a push upstream must
-      # not change what gates a release unseen. The copier-agent-workflow-tool-updates review
+      # not change what gates a release unseen. The copier-agent-workflow-update review
       # bumps both, here and in validate.yml.
       - name: hassfest
         uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master

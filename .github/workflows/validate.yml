@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Pinned like release.yml's, which says why; the copier-agent-workflow-tool-updates review
+      # Pinned like release.yml's, which says why; the copier-agent-workflow-update review
       # bumps both.
       - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
 
