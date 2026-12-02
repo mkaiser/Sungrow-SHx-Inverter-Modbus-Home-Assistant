@@ -4,6 +4,7 @@ title: Forced-charging schedule gate
 status: Blocked
 assignee: []
 created_date: '2026-12-02T11:18:25Z'
+updated_date: '2026-12-02T12:37:52Z'
 labels:
   - capability-test
   - agent
@@ -39,3 +40,9 @@ iSolarCloud and read back by a diagnosis (are 33208-33219 its store on PEARL, an
 encoding), and whether a 0x10 block write of 33208-33214 is taken where 0x06 is refused. 33539
 is a precedent for a register the app sets and Modbus may not write.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 13:40 CET: the maintainer answered Mike Grant on #786, asking for the schedule set in iSolarCloud and read back by a diagnosis. Waits on that diagnosis (skill ingest-diagnoses), then the maintainer's decision.
+<!-- SECTION:NOTES:END -->

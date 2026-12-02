@@ -257,6 +257,10 @@ tree.
   `homeassistant.components.dhcp` passes here and fails in CI (0.1.0a52). Fake such a module
   in `sys.modules`, as `tests/test_network_records.py` does, and import it in the code only
   where Home Assistant has loaded it.
+- **`hass.async_block_till_done()` does not wait for an entry's background task**, and every
+  diagnosis and capability test run is one. A test that asserts on the run's result after it
+  passes here and fails on CI's slower runner: one did, and failed the 0.1.63 release run.
+  Await the run's task first, as `_finished` in `tests/test_diagnosis_device_page.py` does.
 
 Each of these is verified in a container or against hardware.
 
