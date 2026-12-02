@@ -9,6 +9,9 @@
 
 [![Discord Chat](https://img.shields.io/discord/1127341524770898062.svg)](https://discord.gg/ZvYBejFkm2)
 
+Local control of Sungrow inverters, batteries and wallboxes from Home
+Assistant: Modbus over your LAN or WiFi, no cloud required.
+
 > ## ⚠️ Preview. Do not use this branch on a system you care about.
 >
 > This is the `proper-ha-integration` branch: a rewrite of this project as a
@@ -19,6 +22,37 @@
 > **If you are a normal user, you want [`main`](../../tree/main)** — the YAML
 > package, evolved over five years, in use by thousands of people, and the only thing
 > that is finished.
+
+## What's new compared with the YAML package
+
+- **All your Sungrow devices, not only a hybrid inverter.** Hybrid inverters
+  (SH) with their battery packs, string inverters (SG) and wallboxes each
+  become a device of their own. An iHomeManager and a Sungrow Logger are found
+  and set up too, with more of their readings to come.
+- **Updates arrive through the Marketplace.** No YAML file to copy into your
+  configuration and merge by hand: Home Assistant offers the new version, and
+  you press *Update*.
+- **Set up from a dialog, not a file.** Home Assistant finds an inverter
+  behind a WiNet-S by itself, or the integration searches your network; model,
+  device address and a cluster's roles come from what the devices answer.
+- **Fitted to your model and firmware.** Sungrow changed behaviour between
+  firmware versions, and the integration knows which version does what: a
+  sensor your inverter does not have is not created at all, rather than
+  showing 0 or *unavailable*, and a control such as the PV cut is offered only
+  on firmware where it has been seen working.
+- **A dashboard in one click.** *Settings → Dashboards → Add dashboard →
+  Sungrow Modbus* gives you power flow, battery, inverter and history views,
+  and it updates with the integration ([doc/dashboard.md](doc/dashboard.md)).
+- **Repairs for broken readings.** If your Energy dashboard shows one hour with
+  a huge negative amount after switching, because an energy sum restarted at 0
+  after a long gap, the integration notices it and offers under *Settings →
+  Repairs* to continue the sum where it left off
+  ([doc/integration_migration.md](doc/integration_migration.md)).
+- **Your history stays.** It takes over the YAML package's entity ids, so
+  recorder history, long-term statistics and dashboards carry on.
+
+The YAML package's [changelog](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/archive/2026-legacy/doc/changelog.md)
+stays as its history.
 
 ## Trying it
 

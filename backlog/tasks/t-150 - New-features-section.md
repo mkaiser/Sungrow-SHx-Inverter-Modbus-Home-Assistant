@@ -1,10 +1,10 @@
 ---
 id: T-150
 title: New features section
-status: Ready
+status: Done
 assignee: []
-created_date: 2026-12-01 12:44
-updated_date: '2026-12-01T13:17:00Z'
+created_date: '2026-12-01T12:44:00Z'
+updated_date: '2026-12-02T11:18:56Z'
 labels:
   - docs
   - agent
@@ -34,4 +34,6 @@ legacy changelog stays linked as history.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: taken in with the maintainer: the section goes at the top of README.md, so the store shows it; not a separate changelog file. T-047 (Merge into main) waits on it.
+
+2026-12-02: README.md has 'What's new compared with the YAML package' (all Sungrow devices, Marketplace updates, setup from a dialog, firmware fitting, one-click dashboard, the energy-sum repair, history kept); wording reviewed with the maintainer.
 <!-- SECTION:NOTES:END -->

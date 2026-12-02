@@ -108,6 +108,11 @@ instructions on `main` rather than above them. The redirect is
 integration* is `config_flow_start`, not `config_flow` (my.home-assistant.io's
 FAQ lists them). Needs T-047 (Merge into main)'s merge.
 
+## T-156 (Upstream description and topics) and T-157 (Preview description and topics) - What the store list shows.** The Community store lists a repository by its GitHub
+description, so at the merge both repositories' descriptions and topics change to lead with local
+control (Modbus over LAN or WiFi, no cloud), as `README.md`'s opening sentence does. The texts are
+in the two tasks; the maintainer sets them in each repository's settings.
+
 ## T-048 (HACS catalog submission) - Submitting to the catalog, when the merge is decided.** The catalog
 is `hacs/default`, run by the HACS team and read by the Marketplace; a PR
 from a personal account adds `owner/repository` to its `integration`
