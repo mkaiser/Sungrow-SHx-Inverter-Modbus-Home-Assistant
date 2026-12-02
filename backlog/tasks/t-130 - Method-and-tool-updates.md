@@ -4,8 +4,8 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-02T07:37:29Z'
-due_date: '2026-12-10'
+updated_date: '2026-12-02T15:59:08Z'
+due_date: '2027-01-13'
 labels:
   - tooling
   - agent
@@ -22,3 +22,9 @@ ordinal: 36000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Backlog.md, copier, llmwiki, agent CLIs, editor extensions, the pinned hassfest and HACS actions) up to date, each tool checked to run here, every 6 weeks (skill copier-agent-workflow-update).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-02 17:05 CET: template v0.8.0 -> v0.8.5 (7abbb11; no conflicts, no manual step applies: no skeleton devcontainer, skill_dirs empty). Tool baseline, each runs here: uv 0.13.12, gh 2.106.0, copier 9.19.1, backlog 1.57.4, llmwiki v1.1.0 (= the .wiki/AGENTS.md Seed line, nothing to carry), Claude Code 2.1.334, node v22.23.5. Extensions: claude-code 2.1.334, ruff 2026.98.0, python 2026.10.0, pylance 2026.4.1, git-graph 1.30.0, yaml 2.0.0, pull-request-github 0.184.0, backlog-md 0.3.9. hassfest (9e9565e, master) and hacs/action (1ebf01c, main) pins are at their branch heads. No changelog reviewed for the tools: no earlier versions were noted, so this entry is the baseline. Next: due date.
+<!-- SECTION:NOTES:END -->
