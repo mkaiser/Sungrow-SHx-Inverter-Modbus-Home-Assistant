@@ -45,7 +45,7 @@ Open tasks: 71. Drafts (the maintainer's incoming items): 0.
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-111 (Addresses in history)](tasks/t-111%20-%20Addresses-in-history.md) | Blocked |  |  |  | 2026-11-30 | tooling, person, privacy | Should the other owners' addresses still in the history of `tests/`, `doc/` and `.claude/skills/` be rewritten out of it? |  |  |
+| [T-111 (Addresses in history)](tasks/t-111%20-%20Addresses-in-history.md) | Blocked |  |  |  | 2026-12-02 | tooling, person, privacy | Should the other owners' addresses still in the history of `tests/`, `doc/` and `.claude/skills/` be rewritten out of it? |  |  |
 
 ## Blocker
 
