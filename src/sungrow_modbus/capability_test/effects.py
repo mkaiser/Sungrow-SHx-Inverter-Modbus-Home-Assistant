@@ -11,8 +11,10 @@ from modbus_connection import ModbusError
 
 from ..addresses import reg
 from ..hybrid_inverter.capabilities import Capability
+from .base import refused
 from .procedure import (
     CHARGE_ENABLE,
+    CHARGE_EVERY_DAY,
     CHARGE_WINDOW,
     CHARGE_WINDOW_AFTER,
     CHARGE_WINDOW_BEFORE,
@@ -1029,6 +1031,12 @@ class EffectSteps(ReadbackSteps):
         somewhere to go, and the enable is written last and undone first.
         Needs leave (`Options.charge_window`) and the schedule, and is skipped
         where the owner's own schedule is on, so it is never disturbed.
+
+        The days word (33209) is written only where it does not already read 1,
+        every day: every SH-T and an SH-RS refuse 0x06 there, which stopped the
+        check before it wrote a time (T-155). Where it reads 1 it is written
+        its own word instead, by 0x06 and, refused, by 0x10
+        (`_days_write_answers`), which changes nothing either way.
         """
         if self._skips("forced-charging window"):
             return []
@@ -1046,6 +1054,10 @@ class EffectSteps(ReadbackSteps):
                 "is on, and this run does not overwrite it"
             )
             return []
+        enable, days, *times, target_probe = CHARGE_WINDOW
+        held_days = self.snapshot.raw.get(days.field)
+        if held_days == CHARGE_EVERY_DAY:
+            await self._days_write_answers(held_days)
         soc = self.conditions.get("soc_percent")
         if soc is None:
             self._note(
@@ -1097,9 +1109,8 @@ class EffectSteps(ReadbackSteps):
                 return []
         self._step("forced-charging window")
         start_hour, start_minute, end_hour, end_minute = window
-        enable, days, *times, target_probe = CHARGE_WINDOW
         writes = (
-            (days, 1),
+            *(() if held_days == CHARGE_EVERY_DAY else ((days, CHARGE_EVERY_DAY),)),
             *zip(times, (start_hour, start_minute, end_hour, end_minute), strict=True),
             (target_probe, target),
             (enable, MODE_ON),
@@ -1128,6 +1139,40 @@ class EffectSteps(ReadbackSteps):
                 recovery=WINDOW_RECOVERY,
             )
         ]
+
+    async def _days_write_answers(self, word: int) -> None:
+        """Write the forced-charging days (33209) its own word, and record the answer.
+
+        By 0x06 first, and where that is refused by 0x10, one word: whether
+        the SH-T refuses the register or the function code (T-155). The word
+        is the one the snapshot found, so a write taken leaves it as it was and
+        the restore does not write it back (`Snapshot.moved`); one word cannot
+        be taken in part, as a refused block can be on P020. Recorded in
+        `conditions.forced_charging_days_write`: taken, refused with the
+        exception, or not answered, which says nothing about the register.
+        """
+        if self.options.dry_run or self._expired("effect"):
+            return
+        days = CHARGE_WINDOW[1]
+        answers: dict[str, str | int] = {"word": word}
+        failure = await self._write_word(days, word)
+        if failure is None:
+            answers["0x06"] = "taken"
+        else:
+            said = "refused" if failure == REFUSED else "not answered"
+            answers["0x06"] = f"{said}: {self._word_error}"
+        resolved = self.inverter.component(days.component).resolved_fields.get(
+            days.field
+        )
+        if failure == REFUSED and resolved is not None and resolved.count == 1:
+            try:
+                await self.inverter.async_write_block(resolved.address, [word])
+            except (ModbusError, TimeoutError, OSError) as err:
+                said = "refused" if refused(err) else "not answered"
+                answers["0x10"] = f"{said}: {type(err).__name__}: {err}"
+            else:
+                answers["0x10"] = "taken"
+        self.conditions["forced_charging_days_write"] = answers
 
     async def _discharge_window_effect(self) -> list[EffectResult]:
         """Move every discharge window away from now and watch discharge stop.

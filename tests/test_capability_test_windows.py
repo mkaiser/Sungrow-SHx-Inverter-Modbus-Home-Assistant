@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from modbus_connection import ServerDeviceFailureError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -179,6 +180,73 @@ async def test_the_owners_own_schedule_is_never_overwritten(
     assert await run._charge_window_effect() == []
     assert not set(writes) & set(CHARGE_BLOCK)
     assert any("owner's forced-charging schedule is on" in n for n in run.unestablished)
+
+
+async def test_a_days_word_held_at_every_day_is_only_given_back_its_own(
+    charges: MockModbusUnit,
+) -> None:
+    days: list[tuple[int, list[int]]] = []
+    charges.on_write(
+        lambda event: (
+            days.append((event.function_code, list(event.values)))
+            if event.address == CHARGE_ENABLE + 1
+            else None
+        )
+    )
+    run = await _run(charges, charge_window=True)
+
+    [result] = await run._charge_window_effect()
+
+    assert result.verdict == CONFIRMED
+    assert days == [(0x06, [1])]
+    assert run.conditions["forced_charging_days_write"] == {"word": 1, "0x06": "taken"}
+
+
+async def test_an_sh_t_refusing_0x06_on_the_days_still_opens_a_window(
+    charges: MockModbusUnit,
+) -> None:
+    """Mike Grant's SH15T on P067: 33209 refused 0x06 in 31 of 31 runs (#786).
+
+    The check stopped there and never wrote a time. With the days already at
+    every day, the window is written without them, and 0x10 is asked too.
+    """
+    before = {address: charges.holding[address] for address in CHARGE_BLOCK}
+    write_register = charges.write_register
+
+    async def pearl(address: int, value: int) -> None:
+        if address == CHARGE_ENABLE + 1:
+            raise ServerDeviceFailureError("Modbus Exception 0x04")
+        await write_register(address, value)
+
+    charges.write_register = pearl  # type: ignore[method-assign]
+    run = await _run(charges, charge_window=True)
+
+    [result] = await run._charge_window_effect()
+    restored = await run.async_restore()
+
+    assert result.verdict == CONFIRMED
+    answers = run.conditions["forced_charging_days_write"]
+    assert answers["0x06"].startswith("refused: ServerDeviceFailureError")
+    assert answers["0x10"] == "taken"
+    assert all(row.restored for row in restored)
+    assert {address: charges.holding[address] for address in CHARGE_BLOCK} == before
+
+
+async def test_a_days_word_of_weekdays_is_written_every_day_and_put_back(
+    charges: MockModbusUnit,
+) -> None:
+    charges.holding[CHARGE_ENABLE + 1] = 0
+    seen: dict[int, int] = {}
+    charges.on_write(lambda event: seen.update({event.address: event.values[0]}))
+    run = await _run(charges, charge_window=True)
+
+    [result] = await run._charge_window_effect()
+    await run.async_restore()
+
+    assert result.verdict == CONFIRMED
+    assert seen[CHARGE_ENABLE + 1] == 0  # the restore's word, after the window's 1
+    assert "forced_charging_days_write" not in run.conditions
+    assert charges.holding[CHARGE_ENABLE + 1] == 0
 
 
 async def test_a_window_that_starts_nothing_is_no_effect(house: MockModbusUnit) -> None:

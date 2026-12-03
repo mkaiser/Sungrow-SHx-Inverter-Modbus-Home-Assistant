@@ -144,6 +144,9 @@ The import limit holds there with **backup mode on** too ([the run](../sources/m
 *MPPTn energy* came to 0.992 of *Daily PV generation* over five days on the cable, and 13002 follows the integral of 5017
 (DC) within 0.4 % ([the days](../sources/mppt-energy-days-2026-11-26-summary.md)).
 
+Function 0x10 is taken on both schedules there, and a refused block is stored up to the refused word
+([the block writes](../sources/mkaiser-block-writes-2026-12-03-summary.md)).
+
 ## Diagnoses
 
 - [SH10RT, B001.V000.P020, mkaiser, seventh reading: every check established](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)

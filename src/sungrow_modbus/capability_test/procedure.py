@@ -668,6 +668,10 @@ CHARGE_WINDOW: tuple[Probe, ...] = (
     ),
 )
 
+#: 33209's word for every day, the days the charge window check opens a window
+#: on. Every house measured holds it already; one that does is not written it.
+CHARGE_EVERY_DAY = 1
+
 #: Both discharge schedules' windows (#785): weekday 33151-33158, weekend
 #: 33180-33187, outside Sungrow's document and read only in the library, so
 #: written and put back by raw word. The weekend enable (33179) is never

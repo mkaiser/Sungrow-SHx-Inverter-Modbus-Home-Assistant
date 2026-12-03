@@ -129,6 +129,13 @@ and the restart cannot tell the two apart
 5000-5005) and expects a charge; `--discharge-window` moves every discharge window away from now
 and expects the discharge to stop. The ordinary restore puts every word back.
 
+The charge window leaves the days word ([33209](../entities/register-33209.md)) alone where it
+already reads 1, every day, because every SH-T and an SH-RS refuse function 0x06 there, which
+stopped the check before it wrote a time. Instead it writes 33209 its own word, by 0x06 and, if
+refused, by 0x10, and records the answers in `conditions.forced_charging_days_write`
+(`src/sungrow_modbus/capability_test/effects.py`). A word the snapshot found cannot change the
+house, and one word cannot be taken in part, as a refused block can.
+
 **The charge window works on P020, P022 and P023**: every run raised charge power while the
 window was open (battery charge power before, during, after):
 

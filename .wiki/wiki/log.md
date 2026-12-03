@@ -2573,3 +2573,10 @@ weekday and the weekend block alike, window 2 zeroed. The change took minutes to
 inverter. The backup reserve 13100 moved from 5 % to 60 % unexplained; holding 33001 mirrors it in
 every diagnosis. Evidence for T-155 (Forced-charging schedule gate). Pages: `register-33209`,
 `firmware-pearl-h-b000-v000-p067`, `installation-mike-grant`, `device-sh-t`.
+
+## [2026-12-03] measured | block writes to the schedules at mkaiser's SH10RT
+
+Asked by the maintainer for T-155 (Forced-charging schedule gate): on P020, function 0x10 is taken
+on 33209 alone, 33208-33219 and 33151-33158, as 0x06 is, and 33209 takes 0 by either. A refused block is taken in part: the words before the refused one are stored. The
+charge window check now leaves 33209 alone where it reads 1, and writes it its own word by 0x06 and,
+refused, by 0x10. Pages: `register-33209`, `capability-test`, `installation-mkaiser`.

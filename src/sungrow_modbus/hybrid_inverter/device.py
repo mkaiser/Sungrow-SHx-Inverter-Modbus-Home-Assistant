@@ -214,6 +214,16 @@ class SungrowInverter:
         """
         await self._unit.write_register(address, word)
 
+    async def async_write_block(self, address: int, words: list[int]) -> None:
+        """Write raw holding words with function 0x10, even a single one.
+
+        The capability test asks whether a register that refuses 0x06 takes
+        0x10 (33209 on the SH-T). An SH10RT on P020 refuses a block word by
+        word: the words before the refused one are stored. Raises, like
+        `async_read_words`.
+        """
+        await self._unit.write_registers(address, list(words))
+
     async def async_update_identity(self) -> None:
         """Read the identity block. Raises on failure; the caller decides."""
         await self.identity.async_update()

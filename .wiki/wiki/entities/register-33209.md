@@ -40,5 +40,16 @@ iSolarCloud (every day, 03:00-03:30, 20 %) read back as 33208 0xAA, 33209 1, 332
 and 33214 20 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)). So the block is the schedule's store on PEARL
 too, in the layout the integration reads, and *every day* reads 1; only Modbus's write of it is
 refused there. Whether a block write (0x10) is taken where 0x06 is refused, and what *weekdays*
-reads, is unmeasured: T-155 (Forced-charging schedule gate).
+reads, is unmeasured: T-155 (Forced-charging schedule gate). The capability test asks the first
+of those itself, where 33209 already reads 1 ([the capability test](../concepts/capability-test.md)).
+
+## Function 0x10 on SH-RT P020, and a refused block is taken in part
+
+At [mkaiser's](installation-mkaiser.md) SH10RT on P020, over the cable, 0x10 was taken on 33209
+alone, on 33208-33214 and 33208-33219, and on the weekday discharge windows 33151-33158, as 0x06
+is; 33209 took 0 (weekdays) by either, with the schedule off. **A refused block is not all or
+nothing**: 33210-33213 with minute 60 in its second word was refused with 0x04, and 33210 was
+stored anyway, so the inverter writes word by word and stops at the first it refuses. Anything that
+writes a block reads it back and restores after a refusal too
+([the test](../sources/mkaiser-block-writes-2026-12-03-summary.md)).
 
