@@ -31,7 +31,7 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
-from homeassistant.helpers.typing import UNDEFINED, ConfigType
+from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import (
     DEFAULT_INTERVALS,
     TIER_COMPONENTS,
@@ -1397,8 +1397,12 @@ async def async_remove_config_entry_device(
 
 
 def _identifiers(info: dr.DeviceInfo) -> set[tuple[str, str]]:
-    """Return a device info's identifiers, read by attribute; none if unset."""
-    return set() if info.identifiers is UNDEFINED else info.identifiers
+    """Return a device info's identifiers, read by attribute; none if unset.
+
+    Unset is a sentinel that Home Assistant 2026.12 renamed (`UNDEFINED` to
+    `Undefined`, the old name deprecated); a type check needs neither name.
+    """
+    return info.identifiers if isinstance(info.identifiers, set) else set()
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
