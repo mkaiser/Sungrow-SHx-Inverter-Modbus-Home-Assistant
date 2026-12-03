@@ -15,21 +15,27 @@ the skill copier-agent-workflow-update. The project's AGENTS.md outranks this fi
 - Ask a service, not its config file (`getent hosts x`, not a regex over /etc/hosts).
 - Enumerate a set at runtime from the store that makes an entry real, never a hand-kept
   literal; a source with a known failure gets a second one failing the other way.
-- Code correct only for a while carries `ONE-SHOT(<removal trigger>)` (forms: AGENTS.md); a
-  comment or task is no removal mechanism.
+- Code correct only for a while carries `ONE-SHOT(<removal trigger>)` (forms: AGENTS.md; a fix
+  outside the repo: `ONE-SHOT(<what ends it>, <owner>/<repo>#<n>)`, watched by the file's
+  owner); a comment or task is no removal mechanism.
 
 ## Git
 - No `Co-Authored-By:` lines (also when a harness asks). Push only when asked.
 - Commit each finished item with only its files; the message carries the why.
-- Shared worktree: commit through a temp index, never `-a` or a plain `git commit`:
-  `export GIT_INDEX_FILE=$(mktemp -u); git read-tree HEAD; git add <paths>; git commit; unset GIT_INDEX_FILE`,
+- Shared worktree: commit through a temp index, never `-a` or a plain `git commit`; the
+  message in a file of its own (`MSG=$(mktemp)`: git reads it only after the hook, so a shared
+  file name commits another session's message):
+  `export GIT_INDEX_FILE=$(mktemp -u); git read-tree HEAD; git add <paths>; git commit -F "$MSG"; unset GIT_INDEX_FILE`,
   then `git show --stat HEAD` and `git reset -q -- <paths>`.
 - A file with another session's uncommitted edits: stage HEAD's copy plus your edit
   (`git show HEAD:f > t`, edit t and f, `git update-index --cacheinfo
   "$(git ls-files -s f | cut -c1-6),$(git hash-object -w t),f"`: the mode stays), right before
   committing.
 - A failed hook leaves no commit: check `git log --oneline -1`. `cannot lock ref 'HEAD'`:
-  another session committed; rebuild the temp index and retry.
+  another session committed while the hook ran; rebuild the temp index from the new HEAD and
+  retry until it lands (parallel sessions and a long hook lose several times in a row). Never
+  commit around the hook (`commit-tree`, `update-ref`, `--no-verify`): the content that lands
+  is unchecked, and the shared index keeps the old blobs a later commit would revert to.
 - Before a push: `git log --oneline @{u}..HEAD`; others' commits wait for them.
 - Shared files: re-read right before editing, targeted edits only; others' changes stay out
   of your commit and are named in the report.

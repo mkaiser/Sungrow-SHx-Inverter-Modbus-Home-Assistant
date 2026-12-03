@@ -7,7 +7,7 @@ copier-agent-workflow-port-method skill with the maintainer; keep it short and i
 
 ## Project
 - What it is, stack, where it runs. Overview: README.md.
-- Gate: `make check` (runs `backlog/tools/check.py`); precommit `.githooks/pre-commit`
+- Gate: `make check` (runs `bash .agents/tools/precommit.sh --all`); precommit `.githooks/pre-commit`
   (the project's; enabled by `setup.sh`) calls `.agents/tools/precommit.sh` (upstream:
   `summary.py --staged`, `check.py --staged`, the wiki check, `mcp.py --check`).
 - Issues: <tracker>.

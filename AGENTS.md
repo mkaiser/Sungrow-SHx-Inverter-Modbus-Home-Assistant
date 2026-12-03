@@ -48,7 +48,7 @@ exit code and the test summary, not the last line. `make quick` is the same
 without pytest, in seconds, and enough on its own only when nothing outside
 documentation changed; the pre-commit hook (`.githooks/pre-commit`) runs it before every commit, after
 rendering `backlog/SUMMARY.md` into the commit and checking the staged
-backlog, wiki and MCP files (`.agents/tools/precommit.sh`). `make check` includes `make backlog-check`. `make help`
+backlog, wiki and MCP files (`.agents/tools/precommit.sh`). `make check` includes `make backlog-check` (`.agents/tools/precommit.sh --all`, the same checks over the worktree). `make help`
 lists every shortcut, and `doc/development.md` says what each script behind
 them does.
 

@@ -133,6 +133,7 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "mhutchie.git-graph",
+        "bierner.markdown-mermaid",
         "redhat.vscode-yaml",
         "github.vscode-pull-request-github",
         "ysamlan.vscode-backlog-md"

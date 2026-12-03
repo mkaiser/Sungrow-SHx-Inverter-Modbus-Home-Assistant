@@ -6,7 +6,8 @@
 #                                 then wire the hook, write the skill entries and MCP files
 # No options (an argument is ignored). Call it from the project's install script or
 # devcontainer (postCreate and postStart); a second run only checks and rewrites. Linux/WSL.
-# A failed download only warns; a failing stubs.py or mcp.py makes the exit code 1.
+# A failed update only warns (the installed copy stays); a tool still not installed at the end, or
+# a failing stubs.py or mcp.py, makes the exit code 1, so the caller sees a missing toolchain.
 # uv, gh, copier, llmwiki-mcp, claude go to ~/.local/bin (put it first on PATH: the run warns
 # when the caller's PATH misses it or another copy shadows a tool); npm globals (Backlog.md,
 # codex) to npm's prefix.
@@ -20,6 +21,12 @@ export PATH="$HOME/.local/bin:$PATH"
 # Nothing is pinned: every tool is looked up on every run and moved to its newest release
 # (offline: the installed one stays).
 RERUN="rerun: bash .agents/tools/setup.sh"
+MISSING=()   # tools not installed after this run: exit code 1
+
+failed() {   # failed <name> <command> <why>: warns; a tool not installed at all goes into MISSING
+    echo "[$1] WARNING: $3 - $RERUN" >&2
+    command -v "$2" >/dev/null 2>&1 || MISSING+=("$1")
+}
 
 npm_global() {   # npm -g, with sudo where the global prefix belongs to root (devcontainers)
     local prefix; prefix=$(npm prefix -g 2>/dev/null)
@@ -34,7 +41,7 @@ latest_github() {   # latest_github <owner/repo>: version of its latest release 
 current() {   # current <name> <installed> <newest>: true when nothing is to install (says why)
     if [[ -z "$3" ]]; then
         if [[ -n "$2" ]]; then echo "[$1] $2 (newest release unknown, offline?)"
-        else echo "[$1] WARNING: newest release unknown and none installed (network?) - $RERUN" >&2; fi
+        else echo "[$1] WARNING: newest release unknown and none installed (network?) - $RERUN" >&2; MISSING+=("$1"); fi
         return 0
     fi
     [[ "$2" == "$3" ]] && echo "[$1] $2 (newest)"
@@ -46,7 +53,7 @@ ensure_uv() {
     new=$(latest_github astral-sh/uv)
     current uv "$have" "$new" && return
     curl -LsSf https://astral.sh/uv/install.sh | sh >/dev/null \
-        && echo "[uv] Installed $new" || echo "[uv] WARNING: install failed (network?) - $RERUN" >&2
+        && echo "[uv] Installed $new" || failed uv uv "install failed (network?)"
 }
 
 ensure_gh() {    # GitHub CLI: release tarball, bin/gh into ~/.local/bin
@@ -61,7 +68,7 @@ ensure_gh() {    # GitHub CLI: release tarball, bin/gh into ~/.local/bin
         && install -m 755 "$tmp/gh_${new}_linux_${arch}/bin/gh" "$HOME/.local/bin/gh"; then
         echo "[gh] Installed $new"
     else
-        echo "[gh] WARNING: install failed (network?) - $RERUN" >&2
+        failed gh gh "install failed (network?)"
     fi
     rm -rf "$tmp"
 }
@@ -72,13 +79,13 @@ ensure_copier() {
     new=$(curl -fsSL --max-time 20 https://pypi.org/pypi/copier/json 2>/dev/null \
         | python3 -c 'import json, sys; print(json.load(sys.stdin)["info"]["version"])' 2>/dev/null)
     current copier "$have" "$new" && return
-    command -v uv >/dev/null 2>&1 || { echo "[copier] WARNING: uv not found" >&2; return; }
+    command -v uv >/dev/null 2>&1 || { failed copier copier "uv not found"; return; }
     uv tool install --force "copier==$new" \
-        && echo "[copier] Installed $new" || echo "[copier] WARNING: install failed - $RERUN" >&2
+        && echo "[copier] Installed $new" || failed copier copier "install failed"
 }
 
 ensure_backlog_md() {
-    command -v npm >/dev/null 2>&1 || { echo "[backlog] WARNING: Node.js/npm not found" >&2; return; }
+    command -v npm >/dev/null 2>&1 || { failed backlog backlog "Node.js/npm not found"; return; }
     local have new
     # the installed package's version, not `backlog --version`: a binary that does not run
     # here would otherwise be reinstalled on every run; `--version` only for a CLI installed
@@ -88,7 +95,7 @@ ensure_backlog_md() {
     new=$(npm view backlog.md version 2>/dev/null)
     if ! current backlog "$have" "$new"; then
         npm_global "backlog.md@$new" \
-            && echo "[backlog] Installed $new" || { echo "[backlog] WARNING: npm install failed - $RERUN" >&2; return; }
+            && echo "[backlog] Installed $new" || { failed backlog backlog "npm install failed"; return; }
     fi
     local err
     command -v backlog >/dev/null 2>&1 && ! err=$(backlog --version 2>&1 >/dev/null) \
@@ -105,7 +112,7 @@ ensure_llmwiki() {
         && have=$(git -C "$LLMWIKI_DIR" describe --tags 2>/dev/null)
     tag=$(git ls-remote --tags --refs "$url" 'v*' 2>/dev/null | sed 's#.*refs/tags/##' | sort -V | tail -1)
     current llmwiki "$have" "$tag" && return
-    command -v npm >/dev/null 2>&1 || { echo "[llmwiki] WARNING: Node.js/npm not found" >&2; return; }
+    command -v npm >/dev/null 2>&1 || { failed llmwiki llmwiki-mcp "Node.js/npm not found"; return; }
     rm -rf "$new"
     # built beside the old one and swapped in only on success: an offline run keeps a working build
     if git clone -q --depth 1 --branch "$tag" "$url" "$new" \
@@ -117,7 +124,7 @@ ensure_llmwiki() {
         echo "[llmwiki] Installed $tag"
     else
         rm -rf "$new"
-        echo "[llmwiki] WARNING: build failed (network?) - $RERUN" >&2
+        failed llmwiki llmwiki-mcp "build failed (network?)"
     fi
 }
 
@@ -132,16 +139,16 @@ ensure_agent_claude_code() {   # `claude update` looks up the newest release its
         return
     fi
     curl -fsSL https://claude.ai/install.sh | bash \
-        && echo "[claude-code] Installed" || echo "[claude-code] WARNING: install failed - $RERUN" >&2
+        && echo "[claude-code] Installed" || failed claude-code claude "install failed"
 }
 ensure_agent_codex() {
-    command -v npm >/dev/null 2>&1 || { echo "[codex] WARNING: Node.js/npm not found" >&2; return; }
+    command -v npm >/dev/null 2>&1 || { failed codex codex "Node.js/npm not found"; return; }
     local have new
     have=$(codex --version 2>/dev/null | awk '{print $NF}')
     new=$(npm view @openai/codex version 2>/dev/null)
     current codex "$have" "$new" && return
     npm_global "@openai/codex@$new" \
-        && echo "[codex] Installed $new" || echo "[codex] WARNING: npm install failed - $RERUN" >&2
+        && echo "[codex] Installed $new" || failed codex codex "npm install failed"
 }
 ensure_agent_cursor() { echo "[cursor] IDE agent, nothing to install"; }
 
@@ -201,6 +208,7 @@ ensure_exec_bits
 ensure_githooks
 check_path
 rc=0
+if (( ${#MISSING[@]} )); then echo "[setup] ERROR: not installed: ${MISSING[*]} - $RERUN" >&2; rc=1; fi
 python3 backlog/tools/stubs.py || rc=1
 python3 .agents/tools/mcp.py || rc=1
 exit $rc

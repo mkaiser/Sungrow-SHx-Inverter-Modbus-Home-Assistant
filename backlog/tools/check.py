@@ -20,13 +20,14 @@ Fails on:
   - a label in config.yml's `topic_labels` or `actor_labels` that `labels` (Backlog.md's list
     of all labels) does not contain;
   - the label `recurring` or the status Recurring not on exactly the tasks of milestone
-    Recurring (derive.py), or missing from config.yml `labels` / `statuses`; a milestone
-    still titled Recurrent;
+    Recurring (derive.py), or missing from config.yml `labels` / `statuses`;
   - a task in milestone Recurring with neither a `due_date` (time-based) nor a `requires:`
     trigger (event-based);
   - a reference to an open or archived task without its brief (`T-182` instead of
-    `T-182 (brief)`), or in the old `T182` form, in backlog/ and the docs (`docs_dir`) markdown (a bare id of a
-    task closed before the archive existed passes: it has no brief to show);
+    `T-182 (brief)`), or in the old `T182` form, in the markdown of backlog/, the docs
+    (`docs_dir`), AGENTS.md and the project's skills (.agents/skills; a vendored layer's
+    `skill_dirs` refer to its own backlog) (a bare id of a task closed before the archive
+    existed passes: it has no brief to show);
   - backlog/SUMMARY.md that differs from its render;
   - a skill entry missing or out of sync: every skill in .agents/skills/<name> needs a Claude
     Code entry in .claude/skills (stub or symlink), the skills of each `skill_dirs` folder
@@ -88,10 +89,6 @@ def check_tasks(staged, errs):
         except ValueError:
             pass
     titles = {fm["id"]: fm.get("title", "") for _, fm, _ in mlist}
-    for mid, t in titles.items():
-        if t == "Recurrent":
-            errs.append(f"backlog/milestones: {mid} is titled 'Recurrent': rename it to '{bf.RECURRING}'"
-                        " (copier-agent-workflow v0.5.0)")
     if bf.RECURRING_LABEL not in labels:
         errs.append(f"backlog/config.yml: `labels` lacks {bf.RECURRING_LABEL!r} (set by derive.py on recurring tasks)")
     if bf.RECURRING_STATUS not in statuses:
@@ -159,15 +156,15 @@ def check_tasks(staged, errs):
 
 
 def check_refs(staged, errs, known):
-    REF_DIRS = [bf.BACKLOG, bf.config(staged).get("docs_dir", "doc")]
+    REF_DIRS = [bf.BACKLOG, bf.config(staged).get("docs_dir", "doc"), ".agents/skills"]
     if staged:
-        files = {p: t for p, t in bf.staged_blobs(*REF_DIRS).items() if p.endswith(".md")}
+        files = {p: t for p, t in bf.staged_blobs(*REF_DIRS, "AGENTS.md").items() if p.endswith(".md")}
     else:
         files = {}
-        for d in REF_DIRS:
-            for p in glob.glob(f"{d}/**/*.md", recursive=True):
-                with open(p, encoding="utf-8") as fh:
-                    files[p] = fh.read()
+        paths = [p for d in REF_DIRS for p in glob.glob(f"{d}/**/*.md", recursive=True)]
+        for p in paths + (["AGENTS.md"] if os.path.isfile("AGENTS.md") else []):
+            with open(p, encoding="utf-8") as fh:
+                files[p] = fh.read()
     for path, text in files.items():
         if text is None or path == summary.OUT:
             continue

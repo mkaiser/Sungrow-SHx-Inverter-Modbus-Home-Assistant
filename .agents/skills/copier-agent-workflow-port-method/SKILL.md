@@ -46,8 +46,9 @@ step:
    `nested_copies` of the root `backlog/config.yml`. The root precommit and check.py run its
    checks, the root mcp.py gives its wiki the server `llmwiki-<folder name>`; the nested copy
    renders no agent files of its own and sets no hooksPath.
-3. **Gate and precommit**: the gate runs `python3 backlog/tools/check.py` (without the
-   Backlog.md CLI, as in CI, it skips `backlog doctor`); the pre-commit hook
+3. **Gate and precommit**: the gate runs `bash .agents/tools/precommit.sh --all` (renders
+   `backlog/SUMMARY.md` from the worktree, then `check.py`; without the Backlog.md CLI, as in
+   CI, it skips `backlog doctor`), so checks added upstream reach it; the pre-commit hook
    `.githooks/pre-commit` (written once, then the project's; enabled by `setup.sh`) runs
    `bash .agents/tools/precommit.sh` (upstream: `summary.py --staged`, `check.py --staged`,
    the wiki check, `mcp.py --check`, then each nested copy's precommit). The hook runs only

@@ -116,10 +116,11 @@ ci: check build ## check, plus the package -- the full CI job
 quick: version-check line-endings gen-check lint typecheck ## `check` without the test suite, in seconds; the pre-commit hook
 .PHONY: quick
 
-backlog-check: ## Validate backlog/ (tasks, references, SUMMARY.md, skill stubs)
-	@# Without the Backlog.md CLI (CI) it checks the index, which a fresh
-	@# checkout makes HEAD: all but `backlog doctor`.
-	@if command -v backlog >/dev/null; then $(PY) backlog/tools/check.py; \
+backlog-check: ## Validate backlog/ (tasks, references, SUMMARY.md, skill stubs, MCP files)
+	@# The method's checks over the worktree (renders SUMMARY.md, then check.py).
+	@# Without the Backlog.md CLI (CI) it checks the index, which a fresh checkout
+	@# makes HEAD, as committed: all but `backlog doctor` and the render.
+	@if command -v backlog >/dev/null; then bash .agents/tools/precommit.sh --all; \
 	else $(PY) backlog/tools/check.py --staged; fi
 .PHONY: backlog-check
 
