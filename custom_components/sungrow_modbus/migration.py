@@ -253,7 +253,7 @@ async def _async_recorded_suffix(hass: HomeAssistant, serial: str) -> str | None
                 .where(States.state == serial)
                 .distinct()
             )
-            return {row[0] for row in rows}
+            return {entity_id for (entity_id,) in rows if entity_id is not None}
 
     try:
         found = await get_instance(hass).async_add_executor_job(_query)
@@ -436,7 +436,7 @@ async def async_ids_with_history(
                     StatesMeta.entity_id.in_(list(wanted))
                 )
             )
-            return {row[0] for row in rows}
+            return {entity_id for (entity_id,) in rows if entity_id is not None}
 
     try:
         return await get_instance(hass).async_add_executor_job(_query)
