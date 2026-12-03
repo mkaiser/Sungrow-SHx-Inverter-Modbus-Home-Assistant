@@ -16,8 +16,9 @@ posted to #786. Source: `raw/nicklas-la-sg15rt-recording-2026-12-03.md`.
 - **Two trackers produce, MPPT3 to MPPT12 read 0 all day**: MPPT1 up to 338.6 V, 1.3 A; MPPT2 up to
   577.1 V, 2.7 A. That measures the SG15RT's count of 2 in `MPPT_COUNTS`
   (`src/sungrow_modbus/string_inverter/registers.py`), unmeasured until now.
-- **Peak 1058 W at 11:53 UTC**, 7 % of 15 kW, so the extended test never ran: it waits for output
-  over 20 % of the rating (`EFFECT_FLOOR`, `src/sungrow_modbus/string_inverter/capability_test.py`).
+- **Peak 1058 W at 11:53 UTC**, 7 % of 15 kW, so the extended test never ran: it waited for output
+  over 20 % of the rating. The floor is now an absolute one, judged against half the output
+  (`EFFECT_FLOOR_W`, `src/sungrow_modbus/string_inverter/capability_test.py`), because of this day.
   The power limitation, 5008 at 110.0 %, is still unwatched on any SG.
 - **Work state under load**: standby, a few minutes of starting and standby alternating, then run
   from 07:39 to 14:01 UTC, and standby again with one sample `uninitialized` at 14:26.

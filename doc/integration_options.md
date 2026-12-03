@@ -106,7 +106,7 @@ still open. The same section shows its two switches instead of the six above:
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Switch the power limitation on and change it* | on | Switches the power limitation on (holding 5007), writes a setting (5008) and reads both back; in daylight, with the inverter making at least a fifth of its rating, limits it to about half of what it makes for half a minute and checks its output follows. Your setting goes back first, then your switch |
+| *Switch the power limitation on and change it* | on | Switches the power limitation on (holding 5007), writes a setting (5008) and reads both back; in daylight, with the inverter making at least 400 W and 4 % of its rating, limits it to about half of what it makes for half a minute, checks its output follows, and that it comes back once the limit is lifted. Your setting goes back first, then your switch |
 | *Stop the string inverter and start it again* | **off** | Only while it runs in daylight: sends the stop command (5006), waits until it reports stopped, starts it again and waits until it feeds in. A few minutes without generation. If it is not seen running, the start is sent again and Repairs says so |
 
 The export limitation, the clock, reactive power and the overload setting are

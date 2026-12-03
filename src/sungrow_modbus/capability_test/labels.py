@@ -363,8 +363,8 @@ NEEDS_DE: dict[str, str] = {
     "the inverter delivering 1000 W": "1000 W vom Wechselrichter",
     "the inverter feeding the grid": "der Wechselrichter speist ein",
     "the house exporting over 1000 W": "das Haus speist mehr als 1000 W ein",
-    "output over 20% of the inverter's rating": (
-        "Leistung über 20 % der Nennleistung des Wechselrichters"
+    "output over 400 W, and over 4% of the rating": (
+        "Leistung über 400 W und über 4 % der Nennleistung"
     ),
     "the inverter's energy history": "der Energieverlauf des Wechselrichters",
     "the wallbox's power stepping by 1 kW": "ein Leistungssprung der Wallbox um 1 kW",

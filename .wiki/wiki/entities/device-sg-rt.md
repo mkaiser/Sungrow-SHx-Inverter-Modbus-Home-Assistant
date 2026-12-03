@@ -43,5 +43,7 @@ the same as for the [SG-RS](device-sg-rs.md).
 standby alternating around sunrise; three phases at equal current, power factor 1.0; in the
 per-string block (7013-7032) three words move, 7013, 7015 and 7016, and the rest stay 0, against four
 strings on two MPPTs by the owner. Which string each word is, and its scale, are open. The power
-limitation is still unwatched on any SG: the extended test waits for output over 20 % of the rating,
-and the day peaked at 7 % ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)).
+limitation is still unwatched on any SG: the extended test then waited for output over 20 % of the
+rating, and the day peaked at 7 % ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)).
+It now limits to half the output from 400 W and 4 % of the rating, and keeps a confirmation only if
+the output rises again once the limit is put back (`src/sungrow_modbus/string_inverter/capability_test.py`).

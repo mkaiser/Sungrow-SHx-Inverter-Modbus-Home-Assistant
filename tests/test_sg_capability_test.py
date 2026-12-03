@@ -58,6 +58,9 @@ class FakeSG:
         self.state = RUN
         self.pv = 4000
         self.ignores_limit = False
+        #: The sun falls to this when a limit is written, and stays there.
+        self.cloud_with_the_limit: int | None = None
+        self.rated_hw = 50
         self.writes: list[tuple[int, list[int]]] = []
 
     def power(self) -> int:
@@ -76,7 +79,7 @@ class FakeSG:
             5030: self.power() & 0xFFFF,
             5031: self.power() >> 16,
             5037: self.state,
-            5000: 50,
+            5000: self.rated_hw,
         }
         return [live[a] for a in range(address, address + count)]
 
@@ -91,6 +94,8 @@ class FakeSG:
             self.holding[address + offset] = word
         if address == 5005:
             self.state = STOP if words[0] == 0xCE else RUN
+        if address == 5007 and words[0] < 1000 and self.cloud_with_the_limit:
+            self.pv = self.cloud_with_the_limit
 
 
 async def _run(fake: FakeSG, checks: frozenset[str]) -> Any:
@@ -151,6 +156,48 @@ async def test_an_sg_that_ignores_its_limit_is_no_effect() -> None:
     outcome = await _run(fake, frozenset({"power_limitation_effect"}))
     assert _verdicts(outcome)["power_limitation_effect"] == NO_EFFECT
     assert fake.holding[5007] == 1000
+
+
+async def test_a_winter_day_is_enough_to_judge_the_limit() -> None:
+    # 700 W of a 5 kW rating: 14 %, which the old floor of a fifth refused.
+    fake = FakeSG()
+    fake.pv = 700
+    outcome = await _run(fake, frozenset({"power_limitation_effect"}))
+    assert _verdicts(outcome)["power_limitation_effect"] == CONFIRMED
+    limits = [w[0] for a, w in fake.writes if a == 5007]
+    assert limits[0] == 70  # 7 %, half of what it made
+    assert fake.holding[5007] == 1000
+
+
+async def test_a_cloud_that_falls_with_the_limit_is_not_the_limit() -> None:
+    fake = FakeSG()
+    fake.pv = 1000
+    fake.cloud_with_the_limit = 150
+    outcome = await _run(fake, frozenset({"power_limitation_effect"}))
+    step = next(s for s in outcome.steps if s.name == "power_limitation_effect")
+    assert step.verdict == INCONCLUSIVE
+    assert "after the restore" in step.detail
+    assert fake.holding == {5005: 0xCF, 5006: 0xAA, 5007: 1000}
+
+
+async def test_a_large_sg_waits_until_half_its_output_can_be_written() -> None:
+    # 15 kW: the lowest limit, 2 %, is 300 W, so 500 W cannot be halved.
+    fake = FakeSG()
+    fake.rated_hw = 150
+    fake.pv = 500
+    outcome = await _run(fake, frozenset({"power_limitation_effect"}))
+    assert _verdicts(outcome)["power_limitation_effect"] == INCONCLUSIVE
+    assert all(a != 5007 for a, _ in fake.writes)
+    assert ledger.due(
+        [],
+        sg.NEEDS,
+        sg.LIMITATION_CHECKS,
+        {
+            "state": RUN,
+            "power": 500,
+            "rated_w": 15000,
+        },
+    ) == ["power_limitation_readback"]
 
 
 async def test_start_stop_needs_its_own_consent() -> None:
@@ -430,7 +477,7 @@ def test_a_check_is_due_only_while_the_sg_can_answer_it() -> None:
     allowed = sg.LIMITATION_CHECKS | sg.START_STOP_CHECKS
     assert ledger.due([], sg.NEEDS, allowed, NIGHT) == []
     assert set(ledger.due([], sg.NEEDS, allowed, NOON)) == allowed
-    dim = {**NOON, "power": 500}  # running, under a fifth of its rating
+    dim = {**NOON, "power": 300}  # running, under 400 W
     assert ledger.due([], sg.NEEDS, allowed, dim) == ["power_limitation_readback"]
     unpolled = {"state": None, "power": None, "rated_w": None}
     assert ledger.due([], sg.NEEDS, allowed, unpolled) == []

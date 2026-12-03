@@ -2589,3 +2589,11 @@ nicklas-la's diagnostics download on #786: the diagnosis section, read after sun
 which measures the SG15RT's two trackers; the peak, 1058 W, stayed under the extended test's 20 %
 floor, so the power limitation is still unwatched on any SG. Pages: `installation-nicklas-la`,
 `device-sg-rt`, two source pages.
+
+## [2026-12-03] changed | the SG's limit check judges half the output, not a share of the rating
+
+The maintainer's decision after nicklas-la's recorded day: the power limitation check waited for
+output over 20 % of the rating, which a northern winter never reaches. It now writes half the output
+from 400 W and 4 % of the rating, and keeps a CONFIRMED only if the output rises again once the
+limit is put back, so a cloud falling with the limit reads INCONCLUSIVE. Pages: `device-sg-rt`,
+`installation-nicklas-la`, the recording's source page.

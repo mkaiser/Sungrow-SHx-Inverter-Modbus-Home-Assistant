@@ -196,6 +196,10 @@ class Verdict(NamedTuple):
 #: (samples before, samples after, the values written by control name) -> verdict.
 Effect = Callable[[Sequence[Sample], Sequence[Sample], Mapping[str, int]], Verdict]
 
+#: (samples before, samples after the restore, the values written) -> why the
+#: device did not come back, or None where it did.
+Released = Callable[[Sequence[Sample], Sequence[Sample], Mapping[str, int]], str | None]
+
 
 @dataclass(frozen=True)
 class Check:
@@ -203,7 +207,10 @@ class Check:
 
     A check with `writes` and no `effect` is a readback; with an `effect` the
     device's behaviour is watched for `settle` seconds and judged, and its
-    controls are put back before the next check starts. A check with
+    controls are put back before the next check starts. With `released`
+    too, a CONFIRMED is watched for `settle` seconds more after the restore
+    and kept only if the device comes back: what else moved it, the sun
+    behind a cloud, would not lift with the restore. A check with
     `start_stop` stops the device and starts it again.
     """
 
@@ -213,6 +220,7 @@ class Check:
     gate: Callable[[Sample], str | None] = lambda _sample: None
     writes: tuple[Write, ...] = ()
     effect: Effect | None = None
+    released: Released | None = None
     settle: float = SETTLE_SECONDS
     start_stop: StartStop | None = None
 
@@ -558,8 +566,21 @@ class DocumentedCapabilityTest:
             return
         after = await self._watch(check.settle)
         found = check.effect([before], after, values)
-        self._record(check.name, found.verdict, found.detail)
+        if found.verdict != CONFIRMED or check.released is None:
+            self._record(check.name, found.verdict, found.detail)
+            await self._put_back([w.control for w in check.writes])
+            return
+        # Put back first, then watch: the restore never waits on a judgement.
         await self._put_back([w.control for w in check.writes])
+        try:
+            lifted = await self._watch(check.settle)
+        except LOST as err:
+            doubt: str | None = f"the device did not read after the restore: {err}"
+        else:
+            doubt = check.released([before], lifted, values)
+        if doubt is not None:
+            found = Verdict(INCONCLUSIVE, f"{found.detail}; {doubt}")
+        self._record(check.name, found.verdict, found.detail)
 
     async def _watch(self, seconds: float) -> list[Sample]:
         """Read the device for `seconds`, so the session never goes quiet."""

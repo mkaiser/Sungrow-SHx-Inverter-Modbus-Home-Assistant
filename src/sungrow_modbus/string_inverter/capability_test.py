@@ -17,8 +17,9 @@ Three checks, each run only with the owner's consent:
 1. `power_limitation_readback`: switch on, a setting written and read back,
    both put back -- the setting first, then the switch.
 2. `power_limitation_effect`: a limit near half what the inverter makes now,
-   in daylight only; its output (input 5031) has to settle under it. A cloud
-   makes it INCONCLUSIVE, never NO_EFFECT.
+   whatever share of its rating that is, so a winter day can judge it; its
+   output (input 5031) has to settle under it, and come back once the limit
+   is put back. A cloud makes it INCONCLUSIVE, never NO_EFFECT or CONFIRMED.
 3. `start_stop`: from Run only: 0xCE, Stop and no output; 0xCF, Starting, Run
    and output again. Off by default: it costs generation.
 
@@ -73,16 +74,21 @@ STOPPED = frozenset(
     code for code, name in WORK_STATES.items() if name in ("stop", "key stop")
 )
 
-#: Below this share of its rating an SG's output is too small to judge a limit
-#: against: half of a little is within what a passing cloud does.
-EFFECT_FLOOR = 0.2
+#: Below this output an SG's output is too small to judge a limit against.
+#: The limit is a share of what it makes now, not of its rating: an SG15RT's
+#: sunny December day peaked at 7 % of its rating, and a floor of 20 % kept
+#: its check waiting until spring
+#: (`.wiki/raw/nicklas-la-sg15rt-recording-2026-12-03.md`).
+EFFECT_FLOOR_W = 400
 
-#: How close to the limit the output has to settle: a share of the rating.
-EFFECT_TOLERANCE = 0.05
+#: How close to the limit the output has to settle, and how far it has to
+#: come back once the limit is lifted: a share of the output before.
+EFFECT_TOLERANCE = 0.15
 
-#: The lowest limit the effect check writes, in 0.1 %: never asks an SG to
-#: stop altogether by way of its limitation.
-LOWEST_LIMIT = 100
+#: The lowest limit the effect check writes, in 0.1 % of the rating: never
+#: asks an SG to stop altogether by way of its limitation. An output whose
+#: half is under it is too small to judge.
+LOWEST_LIMIT = 20
 
 
 async def sample(port: Port) -> dict[str, Any]:
@@ -111,12 +117,21 @@ def _producing(sample_: Sample) -> str | None:
     rated = sample_.get("rated_w") or 0
     if rated <= 0:
         return "the rated power did not read"
-    if sample_.get("power", 0) < EFFECT_FLOOR * rated:
+    floor = _lowest_output(rated)
+    if sample_.get("power", 0) < floor:
         return (
-            f"it makes {sample_.get('power')} W, under {EFFECT_FLOOR:.0%} of its "
-            f"{rated} W rating: too little to judge a limit against"
+            f"it makes {sample_.get('power')} W, under {floor:.0f} W: too little "
+            "to judge a limit against"
         )
     return None
+
+
+def _lowest_output(rated: int) -> float:
+    """Return the least output a limit is judged against.
+
+    `EFFECT_FLOOR_W`, or twice the lowest limit, so half of it can be written.
+    """
+    return max(EFFECT_FLOOR_W, 2 * LOWEST_LIMIT / 1000 * rated)
 
 
 def _other_setting(snapshot: Mapping[str, int], _sample: Sample) -> int | None:
@@ -129,7 +144,7 @@ def _half_of_now(_snapshot: Mapping[str, int], before: Sample) -> int | None:
     rated = before.get("rated_w") or 0
     if rated <= 0:
         return None
-    share = int(before.get("power", 0) / rated * 1000 / 2)
+    share = round(float(before.get("power", 0)) / rated * 1000 / 2)
     return max(LOWEST_LIMIT, min(1000, share))
 
 
@@ -139,22 +154,51 @@ def _limited(
     """Judge the output against the limit written, over the last third."""
     rated = before[0].get("rated_w") or 0
     limit_w = written[LIMITATION_SETTING.name] / 1000 * rated
-    tolerance = EFFECT_TOLERANCE * rated
-    tail = after[-max(1, len(after) // 3) :]
-    powers = [s.get("power") for s in tail]
-    if not powers or any(not isinstance(p, int) for p in powers):
-        return Verdict(INCONCLUSIVE, "the output did not read")
     start = before[0].get("power", 0)
+    tolerance = EFFECT_TOLERANCE * start
+    powers = _tail(after)
+    if powers is None:
+        return Verdict(INCONCLUSIVE, "the output did not read")
     detail = (
         f"output {start} W before, {powers[-1]} W after a limit of "
         f"{written[LIMITATION_SETTING.name] / 10:g} % ({limit_w:.0f} W)"
     )
-    if all(p <= limit_w + tolerance for p in powers):  # type: ignore[operator]
+    if all(p <= limit_w + tolerance for p in powers):
         return Verdict(CONFIRMED, detail)
     if all(p >= start - tolerance for p in powers):
         return Verdict(NO_EFFECT, detail)
     # Fell, but not under the limit: the sun or the limit, not told apart.
     return Verdict(INCONCLUSIVE, detail)
+
+
+def _tail(samples: Sequence[Sample]) -> list[int] | None:
+    """Return the output over the last third of a watch, or None if unread."""
+    powers = [s.get("power") for s in samples[-max(1, len(samples) // 3) :]]
+    if not powers or any(not isinstance(p, int) for p in powers):
+        return None
+    return powers  # type: ignore[return-value]
+
+
+def _came_back(
+    before: Sequence[Sample], lifted: Sequence[Sample], written: Mapping[str, int]
+) -> str | None:
+    """Why the output did not rise again once the limit was put back, or None.
+
+    Under the limit and back over it with the restore is the limit; under it
+    and staying there is as likely the sun, which a limit-sized cloud does.
+    """
+    rated = before[0].get("rated_w") or 0
+    limit_w = written[LIMITATION_SETTING.name] / 1000 * rated
+    margin = limit_w + EFFECT_TOLERANCE * before[0].get("power", 0)
+    powers = _tail(lifted)
+    if powers is None:
+        return "the output did not read after the restore"
+    if max(powers) > margin:
+        return None
+    return (
+        f"the output stayed at {powers[-1]} W after the restore, not over "
+        f"{margin:.0f} W: the sun may have fallen with the limit"
+    )
 
 
 TABLE = Table(
@@ -176,6 +220,7 @@ TABLE = Table(
                 Write(LIMITATION_SETTING, _half_of_now),
             ),
             effect=_limited,
+            released=_came_back,
         ),
         Check(
             name="start_stop",
@@ -193,6 +238,11 @@ TABLE = Table(
     ),
 )
 
+#: What auto repeat waits for, in words: `_producing`'s floor.
+PRODUCING = (
+    f"output over {EFFECT_FLOOR_W} W, and over {2 * LOWEST_LIMIT / 10:g}% of the rating"
+)
+
 #: What auto repeat waits for before it starts a run for each check, tested
 #: on a sample of `sample`'s shape: the same gates the checks apply, so a run
 #: started for a check does not skip it at once. The readback needs the
@@ -203,11 +253,11 @@ NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
         _running,
     ),
     "power_limitation_effect": (
-        f"output over {EFFECT_FLOOR:.0%} of the inverter's rating",
+        PRODUCING,
         lambda s: s.get("state") is not None and _producing(s) is None,
     ),
     "start_stop": (
-        f"output over {EFFECT_FLOOR:.0%} of the inverter's rating",
+        PRODUCING,
         lambda s: s.get("state") is not None and _producing(s) is None,
     ),
 }

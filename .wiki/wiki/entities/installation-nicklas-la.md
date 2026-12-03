@@ -18,8 +18,9 @@ the panels under snow.
   which is the 2 `MPPT_COUNTS` gives the SG15RT (`src/sungrow_modbus/string_inverter/registers.py`).
 - **A recorded sunny day measured it**: MPPT1 and MPPT2 produce and MPPT3 to MPPT12 read 0 all day;
   the peak was 1058 W, 7 % of the rating, so the extended test on auto repeat never ran
-  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)). The owner
-  expects output past 20 % only in a couple of months.
+  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)). The test
+  then waited for output past 20 %; it now judges from 600 W here (400 W and 4 % of 15 kW), which
+  that day passed from about 09:15 to 12:50 UTC.
 - No meter answers: the meter block read 0 while the inverter fed in (same source).
 
 ## Diagnoses
