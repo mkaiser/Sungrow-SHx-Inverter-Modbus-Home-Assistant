@@ -261,6 +261,10 @@ tree.
   diagnosis and capability test run is one. A test that asserts on the run's result after it
   passes here and fails on CI's slower runner: one did, and failed the 0.1.63 release run.
   Await the run's task first, as `_finished` in `tests/test_diagnosis_device_page.py` does.
+- **CI installs the newest Home Assistant; this container keeps the one it was built with.**
+  `requirements_dev.txt` pins only a floor, so a Home Assistant release can turn CI red with
+  nothing changed here: 2026.12.0's new type hints failed mypy and stopped the 0.1.64 release.
+  Before a release, `pip install -U -r requirements_dev.txt` and run the gate on what CI will get.
 
 Each of these is verified in a container or against hardware.
 

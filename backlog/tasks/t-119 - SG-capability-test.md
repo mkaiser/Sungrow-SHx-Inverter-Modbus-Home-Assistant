@@ -4,14 +4,15 @@ title: SG capability test
 status: Blocked
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-03T17:48:11Z'
 labels:
   - inverter
   - agent
 milestone: m-2
 dependencies: []
+ordinal: 10000
 requires:
   - an SG owner's runs in daylight on 0.1.61 or later
-ordinal: 10000
 ---
 
 ## Description
@@ -83,4 +84,6 @@ check in the options, off by default for start/stop, and the extended modes on t
   the ledger, an SG entry end to end, the leftover and its repair). **No auto repeat** for an SG yet: what it
   should wait for wants a run on hardware first. Left: a preview release, then an SG owner's run in daylight
   (bleughb, nicklas-la), ingested; then T-031 (SG reads and limitation) and T-033 (SG MPPT counts) can close.
+
+2026-12-03 18:50 CET: nicklas-la ran the extended test on auto repeat across a sunny day (#786); it never ran: peak 1058 W, 7 % of 15 kW, under EFFECT_FLOOR's 20 %. Open for the maintainer: a check that sets the limit below current output instead, so a winter day can judge it.
 <!-- SECTION:NOTES:END -->

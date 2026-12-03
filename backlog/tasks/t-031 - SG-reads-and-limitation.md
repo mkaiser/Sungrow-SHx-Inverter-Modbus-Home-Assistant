@@ -4,15 +4,16 @@ title: SG reads and limitation
 status: Blocked
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-03T17:48:11Z'
 labels:
   - inverter
   - agent
 milestone: m-2
 dependencies:
   - T-119
+ordinal: 9000
 requires:
   - an SG recording across a sunny day (devices-wanted, row 9)
-ordinal: 9000
 ---
 
 ## Description
@@ -22,3 +23,9 @@ Settle what an SG reads and whether its power limitation (holding 5007-5008) may
 
 *Unblocked by*: an SG recording across a sunny day (devices-wanted, row 9) and the SG's capability test (T-119 (SG capability test)).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-03 18:50 CET: the recording half arrived (nicklas-la's SG15RT, 2026-12-03): reads under load in `.wiki/raw/nicklas-la-sg15rt-recording-2026-12-03.md`; per-string words 7013/7015/7016 move, their mapping and scale open. The limitation write still waits on T-119 (SG capability test).
+<!-- SECTION:NOTES:END -->

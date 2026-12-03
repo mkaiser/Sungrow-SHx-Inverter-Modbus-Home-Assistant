@@ -4,7 +4,7 @@ title: Forced-charging schedule gate
 status: Blocked
 assignee: []
 created_date: '2026-12-02T11:18:25Z'
-updated_date: '2026-12-03T14:51:57Z'
+updated_date: '2026-12-03T17:47:44Z'
 labels:
   - capability-test
   - agent
@@ -49,4 +49,6 @@ what *weekdays* reads. 33539 is a precedent for a register the app sets and Modb
 2026-12-03 15:20 CET: Mike Grant's two read-only readings (#786, ingested: lan-2, lan-3) answer the first half. A forced-charging window set in iSolarCloud on P067 (every day, 03:00-03:30, 20 %) reads back as 33208 0xAA, 33209 1, 33210-33213 3/0/3/30, 33214 20: the block is PEARL's schedule store, in the layout InverterForcedCharging reads, and *every day* reads 1. Only Modbus's 0x06 write is refused. Still unmeasured: a 0x10 block write of 33208-33214, and what *weekdays* reads. Next: the maintainer's decision (gate the writes on CONFIRMED_ON_FIRMWARE, or try 0x10 first).
 
 2026-12-03 15:51 CET: done, the first two steps of the plan. (1) At the maintainer's SH10RT (P020, wired) 0x10 is taken on 33209, 33208-33219 and 33151-33158, and a refused block is stored up to the refused word (.wiki/raw/mkaiser-block-writes-2026-12-03.md; house left as found). (2) The charge window check leaves 33209 alone where it reads 1, and writes it its own word by 0x06 and, refused, by 0x10 (conditions.forced_charging_days_write); tests in tests/test_capability_test_windows.py. Next: the release, then a run at Mike Grant's with the app's forced charging off, charge window allowed and skip established off (ledger.futile skips the check under auto repeat). Then the decision: offer the schedule on PEARL with the days read-only, or gate it off.
+
+2026-12-03 18:45 CET: the change ships in 0.1.65, not 0.1.64: 0.1.64's release run failed at mypy on Home Assistant 2026.12 and published nothing. 0.1.65 is committed and tagged (fec67b3), not pushed; the maintainer posts the reply to Mike Grant on #786 after the push, with 0.1.65 in place of 0.1.64. Next: ingest his run, then decide the PEARL gate.
 <!-- SECTION:NOTES:END -->
