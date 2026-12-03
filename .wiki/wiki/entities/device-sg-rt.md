@@ -11,7 +11,8 @@ The three-phase PV-only inverters, SG10RT and its siblings, on firmware family `
 diagnoses in the corpus, both through the inverter's own [WiNet-S](device-winet-s.md): an anonymous
 SG10RT at dusk ([anon-05631532143](../sources/sg10rt-3p-anonymous-anon-05631532143-summary.md)) and
 [nicklas-la](installation-nicklas-la.md)'s SG15RT at night
-([anon-40465845536](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)). The map the
+([anon-40465845536](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)), read again after
+a [recorded sunny day](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md). The map the
 integration reads is the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`,
 the same as for the [SG-RS](device-sg-rs.md).
 
@@ -23,8 +24,9 @@ the same as for the [SG-RS](device-sg-rs.md).
 - **The read block answers through the dongle** on both, as on the SG-RS: input 4950-5229 and 7013-7032,
   holding 5000-5049 (holding 5020 unread), with the serial blanked.
 - **Two MPPTs carry voltage on the SG10RT**; MPPT3 to MPPT12 read 0, which matches the tracker
-  count the integration holds for the model. The SG15RT, read at night, shows nothing: every
-  tracker read 0, so its count of 2 in `MPPT_COUNTS` is unmeasured.
+  count the integration holds for the model. **So do the SG15RT's**, across a recorded sunny day:
+  MPPT1 and MPPT2 produce and MPPT3 to MPPT12 read 0 in every sample, which measures its count of 2
+  in `MPPT_COUNTS` ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)).
 - **Holding 5007 / 5008 read `0xAA` / 100.0 % on the SG10RT**, the power limitation switched on at
   full power, as on the SG-RS. **The SG15RT reads `0xAA` / 110.0 %**: switched on, at the value the
   inverter is said to reset 5008 to while the switch is off.
@@ -37,5 +39,9 @@ the same as for the [SG-RS](device-sg-rs.md).
 - **The meter block reads 0**, and says nothing about a meter
   ([zero means absent](../concepts/zero-means-absent.md)).
 
-Both read with 0 A on every MPPT and phase, one at dusk and one at night: nothing yet shows how
-the currents or the per-string block (7013-7032) read under load.
+**Under load** (the SG15RT, up to 1058 W): work state run from 07:39 to 14:01 UTC with starting and
+standby alternating around sunrise; three phases at equal current, power factor 1.0; in the
+per-string block (7013-7032) three words move, 7013, 7015 and 7016, and the rest stay 0, against four
+strings on two MPPTs by the owner. Which string each word is, and its scale, are open. The power
+limitation is still unwatched on any SG: the extended test waits for output over 20 % of the rating,
+and the day peaked at 7 % ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)).

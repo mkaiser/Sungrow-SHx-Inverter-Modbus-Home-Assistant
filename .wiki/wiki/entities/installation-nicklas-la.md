@@ -15,10 +15,15 @@ the panels under snow.
   (holding 5007 / 5008) reads switched on at 110.0 %.
 - Every tracker and the meter block read 0 at night. **The owner reports four strings on two
   MPPTs** ([#786, 2026-11-28](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7244214127)),
-  which is the 2 `MPPT_COUNTS` gives the SG15RT (`src/sungrow_modbus/string_inverter/registers.py`); a
-  daylight reading would still show the third tracker answering 0.
-- The owner found only the read-only diagnosis in Home Assistant, not the recording (same comment).
+  which is the 2 `MPPT_COUNTS` gives the SG15RT (`src/sungrow_modbus/string_inverter/registers.py`).
+- **A recorded sunny day measured it**: MPPT1 and MPPT2 produce and MPPT3 to MPPT12 read 0 all day;
+  the peak was 1058 W, 7 % of the rating, so the extended test on auto repeat never ran
+  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)). The owner
+  expects output past 20 % only in a couple of months.
+- No meter answers: the meter block read 0 while the inverter fed in (same source).
 
 ## Diagnoses
 
 - [SG15RT, anon-40465845536, at night](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)
+- [SG15RT, anon-40465845536, after sunset on 2026-12-03](../sources/sg15rt-3p-nicklas-la-anon-40465845536-2-summary.md),
+  with [the day's recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)

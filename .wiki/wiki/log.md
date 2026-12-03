@@ -2580,3 +2580,12 @@ Asked by the maintainer for T-155 (Forced-charging schedule gate): on P020, func
 on 33209 alone, 33208-33219 and 33151-33158, as 0x06 is, and 33209 takes 0 by either. A refused block is taken in part: the words before the refused one are stored. The
 charge window check now leaves 33209 alone where it reads 1, and writes it its own word by 0x06 and,
 refused, by 0x10. Pages: `register-33209`, `capability-test`, `installation-mkaiser`.
+
+## [2026-12-03] ingested | nicklas-la's SG15RT across a recorded sunny day
+
+nicklas-la's diagnostics download on #786: the diagnosis section, read after sunset, committed as
+`sg15rt-3p-nicklas-la-anon-40465845536-2.json`, and the day's recording taken into
+`raw/nicklas-la-sg15rt-recording-2026-12-03.md`. MPPT1 and MPPT2 produce and MPPT3-12 read 0 all day,
+which measures the SG15RT's two trackers; the peak, 1058 W, stayed under the extended test's 20 %
+floor, so the power limitation is still unwatched on any SG. Pages: `installation-nicklas-la`,
+`device-sg-rt`, two source pages.

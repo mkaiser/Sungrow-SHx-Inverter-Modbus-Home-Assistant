@@ -379,6 +379,7 @@ that is not evidence the machine has it.
 | Setup | By | Model | Connection | ARM firmware | Phases | PV and AC | Meter block | MPPT4 and up | Precise totals | Power limitation (read) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `sg10rt-3p-anonymous-anon-05631532143` | anonymous | SG10RT (`0x2433`) | — | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
+| `sg15rt-3p-nicklas-la-anon-40465845536-2` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536` | nicklas-la | SG15RT (`0x2435`) | direct LAN port (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg5-0rs-1p-bleughb-anon-85541281016` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |
 | `sg5-0rs-1p-bleughb-anon-91627862515` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |
