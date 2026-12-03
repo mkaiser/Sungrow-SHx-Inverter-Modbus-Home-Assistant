@@ -4,7 +4,7 @@ title: Forced-charging schedule gate
 status: Blocked
 assignee: []
 created_date: '2026-12-02T11:18:25Z'
-updated_date: '2026-12-02T12:37:52Z'
+updated_date: '2026-12-03T14:21:05Z'
 labels:
   - capability-test
   - agent
@@ -35,14 +35,16 @@ Options: a `FORCED_CHARGING_CONTROL` entry in `CONFIRMED_ON_FIRMWARE` (P020, P02
 the writes, as the discharge windows are; or the refusal recorded per firmware. Either way the
 reads stay.
 
-Evidence still wanted, from an SH-T owner (asked of Mike Grant on #786): the schedule set in
-iSolarCloud and read back by a diagnosis (are 33208-33219 its store on PEARL, and the days word's
-encoding), and whether a 0x10 block write of 33208-33214 is taken where 0x06 is refused. 33539
-is a precedent for a register the app sets and Modbus may not write.
+The app does set it there: a window set in iSolarCloud on Mike Grant's P067 read back in
+33208-33214, in the layout the integration reads, *every day* as 1 (#786, the `-lan-2` reading).
+Still unmeasured: whether a 0x10 block write of 33208-33214 is taken where 0x06 is refused, and
+what *weekdays* reads. 33539 is a precedent for a register the app sets and Modbus may not write.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-02 13:40 CET: the maintainer answered Mike Grant on #786, asking for the schedule set in iSolarCloud and read back by a diagnosis. Waits on that diagnosis (skill ingest-diagnoses), then the maintainer's decision.
+
+2026-12-03 15:20 CET: Mike Grant's two read-only readings (#786, ingested: lan-2, lan-3) answer the first half. A forced-charging window set in iSolarCloud on P067 (every day, 03:00-03:30, 20 %) reads back as 33208 0xAA, 33209 1, 33210-33213 3/0/3/30, 33214 20: the block is PEARL's schedule store, in the layout InverterForcedCharging reads, and *every day* reads 1. Only Modbus's 0x06 write is refused. Still unmeasured: a 0x10 block write of 33208-33214, and what *weekdays* reads. Next: the maintainer's decision (gate the writes on CONFIRMED_ON_FIRMWARE, or try 0x10 first).
 <!-- SECTION:NOTES:END -->

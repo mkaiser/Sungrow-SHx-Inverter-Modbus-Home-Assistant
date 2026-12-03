@@ -86,6 +86,8 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan` | BiergitKraft | SH10T (`0x0E23`) | WiNet-S, wired (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan` | Omar | SH10T (`0x0E23`) | direct LAN port (reported), **via a Modbus proxy** | SHB100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | yes | yes | — | — | yes | yes |
 | `sh15t-b000v000p067-3p-code-imstillalive-anon-07241574740-battery-unknown-meter-logger` | code-imstillalive | SH15T (`0x0E25`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | — |
+| `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
+| `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p071-3p-fullhd23-anon-08484305020-battery-unknown-winet-lan` | FullHD23 | SH15T (`0x0E25`) | WiNet-S, wired (reported), **via a Modbus proxy** | Sungrow SBR128 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2` | GalKar | SH15T (`0x0E25`) | WiNet-S, wired (reported) | SBH150-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
@@ -275,7 +277,7 @@ that has only one would make the next pair.
 | SH10T | direct_lan | B001.V001.P041 (1 reading) |
 | SH10T | winet_lan | B001.V001.P038 (1 reading) |
 | SH15T | logger | B000.V000.P067 (1 reading) |
-| SH15T | winet_lan | B000.V000.P067 (1 reading) |
+| SH15T | winet_lan | B000.V000.P067 (3 readings) |
 | SH15T | winet_lan | B000.V000.P071 (4 readings) |
 | SH20T | winet_wlan | B000.V000.P071 (4 readings) |
 | SH25T | logger | B000.V000.P067 (1 reading) |

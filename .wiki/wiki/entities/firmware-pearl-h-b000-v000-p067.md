@@ -23,6 +23,11 @@ WiNet-S2, with 31 capability test runs. Version 1 is `PEARL-H_01011.95.41` on th
   (33151-33187) are in no Sungrow document. Writes 100 W above the battery's live ceiling to [33047, 33048](register-33047-and-33048.md)
   and [13052](register-13052.md) were taken, where [P041](firmware-pearl-h-b001-v001-p041.md) refuses
   them; [33209](register-33209.md) refused every write.
+- **The app's schedules land in the registers the integration reads**, at Mike Grant's: a forced-charging
+  window set in iSolarCloud read back in 33208-33214, and the app's *Allow discharging* window in both the
+  weekday (33151-33158) and the weekend (33180-33187) block, its second window zeroed
+  ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)). A change reached the inverter minutes after the app confirmed it
+  ([the next reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)). Before it, both windows read 00:00-23:59, not 24:00.
 - 33149 and 33150 (battery start power) answer 0xFFFF on both, which decodes as unavailable.
 - 13018 answers 85 on both (the SH15T's probe had no answer; its dump read it).
 - [Register 13074](register-13074.md) stores the word as handed, by the no-op probe at Mike Grant's
@@ -33,3 +38,5 @@ WiNet-S2, with 31 capability test runs. Version 1 is `PEARL-H_01011.95.41` on th
 - [SH25T, B000.V000.P067, code-imstillalive, through a Logger1000A](../sources/sh25t-b000v000p067-3p-code-imstillalive-anon-92853701430-battery-unknown-meter-logger-summary.md)
 - [SH15T, B000.V000.P067, code-imstillalive, through a Logger1000A](../sources/sh15t-b000v000p067-3p-code-imstillalive-anon-07241574740-battery-unknown-meter-logger-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, through a WiNet-S2 on Ethernet](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, second reading: the schedules set in iSolarCloud](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, third reading: the discharge window moved again](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)

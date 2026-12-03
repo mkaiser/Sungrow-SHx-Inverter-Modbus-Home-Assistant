@@ -31,6 +31,14 @@ The protocol excludes the forced-charging block only on MG5-12RL, SH3-10RL, MG10
 ([V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md)), so on paper every SH-T has it. Every
 SH-T firmware measured refuses the write, and so does SH-RS P066, while SH-RT P020, P022 and P023
 take it; the enable read 0x55 before every run at every house, so the house's state does not
-explain it. Whether the app can set it on an SH-T, and whether a block write (0x10) is taken, is
-unmeasured: T-155 (Forced-charging schedule gate).
+explain it.
+
+## The app sets it on the SH-T
+
+At [Mike Grant's](installation-mike-grant.md) SH15T on P067, a forced-charging window set in
+iSolarCloud (every day, 03:00-03:30, 20 %) read back as 33208 0xAA, 33209 1, 33210-33213 3/0/3/30
+and 33214 20 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)). So the block is the schedule's store on PEARL
+too, in the layout the integration reads, and *every day* reads 1; only Modbus's write of it is
+refused there. Whether a block write (0x10) is taken where 0x06 is refused, and what *weekdays*
+reads, is unmeasured: T-155 (Forced-charging schedule gate).
 

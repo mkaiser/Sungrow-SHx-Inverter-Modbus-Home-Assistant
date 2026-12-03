@@ -46,7 +46,8 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   as they were told. Unlike P041, writes 100 W above the battery's live ceiling to
   [33047, 33048](register-33047-and-33048.md) and [13052](register-13052.md) were **taken**; a house value of
   30000 W on 33047 was refused, which made the first run's outcome 5. 13074 stores as handed by the no-op probe;
-  [33209](register-33209.md) refused every write.
+  [33209](register-33209.md) refused every write, though a forced-charging window set in iSolarCloud there reads
+  back in 33208-33214 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)).
 - **Through an [iHomeManager](device-ihomemanager.md)** an SH15T answered with no identity (5000 0xFFFF, no
   firmware) and zeros at night, but its rating, capacity and pack right; one anonymous 0.1.0a43 reading
   ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).

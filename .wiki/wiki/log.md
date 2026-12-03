@@ -2562,3 +2562,14 @@ llmwiki's lint counts only pages as link targets, never `index.md` or
 and [the capability test](concepts/capability-test.md) were broken links
 there while `tests/test_wiki.py` passed them. Both name the index in
 backticks now, and the test applies llmwiki's rule (`.wiki/schema/lint.md`).
+
+## [2026-12-03] ingested | Mike Grant's schedules set in iSolarCloud
+
+Two read-only readings of Mike Grant's SH15T on P067 through a WiNet-S2 (#786), taken after the
+owner set a forced-charging window (03:00-03:30, 20 %, every day) and moved the discharge window in
+the app. The forced-charging schedule lands in 33208-33214, in the layout the integration reads,
+though every Modbus write to 33209 there is refused; the app's discharge window is written to the
+weekday and the weekend block alike, window 2 zeroed. The change took minutes to reach the
+inverter. The backup reserve 13100 moved from 5 % to 60 % unexplained; holding 33001 mirrors it in
+every diagnosis. Evidence for T-155 (Forced-charging schedule gate). Pages: `register-33209`,
+`firmware-pearl-h-b000-v000-p067`, `installation-mike-grant`, `device-sh-t`.

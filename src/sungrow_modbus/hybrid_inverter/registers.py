@@ -677,9 +677,11 @@ class InverterDischargeWeekday(Component):
     entities are gated on that capability, not on these fields answering.
 
     **Hour 24 is why the end of a window is not a `time` entity alone.** A
-    Home Assistant `time` holds 00:00 to 23:59, and every untouched house
-    reads `00:00` to `24:00`, so each window carries an "all day" switch that
-    writes hour 24 beside the two times.
+    Home Assistant `time` holds 00:00 to 23:59, and nearly every house reads
+    `00:00` to `24:00` (two SH-T houses read `23:59`), so each window carries
+    an "all day" switch that writes hour 24 beside the two times. iSolarCloud
+    writes its one discharge window into both this block and the weekend
+    one, and zeroes window 2 (an SH15T on P067).
     """
 
     register_space = "holding"
