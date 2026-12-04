@@ -21,6 +21,9 @@ the panels under snow.
   ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)). The test
   then waited for output past 20 %; it now judges from 600 W here (400 W and 4 % of 15 kW), which
   that day passed from about 09:15 to 12:50 UTC.
+- **A second recorded day on 0.1.65** repeated it: two trackers, peak 1273 W (8.5 %), output 600 W or more
+  from 09:11 to 13:13 UTC, and no test, because 0.1.65 still waits for 20 %
+  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)).
 - No meter answers: the meter block read 0 while the inverter fed in (same source).
 
 ## Diagnoses
@@ -28,3 +31,5 @@ the panels under snow.
 - [SG15RT, anon-40465845536, at night](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)
 - [SG15RT, anon-40465845536, after sunset on 2026-12-03](../sources/sg15rt-3p-nicklas-la-anon-40465845536-2-summary.md),
   with [the day's recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)
+- [SG15RT, anon-40465845536, after sunset on 2026-12-04](../sources/sg15rt-3p-nicklas-la-anon-40465845536-3-summary.md),
+  with [the day's recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)

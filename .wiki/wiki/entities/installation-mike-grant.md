@@ -21,11 +21,17 @@ APsystems micro-inverter, limited to 800 W of export, with its own panels and an
   discharge window in iSolarCloud; both read back in the registers the integration reads
   ([second](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md), [third reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)). The forced-charging window
   and the discharge window 02:00-03:00 were left set for a later reading.
-- Between the first and second readings the backup reserve (13100) went from 5 % to 60 %, which the owner did
-  not mention: a query for the owner.
+- Between the first and second readings the backup reserve (13100) went from 5 % to 60 %: the owner set it by
+  hand, to charge the battery for later tests (#786).
+- **A capability test on 0.1.65** (2026-12-04, the restart included again, the app's forced charging off): 33209
+  refused its own word by 0x10 as by 0x06, and 33210 refused a new start hour and then its original 3 at the
+  restore, so the run ended in outcome 5 and raised a repair for `forced_charging_start_1_hour` (value 3). Most
+  writes taken in the first run were refused with 0x04 in this one, a read of 13074 too, while their restores
+  were taken: the busy-dongle pattern ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)).
 
 ## Diagnoses
 
 - [SH15T, B000.V000.P067, Mike Grant, through a WiNet-S2 on Ethernet](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, second reading: the schedules set in iSolarCloud](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, third reading: the discharge window moved again](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, fourth reading: a capability test on 0.1.65](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)

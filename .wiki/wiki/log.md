@@ -2597,3 +2597,21 @@ output over 20 % of the rating, which a northern winter never reaches. It now wr
 from 400 W and 4 % of the rating, and keeps a CONFIRMED only if the output rises again once the
 limit is put back, so a cloud falling with the limit reads INCONCLUSIVE. Pages: `device-sg-rt`,
 `installation-nicklas-la`, the recording's source page.
+
+## [2026-12-04] ingested | nicklas-la's SG15RT across a second recorded day
+
+nicklas-la's diagnostics download on 0.1.65 (#786): the reading after sunset committed as
+`sg15rt-3p-nicklas-la-anon-40465845536-3.json`, the day's recording taken into
+`raw/nicklas-la-sg15rt-recording-2026-12-04.md`. Two trackers again; peak 1273 W, 8.5 % of the
+rating, so 0.1.65's 20 % floor kept the limitation check from running. Pages:
+`installation-nicklas-la`, two source pages.
+
+## [2026-12-04] ingested | Mike Grant's capability test on 0.1.65
+
+Mike Grant's SH15T on P067 through a WiNet-S2 (#786), one run with the restart and the app's
+forced charging off. 33209's own word is refused by 0x10 as by 0x06, and 33210 refuses the check's
+start hour and the restore's original 3: outcome 5 on 33210, the first time a schedule time was
+tried on PEARL. Six writes taken in the first run were refused with 0x04 in this one, a read of
+13074 too, while their restores were taken: a busy dongle. The backup reserve's move to 60 % was
+the owner's. Evidence for T-155 (Forced-charging schedule gate). Pages: `register-33209`,
+`firmware-pearl-h-b000-v000-p067`, `installation-mike-grant`, one source page.

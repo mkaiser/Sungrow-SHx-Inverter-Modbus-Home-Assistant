@@ -26,7 +26,7 @@ Open tasks: 68. Drafts (the maintainer's incoming items): 0.
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Blocked |  |  |  | 2026-11-30 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  |  |
-| [T-155 (Forced-charging schedule gate)](tasks/t-155%20-%20Forced-charging-schedule-gate.md) | Blocked |  |  |  | 2026-12-03 | capability-test, agent, firmware | Decide whether the forced-charging schedule's writes are offered only on firmware where a write was watched, since every SH-T and an SH-RS refuse them. |  |  |
+| [T-155 (Forced-charging schedule gate)](tasks/t-155%20-%20Forced-charging-schedule-gate.md) | Blocked |  |  |  | 2026-12-04 | capability-test, agent, firmware | Decide whether the forced-charging schedule's writes are offered only on firmware where a write was watched, since every SH-T and an SH-RS refuse them. |  |  |
 
 ### migration
 
@@ -180,7 +180,7 @@ Open tasks: 68. Drafts (the maintainer's incoming items): 0.
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-04 |  |  |  | 2026-12-03 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-05 |  |  |  | 2026-12-04 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 

@@ -4,7 +4,7 @@ title: Forced-charging schedule gate
 status: Blocked
 assignee: []
 created_date: '2026-12-02T11:18:25Z'
-updated_date: '2026-12-03T17:47:44Z'
+updated_date: '2026-12-04T22:29:43Z'
 labels:
   - capability-test
   - agent
@@ -51,4 +51,6 @@ what *weekdays* reads. 33539 is a precedent for a register the app sets and Modb
 2026-12-03 15:51 CET: done, the first two steps of the plan. (1) At the maintainer's SH10RT (P020, wired) 0x10 is taken on 33209, 33208-33219 and 33151-33158, and a refused block is stored up to the refused word (.wiki/raw/mkaiser-block-writes-2026-12-03.md; house left as found). (2) The charge window check leaves 33209 alone where it reads 1, and writes it its own word by 0x06 and, refused, by 0x10 (conditions.forced_charging_days_write); tests in tests/test_capability_test_windows.py. Next: the release, then a run at Mike Grant's with the app's forced charging off, charge window allowed and skip established off (ledger.futile skips the check under auto repeat). Then the decision: offer the schedule on PEARL with the days read-only, or gate it off.
 
 2026-12-03 18:45 CET: the change ships in 0.1.65, not 0.1.64: 0.1.64's release run failed at mypy on Home Assistant 2026.12 and published nothing. 0.1.65 is committed and tagged (fec67b3), not pushed; the maintainer posts the reply to Mike Grant on #786 after the push, with 0.1.65 in place of 0.1.64. Next: ingest his run, then decide the PEARL gate.
+
+2026-12-04 23:29 CET: Mike Grant's run on 0.1.65 is in (#786, ingested as `-lan-4`; .wiki/wiki/entities/register-33209.md). 33209's own word refused by 0x06 and by 0x10; the check then wrote 33210 (start hour) 22 by 0x06: refused; the restore's five writes of 33210's original 3 refused too, so outcome 5 and a repair on forced_charging_start_1_hour. No Modbus write to 33209-33214 has been taken on P067 by either function code. Code consequence for the decision: after 33209's own word is refused by both, the check should not go on to write the times, since a refused time cannot be restored through a dongle and every PEARL run would end in outcome 5. Next: the maintainer's decision (gate the schedule's writes off on PEARL, days and times).
 <!-- SECTION:NOTES:END -->

@@ -88,6 +88,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh15t-b000v000p067-3p-code-imstillalive-anon-07241574740-battery-unknown-meter-logger` | code-imstillalive | SH15T (`0x0E25`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | — |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
+| `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p071-3p-fullhd23-anon-08484305020-battery-unknown-winet-lan` | FullHD23 | SH15T (`0x0E25`) | WiNet-S, wired (reported), **via a Modbus proxy** | Sungrow SBR128 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2` | GalKar | SH15T (`0x0E25`) | WiNet-S, wired (reported) | SBH150-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
@@ -277,7 +278,7 @@ that has only one would make the next pair.
 | SH10T | direct_lan | B001.V001.P041 (1 reading) |
 | SH10T | winet_lan | B001.V001.P038 (1 reading) |
 | SH15T | logger | B000.V000.P067 (1 reading) |
-| SH15T | winet_lan | B000.V000.P067 (3 readings) |
+| SH15T | winet_lan | B000.V000.P067 (4 readings) |
 | SH15T | winet_lan | B000.V000.P071 (4 readings) |
 | SH20T | winet_wlan | B000.V000.P071 (4 readings) |
 | SH25T | logger | B000.V000.P067 (1 reading) |
@@ -380,6 +381,7 @@ that is not evidence the machine has it.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `sg10rt-3p-anonymous-anon-05631532143` | anonymous | SG10RT (`0x2433`) | — | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536-2` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
+| `sg15rt-3p-nicklas-la-anon-40465845536-3` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536` | nicklas-la | SG15RT (`0x2435`) | direct LAN port (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg5-0rs-1p-bleughb-anon-85541281016` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |
 | `sg5-0rs-1p-bleughb-anon-91627862515` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |

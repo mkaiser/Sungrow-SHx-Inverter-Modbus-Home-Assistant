@@ -22,7 +22,8 @@ WiNet-S2, with 31 capability test runs. Version 1 is `PEARL-H_01011.95.41` on th
   1996 W), so P067 is in `CONFIRMED_ON_FIRMWARE` for the discharge windows too; the registers
   (33151-33187) are in no Sungrow document. Writes 100 W above the battery's live ceiling to [33047, 33048](register-33047-and-33048.md)
   and [13052](register-13052.md) were taken, where [P041](firmware-pearl-h-b001-v001-p041.md) refuses
-  them; [33209](register-33209.md) refused every write.
+  them; [33209](register-33209.md) refused every write, by 0x10 as by 0x06, and so did 33210, the
+  schedule's start hour ([the fourth reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)).
 - **The app's schedules land in the registers the integration reads**, at Mike Grant's: a forced-charging
   window set in iSolarCloud read back in 33208-33214, and the app's *Allow discharging* window in both the
   weekday (33151-33158) and the weekend (33180-33187) block, its second window zeroed
@@ -40,3 +41,4 @@ WiNet-S2, with 31 capability test runs. Version 1 is `PEARL-H_01011.95.41` on th
 - [SH15T, B000.V000.P067, Mike Grant, through a WiNet-S2 on Ethernet](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, second reading: the schedules set in iSolarCloud](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, third reading: the discharge window moved again](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, fourth reading: a capability test on 0.1.65](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)
