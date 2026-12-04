@@ -165,7 +165,8 @@ class Capability(StrEnum):
 
     Probed on its enable register, and granted only by 0xAA or 0x55
     (`GRANTED_ONLY_BY`): a dongle's 0 for an absent register would otherwise
-    create eleven writable entities against nothing.
+    create entities against nothing. This is the read; writing is
+    `FORCED_CHARGING_CONTROL`.
     """
 
     DISCHARGE_SCHEDULE = "discharge_schedule"
@@ -269,6 +270,18 @@ class Capability(StrEnum):
     does, and this one is outside the specification. Granted by `resolve`
     only where the read capability answered **and** the firmware is in
     `CONFIRMED_ON_FIRMWARE`.
+    """
+
+    FORCED_CHARGING_CONTROL = "forced_charging_control"
+    """The forced-charging schedule may be written, because a window was watched.
+
+    Sungrow's protocol lists 33208-33219 for the SH-T, yet every SH-T firmware
+    measured (P041, P067, P071) and SH-RS P066 refuse the writes with 0x04 --
+    P067 the days and the start hour, by 0x06 and 0x10 alike (#786) -- while
+    the app sets the same registers there. So never probed: granted by
+    `resolve` only where `FORCED_CHARGING` answered **and** the firmware is in
+    `CONFIRMED_ON_FIRMWARE`. The capability test still tries the window on
+    every firmware that answers the read.
     """
 
     DISCHARGE_SCHEDULE_CONTROL = "discharge_schedule_control"
@@ -645,6 +658,24 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # The dongle cannot read the restored words back; the behaviour is the
     # evidence, and the battery discharged normally after (1524 W, 12-01).
     #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
+    # The forced-charging window, watched by opening one around now and seeing
+    # the battery charge (wiki: the capability test, "the charge window works
+    # on P020, P022 and P023"); every SH-T and SH-RS firmware tried refused it.
+    # The maintainer's SH10RT on P020 over the cable, 2026-11-08: 4499 W while
+    # the window was open, seven runs, every word restored.
+    #   sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3.json  # noqa: E501
+    # gerd's SH8.0RT on P022 over the cable, 2026-11-21: 645 W, 4399 W, 532 W.
+    #   sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-4.json  # noqa: E501
+    # firetribe's SH6.0RT-V112 on P023 over the cable, 2026-11-25: 0 W,
+    # 5394 W, 969 W.
+    #   sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
+    Capability.FORCED_CHARGING_CONTROL: frozenset(
+        {
+            "SAPPHIRE-H_B001.V000.P020",
+            "SAPPHIRE-H_B001.V000.P022",
+            "SAPPHIRE-H_B001.V000.P023",
+        }
+    ),
     Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
@@ -662,6 +693,7 @@ CONTROL_REQUIRES: dict[Capability, Capability] = {
     Capability.PV_GENERATION_CUT_CONTROL: Capability.PV_GENERATION_CUT,
     Capability.FORCED_STARTUP_CONTROL: Capability.FORCED_STARTUP,
     Capability.SITE_IMPORT_LIMIT_CONTROL: Capability.SITE_IMPORT_LIMIT,
+    Capability.FORCED_CHARGING_CONTROL: Capability.FORCED_CHARGING,
     Capability.DISCHARGE_SCHEDULE_CONTROL: Capability.DISCHARGE_SCHEDULE,
 }
 

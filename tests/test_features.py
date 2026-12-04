@@ -66,12 +66,31 @@ def test_a_finding_outranks_a_match() -> None:
 
 
 def test_a_refusal_holds_through_a_dongle() -> None:
-    """An exception is the device answering, whatever is in the path."""
-    document = _document(
-        readback=[{"field": "export_power_limit", "verdict": procedure.REFUSED}],
-        conditions={"direct_connection": False},
-    )
+    """An exception the dongle does not make up is the device answering."""
+    row = {
+        "field": "export_power_limit",
+        "verdict": procedure.REFUSED,
+        "detail": "IllegalDataValueError: write_register(13073, 60): "
+        "Modbus Exception 0x03",
+    }
+    document = _document(readback=[row], conditions={"direct_connection": False})
     assert _state(document, "export_limit") == features.REFUSED
+
+
+@pytest.mark.parametrize("direct", [True, False])
+def test_0x04_refuses_over_a_cable_and_settles_nothing_through_a_dongle(
+    direct: bool,
+) -> None:
+    """Mike Grant's WiNet-S2 refused with 0x04 writes it took in other runs (#786)."""
+    row = {
+        "field": "export_power_limit",
+        "verdict": procedure.REFUSED,
+        "detail": "ServerDeviceFailureError: write_register(13073, 60): "
+        "Modbus Exception 0x04 for function code 0x06",
+    }
+    document = _document(readback=[row], conditions={"direct_connection": direct})
+    expected = features.REFUSED if direct else features.INCONCLUSIVE
+    assert _state(document, "export_limit") == expected
 
 
 def test_a_watched_effect_confirms_through_a_dongle() -> None:

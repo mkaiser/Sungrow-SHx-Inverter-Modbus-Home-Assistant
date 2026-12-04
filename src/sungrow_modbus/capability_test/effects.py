@@ -1036,7 +1036,11 @@ class EffectSteps(ReadbackSteps):
         every day: every SH-T and an SH-RS refuse 0x06 there, which stopped the
         check before it wrote a time (T-155). Where it reads 1 it is written
         its own word instead, by 0x06 and, refused, by 0x10
-        (`_days_write_answers`), which changes nothing either way.
+        (`_days_write_answers`), which changes nothing either way. Refused by
+        both, the check stops there: P067 refused the start hour (33210) as
+        well, and the restore's writes of it, so a time written into a
+        schedule that takes no Modbus write could only end the run in outcome
+        5 on a register that most likely never changed (#786).
         """
         if self._skips("forced-charging window"):
             return []
@@ -1056,8 +1060,13 @@ class EffectSteps(ReadbackSteps):
             return []
         enable, days, *times, target_probe = CHARGE_WINDOW
         held_days = self.snapshot.raw.get(days.field)
-        if held_days == CHARGE_EVERY_DAY:
-            await self._days_write_answers(held_days)
+        if held_days == CHARGE_EVERY_DAY and await self._days_write_answers(held_days):
+            self._note(
+                "no charge window check: the forced-charging days (33209) "
+                "refused their own word by 0x06 and by 0x10, so no time was "
+                "written: a refused write cannot be put back with certainty"
+            )
+            return []
         soc = self.conditions.get("soc_percent")
         if soc is None:
             self._note(
@@ -1140,7 +1149,7 @@ class EffectSteps(ReadbackSteps):
             )
         ]
 
-    async def _days_write_answers(self, word: int) -> None:
+    async def _days_write_answers(self, word: int) -> bool:
         """Write the forced-charging days (33209) its own word, and record the answer.
 
         By 0x06 first, and where that is refused by 0x10, one word: whether
@@ -1150,9 +1159,10 @@ class EffectSteps(ReadbackSteps):
         be taken in part, as a refused block can be on P020. Recorded in
         `conditions.forced_charging_days_write`: taken, refused with the
         exception, or not answered, which says nothing about the register.
+        Returns whether both function codes refused it.
         """
         if self.options.dry_run or self._expired("effect"):
-            return
+            return False
         days = CHARGE_WINDOW[1]
         answers: dict[str, str | int] = {"word": word}
         failure = await self._write_word(days, word)
@@ -1173,6 +1183,10 @@ class EffectSteps(ReadbackSteps):
             else:
                 answers["0x10"] = "taken"
         self.conditions["forced_charging_days_write"] = answers
+        return all(
+            str(answers.get(code, "")).startswith("refused")
+            for code in ("0x06", "0x10")
+        )
 
     async def _discharge_window_effect(self) -> list[EffectResult]:
         """Move every discharge window away from now and watch discharge stop.

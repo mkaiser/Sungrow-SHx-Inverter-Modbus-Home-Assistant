@@ -2615,3 +2615,13 @@ tried on PEARL. Six writes taken in the first run were refused with 0x04 in this
 13074 too, while their restores were taken: a busy dongle. The backup reserve's move to 60 % was
 the owner's. Evidence for T-155 (Forced-charging schedule gate). Pages: `register-33209`,
 `firmware-pearl-h-b000-v000-p067`, `installation-mike-grant`, one source page.
+
+## [2026-12-04] changed | the forced-charging schedule is gated, and a dongle's 0x04 settles nothing
+
+The maintainer's decision on T-155 (Forced-charging schedule gate) after Mike Grant's run on
+0.1.65: the schedule's controls need `FORCED_CHARGING_CONTROL`, confirmed on P020, P022 and P023,
+and every inverter that answers the schedule gets it read only, as two window sensors, their targets
+and two flags. The capability test still tries the window everywhere, but stops where 33209 refuses
+its own word by 0x06 and 0x10, so it writes no time it cannot put back. The feature report reads a
+write refused with 0x04 or 0x06 through a dongle as inconclusive. Pages: `register-33209`,
+`firmware-gating`, `failed-read-is-not-refusal`.

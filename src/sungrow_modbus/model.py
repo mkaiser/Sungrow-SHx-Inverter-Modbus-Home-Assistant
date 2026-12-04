@@ -22,7 +22,9 @@ _LOGGER = logging.getLogger(__name__)
 #: about half of the same reads with 0x04 while three clients asked at once,
 #: twice over (2026-10-29), and firetribe's did the same with two other
 #: pollers on it. So a probe retries these and never records them as "not
-#: there"; a write refused with one is still a refusal of that write.
+#: there". A write refused with one over a cable is a refusal of that write;
+#: through a dongle it cannot be told from the dongle's own 0x04, so
+#: `features` reads it as inconclusive.
 SETTLES_NOTHING: tuple[type[ModbusError], ...] = (
     ServerDeviceBusyError,
     ServerDeviceFailureError,

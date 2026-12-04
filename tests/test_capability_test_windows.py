@@ -232,6 +232,42 @@ async def test_an_sh_t_refusing_0x06_on_the_days_still_opens_a_window(
     assert {address: charges.holding[address] for address in CHARGE_BLOCK} == before
 
 
+async def test_a_schedule_refusing_both_function_codes_gets_no_time_written(
+    charges: MockModbusUnit,
+) -> None:
+    """Mike Grant's SH15T on P067 on 0.1.65 (#786): 33209 refused 0x06 and 0x10.
+
+    The check went on to write the start hour, 33210, which was refused too,
+    and so was the restore's original: outcome 5 on a register that most likely
+    never moved. Refused by both, nothing more of the schedule is written.
+    """
+    write_register = charges.write_register
+    write_registers = charges.write_registers
+
+    async def pearl(address: int, value: int) -> None:
+        if address in CHARGE_BLOCK:
+            raise ServerDeviceFailureError("Modbus Exception 0x04")
+        await write_register(address, value)
+
+    async def pearl_block(address: int, values: list[int]) -> None:
+        if address in CHARGE_BLOCK:
+            raise ServerDeviceFailureError("Modbus Exception 0x04")
+        await write_registers(address, values)
+
+    charges.write_register = pearl  # type: ignore[method-assign]
+    charges.write_registers = pearl_block  # type: ignore[method-assign]
+    run = await _run(charges, charge_window=True)
+
+    assert await run._charge_window_effect() == []
+    restored = await run.async_restore()
+
+    answers = run.conditions["forced_charging_days_write"]
+    assert answers["0x06"].startswith("refused")
+    assert answers["0x10"].startswith("refused")
+    assert any("refused their own word" in n for n in run.unestablished)
+    assert not [row for row in restored if not row.restored]
+
+
 async def test_a_days_word_of_weekdays_is_written_every_day_and_put_back(
     charges: MockModbusUnit,
 ) -> None:

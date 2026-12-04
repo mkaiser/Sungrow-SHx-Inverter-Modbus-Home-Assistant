@@ -686,6 +686,14 @@ DIAGNOSTIC: frozenset[str] = frozenset(
         "weekday_discharge_window_1",
         "weekday_discharge_window_2",
         "weekend_discharge",
+        # The forced-charging schedule, read only, for the same reason; its
+        # controls exist only where a watched write grants them.
+        "forced_charging_enabled",
+        "forced_charging_every_day",
+        "forced_charging_window_1",
+        "forced_charging_window_1_target",
+        "forced_charging_window_2",
+        "forced_charging_window_2_target",
         "weekend_discharge_window_1",
         "weekend_discharge_window_2",
         # The battery pack's state of health, and the six halves of its
@@ -881,6 +889,12 @@ GERMAN: dict[str, str] = {
     "export_power_limit": "Einspeiselimit",
     "export_power_limit_mode": "Einspeiselimit-Modus",
     "forced_charging_days": "Zwangsladung Tage",
+    "forced_charging_enabled": "Zwangsladung aktiv",
+    "forced_charging_every_day": "Zwangsladung täglich",
+    "forced_charging_window_1": "Zwangsladefenster 1",
+    "forced_charging_window_1_target": "Zwangsladefenster 1 Ziel-Ladezustand",
+    "forced_charging_window_2": "Zwangsladefenster 2",
+    "forced_charging_window_2_target": "Zwangsladefenster 2 Ziel-Ladezustand",
     "forced_charging_end_1": "Zwangsladung Ende 1",
     "forced_charging_end_2": "Zwangsladung Ende 2",
     "forced_charging_schedule": "Zwangsladung Zeitplan",

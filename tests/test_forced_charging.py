@@ -4,6 +4,10 @@ An enable flag, weekdays or every day, and two windows of a start and an end
 time with a target state of charge each. Each time is two registers, an hour
 and a minute, shown as one `time` entity, so the test that matters most is
 that setting one writes both and nothing else.
+
+The controls exist only on firmware where a window was watched
+(`FORCED_CHARGING_CONTROL`): every SH-T and an SH-RS refuse the writes while
+the app sets the same registers, so there the schedule is read only.
 """
 
 from __future__ import annotations
@@ -28,9 +32,15 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from sungrow_modbus.hybrid_inverter.capabilities import ABSENT_IN, Capability, Family
+from sungrow_modbus.hybrid_inverter import capabilities
+from sungrow_modbus.hybrid_inverter.capabilities import (
+    ABSENT_IN,
+    Capability,
+    Family,
+    resolve,
+)
 
-from .conftest import SERIAL
+from .conftest import SERIAL, encode_string
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
@@ -39,6 +49,10 @@ ENABLE = 33207
 DAYS = 33208
 START_1_HOUR, START_1_MINUTE, END_1_HOUR, END_1_MINUTE, TARGET_1 = range(33209, 33214)
 START_2_HOUR = 33214
+#: Protocol address of 13250, the firmware string the control is granted by.
+INVERTER_FIRMWARE_ADDRESS = 13249
+FIRMWARE = "SAPPHIRE-H_B001.V000.P023"
+PEARL = "PEARL-H_B000.V000.P067"
 
 #: Off, every day, one window 02:00-05:00 to 80 %, the second unused.
 SCHEDULE: dict[int, int] = {
@@ -53,7 +67,10 @@ SCHEDULE: dict[int, int] = {
 }
 
 
-async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
+async def _setup(
+    hass: HomeAssistant, unit: MockModbusUnit, firmware: str = FIRMWARE
+) -> MockConfigEntry:
+    unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(firmware, 15)
     options: dict[str, Any] = {
         CONF_CAPABILITY_TEST_RESTART: False,
         CONF_CAPABILITY_TEST_EXPORT: False,
@@ -205,6 +222,57 @@ async def test_an_inverter_without_it_gets_none_of_it(
     await _setup(hass, sungrow_unit)
 
     assert _entity(hass, "switch", "forced_charging_schedule") is None
+    assert _entity(hass, "time", "forced_charging_start_1") is None
+    assert _entity(hass, "number", "forced_charging_target_soc_1") is None
+    assert _entity(hass, "sensor", "forced_charging_window_1") is None
+    assert _entity(hass, "binary_sensor", "forced_charging_enabled") is None
+
+
+def test_only_a_watched_window_grants_the_controls() -> None:
+    assert capabilities.CONFIRMED_ON_FIRMWARE[Capability.FORCED_CHARGING_CONTROL] == (
+        frozenset({"SAPPHIRE-H_B001.V000.P020", "SAPPHIRE-H_B001.V000.P022", FIRMWARE})
+    )
+    answered = frozenset({Capability.FORCED_CHARGING})
+    assert Capability.FORCED_CHARGING_CONTROL in resolve(1, answered, FIRMWARE)
+    assert Capability.FORCED_CHARGING_CONTROL not in resolve(1, frozenset(), FIRMWARE)
+    assert Capability.FORCED_CHARGING_CONTROL not in resolve(1, answered, PEARL)
+
+
+async def test_the_schedule_reads_as_sensors_wherever_it_answers(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    sungrow_unit.holding.update({**SCHEDULE, ENABLE: 0xAA})
+    await _setup(hass, sungrow_unit, PEARL)
+
+    shown = {}
+    for domain, key in (
+        ("binary_sensor", "forced_charging_enabled"),
+        ("binary_sensor", "forced_charging_every_day"),
+        ("sensor", "forced_charging_window_1"),
+        ("sensor", "forced_charging_window_1_target"),
+        ("sensor", "forced_charging_window_2"),
+    ):
+        entity_id = _entity(hass, domain, key)
+        assert entity_id is not None, key
+        shown[key] = hass.states.get(entity_id).state
+    assert shown == {
+        "forced_charging_enabled": "on",
+        "forced_charging_every_day": "on",
+        "forced_charging_window_1": "02:00-05:00",
+        "forced_charging_window_1_target": "80",
+        "forced_charging_window_2": "00:00-00:00",
+    }
+
+
+async def test_firmware_that_refuses_the_writes_gets_no_control(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Mike Grant's P067 refused the days and the start hour by 0x06 and 0x10 (#786)."""
+    sungrow_unit.holding.update(SCHEDULE)
+    await _setup(hass, sungrow_unit, PEARL)
+
+    assert _entity(hass, "switch", "forced_charging_schedule") is None
+    assert _entity(hass, "select", "forced_charging_days") is None
     assert _entity(hass, "time", "forced_charging_start_1") is None
     assert _entity(hass, "number", "forced_charging_target_soc_1") is None
 

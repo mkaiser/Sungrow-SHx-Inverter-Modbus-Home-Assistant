@@ -51,6 +51,12 @@ restore's five writes of 33210's original 3 as well, so that run ended in outcom
 been taken on P067. The run's other 0x04s came and went like a busy dongle's, so one run through a
 WiNet-S does not settle this alone; 31 earlier runs refusing 33209 do.
 
+So the schedule's controls are gated by `FORCED_CHARGING_CONTROL`, in `CONFIRMED_ON_FIRMWARE` for
+P020, P022 and P023 only (`src/sungrow_modbus/hybrid_inverter/capabilities.py`); elsewhere the
+schedule shows as read-only sensors. The charge window check stops where 33209 refuses its own
+word by both function codes, so it no longer writes a time it cannot put back
+(`src/sungrow_modbus/capability_test/effects.py`).
+
 ## Function 0x10 on SH-RT P020, and a refused block is taken in part
 
 At [mkaiser's](installation-mkaiser.md) SH10RT on P020, over the cable, 0x10 was taken on 33209

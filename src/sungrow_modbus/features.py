@@ -10,7 +10,9 @@ one state, from the strongest evidence the document holds:
   inverter did as it was told while a behavioural check watched;
 * **wrong scale** -- a write landed off by a decade, or acted on a value that
   was, or ran the wrong way: a finding, not a failure of the run;
-* **write refused** -- the device answered a write with an exception;
+* **write refused** -- the device answered a write with an exception; through
+  a dongle, one that settles nothing (`model.SETTLES_NOTHING`: a busy WiNet-S
+  answers 0x04 to writes it forwards in other minutes) is *inconclusive*;
 * **inconclusive** -- tested, and nothing settled it either way;
 * **readable** -- its registers answered, and nothing wrote to them;
 * **not available** -- the integration does not grant its capability here;
@@ -33,6 +35,7 @@ from .addresses import field_address
 from .capability_test import procedure
 from .diagnosis_document import capability_test_block
 from .hybrid_inverter.capabilities import Capability
+from .model import SETTLES_NOTHING
 
 CONFIRMED = "confirmed"
 WRONG_SCALE = "wrong scale"
@@ -255,6 +258,16 @@ def _readable(document: Mapping[str, Any], fields: Sequence[str]) -> bool:
     )
 
 
+#: How a refused write names its exception in a row's detail, for those that
+#: settle nothing through a dongle.
+_UNSETTLING = tuple(f"{error.__name__}:" for error in SETTLES_NOTHING)
+
+
+def _settles_nothing(detail: object) -> bool:
+    """Whether a refusal's detail names an exception that settles nothing."""
+    return isinstance(detail, str) and detail.startswith(_UNSETTLING)
+
+
 def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, str]]:
     """Return (state, why) for every capability test result about one set."""
     direct = bool((block.get("conditions") or {}).get("direct_connection"))
@@ -264,7 +277,16 @@ def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, st
         verdict = row.get("verdict")
         if field not in feature.fields or verdict in (None, procedure.SKIPPED):
             continue
-        if verdict == procedure.REFUSED:
+        if (
+            verdict == procedure.REFUSED
+            and not direct
+            and _settles_nothing(row.get("detail"))
+        ):
+            # Mike Grant's WiNet-S2 refused six writes with 0x04 that the same
+            # registers took in other runs, and took their restores minutes
+            # later (#786): through a dongle, 0x04 may be the dongle.
+            found.append((INCONCLUSIVE, f"{field}: {verdict} through a dongle"))
+        elif verdict == procedure.REFUSED:
             found.append((REFUSED, f"{field}: {verdict}"))
         elif not direct:
             # A WiNet-S answers a written register stale: no readback through

@@ -1,6 +1,6 @@
 # The entity names
 
-**494 entities** that modern mode can create (Hybrid inverter 310, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**500 entities** that modern mode can create (Hybrid inverter 316, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -37,7 +37,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (310)
+## Hybrid inverter (316)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -58,7 +58,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Phase C Backup Voltage (5733) |  | Backup phase C voltage | Backup Phase C Spannung | `sensor.sh10rt_backup_phase_c_voltage` |  | V |
 | Total Backup Power (5726) | Total backup power | Total backup power | Backup Gesamtleistung | `sensor.sh10rt_total_backup_power` | `sensor.total_backup_power` | W |
 
-### Control (24)
+### Control (30)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -67,13 +67,19 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | EMS mode selection (13050) | EMS mode | EMS mode | EMS-Modus | `select.sh10rt_ems_mode` | `select.ems_mode` |  |
 | Feed-in Limitation Ratio (13088) |  | Feed-in limit ratio | Einspeiselimit prozentual | `sensor.sh10rt_feed_in_limit_ratio` |  | % |
 | Forced Charging Valid Time (33209) |  | Forced charging days | Zwangsladung Tage | `select.sh10rt_forced_charging_days` |  |  |
+|  |  | Forced charging enabled | Zwangsladung aktiv | `binary_sensor.sh10rt_forced_charging_enabled` |  |  |
 | Forced Charging End Time 1(h) (33212) |  | Forced charging end 1 | Zwangsladung Ende 1 | `time.sh10rt_forced_charging_end_1` |  |  |
 | Forced Charging End Time 2(h) (33217) |  | Forced charging end 2 | Zwangsladung Ende 2 | `time.sh10rt_forced_charging_end_2` |  |  |
+|  |  | Forced charging every day | Zwangsladung täglich | `binary_sensor.sh10rt_forced_charging_every_day` |  |  |
 | Forced Charging (33208) |  | Forced charging schedule | Zwangsladung Zeitplan | `switch.sh10rt_forced_charging_schedule` |  |  |
 | Forced Charging Start Time 1(h) (33210) |  | Forced charging start 1 | Zwangsladung Start 1 | `time.sh10rt_forced_charging_start_1` |  |  |
 | Forced Charging Start Time 2(h) (33215) |  | Forced charging start 2 | Zwangsladung Start 2 | `time.sh10rt_forced_charging_start_2` |  |  |
 | Forced Charging Target SOC1 (33214) |  | Forced charging target SoC 1 | Zwangsladung Ziel-Ladezustand 1 | `number.sh10rt_forced_charging_target_soc_1` |  | % |
 | Forced Charging Target SOC 2 (33219) |  | Forced charging target SoC 2 | Zwangsladung Ziel-Ladezustand 2 | `number.sh10rt_forced_charging_target_soc_2` |  | % |
+|  |  | Forced charging window 1 | Zwangsladefenster 1 | `sensor.sh10rt_forced_charging_window_1` |  |  |
+|  |  | Forced charging window 1 target | Zwangsladefenster 1 Ziel-Ladezustand | `sensor.sh10rt_forced_charging_window_1_target` |  | % |
+|  |  | Forced charging window 2 | Zwangsladefenster 2 | `sensor.sh10rt_forced_charging_window_2` |  |  |
+|  |  | Forced charging window 2 target | Zwangsladefenster 2 Ziel-Ladezustand | `sensor.sh10rt_forced_charging_window_2_target` |  | % |
 |  |  | Weekday discharge window 1 | Entladefenster Werktag 1 | `sensor.sh10rt_weekday_discharge_window_1` |  |  |
 |  |  | Weekday discharge window 2 | Entladefenster Werktag 2 | `sensor.sh10rt_weekday_discharge_window_2` |  |  |
 |  |  | Weekend discharge | Entladung am Wochenende | `binary_sensor.sh10rt_weekend_discharge` |  |  |

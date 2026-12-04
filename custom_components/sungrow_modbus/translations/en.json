@@ -175,6 +175,12 @@
       "fault_reported": {
         "name": "Fault reported"
       },
+      "forced_charging_enabled": {
+        "name": "Forced charging enabled"
+      },
+      "forced_charging_every_day": {
+        "name": "Forced charging every day"
+      },
       "importing_power": {
         "name": "Importing power"
       },
@@ -872,6 +878,18 @@
       },
       "feed_in_limitation_ratio": {
         "name": "Feed-in limit ratio"
+      },
+      "forced_charging_window_1": {
+        "name": "Forced charging window 1"
+      },
+      "forced_charging_window_1_target": {
+        "name": "Forced charging window 1 target"
+      },
+      "forced_charging_window_2": {
+        "name": "Forced charging window 2"
+      },
+      "forced_charging_window_2_target": {
+        "name": "Forced charging window 2 target"
       },
       "grid_frequency": {
         "name": "Grid frequency"

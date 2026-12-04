@@ -26,7 +26,7 @@ TIME_DESCRIPTIONS: tuple[SungrowTimeDescription, ...] = (
         field="forced_charging_start_1_hour",
         minute_field="forced_charging_start_1_minute",
         translation_key="forced_charging_start_1",
-        requires=Capability.FORCED_CHARGING,
+        requires=Capability.FORCED_CHARGING_CONTROL,
         entity_category=EntityCategory.CONFIG,
     ),
     SungrowTimeDescription(
@@ -35,7 +35,7 @@ TIME_DESCRIPTIONS: tuple[SungrowTimeDescription, ...] = (
         field="forced_charging_end_1_hour",
         minute_field="forced_charging_end_1_minute",
         translation_key="forced_charging_end_1",
-        requires=Capability.FORCED_CHARGING,
+        requires=Capability.FORCED_CHARGING_CONTROL,
         entity_category=EntityCategory.CONFIG,
     ),
     SungrowTimeDescription(
@@ -44,7 +44,7 @@ TIME_DESCRIPTIONS: tuple[SungrowTimeDescription, ...] = (
         field="forced_charging_start_2_hour",
         minute_field="forced_charging_start_2_minute",
         translation_key="forced_charging_start_2",
-        requires=Capability.FORCED_CHARGING,
+        requires=Capability.FORCED_CHARGING_CONTROL,
         entity_category=EntityCategory.CONFIG,
     ),
     SungrowTimeDescription(
@@ -53,7 +53,7 @@ TIME_DESCRIPTIONS: tuple[SungrowTimeDescription, ...] = (
         field="forced_charging_end_2_hour",
         minute_field="forced_charging_end_2_minute",
         translation_key="forced_charging_end_2",
-        requires=Capability.FORCED_CHARGING,
+        requires=Capability.FORCED_CHARGING_CONTROL,
         entity_category=EntityCategory.CONFIG,
     ),
     SungrowTimeDescription(

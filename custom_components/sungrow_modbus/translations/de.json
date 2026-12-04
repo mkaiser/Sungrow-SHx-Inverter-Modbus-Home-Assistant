@@ -175,6 +175,12 @@
       "fault_reported": {
         "name": "Fehler gemeldet"
       },
+      "forced_charging_enabled": {
+        "name": "Zwangsladung aktiv"
+      },
+      "forced_charging_every_day": {
+        "name": "Zwangsladung täglich"
+      },
       "importing_power": {
         "name": "Netzbezug"
       },
@@ -872,6 +878,18 @@
       },
       "feed_in_limitation_ratio": {
         "name": "Einspeiselimit prozentual"
+      },
+      "forced_charging_window_1": {
+        "name": "Zwangsladefenster 1"
+      },
+      "forced_charging_window_1_target": {
+        "name": "Zwangsladefenster 1 Ziel-Ladezustand"
+      },
+      "forced_charging_window_2": {
+        "name": "Zwangsladefenster 2"
+      },
+      "forced_charging_window_2_target": {
+        "name": "Zwangsladefenster 2 Ziel-Ladezustand"
       },
       "grid_frequency": {
         "name": "Netzfrequenz"

@@ -14,8 +14,8 @@ does not work.
   battery's charge and the wallbox's sessions, for the Energy dashboard and
   for automations.
 - **Steering the battery and the export**: the charge limits, the export
-  power limit and the forced-charging schedule are entities an automation
-  can set, for example to charge from the grid at a cheap tariff or to cap
+  power limit and, where the firmware is known to take it, the
+  forced-charging schedule are entities an automation can set, for example to charge from the grid at a cheap tariff or to cap
   export where the grid operator requires it.
 - **Stopping at a negative price**: the actions below.
 - **Telling the project what your installation can do**: the diagnosis reads

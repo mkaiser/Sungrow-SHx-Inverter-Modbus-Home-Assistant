@@ -259,11 +259,15 @@ NUMBERS += (
 
 #: The forced-charging schedule's target states of charge, registers 33214
 #: and 33219 (V1.1.16, 0~100 %, whole percent). No YAML entity, so no legacy
-#: id; the times beside them are `TIMES` below.
+#: id; the times beside them are `TIMES` below. Every control of the schedule
+#: is gated by `FORCED_CHARGING_CONTROL`, granted only on firmware where a
+#: window was watched: the SH-T and SH-RS refuse the writes. The read-only
+#: sensors beside them (`FORCED_CHARGING_SCHEDULE` in
+#: `scripts/generate/descriptions.py`) need only the read.
 NUMBERS += (
     {
         "field": "forced_charging_target_soc_1",
-        "requires": "FORCED_CHARGING",
+        "requires": "FORCED_CHARGING_CONTROL",
         "unit": "%",
         "minimum": 0,
         "maximum": 100,
@@ -271,7 +275,7 @@ NUMBERS += (
     },
     {
         "field": "forced_charging_target_soc_2",
-        "requires": "FORCED_CHARGING",
+        "requires": "FORCED_CHARGING_CONTROL",
         "unit": "%",
         "minimum": 0,
         "maximum": 100,
@@ -377,7 +381,7 @@ SWITCHES: tuple[Switch, ...] = (
     {
         "field": "forced_charging_raw",
         "key": "forced_charging_schedule",
-        "requires": "FORCED_CHARGING",
+        "requires": "FORCED_CHARGING_CONTROL",
         "on": 0xAA,
         "off": 0x55,
     },
@@ -519,7 +523,7 @@ SELECTS: tuple[Select, ...] = (
     {
         "key": "forced_charging_days",
         "field": "forced_charging_days_raw",
-        "requires": "FORCED_CHARGING",
+        "requires": "FORCED_CHARGING_CONTROL",
         "options": (
             {"slug": "weekdays", "value": 0, "label": "Weekdays"},
             {"slug": "every_day", "value": 1, "label": "Every day"},
@@ -561,7 +565,7 @@ TIMES: tuple[Time, ...] = tuple(
         "key": f"forced_charging_{part}_{window}",
         "hour": f"forced_charging_{part}_{window}_hour",
         "minute": f"forced_charging_{part}_{window}_minute",
-        "requires": "FORCED_CHARGING",
+        "requires": "FORCED_CHARGING_CONTROL",
     }
     for window in (1, 2)
     for part in ("start", "end")

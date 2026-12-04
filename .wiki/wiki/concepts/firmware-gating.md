@@ -26,4 +26,7 @@ The firmware decides what is read at all and what may be written, so it is
   (`custom_components/sungrow_modbus/number.py`).
 
 Example: [register 31211](../entities/register-31211.md), where a read gives
-the binary sensor and only a confirmed firmware gives the switch.
+the binary sensor and only a confirmed firmware gives the switch. The
+forced-charging schedule is gated the same way: read-only sensors wherever
+it answers, its controls only where a window was watched
+([33209](../entities/register-33209.md)).

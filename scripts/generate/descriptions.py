@@ -246,6 +246,33 @@ DISCHARGE_SCHEDULE: dict[str, tuple[str, ...]] = {
     "weekend_discharge": ("weekend_discharge_raw",),
 }
 
+#: The forced-charging schedule (33208-33219), read only, for every inverter
+#: that answers it: its controls are gated by `FORCED_CHARGING_CONTROL`, which
+#: the SH-T and SH-RS never get because they refuse the writes, while the app
+#: sets the same registers there (#786). Each window is one text sensor,
+#: `HH:MM-HH:MM`, beside its target state of charge; the enable and the days
+#: are flags.
+FORCED_CHARGING_SCHEDULE: dict[str, tuple[str, ...]] = {
+    # key: the registers it reads, which is also its value on `Derived`
+    "forced_charging_enabled": ("forced_charging_raw",),
+    "forced_charging_every_day": ("forced_charging_days_raw",),
+    **{
+        f"forced_charging_window_{n}": tuple(
+            f"forced_charging_{part}_{n}_{unit}"
+            for part in ("start", "end")
+            for unit in ("hour", "minute")
+        )
+        for n in (1, 2)
+    },
+    **{
+        f"forced_charging_window_{n}_target": (f"forced_charging_target_soc_{n}",)
+        for n in (1, 2)
+    },
+}
+
+#: The two of them that are flags, binary sensors rather than sensors.
+FORCED_CHARGING_FLAGS = ("forced_charging_enabled", "forced_charging_every_day")
+
 #: The inverter's own energy history (6227-6637), read over the cable only.
 #: Per quantity, this month and this year by the inverter's clock, energy
 #: totals that reset at the period's start (`total_increasing`), with the
@@ -373,6 +400,7 @@ CAPABILITY_BY_PREFIX: tuple[tuple[str, str], ...] = (
     ("pv_generation_this_", "ENERGY_HISTORY"),
     ("direct_consumption_this_", "ENERGY_HISTORY"),
     ("export_from_pv_this_", "ENERGY_HISTORY"),
+    ("forced_charging_", "FORCED_CHARGING"),
     ("weekday_discharge", "DISCHARGE_SCHEDULE"),
     ("weekend_discharge", "DISCHARGE_SCHEDULE"),
     # Battery power, charge and the charging/discharging flags: an inverter
@@ -553,6 +581,21 @@ def render_derived() -> str:
         if key in DIAGNOSTIC:
             lines.append("        entity_category=EntityCategory.DIAGNOSTIC,")
         lines.append("    ),")
+    for key, depends in FORCED_CHARGING_SCHEDULE.items():
+        if key in FORCED_CHARGING_FLAGS:
+            continue
+        lines.append("    SungrowSensorDescription(")
+        lines.append(f'        key="{key}",')
+        lines.append('        component="derived",')
+        lines.append(f'        field="{key}",')
+        lines.append(f'        translation_key="{key}",')
+        lines.append(f"        depends_on={depends!r},")
+        lines.append(f"        requires=Capability.{_requires(key)},")
+        if key.endswith("_target"):
+            lines.append('        native_unit_of_measurement="%",')
+        if key in DIAGNOSTIC:
+            lines.append("        entity_category=EntityCategory.DIAGNOSTIC,")
+        lines.append("    ),")
     for key, depends in HISTORY.items():
         lines.append("    SungrowSensorDescription(")
         lines.append(f'        key="{key}",')
@@ -621,6 +664,18 @@ def render_derived() -> str:
         lines.append(f'        field="{key}",')
         lines.append(f'        translation_key="{key}",')
         lines.append(f"        depends_on={depends!r},")
+        lines.append(f"        requires=Capability.{_requires(key)},")
+        if key in DIAGNOSTIC:
+            lines.append("        entity_category=EntityCategory.DIAGNOSTIC,")
+        lines.append("    ),")
+
+    for key in FORCED_CHARGING_FLAGS:
+        lines.append("    SungrowBinarySensorDescription(")
+        lines.append(f'        key="{key}",')
+        lines.append('        component="derived",')
+        lines.append(f'        field="{key}",')
+        lines.append(f'        translation_key="{key}",')
+        lines.append(f"        depends_on={FORCED_CHARGING_SCHEDULE[key]!r},")
         lines.append(f"        requires=Capability.{_requires(key)},")
         if key in DIAGNOSTIC:
             lines.append("        entity_category=EntityCategory.DIAGNOSTIC,")

@@ -25,6 +25,12 @@ Consequences:
 - **Probes are three-valued**: yes, no, undetermined. `None` must never read
   as `False`.
 - **A probe that decides something published gets retries.**
+- **A write refused with 0x04 through a dongle settles nothing either**: the
+  diagnosis's feature report calls it inconclusive, not refused
+  (`src/sungrow_modbus/features.py`). Mike Grant's WiNet-S2 refused six writes
+  with 0x04 that the same registers took in other runs, and took their
+  restores minutes later
+  ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)).
 - **The CLI exits 1 on a link failure** and prints the exit codes last,
   because a pasted transcript loses `$?`.
 - **A test fixture that fakes a refusal with a bare `ModbusError` cannot see

@@ -241,6 +241,57 @@ class Derived:
         """The second weekend discharge window (regs 33184-33187)."""
         return self._window("weekend", 2)
 
+    # -- the forced-charging schedule (33208-33219), read only ------------
+
+    @property
+    def forced_charging_enabled(self) -> bool | None:
+        """Whether the forced-charging schedule is on (reg 33208), or None."""
+        return self._mode_flag("forced_charging_raw")
+
+    @property
+    def forced_charging_every_day(self) -> bool | None:
+        """Whether the schedule applies every day (reg 33209), or None.
+
+        V1.1.16: 0 weekdays, 1 every day. Anything else is None, not a guess.
+        """
+        raw = self._value("forced_charging_days_raw")
+        return {0: False, 1: True}.get(int(raw)) if isinstance(raw, int) else None
+
+    def _charge_window(self, number: int) -> str | None:
+        """Return one forced-charging window as `HH:MM-HH:MM`, or None."""
+        start = self._clock(f"forced_charging_start_{number}")
+        end = self._clock(f"forced_charging_end_{number}")
+        if start is None or end is None:
+            return None
+        return f"{start}-{end}"
+
+    def _charge_target(self, number: int) -> int | None:
+        """Return one window's target state of charge, 0-100 %, or None."""
+        raw = self._value(f"forced_charging_target_soc_{number}")
+        if not isinstance(raw, int | float) or not 0 <= raw <= 100:
+            return None
+        return int(raw)
+
+    @property
+    def forced_charging_window_1(self) -> str | None:
+        """The first forced-charging window (regs 33210-33213)."""
+        return self._charge_window(1)
+
+    @property
+    def forced_charging_window_1_target(self) -> int | None:
+        """The first window's target state of charge (reg 33214)."""
+        return self._charge_target(1)
+
+    @property
+    def forced_charging_window_2(self) -> str | None:
+        """The second forced-charging window (regs 33215-33218)."""
+        return self._charge_window(2)
+
+    @property
+    def forced_charging_window_2_target(self) -> int | None:
+        """The second window's target state of charge (reg 33219)."""
+        return self._charge_target(2)
+
     # -- the energy history (6227-6637) -----------------------------------
 
     def _inverter_month(self) -> tuple[int, int] | None:

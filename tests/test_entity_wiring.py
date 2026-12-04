@@ -95,6 +95,8 @@ def test_the_derived_layer_covers_the_yaml_template_sensors() -> None:
         BALANCED,
         BALANCED_ENERGY,
         DISCHARGE_SCHEDULE,
+        FORCED_CHARGING_FLAGS,
+        FORCED_CHARGING_SCHEDULE,
         HISTORY,
         INTEGRATED,
         MODE_FLAGS,
@@ -110,6 +112,9 @@ def test_the_derived_layer_covers_the_yaml_template_sensors() -> None:
     schedule = {
         f"{'binary_sensor' if key.endswith('_discharge') else 'sensor'}.{key}"
         for key in DISCHARGE_SCHEDULE
+    } | {
+        f"{'binary_sensor' if key in FORCED_CHARGING_FLAGS else 'sensor'}.{key}"
+        for key in FORCED_CHARGING_SCHEDULE
     }
     # The energy history: the YAML's per-month ids are deliberately not
     # adopted, so these replace nothing either.
