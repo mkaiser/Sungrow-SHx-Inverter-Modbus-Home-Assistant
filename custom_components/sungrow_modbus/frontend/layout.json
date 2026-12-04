@@ -4,8 +4,8 @@
   "revision": 8,
   "changes": [
     {"revision": 8, "text": {
-      "en": "The Energy view lists the battery's capacity sensor, which the Energy dashboard takes from Home Assistant 2026.12 on, and Add these for me enters it there.",
-      "de": "Die Energie-Ansicht nennt den Sensor für die Batteriekapazität, den das Energie-Dashboard ab Home Assistant 2026.12 nimmt, und Für mich eintragen trägt ihn dort ein."}},
+      "en": "The Energy view lists the battery's capacity sensor, which the Energy dashboard takes from Home Assistant 2026.12 on; Add these for me leaves it to you, as the inverter reports the pack's size, not always its usable capacity.",
+      "de": "Die Energie-Ansicht nennt den Sensor für die Batteriekapazität, den das Energie-Dashboard ab Home Assistant 2026.12 nimmt; Für mich eintragen überlässt ihn dir, denn der Wechselrichter meldet die Größe des Speichers, nicht immer seine nutzbare Kapazität."}},
     {"revision": 7, "text": {
       "en": "The energy card's battery power reads Battery power, which a new installation has; the signed copy it read before exists only where the YAML package's entity IDs were kept.",
       "de": "Die Batterieleistung der Energiekarte liest Batterieleistung, die jede neue Installation hat; die vorzeichenbehaftete Kopie, die sie vorher las, gibt es nur noch, wo die Entitäts-IDs des YAML-Pakets übernommen wurden."}},

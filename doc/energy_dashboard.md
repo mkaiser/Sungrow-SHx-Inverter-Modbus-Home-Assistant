@@ -13,8 +13,8 @@ starts with your device's name, which you chose.
 **The easy way**: the [Sungrow dashboard](dashboard.md)'s **Energy** view lists
 your own sensors, by name and entity id, for each field below. While the Energy
 dashboard is empty and you have one inverter, an administrator can press **Add
-these for me** there: it asks, then enters them (no prices), and never changes
-a dashboard that is already set up.
+these for me** there: it asks, then enters them (no prices, no battery
+capacity), and never changes a dashboard that is already set up.
 
 Nothing can fill it in during setup: the sources are your own settings.
 
@@ -52,10 +52,11 @@ the dashboard shows:
 | **State of charge** | *Battery level* |
 | **Battery capacity** | the sensor *Battery capacity high precision* (`sensor.<device>_battery_capacity_high_precision`), from Home Assistant 2026.12 on; before that, type the number it shows |
 
-The capacity is what the inverter reports for its pack. Type a number
-instead where that sensor is unavailable (the inverter reports no capacity
-for some third-party packs, such as a Pylontech Force H1) or where you set a
-*Battery capacity override* in the
+The capacity is what the inverter reports for its pack, which need not be
+the usable capacity the dashboard asks for, so **Add these for me** leaves
+this field to you. Type a number instead where that sensor is unavailable
+(the inverter reports no capacity for some third-party packs, such as a
+Pylontech Force H1) or where you set a *Battery capacity override* in the
 [integration's options](integration_options.md): the override feeds the
 integration's own battery charge sensors, not this sensor.
 

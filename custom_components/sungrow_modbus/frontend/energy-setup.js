@@ -18,16 +18,10 @@ const EARLY = new Set(["statistics_not_defined"]);
 
 const optional = (key, value) => (value ? { [key]: value } : {});
 
-// A capacity sensor is a battery field from Home Assistant 2026.12 on; the
-// integration's minimum, 2026.11, refuses the key, so it is left out there.
-const takesCapacitySensor = (version) => {
-  const [year, month] = String(version ?? "").split(".").map(Number);
-  return year > 2026 || (year === 2026 && month >= 12);
-};
-
 // What `energy/save_prefs` takes; `doc/energy_dashboard.md` says why these.
-// `e.capacity` is passed only where the sensor holds a reading and Home
-// Assistant takes it (`_add`).
+// The capacity is listed, never entered: the inverter reports its pack's size,
+// which need not be the usable capacity the dashboard asks for, so it is the
+// owner's to pick or type.
 export const energyPrefs = (e) => {
   const sources = [];
   if (e.import || e.export) {
@@ -40,7 +34,7 @@ export const energyPrefs = (e) => {
   if (e.charge && e.discharge) {
     sources.push({
       type: "battery", stat_energy_from: e.discharge, stat_energy_to: e.charge,
-      ...optional("stat_rate", e.battery_power), ...optional("stat_soc", e.soc), ...optional("entity_capacity", e.capacity),
+      ...optional("stat_rate", e.battery_power), ...optional("stat_soc", e.soc),
     });
   }
   return { sources, devices: e.car ? [{ stat_consumption: e.car }] : [] };
@@ -198,12 +192,7 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
         said.textContent = say("energy_already", lang);
         return true;
       }
-      const { capacity, ...entities } = this._config.entities;
-      // A pack whose capacity the inverter does not report leaves the sensor unavailable:
-      // the owner types the number in then.
-      const reading = Number(this._hass.states[capacity]?.state);
-      if (capacity && reading > 0 && takesCapacitySensor(this._hass.config.version)) entities.capacity = capacity;
-      const { sources, devices } = energyPrefs(entities);
+      const { sources, devices } = energyPrefs(this._config.entities);
       const addDevices = devices.length && !now.device_consumption?.length;
       await this._hass.callWS({
         type: "energy/save_prefs", energy_sources: sources, ...(addDevices ? { device_consumption: devices } : {}),
