@@ -44,6 +44,21 @@ The optional power sensors, which only draw the *Now* tab:
 | **Solar production power** | *Total PV input power* |
 | **Battery power** | *Battery power*, positive while discharging as the dashboard expects |
 
+The battery's state of charge and capacity, which weight the charge level
+the dashboard shows:
+
+| In the dashboard | Pick |
+| --- | --- |
+| **State of charge** | *Battery level* |
+| **Battery capacity** | the sensor *Battery capacity high precision* (`sensor.<device>_battery_capacity_high_precision`), from Home Assistant 2026.12 on; before that, type the number it shows |
+
+The capacity is what the inverter reports for its pack. Type a number
+instead where that sensor is unavailable (the inverter reports no capacity
+for some third-party packs, such as a Pylontech Force H1) or where you set a
+*Battery capacity override* in the
+[integration's options](integration_options.md): the override feeds the
+integration's own battery charge sensors, not this sensor.
+
 Leave out the *Daily …* and *… this month / this year* sensors (they reset on
 their own, and the dashboard keeps its own history), the *(smoothed)* ones
 (made for a card) and the *MPPTn energy* sensors (an estimate from voltage
