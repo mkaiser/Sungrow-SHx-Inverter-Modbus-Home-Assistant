@@ -36,8 +36,8 @@ gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments
 ```
 
 Last checked **2026-12-04 22:29 UTC**: nicklas-la's second recorded SG15RT day (0.1.65, #786) ingested as `-3`
-and `.wiki/raw/nicklas-la-sg15rt-recording-2026-12-04.md`: peak 8.5 % of rating, no test (0.1.65's 20 % floor; the
-half-output rule is unreleased). Mike Grant's capability test on 0.1.65 (#786) ingested as `-lan-4`: outcome 5 on 33210,
+and `.wiki/raw/nicklas-la-sg15rt-recording-2026-12-04.md`: peak 8.5 % of rating, over 600 W for four hours, yet no
+test result in the download although 0.1.65 has the half-output rule: ask the owner whether a run was started. Mike Grant's capability test on 0.1.65 (#786) ingested as `-lan-4`: outcome 5 on 33210,
 33209 refused by 0x10 too (T-155 (Forced-charging schedule gate)). Maximo101's **AC22E-01** is still not ingested: the
 0.1.0a44 download carried `"diagnosis": null`; **Download diagnostics on a current version is worth asking that house for**.
 <!-- SECTION:DESCRIPTION:END -->

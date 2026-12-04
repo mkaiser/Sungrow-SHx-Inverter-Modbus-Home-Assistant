@@ -2625,3 +2625,12 @@ and two flags. The capability test still tries the window everywhere, but stops 
 its own word by 0x06 and 0x10, so it writes no time it cannot put back. The feature report reads a
 write refused with 0x04 or 0x06 through a dongle as inconclusive. Pages: `register-33209`,
 `firmware-gating`, `failed-read-is-not-refusal`.
+
+## [2026-12-05] corrected | nicklas-la's second day had the half-output check
+
+0.1.65, published 2026-12-03 18:45 UTC, already carries the SG limitation check's half-output rule,
+so the 2026-12-04 ingest was wrong to say its 20 % floor kept the check from running: output passed
+600 W for four hours, and the download holds no capability test result. Whether a run was started
+is a query for the owner. `raw/nicklas-la-sg15rt-recording-2026-12-04.md` keeps the wrong sentence,
+as raw notes are immutable; the recording's source page says so. Pages: `installation-nicklas-la`,
+the recording's source page.
