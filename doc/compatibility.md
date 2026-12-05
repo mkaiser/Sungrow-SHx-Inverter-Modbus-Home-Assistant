@@ -85,6 +85,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-thirdparty-meter-direct-lan` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan` | BiergitKraft | SH10T (`0x0E23`) | WiNet-S, wired (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan` | Omar | SH10T (`0x0E23`) | direct LAN port (reported), **via a Modbus proxy** | SHB100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | yes | yes | — | — | yes | yes |
+| `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan` | omar | SH10T (`0x0E23`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBH100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p067-3p-code-imstillalive-anon-07241574740-battery-unknown-meter-logger` | code-imstillalive | SH15T (`0x0E25`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | — |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | yes |
@@ -224,6 +225,18 @@ fitted (battery, meter, wallbox) is left out.
 same way on B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
+### SH10T, winet_lan
+
+Same model, same transport, different firmware — so a difference
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
+
+**No capability differs.** Every curated probe answered the
+same way on B001.V001.P038 and B001.V001.P041, which is a result worth having: it says this firmware
+change moved nothing this project reads.
+
 ### SH15T, winet_lan
 
 Same model, same transport, different firmware — so a difference
@@ -277,6 +290,7 @@ that has only one would make the next pair.
 | SH10RT-V112 | winet | unknown (2 readings) |
 | SH10T | direct_lan | B001.V001.P041 (1 reading) |
 | SH10T | winet_lan | B001.V001.P038 (1 reading) |
+| SH10T | winet_lan | B001.V001.P041 (1 reading) |
 | SH15T | logger | B000.V000.P067 (1 reading) |
 | SH15T | winet_lan | B000.V000.P067 (4 readings) |
 | SH15T | winet_lan | B000.V000.P071 (4 readings) |

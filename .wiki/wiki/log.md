@@ -2634,3 +2634,14 @@ so the 2026-12-04 ingest was wrong to say its 20 % floor kept the check from run
 is a query for the owner. `raw/nicklas-la-sg15rt-recording-2026-12-04.md` keeps the wrong sentence,
 as raw notes are immutable; the recording's source page says so. Pages: `installation-nicklas-la`,
 the recording's source page.
+
+## [2026-12-05] ingested | Omar's SH10T, second reading, read only
+
+Omar's SH10T on P041 through its WiNet-S2 (#786), with three days of readings checks and a log. With
+this entry's polling held off no block came and went, where twelve holding blocks did on 2026-11-29:
+the busy dongle, as the log with the entry polling again shows. 33209 reads its original 1, so the
+first reading's outcome 5 left nothing changed there. 13023 read 0.0 % at a pack SoC and minimum of
+8 %, the SoC window on an SH-T. Running state 0x4001 (Emergency Charging) seen for the first time.
+The owner reports every control unavailable at times on the control dashboard: for the maintainer.
+Pages: `installation-omar`, `firmware-pearl-h-b001-v001-p041`, `register-13023`,
+`does-a-busy-winet-s-refuse-with-0x04`, one source page.

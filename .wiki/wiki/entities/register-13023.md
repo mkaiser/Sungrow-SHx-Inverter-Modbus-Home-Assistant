@@ -31,6 +31,10 @@ diagnosis). The two agree only when the minimum is 0 % and the maximum 100 %.
   discharging; the pack still holds the minimum. For example biergitkraft's SH10T read 0 % at a
   pack SoC of 15 % and a minimum of 15 %
   ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-summary.md)).
+- **An SH-T fits it too**: Omar's SH10T on P041 read 13.8 % at a pack SoC of 18.2 % and a minimum of 5 %
+  (predicted 13.9 %), and 0.0 % at 8.0 % and a minimum of 8 %
+  ([first](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md),
+  [second reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md)).
 - **The figure moves when the window does.** Changing 13058 or 13059 changes 13023 with no change
   in the battery.
 - **With no battery it answers 0xFFFF on P023 and 0 on `01011.95.03`.** fwitten's cluster slave

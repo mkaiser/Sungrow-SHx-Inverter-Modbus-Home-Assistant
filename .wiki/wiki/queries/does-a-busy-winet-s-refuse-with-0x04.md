@@ -51,3 +51,10 @@ polling the inverter too, the charge window's write of 33209 and the discharge w
 were refused with 0x04, and so were the five restore writes of 33209, each of the value it held.
 Through the dongle nothing could say whether any landed, and the run ended with outcome 5.
 [Source](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md).
+
+At [Omar](../entities/installation-omar.md)'s SH10T on P041, through a WiNet-S2 behind a Modbus proxy that
+iHomeManager and evcc poll too, twelve holding blocks came and went with 0x04 in the block read test on 2026-11-29.
+On 2026-12-04, with this entry's polling held off for the test, none did; on 2026-12-05, with it polling again, the
+log shows the same holding blocks refused with 0x04 now and then.
+[First](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md),
+[second reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md).

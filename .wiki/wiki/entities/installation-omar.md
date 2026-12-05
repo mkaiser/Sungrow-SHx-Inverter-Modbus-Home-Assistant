@@ -15,6 +15,7 @@ proxy, with evcc polling too; an [AC22E-01 wallbox](device-wallbox.md) read over
 ## Diagnoses
 
 - [SH10T, B001.V001.P041, Omar, through a WiNet-S2 behind a Modbus proxy](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)
+- [SH10T, B001.V001.P041, Omar, second reading, with three days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md)
 - [AC22E-01, Omar, over TLS on 516, unit 248](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md)
 
 A third file, the iHomeManager entry's diagnostics download, carried `"diagnosis": null` (integration 0.1.59) and
@@ -29,6 +30,12 @@ was not committed: there was nothing in it to ingest.
 - [13074](register-13074.md) stores a written word as handed on P041, by the no-op probe.
 - Nothing couples the wallbox to the inverter: [33539](register-33539.md) reads 0xFFFF, a blank rather than a port.
 - Between the two runs another writer, evcc by the owner's account, set the forced command to 170 and 13052 to 240 W.
+- **Five days later the house is not left changed where the restore was refused**: [33209](register-33209.md) reads its
+  original 1 and 13100 its original 5 % ([the second reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md)).
+- **The intermittent reads were the busy dongle**: with this entry's polling held off, no block came and went; with
+  it polling beside iHomeManager and evcc, holding blocks are refused with 0x04 now and then (the same reading).
+- Three days of readings checks matched every power and counter they could reach; the meter, import and export were
+  never reached (the same reading).
 
 ## What the owner reports
 
@@ -36,3 +43,5 @@ was not committed: there was nothing in it to ingest.
   "some registers did not accept the write". That is the restore's refusal above, offered again.
 - Tests ran for up to two days without change.
 - The wallbox is cabled to the LAN but is reachable only over WLAN.
+- Every control on the control dashboard reads *unavailable* at times, as the YAML package's did; the preview is off
+  for now, for fear it interferes with an automation that charges through the wallbox (2026-12-05).
