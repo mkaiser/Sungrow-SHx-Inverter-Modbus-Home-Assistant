@@ -2645,3 +2645,11 @@ first reading's outcome 5 left nothing changed there. 13023 read 0.0 % at a pack
 The owner reports every control unavailable at times on the control dashboard: for the maintainer.
 Pages: `installation-omar`, `firmware-pearl-h-b001-v001-p041`, `register-13023`,
 `does-a-busy-winet-s-refuse-with-0x04`, one source page.
+
+## [2026-12-05] evaluated | Omar's second SH10T reading against the code
+
+The control dashboard's *unavailable* is the busy WiNet-S's 0x04 on `fast_holding`: one refusal puts
+the component in `UpdateReport.failed`, which takes every control on it unavailable until the next
+good poll, though the value is kept. The readings check's midnight sentence names a clock offset
+that is only the clock block's 600 s poll. The wallbox is offered as an entry of its own, as
+designed. Pages: the source page.

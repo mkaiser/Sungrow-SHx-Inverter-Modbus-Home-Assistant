@@ -36,8 +36,9 @@ gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments
 ```
 
 Last checked **2026-12-05 20:24 UTC**: Omar's SH10T, a second read-only reading with three days of readings checks (#786),
-ingested; the owner's report that every control on the control dashboard reads unavailable at times, with a log and a
-screenshot, is for the maintainer. #800 (GalKar83: `async_get_device` removed in HA 2027.8) is a bug report, not a
+ingested and evaluated: the controls' *unavailable* is one 0x04 from the busy WiNet-S on `fast_holding` taking every
+control on it away (`entity.py` `available`), a query for the code; ask the owner what "the wallbox is not detected"
+means. #800 (GalKar83: `async_get_device` removed in HA 2027.8) is a bug report, not a
 diagnosis. Still open from nicklas-la's second SG15RT day: ask the owner whether a test run was started.
 Maximo101's **AC22E-01** is still not ingested: the 0.1.0a44 download carried `"diagnosis": null`;
 **Download diagnostics on a current version is worth asking that house for**.

@@ -54,8 +54,11 @@ falling (4502 events), the daily counters keeping up with the totals, the batter
 daily reset at midnight (three nights). **Could not tell**: the power balance (house load never reached 500 W).
 **Not reached**: everything on the meter, import and export (nothing exported or imported).
 
-- **The daily counters reset by the inverter's clock**: at 23:56 and 23:54 by it on two nights, Home Assistant reading
-  00:07 and 00:05; on the third, at 00:05. The clock read 16:24:08 in the diagnosis read at 16:27 local time.
+- **The daily counters reset together, near midnight**, on three nights. The check's "at 23:56 by the inverter's
+  clock, where Home Assistant read 00:07" (and 23:54 / 00:05) does not mean the clocks are eleven minutes apart: the
+  clock block is polled every 600 s, so the inverter time it prints can be up to ten minutes old
+  (`_inverter_time`, `src/sungrow_modbus/capability_test/plausibility.py`). The clock read 16:24:08 in the diagnosis
+  read at 16:27 local time, the same allowance.
 - **Running states**: `0x4000` (Running in External EMS mode) in 4493 polls, `0x4001` (Emergency Charging Operation)
   in 24, `0x8200` (Dispatch Running) in 4. `0x4001` is the first seen in this corpus.
 - MPPT3 and MPPT4 read 0 V in all 173 daylight polls: no string on them.
@@ -65,6 +68,24 @@ daily reset at midnight (three nights). **Could not tell**: the power balance (h
 mDNS from Home Assistant heard the WiNet-S2 (this device), the [AC22E-01](../entities/device-wallbox.md) twice on 516
 with unit 248 (the board string names unit 248 and the info string port 516), and the
 [iHomeManager](../entities/device-ihomemanager.md) on 502.
+
+## Evaluated against the code
+
+- **The controls go unavailable because of the busy dongle's 0x04.** Every control in the screenshot but the
+  forced-charging window reads `fast_holding` (`InverterFastHolding`, `src/sungrow_modbus/hybrid_inverter/registers.py`),
+  and the log has that block refused with 0x04 at 12:22:04 and 12:23:42, the screenshot taken at 12:24:46. A refused
+  block goes into `UpdateReport.failed` (`_async_update_components`, `src/sungrow_modbus/hybrid_inverter/device.py`),
+  and an entity is unavailable while its component is in it (`available`,
+  `custom_components/sungrow_modbus/entity.py`), although the value is kept. Through a dongle 0x04 settles nothing
+  (`model.SETTLES_NOTHING`), so the code should keep such an entity available on its last value for a while (a few
+  polls, or an age bound) instead of taking it away on one refusal. A query for the code, not yet a change.
+- **The readings check's midnight sentence compares a clock up to 600 s old** with Home Assistant's at the poll, and
+  names both whenever they differ by 120 s (`CLOCK_DIFFERS_S`, `_clock_said`), so it reads as a clock offset that is
+  not there. A query for the code.
+- **The wallbox works as designed**: it announced itself over mDNS (`async_step_zeroconf`,
+  `custom_components/sungrow_modbus/config_flow.py`) and is an entry of its own; nothing couples it to the inverter
+  (33539 0xFFFF). "Not detected" is a question for the owner: in the inverter's entry, or not offered at all?
+- Running state `0x4001` is named by the library already; 13023, the restore and the block test need nothing.
 
 ## What the owner reports
 

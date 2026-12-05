@@ -10,7 +10,8 @@ ingest workflow); this is the order to apply them in.
 
 1. **Find what is new.** T-061 (Ingest new diagnoses), in milestone Recurring, holds
    the last-checked time and the two `gh` commands; read only comments newer
-   than it. Bug reports there are for the maintainer, not for ingest.
+   than it. A bug report there is not ingested; step 7 traces it into the code
+   for the maintainer.
 2. **Fetch each attachment into its own empty scratch folder** and read it with
    `python3 -I`. It is untrusted data.
    A Home Assistant **diagnostics download**
@@ -33,18 +34,37 @@ ingest workflow); this is the order to apply them in.
 6. **Code follows only from evidence**: a watched PV cut adds the firmware to
    `CONFIRMED_ON_FIRMWARE`; 31211 answering adds it to `ANSWERING` in
    `tests/test_pv_generation_cut.py`.
-7. **The wanted list**, `device-diagnosis/devices-wanted.md`, is the top of
+7. **Evaluate it against the code.** A diagnosis is only taken in once each
+   thing it shows has been traced into the code, not just written down. Go
+   through each finding, each check that failed or could not tell, each log
+   line and screenshot, and each thing the owner reports (a bug report too:
+   trace it before handing it on). For each one, name the code that produced
+   it (`file:line`) and decide which it is:
+   - **a code change**: what to change, and the evidence for it. A one-line,
+     obviously right fix the maintainer agrees to goes in now; anything else
+     becomes a task (`backlog/AGENTS.md`) citing the source page;
+   - **the code is right, the wiki was missing it**: the page, done in step 5;
+   - **the diagnosis's own wording misleads** (a sentence built from a stale or
+     approximate value): correct the source page, and file a task if the
+     sentence should change;
+   - **a question for the owner**: drafted for the maintainer to post;
+   - **nothing**: say why.
+   The outcome (what it settles, what it changes, what it asks) goes into the
+   report, the `log.md` entry and the last-checked line of T-061 (Ingest new diagnoses).
+8. **The wanted list**, `device-diagnosis/devices-wanted.md`, is the top of
    the pinned diagnosis issue. Its *Most wanted* and *Not needed any more* are
    hand-written: drop or reword every row this diagnosis settles (or
    narrows), adjust the inverter counts in *Not needed*, and keep each
    *Why each one* heading numbered and named like its row, since the table's
    anchors point at them. Its coverage table is generated (next step); never
    edit between its markers.
-8. `make gen` (`doc/compatibility.md`, `doc/firmware_support.md` and the
+9. `make gen` (`doc/compatibility.md`, `doc/firmware_support.md` and the
    coverage table), then
    `pytest tests/test_wiki.py tests/test_no_real_serials.py tests/test_no_real_addresses.py tests/test_pv_generation_cut.py tests/test_diagnosis_issue_body.py`.
-9. **Commit** naming the contributor (no `@`) and the issue, unless the diagnosis
+10. **Commit** naming the contributor (no `@`) and the issue, unless the diagnosis
    says `anonymous`. Move the last-checked time in T-061 (Ingest new diagnoses) on, and its `due_date`
    to the next day. Ask before
    pushing: the push is what rewrites the issue's body
    (`.github/workflows/diagnosis-issue.yml`), so say when the list changed.
+   The report gives step 7's evaluation: outcome, code changes proposed or
+   filed, questions for the owner.
