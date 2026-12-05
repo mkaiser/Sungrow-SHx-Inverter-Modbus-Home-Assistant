@@ -157,9 +157,12 @@ def async_register(
     module = entry.data.get(CONF_WIFI_MODULE)
     wanted = (DOMAIN, IDENTIFIER_PREFIX + _bare(module[MAC])) if module else None
     if module:
-        # By device id: `via_device` by identifier is deprecated (2027.8).
-        # The inverter is registered before this runs (`_async_register_inverter`).
-        parent = registry.async_get_device(identifiers=inverter["identifiers"])
+        # By device id: `via_device` by identifier is deprecated (2027.8), and
+        # so is `async_get_device` (2027.8, #800). The inverter is registered
+        # before this runs (`_async_register_inverter`), under one identifier.
+        parent = registry.async_get_device_by_identifier(
+            next(iter(inverter["identifiers"])), entry.entry_id
+        )
         registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             identifiers={wanted},  # type: ignore[arg-type]
