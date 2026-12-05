@@ -1,0 +1,23 @@
+---
+id: T-160
+title: Midnight clock staleness
+status: Ready
+assignee: []
+created_date: '2026-12-05T20:59:25Z'
+labels:
+  - capability-test
+  - agent
+milestone: m-0
+dependencies: []
+ordinal: 46000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Make the readings check's midnight sentence allow for the age of the inverter clock it prints, so a clock read up to 600 s before the reset is not reported as an offset between the clocks.
+
+Evidence: Omar's SH10T (#786, second reading, `.wiki/wiki/sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md`): "reset at 23:56 by the inverter's clock, where Home Assistant read 00:07", an eleven-minute difference that is the clock block's 600 s poll, not the clock.
+
+Where: `_clock_said` and `CLOCK_DIFFERS_S` (120 s) in `src/sungrow_modbus/capability_test/plausibility.py`; `_inverter_time` already documents the staleness. Either carry the clock's read time and advance it to the poll, or name both clocks only past the clock tier's interval, or say how old the clock reading is.
+<!-- SECTION:DESCRIPTION:END -->
