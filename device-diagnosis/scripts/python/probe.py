@@ -353,10 +353,10 @@ def link_drops_sentence(count: int, what: str) -> str:
     if not count:
         return ""
     return (
-        f"The inverter dropped the connection {count} time(s); each was "
+        f"The device dropped the connection {count} time(s); each was "
         f"re-opened and the {what} carried on. Usually another client is "
         "polling it -- stop Home Assistant for a cleaner run. If nothing else "
-        "was, the inverter's port drops by itself."
+        "was, the device's port drops by itself."
     )
 
 

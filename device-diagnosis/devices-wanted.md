@@ -25,7 +25,7 @@ details are under [Why each one](#why-each-one).
 | 2 | **A second iHomeManager** (unit 247, port 502, 503 or 504), on firmware other than `SV930.001.00.P020` above all; **recording**, 24 hours or longer, and the extended test on auto repeat | One unit has been read, once; a second tells the device's behaviour from that unit's, and a recording shows its readings through a day of export and import. Its Modbus TCP must be opened in the app first, see [item 2](#2-a-second-ihomemanager) |
 | 3 | **A second SH-T (SH10T, SH20T, SH25T…) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | One SH15T on P071 held its export limit as if register 13074 stores the word as handed, and an SH10T on P041 and an SH15T on P067 took their held limits back as handed; a cap watched holding export at a second house confirms it, or says it holds on another firmware |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
-| 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
+| 5 | **A third wallbox model** (AC007-00), or a second AC011E-01; or a second AC22E-01 read at its own address on 0.1.67 or later | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely; a second AC22E-01 read at its own address on 0.1.67 says whether two masked blocks identify the unit |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066 and P067 only |
@@ -153,6 +153,12 @@ Three AC22E-01s have been read. What is left is telling one unit's values
 from a model's constants, which needs a second AC011E-01, and the AC007-00,
 which is unread. The
 diagnosis finds one behind a WiNet-S, or at its own address on port 516.
+
+From 0.1.67 a wallbox read at its own address publishes a short stand-in for
+the short code at input 21211-21214 and the twenty digits at holding
+21250-21259, which stay masked. One AC22E-01 has been read that way; a second
+AC22E-01 says whether each block tells one unit from another or is the same
+on every unit of the model.
 
 ### 6. A Sungrow wallbox that no inverter manages
 

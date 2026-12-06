@@ -48,6 +48,5 @@ Idle with no car, the setting at 21203 reads 0.0 A, as it did idle on 2026-11-29
 [reading while charging](ac22e01-gerd-anon-41346964423-wallbox-tls-2-summary.md) had them set;
 when they are cleared is not established.
 
-The closing line said "The inverter dropped the connection 2 time(s)" of this wallbox-only run:
-`device-diagnosis/scripts/python/probe.py` (`link_drops_sentence`) names the inverter whatever
-the run read.
+The closing line said "The inverter dropped the connection 2 time(s)" of this wallbox-only run;
+`link_drops_sentence` in `device-diagnosis/scripts/python/probe.py` now says "the device".
