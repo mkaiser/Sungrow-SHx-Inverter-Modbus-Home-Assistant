@@ -8,7 +8,7 @@ share one serialized connection instead of competing for its few sessions.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import timedelta
 from functools import partial
 import logging
@@ -39,6 +39,7 @@ from sungrow_modbus import (
     Inverter,
     SungrowInverter,
     SungrowStringInverter,
+    UpdateReport,
 )
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.battery import probe_units
@@ -82,6 +83,7 @@ from .const import (
     WALLBOX_TLS_UNIT,
 )
 from .coordinator import (
+    FIRMWARE_FIELD_COMPONENTS,
     InverterCoordinator,
     SungrowBatteryCoordinator,
     SungrowConfigEntry,
@@ -334,7 +336,7 @@ def _refuse_another_device(entry: SungrowConfigEntry, serial: str) -> None:
 
 async def _async_read_firmware(
     entry: SungrowConfigEntry, inverter: SungrowInverter
-) -> tuple[str | None, str | None]:
+) -> tuple[tuple[str | None, str | None], UpdateReport]:
     """Read both firmware strings, before the first poll and before capabilities.
 
     Firmware decides what is read at all -- one measured version closes the
@@ -361,11 +363,44 @@ async def _async_read_firmware(
         entry.title,
         " / ".join(v or "unknown" for v in inverter.firmware_strings),
     )
-    return inverter.firmware_strings
+    return inverter.firmware_strings, report
+
+
+def _tier_poll(
+    inverter: SungrowInverter,
+    tier: str,
+    initial_firmware_report: UpdateReport | None,
+) -> Callable[[], Awaitable[UpdateReport]]:
+    """Return a tier's poll callable, reusing setup's firmware read on its first run.
+
+    `_async_read_firmware` reads `FIRMWARE_COMPONENTS` right before the tiers
+    do their first refresh. Reusing that report on `slowest`'s first poll
+    avoids immediately reading those same blocks a second time -- and on
+    firmware that refuses or times out on 13250, avoids hitting that failure
+    twice during startup. Subsequent polls read the full tier as usual.
+    """
+    if initial_firmware_report is None:
+        return partial(inverter.async_update_tier, tier)
+    pending: UpdateReport | None = initial_firmware_report
+
+    async def _poll() -> UpdateReport:
+        nonlocal pending
+        if pending is not None:
+            prior, pending = pending, None
+            rest = await inverter.async_update_tier(
+                tier, skip=FIRMWARE_FIELD_COMPONENTS
+            )
+            return prior | rest
+        return await inverter.async_update_tier(tier)
+
+    return _poll
 
 
 async def _async_tier_coordinators(
-    hass: HomeAssistant, entry: SungrowConfigEntry, inverter: SungrowInverter
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    inverter: SungrowInverter,
+    firmware_report: UpdateReport | None = None,
 ) -> tuple[dict[str, int], dict[str, SungrowDataUpdateCoordinator]]:
     """Build one coordinator per poll tier, and refresh each once.
 
@@ -389,11 +424,17 @@ async def _async_tier_coordinators(
                 "%s: tier %s is set to never, not polling it", entry.title, tier
             )
             continue
+        initial = (
+            firmware_report
+            if firmware_report is not None
+            and FIRMWARE_FIELD_COMPONENTS.issubset(components)
+            else None
+        )
         coordinator = SungrowDataUpdateCoordinator(
             hass,
             entry,
             inverter,
-            partial(inverter.async_update_tier, tier),
+            _tier_poll(inverter, tier, initial),
             timedelta(seconds=interval),
         )
         await coordinator.async_config_entry_first_refresh()
@@ -735,9 +776,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
         return await _async_setup_unit_247(hass, entry)
     _unit, inverter, serial = await _async_connect(hass, entry)
-    firmware = await _async_read_firmware(entry, inverter)
+    firmware, firmware_report = await _async_read_firmware(entry, inverter)
 
-    intervals, coordinators = await _async_tier_coordinators(hass, entry, inverter)
+    intervals, coordinators = await _async_tier_coordinators(
+        hass, entry, inverter, firmware_report
+    )
 
     # Probed after the first poll, not before: every optional block looks
     # absent until something has actually been read.
@@ -786,6 +829,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         external_placement=entry.options.get(
             CONF_EXTERNAL_PLACEMENT, DEFAULT_EXTERNAL_PLACEMENT
         ),
+        firmware_report=firmware_report,
     )
 
     # The diagnosis's own state, and the view that hands the finished document
@@ -931,7 +975,7 @@ def _async_register_inverter(
     device_info = next(iter(coordinators.values())).device_info
     device_id = (
         dr.async_get(hass)
-        .async_get_or_create(config_entry_id=entry.entry_id, **device_info)
+        .async_get_or_create(config_entry_id=entry.entry_id, **device_info.as_dict())
         .id
     )
     # After the inverter, which the module names as the device it hangs off.

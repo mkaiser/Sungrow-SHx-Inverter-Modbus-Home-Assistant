@@ -59,7 +59,13 @@ async def test_a_closed_port_is_not_reported_open(socket_enabled: None) -> None:
 async def test_an_open_port_is_found_and_the_sweep_finds_it(
     socket_enabled: None,
 ) -> None:
-    server = await asyncio.start_server(lambda r, w: None, "127.0.0.1", 0)
+    async def accept(
+        _reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
+        writer.close()
+        await writer.wait_closed()
+
+    server = await asyncio.start_server(accept, "127.0.0.1", 0)
     port = server.sockets[0].getsockname()[1]
     try:
         assert await async_port_open("127.0.0.1", port) is True

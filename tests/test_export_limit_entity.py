@@ -16,7 +16,13 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataValueError
+from modbus_connection import (
+    IllegalDataAddressError,
+    IllegalDataValueError,
+    ModbusTimeoutError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
+)
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -527,3 +533,105 @@ async def test_a_new_firmware_discards_the_record_with_the_factor(
         await hass.async_block_till_done()
 
     assert entry.data[CONF_EXPORT_WRITE_SCALE_PROBE]["write_units_per_count"] == 10
+
+
+async def test_firmware_that_skips_13250_can_measure_and_write(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """95.03 skips 13250 via `ABSENT_ON_FIRMWARE`, so `[95.03, None]` is complete."""
+    entry = await _setup(
+        hass,
+        sungrow_unit,
+        held=11880,
+        minimum=11880,
+        maximum=24990,
+        mode=ON,
+        firmware="SAPPHIRE-H_01011.95.03",
+        inverter_firmware=None,
+    )
+    with (
+        patch.object(
+            type(sungrow_unit),
+            "write_register",
+            side_effect=_firmware(sungrow_unit, multiplies=False),
+        ),
+        patch.object(hass.config_entries, "async_reload") as reload,
+    ):
+        await _set(hass, 12000)
+        await hass.async_block_till_done()
+
+    assert entry.data[CONF_EXPORT_WRITE_SCALE] == 1
+    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [
+        "SAPPHIRE-H_01011.95.03",
+        None,
+    ]
+    assert sungrow_unit.holding[LIMIT] == 12000
+    reload.assert_not_called()
+
+
+async def test_firmware_that_refuses_13250_can_measure_and_write(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """An inverter refusing 13250 with exception 0x02 has no 13250 string."""
+    sungrow_unit.fail_read(
+        INVERTER_FIRMWARE,
+        IllegalDataAddressError(0x02),
+        register_type="input",
+    )
+    entry = await _setup(
+        hass,
+        sungrow_unit,
+        held=10000,
+        minimum=0,
+        maximum=10000,
+        mode=ON,
+        firmware="SAPPHIRE-H_01011.95.07",
+        inverter_firmware=None,
+    )
+    with (
+        patch.object(
+            type(sungrow_unit),
+            "write_register",
+            side_effect=_firmware(sungrow_unit, multiplies=True),
+        ),
+        patch.object(hass.config_entries, "async_reload"),
+    ):
+        await _set(hass, 6000)
+        await hass.async_block_till_done()
+
+    assert entry.data[CONF_EXPORT_WRITE_SCALE] == 10
+    assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [
+        "SAPPHIRE-H_01011.95.07",
+        None,
+    ]
+    assert sungrow_unit.holding[LIMIT] == 6000
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        ModbusTimeoutError("timeout"),
+        ServerDeviceBusyError(0x06),
+        ServerDeviceFailureError(0x04),
+    ],
+    ids=["timeout", "busy", "device-failure"],
+)
+async def test_a_transient_13250_failure_still_refuses_the_write(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, error: Exception
+) -> None:
+    """A timeout or `SETTLES_NOTHING` error does not prove 13250 is absent."""
+    sungrow_unit.fail_read(INVERTER_FIRMWARE, error, register_type="input")
+    await _setup(
+        hass,
+        sungrow_unit,
+        held=10000,
+        minimum=0,
+        maximum=10000,
+        mode=ON,
+        firmware=FIRMWARE,
+        inverter_firmware=None,
+    )
+    with pytest.raises(HomeAssistantError) as raised:
+        await _set(hass, 5000)
+
+    assert raised.value.translation_key == "firmware_not_read_yet"

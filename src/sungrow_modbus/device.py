@@ -120,6 +120,10 @@ class MappedDevice:
             if not name.startswith("_")
             and name not in {"register_space", "declared_fields"}
         }
+        self._field_components: dict[str, Component] = {
+            name: self.component(attribute) for name, attribute in self._fields.items()
+        }
+        self._field_names: frozenset[str] = frozenset(self._fields)
 
     def component(self, attribute: str) -> Component:
         """Return one component by the name descriptions refer to it by."""
@@ -136,7 +140,7 @@ class MappedDevice:
         the integration's manifest, so renaming a private attribute would ship
         as a perfectly good release and break the integration at runtime.
         """
-        return frozenset(self._fields)
+        return self._field_names
 
     def fields_of(self, attributes: Iterable[str]) -> frozenset[str]:
         """Every field name that lives in the named components.
@@ -152,10 +156,10 @@ class MappedDevice:
 
     def field(self, name: str) -> object:
         """Return one value by name, decoded meanings included."""
-        attribute = self._fields.get(name)
-        if attribute is None:
+        component = self._field_components.get(name)
+        if component is None:
             raise AttributeError(f"no {type(self).__name__} value named {name!r}")
-        return present(getattr(self.component(attribute), name))
+        return present(getattr(component, name))
 
     async def async_read_words(self, space: str, address: int, count: int) -> list[int]:
         """Read raw words at one protocol address, for a diagnosis's dump.

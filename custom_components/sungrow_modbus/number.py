@@ -27,6 +27,7 @@ from homeassistant.util import dt as dt_util
 from sungrow_modbus import FALLBACK_W, Capability
 from sungrow_modbus.battery import ceiling as battery_ceiling
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
+from sungrow_modbus.model import SETTLES_NOTHING
 
 from .const import (
     CONF_BATTERY_MAX_POWER,
@@ -239,6 +240,31 @@ class SungrowExportLimitNumber(SungrowNumber):
             [(export_scale.LIMIT.address, word)],
         )
 
+    def _inverter_firmware_absent(self) -> bool:
+        """Whether register 13250 is known absent on this inverter, not unread.
+
+        Older firmware either hangs up on 13250 (`skipped_components`, e.g.
+        95.03) or refuses it with a Modbus exception such as 0x02. In both
+        cases 13250 will never answer, so `[2582, None]` is the inverter's
+        complete firmware identity. A busy or failing dongle
+        (`SETTLES_NOTHING`), a timeout, or an all-NUL answer settles nothing
+        and is still treated as unread.
+        """
+        if "firmware_block_inverter" in self.coordinator.device.skipped_components():
+            return True
+        coordinator = self._runtime_data.coordinators.get("firmware_block_inverter")
+        report = (
+            coordinator.data
+            if coordinator is not None and coordinator.data is not None
+            else self._runtime_data.firmware_report
+        )
+        if report is None:
+            return False
+        err = report.failed.get("firmware_block_inverter")
+        return isinstance(err, ModbusExceptionError) and not isinstance(
+            err, SETTLES_NOTHING
+        )
+
     async def _async_write_scale(self) -> int:
         """Return this inverter's write factor, measuring it if it is not known.
 
@@ -249,14 +275,17 @@ class SungrowExportLimitNumber(SungrowNumber):
         anyway, so nothing is lost.
 
         While either firmware string (2582, 13250) is unread, the write is
-        refused: a factor is kept with the firmware it was measured on, so
-        with one string unknown no stored factor can be trusted and no new
-        one can be stored -- and a guessed one would set a real house's
-        export limit a decade off.
+        refused -- unless 2582 is known and 13250 is known absent on this
+        firmware (skipped or explicitly refused by the inverter). A factor is
+        kept with the firmware it was measured on, so with an unread string no
+        stored factor can be trusted and no new one can be stored -- and a
+        guessed one would set a real house's export limit a decade off.
         """
         entry = self.coordinator.config_entry
         firmware = self.coordinator.device.firmware_strings
-        if None in firmware:
+        if firmware[0] is None or (
+            firmware[1] is None and not self._inverter_firmware_absent()
+        ):
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="firmware_not_read_yet",

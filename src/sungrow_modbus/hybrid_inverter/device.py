@@ -69,6 +69,10 @@ class SungrowInverter:
             if not name.startswith("_")
             and name not in {"register_space", "declared_fields"}
         }
+        self._field_components: dict[str, Component] = {
+            name: self.component(attribute) for name, attribute in self._fields.items()
+        }
+        self._field_names: frozenset[str] = frozenset(self._fields)
 
     def component(self, attribute: str) -> Component:
         """Return one component by the name entity descriptions refer to it by."""
@@ -85,14 +89,14 @@ class SungrowInverter:
         the integration's manifest, so renaming a private attribute would ship
         as a perfectly good release and break the integration at runtime.
         """
-        return frozenset(self._fields)
+        return self._field_names
 
     def field(self, name: str) -> RegisterValue:
         """Return one register's value by name, wherever it lives."""
-        attribute = self._fields.get(name)
-        if attribute is None:
+        component = self._field_components.get(name)
+        if component is None:
             raise AttributeError(f"no register named {name!r}")
-        return present(getattr(self.component(attribute), name))
+        return present(getattr(component, name))
 
     @property
     def serial_number(self) -> str | None:
@@ -239,14 +243,21 @@ class SungrowInverter:
         """
         return await self._async_update_components(FIRMWARE_COMPONENTS)
 
-    async def async_update_tier(self, tier: str) -> UpdateReport:
+    async def async_update_tier(
+        self, tier: str, *, skip: frozenset[str] = frozenset()
+    ) -> UpdateReport:
         """Poll every component belonging to one tier.
 
         Named rather than keyed by interval, because the interval is a
         setting: slowing the fast tier to 60 seconds must not merge it with
-        the medium one.
+        the medium one. Components in `skip` are left out -- used at setup so
+        the first `slowest` poll does not immediately re-read the firmware
+        blocks `async_update_firmware` just read.
         """
-        return await self._async_update_components(TIER_COMPONENTS[tier])
+        names = TIER_COMPONENTS[tier]
+        if skip:
+            names = tuple(name for name in names if name not in skip)
+        return await self._async_update_components(names)
 
     async def async_update(self) -> UpdateReport:
         """Read identity and every tier, as a config flow probe does."""
@@ -276,20 +287,23 @@ class SungrowInverter:
         """
         updated: set[str] = set()
         failed: dict[str, ModbusError] = {}
+        skipped = self.skipped_components()
         for name in names:
-            # Asked per component rather than once per tier, so a string read
-            # by an earlier component gates a later one -- which is how
-            # `async_update_firmware` learns 2582 before deciding on 13250.
-            if name in self.skipped_components():
+            # Recomputed only after a firmware component updates, so a string
+            # read by an earlier component still gates a later one -- which is
+            # how `async_update_firmware` learns 2582 before deciding on 13250
+            # -- without re-evaluating `absent_on_firmware` for every block.
+            if name in skipped:
                 # Neither updated nor failed: never asked. Its entities do not
                 # exist, because the same table took their capability away.
                 continue
+            component = self.component(name)
             try:
                 try:
-                    await self.component(name).async_update()
+                    await component.async_update()
                 except ModbusConnectionError as err:
                     _LOGGER.debug("%s lost the connection, retrying: %s", name, err)
-                    await self.component(name).async_update()
+                    await component.async_update()
             except ModbusConnectionError:
                 raise
             except ModbusError as err:
@@ -297,4 +311,6 @@ class SungrowInverter:
                 failed[name] = err
             else:
                 updated.add(name)
+                if name in FIRMWARE_COMPONENTS:
+                    skipped = self.skipped_components()
         return UpdateReport(frozenset(updated), failed)

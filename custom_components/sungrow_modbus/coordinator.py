@@ -33,6 +33,7 @@ from sungrow_modbus import (
 )
 from sungrow_modbus.hybrid_inverter.capabilities import (
     LINE_VOLTAGE_OUTPUT_TYPE,
+    PROBES,
     WITHHELD_FROM,
 )
 from sungrow_modbus.model import SETTLES_NOTHING
@@ -61,6 +62,28 @@ COMPONENT_TIERS: dict[str, str] = {
     for tier, components in TIER_COMPONENTS.items()
     for component in components
 }
+
+#: Components that carry the two firmware version strings (2582, 13250).
+FIRMWARE_FIELD_COMPONENTS: frozenset[str] = frozenset(
+    {
+        FIELD_COMPONENTS["sungrow_version_1"],
+        FIELD_COMPONENTS["inverter_firmware_version"],
+    }
+)
+
+#: Components each probed capability reads from, so a poll whose updated
+#: components cannot affect any ungranted capability skips re-probing.
+CAPABILITY_COMPONENTS: dict[Capability, frozenset[str]] = {
+    capability: frozenset(
+        FIELD_COMPONENTS[field] for field in fields if field in FIELD_COMPONENTS
+    )
+    for capability, fields in PROBES.items()
+}
+
+#: Union of every component read by any capability probe.
+ALL_CAPABILITY_COMPONENTS: frozenset[str] = frozenset().union(
+    *CAPABILITY_COMPONENTS.values()
+)
 
 
 class PausableCoordinator:
@@ -277,11 +300,11 @@ class InverterCoordinator[DeviceT: Inverter](
                 translation_domain=DOMAIN,
                 translation_key="no_block_answered",
             )
-        self._async_after_poll()
+        self._async_after_poll(report)
         return report
 
     @callback
-    def _async_after_poll(self) -> None:
+    def _async_after_poll(self, report: UpdateReport | None = None) -> None:
         """React to a poll that answered; nothing, unless a kind needs it."""
 
     def _nothing_answered(self, report: UpdateReport) -> bool:
@@ -293,12 +316,14 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
     """Poll one group of a hybrid's registers, and recheck what it has."""
 
     @callback
-    def _async_after_poll(self) -> None:
+    def _async_after_poll(self, report: UpdateReport | None = None) -> None:
         """Reload the entry when the firmware moved or a capability appeared."""
-        self._async_recheck_capabilities()
+        self._async_recheck_capabilities(None if report is None else report.updated)
 
     @callback
-    def _async_recheck_capabilities(self) -> None:
+    def _async_recheck_capabilities(
+        self, updated: frozenset[str] | None = None
+    ) -> None:
         """Reload the entry if the device turns out to have more than we thought.
 
         Capabilities are probed once, after the first poll, because the entity
@@ -322,7 +347,10 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
             # Still inside the first refresh; capabilities are resolved just
             # after it, from exactly this data.
             return
-        if changed := self._firmware_changed(runtime.firmware):
+        firmware_touched = updated is None or not updated.isdisjoint(
+            FIRMWARE_FIELD_COMPONENTS
+        )
+        if firmware_touched and (changed := self._firmware_changed(runtime.firmware)):
             self._reload_scheduled = True
             _LOGGER.info(
                 "%s now runs firmware %s; reloading, since what is read and "
@@ -331,6 +359,19 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
                 changed,
             )
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            return
+        if (
+            updated is not None
+            and not firmware_touched
+            and (
+                updated.isdisjoint(ALL_CAPABILITY_COMPONENTS)
+                or not any(
+                    not updated.isdisjoint(components)
+                    for capability, components in CAPABILITY_COMPONENTS.items()
+                    if capability not in runtime.capabilities
+                )
+            )
+        ):
             return
         gained = self.device.capabilities() - runtime.capabilities
         # A control setup withheld comes back only because the read that
@@ -905,6 +946,14 @@ class SungrowRuntimeData:
     entry's managed test pauses the inverter entry it writes through, beside
     that entry's own diagnosis -- and the first to end must not resume
     polling under the other.
+    """
+
+    firmware_report: UpdateReport | None = None
+    """Result of setup's firmware read (`_async_read_firmware`).
+
+    After `diagnosis`, for the reason it gives. Kept so `export_power_limit`
+    can tell a firmware-refused 13250 (exception 0x02) apart from an unread
+    one even when the `slowest` tier is disabled.
     """
 
     @asynccontextmanager

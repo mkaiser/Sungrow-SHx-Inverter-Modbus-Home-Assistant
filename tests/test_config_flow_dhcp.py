@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus import wifi_module
@@ -236,7 +237,9 @@ async def test_a_linked_module_at_a_new_address_is_followed(
 
 
 async def test_the_linked_module_shows_under_the_inverter_with_its_page(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     module = {CONF_HOST: MODULE_HOST, "mac": "ac:1f:09:00:00:02", "hostname": RAK_NAME}
     entry = MockConfigEntry(
@@ -251,6 +254,14 @@ async def test_the_linked_module_shows_under_the_inverter_with_its_page(
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
+
+    frame_warnings = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "homeassistant.helpers.frame"
+        and "sungrow_modbus" in record.getMessage()
+    ]
+    assert frame_warnings == []
 
     registry = dr.async_get(hass)
     inverter = registry.async_get_device_by_identifier((DOMAIN, SERIAL), entry.entry_id)

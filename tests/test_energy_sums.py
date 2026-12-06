@@ -245,3 +245,51 @@ async def test_the_watch_looks_again_once_the_first_hour_is_compiled(
     await async_wait_recording_done(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is not None
+
+
+async def test_counters_sharing_a_migration_hour_are_queried_in_one_batch(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """Multiple adopted counters from one migration share one statistics query."""
+    from unittest.mock import patch
+
+    second_key = "total_imported_energy"
+    second_id = f"sensor.{second_key}"
+    assert second_key in COUNTER_KEYS
+
+    entry = await _adopted(hass, freezer)
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{SERIAL}_{second_key}",
+        suggested_object_id=second_key,
+        config_entry=entry,
+    )
+    await _old_series(hass)
+    await _import(hass, _rows(FIRST_HOUR, [0.5]))
+    async_import_statistics(
+        hass,
+        StatisticMetaData(
+            has_sum=True,
+            mean_type=StatisticMeanType.NONE,
+            name=None,
+            source="recorder",
+            statistic_id=second_id,
+            unit_class="energy",
+            unit_of_measurement="kWh",
+        ),
+        _rows(OLD_END - timedelta(hours=5), [2000.0 + i for i in range(6)])
+        + _rows(FIRST_HOUR, [0.2]),
+    )
+    await async_wait_recording_done(hass)
+    freezer.move_to(FIRST_HOUR + timedelta(hours=2, minutes=12))
+
+    with patch(
+        "homeassistant.components.recorder.statistics.statistics_during_period",
+        wraps=statistics_during_period,
+    ) as query:
+        jumps, pending = await async_find_jumps(hass, entry, SERIAL)
+
+    assert pending is False
+    assert [jump.statistic_id for jump in jumps] == sorted([ENTITY_ID, second_id])
+    assert query.call_count == 1

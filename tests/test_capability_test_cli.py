@@ -364,7 +364,12 @@ async def test_the_snapshot_reaches_the_disk_before_the_first_write(
     real_fsync = cli.os.fsync
 
     def fsync(fd: int) -> None:
-        synced.append(Path(f"/proc/self/fd/{fd}").resolve().name)
+        # Match by inode rather than `/proc/self/fd`, which only Linux has.
+        inode = cli.os.fstat(fd).st_ino
+        for entry in tmp_path.iterdir():
+            if entry.stat().st_ino == inode:
+                synced.append(entry.name)
+                break
         real_fsync(fd)
 
     monkeypatch.setattr(cli.os, "fsync", fsync)

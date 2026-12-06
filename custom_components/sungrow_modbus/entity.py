@@ -370,6 +370,23 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         assert serial is not None
         self._attr_unique_id = f"{serial}_{entity_description.key}"
         self._attr_device_info = self.coordinator.device_info
+        # Precomputed once: `available` and `native_value_source` run for every
+        # entity on every poll, while an entity's component mapping never moves.
+        sources = (
+            frozenset(
+                runtime_data.component_of(field)
+                for field in entity_description.depends_on
+            )
+            if entity_description.depends_on
+            else frozenset((entity_description.component,))
+        )
+        self._source_components = sources
+        self._source_coordinators = tuple(
+            (component, runtime_data.coordinator_for(component))
+            for component in sources
+        )
+        self._source_is_derived = entity_description.component == "derived"
+        self._source_field = entity_description.field
 
     @property
     def native_value_source(self) -> RegisterValue:
@@ -377,10 +394,10 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         device = self.coordinator.device
         component = (
             device.derived
-            if self.entity_description.component == "derived"
+            if self._source_is_derived
             else device.component(self.entity_description.component)
         )
-        return present(getattr(component, self.entity_description.field))
+        return present(getattr(component, self._source_field))
 
     async def _async_write(self, *writes: tuple[str, float]) -> None:
         """Write fields of this entity's component in order, then read back.
@@ -449,10 +466,10 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         """
         if not super().available:
             return False
-        return all(
-            self._runtime_data.coordinator_for(component).answering(component)
-            for component in self._sources
-        )
+        for component, coordinator in self._source_coordinators:
+            if not coordinator.answering(component):
+                return False
+        return True
 
     @property
     def read_this_poll(self) -> bool:
@@ -461,21 +478,16 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         Stricter than `available`, which keeps a value through a busy
         dongle's few refusals: for what must not count a kept value twice.
         """
-        for component in self._sources:
-            report = self._runtime_data.coordinator_for(component).data
+        for component, coordinator in self._source_coordinators:
+            report = coordinator.data
             if report is None or component not in report.updated:
                 return False
         return True
 
     @property
-    def _sources(self) -> set[str]:
+    def _sources(self) -> frozenset[str]:
         """Components this entity's value depends on."""
-        description = self.entity_description
-        if not description.depends_on:
-            return {description.component}
-        return {
-            self._runtime_data.component_of(field) for field in description.depends_on
-        }
+        return self._source_components
 
 
 class SungrowDeviceEntity(

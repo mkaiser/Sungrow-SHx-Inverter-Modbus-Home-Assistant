@@ -503,3 +503,57 @@ async def test_an_entry_without_a_name_keeps_the_device_it_always_had(
         )
     }
     assert "sensor.sh10rt_total_pv_input_power" in ids, sorted(ids)[:5]
+
+
+async def test_setup_avoids_deprecated_device_info_unpacking(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Registering the inverter uses `DeviceInfo.as_dict()`, not `**device_info`."""
+    await _setup(hass, sungrow_unit)
+    frame_warnings = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "homeassistant.helpers.frame"
+        and "sungrow_modbus" in record.getMessage()
+    ]
+    assert frame_warnings == []
+
+
+async def test_setup_does_not_double_read_firmware_blocks(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """`slowest`'s first refresh reuses `_async_read_firmware`'s result."""
+    sungrow_unit.input[2581] = encode_string("SAPPHIRE-H_01011.95.14", 11)
+    sungrow_unit.input[13249] = encode_string("SAPPHIRE-H_B001.V000.P023", 15)
+    asked: list[int] = []
+    read = sungrow_unit.read_input_registers
+
+    async def recording(address: int, count: int) -> list[int]:
+        asked.append(address)
+        return await read(address, count)
+
+    sungrow_unit.read_input_registers = recording  # type: ignore[method-assign]
+    entry = await _setup(hass, sungrow_unit)
+
+    assert asked.count(13249) == 1
+    assert sum(1 for addr in asked if addr <= 2581 < addr + 50) == 1
+
+    # Later slowest polls still read the firmware blocks so updates reload.
+    asked.clear()
+    await entry.runtime_data.coordinator_for("slowest_input").async_refresh()
+    assert asked.count(13249) == 1
+
+
+async def test_realtime_poll_skips_capability_probe(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """A realtime poll cannot change firmware or capabilities, so it skips probing."""
+    entry = await _setup(hass, sungrow_unit)
+    realtime = entry.runtime_data.coordinator_for("realtime_input")
+    with patch.object(
+        realtime.device, "capabilities", wraps=realtime.device.capabilities
+    ) as probe_caps:
+        await realtime.async_refresh()
+    probe_caps.assert_not_called()

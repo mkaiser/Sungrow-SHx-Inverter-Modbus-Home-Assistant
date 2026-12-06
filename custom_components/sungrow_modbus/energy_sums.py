@@ -151,6 +151,10 @@ async def async_find_jumps(
         metadata = get_metadata(hass, statistic_ids=set(counters))
         jumps: list[Jump] = []
         pending = False
+        # Group counters by (began, unit_class, unit) so adopted entities from
+        # the same migration share a single statistics query instead of issuing
+        # one query per counter.
+        groups: dict[tuple[datetime, str | None, str | None], list[str]] = {}
         for statistic_id, began in sorted(counters.items()):
             if statistic_id not in metadata:
                 pending = pending or began + WINDOW > now
@@ -158,17 +162,28 @@ async def async_find_jumps(
             meta = metadata[statistic_id][1]
             unit = meta["unit_of_measurement"]
             unit_class = meta.get("unit_class")
+            groups.setdefault((began, unit_class, unit), []).append(statistic_id)
+
+        rows_by_id: dict[str, list[Any]] = {}
+        for (began, unit_class, unit), statistic_ids in groups.items():
             # Each row's change is its sum less the last sum before it,
             # however far back that is: the hour the Energy dashboard draws.
-            rows = statistics_during_period(
+            period_rows = statistics_during_period(
                 hass,
                 began,
                 began + WINDOW,
-                {statistic_id},
+                set(statistic_ids),
                 "hour",
                 {unit_class: unit} if unit_class and unit else None,
                 {"sum", "change"},
-            ).get(statistic_id, [])
+            )
+            for statistic_id in statistic_ids:
+                rows_by_id[statistic_id] = period_rows.get(statistic_id, [])
+
+        for statistic_id, began in sorted(counters.items()):
+            if statistic_id not in rows_by_id:
+                continue
+            rows = rows_by_id[statistic_id]
             if not rows:
                 pending = pending or began + WINDOW > now
                 continue
@@ -176,6 +191,7 @@ async def async_find_jumps(
             change, total = first.get("change"), first.get("sum")
             if change is None or total is None or not _restarted(total, change):
                 continue
+            unit = metadata[statistic_id][1]["unit_of_measurement"]
             jumps.append(
                 Jump(
                     statistic_id,
