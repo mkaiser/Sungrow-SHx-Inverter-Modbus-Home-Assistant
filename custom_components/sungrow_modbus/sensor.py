@@ -361,8 +361,13 @@ class SungrowEnergySensor(SungrowEntity, _IntegratesPower):
     entity_description: SungrowSensorDescription
 
     def _power(self) -> float | None:
-        """Return the tracker's power, or None while the entity is unavailable."""
-        value = as_reading(self.native_value_source) if self.available else None
+        """Return the tracker's power, or None where this poll did not read it.
+
+        Not `available`, which keeps a value through a busy dongle's few
+        refusals: integrated again, a kept power would count twice. The
+        integral bridges the gap instead.
+        """
+        value = as_reading(self.native_value_source) if self.read_this_poll else None
         return float(value) if isinstance(value, (int, float)) else None
 
     def _update_interval(self) -> timedelta | None:
@@ -417,8 +422,9 @@ class SungrowStringInverterEnergySensor(SungrowStringInverterEntity, _Integrates
     entity_description: SungrowSensorDescription
 
     def _power(self) -> float | None:
-        """Return the tracker's power, or None while the entity is unavailable."""
-        if not self.available:
+        """Return the tracker's power, or None where this poll did not read it."""
+        report = self.coordinator.data
+        if report is None or self.entity_description.component not in report.updated:
             return None
         value = as_reading(self.coordinator.device.field(self.entity_description.field))
         return float(value) if isinstance(value, (int, float)) else None
@@ -515,14 +521,15 @@ class SungrowSensor(SungrowEntity, SensorEntity):
     def _sample(self) -> None:
         """Feed the current reading into the average.
 
-        Nothing is fed while the entity is unavailable. A component that fails
-        a poll keeps its previous values, so the reading is still *there* --
-        it is just a minute old and about to be a minute older, and averaging
-        it in would report a moving average of a value nobody measured.
-        Home Assistant's own filter ignores an unavailable source too.
+        Nothing is fed that this poll did not read. A component that fails
+        a poll keeps its previous values, and through a busy dongle its entity
+        stays available on them (`UNSETTLED_POLLS`), so the reading is still
+        *there* -- it is just a minute old and about to be a minute older, and
+        averaging it in would report a moving average of a value nobody
+        measured. Home Assistant's own filter ignores an unavailable source too.
         """
         assert self._average is not None
-        value = self._reading if self.available else None
+        value = self._reading if self.read_this_poll else None
         self._average.update(
             self.hass.loop.time(),
             float(value) if isinstance(value, (int, float)) else None,

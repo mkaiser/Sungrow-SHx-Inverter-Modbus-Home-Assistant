@@ -62,11 +62,11 @@ rules:
     comment: doc/installing_a_preview.md, step 4.
   entity-unavailable:
     status: done
-    comment: Per component, so one refused block does not take a device's other entities with it.
+    comment: Per component, so one refused block does not take a device's other entities with it; a busy dongle's 0x04 or 0x06 takes a component away only after `UNSETTLED_POLLS` polls in a row (`coordinator.TransitionLog`).
   integration-owner: done
   log-when-unavailable:
     status: done
-    comment: The inverter's and the iHomeManager's coordinators warn once when a component stops answering and log at info when it answers again (`coordinator.TransitionLog`).
+    comment: Every coordinator (inverter, SG, battery, wallbox, iHomeManager) warns once when a component's entities go unavailable and logs at info when it answers again (`coordinator.TransitionLog`).
   parallel-updates: done
   reauthentication-flow:
     status: exempt

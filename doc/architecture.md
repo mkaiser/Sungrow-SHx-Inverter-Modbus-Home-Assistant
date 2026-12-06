@@ -422,6 +422,15 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
 
 ## Decisions
 
+- **A busy dongle's "ask me later" does not take an entity away.** A
+  component that has answered before keeps its entities on their last value
+  through `UNSETTLED_POLLS` polls in a row of 0x04 or 0x06
+  (`model.SETTLES_NOTHING`), which a WiNet-S shared with other clients sends
+  to reads it answers a moment later; any other failure, or one before the
+  component ever answered, takes them away at once (`coordinator.TransitionLog`,
+  for every coordinator). What must not count a kept value twice -- a moving
+  average, a power integral, a delayed binary sensor -- asks whether this poll
+  read it (`read_this_poll`), not whether the entity is available.
 - **The domain is `sungrow_modbus`** (`sungrow` is taken by another
   integration). The library is published to PyPI as `sungrow-modbus`, over
   OIDC trusted publishing with no stored token.

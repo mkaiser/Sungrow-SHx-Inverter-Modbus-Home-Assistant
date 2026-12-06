@@ -35,6 +35,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
     LINE_VOLTAGE_OUTPUT_TYPE,
     WITHHELD_FROM,
 )
+from sungrow_modbus.model import SETTLES_NOTHING
 
 from .const import DEFAULT_EXTERNAL_PLACEMENT, DOMAIN, PLACEMENT_BEHIND_METER
 
@@ -88,32 +89,84 @@ class PausableCoordinator:
         return self.data if self.data is not None else UpdateReport()
 
 
+#: Polls in a row a component that has answered before may get an answer
+#: that settles nothing (`model.SETTLES_NOTHING`: 0x04 or 0x06, what a busy
+#: WiNet-S says to a read it answers a moment later) and keep its entities
+#: available on its last value. One such answer took every control on Omar's
+#: control dashboard away, while the block answered every round with the
+#: entry's own polling held off
+#: (`.wiki/wiki/queries/does-a-busy-winet-s-refuse-with-0x04.md`). Counted in
+#: polls, so the value it keeps is at most this many of its tier's intervals
+#: old. Any other failure takes the entities away at once.
+UNSETTLED_POLLS = 3
+
+
 class TransitionLog:
-    """Log a component going quiet, and coming back, exactly once.
+    """Decide which components are lost, and log each change exactly once.
 
     A mixin beside `PausableCoordinator`, shared by every coordinator whose
     poll reports per component (`log-when-unavailable` on the quality scale).
-    A subclass sets `_failing` to an empty set in its `__init__`.
+    A component is **lost** -- its entities unavailable -- from a failure that
+    is an answer (a refusal) or no answer at all, from a failure before it ever
+    answered, or after `UNSETTLED_POLLS` polls in a row of answers that settle
+    nothing; it is found again when it answers. A subclass calls
+    `_init_transitions` in its `__init__` and `_log_transitions` after each
+    poll.
     """
 
     name: str
     logger: logging.Logger
     _failing: set[str]
+    _answered: set[str]
+    _unsettled: dict[str, int]
+    _causes: dict[str, ModbusError]
+
+    def _init_transitions(self) -> None:
+        self._failing = set()
+        self._answered = set()
+        self._unsettled = {}
+        self._causes = {}
+
+    def answering(self, component: str) -> bool:
+        """Whether the entities reading this component are available."""
+        return component in self._answered and component not in self._failing
 
     def _log_transitions(self, report: UpdateReport) -> None:
-        """Log each component that stopped, or started, answering this poll."""
+        """Fold this poll's report in, logging each component lost or found."""
+        for name in report.updated:
+            self._answered.add(name)
+            self._unsettled.pop(name, None)
+            self._causes.pop(name, None)
+            if name in self._failing:
+                self._failing.discard(name)
+                self.logger.info("%s: %s is answering again", self.name, name)
         for name, cause in report.failed.items():
+            if cause is self._causes.get(name):
+                # Carried over from a poll that did not ask again (the
+                # wallbox's slow block): already counted.
+                continue
+            self._causes[name] = cause
+            if name in self._answered and isinstance(cause, SETTLES_NOTHING):
+                count = self._unsettled.get(name, 0) + 1
+                self._unsettled[name] = count
+                if count < UNSETTLED_POLLS:
+                    self.logger.debug(
+                        "%s: %s answered %s, keeping its last value (%d of %d)",
+                        self.name,
+                        name,
+                        cause,
+                        count,
+                        UNSETTLED_POLLS,
+                    )
+                    continue
             if name not in self._failing:
                 self._failing.add(name)
                 self.logger.warning(
-                    "%s: %s did not answer and keeps its previous values: %s",
+                    "%s: %s did not answer, its entities are unavailable: %s",
                     self.name,
                     name,
                     cause,
                 )
-        for name in report.updated & self._failing:
-            self._failing.discard(name)
-            self.logger.info("%s: %s is answering again", self.name, name)
 
 
 class InverterCoordinator[DeviceT: Inverter](
@@ -153,7 +206,7 @@ class InverterCoordinator[DeviceT: Inverter](
         self.route: str | None = None
         #: The WiNet-S's web interface, the device page's *Visit* link.
         self.web_interface: str | None = None
-        self._failing: set[str] = set()
+        self._init_transitions()
         self._reload_scheduled = False
 
     @property
@@ -346,7 +399,7 @@ class SungrowStringInverterCoordinator(InverterCoordinator[SungrowStringInverter
 
 
 class SungrowSubDeviceCoordinator(
-    PausableCoordinator, DataUpdateCoordinator[UpdateReport]
+    PausableCoordinator, TransitionLog, DataUpdateCoordinator[UpdateReport]
 ):
     """Poll one device that lives behind the inverter's endpoint.
 
@@ -391,6 +444,7 @@ class SungrowSubDeviceCoordinator(
         )
         self.device = device
         self._inverter = inverter
+        self._init_transitions()
 
     @property
     def inverter_serial(self) -> str:
@@ -518,6 +572,7 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
             return paused
         async with self._reading():
             report: UpdateReport = await self.device.async_update()
+        self._log_transitions(report)
         return report
 
 
@@ -605,6 +660,7 @@ class SungrowWallboxCoordinator(SungrowSubDeviceCoordinator):
                 updated=report.updated | (self.data.updated - set(FAST)),
                 failed={**slow_failed, **report.failed},
             )
+        self._log_transitions(report)
         return report
 
 

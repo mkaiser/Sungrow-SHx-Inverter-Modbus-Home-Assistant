@@ -71,7 +71,7 @@ class SungrowIHomeManagerCoordinator(
         self.device = device
         self.tier = tier
         self.device_info = device_info
-        self._failing: set[str] = set()
+        self._init_transitions()
 
     async def _async_update_data(self) -> UpdateReport:
         """Poll the tier, unless a diagnosis has asked for the link."""
@@ -124,13 +124,10 @@ class SungrowIHomeManagerSensor(
 
     @property
     def available(self) -> bool:
-        """Whether the block this entity reads answered its last poll."""
+        """Whether the block this entity reads is answering (`TransitionLog`)."""
         if not super().available:
             return False
-        report = self.coordinator.data
-        if report is None:
-            return False
-        return self.entity_description.component not in report.failed
+        return self.coordinator.answering(self.entity_description.component)
 
     @property
     def native_value(self) -> float | int | str | None:

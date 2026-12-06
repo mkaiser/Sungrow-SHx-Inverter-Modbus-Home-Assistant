@@ -136,12 +136,13 @@ class SungrowBinarySensor(SungrowEntity, BinarySensorEntity):
     def _bit(self) -> bool | None:
         """Return the bit as read, or None if there is no current reading.
 
-        None while unavailable as well as while unread, which restarts the
-        delay -- "set for sixty seconds" has to mean sixty seconds of knowing
-        it was set, and a component that failed a poll keeps its previous
-        values rather than reporting the current one.
+        None where this poll did not read it, which restarts the delay --
+        "set for sixty seconds" has to mean sixty seconds of knowing it was
+        set, and a component that failed a poll keeps its previous values
+        (and, through a busy dongle, stays available on them) rather than
+        reporting the current one.
         """
-        if not self.available:
+        if not self.read_this_poll:
             return None
         value = self.native_value_source
         return None if value is None else bool(value)

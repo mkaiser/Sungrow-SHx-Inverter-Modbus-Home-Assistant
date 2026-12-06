@@ -442,12 +442,28 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
 
     @property
     def available(self) -> bool:
-        """Whether every component this entity reads answered its last poll."""
+        """Whether every component this entity reads is answering.
+
+        A component a busy dongle put off for a poll or two keeps its last
+        value and its entities (`TransitionLog`, `UNSETTLED_POLLS`).
+        """
         if not super().available:
             return False
+        return all(
+            self._runtime_data.coordinator_for(component).answering(component)
+            for component in self._sources
+        )
+
+    @property
+    def read_this_poll(self) -> bool:
+        """Whether every component this entity reads answered its last poll.
+
+        Stricter than `available`, which keeps a value through a busy
+        dongle's few refusals: for what must not count a kept value twice.
+        """
         for component in self._sources:
-            coordinator = self._runtime_data.coordinator_for(component)
-            if coordinator.data is None or component in coordinator.data.failed:
+            report = self._runtime_data.coordinator_for(component).data
+            if report is None or component not in report.updated:
                 return False
         return True
 
@@ -508,7 +524,7 @@ class SungrowDeviceEntity(
 
     @property
     def available(self) -> bool:
-        """Whether the block this entity reads answered its last poll.
+        """Whether the block this entity reads is answering (`TransitionLog`).
 
         Per component, because these devices' blocks fail independently: a
         WiNet-S can refuse an SBR's cell block while its pack block answers,
@@ -518,10 +534,7 @@ class SungrowDeviceEntity(
         """
         if not super().available:
             return False
-        report = self.coordinator.data
-        if report is None:
-            return False
-        return self.entity_description.component not in report.failed
+        return self.coordinator.answering(self.entity_description.component)
 
 
 class SungrowStringInverterEntity(
@@ -552,13 +565,10 @@ class SungrowStringInverterEntity(
 
     @property
     def available(self) -> bool:
-        """Whether the block this entity reads answered its last poll."""
+        """Whether the block this entity reads is answering (`TransitionLog`)."""
         if not super().available:
             return False
-        report = self.coordinator.data
-        if report is None:
-            return False
-        return self.entity_description.component not in report.failed
+        return self.coordinator.answering(self.entity_description.component)
 
 
 class SungrowBatteryEntity(SungrowDeviceEntity):

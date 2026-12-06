@@ -58,3 +58,6 @@ On 2026-12-04, with this entry's polling held off for the test, none did; on 202
 log shows the same holding blocks refused with 0x04 now and then.
 [First](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md),
 [second reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md).
+One such refusal took every control on that house's control dashboard unavailable, so a component that has
+answered before now keeps its entities on their last value through `UNSETTLED_POLLS` polls in a row of 0x04 or
+0x06 (`coordinator.TransitionLog`, `custom_components/sungrow_modbus/coordinator.py`).
