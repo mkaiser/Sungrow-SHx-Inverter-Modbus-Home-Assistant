@@ -2693,3 +2693,12 @@ T-161 (Masked block stand-ins), for T-040 (Wallbox unit identity). Document sche
 21250-21259, keyed like the dump, from both the terminal diagnosis and Home Assistant's dump.
 Two documents now say whether a block identifies the unit; the documents before 32 cannot, as
 their words are gone. Pages: `serial-anonymization`.
+
+## [2026-12-06] ingest | gerd's wallbox over TLS, the first document on schema 32
+
+`ac22e01-gerd-anon-41346964423-wallbox-tls-3.json`, read by the maintainer over the container's
+WireGuard tunnel, idle, on this tree's library. Verifies T-161 (Masked block stand-ins) on
+hardware: `wallbox.masked_stand_ins` carries both blocks, their words `null`, the serial's
+stand-in unchanged. The first of the two readings T-040 (Wallbox unit identity) needs. The
+closing line names the inverter for a wallbox's dropped connections (`probe.py`). Pages: the
+source page, `installation-gerd`.

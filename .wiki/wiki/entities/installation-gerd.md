@@ -78,6 +78,7 @@ exit 5. RS485-2 uncouples too. Left on RS485-1, as found
 - [The wallbox through a charging session](../sources/gerd-wallbox-charging-session-2026-11-03-summary.md), 2026-11-03
 - [The battery level against the pack's own SoC](../sources/gerd-battery-level-2026-11-14-summary.md), 2026-11-14: max SoC now reads 100 %, 90 % in the diagnoses until 2026-11-03
 - [AC22E-01 wallbox, gerd, TLS, while charging](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-2-summary.md), 2026-11-03
+- [AC22E-01 wallbox, gerd, TLS, idle, schema 32](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-3-summary.md), 2026-12-06, over VPN
 - [The TLS certificate of the WiNet-S and the wallbox](../sources/gerd-tls-certificate-2026-11-06-summary.md), 2026-11-06, one certificate
 - [The wallbox capability test's dry run](../sources/gerd-wallbox-dry-run-2026-11-06-summary.md), 2026-11-06, no car
 - [The wallbox capability test's first writing run](../sources/gerd-wallbox-capability-test-2026-11-13-summary.md), 2026-11-13, left the wallbox disabled
