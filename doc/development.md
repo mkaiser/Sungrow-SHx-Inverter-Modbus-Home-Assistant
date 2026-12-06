@@ -58,6 +58,14 @@ path-independent. `CLAUDE.md`, which includes `AGENTS.md`, is loaded
 automatically wherever the repo is opened, and `AGENTS.md` points into the
 wiki.
 
+`.claude/settings.json` turns off what this project never uses, about a third
+of what a session sends before its first word: Artifacts (`enableArtifact`),
+the claude.ai connectors (`disableClaudeAiConnectors`; GitHub goes through
+`gh`) and the bundled document and browser skills (`skillOverrides`). A
+project or local settings file can only turn these off, so to use one here,
+change the project file rather than `settings.local.json`.
+`.agents/tools/sessionCost.py` measures what a session start costs.
+
 ## A diagnosis of your own inverter, with an AI agent
 
 [`.agents/skills/run-diagnosis/SKILL.md`](../.agents/skills/run-diagnosis/SKILL.md)
