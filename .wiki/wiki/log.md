@@ -2670,3 +2670,11 @@ Code review of the capability test's running half. The readback walk, the lift o
 own write only when that write answered; a lost answer may have landed, and then sat in the
 house until the final restore. Each now puts back whatever the answer was. Pages:
 `capability-test-restore`.
+
+## [2026-12-06] changed | migration docs: no adopted entity changes its InfluxDB measurement
+
+Doc review of the migration unit. The InfluxDB guide said *Daily consumed energy (filtered)*
+had no unit in the YAML package; a `filter` sensor takes its source's unit, so it wrote `kWh`
+then too, and no adopted entity changes measurement. The helper's InfluxDB 1.x `sed` required a
+comma after the `entity_id` tag, which with Home Assistant's own tags alone is the last tag and
+ends in a space, so it rewrote nothing; it now takes either. Pages: `legacy-id-adoption`.

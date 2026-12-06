@@ -146,13 +146,16 @@ def influxql(rows: list[tuple[str, str, str]], reverse: bool, database: str) -> 
         "  -datadir /var/lib/influxdb/data -waldir /var/lib/influxdb/wal \\",
         "  -out /tmp/ha-export.lp -compress=false",
         "",
-        "# 2. Rewrite the entity_id tag. Anchored on the tag, so a value that is a",
-        "#    prefix of another entity's cannot be caught by mistake.",
+        "# 2. Rewrite the entity_id tag. Anchored on the tag at both ends, so a",
+        "#    value that is a prefix of another entity's cannot be caught by",
+        "#    mistake. Line protocol sorts tags by key, so with Home Assistant's",
+        "#    own tags alone entity_id is the last one and a space ends it.",
     ]
     for row in rows:
         source, target = _direction(row, reverse)
         lines.append(
-            f"sed -i 's/,entity_id={source},/,entity_id={target},/g' /tmp/ha-export.lp"
+            f"sed -i 's/,entity_id={source}\\([, ]\\)/,entity_id={target}\\1/g'"
+            " /tmp/ha-export.lp"
             f"    # {row[0]}"
         )
     lines += [

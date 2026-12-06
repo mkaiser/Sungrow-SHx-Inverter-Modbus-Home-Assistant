@@ -90,9 +90,12 @@ should end where the new one starts, at the migration. If they overlap, stop
 and ask: two sources wrote at once, and copying would mix them up.
 
 **Check the measurement too.** If an entity's unit changed, its points move
-to another measurement as well as to another id. For the integration this
-applies to one entity: *Daily consumed energy (filtered)* had no unit in the
-YAML package and has `kWh` now. Copy such a series into the new measurement.
+to another measurement as well as to another id. The integration keeps every
+adopted entity's unit, so this applies only to a unit the user set
+themselves. *Daily consumed energy (filtered)* declares no unit in the YAML
+package but took `kWh` from its source, as every Home Assistant filter sensor
+does, so its points are already in `kWh`. Copy a series whose unit did change
+into the new measurement.
 
 ## Step 3: what to copy
 
@@ -166,8 +169,17 @@ looked at together with the user, and only then the rest.
 Leave the old series in place. It costs disk space and nothing else. If the
 user later asks to delete it, do it only after they confirm that Grafana
 shows the copied history, and only for the ids and time range copied:
-`influx delete --predicate 'entity_id="total_dc_power"'` (2.x) or
-`DELETE FROM "W" WHERE "entity_id" = 'total_dc_power'` (1.x).
+
+```bash
+# 2.x
+influx delete --bucket "Home Assistant" --start 1970-01-01T00:00:00Z \
+  --stop '<first new point>' --predicate '_measurement="W" AND entity_id="total_dc_power"'
+```
+
+```sql
+-- 1.x
+DELETE FROM "W" WHERE "entity_id" = 'total_dc_power' AND time < '<first new point>'
+```
 
 ## Other stores
 

@@ -9,6 +9,9 @@ the wrong series.
 
 from __future__ import annotations
 
+from pathlib import Path
+import shlex
+import subprocess
 import sys
 
 import pytest
@@ -75,7 +78,36 @@ def test_the_sed_commands_are_anchored_on_the_tag() -> None:
     for line in text.splitlines():
         if line.startswith("sed "):
             assert ",entity_id=" in line
-            assert line.count(",/") >= 1, line
+            assert "\\([, ]\\)/" in line, line
+
+
+def test_the_sed_commands_rewrite_the_tag_wherever_it_sits(tmp_path: Path) -> None:
+    """Rewrite `entity_id` whether a comma or a space ends it.
+
+    Line protocol sorts tags by key: with Home Assistant's own tags only,
+    `entity_id` is the last one and a space ends it.
+    """
+    text = influxql(ROWS, reverse=False, database="homeassistant")
+    command = next(
+        line.split("    #")[0]
+        for line in text.splitlines()
+        if line.startswith("sed ") and "entity_id=total_dc_power\\" in line
+    )
+    export = tmp_path / "ha-export.lp"
+    export.write_text(
+        "W,domain=sensor,entity_id=total_dc_power value=1 1\n"
+        "W,domain=sensor,entity_id=total_dc_power,source=ha value=2 2\n"
+        "W,domain=sensor,entity_id=total_dc_power_2 value=3 3\n"
+    )
+    subprocess.run(
+        [*shlex.split(command.replace("/tmp/ha-export.lp", str(export)))],
+        check=True,
+    )
+    assert export.read_text() == (
+        "W,domain=sensor,entity_id=sh10rt_total_pv_input_power value=1 1\n"
+        "W,domain=sensor,entity_id=sh10rt_total_pv_input_power,source=ha value=2 2\n"
+        "W,domain=sensor,entity_id=total_dc_power_2 value=3 3\n"
+    )
 
 
 def test_the_destructive_steps_are_present_but_commented_out() -> None:

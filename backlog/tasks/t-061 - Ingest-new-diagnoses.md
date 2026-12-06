@@ -4,8 +4,8 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-05T20:24:00Z'
-due_date: '2026-12-06'
+updated_date: '2026-12-06T01:02:04Z'
+due_date: '2026-12-07'
 labels:
   - diagnosis
   - agent
@@ -60,4 +60,6 @@ Maximo101's **AC22E-01** is still not ingested: the 0.1.0a44 download carried `"
 2026-12-04 22:29 UTC: checked issues and comments since 2026-12-03 17:29 UTC; two downloads on #786, nicklas-la's SG15RT recorded day and Mike Grant's capability test on 0.1.65, both ingested; the maintainer's two replies and the closed #797 were not diagnoses.
 
 2026-12-05 20:24 UTC: checked issues and comments since 2026-12-04 22:29 UTC; one download on #786, Omar's SH10T read only, ingested; #800 is a bug report.
+
+2026-12-06 01:02 UTC: checked issues since 2026-12-05 20:24 UTC; nothing new (#786 last updated 11:43 UTC, #800 07:17 UTC, both already seen).
 <!-- SECTION:NOTES:END -->

@@ -48,9 +48,9 @@ already there.
    [scenes.md](scenes.md) has all seven rewritten, and the two automations
    that go with them.
 3. **Remove the YAML package.** Delete or rename `modbus_sungrow.yaml` (rename
-   the extension to `.yaml.bak` — the deprecated `!include_dir_named`
-   directive picks up anything ending in `.yaml`), then restart Home
-   Assistant.
+   the extension to `.yaml.bak` — the `!include_dir_named` directive that
+   older installation instructions used picks up anything ending in
+   `.yaml`), then restart Home Assistant.
 
    This step is not optional for migrating. Home Assistant hands out an entity
    ID only if nothing else is using it, so while the YAML package is still

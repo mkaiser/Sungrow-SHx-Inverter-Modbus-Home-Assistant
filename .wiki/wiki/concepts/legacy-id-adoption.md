@@ -48,6 +48,13 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   nothing looks broken. `scripts/generate/tables/legacy_entities.py` records
   both, and the generated descriptions take them from it; the hand-written
   `sensor_descriptions.py` has no test holding it there.
+- **The unit itself is kept too**, which is what InfluxDB files a point under
+  (its measurement). Of the 347 legacy rows only
+  `sensor.daily_consumed_energy_filtered` differs, declaring no unit where
+  the integration has `kWh`; it is a `filter` sensor, which takes its
+  source's unit at runtime (`homeassistant/components/filter/sensor.py`), so
+  its points were in `kWh` already. Compared row by row:
+  `scripts/generate/tables/legacy_entities.py` against `doc/entity_names.md`.
 
 - **Adoption on a production instance** held at [gerd](../entities/installation-gerd.md)'s: 150 ids
   adopted from `restored` placeholders, and the ids an older YAML package version had taken stayed `_2`, as they were under the YAML

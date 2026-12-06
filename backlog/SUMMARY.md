@@ -183,13 +183,13 @@ Waiting (see [Waiting](#waiting)): Decision 6, On-demand 3, Go 4, Dependency 8, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-06 |  |  |  | 2026-12-05 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-07 |  |  |  | 2026-12-06 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Recurring, due 2026-12-14 |  |  |  | 2026-11-30 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
+| [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Recurring, due 2026-12-20 |  |  |  | 2026-12-06 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
 | [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Recurring, due 2026-12-30 |  |  |  | 2026-11-30 | docs, agent, recurring | Move the agents' auto-memory facts to where they are read, monthly (skill copier-agent-workflow-memory-sweep). |  |  |
 | [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Recurring, due 2026-12-15 |  |  |  | 2026-11-30 | docs, agent, recurring | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup). |  |  |
 
