@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from modbus_connection import IllegalDataValueError
+from modbus_connection import IllegalDataValueError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -91,6 +91,22 @@ def _refuse(unit: MockModbusUnit, address: int, when: Any = lambda _w: True) -> 
         held["word"] = event.values[0]
 
     unit.on_write(check)
+
+
+def _lose_answer(
+    unit: MockModbusUnit, address: int, when: Any = lambda _w: True
+) -> None:
+    """Let the words `when` picks land in one register, and lose the answer.
+
+    The mock stores a word before its hooks run, so this is a write that
+    changed the register while the run heard only a timeout.
+    """
+
+    def lose(event: Any) -> None:
+        if event.address == address and when(event.values[0]):
+            raise ModbusTimeoutError("no answer")
+
+    unit.on_write(lose)
 
 
 def _by_check(rows: list[Any]) -> dict[str, Any]:
@@ -178,6 +194,19 @@ async def test_window_2_reads_back_the_words_written_and_goes_back(
     assert {address: house.holding[address] for address in CHARGE_BLOCK} == before
 
 
+async def test_window_2_whose_answer_was_lost_goes_back_at_once(
+    house: MockModbusUnit,
+) -> None:
+    """A lost answer may have landed: the word goes back before the next check."""
+    before = {address: house.holding[address] for address in WINDOW_2}
+    first = WINDOW_2[0]
+    _lose_answer(house, first, when=lambda word: word != before[first])
+    run = await _run(house, charge_window=True)
+    row = _by_check(await run._write_paths())[WINDOW_2_CHECK]
+    assert row.verdict != CONFIRMED, row
+    assert {address: house.holding[address] for address in WINDOW_2} == before
+
+
 async def test_window_2_whose_reads_were_lost_is_inconclusive(
     house: MockModbusUnit,
 ) -> None:
@@ -253,6 +282,32 @@ async def test_a_bound_taken_through_a_dongle_is_not_asked_again(
     row = _by_check(await run._write_paths())[bound_check("battery_max_soc")]
     assert row.verdict == INCONCLUSIVE
     assert (UNCURABLE in row.detail) is uncurable
+    assert house.holding[MAX_SOC] == 1000
+
+
+async def test_a_bound_whose_answer_was_lost_goes_back_at_once(
+    house: MockModbusUnit,
+) -> None:
+    """A write above the maximum whose answer was lost may have landed.
+
+    Left for the final restore, it would sit in the house through every
+    check after it; it goes back straight away like a taken one.
+    """
+    _lose_answer(house, MAX_SOC, when=lambda word: word > 1000)
+    run = await _run(house)
+    row = _by_check(await run._write_paths())[bound_check("battery_max_soc")]
+    assert row.verdict != CONFIRMED
+    assert house.holding[MAX_SOC] == 1000
+
+
+async def test_a_readback_probe_whose_answer_was_lost_goes_back_at_once(
+    house: MockModbusUnit,
+) -> None:
+    """The readback walk puts back what it sent, not only what answered."""
+    _lose_answer(house, MAX_SOC, when=lambda word: word != 1000)
+    run = await _run(house, allow_dark=True)
+    assert "battery_max_soc" in {probe.field for probe in run.plan}
+    await run._readback()
     assert house.holding[MAX_SOC] == 1000
 
 

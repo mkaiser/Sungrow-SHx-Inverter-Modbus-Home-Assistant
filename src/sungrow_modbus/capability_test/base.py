@@ -104,7 +104,6 @@ class CapabilityTestBase:
         `--restore`, Home Assistant's repair -- has had no preflight, and must
         not take the default for a cable."""
         self.unestablished: list[str] = []
-        self._written: dict[str, float] = {}
         self._last_refused: str | None = None
         self._word_error: str | None = None
         """The exception the last failed `_write_word` came back with."""
@@ -481,7 +480,6 @@ class CapabilityTestBase:
                 )
                 self._last_refused = probe.field
                 return failure
-            self._written[probe.field] = value
             return None
         try:
             if (
@@ -506,7 +504,6 @@ class CapabilityTestBase:
                 "capability test: %s dropped on %s: %s", probe.field, value, err
             )
             return DROPPED
-        self._written[probe.field] = value
         return None
 
     async def _write_word(self, probe: Probe, word: int) -> str | None:

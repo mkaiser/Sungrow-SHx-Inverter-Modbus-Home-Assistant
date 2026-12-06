@@ -2662,3 +2662,11 @@ any other failure still takes them away at once (T-159 (Busy-dongle availability
 check's midnight sentence advances the inverter's clock, read every 600 s, to the poll it judges,
 so a stale reading is no longer printed as an offset between the clocks (T-160 (Midnight clock
 staleness)). Pages: `does-a-busy-winet-s-refuse-with-0x04`, Omar's second source page.
+
+## [2026-12-06] changed | a check puts back what it sent, not what answered
+
+Code review of the capability test's running half. The readback walk, the lift of 13087 for
+13074's probe, window 2 and the upper bounds put the snapshot's word back straight after their
+own write only when that write answered; a lost answer may have landed, and then sat in the
+house until the final restore. Each now puts back whatever the answer was. Pages:
+`capability-test-restore`.

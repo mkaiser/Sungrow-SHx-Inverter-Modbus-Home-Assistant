@@ -1751,7 +1751,7 @@ class Sample(NamedTuple):
 
 
 #: The start/stop register, wearing a `Probe` so the same write helper covers it.
-#: Not in `PROBES` and not in `writes.WRITABLE_FIELDS`: it is hand-written in
+#: Not in `PROBES`, and outside the polled tiers: it is hand-written in
 #: `components.InverterControl` because nothing reads it, and it is the one
 #: register in the map that turns the inverter off.
 START_WORD_PROBE = Probe(

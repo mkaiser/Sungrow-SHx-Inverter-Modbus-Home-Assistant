@@ -337,13 +337,15 @@ class ReadbackSteps(PreflightSteps):
         is lifted only where the owner granted `--enable-export-limit`, because
         switching this on curtails a real house.
 
-        Returns whether it was lifted, so the caller can put it straight back.
+        Returns whether a lift was sent, so the caller can put it straight
+        back: answered or not, because a lost answer may have landed.
         """
         if probe.field != "export_power_limit" or not self.options.enable_export_limit:
             return False
         if self.snapshot.values.get(EXPORT_MODE.field) == MODE_ON:
             return False
-        return await self._write(EXPORT_MODE, MODE_ON) is None
+        await self._write(EXPORT_MODE, MODE_ON)
+        return True
 
     async def _lower_export_mode(self) -> None:
         """Put feed-in limitation back after `_lift_export_mode`.
@@ -414,12 +416,16 @@ class ReadbackSteps(PreflightSteps):
             )
 
     async def _put_back(self, probe: Probe) -> None:
-        """Restore one control immediately after its own check."""
+        """Restore one control immediately after its own check.
+
+        Gated on what was sent (`Snapshot.moved`), not on what answered: a
+        write whose answer was lost may have landed, and left for the final
+        restore it would sit in the house through every check in between.
+        """
         original = self.snapshot.values.get(probe.field)
-        if original is None or probe.field not in self._written:
+        moved = self.snapshot.moved
+        if original is None or moved is None or probe.field not in moved:
             return
-        restored, _detail = await self._write_back(
+        await self._write_back(
             probe, float(original), self.snapshot.raw.get(probe.field)
         )
-        if restored:
-            self._written.pop(probe.field, None)

@@ -203,14 +203,18 @@ class WritePathSteps(EffectSteps):
             failure = await self._word(probe, word)
             if failure is not None:
                 failures.append(f"{probe.spec_register} {failure}")
-                continue
-            await self.clock.sleep(self.WRITE_SETTLE)
-            raw = await self._raw(probe)
-            if raw is None:
-                # A lost read is not a mismatch: it says nothing either way.
-                unread.append(f"{probe.spec_register} wrote {word}, the read was lost")
-            elif raw != word:
-                mismatches.append(f"{probe.spec_register} wrote {word}, read {raw}")
+            else:
+                await self.clock.sleep(self.WRITE_SETTLE)
+                raw = await self._raw(probe)
+                if raw is None:
+                    # A lost read is not a mismatch: it says nothing either way.
+                    unread.append(
+                        f"{probe.spec_register} wrote {word}, the read was lost"
+                    )
+                elif raw != word:
+                    mismatches.append(f"{probe.spec_register} wrote {word}, read {raw}")
+            # Back whatever the answer was: a write whose answer was lost may
+            # have landed.
             await self._word(probe, original)
         if failures:
             self._worst(3)
@@ -261,13 +265,21 @@ class WritePathSteps(EffectSteps):
         word = round(value / probe.spec_units_per_count)
         original = self.snapshot.raw[probe.field]
         failure = await self._word(probe, word)
+        refusal = self.refusals.get(probe.field)
+        raw: int | None = None
+        if failure is None and self.direct is True:
+            await self.clock.sleep(self.WRITE_SETTLE)
+            raw = await self._raw(probe)
+        # Back at once whatever the answer was: a write whose answer was lost,
+        # or one a dongle refused, may have landed above the maximum.
+        await self._word(probe, original)
         if failure == REFUSED:
             return [
                 row(
                     check,
                     CONFIRMED,
                     f"refused {value:g} {probe.unit}, above the maximum {high:g}: "
-                    f"{self.refusals.get(probe.field)}",
+                    f"{refusal}",
                     commanded=value,
                     unit=probe.unit,
                 )
@@ -275,11 +287,6 @@ class WritePathSteps(EffectSteps):
         if failure is not None:
             self._worst(3)
             return [row(check, DROPPED, failure, commanded=value, unit=probe.unit)]
-        raw: int | None = None
-        if self.direct is True:
-            await self.clock.sleep(self.WRITE_SETTLE)
-            raw = await self._raw(probe)
-        await self._word(probe, original)
         if self.direct is not True:
             # Through a known dongle every later run would take it again and
             # say the same, so it is noted as waiting cannot change it: the

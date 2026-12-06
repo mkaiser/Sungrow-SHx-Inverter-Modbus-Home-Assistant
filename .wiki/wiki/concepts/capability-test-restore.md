@@ -109,6 +109,13 @@ exist so that a house is never left changed without anyone knowing.
   start goes out and the inverter has to be seen running, or it is exit 5
   (`capability_test/restore.py`, `_restart`). Only a stop the inverter refused
   is taken as nothing stopped.
+- **A check puts back what it sent, not what answered.** The readback walk, the
+  lift of 13087 for 13074's probe, window 2 and the upper bounds each put the
+  snapshot's word back straight after their own write, whether or not the
+  write answered: one whose answer was lost may have landed, and would
+  otherwise sit in the house through every check before the final restore
+  (`capability_test/readback.py`, `_put_back` gated on `Snapshot.moved`;
+  `capability_test/writepath.py`; `tests/test_capability_test_writepath.py`).
 - **13074's scale probe puts 13087 back on every path**: the lift of feed-in
   limitation sits inside the `try` whose `finally` restores it, and its put-back
   tries on past a lost read (`hybrid_inverter/export_scale.py`).

@@ -4,8 +4,8 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-02T16:39:52Z'
-due_date: '2026-12-16'
+updated_date: '2026-12-06T00:55:51Z'
+due_date: '2026-12-20'
 labels:
   - tooling
   - agent
@@ -39,4 +39,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-01 15:30 CET: every task the round filed, T-134 (Restore order: SoC pair) through T-148 (Name review covers all), is done and archived. T-149 (Pack evidence follow-ups) is still open: T-137 (Pack probe evidence)'s fix raised it, and it and waits on the maintainer. The library fixes reach the diagnosis scripts only with a release and pin bump (they pin 0.1.61). Next round: due date, oldest unit first.
 
 2026-12-02 17:45 CET: unit Hybrid inverter map reviewed (all 12 files), the first round with the extended checklist. Fixed: export_scale._ask caught ModbusError where the rest of the probe catches LOST, so a bare socket error on the probe write escaped before the read and put-back (test added, fails without the fix); faults.FaultWord carried each word's address beside registers.py's, read only by the test that held the two together, now the map alone; capabilities' four *_CODES_ONLY sets and their four copies of one branch in probe() are one table, GRANTED_ONLY_BY, and generate_firmware_support reads it (generated docs unchanged). Left as written: the schedule and history fields stay one declaration per register, because that is what makes registers.py reviewable against the specification. No ONE-SHOT markers, no literal addresses, no dead code. The 5214-only battery power sensors are T-046 (Battery power fallback), already filed. Next round: Capability test: running it.
+
+2026-12-06 01:56 CET: unit Capability test: running it reviewed (all 8 files). Fixed: four put-backs were gated on the write's answer, not on what was sent -- the readback walk's _put_back (on base._written, filled only on success), the 13087 lift for 13074's probe, window 2 and the upper bounds -- so a write whose answer was lost, which may have landed, stayed in the house through the following checks until the final restore; _put_back now gates on Snapshot.moved and base._written is gone. Three tests, each failing without the fix. Deleted: 40 re-exports in capability_test/__init__.py nothing imports. Comment: START_WORD_PROBE named a writes.WRITABLE_FIELDS that no longer exists. No ONE-SHOT markers, no literal addresses. No decision needed, no task filed. Next round: Capability test: judging it.
 <!-- SECTION:NOTES:END -->
