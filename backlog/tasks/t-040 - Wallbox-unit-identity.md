@@ -4,7 +4,7 @@ title: Wallbox unit identity
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-06T08:22:50Z'
+updated_date: '2026-12-06T10:01:51Z'
 labels:
   - wallbox
   - agent
@@ -36,4 +36,6 @@ The plan is shared: [Wallbox plan](../docs/doc-001%20-%20Wallbox-plan.md), secti
 2026-12-06 02:58 CET: the masking need, repo work, is now T-161 (Masked block stand-ins) and a dependency (42f5d68); only the second wallbox's terminal diagnosis stays a requires: entry. Next: T-161 (Masked block stand-ins).
 
 2026-12-06 09:21 CET: gerd's wallbox read on schema 32 (tls-3): input 21211-21214 anon-94432615, holding 21250-21259 anon-60057114. T-161 (Masked block stand-ins) is done. Next: a second wallbox at its own address on schema 32, which contributors can run once a release carries it; then compare the two stand-ins per block. When released, devices-wanted row 5 can ask for it.
+
+2026-12-06 11:03 CET: schema 32 released in 0.1.67 (PyPI and the preview mirror); devices-wanted row 5 asks for a second AC22E-01 at its own address. Next: wait for that reading, then compare its two stand-ins with gerd's (tls-3).
 <!-- SECTION:NOTES:END -->
