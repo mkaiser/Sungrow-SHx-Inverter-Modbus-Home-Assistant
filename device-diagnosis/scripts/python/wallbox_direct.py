@@ -141,6 +141,7 @@ async def async_diagnosis(
         UNIT,
         readings=wallbox_reader.readings(masked),
         serial_stand_in=stand_in,
+        block_stand_ins=wallbox_reader.block_stand_ins(raw),
         path="tls",
         register_dump=masked,
     )

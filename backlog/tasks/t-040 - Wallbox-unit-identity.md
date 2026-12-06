@@ -14,7 +14,7 @@ dependencies:
   - T-161
 ordinal: 22000
 requires:
-  - "hands: a terminal diagnosis carrying those blocks from a second wallbox"
+  - "hands: two wallboxes read at their own address on schema 32: gerd's again and a second one"
 ---
 
 ## Description
@@ -22,7 +22,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis.
 
-*Unblocked by*: T-161 (Masked block stand-ins), plus a terminal diagnosis carrying those blocks.
+*Unblocked by*: T-161 (Masked block stand-ins), then two readings on schema 32 at a wallbox's own address (gerd's again, and a second wallbox): the documents before 32 carry no stand-ins.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

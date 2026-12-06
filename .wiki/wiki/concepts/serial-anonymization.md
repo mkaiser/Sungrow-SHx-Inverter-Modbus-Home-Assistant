@@ -32,6 +32,14 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   `stand_in` as the inverter's, is published in their place. Sungrow's
   portal shows the same serial for gerd's unit
   ([cross-check](../sources/gerd-wallbox-isolarcloud-2026-10-30-summary.md)).
+- **A wallbox's other masked blocks**, the short code at input 21211-21214 and
+  the twenty digits at holding 21250-21259, might each be an identifier or a
+  model constant. From schema 32 each gets a short stand-in in
+  `wallbox.masked_stand_ins` (`wallbox.block_stand_ins`): eight digits, enough
+  to tell two units apart, too few to search back to a code with few values,
+  where a full hash of one could be reversed by trying every value. A block
+  read as all 0 (a dongle's answer there) gets none, so that it cannot fake a
+  constant (`device-diagnosis/reference.md`).
 - **An SBR's serials** (10711 for the pack, 10822-10894 for the modules, as
   the [cross-reference](../sources/cross-reference-modbus-manager-summary.md)
   lists them) are never read: no band and no field covers them.

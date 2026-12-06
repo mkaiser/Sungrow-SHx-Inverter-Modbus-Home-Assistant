@@ -145,7 +145,13 @@ from .const import model_for
 #: the ones the device refused. Both are None in the bands. Before 31 a None
 #: word is either, so a generator never takes it as evidence that a firmware
 #: lacks the register (`dump.no_answer_addresses` is None there).
-SCHEMA = 31
+#:
+#: 32 admits **`wallbox.masked_stand_ins`**: a short stand-in for each masked
+#: block but the serial (input 21211-21214, holding 21250-21259), keyed like
+#: the dump (`wallbox.block_stand_ins`), so two wallboxes' documents say
+#: whether a block identifies the unit without publishing it. Before 32 the
+#: blocks are only `null`, and "not answered" must be told from "predates it".
+SCHEMA = 32
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"
@@ -630,6 +636,7 @@ def wallbox_section(
     *,
     readings: Mapping[str, object],
     serial_stand_in: str | None = None,
+    block_stand_ins: Mapping[str, Mapping[str, str]] | None = None,
     path: str | None = None,
     register_dump: Mapping[str, object] | None = None,
     connection: object = None,
@@ -651,6 +658,12 @@ def wallbox_section(
         section["connection"] = connection
     if serial_stand_in:
         section["serial_anonymized_hashed"] = serial_stand_in
+    if block_stand_ins:
+        # The other masked blocks, each as a short stand-in
+        # (`wallbox.block_stand_ins`): whether they tell one unit from another.
+        section["masked_stand_ins"] = {
+            space: dict(blocks) for space, blocks in block_stand_ins.items()
+        }
     section["readings"] = dict(readings)
     if register_dump is not None:
         section["register_dump"] = dict(register_dump)
@@ -669,7 +682,8 @@ def wallbox_from_dump(
     Masked with the wallbox's own mask rather than the inverter's -- the two
     serials live at different addresses, and using the wrong one publishes a
     serial while looking careful. The stand-in is hashed from the raw words
-    before the mask; the readings and the dump come from after it.
+    before the mask, as are the other masked blocks' (`masked_stand_ins`); the
+    readings and the dump come from after it.
     """
     from . import dump as register_dump, wallbox
 
@@ -678,6 +692,7 @@ def wallbox_from_dump(
         unit,
         readings=wallbox.readings(masked),
         serial_stand_in=wallbox.serial_stand_in(raw_dump),
+        block_stand_ins=wallbox.block_stand_ins(raw_dump),
         path=path,
         register_dump=masked,
         connection=connection,

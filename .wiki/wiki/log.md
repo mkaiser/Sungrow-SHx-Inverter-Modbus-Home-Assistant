@@ -2685,3 +2685,11 @@ T-158 (Battery capacity row live), on Home Assistant 2026.12 and the simulator. 
 the capacity sensor reads *unknown*; the Energy dashboard, given it as `entity_capacity`, takes
 no capacity and validates clean. Its sensor list offers every kWh sensor, so the owner picks by
 name (`doc/energy_dashboard.md`). Pages: `zero-means-absent`.
+
+## [2026-12-06] changed | a wallbox's other masked blocks get a short stand-in
+
+T-161 (Masked block stand-ins), for T-040 (Wallbox unit identity). Document schema 32 adds
+`wallbox.masked_stand_ins`: an eight-digit stand-in for input 21211-21214 and holding
+21250-21259, keyed like the dump, from both the terminal diagnosis and Home Assistant's dump.
+Two documents now say whether a block identifies the unit; the documents before 32 cannot, as
+their words are gone. Pages: `serial-anonymization`.

@@ -13,6 +13,7 @@ from .document import (
     SERIAL_START,
     async_mapped_words,
     async_serial_stand_in,
+    block_stand_ins,
     readings,
     serial_stand_in,
 )
@@ -27,6 +28,7 @@ __all__ = [
     "SungrowWallbox",
     "async_mapped_words",
     "async_serial_stand_in",
+    "block_stand_ins",
     "model_name",
     "probe_units",
     "readings",

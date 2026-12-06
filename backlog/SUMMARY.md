@@ -116,7 +116,7 @@ Waiting (see [Waiting](#waiting)): Decision 6, On-demand 3, Go 4, Dependency 9, 
 | [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md) | Event |  |  |  | 2026-11-30 | wallbox, agent-live | Find out why one-phase surplus charging at gerd's ends after 10-30 s, and what a plug-in does in PV surplus ([the source](../.wiki/wiki/sources/gerd-wallbox-2026-11-24-summary.md)). |  | event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full; hands: someone at the car |
 | [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md) | Dependency | 2 |  |  | 2026-11-30 | wallbox, agent | Measure the standalone inference on a standalone wallbox. | T-040 (Wallbox unit identity) |  |
 | [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md) | On-demand |  |  |  | 2026-11-30 | wallbox, agent | Settle whether 21308/21310 are signed, name inputs 21313 and 21365, and see 21267 across a restart. |  | on-demand: a wallbox seen charging negative or past 32.7 kW |
-| [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | Dependency | 1 | 3 |  | 2026-12-06 | wallbox, agent, privacy | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. | T-161 (Masked block stand-ins) | hands: a terminal diagnosis carrying those blocks from a second wallbox |
+| [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | Dependency | 1 | 3 |  | 2026-12-06 | wallbox, agent, privacy | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. | T-161 (Masked block stand-ins) | hands: two wallboxes read at their own address on schema 32: gerd's again and a second one |
 | [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md) | Dependency | 3 |  |  | 2026-11-30 | wallbox, agent | Decide whether the wallbox's settings (21298, 21299, 21313) may be written as entities. | T-003 (Finish wallbox control) |  |
 
 ### logger
@@ -149,7 +149,7 @@ Waiting (see [Waiting](#waiting)): Decision 6, On-demand 3, Go 4, Dependency 9, 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-085 (RAK module web page)](tasks/t-085%20-%20RAK-module-web-page.md) | Go |  |  |  | 2026-11-30 | diagnosis, agent-live | Find how the RAK module's web page is reached, and with which documented login. |  | hands: a house with a RAK module; go: the maintainer's word before any login is tried |
-| [T-161 (Masked block stand-ins)](tasks/t-161%20-%20Masked-block-stand-ins.md) | Ready |  | 4 |  | 2026-12-06 | diagnosis, agent, privacy | Publish a stand-in (a hash, as the serial's) for each wallbox block `WALLBOX_MASKED` blanks (`src/sungrow_modbus/dump.py`: input 21201-21206, input 21211-21214, holding 21250-21259), so two documents can tell whether a block differs between units without revealing it. |  |  |
+| [T-161 (Masked block stand-ins)](tasks/t-161%20-%20Masked-block-stand-ins.md) | Built |  | 4 |  | 2026-12-06 | diagnosis, agent, privacy | Publish a stand-in (a hash, as the serial's) for each wallbox block `WALLBOX_MASKED` blanks (`src/sungrow_modbus/dump.py`: input 21201-21206, input 21211-21214, holding 21250-21259), so two documents can tell whether a block differs between units without revealing it. |  |  |
 
 ### capability-test
 
@@ -227,7 +227,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-031 (SG reads and limitation)](tasks/t-031%20-%20SG-reads-and-limitation.md), Future: T-119 (SG capability test); hands: an SG recording across a sunny day (devices-wanted, row 9)
 - [T-053 (Retire YAML package)](tasks/t-053%20-%20Retire-YAML-package.md), Release: T-047 (Merge into main); T-048 (HACS catalog submission); event: parity with the YAML package
 - [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md), Future: T-040 (Wallbox unit identity)
-- [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md), Future: T-161 (Masked block stand-ins); hands: a terminal diagnosis carrying those blocks from a second wallbox
+- [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md), Future: T-161 (Masked block stand-ins); hands: two wallboxes read at their own address on schema 32: gerd's again and a second one
 - [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md), Future: T-003 (Finish wallbox control)
 - [T-006 (iHomeManager unmapped fields)](tasks/t-006%20-%20iHomeManager-unmapped-fields.md), Future: T-042 (Second iHomeManager diagnosis)
 

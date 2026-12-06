@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
+import hashlib
 from typing import Any
 
 from ..dump import WALLBOX_MASKED, decoded_fields
@@ -39,6 +40,45 @@ def serial_stand_in(dump: Mapping[str, Any]) -> str | None:
     from ..diagnosis_document import stand_in
 
     return stand_in(serial) if serial else None
+
+
+#: Digits in a masked block's stand-in. Few on purpose: enough that two units
+#: with different words almost never share one (1 in 10^8), too few to undo
+#: by trying every value -- a short code of four words has many values per
+#: stand-in, where a full hash of it could be searched back to the code.
+BLOCK_STAND_IN_DIGITS = 8
+
+
+def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
+    """Return a stand-in per masked block but the serial, from an **unmasked** dump.
+
+    Keyed like the dump (space, then the block's first address), so a reader
+    lines one up with the `None` words of `register_dump`. Two documents then
+    say whether a block differs between two wallboxes -- an identifier, kept
+    masked -- or matches, a model constant that could be published, without
+    either revealing the words. The serial has its own, `serial_stand_in`.
+
+    A block gets none unless every word answered and one is not 0: a WiNet-S
+    answers 0 where only the wallbox's own address has a value, and a stand-in
+    of zeros would make every such reading look like one constant.
+    """
+    # Imported here, as in `serial_stand_in`.
+    from ..diagnosis_document import STAND_IN_PREFIX
+
+    out: dict[str, dict[str, str]] = {}
+    for space, start, count in WALLBOX_MASKED[1:]:
+        values = dump.get(space) or {}
+        found = [values.get(str(start + i)) for i in range(count)]
+        words = [int(word) for word in found if word is not None]
+        if len(words) != count or not any(words):
+            continue
+        data = b"".join(word.to_bytes(2, "big") for word in words)
+        digest = hashlib.sha256(data).hexdigest()
+        digits = "".join(str(int(c, 16) % 10) for c in digest)
+        out.setdefault(space, {})[str(start)] = (
+            f"{STAND_IN_PREFIX}{digits[:BLOCK_STAND_IN_DIGITS]}"
+        )
+    return out
 
 
 async def async_serial_stand_in(

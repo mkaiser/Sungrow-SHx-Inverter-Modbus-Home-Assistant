@@ -143,9 +143,15 @@ The rest of what is removed before anything is published:
 * anything whose *name* mentions a serial (`NEVER_PUBLISH`), value or key
   list alike, so a probe labelled "wallbox serial" publishes its state and
   not its words;
-* a wallbox's serial (input 21201-21206) and the short code at 21211-21214
-  that only its own address answers, masked the same way, with a stand-in
-  from the same hash in `wallbox.serial_anonymized_hashed`;
+* a wallbox's serial (input 21201-21206), the short code at input
+  21211-21214 that only its own address answers, and the twenty digits at
+  holding 21250-21259, masked the same way: the serial with a stand-in from
+  the same hash in `wallbox.serial_anonymized_hashed`, and from schema 32 each
+  of the other two with a short stand-in (eight digits) in
+  `wallbox.masked_stand_ins`, keyed like the dump, so two wallboxes' documents
+  say whether a block tells one unit from another. Eight digits are too few
+  to search back to a short code; a block that read all 0 (a dongle) or
+  lacks a word gets none;
 * the address, except its last two octets and only with leave.
 
 The real serial and the full address are written to no file but the run's
@@ -506,7 +512,7 @@ stays a section of the inverter's document, as in gerd's
 `...-wallbox-winet-wlan`.
 
 A wallbox document has no `device`: everything is under `wallbox` — the
-unit, the path (`tls`), the stand-in, the decoded readings and a dump cut at
+unit, the path (`tls`), the stand-ins, the decoded readings and a dump cut at
 the data-point starts the TLS path accepts. Its name is
 `<model>-<reporter>-<stand-in>-wallbox-tls`, and the stand-in is the one the
 dongle document of the same house carries, so the two can be matched. It

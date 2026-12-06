@@ -1,10 +1,10 @@
 ---
 id: T-161
 title: Masked block stand-ins
-status: Ready
+status: Built
 assignee: []
 created_date: '2026-12-06T01:46:20Z'
-updated_date: '2026-12-06T01:54:12Z'
+updated_date: '2026-12-06T06:50:53Z'
 labels:
   - diagnosis
   - agent
@@ -24,4 +24,6 @@ Publish a stand-in (a hash, as the serial's) for each wallbox block `WALLBOX_MAS
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-06 02:58 CET: filed from T-040 (Wallbox unit identity) (42f5d68). Not started. Start at dump.WALLBOX_MASKED and the two writers named above; the stand-in should be the same hash the serial gets, so two documents compare.
+
+2026-12-06 CET: built. wallbox.block_stand_ins (src/sungrow_modbus/wallbox/document.py) gives input 21211-21214 and holding 21250-21259 an eight-digit stand-in each, keyed like the dump, none for a block with a missing word or all 0; wallbox_section publishes them as wallbox.masked_stand_ins, from wallbox_from_dump (the integration's dump path) and wallbox_direct.py; document schema 32. Eight digits, not a full hash: a short code with few values could be searched back from a full one. Tests in tests/test_wallbox_readings.py (the section test fails with the wiring reverted). Docs: device-diagnosis/reference.md, the wallbox plan's section 6, wiki serial-anonymization. Live check: the first schema-32 reading at a wallbox's own address (needs a release, the diagnosis runs on the pinned wheel), which T-040 (Wallbox unit identity) asks for anyway.
 <!-- SECTION:NOTES:END -->
