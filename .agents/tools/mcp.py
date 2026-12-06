@@ -19,7 +19,8 @@ Per agent of the copier answer `agents` (.copier-answers.yml):
   claude-code  .mcp.json, and permissions.allow entries mcp__<server>__<tool> for the
                `readOnlyTools` (added only), plus an empty `attribution` when the key is
                missing (AGENTS.workflow.md: no Co-Authored-By; Claude Code otherwise asks
-               for one in every session); nothing else in .claude/settings.json changes
+               for one in every session), and the SessionStart hook keepAlive.py when no
+               hook runs it; nothing else in .claude/settings.json changes
   codex        .codex/config.toml, the block between the copier-agent-workflow markers, first
                in the file as dotted keys (Codex loads a project config only for trusted
                projects)
@@ -41,6 +42,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SOURCE = ".agents/mcp.json"
 META = ("readOnlyTools", "agents")
+KEEPALIVE = ".agents/tools/keepAlive.py"
 ENV = re.compile(r"\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}")
 BARE = re.compile(r"\$\{(?!env:)[A-Za-z_]")
 
@@ -179,7 +181,8 @@ def with_block(old, block):
 
 def claude_settings(old_text, source):
     """.claude/settings.json with the source's read-only tools added to permissions.allow,
-    and `attribution` empty unless the project set its own. Only adds: entries already there
+    `attribution` empty unless the project set its own, and the keep-alive SessionStart hook
+    (startup and resume) unless a hook runs keepAlive.py already. Only adds: entries already there
     (the project's own, or of a tool no longer read-only) stay; remove those by hand. Keeps
     the file's indent."""
     data = json.loads(old_text) if old_text and old_text.strip() else {}
@@ -190,6 +193,10 @@ def claude_settings(old_text, source):
     if allow or "allow" in data.get("permissions", {}):
         data.setdefault("permissions", {})["allow"] = allow
     data.setdefault("attribution", {"commit": "", "pr": ""})
+    start = data.setdefault("hooks", {}).setdefault("SessionStart", [])
+    if not any(KEEPALIVE in h.get("command", "") for e in start for h in e.get("hooks", [])):
+        start.append({"matcher": "startup|resume", "hooks": [
+            {"type": "command", "command": f'python3 "$CLAUDE_PROJECT_DIR/{KEEPALIVE}"'}]})
     return dump(data, indent_of(old_text))
 
 

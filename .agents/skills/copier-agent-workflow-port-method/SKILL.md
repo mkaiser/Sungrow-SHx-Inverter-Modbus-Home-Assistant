@@ -42,6 +42,9 @@ step:
    a project's own guard (secrets, NDA paths) is a module in `.agents/guards/` (`check(call)`,
    `CASES`; `.agents/tools/guard.py` runs it for every agent and every tool, MCP tools included),
    not a hook of one agent; an existing pre-tool hook moves there.
+   With Claude Code: ask the maintainer which Artifacts, claude.ai connectors and skills the
+   project never uses, and hide them in `.claude/settings.json` (`sessionCost.py`'s docstring
+   names the settings; skill copier-agent-workflow-update, part 4, looks again on each update).
    **Nested copies**: a part with work and knowledge of its own (a board revision, a vendored
    layer on the method) can carry a second copy: `copier copy … <dir>`, then list `<dir>` in
    `nested_copies` of the root `backlog/config.yml`. The root precommit and check.py run its

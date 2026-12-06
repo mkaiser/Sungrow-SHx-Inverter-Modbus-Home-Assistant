@@ -5,7 +5,7 @@ description: Bring the working method and its tooling up to date: a newer copier
 
 # Update the method and its tools
 
-Two parts, template first (it can change `setup.sh` and this skill). The method pins none of
+Template first (it can change `setup.sh` and this skill). The method pins none of
 its tools (`.agents/tools/setup.sh` moves each to its newest release on every run); a
 project's own pins move by its install script or dependency bot.
 
@@ -39,7 +39,9 @@ temporary worktree.
    executable bit of a new file, which the pre-commit hook refuses and the second run stages.
    A new folder of the template's code (`.agents/guards/`) fails a project linter that
    excludes only the older ones (`.agents/tools/`): exclude it the same way. Then the gate
-   (`backlog/tools/check.py` included). The worktree lacks the gitignored folders the gate needs (`node_modules/`, a virtualenv), and
+   (`backlog/tools/check.py` included). Auto mode may deny `setup.sh` (it writes the
+   keep-alive rule into the user's Claude Code settings): report it and ask the maintainer to
+   run it; never work around the denial. The worktree lacks the gitignored folders the gate needs (`node_modules/`, a virtualenv), and
    the gate fails on them (tsc, a missing module): link each from the shared tree for the run
    (`ln -s "$S/node_modules" .`) and remove the links right after it (`rm node_modules`, no
    slash). A `dir/` ignore pattern does not match a symlink: left in place, the link is an
@@ -81,9 +83,22 @@ temporary worktree.
    `Seed:` line; carry over what applies, then bump the `Seed:` line.
 6. Breaking or useful change → fix it now or file a task.
 
-## 4. Finish
+## 4. Session cost (Claude Code)
+Every turn re-reads what a session sends before its first word, and a new Claude Code release
+or connector adds to it unasked. The how is `.agents/tools/sessionCost.py`'s docstring.
+1. `python3 .agents/tools/sessionCost.py history`: the newest sessions against those of the
+   last run (status log). Grown, or never looked at: `breakdown <newest transcript> --skills`.
+2. Propose to the maintainer what the project never uses (Artifacts, claude.ai connectors,
+   skills of a plugin or a source); hiding it is the maintainer's call, made in
+   `.claude/settings.json`, and the report says that a project can only turn these off.
+3. `python3 .agents/tools/sessionCost.py overrides` when the settings hold `skillOverrides`:
+   a key naming no skill (a renamed one) is ignored without a word; fix it to the listed name.
+
+## 5. Finish
 Gate green; tool changes in their own commit (part 2 committed its own). The Recurring task's
-status log notes the template version and each tool's version; set its next `due_date`.
+status log notes the template version, each tool's version and the session's first-call
+tokens; set its next `due_date`.
 
 Report: template old → new (manual steps, conflicts and how they were resolved); per tool:
-last noted → installed, runs here or not, what matters, what was done.
+last noted → installed, runs here or not, what matters, what was done; the session cost and
+what is proposed to hide.

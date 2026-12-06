@@ -214,5 +214,6 @@ rc=0
 if (( ${#MISSING[@]} )); then echo "[setup] ERROR: not installed: ${MISSING[*]} - $RERUN" >&2; rc=1; fi
 python3 backlog/tools/stubs.py || rc=1
 python3 .agents/tools/mcp.py || rc=1
+if [[ " $AGENTS " == *" claude-code "* ]]; then python3 .agents/tools/keepAlive.py --install || rc=1; fi
 python3 .agents/tools/guard.py --write || rc=1
 exit $rc

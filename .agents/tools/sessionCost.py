@@ -4,6 +4,7 @@
   sessionCost.py history                     first-call usage per session, oldest first
   sessionCost.py breakdown <session.jsonl>   size of each part of that session's first request
                                              (--skills: the skill listing by source)
+  sessionCost.py overrides                   skillOverrides keys that name no skill (exit 1)
 
 Reads ~/.claude/projects/<cwd, non-alphanumerics as '-'>/*.jsonl (--project: another cwd).
 `breakdown` needs the recorded request (`api-request-shape` / `api-request-blob` entries of
@@ -14,8 +15,16 @@ messages part afresh (1 h cache write ~2x). A/B a setting: from the project root
 environment, `claude -p "Reply with the single word ok. Use no tools." --max-turns 1
 --output-format json --settings '<json>'` and compare `usage` (headless loads fewer tools and
 connectors than an IDE session: compare like with like).
+
+Hide what the project never uses in .claude/settings.json: `enableArtifact: false`,
+`disableClaudeAiConnectors: true` (every claude.ai connector), `skillOverrides` keyed by the
+listed name (`anthropic-skills:docx`). Project and local settings can only turn these off.
+An override whose key names no skill is ignored without a word, and its skill comes back when
+a release renames it; `overrides` finds such keys: one headless run (Haiku, one turn, a few
+tenths of a cent) with every key forced on lists every skill there is, and a key missing from
+that list names none (--listing: a saved stream-json init line instead of the run).
 """
-import argparse, glob, json, os, re, sys
+import argparse, glob, json, os, re, subprocess, sys
 
 
 def project_dir(cwd):
@@ -133,6 +142,49 @@ def breakdown(args):
                     row(f"  skills {k} ({cnt})", n, rm)
 
 
+def overrides(args):
+    keys = {}
+    for f in (os.path.join(args.project, ".claude/settings.json"),
+              os.path.join(args.project, ".claude/settings.local.json"),
+              os.path.expanduser("~/.claude/settings.json")):
+        try:
+            for k in json.load(open(f)).get("skillOverrides", {}):
+                keys.setdefault(k, f)
+        except (OSError, ValueError):
+            continue
+    if not keys:
+        print("no skillOverrides")
+        return
+    if args.listing:
+        lines = open(args.listing).read().splitlines()
+    else:
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+        run = subprocess.run(
+            ["claude", "-p", "ok", "--max-turns", "1", "--model", "haiku", "--output-format", "stream-json",
+             "--verbose", "--no-session-persistence",
+             "--settings", json.dumps({"skillOverrides": {k: "on" for k in keys}})],
+            cwd=args.project, env=env, capture_output=True, text=True, timeout=300)
+        lines = run.stdout.splitlines()
+    init = None
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get("type") == "system" and d.get("subtype") == "init":
+            init = d
+            break
+    if init is None:
+        sys.exit("no init event: is claude on PATH and signed in?")
+    names = set(init.get("skills", [])) | set(init.get("slash_commands", []))
+    stale = {k: f for k, f in keys.items() if k not in names}
+    for k, f in sorted(stale.items()):
+        print(f"names no skill: {k}  ({f})")
+    print(f"{len(keys) - len(stale)} of {len(keys)} skillOverrides keys name a skill")
+    if stale:
+        sys.exit(1)
+
+
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--project", default=os.getcwd())
 sub = p.add_subparsers(dest="cmd", required=True)
@@ -141,5 +193,8 @@ b = sub.add_parser("breakdown")
 b.add_argument("session")
 b.add_argument("--skills", action="store_true", help="split the skill listing by source")
 b.set_defaults(fn=breakdown)
+o = sub.add_parser("overrides")
+o.add_argument("--listing", help="a saved stream-json output to read instead of running claude")
+o.set_defaults(fn=overrides)
 a = p.parse_args()
 a.fn(a)
