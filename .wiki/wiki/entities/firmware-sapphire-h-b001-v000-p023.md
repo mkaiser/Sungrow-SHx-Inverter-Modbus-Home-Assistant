@@ -10,7 +10,7 @@ created: '2026-10-29'
 SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)), version strings `SAPPHIRE-H_01011.95.14`.
 The most-measured firmware in the corpus.
 
-- [Register 13074](register-13074.md) writes **times ten**, on SH10RT-20 and SH10RT-V112, cable and dongle.
+- [Register 13074](register-13074.md) writes **times ten**, on SH10RT, SH10RT-20 and SH10RT-V112, cable and dongle.
 - Forced charge, forced discharge and the export limit **act as commanded** on an SH10RT-V112,
   over the cable, all in one run at [peter-sm](installation-peter-sm.md).
 - [Register 31211](register-31211.md) answers 0x55, and the cut is **confirmed** by a capability test
@@ -18,16 +18,18 @@ The most-measured firmware in the corpus.
 - At [peter-sm](installation-peter-sm.md) the charge window's write of 33213 lost the connection
   in all nine runs that wrote it, on five days, where fwitten's window did as it was told;
   [open](../queries/does-writing-33213-drop-the-link-at-peter-sm.md).
-- **Upper bounds, at [peter-sm](installation-peter-sm.md) over the cable**: 13059 refuses 51 % and
-  13058 101 % with 0x04, but 33047, 33048 and 13052 store 8200 W, above the run's 8100 W maximum, and 33149 and 33150 store 1010 W, above 1000 W
+- **Upper bounds, over the cable**: at [peter-sm](installation-peter-sm.md) (8100 W battery ceiling), 13059 refuses 51 % and
+  13058 101 % with 0x04, while 33047, 33048 and 13052 store 8200 W and 33149 and 33150 store 1010 W
   ([sixteenth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)).
-- **Register 13088 follows the export limit as a share of the rating**, at
-  [peter-sm](installation-peter-sm.md) over the cable: with 13074 at 1250 W on a 10000 W
-  SH10RT-V112 it read 12.5 %, and 92 % before the write, in every run that recorded it
-  (the export check's `feed_in_ratio`;
+  On an original SH10RT with a 10000 W battery ceiling ([anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)),
+  13059 (51 %), 13058 (101 %) and **13052 (10100 W)** all refuse with 0x04, while 33047 and 33048 still store 10100 W and 33149 and 33150 store 1010 W.
+- **Register 13088 follows the export limit as a share of the rating**, over the cable: at
+  [peter-sm](installation-peter-sm.md) (10000 W SH10RT-V112) with 13074 at 1250 W it read 12.5 %
+  (92 % before the write;
   [sixteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md),
   [eighteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-16-summary.md)
-  readings).
+  readings), and on an original SH10RT ([anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md))
+  it read 12.5 % during 1250 W (100.0 % before).
 - [Register 32998](register-32998.md), the site import limit, **holds under a forced charge**, over
   the cable and through a WiNet-S, at [bar12](installation-bar12.md); it does not cap the load with
   the battery empty ([the runs](../sources/bar12-import-limit-2026-11-07-summary.md)). It holds a
@@ -90,3 +92,4 @@ The most-measured firmware in the corpus.
 - [SH8.0RT-V112, B001.V000.P023, tristangrichard, the inverter's own LAN port](../sources/sh80rt-v112-b001v000p023-3p-tristangrichard-anon-04477133025-battery-sbr096-meter-direct-lan-summary.md)
 - [SH10RT-V112, B001.V000.P023, anonymous, through a Modbus proxy under load, SBR128](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan-summary.md)
 - [SH10RT-V112, B001.V000.P023, anonymous, through a WiNet-S, with an AC011E-01 at unit 4](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md)
+- [SH10RT, B001.V000.P023, anonymous, the inverter's own LAN port, with capability test](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)

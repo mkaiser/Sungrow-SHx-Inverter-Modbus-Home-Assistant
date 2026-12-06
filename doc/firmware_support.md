@@ -94,7 +94,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | 8 | SAPPHIRE-H | B001.V000.P020 | dongle | SH10RT-20 | 2 |
 | 9 | SAPPHIRE-H | B001.V000.P022 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
 | 10 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 3 |
-| 11 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 32 |
+| 11 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 33 |
 | 12 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 6 |
 | 13 | SUNSTONE-H | B000.V001.P068 | dongle | SH6.0RS | 1 |
 | 14 | SUNSTONE-H | B000.V002.P059 | dongle | SH10RS | 1 |
@@ -146,31 +146,31 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Measurement | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Export power limit write scale (13074) | 1:1 |  |  | 1:1 | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 |  |  | 1:1 |  |
-| Settings read back as written, over a cable |  |  |  |  | 12/12 |  | 16/16 |  | 36/36 |  | 219/219 |  |  |  |  |  |
+| Settings read back as written, over a cable |  |  |  |  | 12/12 |  | 16/16 |  | 36/36 |  | 228/228 |  |  |  |  |  |
 | Restart: running again after | 142–167 s | 148 s |  | 143 s | 170–197 s |  | 186–187 s |  | 181–185 s | 181 s | 168–363 s | 186 s |  |  |  |  |
 | Behaviour: forced charge | ✓ 1, ? 1 | ? 1 |  | ? 1 |  |  | ✓ 1 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 12, ✗ 2 | ✓ 2 |  |  |  | ✓ 1 |
-| Behaviour: forced discharge | ✓ 1, ✗ 1 | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 14, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |
+| Behaviour: forced discharge | ✓ 1, ✗ 1 | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 15, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |
 | Behaviour: charge ceiling |  |  |  |  |  |  |  | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |
-| Behaviour: export power limit |  |  |  |  | ✗ 1 |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 15, ? 3 | ✓ 1 |  |  | ? 1 |  |
+| Behaviour: export power limit |  |  |  |  | ✗ 1 |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 16, ? 3 | ✓ 1 |  |  | ? 1 |  |
 | Behaviour: PV generation cut | ✓ 1 | ✓ 1 |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 |  |  | ✓ 1 | ✓ 1 |
 | Behaviour: forced-charging window | ? 2 | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |
-| Behaviour: discharge windows away from now | ✓ 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 2, ? 11 |  |  |  |  |  |
+| Behaviour: discharge windows away from now | ✓ 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |
 | Behaviour: site import limit | ✗ 1, ? 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6 |  |  |  |  |  |
 | Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |
-| Behaviour: backup mode write path | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: load control write path | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: weekend discharge enable write path | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  |  |
-| Behaviour: forced-charging window 2 encoding |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 9 |  |  |  |  |  |
-| Behaviour: EMS mode options | ✓ 2 | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 8 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_min_soc | ✓ 1 | ✓ 1 |  |  |  |  |  |  |  |  | ✓ 7 |  |  |  |  |  |
-| Behaviour: upper bound of battery_max_soc | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_max_charge_power | ? 2 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 8 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_max_discharge_power | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 2 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  |  |
-| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  |  |
+| Behaviour: backup mode write path | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: load control write path | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: weekend discharge enable write path | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  |  |
+| Behaviour: forced-charging window 2 encoding |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  |  |
+| Behaviour: EMS mode options | ✓ 2 | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 9 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_min_soc | ✓ 1 | ✓ 1 |  |  |  |  |  |  |  |  | ✓ 8 |  |  |  |  |  |
+| Behaviour: upper bound of battery_max_soc | ✓ 2 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_max_charge_power | ? 2 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 9 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_max_discharge_power | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 2 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✓ 1, ✗ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 11 |  |  |  |  |  |
+| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 11 |  |  |  |  |  |
 
 ### Backup power
 

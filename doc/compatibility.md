@@ -46,6 +46,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported), **via a Modbus proxy** | Pylontech Force H1 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan` | mkaiser | SH10RT (`0x0E03`) | direct LAN port (reported) | Pylontech Force H1, 14.4kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-b001v000p020-3p-robbensonmio-anon-21004123443-battery-sbr256-direct-lan` | robbensonmio | SH10RT (`0x0E03`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | no | yes | no |
+| `sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan` | anonymous | SH10RT (`0x0E03`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
 | `sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-direct-lan` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-winet` | fwitten | SH10RT-V112 (`0x0E0F`) | WiNet-S (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | no | — | — | yes | no |
 | `sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | — | no |
@@ -189,6 +190,18 @@ fitted (battery, meter, wallbox) is left out.
 same way on B000.V002.P059 and B000.V002.P065 and B000.V002.P067, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
+### SH10RT, direct_lan
+
+Same model, same transport, different firmware — so a difference
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
+
+**No capability differs.** Every curated probe answered the
+same way on B001.V000.P020 and B001.V000.P023, which is a result worth having: it says this firmware
+change moved nothing this project reads.
+
 ### SH10RT-20, winet_lan
 
 Same model, same transport, different firmware — so a difference
@@ -274,6 +287,7 @@ that has only one would make the next pair.
 | SH10RS | winet_lan | B000.V002.P067 (2 readings) |
 | SH10RS | winet_wlan | B000.V002.P057 (1 reading) |
 | SH10RT | direct_lan | B001.V000.P020 (7 readings) |
+| SH10RT | direct_lan | B001.V000.P023 (1 reading) |
 | SH10RT | unstated | B001.V000.P020 (1 reading) |
 | SH10RT-20 | direct_lan | B001.V000.P023 (3 readings) |
 | SH10RT-20 | direct_lan | unknown (7 readings) |

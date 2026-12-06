@@ -39,8 +39,8 @@ the integration knows was measured on these.
   `0x0040 Running` in daylight and over six at night, then up to 20 s to
   generate; see [register 13000](register-13000.md) and the
   [capability test](../concepts/capability-test.md).
-- **The site import limit, [register 32998](register-32998.md), reads 2000 (20.00 kW)** on every
-  SH-RT diagnosed but one, where the owner sets it. On P020 it holds during a forced charge
+- **The site import limit, [register 32998](register-32998.md), reads 2000 (20.00 kW)** on almost every
+  SH-RT diagnosed (1000 / 10.00 kW on [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md), where the owner sets it). On P020 it holds during a forced charge
   ([the run](../sources/mkaiser-import-limit-2026-11-07-summary.md)); at [fwitten](installation-fwitten.md)'s cluster on P023 it
   does not, on either unit ([the run](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md)), and on one SH10RT-V112 it does not, by its owner's report;
   [open](../queries/does-the-import-limit-hold-during-a-forced-charge.md).
@@ -64,6 +64,6 @@ Every SH-RT diagnosis is listed in the index (`.wiki/wiki/index.md`) under Sourc
 The ones with a capability test:
 [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md),
 [bar12](installation-bar12.md), [fwitten](installation-fwitten.md),
-[peter-sm](installation-peter-sm.md) and [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
-forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Read only:
+[peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
+forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)), and an [anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) (outcome 0: forced discharge 1246 W, watched 1250 W export cap 2502.5 → 1243.5 W, discharge windows obeyed, 13052 refused 10100 W). Read only:
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and others published as `anonymous`.

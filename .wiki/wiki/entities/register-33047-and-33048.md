@@ -15,7 +15,7 @@ Holding registers 33047 and 33048 (protocol 33046 and 33047), the most the batte
 
 | Firmware | A write above the run's maximum | Measured at |
 | --- | --- | --- |
-| SH-RT [P022](firmware-sapphire-h-b001-v000-p022.md), [P023](firmware-sapphire-h-b001-v000-p023.md) | **stored**: 4960 W over 4860 W | gerd; [firetribe](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md) |
+| SH-RT [P022](firmware-sapphire-h-b001-v000-p022.md), [P023](firmware-sapphire-h-b001-v000-p023.md) | **stored**: 4960 W over 4860 W; also 10100 W over 10000 W on SH10RT P023 (unenforced even above the inverter's rating, unlike [13052](register-13052.md)) | gerd; [firetribe](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md); [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) |
 | SH-T [P067](firmware-pearl-h-b000-v000-p067.md) | **taken** (stored unknown through the dongle): 2101-2166 W on 33047 and 2113 W on 33048, 100 W over the live ceiling; **30000 W refused** with 0x04 | [Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), through a WiNet-S2 |
 | SH-T [P041](firmware-pearl-h-b001-v001-p041.md) | **refused** with 0x04: 1550 W over 1450 W, the battery's live ceiling at 5-14 % | [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), through a WiNet-S2 |
 
