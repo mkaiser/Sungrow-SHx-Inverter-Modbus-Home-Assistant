@@ -58,6 +58,14 @@ path-independent. `CLAUDE.md`, which includes `AGENTS.md`, is loaded
 automatically wherever the repo is opened, and `AGENTS.md` points into the
 wiki.
 
+`.claude/settings.json` turns off what this project never uses, about a third
+of what a session sends before its first word: Artifacts (`enableArtifact`),
+the claude.ai connectors (`disableClaudeAiConnectors`; GitHub goes through
+`gh`) and the bundled document and browser skills (`skillOverrides`). A
+project or local settings file can only turn these off, so to use one here,
+change the project file rather than `settings.local.json`.
+`.agents/tools/sessionCost.py` measures what a session start costs.
+
 ## A diagnosis of your own inverter, with an AI agent
 
 [`.agents/skills/run-diagnosis/SKILL.md`](../.agents/skills/run-diagnosis/SKILL.md)
@@ -281,14 +289,20 @@ Each of these is verified in a container or against hardware.
   up inside the container alone. Use a copy of the owner's config with
   `AllowedIPs` cut to the site's `/24` and its `DNS` line removed: as handed
   out (`0.0.0.0/0`, the site's DNS) it would send all of the container's
-  traffic through the owner's router. **Two tunnels with one key -- this one
+  traffic through the owner's router. The configs and a script that makes
+  that copy live in the `~/.claude` bind mount, never here (devcontainer.json,
+  `runArgs`); the maintainer's script switches sites with `sudo <script> up <site>`
+  and `down`, and `status` names the routes and the last handshake. **Two tunnels with one key -- this one
   and the host's -- steal each other's handshake**, and the site's devices
   time out at random (gerd's cable, 2026-11-20); take the host's down first.
   A tunnel does not recover by itself
   ([remote link loss](../.wiki/wiki/concepts/remote-link-loss.md)): down,
   then up. Read the failure, not the silence -- a TCP connect that **times
   out** means packets left and nothing answered, where *connection refused*
-  means something did; and `sudo wg show` names the last handshake.
+  means something did; and `sudo wg show` names the last handshake. Refused
+  on every port of a site's address, with `ip route get <address>` naming
+  `eth0`, means no tunnel is up in here: the packets left by the Docker
+  bridge, not the site.
 
 - **`All checks passed!` is *ruff's* line, not the gate's.** `make check`
   runs ruff first, and ruff prints that on its own success while pytest, mypy

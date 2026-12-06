@@ -1,6 +1,6 @@
 # backlog/: how work is written down
 
-Part of copier-agent-workflow (*Porting*). Tool: [Backlog.md](https://github.com/MrLesk/Backlog.md)
+Part of copier-agent-workflow (using backlog/ without it: its README). Tool: [Backlog.md](https://github.com/MrLesk/Backlog.md)
 (`backlog` CLI, config `config.yml`). Project specifics come from the root AGENTS.md
 (*Host contract*).
 
@@ -13,8 +13,7 @@ Part of copier-agent-workflow (*Porting*). Tool: [Backlog.md](https://github.com
 - `recurring/`: the project data of the recurring skills, under the names the skills use
   (`review-code.md`, `review-docs.md`: units, checklist, *Last executed*).
 - `SUMMARY.md`: GENERATED index (`tools/summary.py`); never edit it.
-- `tools/check.py`: the validator, part of the gate. `tools/derive.py`: sets the derived
-  fields. `tools/next.py`: what to start next.
+- `tools/`: the validator and helpers (*Skills and tools*).
 
 ## Tasks
 - Metadata only through the CLI: `backlog task create|edit|archive`. Ids are minted under a
@@ -87,22 +86,12 @@ Part of copier-agent-workflow (*Porting*). Tool: [Backlog.md](https://github.com
   in *Waiting* what each waiting task waits on. One waiting status:
   `next.py --waiting <status>` (`hands` to plan lab time, `upstream-release` before a round
   of dependency updates, `decision` for a decision session).
-- Board: `backlog browser` (web), `backlog board` (terminal), the VS Code extension.
 
 ## Skills and tools
 Skills: `.agents/skills/<name>/SKILL.md` (the Agent Skills location; Codex and Cursor read
 it). Claude Code reads only `.claude/skills/`: `tools/stubs.py` writes an entry there per skill
 (stub, or symlink with `claude_skill_links: symlink`), and stubs for the skills of a vendored
 layer (`skill_dirs`).
-- `copier-agent-workflow-backlog-housekeeping`: take in drafts (with the maintainer), close
-  done/decided tasks, report due recurring runs, reorder Next; audit mode for the recurring
-  backlog audit.
-- `copier-agent-workflow-close-session`: status logs, knowledge where it is read, housekeeping,
-  gate, commit, report.
-- Recurring (each has a Recurring task holding its trigger):
-  `copier-agent-workflow-review-code`, `copier-agent-workflow-doc-round`,
-  `copier-agent-workflow-memory-sweep`, `copier-agent-workflow-update`,
-  `copier-agent-workflow-wiki-cleanup`.
 
 Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
 - `next.py [--actor …] [--all]`: what to start next; `--waiting <status>`: one waiting column.
@@ -133,11 +122,3 @@ Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
 ## Host contract
 The project's root AGENTS.md names: the gate, the commit procedure, where knowledge goes
 (docs, tests), and the issue tracker.
-
-## Porting
-With copier: `copier copy gh:mkaiser/copier-agent-workflow` into the project, then the skill
-copier-agent-workflow-port-method (README of copier-agent-workflow, *Use*). backlog/ alone
-(without copier) needs what `backlog/config.yml` and the milestones of the template hold
-(labels incl. `recurring`, `topic_labels`, `actor_labels`, `docs_dir`, `skill_dirs`,
-`claude_skill_links`, the six milestones), the skills in `.agents/skills/`, `stubs.py`, and
-`.agents/tools/precommit.sh` called from a pre-commit hook.

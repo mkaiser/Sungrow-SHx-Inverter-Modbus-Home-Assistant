@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""What a fresh Claude Code session sends before any work, from its session transcripts.
+
+  sessionCost.py history                     first-call usage per session, oldest first
+  sessionCost.py breakdown <session.jsonl>   size of each part of that session's first request
+                                             (--skills: the skill listing by source)
+
+Reads ~/.claude/projects/<cwd, non-alphanumerics as '-'>/*.jsonl (--project: another cwd).
+`breakdown` needs the recorded request (`api-request-shape` / `api-request-blob` entries of
+recent Claude Code versions; undocumented, may change); `/context` is the documented view.
+Its tokens are the part's characters scaled by the measured usage (prefix and messages apart).
+Every turn re-reads the whole context (cache read ~0.1x input); a new session writes its
+messages part afresh (1 h cache write ~2x). A/B a setting: from the project root, with a clean
+environment, `claude -p "Reply with the single word ok. Use no tools." --max-turns 1
+--output-format json --settings '<json>'` and compare `usage` (headless loads fewer tools and
+connectors than an IDE session: compare like with like).
+"""
+import argparse, glob, json, os, re, sys
+
+
+def project_dir(cwd):
+    return os.path.expanduser("~/.claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", cwd))
+
+
+def entries(path):
+    for line in open(path):
+        try:
+            yield json.loads(line)
+        except ValueError:
+            continue
+
+
+def first_call(path):
+    """(timestamp, start kind, usage, model) of the first API reply, or None."""
+    kind, ts = "startup", None
+    for d in entries(path):
+        if d.get("type") == "user":
+            ts = ts or d.get("timestamp")
+            if "<command-name>/clear" in json.dumps(d.get("message", {}).get("content", "")):
+                kind = "clear"
+        if d.get("type") == "attachment" and d["attachment"].get("type") == "hook_success":
+            m = re.search(r"SessionStart:(\w+)", json.dumps(d["attachment"]))
+            if m:
+                kind = m.group(1)
+        if d.get("type") == "assistant" and d.get("message", {}).get("usage"):
+            return ts or d.get("timestamp"), kind, d["message"]["usage"], d["message"].get("model")
+    return None
+
+
+def history(args):
+    rows = []
+    for f in glob.glob(os.path.join(project_dir(args.project), "*.jsonl")):
+        r = first_call(f)
+        if r:
+            rows.append((r[0] or "", os.path.basename(f)[:8]) + r[1:])
+    print("timestamp                 session  kind     total   read   write  model")
+    for ts, sid, kind, u, model in sorted(rows):
+        rd, wr = u.get("cache_read_input_tokens", 0), u.get("cache_creation_input_tokens", 0)
+        print(f"{ts[:19]:25} {sid}  {kind:7} {rd + wr + u.get('input_tokens', 0):6} {rd:6} {wr:6}  {model}")
+
+
+def section_sizes(text):
+    """Split the environment system message at its known section headers."""
+    heads = list(re.finditer(r"^(# .*|## [^\n]*|The following [^\n]*|Available agent types[^\n]*|"
+                             r"While auto mode[^\n]*|Today.s date[^\n]*)$", text, re.M))
+    out, prev = [], ("(before first header)", 0)
+    for m in heads:
+        out.append((prev[0], m.start() - prev[1]))
+        prev = (m.group(0)[:60], m.start())
+    out.append((prev[0], len(text) - prev[1]))
+    return [(h, n) for h, n in out if n]
+
+
+def breakdown(args):
+    es = list(entries(args.session))
+    shapes = [d for d in es if d["type"] == "api-request-shape"]
+    reqs = [d for d in es if d["type"] == "api-request"]
+    if not shapes or not reqs:
+        sys.exit("no recorded request in this transcript")
+    shape, req = shapes[0]["shape"], reqs[0]
+    blobs = {d["hash"]: d["message"] for d in es if d["type"] == "api-request-blob"}
+    usage = first_call(args.session)[2]
+    prefix_chars = len(json.dumps(shape.get("tools", []))) + sum(len(b.get("text", "")) for b in shape["system"])
+    msg_chars = sum(len(c.get("text", "")) for h in req["tail"] for c in blobs[h]["content"])
+    rp = usage.get("cache_read_input_tokens", 0) / max(prefix_chars, 1)
+    rm = (usage.get("cache_creation_input_tokens", 0) + usage.get("input_tokens", 0)) / max(msg_chars, 1)
+
+    def row(label, n, r):
+        print(f"{n:7}  {round(n * r):6}  {label}")
+
+    print(f"usage: {usage.get('cache_read_input_tokens')} read + {usage.get('cache_creation_input_tokens')} write"
+          f" + {usage.get('input_tokens')} input")
+    print("  chars  ≈tokens  part")
+    tools = shape.get("tools", [])
+    groups = {}
+    for t in tools:
+        name = t.get("name", "?")
+        g = "mcp " + name.split("__")[1] if name.startswith("mcp__") else "built-in tools"
+        groups[g] = groups.get(g, 0) + len(json.dumps(t))
+    for g, n in sorted(groups.items(), key=lambda x: -x[1]):
+        row(f"[prefix] {g}", n, rp)
+    for i, b in enumerate(shape["system"]):
+        row(f"[prefix] system[{i}]", len(b.get("text", "")), rp)
+    for h in req["tail"]:
+        m = blobs[h]
+        for c in m["content"]:
+            t = c.get("text", "")
+            if not t:
+                continue
+            if m["role"] == "system" and len(t) > 5000:
+                for head, n in section_sizes(t):
+                    row(f"[msg] {head}", n, rm)
+            else:
+                row(f"[msg] {m['role']}: {t[:60]!r}", len(t), rm)
+    if args.skills:
+        proj = set(os.listdir(os.path.join(args.project, ".claude/skills"))) if os.path.isdir(
+            os.path.join(args.project, ".claude/skills")) else set()
+        for h in req["tail"]:
+            for c in blobs[h]["content"]:
+                t = c.get("text", "")
+                if "The following skills are available" not in t:
+                    continue
+                s = t[t.index("The following skills are available"):]
+                s = s[:s.index("\nWhile auto mode")] if "\nWhile auto mode" in s else s
+                grp = {}
+                for it in re.split(r"\n(?=- )", s)[1:]:
+                    name = re.match(r"- ([A-Za-z0-9:_-]+)", it).group(1).rstrip(":")
+                    k = "project" if name in proj else name.split(":")[0] if ":" in name else "other"
+                    grp.setdefault(k, [0, 0])
+                    grp[k][0] += len(it)
+                    grp[k][1] += 1
+                for k, (n, cnt) in sorted(grp.items(), key=lambda x: -x[1][0]):
+                    row(f"  skills {k} ({cnt})", n, rm)
+
+
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("--project", default=os.getcwd())
+sub = p.add_subparsers(dest="cmd", required=True)
+sub.add_parser("history").set_defaults(fn=history)
+b = sub.add_parser("breakdown")
+b.add_argument("session")
+b.add_argument("--skills", action="store_true", help="split the skill listing by source")
+b.set_defaults(fn=breakdown)
+a = p.parse_args()
+a.fn(a)
