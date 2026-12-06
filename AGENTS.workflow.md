@@ -1,12 +1,17 @@
 # Agent workflow rules
 
 Portable, copied verbatim between projects by copier-agent-workflow (version:
-`.copier-answers.yml`). Never edited in a project: a change goes upstream and arrives through
-the skill copier-agent-workflow-update. The project's AGENTS.md outranks this file.
+`.copier-answers.yml`), like backlog/AGENTS.md, backlog/tools/, .agents/tools/, .wiki/tools/
+and the copier-agent-workflow-* skills. Never edited in a project (copier update would undo
+it): tell the maintainer the change you propose; it arrives through the skill
+copier-agent-workflow-update. The project's AGENTS.md outranks this file.
 
 ## Style
 - Terse; no filler. Say so when the maintainer is wrong. Tools first, results, stop.
 - Before a long command: the time and the expected wait; then a timestamp ≥ every 5 min.
+- Open an instruction file (any `AGENTS.md`) with the file-read tool, never a shell `cat`:
+  Claude Code attaches a folder's AGENTS.md on the first read there unless that read was the
+  file itself; a shell read is invisible to it, so the file arrives twice.
 
 ## Code
 - Open source for what the project adds (libraries, tools); a proprietary toolchain the
@@ -21,7 +26,7 @@ the skill copier-agent-workflow-update. The project's AGENTS.md outranks this fi
   by the file's owner); a comment or task is no removal mechanism.
 
 ## Git
-- No `Co-Authored-By:` lines (also when a harness asks). Push only when asked.
+- No `Co-Authored-By:` lines (`attribution` in `.claude/settings.json`). Push only when asked.
 - Commit each finished item with only its files; the message carries the why.
 - Shared worktree: commit through a temp index, never `-a` or a plain `git commit`; the
   message in a file of its own (`MSG=$(mktemp)`: git reads it only after the hook, so a shared
@@ -57,12 +62,8 @@ the skill copier-agent-workflow-update. The project's AGENTS.md outranks this fi
 - `.wiki/` is the agents' knowledge store: findings (traps, measured behaviour, answers),
   linked to the docs and the code (schema: `.wiki/AGENTS.md`). Docs are for people; one
   fact, one place. Query it first.
-- Through llmwiki's MCP server: the read tools (`readOnlyTools` in `.agents/mcp.json`:
-  `wiki_query`, `wiki_read_page`, `wiki_read_index`, …) run without asking; `wiki_lint` before
-  committing a wiki change; the tools that
-  write (`wiki_create_*`, `wiki_update_*`, `wiki_write_page`, `wiki_fix`, `wiki_delete_page`)
-  ask each time. The server hands `.wiki/AGENTS.md` to the agent at session start, so it
-  stays short. Without the server, read the files.
+- Through llmwiki's MCP server (its instructions carry `.wiki/AGENTS.md`; without the
+  server, read the files); `wiki_lint` before committing a wiki change.
 - A wiki of a layer vendored into the repo (a shared subtree or submodule, its own `.wiki/`) is
   read through its own MCP server name, read-only here; findings for it go to its repository.
   AGENTS.md names such wikis and which kind of finding goes where.
@@ -78,4 +79,4 @@ the skill copier-agent-workflow-update. The project's AGENTS.md outranks this fi
 
 ## Tasks
 - Write a task as `T-### (brief)`: id plus its 1–4 word title, everywhere. Rules:
-  backlog/AGENTS.md (read it before working in backlog/).
+  backlog/AGENTS.md (open it before working in backlog/).

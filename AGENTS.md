@@ -3,8 +3,9 @@
 # Sungrow Modbus — working notes
 
 The rules, and where everything else is. Read `AGENTS.workflow.md` first: it is
-the portable part of the method (copier-agent-workflow, `.copier-answers.yml`)
-and is never edited here; this file is the project's part and outranks it and
+the portable part of the method (copier-agent-workflow, which the maintainer
+also maintains, https://github.com/mkaiser/copier-agent-workflow;
+`.copier-answers.yml` names the version) and is never edited here; this file is the project's part and outranks it and
 every other document, the wiki included. Each rule is written down once;
 everywhere else links to it.
 
@@ -165,20 +166,6 @@ rest — what counts as evidence, which sources are immutable, naming, the lint
 - How users install, migrate and use it -> the other pages in `doc/`, which
   are for people.
 - A procedure -> a skill; history -> git; what is still to do -> a task.
-
-## The working method is ours upstream
-
-The maintainer also maintains copier-agent-workflow
-(https://github.com/mkaiser/copier-agent-workflow), which supplies the
-portable part of this tree: `AGENTS.workflow.md`, `backlog/AGENTS.md`,
-`backlog/tools/`, `.agents/tools/`, `.wiki/tools/` and the skills it put in
-`.agents/skills/` (`.copier-answers.yml` names the version). Those files are
-not patched here, because `copier update` would undo it.
-
-When anything there should change — a bug, a leftover from another project, a
-rule that does not fit this one — tell the maintainer, with the change you
-propose, and leave the file as it is. They patch it upstream; this tree takes
-it through the skill copier-agent-workflow-update.
 
 ## Backlog
 

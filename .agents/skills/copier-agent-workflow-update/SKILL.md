@@ -33,8 +33,13 @@ temporary worktree.
 5. `bash .agents/tools/setup.sh` (newest releases, skill entries, MCP files: it runs stubs.py and
    mcp.py), `python3 backlog/tools/derive.py`, the CHANGELOG's manual steps; `git diff
    .agents/AGENTS.skeleton.md` shows what changed in the AGENTS.md skeleton: carry it into
-   AGENTS.md (never overwritten); then the gate (`backlog/tools/check.py` included). The
-   worktree lacks the gitignored folders the gate needs (`node_modules/`, a virtualenv), and
+   AGENTS.md (never overwritten). Then stage everything (`git add -A`) and run `setup.sh`
+   once more: a file copier deleted stays in the index until staged, and a test that lists
+   files by `git ls-files` fails on it; and with `core.fileMode=false`, `git add` drops the
+   executable bit of a new file, which the pre-commit hook refuses and the second run stages.
+   A new folder of the template's code (`.agents/guards/`) fails a project linter that
+   excludes only the older ones (`.agents/tools/`): exclude it the same way. Then the gate
+   (`backlog/tools/check.py` included). The worktree lacks the gitignored folders the gate needs (`node_modules/`, a virtualenv), and
    the gate fails on them (tsc, a missing module): link each from the shared tree for the run
    (`ln -s "$S/node_modules" .`) and remove the links right after it (`rm node_modules`, no
    slash). A `dir/` ignore pattern does not match a symlink: left in place, the link is an
@@ -50,6 +55,10 @@ temporary worktree.
    new HEAD, `git cherry-pick --no-commit <sha>` (a conflict in `backlog/SUMMARY.md`: take
    either side), `python3 backlog/tools/summary.py`, the backlog check, commit with the same
    message, fast-forward that, remove both worktrees.
+   It also fails on another session's uncommitted edit to a file the commit changes. A
+   generated file (`backlog/SUMMARY.md`): save a copy, `git checkout -- <file>`,
+   fast-forward, regenerate it (`summary.py`), which keeps their task edits in it; any other
+   file: wait for that session to commit.
 7. `wiki_lint` after the fast-forward: the llmwiki MCP server reads the shared tree's `.wiki/`,
    never the worktree's (in the worktree: `python3 .wiki/tools/check.py`).
 

@@ -17,7 +17,9 @@ each agent gets its own form:
                (forwarded); anything else with `${env:…}` is an error, not a wrong file
 Per agent of the copier answer `agents` (.copier-answers.yml):
   claude-code  .mcp.json, and permissions.allow entries mcp__<server>__<tool> for the
-               `readOnlyTools` (added only; nothing else in .claude/settings.json changes)
+               `readOnlyTools` (added only), plus an empty `attribution` when the key is
+               missing (AGENTS.workflow.md: no Co-Authored-By; Claude Code otherwise asks
+               for one in every session); nothing else in .claude/settings.json changes
   codex        .codex/config.toml, the block between the copier-agent-workflow markers, first
                in the file as dotted keys (Codex loads a project config only for trusted
                projects)
@@ -176,9 +178,10 @@ def with_block(old, block):
 
 
 def claude_settings(old_text, source):
-    """.claude/settings.json with the source's read-only tools added to permissions.allow.
-    Only adds: entries already there (the project's own, or of a tool no longer read-only)
-    stay; remove those by hand. Keeps the file's indent."""
+    """.claude/settings.json with the source's read-only tools added to permissions.allow,
+    and `attribution` empty unless the project set its own. Only adds: entries already there
+    (the project's own, or of a tool no longer read-only) stay; remove those by hand. Keeps
+    the file's indent."""
     data = json.loads(old_text) if old_text and old_text.strip() else {}
     allow = list(data.get("permissions", {}).get("allow", []))
     for name, s in source.get("mcpServers", {}).items():
@@ -186,6 +189,7 @@ def claude_settings(old_text, source):
             allow += [e for e in (f"mcp__{name}__{t}" for t in s.get("readOnlyTools", [])) if e not in allow]
     if allow or "allow" in data.get("permissions", {}):
         data.setdefault("permissions", {})["allow"] = allow
+    data.setdefault("attribution", {"commit": "", "pr": ""})
     return dump(data, indent_of(old_text))
 
 

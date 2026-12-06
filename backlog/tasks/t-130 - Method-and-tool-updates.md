@@ -4,7 +4,7 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-06T10:21:16Z'
+updated_date: '2026-12-06T10:53:52Z'
 due_date: '2027-01-17'
 labels:
   - tooling
@@ -39,4 +39,6 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-06 02:58 CET: proposed upstream change to copier-agent-workflow-update's SKILL.md, step 5, for the maintainer to make there: stage copier's changes (git add -A) before the gate in the temporary worktree. A file copier deleted stays in the index until then, and a test that reads git ls-files (here tests/test_one_rule_one_home.py) failed on the missing file although the update was fine. Also: the first commit there is refused until setup.sh runs once more after git add, because core.fileMode=false drops the exec bits of new files on add; the skill could say to run setup.sh after staging.
 
 2026-12-06 11:25 CET: both proposals in this log (review-code repetition and reverted-fix test, 2026-12-02; update skill staging before the gate and the blocked fast-forward, today) are published upstream as copier-agent-workflow v0.16.7 (daf653c), on top of the maintainer's v0.16.6. This project is on v0.16.5: the next run takes v0.16.6 and v0.16.7.
+
+2026-12-06 11:55 CET: template v0.16.5 -> v0.16.7 (no conflicts). Manual: AGENTS.md's section on the template-owned files removed, as AGENTS.workflow.md's header now says it (the maintainer-maintains-upstream fact kept in the opening paragraph); attribution was already empty (815898e), so mcp.py left .claude/settings.json alone; no REMOVE-WHEN forms or auto-memory line to drop. The gate passed first time with the new staging step. Tools unchanged since this morning: uv 0.13.13, gh 2.106.1, copier 9.19.1, backlog 1.57.4, llmwiki v1.1.0, Claude Code 2.1.337, node v22.23.5. sessionCost.py breakdown: about 44.5k tokens before the first word; the claude-artifacts MCP (about 6.2k), 13 anthropic-skills (about 3.6k) and the Claude Docs connector are candidates to hide, the maintainer's call. Next: due date.
 <!-- SECTION:NOTES:END -->
