@@ -4,7 +4,7 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-06T00:59:44Z'
+updated_date: '2026-12-06T01:54:13Z'
 due_date: '2027-01-17'
 labels:
   - tooling
@@ -35,4 +35,6 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-03 08:20 CET: template v0.8.5 -> v0.10.0 (b7fa273; no conflicts). Manual steps: gate's backlog-check runs precommit.sh --all with the CLI, check.py --staged in CI; the SUMMARY pitfall in doc/development.md removed; mermaid extension added, Cline left out; .gitattributes and renormalize already fine; no bare task refs; no ONE-SHOT checker here. Tools, each runs here: uv 0.13.12, gh 2.106.0, copier 9.19.1, backlog 1.57.4, llmwiki v1.1.0 (Seed line current), node v22.23.5 unchanged; Claude Code 2.1.334 -> 2.1.335 (changelog: nothing the project relies on). Extensions unchanged. hassfest and hacs/action pins still at their branch heads. anthropics/claude-code#31005 still open. Next: due date.
 
 2026-12-06 01:59 CET: template v0.10.0 -> v0.16.5 (5851911; no conflicts). Manual steps: statuses Blocked -> the seven waiting statuses in config.yml; every requires: entry prefixed with its kind (53 tasks: Hands 25, Dependency 8, Decision 6, Event 5, Go 4, On-demand 3, Upstream-release 2); milestone Blocker deleted, its 32 tasks to Future in their order, T-003 (Finish wallbox control) to Decision; remove_when_forms: []; guard registered in .claude/settings.json, exec bits staged; ruff now excludes .agents/guards (upstream's line length); v0.13 playwright step already met (setup.sh: playwright install --with-deps). T-040 (Wallbox unit identity)'s 'the masking publishing a stand-in per masked block' is marked event: but is repo work, a task candidate. Tools, each runs here: uv 0.13.12 -> 0.13.13, gh 2.106.0 -> 2.106.1, Claude Code 2.1.335 -> 2.1.337 (changelogs: nothing the project relies on); copier 9.19.1, backlog 1.57.4, llmwiki v1.1.0 (llmwiki-mcp; Seed line current), node v22.23.5 unchanged. Extensions unchanged. hassfest and hacs/action pins at their branch heads. anthropics/claude-code#31005 still open. Next: due date.
+
+2026-12-06 02:58 CET: proposed upstream change to copier-agent-workflow-update's SKILL.md, step 5, for the maintainer to make there: stage copier's changes (git add -A) before the gate in the temporary worktree. A file copier deleted stays in the index until then, and a test that reads git ls-files (here tests/test_one_rule_one_home.py) failed on the missing file although the update was fine. Also: the first commit there is refused until setup.sh runs once more after git add, because core.fileMode=false drops the exec bits of new files on add; the skill could say to run setup.sh after staging.
 <!-- SECTION:NOTES:END -->

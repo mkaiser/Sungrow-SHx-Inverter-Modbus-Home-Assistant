@@ -792,7 +792,7 @@ async def test_an_extended_run_is_refused_until_they_are_answered(
             {"entity_id": "button.sh10rt_diagnosis_start"},
             blocking=True,
         )
-        await hass.async_block_till_done()
+        await _finished(hass, entry.runtime_data.diagnosis)
 
     assert entry.runtime_data.diagnosis.state.document is not None
 
