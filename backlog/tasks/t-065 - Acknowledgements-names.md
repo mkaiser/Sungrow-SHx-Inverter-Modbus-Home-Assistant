@@ -1,7 +1,7 @@
 ---
 id: T-065
 title: Acknowledgements names
-status: Blocked
+status: Decision
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-01T10:22:00Z'

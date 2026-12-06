@@ -1,7 +1,7 @@
 ---
 id: T-056
 title: Energy dashboard help
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -10,7 +10,7 @@ labels:
 milestone: m-4
 dependencies: []
 requires:
-  - one house without a meter
+  - "hands: one house without a meter"
 ordinal: 1000
 ---
 

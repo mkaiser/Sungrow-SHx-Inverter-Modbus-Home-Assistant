@@ -1,7 +1,7 @@
 ---
 id: T-133
 title: SG capability action
-status: Blocked
+status: Decision
 assignee: []
 created_date: '2026-11-30T21:04:00Z'
 labels:

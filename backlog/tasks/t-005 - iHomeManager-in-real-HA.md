@@ -1,16 +1,16 @@
 ---
 id: T-005
 title: iHomeManager in real HA
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - ihomemanager
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - an iHomeManager owner running the preview
+  - "hands: an iHomeManager owner running the preview"
 ordinal: 27000
 ---
 

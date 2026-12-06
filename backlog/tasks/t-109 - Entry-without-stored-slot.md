@@ -1,7 +1,7 @@
 ---
 id: T-109
 title: Entry without stored slot
-status: Blocked
+status: Decision
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:

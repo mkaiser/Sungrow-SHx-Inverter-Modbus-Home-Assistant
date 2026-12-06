@@ -1,16 +1,16 @@
 ---
 id: T-112
 title: Unit 2 lost answer
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - battery
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a diagnosis recording what a pack at unit 2 answers to 5000 through a WiNet-S
+  - "hands: a diagnosis recording what a pack at unit 2 answers to 5000 through a WiNet-S"
 ordinal: 17000
 ---
 

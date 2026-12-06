@@ -15,9 +15,10 @@ the skill copier-agent-workflow-update. The project's AGENTS.md outranks this fi
 - Ask a service, not its config file (`getent hosts x`, not a regex over /etc/hosts).
 - Enumerate a set at runtime from the store that makes an entry real, never a hand-kept
   literal; a source with a known failure gets a second one failing the other way.
-- Code correct only for a while carries `ONE-SHOT(<removal trigger>)` (forms: AGENTS.md; a fix
-  outside the repo: `ONE-SHOT(<what ends it>, <owner>/<repo>#<n>)`, watched by the file's
-  owner); a comment or task is no removal mechanism.
+- Code correct only for a while carries `REMOVE-WHEN(<the event that ends it>)` (forms:
+  backlog/AGENTS.md, AGENTS.md; `backlog/tools/check.py` fails one that outlived its task or
+  that no form names; a fix outside the repo: `REMOVE-WHEN(<what ends it>, <owner>/<repo>#<n>)`, watched
+  by the file's owner); a comment or task is no removal mechanism.
 
 ## Git
 - No `Co-Authored-By:` lines (also when a harness asks). Push only when asked.
@@ -35,7 +36,11 @@ the skill copier-agent-workflow-update. The project's AGENTS.md outranks this fi
   another session committed while the hook ran; rebuild the temp index from the new HEAD and
   retry until it lands (parallel sessions and a long hook lose several times in a row). Never
   commit around the hook (`commit-tree`, `update-ref`, `--no-verify`): the content that lands
-  is unchecked, and the shared index keeps the old blobs a later commit would revert to.
+  is unchecked, and the shared index keeps the old blobs a later commit would revert to. The
+  agent guard (`.agents/tools/guard.py`, rules in `.agents/guards/`) blocks these commands; an
+  editor's commit button that skips hooks (VS Code's Agents window) is no way to commit either.
+  The pre-push hook checks each pushed tip.
+- A guard blocked a call: do what its reason says; never work around a guard.
 - Before a push: `git log --oneline @{u}..HEAD`; others' commits wait for them.
 - Shared files: re-read right before editing, targeted edits only; others' changes stay out
   of your commit and are named in the report.

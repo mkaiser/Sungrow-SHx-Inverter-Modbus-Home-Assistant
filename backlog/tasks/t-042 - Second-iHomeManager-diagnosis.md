@@ -1,16 +1,16 @@
 ---
 id: T-042
 title: Second iHomeManager diagnosis
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - ihomemanager
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a second unit, ideally single phase, on other firmware or with a PROD.CT
+  - "hands: a second unit, ideally single phase, on other firmware or with a PROD.CT"
 ordinal: 26000
 ---
 

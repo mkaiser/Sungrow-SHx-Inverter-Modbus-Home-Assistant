@@ -54,9 +54,10 @@ include = [
 
 [tool.ruff]
 target-version = "py313"
-# backlog/tools, .agents/tools and .wiki/tools belong to copier-agent-workflow (.copier-answers.yml):
-# fixed upstream, not here, or every `copier update` conflicts.
-extend-exclude = [".reference", "backlog/tools", ".agents/tools", ".wiki/tools"]
+# backlog/tools, .agents/tools, .agents/guards and .wiki/tools belong to copier-agent-workflow
+# (.copier-answers.yml): fixed upstream, not here, or every `copier update` conflicts. A guard
+# of the project's own in .agents/guards would need this exclusion narrowed to git_bypass.py.
+extend-exclude = [".reference", "backlog/tools", ".agents/tools", ".agents/guards", ".wiki/tools"]
 
 [tool.ruff.lint]
 select = [

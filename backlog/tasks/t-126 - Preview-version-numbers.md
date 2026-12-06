@@ -1,7 +1,7 @@
 ---
 id: T-126
 title: Preview version numbers
-status: Blocked
+status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -10,7 +10,7 @@ labels:
 milestone: m-4
 dependencies: []
 requires:
-  - the maintainer's wish, before the integration reaches main
+  - "go: the maintainer's wish, before the integration reaches main"
 ordinal: 7000
 ---
 

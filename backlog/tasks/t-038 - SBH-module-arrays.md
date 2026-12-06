@@ -1,16 +1,16 @@
 ---
 id: T-038
 title: SBH module arrays
-status: Blocked
+status: Upstream-release
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - battery
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - the SBH register document
+  - "upstream-release: the SBH register document"
 ordinal: 15000
 ---
 

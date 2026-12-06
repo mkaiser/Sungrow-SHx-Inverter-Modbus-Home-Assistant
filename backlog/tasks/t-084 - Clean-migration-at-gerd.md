@@ -1,7 +1,7 @@
 ---
 id: T-084
 title: Clean migration at gerd
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -11,7 +11,7 @@ labels:
 milestone: m-4
 dependencies: []
 requires:
-  - a full backup at gerd's and his consent
+  - "hands: a full backup at gerd's and his consent"
 ordinal: 4000
 ---
 

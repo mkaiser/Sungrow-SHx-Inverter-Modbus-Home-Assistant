@@ -1,17 +1,17 @@
 ---
 id: T-028
 title: Fault words in fault
-status: Blocked
+status: Event
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a reading during a real grid or battery fault
-  - the battery words through a dongle
+  - "event: a reading during a real grid or battery fault"
+  - "hands: the battery words through a dongle"
 ordinal: 6000
 ---
 

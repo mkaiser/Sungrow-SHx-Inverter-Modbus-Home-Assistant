@@ -1,7 +1,7 @@
 ---
 id: T-151
 title: Sponsoring links
-status: Blocked
+status: Hands
 assignee: []
 created_date: 2026-12-01 12:47
 updated_date: '2026-12-01T13:17:00Z'
@@ -11,7 +11,7 @@ labels:
 milestone: m-3
 dependencies: []
 requires:
-  - the maintainer's Buy Me a Coffee and GitHub Sponsors account names
+  - "hands: the maintainer's Buy Me a Coffee and GitHub Sponsors account names"
 ---
 
 ## Description

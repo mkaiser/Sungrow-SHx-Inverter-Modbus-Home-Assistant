@@ -39,8 +39,9 @@ step:
    Project skills that live only in `.claude/skills/` move to `.agents/skills/` (`git mv`);
    skills of a vendored layer (subtree, submodule) stay there: list their folder in
    `skill_dirs` (`backlog/config.yml`). MCP tools read files outside the agent's file tools:
-   a guard hook on Read/Bash (secrets, NDA paths) must also match the MCP tools
-   (`mcp__llmwiki.*`).
+   a project's own guard (secrets, NDA paths) is a module in `.agents/guards/` (`check(call)`,
+   `CASES`; `.agents/tools/guard.py` runs it for every agent and every tool, MCP tools included),
+   not a hook of one agent; an existing pre-tool hook moves there.
    **Nested copies**: a part with work and knowledge of its own (a board revision, a vendored
    layer on the method) can carry a second copy: `copier copy … <dir>`, then list `<dir>` in
    `nested_copies` of the root `backlog/config.yml`. The root precommit and check.py run its
@@ -63,7 +64,7 @@ step:
    number kept where it has one (write the files directly; `backlog task create` mints new
    ids): title = 1–4 word brief, first description line = one sentence, the rest and any plan
    in the body, nothing dropped; milestone, topic and actor labels, `dependencies`,
-   `requires:`.
+   `requires:` (each need with its kind, `backlog/AGENTS.md`).
    - A plan for one item: the task's plan section; its status log the task's notes, newest
      last (reverse a log kept newest first).
    - A plan for several items: a doc in `backlog/docs/`, linked from each task.
@@ -84,7 +85,7 @@ step:
    seed to this project, with a `Seed: llmwiki template <v>` line. It is injected at session
    start: keep it under ~2 KB, and move detail to files it names (e.g. `.wiki/schema/`)
    rather than dropping it. Agent findings scattered in docs or memory become wiki pages.
-6. **Recurring tasks** (milestone Recurring, `due_date` or a `requires:` trigger, the skill
+6. **Recurring tasks** (milestone Recurring, `due_date` or a `requires:` `event:` trigger, the skill
    name in the description): copier-agent-workflow-review-code and
    copier-agent-workflow-doc-round (write their project docs: `backlog/recurring/review-code.md`,
    `review-docs.md` with units and *Last executed*), copier-agent-workflow-memory-sweep,

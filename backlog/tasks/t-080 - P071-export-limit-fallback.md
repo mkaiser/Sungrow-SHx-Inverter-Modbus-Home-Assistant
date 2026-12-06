@@ -1,14 +1,14 @@
 ---
 id: T-080
 title: P071 export-limit fallback
-status: Blocked
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
   - firmware
-milestone: m-2
+milestone: m-4
 dependencies:
   - T-026
 ordinal: 4000

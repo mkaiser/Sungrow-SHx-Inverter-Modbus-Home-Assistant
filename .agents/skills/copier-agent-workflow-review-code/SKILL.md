@@ -13,7 +13,7 @@ the review doc's units and checklist say what a review means there.
 1. Unit: the one named, else the oldest *Last executed*. One unit per session.
 2. Every file of the unit, by the doc's checklist; always also:
    - dead code (confirm with a repo-wide `git grep` before deleting), duplicates, expired
-     `ONE-SHOT` markers;
+     `REMOVE-WHEN` markers;
    - comments: the why, current state only; fix the ones contradicting the code;
    - a test for what changed, where the project has one.
 3. Minor issue → fix it now. Needs a decision → new task (milestone Decision, the options in

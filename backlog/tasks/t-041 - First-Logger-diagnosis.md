@@ -1,16 +1,16 @@
 ---
 id: T-041
 title: First Logger diagnosis
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - logger
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a contributor with a Logger1000/3000/4000
+  - "hands: a contributor with a Logger1000/3000/4000"
 ordinal: 24000
 ---
 

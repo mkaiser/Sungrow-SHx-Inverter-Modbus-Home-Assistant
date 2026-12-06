@@ -1,16 +1,16 @@
 ---
 id: T-064
 title: Start threshold maximum
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - battery
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a watched hour at a house setting a threshold above the battery's maximum charging power
+  - "hands: a watched hour at a house setting a threshold above the battery's maximum charging power"
 ordinal: 16000
 ---
 

@@ -1,16 +1,16 @@
 ---
 id: T-121
 title: Logger capability test
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - logger
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a Logger recording first (devices-wanted, row 4)
+  - "hands: a Logger recording first (devices-wanted, row 4)"
 ordinal: 25000
 ---
 

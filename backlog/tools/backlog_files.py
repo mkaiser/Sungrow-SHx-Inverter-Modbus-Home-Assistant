@@ -183,7 +183,8 @@ def nested_copies(cfg=None):
 
 # Files the template ships executable. core.fileMode=false (Windows checkouts) drops the bit on
 # `git add`, and git then skips .githooks/pre-commit without an error.
-EXECUTABLE = (".githooks/pre-commit", ".agents/tools/setup.sh", ".agents/tools/mcp.py", ".agents/tools/init-host.sh")
+EXECUTABLE = (".githooks/pre-commit", ".githooks/pre-push", ".agents/tools/setup.sh", ".agents/tools/mcp.py",
+              ".agents/tools/guard.py", ".agents/tools/prepush.sh", ".agents/tools/init-host.sh")
 
 
 def unexecutable():
@@ -244,23 +245,56 @@ def task_num(task_id):
     return int(m.group(1)) if m else None
 
 
-BLOCKING_MILESTONES = ("Blocker", "Decision")
+DECISION = "Decision"              # the milestone of open questions for the maintainer
 RECURRING = "Recurring"            # the milestone of recurring work (skill + trigger)
 RECURRING_LABEL = "recurring"      # set by derive.py on exactly its tasks
 RECURRING_STATUS = "Recurring"     # their status (derive.py): a board column of its own
+# A `requires:` entry starts with its kind, which names the status it gives the task.
+NEED_KINDS = {
+    "go": "Go",                              # the maintainer's OK or a time slot; the answer is known
+    "upstream-release": "Upstream-release",  # an upstream release or a dependency bump
+    "event": "Event",                        # something that happens in the running system
+    "hands": "Hands",                        # a person, hardware, an account, lab time
+    "on-demand": "On-demand",                # a need that may never come
+}
+DEPENDENCY = "Dependency"          # an open task in `dependencies`
+# What a task waits on, most fundamental first: a task with several reasons takes the first.
+# Decision and On-demand may cancel the task; a dependency comes before what waits outside;
+# hands last, as they are of use only once the rest is there.
+WAITING = ("Decision", "On-demand", "Go", "Dependency", "Upstream-release", "Event", "Hands")
+DERIVED = WAITING + ("Ready",)     # the statuses derive.py sets from the task's state
+NEED = re.compile(r"^([a-z-]+):\s*(\S.*)$", re.S)
+
+
+def need_kind(entry):
+    """The status a `requires:` entry gives, or None for an entry without a known kind."""
+    m = NEED.match(str(entry).strip())
+    return NEED_KINDS.get(m.group(1)) if m else None
 
 
 def blocked_reasons(fm, tasks, milestone_titles):
-    """Why a task is not ready to tackle (empty = ready): an open task dependency, a
-    `requires:` need, or a milestone that waits outside the repo or on the maintainer.
-    tasks: {id: frontmatter} of the open tasks; milestone_titles: {milestone id: title}."""
-    why = [d for d in fm.get("dependencies", []) or []
+    """Why a task is not ready to tackle (empty = ready): [(status, reason)] for each open task
+    dependency, each `requires:` need (status None: the entry lacks a kind) and milestone
+    Decision. tasks: {id: frontmatter} of the open tasks; milestone_titles: {milestone id: title}."""
+    why = [(DEPENDENCY, d) for d in fm.get("dependencies", []) or []
            if d in tasks and tasks[d].get("status") != "Done"]
-    why += as_list(fm.get("requires"))
-    title = milestone_titles.get(fm.get("milestone"), "")
-    if title in BLOCKING_MILESTONES:
-        why.append(f"milestone {title}")
+    why += [(need_kind(r), r) for r in as_list(fm.get("requires"))]
+    if milestone_titles.get(fm.get("milestone"), "") == DECISION:
+        why.append((DECISION, f"milestone {DECISION}"))
     return why
+
+
+def reason_text(kind, reason, tasks):
+    """A blocked_reasons() entry for people: a dependency as `T-### (brief)`."""
+    if kind == DEPENDENCY and reason in tasks:
+        return f"{reason} ({tasks[reason].get('title', '')})"
+    return reason
+
+
+def wait_status(why):
+    """The derived status for blocked_reasons(): the first of WAITING it names, else Ready
+    (also when only untyped needs are left: check.py fails on those)."""
+    return next((s for s in WAITING if any(k == s for k, _ in why)), "Ready")
 
 
 def _closure(start, edges):

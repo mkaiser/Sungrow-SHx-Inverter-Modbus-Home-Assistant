@@ -1,7 +1,7 @@
 ---
 id: T-067
 title: Config flow badge
-status: Blocked
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:

@@ -1,16 +1,16 @@
 ---
 id: T-044
 title: Restore through WiNet-S
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - capability-test
   - agent-live
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a dongle-only run at gerd's with the battery above 30 %, and a cable read after it
+  - "hands: a dongle-only run at gerd's with the battery above 30 %, and a cable read after it"
 ordinal: 31000
 ---
 

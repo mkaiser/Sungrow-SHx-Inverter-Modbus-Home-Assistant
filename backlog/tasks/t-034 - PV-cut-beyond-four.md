@@ -1,18 +1,18 @@
 ---
 id: T-034
 title: PV cut beyond four
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
   - firmware
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a capability test on one of the listed firmwares
-  - one evening's watch on a confirmed device
+  - "hands: a capability test on one of the listed firmwares"
+  - "hands: one evening's watch on a confirmed device"
 ordinal: 12000
 ---
 

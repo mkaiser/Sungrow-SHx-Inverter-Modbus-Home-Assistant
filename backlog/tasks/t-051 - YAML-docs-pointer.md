@@ -1,7 +1,7 @@
 ---
 id: T-051
 title: YAML docs pointer
-status: Blocked
+status: Event
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -10,7 +10,7 @@ labels:
 milestone: m-3
 dependencies: []
 requires:
-  - the release
+  - "event: the release"
 ordinal: 7000
 ---
 

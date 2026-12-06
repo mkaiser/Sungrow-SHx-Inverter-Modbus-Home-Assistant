@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# pre-push: the working method's check of what is pushed (.agents/tools/prepush.sh, upstream).
+# Written once by copier-agent-workflow, then the project's: add its own checks here, keep the call.
+# Enabled by .agents/tools/setup.sh (core.hooksPath .githooks).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+bash .agents/tools/prepush.sh "$@"

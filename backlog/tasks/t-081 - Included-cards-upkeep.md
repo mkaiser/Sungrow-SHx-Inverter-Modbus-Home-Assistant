@@ -1,7 +1,7 @@
 ---
 id: T-081
 title: Included cards upkeep
-status: Blocked
+status: Decision
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -12,7 +12,7 @@ labels:
 milestone: m-1
 dependencies: []
 requires:
-  - Allow GitHub Actions to create pull requests switched on, once agreed
+  - "go: Allow GitHub Actions to create pull requests switched on, once agreed"
 ordinal: 6000
 ---
 

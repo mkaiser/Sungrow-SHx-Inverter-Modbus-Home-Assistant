@@ -5,7 +5,7 @@ Skills live in .agents/skills/<name>/SKILL.md (the Agent Skills location; Codex,
 and Gemini read it). Claude Code reads only .claude/skills/, so each skill gets an
 entry there: a stub (frontmatter plus a pointer, the default) or a relative directory
 symlink (`claude_skill_links: symlink` in backlog/config.yml; needs core.symlinks, so not on
-plain Windows checkouts). ONE-SHOT(Claude Code reads .agents/skills, anthropics/claude-code#31005):
+plain Windows checkouts). REMOVE-WHEN(Claude Code reads .agents/skills, anthropics/claude-code#31005):
 the .claude entries go once Claude Code reads .agents/skills.
 Each folder of `skill_dirs` in backlog/config.yml (skills of a layer vendored into this
 repository, e.g. a shared subtree: `skill_dirs: [shared/.agents/skills]`) gets stubs in

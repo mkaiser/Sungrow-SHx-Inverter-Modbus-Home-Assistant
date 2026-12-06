@@ -1,18 +1,18 @@
 ---
 id: T-033
 title: SG MPPT counts
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-03T17:48:10Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 ordinal: 11000
 requires:
-  - a daylight diagnosis or a recording of any other SG (devices-wanted, row 9)
+  - "hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9)"
 ---
 
 ## Description

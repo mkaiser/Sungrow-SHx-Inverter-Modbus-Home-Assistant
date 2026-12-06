@@ -1,7 +1,7 @@
 ---
 id: T-053
 title: Retire YAML package
-status: Blocked
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -13,7 +13,7 @@ dependencies:
   - T-047
   - T-048
 requires:
-  - parity with the YAML package
+  - "event: parity with the YAML package"
 ordinal: 9000
 ---
 

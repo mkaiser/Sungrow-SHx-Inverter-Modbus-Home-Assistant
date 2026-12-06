@@ -21,7 +21,9 @@ temporary worktree.
 
 1. Read CHANGELOG.md of the template from the recorded version to the target tag: what
    changed, what a project must do by hand (new answers, renamed files, migrations).
-2. `W=$(mktemp -d); git worktree add --detach "$W" HEAD; cd "$W"`
+2. `S=$PWD && W=$(mktemp -d) && git worktree add --detach "$W" HEAD && cd "$W"`, chained
+   with `&&`: if a step fails, nothing runs in the shared tree. Before step 3, `git rev-parse
+   --show-toplevel` must print `$W`.
 3. `copier update --vcs-ref <tag> --defaults` (`--data key=value` for new questions; answers
    stay in `.copier-answers.yml`). With `core.fileMode=false` copier may stage mode changes
    of its files, either way (`git diff --cached --summary`): `git reset -q`; `setup.sh` in
@@ -31,9 +33,14 @@ temporary worktree.
 5. `bash .agents/tools/setup.sh` (newest releases, skill entries, MCP files: it runs stubs.py and
    mcp.py), `python3 backlog/tools/derive.py`, the CHANGELOG's manual steps; `git diff
    .agents/AGENTS.skeleton.md` shows what changed in the AGENTS.md skeleton: carry it into
-   AGENTS.md (never overwritten); then the gate (`backlog/tools/check.py` included). Answers
-   kept in `backlog/config.yml` (labels, docs_dir, skill_dirs, claude_skill_links) change
-   there, not with `--data`. Nested copies (`nested_copies` in backlog/config.yml) get the
+   AGENTS.md (never overwritten); then the gate (`backlog/tools/check.py` included). The
+   worktree lacks the gitignored folders the gate needs (`node_modules/`, a virtualenv), and
+   the gate fails on them (tsc, a missing module): link each from the shared tree for the run
+   (`ln -s "$S/node_modules" .`) and remove the links right after it (`rm node_modules`, no
+   slash). A `dir/` ignore pattern does not match a symlink: left in place, the link is an
+   untracked file a commit can take, and `git worktree remove` refuses. Answers kept in
+   `backlog/config.yml` (labels, docs_dir, skill_dirs, claude_skill_links) change there, not
+   with `--data`. Nested copies (`nested_copies` in backlog/config.yml) get the
    same update in their folder (`copier update` there), in the same worktree and commit.
 6. Commit there ("Method <old> -> <tag>: …"), then in the shared worktree:
    `git merge --ff-only <sha>` (`git -c submodule.recurse=false …` when submodule.recurse is
@@ -51,7 +58,7 @@ temporary worktree.
 2. Enumerate the tools from where they are installed and adapted, never from a list here:
    - what `setup.sh` installs (its `ensure_*` functions);
    - anthropics/claude-code#31005: once Claude Code reads `.agents/skills/`, the
-     `.claude/skills/` entries go (ONE-SHOT in `backlog/tools/stubs.py`, upstream);
+     `.claude/skills/` entries go (REMOVE-WHEN in `backlog/tools/stubs.py`, upstream);
    - editor extensions in the devcontainer config;
    - files seeded from an upstream template: `git grep -n '^Seed: '`.
 3. Each installed tool runs on this host (`<tool> --version` exits 0, on the PATH the agents

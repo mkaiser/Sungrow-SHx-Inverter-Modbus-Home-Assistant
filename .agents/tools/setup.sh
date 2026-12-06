@@ -156,12 +156,15 @@ ensure_agent_cursor() { echo "[cursor] IDE agent, nothing to install"; }
 # .githooks/pre-commit without an error. Sets the bit on disk and stages it in git: only the mode,
 # on the blob the index holds (`update-index --chmod` would also stage the file's unstaged edits,
 # another session's in a shared worktree). --cacheinfo takes the path from the repository root.
+# A file already executable is left alone: a clone written by Git for Windows into a bind mount holds
+# root-owned 777 files, where chmod fails ("Operation not permitted") although nothing needs fixing.
 ensure_exec_bits() {
     git rev-parse --git-dir >/dev/null 2>&1 || return 0
     local f mode sha path fixed=()
-    for f in .githooks/pre-commit .agents/tools/setup.sh .agents/tools/mcp.py .agents/tools/init-host.sh; do
+    for f in .githooks/pre-commit .githooks/pre-push .agents/tools/setup.sh .agents/tools/mcp.py .agents/tools/guard.py \
+             .agents/tools/prepush.sh .agents/tools/init-host.sh; do
         [[ -f $f ]] || continue
-        chmod +x "$f"
+        [[ -x $f ]] || chmod +x "$f" 2>/dev/null || echo "[githooks] cannot set +x on $f (not its owner?)"
         read -r mode sha _ path < <(git ls-files -s --full-name -- "$f")
         if [[ $mode == 100644 ]]; then
             git update-index --cacheinfo "100755,$sha,$path" && fixed+=("$f")
@@ -171,7 +174,7 @@ ensure_exec_bits() {
     return 0
 }
 
-ensure_githooks() {   # .githooks/pre-commit; a core.hooksPath of the project's own is left alone
+ensure_githooks() {   # .githooks/pre-commit and pre-push; a core.hooksPath of the project's own is left alone
     git rev-parse --git-dir >/dev/null 2>&1 && [[ -f .githooks/pre-commit ]] || return 0
     # a copy vendored into a subfolder: core.hooksPath belongs to the outer repository
     if [[ -n "$(git rev-parse --show-prefix)" ]]; then echo "[githooks] nested copy, core.hooksPath left to the outer repo"; return 0; fi
@@ -211,4 +214,5 @@ rc=0
 if (( ${#MISSING[@]} )); then echo "[setup] ERROR: not installed: ${MISSING[*]} - $RERUN" >&2; rc=1; fi
 python3 backlog/tools/stubs.py || rc=1
 python3 .agents/tools/mcp.py || rc=1
+python3 .agents/tools/guard.py --write || rc=1
 exit $rc

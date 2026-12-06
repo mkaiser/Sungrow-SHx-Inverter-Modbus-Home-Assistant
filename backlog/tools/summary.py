@@ -95,6 +95,9 @@ def render(staged=False):
     def order(tids):
         return sorted(tids, key=lambda i: (float(tasks[i].get("ordinal", 1e9) or 1e9), bf.task_num(i) or 0))
 
+    titles = dict(milestones)
+    waiting = {s: order([i for i, t in tasks.items() if t.get("status") == s]) for s in bf.WAITING}
+    counts = ", ".join(f"{s} {len(w)}" for s, w in waiting.items() if w)
     out = [
         "# Backlog",
         "",
@@ -105,6 +108,8 @@ def render(staged=False):
         f"Open tasks: {len(tasks)}. Drafts (the maintainer's incoming items): {len(drafts)}.",
         "",
     ]
+    if counts:
+        out += [f"Waiting (see [Waiting](#waiting)): {counts}.", ""]
     if drafts:
         out += ["## Drafts", ""]
         out += [f"- {fm['id']} ({cell(fm.get('title', ''))})" for _, fm, _ in sorted(drafts, key=lambda d: d[0])]
@@ -124,6 +129,18 @@ def render(staged=False):
     loose = [i for i, t in tasks.items() if t.get("milestone") not in {m for m, _ in milestones}]
     if loose:
         out += ["## Without a section", "", COLUMNS] + [row(i) for i in order(loose)] + [""]
+    if counts:
+        out += ["## Waiting", "",
+                "What each waiting task waits on, by status (what unblocks it); a task with several "
+                "reasons stands under the first (`backlog/AGENTS.md`). Decision: the milestone's section.", ""]
+        for s, w in waiting.items():
+            if not w or s == bf.DECISION:
+                continue
+            out += [f"### {s} ({len(w)})", ""]
+            for i in w:
+                why = "; ".join(bf.reason_text(k, r, tasks) for k, r in bf.blocked_reasons(tasks[i], tasks, titles))
+                out += [f"- {link(paths[i], tasks[i])}, {titles.get(tasks[i].get('milestone'), 'no section')}: {cell(rebase(why))}"]
+            out += [""]
     return "\n".join(out).rstrip("\n") + "\n"
 
 

@@ -1,7 +1,7 @@
 ---
 id: T-079
 title: Night restart Standby
-status: Blocked
+status: Decision
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:

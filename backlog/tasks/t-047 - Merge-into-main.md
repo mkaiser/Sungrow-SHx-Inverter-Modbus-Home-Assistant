@@ -1,7 +1,7 @@
 ---
 id: T-047
 title: Merge into main
-status: Blocked
+status: Upstream-release
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-02T12:39:28Z'
@@ -13,8 +13,8 @@ milestone: m-3
 dependencies: []
 ordinal: 1000
 requires:
-  - the brand in home-assistant/brands
-  - the proper-ha-integration links moved to main
+  - "upstream-release: the brand in home-assistant/brands"
+  - "event: the proper-ha-integration links moved to main"
 ---
 
 ## Description

@@ -1,7 +1,7 @@
 ---
 id: T-093
 title: EMHASS battery planning
-status: Blocked
+status: On-demand
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -11,7 +11,7 @@ milestone: m-4
 dependencies:
   - T-060
 requires:
-  - a house with a dynamic tariff whose owner wants it
+  - "on-demand: a house with a dynamic tariff whose owner wants it"
 ordinal: 9000
 ---
 

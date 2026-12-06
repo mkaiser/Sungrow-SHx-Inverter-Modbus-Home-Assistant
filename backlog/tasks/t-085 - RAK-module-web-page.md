@@ -1,7 +1,7 @@
 ---
 id: T-085
 title: RAK module web page
-status: Blocked
+status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -10,8 +10,8 @@ labels:
 milestone: m-4
 dependencies: []
 requires:
-  - a house with a RAK module
-  - the maintainer's word before any login is tried
+  - "hands: a house with a RAK module"
+  - "go: the maintainer's word before any login is tried"
 ordinal: 5000
 ---
 

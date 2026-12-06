@@ -1,16 +1,16 @@
 ---
 id: T-046
 title: Battery power fallback
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a diagnosis from a house whose inverter refuses 5214
+  - "hands: a diagnosis from a house whose inverter refuses 5214"
 ordinal: 14000
 ---
 

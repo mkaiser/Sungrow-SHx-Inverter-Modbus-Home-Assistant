@@ -1,18 +1,18 @@
 ---
 id: T-090
 title: Import limit support
-status: Blocked
+status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
   - firmware
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - "owners' diagnoses: an SH-T, another SH-RS, a lone 01011.95.03, a second cluster"
-  - the daylight cap at fwitten, which the maintainer deferred
+  - "hands: owners' diagnoses: an SH-T, another SH-RS, a lone 01011.95.03, a second cluster"
+  - "go: the daylight cap at fwitten, which the maintainer deferred"
 ordinal: 2000
 ---
 

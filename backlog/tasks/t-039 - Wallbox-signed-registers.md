@@ -1,16 +1,16 @@
 ---
 id: T-039
 title: Wallbox signed registers
-status: Blocked
+status: On-demand
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - wallbox
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a wallbox seen charging negative or past 32.7 kW
+  - "on-demand: a wallbox seen charging negative or past 32.7 kW"
 ordinal: 21000
 ---
 

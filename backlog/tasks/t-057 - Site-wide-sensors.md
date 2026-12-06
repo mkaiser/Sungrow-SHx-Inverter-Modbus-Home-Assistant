@@ -1,7 +1,7 @@
 ---
 id: T-057
 title: Site-wide sensors
-status: Blocked
+status: On-demand
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -10,7 +10,7 @@ labels:
 milestone: m-4
 dependencies: []
 requires:
-  - users asking for them
+  - "on-demand: users asking for them"
 ordinal: 2000
 ---
 

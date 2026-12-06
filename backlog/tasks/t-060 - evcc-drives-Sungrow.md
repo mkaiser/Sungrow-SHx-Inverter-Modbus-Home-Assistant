@@ -1,7 +1,7 @@
 ---
 id: T-060
 title: evcc drives Sungrow
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -10,8 +10,8 @@ labels:
 milestone: m-4
 dependencies: []
 requires:
-  - evcc at gerd's with a car
-  - verifybatterymodes on the maintainer's SH10RT
+  - "hands: evcc at gerd's with a car"
+  - "hands: verifybatterymodes on the maintainer's SH10RT"
 ordinal: 6000
 ---
 

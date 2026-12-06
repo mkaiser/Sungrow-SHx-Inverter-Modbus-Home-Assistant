@@ -1,17 +1,17 @@
 ---
 id: T-116
 title: Short surplus charging
-status: Blocked
+status: Event
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - wallbox
   - agent-live
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a brighter day at gerd's, over 3 kW of surplus with the battery nearly full
-  - someone at the car
+  - "event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full"
+  - "hands: someone at the car"
 ordinal: 18000
 ---
 

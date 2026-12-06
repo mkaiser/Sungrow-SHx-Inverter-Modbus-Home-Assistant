@@ -22,11 +22,14 @@ the root AGENTS.md. This adds only the order.
 3. **Forward looking**: a description's first line is one sentence; detail goes into the
    body. Drop narrative and what the code already does.
 4. **Order**: Next by priority (`--ordinal`); elsewhere: release needs, startable now,
-   waiting outside (milestone Blocker, with `requires:`), blocked by a decision.
+   then the rest, whose status says what it waits on. Check each waiting status against its
+   reasons (`next.py --waiting <status>`): a `go:` given, an `upstream-release:` out, an
+   `event:` happened, `hands:` available, an `on-demand:` need come: drop the entry,
+   derive.py.
 5. **New work**: issues updated since the last revision in the tracker; work on this
    project becomes a task carrying the issue `#number`. Check status logs for finished work.
 6. **Recurring**: report every Recurring task whose `due_date` has passed, and the event
-   triggers (`requires:`) that happened since the last revision; run them or say why not.
+   triggers (`requires:` `event:`) that happened since the last revision; run them or say why not.
 7. **Audit** (the recurring backlog audit, or when asked): every task not updated since the
    last audit gets a row: keep / rewrite / merge / close, with evidence (git, code, docs,
    live system) in the audit task's notes; the maintainer settles them; then move the audit

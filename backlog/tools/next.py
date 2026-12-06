@@ -2,6 +2,11 @@
 """What to start next, from the open Backlog.md tasks (live; uses today's date).
 
   next.py [--actor <actor label>] [--all]
+  next.py --waiting <status> [--actor <actor label>]
+
+--waiting lists instead the tasks with one waiting status (Decision, On-demand, Go, Dependency,
+Upstream-release, Event, Hands; any case) and what each waits on: e.g. `hands` to plan a lab
+day, `upstream-release` before a round of dependency updates, `decision` for a decision session.
 
 Prints, in order:
   1. Ready tasks in milestone Next, by priority (ordinal);
@@ -26,7 +31,12 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--actor")
     ap.add_argument("--all", action="store_true", help="also Ready tasks outside Next")
+    ap.add_argument("--waiting", metavar="STATUS", help="list the tasks with this waiting status")
     args = ap.parse_args(argv)
+    if args.waiting:
+        status = next((s for s in bf.WAITING if s.lower() == args.waiting.lower()), None)
+        if status is None:
+            ap.error(f"--waiting: one of {', '.join(bf.WAITING)}")
     actors = bf.config().get("actor_labels", [])
     titles = {fm["id"]: fm.get("title", "") for _, fm, _ in bf.load("milestones")}
     tasks = {fm["id"]: fm for _, fm, _ in bf.load("tasks")}
@@ -47,6 +57,14 @@ def main(argv):
     def ordinal(t):
         return float(t.get("ordinal", 1e9) or 1e9)
 
+    if args.waiting:
+        items = sorted((t for t in tasks.values() if t.get("status") == status
+                        and (not args.actor or actor(t) == args.actor)), key=lambda t: bf.task_num(t["id"]) or 0)
+        print(f"{status}:")
+        print("\n".join(line(t, "  " + "; ".join(bf.reason_text(k, r, tasks)
+                                                for k, r in bf.blocked_reasons(t, tasks, titles)))
+                        for t in items) if items else "  (none)")
+        return 0
     groups = [
         ("Next, by priority", sorted((t for t in ready if titles.get(t.get("milestone")) == "Next"),
                                      key=ordinal), lambda t: ""),

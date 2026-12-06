@@ -1,7 +1,7 @@
 ---
 id: T-050
 title: Migration at production scale
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -11,7 +11,7 @@ labels:
 milestone: m-3
 dependencies: []
 requires:
-  - a copy of the maintainer's instance files, or an IPv4 route to it
+  - "hands: a copy of the maintainer's instance files, or an IPv4 route to it"
 ordinal: 6000
 ---
 

@@ -1,7 +1,7 @@
 ---
 id: T-048
 title: HACS catalog submission
-status: Blocked
+status: Event
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -11,8 +11,8 @@ labels:
 milestone: m-3
 dependencies: []
 requires:
-  - one full (non-pre) GitHub release
-  - '"(preview)" dropped from the name on main'
+  - "event: one full (non-pre) GitHub release"
+  - "event: \"(preview)\" dropped from the name on main"
 ordinal: 4000
 ---
 

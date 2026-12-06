@@ -1,16 +1,16 @@
 ---
 id: T-045
 title: 33213 link drop
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - capability-test
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - one run at peter_sm's with --charge-window only, then a single write of 33213's held value
+  - "hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value"
 ordinal: 32000
 ---
 

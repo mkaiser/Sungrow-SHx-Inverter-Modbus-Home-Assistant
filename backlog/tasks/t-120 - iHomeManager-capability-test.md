@@ -1,18 +1,18 @@
 ---
 id: T-120
 title: iHomeManager capability test
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - ihomemanager
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - an iHomeManager owner's run on 0.1.61 or later
-  - 'for forced charge: a recording (devices-wanted, row 2)'
-  - 'for start/stop: a unit that reads 0xCF'
+  - "hands: an iHomeManager owner's run on 0.1.61 or later"
+  - "hands: for forced charge: a recording (devices-wanted, row 2)"
+  - "hands: for start/stop: a unit that reads 0xCF"
 ordinal: 28000
 ---
 

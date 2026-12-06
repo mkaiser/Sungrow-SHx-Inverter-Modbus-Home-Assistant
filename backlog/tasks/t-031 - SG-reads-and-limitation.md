@@ -1,19 +1,19 @@
 ---
 id: T-031
 title: SG reads and limitation
-status: Blocked
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-03T17:48:11Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies:
   - T-119
 ordinal: 9000
 requires:
-  - an SG recording across a sunny day (devices-wanted, row 9)
+  - "hands: an SG recording across a sunny day (devices-wanted, row 9)"
 ---
 
 ## Description

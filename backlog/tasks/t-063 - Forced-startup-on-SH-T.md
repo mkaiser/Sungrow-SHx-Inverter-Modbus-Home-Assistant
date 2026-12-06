@@ -1,17 +1,17 @@
 ---
 id: T-063
 title: Forced startup on SH-T
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
   - firmware
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a watched run after dark at an SH-T house (P071), in low-SoC standby
+  - "hands: a watched run after dark at an SH-T house (P071), in low-SoC standby"
 ordinal: 5000
 ---
 

@@ -1,16 +1,16 @@
 ---
 id: T-035
 title: Register 13080 meaning
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - two reads of 13080 a minute apart at ra1k_0's SH20T
+  - "hands: two reads of 13080 a minute apart at ra1k_0's SH20T"
 ordinal: 13000
 ---
 

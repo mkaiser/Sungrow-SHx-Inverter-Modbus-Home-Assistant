@@ -1,18 +1,18 @@
 ---
 id: T-119
 title: SG capability test
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-03T18:27:48Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 ordinal: 10000
 requires:
-  - an SG owner's runs in daylight on 0.1.61 or later
+  - "hands: an SG owner's runs in daylight on 0.1.61 or later"
 ---
 
 ## Description

@@ -42,6 +42,8 @@ python3 backlog/tools/summary.py --staged
 python3 backlog/tools/check.py --staged
 python3 .wiki/tools/check.py --staged
 python3 .agents/tools/mcp.py --check
+python3 .agents/tools/guard.py --check
+python3 .agents/tools/guard.py --selftest >/dev/null || { python3 .agents/tools/guard.py --selftest; exit 1; }
 # nested copies of the method (backlog/config.yml nested_copies): their own checks
 python3 backlog/tools/backlog_files.py nested | while IFS= read -r d; do
     [[ -n $d ]] || continue

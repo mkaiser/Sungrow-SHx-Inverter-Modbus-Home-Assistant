@@ -1,13 +1,13 @@
 ---
 id: T-006
 title: iHomeManager unmapped fields
-status: Blocked
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - ihomemanager
   - agent
-milestone: m-2
+milestone: m-4
 dependencies:
   - T-042
 ordinal: 29000

@@ -1,16 +1,16 @@
 ---
 id: T-072
 title: Daily import at night
-status: Blocked
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - inverter
   - agent
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - a morning diagnosis download from an RS house that ran the integration overnight (#797)
+  - "hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)"
 ordinal: 1000
 ---
 

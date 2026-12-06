@@ -1,17 +1,17 @@
 ---
 id: T-003
 title: Finish wallbox control
-status: Blocked
+status: Decision
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - wallbox
   - agent
-milestone: m-2
+milestone: m-1
 dependencies:
   - T-040
 requires:
-  - the maintainer's decision on the controls
+  - "go: the maintainer's decision on the controls"
 ordinal: 19000
 ---
 

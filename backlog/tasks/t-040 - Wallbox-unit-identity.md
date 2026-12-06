@@ -1,18 +1,18 @@
 ---
 id: T-040
 title: Wallbox unit identity
-status: Blocked
+status: Event
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - wallbox
   - agent
   - privacy
-milestone: m-2
+milestone: m-4
 dependencies: []
 requires:
-  - the masking publishing a stand-in per masked block
-  - a terminal diagnosis carrying those blocks from a second wallbox
+  - "event: the masking publishing a stand-in per masked block"
+  - "hands: a terminal diagnosis carrying those blocks from a second wallbox"
 ordinal: 22000
 ---
 

@@ -1,7 +1,7 @@
 ---
 id: T-068
 title: Legacy branch and pointer
-status: Blocked
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
