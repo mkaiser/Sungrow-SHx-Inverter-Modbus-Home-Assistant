@@ -50,18 +50,22 @@ the dashboard shows:
 | In the dashboard | Pick |
 | --- | --- |
 | **State of charge** | *Battery level* |
-| **Battery capacity** | the sensor *Battery capacity high precision* (`sensor.<device>_battery_capacity_high_precision`), from Home Assistant 2026.12 on; before that, type the number it shows |
+| **Battery capacity** | from Home Assistant 2026.12 on: **Use a sensor**, then *Battery capacity high precision* (`sensor.<device>_battery_capacity_high_precision`); before that, type the number it shows |
 
-The capacity is what the inverter reports for its pack, which need not be
-the usable capacity the dashboard asks for, so **Add these for me** leaves
-this field to you. Type a number instead where that sensor is unavailable
+The sensor list there offers every sensor in kWh, the *Daily …* counters
+among them, so pick by name. The capacity is what the inverter reports for its
+pack, which need not be the usable capacity the dashboard asks for, so **Add
+these for me** leaves this field to you. Type a number instead where that
+sensor shows *Unknown*
 (the inverter reports no capacity for some third-party packs, such as a
 Pylontech Force H1) or where you set a *Battery capacity override* in the
 [integration's options](integration_options.md): the override feeds the
 integration's own battery charge sensors, not this sensor.
 
 Leave out the *Daily …* and *… this month / this year* sensors (they reset on
-their own, and the dashboard keeps its own history), the *(smoothed)* ones
+their own, and the dashboard keeps its own history; from Home Assistant 2026.12
+on, the Energy settings page lists them among the meters not yet added: dismiss
+those there), the *(smoothed)* ones
 (made for a card) and the *MPPTn energy* sensors (an estimate from voltage
 times current, 1-2 % under the inverter's own count on the cable, useful for
 comparing strings, not for the totals).
