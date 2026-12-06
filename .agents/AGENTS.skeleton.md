@@ -16,7 +16,7 @@ copier-agent-workflow-port-method skill with the maintainer; keep it short and i
   releases, upstream). MCP servers: `.agents/mcp.json`, rendered by `.agents/tools/mcp.py`.
 
 ## Code
-- <project rules: generated files, conventions, REMOVE-WHEN forms, what deploys>.
+- <project rules: generated files, conventions, the project's own REMOVE-WHEN forms (the others: AGENTS.workflow.md), what deploys>.
 
 ## Docs
 - `doc/` is for people: design, how-to, operations.

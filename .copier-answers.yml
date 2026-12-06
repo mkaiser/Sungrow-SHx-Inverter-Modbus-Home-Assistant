@@ -1,7 +1,7 @@
 # Changes here will be overwritten by copier; edit the answers with `copier update --data`.
 # Answers copied into backlog/config.yml (labels, docs_dir, skill_dirs, claude_skill_links)
 # change there; agents and devcontainer follow this file.
-_commit: v0.16.5
+_commit: v0.16.7
 _src_path: gh:mkaiser/copier-agent-workflow
 actor_labels:
 - agent
