@@ -1,7 +1,7 @@
 ---
 id: T-040
 title: Wallbox unit identity
-status: Event
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
@@ -9,9 +9,9 @@ labels:
   - agent
   - privacy
 milestone: m-4
-dependencies: []
+dependencies:
+  - T-161
 requires:
-  - "event: the masking publishing a stand-in per masked block"
   - "hands: a terminal diagnosis carrying those blocks from a second wallbox"
 ordinal: 22000
 ---
@@ -21,7 +21,7 @@ ordinal: 22000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis.
 
-*Unblocked by*: the masking publishing a stand-in per masked block, plus a terminal diagnosis carrying those blocks.
+*Unblocked by*: T-161 (Masked block stand-ins), plus a terminal diagnosis carrying those blocks.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
