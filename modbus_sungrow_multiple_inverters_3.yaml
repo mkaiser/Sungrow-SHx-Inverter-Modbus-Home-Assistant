@@ -2094,6 +2094,7 @@ template:
         # resulting in decreasing values.
         # "measurement" does not work, because it is incompatible with "energy"
         state_class: total
+        last_reset: "{{ today_at() }}"
         availability: >-
           {{ states('sensor.daily_pv_generation_inv_3') not in ['unknown','unavailable'] 
           and states('sensor.daily_exported_energy_inv_3') not in ['unknown','unavailable'] 
