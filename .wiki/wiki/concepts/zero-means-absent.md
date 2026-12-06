@@ -29,6 +29,10 @@ created: '2026-10-29'
   ([seventh reading](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md)).
   So 5639 declares 0 as no reading (`NAN_BEYOND_YAML`). Nothing on Modbus can
   set it, being an input register, so the owner can enter one in the options.
+  The sensor then reads *unknown*, and Home Assistant 2026.12's Energy
+  dashboard, given it as the battery's capacity sensor, takes no capacity
+  rather than 0 and validates clean (the simulator with 5639 at 0; what the
+  owner types instead: `doc/energy_dashboard.md`).
 - **Sentinels.** An SH10RT returns 0xFFFF for MPPT3/4, and battery blocks are
   absent without storage. A poll losing one block is normal; that is what
   `UpdateReport` is for.

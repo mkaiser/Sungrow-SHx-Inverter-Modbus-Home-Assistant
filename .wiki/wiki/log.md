@@ -2678,3 +2678,10 @@ had no unit in the YAML package; a `filter` sensor takes its source's unit, so i
 then too, and no adopted entity changes measurement. The helper's InfluxDB 1.x `sed` required a
 comma after the `entity_id` tag, which with Home Assistant's own tags alone is the last tag and
 ends in a space, so it rewrote nothing; it now takes either. Pages: `legacy-id-adoption`.
+
+## [2026-12-06] changed | a capacity of 0 reads unknown, and the Energy dashboard takes none
+
+T-158 (Battery capacity row live), on Home Assistant 2026.12 and the simulator. With 5639 at 0
+the capacity sensor reads *unknown*; the Energy dashboard, given it as `entity_capacity`, takes
+no capacity and validates clean. Its sensor list offers every kWh sensor, so the owner picks by
+name (`doc/energy_dashboard.md`). Pages: `zero-means-absent`.
