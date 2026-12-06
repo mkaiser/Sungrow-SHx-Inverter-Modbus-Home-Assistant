@@ -77,11 +77,11 @@ with unit 248 (the board string names unit 248 and the info string port 516), an
   block goes into `UpdateReport.failed` (`_async_update_components`, `src/sungrow_modbus/hybrid_inverter/device.py`),
   and an entity is unavailable while its component is in it (`available`,
   `custom_components/sungrow_modbus/entity.py`), although the value is kept. Through a dongle 0x04 settles nothing
-  (`model.SETTLES_NOTHING`), so the code should keep such an entity available on its last value for a while (a few
-  polls, or an age bound) instead of taking it away on one refusal. A query for the code, not yet a change.
+  (`model.SETTLES_NOTHING`). Changed: an entity now keeps its last value through `UNSETTLED_POLLS` such polls in a row
+  (`coordinator.TransitionLog`, `doc/architecture.md`, *Decisions*).
 - **The readings check's midnight sentence compares a clock up to 600 s old** with Home Assistant's at the poll, and
   names both whenever they differ by 120 s (`CLOCK_DIFFERS_S`, `_clock_said`), so it reads as a clock offset that is
-  not there. A query for the code.
+  not there. Changed: the clock is advanced to the poll it is judged at (`DailyResets`).
 - **The wallbox works as designed**: it announced itself over mDNS (`async_step_zeroconf`,
   `custom_components/sungrow_modbus/config_flow.py`) and is an entry of its own; nothing couples it to the inverter
   (33539 0xFFFF). "Not detected" is a question for the owner: in the inverter's entry, or not offered at all?

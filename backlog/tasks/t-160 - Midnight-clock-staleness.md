@@ -1,9 +1,11 @@
 ---
 id: T-160
 title: Midnight clock staleness
-status: Ready
-assignee: []
+status: Built
+assignee:
+  - '@claude'
 created_date: '2026-12-05T20:59:25Z'
+updated_date: '2026-12-06T00:12:35Z'
 labels:
   - capability-test
   - agent
@@ -21,3 +23,9 @@ Evidence: Omar's SH10T (#786, second reading, `.wiki/wiki/sources/sh10t-b001v001
 
 Where: `_clock_said` and `CLOCK_DIFFERS_S` (120 s) in `src/sungrow_modbus/capability_test/plausibility.py`; `_inverter_time` already documents the staleness. Either carry the clock's read time and advance it to the poll, or name both clocks only past the clock tier's interval, or say how old the clock reading is.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06: built. DailyResets (plausibility.py) notes each new clock reading with the time first seen and advances it to the poll judged; _daily_resets takes that clock. Test: test_a_clock_read_every_ten_minutes_is_not_an_offset (fails before, passes after). Awaiting a midnight on hardware.
+<!-- SECTION:NOTES:END -->

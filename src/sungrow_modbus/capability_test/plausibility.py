@@ -894,9 +894,8 @@ def _inverter_time(values: Values) -> datetime | None:
     its daily counters answer to.
 
     **Up to one poll of the clock component old**, 600 s by default, because
-    `observe` is fed whatever the last poll of each component left. That is
-    well inside the hour `_near_midnight` spans, so a reset at 00:04 reads
-    somewhere between 23:54 and 00:04 and is judged as the midnight it is.
+    `observe` is fed whatever the last poll of each component left.
+    `DailyResets` advances it to the poll it judges.
     """
     found = _all(values, *CLOCK_FIELDS)
     if found is None:
@@ -914,9 +913,11 @@ def _clock_said(clock: datetime | None, at: datetime) -> tuple[datetime, str]:
     A **measured** sentence rather than a derived one: where the two clocks
     disagree it prints both readings and leaves the arithmetic to the reader.
     A difference is not a fault -- nothing requires a Home Assistant to share
-    its inverter's timezone -- so naming it is all this does. An offset in
-    minutes would be worse than useless here, because the inverter's clock is
-    read every 600 s and a stale reading would understate it.
+    its inverter's timezone -- so naming it is all this does. `clock` is the
+    inverter's time **at this poll** (`DailyResets`), not its last reading:
+    a reading 600 s old printed beside Home Assistant's time read as an
+    eleven-minute offset at Omar's SH10T that was only the clock block's poll
+    (`.wiki/wiki/sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md`).
     """
     if clock is None:
         return at, f"{at:%H:%M} by Home Assistant's clock, the inverter's unread"
@@ -940,7 +941,7 @@ def _short(name: str) -> str:
 
 
 def _daily_resets(
-    previous: Values, current: Values, at: datetime
+    previous: Values, current: Values, at: datetime, clock: datetime | None
 ) -> tuple[bool, str] | None:
     """Judge that a daily counter falls only at midnight, to almost nothing.
 
@@ -964,7 +965,8 @@ def _daily_resets(
     (`.wiki/wiki/sources/mkaiser-midnight-reset-2026-11-17-summary.md`).
     Where the inverter's clock did not read, Home Assistant's is used and the
     sentence says so, because a window judged by an unnamed clock is worth
-    less than one that names it.
+    less than one that names it. `clock` is the inverter's time at this poll,
+    or None (`DailyResets`).
     """
     fell: list[str] = []
     missed: list[str] = []
@@ -982,7 +984,7 @@ def _daily_resets(
     if not fell:
         return None
     moved = ", ".join(fell)
-    when, said = _clock_said(_inverter_time(current), at)
+    when, said = _clock_said(clock, at)
     if not _near_midnight(when):
         return False, f"{moved} fell at {said}"
     if missed:
@@ -990,6 +992,41 @@ def _daily_resets(
     if standing:
         return True, f"{moved} reset at {said}, {', '.join(standing)} did not"
     return True, f"{moved} reset at {said}, the rest at zero"
+
+
+@dataclass
+class DailyResets(EventCheck):
+    """`_daily_resets`, judged on the inverter's clock as it reads at the poll.
+
+    The clock block is polled every 600 s by default and the counters every
+    10 s, so its last reading is up to ten minutes behind the counters it is
+    judged with. Each new reading is noted with the time it was first seen,
+    which is within one observation of the time it was read, and advanced
+    from there. A clock read that fails keeps its last reading, and advancing
+    it stays right.
+    """
+
+    _clock: datetime | None = None
+    _clock_seen: datetime | None = None
+
+    def __post_init__(self) -> None:
+        """Judge with this check's own clock."""
+        self.judge = self._judge
+
+    def observe(self, values: Values, at: datetime) -> None:
+        """Note a new clock reading, then judge the step."""
+        clock = _inverter_time(values)
+        if clock != self._clock:
+            self._clock, self._clock_seen = clock, at
+        super().observe(values, at)
+
+    def _judge(
+        self, previous: Values, current: Values, at: datetime
+    ) -> tuple[bool, str] | None:
+        clock = None
+        if self._clock is not None and self._clock_seen is not None:
+            clock = self._clock + (at - self._clock_seen)
+        return _daily_resets(previous, current, at, clock)
 
 
 @dataclass
@@ -1187,7 +1224,7 @@ def checks() -> list[Check]:
             ),
             judge=_counters_contain,
         ),
-        EventCheck(
+        DailyResets(
             name="daily counters reset at midnight",
             needs="a midnight",
             minimum=1,
@@ -1195,7 +1232,6 @@ def checks() -> list[Check]:
             # clock they answer to. A daily counter stays first, so what
             # decides whether this check applies to a device is unchanged.
             fields=(*DAILY, *CLOCK_FIELDS),
-            judge=_daily_resets,
         ),
         DailyKeepsUp(
             name="daily counters keep up with the totals",

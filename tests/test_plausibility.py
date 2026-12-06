@@ -684,6 +684,26 @@ def test_clocks_that_agree_are_not_both_printed() -> None:
     assert "Home Assistant read" not in row["detail"]
 
 
+def test_a_clock_read_every_ten_minutes_is_not_an_offset() -> None:
+    """Omar's SH10T, replayed: the clock block is polled every 600 s.
+
+    At the reset the clock's last reading was 23:56 while Home Assistant
+    read 00:07, which the sentence printed as two clocks eleven minutes
+    apart. Advanced to the poll, the two agree and only one is named.
+    """
+    read: list[datetime] = []
+
+    def slow_clock(at: datetime, values: Values) -> None:
+        if not read or at.minute % 10 == 6:
+            read[:] = [at]
+        _with_clock(values, read[0], timedelta(0))
+
+    row = _run(slow_clock)[MIDNIGHT]
+    assert row["verdict"] == MATCH
+    assert "reset at 00:00," in row["detail"]
+    assert "Home Assistant read" not in row["detail"]
+
+
 def test_an_unread_inverter_clock_says_which_clock_judged_it() -> None:
     """The synthetic house carries no clock fields: the fallback names itself."""
     row = _run()[MIDNIGHT]

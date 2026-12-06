@@ -2653,3 +2653,12 @@ the component in `UpdateReport.failed`, which takes every control on it unavaila
 good poll, though the value is kept. The readings check's midnight sentence names a clock offset
 that is only the clock block's 600 s poll. The wallbox is offered as an entry of its own, as
 designed. Pages: the source page.
+
+## [2026-12-06] changed | a busy dongle's 0x04 no longer takes a control away; the midnight clock is advanced
+
+From Omar's second SH10T reading (#786). A component that has answered before keeps its entities on
+their last value through `UNSETTLED_POLLS` polls in a row of 0x04 or 0x06, on every coordinator;
+any other failure still takes them away at once (T-159 (Busy-dongle availability)). The readings
+check's midnight sentence advances the inverter's clock, read every 600 s, to the poll it judges,
+so a stale reading is no longer printed as an offset between the clocks (T-160 (Midnight clock
+staleness)). Pages: `does-a-busy-winet-s-refuse-with-0x04`, Omar's second source page.
