@@ -124,6 +124,7 @@ diagnosis from it, step by step with screenshots,
 [doc/energy_dashboard.md](doc/energy_dashboard.md) says which sensors to pick
 for Home Assistant's Energy dashboard,
 [doc/evcc.md](doc/evcc.md) connects evcc through Home Assistant,
+[doc/operating_modes.md](doc/operating_modes.md) adds selectable battery operating modes and export-price curtailment via blueprints,
 [doc/architecture.md](doc/architecture.md) is how it is built and why,
 [the backlog](backlog/SUMMARY.md) what is open, and
 [doc/compatibility.md](doc/compatibility.md) which setups have been diagnosed.

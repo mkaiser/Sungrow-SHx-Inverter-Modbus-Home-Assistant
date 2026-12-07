@@ -1,0 +1,714 @@
+blueprint:
+  name: Sungrow Modbus — Operating Modes Controller
+  description: >-
+    Single-writer operating-mode controller for a Sungrow hybrid inverter using
+    the Sungrow Modbus integration. Switches the inverter cleanly between Auto
+    (driven by external tariff/schedule binary sensors), Self-consumption, Hold
+    (battery bypass), Backup charge (100%), and Manual (paused). Includes
+    block-aware adaptive charge pacing across 15/30/60-minute slots and
+    1-phase or 3-phase main-fuse headroom protection.
+  domain: automation
+  homeassistant:
+    min_version: 2026.11.0
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/blueprints/automation/sungrow_modbus/operating_modes.yaml
+  input:
+    operating_mode_select:
+      name: Operating mode helper
+      description: >-
+        An input_select helper that selects the high-level operating mode
+        (Auto, Self-consumption, Hold, Backup charge, or Manual).
+      selector:
+        entity:
+          domain: input_select
+
+    ems_mode_select:
+      name: Inverter EMS mode
+      description: >-
+        Sungrow EMS mode select entity (select.<device>_ems_mode or legacy
+        select.ems_mode).
+      selector:
+        entity:
+          domain: select
+
+    forced_mode_select:
+      name: Battery forced charge/discharge mode
+      description: >-
+        Sungrow forced charge/discharge command entity
+        (select.<device>_battery_forced_charge_discharge or legacy
+        select.battery_forced_charge_discharge).
+      selector:
+        entity:
+          domain: select
+
+    forced_power_number:
+      name: Battery forced charge/discharge power
+      description: >-
+        Sungrow forced charge/discharge power entity
+        (number.<device>_battery_forced_charge_discharge_power or legacy
+        number.battery_forced_charge_discharge_power).
+      selector:
+        entity:
+          domain: number
+
+    battery_level_sensor:
+      name: Battery level (%)
+      description: >-
+        Usable battery SoC sensor scaled 0-100% across min_soc..max_soc
+        (sensor.<device>_battery_level or legacy sensor.battery_level).
+      selector:
+        entity:
+          domain: sensor
+
+    battery_charge_sensor:
+      name: Battery usable capacity (kWh)
+      description: >-
+        Optional usable battery capacity sensor between min_soc and max_soc
+        (sensor.<device>_battery_charge or legacy sensor.battery_charge). When
+        omitted, the fallback usable capacity below is used.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+
+    fallback_usable_capacity_kwh:
+      name: Fallback usable battery capacity (kWh)
+      description: >-
+        Used for adaptive charge pacing when the usable capacity sensor is
+        omitted or unavailable.
+      default: 12.8
+      selector:
+        number:
+          min: 1
+          max: 200
+          step: 0.1
+          unit_of_measurement: kWh
+          mode: box
+
+    load_power_sensor:
+      name: House load power (W)
+      description: >-
+        Total house load sensor (sensor.<device>_load_power or legacy
+        sensor.load_power), used to separate house demand from inverter grid
+        charging when estimating per-phase fuse headroom.
+      selector:
+        entity:
+          domain: sensor
+
+    meter_phase_a_power_sensor:
+      name: Grid meter Phase A (or single-phase) active power (W)
+      description: >-
+        Phase A active power sensor (sensor.<device>_meter_phase_a_active_power
+        or legacy sensor.meter_phase_a_active_power). On single-phase
+        installations, pick the grid meter active power sensor and leave
+        Phase B and Phase C empty.
+      selector:
+        entity:
+          domain: sensor
+
+    meter_phase_b_power_sensor:
+      name: Grid meter Phase B active power (W, 3-phase only)
+      description: >-
+        Leave empty on single-phase installations.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+
+    meter_phase_c_power_sensor:
+      name: Grid meter Phase C active power (W, 3-phase only)
+      description: >-
+        Leave empty on single-phase installations.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+
+    battery_max_charge_power_number:
+      name: Inverter battery max charging power (W, optional)
+      description: >-
+        Optional upper ceiling read from the inverter
+        (number.<device>_battery_max_charging_power or legacy
+        number.battery_max_charge_power). Never modified by this blueprint.
+      default: ""
+      selector:
+        entity:
+          domain: number
+
+    battery_max_discharge_power_number:
+      name: Inverter battery max discharging power (W, optional)
+      description: >-
+        Optional upper ceiling read from the inverter for forced discharge
+        (number.<device>_battery_max_discharging_power or legacy
+        number.battery_max_discharge_power). Never modified by this blueprint.
+      default: ""
+      selector:
+        entity:
+          domain: number
+
+    charge_request_entity:
+      name: Auto mode — grid charge request (optional)
+      description: >-
+        Binary sensor that turns on when Auto mode should charge from the grid.
+      default: []
+      selector:
+        entity:
+          domain: binary_sensor
+
+    sell_request_entity:
+      name: Auto mode — forced discharge / sell request (optional)
+      description: >-
+        Binary sensor that turns on when Auto mode should force-discharge to
+        the grid. Charge requests always take precedence over sell requests.
+      default: []
+      selector:
+        entity:
+          domain: binary_sensor
+
+    hold_request_entity:
+      name: Auto mode — battery hold request (optional)
+      description: >-
+        Binary sensor that turns on when Auto mode should hold battery SoC in
+        bypass mode (for example while an EV charges from the grid).
+      default: []
+      selector:
+        entity:
+          domain: binary_sensor
+
+    charge_plan_sensor:
+      name: Charge plan sensor for block-aware pacing (optional)
+      description: >-
+        Optional sensor carrying scheduled HH:MM charge slots in its attributes
+        (for example slots, slots_tomorrow, and plan_date). When omitted,
+        charging runs at the highest safe fuse-limited power.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+
+    charge_plan_slots_attribute:
+      name: Charge plan slots attribute name
+      description: >-
+        Attribute on the charge plan sensor containing today's HH:MM slot list.
+      default: slots
+      selector:
+        text: {}
+
+    charge_plan_tomorrow_attribute:
+      name: Charge plan tomorrow slots attribute name
+      description: >-
+        Fallback attribute used briefly after midnight if plan_date still holds
+        yesterday's date.
+      default: slots_tomorrow
+      selector:
+        text: {}
+
+    slot_duration_minutes:
+      name: Charge slot duration (minutes)
+      description: >-
+        Duration of each tariff slot in the charge plan (15, 30, or 60 min).
+      default: 15
+      selector:
+        number:
+          min: 5
+          max: 60
+          step: 5
+          unit_of_measurement: min
+          mode: box
+
+    block_gap_minutes:
+      name: Block gap threshold for pacing (minutes)
+      description: >-
+        Stop counting future charge slots once a gap of at least this many
+        minutes appears, so evening slots never slow down morning charging.
+      default: 180
+      selector:
+        number:
+          min: 30
+          max: 720
+          step: 15
+          unit_of_measurement: min
+          mode: box
+
+    charge_target_soc:
+      name: Target usable battery level (%)
+      description: >-
+        Target on the usable 0-100% battery_level scale (100% equals your
+        inverter's configured max SoC).
+      default: 100
+      selector:
+        number:
+          min: 10
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: box
+
+    charge_efficiency_factor:
+      name: Charge path efficiency factor
+      description: >-
+        Used to size AC/DC grid charge power slightly above net battery energy
+        needed (0.95 accounts for ~5% one-way conversion loss).
+      default: 0.95
+      selector:
+        number:
+          min: 0.7
+          max: 1.0
+          step: 0.01
+          mode: box
+
+    main_fuse_amps_entity:
+      name: Main fuse rating helper (A, optional)
+      description: >-
+        Optional input_number helper holding per-phase main fuse rating in
+        amperes. When omitted, the fixed rating below is used.
+      default: ""
+      selector:
+        entity:
+          domain: input_number
+
+    main_fuse_amps_default:
+      name: Default main fuse rating per phase (A)
+      description: >-
+        Used when no main fuse helper entity is configured or available.
+      default: 16
+      selector:
+        number:
+          min: 6
+          max: 100
+          step: 1
+          unit_of_measurement: A
+          mode: box
+
+    phase_voltage:
+      name: Nominal phase-to-neutral voltage (V)
+      description: >-
+        230 V in Europe/AU/NZ, 120 V or 240 V in split-phase installations.
+      default: 230
+      selector:
+        number:
+          min: 100
+          max: 260
+          step: 1
+          unit_of_measurement: V
+          mode: box
+
+    fuse_headroom_ratio:
+      name: Main fuse safety factor
+      description: >-
+        Fraction of the main fuse current allowed per phase (0.90 keeps a 10%
+        safety margin).
+      default: 0.9
+      selector:
+        number:
+          min: 0.5
+          max: 1.0
+          step: 0.01
+          mode: box
+
+    max_grid_charge_power_entity:
+      name: Max grid charge power helper (W, optional)
+      description: >-
+        Optional input_number helper capping grid charge power in watts.
+      default: ""
+      selector:
+        entity:
+          domain: input_number
+
+    max_grid_charge_power_default:
+      name: Default max grid charge power (W)
+      description: >-
+        Used when no max grid charge power helper is configured. Always
+        further clamped by the inverter's forced power max and battery max
+        charging power.
+      default: 10000
+      selector:
+        number:
+          min: 500
+          max: 30000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+
+    min_charge_power:
+      name: Minimum adaptive charge power (W)
+      description: >-
+        Lower floor for adaptive pacing (avoids inefficient trickling). Fuse
+        headroom always takes precedence over this floor.
+      default: 1500
+      selector:
+        number:
+          min: 100
+          max: 5000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+
+    fuse_pause_power:
+      name: Fuse-protection pause threshold (W)
+      description: >-
+        Pause grid charging into self-consumption whenever remaining fuse
+        headroom drops below this many watts.
+      default: 500
+      selector:
+        number:
+          min: 100
+          max: 3000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+
+    max_sell_power:
+      name: Maximum forced discharge / sell power (W)
+      description: >-
+        Upper limit for forced discharge power, further clamped to the
+        inverter's forced power max and battery max discharging power.
+      default: 10000
+      selector:
+        number:
+          min: 500
+          max: 30000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+
+    manual_override_timer:
+      name: Manual override pause timer (optional)
+      description: >-
+        Optional timer entity. While active, this controller stands down so
+        hand-picked inverter changes are not overwritten.
+      default: []
+      selector:
+        entity:
+          domain: timer
+
+    mode_auto_option:
+      name: Option text — Auto mode
+      default: Auto
+      selector:
+        text: {}
+
+    mode_self_consumption_option:
+      name: Option text — Self-consumption mode
+      default: Self-consumption
+      selector:
+        text: {}
+
+    mode_hold_option:
+      name: Option text — Hold (bypass) mode
+      default: Hold
+      selector:
+        text: {}
+
+    mode_backup_charge_option:
+      name: Option text — Backup charge (100%) mode
+      default: Backup charge (100%)
+      selector:
+        text: {}
+
+    mode_manual_option:
+      name: Option text — Manual (paused) mode
+      default: Manual (paused)
+      selector:
+        text: {}
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: time_pattern
+    minutes: "/1"
+    seconds: 30
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: !input operating_mode_select
+  - trigger: state
+    entity_id: !input charge_request_entity
+  - trigger: state
+    entity_id: !input sell_request_entity
+  - trigger: state
+    entity_id: !input hold_request_entity
+  - trigger: state
+    entity_id: !input manual_override_timer
+
+variables:
+  in_operating_mode: !input operating_mode_select
+  in_ems_mode: !input ems_mode_select
+  in_forced_mode: !input forced_mode_select
+  in_forced_power: !input forced_power_number
+  in_battery_level: !input battery_level_sensor
+  in_battery_charge: !input battery_charge_sensor
+  in_fallback_kwh: !input fallback_usable_capacity_kwh
+  in_load_power: !input load_power_sensor
+  in_phase_a: !input meter_phase_a_power_sensor
+  in_phase_b: !input meter_phase_b_power_sensor
+  in_phase_c: !input meter_phase_c_power_sensor
+  in_bmax_charge: !input battery_max_charge_power_number
+  in_bmax_discharge: !input battery_max_discharge_power_number
+  in_charge_req: !input charge_request_entity
+  in_sell_req: !input sell_request_entity
+  in_hold_req: !input hold_request_entity
+  in_charge_plan: !input charge_plan_sensor
+  in_slots_attr: !input charge_plan_slots_attribute
+  in_slots_tomorrow_attr: !input charge_plan_tomorrow_attribute
+  in_slot_min: !input slot_duration_minutes
+  in_block_gap_min: !input block_gap_minutes
+  in_target_soc: !input charge_target_soc
+  in_charge_eff: !input charge_efficiency_factor
+  in_fuse_entity: !input main_fuse_amps_entity
+  in_fuse_default: !input main_fuse_amps_default
+  in_phase_voltage: !input phase_voltage
+  in_fuse_ratio: !input fuse_headroom_ratio
+  in_max_grid_entity: !input max_grid_charge_power_entity
+  in_max_grid_default: !input max_grid_charge_power_default
+  in_min_charge_power: !input min_charge_power
+  in_fuse_pause_power: !input fuse_pause_power
+  in_max_sell_power: !input max_sell_power
+  in_override_timer: !input manual_override_timer
+  opt_auto: !input mode_auto_option
+  opt_self: !input mode_self_consumption_option
+  opt_hold: !input mode_hold_option
+  opt_backup: !input mode_backup_charge_option
+  opt_manual: !input mode_manual_option
+
+  charge_req_entity: >-
+    {{- in_charge_req[0] if (in_charge_req is iterable and in_charge_req is not string and in_charge_req | length > 0)
+        else (in_charge_req if (in_charge_req is string and in_charge_req | length > 0) else '') -}}
+  sell_req_entity: >-
+    {{- in_sell_req[0] if (in_sell_req is iterable and in_sell_req is not string and in_sell_req | length > 0)
+        else (in_sell_req if (in_sell_req is string and in_sell_req | length > 0) else '') -}}
+  hold_req_entity: >-
+    {{- in_hold_req[0] if (in_hold_req is iterable and in_hold_req is not string and in_hold_req | length > 0)
+        else (in_hold_req if (in_hold_req is string and in_hold_req | length > 0) else '') -}}
+  override_timer_entity: >-
+    {{- in_override_timer[0] if (in_override_timer is iterable and in_override_timer is not string and in_override_timer | length > 0)
+        else (in_override_timer if (in_override_timer is string and in_override_timer | length > 0) else '') -}}
+
+  op_mode: "{{ states(in_operating_mode) }}"
+  ems: "{{ states(in_ems_mode) }}"
+  cmd: "{{ states(in_forced_mode) }}"
+  forced_power: "{{ states(in_forced_power) }}"
+  forced_power_max: "{{ state_attr(in_forced_power, 'max') | float(10000) }}"
+
+  charge_power: >-
+    {%- set n = now() -%}
+    {%- set slot_min = [in_slot_min | int(15), 5] | max -%}
+    {%- set gap_min = [in_block_gap_min | int(180), slot_min] | max -%}
+    {%- set soc = states(in_battery_level) | float(0) -%}
+    {%- set target = in_target_soc | float(100) -%}
+    {%- set eff = [in_charge_eff | float(0.95), 0.5] | max -%}
+    {%- set cap_sensor = in_battery_charge if (in_battery_charge is string and in_battery_charge | length > 0) else '' -%}
+    {%- set kwh = (states(cap_sensor) | float(0)) if cap_sensor else 0 -%}
+    {%- set usable_kwh = kwh if kwh > 1 else (in_fallback_kwh | float(12.8)) -%}
+    {%- set fuse_ent = in_fuse_entity if (in_fuse_entity is string and in_fuse_entity | length > 0) else '' -%}
+    {%- set fuse = (states(fuse_ent) | float(in_fuse_default | float(16))) if fuse_ent else (in_fuse_default | float(16)) -%}
+    {%- set volt = in_phase_voltage | float(230) -%}
+    {%- set ratio = in_fuse_ratio | float(0.9) -%}
+    {%- set load_w = states(in_load_power) | float(0) -%}
+    {%- set pa = states(in_phase_a) | float(0) -%}
+    {%- set has_3p = (in_phase_b is string and in_phase_b | length > 0) and (in_phase_c is string and in_phase_c | length > 0) -%}
+    {%- if has_3p -%}
+      {%- set pb = states(in_phase_b) | float(0) -%}
+      {%- set pc = states(in_phase_c) | float(0) -%}
+      {%- set inv = (pa + pb + pc - load_w) / 3 -%}
+      {%- set house = [pa - inv, pb - inv, pc - inv, 0] | max -%}
+      {%- set cap = 3 * (fuse * volt * ratio - house) -%}
+    {%- else -%}
+      {%- set house = [load_w, 0] | max -%}
+      {%- set cap = fuse * volt * ratio - house -%}
+    {%- endif -%}
+    {%- set max_grid_ent = in_max_grid_entity if (in_max_grid_entity is string and in_max_grid_entity | length > 0) else '' -%}
+    {%- set user_max = (states(max_grid_ent) | float(in_max_grid_default | float(10000))) if max_grid_ent else (in_max_grid_default | float(10000)) -%}
+    {%- set bmax_ent = in_bmax_charge if (in_bmax_charge is string and in_bmax_charge | length > 0) else '' -%}
+    {%- set bmax = (states(bmax_ent) | float(forced_power_max | float(10000))) if bmax_ent else (forced_power_max | float(10000)) -%}
+    {%- set maxp = [user_max, forced_power_max | float(10000), bmax] | min -%}
+    {%- set min_p = in_min_charge_power | float(1500) -%}
+    {%- set plan_ent = in_charge_plan if (in_charge_plan is string and in_charge_plan | length > 0) else '' -%}
+    {%- if op_mode == opt_backup -%}
+      {%- set adaptive = maxp if soc < 99.5 else min_p -%}
+    {%- elif plan_ent -%}
+      {%- set plan_date = state_attr(plan_ent, 'plan_date') -%}
+      {%- if plan_date is none or plan_date == n.strftime('%Y-%m-%d') -%}
+        {%- set slots = (state_attr(plan_ent, in_slots_attr) or []) | sort -%}
+      {%- else -%}
+        {%- set slots = (state_attr(plan_ent, in_slots_tomorrow_attr) or []) | sort -%}
+      {%- endif -%}
+      {%- set q = '%02d:%02d' % (n.hour, (n.minute // slot_min) * slot_min) -%}
+      {%- set upcoming = slots | select('ge', q) | list -%}
+      {%- set blk = namespace(count=0, prev=none, done=false) -%}
+      {%- for s in upcoming -%}
+        {%- set m = (s[:2] | int) * 60 + (s[3:5] | int) -%}
+        {%- if not blk.done -%}
+          {%- if blk.prev is not none and (m - blk.prev) >= gap_min -%}
+            {%- set blk.done = true -%}
+          {%- else -%}
+            {%- set blk.count = blk.count + 1 -%}
+            {%- set blk.prev = m -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- set remaining = [blk.count, 1] | max -%}
+      {%- set in_slot = upcoming | count > 0 and upcoming[0] == q -%}
+      {%- set hours = [remaining * (slot_min / 60.0) - ((n.minute % slot_min) / 60.0 if in_slot else 0.0), 0.1] | max -%}
+      {%- set need = ([target - soc, 0] | max) * (usable_kwh / 100.0) / eff -%}
+      {%- set adaptive = need / hours * 1000.0 -%}
+    {%- else -%}
+      {%- set adaptive = maxp if soc < (target - 0.5) else min_p -%}
+    {%- endif -%}
+    {%- set cap_w = ((cap / 100.0) | round(0, 'floor') | int) * 100 -%}
+    {%- set max_w = ((maxp / 100.0) | round(0, 'floor') | int) * 100 -%}
+    {%- set paced_w = ((([adaptive, min_p] | max) / 100.0) | round(0, 'ceil') | int) * 100 -%}
+    {{- [[paced_w, cap_w, max_w, forced_power_max | int(10000)] | min, 0] | max -}}
+
+  sell_power: >-
+    {%- set bmax_d_ent = in_bmax_discharge if (in_bmax_discharge is string and in_bmax_discharge | length > 0) else '' -%}
+    {%- set bmax_d = (states(bmax_d_ent) | int(forced_power_max | int(10000))) if bmax_d_ent else (forced_power_max | int(10000)) -%}
+    {{- [in_max_sell_power | int(10000), forced_power_max | int(10000), bmax_d] | min -}}
+
+  raw_want: >-
+    {%- if op_mode == opt_self -%}
+      self
+    {%- elif op_mode == opt_hold -%}
+      hold
+    {%- elif op_mode == opt_backup -%}
+      charge
+    {%- else -%}
+      {%- set do_charge = charge_req_entity and is_state(charge_req_entity, 'on') -%}
+      {%- set do_sell = sell_req_entity and is_state(sell_req_entity, 'on') -%}
+      {%- set do_hold = hold_req_entity and is_state(hold_req_entity, 'on') -%}
+      {{- 'charge' if do_charge else ('sell' if do_sell else ('hold' if do_hold else 'self')) -}}
+    {%- endif -%}
+
+  want: >-
+    {%- if raw_want == 'charge' and (charge_power | int(0)) < (in_fuse_pause_power | int(500)) -%}
+      self
+    {%- else -%}
+      {{- raw_want -}}
+    {%- endif -%}
+
+conditions:
+  # Only while the inverter is answering and in a mode this controller owns (not external_ems / vpp)
+  - condition: template
+    value_template: "{{ ems in ['self_consumption', 'forced'] and cmd in ['stop', 'charge', 'discharge'] }}"
+  - condition: template
+    value_template: "{{ op_mode != opt_manual }}"
+  - condition: template
+    value_template: "{{ not (override_timer_entity and is_state(override_timer_entity, 'active')) }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ want == 'charge' }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ forced_power | is_number and charge_power | is_number
+                     and forced_power | int(-1) != charge_power | int(-2)
+                     and (forced_power | float(0) < (in_fuse_pause_power | float(500))
+                          or (charge_power | float(0)) < (forced_power | float(0) - 200)
+                          or (forced_power | float(0) - charge_power | float(0)) | abs >= 500) }}
+            then:
+              - action: number.set_value
+                target:
+                  entity_id: !input forced_power_number
+                data:
+                  value: "{{ charge_power | int }}"
+          - if:
+              - condition: template
+                value_template: "{{ ems != 'forced' }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input ems_mode_select
+                data:
+                  option: forced
+          - if:
+              - condition: template
+                value_template: "{{ cmd != 'charge' }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input forced_mode_select
+                data:
+                  option: charge
+
+      - conditions:
+          - condition: template
+            value_template: "{{ want == 'sell' }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ forced_power | is_number and sell_power | is_number
+                     and forced_power | int(-1) != sell_power | int(-2)
+                     and (forced_power | float(0) < (in_fuse_pause_power | float(500))
+                          or (forced_power | float(0) - sell_power | float(0)) | abs >= 500) }}
+            then:
+              - action: number.set_value
+                target:
+                  entity_id: !input forced_power_number
+                data:
+                  value: "{{ sell_power | int }}"
+          - if:
+              - condition: template
+                value_template: "{{ ems != 'forced' }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input ems_mode_select
+                data:
+                  option: forced
+          - if:
+              - condition: template
+                value_template: "{{ cmd != 'discharge' }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input forced_mode_select
+                data:
+                  option: discharge
+
+      - conditions:
+          - condition: template
+            value_template: "{{ want == 'hold' }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ cmd != 'stop' }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input forced_mode_select
+                data:
+                  option: stop
+          - if:
+              - condition: template
+                value_template: "{{ ems != 'forced' }}"
+            then:
+              - action: select.select_option
+                target:
+                  entity_id: !input ems_mode_select
+                data:
+                  option: forced
+
+    default:
+      - if:
+          - condition: template
+            value_template: "{{ cmd != 'stop' }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: !input forced_mode_select
+            data:
+              option: stop
+      - if:
+          - condition: template
+            value_template: "{{ ems != 'self_consumption' }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: !input ems_mode_select
+            data:
+              option: self_consumption

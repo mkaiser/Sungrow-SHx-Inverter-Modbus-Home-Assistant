@@ -1,0 +1,201 @@
+blueprint:
+  name: Sungrow Modbus — Export Price Guard
+  description: >-
+    Prevents exporting solar energy at negative or unprofitable prices by
+    managing the Sungrow feed-in limit switch and power limit. Works on both
+    hybrid (SH) and string (SG) inverters. Point the price input at your net
+    export price (ex-VAT spot minus seller margin), not a VAT-included retail
+    import price.
+  domain: automation
+  homeassistant:
+    min_version: 2026.11.0
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/blueprints/automation/sungrow_modbus/export_price_guard.yaml
+  input:
+    net_export_price_sensor:
+      name: Net export price sensor
+      description: >-
+        Numeric sensor showing what you actually receive per kWh exported
+        (ex-VAT spot price minus your seller's export margin).
+      selector:
+        entity:
+          domain: sensor
+
+    min_export_price_entity:
+      name: Minimum export price helper (optional)
+      description: >-
+        Optional input_number helper for the curtailment threshold. When
+        omitted, the fixed threshold below is used.
+      default: []
+      selector:
+        entity:
+          domain: input_number
+
+    min_export_price_default:
+      name: Default minimum export price
+      description: >-
+        Export is curtailed whenever the net export price is at or below this
+        value (same currency/unit as the net export price sensor).
+      default: 0.0
+      selector:
+        number:
+          min: -1.0
+          max: 2.0
+          step: 0.001
+          mode: box
+
+    feed_in_limit_switch:
+      name: Inverter feed-in limit switch
+      description: >-
+        Sungrow feed-in limitation toggle (switch.<device>_feed_in_limit_mode
+        or legacy switch.export_power_limit).
+      selector:
+        entity:
+          domain: switch
+
+    feed_in_limit_number:
+      name: Inverter feed-in limit power (W)
+      description: >-
+        Sungrow feed-in limitation power (number.<device>_feed_in_limit or
+        legacy number.export_power_limit).
+      selector:
+        entity:
+          domain: number
+
+    ems_mode_select:
+      name: Inverter EMS mode (optional, hybrid inverters)
+      description: >-
+        When set, writes are skipped if the inverter is in external_ems / VPP
+        mode. Leave empty for string (SG) inverters without an EMS mode entity.
+      default: ""
+      selector:
+        entity:
+          domain: select
+
+    curtailed_export_limit_watts:
+      name: Curtailed export limit (W)
+      description: >-
+        Export power limit written while net export price is at or below the
+        threshold (normally 0 W; automatically clamped to the entity's minimum).
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 50000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+
+    normal_export_limit_watts:
+      name: Normal export limit (W, 0 = inverter maximum)
+      description: >-
+        Export power limit restored when net export price is above the
+        threshold. Set to 0 to automatically use the feed-in limit entity's
+        maximum attribute.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 50000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+
+    disable_limit_switch_when_profitable:
+      name: Turn feed-in limit switch off when profitable
+      description: >-
+        Keep off (recommended) if you have a grid-contracted export cap and
+        want the switch to stay on at Normal export limit. Enable only if you
+        want full unlimited export by turning the limit switch off.
+      default: false
+      selector:
+        boolean: {}
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: !input net_export_price_sensor
+  - trigger: state
+    entity_id: !input min_export_price_entity
+  - trigger: state
+    entity_id: !input feed_in_limit_switch
+
+variables:
+  in_price_sensor: !input net_export_price_sensor
+  in_min_price_entity: !input min_export_price_entity
+  in_min_price_default: !input min_export_price_default
+  in_limit_switch: !input feed_in_limit_switch
+  in_limit_number: !input feed_in_limit_number
+  in_ems_mode: !input ems_mode_select
+  in_curtailed_w: !input curtailed_export_limit_watts
+  in_normal_w: !input normal_export_limit_watts
+  in_disable_when_ok: !input disable_limit_switch_when_profitable
+
+  min_price_ent: >-
+    {{- in_min_price_entity[0] if (in_min_price_entity is iterable and in_min_price_entity is not string and in_min_price_entity | length > 0)
+        else (in_min_price_entity if (in_min_price_entity is string and in_min_price_entity | length > 0) else '') -}}
+  ems_ent: >-
+    {{- in_ems_mode if (in_ems_mode is string and in_ems_mode | length > 0) else '' -}}
+
+  price_raw: "{{ states(in_price_sensor) }}"
+  threshold: >-
+    {{- (states(min_price_ent) | float(in_min_price_default | float(0))) if (min_price_ent and states(min_price_ent) | is_number)
+        else (in_min_price_default | float(0)) -}}
+  curtail: "{{ price_raw | is_number and (price_raw | float) <= (threshold | float) }}"
+  lo_w: "{{ state_attr(in_limit_number, 'min') | float(0) }}"
+  hi_w: "{{ state_attr(in_limit_number, 'max') | float(10000) }}"
+  curtailed_w: "{{ [[in_curtailed_w | float(0), lo_w | float(0)] | max, hi_w | float(10000)] | min | int }}"
+  normal_w: >-
+    {%- set cfg = in_normal_w | float(0) -%}
+    {{- ([cfg, hi_w | float(10000)] | min | int) if cfg > 0 else (hi_w | int) -}}
+  target_w: "{{ curtailed_w if curtail else normal_w }}"
+  want_switch_on: "{{ true if curtail else (not in_disable_when_ok) }}"
+  switch_is_on: "{{ is_state(in_limit_switch, 'on') }}"
+  need_switch_change: "{{ (want_switch_on and not switch_is_on) or ((not want_switch_on) and switch_is_on) }}"
+  need_limit_write: >-
+    {{ want_switch_on
+       and states(in_limit_number) | is_number
+       and states(in_limit_number) | int(-1) != target_w | int }}
+
+conditions:
+  - condition: template
+    value_template: "{{ price_raw | is_number }}"
+  - condition: template
+    value_template: "{{ states(in_limit_switch) in ['on', 'off'] }}"
+  - condition: template
+    value_template: "{{ (not ems_ent) or (states(ems_ent) in ['self_consumption', 'forced']) }}"
+  - condition: template
+    value_template: >-
+      {{ trigger.platform != 'state'
+         or (trigger.to_state is not none
+             and trigger.to_state.state not in ['unknown', 'unavailable']) }}
+  - condition: template
+    value_template: "{{ need_switch_change or need_limit_write }}"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ want_switch_on and not switch_is_on }}"
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: !input feed_in_limit_switch
+  - if:
+      - condition: template
+        value_template: "{{ need_limit_write }}"
+    then:
+      - action: number.set_value
+        target:
+          entity_id: !input feed_in_limit_number
+        data:
+          value: "{{ target_w | int }}"
+  - if:
+      - condition: template
+        value_template: "{{ (not want_switch_on) and switch_is_on }}"
+    then:
+      - action: switch.turn_off
+        target:
+          entity_id: !input feed_in_limit_switch
