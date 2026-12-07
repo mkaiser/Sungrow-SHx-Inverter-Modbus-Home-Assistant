@@ -17,11 +17,32 @@ private LAN addresses into any tracked repository file.
 
 Reference documentation and blueprints live in this repository:
 
-- `doc/operating_modes.md` — architecture, helpers, pitfalls, and examples
+- `doc/operating_modes.md` — prerequisites, dependencies, architecture, helpers, pitfalls, and examples
 - `doc/scenes.md` — entity ID table (device-scoped vs migrated YAML IDs)
 - `doc/entity_names.md` — full entity reference
 - `blueprints/automation/sungrow_modbus/operating_modes.yaml`
 - `blueprints/automation/sungrow_modbus/export_price_guard.yaml`
+
+## Prerequisites and dependencies to verify
+
+Neither blueprint depends on Nord Pool or any single electricity market:
+
+- **Required:** Home Assistant `2026.11+` and `sungrow_modbus` entities online
+  (hybrid `SH` with battery for `operating_modes.yaml`; `SH` or string `SG`
+  with feed-in limitation for `export_price_guard.yaml`). Built-in HA helpers
+  only (`input_select`, optional `input_number`, `timer`, `template`, `tod` /
+  `schedule`).
+- **Optional — price / schedule source** (needed only for `Auto` mode tariff
+  switching or `Export Price Guard`):
+  - Fixed time-of-use tariff: built-in HA `tod` or `schedule` helper (no
+    external integration needed).
+  - Dynamic spot tariff: whichever integration matches the owner's country or
+    utility (e.g. HA core *Nord Pool* / *Tibber*, or HACS *ENTSO-E*, *EPEX
+    Spot*, *Octopus Energy*, *Amber Electric*, *aWATTar*, *Nord Pool*), plus an
+    optional slot-picker helper (e.g. *AIO Energy Management*, *Cheapest Energy
+    Hours*) or custom template planner.
+- **Optional — solar forecast** (*Forecast.Solar*, *Solcast*) only if the owner
+  wants seasonal reserve or sunny-morning discharge logic in their planner.
 
 ## 1. Discover the live Home Assistant setup (read-only)
 
@@ -56,9 +77,17 @@ instance (via their configured HA API, SSH, or config directory):
      `doc/evcc.md`, EMHASS, or `battery_energy_trading`).
    - Show any existing writers to the owner and ask whether to disable or
      replace them before installing the Operating Modes Controller.
-3. **Detect existing price and forecast sensors** (Nord Pool, EPEX, Tibber,
-   Amber, Octopus, Solcast, Forecast.Solar) so you can propose concrete entity
-   IDs instead of asking the owner to type them from memory.
+3. **Detect existing price, schedule, and forecast dependencies** (Nord Pool,
+   ENTSO-E, EPEX Spot, Tibber, Amber, Octopus, aWATTar, `tod`/`schedule`,
+   *AIO Energy Management*, *Cheapest Energy Hours*, Solcast, Forecast.Solar)
+   so you can propose concrete entity IDs instead of asking the owner to type
+   them from memory.
+   - **If no electricity price integration is installed yet:** tell the owner
+     clearly. Explain that `Self-consumption`, `Hold`, `Backup charge (100%)`,
+     and `Manual (paused)` work immediately without one, and ask whether they
+     want (a) a fixed off-peak HA `tod`/`schedule` window, or (b) to install
+     their regional spot-price integration first before wiring `Auto` mode or
+     `Export Price Guard`.
 
 ## 2. Ask the owner what cannot be read from Modbus
 

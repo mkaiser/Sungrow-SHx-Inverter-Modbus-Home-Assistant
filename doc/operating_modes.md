@@ -18,6 +18,43 @@ pattern for connecting any dynamic-tariff planner on top:
   net export price drops to or below a threshold, and restores your normal limit
   when prices recover.
 
+## Prerequisites and dependencies
+
+Neither blueprint adds any Python dependencies to `sungrow_modbus`, and
+**neither blueprint depends on Nord Pool or any specific electricity market**.
+
+| Component | Required? | What you need |
+| --- | --- | --- |
+| **Home Assistant** | Required | `2026.11` or later (uses built-in `automation`, `input_select`, and optional `input_number`, `timer`, `template`, `tod` / `schedule` helpers). |
+| **Sungrow Modbus integration** | Required | A hybrid (`SH`) inverter with battery for *Operating Modes Controller*; a hybrid (`SH`) or string (`SG`) inverter with feed-in limit support for *Export Price Guard*. |
+| **Electricity price / schedule source** | Optional *(required only for `Auto` tariff switching and Export Price Guard)* | Any Home Assistant source for your tariff — see [Where electricity prices and schedules come from](#where-electricity-prices-and-schedules-come-from) below. |
+| **Solar forecast** (*Forecast.Solar*, *Solcast*, etc.) | Optional | Only needed if your external tariff planner adjusts seasonal reserves or morning headroom discharge. |
+
+### Where electricity prices and schedules come from
+
+The blueprints intentionally stay tariff-agnostic so you can use whichever
+tariff applies to your house:
+
+- **No price integration at all:** `Self-consumption`, `Hold`,
+  `Backup charge (100%)`, and `Manual (paused)` work completely standalone with
+  1-phase or 3-phase main-fuse protection.
+- **Fixed day/night or time-of-use tariff (no spot API):** Use Home Assistant's
+  built-in **Times of the Day (`tod`)** binary sensor or **Schedule** helper as
+  `charge_request_entity` in `Auto` mode.
+- **Dynamic spot-price market (Nord Pool, ENTSO-E, Tibber, EPEX Spot, Octopus
+  Energy, Amber Electric, aWATTar, etc.):**
+  - Install whichever price integration matches your country or utility (HA core
+    integrations such as *Nord Pool* or *Tibber*, or HACS integrations such as
+    *ENTSO-E*, *EPEX Spot*, *Octopus Energy*, *Amber Electric*, or *Nord Pool*).
+  - For **Export Price Guard**, point `net_export_price_sensor` at your
+    provider's feed-in price sensor, or wrap your spot sensor in a one-line
+    `template` sensor that subtracts VAT and your seller's export margin.
+  - For **`Auto` mode**, connect any `binary_sensor` that marks cheap charge
+    (and optionally expensive sell) intervals — either from a ready-made HACS
+    helper (such as *AIO Energy Management* or *Cheapest Energy Hours* template
+    macros) or a custom template planner following the contract in
+    [section 4](#4-connecting-a-tariff-or-schedule-planner-optional).
+
 ## One writer for the battery
 
 Give the battery **one** owner. If you use the Operating Modes Controller
@@ -210,12 +247,52 @@ By default (`disable_limit_switch_when_profitable: false`), the blueprint keeps
 normal export limit (or the entity's `max` attribute when set to `0`). This is
 safe for sites with a grid-contracted export cap below the inverter's rating.
 
-## 4. Connecting a dynamic-tariff planner (optional)
+If your spot integration reports a VAT-included retail price (for example
+`sensor.spot_price_with_vat`), wrap it in a small net-export template sensor
+before wiring `net_export_price_sensor`:
 
-Keeping the **planner** (which knows your country's spot API, VAT, network
-tariffs, and solar forecast) separate from the **controller blueprint** (which
+```yaml
+template:
+  - sensor:
+      - name: Net electricity export price
+        unique_id: net_electricity_export_price
+        unit_of_measurement: EUR/kWh
+        state: >-
+          {% set spot_with_vat = states('sensor.spot_price_with_vat') | float(none) %}
+          {% if spot_with_vat is number %}
+            {{ (spot_with_vat / 1.24 - 0.005) | round(5) }}
+          {% else %}
+            unavailable
+          {% endif %}
+```
+
+Adjust the VAT divisor (`1.24` for 24% VAT, `1.19` for 19%, `1.0` if your
+sensor is already ex-VAT) and seller export margin (`0.005`) to match your
+contract.
+
+## 4. Connecting a tariff or schedule planner (optional)
+
+Keeping the **planner** (which knows your tariff type, spot API, VAT, network
+fees, and solar forecast) separate from the **controller blueprint** (which
 talks to Sungrow Modbus safely) lets you swap tariffs without touching inverter
 control logic.
+
+### Option A — Fixed off-peak / night tariff (no spot integration)
+
+If you have a fixed cheap night window (for example `01:00–05:00`), use Home
+Assistant's built-in `tod` binary sensor and wire it directly as
+`charge_request_entity` (leaving `charge_plan_sensor` empty so the controller
+charges at the highest safe fuse-limited power during the window):
+
+```yaml
+binary_sensor:
+  - platform: tod
+    name: Off-peak grid charge window
+    after: "01:00"
+    before: "05:00"
+```
+
+### Option B — Dynamic-tariff planner (Nord Pool, ENTSO-E, Tibber, EPEX, Octopus, Amber, …)
 
 Your planner only needs to publish:
 
