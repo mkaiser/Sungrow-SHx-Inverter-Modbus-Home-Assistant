@@ -931,7 +931,7 @@ def _async_register_inverter(
     device_info = next(iter(coordinators.values())).device_info
     device_id = (
         dr.async_get(hass)
-        .async_get_or_create(config_entry_id=entry.entry_id, **device_info)
+        .async_get_or_create(config_entry_id=entry.entry_id, **device_info.as_dict())
         .id
     )
     # After the inverter, which the module names as the device it hangs off.

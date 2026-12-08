@@ -159,9 +159,17 @@ def async_register(
     if module:
         # By device id: `via_device` by identifier is deprecated (2027.8), and
         # so is `async_get_device` (2027.8, #800). The inverter is registered
-        # before this runs (`_async_register_inverter`), under one identifier.
-        parent = registry.async_get_device_by_identifier(
-            next(iter(inverter["identifiers"])), entry.entry_id
+        # before this runs (`_async_register_inverter`), under one identifier,
+        # read by attribute: subscripting a `DeviceInfo` is deprecated (2027.12).
+        identifiers = (
+            inverter.identifiers if isinstance(inverter.identifiers, set) else set()
+        )
+        parent = (
+            registry.async_get_device_by_identifier(
+                next(iter(identifiers)), entry.entry_id
+            )
+            if identifiers
+            else None
         )
         registry.async_get_or_create(
             config_entry_id=entry.entry_id,
