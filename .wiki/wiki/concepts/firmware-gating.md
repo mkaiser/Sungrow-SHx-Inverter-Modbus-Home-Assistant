@@ -23,7 +23,10 @@ The firmware decides what is read at all and what may be written, so it is
   [13074's write scale](../entities/register-13074.md) is stored together
   with both firmware strings it was measured on; a change in either measures
   again, and while either is unread the export limit refuses a write
-  (`custom_components/sungrow_modbus/number.py`).
+  (`custom_components/sungrow_modbus/number.py`) -- except 13250 on firmware
+  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03): there 2582 alone is the
+  identity, and the factor is stored with 13250 as None. A 13250 that only
+  refused a read is not that measurement and still refuses the write.
 
 Example: [register 31211](../entities/register-31211.md), where a read gives
 the binary sensor and only a confirmed firmware gives the switch. The

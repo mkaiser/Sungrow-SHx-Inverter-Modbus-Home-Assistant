@@ -252,11 +252,19 @@ class SungrowExportLimitNumber(SungrowNumber):
         refused: a factor is kept with the firmware it was measured on, so
         with one string unknown no stored factor can be trusted and no new
         one can be stored -- and a guessed one would set a real house's
-        export limit a decade off.
+        export limit a decade off. The one exception is 13250 on firmware
+        measured not to have it (`ABSENT_ON_FIRMWARE`, which skips its
+        block): there 2582 alone is the firmware's identity, and the factor
+        is kept with 13250 as None (#802). A 13250 that merely refused a
+        read is no such measurement and still refuses the write.
         """
         entry = self.coordinator.config_entry
-        firmware = self.coordinator.device.firmware_strings
-        if None in firmware:
+        device = self.coordinator.device
+        firmware = device.firmware_strings
+        if firmware[0] is None or (
+            firmware[1] is None
+            and "firmware_block_inverter" not in device.skipped_components()
+        ):
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="firmware_not_read_yet",

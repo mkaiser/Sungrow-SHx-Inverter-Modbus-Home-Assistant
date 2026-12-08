@@ -2757,3 +2757,10 @@ once a second, and at 0 the inverter puts 13050 back to 0 itself; outside mode 3
 no write. The integration reads it as the diagnostic sensor `ems_heartbeat`. T-035 (Register 13080
 meaning) answered. Pages: the source page, the new `register-13080`, the V1.1.17 query, the
 BiergitKraft source page.
+
+## [2026-12-08] changed | the export limit writes on firmware measured without 13250
+
+From #802 (Tsopic): on `SAPPHIRE-H_01011.95.03`, whose `ABSENT_ON_FIRMWARE` entry skips 13250,
+the export limit refused every write as "firmware not read yet". It now takes 2582 alone as the
+identity there and stores the write scale with 13250 as None; a 13250 that only refused a read
+still refuses the write. Pages: `firmware-gating`, `register-13074`.

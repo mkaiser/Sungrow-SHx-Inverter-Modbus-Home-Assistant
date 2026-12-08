@@ -113,7 +113,7 @@ limit above now agrees with, though a dongle may equally report the word it forw
   factor in entry data (`CONF_EXPORT_WRITE_SCALE`) together with both firmware
   strings it was measured on, 2582 and 13250 (`CONF_EXPORT_WRITE_SCALE_FIRMWARE`),
   re-measures after a change in either, refuses the write while either is
-  unread, and writes the raw word itself, and keeps the probe's publishable record beside them
+  unread (13250 on 95.03, measured absent, excepted: [firmware gating](../concepts/firmware-gating.md)), and writes the raw word itself, and keeps the probe's publishable record beside them
   (`CONF_EXPORT_WRITE_SCALE_PROBE`), which the integration's diagnosis document
   carries as its `export_scale` block. An unanswered probe falls back to ten
   and is not stored. The
