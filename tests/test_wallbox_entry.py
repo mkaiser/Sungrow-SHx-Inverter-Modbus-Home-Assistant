@@ -293,7 +293,8 @@ async def test_its_diagnosis_reads_it_and_publishes_only_a_stand_in(
         "custom_components.sungrow_modbus.wallbox_diagnosis.persistent_notification"
     ) as notification:
         assert runner.async_start()
-        await hass.async_block_till_done()
+        # The run is a background task, which a plain block does not wait for.
+        await hass.async_block_till_done(wait_background_tasks=True)
 
     state = runner.state
     assert state.error is None, state.error
