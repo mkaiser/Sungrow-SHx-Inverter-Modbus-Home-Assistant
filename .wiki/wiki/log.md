@@ -2715,3 +2715,10 @@ that 13052 refuses 10100 W (`0x04`) while 33047/33048 store 10100 W. Owner comme
 1:1 writes on `SAPPHIRE-H_01011.95.07` prior to the upgrade. Pages: the source page,
 `device-sh-rt`, `firmware-sapphire-h-b001-v000-p023`, `register-13052`, `register-13074`,
 `register-33047-and-33048`.
+
+## [2026-12-08] corrected | 32998 on the anonymous SH10RT is not known to be the owner's setting
+
+The #803 ingest wrote that this SH10RT's 1000 (10.00 kW) on 32998 was set by its owner, and in
+doing so dropped peter-sm, the exception whose owner does set it. Nothing in the document says who
+set the 1000. `device-sh-rt` names both exceptions again, and `register-32998`'s table gains the
+reading. Pages: `device-sh-rt`, `register-32998`.

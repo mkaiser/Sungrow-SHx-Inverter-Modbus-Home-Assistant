@@ -39,8 +39,10 @@ the integration knows was measured on these.
   `0x0040 Running` in daylight and over six at night, then up to 20 s to
   generate; see [register 13000](register-13000.md) and the
   [capability test](../concepts/capability-test.md).
-- **The site import limit, [register 32998](register-32998.md), reads 2000 (20.00 kW)** on almost every
-  SH-RT diagnosed (1000 / 10.00 kW on [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md), where the owner sets it). On P020 it holds during a forced charge
+- **The site import limit, [register 32998](register-32998.md), reads 2000 (20.00 kW)** on every
+  SH-RT diagnosed but two: [peter-sm](installation-peter-sm.md), whose owner sets it, and
+  [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)
+  at 1000 (10.00 kW), who set that is not on record. On P020 it holds during a forced charge
   ([the run](../sources/mkaiser-import-limit-2026-11-07-summary.md)); at [fwitten](installation-fwitten.md)'s cluster on P023 it
   does not, on either unit ([the run](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md)), and on one SH10RT-V112 it does not, by its owner's report;
   [open](../queries/does-the-import-limit-hold-during-a-forced-charge.md).
