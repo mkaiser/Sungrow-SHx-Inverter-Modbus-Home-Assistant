@@ -320,6 +320,7 @@ page is worth less than nothing. Name the project and link the page:
 
 - [sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6.json](sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6-summary.md) — SH10RT, P020, mkaiser, seventh reading: 56 of 56 checks established over 26 runs #diagnosis #mkaiser #plausibility
 - [sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5.json](sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5-summary.md) — SH10RT, P020, mkaiser, sixth reading on 0.1.0a40: three auto-repeat runs, the house's first plausibility block, five battery-power bounds unenforced #diagnosis #sh10rt #sapphire-h-b001-v000-p020 #mkaiser #direct_lan #capability-test #plausibility
+- [sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan.json](sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) — first original SH10RT (0x0E03) on P023, anonymous, direct LAN, 44.2 kWh battery, outcome 0 capability test: export scale ×10, watched 1250 W export cap and discharge windows, 13052 refused 10100 W while 33047/33048 stored it #diagnosis #sh10rt #sapphire-h-b001-v000-p023 #anonymous #direct_lan #capability-test #export-scale #plausibility
 
 ## Queries
 

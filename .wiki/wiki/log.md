@@ -2702,3 +2702,16 @@ hardware: `wallbox.masked_stand_ins` carries both blocks, their words `null`, th
 stand-in unchanged. The first of the two readings T-040 (Wallbox unit identity) needs. The
 closing line names the inverter for a wallbox's dropped connections (`probe.py`). Pages: the
 source page, `installation-gerd`.
+
+## [2026-12-06] ingest | anonymous SH10RT on B001.V000.P023, direct LAN, with capability test
+
+`sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan.json`, read from
+Home Assistant diagnostics (schema 31) with a register dump, block read test (39/39 blocks, 0
+reconnects), `export_scale` probe, schema-3 capability test (outcome 0), and plausibility block,
+from #786. First original `SH10RT` (`0x0E03`) on `SAPPHIRE-H_B001.V000.P023`, completing the
+`SH10RT, direct_lan` `P020` vs `P023` firmware pair. Confirms times-ten write scaling on 13074,
+watched 1250 W export capping (`feed_in_ratio` 100.0 % → 12.5 %), discharge window control, and
+that 13052 refuses 10100 W (`0x04`) while 33047/33048 store 10100 W. Owner comment also reports
+1:1 writes on `SAPPHIRE-H_01011.95.07` prior to the upgrade. Pages: the source page,
+`device-sh-rt`, `firmware-sapphire-h-b001-v000-p023`, `register-13052`, `register-13074`,
+`register-33047-and-33048`.

@@ -16,8 +16,9 @@ the [capability test](../concepts/capability-test.md) commands through.
 
 - **Its hard limit is the inverter's rated power, not the battery's**: on gerd's SH8.0RT-V112
   ([P022](firmware-sapphire-h-b001-v000-p022.md)) 8000 W is stored and 8100, 9000 and 10000 W are
-  refused with exception 0x04; an SH10RT's limit is 10000 W, the maintainer reports
-  ([the day](../sources/gerd-auto-repeat-2026-11-21-summary.md)).
+  refused with exception 0x04 ([the day](../sources/gerd-auto-repeat-2026-11-21-summary.md)); on an
+  original SH10RT on [P023](firmware-sapphire-h-b001-v000-p023.md) with a 10000 W battery ceiling,
+  10100 W is refused with exception 0x04 ([anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)).
 - **The battery-derived maximum is not enforced on SH-RT**: one step over it is stored, on P022 (4960 W over
   4860 W, gerd) and on P023 ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)).
   **On the SH10T's [P041](firmware-pearl-h-b001-v001-p041.md) it is**: 1550 W refused with 0x04 over a 1450 W
