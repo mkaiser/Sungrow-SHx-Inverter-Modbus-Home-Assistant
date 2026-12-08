@@ -60,9 +60,18 @@ KEY = "low_soc_standby"
 UNCONFIRMED = "SAPPHIRE-H_B001.V000.P021"
 
 
-def test_p020_p022_and_p023_are_confirmed_to_start_on_13017() -> None:
+def test_the_watched_firmwares_are_confirmed_to_start_on_13017() -> None:
+    # The SH-RT's from raw notes, the SH-T's P038 from BiergitKraft's
+    # capability test (2026-11-30).
     assert capabilities.CONFIRMED_ON_FIRMWARE[Capability.FORCED_STARTUP_CONTROL] == (
-        frozenset({"SAPPHIRE-H_B001.V000.P020", "SAPPHIRE-H_B001.V000.P022", FIRMWARE})
+        frozenset(
+            {
+                "SAPPHIRE-H_B001.V000.P020",
+                "SAPPHIRE-H_B001.V000.P022",
+                FIRMWARE,
+                "PEARL-H_B001.V001.P038",
+            }
+        )
     )
 
 

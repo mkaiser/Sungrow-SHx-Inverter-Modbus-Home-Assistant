@@ -11,7 +11,7 @@ Holding register 33209 (protocol 33208), beside 33208, the forced-charging sched
 `forced_charging_days_raw` (`src/sungrow_modbus/hybrid_inverter/registers.py`, `InverterForcedCharging`). The
 capability test writes it to open a forced-charging window and writes it back afterwards.
 
-## It refuses writes on four firmwares, and a refused restore is an outcome 5
+## It refuses writes on five firmwares, and a refused restore is an outcome 5
 
 | Firmware | What happened | Measured at |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ capability test writes it to open a forced-charging window and writes it back af
 | SH-T [P071](firmware-pearl-h-b000-v000-p071.md) | the check's write and the restore's five refused with 0x04 through a WiNet-S: outcome 5 | [ra1k-0](installation-ra1k-0.md) ([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)) |
 | SH-T [P067](firmware-pearl-h-b000-v000-p067.md) | writing 1 refused in all 31 runs over three days, and the original 1 written back refused five times in the first: outcome 5. On 0.1.65 its own word refused by 0x10 too, and 33210 refused ([below](#on-p067-0x10-is-refused-too-and-so-is-33210)) | [Mike Grant](installation-mike-grant.md), through a WiNet-S2 ([the diagnosis](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)) |
 | SH-T [P041](firmware-pearl-h-b001-v001-p041.md) | writing 1 refused in the test, and writing the original 1 back refused five times at the restore of 2026-11-29 12:24: outcome 5 | [Omar](installation-omar.md), through a WiNet-S2 ([the diagnosis](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)) |
+| SH-T [P038](firmware-pearl-h-b001-v001-p038.md) | writing 1 refused with 0x04 in all 27 attempts over three days; every restore taken | [BiergitKraft](installation-biergitkraft.md), through a WiNet-S2 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)) |
 
 Where it could be read afterwards, on a direct link, the refused write had changed nothing. Through a dongle it
 cannot be read back, so the restore reports the house possibly changed. At Omar's the block also answered reads

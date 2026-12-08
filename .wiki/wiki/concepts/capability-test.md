@@ -162,7 +162,7 @@ The floor is fixed rather than set under the battery's estimated ceiling, which 
 ways: the same house's estimate was 2835 W, and a window there charged at 4499 W. Placed too high,
 it would make a battery at its real limit a `NO_EFFECT`, which a run never asks again
 (`src/sungrow_modbus/capability_test/effects.py`, `_verdict`).
-**The discharge window works on P020, P022, P023 and P067**: moving every window away from now stopped the
+**The discharge window works on P020, P022, P023, P067 and P038**: moving every window away from now stopped the
 discharge and the restore brought it back (battery discharge power before, during, after):
 
 | Run | Before | During | After | Verdict |
@@ -171,6 +171,7 @@ discharge and the restore brought it back (battery discharge power before, durin
 | [mkaiser, P020, cable](../sources/mkaiser-discharge-window-2026-11-04-summary.md) | 722.5 W | 0 W | 719 W | did as it was told |
 | [firetribe, P023, cable through a proxy](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md) | 958.5 W | 0 W | 993.5 W | did as it was told |
 | [Mike Grant, SH15T on P067, through a WiNet-S2](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md) | 1889 W | 0 W | 1996 W | did as it was told; the restored words cannot be read back through the dongle |
+| [BiergitKraft, SH10T on P038, through a WiNet-S2](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md) | 549.5 W | 0 W | 628 W | did as it was told; the same |
 
 The check needs the battery discharging at least 500 W: a first mkaiser run at 495 W skipped it,
 naming the floor, and a run with the house load raised passed. The snapshot's windows were 00:00

@@ -36,6 +36,8 @@ CONFIRMED = (
     "SAPPHIRE-H_B001.V000.P023",
     # The SH-RS's, watched in icefest's capability test (2026-11-20).
     "SUNSTONE-H_B000.V001.P066",
+    # The SH-T's, watched in BiergitKraft's capability test (2026-12-01).
+    "PEARL-H_B001.V001.P038",
 )
 UNCONFIRMED = "SAPPHIRE-H_01011.95.03"
 KEY = "site_import_power_limit"

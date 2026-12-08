@@ -31,5 +31,16 @@ counts. The document gives no unit for a count, so what it is stays open; a
 read of the register on the SH20T twice, a minute apart, would say whether it
 counts seconds.
 
+**A lead, not evidence about 13080**: a Sungrow Logger 1000A's own "VPP
+heartbeat" counts down. An owner's history of it (#786, 2026-12-07, a
+screenshot) runs from about 300 s down and is topped up again while an external
+EMS writes it, and drops to 0 when the writes stop; the owner reports the
+inverters fall back to self-consumption at 0. That is a Logger register, not
+the inverter's. An SH10T owner on [P038](../entities/firmware-pearl-h-b001-v001-p038.md)
+reports the same fallback from "External EMS" with no Logger in the path
+([BiergitKraft](../entities/installation-biergitkraft.md)), which a countdown on
+13080 would explain. Whether 13080 is that countdown on the inverter is still
+the open question; the two reads a minute apart would answer it.
+
 Until then nothing in the integration reads or writes it; the document lists
 it as read-write.

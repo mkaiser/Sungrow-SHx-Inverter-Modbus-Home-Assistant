@@ -119,5 +119,8 @@ automation turns round (`SWITCHES` in `scripts/generate/tables/writes.py`). It i
 ([firmware gating](../concepts/firmware-gating.md)): P023, from
 [the bar12 run](../sources/bar12-forced-startup-2026-11-07-summary.md), P020, from
 [the mkaiser run](../sources/mkaiser-forced-startup-2026-11-08-summary.md), and P022, from
-[the gerd run](../sources/gerd-forced-startup-and-restart-2026-11-22-summary.md). Other firmware
-gets it from a watched start.
+[the gerd run](../sources/gerd-forced-startup-and-restart-2026-11-22-summary.md), and the SH-T's
+[P038](firmware-pearl-h-b001-v001-p038.md), from a capability test at
+[BiergitKraft](installation-biergitkraft.md)'s SH10T through a WiNet-S2 at a low battery: out of
+Standby 52 s after `0xAA`, running after 166 s, Standby again 12 s after `0x55`
+([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)). Other firmware gets it from a watched start.

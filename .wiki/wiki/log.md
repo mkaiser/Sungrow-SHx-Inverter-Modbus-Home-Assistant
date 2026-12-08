@@ -2722,3 +2722,19 @@ The #803 ingest wrote that this SH10RT's 1000 (10.00 kW) on 32998 was set by its
 doing so dropped peter-sm, the exception whose owner does set it. Nothing in the document says who
 set the 1000. `device-sh-rt` names both exceptions again, and `register-32998`'s table gains the
 reading. Pages: `device-sh-rt`, `register-32998`.
+
+## [2026-12-08] ingested | BiergitKraft's SH10T, second reading, 40 capability test runs
+
+`sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json`, the
+`data.diagnosis` section of a 0.1.65 download posted in #786 (schema 31, no dump). Through a WiNet-S2,
+by the behavioural leg: the PV cut (1344 → 1 → 1338 W), forced startup at a low battery, the site import
+limit (1190 W cap, 1787 → 1021 W) and the discharge windows (549.5 → 0 → 628 W) did as they were told,
+so `CONFIRMED_ON_FIRMWARE` gains `PEARL-H_B001.V001.P038` for all four; forced startup is now also
+confirmed from a diagnosis check (`tests/test_pv_generation_cut.py`). 33209 refused every write.
+**The outcome 4 is not a device finding**: with 13074's scale undetermined at 0 W the run wrote 90 for
+900 W and read 90 back through the dongle; P038's write scale stays unmeasured. The owner's 0x04 on the
+forced-charging schedule came from 0.1.65's ungated controls, gated since 0.1.66. A Logger's VPP
+heartbeat countdown, from another owner's screenshot, is recorded as a lead on 13080. Pages: the source
+page, `installation-biergitkraft`, `firmware-pearl-h-b001-v001-p038`, `device-sh-t`, `register-13074`,
+`register-13017`, `register-31211`, `register-32998`, `register-33209`, `capability-test`, the V1.1.17
+query; `devices-wanted.md` rows 11 and 13 narrowed to SH-T firmware other than P038.

@@ -1,0 +1,30 @@
+---
+id: T-162
+title: Undetermined export readback
+status: Ready
+assignee: []
+created_date: '2026-12-08T12:54:44Z'
+updated_date: '2026-12-08T12:56:10Z'
+labels:
+  - capability-test
+  - agent
+milestone: m-0
+dependencies: []
+ordinal: 47000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Stop leg B from reporting a decade error on 13074 when the export write scale was not determined: the run itself wrote the word divided by ten, so a readback compared against the specification's 1:1 says nothing about the device.
+
+Evidence: BiergitKraft's SH10T on PEARL-H_B001.V001.P038, through a WiNet-S2 (.wiki/wiki/sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md). 13074 held 0 W, export_scale answered 'not determined', the run wrote word 90 for 900 W (src/sungrow_modbus/capability_test/base.py, the export branch of the write: no export_write_scale, so component.write with the map's scale), read 90 back, and readback.py judged 'two points, wrong slope', implicating the device. The document's outcome is 4 for that alone, and 'established' carries it to every later run, so a rerun never asks again. swo14's export check showed the same division (register-13074 page).
+
+Plan: where export_write_scale is None, record the 13074 readback as not established (a verdict that names the undetermined scale) instead of comparing slopes, keep it out of outcome 4, and let a later run with a determined scale measure it; a test with a 0 W holding fixture.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 With an undetermined export scale, 13074's readback is not established and the outcome is not 4
+- [ ] #2 A later run with the scale determined measures it
+<!-- AC:END -->

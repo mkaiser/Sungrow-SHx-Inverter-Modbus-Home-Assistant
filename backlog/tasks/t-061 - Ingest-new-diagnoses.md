@@ -4,8 +4,8 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-06T01:02:04Z'
-due_date: '2026-12-07'
+updated_date: '2026-12-08T12:55:02Z'
+due_date: '2026-12-09'
 labels:
   - diagnosis
   - agent
@@ -30,18 +30,18 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-05T20:24:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-05T20:24:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-08T12:44:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-08T12:44:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-05 20:24 UTC**: Omar's SH10T, a second read-only reading with three days of readings checks (#786),
-ingested and evaluated: the controls' *unavailable* is one 0x04 from the busy WiNet-S on `fast_holding` taking every
-control on it away (`entity.py` `available`), a query for the code; ask the owner what "the wallbox is not detected"
-means. #800 (GalKar83: `async_get_device` removed in HA 2027.8) is a bug report, not a
-diagnosis. Still open from nicklas-la's second SG15RT day: ask the owner whether a test run was started.
-Maximo101's **AC22E-01** is still not ingested: the 0.1.0a44 download carried `"diagnosis": null`;
-**Download diagnostics on a current version is worth asking that house for**.
+Last checked **2026-12-08 12:44 UTC**: BiergitKraft's SH10T, a second reading with 40 capability test runs (#786),
+ingested and evaluated: the PV cut, forced startup, the site import limit and the discharge windows confirmed on
+`PEARL-H_B001.V001.P038`; its outcome 4 is the run's own division by ten on 13074 (T-162 (Undetermined export
+readback)); its 0x04 on the forced-charging schedule came from 0.1.65's ungated controls. Its "External EMS falls
+back" and code-imstillalive's Logger VPP-heartbeat countdown are a lead for T-035 (Register 13080 meaning). Tsopic's
+anonymous SH10RT on P023 came as PR #803, merged. #801 (last_reset) is a bug report on the YAML package, its PR
+#804 deferred. Still open: nicklas-la's test run; Maximo101's AC22E-01 needs a download on a current version.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -62,4 +62,6 @@ Maximo101's **AC22E-01** is still not ingested: the 0.1.0a44 download carried `"
 2026-12-05 20:24 UTC: checked issues and comments since 2026-12-04 22:29 UTC; one download on #786, Omar's SH10T read only, ingested; #800 is a bug report.
 
 2026-12-06 01:02 UTC: checked issues since 2026-12-05 20:24 UTC; nothing new (#786 last updated 11:43 UTC, #800 07:17 UTC, both already seen).
+
+2026-12-08 12:44 UTC: checked since 2026-12-05 20:24 UTC; BiergitKraft's SH10T second reading ingested (four controls confirmed on P038, T-162 (Undetermined export readback) filed); #803 merged; replies drafted for the maintainer.
 <!-- SECTION:NOTES:END -->

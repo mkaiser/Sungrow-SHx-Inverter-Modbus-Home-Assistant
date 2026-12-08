@@ -48,6 +48,12 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   30000 W on 33047 was refused, which made the first run's outcome 5. 13074 stores as handed by the no-op probe;
   [33209](register-33209.md) refused every write, though a forced-charging window set in iSolarCloud there reads
   back in 33208-33214 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)).
+- **The first P038 capability test**, at [BiergitKraft](installation-biergitkraft.md), an SH10T through a WiNet-S2
+  ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)): 40 runs from 2026-11-21 to 2026-12-03, every setting restored. The PV cut,
+  forced startup at a low battery, the [site import limit](register-32998.md), the forced charge and the discharge
+  windows did as they were told, so P038 is the first B001 T with confirmed controls. 13059, 13058, 33047, 33048
+  and 13052 refused a step over their bounds with 0x04; [33209](register-33209.md) refused every write. 13074's
+  write scale is unmeasured: the house holds 0 W.
 - **Through an [iHomeManager](device-ihomemanager.md)** an SH15T answered with no identity (5000 0xFFFF, no
   firmware) and zeros at night, but its rating, capacity and pack right; one anonymous 0.1.0a43 reading
   ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).

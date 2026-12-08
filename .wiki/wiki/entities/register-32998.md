@@ -97,6 +97,9 @@ in kW. The diagnosis's register dump reads it too.
   first SH-RS watched: at [icefest](installation-icefest.md)'s, over RS485, a 520 W cap took import from
   1040 W to 528 W, 1029 W after; the house's own setting is 10.0 kW (word 1000)
   ([the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)).
+- **On an [SH10T](device-sh-t.md) on [P038](firmware-pearl-h-b001-v001-p038.md) it holds**, the first SH-T
+  watched: at [BiergitKraft](installation-biergitkraft.md)'s, through a WiNet-S2, a 1190 W cap took import from
+  1787 W to 1021 W, 1798 W after; the house's own setting is 43.47 kW ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
 - **On [`01011.95.03`](firmware-sapphire-h-01011-95-03.md) it did not hold**, the first measured
   failure: at [swo14](installation-swo14.md)'s SH10RT-20 a 520 W cap against 1030 W of import
   under a forced charge moved nothing (992 W during, 1020.5 W after). That battery was at 3.3 %
@@ -121,7 +124,7 @@ in kW. The diagnosis's register dump reads it too.
 | 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md); who set it is not on record |
 | 1300 | 13.00 | all four SH-RS dumps: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md) and two published as `anonymous` |
 | 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) |
-| 4347 | 43.47 | [ra1k-0](installation-ra1k-0.md)'s [SH20T](device-sh-t.md) |
+| 4347 | 43.47 | [ra1k-0](installation-ra1k-0.md)'s [SH20T](device-sh-t.md), and [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) (its readings) |
 
 On [swo14](installation-swo14.md)'s cluster both inverters read 2000 as well, the slave included
 -- but its capability test counts the register absent, because the snapshot gates it behind the

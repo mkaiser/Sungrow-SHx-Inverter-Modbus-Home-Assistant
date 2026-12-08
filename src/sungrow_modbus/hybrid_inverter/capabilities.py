@@ -605,9 +605,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # Mike Grant's SH15T through a WiNet-S2, 2026-11-29: 1828 W before, 2 W
     # during, 1762 W after; the behavioural leg again.
     #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
+    # BiergitKraft's SH10T through a WiNet-S2, 2026-11-21: 1344 W before, 1 W
+    # during, 1338 W after; the behavioural leg again.
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
     Capability.PV_GENERATION_CUT_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
+            "PEARL-H_B001.V001.P038",
             "PEARL-H_B000.V000.P071",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -619,8 +623,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # Watched at bar12 (SH10RT-20, P023), over the cable and through a
     # WiNet-S, at the maintainer's SH10RT (P020) and at gerd's SH8.0RT (P022)
     # over the cable: 0xAA woke the standby inverter, 0x55 put it back.
+    # BiergitKraft's SH10T through a WiNet-S2 at a low battery, 2026-11-30:
+    # out of standby 52 s after 0xAA, running after 166 s, back in standby
+    # 12 s after 0x55.
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
     Capability.FORCED_STARTUP_CONTROL: frozenset(
         {
+            "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -633,8 +642,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # over RS485, 2026-11-20: a 520 W cap took import from 1040 W to 528 W,
     # 1029 W after, the house's 10.0 kW read back after each run.
     #   sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2.json  # noqa: E501
+    # BiergitKraft's SH10T through a WiNet-S2, 2026-12-01: a 1190 W cap took
+    # import from 1787 W to 1021 W, 1798 W after.
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
+            "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -658,6 +671,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # The dongle cannot read the restored words back; the behaviour is the
     # evidence, and the battery discharged normally after (1524 W, 12-01).
     #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan.json
+    # BiergitKraft's SH10T through a WiNet-S2, 2026-12-02: 549.5 W, 0 W,
+    # 628 W; the behaviour is the evidence, as at Mike Grant's.
+    #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
     # The forced-charging window, watched by opening one around now and seeing
     # the battery charge (wiki: the capability test, "the charge window works
     # on P020, P022 and P023"); every SH-T and SH-RS firmware tried refused it.
@@ -679,6 +695,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
+            "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
