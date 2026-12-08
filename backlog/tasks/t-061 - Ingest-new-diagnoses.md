@@ -4,7 +4,7 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-08T12:55:02Z'
+updated_date: '2026-12-08T17:28:48Z'
 due_date: '2026-12-09'
 labels:
   - diagnosis
@@ -64,4 +64,6 @@ anonymous SH10RT on P023 came as PR #803, merged. #801 (last_reset) is a bug rep
 2026-12-06 01:02 UTC: checked issues since 2026-12-05 20:24 UTC; nothing new (#786 last updated 11:43 UTC, #800 07:17 UTC, both already seen).
 
 2026-12-08 12:44 UTC: checked since 2026-12-05 20:24 UTC; BiergitKraft's SH10T second reading ingested (four controls confirmed on P038, T-162 (Undetermined export readback) filed); #803 merged; replies drafted for the maintainer.
+
+2026-12-08 17:40 UTC: #786 replies posted by the maintainer. #802 closed with reply (DeviceInfo fix, 95.03 export-limit write, two test fixes taken, 0.1.68); its rebase comment's 95.07 report ingested (b45f522). #805 to be closed with reply (blueprints belong to evcc/EMHASS). #804 deferred (YAML package).
 <!-- SECTION:NOTES:END -->

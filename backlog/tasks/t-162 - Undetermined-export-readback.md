@@ -4,7 +4,7 @@ title: Undetermined export readback
 status: Built
 assignee: []
 created_date: '2026-12-08T12:54:44Z'
-updated_date: '2026-12-08T14:02:10Z'
+updated_date: '2026-12-08T17:28:47Z'
 labels:
   - capability-test
   - agent
@@ -33,4 +33,6 @@ Plan: where export_write_scale is None, record the 13074 readback as not establi
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-08: built. readback.py records a decade-off 13074 readback as INCONCLUSIVE (UNDETERMINED_SCALE) where export_write_scale is None; ledger.fold re-reads kept runs the same way (a schema-1 block, or conditions.export_write_scale without a factor) and lets a run's outcome 4 stand only while a current-revision finding does. Tests: tests/test_capability_test.py (both firmwares at 0 W), tests/test_capability_ledger.py (synthetic, and BiergitKraft's committed document folds 4 -> 3). Live verification: the next fold at that house after a release.
+
+2026-12-08: released in 0.1.68. Next: a capability test run on 0.1.68 on an inverter holding 0 W export limit (BiergitKraft's SH10T is the known one) should show could-not-tell, not outcome 4, for 13074; then Done.
 <!-- SECTION:NOTES:END -->
