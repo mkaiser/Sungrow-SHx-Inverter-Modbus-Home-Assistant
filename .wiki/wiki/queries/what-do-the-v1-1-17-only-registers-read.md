@@ -31,6 +31,16 @@ counts. The document gives no unit for a count, so what it is stays open; a
 read of the register on the SH20T twice, a minute apart, would say whether it
 counts seconds.
 
+**It answers only in External EMS mode.** Over the 76 committed dumps that read it,
+13080 is 0 in 67. Seven of the other nine are houses with 13050 at 3, External EMS,
+reading between 303 and 998: Omar's SH10T on P041 (922, then 998), ra1k-0's SH20T on
+P071 (875, 961, 982) and code-imstillalive's SH15T and SH25T on P067 (303, 549). The
+remaining two read a constant 330 in EMS mode 0 (an SH10RS on P059, jm493's SH15T on
+P071). Every value lies inside the documented 0-1000 s, and none of the mode-3 values
+repeats, which fits a countdown sampled at random moments better than a setting.
+Whether it counts down is still what the two reads a minute apart settle
+(`device-diagnosis/results/inverter/`, holding key 13079).
+
 **A lead, not evidence about 13080**: a Sungrow Logger 1000A's own "VPP
 heartbeat" counts down. An owner's history of it (#786, 2026-12-07, a
 screenshot) runs from about 300 s down and is topped up again while an external

@@ -19,6 +19,8 @@ and DSP `*_PEARL-H_V11_V01_A`. Two readings ([first](../sources/sh10t-b001v001p0
   back 12 s after 0x55), the [site import limit](register-32998.md) (a 1190 W cap took import from
   1787 W to 1021 W) and the discharge windows (549.5 W, 0 W, 628 W). The forced charge did as told
   too (1250 W for 1250 W).
+- **The forced discharge did not act** through the dongle: the battery kept charging 2299 W
+  under a 1250 W command ([open](../queries/does-p038-ignore-a-forced-discharge.md)).
 - [Register 33209](register-33209.md) refused a write of 1 with 0x04 in all 27 attempts, as on
   every SH-T firmware tried; the forced-charging window stays read-only.
 - **33149-33150 (battery start power) answered** in every round of the block read test, through

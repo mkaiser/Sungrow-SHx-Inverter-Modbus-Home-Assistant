@@ -55,8 +55,13 @@ Watched, the behavioural leg, which a dongle cannot spoil:
 | Forced charge, 1250 W | 6, 2026-12-01 | 0 W | 1250 W | 0 W |
 | Discharge windows away from now | 27, 2026-12-02 | 549.5 W | 0 W | 628 W |
 
-- **Forced discharge**: nothing measurable happened (0 → -2 W), at 9.4 % against a 15 % floor:
-  no battery to spend, so no evidence either way.
+- **Forced discharge did not act** in the two runs that measured it with the current check. On
+  2026-12-02 at 09:13 (SoC 21.8 %, PV 2331 W) the battery kept **charging** 2299 W under a 1250 W
+  discharge command, and at 11:06 it stayed at 0 W, in a run whose SoC (100 %) and ceiling
+  (15000 W) read like a dongle's placeholders. The forced charge acted in the same family of runs.
+  Whether P038 ignores a forced discharge, or the dongle did not forward it, is
+  [open](../queries/does-p038-ignore-a-forced-discharge.md). Run 0's older check called the same
+  pattern "wrong direction"; that revision is retired.
 - **Write paths taken**: backup mode (13075), load control (13011, 13002), weekend discharge enable
   (33179), EMS modes 2, 3 and 4.
 - **Upper bounds refused with 0x04**: 13059 at 51 % (minimum SoC, whose maximum is 50 %), 13058 at 101 %, 33047
@@ -76,7 +81,8 @@ export-scale probe was **not determined** (13074 held 0 W, and every word that w
 firmwares apart is a new limit to one of them), so the run wrote the word **divided by ten**: 90.
 Reading 90 back through a WiNet-S2 is the dongle's echo or a 1:1 register, and neither is a decade
 error in the device. The same artifact as swo14's export check ([13074](../entities/register-13074.md)).
-P038's write scale stays **unmeasured**.
+P038's write scale stays **unmeasured**. The test now records such a readback as *could not tell*,
+and folding this document again gives outcome 3 (`tests/test_capability_ledger.py`).
 
 ## Readings checks
 

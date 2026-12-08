@@ -79,6 +79,7 @@ from sungrow_modbus.capability_test.procedure import (
     STALE_READBACK,
     UNCHANGED,
     UNCURABLE,
+    UNDETERMINED_SCALE,
     UNRESTORABLE,
     _admissible,
 )
@@ -1311,6 +1312,49 @@ async def test_the_run_writes_the_export_limit_at_the_factor_the_device_states(
     assert scale["write_units_per_count"] == factor
     assert not scale["left_changed"]
     assert unit.holding[EXPORT_LIMIT_ADDRESS] == 11880
+
+
+@pytest.mark.parametrize(
+    ("multiplies", "verdict"), [(False, INCONCLUSIVE), (True, MATCH)]
+)
+async def test_a_guessed_export_scale_is_not_a_finding_about_the_device(
+    *, multiplies: bool, verdict: str
+) -> None:
+    """At 0 W the scale probe has no word to ask with, so the run guesses.
+
+    BiergitKraft's SH10T held 0 W on 2026-11-21: the probe declined, the run
+    wrote 90 for 900 W, read 90 back through its WiNet-S2 and exited 4, a
+    "wrong slope" implicating the device. A 1:1 firmware reads the guess
+    back the same way, so that answer says nothing; a firmware that
+    multiplies stores the watts asked for, which is a match.
+    """
+    from modbus_connection.mock import MockModbusConnection
+
+    from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS
+
+    unit = MockModbusConnection().for_unit(1)
+    unit.input = dict(SH10RT_INPUT_REGISTERS)
+    unit.holding = dict(SH10RT_HOLDING_REGISTERS)
+    unit.input[5621] = 0
+    unit.input[5622] = 1000
+    unit.holding[EXPORT_LIMIT_ADDRESS] = 0
+    unit.holding[EXPORT_MODE_ADDRESS] = 0xAA
+    _firmware(unit, multiplies=multiplies)
+    inverter = SungrowInverter(unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, clock=FakeClock())
+    await run._preflight()
+
+    rows = await run._readback()
+
+    assert run.export_write_scale is None
+    row = next(row for row in rows if row.field == "export_power_limit")
+    assert row.verdict == verdict, row
+    if not multiplies:
+        assert row.detail == UNDETERMINED_SCALE
+        assert row.implicates is None
+    assert 4 not in run._codes
+    assert unit.holding[EXPORT_LIMIT_ADDRESS] == 0
 
 
 async def test_a_simulator_is_written_one_to_one_and_reports_no_finding() -> None:

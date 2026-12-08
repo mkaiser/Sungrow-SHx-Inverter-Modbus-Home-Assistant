@@ -27,6 +27,7 @@ from .procedure import (
     STALE_READBACK,
     STOPPED,
     UNCHANGED,
+    UNDETERMINED_SCALE,
     UNSAFE_STATE,
     Probe,
     ProbeResult,
@@ -146,6 +147,19 @@ class ReadbackSteps(PreflightSteps):
             )
 
         verdict, ratio = classify_ratio(raw, expected)
+        if (
+            probe.field == "export_power_limit"
+            and self.export_write_scale is None
+            and verdict in (SCALED, OFF_BY)
+        ):
+            self._worst(3)
+            return blank._replace(
+                library_read=library_read,
+                raw_word=raw,
+                ratio=ratio,
+                verdict=INCONCLUSIVE,
+                detail=UNDETERMINED_SCALE,
+            )
         implicates = self._implicates(probe) if verdict == SCALED else None
         detail = None
         if verdict == SCALED:

@@ -327,6 +327,20 @@ STALE_READBACK = (
     f"cable can tell, {UNCURABLE}"
 )
 
+#: Why a 13074 readback that came back a decade off settles nothing when the
+#: export limit's write scale was not determined: the run wrote its own guess,
+#: the word divided by ten, so a 1:1 firmware -- or a WiNet-S echoing the word
+#: it forwarded -- reads back exactly that guess. The probe declines where the
+#: house's own limit leaves it no word to ask with (0 W at BiergitKraft's SH10T,
+#: 2026-11-21), and no moment of the day changes the house's setting.
+#: `readback` records it so, and `ledger.fold` reads kept runs the same way.
+UNDETERMINED_SCALE = (
+    "the export limit's write scale was not determined, so the run wrote its "
+    "own guess, a tenth of the watts, and a readback a decade off is that guess "
+    "coming back; a house holding a limit the scale probe can ask with can "
+    f"tell, {UNCURABLE}"
+)
+
 #: Which side a finding implicates, when it can be told.
 LIBRARY = "library"
 DEVICE = "device"

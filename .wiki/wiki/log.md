@@ -2738,3 +2738,13 @@ heartbeat countdown, from another owner's screenshot, is recorded as a lead on 1
 page, `installation-biergitkraft`, `firmware-pearl-h-b001-v001-p038`, `device-sh-t`, `register-13074`,
 `register-13017`, `register-31211`, `register-32998`, `register-33209`, `capability-test`, the V1.1.17
 query; `devices-wanted.md` rows 11 and 13 narrowed to SH-T firmware other than P038.
+
+## [2026-12-08] changed | a 13074 readback at a guessed scale is not a finding; P038's forced discharge is open
+
+T-162 (Undetermined export readback): where the export scale probe could not answer, leg B now
+records a 13074 readback a decade off as *could not tell* (`UNDETERMINED_SCALE`), and `ledger.fold`
+reads kept runs the same way; a run's outcome 4 stands only while one of its findings, measured with
+current logic, still does. BiergitKraft's SH10T folds from 4 to 3. Reading that run again showed the
+forced discharge did not act on P038 (the battery kept charging 2299 W under a 1250 W command), which
+the first ingest had put down to an empty battery: corrected, and asked as a query. Pages:
+`capability-test`, the BiergitKraft source page, `firmware-pearl-h-b001-v001-p038`, the new query.

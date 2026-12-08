@@ -74,6 +74,7 @@ from .procedure import (
     STOPPED_W,
     UNCHANGED,
     UNCURABLE,
+    UNDETERMINED_SCALE,
     UNSAFE_STATE,
     USER_DECLINED,
     WINDOW_START_W,
@@ -265,6 +266,43 @@ def _through_dongle(row: Mapping[str, Any]) -> Mapping[str, Any]:
     return {**row, "verdict": INCONCLUSIVE, "detail": STALE_READBACK}
 
 
+#: The verdicts a 13074 readback written at a guessed scale shows when the
+#: guess was wrong for the firmware: the guess coming back, not a finding.
+_GUESSED = frozenset({SCALED, SLOPE_WRONG, OFF_BY})
+
+
+def _guessed_scale(
+    row: Mapping[str, Any], block: Mapping[str, Any]
+) -> Mapping[str, Any]:
+    """Return a 13074 readback row of a run that guessed the scale, as evidence.
+
+    A run that could not determine the export limit's write scale wrote a
+    tenth of the watts, so a decade off is its own guess coming back
+    (`UNDETERMINED_SCALE`). From block schema 2 the probe's answer is in
+    `conditions.export_write_scale` (None where it could not be asked); a
+    block before it divided by ten everywhere. A simulated run wrote 1:1 and
+    is read as it is.
+    """
+    if row.get("field") != "export_power_limit" or row.get("verdict") not in _GUESSED:
+        return row
+    conditions = block.get("conditions") or {}
+    if conditions.get("simulated"):
+        return row
+    if "export_write_scale" not in conditions:
+        if int(block.get("schema") or 1) >= 2:
+            return row
+    else:
+        scale = conditions["export_write_scale"]
+        if isinstance(scale, Mapping) and scale.get("write_units_per_count"):
+            return row
+    return {
+        **row,
+        "verdict": INCONCLUSIVE,
+        "implicates": None,
+        "detail": UNDETERMINED_SCALE,
+    }
+
+
 def fold(
     runs: Sequence[Mapping[str, Any]],
     *,
@@ -296,15 +334,25 @@ def fold(
     out_runs: list[dict[str, Any]] = []
     restored: list[dict[str, Any]] = []
     already_original = 0
+    # A run's outcome 4 stands while one of its rows is still a finding, read
+    # as above and measured with the logic this library runs; otherwise it is
+    # the 3 of a run that could not tell.
+    found: list[bool] = []
     for index, run in enumerate(runs):
         block = run["block"]
-        direct = (block.get("conditions") or {}).get("direct_connection") is True
+        conditions = block.get("conditions") or {}
+        direct = conditions.get("direct_connection") is True
+        finding = False
         for row in block.get("readback") or []:
-            readback.setdefault(str(row.get("field")), []).append(
-                (index, row if direct else _through_dongle(row))
-            )
+            row = _guessed_scale(row if direct else _through_dongle(row), block)
+            readback.setdefault(str(row.get("field")), []).append((index, row))
+            finding = finding or (_rank(row) == FINDING and _current(block, READBACK))
         for row in block.get("effects") or []:
             effects.setdefault(str(row.get("check")), []).append((index, row))
+            finding = finding or (
+                _rank(row) == FINDING and _current(block, str(row.get("check")))
+            )
+        found.append(finding)
         for row in block.get("restored") or []:
             # A register the restore found holding its original word needed
             # nothing, and on a whole run that is most of them: counted, so
@@ -411,7 +459,15 @@ def fold(
             }
         )
 
-    code = _worst_code([int(run["block"].get("outcome", 1)) for run in runs])
+    code = _worst_code(
+        [
+            3 if outcome == 4 and not finding else outcome
+            for outcome, finding in (
+                (int(run["block"].get("outcome", 1)), found[index])
+                for index, run in enumerate(runs)
+            )
+        ]
+    )
     last = runs[-1]["block"]
     return {
         "schema": LEDGER_SCHEMA,

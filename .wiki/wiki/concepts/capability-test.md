@@ -37,6 +37,17 @@ decade error fails the suite on the commit that introduces it.
 the dongle forwards the write and reads it back stale. A run through a
 dongle says so above its readback table.
 
+**13074's leg B needs its write scale.** Where the scale probe cannot answer
+(the house holds a limit that leaves it no word to ask with, such as 0 W),
+the run writes a tenth of the watts as a guess, and a readback a decade off is
+that guess coming back: *could not tell* (`UNDETERMINED_SCALE` in
+`src/sungrow_modbus/capability_test/procedure.py`), not a finding. The fold
+reads kept runs the same way, and a run's outcome 4 stands only while one of
+its findings, measured with current logic, still does
+(`src/sungrow_modbus/capability_test/ledger.py`); at
+[BiergitKraft](../entities/installation-biergitkraft.md)'s SH10T that turns 4
+into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+
 ## Rules the procedure turns on
 
 - **The restore comes first in every sense.** See

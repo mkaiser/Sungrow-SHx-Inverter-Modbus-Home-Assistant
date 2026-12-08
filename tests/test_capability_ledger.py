@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 from typing import Any
@@ -24,14 +25,17 @@ from sungrow_modbus.capability_test.procedure import (
     OUT_OF_TIME,
     REFUSED,
     SCALED,
+    SLOPE_WRONG,
     STALE_READBACK,
     STOPPED,
     UNCHANGED,
     UNCURABLE,
+    UNDETERMINED_SCALE,
     bound_check,
 )
 
 EFFECTS = Path(ledger.__file__).with_name("effects.py")
+RESULTS = Path(__file__).resolve().parent.parent / "device-diagnosis" / "results"
 
 SUNNY_NOON_NOTE = (
     "no import limit check: the forced charge drew only 120 W from the grid, "
@@ -146,6 +150,63 @@ def test_a_finding_against_a_match_is_shown_and_flagged() -> None:
         "forced charge",
     }
     assert folded["outcome"] == 4
+
+
+@pytest.mark.parametrize(
+    ("scale", "verdict", "outcome"),
+    [
+        ({"write_units_per_count": None}, INCONCLUSIVE, 3),
+        (None, INCONCLUSIVE, 3),
+        ({"write_units_per_count": 1}, SLOPE_WRONG, 4),
+    ],
+)
+def test_a_decade_on_a_guessed_export_scale_is_the_guess_coming_back(
+    scale: dict[str, Any] | None, verdict: str, outcome: int
+) -> None:
+    """Only a run that knew 13074's write scale can find it off by a decade."""
+    block = _block(
+        outcome=4, readback=[_probe("export_power_limit", SLOPE_WRONG)], direct=False
+    )
+    block["conditions"]["export_write_scale"] = scale
+
+    folded = ledger.fold([_run("t1", block)])
+
+    assert folded["summary"]["export_power_limit"]["verdict"] == verdict
+    assert folded["outcome"] == outcome
+    if verdict == INCONCLUSIVE:
+        assert folded["readback"][0]["detail"] == UNDETERMINED_SCALE
+        assert "export_power_limit" not in ledger.established(folded)
+
+
+def test_biergitkrafts_outcome_four_was_the_runs_own_guess() -> None:
+    """The committed SH10T reading, folded again with what is now known.
+
+    Its run 0 (2026-11-21) wrote 90 for 900 W with the scale undetermined at
+    0 W and read 90 back through a WiNet-S2; every other check stands.
+    """
+    path = (
+        RESULTS / "inverter" / "sh10t-b001v001p038-3p-biergitkraft-"
+        "anon-38431301666-battery-sbh100-winet-lan-2.json"
+    )
+    document = json.loads(path.read_text(encoding="utf-8"))
+    block = document["capability_test"]
+    assert block["outcome"] == 4
+
+    folded = ledger.fold(ledger.unfold(block, read_at=document["read_at"]))
+
+    row = folded["summary"]["export_power_limit"]
+    assert row["verdict"] == INCONCLUSIVE
+    assert not row["established"]
+    assert folded["outcome"] == 3
+    assert {
+        name: row["verdict"]
+        for name, row in folded["summary"].items()
+        if name != "export_power_limit"
+    } == {
+        name: row["verdict"]
+        for name, row in block["summary"].items()
+        if name != "export_power_limit"
+    }
 
 
 def test_any_run_left_unrestored_marks_the_whole_fold() -> None:
