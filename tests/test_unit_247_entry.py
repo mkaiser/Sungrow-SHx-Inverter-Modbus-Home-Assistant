@@ -158,7 +158,8 @@ async def test_its_diagnosis_masks_text_that_could_be_a_serial(
         "custom_components.sungrow_modbus.device_diagnosis.persistent_notification"
     ):
         assert runner.async_start()
-        await hass.async_block_till_done()
+        # The run is a background task, which a plain block does not wait for.
+        await hass.async_block_till_done(wait_background_tasks=True)
 
     assert runner.state.error is None, runner.state.error
     document = runner.state.document
