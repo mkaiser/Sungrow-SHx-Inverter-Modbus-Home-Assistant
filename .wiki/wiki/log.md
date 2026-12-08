@@ -2764,3 +2764,10 @@ From #802 (Tsopic): on `SAPPHIRE-H_01011.95.03`, whose `ABSENT_ON_FIRMWARE` entr
 the export limit refused every write as "firmware not read yet". It now takes 2582 alone as the
 identity there and stores the write scale with 13250 as None; a 13250 that only refused a read
 still refuses the write. Pages: `firmware-gating`, `register-13074`.
+
+## [2026-12-08] ingested | 95.07 on the anonymous SH10RT, from a #802 comment
+
+The owner of the anonymous SH10RT (#803) reports in #802 that on `SAPPHIRE-H_01011.95.07` 13250
+answered exception 0x02 and the export-scale probe stored 1, and that after the upgrade to P023 the
+factor was measured again as 10. A report without a document: recorded on the source page and as a
+report row in `register-13074`; 95.07 stays out of `ABSENT_ON_FIRMWARE`.

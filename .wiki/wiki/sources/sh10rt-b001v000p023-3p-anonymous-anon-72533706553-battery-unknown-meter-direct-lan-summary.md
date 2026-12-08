@@ -50,6 +50,13 @@ In `user_inputs.comment`, the owner reports that immediately before upgrading th
 `01011.95.14` / `P023`, it ran `SAPPHIRE-H_01011.95.07` and accepted 1:1 writes on 13074 (a report
 rather than a diagnosis dump from `.95.07`).
 
+The owner's comment on #802 (2026-12-06) adds detail, still a report with no document: on 95.07
+**13250 answered exception 0x02**, and a patched integration's export-scale probe accepted the held
+word and stored `1` with the firmware `["SAPPHIRE-H_01011.95.07", null]`. After the upgrade the
+integration discarded that factor on the changed firmware, measured again (the held word refused
+0x04 three times) and stored `10`, and later writes landed at times ten. 95.07 is not in
+`ABSENT_ON_FIRMWARE`: that takes a diagnosis, and this inverter no longer runs it.
+
 ## Capability test (schema 3, outcome 0)
 
 Single run (`2026-12-06T13:17:06` inverter clock; PV `0 W`, SoC `91.6 %`, battery ceiling
