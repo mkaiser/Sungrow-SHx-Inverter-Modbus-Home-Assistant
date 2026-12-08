@@ -768,6 +768,9 @@
       "direct_consumption_year_2029": {
         "name": "Direktverbrauch 2029"
       },
+      "ems_heartbeat": {
+        "name": "Heartbeat externes EMS"
+      },
       "ems_mode_selection_raw": {
         "name": "EMS-Modus Auswahl Code"
       },

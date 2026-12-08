@@ -98,6 +98,5 @@ lifetime counters never fall. The export counters could not be judged (no kWh ex
   Exception 0x04 for function code 0x06". On 0.1.65 those controls were offered on every firmware;
   from 0.1.66 they are offered only where a window was watched, which no SH-T firmware has
   (`src/sungrow_modbus/hybrid_inverter/capabilities.py`, `CONFIRMED_ON_FIRMWARE`).
-- EMS mode "External EMS" falls back to self-consumption after a while. Not measured here; see
-  [the V1.1.17 registers](../queries/what-do-the-v1-1-17-only-registers-read.md), where 13080 is
-  documented as an external-EMS heartbeat.
+- EMS mode "External EMS" falls back to self-consumption after a while. Not measured here; it is
+  what [register 13080](../entities/register-13080.md) running out does on an SH10RT.

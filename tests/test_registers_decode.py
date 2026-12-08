@@ -72,3 +72,18 @@ async def test_the_identity_block_decodes(polled: SungrowInverter) -> None:
     assert polled.serial_number
     assert polled.device_type_code is not None
     assert polled.output_type is not None
+
+
+async def test_the_ems_heartbeat_reads_the_seconds_left_at_13080() -> None:
+    # Measured counting down 55, 50, ... once a second after 60 was written
+    # (.wiki/raw/mkaiser-ems-heartbeat-2026-12-08.md); protocol 13079.
+    seed = json.loads(SEED.read_text(encoding="utf-8"))
+    unit = MockModbusConnection().for_unit(1)
+    unit.input = {int(a): v for a, v in seed.get("input", {}).items()}
+    unit.holding = {int(a): v for a, v in seed.get("holding", {}).items()}
+    unit.holding[13079] = [55]
+    inverter = SungrowInverter(unit)
+    await inverter.async_update_identity()
+    for tier in TIER_COMPONENTS:
+        await inverter.async_update_tier(tier)
+    assert inverter.component("fast_holding").ems_heartbeat == 55

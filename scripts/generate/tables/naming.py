@@ -366,6 +366,9 @@ OVERRIDES: dict[str, str] = {
     "export_power_limit_min": "Feed-in limit minimum",
     "feed_in_limitation_ratio": "Feed-in limit ratio",
     "site_import_power_limit": "Grid import limit",
+    # 13080, the seconds left before External EMS falls back, named like the
+    # iHomeManager's "VPP heartbeat".
+    "ems_heartbeat": "External EMS heartbeat",
     # Sungrow's "Load Control Mode" (13002) and its enable (13011): "load
     # control" is the document's word, and says what the feature does, which
     # "load adjustment" never did. The select owns the longer name; the
@@ -754,6 +757,7 @@ DIAGNOSTIC: frozenset[str] = frozenset(
         "bms_alarm_2",
         # A configured limit rather than a measurement, like the ones above it.
         "feed_in_limitation_ratio",
+        "ems_heartbeat",
         "site_import_power_limit",
         # Identity and firmware.
         "sungrow_inverter_serial",
@@ -939,6 +943,7 @@ GERMAN: dict[str, str] = {
     "export_power_limit_min": "Einspeiselimit Minimum",
     "feed_in_limitation_ratio": "Einspeiselimit prozentual",
     "site_import_power_limit": "Netzbezugslimit",
+    "ems_heartbeat": "Heartbeat externes EMS",
     # -- the inverter's own readings --------------------------------------
     "backup_frequency": "Backup Frequenz",
     "bdc_rated_power": "BDC-Nennleistung",

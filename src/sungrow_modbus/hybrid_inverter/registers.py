@@ -461,6 +461,16 @@ class InverterFastHolding(Component):
     """
     backup_mode_raw = integer(reg(13075), signed=False, writable=True)
     """Backup mode raw."""
+    ems_heartbeat = integer(reg(13080), signed=False, unit="s")
+    """External EMS heartbeat: the seconds left before External EMS falls back.
+
+    V1.1.17 only: "External EMS heartbeat, 0-1000 s, default 20 s". Measured
+    on the maintainer's SH10RT (P020), 2026-12-08: entering EMS mode 3 starts
+    it at 20, a written word restarts it from that word, it counts down once
+    a second, and at 0 the inverter sets 13050 back to 0 itself. In any other
+    mode it reads 0 and does not hold a word written to it
+    (.wiki/raw/mkaiser-ems-heartbeat-2026-12-08.md).
+    """
     export_power_limit_mode_raw = integer(reg(13087), signed=False, writable=True)
     """Export power limit mode raw.
 

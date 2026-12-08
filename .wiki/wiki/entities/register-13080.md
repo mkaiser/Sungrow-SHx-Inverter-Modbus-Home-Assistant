@@ -1,0 +1,33 @@
+---
+type: entity
+title: Register 13080 (External EMS heartbeat)
+tags: [register, holding, ems, heartbeat]
+created: '2026-12-08'
+---
+
+# Register 13080 (External EMS heartbeat)
+
+Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. The integration reads it as the
+diagnostic sensor `ems_heartbeat` (`src/sungrow_modbus/hybrid_inverter/registers.py`,
+`InverterFastHolding`) and does not write it.
+
+## What the hardware does
+
+**It is the seconds left before External EMS falls back to self-consumption**, measured on the
+maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
+([the test](../sources/mkaiser-ems-heartbeat-2026-12-08-summary.md)):
+
+- Writing EMS mode 3 (13050) starts it at the documented 20 s.
+- A written word restarts it from that word; it counts down once a second.
+- At 0 the inverter sets 13050 back to 0 itself, and 13000 leaves 0x4000 (External EMS) for Running.
+- In any other EMS mode it reads 0, and a word written to it is accepted and not held.
+
+So an external EMS has to write 13080 again before it runs out, or the inverter leaves External EMS.
+That fits the diagnoses: the nine dumps where it is non-zero are seven in EMS mode 3, each a
+different value between 303 and 998, and two reading 330 in mode 0
+([the V1.1.17 registers](../queries/what-do-the-v1-1-17-only-registers-read.md)), and an SH10T owner's
+report of a fallback from External EMS
+([BiergitKraft](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+
+Measured on P020 only; the SH-T's and the 330 in mode 0 are not.

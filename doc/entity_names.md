@@ -1,6 +1,6 @@
 # The entity names
 
-**500 entities** that modern mode can create (Hybrid inverter 316, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**501 entities** that modern mode can create (Hybrid inverter 317, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -37,7 +37,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (316)
+## Hybrid inverter (317)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -58,13 +58,14 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Phase C Backup Voltage (5733) |  | Backup phase C voltage | Backup Phase C Spannung | `sensor.sh10rt_backup_phase_c_voltage` |  | V |
 | Total Backup Power (5726) | Total backup power | Total backup power | Backup Gesamtleistung | `sensor.sh10rt_total_backup_power` | `sensor.total_backup_power` | W |
 
-### Control (30)
+### Control (31)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
 |  |  | Active power limitation | Wirkleistungsbegrenzung | `binary_sensor.sh10rt_active_power_limitation` |  |  |
 | Active Power Limit Ratio (13090) | Active power limitation ratio raw **←** | Active power limitation ratio | Wirkleistungsbegrenzung prozentual | `sensor.sh10rt_active_power_limitation_ratio` | `sensor.active_power_limitation_ratio_raw` | % |
 | EMS mode selection (13050) | EMS mode | EMS mode | EMS-Modus | `select.sh10rt_ems_mode` | `select.ems_mode` |  |
+| *not in the datasheet* (13080) |  | External EMS heartbeat | Heartbeat externes EMS | `sensor.sh10rt_external_ems_heartbeat` |  | s |
 | Feed-in Limitation Ratio (13088) |  | Feed-in limit ratio | Einspeiselimit prozentual | `sensor.sh10rt_feed_in_limit_ratio` |  | % |
 | Forced Charging Valid Time (33209) |  | Forced charging days | Zwangsladung Tage | `select.sh10rt_forced_charging_days` |  |  |
 |  |  | Forced charging enabled | Zwangsladung aktiv | `binary_sensor.sh10rt_forced_charging_enabled` |  |  |

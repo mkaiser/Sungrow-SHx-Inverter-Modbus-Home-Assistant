@@ -669,6 +669,18 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         suggested_display_precision=0,
     ),
     SungrowSensorDescription(
+        # The seconds an external EMS has left before the inverter drops
+        # External EMS for self-consumption; 0 in every other mode.
+        key="ems_heartbeat",
+        component="fast_holding",
+        field="ems_heartbeat",
+        translation_key="ems_heartbeat",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement="s",
+        suggested_display_precision=0,
+    ),
+    SungrowSensorDescription(
         key="feed_in_limitation_ratio",
         component="fast_holding",
         field="feed_in_limitation_ratio",

@@ -2748,3 +2748,12 @@ current logic, still does. BiergitKraft's SH10T folds from 4 to 3. Reading that 
 forced discharge did not act on P038 (the battery kept charging 2299 W under a 1250 W command), which
 the first ingest had put down to an empty battery: corrected, and asked as a query. Pages:
 `capability-test`, the BiergitKraft source page, `firmware-pearl-h-b001-v001-p038`, the new query.
+
+## [2026-12-08] ingested | 13080 is the External EMS countdown
+
+`mkaiser-ems-heartbeat-2026-12-08.md`, a read and two write tests on the maintainer's SH10RT (P020),
+with the owner's leave: entering EMS mode 3 starts 13080 at 20 s, a write restarts it, it counts down
+once a second, and at 0 the inverter puts 13050 back to 0 itself; outside mode 3 it reads 0 and holds
+no write. The integration reads it as the diagnostic sensor `ems_heartbeat`. T-035 (Register 13080
+meaning) answered. Pages: the source page, the new `register-13080`, the V1.1.17 query, the
+BiergitKraft source page.
