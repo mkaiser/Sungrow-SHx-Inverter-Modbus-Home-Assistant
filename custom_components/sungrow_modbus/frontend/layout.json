@@ -1,8 +1,11 @@
 {
-  "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. tests/test_dashboard_layout.py holds every key to the integration's translations.",
-  "module": 3,
-  "revision": 8,
+  "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge or an entity once per inverter, a section with a part for each, and such a section only there. tests/test_dashboard_layout.py holds every key to the integration's translations.",
+  "module": 4,
+  "revision": 9,
   "changes": [
+    {"revision": 9, "text": {
+      "en": "A master and its slaves share one set of views: the house's own figures on Home and Energy, and Battery, Inverter, Controls and Diagnosis with a part for each inverter.",
+      "de": "Ein Master und seine Slaves teilen sich einen Satz Ansichten: Start und Energie mit den Werten des ganzen Hauses, und Batterie, Wechselrichter, Steuerung und Diagnose mit einem Teil je Wechselrichter."}},
     {"revision": 8, "text": {
       "en": "The Energy view lists the battery's capacity sensor, which the Energy dashboard takes from Home Assistant 2026.12 on; Add these for me leaves it to you, as the inverter reports the pack's size, not always its usable capacity.",
       "de": "Die Energie-Ansicht nennt den Sensor für die Batteriekapazität, den das Energie-Dashboard ab Home Assistant 2026.12 nimmt; Für mich eintragen überlässt ihn dir, denn der Wechselrichter meldet die Größe des Speichers, nicht immer seine nutzbare Kapazität."}},
@@ -31,11 +34,11 @@
       "title": {"en": "Home", "de": "Start"},
       "icon": "mdi:home-lightning-bolt",
       "badges": [
-        {"entity": "sensor.sungrow_inverter_state|sensor.sg_work_state", "name": {"en": "Inverter", "de": "Wechselrichter"}, "view": "inverter"},
-        {"entity": "binary_sensor.fault_reported|binary_sensor.sg_fault_reported", "name": {"en": "Fault", "de": "Störung"}, "color": "red", "only": "on", "view": "inverter"},
-        {"entity": "binary_sensor.alarm_reported", "name": {"en": "Alarm", "de": "Warnung"}, "color": "orange", "only": "on", "view": "inverter"},
+        {"entity": "sensor.sungrow_inverter_state|sensor.sg_work_state", "name": {"en": "Inverter", "de": "Wechselrichter"}, "view": "inverter", "each": true},
+        {"entity": "binary_sensor.fault_reported|binary_sensor.sg_fault_reported", "name": {"en": "Fault", "de": "Störung"}, "color": "red", "only": "on", "view": "inverter", "each": true},
+        {"entity": "binary_sensor.alarm_reported", "name": {"en": "Alarm", "de": "Warnung"}, "color": "orange", "only": "on", "view": "inverter", "each": true},
         {"entity": "~binary_sensor.wallbox_vehicle_connected", "name": {"en": "Car", "de": "Auto"}, "icon": "mdi:car-electric", "color": "green", "view": "wallbox"},
-        {"entity": "binary_sensor.controls_held_by_test", "name": {"en": "Test running", "de": "Test läuft"}, "icon": "mdi:clipboard-pulse", "color": "purple", "only": "on"}
+        {"entity": "binary_sensor.controls_held_by_test", "name": {"en": "Test running", "de": "Test läuft"}, "icon": "mdi:clipboard-pulse", "color": "purple", "only": "on", "each": true}
       ],
       "sections": [
         {
@@ -43,14 +46,25 @@
           "icon": "mdi:flash",
           "cards": [
             {"type": "flow", "roles": {
-              "solar": "sensor.total_site_pv_power|sensor.total_dc_power|sensor.sg_total_dc_power",
-              "home": "sensor.corrected_load_power|sensor.load_power|sensor.sg_load_power",
+              "solar": "sensor.site_pv_power|sensor.total_site_pv_power|sensor.total_dc_power|sensor.sg_total_dc_power",
+              "home": "sensor.site_load_power|sensor.corrected_load_power|sensor.load_power|sensor.sg_load_power",
               "import": "sensor.import_power",
               "export": "sensor.export_power",
               "charge": "sensor.battery_charging_power",
               "discharge": "sensor.battery_discharging_power",
               "level": "sensor.battery_level",
               "car": "~sensor.wallbox_charging_power"}}
+          ]
+        },
+        {
+          "heading": {"en": "Inverters", "de": "Wechselrichter"},
+          "icon": "mdi:solar-power-variant",
+          "view": "inverter",
+          "each": true,
+          "cards": [
+            {"type": "tile", "entity": "sensor.total_dc_power", "name": {"en": "PV", "de": "PV"}, "icon": "mdi:solar-power", "color": "amber", "view": "inverter"},
+            {"type": "tile", "entity": "sensor.total_active_power", "name": {"en": "AC output", "de": "AC-Leistung"}, "icon": "mdi:sine-wave", "color": "blue", "view": "inverter"},
+            {"type": "tile", "entity": "sensor.sungrow_inverter_state", "name": {"en": "State", "de": "Zustand"}, "icon": "mdi:state-machine", "color": "blue", "view": "inverter"}
           ]
         },
         {
@@ -73,15 +87,15 @@
           "view": "energy",
           "cards": [
             {"type": "energy-flow", "roles": {
-              "solar": "sensor.daily_pv_generation|sensor.sg_daily_pv_generation",
-              "home": "sensor.daily_consumed_energy_filtered|sensor.daily_consumed_energy",
+              "solar": "sensor.site_daily_pv_generation|sensor.daily_pv_generation|sensor.sg_daily_pv_generation",
+              "home": "sensor.site_daily_consumed_energy|sensor.daily_consumed_energy_filtered|sensor.daily_consumed_energy",
               "import": "sensor.daily_imported_energy|sensor.sg_daily_imported_energy",
               "export": "sensor.daily_exported_energy|sensor.sg_daily_exported_energy",
               "charge": "sensor.daily_battery_charge",
               "discharge": "sensor.daily_battery_discharge",
               "level": "sensor.battery_level",
               "car": "~sensor.wallbox_lifetime_energy"}},
-            {"type": "tile", "entity": "sensor.self_consumption_of_today", "name": {"en": "Self-consumption", "de": "Eigenverbrauch"}, "icon": "mdi:home-percent", "color": "amber",
+            {"type": "tile", "entity": "sensor.site_self_consumption_of_today|sensor.self_consumption_of_today", "name": {"en": "Self-consumption", "de": "Eigenverbrauch"}, "icon": "mdi:home-percent", "color": "amber",
              "columns": "full", "features": [{"type": "bar-gauge", "min": 0, "max": 100}]}
           ]
         },
@@ -102,8 +116,8 @@
           "cards": [
             {"type": "history-graph", "hours_to_show": 24, "columns": "full",
              "entities": [
-               {"entity": "sensor.total_dc_power|sensor.sg_total_dc_power", "name": {"en": "PV", "de": "PV"}, "color": "amber"},
-               {"entity": "sensor.load_power|sensor.sg_load_power", "name": {"en": "House", "de": "Haus"}, "color": "blue"},
+               {"entity": "sensor.total_dc_power|sensor.sg_total_dc_power", "name": {"en": "PV", "de": "PV"}, "color": "amber", "each": true},
+               {"entity": "sensor.site_load_power|sensor.load_power|sensor.sg_load_power", "name": {"en": "House", "de": "Haus"}, "color": "blue"},
                {"entity": "sensor.import_power", "name": {"en": "From the grid", "de": "Vom Netz"}, "color": "red"},
                {"entity": "sensor.export_power", "name": {"en": "To the grid", "de": "Ins Netz"}, "color": "green"},
                {"entity": "sensor.battery_charging_power", "name": {"en": "Battery charge", "de": "Batterie lädt"}, "color": "teal"},
@@ -145,8 +159,8 @@
             {"type": "statistics-graph", "days_to_show": 30, "period": "day", "chart_type": "bar", "stat_types": ["change"], "columns": 12,
              "title": {"en": "House and PV", "de": "Haus und PV"},
              "entities": [
-               {"entity": "sensor.total_pv_generation|sensor.sg_total_pv_generation", "name": {"en": "PV", "de": "PV"}, "color": "amber"},
-               {"entity": "sensor.total_consumed_energy", "name": {"en": "House", "de": "Haus"}, "color": "blue"}]},
+               {"entity": "sensor.total_pv_generation|sensor.sg_total_pv_generation", "name": {"en": "PV", "de": "PV"}, "color": "amber", "each": true},
+               {"entity": "sensor.site_total_consumed_energy|sensor.total_consumed_energy", "name": {"en": "House", "de": "Haus"}, "color": "blue"}]},
             {"type": "statistics-graph", "days_to_show": 30, "period": "day", "chart_type": "bar", "stat_types": ["change"], "columns": 12,
              "title": {"en": "Grid", "de": "Netz"},
              "entities": [
@@ -163,8 +177,8 @@
           "heading": {"en": "Since installation", "de": "Seit der Installation"},
           "icon": "mdi:counter",
           "cards": [
-            {"type": "tile", "entity": "sensor.total_pv_generation|sensor.sg_total_pv_generation", "name": {"en": "PV", "de": "PV"}, "icon": "mdi:solar-power", "color": "amber"},
-            {"type": "tile", "entity": "sensor.total_consumed_energy", "name": {"en": "House", "de": "Haus"}, "icon": "mdi:home", "color": "blue"},
+            {"type": "tile", "entity": "sensor.site_total_pv_generation|sensor.total_pv_generation|sensor.sg_total_pv_generation", "name": {"en": "PV", "de": "PV"}, "icon": "mdi:solar-power", "color": "amber"},
+            {"type": "tile", "entity": "sensor.site_total_consumed_energy|sensor.total_consumed_energy", "name": {"en": "House", "de": "Haus"}, "icon": "mdi:home", "color": "blue"},
             {"type": "tile", "entity": "sensor.sg_monthly_pv_generation", "name": {"en": "PV month", "de": "PV Monat"}, "icon": "mdi:calendar-month", "color": "amber"},
             {"type": "tile", "entity": "sensor.total_imported_energy|sensor.sg_total_imported_energy", "name": {"en": "From the grid", "de": "Vom Netz"}, "icon": "mdi:transmission-tower-import", "color": "red"},
             {"type": "tile", "entity": "sensor.total_exported_energy|sensor.sg_total_exported_energy", "name": {"en": "To the grid", "de": "Ins Netz"}, "icon": "mdi:transmission-tower-export", "color": "green"},
@@ -398,9 +412,9 @@
             {"type": "history-graph", "hours_to_show": 24, "columns": "full",
              "entities": [
                {"entity": "sensor.wallbox_charging_power", "name": {"en": "Car", "de": "Auto"}, "color": "purple"},
-               {"entity": "~sensor.total_dc_power|~sensor.sg_total_dc_power", "name": {"en": "PV", "de": "PV"}, "color": "amber"},
+               {"entity": "~sensor.site_pv_power|~sensor.total_dc_power|~sensor.sg_total_dc_power", "name": {"en": "PV", "de": "PV"}, "color": "amber"},
                {"entity": "~sensor.export_power", "name": {"en": "To the grid", "de": "Ins Netz"}, "color": "green"},
-               {"entity": "~sensor.load_power|~sensor.sg_load_power", "name": {"en": "House", "de": "Haus"}, "color": "blue"}]}
+               {"entity": "~sensor.site_load_power|~sensor.load_power|~sensor.sg_load_power", "name": {"en": "House", "de": "Haus"}, "color": "blue"}]}
           ]
         }
       ]

@@ -7,6 +7,8 @@
 const TEXT = {
   en: {
     empty: "No Sungrow Modbus device found. Add the integration under Settings → Devices & services.",
+    master: "Master", slave: "Slave",
+    cluster_question: "**These inverters look like a master and its slave.** Say so under [Configure → Master and slave inverters]({link}), and this dashboard shows the whole house instead of each inverter on its own.",
     device_page: "Device page",
     integration_page: "Integration",
     hold: "Hold {s} s to change",
@@ -75,6 +77,8 @@ const TEXT = {
   },
   de: {
     empty: "Kein Sungrow-Modbus-Gerät gefunden. Die Integration wird unter Einstellungen → Geräte & Dienste hinzugefügt.",
+    master: "Master", slave: "Slave",
+    cluster_question: "**Diese Wechselrichter sehen nach Master und Slave aus.** Gib es unter [Konfigurieren → Master- und Slave-Wechselrichter]({link}) an, dann zeigt dieses Dashboard das ganze Haus statt jeden Wechselrichter für sich.",
     device_page: "Geräteseite",
     integration_page: "Integration",
     hold: "{s} s halten zum Ändern",

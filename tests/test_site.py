@@ -32,6 +32,7 @@ from custom_components.sungrow_modbus.const import (
 from custom_components.sungrow_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.sungrow_modbus.websocket import async_register
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
@@ -307,6 +308,56 @@ async def test_a_second_cluster_leaves_the_first_alone(
     # Taking the first one's slave dissolves the first.
     cluster.async_apply(hass, "C", cluster.record("C", ["D", SLAVE], entries))
     assert cluster.members(entries[MASTER].options[CONF_CLUSTER]) == frozenset()
+
+
+# -- the dashboard --------------------------------------------------------------
+
+
+def _registered(hass: HomeAssistant, serial: str, unit: int, **options: Any) -> str:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=serial, data={CONF_UNIT_ID: unit}, options=options
+    )
+    entry.add_to_hass(hass)
+    return (
+        dr.async_get(hass)
+        .async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers={(DOMAIN, serial)}
+        )
+        .id
+    )
+
+
+async def test_the_dashboard_is_told_the_devices(hass: HomeAssistant) -> None:
+    """Device ids and no serial; a slave not set up is left out."""
+    answer = cluster.record(MASTER, [SLAVE, "later"], [MASTER, SLAVE, "later"])
+    master = _registered(hass, MASTER, 1, **{CONF_CLUSTER: answer})
+    slave = _registered(hass, SLAVE, 2, **{CONF_CLUSTER: answer})
+    assert cluster.devices(hass) == {
+        "clusters": [{"master": master, "slaves": [slave], "site": None}],
+        "unanswered": False,
+    }
+
+
+async def test_a_pair_never_asked_about_is_said_to_look_like_one(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    _registered(hass, MASTER, 1)
+    assert cluster.devices(hass)["unanswered"] is False
+    _registered(hass, SLAVE, 2)
+    async_register(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "sungrow_modbus/clusters"})
+    answer = await client.receive_json()
+    assert answer["result"] == {"clusters": [], "unanswered": True}
+
+
+@pytest.mark.parametrize("unit", [1, 2])
+async def test_an_answer_of_neither_is_an_answer(
+    hass: HomeAssistant, unit: int
+) -> None:
+    _registered(hass, MASTER, 1, **{CONF_CLUSTER: ALONE})
+    _registered(hass, SLAVE, unit, **{CONF_CLUSTER: ALONE})
+    assert cluster.devices(hass) == {"clusters": [], "unanswered": False}
 
 
 # -- the question --------------------------------------------------------------

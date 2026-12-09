@@ -22,7 +22,7 @@ const optional = (key, value) => (value ? { [key]: value } : {});
 // The capacity is listed, never entered: the inverter reports its pack's size,
 // which need not be the usable capacity the dashboard asks for, so it is the
 // owner's to pick or type.
-export const energyPrefs = (e) => {
+export const energyPrefs = (e, more = []) => {
   const sources = [];
   if (e.import || e.export) {
     sources.push({
@@ -30,7 +30,9 @@ export const energyPrefs = (e) => {
       ...optional("stat_rate", e.grid_power),
     });
   }
-  if (e.solar) sources.push({ type: "solar", stat_energy_from: e.solar, config_entry_solar_forecast: null, ...optional("stat_rate", e.solar_power) });
+  for (const one of [e, ...more]) {
+    if (one.solar) sources.push({ type: "solar", stat_energy_from: one.solar, config_entry_solar_forecast: null, ...optional("stat_rate", one.solar_power) });
+  }
   if (e.charge && e.discharge) {
     sources.push({
       type: "battery", stat_energy_from: e.discharge, stat_energy_to: e.charge,
@@ -125,7 +127,7 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
     }
     body.append(links);
     // Which inverter the grid and the battery hang on, with several, is the owner's to say.
-    if (!done && !several && this._hass.user?.is_admin && energyPrefs(entities).sources.length) this._offer(content, lang);
+    if (!done && !several && this._hass.user?.is_admin && energyPrefs(entities, this._config.solar).sources.length) this._offer(content, lang);
   }
 
   _table(entities, lang) {
@@ -133,15 +135,19 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
     const head = el("tr");
     for (const key of ["energy_field", "energy_entity", "energy_now"]) head.append(el("th", "", say(key, lang)));
     table.append(head);
-    for (const role of FIELDS) {
-      const id = entities[role];
+    // After the first inverter's panels, those of the others in its cluster.
+    const fields = FIELDS.flatMap((role) => [
+      [role, entities[role]],
+      ...(role === "solar_power" ? (this._config.solar ?? []).flatMap((one) => [["solar", one.solar, one.name], ["solar_power", one.solar_power, one.name]]) : []),
+    ]);
+    for (const [role, id, whose] of fields) {
       if (!id) continue;
       const row = el("tr");
       const entity = el("td", "", this._hass.states[id]?.attributes.friendly_name ?? id);
       entity.append(el("code", "", id));
       const value = el("td");
       this._values.push([value, id]);
-      row.append(el("td", "", say(`energy_${role}`, lang)), entity, value);
+      row.append(el("td", "", [say(`energy_${role}`, lang), whose].filter(Boolean).join(" · ")), entity, value);
       table.append(row);
     }
     const scroll = el("div", "scroll");
@@ -192,7 +198,7 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
         said.textContent = say("energy_already", lang);
         return true;
       }
-      const { sources, devices } = energyPrefs(this._config.entities);
+      const { sources, devices } = energyPrefs(this._config.entities, this._config.solar);
       const addDevices = devices.length && !now.device_consumption?.length;
       await this._hass.callWS({
         type: "energy/save_prefs", energy_sources: sources, ...(addDevices ? { device_consumption: devices } : {}),

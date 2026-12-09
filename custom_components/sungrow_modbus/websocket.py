@@ -1,9 +1,10 @@
-"""What the dashboard's Diagnosis view asks for and saves, over the websocket.
+"""What the dashboard asks for and saves, over the websocket.
 
 Commands rather than entities. The results are some sixty rows with evidence,
 which as attributes the state machine would push to every browser on every
 change and the recorder would have to be told to leave out; the settings are
-the entry's options.
+the entry's options; which inverters form a cluster is the owner's answer,
+and a device's registry entry has no room for it.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from sungrow_modbus.capability_test import results
 
-from . import diagnosis_settings
+from . import cluster, diagnosis_settings
 from .const import DOMAIN
 from .coordinator import SungrowConfigEntry
 from .download import async_download_url
@@ -28,7 +29,7 @@ from .download import async_download_url
 @callback
 def async_register(hass: HomeAssistant) -> None:
     """Register the commands. Called once, from `async_setup`."""
-    for command in (ws_results, ws_settings, ws_save_settings):
+    for command in (ws_results, ws_settings, ws_save_settings, ws_clusters):
         websocket_api.async_register_command(hass, command)
 
 
@@ -137,3 +138,18 @@ def ws_save_settings(
         return
     hass.config_entries.async_update_entry(entry, options=options)
     connection.send_result(msg["id"], diagnosis_settings.view(hass, entry))
+
+
+@websocket_api.websocket_command({probatio.Required("type"): "sungrow_modbus/clusters"})
+@callback
+def ws_clusters(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Send which devices are a master and its slaves, to every user.
+
+    The dashboard is built in each viewer's browser, so a plain user's needs
+    it too; device ids are all it says.
+    """
+    connection.send_result(msg["id"], cluster.devices(hass))

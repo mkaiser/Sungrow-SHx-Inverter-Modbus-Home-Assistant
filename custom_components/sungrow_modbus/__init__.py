@@ -1341,7 +1341,7 @@ def _async_drop_unused_site(
         return
     registry = dr.async_get(hass)
     device = registry.async_get_device_by_identifier(
-        site.device_identifier(serial), entry.entry_id
+        cluster.site_identifier(serial), entry.entry_id
     )
     if device is not None:
         registry.async_remove_device(device.id)

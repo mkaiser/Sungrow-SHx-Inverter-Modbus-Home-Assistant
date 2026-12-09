@@ -59,6 +59,9 @@ make: in sunshine it reads too low, or below zero.
 The grid and the battery are the master's own sensors. A slave has no meter,
 so its grid and load sensors say nothing about the house.
 
+The [Sungrow dashboard](dashboard.md#a-master-and-its-slaves) then shows both
+inverters as one house.
+
 ## If something is off
 
 | What you see | What it is |

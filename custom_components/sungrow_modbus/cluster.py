@@ -39,6 +39,11 @@ from .const import (
 type Record = dict[str, Any]
 
 
+def site_identifier(serial: str) -> tuple[str, str]:
+    """Return what identifies the site device of the cluster this master leads."""
+    return (DOMAIN, f"{serial}_site")
+
+
 def record(master: str | None, slaves: Iterable[str], asked: Iterable[str]) -> Record:
     """Return the owner's answer as it is stored."""
     return {
@@ -138,6 +143,46 @@ def suggestion(units: Mapping[str, int]) -> tuple[str | None, list[str]]:
     if not slaves or len(rest) != 1:
         return None, []
     return rest[0], slaves
+
+
+@callback
+def devices(hass: HomeAssistant) -> dict[str, Any]:
+    """Return the clusters by device id, for the dashboard, which knows no serial.
+
+    `unanswered` says that the device addresses make two inverters look like a
+    cluster and that neither was ever asked about.
+    """
+    entries = hybrid_entries(hass)
+    registry = dr.async_get(hass)
+
+    def device_of(serial: str) -> str | None:
+        if (entry := entries.get(serial)) is None:
+            return None
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, serial), entry.entry_id
+        )
+        return device.id if device else None
+
+    clusters = []
+    for serial, entry in entries.items():
+        if (master := device_of(serial)) is None or not (slaves := slaves_of(entry)):
+            continue
+        site = registry.async_get_device_by_identifier(
+            site_identifier(serial), entry.entry_id
+        )
+        clusters.append(
+            {
+                "master": master,
+                "slaves": [one for slave in slaves if (one := device_of(slave))],
+                "site": site.id if site else None,
+            }
+        )
+    unasked = {
+        serial: unit_of(entry)
+        for serial, entry in entries.items()
+        if known_answer(hass, serial) is None
+    }
+    return {"clusters": clusters, "unanswered": suggestion(unasked)[0] is not None}
 
 
 def unit_of(entry: ConfigEntry) -> int:

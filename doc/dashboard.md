@@ -48,15 +48,36 @@ The 30-day bars come from Home Assistant's long-term statistics, which start
 an hour after the integration is added; until then they say *No statistics
 found*.
 
-With **more than one inverter**, each view comes once per inverter, named
-after the device. A wallbox added as an entry of its own joins the inverter's Home,
-Controls and Diagnosis; with more than one inverter it has its own Wallbox,
-Controls and Diagnosis tabs, since nothing says which inverter it belongs to.
+### A master and its slaves
+
+Once the integration [knows which inverter is which](master_slave.md), they
+share one set of views:
+
+![Home of a master and its slave: one power flow, and each inverter's PV, AC output and state](images/HA-dashboard-home-cluster.png)
+
+| View | With a master and slaves |
+| --- | --- |
+| **Home**, **Energy** | The whole house, from the *Site* sensors, with the grid and the battery of the master; PV is split by inverter in the charts, and a badge and a row of tiles show each inverter |
+| **Inverter** | Master and slave side by side |
+| **Battery** | Headed with the inverter the battery is wired to |
+| **History**, **Controls**, **Diagnosis** | A part for each, the master first. Unlocking one inverter's controls leaves the other's locked |
+
+If two inverters look like such a pair and you were never asked, Home says so
+and leads to the question.
+
+### Inverters that stand alone
+
+Each view then comes once per inverter, with the device's name on the tab. A
+wallbox added as an entry of its own joins the inverter's Home,
+Controls and Diagnosis; with more than one inverter, unless they are a master
+and its slaves, it has its own Wallbox, Controls and Diagnosis tabs, since
+nothing says which inverter it belongs to.
 
 ## The power flow
 
 Home shows the power between PV, house, grid, battery and car as moving dots,
-with your sensors filled in. The drawing is
+with your sensors filled in. The house is what the other circles leave over, so it
+includes what the inverter loses in converting and reads a little above *Load power*. The drawing is
 [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus) by
 flixlix (MIT licence), which comes with the integration: there is nothing to
 install, and a copy of yours from HACS is left alone. If it cannot be loaded,

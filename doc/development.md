@@ -576,10 +576,11 @@ may point at real hardware, and a screenshot session clicks through flows.
    missing. `diagnosis-running` starts an extended run, which writes, so it
    refuses unless every Sungrow entry answers the simulator's serial.
 
-The dashboard's module (`custom_components/sungrow_modbus/frontend/`) has no
-JavaScript test runner here: `tests/test_dashboard_layout.py` guards its
-layout, and the module itself is checked on this scratch instance, in the
-browser, as above.
+Of the dashboard's module (`custom_components/sungrow_modbus/frontend/`),
+`tests/test_dashboard_layout.py` guards the layout and
+`tests/test_dashboard_strategy.py` runs the strategy in Node.js, so which
+views and cards a house gets is tested. What the cards draw is checked on this
+scratch instance, in the browser, as above.
 
 What the frontend needs, for a new shot:
 

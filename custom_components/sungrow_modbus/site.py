@@ -28,7 +28,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus import Capability
 
 from . import cluster
-from .const import DOMAIN, PLACEMENT_BEHIND_METER
+from .const import PLACEMENT_BEHIND_METER
 from .coordinator import SungrowConfigEntry, SungrowRuntimeData
 from .external import external_power
 
@@ -44,16 +44,11 @@ BATTERY_FIELDS = frozenset(
 )
 
 
-def device_identifier(serial: str) -> tuple[str, str]:
-    """Return what identifies the site device of the cluster this master leads."""
-    return (DOMAIN, f"{serial}_site")
-
-
 def device_info(master: SungrowConfigEntry) -> dr.DeviceInfo:
     """Return the site device: a service of the master's entry, no hardware."""
     assert master.unique_id is not None
     return dr.DeviceInfo(
-        identifiers={device_identifier(master.unique_id)},
+        identifiers={cluster.site_identifier(master.unique_id)},
         translation_key="site",
         manufacturer="Sungrow",
         entry_type=dr.DeviceEntryType.SERVICE,

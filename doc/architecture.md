@@ -504,8 +504,15 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
     no `via_device_id`; its family is every device whose `via_device_id`
     leads to it. A wallbox entry of its own is its own family, but beside a
     single inverter it lends its entities to that inverter's Home, Controls
-    and Diagnosis (`guests`). With several inverters every view is built per
-    inverter, suffixed with the device name.
+    and Diagnosis (`guests`). Several inverters that stand alone get every
+    view each, suffixed with the device name.
+  - **A cluster is one house.** The registry links no slave to its master, so
+    the dashboard asks for the owner's answer (`sungrow_modbus/clusters`,
+    open to every user, device ids only). Home and Energy are built from the
+    master's family with the site device's sums in it; every other view has a
+    part per inverter, headed *Master* and *Slave*. A server that does not
+    know the command shows each inverter alone. `tests/test_dashboard_strategy.py`
+    runs the strategy in Node.js on houses made of entities.
   - **`layout.json` is hand-written source**, and its `_comment` is its
     syntax. A card, section or view that resolves nothing is left out; the
     condition is the entity existing, not its state, so an offline device

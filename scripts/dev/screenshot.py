@@ -291,6 +291,17 @@ def dashboard_home(page: Page, url: str) -> Path:
     return target
 
 
+def dashboard_cluster(page: Page, url: str) -> Path:
+    """Shoot Home of a master and its slave: the flow and the inverters.
+
+    Needs both set up and the question answered (`setup_cluster`).
+    """
+    open_dashboard(page, url, "home")
+    target = IMAGES / "HA-dashboard-home-cluster.png"
+    page.screenshot(path=str(target), clip=sections_box(page, 2))
+    return target
+
+
 def dashboard_controls(page: Page, url: str) -> Path:
     """Shoot the dashboard's Controls, locked: the battery's section."""
     open_dashboard(page, url, "controls")
@@ -481,6 +492,7 @@ def diagnosis_download(page: Page, url: str) -> Path:
 
 SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "dashboard-add": dashboard_add,
+    "dashboard-cluster": dashboard_cluster,
     "dashboard-controls": dashboard_controls,
     "dashboard-create": dashboard_create,
     "dashboard-home": dashboard_home,
