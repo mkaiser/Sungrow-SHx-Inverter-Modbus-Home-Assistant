@@ -51,10 +51,11 @@ import sys
 #: 2.2 is 2026.9 and 2026.10. 3.1 is 2026.11, which only versioned the SSL
 #: profile names (`homeassistant/components/http/config.py`,
 #: `_async_migrate_func`): the keys this script touches are the same, and it
-#: keeps the profile the store already has.
+#: keeps the profile the store already has. 3.2 is 2026.12, which added
+#: `ssl_peer_certificate_remote`; that is kept like the profile.
 VERSION = 2
 MINOR_VERSION = 2
-KNOWN_VERSIONS = {(2, 2), (3, 1)}
+KNOWN_VERSIONS = {(2, 2), (3, 1), (3, 2)}
 
 #: What `http` writes for an unconfigured instance, which is what the fields
 #: beside the port have to look like.
