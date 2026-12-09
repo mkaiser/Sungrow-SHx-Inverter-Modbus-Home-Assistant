@@ -35,6 +35,21 @@ entry ([below](#a-wallboxs-own-entry)) have their own short lists.
 | *Start and stop the inverter* | administrators | Who may call the start and stop actions |
 | *Run the capability test* | administrators | Who may start an extended test with **Diagnosis: start** |
 
+## Master and slave inverters
+
+Only where two or more hybrid inverters are set up. Setup asks the same
+([step by step](master_slave.md)).
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| *Master* | what was measured, or none | The inverter the grid meter is wired to |
+| *Slaves* | what was measured, or none | Every inverter that follows this master. An inverter in neither field stands alone |
+
+The master then gets a *Site* device that adds the cluster up: PV, house load
+and consumption ([what each sensor is](energy_dashboard.md#a-masterslave-pair)).
+Emptying both takes the device and its sensors away. The answer is stored for
+every inverter in it, so it is given once.
+
 ## Another inverter on the same supply
 
 | Option | Default | What it does |

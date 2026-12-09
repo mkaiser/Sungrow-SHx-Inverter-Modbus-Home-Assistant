@@ -2771,3 +2771,8 @@ The owner of the anonymous SH10RT (#803) reports in #802 that on `SAPPHIRE-H_010
 answered exception 0x02 and the export-scale probe stored 1, and that after the upgrade to P023 the
 factor was measured again as 10. A report without a document: recorded on the source page and as a
 report row in `register-13074`; 95.07 stays out of `ABSENT_ON_FIRMWARE`.
+
+## [2026-12-09] changed | a cluster's slave is added to its master's load
+
+The integration adds a master/slave cluster up on a *Site* device (T-057), on swo14's measurement that
+a host's load power leaves the slave out. Pages: `external-generator`.

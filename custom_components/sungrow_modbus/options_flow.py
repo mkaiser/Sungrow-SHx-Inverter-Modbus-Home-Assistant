@@ -41,22 +41,27 @@ from sungrow_modbus import (
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
 
+from . import cluster
 from .config_flow_schemas import (
     _entity_id_style_selector,
     _other_inverter_schema,
     _testimony_schema,
     battery_options,
+    cluster_fields,
 )
 from .const import (
     AUDIENCE_ADMINS,
     AUDIENCE_USERS,
     CAPABILITY_TEST_OPTIONS,
     CAPABILITY_TEST_PERMISSION_DEFAULT,
+    CLUSTER_MASTER,
+    CLUSTER_SLAVES,
     CONF_ADD_DEVICES,
     CONF_BATTERY_CAPACITY,
     CONF_BATTERY_CAPACITY_REPORTED,
     CONF_BATTERY_MAX_POWER,
     CONF_CAPABILITY_TEST_WALLBOX,
+    CONF_CLUSTER,
     CONF_DIAGNOSIS_COMMENT,
     CONF_DIAGNOSIS_OTHER_INVERTER,
     CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
@@ -92,6 +97,7 @@ from .const import (
     PLACEMENT_SEPARATE,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
+    SECTION_CLUSTER,
     SECTION_DIAGNOSIS,
     SECTION_EXTERNAL,
     SECTION_PERMISSIONS,
@@ -207,7 +213,16 @@ class SungrowOptionsFlow(OptionsFlow):
                 # The one refusal on this page. An entry polling nothing is
                 # not a configuration, it is an entry that should be deleted.
                 errors["base"] = "nothing_left_to_poll"
+            elif (
+                problem := cluster.problem(
+                    (asked := user_input.get(SECTION_CLUSTER, {})).get(CLUSTER_MASTER),
+                    asked.get(CLUSTER_SLAVES, []),
+                )
+            ) is not None:
+                errors["base"] = problem
             else:
+                if SECTION_CLUSTER in user_input:
+                    self._async_store_cluster(user_input[SECTION_CLUSTER])
                 external = user_input[SECTION_EXTERNAL]
                 options: dict[str, Any] = {
                     **self.config_entry.options,
@@ -327,6 +342,8 @@ class SungrowOptionsFlow(OptionsFlow):
             self._async_polling_schema(current), {"collapsed": False}
         )
         schema[probatio.Required(SECTION_PERMISSIONS)] = self._permissions_section()
+        if (labels := self._cluster_labels()) is not None:
+            schema[probatio.Required(SECTION_CLUSTER)] = self._cluster_section(labels)
         schema[probatio.Required(SECTION_EXTERNAL)] = self._external_section()
         schema[probatio.Required(SECTION_ADVANCED)] = self._advanced_section()
         schema[probatio.Required(SECTION_DIAGNOSIS)] = self._diagnosis_section()
@@ -364,6 +381,59 @@ class SungrowOptionsFlow(OptionsFlow):
                 }
             ),
             {"collapsed": True},
+        )
+
+    @callback
+    def _async_store_cluster(self, asked: dict[str, Any]) -> None:
+        """Store the cluster in every entry it changes, this one included.
+
+        Before the rest of the page is built on this entry's options, and
+        only where the answer moved: storing it reloads the entries.
+        """
+        stored = self.config_entry.options.get(CONF_CLUSTER)
+        answer = cluster.record(
+            asked.get(CLUSTER_MASTER),
+            asked.get(CLUSTER_SLAVES, []),
+            cluster.hybrid_entries(self.hass),
+        )
+        if stored is None or any(
+            stored[key] != answer[key] for key in (CLUSTER_MASTER, CLUSTER_SLAVES)
+        ):
+            assert self.config_entry.unique_id is not None
+            cluster.async_apply(self.hass, self.config_entry.unique_id, answer)
+
+    def _cluster_labels(self) -> dict[str, str] | None:
+        """Return the hybrid inverters set up here, or None where it is one."""
+        entries = cluster.hybrid_entries(self.hass)
+        if self.config_entry.unique_id not in entries or len(entries) < 2:
+            return None
+        return {
+            serial: cluster.entry_label(self.hass, entry)
+            for serial, entry in entries.items()
+        }
+
+    def _cluster_section(self, labels: dict[str, str]) -> Any:
+        """Return the setup's question about a cluster, as answered so far.
+
+        Unanswered, it opens with what the device addresses suggest and
+        unfolded: the entry was set up before the question existed.
+        """
+        answer = self.config_entry.options.get(CONF_CLUSTER)
+        if answer is None:
+            master, slaves = cluster.suggestion(
+                {
+                    serial: cluster.unit_of(entry)
+                    for serial, entry in cluster.hybrid_entries(self.hass).items()
+                }
+            )
+        else:
+            master, slaves = answer[CLUSTER_MASTER], answer[CLUSTER_SLAVES]
+            # A member named and not set up stays in the answer, and in view.
+            for serial in cluster.members(answer):
+                labels.setdefault(serial, serial)
+        return section(
+            probatio.Schema(cluster_fields(labels, master, slaves)),
+            {"collapsed": answer is not None},
         )
 
     def _external_section(self) -> Any:

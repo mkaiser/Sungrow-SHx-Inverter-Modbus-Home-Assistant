@@ -1055,6 +1055,7 @@ def descriptions() -> list[tuple[str, str, str]]:
     from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
     from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
     from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
+    from custom_components.sungrow_modbus.site_descriptions import SITE_SENSORS
     from custom_components.sungrow_modbus.string_inverter_descriptions import (
         STRING_INVERTER_BINARY_DESCRIPTIONS,
         STRING_INVERTER_DESCRIPTIONS,
@@ -1091,6 +1092,7 @@ def descriptions() -> list[tuple[str, str, str]]:
             *BATTERY_DESCRIPTIONS,
             *WALLBOX_DESCRIPTIONS,
             *EXTERNAL_SENSORS,
+            *SITE_SENSORS,
             *STRING_INVERTER_DESCRIPTIONS,
             *IHOMEMANAGER_DESCRIPTIONS,
         )

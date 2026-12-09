@@ -326,6 +326,20 @@ OVERRIDES: dict[str, str] = {
     # input power", so the distinguishing word has to be the one that says
     # *whose* production is counted, not that it is a total.
     "total_site_pv_power": "Total site PV power",
+    # -- a cluster's site device ------------------------------------------
+    #
+    # The device is called "Site" and goes in front, so no name repeats it;
+    # the keys do, because a key is unique across the integration.
+    "site_pv_power": "PV power",
+    "site_load_power": "Load power",
+    "site_ac_output_power": "AC output power",
+    "site_battery_power": "Battery power",
+    "site_daily_pv_generation": "Daily PV generation",
+    "site_total_pv_generation": "Total PV generation",
+    "site_daily_consumed_energy": "Daily consumed energy",
+    "site_total_consumed_energy": "Total consumed energy",
+    "site_self_consumption_of_today": "Self-consumption of today",
+    "site_inverters_counted": "Inverters counted",
     # Stripping both device words leaves "Serial" and "State", which are too
     # thin to sit in a list of 127.
     "sungrow_inverter_serial": "Serial number",
@@ -673,6 +687,9 @@ DIAGNOSTIC: frozenset[str] = frozenset(
         "load_adjustment_mode_enable_raw",
         "load_adjustment_mode_selection_raw",
         "running_state_raw",
+        # How many of a cluster's inverters a site sum is made of: the first
+        # thing to look at when one reads unavailable.
+        "site_inverters_counted",
         "pv_power_limitation_raw",
         "pv_generation_cut_raw",
         # The two mode flags that replaced a raw number. They mirror a
@@ -963,6 +980,16 @@ GERMAN: dict[str, str] = {
     "total_backup_power": "Backup Gesamtleistung",
     "total_dc_power": "Gesamte PV-Eingangsleistung",
     "total_site_pv_power": "Gesamte PV-Leistung der Anlage",
+    "site_pv_power": "PV-Leistung",
+    "site_load_power": "Leistungsaufnahme Verbraucher",
+    "site_ac_output_power": "AC-Ausgangsleistung",
+    "site_battery_power": "Batterieleistung",
+    "site_daily_pv_generation": "Tägliche PV-Erzeugung",
+    "site_total_pv_generation": "Gesamte PV-Erzeugung",
+    "site_daily_consumed_energy": "Tägliche Energieaufnahme Verbraucher",
+    "site_total_consumed_energy": "Gesamte Energieaufnahme Verbraucher",
+    "site_self_consumption_of_today": "Eigenverbrauch heute",
+    "site_inverters_counted": "Gezählte Wechselrichter",
     # -- faults and alarms ------------------------------------------------
     "battery_alarm": "Aktive Batteriealarme",
     "battery_fault": "Aktive Batteriefehler",

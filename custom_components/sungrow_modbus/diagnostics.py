@@ -61,6 +61,7 @@ from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TI
 
 from . import recording, wifi_module
 from .const import (
+    CONF_CLUSTER,
     CONF_KIND,
     CONF_REGISTER_DUMP,
     CONF_UNIT_ID,
@@ -78,12 +79,14 @@ _LOGGER = logging.getLogger(__name__)
 #: serial is *also* a register reading — key-based redaction of the identity
 #: block alone leaves it sitting in the readings, which is what
 #: `test_the_serial_and_host_are_redacted` exists to catch.
-#: `CONF_WALLBOX_MANAGED_BY` is an option whose value is an inverter's serial.
+#: `CONF_WALLBOX_MANAGED_BY` is an option whose value is an inverter's serial,
+#: and `CONF_CLUSTER` one that lists the cluster's.
 TO_REDACT = {
     CONF_HOST,
     "serial_number",
     "sungrow_inverter_serial",
     CONF_WALLBOX_MANAGED_BY,
+    CONF_CLUSTER,
 }
 
 #: Register addresses holding the serial number, excluded from the raw dump.

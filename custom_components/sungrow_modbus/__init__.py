@@ -52,7 +52,7 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import recording, wifi_module
+from . import cluster, recording, site, wifi_module
 from .battery_descriptions import MODULE_DESCRIPTIONS
 from .const import (
     CONF_BATTERY_CAPACITY,
@@ -799,6 +799,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     await entry.runtime_data.diagnosis.async_load_ledger()
 
     _async_drop_unused_corrections(hass, entry, serial)
+    _async_drop_unused_site(hass, entry, serial)
     _async_remove_retired_controls(hass, serial)
 
     await _async_take_over_legacy_ids(hass, entry, serial, capabilities, legacy_ids)
@@ -844,6 +845,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_tell_managed_wallbox(hass, entry)
+    site.async_slave_loaded(hass, entry)
     return True
 
 
@@ -1326,6 +1328,25 @@ def _async_drop_unused_corrections(
             registry.async_remove(entity_id)
 
 
+@callback
+def _async_drop_unused_site(
+    hass: HomeAssistant, entry: SungrowConfigEntry, serial: str
+) -> None:
+    """Delete the site device once this inverter is no cluster's master.
+
+    For `_async_drop_unused_corrections`' reason: only the owner's answer made
+    it, and the same answer took it back.
+    """
+    if cluster.slaves_of(entry):
+        return
+    registry = dr.async_get(hass)
+    device = registry.async_get_device_by_identifier(
+        site.device_identifier(serial), entry.entry_id
+    )
+    if device is not None:
+        registry.async_remove_device(device.id)
+
+
 async def _async_options_changed(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> None:
@@ -1393,6 +1414,8 @@ async def async_remove_config_entry_device(
         c.device_info for c in (runtime.battery, runtime.wallbox) if c is not None
     ]
     in_use = set().union(*(_identifiers(info) for info in infos))
+    if cluster.slaves_of(entry):
+        in_use |= _identifiers(site.device_info(entry))
     return not device_entry.identifiers & in_use
 
 
@@ -1444,6 +1467,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     await async_documented_clear(hass, entry)
     await wallbox_plausibility_store(hass, entry).async_remove()
     await wallbox_snapshot_store(hass, entry).async_remove()
+    if entry.unique_id and entry.data.get(CONF_KIND) is None:
+        cluster.async_forget(hass, entry.unique_id)
     if entry.data.get(CONF_KIND) == KIND_WALLBOX and entry.unique_id:
         # The inverter entry that left this wallbox to it reads it again.
         for other in hass.config_entries.async_entries(DOMAIN):

@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 71. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 7, On-demand 3, Go 4, Dependency 8, Upstream-release 2, Event 4, Hands 25.
+Waiting (see [Waiting](#waiting)): Decision 7, On-demand 2, Go 4, Dependency 8, Upstream-release 2, Event 4, Hands 25.
 
 ## Next
 
@@ -140,7 +140,7 @@ Waiting (see [Waiting](#waiting)): Decision 7, On-demand 3, Go 4, Dependency 8, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md) | On-demand |  |  |  | 2026-11-30 | integration, agent | Site-wide sensors for several inverters. |  | on-demand: users asking for them |
+| [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md) | WIP |  |  | @claude | 2026-12-09 | integration, agent | Site-wide sensors for several inverters. |  | on-demand: users asking for them |
 | [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Hands |  | 1 |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). |  | hands: evcc at gerd's with a car; hands: verifybatterymodes on the maintainer's SH10RT |
 | [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md) | On-demand | 1 |  |  | 2026-11-30 | integration, agent | Plan the battery under a dynamic tariff with EMHASS beside evcc. | T-060 (evcc drives Sungrow) | on-demand: a house with a dynamic tariff whose owner wants it |
 | [T-043 (DHCP discovery seen)](tasks/t-043%20-%20DHCP-discovery-seen.md) | Hands |  |  |  | 2026-11-30 | integration, agent | See DHCP discovery find an inverter at one house. |  | hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP |
@@ -206,9 +206,8 @@ Waiting (see [Waiting](#waiting)): Decision 7, On-demand 3, Go 4, Dependency 8, 
 
 What each waiting task waits on, by status (what unblocks it); a task with several reasons stands under the first (`backlog/AGENTS.md`). Decision: the milestone's section.
 
-### On-demand (3)
+### On-demand (2)
 
-- [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md), Future: on-demand: users asking for them
 - [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md), Future: T-060 (evcc drives Sungrow); on-demand: a house with a dynamic tariff whose owner wants it
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 

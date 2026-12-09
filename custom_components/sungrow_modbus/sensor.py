@@ -23,6 +23,7 @@ from sungrow_modbus.hybrid_inverter.daily_cycle import DailyCycle
 from sungrow_modbus.hybrid_inverter.faults import active
 from sungrow_modbus.hybrid_inverter.smoothing import TimeWeightedAverage
 
+from . import cluster
 from .battery_descriptions import (
     CELL_DESCRIPTIONS,
     MODULE_DESCRIPTIONS,
@@ -57,6 +58,8 @@ from .ihomemanager import SungrowIHomeManagerSensor
 from .ihomemanager_descriptions import IHOMEMANAGER_DESCRIPTIONS
 from .route import ROUTE_LABELS, address
 from .sensor_descriptions import SENSOR_DESCRIPTIONS
+from .site import NotReporting, Site, device_info as site_device_info
+from .site_descriptions import SITE_SENSORS, SungrowSiteSensorDescription
 from .string_inverter_descriptions import STRING_INVERTER_DESCRIPTIONS
 from .wallbox_descriptions import WALLBOX_DESCRIPTIONS
 
@@ -192,6 +195,15 @@ async def async_setup_entry(
         for description in EXTERNAL_SENSORS
         if runtime_data.serves(description) and runtime_data.corrects(description)
     )
+
+    # The house behind a cluster, on a device of its own, where the owner said
+    # this inverter is a cluster's master.
+    if cluster.slaves_of(entry):
+        async_add_entities(
+            SungrowSiteSensor(hass, entry, description)
+            for description in SITE_SENSORS
+            if runtime_data.serves(description)
+        )
 
     # The pack's own entities, when this endpoint reaches one. Two gates
     # rather than one, because the pack's two blocks fail separately: a
@@ -730,3 +742,59 @@ class SungrowExternalSensor(SungrowEntity, SensorEntity):
             "external_sources": list(self._runtime_data.external_sources),
             "external_sources_not_reporting": list(missing),
         }
+
+
+class SungrowSiteSensor(SungrowEntity, SensorEntity):
+    """A value of the whole cluster, on the site device (`site.py`).
+
+    Written on the master's poll, with what each slave last read: a slave's
+    own poll would advance the sum by half. Unavailable while a member is.
+    """
+
+    entity_description: SungrowSiteSensorDescription
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: SungrowConfigEntry,
+        description: SungrowSiteSensorDescription,
+    ) -> None:
+        """Put the sensor on the site's device instead of the inverter's.
+
+        The id is given whole, `sensor.site_...`: the device's name is
+        translated, and an id built from it would differ by language.
+        """
+        super().__init__(entry.runtime_data, description)
+        self.entity_id = f"{SENSOR_DOMAIN}.{description.key}"
+        self._site = Site(hass, entry)
+        self._attr_device_info = site_device_info(entry)
+
+    @property
+    def _value(self) -> float | None:
+        return self.entity_description.value(self._site)
+
+    @property
+    def available(self) -> bool:
+        """Whether every inverter the value needs is answering."""
+        if not super().available:
+            return False
+        try:
+            self._value  # noqa: B018
+        except NotReporting:
+            return False
+        return True
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the value, or None while an inverter is not answering."""
+        try:
+            return self._value
+        except NotReporting:
+            return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, list[str]] | None:
+        """Name the inverters not answering, on the sensor that counts them."""
+        if self.entity_description.key != "site_inverters_counted":
+            return None
+        return {"not_reporting": self._site.silent}

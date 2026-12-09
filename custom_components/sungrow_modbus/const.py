@@ -23,6 +23,14 @@ ROLE_MASTER = "master"
 
 CONF_UNIT_ID = "unit_id"
 
+#: An option: which inverters form a master/slave cluster (`cluster.py`), and
+#: the keys of its record. The options page's section goes by the same name.
+CONF_CLUSTER = "cluster"
+CLUSTER_MASTER = "master"
+CLUSTER_SLAVES = "slaves"
+CLUSTER_ASKED = "asked"
+SECTION_CLUSTER = "cluster"
+
 #: The subnet a discovery sweep covers. Asked for, never assumed: every
 #: address probed is an ARP entry and a SYN on somebody's network.
 CONF_NETWORK = "network"

@@ -121,6 +121,7 @@ wallbox's own settings.
 with the controls behind a hold-to-unlock lock,
 [doc/dashboard_diagnosis.md](doc/dashboard_diagnosis.md) adds it and runs the
 diagnosis from it, step by step with screenshots,
+[doc/master_slave.md](doc/master_slave.md) sets up a master and its slaves,
 [doc/energy_dashboard.md](doc/energy_dashboard.md) says which sensors to pick
 for Home Assistant's Energy dashboard,
 [doc/evcc.md](doc/evcc.md) connects evcc through Home Assistant,

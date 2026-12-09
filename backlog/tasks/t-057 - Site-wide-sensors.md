@@ -1,17 +1,19 @@
 ---
 id: T-057
 title: Site-wide sensors
-status: On-demand
-assignee: []
+status: WIP
+assignee:
+  - '@claude'
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-09T22:08:13Z'
 labels:
   - integration
   - agent
 milestone: m-4
 dependencies: []
+ordinal: 2000
 requires:
   - "on-demand: users asking for them"
-ordinal: 2000
 ---
 
 ## Description
@@ -60,3 +62,10 @@ with each inverter keeping its own "SH10RT" or name. German: "Anlage" for
 site ("Anlage PV-Leistung", "Anlage Tagesertrag PV"). A user who wants other
 words renames the helper, not the integration.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-09: the maintainer asked for it at fwitten's two-inverter house. Built: the master/slave question in setup and options (cluster.py), the Site device and ten sensors (site.py, site_descriptions.py), the energy guide corrected (a master's load and consumption leave the slaves out), tests/test_site.py. Next: the dashboard's one Home per cluster, once the maintainer picked a layout; live check at a cluster in daylight: Site load power against the house.
+2026-12-10: the maintainer picked the layout (one set of tabs per cluster, parts headed Master / Slave). Setup's question names each inverter with its address and serial, since two of one model read alike; a second inverter typed in by address is now asked for a name. doc/master_slave.md is the guide, with screenshots. Checked on two simulated inverters: a master reading -600 W beside a slave's 2450 W gives Site load power 1850 W.
+<!-- SECTION:NOTES:END -->

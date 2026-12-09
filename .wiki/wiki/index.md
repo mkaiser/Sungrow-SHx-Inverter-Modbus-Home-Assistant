@@ -86,7 +86,7 @@ page is worth less than nothing. Name the project and link the page:
 - [The capability test's restore](concepts/capability-test-restore.md) — Snapshot before the first write, raw-word restore, never skipped; exit 5 means a house is left changed #capability-test #restore #safety
 - [Energy history (inputs 6227-6637)](concepts/energy-history.md) — Monthly U16 and yearly U32 totals from 2015, cable only; the yearly slot is the sum of the months at four houses, not at gerd #energy-history #cable-only #registers
 - [The capability test](concepts/capability-test.md) — Part B: three legs (plumbing, scale, behaviour) and the rules the procedure turns on #capability-test #writes #scale #diagnosis
-- [A generator the inverter cannot see](concepts/external-generator.md) — A non-Sungrow inverter makes load_power low; external.py adds it back #load-power #external #options
+- [A generator the inverter cannot see](concepts/external-generator.md) — A non-Sungrow inverter, or a cluster's slave, makes load_power low; external.py and site.py add it back #load-power #external #options
 - [A failed read is not a refusal](concepts/failed-read-is-not-refusal.md) — Exception responses are answers, link failures are not; probes are three-valued #modbus #probes #evidence
 - [Firmware gating](concepts/firmware-gating.md) — Firmware is read first; ABSENT from refusals, CONFIRMED only from a watched write #firmware #capabilities #writes
 - [Identify by what answers](concepts/identify-by-what-answers.md) — Sweep unit ids, never trust a port; the unit table by device and transport #discovery #unit-id #config-flow

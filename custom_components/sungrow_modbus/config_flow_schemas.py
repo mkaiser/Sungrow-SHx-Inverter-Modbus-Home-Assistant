@@ -36,6 +36,8 @@ from sungrow_modbus.diagnosis_document import (
 )
 
 from .const import (
+    CLUSTER_MASTER,
+    CLUSTER_SLAVES,
     CONF_BATTERY_CAPACITY_REPORTED,
     CONF_DIAGNOSIS_BATTERY,
     CONF_DIAGNOSIS_COMMENT,
@@ -426,6 +428,31 @@ def _roles(
     return roles
 
 
+def cluster_fields(
+    labels: dict[str, str], master: str | None, slaves: list[str]
+) -> dict[Any, Any]:
+    """Return the two questions about a cluster, over these inverters.
+
+    One answer for all of them rather than a role per inverter: the form's
+    fields are fixed, and what is in neither list stands alone.
+    """
+    options = [
+        SelectOptionDict(value=serial, label=label) for serial, label in labels.items()
+    ]
+    return {
+        probatio.Optional(
+            CLUSTER_MASTER, description={"suggested_value": master}
+        ): SelectSelector(
+            SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        ),
+        probatio.Optional(CLUSTER_SLAVES, default=slaves): SelectSelector(
+            SelectSelectorConfig(
+                options=options, mode=SelectSelectorMode.LIST, multiple=True
+            )
+        ),
+    }
+
+
 def _address_order(host: str) -> tuple[int, bytes, str]:
     """Order a host as an address, not as text.
 
@@ -552,6 +579,7 @@ def _described(
                 notes.append(texts("row_foreign_prefix", prefix=prefix))
             if serial in roles:
                 entry["role"], note = roles[serial]
+                entry["role_note"] = note
                 notes.append(note)
             if len(hosts) > 1:
                 others = ", ".join(other for other in sorted(hosts) if other != host)

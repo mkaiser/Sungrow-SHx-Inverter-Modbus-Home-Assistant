@@ -560,6 +560,8 @@ may point at real hardware, and a screenshot session clicks through flows.
 3. **An entry on the simulator.** Add the integration with host `127.0.0.1`,
    port `5020`, in the browser or through the config flow's REST API
    (`POST /api/config/config_entries/flow`, then each step's form).
+   A slave beside it is a second simulator: `scripts/dev/simulator.py
+   --port 5031 --unit-id 2 --serial A987654321`.
 4. **The shot.** `scripts/dev/screenshot.py` logs in as `dev` / `dev`, clicks
    to the page and writes the PNG into `doc/images/`:
 

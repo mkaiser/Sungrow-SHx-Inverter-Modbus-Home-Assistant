@@ -95,32 +95,49 @@ through the inverter's controls
 ## Several inverters
 
 Add **each** inverter as its own **Solar panels** source; the dashboard adds
-them up, so no sum sensor is needed, and one inverter being unreachable then
-leaves a gap in its own source only. The battery, the meter and the grid
-sensors come from the inverter that has them; in a master/slave pair the
-slave has neither, and reads 0 for them.
+them up, and one inverter being unreachable then leaves a gap in its own source
+only. The grid's two sensors come from the inverter the meter is wired to, the
+**master** of a master/slave pair, and the battery's from the inverter that has
+it.
 
-For a card, the *Now* tab or the power flow you want one total power. Make it
-yourself with a **Sum** helper (**Settings → Devices & services → Helpers →
-Create helper → Combine the state of several sensors → Sum**) over each
-inverter's *Total PV input power*. Do not make a sum of the energy totals for
-the Energy dashboard: a sum of counters falls when one inverter is unavailable
-and then jumps back, which the statistics read as negative and then
-enormous generation.
+### A master/slave pair
 
-The same goes for other totals of the whole house, each a Sum helper over one
-sensor per inverter:
+**Do not take the master's *Load power* or *consumed energy* for the house.**
+The master works them out from its own output and its meter, so they leave out
+what the slaves make: at noon its load reads too low, or negative, and its
+*Total consumed energy* can stay at 0. The slave has no meter and shows no
+load at all.
 
-| Sum it | Take it from the master only | Never sum it |
-| --- | --- | --- |
-| *Total PV input power*, the *MPPTn power* sensors, *Total active power* (AC output), *Daily PV generation* (for a card) | the meter's readings, *Load power*, *Total imported energy*, *Total exported energy* | *Battery level*, any setting, any state such as the running state |
+[Tell the integration which inverter is which](master_slave.md), in setup or
+under **Configure**, and it adds them up. The master then gets a device
+**Site**:
 
-The meter and load readings belong to the inverter the meter is wired to. In a
-master/slave pair the slave reads 0 for them, so a sum would come out right,
-but only for that wiring.
-A Sum helper is unavailable while one of its sensors is (unless you tick
-*Ignore non-numeric*), which is the honest answer: a total missing an inverter
-is not the house's total.
+| On the *Site* device | What it is |
+| --- | --- |
+| *PV power*, *AC output power*, *Battery power* | every inverter's, added up |
+| *Load power* | the master's, plus what the slaves put out |
+| *Daily PV generation*, *Total PV generation* | every inverter's, added up |
+| *Daily consumed energy*, *Total consumed energy* | one balance over every inverter's PV and battery and the master's meter |
+| *Self-consumption of today* | the share of today's PV that stayed in the house |
+| *Inverters counted* | how many are answering |
+
+The grid is not there: it is the master's *Import power* and *Export power*.
+While one inverter does not answer, the sums are unavailable rather than too
+low; *Inverters counted* names it.
+
+In the Energy dashboard, keep one source per inverter rather than *Total PV
+generation* of the *Site*. Use the *Site* sensors for cards, the *Now* tab and
+automations.
+
+### Inverters that do not work together
+
+Two inverters each with a meter of their own are two houses to the integration,
+and it does not add them up. For one total on a card, make a **Sum** helper
+(**Settings → Devices & services → Helpers → Create helper → Combine the state
+of several sensors → Sum**) over each one's *Total PV input power*. Never sum a
+*Battery level*, a setting or a state. An inverter of another make beside a
+Sungrow is
+[an option of its own](integration_options.md#another-inverter-on-the-same-supply).
 
 ## What is not yet checked
 

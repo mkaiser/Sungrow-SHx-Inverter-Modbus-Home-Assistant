@@ -29,8 +29,9 @@ flowchart TD
         svc["services<br/>start_inverter, stop_inverter,<br/>run_capability_test: audience set per entry,<br/>admins only by default<br/>run_diagnosis: anyone"]
         diag["diagnostics<br/>the downloadable report"]
         gen["sensor_descriptions.py, history_descriptions.py:<br/>source, edited by hand<br/>derived/number/switch/select/time/button: generated from<br/>the library's derived module and scripts/generate/tables"]
-        hand["battery_descriptions.py, wallbox_descriptions.py,<br/>string_inverter_descriptions.py, external_descriptions.py,<br/>ihomemanager_descriptions.py<br/>source: none of them is in the legacy record"]
+        hand["battery_descriptions.py, wallbox_descriptions.py,<br/>string_inverter_descriptions.py, external_descriptions.py,<br/>ihomemanager_descriptions.py, site_descriptions.py<br/>source: none of them is in the legacy record"]
         ext["external<br/>add back a generator the Sungrow cannot see,<br/>from entities another integration owns"]
+        site["cluster, site<br/>which inverters the owner named master and slaves,<br/>and the house added up from their entries"]
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
@@ -453,6 +454,21 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   device address other than 1 is a measured slave; its partner at address 1
   is the inferred master; through dongles only battery ownership survives,
   so a role built on it is "probably" and says so.
+- **Which inverters form a cluster is the owner's answer** (`cluster.py`),
+  asked in setup and in the options, because no register names the cluster and
+  a dongle hides the slave's address. Only a measured address preselects
+  anything. One record, by serial, sits in the options of every entry it is
+  about, so the next inverter set up finds it and is not asked; an inverter
+  named and not set up yet is a member that is not answering. One cluster per
+  answer, and a second one leaves the first alone.
+- **A cluster's sums sit on a *Site* device of the master's entry** (`site.py`,
+  `site_descriptions.py`), the one thing above the one-entry-per-inverter
+  rule. Each inverter's own load and consumption are wrong for the house, so
+  neither is summed: the load is the master's plus the slaves' AC output, the
+  consumption one balance over every counter. No partial sum: a member not
+  answering makes the value unavailable. The daily sums carry no state class,
+  because two inverters reset at midnight by their own clocks. The ids are
+  `sensor.site_…` in every language.
 - **The fault and alarm words are counted, not split** (`hybrid_inverter.faults`,
   from V1.1.11's Appendix 4). One diagnostic sensor per word reports how
   many named flags are set and names them in an `active` attribute; `Fault

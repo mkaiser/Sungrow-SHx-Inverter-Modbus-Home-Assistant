@@ -1,6 +1,6 @@
 # The entity names
 
-**501 entities** that modern mode can create (Hybrid inverter 317, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**511 entities** that modern mode can create (Hybrid inverter 317, Site 10, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -422,6 +422,25 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Meter Phase C Active Power (5607) | Meter phase C active power | Meter phase C active power | Zähler Phase C Wirkleistung | `sensor.sh10rt_meter_phase_c_active_power` | `sensor.meter_phase_c_active_power` | W |
 | *not in the datasheet* (5746) | Meter phase C current | Meter phase C current | Zähler Phase C Strom | `sensor.sh10rt_meter_phase_c_current` | `sensor.meter_phase_c_current` | A |
 | *not in the datasheet* (5743) | Meter phase C voltage | Meter phase C voltage | Zähler Phase C Spannung | `sensor.sh10rt_meter_phase_c_voltage` | `sensor.meter_phase_c_voltage` | V |
+
+## Site (10)
+
+A device of its own on the entry of a master/slave cluster's master: the house's values, added up from every inverter of the cluster. Ids shown for `Site`.
+
+### Everything (10)
+
+| Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
+| --- | --- | --- | --- | --- | --- | --- |
+|  |  | AC output power | AC-Ausgangsleistung | `sensor.site_ac_output_power` |  | W |
+|  |  | Battery power | Batterieleistung | `sensor.site_battery_power` |  | W |
+|  |  | Daily PV generation | Tägliche PV-Erzeugung | `sensor.site_daily_pv_generation` |  | kWh |
+|  |  | Daily consumed energy | Tägliche Energieaufnahme Verbraucher | `sensor.site_daily_consumed_energy` |  | kWh |
+|  |  | Inverters counted | Gezählte Wechselrichter | `sensor.site_inverters_counted` |  |  |
+|  |  | Load power | Leistungsaufnahme Verbraucher | `sensor.site_load_power` |  | W |
+|  |  | PV power | PV-Leistung | `sensor.site_pv_power` |  | W |
+|  |  | Self-consumption of today | Eigenverbrauch heute | `sensor.site_self_consumption_of_today` |  | % |
+|  |  | Total PV generation | Gesamte PV-Erzeugung | `sensor.site_total_pv_generation` |  | kWh |
+|  |  | Total consumed energy | Gesamte Energieaufnahme Verbraucher | `sensor.site_total_consumed_energy` |  | kWh |
 
 ## SBR battery (34)
 

@@ -1,6 +1,6 @@
 # The texts, for review
 
-**443 texts**: everything in `strings.json` that is not an entity name, by its
+**462 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (73)
+## Setup flow (82)
 
 ### `config.flow_title`
 
@@ -120,6 +120,24 @@ and bold are kept.
 > **EN** Not a network range: {error}
 
 > **DE** Kein Netzwerkbereich: {error}
+
+### `config.error.cluster_no_master`
+
+> **EN** Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.
+
+> **DE** Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.
+
+### `config.error.cluster_no_slave`
+
+> **EN** A master is picked but no slave. Pick every inverter that follows it, or empty both fields.
+
+> **DE** Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt, oder leere beide Felder.
+
+### `config.error.cluster_master_is_slave`
+
+> **EN** One inverter is picked as master and as slave. It can only be one of them.
+
+> **DE** Ein Wechselrichter ist als Master und als Slave ausgewählt. Er kann nur eines davon sein.
 
 ### `config.step.entity_ids.title`
 
@@ -256,6 +274,50 @@ and bold are kept.
 > **EN** 1 for a single inverter. A second inverter in a master/slave cluster answers on 2, and its own address is the one to give here.
 
 > **DE** 1 bei einem einzelnen Wechselrichter. Ein zweiter Wechselrichter in einem Master/Slave-Verbund antwortet auf 2, und seine eigene Adresse ist hier anzugeben.
+
+### `config.step.cluster.title`
+
+> **EN** Do these inverters work together?
+
+> **DE** Arbeiten diese Wechselrichter zusammen?
+
+### `config.step.cluster.description`
+
+> **EN** {count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and the master gets a *Site* device that adds them up: PV, house load and consumption of the whole house. On their own, the master's house load leaves out what the slaves make.
+>
+> An inverter in neither field stands alone. Leave both empty if none of them work together.
+>
+> What is filled in was measured: a slave's device address is not 1. Through a WiNet-S that address is hidden, so nothing may be filled in. Asked once; change it later under **Configure**.
+
+> **DE** {count} Wechselrichter sind hier bekannt. Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am **Master** hängt der Netzzähler, und die **Slaves** folgen ihm. Gib sie an, dann bekommt der Master ein Gerät *Anlage*, das sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Für sich allein fehlt in der Hauslast des Masters, was die Slaves erzeugen.
+>
+> Ein Wechselrichter in keinem der beiden Felder steht für sich. Lass beide leer, wenn keine zusammenarbeiten.
+>
+> Was ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Hinter einem WiNet-S ist diese Adresse verborgen, dann ist womöglich nichts ausgefüllt. Das wird einmal gefragt; ändern lässt es sich später unter **Konfigurieren**.
+
+### `config.step.cluster.data.master`
+
+> **EN** Master
+
+> **DE** Master
+
+### `config.step.cluster.data.slaves`
+
+> **EN** Slaves
+
+> **DE** Slaves
+
+### `config.step.cluster.data_description.master`
+
+> **EN** The inverter the grid meter is wired to.
+
+> **DE** Der Wechselrichter, an dem der Netzzähler hängt.
+
+### `config.step.cluster.data_description.slaves`
+
+> **EN** Every inverter that follows this master.
+
+> **DE** Jeder Wechselrichter, der diesem Master folgt.
 
 ### `config.step.name.title`
 
@@ -560,6 +622,15 @@ and bold are kept.
 > Für das Energie-Dashboard von Home Assistant listet seine Ansicht **Energie** die passenden Sensoren auf und kann sie für dich eintragen; [die Anleitung zum Energie-Dashboard]({energy_dashboard_url}) nennt sie auch. Mehrere Energiesensoren haben Namen, die richtig aussehen und es nicht sind.
 >
 > **Wenn du ein paar Minuten erübrigen kannst, schick eine Messung ein.** Welche Register ein Modell beantwortet, wird hier gemessen statt nachgeschlagen – Sungrows eigene Spezifikation lag schon in beide Richtungen falsch – und diese Belege kommen bisher aus den Haushalten, die eine Messung geschickt haben. Auf der Geräteseite, unter *Diagnose*: Lass **Diagnose: Modus** auf *Nur lesen* und drücke **Diagnose: starten**. Es wird nur gelesen, nie geschrieben. Eine Benachrichtigung sagt dir, wann es fertig ist; **Diagnosedaten herunterladen** auf derselben Seite ist dann die Datei für [das Diagnose-Issue]({diagnosis_issue_url}), mit einem Platzhalter anstelle deiner Seriennummer. Unter **Konfigurieren** stehen ein paar Fragen, die kein Register beantworten kann – wie dieser Wechselrichter angebunden ist, welche Batterie er hat – und sie vorher auszufüllen macht die Messung wertvoller.
+
+
+## Device names (1)
+
+### `device.site.name`
+
+> **EN** Site
+
+> **DE** Anlage
 
 
 ## Select states (22)
@@ -1879,7 +1950,7 @@ and bold are kept.
 > **DE** Es konnte nicht alles zurückgesetzt werden: {error}
 
 
-## Options flow (131)
+## Options flow (140)
 
 ### `options.step.init.title`
 
@@ -2016,6 +2087,42 @@ and bold are kept.
 > **EN** Administrators only by default. The capability test changes settings on the inverter and puts them back, and — where you have allowed it above — stops and restarts it. Opening it to users means users who can already change this device; a read-only login still cannot.
 
 > **DE** Standardmäßig nur Administratoren. Der Funktionstest ändert Einstellungen am Wechselrichter und setzt sie zurück und – wo du es oben erlaubt hast – stoppt und startet ihn neu. Ihn für Benutzer zu öffnen bedeutet Benutzer, die dieses Gerät bereits ändern dürfen; ein Konto mit reinem Lesezugriff kann es weiterhin nicht.
+
+### `options.step.init.sections.cluster.name`
+
+> **EN** Master and slave inverters
+
+> **DE** Master- und Slave-Wechselrichter
+
+### `options.step.init.sections.cluster.description`
+
+> **EN** Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Naming them gives the master a Site device that adds them up: PV, house load and consumption of the whole house. An inverter in neither field stands alone; empty both to take the Site device and its sensors away. The answer is stored for every inverter in it.
+
+> **DE** Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am Master hängt der Netzzähler, und die Slaves folgen ihm. Sind sie angegeben, bekommt der Master ein Gerät „Anlage“, das sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Ein Wechselrichter in keinem der beiden Felder steht für sich; leere beide, um das Gerät „Anlage“ und seine Sensoren zu entfernen. Die Antwort gilt für jeden Wechselrichter darin.
+
+### `options.step.init.sections.cluster.data.master`
+
+> **EN** Master
+
+> **DE** Master
+
+### `options.step.init.sections.cluster.data.slaves`
+
+> **EN** Slaves
+
+> **DE** Slaves
+
+### `options.step.init.sections.cluster.data_description.master`
+
+> **EN** The inverter the grid meter is wired to.
+
+> **DE** Der Wechselrichter, an dem der Netzzähler hängt.
+
+### `options.step.init.sections.cluster.data_description.slaves`
+
+> **EN** Every inverter that follows this master.
+
+> **DE** Jeder Wechselrichter, der diesem Master folgt.
 
 ### `options.step.init.sections.external.name`
 
@@ -2726,6 +2833,24 @@ and bold are kept.
 > **EN** This wallbox is declared as one no inverter manages, and an inverter is named as managing it. Answer one of the two.
 
 > **DE** Diese Wallbox ist als eine angegeben, die kein Wechselrichter verwaltet, und zugleich ist ein Wechselrichter genannt, der sie verwaltet. Beantworte nur eine der beiden Fragen.
+
+### `options.error.cluster_no_master`
+
+> **EN** Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.
+
+> **DE** Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.
+
+### `options.error.cluster_no_slave`
+
+> **EN** A master is picked but no slave. Pick every inverter that follows it, or empty both fields.
+
+> **DE** Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt, oder leere beide Felder.
+
+### `options.error.cluster_master_is_slave`
+
+> **EN** One inverter is picked as master and as slave. It can only be one of them.
+
+> **DE** Ein Wechselrichter ist als Master und als Slave ausgewählt. Er kann nur eines davon sein.
 
 ### `options.progress.running_diagnosis`
 

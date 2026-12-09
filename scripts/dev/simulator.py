@@ -73,9 +73,17 @@ def _block(values: dict[str, list[int]]) -> list[SimData]:
     return blocks
 
 
-def build_device(seed: Path, unit_id: int) -> SimDevice:
+def _serial_words(serial: str) -> list[int]:
+    """Return a serial as registers 4990-4999 hold it."""
+    raw = serial.encode("ascii").ljust(20, b"\0")
+    return [int.from_bytes(raw[i : i + 2], "big") for i in range(0, 20, 2)]
+
+
+def build_device(seed: Path, unit_id: int, serial: str | None = None) -> SimDevice:
     """Load the seed into a simulated device with separate register spaces."""
     data = json.loads(seed.read_text(encoding="utf-8"))
+    if serial is not None:
+        data["input"]["4989"] = _serial_words(serial)
     coils = [SimData(address=0, count=16, values=False, datatype=DataType.BITS)]
     discrete = [SimData(address=0, count=16, values=False, datatype=DataType.BITS)]
     holding = _block(data.get("holding", {}))
@@ -96,6 +104,11 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=5020)
     parser.add_argument("--unit-id", type=int, default=1)
     parser.add_argument("--seed", type=Path, default=DEFAULT_SEED)
+    parser.add_argument(
+        "--serial",
+        help="answer this serial instead of the seed's: a second inverter "
+        "beside the first, made up and at most 20 characters",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
@@ -106,7 +119,7 @@ def main() -> None:
             "scripts/generate/generate_simulator_registers.py first"
         )
 
-    device = build_device(args.seed, args.unit_id)
+    device = build_device(args.seed, args.unit_id, args.serial)
     try:
         asyncio.run(serve(args.host, args.port, device))
     except KeyboardInterrupt:

@@ -63,15 +63,19 @@ from sungrow_modbus.string_inverter import model_for as string_inverter_model_fo
 from sungrow_modbus.wallbox import probe_units as wallbox_probe_units
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import wifi_module
+from . import cluster, wifi_module
 from .config_flow_schemas import (
     NOT_LISTED,
     STEP_USER_DATA_SCHEMA,
     _described,
     _is_container_bridge,
     _scan_schema,
+    cluster_fields,
 )
 from .const import (
+    CLUSTER_MASTER,
+    CLUSTER_SLAVES,
+    CONF_CLUSTER,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
     CONF_KIND,
@@ -372,6 +376,9 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         #: endpoint is the inverter's own LAN port -- set when this flow finds
         #: an inverter that is already set up somewhere else.
         self._move: tuple[ConfigEntry, dict[str, Any], bool | None] | None = None
+        #: The owner's answer about the master/slave cluster this inverter is
+        #: in, as `cluster.py` stores it.
+        self._cluster: cluster.Record | None = None
         #: What an mDNS record announced: host, kind, model and the serial it
         #: named, if any. A hint until the device answers over Modbus.
         self._discovered: dict[str, Any] = {}
@@ -1228,7 +1235,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                 len({entry["serial"] for entry in self._found.values()}),
                 found.get("inverters", 1),
             )
-            return await self.async_step_name()
+            return await self.async_step_cluster()
 
         # In the order `_described` put them, not re-sorted by address: it
         # ranks a direct path above a dongle, which a plain `sorted()` here
@@ -1625,7 +1632,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                             "direct": direct,
                         }
                     }
-                    return await self.async_step_entity_ids()
+                    return await self.async_step_cluster()
 
         return self.async_show_form(
             step_id="manual",
@@ -1680,6 +1687,87 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="slot_unknown", data_schema=probatio.Schema({})
         )
+
+    async def async_step_cluster(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask which inverters are a cluster's master and slaves.
+
+        Asked because only the owner knows it for certain: a WiNet-S hides the
+        device address that tells a slave, and no register names the cluster.
+        Asked once for every inverter the search found or that is set up, and
+        only where there are two; the next one set up finds the answer.
+        """
+        assert self.unique_id is not None
+        if self._data.get(CONF_KIND) is not None:
+            return await self.async_step_name()
+        labels, units = self._cluster_candidates()
+        # An inverter typed in by its address needs a name of its own too,
+        # beside one of the same model.
+        self._others = max(self._others, len(labels))
+        if (known := cluster.known_answer(self.hass, self.unique_id)) is not None:
+            self._cluster = known
+            self._role_from_cluster()
+            return await self.async_step_name()
+        if len(labels) < 2:
+            return await self.async_step_name()
+
+        errors: dict[str, str] = {}
+        master, slaves = cluster.suggestion(units)
+        if user_input is not None:
+            master = user_input.get(CLUSTER_MASTER)
+            slaves = user_input.get(CLUSTER_SLAVES, [])
+            if (problem := cluster.problem(master, slaves)) is None:
+                self._cluster = cluster.record(master, slaves, labels)
+                self._role_from_cluster()
+                return await self.async_step_name()
+            errors["base"] = problem
+        return self.async_show_form(
+            step_id="cluster",
+            data_schema=probatio.Schema(cluster_fields(labels, master, slaves)),
+            errors=errors,
+            description_placeholders={"count": str(len(labels))},
+            last_step=False,
+        )
+
+    def _cluster_candidates(self) -> tuple[dict[str, str], dict[str, int]]:
+        """Return a label and the highest device address seen, by serial.
+
+        By name, address and serial: two of one model read alike without. An
+        inverter answers at
+        two addresses where it has a dongle; only its own port gives its real
+        device address, which is never below the dongle's 1.
+        """
+        labels: dict[str, str] = {}
+        units: dict[str, int] = {}
+        for entry in self._found.values():
+            if entry.get("kind"):
+                continue
+            serial = entry["serial"]
+            labels.setdefault(
+                serial,
+                cluster.label(
+                    entry.get("model") or self._title,
+                    entry[CONF_HOST],
+                    serial,
+                    entry.get("role_note"),
+                ),
+            )
+            units[serial] = max(units.get(serial, 0), int(entry[CONF_UNIT_ID]))
+        for serial, configured in cluster.hybrid_entries(self.hass).items():
+            labels[serial] = cluster.entry_label(self.hass, configured)
+            units[serial] = max(units.get(serial, 0), cluster.unit_of(configured))
+        return labels, units
+
+    def _role_from_cluster(self) -> None:
+        """Take the role the suggested name carries from the owner's answer."""
+        assert self._cluster is not None
+        if self.unique_id == self._cluster[CLUSTER_MASTER]:
+            self._role = ROLE_MASTER
+        elif self.unique_id in self._cluster[CLUSTER_SLAVES]:
+            self._role = ROLE_SLAVE
+        else:
+            self._role = None
 
     async def async_step_name(
         self, user_input: dict[str, Any] | None = None
@@ -1757,9 +1845,15 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         # never shown.
         if self._named:
             data[CONF_NAME] = self._title
+        options: dict[str, Any] = {}
+        if self._cluster is not None:
+            assert self.unique_id is not None
+            options[CONF_CLUSTER] = self._cluster
+            cluster.async_apply(self.hass, self.unique_id, self._cluster)
         return self.async_create_entry(
             title=self._title,
             data=data,
+            options=options,
             # The last screen of the wizard, and the only place left to say
             # what happens next -- including the ask for a reading. The
             # diagnosis is a button somebody has to find and press, and the

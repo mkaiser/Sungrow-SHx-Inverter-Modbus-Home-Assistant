@@ -97,7 +97,13 @@ IHOMEMANAGER = Device(
     "An entry of its own at unit 247, read only. A field that read nothing "
     "gets no entity.",
 )
-DEVICES = (INVERTER, BATTERY, WALLBOX, STRING_INVERTER, IHOMEMANAGER)
+SITE = Device(
+    "Site",
+    "Site",
+    "A device of its own on the entry of a master/slave cluster's master: "
+    "the house's values, added up from every inverter of the cluster.",
+)
+DEVICES = (INVERTER, SITE, BATTERY, WALLBOX, STRING_INVERTER, IHOMEMANAGER)
 
 
 @dataclass(frozen=True)
@@ -150,6 +156,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
     from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
     from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
     from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
+    from custom_components.sungrow_modbus.site_descriptions import SITE_SENSORS
     from custom_components.sungrow_modbus.string_inverter_descriptions import (
         STRING_INVERTER_BINARY_DESCRIPTIONS,
         STRING_INVERTER_DESCRIPTIONS,
@@ -168,6 +175,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
             (*SENSOR_DESCRIPTIONS, *DERIVED_SENSORS, *HISTORY_DESCRIPTIONS),
         ),
         (INVERTER, "sensor", EXTERNAL_SENSORS),
+        (SITE, "sensor", SITE_SENSORS),
         (INVERTER, "binary_sensor", DERIVED_BINARY_SENSORS),
         (INVERTER, "number", NUMBER_DESCRIPTIONS),
         (INVERTER, "switch", SWITCH_DESCRIPTIONS),
@@ -426,6 +434,7 @@ TEXT_GROUPS: dict[str, str] = {
     "exceptions": "Error messages",
     "selector": "Selector options",
     "entity": "Select states",
+    "device": "Device names",
 }
 
 

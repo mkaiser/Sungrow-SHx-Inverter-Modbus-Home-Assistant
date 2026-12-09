@@ -18,6 +18,8 @@ from unittest.mock import patch
 from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
 
 from custom_components.sungrow_modbus.const import (
+    CLUSTER_MASTER,
+    CLUSTER_SLAVES,
     CONF_NETWORK,
     CONF_UNIT_ID,
     DOMAIN,
@@ -218,10 +220,13 @@ async def test_through_dongles_the_battery_suggests_the_roles(
     assert "probably the cluster master, inferred" in labels["192.168.60.20"]
     assert "probably a cluster slave, inferred" in labels["192.168.60.24"]
 
-    # And the name offered for the slave says so, for the owner to correct.
+    # A probability is not filled in as an answer; the owner's is what the
+    # name offered for the slave then carries.
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "192.168.60.24"}
     )
+    assert _cluster_prefill(result) == (None, [])
+    result = await _answer_cluster(hass, result, SERIAL_A, [SERIAL_B])
     assert result["step_id"] == "name"
     assert result["description_placeholders"]["suggestion"] == "SH10RT slave"
 
@@ -294,8 +299,31 @@ async def _finish_sweep(hass: HomeAssistant, result: dict) -> dict:
     return result
 
 
+async def _answer_cluster(
+    hass: HomeAssistant, result: dict, master: str | None, slaves: list[str]
+) -> dict:
+    """Answer which inverters are the master and the slaves."""
+    assert result["step_id"] == "cluster", result
+    answer: dict = {CLUSTER_SLAVES: slaves}
+    if master is not None:
+        answer[CLUSTER_MASTER] = master
+    return await hass.config_entries.flow.async_configure(result["flow_id"], answer)
+
+
+def _cluster_prefill(result: dict) -> tuple[str | None, list[str]]:
+    """Return the master and slaves the form arrives with."""
+    fields = {str(marker): marker for marker in result["data_schema"].schema}
+    return (
+        fields[CLUSTER_MASTER].description["suggested_value"],
+        fields[CLUSTER_SLAVES].default(),
+    )
+
+
 async def _to_name_step(hass: HomeAssistant, topology, host: str):
-    """Search the house, pick `host`, and return whatever step comes next."""
+    """Search the house, pick `host`, and return the step after the cluster's.
+
+    Which inverters are master and slaves is confirmed as the form has it.
+    """
     with (
         patch(
             "custom_components.sungrow_modbus.config_flow.async_sweep",
@@ -319,9 +347,12 @@ async def _to_name_step(hass: HomeAssistant, topology, host: str):
             result["flow_id"], SEARCH_INPUT
         )
         result = await _finish_sweep(hass, result)
-        return await hass.config_entries.flow.async_configure(
+        result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: host}
         )
+        if result.get("step_id") == "cluster":
+            result = await _answer_cluster(hass, result, *_cluster_prefill(result))
+        return result
 
 
 async def test_one_inverter_is_never_asked_what_to_call_it(

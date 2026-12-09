@@ -90,6 +90,67 @@ def options_capability_test(page: Page, url: str) -> Path:
     return target
 
 
+def options_cluster(page: Page, url: str) -> Path:
+    """Shoot the options dialog's master and slave section, expanded.
+
+    Needs two inverters set up (`setup_cluster` says how to get the second).
+    """
+    settle(page)
+    page.goto(f"{url}/config/integrations/integration/sungrow_modbus")
+    page.wait_for_load_state("networkidle")
+    entry = page.locator("ha-config-entry-row").first
+    entry.get_by_role("button", name="Configure").click()
+    page.locator("ha-dialog ha-form").first.wait_for()
+    page.wait_for_timeout(1_000)
+    section = page.locator("ha-expansion-panel").filter(
+        has_text="Master and slave inverters"
+    )
+    section.locator("[slot=header], .summary, .top").first.click()
+    page.wait_for_timeout(1_000)
+    target = IMAGES / "HA-settings-configure-cluster.png"
+    section.screenshot(path=str(target))
+    return target
+
+
+def setup_cluster(page: Page, url: str) -> Path:
+    """Shoot setup's master and slave question, without answering it.
+
+    Needs the entry on the simulator, and a second simulator beside it that
+    is not set up yet: `simulator.py --port 5031 --unit-id 2 --serial
+    A987654321`.
+    """
+    page.set_viewport_size({"width": 1280, "height": 1000})
+    settle(page)
+    page.goto(f"{url}/config/integrations/dashboard")
+    page.wait_for_load_state("networkidle")
+    page.get_by_role("button", name="Add integration").click()
+    page.wait_for_timeout(2_000)
+    page.keyboard.type("Sungrow")
+    page.wait_for_timeout(2_000)
+    page.locator("dialog-add-integration").get_by_text("Sungrow Modbus").first.click()
+    page.get_by_text("I know the address").first.click()
+    fields = page.locator("ha-form input")
+    fields.nth(2).wait_for()
+    for index, value in enumerate(("127.0.0.1", "5031", "2")):
+        fields.nth(index).fill(value)
+    page.get_by_role("button", name="Submit").last.click()
+    heading = page.get_by_text("Do these inverters work together?").last
+    heading.wait_for()
+    page.wait_for_timeout(1_000)
+    box = dialog_surface(page.get_by_text("Every inverter that follows").last)
+    # The climb ends at the body; the title and the button are around it.
+    top = heading.bounding_box()
+    button = page.get_by_role("button", name="Next", exact=True).last.bounding_box()
+    if top is None or button is None:
+        raise RuntimeError("the dialog's title or button was not found")
+    box["x"], box["width"] = box["x"] - 24, box["width"] + 48
+    box["height"] = button["y"] + button["height"] + 16 - (top["y"] - 16)
+    box["y"] = top["y"] - 16
+    target = IMAGES / "HA-settings-setup-cluster.png"
+    page.screenshot(path=str(target), clip=box)
+    return target
+
+
 def device_diagnosis(page: Page, url: str) -> Path:
     """Shoot the device page's card with the diagnosis mode, Start and Stop."""
     settle(page)
@@ -428,9 +489,11 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "diagnosis-running": diagnosis_running,
     "diagnosis-start": diagnosis_start,
     "diagnosis-tab": diagnosis_tab,
+    "setup-cluster": setup_cluster,
     "setup-menu": setup_menu,
     "device-diagnosis": device_diagnosis,
     "options-capability-test": options_capability_test,
+    "options-cluster": options_cluster,
 }
 
 

@@ -144,8 +144,8 @@ record of what the YAML package produces, the legacy ids, units and state
 classes the generated descriptions are built from; a row is added, never
 changed, because a changed one detaches somebody's history. Where hardware
 contradicts the YAML, the difference is declared (`layout.COUNTS`,
-`write_units_per_count`), never made silently. `battery_`, `wallbox_` and
-`external_descriptions.py` are source too.
+`write_units_per_count`), never made silently. `battery_`, `wallbox_`,
+`external_` and `site_descriptions.py` are source too.
 
 ## The wiki
 

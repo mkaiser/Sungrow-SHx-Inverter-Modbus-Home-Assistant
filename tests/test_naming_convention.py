@@ -61,6 +61,7 @@ from custom_components.sungrow_modbus.ihomemanager_descriptions import (
 from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
 from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
 from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
+from custom_components.sungrow_modbus.site_descriptions import SITE_SENSORS
 from custom_components.sungrow_modbus.string_inverter_descriptions import (
     STRING_INVERTER_BINARY_DESCRIPTIONS,
     STRING_INVERTER_DESCRIPTIONS,
@@ -96,6 +97,8 @@ DESCRIPTIONS = {
         # another integration's entities, so there is no register and no
         # legacy name to derive one from.
         *EXTERNAL_SENSORS,
+        # A cluster's site device: arithmetic over several inverters.
+        *SITE_SENSORS,
         # An SG's, hand-written like the wallbox's: no legacy name either.
         *STRING_INVERTER_DESCRIPTIONS,
         # An iHomeManager's, an entry of its own: no legacy name either.
@@ -328,6 +331,8 @@ DEVICE_OF = {
         ("string_inverter", STRING_INVERTER_BINARY_DESCRIPTIONS),
         # An iHomeManager entry: its own device, never beside an inverter.
         ("ihomemanager", IHOMEMANAGER_DESCRIPTIONS),
+        # A cluster's site device: the master's entry, a page of its own.
+        ("site", SITE_SENSORS),
     )
     for description in group
 }
