@@ -96,6 +96,12 @@ exist so that a house is never left changed without anyone knowing.
   the restore begins and again every 60 s; if Home Assistant stops before the device is seen running, the
   leftover keeps `stopped_at` and the next setup raises the repair as an error, "may still be stopped", whose
   press sends the start again (`custom_components/sungrow_modbus/repairs.py`).
+- **An inverter not seen running again is left changed, with every setting back.** Home Assistant keeps the
+  leftover, raises that repair at the end of the run and ends auto repeat, as for a setting that did not go back.
+  The repair goes by itself, or keeps only its settings, once a poll reads a running state: after dark with an
+  empty pack an inverter may wait in Standby for the sun. Only a poll that read the state counts, not a value kept
+  through a lost read or a paused poll (`async_watch_stopped` in
+  `custom_components/sungrow_modbus/capability_test.py`, `tests/test_capability_test_repairs.py`).
 - **A restore that cannot be read back is judged by effect.** A control whose readback is unproven (a
   Logger's command register) is restored as unverified, code 3, only where nothing can see it; a table that
   writes one carries an effect check that sees the restore. Where the device reads its commands back, the

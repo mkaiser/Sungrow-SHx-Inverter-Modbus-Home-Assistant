@@ -1041,7 +1041,7 @@ async def _async_check_capability_test(
     only on an explicit user action -- and a setup that silently wrote to an
     inverter would be a worse thing to have built than the problem it fixed.
     """
-    from .capability_test import async_leftover
+    from .capability_test import async_leftover, async_watch_stopped
     from .repairs import async_clear, async_raise
 
     snapshot = await async_leftover(hass, entry)
@@ -1058,6 +1058,8 @@ async def _async_check_capability_test(
         else "",
     )
     async_raise(hass, entry, snapshot)
+    if snapshot.stopped_at is not None:
+        async_watch_stopped(hass, entry, polled=True)
 
 
 def _capacity(inverter: SungrowInverter) -> float | None:

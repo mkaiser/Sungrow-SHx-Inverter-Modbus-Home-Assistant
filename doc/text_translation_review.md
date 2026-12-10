@@ -1,6 +1,6 @@
 # The texts, for review
 
-**568 texts**: everything in `strings.json` that is not an entity name, by its
+**569 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1258,7 +1258,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (155)
+## Selector options (156)
 
 ### `selector.entity_ids.options.new`
 
@@ -2146,6 +2146,12 @@ and bold are kept.
 
 > **DE** **Ein Wechselrichter an der Adresse des iHomeManagers wird von diesem durchgereicht**, und seine Messwerte können dort unvollständig sein. Füge den Wechselrichter stattdessen an seiner eigenen Adresse hinzu, wenn er eine hat.
 
+### `selector.flow_text.options.restore_all_back`
+
+> **EN** Every setting is back already.
+
+> **DE** Alle Einstellungen sind schon zurückgesetzt.
+
 ### `selector.other_inverter.fields.name.name`
 
 > **EN** Name
@@ -2383,31 +2389,27 @@ and bold are kept.
 
 ### `issues.capability_test_left_stopped.fix_flow.step.confirm.title`
 
-> **EN** Start the inverter and put these settings back
+> **EN** Start the inverter
 
-> **DE** Den Wechselrichter starten und diese Einstellungen zurücksetzen
+> **DE** Den Wechselrichter starten
 
 ### `issues.capability_test_left_stopped.fix_flow.step.confirm.description`
 
-> **EN** **Check whether your inverter is generating.** A capability test was given permission to stop and restart it, and did not get to the restart — Home Assistant was restarted, the entry was reloaded, or the inverter stopped answering partway through.
+> **EN** **Check whether your inverter is generating.** A capability test stopped it, and it has not been seen running since: it did not start in time, it stopped answering, or Home Assistant was restarted or the entry reloaded before the start.
 >
-> Fixing this starts the inverter, then puts these settings back and reads each one again to check it took:
+> After dark with an empty battery it may only be waiting in standby for the sun. Once it is seen running again, this repair goes away by itself, or lists only the settings still to put back.
 >
-> {registers}
->
-> The inverter will be started first, then the following written back and read again to confirm:
+> Submitting starts the inverter, then puts back what the test changed and reads it again to check it took. Still to put back:
 >
 > {registers}
 >
 > If anything refuses, you will be told which and this will stay here.
 
-> **DE** **Prüfe, ob dein Wechselrichter erzeugt.** Ein Funktionstest durfte ihn stoppen und neu starten und kam nicht bis zum Neustart – Home Assistant wurde neu gestartet, der Eintrag neu geladen oder der Wechselrichter hörte mittendrin auf zu antworten.
+> **DE** **Prüfe, ob dein Wechselrichter erzeugt.** Ein Funktionstest hat ihn gestoppt, und seitdem wurde er nicht wieder laufend gesehen: Er ist nicht rechtzeitig gestartet, er hat nicht mehr geantwortet, oder Home Assistant wurde vor dem Start neu gestartet oder der Eintrag neu geladen.
 >
-> Die Behebung startet den Wechselrichter, setzt dann diese Einstellungen zurück und liest jede erneut, um zu prüfen, dass es geklappt hat:
+> Im Dunkeln mit leerer Batterie wartet er womöglich nur im Standby auf die Sonne. Sobald er wieder laufend gesehen wird, verschwindet diese Reparatur von selbst oder nennt nur noch die Einstellungen, die zurückzusetzen sind.
 >
-> {registers}
->
-> Der Wechselrichter wird zuerst gestartet, dann wird Folgendes zurückgeschrieben und zur Bestätigung erneut gelesen:
+> Absenden startet den Wechselrichter, setzt dann zurück, was der Test geändert hat, und liest es zur Kontrolle erneut. Noch zurückzusetzen:
 >
 > {registers}
 >

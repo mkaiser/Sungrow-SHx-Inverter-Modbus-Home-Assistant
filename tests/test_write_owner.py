@@ -293,7 +293,7 @@ async def test_the_capability_test_holds_the_controls_for_its_whole_run(
 
     class Test:
         def __init__(self, *_args: Any, **_kwargs: Any) -> None:
-            pass
+            self.snapshot = SimpleNamespace(stopped_at=None)
 
         def request_stop(self) -> None:
             pass

@@ -381,7 +381,10 @@ class CapabilityTestRepairFlow(RepairsFlow):
         if user_input is None:
             return self.async_show_form(
                 step_id="confirm",
-                description_placeholders={"registers": _lines(self.snapshot)},
+                description_placeholders={
+                    "registers": _lines(self.snapshot)
+                    or (await async_texts(self.hass))("restore_all_back")
+                },
             )
 
         from .capability_test import CapabilityTestRunner, async_leftover

@@ -2827,3 +2827,9 @@ entries an absent slot is the unsuffixed one for: T-109 (Entry without stored sl
 
 T-170 (iHomeManager by address). Second report of an iHomeManager passing an inverter on (Jellyneck, no document). The address
 form asks unit 247 too, and *Reconfigure* moves such an entry. Page: `device-ihomemanager`.
+
+## [2026-12-10] updated | an inverter that did not come back raises its repair
+
+T-079 (Night restart Standby). Home Assistant dropped the leftover of a run whose settings were all back and whose inverter was
+not seen running, so the repair for it never came. It comes now, and goes by itself once the inverter runs. Standby at the
+deadline stays outcome 5, the maintainer's decision. Page: `capability-test-restore`.

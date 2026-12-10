@@ -732,7 +732,8 @@ class DiagnosisRunner:
         finally:
             self._capability_runner = None
         if runner.left_changed:
-            # The next run would snapshot the test's values as the owner's.
+            # The next run would snapshot the test's values as the owner's, and
+            # is refused anyway while the inverter may still be stopped.
             self.continuous.async_turn_off(LEFT_CHANGED)
         return block
 

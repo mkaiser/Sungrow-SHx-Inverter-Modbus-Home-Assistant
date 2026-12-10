@@ -2103,7 +2103,8 @@
         "connection_direct": "direct, no dongle",
         "connection_winet": "via WiNet-S",
         "connection_module": "via a communication module",
-        "search_through_ihomemanager": "**An inverter at the iHomeManager's address is one it passes on**, and its readings there may be incomplete. Add the inverter at its own address instead, where it has one."
+        "search_through_ihomemanager": "**An inverter at the iHomeManager's address is one it passes on**, and its readings there may be incomplete. Add the inverter at its own address instead, where it has one.",
+        "restore_all_back": "Every setting is back already."
       }
     },
     "other_inverter": {
@@ -2184,8 +2185,8 @@
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Start the inverter and put these settings back",
-            "description": "**Check whether your inverter is generating.** A capability test was given permission to stop and restart it, and did not get to the restart — Home Assistant was restarted, the entry was reloaded, or the inverter stopped answering partway through.\n\nFixing this starts the inverter, then puts these settings back and reads each one again to check it took:\n\n{registers}\n\nThe inverter will be started first, then the following written back and read again to confirm:\n\n{registers}\n\nIf anything refuses, you will be told which and this will stay here."
+            "title": "Start the inverter",
+            "description": "**Check whether your inverter is generating.** A capability test stopped it, and it has not been seen running since: it did not start in time, it stopped answering, or Home Assistant was restarted or the entry reloaded before the start.\n\nAfter dark with an empty battery it may only be waiting in standby for the sun. Once it is seen running again, this repair goes away by itself, or lists only the settings still to put back.\n\nSubmitting starts the inverter, then puts back what the test changed and reads it again to check it took. Still to put back:\n\n{registers}\n\nIf anything refuses, you will be told which and this will stay here."
           },
           "not_restored": {
             "title": "Some settings would not go back",

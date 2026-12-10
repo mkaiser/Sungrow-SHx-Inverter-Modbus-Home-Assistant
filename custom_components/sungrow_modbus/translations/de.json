@@ -2103,7 +2103,8 @@
         "connection_direct": "direkt, ohne Dongle",
         "connection_winet": "über WiNet-S",
         "connection_module": "über ein Kommunikationsmodul",
-        "search_through_ihomemanager": "**Ein Wechselrichter an der Adresse des iHomeManagers wird von diesem durchgereicht**, und seine Messwerte können dort unvollständig sein. Füge den Wechselrichter stattdessen an seiner eigenen Adresse hinzu, wenn er eine hat."
+        "search_through_ihomemanager": "**Ein Wechselrichter an der Adresse des iHomeManagers wird von diesem durchgereicht**, und seine Messwerte können dort unvollständig sein. Füge den Wechselrichter stattdessen an seiner eigenen Adresse hinzu, wenn er eine hat.",
+        "restore_all_back": "Alle Einstellungen sind schon zurückgesetzt."
       }
     },
     "other_inverter": {
@@ -2184,8 +2185,8 @@
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Den Wechselrichter starten und diese Einstellungen zurücksetzen",
-            "description": "**Prüfe, ob dein Wechselrichter erzeugt.** Ein Funktionstest durfte ihn stoppen und neu starten und kam nicht bis zum Neustart – Home Assistant wurde neu gestartet, der Eintrag neu geladen oder der Wechselrichter hörte mittendrin auf zu antworten.\n\nDie Behebung startet den Wechselrichter, setzt dann diese Einstellungen zurück und liest jede erneut, um zu prüfen, dass es geklappt hat:\n\n{registers}\n\nDer Wechselrichter wird zuerst gestartet, dann wird Folgendes zurückgeschrieben und zur Bestätigung erneut gelesen:\n\n{registers}\n\nVerweigert etwas, erfährst du, was, und die Reparatur bleibt bestehen."
+            "title": "Den Wechselrichter starten",
+            "description": "**Prüfe, ob dein Wechselrichter erzeugt.** Ein Funktionstest hat ihn gestoppt, und seitdem wurde er nicht wieder laufend gesehen: Er ist nicht rechtzeitig gestartet, er hat nicht mehr geantwortet, oder Home Assistant wurde vor dem Start neu gestartet oder der Eintrag neu geladen.\n\nIm Dunkeln mit leerer Batterie wartet er womöglich nur im Standby auf die Sonne. Sobald er wieder laufend gesehen wird, verschwindet diese Reparatur von selbst oder nennt nur noch die Einstellungen, die zurückzusetzen sind.\n\nAbsenden startet den Wechselrichter, setzt dann zurück, was der Test geändert hat, und liest es zur Kontrolle erneut. Noch zurückzusetzen:\n\n{registers}\n\nVerweigert etwas, erfährst du, was, und die Reparatur bleibt bestehen."
           },
           "not_restored": {
             "title": "Einige Einstellungen ließen sich nicht zurücksetzen",

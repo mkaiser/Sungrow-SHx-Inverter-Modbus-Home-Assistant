@@ -353,12 +353,13 @@ async def test_a_failed_restore_raises_the_repair_at_once(
     class LeavesOne:
         def __init__(self, *_args: Any, on_snapshot: Any, **_kwargs: Any) -> None:
             self.on_snapshot = on_snapshot
+            self.snapshot = Snapshot.from_dict(KEPT)
 
         def request_stop(self) -> None:
             pass
 
         async def async_run(self) -> Any:
-            await self.on_snapshot(Snapshot.from_dict(KEPT))
+            await self.on_snapshot(self.snapshot)
             row = SimpleNamespace(field="battery_min_soc", restored=False)
             return SimpleNamespace(not_restored=(row,), restores=(row,))
 
@@ -1484,12 +1485,13 @@ async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back
         def __init__(self, *_args: Any, on_snapshot: Any, **_kwargs: Any) -> None:
             self.on_snapshot = on_snapshot
             self.last_restores = None
+            self.snapshot = Snapshot.from_dict(kept)
 
         def request_stop(self) -> None:
             pass
 
         async def async_run(self) -> Any:
-            await self.on_snapshot(Snapshot.from_dict(kept))
+            await self.on_snapshot(self.snapshot)
             self.last_restores = [
                 RestoreResult("battery_min_soc", 10.0, 10.0, True, 1, None),
                 RestoreResult("battery_max_soc", 90.0, 95.0, back, 5, "refused"),

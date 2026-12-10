@@ -31,7 +31,7 @@ from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.core import HassJob, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HassJob, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -41,6 +41,7 @@ from sungrow_modbus.capability_test import (
     RestoreResult,
     Snapshot,
     document,
+    is_running,
 )
 from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 
@@ -136,6 +137,73 @@ async def async_keep_unrestored(
         return None
     await async_keep(hass, entry, left)
     return left
+
+
+@callback
+def async_watch_stopped(
+    hass: HomeAssistant, entry: SungrowConfigEntry, *, polled: bool
+) -> None:
+    """Take "may still be stopped" back once a poll sees the inverter running.
+
+    After dark with an empty pack an inverter can wait in standby until the
+    sun is up, past the test's deadline, and then starts by itself. Nothing is
+    written here: a setting still to put back keeps its repair.
+
+    Only a poll that read the state itself counts: the device keeps its last
+    value through a lost read, and a coordinator its last report while polling
+    is paused, and either may be from before the stop. `polled` says the
+    report at hand is from after it, as it is at setup.
+    """
+    coordinator = entry.runtime_data.coordinators.get("realtime_input")
+    if coordinator is None:
+        return
+    removers: list[CALLBACK_TYPE] = []
+    before_the_stop = None if polled else coordinator.data
+
+    @callback
+    def stop_watching() -> None:
+        while removers:
+            removers.pop()()
+
+    @callback
+    def look() -> None:
+        report = coordinator.data
+        if (
+            not removers
+            or not coordinator.last_update_success
+            or report is None
+            or report is before_the_stop
+            or "realtime_input" not in report.updated
+        ):
+            return
+        word = coordinator.device.field("running_state_raw")
+        if word is None or not is_running(int(word)):
+            return
+        stop_watching()
+        entry.async_create_task(hass, _async_seen_running(hass, entry))
+
+    removers.append(coordinator.async_add_listener(look))
+    entry.async_on_unload(stop_watching)
+    look()
+
+
+async def _async_seen_running(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """Drop the stop from the leftover, and the repair with nothing else in it."""
+    from .repairs import async_clear, async_raise
+
+    leftover = await async_leftover(hass, entry)
+    if leftover is None or leftover.stopped_at is None:
+        return
+    _LOGGER.info(
+        "%s: running again after the capability test that stopped it", entry.title
+    )
+    leftover.stopped_at = None
+    if leftover.narrowed().values:
+        await async_keep(hass, entry, leftover)
+        async_raise(hass, entry, leftover)
+        return
+    await async_forget(hass, entry)
+    async_clear(hass, entry)
 
 
 def _unrestored(results: Sequence[RestoreResult]) -> set[str]:
@@ -418,31 +486,47 @@ class CapabilityTestRunner:
             restores = self._test.last_restores
             leftover = await async_leftover(self.hass, self.entry)
             if restores is not None and leftover is not None:
+                # The shutdown hook may have started the inverter already.
+                leftover.stopped_at = self._test.snapshot.stopped_at
                 await async_keep_unrestored(self.hass, self.entry, leftover, restores)
             raise
         finally:
             self._disarm_shutdown_guard()
 
-        self.left_changed = bool(outcome.not_restored)
-        if outcome.not_restored:
+        # A stop whose start was not seen to work leaves the house changed as
+        # much as a setting does, with every setting back.
+        stopped = self._test.snapshot.stopped_at
+        self.left_changed = bool(outcome.not_restored) or stopped is not None
+        if self.left_changed:
             # Left deliberately: the repair below is raised from it, and the
             # next setup raises it again if this session ends first.
-            _LOGGER.error(
-                "%s: the capability test could not put %s back; the snapshot is kept "
-                "so this can be repaired",
-                self.entry.title,
-                ", ".join(row.field for row in outcome.not_restored),
-            )
+            if outcome.not_restored:
+                _LOGGER.error(
+                    "%s: the capability test could not put %s back; the snapshot is "
+                    "kept so this can be repaired",
+                    self.entry.title,
+                    ", ".join(row.field for row in outcome.not_restored),
+                )
+            if stopped is not None:
+                _LOGGER.error(
+                    "%s: the inverter was not seen running again after the "
+                    "capability test stopped it. See Settings -> Repairs",
+                    self.entry.title,
+                )
             # Cut down to what is still changed, so the repair lists and
             # writes only that, then raised now rather than at the next setup:
-            # auto repeat goes on running in this session, and the owner is
-            # owed the repair while it does.
+            # the owner is owed the repair while this session runs.
             if (leftover := await async_leftover(self.hass, self.entry)) is not None:
+                # The stored one was saved before the stop, and still says
+                # stopped after a restart that worked.
+                leftover.stopped_at = stopped
                 leftover = await async_keep_unrestored(
                     self.hass, self.entry, leftover, outcome.restores
                 )
                 if leftover is not None:
                     async_raise(self.hass, self.entry, leftover)
+                    if leftover.stopped_at is not None:
+                        async_watch_stopped(self.hass, self.entry, polled=False)
         else:
             await store.async_remove()
 

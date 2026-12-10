@@ -13,17 +13,24 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError, ServerDeviceFailureError
+from modbus_connection import (
+    ModbusConnectionError,
+    ModbusTimeoutError,
+    ServerDeviceFailureError,
+)
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.capability_test import (
+    CapabilityTestRunner,
     _store,
     async_keep_unrestored,
     async_leftover,
+    async_watch_stopped,
 )
 from custom_components.sungrow_modbus.const import (
+    CONF_CAPABILITY_TEST_RESTART,
     CONF_MODE,
     CONF_UNIT_ID,
     DOMAIN,
@@ -34,9 +41,10 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
-from sungrow_modbus.capability_test import RestoreResult, Snapshot
+from sungrow_modbus.capability_test import RestoreResult, Snapshot, base
 
-from .conftest import SERIAL
+from .capability_test_helpers import setup_capability_entry
+from .conftest import SERIAL, InstantClock
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
@@ -360,3 +368,102 @@ async def test_a_run_keeps_only_what_it_could_not_put_back(
     done = [row._replace(restored=True) for row in results]
     assert await async_keep_unrestored(hass, entry, snapshot, done) is None
     assert await async_leftover(hass, entry) is None
+
+
+def _issue(hass: HomeAssistant, entry: MockConfigEntry) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry))
+
+
+async def _poll_state(entry: MockConfigEntry) -> None:
+    await entry.runtime_data.coordinators["realtime_input"].async_refresh()
+
+
+async def test_a_run_whose_inverter_stays_stopped_raises_the_repair(
+    hass: HomeAssistant, ready_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every setting went back and the inverter did not: that is exit 5 too.
+
+    The snapshot was dropped and no repair raised, so an inverter left
+    stopped was said only in the report. The repair goes by itself once a
+    poll sees the inverter run: after dark it may wait for the sun.
+    """
+    monkeypatch.setattr(base, "RealClock", InstantClock)
+
+    def obey(event: Any) -> None:
+        if event.address == 12999:
+            ready_unit.input[12999] = 0x0002 if event.values[0] == 0xCE else 0x0008
+
+    ready_unit.on_write(obey)
+    entry = await setup_capability_entry(
+        hass, ready_unit, **{CONF_CAPABILITY_TEST_RESTART: True}
+    )
+    runner = CapabilityTestRunner(hass, entry)
+
+    block = await runner.async_run()
+    await hass.async_block_till_done()
+
+    assert block["outcome"] == 5
+    assert runner.left_changed, "auto repeat stops on this"
+    issue = _issue(hass, entry)
+    assert issue is not None
+    assert issue.translation_key == "capability_test_left_stopped"
+    flow = await _flow(hass, entry)
+    form = await flow.async_step_init()
+    assert form["description_placeholders"]["registers"] == (
+        "Every setting is back already."
+    )
+
+    await _poll_state(entry)
+    await hass.async_block_till_done()
+    assert _issue(hass, entry) is not None, "still in standby"
+
+    ready_unit.input[12999] = 0x0000
+    await _poll_state(entry)
+    await hass.async_block_till_done()
+    assert _issue(hass, entry) is None
+    assert await async_leftover(hass, entry) is None
+
+
+async def test_an_inverter_seen_running_leaves_the_settings_in_the_repair(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """Running at the next setup: only the settings are left to put back."""
+    entry = await _with_leftover(hass, ready_unit, stopped_at=1.0)
+    await hass.async_block_till_done()
+
+    issue = _issue(hass, entry)
+    assert issue is not None
+    assert issue.translation_key == "capability_test_unfinished"
+    leftover = await async_leftover(hass, entry)
+    assert leftover is not None
+    assert leftover.stopped_at is None
+    assert ready_unit.holding[13058] == 30, "nothing was written"
+
+
+async def test_a_lost_poll_does_not_count_as_running(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """The value kept from before the stop may say Running; only a poll counts."""
+    entry = await _setup(hass, ready_unit)
+    snapshot = Snapshot.from_dict({**LEFTOVER, "stopped_at": 1.0})
+    await _store(hass, entry).async_save(snapshot.to_dict())
+    async_watch_stopped(hass, entry, polled=False)
+    # What a paused poll does: the old report, handed out again.
+    entry.runtime_data.coordinators["realtime_input"].async_update_listeners()
+    await hass.async_block_till_done()
+    leftover = await async_leftover(hass, entry)
+    assert leftover is not None and leftover.stopped_at == 1.0
+
+    ready_unit.fail_read(12999, ModbusTimeoutError("lost"), register_type="input")
+    await _poll_state(entry)
+    await hass.async_block_till_done()
+
+    leftover = await async_leftover(hass, entry)
+    assert leftover is not None and leftover.stopped_at == 1.0
+
+    ready_unit.fail_read(12999, None, register_type="input")
+    await _poll_state(entry)
+    await hass.async_block_till_done()
+
+    leftover = await async_leftover(hass, entry)
+    assert leftover is not None and leftover.stopped_at is None
