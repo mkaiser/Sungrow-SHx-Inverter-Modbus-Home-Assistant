@@ -9,7 +9,7 @@ page is worth less than nothing. Name the project and link the page:
 
 ## Entities
 
-- [iHomeManager](entities/device-ihomemanager.md) — Slave 247 on 502, 503 or 504, no documented serial; measured once, all 56 mapped fields answered on port 503 #ihomemanager
+- [iHomeManager](entities/device-ihomemanager.md) — Slave 247 on 502, 503 or 504, no documented serial; measured twice (P020, P023), all 56 mapped fields answered on port 503; 8157 is positive on import #ihomemanager
 - [Sungrow Logger](entities/device-logger.md) — Logger1000/3000/4000 at unit 247, named by type code, read raw, never measured #logger #unmeasured
 - [SBH battery](entities/device-sbh-battery.md) — High-voltage pack for the SH-T, unit 2 through a dongle #battery #sbh #sub-device
 - [SBR battery](entities/device-sbr-battery.md) — Unit 200 direct, 2 through a WiNet-S; three to eight modules, per-module cell extremes; cells and modules not forwarded by a dongle #battery #sbr #sub-device
@@ -47,6 +47,7 @@ page is worth less than nothing. Name the project and link the page:
 - [Installation Jam3s97](entities/installation-jam3s97.md) — SH10RS on P065 with an SBH300 through a WiNet-S; PV cut confirmed, 13074 1:1 #installation #jam3s97
 - [Installation gerd](entities/installation-gerd.md) — SH8.0RT-V112 on P022 with SBR096 and the only measured wallbox #installation #gerd
 - [Installation code-imstillalive](entities/installation-code-imstillalive.md) — an SH25T and an SH15T on P067 behind a Logger1000A, each on a port of its own; read only, the Logger itself unread #installation #code-imstillalive #logger
+- [Installation Daniel J](entities/installation-daniel-j.md) — An iHomeManager on SV930.001.00.P023 over 10 kW of inverter and 12.8 kWh, port 503 #installation #daniel-j #ihomemanager
 - [Installation icefest](entities/installation-icefest.md) — SH6.0RS on P066 with an SBR192, through a WiNet-S and over RS485, both with capability tests; 13074 1:1, the charge window's 33209 refused, the PV cut and the import limit watched on P066 #installation #icefest
 - [Installation jm493](entities/installation-jm493.md) — SH15T on P071 with SBH200 through a WiNet-S #installation #jm493
 - [Installation Mike Grant](entities/installation-mike-grant.md) — SH15T on P067 with SBH200 through a WiNet-S2; its 30000 W charge limit could not be written back (outcome 5) #installation #mike-grant
@@ -113,6 +114,7 @@ page is worth less than nothing. Name the project and link the page:
 - [ac22e01-gerd-anon-41346964423-wallbox-tls-3.json](sources/ac22e01-gerd-anon-41346964423-wallbox-tls-3-summary.md) — AC22E-01 wallbox, gerd, over TLS idle; the first document with masked-block stand-ins (schema 32) #diagnosis #wallbox #ac22e-01 #gerd #tls
 - [ac22e01-anonymous-anon-12522147000-wallbox-tls.json](sources/ac22e01-anonymous-anon-12522147000-wallbox-tls-summary.md) — AC22E-01 wallbox, anonymous, over TLS from Home Assistant after a session; the same 279 addresses as gerd's, 21320 holds the session's end #diagnosis #wallbox #ac22e-01 #anonymous #tls
 - [ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503.json](sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md) — iHomeManager SV930.001.00.P020, anonymous, port 503: the first measured, all 56 mapped fields answer, 8001 is "AW0" low word first #diagnosis #ihomemanager #anonymous
+- [ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503.json](sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md) — iHomeManager SV930.001.00.P023, Daniel J, port 503: the second measured; 8157 positive on import, 8554 is 0 on three phases again #diagnosis #ihomemanager #daniel-j
 - [github-ulfben-cluster-2026-11-24.md](sources/github-ulfben-cluster-2026-11-24-summary.md) — ulfben's SH10RT-V112 plant is a master/slave pair, by their own posts; the third import-limit failure is a cluster too #cluster #register-32998 #import-limit #ulfben
 - [discussion-546-site-import-power-limit.md](sources/discussion-546-site-import-power-limit-summary.md) — Three owners on register 32998: 0.01 kW, a meter-held cap and a refused 5001 on an SH10RS, ignored in a forced charge on an SH10RT-V112 #register-32998 #import-limit #sh-rs #sh-rt #write
 - [bleughb-sg-power-limitation-registers-786.md](sources/bleughb-sg-power-limitation-registers-786-summary.md) — bleughb curtails two SG5.0RS with holding 5007 (switch, 0xAA/0x55) and 5008 (0.1 %); not watched here #string-inverter #sg5-0rs #bleughb #power-limitation
@@ -347,7 +349,7 @@ page is worth less than nothing. Name the project and link the page:
 - [Does writing 33213 drop the link at peter-sm?](queries/does-writing-33213-drop-the-link-at-peter-sm.md) — Open: the charge window's write lost the connection nine of nine times, at one house only, which now loses other writes too #contention #charge-window #peter-sm #open
 - [Does P038 ignore a forced discharge?](queries/does-p038-ignore-a-forced-discharge.md) — Open: an SH10T kept charging 2299 W under a 1250 W forced discharge through a WiNet-S2, where its forced charge acted #sh-t #pearl-h-b001-v001-p038 #forced-discharge #winet-s #open
 - [Is battery power firmware dependent?](queries/is-battery-power-firmware-dependent.md) — Open: 5214 and 13022 agree on ten firmwares, 13022 is signed on 01011.95.03; whether 5214 answers on older firmware unknown (#655) #battery #register-5214 #register-13022 #firmware #open
-- [What does an iHomeManager answer?](queries/what-does-an-ihomemanager-answer.md) — Answered for one unit: all 56 mapped fields on port 503; whether 4358-4362 are U32 still open #ihomemanager #answered
+- [What does an iHomeManager answer?](queries/what-does-an-ihomemanager-answer.md) — Answered by two units, P020 and P023: all 56 mapped fields on port 503, the same registers on both #ihomemanager #answered
 - [What does V1.1.16 call the registers no datasheet here lists?](queries/what-does-v1-1-16-call-the-unlisted-registers.md) — Answered: V1.1.17 lists the serial, not the other fourteen #specification #naming #answered
 - [What does a Sungrow Logger answer?](queries/what-does-a-logger-answer.md) — Open: the Logger itself unread; two inverters read through one #logger #open #diagnosis-wanted
 - [What do the registers only V1.1.17 lists read?](queries/what-do-the-v1-1-17-only-registers-read.md) — Answered: 31222 is 13074 in 0.01 kW, 13043 is never a DRM state, 13080 is the External EMS countdown #specification #hybrid #drm #ems #answered

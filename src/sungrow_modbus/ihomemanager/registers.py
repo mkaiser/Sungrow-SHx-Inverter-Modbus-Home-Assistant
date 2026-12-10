@@ -3,8 +3,8 @@
 Sungrow's *Communication Protocol of iHomeManager* **V1.0.2** is the source,
 with V1.0.1 beside it; both ship in TCzerny/ha-modbus-manager's `docs/`, and
 `.wiki/raw/cross-reference-modbus-manager.md` compares that project's MIT template
-with them. **One iHomeManager has been measured here** (SV930.001.00.P020,
-2026-11-10, every field answered); users of other projects have read a few
+with them. **Two iHomeManagers have been measured here** (SV930.001.00.P020
+and P023, every field answered on both); users of other projects have read a few
 registers on theirs (`.wiki/raw/cross-reference-evcc.md`). Where a reading
 contradicts the document, the reading wins. `CONFIDENCE` names the source of each field:
 
@@ -189,7 +189,8 @@ class IHomeManagerSystem(Component):
     grid_active_power = int32(
         reg(8157), scale=0.01, word_order="little", nan=0x7FFFFFFF, unit="kW"
     )
-    """At the grid connection point, from GRID.CT. Its sign is not documented."""
+    """At the grid connection point, from GRID.CT. Positive on import, as read on
+    P023; the document gives no sign."""
 
     load_active_power = int32(
         reg(8159), scale=0.01, word_order="little", nan=0x7FFFFFFF, unit="kW"
@@ -286,9 +287,9 @@ class IHomeManagerCharger(Component):
 class IHomeManagerPhaseVoltages(Component):
     """Phase to neutral, which no document lists. Field only: evcc #34169.
 
-    One unit read 0 at 4357, 4359 and 4361 and the voltages between them,
-    the shape of a U32 sent low word first; read as the one word that held
-    a value until a second unit says which.
+    Both units read 0 at 4357, 4359 and 4361 and the voltages between them,
+    the shape of a U32 sent low word first; read as the one word that holds
+    a value, which a voltage never outgrows.
     """
 
     register_space = "input"

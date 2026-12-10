@@ -7,19 +7,24 @@ created: '2026-10-29'
 
 # iHomeManager
 
-Sungrow's energy manager. **Measured once here**, from Home Assistant, on port 503, firmware
-`iHomeManager-SV930.001.00.P020`: all 56 mapped fields answered
-([the diagnosis](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)). evcc's users have read a few
+Sungrow's energy manager. **Two measured here**, both from Home Assistant on port 503: firmware
+`iHomeManager-SV930.001.00.P020` ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)) and
+`P023` ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)). The same registers
+answered on both, all 56 mapped fields among them. evcc's users have read a few
 registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
 
-- **Measured here:** 8028 reads 0x55 for off; 8555-8557 are line to line (416-419 V) and
-  4358-4362 phase to neutral (240-241 V); the protocol number at 8001-8002 is "AW0" read low
-  word first, as the map now reads it (the document itself, read before, says "0"); 8554 reads 0, which the
-  map calls single phase, on a three-phase site; and inputs 8645-8650 hold a masked text whose
-  stand-in matches an inverter's, so the undocumented range carries a managed device's serial
-  ([the diagnosis](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)).
-
-
+- **The same on both units:** 8028 reads 0x55 for off; 8555-8557 are line to line and
+  4358-4362 phase to neutral; the protocol number at 8001-8002 is "AW0" sent low
+  word first (the first document, read before the map knew, says "0"); 8554 reads 0 on two
+  three-phase sites, so 0 does not mean single phase; 8047 and 8051 read 0 and 8052 0x7FFF, values
+  no document lists; channel 2 reads no power; and inputs 8645-8650 hold a masked text, on the first unit the
+  serial of an inverter it manages.
+- **8157 is positive on import**: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
+  grid make the load's 0.86 kW, and the phase powers (8559-8564) carry the same sign
+  ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)). Export is unread, so negative
+  there is the expectation, not a measurement.
+- **8153, the maximum discharge power, follows the battery**: 0.0 kW at 10 %, 20.0 kW at 85 %, one reading each
+  ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md), [first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)).
 - **Where it answers:** slave 247, on port **502, 503 or 504**, and **each
   port takes one TCP connection**, so a port another client holds looks
   closed (Sungrow's V1.0.2 document, table 2, as
@@ -45,8 +50,8 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   ([controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)). The integration's
   capability test reads back the two limitations at 100 %, and caps export at about half for half a
   minute while the house exports, only from a documented state with the limitation off
-  (`src/sungrow_modbus/ihomemanager/capability_test.py`); on the one unit read here that leaves the
-  active limitation out, since 8051 reads 0 and 8052 0x7FFF. **8157's sign is undocumented**: the
+  (`src/sungrow_modbus/ihomemanager/capability_test.py`); on both units read here that leaves the
+  active limitation out, since 8051 reads 0 and 8052 0x7FFF. The document gives 8157 no sign: the
   cap is judged by its size, and each run records which sign export read.
 - **No serial number** in either revision of Sungrow's document, nor in the
   MIT template. What it says about itself is a type code (`0x072A`), the
@@ -80,8 +85,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   connection. *Diagnosis: start* builds the
   same document as the terminal (`custom_components/sungrow_modbus/device_diagnosis.py`,
   from the library's `ihomemanager` package). Identified by kind, host and
-  port, since it documents no serial. Run on a real unit once
-  ([the diagnosis](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)).
+  port, since it documents no serial. Run on two real units; no capability test has.
 - **How it is read:** `sungrow_diagnosis.py` reads it with
   `device-diagnosis/scripts/python/ihomemanager_direct.py`, into a document of
   its own (`"document": "ihomemanager"`): every register the document defines,

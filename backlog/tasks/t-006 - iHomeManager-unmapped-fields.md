@@ -1,15 +1,15 @@
 ---
 id: T-006
 title: iHomeManager unmapped fields
-status: Dependency
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-10T20:05:43Z'
 labels:
   - ihomemanager
   - agent
 milestone: m-4
-dependencies:
-  - T-042
+dependencies: []
 ordinal: 29000
 ---
 
@@ -18,7 +18,7 @@ ordinal: 29000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Map the iHomeManager fields left out of its entities.
 
-*Unblocked by*: T-042 (Second iHomeManager diagnosis).
+The second unit is read (.wiki/wiki/entities/device-ihomemanager.md); what it decides is in the notes.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -26,8 +26,8 @@ Map the iHomeManager fields left out of its entities.
 <!-- SECTION:PLAN:BEGIN -->
 **The iHomeManager fields left out of its entities**
 
-Each is read and kept in the diagnosis and gets no entity until a second
-unit is measured (Todo blocker T-042 (Second iHomeManager diagnosis); wiki: the iHomeManager source page).
+Each is read and kept in the diagnosis and gets no entity until a reading
+makes sense of it (wiki: the iHomeManager page).
 
 - **8554, the output type**: reads 0, "single phase", on a three-phase
   site (three phase voltages, three phase powers).
@@ -43,3 +43,9 @@ A second unit, ideally single phase, on other firmware or with a
 PROD.CT, decides each: a field whose reading then makes sense gets its
 entity in `ihomemanager_descriptions.py`.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: the second unit (P023, three phase, no PROD.CT) reads 8554 = 0, 8047 = 0, 8051 = 0, 8052 = 0x7FFF, 8029 = 0 and channel 2 power = 0 as the first did, so none of those earns an entity from it. Only 8048 read a documented code there (0xA0, fast charging; 0xA7 on the first). What is left to decide: an entity for 8048 with unknown codes left unknown, or closing this until a unit with a PROD.CT or a limitation that was set.
+<!-- SECTION:NOTES:END -->

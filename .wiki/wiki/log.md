@@ -2861,3 +2861,10 @@ is not on the LAN at all — it is at `11.11.11.1` over the dongle's own hotspot
 this generation). The integration's `rakmodule-` linking feature was removed: a cloud-only dongle with
 no Modbus and a dead LAN login earned no place; the `AC:19:9F` inverter-port DHCP offer stays. Page:
 `device-rak-wifi-module`. Code: `mac.py` (was `wifi_module.py`), `config_flow.py`.
+
+## [2026-12-10] ingested | Daniel J's iHomeManager, the second unit
+
+Posted to #786, read on 0.1.70, firmware `SV930.001.00.P023`. The same registers answer as on P020. Settled: 8157 is positive on
+import; 8554 = 0 is not single phase; 8047, 8051 and 8052 hold the same undocumented values on both. Changed: T-042 (Second
+iHomeManager diagnosis) done, T-006 (iHomeManager unmapped fields) unblocked, T-174 (iHomeManager protocol label) filed. Asked: whether a charger is there,
+and an extended test. Pages: `device-ihomemanager`, `installation-daniel-j`, `what-does-an-ihomemanager-answer`.

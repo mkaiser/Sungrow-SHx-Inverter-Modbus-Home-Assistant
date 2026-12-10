@@ -282,7 +282,12 @@ def render_section(text: str) -> str:
     proxies = sum(i.proxy for i in hybrids.values())
     tested = sum(i.capability_test for i in hybrids.values())
     through_logger = sum("Logger" in i.routes for i in hybrids.values())
-    ihomemanagers = _count("ihomemanager")
+    ihomemanagers = {
+        json.loads(path.read_text(encoding="utf-8"))["ihomemanager"]["readings"][
+            "application_software_version"
+        ]["value"].removeprefix("iHomeManager-")
+        for path in (RESULTS / "ihomemanager").glob("*.json")
+    }
     loggers = _count("logger")
 
     def plural(n: int, word: str) -> str:
@@ -360,8 +365,9 @@ def render_section(text: str) -> str:
         (
             "iHomeManager",
             # Its document carries no serial, so units cannot be told apart.
-            "read" if ihomemanagers else "none",
-            "a second unit" if ihomemanagers else "any",
+            # The firmwares read are what can be counted.
+            _code_list(ihomemanagers),
+            "any other firmware" if ihomemanagers else "any",
         ),
         (
             "Sungrow Logger",

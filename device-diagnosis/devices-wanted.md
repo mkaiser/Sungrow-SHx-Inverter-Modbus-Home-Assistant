@@ -22,7 +22,7 @@ details are under [Why each one](#why-each-one).
 | # | Device or situation | What one diagnosis settles |
 | --- | --- | --- |
 | 1 | **An inverter of the K or MG family** (SH*K, MG*RL) | Nothing from either family has been read, so every capability the two are given today is an inference |
-| 2 | **A second iHomeManager** (unit 247, port 502, 503 or 504), on firmware other than `SV930.001.00.P020` above all; **recording**, 24 hours or longer, and the extended test on auto repeat | One unit has been read, once; a second tells the device's behaviour from that unit's, and a recording shows its readings through a day of export and import. Its Modbus TCP must be opened in the app first, see [item 2](#2-a-second-ihomemanager) |
+| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat | Two units have been read, a moment each, and they agree. A recording shows its readings through a day of export and import, and the extended test whether it obeys its feed-in limitation. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **A second SH-T (SH10T, SH20T, SH25T…) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | One SH15T on P071 held its export limit as if register 13074 stores the word as handed, and an SH10T on P041 and an SH15T on P067 took their held limits back as handed; a cap watched holding export at a second house confirms it, or says it holds on another firmware |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01; or a second AC22E-01 read at its own address on 0.1.67 or later | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely; a second AC22E-01 read at its own address on 0.1.67 says whether two masked blocks identify the unit |
@@ -79,7 +79,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 12 inverters through a Modbus proxy | any route not listed |
 | Capability test | 20 of 38 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
-| iHomeManager | read | a second unit |
+| iHomeManager | `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
 
 <!-- coverage: end -->
@@ -96,12 +96,12 @@ Nothing from either family has been read. Every capability they are given in
 diagnosis confirms the lot or finds the first exception. Fewer entities than the
 YAML package gave on the same machine is itself a finding.
 
-### 2. A second iHomeManager
+### 2. An iHomeManager, recorded for a day
 
-One unit has been read, on `iHomeManager-SV930.001.00.P020`: a second, on other
-firmware above all, shows which of its readings are the device's and which that
-unit's, and a recording of 24 hours or longer shows its readings through a
-day of export and import, where one diagnosis shows a moment. **Open its Modbus TCP first**, in the iSolarCloud app:
+Two units have been read, on `iHomeManager-SV930.001.00.P020` and `P023`, and
+answered the same registers. What is missing is time: a recording of 24 hours or
+longer shows its readings through a day of export and import, where one
+diagnosis shows a moment, and no capability test has run on one yet. **Open its Modbus TCP first**, in the iSolarCloud app:
 *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
 SSL off. Each port takes one connection, so stop other clients. The diagnosis
 finds it at unit 247 and writes a document of its own. In Home Assistant,

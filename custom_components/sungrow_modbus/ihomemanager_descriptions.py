@@ -8,21 +8,22 @@ device's. `tests/test_ihomemanager_entities.py` is their guard: every
 **What gets an entity is decided after the first poll**
 (`SungrowIHomeManager.serves`): a field that read nothing gets none.
 
-**Left out, on the one unit measured** (SV930.001.00.P020, 2026-11-10;
+**Left out, on the two units measured** (SV930.001.00.P020 and P023;
 wiki: device-ihomemanager):
 
 * **8554, the output type**: it reads 0, "single phase", beside three
   phase voltages and three phase powers.
 * **8047, 8048, 8051 and 8052**: start/stop reads 0 and the charger mode
-  0xA7, codes no document lists; the active power limitation reads 0 and its
+  0xA7 on one unit, codes no document lists; the active power limitation reads 0 and its
   ratio 0x7FFF, an unset value.
 * **Channel 2 (8565-8574)**, the PROD.CT: zeros on a unit with no CT there.
 * **8029, the feed-in limit in kW**: the template's alone, in no document.
 * The type code, the protocol number and the `_raw` codes; the
   application software version goes on the device page instead.
 
-**Signs the document does not give**: the grid's (8157) and the battery's
-(8161) power. They are shown as the device sends them.
+**Signs the document does not give**: the grid's (8157), positive on import
+as read on P023, and the battery's (8161) power. They are shown as the device
+sends them.
 
 **Nothing is writable.** The holding registers are its controls; they are
 shown as set.

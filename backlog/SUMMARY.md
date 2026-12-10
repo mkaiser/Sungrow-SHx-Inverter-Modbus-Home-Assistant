@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 73. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 9, Upstream-release 1, Event 5, Hands 25.
+Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 8, Upstream-release 1, Event 5, Hands 24.
 
 ## Next
 
@@ -23,6 +23,7 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 9, 
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck adds an iHomeManager by its address and port 504 on the next release |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-173 (Address without port)](tasks/t-173%20-%20Address-without-port.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Find a device from its typed address alone, whatever port it serves. |  | event: somebody adds an iHomeManager or a Logger by its address alone on the next release |
+| [T-174 (iHomeManager protocol label)](tasks/t-174%20-%20iHomeManager-protocol-label.md) | Ready |  |  |  | 2026-12-10 | ihomemanager, agent | Name an iHomeManager by its protocol number "AW0", not "0", when it is found. |  |  |
 
 ## Decision
 
@@ -135,10 +136,9 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 9, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-042 (Second iHomeManager diagnosis)](tasks/t-042%20-%20Second-iHomeManager-diagnosis.md) | Hands |  | 1 |  | 2026-11-30 | ihomemanager, agent | Ingest a second iHomeManager diagnosis, which decides T-006 (iHomeManager unmapped fields) and whether 4358-4362 are U32 (#786). |  | hands: a second unit, ideally single phase, on other firmware or with a PROD.CT |
 | [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md) | Hands |  |  |  | 2026-11-30 | ihomemanager, agent | See an iHomeManager entry in a real Home Assistant, and how many connections a unit takes at once. |  | hands: an iHomeManager owner running the preview |
-| [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-11-30 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on 0.1.61 or later; hands: for forced charge: a recording (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
-| [T-006 (iHomeManager unmapped fields)](tasks/t-006%20-%20iHomeManager-unmapped-fields.md) | Dependency | 1 |  |  | 2026-11-30 | ihomemanager, agent | Map the iHomeManager fields left out of its entities. | T-042 (Second iHomeManager diagnosis) |  |
+| [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-10 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on 0.1.61 or later; hands: for forced charge: a recording (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
+| [T-006 (iHomeManager unmapped fields)](tasks/t-006%20-%20iHomeManager-unmapped-fields.md) | Ready |  |  |  | 2026-12-10 | ihomemanager, agent | Map the iHomeManager fields left out of its entities. |  |  |
 
 ### integration
 
@@ -207,7 +207,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a second master/slave cluster measured (benji-beit offered one on #786); and owners' diagnoses on untried firmware: an SH-T on P041/P071, another SH-RS, a lone 01011.95.03; go: the daylight cap at fwitten, deferred and now a weak test
 
-### Dependency (9)
+### Dependency (8)
 
 - [T-068 (Legacy branch and pointer)](tasks/t-068%20-%20Legacy-branch-and-pointer.md), Release: T-047 (Merge into main)
 - [T-067 (Config flow badge)](tasks/t-067%20-%20Config-flow-badge.md), Release: T-047 (Merge into main)
@@ -217,7 +217,6 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-053 (Retire YAML package)](tasks/t-053%20-%20Retire-YAML-package.md), Release: T-047 (Merge into main); T-048 (HACS catalog submission); event: parity with the YAML package
 - [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md), Future: T-040 (Wallbox unit identity)
 - [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md), Future: T-003 (Finish wallbox control)
-- [T-006 (iHomeManager unmapped fields)](tasks/t-006%20-%20iHomeManager-unmapped-fields.md), Future: T-042 (Second iHomeManager diagnosis)
 
 ### Upstream-release (1)
 
@@ -231,7 +230,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-051 (YAML docs pointer)](tasks/t-051%20-%20YAML-docs-pointer.md), Release: event: the release
 - [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md), Future: event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full; hands: someone at the car
 
-### Hands (25)
+### Hands (24)
 
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
 - [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md), Future: hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)
@@ -251,7 +250,6 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md), Future: hands: a second wallbox read at its own address on schema 32 (after the release that carries it)
 - [T-041 (First Logger diagnosis)](tasks/t-041%20-%20First-Logger-diagnosis.md), Future: hands: a contributor with a Logger1000/3000/4000
 - [T-121 (Logger capability test)](tasks/t-121%20-%20Logger-capability-test.md), Future: hands: a Logger recording first (devices-wanted, row 4)
-- [T-042 (Second iHomeManager diagnosis)](tasks/t-042%20-%20Second-iHomeManager-diagnosis.md), Future: hands: a second unit, ideally single phase, on other firmware or with a PROD.CT
 - [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md), Future: hands: an iHomeManager owner running the preview
 - [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md), Future: hands: an iHomeManager owner's run on 0.1.61 or later; hands: for forced charge: a recording (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF
 - [T-043 (DHCP discovery seen)](tasks/t-043%20-%20DHCP-discovery-seen.md), Future: hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP

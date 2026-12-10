@@ -4,7 +4,7 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T07:52:45Z'
+updated_date: '2026-12-10T20:05:42Z'
 due_date: '2026-12-11'
 labels:
   - diagnosis
@@ -30,17 +30,15 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-10T07:45:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-10T07:45:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-10T20:02:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-10T20:02:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-10 07:45 UTC**: Mike Grant's SH15T, a fifth reading with four runs on 0.1.68, and nicklas-la's
-SG15RT, two readings and a recorded day (#786), ingested and evaluated: the site import limit confirmed on
-`PEARL-H_B000.V000.P067`; filed T-165 (SG download runs), T-166 (SG-RT-P2 models) for kev-wegn's `0x2445`, T-167 (Forced
-discharge at reserve), T-168 (Battery discharge ceiling), T-169 (Midnight import threshold). Still open: nicklas-la's
-test runs, which need a download from a version with T-165 (SG download runs); a diagnosis from kev-wegn once its model is recognized; what answers at
-Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
+Last checked **2026-12-10 20:02 UTC**: Daniel J's iHomeManager on P023, the second unit (#786), ingested and evaluated: 8157 is
+positive on import; filed T-174 (iHomeManager protocol label). Still open: Daniel J's extended test and recording, and whether a
+charger is there; nicklas-la's test runs, promised once the snow is off the panels; a diagnosis from kev-wegn's SG15RT-P2 on
+0.1.69 or later; what answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -67,4 +65,6 @@ Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current
 2026-12-08 17:40 UTC: #786 replies posted by the maintainer. #802 closed with reply (DeviceInfo fix, 95.03 export-limit write, two test fixes taken, 0.1.68); its rebase comment's 95.07 report ingested (b45f522). #805 to be closed with reply (blueprints belong to evcc/EMHASS). #804 deferred (YAML package).
 
 2026-12-10 07:45 UTC: checked since 2026-12-08 12:44 UTC; on #786 Mike Grant's fifth reading and nicklas-la's two SG15RT downloads ingested; kev-wegn's SG15RT-P2 (0x2445) and Omar's wallbox screenshots recorded; five tasks filed, named in the description; replies drafted for the maintainer.
+
+2026-12-10 20:02 UTC: checked since 2026-12-10 07:45 UTC; on #786 the maintainer's reply, nicklas-la's answer (snow on the panels, later) and one download, Daniel J's iHomeManager on P023, ingested; T-174 (iHomeManager protocol label) filed, T-042 (Second iHomeManager diagnosis) archived.
 <!-- SECTION:NOTES:END -->

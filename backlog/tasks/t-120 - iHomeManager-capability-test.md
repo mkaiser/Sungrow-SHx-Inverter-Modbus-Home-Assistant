@@ -4,16 +4,17 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-10T20:05:43Z'
 labels:
   - ihomemanager
   - agent
 milestone: m-4
 dependencies: []
+ordinal: 28000
 requires:
   - "hands: an iHomeManager owner's run on 0.1.61 or later"
   - "hands: for forced charge: a recording (devices-wanted, row 2)"
   - "hands: for start/stop: a unit that reads 0xCF"
-ordinal: 28000
 ---
 
 ## Description
@@ -75,10 +76,12 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
   (`device_diagnosis.py`, a `Kind` in `documented_capability_test.py`; mode select and *skip completed tests* on
   the entry). Each sets its ratio to 100 % first, switches the limitation on in the device's own encoding, reads
   both back, and restores the switch before the ratio. **Each writes only from a documented state with the
-  limitation off**: the one unit read here holds 8051 = 0 and 8052 = 0x7FFF, so the active limitation is
+  limitation off**: both units read here hold 8051 = 0 and 8052 = 0x7FFF, so the active limitation is
   skipped there (a try: three and auto repeat stops asking), and a limitation that is on is a site's grid
   setting, never lifted. No option of its own: neither moves power, so the press of *Diagnosis: start* in an
   extended mode is the leave. Not built: the feed-in effect (check 2), forced charge (4), start/stop (5).
 
 - 2026-11-28: planned; waits for T-118 and an iHomeManager recording (T-117). T-005 (iHomeManager in real HA) and T-042 (Second iHomeManager diagnosis) share the owner.
+
+2026-12-10: a second unit (P023, 0.1.70) was read after dark by a plain run, so no check ran. Its 8028 = 0x55 and 8031 = 0 allow the feed-in checks; its 8051/8052 skip the active one, as on the first unit. 8157 is positive on import, so export should read negative.
 <!-- SECTION:NOTES:END -->

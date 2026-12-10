@@ -22,13 +22,13 @@ readbacks, and one check that caps export for half a minute:
 **Each writes only from a state the document describes, and only while the
 limitation is off.** The switch must read one of its documented words for
 off and the ratio a value in 0-1000; otherwise the check is skipped before
-anything is written. The one unit read here holds 8051 = 0 and 8052 = 0x7FFF,
-neither documented, and its original could not be written back. And a
+anything is written. Both units read here hold 8051 = 0 and 8052 = 0x7FFF,
+neither documented, and those originals could not be written back. And a
 limitation that is on is a site's grid setting: lifting it to 100 %, even for
 a readback, is not this test's to do.
 
 The words are the device's own: 8028 reads 0x55 for off where V1.0.2 says 0
-(evcc, and the unit read here), so both pairs are known and a write uses the
+(evcc, and the units read here), so both pairs are known and a write uses the
 pair the device read. Never written: the EMS mode and the forced charge
 (8024-8026), the VPP heartbeat (8033), start/stop (8047, the whole system),
 the charger (8048-8050).
