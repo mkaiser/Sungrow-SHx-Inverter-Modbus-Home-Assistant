@@ -1,9 +1,10 @@
 ---
 id: T-165
 title: SG download runs
-status: Ready
+status: Built
 assignee: []
 created_date: '2026-12-10T07:51:25Z'
+updated_date: '2026-12-10T08:34:08Z'
 labels:
   - diagnosis
   - agent
@@ -23,3 +24,9 @@ Where: _async_string_inverter_diagnostics in custom_components/sungrow_modbus/di
 
 Unblocks: T-119 (SG capability test). The runs are kept 30 days, so the owner's earlier ones arrive with the first download after the release.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: built. diagnostics.py puts the kept runs into an SG's download from the store, also when the rest of the document failed to build; an iHomeManager's download carries them after a restart too. Tests: tests/test_sg_capability_test.py, tests/test_ihomemanager_capability_test.py, both across a reload. Live verification: nicklas-la's first download from the next release.
+<!-- SECTION:NOTES:END -->

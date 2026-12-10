@@ -353,6 +353,22 @@ async def test_an_extended_run_writes_the_table_and_puts_it_back(
         "active_power_limitation_readback",
         "feed_in_limitation_effect",
     ]
+
+    # The download still carries the kept runs after a restart, which empties
+    # the document held in memory.
+    from custom_components.sungrow_modbus.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    key = dct.IHOMEMANAGER.document_key
+    report = await async_get_config_entry_diagnostics(hass, entry)
+    assert report["diagnosis"][key]["runs"] == section["runs"]
+    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        report = await async_get_config_entry_diagnostics(hass, entry)
+    assert report["diagnosis"] is None
+    assert report[key]["runs"] == section["runs"]
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

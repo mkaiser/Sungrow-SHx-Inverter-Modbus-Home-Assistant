@@ -59,7 +59,7 @@ from sungrow_modbus.addresses import field_address
 from sungrow_modbus.hybrid_inverter.capabilities import OUTPUT_TYPES, known_absent
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
-from . import recording, wifi_module
+from . import documented_capability_test as documented, recording, wifi_module
 from .const import (
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
@@ -144,7 +144,14 @@ async def _async_report(
     """Return everything worth knowing about this entry but its recording."""
     runtime = entry.runtime_data
     if runtime.is_device_only:
-        document = getattr(runtime.diagnosis, "state", None)
+        state = getattr(runtime.diagnosis, "state", None)
+        kept = getattr(state, "document", None)
+        # The last diagnosis's document, already masked for publishing. Held in
+        # memory, so a restart empties it; the test's runs come from the store.
+        document = dict(kept) if kept else None
+        runs = await _async_documented_runs(hass, entry)
+        if document is not None:
+            document.update(runs)
         return {
             "entry": async_redact_data(
                 {
@@ -156,8 +163,8 @@ async def _async_report(
                 },
                 TO_REDACT,
             ),
-            # The last diagnosis's document, already masked for publishing.
-            "diagnosis": getattr(document, "document", None),
+            "diagnosis": document,
+            **(runs if document is None else {}),
         }
     if runtime.is_wallbox_only:
         coordinator = runtime.wallbox
@@ -250,8 +257,9 @@ async def _async_string_inverter_diagnostics(
 ) -> dict[str, Any]:
     """Return an SG entry's report: the same shape, less the hybrid's parts.
 
-    No capabilities, entity gates, block read test or capability test: each is
-    the hybrid's. The diagnosis is the SG's own document, as the button builds.
+    No capabilities, entity gates or block read test: each is the hybrid's.
+    The diagnosis is the SG's own document, as the button builds, with the kept
+    runs of its own capability test.
     """
     runtime = entry.runtime_data
     device = runtime.inverter_coordinator.device
@@ -294,7 +302,27 @@ async def _async_string_inverter_diagnostics(
     except Exception as err:  # the report matters more than one section of it
         _LOGGER.exception("Could not build the diagnosis for %s", entry.title)
         report["diagnosis"] = {"error": f"{type(err).__name__}: {err}"}
+    report["diagnosis"].update(await _async_documented_runs(hass, entry))
     return report
+
+
+async def _async_documented_runs(
+    hass: HomeAssistant, entry: SungrowConfigEntry
+) -> dict[str, Any]:
+    """Return the kept runs of a documented device's test, under their key.
+
+    From the store, so they outlive a restart. Empty where the device has no
+    such test or no run is kept.
+    """
+    kind = documented.kind_of(entry)
+    if kind is None or kind.device(entry) is None:
+        return {}
+    try:
+        section = await documented.async_section(hass, entry)
+    except Exception as err:  # the report matters more than one section of it
+        _LOGGER.exception("Could not read the test runs of %s", entry.title)
+        return {kind.document_key: {"error": f"{type(err).__name__}: {err}"}}
+    return {} if section is None else {kind.document_key: section}
 
 
 #: What the download says when no diagnosis has measured the blocks since start.

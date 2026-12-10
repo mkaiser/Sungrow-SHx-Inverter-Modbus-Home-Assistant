@@ -327,6 +327,20 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
         == 1
     )
     assert SERIAL not in str(section)
+
+    # Download diagnostics carries the kept runs too, and still does after a
+    # restart, when the run's own document is gone.
+    from custom_components.sungrow_modbus.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+        assert entry.runtime_data.diagnosis.state.document is None
+        report = await async_get_config_entry_diagnostics(hass, entry)
+    assert report["diagnosis"][dct.DOCUMENT_KEY]["runs"] == section["runs"]
+    assert SERIAL not in str(report["diagnosis"])
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

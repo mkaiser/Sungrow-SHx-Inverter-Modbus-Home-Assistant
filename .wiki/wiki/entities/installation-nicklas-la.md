@@ -26,8 +26,9 @@ the panels under snow.
   ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)).
 - **A third recorded day, on 0.1.67**: peak 957 W, 600 W or more from 11:13 to 12:48 UTC, and no run longer than a
   minute in it. The owner had auto repeat on and saw a run finish a minute after sunrise, at about 100 W, that day
-  and the next on 0.1.68. Its result is not in the downloads, because an SG's download leaves the kept runs out
-  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md), T-165 (SG download runs)).
+  and the next on 0.1.68. Its result is not in the downloads, because an SG's download left the kept runs out up
+  to 0.1.68; kept for 30 days, they come with the first download from a later version
+  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md)).
 - No meter answers: the meter block read 0 while the inverter fed in (same source).
 
 ## Diagnoses
