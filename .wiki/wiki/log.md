@@ -2814,3 +2814,11 @@ iHomeManager's download carry their kept runs (T-165 (SG download runs)), and th
 The maintainer's decision on T-168 (Battery discharge ceiling). The battery firmware string (13280) names the family, so an
 SBH is granted `SUNGROW_BATTERY`; the capability test keeps the live limit for it, which P041 enforces. Pages:
 `device-sbh-battery`, `device-sbr-battery`, `register-33047-and-33048`.
+
+## [2026-12-10] updated | a restart is not asked of an inverter already asleep
+
+T-079 (Night restart Standby). peter-sm's restart that "did not come back" read Standby 2 ms after the stop, so the inverter
+slept before it; two other restarts there came back after dark at 0.0 % and 1.4 %. The capability test reads the running
+state just before the stop, and a restart that ends in Standby names the state. The legacy slot's page now says which
+entries an absent slot is the unsuffixed one for: T-109 (Entry without stored slot). Pages: `capability-test`, `register-13000`,
+`installation-peter-sm`, `legacy-slot`.

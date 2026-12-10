@@ -44,7 +44,8 @@ published as `anonymous`; the later twenty-two are signed `peter_sm`. All carry 
   271 s to the second. Settings survived every restart.
 - **A twelfth restart, after dark on an empty pack, did not come back to Running**, and the run
   reported outcome 5 and "the link dropped" though no poll was refused: the pack was at 1.0 %,
-  under its 5 % minimum, and the inverter waited in Standby, as it does without the test. Every
+  under its 5 % minimum, and the inverter was in Standby by itself before the stop
+  ([the capability test](../concepts/capability-test.md)). Every
   setting read back on the first attempt, and the inverter ran again in the days after (154
   Running observations to 57 Standby); a false alarm, not a house left changed
   ([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).

@@ -1986,6 +1986,61 @@ async def test_a_stop_whose_answer_was_lost_still_gets_its_start(
     assert outcome.code != 5
 
 
+async def test_an_inverter_already_asleep_is_not_stopped(
+    restartable: MockModbusUnit,
+) -> None:
+    """The run emptied the pack after dark, and the inverter went to standby.
+
+    Stopped and started there it stays in standby, which read as an inverter
+    that did not come back: exit 5 for a house nothing was left changed in.
+    """
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter,
+        options=Options(restart=True, restart_only=True),
+        clock=FakeClock(),
+    )
+    preflight = run._preflight
+
+    async def asleep_afterwards() -> None:
+        await preflight()
+        restartable.input[12999] = 0x0008
+
+    run._preflight = asleep_afterwards  # type: ignore[method-assign]
+
+    outcome = await run.async_run()
+
+    assert outcome.restart is None
+    assert restartable.holding.get(12999) is None, "no stop command went out"
+    assert run.snapshot.stopped_at is None
+    assert outcome.code != 5
+    assert any("already in Standby" in line for line in outcome.unestablished)
+
+
+async def test_an_inverter_waiting_in_standby_did_not_drop_the_link(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Every poll answered, so the result names the state rather than the link.
+
+    Still exit 5: the run stopped an inverter that ran, and it does not run.
+    """
+
+    def obey(event: Any) -> None:
+        if event.address == 12999:
+            full_unit.input[12999] = 0x0002 if event.values[0] == 0xCE else 0x0008
+
+    full_unit.on_write(obey)
+
+    run, outcome = await _restart_only(full_unit)
+
+    assert outcome.restart is not None
+    assert outcome.restart.verdict == INCONCLUSIVE
+    assert "last reported Standby" in (outcome.restart.detail or "")
+    assert outcome.code == 5
+    assert run.snapshot.stopped_at is not None
+
+
 async def test_an_inverter_that_never_reports_stopped_is_inconclusive(
     full_unit: MockModbusUnit,
 ) -> None:

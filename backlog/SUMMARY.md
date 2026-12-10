@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 75. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 4, Dependency 8, Upstream-release 1, Event 5, Hands 25.
+Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 4, Dependency 8, Upstream-release 1, Event 5, Hands 25.
 
 ## Next
 
@@ -42,7 +42,7 @@ Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 4, Dependency 8, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Decision |  |  |  | 2026-11-30 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  |  |
+| [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Built |  |  |  | 2026-12-10 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  |  |
 
 ### docs
 

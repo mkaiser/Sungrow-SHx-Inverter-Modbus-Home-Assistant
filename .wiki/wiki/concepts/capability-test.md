@@ -130,13 +130,24 @@ and over six at night, then up to 20 s more to generate. Much of the wait is
 deadline is ten minutes, with five each for the stop and for generation. The
 terminal prints a dot every `WAIT_TICK` (10 s) while it waits.
 
-**An empty pack after dark has nothing to come back to.** At
-[peter-sm](../entities/installation-peter-sm.md), a restart at night with the pack at 1.0 %, under
-its 5 % minimum and no PV, left the inverter in `0x0008 Standby` past the deadline. The run reported
-outcome 5 and "the link dropped", though no poll was refused and every setting read back; the
-inverter ran again in the days after. Standby there is the inverter's own choice, not a lost start,
-and the restart cannot tell the two apart
+**Only an inverter that still runs is stopped.** At
+[peter-sm](../entities/installation-peter-sm.md), a restart after dark with the pack at 1.0 %, under
+its 5 % minimum, read `0x0008 Standby` 2 ms after the stop went out, where every other restart read
+a stop word after 2 s: the inverter had gone to standby by itself during the run, and it stayed
+there past the deadline. The run reported outcome 5 and "the link dropped", though no poll was
+refused and every setting read back; the inverter ran again in the days after
 ([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).
+So the running state is read just before the stop, and an inverter that is not running, or whose
+state does not read, gets no restart (`capability_test/restore.py`, `_restart`).
+
+**A nearly empty pack after dark is no reason to leave it out**: with the inverter still running,
+it came back at 0.0 % in 271 s
+([the twelfth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-10-summary.md))
+and at 1.4 % in 363 s
+([the nineteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-17-summary.md)),
+both with no PV. A restart that still ends in Standby at the deadline is outcome 5 all the same,
+since the run stopped an inverter that ran; its result names the state last read, and says "the
+link dropped" only where none could be read.
 
 ## Timed windows
 

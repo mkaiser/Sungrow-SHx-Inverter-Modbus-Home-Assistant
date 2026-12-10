@@ -11,6 +11,7 @@ import math
 
 from modbus_connection import ModbusError
 
+from ..hybrid_inverter.derived import RUNNING_STATES
 from .base import CapabilityTestBase
 from .procedure import (
     CONFIRMED,
@@ -49,6 +50,9 @@ _LOGGER = logging.getLogger(__name__)
 
 class RestoreSteps(CapabilityTestBase):
     """Restore the snapshot, and make sure the inverter is left running."""
+
+    #: The running state the wait for a start read last, None where it was lost.
+    _last_state: int | None = None
 
     # -- restore: the part that is never budgeted ----------------------------
 
@@ -407,6 +411,7 @@ class RestoreSteps(CapabilityTestBase):
         while self.clock.monotonic() - started < RESTART_RUNNING_DEADLINE:
             self._tick()
             word = await self._running_word()
+            self._last_state = word
             if is_running(word):
                 self.snapshot.stopped_at = None
                 return True
@@ -467,11 +472,28 @@ class RestoreSteps(CapabilityTestBase):
             await self.clock.sleep(RESTART_POLL)
         return None, refused
 
-    async def _restart(self) -> RestartResult:
+    async def _restart(self) -> RestartResult | None:
         """Stop the inverter, start it again, and time all three transitions.
 
         See `RestartResult` for why these timings are worth publishing.
+
+        Only an inverter that runs *now* is stopped. The pre-flight saw it
+        running, but a run takes minutes and can empty the pack: after dark
+        the inverter then goes to standby by itself, and a stop and start
+        there leaves it where it was, which would be reported as an inverter
+        that did not come back. A nearly empty pack alone is no reason to
+        leave the restart out: inverters that still ran came back with one.
         """
+        state = await self._running_word()
+        if not is_running(state):
+            label = None if state is None else RUNNING_STATES.get(state, hex(state))
+            self._note(
+                "no restart: the running state could not be read just before the stop"
+                if label is None
+                else f"no restart: the inverter was already in {label} before the "
+                "stop, so it had nothing to come back to"
+            )
+            return None
         before = dict(self.snapshot.values)
         self.snapshot.stopped_at = self.clock.monotonic()
         if self._on_snapshot is not None:
@@ -518,8 +540,16 @@ class RestoreSteps(CapabilityTestBase):
                 word,
                 refused,
                 None,
-                DROPPED,
-                "the inverter did not come back; run --start-only",
+                DROPPED if self._last_state is None else INCONCLUSIVE,
+                f"the inverter did not report running within "
+                f"{RESTART_RUNNING_DEADLINE:.0f} s of the start; "
+                + (
+                    "its state could not be read at the end"
+                    if self._last_state is None
+                    else "it last reported "
+                    + RUNNING_STATES.get(self._last_state, hex(self._last_state))
+                )
+                + "; run --start-only",
             )
 
         generating, more_refused = await self._await_generation()

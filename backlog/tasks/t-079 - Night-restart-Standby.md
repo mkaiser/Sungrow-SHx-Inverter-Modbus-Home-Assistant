@@ -1,9 +1,10 @@
 ---
 id: T-079
 title: Night restart Standby
-status: Decision
+status: Built
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-10T09:47:43Z'
 labels:
   - capability-test
   - agent
@@ -41,4 +42,6 @@ Standby at the deadline means.
 
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
+
+2026-12-10 10:47 CET: decided by the maintainer (no restart where nothing can come back; no dropped link where no poll was refused) and built. The condition is not the one proposed: two dark restarts at peter-sm came back at 0.0 % and 1.4 %, so an empty pack alone does not stop a restart. In the failing run the first poll after the stop read Standby after 2 ms where every other took 2 s: the inverter was asleep before the stop. So `_restart` reads the running state first and leaves the restart out unless it runs. A restart still not running at the deadline stays outcome 5, its result naming the last state read. Open for the maintainer: whether Standby at the deadline should stay outcome 5 (proposed: yes). Live check: the next night run at peter-sm with a nearly empty pack.
 <!-- SECTION:NOTES:END -->
