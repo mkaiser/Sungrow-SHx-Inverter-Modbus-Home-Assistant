@@ -168,6 +168,8 @@ async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
         DOMAIN, "run_diagnosis", {"device_id": device.id}, blocking=True
     )
     await hass.async_block_till_done()
+    # A background task, which `async_block_till_done` does not wait for.
+    await entry.runtime_data.diagnosis._task
 
     state = entry.runtime_data.diagnosis.state
     assert state.error is None
