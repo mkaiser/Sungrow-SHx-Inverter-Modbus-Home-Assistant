@@ -804,3 +804,30 @@ def test_every_raised_revision_names_a_check_that_exists() -> None:
 def test_the_clock_fix_raised_the_midnight_checks_revision() -> None:
     """The fix is not finished until the houses that hit it forget it."""
     assert plausibility.revision_of(MIDNIGHT) > 1
+
+
+def test_what_came_since_midnight_is_still_a_reset() -> None:
+    """Mike Grant's SH15T: 90.8 to 0.7 kWh imported by the poll at 00:08."""
+    before = {"daily_imported_energy": 90.8}
+    at = datetime(2026, 12, 9, 0, 8, tzinfo=UTC)
+
+    judged = plausibility._daily_resets(
+        before, {"daily_imported_energy": 0.7}, at, None
+    )
+    assert judged is not None
+    assert judged[0], judged[1]
+
+    # More than any house moves in eight minutes is a counter that did not reset.
+    judged = plausibility._daily_resets(
+        before, {"daily_imported_energy": 45.0}, at, None
+    )
+    assert judged is not None
+    assert not judged[0]
+    assert "not to zero" in judged[1]
+
+    # Nor has anything flowed before midnight by a clock that runs behind.
+    judged = plausibility._daily_resets(
+        before, {"daily_imported_energy": 0.7}, at - timedelta(minutes=10), None
+    )
+    assert judged is not None
+    assert not judged[0]

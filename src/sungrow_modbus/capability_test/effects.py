@@ -13,6 +13,7 @@ from ..addresses import reg
 from ..hybrid_inverter.capabilities import Capability
 from .base import refused
 from .procedure import (
+    BACKUP_MODE,
     CHARGE_ENABLE,
     CHARGE_EVERY_DAY,
     CHARGE_WINDOW,
@@ -80,6 +81,7 @@ from .procedure import (
     Probe,
     Sample,
     classify_ratio,
+    discharge_floor,
     export_cap,
     inverter_clock,
     is_running,
@@ -561,6 +563,15 @@ class EffectSteps(ReadbackSteps):
         if power is not None:
             await self._write(probe, float(power))
 
+    def _discharge_floor(self) -> float:
+        """Return the owner's floor for a discharge (`discharge_floor`), in %."""
+        values = self.snapshot.values
+        return discharge_floor(
+            values.get("battery_min_soc"),
+            values.get("battery_reserved_soc_for_backup"),
+            self._value(BACKUP_MODE.field),
+        )
+
     def _forced_power(self) -> float | None:
         """Return the power the forced checks command: `FORCED_EFFECT_W`, clamped.
 
@@ -612,7 +623,6 @@ class EffectSteps(ReadbackSteps):
             return results
         soc = self.conditions.get("soc_percent")
         power = self._forced_power()
-        minimum = self.snapshot.values.get("battery_min_soc")
 
         skip_charge = self._skips("forced charge")
         skip_discharge = self._skips("forced discharge")
@@ -650,7 +660,7 @@ class EffectSteps(ReadbackSteps):
                     "no forced charge check: the battery is too full for a charge "
                     "to measure the setting rather than the pack's own taper"
                 )
-            floor = float(minimum) if minimum is not None else 0.0
+            floor = self._discharge_floor()
             discharge = (
                 None
                 if skip_discharge
@@ -677,7 +687,8 @@ class EffectSteps(ReadbackSteps):
             else:
                 self._note(
                     "no forced discharge check: the battery is at or near its "
-                    "minimum state of charge, or under "
+                    f"{floor:g} % floor (its minimum state of charge, or the "
+                    "backup reserve with backup mode on), or under "
                     f"{DISCHARGE_SOC_FLOOR:g} % where a pack keeps its own, so "
                     "there is nothing to discharge"
                 )
@@ -1458,7 +1469,7 @@ class EffectSteps(ReadbackSteps):
             return None
 
         soc = self.conditions.get("soc_percent")
-        floor = float(self.snapshot.values.get("battery_min_soc") or 0.0)
+        floor = self._discharge_floor()
         if soc is None or float(soc) <= max(floor + SOC_MARGIN, DISCHARGE_SOC_FLOOR):
             self._note(
                 "could not make the house export: the battery is at "
@@ -1477,7 +1488,7 @@ class EffectSteps(ReadbackSteps):
         # would land one count low, fail its own verification, and abandon the
         # discharge with "off by something else".
         want = float(round(load + MIN_EXPORT_W * FORCE_EXPORT_MARGIN))
-        ceiling = self.snapshot.battery_ceiling
+        ceiling = self.snapshot.battery_discharge_ceiling
         if ceiling is not None:
             # Aim below the ceiling rather than at it. The figure was read at
             # preflight and the pack's real limit drifts underneath it, so

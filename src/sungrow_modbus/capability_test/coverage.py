@@ -92,7 +92,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # above the command, and holding there, read as `NO_EFFECT` -- established,
     # so never asked again. It is now not measured.
     "forced charge": 2,
-    "forced discharge": 2,
+    # 3 since 2026-12-10: at the backup reserve with backup mode on the battery
+    # gives nothing, which read as `NO_EFFECT`, established. Now not tried.
+    "forced discharge": 3,
     # 2 since 2026-11-21, with the two below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to

@@ -1,9 +1,10 @@
 ---
 id: T-168
 title: Battery discharge ceiling
-status: Ready
+status: Built
 assignee: []
 created_date: '2026-12-10T07:51:28Z'
+updated_date: '2026-12-10T08:34:11Z'
 labels:
   - battery
   - agent
@@ -25,3 +26,9 @@ Where: ceiling and power_from_bms in src/sungrow_modbus/battery/power.py; caller
 
 Also to decide: granting SUNGROW_BATTERY to an SBH. This SBH200 matches the datasheet table by capacity (11880 W), a pack answered at unit 2, and its battery firmware string starts SBHBCU-S; the code waits for one measured on a direct link.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: built. battery.ceiling takes the direction; 33048 and the manufactured export use the BMS discharge current, 33047 the charge current, and 13052 follows the command in Home Assistant and stays under the charge ceiling in the capability test. A BMS that states no discharge current falls back to the charge current. Still the maintainer's: granting SUNGROW_BATTERY to an SBH, which the code holds back until one is measured on a direct link. Live verification: the maximum of Battery max. discharging power at a cold SBH.
+<!-- SECTION:NOTES:END -->

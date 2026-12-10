@@ -69,7 +69,7 @@ too: [an inverter that is neither](master_slave.md#an-inverter-that-is-neither-m
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Maximum battery charge power (W)* | 0, worked out | 0 takes a Sungrow pack's limit from its datasheet, or another pack's from its BMS charge current. A value overrides both |
+| *Maximum battery charge power (W)* | 0, worked out | 0 takes a Sungrow pack's limit from its datasheet, or another pack's from its BMS: the charge current for charging, the discharge current for discharging. A value overrides both, in both directions |
 | *Capacity the inverter reports (kWh)* | read when the page opens | Shown for comparison, never saved. Empty where the inverter reports none, as some third-party packs do |
 | *Battery capacity override (kWh)* | empty, the reported capacity | Your battery's usable capacity, for a pack that reports none or a datasheet figure you prefer. Used for the three battery charge sensors only: it never changes how a Sungrow pack is recognised or how much power you may set |
 

@@ -38,8 +38,8 @@ class PreflightSteps(RestoreSteps):
 
     # -- preflight -----------------------------------------------------------
 
-    def _battery_ceiling(self) -> float | None:
-        """Return what this battery will take, by the one shared ladder."""
+    def _battery_ceiling(self, *, discharging: bool = False) -> float | None:
+        """Return what this battery takes, or gives, by the one shared ladder."""
         capacity = None
         if Capability.SUNGROW_BATTERY in self.capabilities:
             capacity = self._value("battery_capacity_high_precision")
@@ -47,8 +47,10 @@ class PreflightSteps(RestoreSteps):
             configured_w=self.options.configured_battery_w,
             sungrow_capacity_kwh=capacity,
             bms_max_charging_current_a=self._value("bms_max_charging_current"),
+            bms_max_discharging_current_a=self._value("bms_max_discharging_current"),
             battery_voltage_v=self._value("battery_voltage"),
             bdc_rated_power_w=self._value("bdc_rated_power"),
+            discharging=discharging,
         )
 
     def _bounds(self, probe: Probe) -> tuple[float, float] | None:
@@ -73,7 +75,13 @@ class PreflightSteps(RestoreSteps):
                 return None
             high = float(value)
         if probe.maximum_from_battery:
-            ceiling = self.snapshot.battery_ceiling
+            # The forced power is one register for both directions, so it is
+            # probed under the charge ceiling.
+            ceiling = (
+                self.snapshot.battery_discharge_ceiling
+                if probe.field == "battery_max_discharge_power"
+                else self.snapshot.battery_ceiling
+            )
             if ceiling is None:
                 return None
             high = float(ceiling)
@@ -315,8 +323,12 @@ class PreflightSteps(RestoreSteps):
 
         snapshot = Snapshot(taken_at=self.clock.monotonic(), touched=[], moved=[])
         snapshot.battery_ceiling = self._battery_ceiling()
+        snapshot.battery_discharge_ceiling = self._battery_ceiling(discharging=True)
         self.snapshot = snapshot
         self.conditions["battery_ceiling_w"] = snapshot.battery_ceiling
+        self.conditions["battery_discharge_ceiling_w"] = (
+            snapshot.battery_discharge_ceiling
+        )
 
         plan: list[Probe] = []
         candidates: tuple[Probe, ...] = (*PROBES, *ENUMERATIONS)

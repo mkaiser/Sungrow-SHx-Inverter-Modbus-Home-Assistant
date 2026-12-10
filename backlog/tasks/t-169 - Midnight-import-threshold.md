@@ -1,9 +1,10 @@
 ---
 id: T-169
 title: Midnight import threshold
-status: Ready
+status: Built
 assignee: []
 created_date: '2026-12-10T07:51:29Z'
+updated_date: '2026-12-10T08:34:12Z'
 labels:
   - capability-test
   - agent
@@ -21,3 +22,9 @@ Evidence: Mike Grant's SH15T (#786): imported_energy 90.8->0.7 kWh at 00:08 is r
 
 Where: the two now > 0.5 comparisons of _daily_resets in src/sungrow_modbus/capability_test/plausibility.py. Judge the rest against what the house can have moved since midnight, or against the counter's fall.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: built. A counter that fell at midnight may read 0.5 kWh plus 25 kW for the time since; the check is at revision 3, so a kept false failure goes. Live verification: the next midnights at Mike Grant's.
+<!-- SECTION:NOTES:END -->

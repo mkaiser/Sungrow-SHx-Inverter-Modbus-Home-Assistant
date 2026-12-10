@@ -174,7 +174,7 @@ finding; a ratio merely off (losses, reactive power) is *could not tell*, never 
 | *total* against *daily counter* | the lifetime counter rises with the daily one, 2 kWh at a time | 2 kWh on the daily counter | a lifetime register a decade off |
 | lifetime counters never fall | — | a day of polls | a wrong register or word order |
 | lifetime battery counters contain each other | charge ≥ charge from PV, and ≥ discharge | 100 kWh through the battery | a broken word in a lifetime counter |
-| daily counters reset at midnight | a fall only between 23:30 and 00:30 **of the inverter's clock**, to under 0.5 kWh | a midnight | a counter that is not daily |
+| daily counters reset at midnight | a fall only between 23:30 and 00:30 **of the inverter's clock**, to no more than a house can have moved since (0.5 kWh, plus 25 kW for the time past midnight) | a midnight | a counter that is not daily |
 | daily counters keep up with the totals | each daily counter moves while its lifetime counter rises; a total rising 1 kWh with its daily counter unmoved names it | 100 moves | a daily counter stuck at 0, as #797's daily import through a night on the grid (T-072 (Daily import at night)) |
 | battery level follows its power | 1 kWh out lowers the level, 1 kWh in raises it | 1 kWh through the battery | a level read from the wrong register |
 | running states | every 13000 code seen is in the table | a day of polls | a code nobody has named |

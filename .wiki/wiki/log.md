@@ -2801,3 +2801,10 @@ three source pages, `installation-nicklas-la`, `device-sg-rt`.
 From #786, without a document. kev-wegn's SG15RT-P2 answers `0x2445`, refused at setup; Sungrow's SG protocol V1.1.53
 lists it with twelve more P2 codes: T-166 (SG-RT-P2 models). Omar's AC22E-01 is found only at its WLAN address, whose
 link drops. Pages: `device-sg-rt`, `installation-omar`, the documents query.
+
+## [2026-12-10] updated | what the readings of 2026-12-09 changed in the code
+
+The forced discharge waits for the backup reserve (T-167 (Forced discharge at reserve)), a battery's discharge is bounded by the BMS's discharge
+current (T-168 (Battery discharge ceiling)), the midnight check allows for what a house can have moved since (T-169 (Midnight import threshold)), an SG's and an
+iHomeManager's download carry their kept runs (T-165 (SG download runs)), and the RT-P2 models are named (T-166 (SG-RT-P2 models)). Pages:
+`capability-test`, `register-13100`, `register-33047-and-33048`, `device-sg-rt`, `installation-nicklas-la`.

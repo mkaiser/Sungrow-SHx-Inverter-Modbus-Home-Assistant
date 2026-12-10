@@ -128,7 +128,10 @@ def test_what_a_check_waits_for_is_said_in_german() -> None:
     row = {"kind": "effect"}
     why = "no forced discharge check: the battery is low"
     said = results._waits("forced discharge", row, why)
-    assert said == {"en": why, "de": "Batterie über 30 %"}
+    assert said == {
+        "en": why,
+        "de": "Batterie über 30 % und über ihrem Minimum und der Notstromreserve",
+    }
     left = f"forced discharge: {ledger.NEEDS_LEAVE[0]}"
     said = results._waits("forced discharge", row, left)
     assert said is not None

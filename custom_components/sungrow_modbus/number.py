@@ -26,6 +26,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import FALLBACK_W, Capability
 from sungrow_modbus.battery import ceiling as battery_ceiling
+from sungrow_modbus.capability_test import FORCE_DISCHARGE, FORCED_CMD
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
 
 from .const import (
@@ -127,6 +128,18 @@ class SungrowNumber(SungrowEntity, NumberEntity):
             return float(self._battery_maximum())
         return super().native_max_value
 
+    def _bounds_a_discharge(self) -> bool:
+        """Whether this power is bounded by what the battery gives, not takes.
+
+        The forced power is one register for both directions: the discharge
+        bound applies while the command says discharge.
+        """
+        field = self.entity_description.field
+        return field == "battery_max_discharge_power" or (
+            field == "battery_forced_charge_discharge_power"
+            and self._field(FORCED_CMD.field) == FORCE_DISCHARGE
+        )
+
     def _battery_maximum(self) -> int:
         """Return the lower of the inverter's rating and the pack's limit.
 
@@ -145,8 +158,10 @@ class SungrowNumber(SungrowEntity, NumberEntity):
             ),
             sungrow_capacity_kwh=sungrow_capacity,
             bms_max_charging_current_a=self._float("bms_max_charging_current"),
+            bms_max_discharging_current_a=self._float("bms_max_discharging_current"),
             battery_voltage_v=self._float("battery_voltage"),
             bdc_rated_power_w=self._field("bdc_rated_power"),
+            discharging=self._bounds_a_discharge(),
         )
         return limit if limit is not None else FALLBACK_W
 

@@ -186,3 +186,45 @@ async def test_a_second_change_inside_the_debounce_window_is_still_shown(
     for value in (20, 30, 15):
         await _set(hass, MIN_SOC, value)
         assert float(hass.states.get(MIN_SOC).state) == float(value)
+
+
+@pytest.mark.parametrize(
+    ("command", "forced_max"),
+    [(0xAA, 2023), (0xBB, 11271)],
+)
+async def test_a_cold_packs_charge_limit_does_not_bound_its_discharge(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    command: int,
+    forced_max: int,
+) -> None:
+    """Mike Grant's SBH200 at 6 C: 7 A of charge, 39 A of discharge, 289 V.
+
+    Both numbers were bounded by the charge, 2023 W, while the battery gave
+    10687 W. The forced power is one register for both, so it follows the
+    command.
+    """
+    sungrow_unit.input[5627] = 150  # a 15 kW converter, above both
+    sungrow_unit.input[5634] = 7
+    sungrow_unit.input[5635] = 39
+    sungrow_unit.input[13019] = 2890
+    sungrow_unit.holding[13050] = command
+    sungrow_unit.holding[13051] = 1000
+    sungrow_unit.holding[33046] = 100
+    sungrow_unit.holding[33047] = 100
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
+    )
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    def most(key: str) -> float:
+        return hass.states.get(f"number.sh10rt_{key}").attributes["max"]
+
+    assert most("battery_max_charging_power") == 2023
+    assert most("battery_max_discharging_power") == 11271
+    assert most("battery_forced_charge_discharge_power") == forced_max

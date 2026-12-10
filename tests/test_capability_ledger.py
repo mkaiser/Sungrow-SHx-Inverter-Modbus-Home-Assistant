@@ -713,3 +713,14 @@ def test_with_no_run_the_status_says_so_and_shows_the_readings() -> None:
     line = ledger.status_line(folded)
     assert line == "no capability test run yet · readings: 1/2 settled"
     assert ledger.status_line({"summary": {}, "runs": []}) == ledger.NO_RUN_YET
+
+
+def test_a_run_for_a_discharge_waits_until_the_battery_is_above_its_floor() -> None:
+    """At a 60 % reserve auto repeat would start a run that refuses at once."""
+    discharge = ledger.NEEDS["forced discharge"][1]
+    at_reserve = NIGHT._replace(floor=60.0)
+
+    assert discharge(NIGHT)
+    assert not discharge(at_reserve)
+    assert not ledger.NEEDS["export power limit"][1](at_reserve)
+    assert discharge(at_reserve._replace(soc=70.0))

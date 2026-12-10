@@ -3032,6 +3032,61 @@ async def test_no_forced_discharge_under_the_packs_own_floor(
     assert "forced discharge" in bracketed
 
 
+@pytest.mark.parametrize(
+    ("mode", "soc", "tried"),
+    [(0xAA, 60.0, False), (0xAA, 70.0, True), (0x55, 60.0, True)],
+)
+async def test_the_backup_reserve_is_a_floor_while_backup_mode_is_on(
+    full_unit: MockModbusUnit, mode: int, soc: float, tried: bool
+) -> None:
+    """At the reserve a forced discharge reads 0 W, and is not judged.
+
+    Mike Grant's SH15T at 60 % with a 60 % reserve: "nothing measurable
+    happened", kept as the answer about the firmware
+    (`.wiki/wiki/entities/register-13100.md`).
+    """
+    full_unit.holding[13074] = mode
+    run = await _preflighted(full_unit)
+    run.snapshot.values["battery_min_soc"] = 5.0
+    run.snapshot.values["battery_reserved_soc_for_backup"] = 60.0
+    run.conditions["soc_percent"] = soc
+    bracketed: list[str] = []
+
+    async def bracket(check, *_args, **_kwargs):
+        bracketed.append(check)
+
+    async def nothing():
+        return []
+
+    run._bracket = bracket  # type: ignore[method-assign]
+    for later in ("_soc_ceiling_effect", "_export_effect", "_pv_cut_effect"):
+        setattr(run, later, nothing)
+
+    await run._effects()
+    assert ("forced discharge" in bracketed) is tried
+
+    # The export it would manufacture needs the same discharge.
+    run.unestablished.clear()
+    sample = Sample(at=0.0, pv=0.0, battery=0.0, export=0.0, load=400.0, soc=soc)
+    await run._force_export(sample)
+    refused = any("floor of 60%" in note for note in run.unestablished)
+    assert refused is not tried
+
+
+async def test_the_discharge_bound_is_the_bms_discharge_current(
+    full_unit: MockModbusUnit,
+) -> None:
+    """7 A of charge, 39 A of discharge: 33048 is probed under its own bound."""
+    full_unit.input.update({5627: 150, 5634: 7, 5635: 39, 13019: 2890})
+    run = await _preflighted(full_unit)
+
+    assert run.snapshot.battery_ceiling == 2023
+    assert run.snapshot.battery_discharge_ceiling == 11271
+    assert run.snapshot.bounds["battery_max_charge_power"][1] == 2023
+    assert run.snapshot.bounds["battery_max_discharge_power"][1] == 11271
+    assert run.snapshot.bounds["battery_forced_charge_discharge_power"][1] == 2023
+
+
 async def test_a_zero_cap_is_not_a_cap(full_unit: MockModbusUnit) -> None:
     """A dongle answers 0 for what it does not forward; that limits nothing."""
     run = await _preflighted(full_unit)

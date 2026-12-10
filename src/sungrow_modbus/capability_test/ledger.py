@@ -68,6 +68,7 @@ from .procedure import (
     SLOPE_WRONG,
     SOC_CEILING_FLOOR,
     SOC_CHARGE_CEILING,
+    SOC_MARGIN,
     STALE_READBACK,
     STOP_BRACKET_W,
     STOPPED,
@@ -387,11 +388,18 @@ def fold(
             # A run measured with an older revision of the check's logic
             # speaks only until a run with the current one has: then it is
             # left out here (it stays whole in `runs`), and until then it
-            # establishes nothing, so the check is measured again.
+            # establishes nothing, so the check is measured again. Among
+            # outdated runs only the newest revision speaks, or raising one
+            # would bring back a verdict an earlier raise had retired.
             check = READBACK if kind == "readback" else name
             fresh = [(i, r) for i, r in rows if _current(runs[i]["block"], check)]
             stale = not fresh
-            rows = fresh or rows
+            newest = max(run_revision(runs[i]["block"], check) for i, _r in rows)
+            rows = fresh or [
+                (i, r)
+                for i, r in rows
+                if run_revision(runs[i]["block"], check) == newest
+            ]
             table[name] = rows
             index, row = _strongest(rows)
             summary[name] = {
@@ -794,13 +802,16 @@ class Live(NamedTuple):
     """The house now, from the fields the procedure samples (`base._sample`).
 
     `battery` is the inverter's own sign, negative while charging; `export`
-    is positive while exporting. Any of them may be None: not read yet.
+    is positive while exporting. `floor` is the charge the owner's settings
+    stop a discharge at (`discharge_floor`). Any of them may be None: not read
+    yet.
     """
 
     pv: float | None
     battery: float | None
     export: float | None
     soc: float | None
+    floor: float | None = None
 
 
 def _below(value: float | None, limit: float) -> bool:
@@ -815,8 +826,14 @@ def _above(value: float | None, limit: float) -> bool:
 #: ceiling at which a pack tapers on its own.
 _ROOM = SOC_CHARGE_CEILING - 5.0
 
-#: Charge in the battery for a discharge, with margin over any minimum.
+#: Charge in the battery for a discharge, with margin over the pack's own floor.
 _CHARGE = 30.0
+
+
+def _dischargeable(live: Live) -> bool:
+    """Whether the battery is clear of the pack's floor and of the owner's."""
+    return _above(live.soc, max(_CHARGE, (live.floor or 0.0) + SOC_MARGIN + 1.0))
+
 
 #: The most a battery may move for a start threshold at its 1000 W maximum
 #: to stand clear above it (`effects._start_power_effects`).
@@ -842,8 +859,8 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
         lambda live: _below(live.soc, _ROOM),
     ),
     "forced discharge": (
-        f"the battery above {_CHARGE:.0f} %",
-        lambda live: _above(live.soc, _CHARGE),
+        f"the battery above {_CHARGE:.0f} %, and above its minimum and backup reserve",
+        _dischargeable,
     ),
     "charge ceiling": (
         f"the battery charging, above {SOC_CEILING_FLOOR:.0f} %",
@@ -855,7 +872,7 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
     ),
     "export power limit": (
         "export, or a battery to discharge into the grid",
-        lambda live: _above(live.export, EFFECT_FLOOR_W) or _above(live.soc, _CHARGE),
+        lambda live: _above(live.export, EFFECT_FLOOR_W) or _dischargeable(live),
     ),
     "PV generation cut": (
         f"PV above {PV_CUT_MIN_W + EFFECT_FLOOR_W:.0f} W",

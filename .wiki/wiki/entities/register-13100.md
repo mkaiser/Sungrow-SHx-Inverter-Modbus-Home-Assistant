@@ -31,6 +31,7 @@ Nobody has moved the reserve under a running forced discharge, which would prove
 
 ## For the capability test
 
-Its forced discharge and its manufactured export are gated on `battery_min_soc` and a 15 % pack floor, not on the reserve
-(`src/sungrow_modbus/capability_test/effects.py`), so at the reserve they read "nothing measurable happened", which is
-kept as settled and not asked again. Such a verdict says nothing about the firmware.
+Its forced discharge and its manufactured export are tried only 5 % above the higher of `battery_min_soc` and, with backup
+mode on, the reserve (`discharge_floor`, `src/sungrow_modbus/capability_test/procedure.py`). Up to 0.1.68 they were not gated
+on the reserve, so "nothing measurable happened" in a run of such a version, with the battery at its reserve, says nothing
+about the firmware.

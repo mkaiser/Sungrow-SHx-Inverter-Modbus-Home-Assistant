@@ -19,9 +19,9 @@ Waiting (see [Waiting](#waiting)): Decision 7, On-demand 2, Go 4, Dependency 8, 
 | [T-162 (Undetermined export readback)](tasks/t-162%20-%20Undetermined-export-readback.md) | Built |  |  |  | 2026-12-08 | capability-test, agent | Stop leg B from reporting a decade error on 13074 when the export write scale was not determined: the run itself wrote the word divided by ten, so a readback compared against the specification's 1:1 says nothing about the device. |  |  |
 | [T-165 (SG download runs)](tasks/t-165%20-%20SG-download-runs.md) | Built |  |  |  | 2026-12-10 | diagnosis, agent | Put an SG's kept capability test runs into its Download diagnostics, as Diagnosis: start's document already does. |  |  |
 | [T-166 (SG-RT-P2 models)](tasks/t-166%20-%20SG-RT-P2-models.md) | Built |  |  |  | 2026-12-10 | inverter, agent | Name the SG-RT-P2 string inverters, so their setup is no longer refused as unrecognized. |  |  |
-| [T-167 (Forced discharge at reserve)](tasks/t-167%20-%20Forced-discharge-at-reserve.md) | Ready |  |  |  | 2026-12-10 | capability-test, agent | Do not judge a forced discharge while the battery is at its backup reserve with backup mode on. |  |  |
-| [T-168 (Battery discharge ceiling)](tasks/t-168%20-%20Battery-discharge-ceiling.md) | Ready |  |  |  | 2026-12-10 | battery, agent | Bound a battery's discharge by what the BMS allows for discharge, not by its charge current. |  |  |
-| [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Ready |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  |  |
+| [T-167 (Forced discharge at reserve)](tasks/t-167%20-%20Forced-discharge-at-reserve.md) | Built |  |  |  | 2026-12-10 | capability-test, agent | Do not judge a forced discharge while the battery is at its backup reserve with backup mode on. |  |  |
+| [T-168 (Battery discharge ceiling)](tasks/t-168%20-%20Battery-discharge-ceiling.md) | Built |  |  |  | 2026-12-10 | battery, agent | Bound a battery's discharge by what the BMS allows for discharge, not by its charge current. |  |  |
+| [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Built |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  |  |
 
 ## Decision
 

@@ -103,9 +103,10 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   forced discharge at 8.8 % read "nothing measurable happened" from a pack idle
   under load, and held 1250 W at 59 %
   ([the recheck](../sources/mkaiser-t096-recheck-2026-11-26-summary.md)).
-- **The backup reserve is a floor too, and the gate does not know it yet.** With backup mode on, a forced
-  discharge at the reserve reads 0 W on two inverters that gave 1250 W above it, and the verdict is
-  kept as settled: [register 13100](../entities/register-13100.md), T-167 (Forced discharge at reserve).
+- **The backup reserve is a floor too.** With backup mode on, a forced discharge at the reserve reads
+  0 W on two inverters that gave 1250 W above it ([register 13100](../entities/register-13100.md)), so a
+  check asks for one only 5 % above the higher of the minimum and the reserve (`discharge_floor`,
+  `src/sungrow_modbus/capability_test/procedure.py`), and auto repeat waits for that too (`Live.floor`).
 - **The charge-ceiling check is the only safe behavioural test of a
   state-of-charge limit.** Lowering `max_soc` under a charging battery
   **stops** a charge. Raising `min_soc` above the battery would buy
@@ -348,6 +349,9 @@ measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W
 ([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
 A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that is the kept verdict
 ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
+The forced discharge is at 3 since 2026-12-10, for the backup reserve above. While no run has the
+current revision, only the newest older one speaks, so a raise does not bring back a verdict an
+earlier raise had retired (`fold`, `ledger.py`).
 
 The heavier instruments are still there and still mean what they meant: *Diagnosis: tests, clear
 history* (`async_clear_ledger` removes the plausibility store with the ledger), and raising

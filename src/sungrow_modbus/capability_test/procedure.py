@@ -1440,6 +1440,9 @@ class Snapshot:
     bounds: dict[str, list[float]] = dataclass_field(default_factory=dict)
     unreadable: dict[str, str] = dataclass_field(default_factory=dict)
     battery_ceiling: float | None = None
+    """What the pack takes, in W: the bound of a charge and of 13052."""
+    battery_discharge_ceiling: float | None = None
+    """What the pack gives, in W. Apart from the charge, which the cold cuts."""
     stopped_at: float | None = None
     """Set the moment before 0xCE goes out and cleared only once the inverter
     has been *seen* running again. A snapshot that still carries it is the one
@@ -1496,6 +1499,7 @@ class Snapshot:
             "bounds": {name: list(pair) for name, pair in self.bounds.items()},
             "unreadable": dict(self.unreadable),
             "battery_ceiling": self.battery_ceiling,
+            "battery_discharge_ceiling": self.battery_discharge_ceiling,
             "stopped_at": self.stopped_at,
             "touched": None if self.touched is None else list(self.touched),
             "moved": None if self.moved is None else list(self.moved),
@@ -1513,6 +1517,7 @@ class Snapshot:
             },
             unreadable=dict(data.get("unreadable", {})),
             battery_ceiling=data.get("battery_ceiling"),
+            battery_discharge_ceiling=data.get("battery_discharge_ceiling"),
             stopped_at=data.get("stopped_at"),
             touched=None if data.get("touched") is None else list(data["touched"]),
             moved=None if data.get("moved") is None else list(data["moved"]),
@@ -1644,6 +1649,24 @@ SOC_CHARGE_CEILING = 90.0
 #: The ledger waits for more than this before starting a run for the check
 #: (`ledger._CHARGE`), so a run it starts does not refuse at once.
 DISCHARGE_SOC_FLOOR = 15.0
+
+
+def discharge_floor(
+    minimum: float | None, reserve: float | None, backup_mode: float | None
+) -> float:
+    """Return the state of charge the owner's settings stop a discharge at, in %.
+
+    The higher of the minimum (13059) and, with backup mode (13075) on, the
+    backup reserve (13100). Measured: at the reserve five forced discharges at
+    two houses read 0 W, and the same inverters gave 1250 W above it
+    (`.wiki/wiki/entities/register-13100.md`). With backup mode off the reserve
+    binds nothing, and a mode that did not read is not taken as on.
+    """
+    floor = float(minimum or 0.0)
+    if backup_mode == MODE_ON and reserve is not None:
+        floor = max(floor, float(reserve))
+    return floor
+
 
 #: How far below the current state of charge the ceiling check puts `max_soc`.
 #:

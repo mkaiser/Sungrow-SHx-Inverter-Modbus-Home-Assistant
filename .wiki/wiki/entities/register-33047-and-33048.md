@@ -19,11 +19,13 @@ Holding registers 33047 and 33048 (protocol 33046 and 33047), the most the batte
 | SH-T [P067](firmware-pearl-h-b000-v000-p067.md) | **taken** (stored unknown through the dongle): 2101-2166 W on 33047 and 2113 W on 33048, 100 W over the live ceiling; **30000 W refused** with 0x04 | [Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), through a WiNet-S2 |
 | SH-T [P041](firmware-pearl-h-b001-v001-p041.md) | **refused** with 0x04: 1550 W over 1450 W, the battery's live ceiling at 5-14 % | [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), through a WiNet-S2 |
 
-**The live ceiling above is a charge ceiling.** It is the BMS's charge current times the voltage, and the integration uses
-it for both directions (`ceiling`, `src/sungrow_modbus/battery/power.py`). In a cold pack the two are far apart: at Mike Grant's, at 6.3 °C, the BMS
+**Charge and discharge have a live ceiling each**: the BMS's current for that direction times the voltage (`ceiling`,
+`src/sungrow_modbus/battery/power.py`). Every ceiling in the table above is the charge one, which runs up to 0.1.68 used for both.
+In a cold pack the two are far apart: at Mike Grant's, at 6.3 °C, the BMS
 allowed 7 A of charge and 39 A of discharge, and the battery discharged **10687 W** against a ceiling of 2023 W
 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)). So 33048's
-15000 W there is above the bound this project computes, not shown to be above what the battery gives: T-168 (Battery discharge ceiling).
+15000 W there is above the 11 kW of the discharge ceiling, not six times it. [13052](register-13052.md) is one register for both
+directions: the integration bounds it by the discharge while the command says discharge, and by the charge otherwise.
 
 ## A held value a write cannot return
 

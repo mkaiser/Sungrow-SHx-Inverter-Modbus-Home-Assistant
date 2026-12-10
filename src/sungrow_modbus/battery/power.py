@@ -10,9 +10,11 @@ Three sources, in order of how much they can be trusted:
 1. **A Sungrow battery's model**, inferred from the capacity it reports. The
    datasheets give a figure per model and the YAML's own comment records them,
    so this is a lookup rather than a guess.
-2. **The BMS's own maximum charge current**, times the battery voltage. This
-   is the battery saying what it will take, which beats any table — but the
-   voltage it is multiplied by is whatever the pack sits at right now.
+2. **The BMS's own maximum current for the direction**, times the battery
+   voltage. This is the battery saying what it will take or give, which beats
+   any table — but the voltage it is multiplied by is whatever the pack sits
+   at right now. The two directions differ: a cold pack may allow a fifth of
+   its discharge current for charging.
 3. **The user.** A third-party pack whose BMS says nothing leaves nobody but
    them to read the datasheet.
 
@@ -106,19 +108,17 @@ def model_for_capacity(capacity_kwh: float | None) -> BatteryModel | None:
     return within[0] if len(within) == 1 else None
 
 
-def power_from_bms(
-    max_charge_current_a: float | None, voltage_v: float | None
-) -> int | None:
-    """Return what the BMS says it will take, in watts.
+def power_from_bms(max_current_a: float | None, voltage_v: float | None) -> int | None:
+    """Return what the BMS says it will take or give, in watts.
 
     The battery's own answer, which beats any table — with the caveat that the
     voltage is wherever the pack happens to be sitting. At a high state of
     charge that reads higher than the datasheet figure, which is why this is a
     suggestion to confirm rather than a value to apply.
     """
-    if not max_charge_current_a or not voltage_v:
+    if not max_current_a or not voltage_v:
         return None
-    return int(max_charge_current_a * voltage_v)
+    return int(max_current_a * voltage_v)
 
 
 def ceiling(
@@ -126,8 +126,10 @@ def ceiling(
     configured_w: float | None = None,
     sungrow_capacity_kwh: float | None = None,
     bms_max_charging_current_a: float | None = None,
+    bms_max_discharging_current_a: float | None = None,
     battery_voltage_v: float | None = None,
     bdc_rated_power_w: float | None = None,
+    discharging: bool = False,
 ) -> int | None:
     """Return the most power this battery should be asked for, in watts.
 
@@ -143,6 +145,11 @@ def ceiling(
     is the weakest, because it is current times whatever voltage the pack
     happens to be sitting at, which reads high on a full battery.
 
+    `discharging` asks for that direction's BMS current. Measured at Mike
+    Grant's SBH200 at 6 C: 7 A of charge against 39 A of discharge, and
+    10687 W discharged where the charge current gave 2023 W. A BMS that states
+    no discharge current is bounded by its charge current.
+
     Lifted out of the number entity so the entity and the capability test cannot
     disagree about what a battery will take -- a disagreement that would show
     up as the test writing a value the entity would have refused.
@@ -153,7 +160,10 @@ def ceiling(
     elif (model := model_for_capacity(sungrow_capacity_kwh)) is not None:
         pack = model.conservative_w
     else:
-        pack = power_from_bms(bms_max_charging_current_a, battery_voltage_v)
+        current = bms_max_charging_current_a
+        if discharging and bms_max_discharging_current_a:
+            current = bms_max_discharging_current_a
+        pack = power_from_bms(current, battery_voltage_v)
 
     limits = [
         int(limit)

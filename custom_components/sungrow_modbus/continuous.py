@@ -48,7 +48,12 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
-from sungrow_modbus.capability_test import is_running, ledger, low_soc_standby
+from sungrow_modbus.capability_test import (
+    discharge_floor,
+    is_running,
+    ledger,
+    low_soc_standby,
+)
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .write_owner import (
@@ -203,6 +208,11 @@ class ContinuousCapabilityTest:
             battery=self._value("battery_power"),
             export=self._value("export_power_raw"),
             soc=self._value("battery_level"),
+            floor=discharge_floor(
+                self._value("battery_min_soc"),
+                self._value("battery_reserved_soc_for_backup"),
+                self._value("backup_mode_raw"),
+            ),
         )
 
     def _inverter_running(self) -> bool | None:

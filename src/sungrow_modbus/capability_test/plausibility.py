@@ -73,7 +73,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # keeps a different timezone recorded a correct reset as a failure, one
     # a night, and a readings check that has failed counts as answered -- so
     # the row would have stayed red behind the fix.
-    "daily counters reset at midnight": 2,
+    # 3 since 2026-12-10: a counter that had reset and already counted more
+    # than 0.5 kWh by the next poll read as one that did not reach zero.
+    "daily counters reset at midnight": 3,
     # 2 since 2026-11-19 for both trackers: a voltage above 50 V was taken as
     # a string, and an unloaded input drifts past that -- *matched* for a
     # floating `mppt4` at Maximo101's SH10RS. The rule now asks for current
@@ -935,6 +937,21 @@ def _near_midnight(at: datetime) -> bool:
     return minutes >= 23 * 60 + 30 or minutes <= 30
 
 
+#: What a counter may read and still have just reset, before the house has had
+#: time to move anything, and the most a house moves per hour after that: about
+#: what a 3 x 35 A connection carries. Measured: 0.7 kWh imported at 00:08 at
+#: Mike Grant's SH15T, behind a counter that had fallen from 90.8.
+_RESET_KWH = 0.5
+_HOUSE_KW = 25.0
+
+
+def _left_by_a_reset(when: datetime) -> float:
+    """Return the most a counter that reset at the last midnight can read."""
+    hours = when.hour + when.minute / 60
+    # Just before midnight by a clock that runs behind: nothing has flowed yet.
+    return _RESET_KWH + (_HOUSE_KW * hours if hours < 12 else 0.0)
+
+
 def _short(name: str) -> str:
     """Drop the prefix every daily counter shares: eight in one sentence."""
     return name.removeprefix("daily_")
@@ -943,7 +960,7 @@ def _short(name: str) -> str:
 def _daily_resets(
     previous: Values, current: Values, at: datetime, clock: datetime | None
 ) -> tuple[bool, str] | None:
-    """Judge that a daily counter falls only at midnight, to almost nothing.
+    """Judge that a daily counter falls only at midnight, to what came since.
 
     The sentence names **every** counter that fell in this poll, and every
     one that is still standing, because it is also the measurement of
@@ -971,20 +988,21 @@ def _daily_resets(
     fell: list[str] = []
     missed: list[str] = []
     standing: list[str] = []
+    when, said = _clock_said(clock, at)
+    most = _left_by_a_reset(when)
     for name in DAILY:
         before, now = _get(previous, name), _get(current, name)
         if before is None or now is None:
             continue
         if now < before:
             fell.append(f"{_short(name)} {before:g}->{now:g}")
-            if now > 0.5:
+            if now > most:
                 missed.append(_short(name))
-        elif now > 0.5:
+        elif now > _RESET_KWH:
             standing.append(f"{_short(name)} {now:g}")
     if not fell:
         return None
     moved = ", ".join(fell)
-    when, said = _clock_said(clock, at)
     if not _near_midnight(when):
         return False, f"{moved} fell at {said}"
     if missed:
