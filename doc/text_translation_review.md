@@ -3480,9 +3480,9 @@ and bold are kept.
 
 ### `options.error.legacy_slot_unknown`
 
-> **EN** Home Assistant cannot tell that the old IDs were this inverter's: another inverter here has them already, or the YAML package ran for more than one. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.
+> **EN** Home Assistant cannot tell that the old IDs were this inverter's: another inverter here has them already, the YAML package ran for more than one, or this one is a slave and they were its master's. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.
 
-> **DE** Home Assistant kann nicht erkennen, dass die alten IDs zu diesem Wechselrichter gehörten: Ein anderer Wechselrichter hier hat sie schon, oder das YAML-Paket lief für mehr als einen. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.
+> **DE** Home Assistant kann nicht erkennen, dass die alten IDs zu diesem Wechselrichter gehörten: Ein anderer Wechselrichter hier hat sie schon, das YAML-Paket lief für mehr als einen, oder dieser ist ein Slave und sie gehörten seinem Master. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.
 
 ### `options.error.wallbox_standalone_and_managed`
 

@@ -27,13 +27,17 @@ from pytest_homeassistant.components.recorder.common import (
 from pytest_homeassistant.typing import RecorderInstanceContextManager
 from sqlalchemy import select
 
+from custom_components.sungrow_modbus.cluster import record
 from custom_components.sungrow_modbus.const import (
+    CONF_CLUSTER,
     CONF_ENTITY_IDS,
+    CONF_KIND,
     CONF_LEGACY_SLOT,
     CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
+    KIND_SITE,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
     SECTION_DIAGNOSIS,
@@ -59,6 +63,7 @@ from homeassistant.util import dt as dt_util
 
 from .conftest import SERIAL
 
+OTHER_SERIAL = "B987654321"
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
@@ -582,3 +587,70 @@ async def test_an_entry_that_never_claimed_is_measured_before_it_does(
 
     assert result["errors"] == {"base": "legacy_slot_unknown"}
     assert _where(entity_registry) == MODERN_ID
+
+
+async def _ask_on_a_site(
+    hass: HomeAssistant, unit: MockModbusUnit, master: str, slave: str
+) -> dict:
+    """Ask for the legacy ids as one of a Site's two inverters.
+
+    Their page has no section for other inverters: that list is the Site's.
+    """
+    MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_KIND: KIND_SITE},
+        options={CONF_CLUSTER: record(master, [slave], [master, slave])},
+        title="Site",
+    ).add_to_hass(hass)
+    entry = await _setup(hass, unit, ENTITY_IDS_NEW)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    submission = _submission(ENTITY_IDS_MIGRATE)
+    del submission[SECTION_EXTERNAL]
+    return await hass.config_entries.options.async_configure(
+        result["flow_id"], submission
+    )
+
+
+@pytest.mark.parametrize(
+    ("master", "slave", "errors"),
+    [
+        (OTHER_SERIAL, SERIAL, {"base": "legacy_slot_unknown"}),
+        (SERIAL, OTHER_SERIAL, None),
+    ],
+    ids=["slave", "master"],
+)
+async def test_a_slave_is_not_offered_its_master_s_history(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+    master: str,
+    slave: str,
+    errors: dict[str, str] | None,
+) -> None:
+    """One set of old ids in a cluster, and the master has not taken it.
+
+    Nothing recorded whose they were, so the unsuffixed slot is only what is
+    left over. They are the master's to take, as in setup, never the slave's.
+    """
+    _yaml_package_was_here(entity_registry)
+    result = await _ask_on_a_site(hass, sungrow_unit, master, slave)
+
+    assert result["step_id"] == ("init" if errors else "entity_ids_legacy")
+    assert (result["errors"] or None) == errors
+    assert _where(entity_registry) == MODERN_ID
+
+
+async def test_a_slave_whose_serial_the_package_recorded_is_offered_its_own(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Measured beats the role: the package ran for this inverter alone."""
+    _yaml_package_was_here(entity_registry)
+    serial = entity_registry.async_get_or_create(
+        "sensor", "modbus", "sg_inverter_serial"
+    )
+    hass.states.async_set(serial.entity_id, SERIAL)
+    result = await _ask_on_a_site(hass, sungrow_unit, OTHER_SERIAL, SERIAL)
+
+    assert result["step_id"] == "entity_ids_legacy"

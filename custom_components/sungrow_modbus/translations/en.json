@@ -2487,7 +2487,7 @@
     "error": {
       "nothing_left_to_poll": "Every group is set to never, which would leave the integration with nothing to read and no entities at all. Leave at least one group with an interval.",
       "legacy_package_still_loaded": "The YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration, restart Home Assistant and try again.",
-      "legacy_slot_unknown": "Home Assistant cannot tell that the old IDs were this inverter's: another inverter here has them already, or the YAML package ran for more than one. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.",
+      "legacy_slot_unknown": "Home Assistant cannot tell that the old IDs were this inverter's: another inverter here has them already, the YAML package ran for more than one, or this one is a slave and they were its master's. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.",
       "wallbox_standalone_and_managed": "This wallbox is declared as one no inverter manages, and an inverter is named as managing it. Answer one of the two.",
       "cluster_no_master": "Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.",
       "cluster_no_slave": "A master is picked but no slave. Pick every inverter that follows it. If none does, there is nothing to add up.",

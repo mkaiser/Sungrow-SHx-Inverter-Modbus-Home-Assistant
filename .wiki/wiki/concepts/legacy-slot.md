@@ -38,6 +38,11 @@ Each of these rules, if broken, loses somebody's history:
   the stored slot and never re-derives it. Only the options flow measures
   again (`SungrowOptionsFlow._async_slot`), for a slot stored as `None` and for an
   absent one on an entry that is not on legacy ids (`tests/test_entity_id_switch.py`).
+- **A slave has no claim to an unproven unsuffixed slot.** `""` from "no
+  numbered slot ever existed" proves one plain file, not whose it was, and in a
+  cluster it read the master. Setup and the options flow both refuse it to a
+  slave unless a recorded serial says otherwise, whether or not the master has
+  taken the ids (`tests/test_entity_id_switch.py`).
 - **The suffix goes on the name, not the id.** The YAML names the entity
   `Total DC power inv 2`, and Home Assistant slugifies that. Appending
   `_inv_2` to the finished id agrees today, and stops agreeing the first time

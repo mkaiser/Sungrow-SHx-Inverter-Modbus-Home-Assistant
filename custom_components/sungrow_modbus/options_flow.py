@@ -110,6 +110,7 @@ from .flow_entity_ids import async_ask_entity_ids, flow_texts
 from .migration import (
     IdSwitch,
     async_legacy_ids_live,
+    async_measured_slot,
     async_plain_slot_taken,
     async_plan_id_switch,
     async_resolve_legacy_slot,
@@ -861,11 +862,26 @@ class SungrowOptionsFlow(OptionsFlow):
             slot = await async_resolve_legacy_slot(
                 self.hass, self.config_entry.unique_id
             )
-            if slot == "" and async_plain_slot_taken(
-                self.hass, self.config_entry.entry_id
+            if slot == "" and (
+                async_plain_slot_taken(self.hass, self.config_entry.entry_id)
+                or await self._async_master_s_slot()
             ):
                 return None
         return slot
+
+    async def _async_master_s_slot(self) -> bool:
+        """Whether the unsuffixed ids are this inverter's master's, as in setup.
+
+        The package's plain file read one inverter, and in a cluster that was
+        the master, unless a recorded serial says it was this one.
+        """
+        serial = self.config_entry.unique_id
+        if serial is None or (site := cluster.site_of(self.hass, serial)) is None:
+            return False
+        return (
+            serial in site.options[CONF_CLUSTER][CLUSTER_SLAVES]
+            and await async_measured_slot(self.hass, serial) is None
+        )
 
     async def async_step_entity_ids(
         self, user_input: dict[str, Any] | None = None

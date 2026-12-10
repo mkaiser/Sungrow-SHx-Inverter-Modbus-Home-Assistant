@@ -2845,6 +2845,11 @@ form never asked for a wallbox. Both changed; a typed address is not moved by an
 T-173 (Address without port). The address form tries the ports nobody typed where nothing answers on the typed one. Page:
 `device-ihomemanager`.
 
+## [2026-12-10] updated | a slave is not offered its master's old ids under Configure either
+
+Setup refused a slave the plain file's ids, the options flow only once the master had taken them. Both refuse now, unless a
+recorded serial says the ids were the slave's. Page: `legacy-slot`.
+
 ## [2026-12-10] measured | the "RAK WiFi module" is a Sungrow WiFi dongle; its linking feature is removed
 
 The stick beside the maintainer's inverter is Sungrow's own older WiFi dongle (label: model `WiFi`,
