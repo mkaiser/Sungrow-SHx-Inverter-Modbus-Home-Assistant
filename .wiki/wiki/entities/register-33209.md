@@ -40,7 +40,7 @@ At [Mike Grant's](installation-mike-grant.md) SH15T on P067, a forced-charging w
 iSolarCloud (every day, 03:00-03:30, 20 %) read back as 33208 0xAA, 33209 1, 33210-33213 3/0/3/30
 and 33214 20 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)). So the block is the schedule's store on PEARL
 too, in the layout the integration reads, and *every day* reads 1; only Modbus's write of it is
-refused there. What *weekdays* reads is unmeasured: T-155 (Forced-charging schedule gate).
+refused there. What *weekdays* reads is unmeasured on PEARL.
 
 ## On P067 0x10 is refused too, and so is 33210
 
