@@ -103,6 +103,15 @@ UNIT_247_DATA_SCHEMA = probatio.Schema(
     }
 )
 
+#: A wallbox has one port and one unit of its own, so only where it is.
+WALLBOX_DATA_SCHEMA = probatio.Schema(
+    {
+        key: value
+        for key, value in STEP_USER_DATA_SCHEMA.schema.items()
+        if key == CONF_HOST
+    }
+)
+
 
 def _scan_schema(network: str) -> probatio.Schema:
     """Return the search form: the range, as text, holding `network`.

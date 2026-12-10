@@ -38,11 +38,12 @@ PROBE = "custom_components.sungrow_modbus.config_flow._async_probe"
 
 
 @pytest.fixture(autouse=True)
-def nothing_at_unit_247():
-    """No iHomeManager here: that is `test_unit_247_by_address.py`'s."""
-    with patch(
-        "custom_components.sungrow_modbus.config_flow._async_probe_unit_247",
-        return_value=None,
+def only_an_inverter():
+    """No iHomeManager and no wallbox: each has a `*_by_address.py` of its own."""
+    flow = "custom_components.sungrow_modbus.config_flow"
+    with (
+        patch(f"{flow}._async_probe_unit_247", return_value=None),
+        patch(f"{flow}._async_probe_wallbox", return_value=None),
     ):
         yield
 

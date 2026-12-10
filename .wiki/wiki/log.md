@@ -2833,3 +2833,9 @@ form asks unit 247 too, and *Reconfigure* moves such an entry. Page: `device-iho
 T-079 (Night restart Standby). Home Assistant dropped the leftover of a run whose settings were all back and whose inverter was
 not seen running, so the repair for it never came. It comes now, and goes by itself once the inverter runs. Standby at the
 deadline stays outcome 5, the maintainer's decision. Page: `capability-test-restore`.
+
+## [2026-12-10] updated | a wallbox added by its address, and a dead link named as one
+
+T-172 (Wallbox by address). "The wallbox serial did not read" at Omar's (#786) was any lost first read, and the address
+form never asked for a wallbox. Both changed; a typed address is not moved by an announcement. Pages: `device-wallbox`,
+`installation-omar`.

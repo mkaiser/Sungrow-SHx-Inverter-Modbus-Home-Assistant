@@ -44,7 +44,7 @@ flowchart TD
     end
 
     device["the inverter's endpoint, port 502<br/>inverter on unit 1, or 2 for a cluster slave<br/>SBR on 200 direct, 2 through a WiNet-S<br/>wallbox on 3 through a WiNet-S,<br/>2 and 4 tried there too, 248 last<br/><br/>a WiNet-S forwards less than a cable"]
-    wbdev["the wallbox's own address, port 516<br/>Modbus inside TLS, unit 248<br/>an entry of its own, found by the search"]
+    wbdev["the wallbox's own address, port 516<br/>Modbus inside TLS, unit 248<br/>an entry of its own, by the search or its address"]
 
     user <--> core
     core <--> integration
@@ -179,7 +179,9 @@ wallbox found that way is an **entry of its own** (`CONF_KIND` is
 platforms, no inverter. Its options are only the wallbox capability test's leave
 and cap and the diagnosis's testimony. Its device and unique ids are built from the
 wallbox's **own** serial, and found again at another address the entry
-follows it.
+follows it, unless the owner typed the address (*Add integration* or
+*Reconfigure*, `CONF_HOST_TYPED`): a wallbox on LAN and WLAN announces one of
+its two, and that must not undo the owner's choice.
 
 **This is the preferred way to a wallbox** (decided 2026-11-12). An inverter
 entry that finds the same wallbox at unit 3 (the same own serial, input

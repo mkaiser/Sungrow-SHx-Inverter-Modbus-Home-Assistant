@@ -1,6 +1,6 @@
 # The texts, for review
 
-**569 texts**: everything in `strings.json` that is not an entity name, by its
+**574 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (89)
+## Setup flow (94)
 
 ### `config.flow_title`
 
@@ -55,12 +55,6 @@ and bold are kept.
 
 > **DE** Diese Ankündigung nennt kein Sungrow-Gerät, das sich daraus einrichten lässt. Ein WiNet-S, der keinen Wechselrichter hinter sich nennt, hat nichts hinzuzufügen.
 
-### `config.abort.wallbox_entry`
-
-> **EN** This is a wallbox read at its own address, and its address is not changed here: to follow it to a new address, search your network again and pick it; the entry finds it by its serial. Its capability test and diagnosis settings are under **Configure**.
-
-> **DE** Das ist eine Wallbox, die unter ihrer eigenen Adresse gelesen wird, und ihre Adresse wird hier nicht geändert: Um ihr an eine neue Adresse zu folgen, durchsuche dein Netzwerk erneut und wähle sie aus; der Eintrag findet sie über ihre Seriennummer. Die Einstellungen für ihren Funktionstest und ihre Diagnose findest du unter **Konfigurieren**.
-
 ### `config.abort.wifi_module_linked`
 
 > **EN** The WiFi module is now shown on **{title}**'s device page, with a link to its web page.
@@ -84,6 +78,12 @@ and bold are kept.
 > **EN** A *Site* has no connection of its own: it adds up the inverters beside it. Which ones is under **Configure**.
 
 > **DE** Eine *Anlage* hat keine eigene Verbindung: Sie zählt die Wechselrichter neben ihr zusammen. Welche, steht unter **Konfigurieren**.
+
+### `config.abort.wrong_wallbox`
+
+> **EN** That address answers as a different wallbox, not the one behind “{title}”. Nothing was changed. Each wallbox keeps its own entry; to add that one, use Add integration.
+
+> **DE** Diese Adresse meldet sich als andere Wallbox, nicht als die hinter „{title}“. Es wurde nichts geändert. Jede Wallbox behält ihren eigenen Eintrag; um jene hinzuzufügen, wähle „Integration hinzufügen“.
 
 ### `config.error.cannot_connect`
 
@@ -144,6 +144,12 @@ and bold are kept.
 > **EN** No device of this entry's kind answered there, so nothing was changed. An iHomeManager takes one connection per port: if another program holds this one, try another of its ports (502, 503 or 504).
 
 > **DE** Dort hat kein Gerät der Art dieses Eintrags geantwortet, daher wurde nichts geändert. Ein iHomeManager nimmt pro Port eine Verbindung an: Belegt ein anderes Programm diesen, versuche einen anderen seiner Ports (502, 503 oder 504).
+
+### `config.error.wallbox_not_there`
+
+> **EN** No wallbox answered there, so nothing was changed. A wallbox takes very few connections: if another program reads it, stop that and try again in two minutes.
+
+> **DE** Dort hat keine Wallbox geantwortet, daher wurde nichts geändert. Eine Wallbox nimmt nur sehr wenige Verbindungen an: Liest ein anderes Programm sie aus, beende das und versuche es in zwei Minuten erneut.
 
 ### `config.step.entity_ids.title`
 
@@ -243,13 +249,13 @@ and bold are kept.
 
 > **EN** The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.
 >
-> An iHomeManager or a Sungrow Logger is added here too, at its own address and port; leave the device address as it is.
+> An iHomeManager or a Sungrow Logger is added here too, at its own address and port; leave the device address as it is. For a wallbox with an address of its own, its address is enough.
 >
 > If the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}
 
 > **DE** Die IP-Adresse des Wechselrichters sowie der Modbus-TCP-Port und die Geräteadresse, unter denen er antwortet. Die Standardwerte passen für fast jede Installation: Port 502, Geräteadresse 1.
 >
-> Auch ein iHomeManager oder ein Sungrow Logger wird hier hinzugefügt, mit seiner eigenen Adresse und seinem Port; lass die Geräteadresse, wie sie ist.
+> Auch ein iHomeManager oder ein Sungrow Logger wird hier hinzugefügt, mit seiner eigenen Adresse und seinem Port; lass die Geräteadresse, wie sie ist. Bei einer Wallbox mit eigener Adresse genügt ihre Adresse.
 >
 > Befindet sich der Wechselrichter hinter einem WiNet-S-Dongle, ist dies die Adresse des Dongles, nicht die des Wechselrichters selbst. Richte für die Adresse zuerst eine Reservierung im Router ein. Ändert sie sich trotzdem, richtet **Neu konfigurieren** am Eintrag ihn auf die neue aus.{error}
 
@@ -646,6 +652,34 @@ and bold are kept.
 > **EN** An iHomeManager answers on 502, 503 or 504; a Sungrow Logger on 502 to 505, or on 516.
 
 > **DE** Ein iHomeManager antwortet auf 502, 503 oder 504, ein Sungrow Logger auf 502 bis 505 oder auf 516.
+
+### `config.step.reconfigure_wallbox.title`
+
+> **EN** Change the wallbox's address
+
+> **DE** Adresse der Wallbox ändern
+
+### `config.step.reconfigure_wallbox.description`
+
+> **EN** **{title}** is read at **{host}**. Give another address of the **same** wallbox, such as its LAN address instead of its WLAN one; its serial number is checked there.
+>
+> The entry then stays at the address you give, even if the wallbox announces another one. Entity IDs, history and settings stay as they are.
+
+> **DE** **{title}** wird unter **{host}** gelesen. Gib eine andere Adresse **derselben** Wallbox an, etwa ihre LAN- statt ihrer WLAN-Adresse; ihre Seriennummer wird dort geprüft.
+>
+> Der Eintrag bleibt dann bei der Adresse, die du angibst, auch wenn die Wallbox eine andere ankündigt. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.
+
+### `config.step.reconfigure_wallbox.data.host`
+
+> **EN** IP address or hostname
+
+> **DE** IP-Adresse oder Hostname
+
+### `config.step.reconfigure_wallbox.data_description.host`
+
+> **EN** As your router lists it. Reserve it in the router first.
+
+> **DE** So, wie dein Router sie anzeigt. Reserviere sie zuerst im Router.
 
 ### `config.progress.searching`
 
@@ -3208,9 +3242,9 @@ and bold are kept.
 
 ### `options.step.wallbox.description`
 
-> **EN** A wallbox read at its own address. To follow it to a new address, search your network again and pick it; the entry finds it by its serial.
+> **EN** A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.
 
-> **DE** Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Um ihr an eine neue Adresse zu folgen, durchsuche dein Netzwerk erneut und wähle sie aus; der Eintrag findet sie über ihre Seriennummer.
+> **DE** Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 ### `options.step.wallbox.sections.capability_test.name`
 

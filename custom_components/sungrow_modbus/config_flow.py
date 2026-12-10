@@ -68,6 +68,7 @@ from .config_flow_schemas import (
     NOT_LISTED,
     STEP_USER_DATA_SCHEMA,
     UNIT_247_DATA_SCHEMA,
+    WALLBOX_DATA_SCHEMA,
     _described,
     _is_container_bridge,
     _scan_schema,
@@ -81,6 +82,7 @@ from .const import (
     CONF_CLUSTER_ASKED,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
+    CONF_HOST_TYPED,
     CONF_KIND,
     CONF_LEGACY_SLOT,
     CONF_MODE,
@@ -506,9 +508,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         """
         entry = self._get_reconfigure_entry()
         if entry.data.get(CONF_KIND) == KIND_WALLBOX:
-            # Found again at another address, a wallbox's entry follows it
-            # by itself: the search updates the host of the same serial.
-            return self.async_abort(reason="wallbox_entry")
+            return await self.async_step_reconfigure_wallbox()
         if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
             return await self.async_step_reconfigure_unit_247()
         if entry.data.get(CONF_KIND) == KIND_SITE:
@@ -604,6 +604,48 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                 "title": entry.title,
                 "host": entry.data[CONF_HOST],
                 "port": str(entry.data[CONF_PORT]),
+            },
+        )
+
+    async def async_step_reconfigure_wallbox(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Point a wallbox's entry at another of its addresses.
+
+        Its serial has to be the entry's. From here on the address is the
+        owner's choice (`CONF_HOST_TYPED`), also where it is the one the
+        entry already uses.
+        """
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            host = user_input[CONF_HOST]
+            data = {**entry.data, CONF_HOST: host, CONF_HOST_TYPED: True}
+            if host == entry.data[CONF_HOST]:
+                self.hass.config_entries.async_update_entry(entry, data=data)
+                return self.async_abort(reason="connection_unchanged")
+            wallbox = await _async_probe_wallbox(self.hass, host)
+            if wallbox is not None:
+                placeholders = {"title": entry.title}
+                if wallbox[1] != entry.unique_id:
+                    return self.async_abort(
+                        reason="wrong_wallbox", description_placeholders=placeholders
+                    )
+                self.hass.config_entries.async_update_entry(entry, data=data)
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(
+                    reason="connection_moved", description_placeholders=placeholders
+                )
+            errors["base"] = "wallbox_not_there"
+        return self.async_show_form(
+            step_id="reconfigure_wallbox",
+            data_schema=self.add_suggested_values_to_schema(
+                WALLBOX_DATA_SCHEMA, user_input or entry.data
+            ),
+            errors=errors,
+            description_placeholders={
+                "title": entry.title,
+                "host": entry.data[CONF_HOST],
             },
         )
 
@@ -726,11 +768,16 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         self.context[CONTEXT_HOST] = host  # type: ignore[literal-required]
         if named.serial:
             await self.async_set_unique_id(named.serial)
-            # A wallbox's entry is its own address, so it follows a new one.
-            # An inverter's may be its LAN port while the dongle announces
-            # it: never moved from here, only left alone.
+            # A wallbox's entry is its own address, so it follows a new one,
+            # unless its owner typed the address: one on LAN and WLAN may
+            # announce the other. An inverter's may be its LAN port while the
+            # dongle announces it: never moved from here, only left alone.
+            follows = advert.kind == "wallbox" and not any(
+                entry.unique_id == named.serial and entry.data.get(CONF_HOST_TYPED)
+                for entry in self._async_current_entries()
+            )
             self._abort_if_unique_id_configured(
-                updates={CONF_HOST: host} if advert.kind == "wallbox" else None
+                updates={CONF_HOST: host} if follows else None
             )
         model = named.model or (
             "Sungrow wallbox" if advert.kind == "wallbox" else DEFAULT_NAME
@@ -1538,7 +1585,17 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         self._found = {key: offer}
         return await self.async_step_pick({CONF_HOST: key})
 
-    async def _async_add_wallbox(self, host: str) -> ConfigFlowResult:
+    async def _async_wallbox_at(self, host: str) -> ConfigFlowResult | None:
+        """Add the wallbox at a typed address, or None where none answers there."""
+        if (wallbox := await _async_probe_wallbox(self.hass, host)) is None:
+            return None
+        model, serial = wallbox
+        self._wallboxes = {host: {"model": model, "serial": serial}}
+        return await self._async_add_wallbox(host, typed=True)
+
+    async def _async_add_wallbox(
+        self, host: str, *, typed: bool = False
+    ) -> ConfigFlowResult:
         """Create an entry for a wallbox found at its own address.
 
         Identified by its **own** serial, because there is no inverter here
@@ -1550,7 +1607,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         """
         wallbox = self._wallboxes[host]
         await self._async_take_unique_id(wallbox["serial"])
-        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        chosen = {CONF_HOST_TYPED: True} if typed else {}
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host, **chosen})
         return self.async_create_entry(
             title=wallbox["model"],
             data={
@@ -1558,6 +1616,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_PORT: WALLBOX_TLS_PORT,
                 CONF_UNIT_ID: WALLBOX_TLS_UNIT,
                 CONF_KIND: KIND_WALLBOX,
+                **chosen,
             },
         )
 
@@ -1691,6 +1750,10 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         one behind it, and then the owner says which of the two they meant --
         before the inverter is claimed, or an entry it already has would be
         offered a move to the iHomeManager's address.
+
+        A wallbox is asked for too, on 516 whatever port was typed: first
+        where 516 was, because it refuses connections in quick succession,
+        and otherwise only where nothing else answered.
         """
         errors: dict[str, str] = {}
         # The description ends in `{error}`, so it must be present on the
@@ -1700,6 +1763,9 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             host, port = user_input[CONF_HOST], user_input[CONF_PORT]
             unit_id = user_input[CONF_UNIT_ID]
+            tls = port == WALLBOX_TLS_PORT
+            if tls and (added := await self._async_wallbox_at(host)) is not None:
+                return added
             inverter = None
             direct = battery = None
             try:
@@ -1718,7 +1784,6 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                     placeholders["code"] = (
                         "unknown" if code is None else f"0x{code:04X}"
                     )
-            tls = port == WALLBOX_TLS_PORT
             who = await _async_probe_unit_247(self.hass, host, port, tls=tls)
             if who is not None:
                 texts = await flow_texts(self)
@@ -1760,6 +1825,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                     }
                 }
                 return await self.async_step_cluster()
+            if not tls and (added := await self._async_wallbox_at(host)) is not None:
+                return added
 
         return self.async_show_form(
             step_id="manual",

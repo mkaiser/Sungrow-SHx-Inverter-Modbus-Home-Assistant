@@ -13,6 +13,7 @@ from modbus_connection import (
     ModbusConnectionError,
     ModbusError,
     ModbusExceptionError,
+    ModbusTimeoutError,
     ServerDeviceBusyError,
 )
 
@@ -611,13 +612,24 @@ class SungrowWallboxCoordinator(SungrowSubDeviceCoordinator):
         self.slow_reads = 0
 
     async def _async_setup(self) -> None:
-        """Read the wallbox's serial once, for the device registry.
+        """Read the wallbox's serial once, because it cannot change.
 
-        Once, because it cannot change. A failed read leaves the device
-        without one rather than failing the wallbox: it is shown, never used
-        to identify anything. Kept off every published document -- a diagnosis
-        carries only its stand-in, and diagnostics redact `serial_number`.
+        Behind a dongle it is only shown, so a failed read leaves the device
+        without one. A wallbox that is an entry of its own is identified by
+        it: a lost read is tried once more, and then fails the setup with its
+        own error, before the first poll asks a dead link for everything else.
+
+        Kept off every published document -- a diagnosis carries only its
+        stand-in, and diagnostics redact `serial_number`.
         """
+        if self._inverter is None:
+            async with self._reading():
+                try:
+                    self.own_serial = await self.device.async_read_serial()
+                except (ModbusConnectionError, ModbusTimeoutError) as err:
+                    _LOGGER.debug("%s: serial read lost, retrying: %s", self.name, err)
+                    self.own_serial = await self.device.async_read_serial()
+            return
         try:
             self.own_serial = await self.device.async_read_serial()
         except (ModbusError, TimeoutError, OSError):

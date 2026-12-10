@@ -10,7 +10,11 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusConnectionError,
+    ModbusTimeoutError,
+)
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -237,6 +241,63 @@ async def test_a_wallbox_with_no_readable_serial_is_not_ready(
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
+async def _set_up_losing(
+    hass: HomeAssistant, error: Exception, lost: int
+) -> tuple[MockConfigEntry, list[int]]:
+    """Set the entry up on a link whose first `lost` input reads raise `error`."""
+    unit = tls_wallbox()
+    answer = unit.read_input_registers
+    asked: list[int] = []
+
+    async def read(address: int, count: int) -> list[int]:
+        asked.append(address)
+        if len(asked) <= lost:
+            raise error
+        return await answer(address, count)
+
+    entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id=WALLBOX_SERIAL)
+    entry.add_to_hass(hass)
+    with (
+        patch.object(unit, "read_input_registers", read),
+        patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry, asked
+
+
+LOST = [ModbusConnectionError("refused"), ModbusTimeoutError("no answer")]
+
+
+@pytest.mark.parametrize("error", LOST)
+async def test_a_dead_link_is_named_and_not_asked_for_the_rest(
+    hass: HomeAssistant, error: Exception
+) -> None:
+    """Not "the serial did not read", which a dead link once looked like (#786)."""
+    entry, asked = await _set_up_losing(hass, error, 99)
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert str(error) in str(entry.reason)
+    assert asked == [21200, 21200]
+
+
+@pytest.mark.parametrize("error", LOST)
+async def test_one_lost_serial_read_does_not_fail_the_setup(
+    hass: HomeAssistant, error: Exception
+) -> None:
+    entry, _ = await _set_up_losing(hass, error, 1)
+
+    assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_a_refused_serial_read_is_not_repeated(hass: HomeAssistant) -> None:
+    """An exception response is an answer."""
+    entry, asked = await _set_up_losing(hass, IllegalDataAddressError(), 99)
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert asked == [21200]
+
+
 async def test_its_options_are_the_capability_tests_leave_and_the_report(
     hass: HomeAssistant,
 ) -> None:
@@ -274,14 +335,6 @@ async def test_its_options_are_the_capability_tests_leave_and_the_report(
     await hass.async_block_till_done()
     assert CONF_WALLBOX_MAX_AMPS not in entry.options
     assert entry.options[CONF_CAPABILITY_TEST_WALLBOX] is False
-
-
-async def test_reconfigure_still_has_nothing_to_change(hass: HomeAssistant) -> None:
-    entry = await setup_wallbox_entry(hass)
-    result = await entry.start_reconfigure_flow(hass)
-
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "wallbox_entry"
 
 
 async def test_its_diagnosis_reads_it_and_publishes_only_a_stand_in(

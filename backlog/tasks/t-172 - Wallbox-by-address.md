@@ -1,0 +1,30 @@
+---
+id: T-172
+title: Wallbox by address
+status: Verify
+assignee:
+  - '@claude'
+created_date: '2026-12-10T13:47:33Z'
+labels:
+  - integration
+  - agent
+milestone: m-0
+dependencies: []
+ordinal: 57000
+requires:
+  - "event: Omar points the wallbox entry at its LAN address on the next release"
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial.
+
+Evidence: Omar, #786, 2026-12-09: the entry retried with "the wallbox serial did not read" over a dropping WLAN link, and typing the wallbox's LAN address found nothing, because the form asked only for an inverter and unit 247.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: built. The address form asks for a wallbox on 516 (first where 516 is typed, else where nothing else answered); Reconfigure moves a wallbox's entry where its serial answers; a typed address is kept (`host_typed`), so an announcement of the other interface does not move it back. Setup retries a lost serial read once, then fails with the link's own error and reads nothing else. Tests: tests/test_wallbox_by_address.py, tests/test_wallbox_entry.py. Live verification: Omar's wallbox, if port 516 answers at its LAN address.
+<!-- SECTION:NOTES:END -->

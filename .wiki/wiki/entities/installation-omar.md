@@ -44,8 +44,9 @@ was not committed: there was nothing in it to ingest.
 - Tests ran for up to two days without change.
 - The wallbox is cabled to the LAN but is reachable only over WLAN. On 0.1.68 only its WLAN address is offered, that link
   drops, so the entry retries with "the wallbox serial did not read" between stretches where everything reads; the search does
-  not find the wallbox at its static LAN address, nor does typing that address (#786, 2026-12-09, screenshots). What
-  answers at that address is unread.
+  not find the wallbox at its static LAN address, nor does typing that address (#786, 2026-12-09, screenshots). The
+  message was that of any failed first read, not of the serial, and the address form of 0.1.68 asked only for an
+  inverter, so the typed attempt says nothing about the LAN address. What answers there is unread.
 - The controls no longer go unavailable since 0.1.68 (#786, 2026-12-09).
 - Every control on the control dashboard reads *unavailable* at times, as the YAML package's did; the preview is off
   for now, for fear it interferes with an automation that charges through the wallbox (2026-12-05).

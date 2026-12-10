@@ -561,7 +561,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
             translation_key="identity_unread",
             translation_placeholders={
                 "title": entry.title,
-                "error": "the wallbox serial did not read",
+                "error": "the wallbox answered without a readable serial",
             },
         )
     _refuse_another_device(entry, coordinator.own_serial)

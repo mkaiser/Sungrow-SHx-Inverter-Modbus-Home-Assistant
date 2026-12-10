@@ -185,6 +185,12 @@ not measured here. The fast tier's default is exactly 10 s
 (`DEFAULT_INTERVALS` in `src/sungrow_modbus/hybrid_inverter/registers.py`),
 so the defaults sit on that edge and a shorter fast tier would cross it.
 
+**An owner may type the address instead**, in *Add integration* or the entry's *Reconfigure*; the serial is checked
+there. A wallbox on LAN and WLAN has two addresses, and an announcement moves an entry that was found, but never one
+whose address was typed (`CONF_HOST_TYPED`, `custom_components/sungrow_modbus/config_flow.py`,
+`tests/test_wallbox_by_address.py`). A setup that cannot read the serial says what the link did, after one retry, and
+asks for nothing else.
+
 ## Reading rules
 
 - **Over TLS a read must start on a data point's first register.** 21295 ×24

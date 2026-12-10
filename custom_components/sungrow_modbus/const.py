@@ -442,6 +442,11 @@ UNIT_247_KINDS = (KIND_IHOMEMANAGER, KIND_LOGGER)
 #: Entry data: the endpoint speaks Modbus inside TLS (a Logger on 516).
 CONF_TLS = "tls"
 
+#: Entry data: the owner typed this wallbox's address. A wallbox on LAN and
+#: WLAN announces itself at one of its two addresses, so an announcement does
+#: not move an entry whose address was chosen by hand.
+CONF_HOST_TYPED = "host_typed"
+
 #: Plain ports an iHomeManager or a Logger may serve unit 247 on: 502-504 by
 #: Sungrow's iHomeManager document, 505 by a Logger1000A measured through.
 UNIT_247_PORTS: tuple[int, ...] = (502, 503, 504, 505)

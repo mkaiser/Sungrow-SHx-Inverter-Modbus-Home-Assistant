@@ -133,8 +133,8 @@ automation:
   diagnosis**: the diagnosis and the capability test are in the dashboard's
   [Diagnosis view](dashboard.md#diagnosis) and on the same device page, under *Diagnostic*, with *Diagnosis: mode* choosing what
   *Diagnosis: start* runs.
-  A wallbox at its own address (found by the network search) and an
-  iHomeManager (by the search or by its address), each an entry of its own, show their readings, read only; the wallbox's
+  A wallbox at its own address and an iHomeManager, each an entry of its own
+  found by the network search or added by its address, show their readings, read only; the wallbox's
   include the app's *Start charging on plug-in* (Plug&Play), offline charging
   current and power limit.
 - **A wallbox test that cannot put everything back** raises a Repairs issue
