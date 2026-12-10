@@ -67,7 +67,7 @@ async def test_a_german_system_gets_the_german_sentence(hass: HomeAssistant) -> 
 
     assert texts("package_not_loaded") == GERMAN["package_not_loaded"]
     assert texts("package_loaded", live=3).startswith(
-        "⚠️ **Das YAML-Paket läuft noch.** 3"
+        "⚠️ **Das veraltete YAML-Paket läuft noch.** 3"
     )
 
 

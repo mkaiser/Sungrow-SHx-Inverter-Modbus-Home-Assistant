@@ -182,8 +182,10 @@ async def test_the_dialog_says_whether_the_package_is_still_running(
 
     result = await _connect(hass)
     assert "not running" in result["description_placeholders"]["status"]
-    # And the answer that works is the one pre-selected.
-    assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_MIGRATE
+    # Taking the old ids over is a choice to make, not one to click past.
+    assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_NEW
+    (selector,) = result["data_schema"].schema.values()
+    assert selector.config["options"] == [ENTITY_IDS_NEW, ENTITY_IDS_MIGRATE]
 
 
 async def test_a_running_package_is_reported_before_the_choice_is_made(
@@ -199,7 +201,7 @@ async def test_a_running_package_is_reported_before_the_choice_is_made(
     # How many are holding ids, so it is a fact about this instance rather
     # than a general caution.
     assert "1 of its entities" in status
-    # Migrating cannot work, so it is not what the form offers by default.
+    # Migrating cannot work now, and is not what the form offers by default.
     assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_NEW
 
 

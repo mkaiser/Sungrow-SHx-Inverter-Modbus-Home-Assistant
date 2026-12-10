@@ -147,22 +147,13 @@ def _is_container_bridge(address: str) -> bool:
 NOT_LISTED = "__not_listed__"
 
 
-def _entity_ids_schema(default: str | None) -> probatio.Schema:
-    """Return the migrate-or-start-fresh choice, pre-selecting what can work.
-
-    `None` preselects neither, where only the owner can tell whose the old
-    ids are.
-    """
-    field = (
-        probatio.Required(CONF_ENTITY_IDS)
-        if default is None
-        else probatio.Required(CONF_ENTITY_IDS, default=default)
-    )
+def _entity_ids_schema() -> probatio.Schema:
+    """Return the start-fresh-or-migrate choice, starting fresh unless changed."""
     return probatio.Schema(
         {
-            field: SelectSelector(
+            probatio.Required(CONF_ENTITY_IDS, default=ENTITY_IDS_NEW): SelectSelector(
                 SelectSelectorConfig(
-                    options=[ENTITY_IDS_MIGRATE, ENTITY_IDS_NEW],
+                    options=[ENTITY_IDS_NEW, ENTITY_IDS_MIGRATE],
                     mode=SelectSelectorMode.LIST,
                     translation_key=CONF_ENTITY_IDS,
                 )

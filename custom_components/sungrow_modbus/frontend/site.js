@@ -1,38 +1,71 @@
-// Sungrow Modbus: which inverter is wired where, as the owner said.
+// Sungrow Modbus: the power and the day's energy of a whole Site.
 //
 // Part of the integration's dashboard module, loaded by sungrow-modbus.js.
 // From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT).
 // Keep this line with any copy -- doc/attribution.md.
 
-// A wiring plan, not a map: the grid, the master's meter, and behind it the
-// house and the inverters; below, whatever has a meter of its own. The strategy
-// hands over the devices and sensors; nothing here is measured, the places are
-// the answers given in the Site's Configure. A tap opens the device, or the
-// sensor of an inverter that has none.
+// Every inverter in a row of its own, with its PV on the left, its battery above
+// it and the line all of them feed on the right, and behind that line the grid,
+// the house and the car. Below, an inverter with a meter of its own. The strategy
+// hands over the devices and sensors; which meter an inverter is behind is the
+// answer given in the Site's Configure, nothing here measures it.
 
 const { el, language, say } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 const GONE = ["unavailable", "unknown"];
+// The drawing's own units, which the stylesheet scales to the card's width.
+const WIDTH = 360;
+const LEFT = 43;
+const INVERTER = 163;
+const BUS = 242;
+const RIGHT = 311;
+const RADIUS = 41;
+const BOX = 54; // half an inverter's width
+const ROW = 98;
+const ABOVE = 98; // what a battery above an inverter takes
+const STEP = 120; // from one circle on the right to the next
+
+const COLORS = {
+  solar: "var(--energy-solar-color, #ff9800)",
+  import: "var(--energy-grid-consumption-color, #488fc2)",
+  export: "var(--energy-grid-return-color, #8353d1)",
+  charge: "var(--energy-battery-in-color, #f06292)",
+  discharge: "var(--energy-battery-out-color, #4db6ac)",
+  home: "var(--primary-color, #03a9f4)",
+  car: "#9c27b0",
+};
+
+const rowOf = (one) => ROW + (one.entities.level ? ABOVE : 0);
+
+const svg = (tag, attributes) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+};
 
 export class SungrowModbusSiteCard extends HTMLElement {
   setConfig(config) {
-    if (!Array.isArray(config?.members)) throw new Error("`members` is required");
-    this._config = { others: [], ...config };
-    this._seen = undefined;
+    if (!Array.isArray(config?.members) || !config.entities) throw new Error("`members` and `entities` are required");
+    this._config = { kind: "power", others: [], ...config };
+    this._built = undefined;
   }
 
   set hass(hass) {
     this._hass = hass;
-    const { members, others, home, import: bought, export: sold } = this._config;
-    const watched = [home, bought, sold, ...members.flatMap((one) => [one.power, one.level]), ...others.map((one) => one.power)];
-    const seen = `${language(hass)} ${hass.locale?.number_format} ${watched.map((id) => hass.states[id]?.state).join()}`;
+    const devices = this._config.members.map((one) => hass.devices?.[one.device_id]?.model).join();
+    const built = `${language(hass)} ${hass.user?.is_admin} ${devices}`;
+    if (built !== this._built) {
+      this._built = built;
+      this._build();
+    }
+    const seen = `${hass.locale?.number_format} ${this._watched.map((id) => hass.states[id]?.state).join()}`;
     if (seen === this._seen) return;
     this._seen = seen;
-    this._render();
+    for (const update of this._updates) update();
   }
 
   getCardSize() {
-    return 5;
+    return 6;
   }
 
   getGridOptions() {
@@ -45,6 +78,13 @@ export class SungrowModbusSiteCard extends HTMLElement {
     return state && !GONE.includes(state.state) ? this._hass.formatEntityState(state) : null;
   }
 
+  // In W or Wh, for telling flows apart; 0 where there is no reading.
+  _amount(entity) {
+    const state = this._hass.states[entity];
+    const factor = { k: 1000, M: 1000000 }[state?.attributes.unit_of_measurement?.[0]] ?? 1;
+    return (Number(state?.state) || 0) * factor;
+  }
+
   _open({ device, entity }) {
     if (device) {
       history.pushState(null, "", `/config/devices/device/${device}`);
@@ -54,105 +94,219 @@ export class SungrowModbusSiteCard extends HTMLElement {
     }
   }
 
-  // One box. `entity` is what it shows; without a reading it is greyed.
-  _node({ icon, color, name, about, entity, device, missing = "–" }) {
-    const shown = entity ? this._reading(entity) : "";
-    const silent = shown === null;
-    const node = el(entity || device ? "button" : "div", `node${silent ? " silent" : ""}`);
+  // A circle or an inverter's box at a place in the drawing. `values` are its
+  // lines, each `[entity, sign, color]`; without any reading it is greyed, and
+  // `always` greys one that has no sensor either. Of two
+  // directions of a power only the one it goes in is written.
+  _node({ x, y, kind = "circle", icon, color, label, title, about, values, device, always = false }) {
+    const entity = values.find(([id]) => id)?.[0];
+    const target = this._hass.user?.is_admin ? device : undefined;
+    const node = el(entity || target ? "button" : "div", `node ${kind}`);
+    node.style.left = `${(x / WIDTH) * 100}%`;
+    node.style.top = `${(y / this._height) * 100}%`;
+    if (color) node.style.setProperty("--line", color);
     const symbol = el("ha-icon");
     symbol.setAttribute("icon", icon);
-    if (!silent) symbol.style.color = `var(--${color}-color, var(--secondary-text-color))`;
-    const words = el("span", "words");
-    words.append(el("span", "name", name));
-    if (about) words.append(el("span", "about", about));
-    node.append(symbol, words, el("span", "value", silent ? missing : shown));
-    if (entity || device) {
+    node.append(symbol);
+    if (title) node.append(el("span", "name", title));
+    if (about) node.append(el("span", "about", about));
+    const lines = values.filter(([id]) => id).map(([id, sign, tint]) => {
+      const line = el("span", "value");
+      if (tint) line.style.color = tint;
+      node.append(line);
+      return () => {
+        const reading = this._reading(id);
+        const other = sign && this._config.kind === "power" && values.find(([one, mark]) => mark && one && one !== id)?.[0];
+        const idle = other && !this._amount(id) && (this._amount(other) || values.findIndex(([one]) => one === id) > values.findIndex(([one]) => one === other));
+        line.textContent = reading === null || idle ? "" : `${sign ?? ""}${reading}`;
+        return reading !== null;
+      };
+    });
+    if (entity || target) {
       node.type = "button";
-      // Only an administrator has the device's page.
-      node.addEventListener("click", () => this._open({ device: this._hass.user?.is_admin ? device : undefined, entity }));
+      node.addEventListener("click", () => this._open({ device: target, entity }));
     }
-    return node;
+    const missing = el("span", "value");
+    node.append(missing);
+    const name = [title ?? label, about].filter(Boolean).join(", ");
+    this._updates.push(() => {
+      const answers = lines.map((line) => line());
+      const silent = (always || lines.length > 0) && !answers.some(Boolean);
+      node.classList.toggle("silent", silent);
+      missing.textContent = silent ? (kind === "box" ? say("not_answering", language(this._hass)) : "–") : "";
+      node.setAttribute("aria-label", [name, ...[...node.querySelectorAll(".value")].map((one) => one.textContent)].filter(Boolean).join(" "));
+    });
+    this._nodes.append(node);
+    if (label && kind === "circle" && x === RIGHT) {
+      const under = el("div", "label", label);
+      under.style.left = node.style.left;
+      under.style.top = `${((y + RADIUS + 9) / this._height) * 100}%`;
+      this._nodes.append(under);
+    }
+    this._watched.push(...values.map(([id]) => id).filter(Boolean));
   }
 
-  _inverter(one, role) {
-    const known = this._hass.devices?.[one.device_id];
-    const charge = one.level ? this._reading(one.level) : null;
-    const lang = language(this._hass);
-    const about = [known?.model, role, charge && `${say("battery", lang)} ${charge}`].filter((part) => part && part !== one.name);
-    return this._node({
-      icon: "mdi:solar-power-variant", color: "amber", name: one.name, about: about.join(" · "), entity: one.power, device: one.device_id, missing: say("not_answering", lang),
+  // A line between two nodes. `flow` says how much goes along it now, negative
+  // against its direction, and in which colour.
+  _line(path, flow) {
+    const line = svg("path", { d: path, class: "line" });
+    const dot = svg("g", {});
+    this._lines.append(line, dot);
+    let drawn;
+    this._updates.push(() => {
+      const { amount, color } = flow();
+      line.style.stroke = amount ? color : "";
+      // Energy of a day is a sum, not something that is moving.
+      const seconds = this._config.kind === "energy" || !amount ? 0 : Math.abs(amount) < 500 ? 3.5 : Math.abs(amount) < 3000 ? 2.2 : 1.4;
+      const wanted = `${seconds} ${amount < 0} ${color}`;
+      if (wanted === drawn) return;
+      drawn = wanted;
+      dot.replaceChildren();
+      if (!seconds) return;
+      const circle = svg("circle", { r: 3.5, class: "dot" });
+      circle.style.fill = color;
+      const backwards = amount < 0 ? { keyPoints: "1;0", keyTimes: "0;1", calcMode: "linear" } : {};
+      circle.append(svg("animateMotion", { dur: `${seconds}s`, repeatCount: "indefinite", path, ...backwards }));
+      dot.append(circle);
     });
   }
 
-  // A meter with what is behind it, each on a branch of the line below it.
-  _meter(name, grid, branches) {
-    const supply = el("div", "supply");
-    const behind = el("ul");
-    for (const nodes of branches) {
-      const branch = el("li");
-      branch.append(...nodes);
-      behind.append(branch);
+  _flow(entity, color) {
+    return () => ({ amount: this._amount(entity), color });
+  }
+
+  // One inverter with what is wired to it, its row starting at `top`.
+  _inverter(one, role, top) {
+    const lang = language(this._hass);
+    const { solar, output, charge, discharge, level } = one.entities;
+    const height = rowOf(one);
+    const y = top + height - ROW / 2;
+    const batteryY = y - ABOVE;
+    const model = this._hass.devices?.[one.device_id]?.model;
+    const about = [role, model].filter((part) => part && !one.name.toLowerCase().includes(part.toLowerCase())).join(" · ");
+    this._line(`M${LEFT + RADIUS},${y} H${INVERTER - BOX}`, this._flow(solar, COLORS.solar));
+    this._node({ x: LEFT, y, icon: "mdi:solar-power", color: COLORS.solar, label: `${say("solar", lang)} ${one.name}`, values: [[solar]], always: true });
+    if (level) {
+      this._line(`M${INVERTER},${batteryY + RADIUS} V${y - 30}`, () => {
+        const net = this._amount(discharge) - this._amount(charge);
+        return { amount: net, color: net < 0 ? COLORS.charge : COLORS.discharge };
+      });
+      this._node({
+        x: INVERTER, y: batteryY, icon: "mdi:battery-high", color: COLORS.discharge, label: `${say("battery", lang)} ${one.name}`,
+        values: [[level], [charge, "↓ ", COLORS.charge], [discharge, "↑ ", COLORS.discharge]],
+      });
     }
-    supply.append(grid, this._node({ icon: "mdi:meter-electric-outline", color: "secondary-text", name }), behind);
-    return supply;
-  }
-
-  _grid() {
-    const lang = language(this._hass);
-    const { import: bought, export: sold } = this._config;
-    const selling = Number(this._hass.states[sold]?.state) > 0;
-    const entity = selling ? sold : bought;
-    return this._node({
-      icon: "mdi:transmission-tower", color: "blue-grey", name: say("grid", lang),
-      about: entity && this._reading(entity) ? say(selling ? "export" : "import", lang) : "", entity,
+    this._line(`M${INVERTER + BOX},${y} H${one.own_meter ? RIGHT - RADIUS : BUS}`, () => {
+      // The day has no sensor of an inverter's output: its PV says it worked.
+      const entity = output ?? solar;
+      return { amount: this._amount(entity), color: COLORS.solar };
     });
+    this._node({
+      x: INVERTER, y, kind: "box", icon: "mdi:solar-power-variant", title: one.name, about, values: [[output]], device: one.device_id,
+    });
+    return { y, height };
   }
 
-  _render() {
-    this._root ??= this.attachShadow({ mode: "open" });
+  _build() {
+    const { members, others, entities, kind } = this._config;
     const lang = language(this._hass);
+    this._updates = [];
+    this._watched = [];
+    this._seen = undefined;
+    const behind = [
+      ...members.map((one, index) => [one, index ? `${say("slave", lang)}${members.length > 2 ? ` ${index}` : ""}` : say("master", lang)]),
+      ...others.filter((one) => !one.own_meter).map((one) => [one]),
+    ];
+    const apart = others.filter((one) => one.own_meter);
+    const right = ["grid", "home", ...(entities.car ? ["car"] : [])];
+    const rows = behind.reduce((sum, [one]) => sum + rowOf(one), 0);
+    const circles = right.length * STEP;
+    const main = Math.max(rows, circles);
+    const gap = 34;
+    this._height = main + (apart.length ? gap + apart.reduce((sum, one) => sum + rowOf(one), 0) + 14 : 0) + 4;
+
+    const drawing = el("div", "drawing");
+    drawing.style.aspectRatio = `${WIDTH} / ${this._height}`;
+    this._lines = svg("svg", { viewBox: `0 0 ${WIDTH} ${this._height}`, "aria-hidden": "true" });
+    this._nodes = el("div");
+    drawing.append(this._lines, this._nodes);
+
+    const bus = svg("path", { class: "line bus" });
+    this._lines.append(bus);
+    let top = (main - rows) / 2;
+    const joints = behind.map(([one, role]) => {
+      const { y, height } = this._inverter(one, role, top);
+      top += height;
+      return y;
+    });
+    const place = Object.fromEntries(right.map((name, index) => [name, (main - circles) / 2 + index * STEP + RADIUS + 10]));
+    const edge = RIGHT - RADIUS;
+
+    this._line(`M${BUS},${place.grid} H${edge}`, () => {
+      const net = this._amount(entities.export) - this._amount(entities.import);
+      return { amount: net, color: net < 0 ? COLORS.import : COLORS.export };
+    });
+    this._node({
+      x: RIGHT, y: place.grid, icon: "mdi:transmission-tower", color: COLORS.import, label: say("grid", lang),
+      values: [[entities.import, "→ ", COLORS.import], [entities.export, "← ", COLORS.export]],
+    });
+    this._line(`M${BUS},${place.home} H${edge}`, this._flow(entities.home, COLORS.home));
+    this._node({ x: RIGHT, y: place.home, icon: "mdi:home", color: COLORS.home, label: say("home", lang), values: [[entities.home]] });
+    if (entities.car) {
+      this._line(`M${BUS},${place.car} H${edge}`, this._flow(entities.car, COLORS.car));
+      this._node({ x: RIGHT, y: place.car, icon: "mdi:car-electric", color: COLORS.car, label: say("car", lang), values: [[entities.car]] });
+    }
+    const ends = [...joints, ...Object.values(place)];
+    bus.setAttribute("d", `M${BUS},${Math.min(...ends)} V${Math.max(...ends)}`);
+
+    if (apart.length) {
+      const heading = el("div", "apart", say("own_meter", lang));
+      heading.style.top = `${((main + gap / 2) / this._height) * 100}%`;
+      this._nodes.append(heading);
+      top = main + gap;
+      for (const one of apart) {
+        const { y, height } = this._inverter(one, undefined, top);
+        this._node({ x: RIGHT, y, icon: "mdi:transmission-tower", color: COLORS.export, label: say("grid", lang), values: [] });
+        top += height;
+      }
+    }
+
     const style = el("style");
     style.textContent = `
-      .content { padding: 16px; }
-      .supply + .supply { margin-top: 20px; }
-      .node { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 8px 12px; font: inherit; text-align: start;
-        color: var(--primary-text-color); background: none; border: 1px solid var(--divider-color); border-radius: var(--ha-card-border-radius, 12px); }
+      .content { padding: 16px 12px 12px; container-type: inline-size; }
+      .drawing { --u: calc(min(100cqw, 460px) / ${WIDTH}); position: relative; width: calc(${WIDTH} * var(--u)); margin: 0 auto; }
+      svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .line { fill: none; stroke: var(--divider-color); stroke-width: 1.5; }
+      .bus { stroke-width: 3; stroke-linecap: round; stroke: var(--disabled-color, #bdbdbd); }
+      @media (prefers-reduced-motion: reduce) { .dot { display: none; } }
+      .node { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        margin: 0; padding: 0; font: inherit; font-size: calc(13 * var(--u)); line-height: 1.2; color: var(--primary-text-color);
+        background: var(--ha-card-background, var(--card-background-color)); border: 2px solid var(--line, var(--divider-color)); }
+      .circle { width: calc(${2 * RADIUS} * var(--u)); height: calc(${2 * RADIUS} * var(--u)); border-radius: 50%; }
+      .box { width: calc(${2 * BOX} * var(--u)); min-height: calc(66 * var(--u)); padding: calc(4 * var(--u)); border-width: 1px; border-radius: var(--ha-card-border-radius, 12px); }
       button.node { cursor: pointer; }
-      button.node:hover, button.node:focus-visible { border-color: var(--primary-color); outline: none; }
-      .words { flex: 1 1 auto; min-width: 0; }
-      .name { display: block; font-weight: 500; overflow-wrap: anywhere; }
-      .about { display: block; font-size: 12px; color: var(--secondary-text-color); }
+      button.node:hover, button.node:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+      ha-icon { --mdc-icon-size: calc(20 * var(--u)); }
+      .circle { --mdc-icon-size: calc(18 * var(--u)); }
+      .circle ha-icon { color: var(--line); }
+      .box ha-icon { color: var(--secondary-text-color); }
+      .name { font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .about, .label { font-size: calc(11 * var(--u)); color: var(--secondary-text-color); }
       .value { white-space: nowrap; }
-      .silent { border-style: dashed; }
-      .silent, .silent .about { color: var(--disabled-text-color); }
-      .silent .value { font-size: 12px; }
-      .supply > .node + .node { margin-top: 12px; position: relative; }
-      .supply > .node + .node::before { content: ""; position: absolute; top: -13px; inset-inline-start: 23px; height: 12px; border-inline-start: 2px solid var(--divider-color); }
-      ul { list-style: none; margin: 0; padding: 0; padding-inline-start: 23px; }
-      li { position: relative; padding-top: 12px; padding-inline-start: 24px; }
-      li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; border-inline-start: 2px solid var(--divider-color); }
-      li:last-child::before { bottom: auto; height: 34px; }
-      li::after { content: ""; position: absolute; inset-inline-start: 0; top: 33px; width: 24px; border-top: 2px solid var(--divider-color); }
-      .note { margin-top: 16px; font-size: 12px; color: var(--secondary-text-color); }
+      .value:empty { display: none; }
+      .label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+      .apart { position: absolute; inset-inline: 0; transform: translateY(-50%); border-top: 1px solid var(--divider-color); padding-top: calc(6 * var(--u));
+        font-size: calc(11.5 * var(--u)); color: var(--secondary-text-color); }
+      .silent { border-style: dashed; border-color: var(--divider-color); color: var(--disabled-text-color); }
+      .silent ha-icon, .silent .about { color: var(--disabled-text-color); }
+      .note { margin-top: 12px; font-size: 12px; color: var(--secondary-text-color); }
     `;
-    const { members, others, home } = this._config;
-    const several = members.length > 2;
-    const house = this._node({ icon: "mdi:home", color: "blue", name: say("home", lang), entity: home });
-    const behind = [
-      [house],
-      ...members.map((one, index) => [this._inverter(one, index ? `${say("slave", lang)}${several ? ` ${index}` : ""}` : say("master", lang))]),
-      ...others.filter((one) => !one.own_meter).map((one) => [this._inverter(one)]),
-    ];
     const content = el("div", "content");
-    content.append(this._meter(say("master_meter", lang, { name: members[0].name }), this._grid(), behind));
-    const apart = others.filter((one) => one.own_meter);
-    for (const one of apart) {
-      const grid = this._node({ icon: "mdi:transmission-tower", color: "blue-grey", name: say("grid", lang) });
-      content.append(this._meter(say("own_meter", lang), grid, [[this._inverter(one)]]));
-    }
-    if (this._hass.user?.is_admin) content.append(el("div", "note", say("site_note", lang)));
+    content.append(drawing);
+    if (kind === "power" && this._hass.user?.is_admin) content.append(el("div", "note", say("site_note", lang)));
     const card = el("ha-card");
     card.append(content);
+    this._root ??= this.attachShadow({ mode: "open" });
     this._root.replaceChildren(style, card);
   }
 }

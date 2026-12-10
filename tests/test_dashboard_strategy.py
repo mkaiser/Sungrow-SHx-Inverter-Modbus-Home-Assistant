@@ -133,38 +133,98 @@ def test_one_inverter_has_one_set_of_plain_views() -> None:
     assert views["home"]["title"] == "Home"
     assert _flow(views["home"])["home"] == "sensor.m_load_power"
     assert [badge["name"] for badge in views["home"]["badges"]] == ["Inverter", "Alarm"]
-    assert "Inverters" not in _headings(views["home"])
+    assert not any("tabs" in view or view.get("subview") for view in views.values())
 
 
-def test_a_cluster_is_one_house() -> None:
-    """One set of tabs: the site's figures, the master's grid and battery."""
+def _tabs(views: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
+    """Return the two rows: each top tab's title, and what is below it."""
+    return {
+        view["title"]: [tab["id"] for tab in view["tabs"]]
+        for view in views.values()
+        if "tabs" in view
+    }
+
+
+OF_ONE = ["inverter", "energy", "history", "controls", "diagnosis"]
+WITH_BATTERY = ["inverter", "energy", "history", "battery", "controls", "diagnosis"]
+
+
+def test_a_cluster_has_the_site_and_each_inverter_as_tabs() -> None:
     views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
-    assert list(views) == [
-        "home", "energy", "history", "battery", "inverter", "controls", "diagnosis",
-    ]  # fmt: skip
-    home = views["home"]
-    assert home["title"] == "Home"
-    flow = _flow(home)
-    assert flow["solar"] == "sensor.site_site_pv_power"
-    assert flow["home"] == "sensor.site_site_load_power"
-    assert flow["import"] == "sensor.m_import_power"
-    assert flow["charge"] == "sensor.m_battery_charging_power"
-    assert _flow(home, "energy")["home"] == "sensor.site_site_daily_consumed_energy"
+    assert _tabs(views) == {
+        "Site": ["home", "energy"],
+        "Name m · Master": WITH_BATTERY,
+        "Name s · Slave": OF_ONE,
+    }
+    assert next(iter(views)) == "site"
+    home = views["site-home"]
     assert [(b["name"], b["entity"]) for b in home["badges"]] == [
         ("Master", "sensor.m_sungrow_inverter_state"),
         ("Slave", "sensor.s_sungrow_inverter_state"),
         ("Alarm Master", "binary_sensor.m_alarm_reported"),
         ("Alarm Slave", "binary_sensor.s_alarm_reported"),
     ]
-    assert "Inverters" in _headings(home)
-    assert _headings(home, "subtitle") == ["Master", "Slave"]
+
+
+def test_the_second_row_s_views_are_left_out_of_the_first() -> None:
+    """Each tab names a view there is, which is none of Home Assistant's own row."""
+    views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
+    named = [tab["view"] for view in views.values() for tab in view.get("tabs", [])]
+    assert named == [path for path, view in views.items() if "tabs" not in view]
+    for view in views.values():
+        if "tabs" not in view:
+            assert view["subview"] is True
+            group, _, tab = view["back_path"].removeprefix("/sungrow/").partition("#")
+            assert view["path"] == f"{group}-{tab}"
+
+
+def test_a_tap_opens_the_tab_of_the_right_inverter() -> None:
+    views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
+    home = views["site-home"]
+    badges = {b["name"]: b["tap_action"]["navigation_path"] for b in home["badges"]}
+    assert badges["Master"] == "/sungrow/device-1#inverter"
+    assert badges["Slave"] == "/sungrow/device-2#inverter"
+    headings = {
+        card["heading"]: card["tap_action"]["navigation_path"]
+        for section in home["sections"]
+        for card in section["cards"]
+        if card["type"] == "heading" and "tap_action" in card
+    }
+    assert headings["Battery"] == "/sungrow/device-1#battery"
+    assert headings["Today"] == "/sungrow/site#energy"
+
+
+def test_an_inverter_s_energy_is_its_own_and_not_the_house_s() -> None:
+    """A slave has no meter, and the master's is the Site's."""
+    views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
+    own = json.dumps(views["device-1-energy"])
+    assert "sensor.m_total_pv_generation" in own
+    assert "sensor.m_battery_charging_power" in own
+    for house in ("imported", "exported", "consumed", "energy-setup-card"):
+        assert house not in own
+    assert "imported" in json.dumps(views["site-energy"])
+
+
+def test_unlocking_one_inverter_leaves_the_other_locked() -> None:
+    views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
+    groups = [
+        {
+            card["group"]
+            for section in views[f"device-{number}-controls"]["sections"]
+            for card in section["cards"]
+            if card["type"].endswith("lock-card")
+        }
+        for number in (1, 2)
+    ]
+    assert all(groups)
+    assert not groups[0] & groups[1]
 
 
 def test_a_cluster_s_charts_split_pv_by_inverter() -> None:
     views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
     charts = [
         card["entities"]
-        for path in ("home", "energy")
+        for path in ("site-home", "site-energy")
         for section in views[path]["sections"]
         for card in section["cards"]
         if card["type"] in {"history-graph", "statistics-graph"}
@@ -175,7 +235,7 @@ def test_a_cluster_s_charts_split_pv_by_inverter() -> None:
     assert charts[0][0]["color"] != charts[0][1]["color"]
     (setup,) = (
         card
-        for section in views["energy"]["sections"]
+        for section in views["site-energy"]["sections"]
         for card in section["cards"]
         if card["type"].endswith("energy-setup-card")
     )
@@ -184,113 +244,131 @@ def test_a_cluster_s_charts_split_pv_by_inverter() -> None:
     assert setup["several"] is False
 
 
-def test_a_cluster_s_other_views_have_a_part_for_each() -> None:
-    views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
-    assert _headings(views["inverter"]) == ["Master", "Slave"]
-    assert views["inverter"]["max_columns"] == 2
-    assert all(h.endswith("· Master") for h in _headings(views["battery"]))
-    assert {h.split(" · ")[1] for h in _headings(views["controls"])} == {
-        "Master", "Slave",
-    }  # fmt: skip
-    # Unlocking one inverter's controls leaves the other's locked.
-    groups = [
-        card["group"]
-        for section in views["controls"]["sections"]
-        for card in section["cards"]
-        if card["type"].endswith("lock-card")
-    ]
-    assert groups[0] == "controls-1"
-    assert groups[-1] == "controls-2"
-    assert {h.split(" · ")[1] for h in _headings(views["diagnosis"])} == {
-        "Master", "Slave",
-    }  # fmt: skip
-
-
-def test_three_slaves_are_one_house_and_told_apart() -> None:
+def test_three_slaves_are_one_site_and_told_apart() -> None:
     slaves = ["s", "t", "u"]
     devices = dict.fromkeys(("m", *slaves), INVERTER) | {"site": SITE}
     views = _views(
         devices, {"clusters": [{"master": "m", "slaves": slaves, "site": "site"}]}
     )
-    assert list(views) == list(
-        _views({"m": INVERTER, "s": INVERTER, "site": SITE}, CLUSTER)
-    )
-    shown = {heading for view in views.values() for heading in _headings(view)}
-    assert {"Master", "Slave 1", "Slave 2", "Slave 3"} <= shown
+    assert list(_tabs(views)) == [
+        "Site", "Name m · Master", "Name s · Slave 1", "Name t · Slave 2",
+        "Name u · Slave 3",
+    ]  # fmt: skip
 
 
-def _site_card(views: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+def _site_card(
+    views: dict[str, dict[str, Any]], kind: str = "power"
+) -> list[dict[str, Any]]:
     return [
         card
-        for section in views["home"]["sections"]
+        for view in views.values()
+        for section in view.get("sections", [])
         for card in section["cards"]
-        if card["type"] == "custom:sungrow-modbus-site-card"
+        if card["type"] == "custom:sungrow-modbus-site-card" and card["kind"] == kind
     ]
 
 
-def test_home_draws_how_the_site_is_wired() -> None:
+def test_the_site_s_flow_has_every_inverter() -> None:
     other = {"name": "Fronius", "power": "sensor.f", "device": None}
     answer = CLUSTER["clusters"][0] | {
         "others": [
-            other | {"own_meter": False},
-            {"name": "SG", "power": "sensor.g", "device": "g", "own_meter": True},
+            other | {"daily_energy": "sensor.fd", "own_meter": False},
+            {
+                "name": "SG",
+                "power": "sensor.g",
+                "daily_energy": None,
+                "device": "g",
+                "own_meter": True,
+            },
         ]
     }
     devices = {"m": INVERTER + BATTERY, "s": INVERTER, "site": SITE}
-    (card,) = _site_card(_views(devices, {"clusters": [answer]}))
-    assert card["home"] == "sensor.site_site_load_power"
-    assert (card["import"], card["export"]) == (
-        "sensor.m_import_power",
-        "sensor.m_export_power",
-    )
+    views = _views(devices, {"clusters": [answer]})
+    (card,) = _site_card(views)
+    assert card["entities"] == {
+        "home": "sensor.site_site_load_power",
+        "import": "sensor.m_import_power",
+        "export": "sensor.m_export_power",
+    }
     # The battery is on the inverter it is wired to, and on no other.
+    slave = {
+        "solar": "sensor.s_total_dc_power",
+        "output": "sensor.s_total_active_power",
+    }
     assert card["members"] == [
         {
             "name": "Name m",
             "device_id": "m",
-            "power": "sensor.m_total_active_power",
-            "level": "sensor.m_battery_level",
+            "entities": {
+                "solar": "sensor.m_total_dc_power",
+                "output": "sensor.m_total_active_power",
+                "charge": "sensor.m_battery_charging_power",
+                "discharge": "sensor.m_battery_discharging_power",
+                "level": "sensor.m_battery_level",
+            },
         },
-        {"name": "Name s", "device_id": "s", "power": "sensor.s_total_active_power"},
+        {"name": "Name s", "device_id": "s", "entities": slave},
     ]
     assert card["others"] == [
-        {"name": "Fronius", "power": "sensor.f", "own_meter": False},
-        {"name": "SG", "power": "sensor.g", "device_id": "g", "own_meter": True},
+        {
+            "name": "Fronius",
+            "own_meter": False,
+            "entities": {"solar": "sensor.f", "output": "sensor.f"},
+        },
+        {
+            "name": "SG",
+            "device_id": "g",
+            "own_meter": True,
+            "entities": {"solar": "sensor.g", "output": "sensor.g"},
+        },
     ]
+    # The day's has kWh, and no sensor of an inverter's that is not one.
+    (day,) = _site_card(views, "energy")
+    assert day["entities"] == {"home": "sensor.site_site_daily_consumed_energy"}
+    assert day["members"][1]["entities"] == {"solar": "sensor.s_daily_pv_generation"}
+    assert [one["entities"] for one in day["others"]] == [{"solar": "sensor.fd"}, {}]
 
 
-def test_an_inverter_on_its_own_has_no_wiring_to_draw() -> None:
-    assert _site_card(_views({"m": INVERTER}, {"clusters": []})) == []
+def test_an_inverter_on_its_own_has_the_flow_of_one() -> None:
+    views = _views({"m": INVERTER}, {"clusters": []})
+    assert _site_card(views) == []
+    assert _flow(views["home"])["solar"] == "sensor.m_total_dc_power"
 
 
 def test_a_slave_s_battery_is_the_house_s() -> None:
     views = _views({"s": INVERTER + BATTERY, "m": INVERTER, "site": SITE}, CLUSTER)
-    assert _flow(views["home"])["level"] == "sensor.s_battery_level"
-    assert all(h.endswith("· Slave") for h in _headings(views["battery"]))
+    tabs = _tabs(views)
+    assert "battery" in tabs["Name s · Slave"]
+    assert "battery" not in tabs["Name m · Master"]
+    assert "sensor.s_battery_level" in json.dumps(views["site-home"])
+    assert "/sungrow/device-2#battery" in json.dumps(views["site-home"])
 
 
-def test_a_wallbox_entry_is_a_cluster_s_guest() -> None:
+def test_a_wallbox_entry_has_a_tab_beside_the_site() -> None:
     views = _views(
         {"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE, "w": WALLBOX}, CLUSTER
     )
-    assert "wallbox" in views
-    assert "home-1" not in views
-    assert _flow(views["home"])["car"] == "sensor.w_wallbox_charging_power"
+    assert _tabs(views)["Name w"] == ["wallbox", "diagnosis"]
+    (card,) = _site_card(views)
+    assert card["entities"]["car"] == "sensor.w_wallbox_charging_power"
+    assert "/sungrow/device-3#wallbox" in json.dumps(views["site-home"])
 
 
-def test_inverters_that_stand_alone_keep_their_tabs_named() -> None:
+def test_inverters_that_stand_alone_have_a_tab_each() -> None:
     views = _views({"a": INVERTER, "b": INVERTER}, {"clusters": []})
-    assert views["home-1"]["title"] == "Home · Name a"
-    assert views["home-2"]["title"] == "Home · Name b"
-    assert views["home-2"]["show_icon_and_title"] is True
+    assert _tabs(views) == {
+        "Name a": ["home", "energy", "history", "inverter", "controls", "diagnosis"],
+        "Name b": ["home", "energy", "history", "inverter", "controls", "diagnosis"],
+    }
+    assert _flow(views["device-2-home"])["home"] == "sensor.b_load_power"
 
 
 def test_a_third_inverter_stands_beside_the_cluster() -> None:
     views = _views({"s": INVERTER, "m": INVERTER, "site": SITE, "x": INVERTER}, CLUSTER)
-    assert [views[p]["title"] for p in ("home-1", "home-2")] == [
-        "Home · Name m", "Home · Name x",
+    assert list(_tabs(views)) == [
+        "Site", "Name m · Master", "Name s · Slave", "Name x",
     ]  # fmt: skip
-    assert "home-3" not in views
+    assert "home" in _tabs(views)["Name x"]
 
 
 def test_a_pinned_device_shows_that_inverter_alone() -> None:
@@ -309,7 +387,7 @@ def test_an_unanswered_pair_is_pointed_to_the_question(
 ) -> None:
     """Told to who can answer it, and only there."""
     views = _views({"a": INVERTER, "b": INVERTER}, unanswered=True, admin=admin)
-    first = next(iter(views.values()))
+    first = next(view for view in views.values() if "sections" in view)
     notes = [c for c in first["sections"][0]["cards"] if c["type"] == "markdown"]
     assert bool(notes) is asked
 
@@ -317,4 +395,4 @@ def test_an_unanswered_pair_is_pointed_to_the_question(
 def test_a_server_without_the_command_shows_each_alone() -> None:
     """An update before its restart: the new module, the old integration."""
     views = _views({"s": INVERTER, "m": INVERTER})
-    assert {"home-1", "home-2"} <= set(views)
+    assert list(_tabs(views)) == ["Name m", "Name s"]

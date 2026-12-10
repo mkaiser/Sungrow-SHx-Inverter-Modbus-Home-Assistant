@@ -50,6 +50,7 @@ from .const import (
     DEFAULT_UNIT_ID,
     DOMAIN,
     KIND_SITE,
+    OTHER_DAILY_ENERGY,
     OTHER_NAME,
     OTHER_OWN_METER,
     OTHER_POWER,
@@ -225,6 +226,7 @@ def devices(hass: HomeAssistant) -> dict[str, Any]:
                     {
                         "name": one[OTHER_NAME],
                         "power": one[OTHER_POWER],
+                        "daily_energy": one.get(OTHER_DAILY_ENERGY),
                         "own_meter": bool(one.get(OTHER_OWN_METER)),
                         "device": (
                             entity.device_id

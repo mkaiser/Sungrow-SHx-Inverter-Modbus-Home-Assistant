@@ -23,6 +23,7 @@ const RUN_CARD = "sungrow-modbus-run-card";
 const ENERGY_SETUP_CARD = "sungrow-modbus-energy-setup-card";
 const HISTORY_CARD = "sungrow-modbus-history-card";
 const SITE_CARD = "sungrow-modbus-site-card";
+const TABS_VIEW = "sungrow-modbus-tabs-view";
 const HERE = new URL(import.meta.url);
 // The views were named `overview` before; an option that still says so is read as `home`.
 const RENAMED = { overview: "home" };
@@ -30,15 +31,15 @@ const VIEW_ORDER = ["home", "energy", "history", "battery", "inverter", "wallbox
 
 const MAX_COLUMNS = 3;
 
-// A cluster's views that are about the whole house; every other one has a part
-// for each inverter in it.
+// A cluster's views that are about the whole house. Its inverters have the
+// others each, and of these the energy view, with what is in it of their own.
 const HOUSE_VIEWS = ["home", "energy"];
 // The further inverters' colours where a chart shows the same value of each.
 const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 5;
+const BUILDS = 6;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -113,6 +114,7 @@ const buildCluster = ({ master, slaves, site, others = [] }, house, lang) => {
   const members = roots.map((root, index) => ({
     root,
     family: house.families.get(root),
+    paths: {},
     name: index === 0 ? say("master", lang) : `${say("slave", lang)}${slaves.length > 1 ? ` ${index}` : ""}`,
   }));
   const whole = new Map(house.families.get(master));
@@ -179,6 +181,9 @@ const energyCards = (card, ctx) => {
   return [setup];
 };
 
+// Whether a section, card or entity belongs in this view, by its `in`.
+const belongs = (item, ctx) => !item.in || item.in.includes(ctx.members ? "site" : ctx.member ? "member" : "alone");
+
 // One layout card to zero or more Lovelace cards, each with `anchor`: whether
 // it shows something of this family, which is what keeps a section.
 const buildCard = (card, ctx) => {
@@ -233,17 +238,19 @@ const buildCard = (card, ctx) => {
     }];
   }
   if (card.type === "site") {
-    if (!ctx.members) return [];
-    const of = (ref, within) => resolve(ref, within, everywhere)?.entity;
+    const of = (refs, within) => Object.fromEntries(
+      Object.entries(refs).map(([role, ref]) => [role, resolve(ref, within, everywhere)?.entity]).filter(([, entity]) => entity),
+    );
     return [{
       anchor: true,
       config: {
-        type: `custom:${SITE_CARD}`,
-        ...Object.fromEntries(Object.entries(card.roles).map(([role, ref]) => [role, of(ref, family)])),
-        members: ctx.members.map((member) => ({
-          name: ctx.deviceName(member.root), device_id: member.root, power: of(card.power, member.family), level: of(card.level, member.family),
-        })),
-        others: ctx.others.map(({ name, power, device, own_meter }) => ({ name, power, device_id: device ?? undefined, own_meter })),
+        type: `custom:${SITE_CARD}`, kind: card.kind, entities: of(card.roles, family),
+        members: ctx.members.map((member) => ({ name: ctx.deviceName(member.root), device_id: member.root, entities: of(card.each, member.family) })),
+        others: ctx.others.map(({ name, power, daily_energy, device, own_meter }) => {
+          // Its one sensor is what it makes of its panels, as the Site counts it.
+          const entities = card.kind === "power" ? { solar: power, output: power } : daily_energy ? { solar: daily_energy } : {};
+          return { name, device_id: device ?? undefined, own_meter, entities };
+        }),
         grid_options: { columns: "full" },
       },
     }];
@@ -288,6 +295,7 @@ const buildCard = (card, ctx) => {
   }
   const seen = new Set();
   const rows = card.entities
+    .filter((item) => belongs(item, ctx))
     .flatMap((item) => (item.each && ctx.members ? ctx.members : [null]).map((member, index) => ({
       item: member ? { ...item, name: `${text(item.name, lang)} ${member.name}`, color: index ? EACH_COLORS[(index - 1) % EACH_COLORS.length] : item.color } : item,
       found: resolve(item.entity ?? item, member?.family ?? family, everywhere),
@@ -332,7 +340,7 @@ const lockCard = (cards, options, group) => ({
 // The cards of a section, or of one group of it, and whether they show
 // something of this family; null where they name entities and found none.
 const buildCards = (layoutCards, ctx, locked, lent = false) => {
-  const built = layoutCards.flatMap(expand).flatMap((card) => buildCard(card, ctx));
+  const built = layoutCards.filter((card) => belongs(card, ctx)).flatMap(expand).flatMap((card) => buildCard(card, ctx));
   const anchor = built.some((card) => card.anchor);
   // Cards without any entity (the energy flow) stay, but do not make a view.
   if (lent && !built.length) return null;
@@ -350,19 +358,10 @@ const buildSection = (section, ctx, locked) => {
   // Controls in a view everyone sees: for administrators, locked, and of the
   // inverter's where the view is the wallbox's, so they do not make the view.
   if (section.control && (ctx.options.controls === "hidden" || !ctx.hass.user?.is_admin)) return null;
-  if (section.each && !ctx.members) return null;
+  if (!belongs(section, ctx)) return null;
   let cards;
   let anchor;
-  if (section.each) {
-    cards = ctx.members.flatMap((member) => {
-      const built = buildCards(section.cards, { ...ctx, family: member.family }, locked);
-      if (!built) return [];
-      return [{ type: "heading", heading: member.name, heading_style: "subtitle" },
-        ...built.cards.map((card) => ({ ...card, grid_options: { columns: 4 }, vertical: true }))];
-    });
-    anchor = cards.length > 0;
-    if (!anchor) return null;
-  } else if (section.groups) {
+  if (section.groups) {
     // Side by side where there is room, one column each.
     cards = section.groups.flatMap((group) => {
       const built = buildCards(group.cards, ctx, locked || Boolean(group.locked));
@@ -390,7 +389,7 @@ const buildBadge = (badge, ctx) => {
   if (badge.each && ctx.members) {
     return ctx.members.flatMap((member) => buildBadge(
       { ...badge, each: false, label: badge.only ? `${text(badge.name, ctx.lang)} ${member.name}` : member.name },
-      { ...ctx, family: member.family },
+      { ...ctx, family: member.family, paths: member.paths },
     ));
   }
   const found = resolve(badge.entity, ctx.family, ctx.everywhere);
@@ -475,23 +474,6 @@ const guests = (layout, roots, context, families) => {
   return { inverters, wallboxes, host, lent, merged };
 };
 
-// A cluster's inverters beside each other: a column each, every section of the
-// view under its inverter's name.
-const sideBySide = (parts, names) => ({
-  ...parts[0],
-  max_columns: Math.max(2, Math.min(parts.length, MAX_COLUMNS)),
-  sections: parts.map((part, index) => ({
-    type: "grid",
-    cards: [
-      { type: "heading", heading: names[index], heading_style: "title", icon: part.icon },
-      ...part.sections.flatMap((section) => {
-        const [heading, ...cards] = section.cards;
-        return [{ ...heading, heading_style: "subtitle" }, ...cards];
-      }),
-    ],
-  })),
-});
-
 // The sections of several devices under each other, each named by its device.
 const joinViews = (parts, names) => ({
   ...parts[0],
@@ -511,6 +493,101 @@ const integrationVersion = async (hass) => {
     console.warn("Sungrow Modbus: could not read the integration's version", error);
     return undefined;
   }
+};
+
+// The views of one inverter, beside each other. A wallbox entry beside it lends
+// it its entities; what they do not cover has a tab with the device's name.
+const flatViews = ({ views, roots, context, house, host, lent, merged, wallboxes, dashboard }) => {
+  const familyFor = (view, root) => (root === host && ["home", "controls"].includes(view.id) ? lent : house.families.get(root));
+  const viewOf = (view, root, paths) => buildView(view, context(root, paths, familyFor(view, root)));
+  // What a wallbox entry gives to the inverter's view instead of a tab of its own.
+  const isGuest = (view, root) =>
+    host && wallboxes.includes(root) && (view.id === "home" || (view.id === "controls" && merged.has(root)));
+
+  // Which views each family fills, first, so that a tap can name another
+  // view by its path; a wallbox entry of its own lends its view to the rest.
+  const plan = [];
+  for (const view of views) {
+    let filled = roots.filter((root) => !isGuest(view, root) && viewOf(view, root, {}));
+    let joined = [];
+    if (view.id === "diagnosis" && filled.includes(host)) {
+      joined = filled.filter((root) => wallboxes.includes(root));
+      filled = filled.filter((root) => !joined.includes(root));
+    }
+    for (const [index, root] of filled.entries()) {
+      plan.push({ view, root, joined: root === host ? joined : [], many: filled.length > 1, path: filled.length > 1 ? `${view.id}-${index + 1}` : view.id });
+    }
+  }
+  return plan.map(({ view, root, joined, many, path }) => {
+    const paths = {};
+    for (const other of plan) {
+      if (other.root === root || !other.many) paths[other.view.id] = `/${dashboard}/${other.path}`;
+    }
+    let result = viewOf(view, root, paths);
+    if (joined.length) {
+      const guest = joined.map((other) => buildView(view, context(other, paths)));
+      result = joinViews([result, ...guest], [root, ...joined].map(house.deviceName));
+    }
+    // The name beside the icon: two tabs with one icon say nothing apart.
+    return { ...result, path, ...(many ? { title: `${result.title} · ${house.deviceName(root)}`, show_icon_and_title: true } : {}) };
+  });
+};
+
+// A tab for the Site and for each inverter and wallbox, and what there is of
+// each in a second row below it (tabs.js). Home Assistant has one row only, so
+// each entry of the second is a view of its own, left out of the first.
+const groupedViews = ({ views, roots, context, house, host, lent, wallboxes, clusters, dashboard, lang }) => {
+  const groups = [];
+  const add = (group) => groups.push({ paths: {}, ...group });
+  const own = (root, extra = {}) => (paths, part) => ({ ...context(root, paths), part, ...extra });
+  for (const root of roots) {
+    const cluster = clusters.get(root);
+    if (!cluster) {
+      const wallbox = wallboxes.includes(root);
+      // Its part of Home is on the Site's, where there is one.
+      const shown = views.filter((view) => !wallbox || view.id !== "home");
+      add({ root, wallbox, title: house.deviceName(root), icon: wallbox ? "mdi:ev-station" : "mdi:solar-power-variant", views: shown, ctx: own(root) });
+      continue;
+    }
+    const { members, others, whole } = cluster;
+    const family = root === host ? new Map([...whole, ...lent]) : whole;
+    add({
+      site: members, title: say("site", lang), icon: "mdi:sitemap", views: views.filter(({ id }) => HOUSE_VIEWS.includes(id)),
+      ctx: (paths) => ({ ...context(root, paths, family), members, others, deviceName: house.deviceName }),
+    });
+    // The inverter itself first: its own Home would show a house it does not have.
+    const order = [...views.filter(({ id }) => id === "inverter"), ...views.filter(({ id }) => !["home", "inverter"].includes(id))];
+    for (const member of members) {
+      const name = house.deviceName(member.root);
+      const known = name.toLowerCase().includes(member.name.toLowerCase());
+      add({
+        root: member.root, title: known ? name : `${name} · ${member.name}`, icon: "mdi:solar-power-variant",
+        views: order, paths: member.paths, ctx: own(member.root, { member: true }),
+      });
+    }
+  }
+  const sites = groups.filter((group) => group.site);
+  groups.forEach((group, index) => {
+    group.path = !group.site ? `device-${index + 1 - sites.length}` : sites.length > 1 ? `site-${sites.indexOf(group) + 1}` : "site";
+    group.views = group.views.filter((view) => buildView(view, group.ctx({}, index)));
+    for (const { id } of group.views) group.paths[id] = `/${dashboard}/${group.path}#${id}`;
+  });
+  // What a group has no view of opens in the one that has: the Site's battery
+  // is an inverter's, and the only wallbox everyone's.
+  const chargers = groups.filter((group) => group.paths.wallbox);
+  for (const group of groups) {
+    const near = (group.site ?? []).map(({ paths }) => paths);
+    if (chargers.length === 1 && !group.wallbox) near.push({ wallbox: chargers[0].paths.wallbox });
+    for (const paths of near) for (const [id, path] of Object.entries(paths)) group.paths[id] ??= path;
+  }
+  return groups.filter((group) => group.views.length).flatMap((group) => {
+    const pages = group.views.map((view) => {
+      const page = buildView(view, group.ctx(group.paths, groups.indexOf(group)));
+      return { ...page, path: `${group.path}-${view.id}`, title: `${group.title} · ${page.title}`, subview: true, back_path: group.paths[view.id] };
+    });
+    const tabs = group.views.map((view, index) => ({ id: view.id, view: pages[index].path, title: text(view.title, lang), icon: view.icon }));
+    return [{ type: `custom:${TABS_VIEW}`, title: group.title, path: group.path, icon: group.icon, show_icon_and_title: true, tabs }, ...pages];
+  });
 };
 
 const messageView = (content) => ({
@@ -567,80 +644,28 @@ class SungrowModbusDashboardStrategy extends HTMLElement {
     several = inverters.length > 1;
     // Inverters first, so that a wallbox never takes the first tab.
     roots.sort((a, b) => inverters.includes(b) - inverters.includes(a));
-    // An inverter's family, with what a wallbox entry lends it where it is the
-    // host; a cluster's house views have the site's sums instead.
-    const familyFor = (view, root, own = house.families.get(root)) => {
-      const base = HOUSE_VIEWS.includes(view.id) ? clusters.get(root)?.whole ?? own : own;
-      return root === host && ["home", "controls"].includes(view.id) ? new Map([...base, ...lent]) : base;
-    };
-    // One view of one inverter, or of a cluster: the house's, or a part for
-    // each inverter that has something to show there.
-    const viewOf = (view, root, paths) => {
-      const members = clusters.get(root)?.members;
-      if (!members) return buildView(view, context(root, paths, familyFor(view, root)));
-      if (HOUSE_VIEWS.includes(view.id)) {
-        const { others } = clusters.get(root);
-        return buildView(view, { ...context(root, paths, familyFor(view, root)), members, others, deviceName: house.deviceName });
-      }
-      const parts = members
-        .map((member, index) => ({
-          name: member.name,
-          built: buildView(view, { ...context(member.root, paths, familyFor(view, member.root)), part: index + 1 }),
-        }))
-        .filter(({ built: one }) => one);
-      if (!parts.length) return null;
-      return (view.id === "inverter" ? sideBySide : joinViews)(parts.map((part) => part.built), parts.map((part) => part.name));
-    };
-    // What a wallbox entry gives to the inverter's view instead of a tab of its own.
-    const isGuest = (view, root) =>
-      wallboxes.includes(root) &&
-      ((view.id === "home" && inverters.length > 0) || (view.id === "controls" && merged.has(root)));
-
-    // Which views each family fills, first, so that a tap can name another
-    // view by its path; a wallbox entry of its own lends its view to the rest.
-    const plan = [];
     const dashboard = location.pathname.split("/")[1];
-    for (const view of views) {
-      let filled = roots.filter((root) => !isGuest(view, root) && viewOf(view, root, {}));
-      let joined = [];
-      if (view.id === "diagnosis" && filled.includes(host)) {
-        joined = filled.filter((root) => wallboxes.includes(root));
-        filled = filled.filter((root) => !joined.includes(root));
-      }
-      for (const [index, root] of filled.entries()) {
-        plan.push({ view, root, joined: root === host ? joined : [], many: filled.length > 1, path: filled.length > 1 ? `${view.id}-${index + 1}` : view.id });
-      }
-    }
-    const built = plan.map(({ view, root, joined, many, path }) => {
-      const paths = {};
-      for (const other of plan) {
-        if (other.root === root || !other.many) paths[other.view.id] = `/${dashboard}/${other.path}`;
-      }
-      let result = viewOf(view, root, paths);
-      if (joined.length) {
-        const guest = joined.map((other) => buildView(view, context(other, paths)));
-        const names = joined.map(house.deviceName);
-        result = clusters.has(root)
-          ? { ...result, sections: [...result.sections, ...joinViews(guest, names).sections] }
-          : joinViews([result, ...guest], [house.deviceName(root), ...names]);
-      }
-      // The name beside the icon: two tabs with one icon say nothing apart.
-      return { ...result, path, ...(many ? { title: `${result.title} · ${house.deviceName(root)}`, show_icon_and_title: true } : {}) };
-    });
+    // One inverter with what hangs off it has one row of tabs; anything more has
+    // a tab for each, and a second row below.
+    const flat = roots.length < 2 || (inverters.length === 1 && !clusters.size);
+    const built = flat && !clusters.size
+      ? flatViews({ views, roots, context, house, host, lent, merged, wallboxes, dashboard })
+      : groupedViews({ views, roots, context, house, host, lent, wallboxes, clusters, dashboard, lang });
     if (!built.length) {
       return messageView(say("empty", lang));
     }
+    const first = built.find((view) => view.sections);
     const { type: _type, ...chosen } = config;
     if (unanswered && !pinned && hass.user?.is_admin) {
-      built[0].sections[0].cards.splice(1, 0, {
+      first.sections[0].cards.splice(1, 0, {
         type: "markdown", content: say("cluster_question", lang, { link: `/config/integrations/integration/${DOMAIN}` }),
         grid_options: { columns: "full" },
       });
     }
-    built[0].sections[0].cards.splice(1, 0, {
+    first.sections[0].cards.splice(1, 0, {
       type: `custom:${UPDATE_CARD}`, revision: layout.revision, options: chosen, grid_options: { columns: "full" },
     });
-    return { views: built };
+    return { views: [...built.filter((view) => view.tabs), ...built.filter((view) => !view.tabs)] };
   }
 }
 
@@ -696,6 +721,7 @@ const SungrowModbusRunCard = await load("run.js", "SungrowModbusRunCard");
 const SungrowModbusEnergySetupCard = await load("energy-setup.js", "SungrowModbusEnergySetupCard");
 const SungrowModbusHistoryCard = await load("history.js", "SungrowModbusHistoryCard");
 const SungrowModbusSiteCard = await load("site.js", "SungrowModbusSiteCard");
+const SungrowModbusTabsView = await load("tabs.js", "SungrowModbusTabsView");
 const SungrowModbusSettingsCard = await load("settings.js", "SungrowModbusSettingsCard");
 
 const CARDS = [
@@ -707,6 +733,7 @@ for (const [tag, element] of [
   [TESTS_CARD, SungrowModbusTestsCard], [UPDATE_CARD, SungrowModbusUpdateCard], [SETTINGS_CARD, SungrowModbusSettingsCard],
   [RUN_CARD, SungrowModbusRunCard], [ENERGY_SETUP_CARD, SungrowModbusEnergySetupCard],
   [HISTORY_CARD, SungrowModbusHistoryCard], [SITE_CARD, SungrowModbusSiteCard],
+  [TABS_VIEW, SungrowModbusTabsView],
 ]) {
   if (element && !customElements.get(tag)) customElements.define(tag, element);
 }

@@ -397,7 +397,7 @@ sixty-second delay be tested without waiting sixty seconds.
 
 | Goal | Concretely |
 | --- | --- |
-| **Backwards compatibility** | An existing user keeps their `entity_id`s, so history, dashboards, automations and InfluxDB carry on. The default for anyone with a YAML installation |
+| **Backwards compatibility** | An existing user keeps their `entity_id`s, so history, dashboards, automations and InfluxDB carry on. Offered to anyone with a YAML installation, who chooses it: starting fresh is preselected |
 | **Migration forward** | Modern device-scoped ids carry recorder history *and* long-term statistics, with no reset or spike on the Energy dashboard |
 | **Migration backwards** | Reversible both ways; an occupied target id is archived, never deleted |
 | **Honest backups** | The guide says what a backup covers: SQLite yes; MariaDB, PostgreSQL and InfluxDB no |
@@ -487,7 +487,7 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   another make's, an SG, or a hybrid that works alone. One mechanism for all
   three, because a Sungrow's own sensors are sensors like any other. One record
   per inverter, each with its own answer to which meter it is behind, which is
-  what Home's wiring drawing (`frontend/site.js`) shows; nothing measures it. The Site
+  what Home's flow of the Site (`frontend/site.js`) shows; nothing measures it. The Site
   takes over what a member's options said of it (`cluster.async_adopt_external`)
   and gives it back to the master when it is deleted. It has kWh sensors too,
   unlike an inverter's own page: the Site's consumption is a balance in kWh and
@@ -511,7 +511,7 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
 - **The YAML package's unnumbered ids go to one inverter.** With no serial on
   record that says whose they were, a slave is not offered them, nor is an
   inverter beside one that has taken them, and beside a second inverter the
-  question has no preselected answer (`config_flow.async_step_entity_ids`).
+  question says that they belonged to one (`config_flow.async_step_entity_ids`).
 - **A parenthetical says what a value is**: `(smoothed)` for the moving
   average, `(delayed)` for the delayed binary sensors.
 - **The naming rule is per device**, and one convention is enforced by test
@@ -536,13 +536,20 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
     no `via_device_id`; its family is every device whose `via_device_id`
     leads to it. A wallbox entry of its own is its own family, but beside a
     single inverter it lends its entities to that inverter's Home, Controls
-    and Diagnosis (`guests`). Several inverters that stand alone get every
-    view each, suffixed with the device name.
+    and Diagnosis (`guests`).
+  - **Several devices have two rows of tabs** (`groupedViews`): the Site, each
+    inverter and each wallbox entry on top, and each one's views below. Home
+    Assistant has one row only, so the second is a view type of the
+    integration's own (`tabs.js`) that shows one of several ordinary views.
+    Those are subviews, which Home Assistant leaves out of its row, and it
+    draws and edits them itself, so a copy taken over stays editable. The view
+    chosen stands behind the `#` of the address. One inverter has one row, as
+    nothing is to be told apart.
   - **A cluster is one house.** The registry links no slave to its master, so
     the dashboard asks for the owner's answer (`sungrow_modbus/clusters`,
-    open to every user, device ids only). Home and Energy are built from the
-    master's family with the Site's sums in it; every other view has a
-    part per inverter, headed *Master* and *Slave*. A server that does not
+    open to every user, device ids only). The Site's Home and Energy are built
+    from the master's family with the Site's sums in it, and each inverter's tabs
+    from its own, without what is the house's (`in` in the layout). A server that does not
     know the command shows each inverter alone. `tests/test_dashboard_strategy.py`
     runs the strategy in Node.js on houses made of entities.
   - **`layout.json` is hand-written source**, and its `_comment` is its
@@ -571,6 +578,9 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
     (`diagnosis_settings.py`), saved over the websocket by administrators.
     Saving does not reload (`_built_from` leaves `RUN_OPTIONS` out), since a
     reload would end a collection, and the server refuses a save during a run.
+  - **The Site's flow is drawn here** (`site.js`), since the fetched cards know
+    one PV and one battery: a row for each inverter with what is wired to it,
+    and the grid, the house and the car behind the line they share.
   - **The flow cards are fetched, not vendored**: `fetch_cards.py` puts the
     pinned, digest-checked `power-flow-card-plus` and `energy-flow-card-plus`
     into the wheel, renamed and out of the card picker; a source checkout

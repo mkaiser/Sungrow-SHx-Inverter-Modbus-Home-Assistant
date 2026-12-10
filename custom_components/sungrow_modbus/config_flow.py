@@ -1695,7 +1695,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             name=self._title,
             # Beside another inverter, an unproven slot is the owner's to
             # decide, and no answer is suggested.
-            suggest=proven or self._others < 2,
+            sure=proven or self._others < 2,
             user_input=user_input,
         )
         if isinstance(asked, str):

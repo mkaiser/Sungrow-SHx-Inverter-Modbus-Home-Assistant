@@ -19,7 +19,7 @@
       "cannot_connect": "Failed to connect: {error}",
       "no_serial_number": "The device answered but reported no serial number.",
       "unrecognized_inverter": "The device answered with an unknown model code ({code}). Please open an issue with this code so the model can be added.",
-      "legacy_package_still_loaded": "The YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then restart Home Assistant and try again. Or choose Start fresh.",
+      "legacy_package_still_loaded": "The legacy YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then restart Home Assistant and try again. Or choose Start fresh.",
       "network_too_large": "That range holds {hosts} addresses, more than the limit of {limit}. Sweeping it would take minutes and flood the network. Narrow it to the subnet the inverter is on, usually a /24.",
       "invalid_network": "Not a network range: {error}",
       "cluster_no_master": "Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.",
@@ -29,7 +29,7 @@
     "step": {
       "entity_ids": {
         "title": "Existing entities found",
-        "description": "Home Assistant found **{count} entities** from the `modbus_sungrow.yaml` package, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.\n\n**Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.\n\nEither way the entities are identical in every other respect.\n\nBefore the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.",
+        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.\n\n**Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.\n\nEither way the entities are identical in every other respect.\n\nBefore the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.",
         "data": {
           "entity_ids": "Entity IDs"
         },
@@ -1921,8 +1921,8 @@
   "selector": {
     "entity_ids": {
       "options": {
-        "migrate": "Migrate my existing entities — keep their history",
-        "new": "Start fresh / create new entities"
+        "new": "Start fresh (recommended)",
+        "migrate": "Migrate my existing entities — keep their history"
       }
     },
     "audience": {
@@ -1968,8 +1968,8 @@
     },
     "flow_text": {
       "options": {
-        "package_loaded": "⚠️ **The YAML package is still running.** {live} of its entities are live on this instance right now and are holding their entity IDs, so migrating cannot work yet.\n\nTo migrate: remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then **restart Home Assistant** and add this integration again. Until then only starting fresh will work.",
-        "package_not_loaded": "✅ **The YAML package is not running**, so its entity IDs are free to take over. Both answers below will work.",
+        "package_loaded": "⚠️ **The legacy YAML package is still running.** {live} of its entities are live on this instance right now and are holding their entity IDs, so migrating cannot work yet.\n\nTo migrate: remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then **restart Home Assistant** and add this integration again. Until then only starting fresh will work.",
+        "package_not_loaded": "✅ **The legacy YAML package is not running**, so its entity IDs are free to take over. Both answers below will work.",
         "switch_blocked": "⚠️ **The YAML package is still running.** {live} of its entities are live and hold the ids these would move to. Remove `modbus_sungrow.yaml` from your configuration, restart Home Assistant, and come back here.",
         "proxy_left": "**This moves off a Modbus proxy.** The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.",
         "wallbox_lost": "**The wallbox goes quiet.** It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: **Add integration**, then **Search my network**.",
@@ -2371,7 +2371,7 @@
       },
       "promote": {
         "title": "Set up the devices",
-        "description": "Home Assistant found **{count} entities** from the `modbus_sungrow.yaml` package, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.\n\n**Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.\n\nEither way the entities are identical in every other respect.",
+        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.\n\n**Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.\n\nEither way the entities are identical in every other respect.",
         "data": {
           "entity_ids": "Entity IDs"
         },

@@ -19,7 +19,7 @@
       "cannot_connect": "Verbindung fehlgeschlagen: {error}",
       "no_serial_number": "Das Gerät hat geantwortet, aber keine Seriennummer gemeldet.",
       "unrecognized_inverter": "Das Gerät hat mit einem unbekannten Modellcode ({code}) geantwortet. Bitte eröffne ein Issue mit diesem Code, damit das Modell ergänzt werden kann.",
-      "legacy_package_still_loaded": "Das YAML-Paket läuft noch, daher belegen seine Entitäten weiterhin ihre IDs. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration – oder kommentiere die Zeile aus, die es einbindet –, starte Home Assistant neu und versuche es erneut. Oder wähle „Neu beginnen“.",
+      "legacy_package_still_loaded": "Das veraltete YAML-Paket läuft noch, daher belegen seine Entitäten weiterhin ihre IDs. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration – oder kommentiere die Zeile aus, die es einbindet –, starte Home Assistant neu und versuche es erneut. Oder wähle „Neu beginnen“.",
       "network_too_large": "Dieser Bereich umfasst {hosts} Adressen, mehr als die Grenze von {limit}. Ihn zu durchsuchen würde Minuten dauern und das Netzwerk überfluten. Grenze ihn auf das Subnetz ein, in dem der Wechselrichter ist, meist ein /24.",
       "invalid_network": "Kein Netzwerkbereich: {error}",
       "cluster_no_master": "Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.",
@@ -29,7 +29,7 @@
     "step": {
       "entity_ids": {
         "title": "Bestehende Entitäten gefunden",
-        "description": "Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.\n\nVor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.",
+        "description": "Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.\n\nVor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.",
         "data": {
           "entity_ids": "Entitäts-IDs"
         },
@@ -1921,8 +1921,8 @@
   "selector": {
     "entity_ids": {
       "options": {
-        "migrate": "Bestehende Entitäten übernehmen — Verlauf behalten",
-        "new": "Neu beginnen / neue Entitäten anlegen"
+        "new": "Neu beginnen (empfohlen)",
+        "migrate": "Bestehende Entitäten übernehmen — Verlauf behalten"
       }
     },
     "audience": {
@@ -1968,8 +1968,8 @@
     },
     "flow_text": {
       "options": {
-        "package_loaded": "⚠️ **Das YAML-Paket läuft noch.** {live} seiner Entitäten sind gerade auf dieser Instanz aktiv und halten ihre Entitäts-IDs, deshalb kann die Übernahme noch nicht funktionieren.\n\nZum Übernehmen: Entferne `modbus_sungrow.yaml` aus deiner Konfiguration — oder kommentiere die Zeile aus, die es einbindet —, dann **starte Home Assistant neu** und füge diese Integration erneut hinzu. Bis dahin funktioniert nur ein Neuanfang.",
-        "package_not_loaded": "✅ **Das YAML-Paket läuft nicht**, seine Entitäts-IDs können also übernommen werden. Beide Antworten unten funktionieren.",
+        "package_loaded": "⚠️ **Das veraltete YAML-Paket läuft noch.** {live} seiner Entitäten sind gerade auf dieser Instanz aktiv und halten ihre Entitäts-IDs, deshalb kann die Übernahme noch nicht funktionieren.\n\nZum Übernehmen: Entferne `modbus_sungrow.yaml` aus deiner Konfiguration — oder kommentiere die Zeile aus, die es einbindet —, dann **starte Home Assistant neu** und füge diese Integration erneut hinzu. Bis dahin funktioniert nur ein Neuanfang.",
+        "package_not_loaded": "✅ **Das veraltete YAML-Paket läuft nicht**, seine Entitäts-IDs können also übernommen werden. Beide Antworten unten funktionieren.",
         "switch_blocked": "⚠️ **Das YAML-Paket läuft noch.** {live} seiner Entitäten sind aktiv und halten die IDs, auf die diese umziehen würden. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration, starte Home Assistant neu und komm hierher zurück.",
         "proxy_left": "**Damit entfällt ein Modbus-Proxy.** Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.",
         "wallbox_lost": "**Die Wallbox verstummt.** Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: **Integration hinzufügen**, dann **Mein Netzwerk durchsuchen**.",
@@ -2371,7 +2371,7 @@
       },
       "promote": {
         "title": "Die Geräte einrichten",
-        "description": "Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.",
+        "description": "Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.",
         "data": {
           "entity_ids": "Entitäts-IDs"
         },

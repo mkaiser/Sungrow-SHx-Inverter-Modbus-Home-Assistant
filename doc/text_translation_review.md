@@ -111,9 +111,9 @@ and bold are kept.
 
 ### `config.error.legacy_package_still_loaded`
 
-> **EN** The YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then restart Home Assistant and try again. Or choose Start fresh.
+> **EN** The legacy YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then restart Home Assistant and try again. Or choose Start fresh.
 
-> **DE** Das YAML-Paket läuft noch, daher belegen seine Entitäten weiterhin ihre IDs. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration – oder kommentiere die Zeile aus, die es einbindet –, starte Home Assistant neu und versuche es erneut. Oder wähle „Neu beginnen“.
+> **DE** Das veraltete YAML-Paket läuft noch, daher belegen seine Entitäten weiterhin ihre IDs. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration – oder kommentiere die Zeile aus, die es einbindet –, starte Home Assistant neu und versuche es erneut. Oder wähle „Neu beginnen“.
 
 ### `config.error.network_too_large`
 
@@ -153,25 +153,25 @@ and bold are kept.
 
 ### `config.step.entity_ids.description`
 
-> **EN** Home Assistant found **{count} entities** from the `modbus_sungrow.yaml` package, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.
+> **EN** Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.
 >
 > {status}
 >
-> **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
->
 > **Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
+>
+> **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
 >
 > Either way the entities are identical in every other respect.
 >
 > Before the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.
 
-> **DE** Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
+> **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
 >
 > {status}
 >
-> **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
->
 > **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
+>
+> **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
 >
 > In jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.
 >
@@ -1216,17 +1216,17 @@ and bold are kept.
 
 ## Selector options (158)
 
+### `selector.entity_ids.options.new`
+
+> **EN** Start fresh (recommended)
+
+> **DE** Neu beginnen (empfohlen)
+
 ### `selector.entity_ids.options.migrate`
 
 > **EN** Migrate my existing entities — keep their history
 
 > **DE** Bestehende Entitäten übernehmen — Verlauf behalten
-
-### `selector.entity_ids.options.new`
-
-> **EN** Start fresh / create new entities
-
-> **DE** Neu beginnen / neue Entitäten anlegen
 
 ### `selector.audience.options.admins`
 
@@ -1332,19 +1332,19 @@ and bold are kept.
 
 ### `selector.flow_text.options.package_loaded`
 
-> **EN** ⚠️ **The YAML package is still running.** {live} of its entities are live on this instance right now and are holding their entity IDs, so migrating cannot work yet.
+> **EN** ⚠️ **The legacy YAML package is still running.** {live} of its entities are live on this instance right now and are holding their entity IDs, so migrating cannot work yet.
 >
 > To migrate: remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then **restart Home Assistant** and add this integration again. Until then only starting fresh will work.
 
-> **DE** ⚠️ **Das YAML-Paket läuft noch.** {live} seiner Entitäten sind gerade auf dieser Instanz aktiv und halten ihre Entitäts-IDs, deshalb kann die Übernahme noch nicht funktionieren.
+> **DE** ⚠️ **Das veraltete YAML-Paket läuft noch.** {live} seiner Entitäten sind gerade auf dieser Instanz aktiv und halten ihre Entitäts-IDs, deshalb kann die Übernahme noch nicht funktionieren.
 >
 > Zum Übernehmen: Entferne `modbus_sungrow.yaml` aus deiner Konfiguration — oder kommentiere die Zeile aus, die es einbindet —, dann **starte Home Assistant neu** und füge diese Integration erneut hinzu. Bis dahin funktioniert nur ein Neuanfang.
 
 ### `selector.flow_text.options.package_not_loaded`
 
-> **EN** ✅ **The YAML package is not running**, so its entity IDs are free to take over. Both answers below will work.
+> **EN** ✅ **The legacy YAML package is not running**, so its entity IDs are free to take over. Both answers below will work.
 
-> **DE** ✅ **Das YAML-Paket läuft nicht**, seine Entitäts-IDs können also übernommen werden. Beide Antworten unten funktionieren.
+> **DE** ✅ **Das veraltete YAML-Paket läuft nicht**, seine Entitäts-IDs können also übernommen werden. Beide Antworten unten funktionieren.
 
 ### `selector.flow_text.options.switch_blocked`
 
@@ -3066,23 +3066,23 @@ and bold are kept.
 
 ### `options.step.promote.description`
 
-> **EN** Home Assistant found **{count} entities** from the `modbus_sungrow.yaml` package, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.
+> **EN** Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.
 >
 > {status}
->
-> **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
 >
 > **Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
 >
+> **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
+>
 > Either way the entities are identical in every other respect.
 
-> **DE** Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
+> **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
 >
 > {status}
 >
-> **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
->
 > **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
+>
+> **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
 >
 > In jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.
 

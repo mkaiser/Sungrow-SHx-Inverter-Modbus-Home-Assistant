@@ -11,7 +11,9 @@ history, your long-term statistics and every dashboard card are stored against
 **entity IDs**, so the only thing that decides whether they survive the switch
 is which IDs the new entities claim.
 
-You are asked once, during setup, and either answer is a real answer:
+You are asked once, during setup. *Start fresh* is what the page recommends and
+has filled in, so **to keep your history and dashboards, choose *Migrate my
+existing entities***. You can also do it later, under **Configure**:
 
 | | Migrate my existing entities | Start fresh |
 | --- | --- | --- |
@@ -58,11 +60,10 @@ already there.
    get `sensor.total_dc_power_2` instead.
 
    **You do not have to guess whether you got this right.** The setup dialog
-   checks the running instance and tells you: either "The YAML package is not
-   running, so its entity IDs are free to take over", or "The YAML package is
-   still running", with how many of its entities are holding IDs. If it is
-   still running, migrating is not offered as the default and is refused if
-   you pick it.
+   checks the running instance and tells you: either "The legacy YAML package
+   is not running, so its entity IDs are free to take over", or "The legacy YAML
+   package is still running", with how many of its entities are holding IDs. If it is
+   still running, migrating is refused if you pick it.
 4. **The old entities can stay in the registry, or not — either works.**
    After the restart they show as unavailable, and
    [cleanup_entities.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/archive/2026-legacy/doc/cleanup_entities.md) tells you to delete

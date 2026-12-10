@@ -50,39 +50,45 @@ found*.
 
 ### A master and its slaves
 
-Once the integration [knows which inverter is which](master_slave.md), they
-share one set of views:
+Once the integration [knows which inverter is which](master_slave.md), the
+tabs have two rows: on top the *Site*, which is the whole house, and each
+inverter; below, what there is of the one you chose.
 
-![Home of a master and its slave: one power flow, and each inverter's PV, AC output and state](images/HA-dashboard-home-cluster.png)
+![Two rows of tabs, Site, master and slave on top, and Home of the Site with one power flow of every inverter](images/HA-dashboard-home-cluster.png)
 
-| View | With a master and slaves |
+| On top | Below |
 | --- | --- |
-| **Home**, **Energy** | The whole house, from the *Site* sensors, with the grid and the battery of the master; PV is split by inverter in the charts, and a badge and a row of tiles show each inverter |
-| **Home**, *Site* | How the house is wired: the master's grid meter, the house and the inverters behind it, and any inverter with a meter of its own. Each box shows its power now, and is grey while it does not answer; a tap opens its device page, or its sensor where it has none |
-| **Inverter** | Master and slave side by side |
-| **Battery** | Headed with the inverter the battery is wired to |
-| **History**, **Controls**, **Diagnosis** | A part for each, the master first. Unlocking one inverter's controls leaves the other's locked |
+| **Site** | **Home** and **Energy** of the whole house, from the *Site* sensors, with the grid of the master's meter; PV is split by inverter in the charts, and a badge shows each inverter's state |
+| **Each inverter**, the master first | **Inverter**, **Energy**, **History**, **Battery**, **Wallbox**, **Controls** and **Diagnosis**, as far as it has them. Its Energy has its own power over 24 hours and its own energy over 30 days; what is the house's is on the Site. Unlocking one inverter's controls leaves the other's locked |
 
-![The Site card: the grid, the master's meter, and behind it the house, the master, the slave and an inverter of another make; below, a garage with a meter of its own](images/HA-dashboard-site.png)
+![The Site's power flow: PV and battery of each inverter, an inverter of another make, the grid and the house; below, a garage with a meter of its own](images/HA-dashboard-site.png)
 
-The drawing is made from what you say under **Configure** of the *Site*, where
+The Site's flow has a row for every inverter, with its PV on the left and its
+battery above it, and the grid, the house and the car on the other side of the
+line they all feed. At the bottom, apart from the rest, is an inverter with a
+grid meter of its own: it feeds the grid past the house's meter, so its power
+counts as PV and not in the house load. An inverter of another make has one
+sensor, its power, which stands for its PV too. A
+box is grey while its inverter does not answer; a tap opens its device page, or
+the sensor behind a number. Under **Today** the same drawing shows the day's
+energy. Which inverters are in it, and which has a meter of its own, is what you
+say under **Configure** of the *Site*, where
 [an inverter that is neither master nor slave](master_slave.md#an-inverter-that-is-neither-master-nor-slave)
-is added too. It shows what is connected to what, not where it stands.
+is added too.
 
 If two inverters look like such a pair and you were never asked, Home says so
 and leads to the question.
 
 ### Inverters that stand alone
 
-Each view then comes once per inverter, with the device's name on the tab. A
-wallbox added as an entry of its own joins the inverter's Home,
-Controls and Diagnosis; with more than one inverter, unless they are a master
-and its slaves, it has its own Wallbox, Controls and Diagnosis tabs, since
+Each inverter has a tab on top and all its views below. A wallbox added as an
+entry of its own joins the inverter's Home, Controls and Diagnosis where there
+is one inverter; with more than one it has a tab of its own on top, since
 nothing says which inverter it belongs to.
 
 ## The power flow
 
-Home shows the power between PV, house, grid, battery and car as moving dots,
+Home of one inverter shows the power between PV, house, grid, battery and car as moving dots,
 with your sensors filled in. The house is what the other circles leave over, so it
 includes what the inverter loses in converting and reads a little above *Load power*. The drawing is
 [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus) by

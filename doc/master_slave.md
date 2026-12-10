@@ -108,7 +108,7 @@ The grid and the battery are the master's own sensors. A slave has no meter,
 so its grid and load sensors say nothing about the house.
 
 The [Sungrow dashboard](dashboard.md#a-master-and-its-slaves) then shows the
-inverters as one house, and draws how they are wired.
+inverters as one house, with a tab for each, and draws the power between them.
 
 ## If something is off
 

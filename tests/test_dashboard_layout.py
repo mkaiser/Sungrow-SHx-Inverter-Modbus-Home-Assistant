@@ -38,11 +38,11 @@ VIEW_IDS = [
 #: The layout's revision and the digest of its views. **A change to the views
 #: raises `revision` and adds a line to `changes`**: that is how the owner of a
 #: dashboard taken over learns of it. Then this pair follows.
-REVISION = (10, "7233aee9e689")
+REVISION = (11, "3beae868ab0b")
 #: What building the layout takes (`BUILDS` in the module) and the digest of the
 #: keys and card types it uses. **A new word the module has to understand raises
 #: `module` and `BUILDS`**, so that an older module says "reload" rather than fail.
-MODULE = (5, "e59b2d858e4b")
+MODULE = (6, "8a5ccb688bf4")
 #: Card types the strategy builds: the last ten are its own, the rest core's.
 CARD_TYPES = {
     "tile",
@@ -83,11 +83,8 @@ def _refs(card: dict) -> list[str]:
     """Return every reference a card or badge may resolve, alternatives apart."""
     rows = [card["entity"]] if "entity" in card else list(card.get("entities", []))
     rows += card.get("roles", {}).values()
-    rows += [
-        card[key]
-        for key in ("status", "step", "progress", "power", "level")
-        if key in card
-    ]
+    rows += card["each"].values() if isinstance(card.get("each"), dict) else []
+    rows += [card[key] for key in ("status", "step", "progress") if key in card]
     refs = [row["entity"] if isinstance(row, dict) else row for row in rows]
     low, high = card.get("repeat", (1, 1))
     expanded = [

@@ -292,23 +292,26 @@ def dashboard_home(page: Page, url: str) -> Path:
 
 
 def dashboard_cluster(page: Page, url: str) -> Path:
-    """Shoot Home of a master and its slave: the flow and the inverters.
+    """Shoot the Site of a master and its slave: both rows of tabs, and Home.
 
     Needs both set up and the question answered (`setup_cluster`).
     """
-    open_dashboard(page, url, "home")
+    open_dashboard(page, url, "site")
     target = IMAGES / "HA-dashboard-home-cluster.png"
-    page.screenshot(path=str(target), clip=sections_box(page, 2))
+    box = sections_box(page, 3)
+    page.screenshot(
+        path=str(target), clip=box | {"y": 0, "height": box["y"] + box["height"]}
+    )
     return target
 
 
 def dashboard_site(page: Page, url: str) -> Path:
-    """Shoot Home's drawing of how the site is wired.
+    """Shoot the Site's power flow.
 
     Needs a Site with two inverters named as *Other inverters in this house*,
     one of them with a meter of its own.
     """
-    open_dashboard(page, url, "home")
+    open_dashboard(page, url, "site")
     target = IMAGES / "HA-dashboard-site.png"
     page.locator("sungrow-modbus-site-card").first.screenshot(path=str(target))
     return target
