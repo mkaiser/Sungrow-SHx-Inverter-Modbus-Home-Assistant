@@ -32,11 +32,19 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.selector import TextSelector
 from sungrow_modbus import hosts_in
 from sungrow_modbus.discovery import CONCURRENCY, TIMEOUT
 
 from .conftest import SERIAL
 from .flow_helpers import SEARCH_INPUT, finish_sweep, open_search, patch_probe
+
+
+def _prefilled(result: dict) -> str:
+    """Return the range the search form has filled in."""
+    (field,) = result["data_schema"].schema
+    assert isinstance(result["data_schema"].schema[field], TextSelector)
+    return field.description["suggested_value"]
 
 
 async def test_the_range_is_prefilled_with_the_network_home_assistant_is_on(
@@ -50,7 +58,7 @@ async def test_the_range_is_prefilled_with_the_network_home_assistant_is_on(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"next_step_id": "search"}
     )
-    default = result["data_schema"]({})[CONF_NETWORK]
+    default = _prefilled(result)
     # Whatever the test machine's adapters are, the prefill must be something
     # a sweep will actually accept rather than a /16 the user has to fix --
     # or **empty**, which is the honest answer when the only adapter is a
@@ -217,7 +225,9 @@ async def test_nothing_found_offers_a_way_out_rather_than_an_error(
     assert set(result["menu_options"]) == {"search", "manual", "start_over"}
     # How many had the port open, so "nothing on the network" and "something
     # is there but would not talk" read differently.
-    assert result["description_placeholders"]["candidates"] == "1"
+    assert result["description_placeholders"]["answered"] == (
+        "Devices there with an open Modbus port: 1. None of them answered as a Sungrow."
+    )
     assert result["description_placeholders"]["scanned"] == "192.168.1.0/24"
 
 
@@ -262,12 +272,10 @@ async def test_the_dead_end_leads_to_entering_an_address(
 async def test_the_search_form_can_be_retried_with_another_range(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """And the retry offers a **different** range, not the one that just failed.
+    """And the retry prefills nothing: any range there would be a guess.
 
-    Prefilling what was tried would suit a user correcting a typo. After a
-    sweep that completed and found nothing, that reasoning does not hold:
-    the one range certainly not worth trying again is the one just swept. So
-    it is dropped from the picker and listed as already searched instead.
+    Not the one that just failed, and not a router's default either, which
+    an owner would read as a finding (a walkthrough at a two-inverter house).
     """
     with (
         patch(
@@ -282,15 +290,10 @@ async def test_the_search_form_can_be_retried_with_another_range(
         )
 
     assert result["step_id"] == "search"
-    offered = {
-        option["value"]
-        for option in result["data_schema"].schema[CONF_NETWORK].config["options"]
-    }
-    assert "192.168.1.0/24" not in offered, "that range just found nothing"
-    assert offered, "something else has to be offered, or this is a dead end"
+    assert _prefilled(result) == ""
     # And the form says what was covered, so a third attempt is informed.
     assert "192.168.1.0/24" in result["description_placeholders"]["detected"]
-    assert "Already searched" in result["description_placeholders"]["detected"]
+    assert "Searched already" in result["description_placeholders"]["detected"]
 
 
 async def test_none_of_these_leads_to_entering_an_address(
@@ -335,12 +338,15 @@ async def test_a_nonsense_range_is_reported_on_its_own_field(
 
     assert result["step_id"] == "search"
     assert result["errors"] == {CONF_NETWORK: "invalid_network"}
+    # To correct rather than to type again, and never called searched.
+    assert _prefilled(result) == "not a network"
+    assert "Searched already" not in result["description_placeholders"]["detected"]
 
 
-async def test_the_label_falls_back_to_the_address_without_dns(
+async def test_the_row_says_the_route_and_the_serial(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """Reverse DNS is a nicety; a home network may not serve PTR records."""
+    """By address: the other rows name this one by it, not by a hostname."""
     with (
         patch(
             "custom_components.sungrow_modbus.config_flow.async_sweep",
@@ -348,7 +354,7 @@ async def test_the_label_falls_back_to_the_address_without_dns(
         ),
         patch(
             "custom_components.sungrow_modbus.config_flow.async_hostname",
-            return_value=None,
+            return_value="roof.example",
         ),
         patch_probe(sungrow_unit),
     ):
@@ -359,14 +365,12 @@ async def test_the_label_falls_back_to_the_address_without_dns(
         for option in result["data_schema"].schema[CONF_HOST].config["options"]
     ]
     # The inverter, then the escape hatch. Two things are on the label
-    # whatever DNS said. The **route**, because the two ways in do not answer
+    # The **route**, because the two ways in do not answer
     # the same registers -- a dongle forwards 1020 of 1510 dumped addresses
     # where a cable forwards 1461. And the **serial**, because it is printed
     # on the unit's case and is the one identifier somebody can walk up to
     # the hardware and check; a model and an address mean nothing on a roof.
-    assert labels[0] == (
-        "SH10RT at 192.168.1.50 -- the inverter's own LAN port (serial A123456789)"
-    )
+    assert labels[0] == "SH10RT · 192.168.1.50 · own LAN port · serial A123456789"
     assert len(labels) == 2
 
 
@@ -407,23 +411,9 @@ async def test_a_container_bridge_is_not_offered_as_the_network_to_search(
         )
 
     assert result["step_id"] == "search"
-    offered = {
-        option["value"]
-        for option in result["data_schema"].schema[CONF_NETWORK].config["options"]
-    }
-    assert "172.17.0.0/24" not in offered, (
-        "that is the container's own bridge and never the inverter"
-    )
-    assert "172.17.0.2/24" not in offered
-    # Something is still offered, because a dead end is the failure this
-    # replaced: the common router defaults are guesses, and a guess somebody
-    # can recognise beats a blank CIDR field.
-    assert offered
-    default = result["data_schema"]({})[CONF_NETWORK]
-    assert default in offered
-    # And the form says the range could not be detected, so a suggestion is
-    # not mistaken for a finding.
-    assert "could not work out" in result["description_placeholders"]["detected"]
+    assert _prefilled(result) == ""
+    # And the form says why, so that a blank box does not look like a bug.
+    assert "cannot tell which network" in result["description_placeholders"]["detected"]
 
 
 async def test_a_real_adapter_is_still_prefilled(hass: HomeAssistant) -> None:
@@ -453,9 +443,9 @@ async def test_a_real_adapter_is_still_prefilled(hass: HomeAssistant) -> None:
             result["flow_id"], {"next_step_id": "search"}
         )
 
-    assert result["data_schema"]({})[CONF_NETWORK] == "192.168.178.0/24"
+    assert _prefilled(result) == "192.168.178.0/24"
     assert (
-        "almost always the right one"
+        "network **Home Assistant** is in"
         in (result["description_placeholders"]["detected"])
     )
 
@@ -493,77 +483,7 @@ async def test_a_lan_adapter_wins_over_a_bridge_on_the_same_host(
             result["flow_id"], {"next_step_id": "search"}
         )
 
-    assert result["data_schema"]({})[CONF_NETWORK] == "192.168.1.0/24"
-
-
-async def test_a_range_is_something_to_pick_and_not_only_to_type(
-    hass: HomeAssistant,
-) -> None:
-    """CIDR is not a thing to ask a user to produce from nothing.
-
-    Somebody whose sweep found nothing, or whose Home Assistant could not
-    detect a network at all, is being asked for `192.168.178.0/24` with no
-    help. The picker offers the router defaults this project's users actually
-    have -- and still accepts anything typed, because no list covers every
-    network.
-    """
-    with patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
-        return_value=[
-            {
-                "name": "eth0",
-                "enabled": True,
-                "ipv4": [{"address": "172.17.0.2", "network_prefix": 16}],
-            }
-        ],
-    ):
-        result = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": SOURCE_USER}
-        )
-        # The flow opens by asking what the entry is for; these
-        # tests are about the ordinary one.
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"next_step_id": "search"}
-        )
-
-    selector = result["data_schema"].schema[CONF_NETWORK]
-    assert selector.config["custom_value"] is True, (
-        "no list covers every network, so typing one must still work"
-    )
-    labels = [option["label"] for option in selector.config["options"]]
-    assert labels, "a container has nothing to detect, so suggestions are all there is"
-    # Each option says where it came from, so a guess is not read as a finding.
-    assert all("router default" in label or "own network" in label for label in labels)
-
-
-async def test_the_detected_network_is_offered_first_and_labelled_as_detected(
-    hass: HomeAssistant,
-) -> None:
-    """A real reading outranks a guess, and says which it is."""
-    with patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
-        return_value=[
-            {
-                "name": "eth0",
-                "enabled": True,
-                "ipv4": [{"address": "192.168.50.10", "network_prefix": 24}],
-            }
-        ],
-    ):
-        result = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": SOURCE_USER}
-        )
-        # The flow opens by asking what the entry is for; these
-        # tests are about the ordinary one.
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"next_step_id": "search"}
-        )
-
-    options = result["data_schema"].schema[CONF_NETWORK].config["options"]
-    assert options[0]["value"] == "192.168.50.0/24"
-    assert "own network" in options[0]["label"]
-    # The common defaults follow it rather than replacing it.
-    assert "192.168.178.0/24" in {option["value"] for option in options[1:]}
+    assert _prefilled(result) == "192.168.1.0/24"
 
 
 async def test_the_search_no_longer_asks_which_port(
@@ -672,7 +592,7 @@ async def _default_network(hass: HomeAssistant, adapters: list[dict]) -> str:
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"next_step_id": "search"}
         )
-    return result["data_schema"]({})[CONF_NETWORK]
+    return _prefilled(result)
 
 
 async def test_a_disabled_adapter_is_not_offered(hass: HomeAssistant) -> None:

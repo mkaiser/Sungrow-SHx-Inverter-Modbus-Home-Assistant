@@ -667,7 +667,7 @@ DIAGNOSIS_MODE_LABELS: dict[str, str] = {
     "extended_auto_repeat": "Extended test (auto repeat)",
 }
 
-#: The *Connection* sensor's states (`route.ROUTE_LABELS` keys).
+#: The *Connection* sensor's states (`route.ROUTE_TEXTS` keys).
 CONNECTION_LABELS: dict[str, str] = {
     "direct": "Direct, no dongle",
     "winet": "Via WiNet-S",

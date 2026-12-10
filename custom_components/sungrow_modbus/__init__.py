@@ -112,7 +112,7 @@ from .migration import (
 )
 from .route import async_direct, connection_text, route_key, web_interface
 from .services import async_setup_services
-from .texts import async_texts
+from .texts import async_cached_texts, async_texts
 from .websocket import async_register as async_register_websocket
 
 _LOGGER = logging.getLogger(__name__)
@@ -964,7 +964,7 @@ def _async_register_inverter(
     """
     # The address, and the path 6100 measured, under the firmware on the
     # device page; every coordinator carries it, so every entity agrees.
-    connection = connection_text(entry, route)
+    connection = connection_text(entry, route, async_cached_texts(hass))
     link = web_interface(entry, route)
     for coordinator in coordinators.values():
         coordinator.connection = connection

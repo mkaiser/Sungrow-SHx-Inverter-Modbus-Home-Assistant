@@ -124,7 +124,7 @@ async def test_every_device_not_picked_is_offered_once(
     for flow in offers.values():
         assert flow["step_id"] == "offered_confirm"
     assert offers[SECOND]["context"]["title_placeholders"] == {
-        "name": "SH10RT at 192.168.1.52"
+        "name": "SH10RT (192.168.1.52)"
     }
 
 

@@ -102,6 +102,10 @@ numbers**: each slot's `Sungrow inverter serial` sensor holds its inverter's
 serial as its state, and the integration knows which serial it is talking to.
 You are never asked which inverter was `inv 2`.
 
+If you ran the plain `modbus_sungrow.yaml` beside two inverters, its IDs belonged
+to one of them. They are offered to the master, or to the inverter you add first,
+and not to its slave or to the next one.
+
 The comparison works best with the YAML package **running**, and migrating
 needs it **removed**, so with more than one inverter the order is:
 
@@ -233,6 +237,12 @@ inherited, with one difference: the raw register codes (`Running state raw` and 
 only with the YAML package's IDs, for the dashboards that read them. With
 device-scoped IDs the decoded value stands in their place — a binary sensor
 for an on/off mode, a ratio with its unit.
+
+**The running state compares differently.** With the YAML package's IDs its
+state is the package's text (`Running`, `Derating Running`), so automations keep
+working. With device-scoped IDs it is a key (`running`, `derating_running`) that
+Home Assistant shows in your language; an automation compares with the key, which
+**Developer tools → States** shows.
 
 **The day's consumed energy has a `last_reset`.** `sensor.daily_consumed_energy`
 and its filtered twin are a `total`, as in the YAML package, and say when the

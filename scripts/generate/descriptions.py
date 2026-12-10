@@ -1151,6 +1151,9 @@ def option_labels() -> dict[str, dict[str, str]]:
     cannot drift -- which is the whole reason the options are not written into
     strings.json by hand.
     """
+    from homeassistant.util import slugify
+    from sungrow_modbus.hybrid_inverter.derived import RUNNING_STATES
+
     return {
         **{
             row["key"]: {option["slug"]: option["label"] for option in row["options"]}
@@ -1158,6 +1161,10 @@ def option_labels() -> dict[str, dict[str, str]]:
         },
         "diagnosis_mode": dict(DIAGNOSIS_MODE_LABELS),
         "connection": dict(CONNECTION_LABELS),
+        # The states a modern entry reports (`sensor.SungrowRunningStateSensor`).
+        "sungrow_inverter_state": {
+            slugify(label): label for label in RUNNING_STATES.values()
+        },
     }
 
 

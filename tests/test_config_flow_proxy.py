@@ -81,8 +81,7 @@ def test_home_assistants_own_address_is_named_as_a_proxy() -> None:
     assert "Modbus proxy" in described[PROXY]["label"]
     assert "Modbus proxy" not in described[CABLE]["label"]
     # Still said to be one inverter, which is what makes the pair legible.
-    assert CABLE in described[PROXY]["label"]
-    assert PROXY in described[CABLE]["label"]
+    assert f"same inverter as {PROXY}" in described[CABLE]["label"]
 
 
 def test_the_proxy_is_offered_first() -> None:

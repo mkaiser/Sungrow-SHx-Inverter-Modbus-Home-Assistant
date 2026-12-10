@@ -21,6 +21,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.exceptions import HomeAssistantError
 
 from .coordinator import SungrowConfigEntry
+from .texts import Texts
 
 #: The Modbus TCP port, left out of the address shown on the device page.
 DEFAULT_MODBUS_PORT = 502
@@ -48,15 +49,16 @@ async def async_direct(probe: Awaitable[object]) -> bool | None:
     return True
 
 
-#: The *Connection* sensor's states, and the label each has on the device
-#: page, where Home Assistant does not translate.
 ROUTE_DIRECT = "direct"
 ROUTE_WINET = "winet"
 ROUTE_MODULE = "module"
-ROUTE_LABELS: dict[str, str] = {
-    ROUTE_DIRECT: "direct, no dongle",
-    ROUTE_WINET: "via WiNet-S",
-    ROUTE_MODULE: "via a communication module",
+
+#: The *Connection* sensor's states, and the sentence (`texts.py`) that says
+#: each on the device page, where Home Assistant translates nothing.
+ROUTE_TEXTS: dict[str, str] = {
+    ROUTE_DIRECT: "connection_direct",
+    ROUTE_WINET: "connection_winet",
+    ROUTE_MODULE: "connection_module",
 }
 
 #: Entities this module names, by domain and translation key, for
@@ -102,7 +104,7 @@ def web_interface(entry: SungrowConfigEntry, route: str | None) -> str | None:
     return f"https://{entry.data.get(CONF_HOST, '')}"
 
 
-def connection_text(entry: SungrowConfigEntry, route: str | None) -> str:
+def connection_text(entry: SungrowConfigEntry, route: str | None, texts: Texts) -> str:
     """Return the address, and the path where it is known, for the device page."""
-    label = ROUTE_LABELS.get(route or "")
+    label = texts(ROUTE_TEXTS[route]) if route in ROUTE_TEXTS else None
     return f"{address(entry)} · {label}" if label else address(entry)

@@ -25,9 +25,11 @@ from custom_components.sungrow_modbus.const import (
     CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_NEW,
 )
 from custom_components.sungrow_modbus.migration import (
     LEGACY_SUFFIXES,
+    async_plain_slot_taken,
     async_resolve_legacy_slot,
     legacy_entity_ids,
 )
@@ -230,3 +232,17 @@ def test_no_two_slots_share_an_entity_id() -> None:
         ids = legacy_entity_ids(suffix)
         assert not seen & ids
         seen |= ids
+
+
+@pytest.mark.parametrize("taken", [True, False])
+async def test_the_plain_slot_is_one_inverter_s(
+    hass: HomeAssistant, taken: bool
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE if taken else ENTITY_IDS_NEW},
+    )
+    entry.add_to_hass(hass)
+    assert async_plain_slot_taken(hass) is taken
+    # Its own entry is no rival.
+    assert async_plain_slot_taken(hass, entry.entry_id) is False

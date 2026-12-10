@@ -87,8 +87,12 @@ async def test_the_yaml_question_s_status_is_german_on_a_german_system(
     hass.config.language = "de"
     texts = await async_texts(hass)
 
-    free = flow_entity_ids.entity_ids_placeholders({"sensor.a"}, set(), texts)
-    held = flow_entity_ids.entity_ids_placeholders({"sensor.a"}, {"sensor.a"}, texts)
+    free = flow_entity_ids.entity_ids_placeholders(
+        {"sensor.a"}, set(), "Dach", True, texts
+    )
+    held = flow_entity_ids.entity_ids_placeholders(
+        {"sensor.a"}, {"sensor.a"}, "Dach", True, texts
+    )
 
     assert free["status"] == GERMAN["package_not_loaded"]
     assert "läuft noch" in held["status"]
@@ -122,7 +126,7 @@ async def test_the_picker_s_rows_are_german_on_a_german_system(
     assert GERMAN["row_proxy_local"] in proxy
     assert GERMAN["row_route_direct"] in cable
     assert "Seriennummer" in cable
-    for english in ("own LAN port", "the same inverter", "serial", " at "):
+    for english in ("own LAN port", "same inverter", "serial"):
         assert english not in proxy + cable
 
 

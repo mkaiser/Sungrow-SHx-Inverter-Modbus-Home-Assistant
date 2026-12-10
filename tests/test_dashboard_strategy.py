@@ -206,6 +206,19 @@ def test_a_cluster_s_other_views_have_a_part_for_each() -> None:
     }  # fmt: skip
 
 
+def test_three_slaves_are_one_house_and_told_apart() -> None:
+    slaves = ["s", "t", "u"]
+    devices = dict.fromkeys(("m", *slaves), INVERTER) | {"site": SITE}
+    views = _views(
+        devices, {"clusters": [{"master": "m", "slaves": slaves, "site": "site"}]}
+    )
+    assert list(views) == list(
+        _views({"m": INVERTER, "s": INVERTER, "site": SITE}, CLUSTER)
+    )
+    shown = {heading for view in views.values() for heading in _headings(view)}
+    assert {"Master", "Slave 1", "Slave 2", "Slave 3"} <= shown
+
+
 def test_a_slave_s_battery_is_the_house_s() -> None:
     views = _views({"s": INVERTER + BATTERY, "m": INVERTER, "site": SITE}, CLUSTER)
     assert _flow(views["home"])["level"] == "sensor.s_battery_level"

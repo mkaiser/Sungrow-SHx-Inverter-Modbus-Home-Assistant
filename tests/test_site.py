@@ -13,6 +13,7 @@ from typing import Any
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
+import probatio
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -21,11 +22,15 @@ from custom_components.sungrow_modbus.config_flow import SungrowConfigFlow
 from custom_components.sungrow_modbus.const import (
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
+    CONF_ENTITY_IDS,
     CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_KIND,
+    CONF_LEGACY_SLOT,
     CONF_UNIT_ID,
     DOMAIN,
+    ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_NEW,
     KIND_SITE,
     KIND_STRING_INVERTER,
     PLACEMENT_BEHIND_METER,
@@ -56,6 +61,9 @@ from .flow_helpers import (
     patch_house,
     unit_for,
 )
+
+#: A third and a fourth inverter, for a house with that many.
+MORE_SLAVES = ("INVENTED-03", "INVENTED-04")
 
 CLUSTER = cluster.record(MASTER, [SLAVE], [MASTER, SLAVE])
 ALONE = cluster.record(None, [], [MASTER, SLAVE])
@@ -137,6 +145,8 @@ class House:
         serial, unit, title = {
             "192.0.2.1": (MASTER, 1, "Roof"),
             "192.0.2.2": (SLAVE, 2, "Barn"),
+            "192.0.2.3": (MORE_SLAVES[0], 3, "Shed"),
+            "192.0.2.4": (MORE_SLAVES[1], 4, "Garage"),
         }[host]
         entry = MockConfigEntry(
             domain=DOMAIN,
@@ -201,6 +211,33 @@ async def test_the_house_is_added_up_from_both_inverters(house: House) -> None:
     assert house.value("daily_pv_generation") == pytest.approx(19.0)
     assert house.value("total_pv_generation") == pytest.approx(1900.0)
     assert house.value("inverters_counted") == 2
+
+
+@pytest.mark.parametrize("more", [1, 2])
+async def test_three_or_four_inverters_add_up_the_same_way(
+    house: House, more: int
+) -> None:
+    """Every slave's output is in the house's load, not only the first one's."""
+    serials = [SLAVE, *MORE_SLAVES[:more]]
+    hosts = [f"192.0.2.{number}" for number in range(3, 3 + more)]
+    for host, serial in zip(hosts, serials[1:], strict=True):
+        house.units[host] = _unit(serial, SLAVE_READS)
+    # The grid meter sees the same house: what they add is exported as well.
+    house.units["192.0.2.1"] = _unit(
+        MASTER, {**MASTER_READS, "load": -1600 - 2400 * more}
+    )
+
+    await house.site(cluster.record(MASTER, serials, [MASTER, *serials]))
+    entries = [await house.add(host) for host in ("192.0.2.1", "192.0.2.2", *hosts)]
+
+    assert house.value("pv_power") == 5500 + 2500 * more
+    assert house.value("load_power") == 800
+    assert house.value("inverters_counted") == 2 + more
+
+    # The last one counts as much as the first: no partial sum without it.
+    await house.hass.config_entries.async_unload(entries[-1].entry_id)
+    await house.hass.async_block_till_done()
+    assert house.state("load_power").state == STATE_UNAVAILABLE
 
 
 async def test_consumed_energy_is_one_balance_not_two_clamped_ones(
@@ -715,6 +752,47 @@ async def test_an_address_typed_in_is_asked_for_a_name_beside_another(
     assert result["description_placeholders"]["suggestion"] == "SH10RT slave"
 
 
+async def test_a_third_inverter_joins_the_site_there_is(
+    hass: HomeAssistant, no_setup: None
+) -> None:
+    """Asked once more, with everybody filled in, and no second Site."""
+    third = MORE_SLAVES[0]
+    _registered(hass, MASTER, 1)
+    MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=SLAVE,
+        title="SH10RT slave",
+        data={CONF_HOST: "192.0.2.2", CONF_PORT: 502, CONF_UNIT_ID: 2},
+    ).add_to_hass(hass)
+    site = site_entry()
+    site.add_to_hass(hass)
+
+    with patch_house({"192.0.2.3": {3: third}}):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"next_step_id": "manual"}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_HOST: "192.0.2.3", CONF_PORT: 502, CONF_UNIT_ID: 3},
+        )
+    assert result["step_id"] == "cluster"
+    everybody = {"master": MASTER, "slaves": sorted([SLAVE, third])}
+    assert _prefilled(result) == everybody
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], everybody
+    )
+    # Not the name the other slave has: its ids would all end in `_2`.
+    assert result["description_placeholders"]["suggestion"] == "SH10RT slave 2"
+    result = await _finish(hass, result, "Shed")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert cluster.site_entries(hass) == [site]
+    assert site.options[CONF_CLUSTER]["slaves"] == everybody["slaves"]
+
+
 async def test_an_sg_beside_a_hybrid_is_not_a_cluster(
     hass: HomeAssistant, no_setup: None
 ) -> None:
@@ -764,3 +842,67 @@ async def test_the_options_page_answers_for_both_entries(house: House) -> None:
     # From here on the Site has the answer, and this page does not ask.
     _result, schema = await page()
     assert SECTION_CLUSTER not in schema
+
+
+# -- the rest of setup, with two inverters ----------------------------------------
+
+
+def _old_package(hass: HomeAssistant) -> None:
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        "modbus",
+        "sg_total_pv_generation",
+        suggested_object_id="total_pv_generation",
+    )
+
+
+async def _to_ids(hass: HomeAssistant, host: str, name: str) -> dict:
+    """Answer up to the question about the YAML package's ids."""
+    result = await _search_and_pick(hass, host)
+    if result["step_id"] == "cluster":
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"master": MASTER, "slaves": [SLAVE]}
+        )
+    return await _finish(hass, result, name)
+
+
+async def test_the_old_ids_are_offered_to_the_master_and_not_to_its_slave(
+    hass: HomeAssistant, no_setup: None
+) -> None:
+    """One inverter's history, and both were offered it (98 ids, twice)."""
+    _old_package(hass)
+    result = await _to_ids(hass, "192.0.2.1", "Roof")
+    assert result["step_id"] == "entity_ids"
+    shown = result["description_placeholders"]
+    # The name just chosen, not a model's.
+    assert shown["new_example"] == "sensor.roof_total_pv_input_power"
+    assert "belonged to one inverter" in shown["status"]
+    # Whose they were only the owner knows, so nothing is picked for them.
+    (field,) = result["data_schema"].schema
+    assert isinstance(field.default, probatio.Undefined)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+    result = await _to_ids(hass, "192.0.2.2", "Barn")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_ENTITY_IDS] == ENTITY_IDS_NEW
+    assert result["data"][CONF_LEGACY_SLOT] is None
+
+
+async def test_the_last_page_says_which_inverter_still_waits(
+    hass: HomeAssistant, no_setup: None
+) -> None:
+    result = await _to_ids(hass, "192.0.2.1", "Roof")
+    waiting = result["description_placeholders"]["waiting"]
+    assert "One more device is waiting: SH10RT (192.0.2.2)." in waiting
+
+    (card,) = (
+        one
+        for one in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+        if one["context"]["unique_id"] == SLAVE
+    )
+    result = await hass.config_entries.flow.async_configure(card["flow_id"], {})
+    result = await _finish(hass, result, "Barn")
+    assert result["description_placeholders"]["waiting"] == ""

@@ -1,6 +1,6 @@
 # The texts, for review
 
-**473 texts**: everything in `strings.json` that is not an entity name, by its
+**509 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -159,9 +159,11 @@ and bold are kept.
 >
 > **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
 >
-> **Start fresh** gives this inverter its own IDs, such as `sensor.sh10rt_total_pv_input_power`. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
+> **Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
 >
 > Either way the entities are identical in every other respect.
+>
+> Before the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.
 
 > **DE** Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
 >
@@ -169,9 +171,11 @@ and bold are kept.
 >
 > **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
 >
-> **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `sensor.sh10rt_total_pv_input_power`. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
+> **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
 >
 > In jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.
+>
+> Vor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.
 
 ### `config.step.entity_ids.data.entity_ids`
 
@@ -201,7 +205,7 @@ and bold are kept.
 
 > **DE** In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.
 >
-> Deshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **Absenden** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.
+> Deshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **OK** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.
 >
 > Um die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast.
 
@@ -333,17 +337,17 @@ and bold are kept.
 
 ### `config.step.name.description`
 
-> **EN** You have **{count}** inverters, and both would otherwise be called “{model}” — Home Assistant would add `_2` to whichever you set up second, which records the order you clicked in and nothing else.
+> **EN** Home Assistant knows **{count}** inverters here, so each needs a name of its own. Where it is works well: *Roof*, *Garage*, *Barn*.
 >
-> This name becomes part of every entity id for this inverter, for example `{example}`. That is what your history and dashboards are keyed to, so it is worth a moment now: renaming later changes the label but leaves the ids already created exactly where they are.
+> The name starts every entity ID, such as `{example}`. Changing it later changes what you see, not the IDs. Home Assistant shows the name once more on its last page, where it can stay as it is.
 >
-> Something about where it is works best — `Roof`, `Garage`, `Barn`. The suggestion is the most the inverter itself can tell us.
+> Before the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.
 
-> **DE** Du hast **{count}** Wechselrichter, und beide hießen sonst „{model}“ – Home Assistant würde beim zuletzt eingerichteten `_2` anhängen, was nur die Reihenfolge deiner Klicks festhält.
+> **DE** Home Assistant kennt hier **{count}** Wechselrichter, daher braucht jeder einen eigenen Namen. Gut eignet sich der Standort: *Dach*, *Garage*, *Scheune*.
 >
-> Dieser Name wird Teil jeder Entitäts-ID dieses Wechselrichters, zum Beispiel `{example}`. An diese IDs sind dein Verlauf und deine Dashboards gebunden, also lohnt sich jetzt ein Moment: Eine spätere Umbenennung ändert die Bezeichnung, lässt aber die bereits angelegten IDs, wo sie sind.
+> Mit dem Namen beginnt jede Entitäts-ID, zum Beispiel `{example}`. Eine spätere Änderung ändert die Anzeige, nicht die IDs. Home Assistant zeigt den Namen auf seiner letzten Seite noch einmal; dort kann er so bleiben.
 >
-> Am besten eignet sich etwas zum Standort – `Dach`, `Garage`, `Scheune`. Der Vorschlag ist das Meiste, was der Wechselrichter selbst verraten kann.
+> Vor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.
 
 ### `config.step.name.data.name`
 
@@ -353,35 +357,33 @@ and bold are kept.
 
 ### `config.step.name.data_description.name`
 
-> **EN** Suggested: {suggestion}. Change it to whatever you will recognise.
+> **EN** Suggested from what the inverter reports.
 
-> **DE** Vorschlag: {suggestion}. Ändere ihn in etwas, das du wiedererkennst.
+> **DE** Vorgeschlagen aus dem, was der Wechselrichter meldet.
 
 ### `config.step.nothing_found.title`
 
-> **EN** No inverter found
+> **EN** No Sungrow device found
 
-> **DE** Kein Wechselrichter gefunden
+> **DE** Kein Sungrow-Gerät gefunden
 
 ### `config.step.nothing_found.description`
 
-> **EN** Nothing on **{scanned}** identified itself as a Sungrow inverter. {candidates} device(s) had the port open but did not answer as one — an open Modbus port on its own is not enough.
+> **EN** Searched: **{scanned}**. {answered}
 >
-> Worth checking:
-> - the inverter is on **this** network — if Home Assistant is in a container or a VM, it may be on a different one from your inverter;
-> - nothing else is holding the inverter's Modbus connection. A Sungrow accepts very few at once, so another integration, a second Home Assistant, or the old YAML package still polling will block it;
-> - the port is right — 502 for a direct connection, something else through a Modbus TCP bridge.
+> **Is your inverter in that range?** Its address is in your router's list of devices or in the iSolarCloud app. If it starts with other numbers, search that range.
 >
-> You can search a different range, type the address in yourself, or go back to the beginning.
+> If the range is right:
+> - something else may be holding the inverter's Modbus connection. It accepts very few at once: stop the YAML package, another integration or a second Home Assistant that polls it, and search again;
+> - the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.
 
-> **DE** Nichts in **{scanned}** hat sich als Sungrow-Wechselrichter zu erkennen gegeben. {candidates} Gerät(e) hatten den Port offen, haben aber nicht als einer geantwortet – ein offener Modbus-Port allein genügt nicht.
+> **DE** Durchsucht: **{scanned}**. {answered}
 >
-> Das solltest du prüfen:
-> - der Wechselrichter ist in **diesem** Netzwerk – läuft Home Assistant in einem Container oder einer VM, kann es ein anderes sein als das deines Wechselrichters;
-> - nichts anderes hält die Modbus-Verbindung des Wechselrichters. Ein Sungrow nimmt nur sehr wenige gleichzeitig an, daher blockieren eine andere Integration, ein zweites Home Assistant oder das alte YAML-Paket, das noch abfragt, ihn;
-> - der Port stimmt – 502 bei direkter Verbindung, etwas anderes über eine Modbus-TCP-Bridge.
+> **Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.
 >
-> Du kannst einen anderen Bereich durchsuchen, die Adresse selbst eingeben oder zum Anfang zurückgehen.
+> Stimmt der Bereich:
+> - Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.
+> - Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.
 
 ### `config.step.nothing_found.menu_options.search`
 
@@ -411,11 +413,11 @@ and bold are kept.
 
 > **EN** {summary}
 >
-> **Pick the first device you want to add to Home Assistant.** The others then wait for you on **Settings → Devices & services**, as *Discovered* cards: one click each, and no second search. If none of these is the device you meant, choose the last option and type its address yourself.{note}
+> **Pick the one to add first.** The others then wait under **Settings → Devices & services** as *Discovered*; no second search is needed.{note}
 
 > **DE** {summary}
 >
-> **Wähle das erste Gerät, das du zu Home Assistant hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*-Karten: je ein Klick, und keine zweite Suche. Ist keines davon das gemeinte Gerät, wähle die letzte Option und gib seine Adresse selbst ein.{note}
+> **Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig.{note}
 
 ### `config.step.pick.data.host`
 
@@ -431,17 +433,17 @@ and bold are kept.
 
 ### `config.step.search.description`
 
-> **EN** Home Assistant will try every address in this range on the Modbus port, then ask whatever answers what it is — an open port alone is not enough to call something an inverter.
+> **EN** Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.
 >
 > {detected}
 >
-> A `/24` takes about a second; anything much larger is rejected, because every address probed is real traffic on your network.
+> A `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.
 
-> **DE** Home Assistant probiert jede Adresse in diesem Bereich auf dem Modbus-Port aus und fragt dann jedes Gerät, das antwortet, was es ist – ein offener Port allein genügt nicht, um etwas als Wechselrichter zu bezeichnen.
+> **DE** Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.
 >
 > {detected}
 >
-> Ein `/24` dauert etwa eine Sekunde; deutlich größere Bereiche werden abgelehnt, weil jede geprüfte Adresse echter Datenverkehr in deinem Netzwerk ist.
+> Ein `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.
 
 ### `config.step.search.data.network`
 
@@ -451,9 +453,9 @@ and bold are kept.
 
 ### `config.step.search.data_description.network`
 
-> **EN** In CIDR notation, for example 192.168.1.0/24.
+> **EN** The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24.
 
-> **DE** In CIDR-Notation, zum Beispiel 192.168.1.0/24.
+> **DE** Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an.
 
 ### `config.step.reconfigure.title`
 
@@ -523,7 +525,7 @@ and bold are kept.
 
 > **DE** Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old}** erreicht. Er antwortet auch unter **{new}**.
 >
-> **Absenden** stellt den Eintrag auf **{new}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.{wallbox}{proxy}
+> **OK** stellt den Eintrag auf **{new}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.{wallbox}{proxy}
 >
 > Um die aktuelle Verbindung zu behalten, schließe diesen Dialog.
 
@@ -551,13 +553,17 @@ and bold are kept.
 
 ### `config.step.offered_confirm.description`
 
-> **EN** Your network search also found **{label}**.
+> **EN** Your search found this device too:
 >
-> Submit to set it up the way the search's list would have. Nothing is read from it until you do. If the YAML package or another integration is still polling it, stop that first.
+> **{label}**
+>
+> It is read only once you go on. If the YAML package or another integration is still polling it, stop that first.
 
-> **DE** Deine Netzwerksuche hat auch **{label}** gefunden.
+> **DE** Deine Suche hat auch dieses Gerät gefunden:
 >
-> Sende ab, um es so einzurichten, wie es die Liste der Suche getan hätte. Bis dahin wird nichts davon gelesen. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst.
+> **{label}**
+>
+> Es wird erst ausgelesen, wenn du fortfährst. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst.
 
 ### `config.step.dhcp_confirm.title`
 
@@ -613,21 +619,17 @@ and bold are kept.
 
 ### `config.create_entry.default`
 
-> **EN** **You are set up.** The inverter's entities appear on its device page as their first readings arrive.
+> **EN** {waiting}**This inverter is set up.** Its entities are on its device page.
 >
-> **A dashboard is ready for you**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([the guide]({dashboard_url})).
->
-> For Home Assistant's Energy dashboard, its **Energy** view lists the sensors to pick and can add them for you; [the Energy dashboard guide]({energy_dashboard_url}) has them too. Several energy sensors have names that look right and are not.
->
-> **If you can spare a few minutes, send a reading.** Which registers a model answers is measured here rather than looked up — Sungrow's own specification has been wrong in both directions — and today that evidence comes from the houses that have sent one. On the device page, under *Diagnostic*: leave **Diagnosis: mode** on *Read-only* and press **Diagnosis: start**. It reads and never writes. A notification tells you when it has finished; **Download diagnostics** on the same page is then the file to send to [the diagnosis issue]({diagnosis_issue_url}), with your serial number replaced by a stand-in. **Configure** holds a few questions no register can answer — how this inverter is connected, which battery it has — and filling those in first makes the reading worth more.
+> - **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).
+> - **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.
+> - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
 
-> **DE** **Die Einrichtung ist abgeschlossen.** Die Entitäten des Wechselrichters erscheinen auf seiner Geräteseite, sobald ihre ersten Messwerte eintreffen.
+> **DE** {waiting}**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.
 >
-> **Ein Dashboard liegt bereit**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([die Anleitung]({dashboard_url})).
->
-> Für das Energie-Dashboard von Home Assistant listet seine Ansicht **Energie** die passenden Sensoren auf und kann sie für dich eintragen; [die Anleitung zum Energie-Dashboard]({energy_dashboard_url}) nennt sie auch. Mehrere Energiesensoren haben Namen, die richtig aussehen und es nicht sind.
->
-> **Wenn du ein paar Minuten erübrigen kannst, schick eine Messung ein.** Welche Register ein Modell beantwortet, wird hier gemessen statt nachgeschlagen – Sungrows eigene Spezifikation lag schon in beide Richtungen falsch – und diese Belege kommen bisher aus den Haushalten, die eine Messung geschickt haben. Auf der Geräteseite, unter *Diagnose*: Lass **Diagnose: Modus** auf *Nur lesen* und drücke **Diagnose: starten**. Es wird nur gelesen, nie geschrieben. Eine Benachrichtigung sagt dir, wann es fertig ist; **Diagnosedaten herunterladen** auf derselben Seite ist dann die Datei für [das Diagnose-Issue]({diagnosis_issue_url}), mit einem Platzhalter anstelle deiner Seriennummer. Unter **Konfigurieren** stehen ein paar Fragen, die kein Register beantworten kann – wie dieser Wechselrichter angebunden ist, welche Batterie er hat – und sie vorher auszufüllen macht die Messung wertvoller.
+> - **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).
+> - **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.
+> - **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.
 
 
 ## Device names (1)
@@ -639,7 +641,7 @@ and bold are kept.
 > **DE** Anlage
 
 
-## Select states (22)
+## Select states (48)
 
 ### `entity.select.battery_forced_charge_discharge.state.stop`
 
@@ -773,8 +775,164 @@ and bold are kept.
 
 > **DE** Über ein Kommunikationsmodul
 
+### `entity.sensor.sungrow_inverter_state.state.running`
 
-## Selector options (138)
+> **EN** Running
+
+> **DE** Betrieb
+
+### `entity.sensor.sungrow_inverter_state.state.stop`
+
+> **EN** Stop
+
+> **DE** Gestoppt
+
+### `entity.sensor.sungrow_inverter_state.state.key_stop`
+
+> **EN** Key stop
+
+> **DE** Per Taste gestoppt
+
+### `entity.sensor.sungrow_inverter_state.state.emergency_stop`
+
+> **EN** Emergency Stop
+
+> **DE** Not-Aus
+
+### `entity.sensor.sungrow_inverter_state.state.standby`
+
+> **EN** Standby
+
+> **DE** Standby
+
+### `entity.sensor.sungrow_inverter_state.state.initial_standby`
+
+> **EN** Initial standby
+
+> **DE** Standby vor dem Start
+
+### `entity.sensor.sungrow_inverter_state.state.microgrid_operation`
+
+> **EN** Microgrid Operation
+
+> **DE** Microgrid-Betrieb
+
+### `entity.sensor.sungrow_inverter_state.state.starting`
+
+> **EN** Starting
+
+> **DE** Startet
+
+### `entity.sensor.sungrow_inverter_state.state.off_grid_charge`
+
+> **EN** Off-grid Charge
+
+> **DE** Laden im Inselbetrieb
+
+### `entity.sensor.sungrow_inverter_state.state.derating_running`
+
+> **EN** Derating Running
+
+> **DE** Betrieb mit gedrosselter Leistung
+
+### `entity.sensor.sungrow_inverter_state.state.fault`
+
+> **EN** Fault
+
+> **DE** Störung
+
+### `entity.sensor.sungrow_inverter_state.state.update_failed`
+
+> **EN** Update Failed
+
+> **DE** Update fehlgeschlagen
+
+### `entity.sensor.sungrow_inverter_state.state.running_in_maintain_mode`
+
+> **EN** Running in maintain mode
+
+> **DE** Wartungsbetrieb
+
+### `entity.sensor.sungrow_inverter_state.state.running_in_compulsory_forced_mode`
+
+> **EN** Running in compulsory (forced) mode
+
+> **DE** Zwangsbetrieb
+
+### `entity.sensor.sungrow_inverter_state.state.running_off_grid`
+
+> **EN** Running (off-grid)
+
+> **DE** Inselbetrieb
+
+### `entity.sensor.sungrow_inverter_state.state.uninitialized`
+
+> **EN** Uninitialized
+
+> **DE** Nicht initialisiert
+
+### `entity.sensor.sungrow_inverter_state.state.afci_self_test_shutdown`
+
+> **EN** AFCI self-test shutdown
+
+> **DE** Abschaltung durch AFCI-Selbsttest
+
+### `entity.sensor.sungrow_inverter_state.state.intelligent_station_building_status`
+
+> **EN** Intelligent Station Building Status
+
+> **DE** Intelligente Anlagenerstellung
+
+### `entity.sensor.sungrow_inverter_state.state.safe_mode`
+
+> **EN** Safe Mode
+
+> **DE** Sicherer Modus
+
+### `entity.sensor.sungrow_inverter_state.state.open_loop`
+
+> **EN** Open loop
+
+> **DE** Offener Regelkreis
+
+### `entity.sensor.sungrow_inverter_state.state.communicate_fault`
+
+> **EN** Communicate fault
+
+> **DE** Kommunikationsstörung
+
+### `entity.sensor.sungrow_inverter_state.state.restarting`
+
+> **EN** Restarting
+
+> **DE** Startet neu
+
+### `entity.sensor.sungrow_inverter_state.state.running_in_external_ems_mode`
+
+> **EN** Running in External EMS mode
+
+> **DE** Betrieb mit externem EMS
+
+### `entity.sensor.sungrow_inverter_state.state.emergency_charging_operation`
+
+> **EN** Emergency Charging Operation
+
+> **DE** Notladebetrieb
+
+### `entity.sensor.sungrow_inverter_state.state.dispatch_running`
+
+> **EN** Dispatch Running
+
+> **DE** Betrieb nach Fernvorgabe
+
+### `entity.sensor.sungrow_inverter_state.state.warn_running`
+
+> **EN** Warn Running
+
+> **DE** Betrieb mit Warnung
+
+
+## Selector options (148)
 
 ### `selector.entity_ids.options.migrate`
 
@@ -926,25 +1084,21 @@ and bold are kept.
 
 ### `selector.flow_text.options.search_prefilled`
 
-> **EN** The range below is the network Home Assistant is on, which on a home network is almost always the right one.
+> **EN** Filled in is the network **Home Assistant** is in. If your inverters are in another one, such as a second router's, a guest or device network or the far end of a VPN, type that range instead.
 
-> **DE** Der Bereich unten ist das Netzwerk, in dem Home Assistant läuft, und in einem Heimnetz ist das fast immer das richtige.
+> **DE** Eingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.
 
 ### `selector.flow_text.options.search_not_detected`
 
-> **EN** **Home Assistant could not work out which network to search.** It is running in a container that can see only its own virtual network, so there is nothing here to detect your inverter's range from -- your inverter is still reachable, it just cannot be guessed at. Type the range your inverter is on, for example `192.168.1.0/24`; if you do not know it, the address of any computer on the same network gives it to you -- replace the last number with 0 and add `/24`.
+> **EN** **Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.
 
-> **DE** **Home Assistant konnte nicht ermitteln, welches Netzwerk durchsucht werden soll.** Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht, also gibt es hier nichts, woraus sich der Bereich deines Wechselrichters ablesen ließe -- dein Wechselrichter ist trotzdem erreichbar, er lässt sich nur nicht erraten. Gib den Bereich ein, in dem dein Wechselrichter ist, zum Beispiel `192.168.1.0/24`; wenn du ihn nicht kennst, verrät ihn dir die Adresse eines beliebigen Computers im selben Netz -- ersetze die letzte Zahl durch 0 und hänge `/24` an.
+> **DE** **Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.
 
 ### `selector.flow_text.options.search_same_dongle`
 
-> **EN** **Two of these are one inverter behind one WiNet-S** — its network socket and its WiFi, which have separate addresses. Modbus cannot say which is which: nothing in the protocol reports it.
->
-> It makes no difference which you pick. Both go through the same dongle to the same inverter, and both answer identically — measured on a dongle read on both of its addresses, where every register matched. If you want to know anyway, your router's client list shows them as two devices with different MAC addresses, and the WiNet-S web interface names the one it is using.
+> **EN** Two rows here are one WiNet-S, by its network cable and by its WiFi. Either works the same.
 
-> **DE** **Zwei davon sind ein Wechselrichter hinter einem WiNet-S** — dessen Netzwerkbuchse und dessen WLAN, die getrennte Adressen haben. Modbus kann nicht sagen, welche welche ist: Nichts im Protokoll meldet es.
->
-> Es macht keinen Unterschied, welche du wählst. Beide gehen über denselben Dongle zum selben Wechselrichter, und beide antworten gleich — gemessen an einem Dongle, der über beide Adressen gelesen wurde, wobei jedes Register übereinstimmte. Wenn du es trotzdem wissen willst: Die Geräteliste deines Routers zeigt sie als zwei Geräte mit unterschiedlichen MAC-Adressen, und die Weboberfläche des WiNet-S nennt die, die er benutzt.
+> **DE** Zwei Zeilen hier sind ein und derselbe WiNet-S, über sein Netzwerkkabel und über sein WLAN. Beide funktionieren gleich.
 
 ### `selector.flow_text.options.search_wallbox_own_entry`
 
@@ -954,9 +1108,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.search_already_tried`
 
-> **EN** Already searched, and nothing answered as an inverter: **{tried}**. Pick another range below, or type one. If you do not know it, the address of any computer on the same network as the inverter gives it to you -- replace the last number with 0 and add `/24`.
+> **EN** Searched already, without finding a Sungrow device: **{tried}**. Type the range your inverter is in.
 
-> **DE** Schon durchsucht, und nichts hat als Wechselrichter geantwortet: **{tried}**. Wähle unten einen anderen Bereich oder gib einen ein. Wenn du ihn nicht kennst, verrät ihn dir die Adresse eines beliebigen Computers im selben Netz wie der Wechselrichter -- ersetze die letzte Zahl durch 0 und hänge `/24` an.
+> **DE** Schon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.
 
 ### `selector.flow_text.options.search_checked`
 
@@ -990,9 +1144,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.pick_addresses`
 
-> **EN** {rows} addresses are listed below, because one device can answer at more than one address.
+> **EN** The list has {rows} rows, because some can be reached in more than one way. Rows with the same serial are **one** device: take the first of them, unless you know why not.
 
-> **DE** Unten stehen {rows} Adressen, weil ein Gerät unter mehr als einer Adresse antworten kann.
+> **DE** Die Liste hat {rows} Zeilen, weil manche auf mehr als einem Weg erreichbar sind. Zeilen mit derselben Seriennummer sind **ein** Gerät: Nimm die erste davon, wenn nichts dagegen spricht.
 
 ### `selector.flow_text.options.pick_inverter_one`
 
@@ -1288,35 +1442,17 @@ and bold are kept.
 
 > **DE** Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet.
 
-### `selector.flow_text.options.network_own`
-
-> **EN** {network} — this machine's own network
-
-> **DE** {network} — das eigene Netz dieses Rechners
-
-### `selector.flow_text.options.network_common`
-
-> **EN** {network} — a common router default
-
-> **DE** {network} — eine übliche Router-Voreinstellung
-
 ### `selector.flow_text.options.pick_none`
 
 > **EN** None of these — let me choose
 
 > **DE** Keins davon — ich wähle selbst
 
-### `selector.flow_text.options.row_at`
-
-> **EN** {model} at {host}
-
-> **DE** {model} unter {host}
-
 ### `selector.flow_text.options.row_serial`
 
-> **EN** (serial {serial})
+> **EN** serial {serial}
 
-> **DE** (Seriennummer {serial})
+> **DE** Seriennummer {serial}
 
 ### `selector.flow_text.options.row_wallbox_at`
 
@@ -1338,21 +1474,21 @@ and bold are kept.
 
 ### `selector.flow_text.options.row_route_direct`
 
-> **EN** the inverter's own LAN port
+> **EN** own LAN port
 
-> **DE** der eigene LAN-Anschluss des Wechselrichters
+> **DE** eigener LAN-Anschluss
 
 ### `selector.flow_text.options.row_route_dongle`
 
-> **EN** through a WiNet-S or Logger
+> **EN** via WiNet-S or Logger
 
-> **DE** über einen WiNet-S oder Logger
+> **DE** über WiNet-S oder Logger
 
 ### `selector.flow_text.options.row_route_unknown`
 
-> **EN** route not measured -- 6100 neither answered nor refused
+> **EN** route unknown
 
-> **DE** Weg nicht gemessen -- 6100 weder beantwortet noch abgelehnt
+> **DE** Weg unbekannt
 
 ### `selector.flow_text.options.row_proxy_local`
 
@@ -1380,45 +1516,39 @@ and bold are kept.
 
 ### `selector.flow_text.options.row_same_inverter`
 
-> **EN** the same inverter as {others}
+> **EN** same inverter as {other}
 
-> **DE** derselbe Wechselrichter wie {others}
+> **DE** derselbe Wechselrichter wie {other}
 
 ### `selector.flow_text.options.role_slave_measured`
 
-> **EN** cluster slave, measured: device address {address}
+> **EN** slave (device address {address})
 
-> **DE** Cluster-Slave, gemessen: Geräteadresse {address}
+> **DE** Slave (Geräteadresse {address})
 
 ### `selector.flow_text.options.role_master_beside_slave`
 
-> **EN** cluster master, inferred: device address 1 beside a slave
+> **EN** master (beside a slave)
 
-> **DE** Cluster-Master, gefolgert: Geräteadresse 1 neben einem Slave
+> **DE** Master (neben einem Slave)
 
 ### `selector.flow_text.options.role_master_has_battery`
 
-> **EN** probably the cluster master, inferred: it has the battery
+> **EN** probably master (has the battery)
 
-> **DE** wahrscheinlich der Cluster-Master, gefolgert: er hat die Batterie
+> **DE** wahrscheinlich Master (hat die Batterie)
 
 ### `selector.flow_text.options.role_slave_no_battery`
 
-> **EN** probably a cluster slave, inferred: no battery of its own
+> **EN** probably slave (no battery)
 
-> **DE** wahrscheinlich ein Cluster-Slave, gefolgert: keine eigene Batterie
+> **DE** wahrscheinlich Slave (keine Batterie)
 
 ### `selector.flow_text.options.role_address_1`
 
-> **EN** device address 1, so a master or an inverter on its own
+> **EN** master or on its own
 
-> **DE** Geräteadresse 1, also ein Master oder ein einzelner Wechselrichter
-
-### `selector.flow_text.options.role_unreadable`
-
-> **EN** role not readable: a dongle hides the device address
-
-> **DE** Rolle nicht lesbar: ein Dongle verbirgt die Geräteadresse
+> **DE** Master oder allein
 
 ### `selector.flow_text.options.notice_title_started`
 
@@ -1612,6 +1742,90 @@ and bold are kept.
 
 > **DE** Anlage
 
+### `selector.flow_text.options.nothing_answered`
+
+> **EN** No device there answered on a Modbus port.
+
+> **DE** Dort hat kein Gerät auf einem Modbus-Port geantwortet.
+
+### `selector.flow_text.options.nothing_answered_some`
+
+> **EN** Devices there with an open Modbus port: {count}. None of them answered as a Sungrow.
+
+> **DE** Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.
+
+### `selector.flow_text.options.ids_whose`
+
+> **EN** ⚠️ **These IDs belonged to one inverter, and there is more than one here.** Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.
+
+> **DE** ⚠️ **Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen.** Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter.
+
+### `selector.flow_text.options.waiting_one`
+
+> **EN** **One more device is waiting: {names}.** Close this window and press **Add** on its card under *Discovered*.
+
+> **DE** **Ein weiteres Gerät wartet: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf seiner Karte unter *Entdeckt*.
+
+### `selector.flow_text.options.waiting_many`
+
+> **EN** **{count} more devices are waiting: {names}.** Close this window and press **Add** on their cards under *Discovered*.
+
+> **DE** **{count} weitere Geräte warten: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.
+
+### `selector.flow_text.options.poll_every`
+
+> **EN** every {seconds} s
+
+> **DE** alle {seconds} s
+
+### `selector.flow_text.options.poll_never`
+
+> **EN** never
+
+> **DE** nie
+
+### `selector.flow_text.options.tier_realtime`
+
+> **EN** Realtime, {interval}: house load, power flow and running state ({count} registers).
+
+> **DE** Echtzeit, {interval}: Hauslast, Leistungsfluss und Betriebszustand ({count} Register).
+
+### `selector.flow_text.options.tier_fast`
+
+> **EN** Fast, {interval}: PV, grid, phase and battery power, alarms and the battery and EMS settings ({count} registers).
+
+> **DE** Schnell, {interval}: PV-, Netz-, Phasen- und Batterieleistung, Alarme sowie die Batterie- und EMS-Einstellungen ({count} Register).
+
+### `selector.flow_text.options.tier_medium`
+
+> **EN** Medium, {interval}: battery level, temperatures, charge and discharge schedules, wallbox ({count} registers).
+
+> **DE** Mittel, {interval}: Batterieladestand, Temperaturen, Lade- und Entladezeitpläne, Wallbox ({count} Register).
+
+### `selector.flow_text.options.tier_slowest`
+
+> **EN** Slowest, {interval}: energy counters, firmware and monthly and yearly totals ({count} registers).
+
+> **DE** Langsamste, {interval}: Energiezähler, Firmware sowie Monats- und Jahressummen ({count} Register).
+
+### `selector.flow_text.options.connection_direct`
+
+> **EN** direct, no dongle
+
+> **DE** direkt, ohne Dongle
+
+### `selector.flow_text.options.connection_winet`
+
+> **EN** via WiNet-S
+
+> **DE** über WiNet-S
+
+### `selector.flow_text.options.connection_module`
+
+> **EN** via a communication module
+
+> **DE** über ein Kommunikationsmodul
+
 
 ## Repairs (37)
 
@@ -1665,7 +1879,7 @@ and bold are kept.
 >
 > {sensors}
 >
-> Absenden verschiebt jede dieser Reihen ab dieser Stunde um ihren Sprung, mit der Statistikanpassung von Home Assistant selbst, sodass sie dort weitergeht, wo das YAML-Paket aufgehört hat. Deine aufgezeichneten Messwerte bleiben unverändert, nur die Langzeitsummen ändern sich. Die während der Lücke erzeugte Energie steht in keiner Stunde, weil niemand sie gemessen hat.
+> „OK“ verschiebt jede dieser Reihen ab dieser Stunde um ihren Sprung, mit der Statistikanpassung von Home Assistant selbst, sodass sie dort weitergeht, wo das YAML-Paket aufgehört hat. Deine aufgezeichneten Messwerte bleiben unverändert, nur die Langzeitsummen ändern sich. Die während der Lücke erzeugte Energie steht in keiner Stunde, weil niemand sie gemessen hat.
 >
 > Erstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert.
 
@@ -1781,7 +1995,7 @@ and bold are kept.
 >
 > If the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed.
 
-> **DE** Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. Absenden schreibt sie zurück und prüft dann die Wallbox (und bei einer vom Wechselrichter verwalteten Wallbox den Ladevorgang) erneut:
+> **DE** Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox (und bei einer vom Wechselrichter verwalteten Wallbox den Ladevorgang) erneut:
 >
 > {settings}
 >
@@ -1921,7 +2135,7 @@ and bold are kept.
 >
 > {settings}
 >
-> Absenden schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen.
+> „OK“ schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen.
 
 ### `issues.sg_capability_test_unfinished.fix_flow.abort.restore_failed`
 
@@ -1953,7 +2167,7 @@ and bold are kept.
 >
 > {settings}
 >
-> Absenden schreibt sie zurück und liest jeden erneut. Du kannst sie auch in der iSolarCloud-App einstellen.
+> „OK“ schreibt sie zurück und liest jeden erneut. Du kannst sie auch in der iSolarCloud-App einstellen.
 
 ### `issues.ihomemanager_capability_test_unfinished.fix_flow.abort.restore_failed`
 
@@ -2516,7 +2730,7 @@ and bold are kept.
 >
 > **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
 >
-> **Start fresh** gives this inverter its own IDs, such as `sensor.sh10rt_total_pv_input_power`. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
+> **Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
 >
 > Either way the entities are identical in every other respect.
 
@@ -2526,7 +2740,7 @@ and bold are kept.
 >
 > **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
 >
-> **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `sensor.sh10rt_total_pv_input_power`. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
+> **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
 >
 > In jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.
 
@@ -2558,7 +2772,7 @@ and bold are kept.
 
 > **DE** In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.
 >
-> Deshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **Absenden** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.
+> Deshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **OK** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.
 >
 > Um die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast.
 
@@ -2898,9 +3112,9 @@ and bold are kept.
 
 ### `options.error.legacy_slot_unknown`
 
-> **EN** This house ran the YAML package for more than one inverter, and Home Assistant cannot tell which of them this one was, so the old IDs could be another inverter's. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.
+> **EN** Home Assistant cannot tell that the old IDs were this inverter's: another inverter here has them already, or the YAML package ran for more than one. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.
 
-> **DE** In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war, die alten IDs könnten also die eines anderen Wechselrichters sein. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.
+> **DE** Home Assistant kann nicht erkennen, dass die alten IDs zu diesem Wechselrichter gehörten: Ein anderer Wechselrichter hier hat sie schon, oder das YAML-Paket lief für mehr als einen. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.
 
 ### `options.error.wallbox_standalone_and_managed`
 

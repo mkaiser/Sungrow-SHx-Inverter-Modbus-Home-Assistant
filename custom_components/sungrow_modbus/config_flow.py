@@ -110,9 +110,13 @@ from .const import (
 )
 from .flow_entity_ids import async_ask_entity_ids, flow_texts
 from .links import unit_247_params, wallbox_tls_params
-from .migration import async_resolve_legacy_slot
+from .migration import (
+    async_measured_slot,
+    async_plain_slot_taken,
+    async_resolve_legacy_slot,
+)
 from .route import async_direct
-from .texts import Texts
+from .texts import Texts, async_cached_texts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -859,12 +863,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         placeholders: dict[str, str] = {}
 
         if user_input is not None:
-            # Remembered whether it succeeds or not, so a retry offers the
-            # range that was tried rather than starting from the detected one
-            # again -- the user is usually correcting it, not rejecting it.
             self._searched = user_input[CONF_NETWORK]
-            if self._searched not in self._tried:
-                self._tried.append(self._searched)
             try:
                 # Validated here rather than inside the task, so a typed
                 # range that cannot be parsed comes straight back to this
@@ -884,20 +883,21 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_NETWORK] = "invalid_network"
                 placeholders["error"] = str(err)
             else:
+                if self._searched not in self._tried:
+                    self._tried.append(self._searched)
                 return await self.async_step_searching()
 
+        own = await self._async_default_network()
+        # After a search that found nothing the field is empty, because any
+        # range filled in there would be a guess.
+        network = "" if self._tried else own
+        if errors:
+            # Mistyped: correcting it beats typing it again.
+            network = self._searched
         texts = await flow_texts(self)
         return self.async_show_form(
             step_id="search",
-            # Not prefilled with the range that just failed: after a sweep
-            # that found nothing, the one range certainly not worth trying
-            # again is the one just tried. The picker drops it and offers the
-            # next candidate instead.
-            data_schema=_scan_schema(
-                await self._async_default_network() if not self._tried else "",
-                self._tried,
-                texts=texts,
-            ),
+            data_schema=_scan_schema(network),
             errors=errors,
             description_placeholders={
                 **placeholders,
@@ -908,7 +908,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                     texts("search_already_tried", tried=", ".join(self._tried))
                     if self._tried
                     else texts("search_prefilled")
-                    if await self._async_default_network()
+                    if own
                     else texts("search_not_detected")
                 ),
             },
@@ -1187,7 +1187,10 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             menu_options=["search", "manual", "start_over"],
             description_placeholders={
                 "scanned": self._searched,
-                "candidates": str(self._candidates),
+                "answered": (await flow_texts(self))(
+                    "nothing_answered_some" if self._candidates else "nothing_answered",
+                    count=self._candidates,
+                ),
             },
         )
 
@@ -1407,7 +1410,10 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(unique_id)
         self._abort_if_unique_id_configured()
         self._offered = discovery_info
-        self.context["title_placeholders"] = {"name": discovery_info["label"]}
+        # The card has room for what it is and where, not for the whole label.
+        self.context["title_placeholders"] = {
+            "name": f"{discovery_info['model']} ({discovery_info[CONF_HOST]})"
+        }
         return await self.async_step_offered_confirm()
 
     async def async_step_offered_confirm(
@@ -1668,10 +1674,29 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         # to one -- and the claim at setup reads it as "claim nothing".
         slot = await async_resolve_legacy_slot(self.hass, self.unique_id)
         self._data[CONF_LEGACY_SLOT] = slot
+        proven = await async_measured_slot(self.hass, self.unique_id) is not None
+        if (
+            slot == ""
+            and not proven
+            and self._others > 1
+            and (self._role == ROLE_SLAVE or async_plain_slot_taken(self.hass))
+        ):
+            # One set of old ids and two inverters. They were the master's,
+            # or the other inverter has them already: either way this one has
+            # nothing to take over, and asking would offer it their history.
+            self._data[CONF_LEGACY_SLOT] = None
+            return self._async_create(ENTITY_IDS_NEW)
         if slot is None:
             return await self.async_step_slot_unknown()
         asked = await async_ask_entity_ids(
-            self, step_id="entity_ids", slot=slot, user_input=user_input
+            self,
+            step_id="entity_ids",
+            slot=slot,
+            name=self._title,
+            # Beside another inverter, an unproven slot is the owner's to
+            # decide, and no answer is suggested.
+            suggest=proven or self._others < 2,
+            user_input=user_input,
         )
         if isinstance(asked, str):
             return self._async_create(asked)
@@ -1853,12 +1878,49 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         It is a starting point and not an answer: two inverters in a cluster
         are genuinely "master" and "slave", and that is worth offering, but
         nothing on the wire knows which one is over the garage.
+
+        Numbered where an entry has the name already, as a second slave of
+        one model would: Home Assistant would append its `_2` to every id.
         """
+        name = self._title
         if self._role == ROLE_SLAVE:
-            return f"{self._title} slave"
-        if self._role == ROLE_MASTER:
-            return f"{self._title} master"
-        return self._title
+            name = f"{name} slave"
+        elif self._role == ROLE_MASTER:
+            name = f"{name} master"
+        taken = {slugify(entry.title) for entry in self._async_current_entries()}
+        number = 1
+        offered = name
+        while slugify(offered) in taken:
+            number += 1
+            offered = f"{name} {number}"
+        return offered
+
+    @callback
+    def _async_still_waiting(self) -> str:
+        """Name the devices a search found that are still to be added.
+
+        They are cards on the page behind this dialog, and nothing else in
+        it says that one of two inverters is not done yet.
+        """
+        names = sorted(
+            flow["context"]["title_placeholders"]["name"]
+            for flow in self.hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+            if flow["flow_id"] != self.flow_id
+            and flow["context"]["source"] == SOURCE_INTEGRATION_DISCOVERY
+            and flow["context"].get("unique_id") != self.unique_id
+            and "title_placeholders" in flow["context"]
+        )
+        if not names:
+            return ""
+        texts = async_cached_texts(self.hass)
+        return (
+            texts(
+                "waiting_one" if len(names) == 1 else "waiting_many",
+                names=", ".join(names),
+                count=len(names),
+            )
+            + "\n\n"
+        )
 
     def _async_create(self, entity_ids: str) -> ConfigFlowResult:
         """Create the entry with the id style already decided."""
@@ -1888,6 +1950,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             description="default",
             # hassfest refuses a URL inside a translation string.
             description_placeholders={
+                "waiting": self._async_still_waiting(),
                 "diagnosis_issue_url": DIAGNOSIS_ISSUE_URL,
                 "dashboard_url": DASHBOARD_GUIDE_URL,
                 "energy_dashboard_url": ENERGY_DASHBOARD_GUIDE_URL,

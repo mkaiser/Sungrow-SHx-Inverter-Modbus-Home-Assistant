@@ -494,6 +494,13 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
 - **The `_raw` sensors exist in legacy mode only.** Modern mode exposes the
   decoded value (a binary sensor for an `0xAA`/`0x55` mode, a ratio with its
   unit); `Derived._mode_flag` returns None for anything else.
+- **The running state is a key on modern ids** (`running`), translated, and the
+  YAML package's text (`Running`) on legacy ids, where recorded history and
+  automations hold that text (`sensor.SungrowRunningStateSensor`).
+- **The YAML package's unnumbered ids go to one inverter.** With no serial on
+  record that says whose they were, a slave is not offered them, nor is an
+  inverter beside one that has taken them, and beside a second inverter the
+  question has no preselected answer (`config_flow.async_step_entity_ids`).
 - **A parenthetical says what a value is**: `(smoothed)` for the moving
   average, `(delayed)` for the delayed binary sensors.
 - **The naming rule is per device**, and one convention is enforced by test

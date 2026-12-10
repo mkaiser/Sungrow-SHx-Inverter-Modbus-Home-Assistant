@@ -91,9 +91,11 @@ def options_capability_test(page: Page, url: str) -> Path:
 
 
 def options_cluster(page: Page, url: str) -> Path:
-    """Shoot the options dialog's master and slave section, expanded.
+    """Shoot an inverter's options dialog, its master and slave section.
 
-    Needs two inverters set up (`setup_cluster` says how to get the second).
+    Needs two inverters set up (`setup_cluster` says how to get the second) and
+    the question never answered: the section is then unfolded and filled in,
+    and once there is a Site it is gone.
     """
     settle(page)
     page.goto(f"{url}/config/integrations/integration/sungrow_modbus")
@@ -105,8 +107,6 @@ def options_cluster(page: Page, url: str) -> Path:
     section = page.locator("ha-expansion-panel").filter(
         has_text="Master and slave inverters"
     )
-    section.locator("[slot=header], .summary, .top").first.click()
-    page.wait_for_timeout(1_000)
     target = IMAGES / "HA-settings-configure-cluster.png"
     section.screenshot(path=str(target))
     return target

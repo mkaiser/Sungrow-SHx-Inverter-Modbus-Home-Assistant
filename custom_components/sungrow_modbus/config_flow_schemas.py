@@ -84,84 +84,25 @@ STEP_USER_DATA_SCHEMA = probatio.Schema(
 )
 
 
-#: Ranges to offer when there is nothing to detect, or when what was detected
-#: found nothing.
-#:
-#: Sweeping is a network event -- an ARP entry and a SYN per address -- so the
-#: range is asked for rather than guessed at, prefilled with the one Home
-#: Assistant is actually on where that can be known. These are guesses, and
-#: labelled as such in the form -- but not arbitrary ones. They are the factory
-#: defaults of the routers this project's users actually have, and
-#: `192.168.178.0/24` is first among them because it is the Fritz!Box default
-#: and this integration's audience is heavily German. A pick list of five is a
-#: different proposition from a blank CIDR field: somebody who does not know
-#: what their range is can usually recognise it.
-COMMON_NETWORKS = (
-    "192.168.178.0/24",
-    "192.168.1.0/24",
-    "192.168.0.0/24",
-    "192.168.2.0/24",
-    "10.0.0.0/24",
-)
+def _scan_schema(network: str) -> probatio.Schema:
+    """Return the search form: the range, as text, holding `network`.
 
-
-def _network_options(
-    detected: str, tried: list[str], texts: Texts
-) -> list[SelectOptionDict]:
-    """Return the ranges worth offering, best first and nothing repeated.
-
-    What was detected comes first when there is one, then the common
-    defaults, and anything already swept is dropped -- offering a range that
-    just found nothing is the one option guaranteed to be useless.
-    """
-    seen: list[str] = []
-    for candidate in (detected, *COMMON_NETWORKS):
-        if candidate and candidate not in seen and candidate not in tried:
-            seen.append(candidate)
-    return [
-        SelectOptionDict(
-            value=network,
-            label=texts(
-                "network_own" if network == detected else "network_common",
-                network=network,
-            ),
-        )
-        for network in seen
-    ]
-
-
-def _scan_schema(
-    default_network: str, tried: list[str] | None = None, *, texts: Texts
-) -> probatio.Schema:
-    """Return the search form: a range to pick or type.
+    **A text box and no list.** Home Assistant shows a value typed into a
+    list as its last row, below whichever guess it highlights, so an owner
+    who typed the right range saw another one selected. The usual routers'
+    ranges are in the field's help instead.
 
     **No port.** The honest question behind such a field -- "which number?" --
     has a two-item answer this project already knows: `SCAN_PORTS`. A sweep
     tries both. Somebody whose setup
     really is elsewhere, behind a proxy or a forwarded port, has the manual
     step, which is where a specific address and a specific port belong.
-
-    A **selector rather than a text box**, so the range is something to
-    choose. It still accepts anything typed -- `custom_value=True` -- because
-    no list can cover every network, but a user who does not know their range
-    in CIDR should not have to produce one from nothing. That is the state
-    somebody is in after a sweep of the detected network found nothing, and
-    after this integration could not detect one at all, which is what Home
-    Assistant in a container looks like.
     """
-    options = _network_options(default_network, tried or [], texts)
     return probatio.Schema(
         {
             probatio.Required(
-                CONF_NETWORK,
-                default=default_network or (options[0]["value"] if options else ""),
-            ): SelectSelector(
-                SelectSelectorConfig(
-                    options=options,
-                    custom_value=True,
-                    mode=SelectSelectorMode.DROPDOWN,
-                )
-            ),
+                CONF_NETWORK, description={"suggested_value": network}
+            ): TextSelector()
         }
     )
 
@@ -194,11 +135,20 @@ def _is_container_bridge(address: str) -> bool:
 NOT_LISTED = "__not_listed__"
 
 
-def _entity_ids_schema(default: str) -> probatio.Schema:
-    """Return the migrate-or-start-fresh choice, pre-selecting what can work."""
+def _entity_ids_schema(default: str | None) -> probatio.Schema:
+    """Return the migrate-or-start-fresh choice, pre-selecting what can work.
+
+    `None` preselects neither, where only the owner can tell whose the old
+    ids are.
+    """
+    field = (
+        probatio.Required(CONF_ENTITY_IDS)
+        if default is None
+        else probatio.Required(CONF_ENTITY_IDS, default=default)
+    )
     return probatio.Schema(
         {
-            probatio.Required(CONF_ENTITY_IDS, default=default): SelectSelector(
+            field: SelectSelector(
                 SelectSelectorConfig(
                     options=[ENTITY_IDS_MIGRATE, ENTITY_IDS_NEW],
                     mode=SelectSelectorMode.LIST,
@@ -353,11 +303,12 @@ def _testimony_schema(
 
 def _roles(
     found: dict[str, dict[str, Any]], by_serial: dict[str, list[str]], texts: Texts
-) -> dict[str, tuple[str | None, str]]:
+) -> dict[str, tuple[str | None, str | None]]:
     """Work out each inverter's role in the house, and say how it is known.
 
     `{serial: (role, note)}`, for the inverters there is something to say
-    about. The note names its evidence, because the evidence differs in kind:
+    about; no note where a dongle hides it. The note names its evidence,
+    because the evidence differs in kind:
 
     * **Measured**: a device address other than 1. That is what a cluster
       slave is configured as, and the only role signal the protocol carries.
@@ -382,7 +333,7 @@ def _roles(
         answers = [found[host].get("battery") for host in by_serial[serial]]
         return True if True in answers else False if False in answers else None
 
-    roles: dict[str, tuple[str | None, str]] = {}
+    roles: dict[str, tuple[str | None, str | None]] = {}
     slaves = {serial for serial in by_serial if address(serial) != DEFAULT_UNIT_ID}
     for serial in slaves:
         roles[serial] = (
@@ -423,7 +374,7 @@ def _roles(
     for serial in rest:
         roles[serial] = (
             None,
-            texts("role_address_1" if serial in on_cable else "role_unreadable"),
+            texts("role_address_1") if serial in on_cable else None,
         )
     return roles
 
@@ -458,6 +409,10 @@ def cluster_fields(
             )
         ),
     }
+
+
+#: Between the parts of a row in the setup's lists, in no language.
+ROW_SEPARATOR = " · "
 
 
 def _address_order(host: str) -> tuple[int, bytes, str]:
@@ -585,39 +540,31 @@ def _described(
             elif prefix and not is_sungrow_mac(prefix):
                 notes.append(texts("row_foreign_prefix", prefix=prefix))
             if serial in roles:
-                entry["role"], note = roles[serial]
-                entry["role_note"] = note
-                notes.append(note)
-            if len(hosts) > 1:
-                others = ", ".join(other for other in sorted(hosts) if other != host)
-                notes.append(texts("row_same_inverter", others=others))
-                # Two addresses, one serial, and **both** behind a dongle: its
-                # Ethernet socket and its WiFi radio. Which is which cannot be
-                # told from here, and saying so beats leaving somebody to
-                # wonder -- settled against a controlled pair, one dongle read
-                # wired and then over WiFi, with a nil structural diff.
-                #
-                # It also does not matter, which is the useful half: the same
-                # dongle is on both, and both addresses returned identical
-                # documents -- every probe, every field, even the TLS
-                # certificate.
-                # `is False` for every address, not merely falsy: an
-                # undetermined route is not evidence of a dongle, and calling
-                # two addresses one dongle on the strength of two failed reads
-                # is the same mistake in a second place.
-                if all(found[other].get("direct") is False for other in hosts):
-                    entry["same_dongle"] = True
+                entry["role"], entry["role_note"] = roles[serial]
+                if entry["role_note"]:
+                    notes.append(entry["role_note"])
+            # Two addresses, one serial, and **both** behind a dongle: its
+            # Ethernet socket and its WiFi radio. Which is which cannot be
+            # told from here, and it does not matter: the same dongle is on
+            # both, and both returned identical documents -- every probe,
+            # every field, even the TLS certificate.
+            #
+            # `is False` for every address, not merely falsy: an undetermined
+            # route is not evidence of a dongle, and calling two addresses one
+            # dongle on the strength of two failed reads is the same mistake
+            # in a second place.
+            if len(hosts) > 1 and all(
+                found[other].get("direct") is False for other in hosts
+            ):
+                entry["same_dongle"] = True
             entry["notes"] = notes
-            entry["label"] = " -- ".join(
-                [
-                    texts("row_at", model=model, host=entry.get("hostname") or host),
-                    *notes,
-                ]
+            # The serial always: it is printed on the unit's label, so it is the
+            # one identifier somebody can walk up to the hardware and check,
+            # and two rows with one serial are one inverter. The address is
+            # the one the other rows name it by, never a hostname.
+            entry["label"] = ROW_SEPARATOR.join(
+                [model, host, *notes, texts("row_serial", serial=serial)]
             )
-            # Serial last, and always: it is printed on the unit's label, so
-            # it is the one identifier somebody can walk up to the hardware
-            # and check. A model and an address mean nothing on a roof.
-            entry["label"] += " " + texts("row_serial", serial=serial)
 
     # A direct path first, so the default selection is the better one -- and
     # it is measurably better rather than a preference: measured twice, a
@@ -631,17 +578,28 @@ def _described(
     # front of a dongle never outranks a cable. Then unit 1 before a slave's
     # address, and last the address itself, read as an address rather than
     # as text (`_address_order`), so the order is both stable and sensible.
-    return dict(
-        sorted(
-            found.items(),
-            key=lambda item: (
-                not item[1].get("direct"),
-                not item[1].get("proxy"),
-                item[1][CONF_UNIT_ID] != DEFAULT_UNIT_ID,
-                _address_order(item[0]),
-            ),
-        )
+    ranked = sorted(
+        found.items(),
+        key=lambda item: (
+            not item[1].get("direct"),
+            not item[1].get("proxy"),
+            item[1][CONF_UNIT_ID] != DEFAULT_UNIT_ID,
+            _address_order(item[0]),
+        ),
     )
+    # And an inverter's addresses together, its best one first, where it says
+    # which others lead to the same machine.
+    ordered: dict[str, dict[str, Any]] = {}
+    for _host, first in ranked:
+        own = [item for item in ranked if item[1]["serial"] == first["serial"]]
+        best = own[0][0]
+        for host, entry in own:
+            if host not in ordered and host != best:
+                note = texts("row_same_inverter", other=best)
+                entry["notes"].append(note)
+                entry["label"] += ROW_SEPARATOR + note
+            ordered.setdefault(host, entry)
+    return ordered
 
 
 def battery_options(answers: Mapping[str, Any]) -> dict[str, Any]:

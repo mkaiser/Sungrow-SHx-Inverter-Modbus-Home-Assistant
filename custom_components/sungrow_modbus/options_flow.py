@@ -111,6 +111,7 @@ from .flow_entity_ids import async_ask_entity_ids, flow_texts
 from .migration import (
     IdSwitch,
     async_legacy_ids_live,
+    async_plain_slot_taken,
     async_plan_id_switch,
     async_resolve_legacy_slot,
     async_switch_entity_ids,
@@ -119,6 +120,15 @@ from .route import async_direct
 from .texts import Texts
 
 _LOGGER = logging.getLogger(__name__)
+
+
+#: What each poll tier reads, as a sentence of the polling section.
+TIER_SENTENCES = {
+    "realtime": "tier_realtime",
+    "fast": "tier_fast",
+    "medium": "tier_medium",
+    "slowest": "tier_slowest",
+}
 
 
 def _switch_placeholders(
@@ -310,7 +320,8 @@ class SungrowOptionsFlow(OptionsFlow):
                     {
                         **DEFAULT_INTERVALS,
                         **self.config_entry.options.get(CONF_INTERVALS, {}),
-                    }
+                    },
+                    texts,
                 ),
                 "reported_load": self._async_load_now(texts),
                 "measured": await self._async_diagnosis_measured(texts),
@@ -847,6 +858,10 @@ class SungrowOptionsFlow(OptionsFlow):
             slot = await async_resolve_legacy_slot(
                 self.hass, self.config_entry.unique_id
             )
+            if slot == "" and async_plain_slot_taken(
+                self.hass, self.config_entry.entry_id
+            ):
+                return None
         return slot
 
     async def async_step_entity_ids(
@@ -983,7 +998,11 @@ class SungrowOptionsFlow(OptionsFlow):
             return await self.async_step_slot_unknown()
 
         asked = await async_ask_entity_ids(
-            self, step_id="promote", slot=slot, user_input=user_input
+            self,
+            step_id="promote",
+            slot=slot,
+            name=self.config_entry.title,
+            user_input=user_input,
         )
         if isinstance(asked, str):
             return await self._async_promote(asked)
@@ -1061,28 +1080,31 @@ class SungrowOptionsFlow(OptionsFlow):
         )
 
     @callback
-    def _async_tier_table(self, current: dict[str, int]) -> dict[str, str]:
+    def _async_tier_table(
+        self, current: dict[str, int], texts: Texts
+    ) -> dict[str, str]:
         """Return what each tier actually reads, as one plain sentence.
 
         It answers the question four bare numbers raise and cannot: what am
         I slowing down? Plain text, because Home Assistant renders a
         section's description without markdown, so a table would arrive as a
-        row of pipes.
+        row of pipes. What each tier holds is named in words rather than by
+        its first registers, whose names exist in English only.
         """
         parts = []
-        for tier, components in TIER_COMPONENTS.items():
-            fields = sorted(
-                name
-                for component in components
-                for name in COMPONENTS[component].declared_fields
+        for tier, sentence in TIER_SENTENCES.items():
+            count = sum(
+                len(COMPONENTS[component].declared_fields)
+                for component in TIER_COMPONENTS[tier]
             )
             interval = current.get(tier, DEFAULT_INTERVALS[tier])
-            shown = "never" if interval == INTERVAL_NEVER else f"every {interval} s"
-            examples = ", ".join(name.replace("_", " ") for name in fields[:3])
-            parts.append(
-                f"{tier.capitalize()}, {shown}: {len(fields)} registers ({examples}, …)"
+            shown = (
+                texts("poll_never")
+                if interval == INTERVAL_NEVER
+                else texts("poll_every", seconds=interval)
             )
-        return {"tiers": "; ".join(parts) + "."}
+            parts.append(texts(sentence, interval=shown, count=count))
+        return {"tiers": " ".join(parts)}
 
     @callback
     def _async_load_now(self, texts: Texts) -> str:

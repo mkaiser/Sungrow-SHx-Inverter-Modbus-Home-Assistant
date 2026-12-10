@@ -19,6 +19,8 @@ from custom_components.sungrow_modbus.route import (
 )
 from homeassistant.const import CONF_HOST, CONF_PORT
 
+from .conftest import english_texts
+
 
 async def _answers() -> list[int]:
     return [0, 0]
@@ -64,12 +66,13 @@ def test_route_key(direct: bool | None, module: str | None, key: str | None) -> 
 
 
 def test_the_address_and_the_link() -> None:
+    texts = english_texts()
     entry = MagicMock()
     entry.data = {CONF_HOST: "10.0.0.5", CONF_PORT: 502}
-    assert connection_text(entry, "direct") == "10.0.0.5 · direct, no dongle"
+    assert connection_text(entry, "direct", texts) == "10.0.0.5 · direct, no dongle"
     assert web_interface(entry, "winet") == "https://10.0.0.5"
     # The inverter's own port serves no page, and a link nowhere is worse.
     assert web_interface(entry, "direct") is None
     assert web_interface(entry, None) is None
     entry.data = {CONF_HOST: "10.0.0.5", CONF_PORT: 516}
-    assert connection_text(entry, None) == "10.0.0.5:516"
+    assert connection_text(entry, None, texts) == "10.0.0.5:516"

@@ -29,7 +29,7 @@
     "step": {
       "entity_ids": {
         "title": "Bestehende Entitäten gefunden",
-        "description": "Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `sensor.sh10rt_total_pv_input_power`. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.",
+        "description": "Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.\n\nVor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.",
         "data": {
           "entity_ids": "Entitäts-IDs"
         },
@@ -39,7 +39,7 @@
       },
       "slot_unknown": {
         "title": "Bestehende Entitäten gefunden",
-        "description": "In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.\n\nDeshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **Absenden** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.\n\nUm die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast."
+        "description": "In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.\n\nDeshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **OK** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.\n\nUm die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast."
       },
       "find": {
         "title": "Wo ist der Wechselrichter?",
@@ -77,17 +77,17 @@
       },
       "name": {
         "title": "Wie soll dieser Wechselrichter heißen?",
-        "description": "Du hast **{count}** Wechselrichter, und beide hießen sonst „{model}“ – Home Assistant würde beim zuletzt eingerichteten `_2` anhängen, was nur die Reihenfolge deiner Klicks festhält.\n\nDieser Name wird Teil jeder Entitäts-ID dieses Wechselrichters, zum Beispiel `{example}`. An diese IDs sind dein Verlauf und deine Dashboards gebunden, also lohnt sich jetzt ein Moment: Eine spätere Umbenennung ändert die Bezeichnung, lässt aber die bereits angelegten IDs, wo sie sind.\n\nAm besten eignet sich etwas zum Standort – `Dach`, `Garage`, `Scheune`. Der Vorschlag ist das Meiste, was der Wechselrichter selbst verraten kann.",
+        "description": "Home Assistant kennt hier **{count}** Wechselrichter, daher braucht jeder einen eigenen Namen. Gut eignet sich der Standort: *Dach*, *Garage*, *Scheune*.\n\nMit dem Namen beginnt jede Entitäts-ID, zum Beispiel `{example}`. Eine spätere Änderung ändert die Anzeige, nicht die IDs. Home Assistant zeigt den Namen auf seiner letzten Seite noch einmal; dort kann er so bleiben.\n\nVor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.",
         "data": {
           "name": "Name"
         },
         "data_description": {
-          "name": "Vorschlag: {suggestion}. Ändere ihn in etwas, das du wiedererkennst."
+          "name": "Vorgeschlagen aus dem, was der Wechselrichter meldet."
         }
       },
       "nothing_found": {
-        "title": "Kein Wechselrichter gefunden",
-        "description": "Nichts in **{scanned}** hat sich als Sungrow-Wechselrichter zu erkennen gegeben. {candidates} Gerät(e) hatten den Port offen, haben aber nicht als einer geantwortet – ein offener Modbus-Port allein genügt nicht.\n\nDas solltest du prüfen:\n- der Wechselrichter ist in **diesem** Netzwerk – läuft Home Assistant in einem Container oder einer VM, kann es ein anderes sein als das deines Wechselrichters;\n- nichts anderes hält die Modbus-Verbindung des Wechselrichters. Ein Sungrow nimmt nur sehr wenige gleichzeitig an, daher blockieren eine andere Integration, ein zweites Home Assistant oder das alte YAML-Paket, das noch abfragt, ihn;\n- der Port stimmt – 502 bei direkter Verbindung, etwas anderes über eine Modbus-TCP-Bridge.\n\nDu kannst einen anderen Bereich durchsuchen, die Adresse selbst eingeben oder zum Anfang zurückgehen.",
+        "title": "Kein Sungrow-Gerät gefunden",
+        "description": "Durchsucht: **{scanned}**. {answered}\n\n**Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.\n\nStimmt der Bereich:\n- Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.\n- Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.",
         "menu_options": {
           "search": "Anderen Bereich durchsuchen",
           "manual": "Adresse selbst eingeben",
@@ -96,19 +96,19 @@
       },
       "pick": {
         "title": "Geräte gefunden",
-        "description": "{summary}\n\n**Wähle das erste Gerät, das du zu Home Assistant hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*-Karten: je ein Klick, und keine zweite Suche. Ist keines davon das gemeinte Gerät, wähle die letzte Option und gib seine Adresse selbst ein.{note}",
+        "description": "{summary}\n\n**Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig.{note}",
         "data": {
           "host": "Gerät"
         }
       },
       "search": {
         "title": "Mein Netzwerk durchsuchen",
-        "description": "Home Assistant probiert jede Adresse in diesem Bereich auf dem Modbus-Port aus und fragt dann jedes Gerät, das antwortet, was es ist – ein offener Port allein genügt nicht, um etwas als Wechselrichter zu bezeichnen.\n\n{detected}\n\nEin `/24` dauert etwa eine Sekunde; deutlich größere Bereiche werden abgelehnt, weil jede geprüfte Adresse echter Datenverkehr in deinem Netzwerk ist.",
+        "description": "Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.\n\n{detected}\n\nEin `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.",
         "data": {
           "network": "Netzwerkbereich"
         },
         "data_description": {
-          "network": "In CIDR-Notation, zum Beispiel 192.168.1.0/24."
+          "network": "Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an."
         }
       },
       "reconfigure": {
@@ -127,7 +127,7 @@
       },
       "move": {
         "title": "Neue Verbindung verwenden?",
-        "description": "Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old}** erreicht. Er antwortet auch unter **{new}**.\n\n**Absenden** stellt den Eintrag auf **{new}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.{wallbox}{proxy}\n\nUm die aktuelle Verbindung zu behalten, schließe diesen Dialog."
+        "description": "Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old}** erreicht. Er antwortet auch unter **{new}**.\n\n**OK** stellt den Eintrag auf **{new}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.{wallbox}{proxy}\n\nUm die aktuelle Verbindung zu behalten, schließe diesen Dialog."
       },
       "discovery_confirm": {
         "title": "Sungrow-Gerät gefunden",
@@ -135,7 +135,7 @@
       },
       "offered_confirm": {
         "title": "Von deiner Suche gefunden",
-        "description": "Deine Netzwerksuche hat auch **{label}** gefunden.\n\nSende ab, um es so einzurichten, wie es die Liste der Suche getan hätte. Bis dahin wird nichts davon gelesen. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst."
+        "description": "Deine Suche hat auch dieses Gerät gefunden:\n\n**{label}**\n\nEs wird erst ausgelesen, wenn du fortfährst. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst."
       },
       "dhcp_confirm": {
         "title": "Sungrow-Gerät gefunden",
@@ -153,7 +153,7 @@
       "searching": "{network} wird durchsucht.\n\n{stage}\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen."
     },
     "create_entry": {
-      "default": "**Die Einrichtung ist abgeschlossen.** Die Entitäten des Wechselrichters erscheinen auf seiner Geräteseite, sobald ihre ersten Messwerte eintreffen.\n\n**Ein Dashboard liegt bereit**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([die Anleitung]({dashboard_url})).\n\nFür das Energie-Dashboard von Home Assistant listet seine Ansicht **Energie** die passenden Sensoren auf und kann sie für dich eintragen; [die Anleitung zum Energie-Dashboard]({energy_dashboard_url}) nennt sie auch. Mehrere Energiesensoren haben Namen, die richtig aussehen und es nicht sind.\n\n**Wenn du ein paar Minuten erübrigen kannst, schick eine Messung ein.** Welche Register ein Modell beantwortet, wird hier gemessen statt nachgeschlagen – Sungrows eigene Spezifikation lag schon in beide Richtungen falsch – und diese Belege kommen bisher aus den Haushalten, die eine Messung geschickt haben. Auf der Geräteseite, unter *Diagnose*: Lass **Diagnose: Modus** auf *Nur lesen* und drücke **Diagnose: starten**. Es wird nur gelesen, nie geschrieben. Eine Benachrichtigung sagt dir, wann es fertig ist; **Diagnosedaten herunterladen** auf derselben Seite ist dann die Datei für [das Diagnose-Issue]({diagnosis_issue_url}), mit einem Platzhalter anstelle deiner Seriennummer. Unter **Konfigurieren** stehen ein paar Fragen, die kein Register beantworten kann – wie dieser Wechselrichter angebunden ist, welche Batterie er hat – und sie vorher auszufüllen macht die Messung wertvoller."
+      "default": "{waiting}**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.\n\n- **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).\n- **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.\n- **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt."
     }
   },
   "device": {
@@ -1594,7 +1594,35 @@
         "name": "Seriennummer"
       },
       "sungrow_inverter_state": {
-        "name": "Betriebszustand"
+        "name": "Betriebszustand",
+        "state": {
+          "running": "Betrieb",
+          "stop": "Gestoppt",
+          "key_stop": "Per Taste gestoppt",
+          "emergency_stop": "Not-Aus",
+          "standby": "Standby",
+          "initial_standby": "Standby vor dem Start",
+          "microgrid_operation": "Microgrid-Betrieb",
+          "starting": "Startet",
+          "off_grid_charge": "Laden im Inselbetrieb",
+          "derating_running": "Betrieb mit gedrosselter Leistung",
+          "fault": "Störung",
+          "update_failed": "Update fehlgeschlagen",
+          "running_in_maintain_mode": "Wartungsbetrieb",
+          "running_in_compulsory_forced_mode": "Zwangsbetrieb",
+          "running_off_grid": "Inselbetrieb",
+          "uninitialized": "Nicht initialisiert",
+          "afci_self_test_shutdown": "Abschaltung durch AFCI-Selbsttest",
+          "intelligent_station_building_status": "Intelligente Anlagenerstellung",
+          "safe_mode": "Sicherer Modus",
+          "open_loop": "Offener Regelkreis",
+          "communicate_fault": "Kommunikationsstörung",
+          "restarting": "Startet neu",
+          "running_in_external_ems_mode": "Betrieb mit externem EMS",
+          "emergency_charging_operation": "Notladebetrieb",
+          "dispatch_running": "Betrieb nach Fernvorgabe",
+          "warn_running": "Betrieb mit Warnung"
+        }
       },
       "sungrow_protocol_version": {
         "name": "Protokollversion"
@@ -1876,17 +1904,17 @@
         "switch_blocked": "⚠️ **Das YAML-Paket läuft noch.** {live} seiner Entitäten sind aktiv und halten die IDs, auf die diese umziehen würden. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration, starte Home Assistant neu und komm hierher zurück.",
         "proxy_left": "**Damit entfällt ein Modbus-Proxy.** Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.",
         "wallbox_lost": "**Die Wallbox verstummt.** Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: **Integration hinzufügen**, dann **Mein Netzwerk durchsuchen**.",
-        "search_prefilled": "Der Bereich unten ist das Netzwerk, in dem Home Assistant läuft, und in einem Heimnetz ist das fast immer das richtige.",
-        "search_not_detected": "**Home Assistant konnte nicht ermitteln, welches Netzwerk durchsucht werden soll.** Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht, also gibt es hier nichts, woraus sich der Bereich deines Wechselrichters ablesen ließe -- dein Wechselrichter ist trotzdem erreichbar, er lässt sich nur nicht erraten. Gib den Bereich ein, in dem dein Wechselrichter ist, zum Beispiel `192.168.1.0/24`; wenn du ihn nicht kennst, verrät ihn dir die Adresse eines beliebigen Computers im selben Netz -- ersetze die letzte Zahl durch 0 und hänge `/24` an.",
-        "search_same_dongle": "**Zwei davon sind ein Wechselrichter hinter einem WiNet-S** — dessen Netzwerkbuchse und dessen WLAN, die getrennte Adressen haben. Modbus kann nicht sagen, welche welche ist: Nichts im Protokoll meldet es.\n\nEs macht keinen Unterschied, welche du wählst. Beide gehen über denselben Dongle zum selben Wechselrichter, und beide antworten gleich — gemessen an einem Dongle, der über beide Adressen gelesen wurde, wobei jedes Register übereinstimmte. Wenn du es trotzdem wissen willst: Die Geräteliste deines Routers zeigt sie als zwei Geräte mit unterschiedlichen MAC-Adressen, und die Weboberfläche des WiNet-S nennt die, die er benutzt.",
+        "search_prefilled": "Eingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.",
+        "search_not_detected": "**Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.",
+        "search_same_dongle": "Zwei Zeilen hier sind ein und derselbe WiNet-S, über sein Netzwerkkabel und über sein WLAN. Beide funktionieren gleich.",
         "search_wallbox_own_entry": "**Die Wallbox hat eine eigene Adresse.** Sobald sie hinzugefügt ist, wird sie dort gelesen, und der Wechselrichter hinter dem WiNet-S liest sie nicht mehr.",
-        "search_already_tried": "Schon durchsucht, und nichts hat als Wechselrichter geantwortet: **{tried}**. Wähle unten einen anderen Bereich oder gib einen ein. Wenn du ihn nicht kennst, verrät ihn dir die Adresse eines beliebigen Computers im selben Netz wie der Wechselrichter -- ersetze die letzte Zahl durch 0 und hänge `/24` an.",
+        "search_already_tried": "Schon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.",
         "search_checked": "{settled} von {total} Adressen geprüft; bisher haben {answered} geantwortet.",
         "search_retry": "Nichts hat geantwortet. Es wird langsamer noch einmal versucht, weil ein Gerät, das da ist, in einem geschäftigen Moment beim Durchsuchen übersehen werden kann.",
         "search_asking": "{host} wird auf Sungrow-Geräte geprüft ({index} von {of}). Offene Ports dort: {ports}.",
         "pick_found_one": "**Ein Sungrow-Gerät wurde gefunden**: {breakdown}.",
         "pick_found_many": "**{count} Sungrow-Geräte wurden gefunden**: {breakdown}.",
-        "pick_addresses": "Unten stehen {rows} Adressen, weil ein Gerät unter mehr als einer Adresse antworten kann.",
+        "pick_addresses": "Die Liste hat {rows} Zeilen, weil manche auf mehr als einem Weg erreichbar sind. Zeilen mit derselben Seriennummer sind **ein** Gerät: Nimm die erste davon, wenn nichts dagegen spricht.",
         "pick_inverter_one": "1 Wechselrichter",
         "pick_inverter_many": "{count} Wechselrichter",
         "pick_wallbox_one": "1 Wallbox",
@@ -1936,28 +1964,24 @@
         "wallbox_left_user_current": "Wallbox benutzerdefinierter Ladestrom: {amps} A (33545 des Wechselrichters). In der App: der benutzerdefinierte Ladestrom",
         "wallbox_left_register": "Register {register}: {word}",
         "wallbox_restore_by_hand": "Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet.",
-        "network_own": "{network} — das eigene Netz dieses Rechners",
-        "network_common": "{network} — eine übliche Router-Voreinstellung",
         "pick_none": "Keins davon — ich wähle selbst",
-        "row_at": "{model} unter {host}",
-        "row_serial": "(Seriennummer {serial})",
+        "row_serial": "Seriennummer {serial}",
         "row_wallbox_at": "{model} (Wallbox) unter {host}",
         "row_unit_247_at": "{model} unter {host}, Port {port}",
         "row_diagnosis_only": "(nur Diagnose)",
-        "row_route_direct": "der eigene LAN-Anschluss des Wechselrichters",
-        "row_route_dongle": "über einen WiNet-S oder Logger",
-        "row_route_unknown": "Weg nicht gemessen -- 6100 weder beantwortet noch abgelehnt",
+        "row_route_direct": "eigener LAN-Anschluss",
+        "row_route_dongle": "über WiNet-S oder Logger",
+        "row_route_unknown": "Weg unbekannt",
         "row_proxy_local": "die eigene Adresse von Home Assistant, also ein Modbus-Proxy",
         "row_proxy_hypervisor": "{prefix} gehört {hypervisor}, das ihn an einen erfundenen Anschluss vergibt; hier antwortet also ein weiterleitender Rechner: ein Modbus-Proxy",
         "row_proxy_locally_administered": "{prefix} ist ein lokal verwaltetes Präfix -- Software hat diese Adresse erfunden, kein Hersteller hat sie vergeben; hier antwortet also ein weiterleitender Rechner, kein Sungrow-Anschluss: ein Modbus-Proxy",
         "row_foreign_prefix": "die Hardware unter dieser Adresse ist {prefix}, nicht Sungrows AC:19:9F; hier leitet also etwas weiter: ein Modbus-Proxy oder eine Portweiterleitung",
-        "row_same_inverter": "derselbe Wechselrichter wie {others}",
-        "role_slave_measured": "Cluster-Slave, gemessen: Geräteadresse {address}",
-        "role_master_beside_slave": "Cluster-Master, gefolgert: Geräteadresse 1 neben einem Slave",
-        "role_master_has_battery": "wahrscheinlich der Cluster-Master, gefolgert: er hat die Batterie",
-        "role_slave_no_battery": "wahrscheinlich ein Cluster-Slave, gefolgert: keine eigene Batterie",
-        "role_address_1": "Geräteadresse 1, also ein Master oder ein einzelner Wechselrichter",
-        "role_unreadable": "Rolle nicht lesbar: ein Dongle verbirgt die Geräteadresse",
+        "row_same_inverter": "derselbe Wechselrichter wie {other}",
+        "role_slave_measured": "Slave (Geräteadresse {address})",
+        "role_master_beside_slave": "Master (neben einem Slave)",
+        "role_master_has_battery": "wahrscheinlich Master (hat die Batterie)",
+        "role_slave_no_battery": "wahrscheinlich Slave (keine Batterie)",
+        "role_address_1": "Master oder allein",
         "notice_title_started": "Diagnose gestartet: {title}",
         "notice_title_finished": "Diagnose beendet: {title}",
         "notice_title_stopped": "Diagnose gestoppt: {title}",
@@ -1989,7 +2013,21 @@
         "notice_anonymous": "Bleibt sie leer, trägst du anonym bei. Das bietet dieses Projekt bewusst an; sie ist nicht nötig.",
         "notice_suggested": "Nicht nötig, aber hilfreich: **{question}** — bei einer anonymen Messung kann niemand nachfragen.",
         "notice_answer_where": "Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.",
-        "site_title": "Anlage"
+        "site_title": "Anlage",
+        "nothing_answered": "Dort hat kein Gerät auf einem Modbus-Port geantwortet.",
+        "nothing_answered_some": "Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.",
+        "ids_whose": "⚠️ **Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen.** Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter.",
+        "waiting_one": "**Ein weiteres Gerät wartet: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf seiner Karte unter *Entdeckt*.",
+        "waiting_many": "**{count} weitere Geräte warten: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.",
+        "poll_every": "alle {seconds} s",
+        "poll_never": "nie",
+        "tier_realtime": "Echtzeit, {interval}: Hauslast, Leistungsfluss und Betriebszustand ({count} Register).",
+        "tier_fast": "Schnell, {interval}: PV-, Netz-, Phasen- und Batterieleistung, Alarme sowie die Batterie- und EMS-Einstellungen ({count} Register).",
+        "tier_medium": "Mittel, {interval}: Batterieladestand, Temperaturen, Lade- und Entladezeitpläne, Wallbox ({count} Register).",
+        "tier_slowest": "Langsamste, {interval}: Energiezähler, Firmware sowie Monats- und Jahressummen ({count} Register).",
+        "connection_direct": "direkt, ohne Dongle",
+        "connection_winet": "über WiNet-S",
+        "connection_module": "über ein Kommunikationsmodul"
       }
     }
   },
@@ -2004,7 +2042,7 @@
         "step": {
           "confirm": {
             "title": "Diese Energiesummen fortsetzen",
-            "description": "Die letzten Statistiken des YAML-Pakets sind älter als die Kurzzeitstatistiken, die Home Assistant aufbewahrt (zehn Tage, sofern du das nicht geändert hast), daher hat Home Assistant beim ersten Start der Integration die laufenden Summen dieser Zähler wieder bei 0 begonnen. Das Energie-Dashboard zeigt diese Stunde als minus alles, was der Zähler bis dahin aufgebaut hatte:\n\n{sensors}\n\nAbsenden verschiebt jede dieser Reihen ab dieser Stunde um ihren Sprung, mit der Statistikanpassung von Home Assistant selbst, sodass sie dort weitergeht, wo das YAML-Paket aufgehört hat. Deine aufgezeichneten Messwerte bleiben unverändert, nur die Langzeitsummen ändern sich. Die während der Lücke erzeugte Energie steht in keiner Stunde, weil niemand sie gemessen hat.\n\nErstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert."
+            "description": "Die letzten Statistiken des YAML-Pakets sind älter als die Kurzzeitstatistiken, die Home Assistant aufbewahrt (zehn Tage, sofern du das nicht geändert hast), daher hat Home Assistant beim ersten Start der Integration die laufenden Summen dieser Zähler wieder bei 0 begonnen. Das Energie-Dashboard zeigt diese Stunde als minus alles, was der Zähler bis dahin aufgebaut hatte:\n\n{sensors}\n\n„OK“ verschiebt jede dieser Reihen ab dieser Stunde um ihren Sprung, mit der Statistikanpassung von Home Assistant selbst, sodass sie dort weitergeht, wo das YAML-Paket aufgehört hat. Deine aufgezeichneten Messwerte bleiben unverändert, nur die Langzeitsummen ändern sich. Die während der Lücke erzeugte Energie steht in keiner Stunde, weil niemand sie gemessen hat.\n\nErstelle vorher eine Sicherung, wenn du zurückkehren können willst. Vor dem Absenden wird nichts geändert."
           }
         }
       }
@@ -2037,7 +2075,7 @@
         "step": {
           "confirm": {
             "title": "Die Einstellungen der Wallbox zurücksetzen",
-            "description": "Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. Absenden schreibt sie zurück und prüft dann die Wallbox (und bei einer vom Wechselrichter verwalteten Wallbox den Ladevorgang) erneut:\n\n{settings}\n\nWurde die Wallbox deaktiviert zurückgelassen, nimmt sie keinen Schreibbefehl an: dann zuerst *Ladegerät aktivieren* in der App einschalten. Du kannst sie auch in der App wie aufgeführt einstellen."
+            "description": "Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox (und bei einer vom Wechselrichter verwalteten Wallbox den Ladevorgang) erneut:\n\n{settings}\n\nWurde die Wallbox deaktiviert zurückgelassen, nimmt sie keinen Schreibbefehl an: dann zuerst *Ladegerät aktivieren* in der App einschalten. Du kannst sie auch in der App wie aufgeführt einstellen."
           }
         },
         "abort": {
@@ -2077,7 +2115,7 @@
         "step": {
           "confirm": {
             "title": "Einstellungen des String-Wechselrichters zurücksetzen",
-            "description": "Ein Funktionstest dieses String-Wechselrichters konnte diese Werte nicht zurücksetzen:\n\n{settings}\n\nAbsenden schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen."
+            "description": "Ein Funktionstest dieses String-Wechselrichters konnte diese Werte nicht zurücksetzen:\n\n{settings}\n\n„OK“ schreibt sie zurück und liest jeden erneut; ein gestoppter Wechselrichter wird gestartet und abgewartet. Du kannst sie auch in der App einstellen."
           }
         },
         "abort": {
@@ -2091,7 +2129,7 @@
         "step": {
           "confirm": {
             "title": "Einstellungen des iHomeManagers zurücksetzen",
-            "description": "Ein Funktionstest dieses iHomeManagers konnte diese Werte nicht zurücksetzen:\n\n{settings}\n\nAbsenden schreibt sie zurück und liest jeden erneut. Du kannst sie auch in der iSolarCloud-App einstellen."
+            "description": "Ein Funktionstest dieses iHomeManagers konnte diese Werte nicht zurücksetzen:\n\n{settings}\n\n„OK“ schreibt sie zurück und liest jeden erneut. Du kannst sie auch in der iSolarCloud-App einstellen."
           }
         },
         "abort": {
@@ -2240,7 +2278,7 @@
       },
       "promote": {
         "title": "Die Geräte einrichten",
-        "description": "Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `sensor.sh10rt_total_pv_input_power`. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.",
+        "description": "Home Assistant hat **{count} Entitäten** aus dem Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.",
         "data": {
           "entity_ids": "Entitäts-IDs"
         },
@@ -2250,7 +2288,7 @@
       },
       "slot_unknown": {
         "title": "Die Geräte einrichten",
-        "description": "In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.\n\nDeshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **Absenden** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.\n\nUm die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast."
+        "description": "In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war. Das sagen die Seriennummer-Sensoren des Pakets, und weder das laufende Paket noch der aufgezeichnete Verlauf kennt die Seriennummer dieses Wechselrichters.\n\nDeshalb werden die Entitäts-IDs des YAML-Pakets nicht angeboten: Mit dem falschen Satz bekäme dieser Wechselrichter den Verlauf eines anderen. **OK** richtet ihn mit eigenen IDs ein, zum Beispiel `sensor.sh10rt_total_pv_input_power`.\n\nUm die alten IDs zu behalten, aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann und starte erneut. Mit **Konfigurieren** lässt sich dieser Wechselrichter danach auf seine alten IDs umstellen; die Seriennummer bleibt für die Aufbewahrungsdauer des Recorders gespeichert, zehn Tage, sofern du sie nicht geändert hast."
       },
       "other_inverter": {
         "title": "Welcher ist der andere Wechselrichter?",
@@ -2351,7 +2389,7 @@
     "error": {
       "nothing_left_to_poll": "Jede Gruppe steht auf „nie“, was der Integration nichts zu lesen und überhaupt keine Entitäten ließe. Lass mindestens eine Gruppe mit einem Intervall.",
       "legacy_package_still_loaded": "Das YAML-Paket läuft noch, daher belegen seine Entitäten weiterhin ihre IDs. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration, starte Home Assistant neu und versuche es erneut.",
-      "legacy_slot_unknown": "In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war, die alten IDs könnten also die eines anderen Wechselrichters sein. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.",
+      "legacy_slot_unknown": "Home Assistant kann nicht erkennen, dass die alten IDs zu diesem Wechselrichter gehörten: Ein anderer Wechselrichter hier hat sie schon, oder das YAML-Paket lief für mehr als einen. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.",
       "wallbox_standalone_and_managed": "Diese Wallbox ist als eine angegeben, die kein Wechselrichter verwaltet, und zugleich ist ein Wechselrichter genannt, der sie verwaltet. Beantworte nur eine der beiden Fragen.",
       "cluster_no_master": "Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.",
       "cluster_no_slave": "Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt. Folgt ihm keiner, gibt es nichts zusammenzuzählen.",

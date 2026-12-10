@@ -16,7 +16,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 from sungrow_modbus.capability_test import ledger
 from sungrow_modbus.energy_integral import EnergyIntegral
 from sungrow_modbus.hybrid_inverter.daily_cycle import DailyCycle
@@ -62,7 +62,7 @@ from .external_descriptions import EXTERNAL_SENSORS
 from .history_descriptions import HISTORY_DESCRIPTIONS, YEAR_OF
 from .ihomemanager import SungrowIHomeManagerSensor
 from .ihomemanager_descriptions import IHOMEMANAGER_DESCRIPTIONS
-from .route import ROUTE_LABELS, address
+from .route import ROUTE_TEXTS, address
 from .sensor_descriptions import SENSOR_DESCRIPTIONS
 from .site import NotReporting, Site
 from .site_descriptions import SITE_COUNT, SITE_SENSORS, SungrowSiteSensorDescription
@@ -282,7 +282,7 @@ class SungrowConnectionSensor(EnglishEntityId, SensorEntity):
         serial = coordinator.device.serial_number
         assert serial is not None
         self._attr_unique_id = f"{serial}_connection"
-        self._attr_options = list(ROUTE_LABELS)
+        self._attr_options = list(ROUTE_TEXTS)
         self._attr_device_info = coordinator.device_info
         self._attr_native_value = coordinator.route
         self._attr_extra_state_attributes: dict[str, Any] = {
@@ -297,6 +297,8 @@ def _sensor_class(
     description: SungrowSensorDescription,
 ) -> type[SungrowSensor | SungrowFlagsSensor | SungrowEnergySensor]:
     """Return the entity class an inverter sensor description asks for."""
+    if description.key == "sungrow_inverter_state":
+        return SungrowRunningStateSensor
     if description.flags:
         return SungrowFlagsSensor
     if description.history:
@@ -642,6 +644,22 @@ class SungrowDailyTotalSensor(SungrowSensor, RestoreEntity):
                 )
         if not self._cycle.holding:
             self._held = super()._reading
+
+
+class SungrowRunningStateSensor(SungrowSensor):
+    """What the inverter is doing, as a key Home Assistant can translate.
+
+    On legacy ids the state stays the YAML package's own text ("Running"):
+    years of history hold it and automations compare with it.
+    """
+
+    @property
+    def native_value(self) -> float | int | str | None:
+        """Return the state's key, or the package's text on legacy ids."""
+        value = super().native_value
+        if self._runtime_data.legacy_ids or not isinstance(value, str):
+            return value
+        return slugify(value)
 
 
 class SungrowFlagsSensor(SungrowEntity, SensorEntity):

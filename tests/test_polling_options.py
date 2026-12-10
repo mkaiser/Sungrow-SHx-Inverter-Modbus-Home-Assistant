@@ -165,7 +165,22 @@ async def test_the_options_flow_shows_what_each_group_contains(
             {name for c in components for name in COMPONENTS[c].declared_fields}
         )
         assert f"{count} registers" in table, f"{tier} should show its {count}"
-    assert "load power" in table
+    assert "house load" in table
+    for seconds in DEFAULT_INTERVALS.values():
+        assert f"every {seconds} s" in table
+
+
+async def test_what_each_group_contains_is_german_on_a_german_system(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Half the sentence used to switch to English, register names and all."""
+    hass.config.language = "de"
+    entry = await _setup(hass, sungrow_unit)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    table = result["description_placeholders"]["tiers"]
+    assert "Echtzeit, alle 5 s: Hauslast" in table
+    assert "every" not in table
+    assert "registers" not in table
 
 
 async def test_setting_an_interval_through_the_flow_takes_effect(

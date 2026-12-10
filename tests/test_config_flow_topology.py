@@ -98,7 +98,7 @@ async def test_a_slave_on_its_own_lan_port_is_found_at_all(
     # And it says why the address is not the usual one, because a reader
     # seeing unit 2 needs to know that is the inverter and not a mistake.
     assert "device address 2" in labels["192.168.60.21"]
-    assert "cluster" in labels["192.168.60.21"]
+    assert "slave" in labels["192.168.60.21"]
 
 
 async def test_two_addresses_with_one_serial_are_said_to_be_one_inverter(
@@ -115,9 +115,12 @@ async def test_two_addresses_with_one_serial_are_said_to_be_one_inverter(
     options = await _pick_options(hass, TOPOLOGY)
     labels = {option["value"]: option["label"] for option in options}
 
-    assert "192.168.60.20" in labels["192.168.60.26"]
-    assert "192.168.60.26" in labels["192.168.60.20"]
-    assert "same inverter" in labels["192.168.60.26"]
+    # The second row names the first, which is the one to take.
+    assert "same inverter as 192.168.60.20" in labels["192.168.60.26"]
+    assert "same inverter" not in labels["192.168.60.20"]
+    # And they stand together, before the other inverter.
+    values = [option["value"] for option in options]
+    assert abs(values.index("192.168.60.20") - values.index("192.168.60.26")) == 1
     # Both are still offered: a house may only have the dongle path.
     assert {"192.168.60.26", "192.168.60.20"} <= set(labels)
 
@@ -156,7 +159,8 @@ async def test_a_dongle_only_house_gets_no_role_guessed_for_it(
     than by what it is.
 
     An absent role therefore means "not determinable here", and the flow must
-    not turn that into "standalone".
+    not turn that into "standalone": the row says nothing, and the question
+    about master and slaves comes next.
     """
     dongles = {
         "192.168.60.20": {1: SERIAL_A},
@@ -166,11 +170,8 @@ async def test_a_dongle_only_house_gets_no_role_guessed_for_it(
     labels = _labels(result)
 
     for host in dongles:
-        assert "cluster" not in labels[host], host
         assert ROLE_SLAVE not in labels[host], host
         assert "master" not in labels[host], host
-        # Said rather than left out, so nobody reads silence as "standalone".
-        assert "role not readable" in labels[host], host
         # Two separate inverters, so neither is called the other.
         assert "same inverter" not in labels[host], host
 
@@ -189,14 +190,14 @@ async def test_a_cabled_cluster_names_both_roles_and_says_how_each_is_known(
 
     Address 1 means "a master or an inverter on its own". Beside a measured
     slave it is the master, which is a conclusion about the house rather
-    than a reading -- so it says inferred.
+    than a reading -- so it says what it rests on.
     """
     options = await _pick_options(hass, TOPOLOGY)
     labels = {option["value"]: option["label"] for option in options}
 
-    assert "cluster slave, measured: device address 2" in labels["192.168.60.21"]
+    assert "slave (device address 2)" in labels["192.168.60.21"]
     for host in ("192.168.60.26", "192.168.60.20"):
-        assert "cluster master, inferred" in labels[host], host
+        assert "master (beside a slave)" in labels[host], host
 
 
 async def test_through_dongles_the_battery_suggests_the_roles(
@@ -217,8 +218,8 @@ async def test_through_dongles_the_battery_suggests_the_roles(
     )
     labels = _labels(result)
 
-    assert "probably the cluster master, inferred" in labels["192.168.60.20"]
-    assert "probably a cluster slave, inferred" in labels["192.168.60.24"]
+    assert "probably master (has the battery)" in labels["192.168.60.20"]
+    assert "probably slave (no battery)" in labels["192.168.60.24"]
 
     # A probability is not filled in as an answer; the owner's is what the
     # name offered for the slave then carries.
@@ -589,9 +590,8 @@ async def test_one_dongle_on_two_addresses_says_wifi_cannot_be_told_apart(
     controlled pair, one dongle read wired and then over WiFi, with a nil
     structural diff.
 
-    The dialog therefore says three things, and the third is the useful one:
-    it cannot tell, it does not matter, and here is where the answer lives.
-    "Does not matter" is measured rather than reassurance -- both addresses
+    The dialog therefore says the useful half only: it does not matter.
+    That is measured rather than reassurance -- both addresses
     returned identical documents, every probe and every field.
     """
     topology = {
@@ -602,20 +602,17 @@ async def test_one_dongle_on_two_addresses_says_wifi_cannot_be_told_apart(
     note = result["description_placeholders"]["note"]
 
     assert "one WiNet-S" in note
-    assert "cannot say" in note or "cannot" in note
-    assert "makes no difference which you pick" in note
-    # And it points at where the answer is, rather than stopping at "unknown".
-    assert "router's client list" in note
+    assert "Either works the same" in note
 
-    # Both rows still say they are behind a dongle, and name each other.
+    # Both rows still say they are behind a dongle, and the second names the first.
     labels = {
         option["value"]: option["label"]
         for option in result["data_schema"].schema[CONF_HOST].config["options"]
     }
     for host in topology:
         assert "WiNet-S" in labels[host]
-        assert "same inverter" in labels[host]
         assert "own LAN port" not in labels[host]
+    assert [("same inverter" in labels[host]) for host in topology] == [False, True]
 
 
 async def test_no_wifi_note_where_one_path_is_a_cable(hass: HomeAssistant) -> None:
@@ -677,7 +674,7 @@ def test_an_unmeasured_route_is_not_reported_as_a_dongle() -> None:
     for host, entry in described.items():
         assert "WiNet-S" not in entry["label"], host
         assert "own LAN port" not in entry["label"], host
-        assert "route not measured" in entry["label"], host
+        assert "route unknown" in entry["label"], host
         # Two addresses, one serial, and no evidence either way: calling that
         # one dongle is the same guess in a second place.
         assert "same_dongle" not in entry, host

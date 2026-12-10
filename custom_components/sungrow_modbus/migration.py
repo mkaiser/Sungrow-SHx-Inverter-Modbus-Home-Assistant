@@ -51,7 +51,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import slugify
 from sungrow_modbus import Capability
 
-from .const import CONF_LEGACY_SLOT, DOMAIN
+from .const import CONF_ENTITY_IDS, CONF_LEGACY_SLOT, DOMAIN, ENTITY_IDS_MIGRATE
 from .derived_descriptions import DERIVED_BINARY_SENSORS, DERIVED_SENSORS
 from .entity import SungrowEntityDescription
 from .history_descriptions import HISTORY_DESCRIPTIONS
@@ -165,6 +165,26 @@ def async_legacy_suffix(hass: HomeAssistant, serial: str | None) -> str | None:
 NUMBERED_SUFFIXES: tuple[str, ...] = tuple(s for s in LEGACY_SUFFIXES if s)
 
 
+async def async_measured_slot(hass: HomeAssistant, serial: str | None) -> str | None:
+    """Return the slot whose serial sensor has, or recorded, this serial."""
+    if not serial:
+        return None
+    if (suffix := async_legacy_suffix(hass, serial)) is not None:
+        return suffix
+    return await _async_recorded_suffix(hass, serial)
+
+
+@callback
+def async_plain_slot_taken(hass: HomeAssistant, but: str | None = None) -> bool:
+    """Whether an entry other than `but` has the unsuffixed slot's ids already."""
+    return any(
+        entry.entry_id != but
+        and entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
+        and stored_legacy_slot(entry) == ""
+        for entry in hass.config_entries.async_entries(DOMAIN)
+    )
+
+
 async def async_resolve_legacy_slot(
     hass: HomeAssistant, serial: str | None
 ) -> str | None:
@@ -185,9 +205,7 @@ async def async_resolve_legacy_slot(
     """
     if not serial:
         return None
-    if (suffix := async_legacy_suffix(hass, serial)) is not None:
-        return suffix
-    if (suffix := await _async_recorded_suffix(hass, serial)) is not None:
+    if (suffix := await async_measured_slot(hass, serial)) is not None:
         return suffix
     if await _async_numbered_slots_seen(hass):
         return None

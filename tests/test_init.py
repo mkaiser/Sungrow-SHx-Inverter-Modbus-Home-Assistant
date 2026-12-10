@@ -11,7 +11,12 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.sungrow_modbus.const import DOMAIN
+from custom_components.sungrow_modbus.const import (
+    CONF_ENTITY_IDS,
+    DOMAIN,
+    ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_NEW,
+)
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -503,3 +508,46 @@ async def test_an_entry_without_a_name_keeps_the_device_it_always_had(
         )
     }
     assert "sensor.sh10rt_total_pv_input_power" in ids, sorted(ids)[:5]
+
+
+@pytest.mark.parametrize(
+    ("style", "shown"),
+    [(ENTITY_IDS_NEW, "derating_running"), (ENTITY_IDS_MIGRATE, "Derating Running")],
+)
+async def test_the_running_state_is_a_key_only_on_modern_ids(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    style: str,
+    shown: str,
+) -> None:
+    """Translatable where no history or automation holds the package's text."""
+    sungrow_unit.input[12999] = 0x0080
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ENTRY_DATA, CONF_ENTITY_IDS: style},
+        unique_id=SERIAL,
+        title="SH10RT",
+    )
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{SERIAL}_sungrow_inverter_state"
+    )
+    assert hass.states.get(entity_id).state == shown
+
+
+async def test_the_device_card_is_german_on_a_german_system(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    hass.config.language = "de"
+    sungrow_unit.input[6099] = [0, 0]
+    entry = await _setup(hass, sungrow_unit)
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, SERIAL), entry.entry_id
+    )
+    assert device is not None
+    assert device.hw_version == "127.0.0.1:5020 · direkt, ohne Dongle"

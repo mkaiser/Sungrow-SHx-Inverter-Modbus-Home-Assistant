@@ -14,6 +14,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import HomeAssistant
+from homeassistant.util import slugify
 
 from .config_flow_schemas import _entity_ids_schema
 from .const import CONF_ENTITY_IDS, ENTITY_IDS_MIGRATE, ENTITY_IDS_NEW
@@ -50,9 +51,9 @@ async def async_legacy_ids(hass: HomeAssistant, slot: str) -> set[str]:
 
 
 def entity_ids_placeholders(
-    known: set[str], live: set[str], texts: Texts
+    known: set[str], live: set[str], name: str, sure: bool, texts: Texts
 ) -> dict[str, str]:
-    """Fill the id question's description: how many, one example, and why.
+    """Fill the id question's description: how many, one example of each, and why.
 
     The status is one of two states, both stated as facts about this
     instance right now rather than as instructions: "it is still running"
@@ -61,11 +62,13 @@ def entity_ids_placeholders(
     return {
         "count": str(len(known)),
         "example": min(known),
+        "new_example": f"sensor.{slugify(name)}_total_pv_input_power",
         "status": (
             texts("package_loaded", live=len(live))
             if live
             else texts("package_not_loaded")
-        ),
+        )
+        + ("" if sure else "\n\n" + texts("ids_whose")),
     }
 
 
@@ -74,6 +77,8 @@ async def async_ask_entity_ids(
     *,
     step_id: str,
     slot: str,
+    name: str,
+    suggest: bool = True,
     user_input: dict[str, Any] | None,
 ) -> str | ConfigFlowResult:
     """Return the id style chosen, or the form that asks for it.
@@ -87,7 +92,8 @@ async def async_ask_entity_ids(
     registry, or the registry silently hands out `sensor.total_dc_power_2`
     and the history is orphaned. Checked before the question is asked, so the
     page says what is true on this instance now, and the default is the one
-    answer that can work.
+    answer that can work. `suggest` False leaves the choice open, where the
+    ids may be another inverter's.
     """
     known = await async_legacy_ids(flow.hass, slot)
     if not known:
@@ -102,9 +108,11 @@ async def async_ask_entity_ids(
             return choice
     return flow.async_show_form(
         step_id=step_id,
-        data_schema=_entity_ids_schema(ENTITY_IDS_NEW if live else ENTITY_IDS_MIGRATE),
+        data_schema=_entity_ids_schema(
+            ENTITY_IDS_NEW if live else ENTITY_IDS_MIGRATE if suggest else None
+        ),
         errors=errors,
         description_placeholders=entity_ids_placeholders(
-            known, live, await flow_texts(flow)
+            known, live, name, suggest, await flow_texts(flow)
         ),
     )
