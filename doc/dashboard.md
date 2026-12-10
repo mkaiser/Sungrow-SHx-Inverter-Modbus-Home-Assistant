@@ -61,17 +61,15 @@ inverter; below, what there is of the one you chose.
 | **Site** | **Home** and **Energy** of the whole house, from the *Site* sensors, with the grid of the master's meter; PV is split by inverter in the charts, and a badge shows each inverter's state |
 | **Each inverter**, the master first | **Inverter**, **Energy**, **History**, **Battery**, **Wallbox**, **Controls** and **Diagnosis**, as far as it has them. Its Energy has its own power over 24 hours and its own energy over 30 days; what is the house's is on the Site. Unlocking one inverter's controls leaves the other's locked |
 
-![The Site's power flow: PV and battery of each inverter, an inverter of another make, the grid and the house; below, a garage with a meter of its own](images/HA-dashboard-site.png)
+![The Site's power flow: PV and battery of each inverter, an inverter of another make, the grid and the house](images/HA-dashboard-site.png)
 
 The Site's flow has a row for every inverter, with its PV on the left and its
 battery above it, and the grid, the house and the car on the other side of the
-line they all feed. At the bottom, apart from the rest, is an inverter with a
-grid meter of its own: it feeds the grid past the house's meter, so its power
-counts as PV and not in the house load. An inverter of another make has one
+line they all feed. An inverter of another make has one
 sensor, its power, which stands for its PV too. A
 box is grey while its inverter does not answer; a tap opens its device page, or
 the sensor behind a number. Under **Today** the same drawing shows the day's
-energy. Which inverters are in it, and which has a meter of its own, is what you
+energy. Which inverters are in it is what you
 say under **Configure** of the *Site*, where
 [an inverter that is neither master nor slave](master_slave.md#an-inverter-that-is-neither-master-nor-slave)
 is added too.

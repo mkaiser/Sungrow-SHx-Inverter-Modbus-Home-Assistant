@@ -48,7 +48,6 @@ from .const import (
     CONF_CLUSTER,
     DOMAIN,
     OTHER_DAILY_ENERGY,
-    OTHER_OWN_METER,
     OTHER_POWER,
     OTHER_TOTAL_ENERGY,
 )
@@ -227,26 +226,23 @@ class Site:
         """Return a field summed over the slaves."""
         return sum(self._read(serial, field) for serial in self.serials[1:])
 
-    def foreign(self, quantity: str, *, behind_meter_only: bool) -> float:
+    def foreign(self, quantity: str) -> float:
         """Return what the inverters outside the cluster say, in W or kWh.
 
         `quantity` is the field of their records that names the sensor. One
         with no sensor for it is left out: its owner was told so.
         """
-        value, _missing = self._foreign(quantity, behind_meter_only)
+        value, _missing = self._foreign(quantity)
         if value is None:
             raise NotReporting(quantity)
         return value
 
-    def _foreign(
-        self, quantity: str, behind_meter_only: bool = False
-    ) -> tuple[float | None, tuple[str, ...]]:
+    def _foreign(self, quantity: str) -> tuple[float | None, tuple[str, ...]]:
         """Return the sum of one quantity, and which sensors did not answer."""
         sources = [
             one[quantity]
             for one in cluster.others(self._hass, self._entry)
             if one.get(quantity)
-            and not (behind_meter_only and one.get(OTHER_OWN_METER))
         ]
         add_up = external_power if quantity == OTHER_POWER else external_energy
         return add_up(self._hass, sources)
@@ -257,9 +253,7 @@ class Site:
 
 def pv_power(site: Site) -> float:
     """PV input of every inverter, and the output of one outside the cluster."""
-    return site.total("total_dc_power") + site.foreign(
-        OTHER_POWER, behind_meter_only=False
-    )
+    return site.total("total_dc_power") + site.foreign(OTHER_POWER)
 
 
 def ac_output_power(site: Site) -> float:
@@ -276,7 +270,7 @@ def load_power(site: Site) -> float:
     return (
         site.master("load_power")
         + site.slaves("total_active_power")
-        + site.foreign(OTHER_POWER, behind_meter_only=True)
+        + site.foreign(OTHER_POWER)
     )
 
 
@@ -287,23 +281,19 @@ def battery_power(site: Site) -> float:
 
 def daily_pv_generation(site: Site) -> float:
     """PV energy of every inverter today."""
-    return site.total("daily_pv_generation") + site.foreign(
-        OTHER_DAILY_ENERGY, behind_meter_only=False
-    )
+    return site.total("daily_pv_generation") + site.foreign(OTHER_DAILY_ENERGY)
 
 
 def total_pv_generation(site: Site) -> float:
     """PV energy of every inverter since it was installed."""
-    return site.total("total_pv_generation") + site.foreign(
-        OTHER_TOTAL_ENERGY, behind_meter_only=False
-    )
+    return site.total("total_pv_generation") + site.foreign(OTHER_TOTAL_ENERGY)
 
 
 def _consumed(site: Site, period: str, foreign: str) -> float:
     """Return the cluster's energy balance, clamped as `Derived._consumed` is."""
     return max(
         site.total(f"{period}_pv_generation")
-        + site.foreign(foreign, behind_meter_only=True)
+        + site.foreign(foreign)
         + site.total(f"{period}_battery_discharge")
         - site.total(f"{period}_battery_charge")
         + site.master(f"{period}_imported_energy")
@@ -327,9 +317,7 @@ def self_consumption_today(site: Site) -> float | None:
 
     None before the day's first generation: a share of nothing.
     """
-    generated = site.total("daily_pv_generation") + site.foreign(
-        OTHER_DAILY_ENERGY, behind_meter_only=True
-    )
+    generated = site.total("daily_pv_generation") + site.foreign(OTHER_DAILY_ENERGY)
     exported = site.master("daily_exported_energy")
     if generated <= 0:
         return None

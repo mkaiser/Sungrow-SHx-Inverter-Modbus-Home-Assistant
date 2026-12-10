@@ -335,7 +335,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
     #: 2 names the diagnosis and the capability test, 3 takes the wallbox
     #: options from an inverter entry: `entry_migration.py`.
-    MINOR_VERSION = 3
+    MINOR_VERSION = 4
 
     @staticmethod
     @callback

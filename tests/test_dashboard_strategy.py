@@ -272,13 +272,12 @@ def test_the_site_s_flow_has_every_inverter() -> None:
     other = {"name": "Fronius", "power": "sensor.f", "device": None}
     answer = CLUSTER["clusters"][0] | {
         "others": [
-            other | {"daily_energy": "sensor.fd", "own_meter": False},
+            other | {"daily_energy": "sensor.fd"},
             {
                 "name": "SG",
                 "power": "sensor.g",
                 "daily_energy": None,
                 "device": "g",
-                "own_meter": True,
             },
         ]
     }
@@ -312,13 +311,11 @@ def test_the_site_s_flow_has_every_inverter() -> None:
     assert card["others"] == [
         {
             "name": "Fronius",
-            "own_meter": False,
             "entities": {"solar": "sensor.f", "output": "sensor.f"},
         },
         {
             "name": "SG",
             "device_id": "g",
-            "own_meter": True,
             "entities": {"solar": "sensor.g", "output": "sensor.g"},
         },
     ]

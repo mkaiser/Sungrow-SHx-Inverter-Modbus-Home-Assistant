@@ -69,7 +69,6 @@ from .const import (
     CONF_DIAGNOSIS_OTHER_INVERTER,
     CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
     CONF_ENTITY_IDS,
-    CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_INTERVALS,
     CONF_KIND,
@@ -83,7 +82,6 @@ from .const import (
     CONF_WALLBOX_MAX_AMPS,
     CONF_WALLBOX_STANDALONE,
     DEFAULT_CAPABILITY_TEST_WALLBOX,
-    DEFAULT_EXTERNAL_PLACEMENT,
     DEFAULT_PERMISSIONS,
     DEFAULT_WALLBOX_STANDALONE,
     DOMAIN,
@@ -98,8 +96,6 @@ from .const import (
     KIND_WALLBOX,
     MODE_DEVICES,
     MODE_DIAGNOSTICS,
-    PLACEMENT_BEHIND_METER,
-    PLACEMENT_SEPARATE,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
     SECTION_CLUSTER,
@@ -510,18 +506,6 @@ class SungrowOptionsFlow(OptionsFlow):
                             domain="sensor",
                             device_class=SensorDeviceClass.POWER,
                             multiple=True,
-                        )
-                    ),
-                    probatio.Required(
-                        CONF_EXTERNAL_PLACEMENT,
-                        default=options.get(
-                            CONF_EXTERNAL_PLACEMENT, DEFAULT_EXTERNAL_PLACEMENT
-                        ),
-                    ): SelectSelector(
-                        SelectSelectorConfig(
-                            mode=SelectSelectorMode.LIST,
-                            translation_key="external_placement",
-                            options=[PLACEMENT_BEHIND_METER, PLACEMENT_SEPARATE],
                         )
                     ),
                 }

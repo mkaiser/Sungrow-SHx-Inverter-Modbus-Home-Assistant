@@ -19,17 +19,10 @@ so the reported figure is **low by exactly the foreign production**, and goes
 the register map hints at this; the number looks like a measurement because
 every input to it was one.
 
-So the correction is a sum, and this module exists for the two decisions
-around it rather than the arithmetic:
-
-**Where the foreign inverter sits changes the arithmetic**, which is why the
-options flow asks instead of guessing. Behind the same meter its output
-offsets grid import and the load figure needs correcting. Separately metered
--- its own supply point, its own meter -- none of it flows through the
-Sungrow's meter, the load figure is already right for the supply it describes,
-and correcting it would introduce the error rather than remove it. That is
-why `corrected_load_power` is not created at all in the separately-metered
-case: an entity that is knowingly a copy of another is worse than no entity.
+So the correction is a sum. It holds only for an inverter behind the same grid
+meter, which is the only kind the options ask for: one with a supply and a
+meter of its own never passes the Sungrow's, and adding it would introduce the
+error rather than remove it.
 
 **A missing source makes the answer unknown, not zero.** Treating an
 unavailable generator as producing nothing gives back exactly the error this

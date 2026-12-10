@@ -230,16 +230,6 @@ class SungrowExternalSensorDescription(SungrowSensorDescription):
     number it exists to replace on a dashboard.
     """
 
-    behind_meter_only: bool = False
-    """Create this only where the foreign inverter is behind the same meter.
-
-    True for the corrected load, because separately metered production never
-    passed through the Sungrow's meter and its load figure is already right
-    -- so the entity would be a knowing duplicate of `load_power`. False for
-    site production, which is the sum of what the site makes however it is
-    metered.
-    """
-
 
 @dataclass(frozen=True, kw_only=True)
 class SungrowNumberDescription(SungrowEntityDescription, NumberEntityDescription):

@@ -22,7 +22,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
     CONF_ENTITY_IDS,
-    CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_KIND,
     CONF_LEGACY_SLOT,
@@ -33,7 +32,6 @@ from custom_components.sungrow_modbus.const import (
     ENTITY_IDS_NEW,
     KIND_SITE,
     KIND_STRING_INVERTER,
-    PLACEMENT_BEHIND_METER,
     SECTION_CLUSTER,
     SECTION_EXTERNAL,
 )
@@ -308,14 +306,13 @@ def _foreign(hass: HomeAssistant, entity_id: str, value: str, unit: str) -> str:
     return entity_id
 
 
-def _other_inverter(hass: HomeAssistant, own_meter: bool = False) -> dict[str, str]:
+def _other_inverter(hass: HomeAssistant) -> dict[str, str]:
     """Return the Site's record of one, whose sensors are there to read."""
     return {
         "name": "Fronius",
         "power": _foreign(hass, "sensor.other_power", "0.1", "kW"),
         "daily_energy": _foreign(hass, "sensor.other_day", "2000", "Wh"),
         "total_energy": _foreign(hass, "sensor.other_total", "1", "MWh"),
-        "own_meter": own_meter,
     }
 
 
@@ -328,51 +325,30 @@ async def _name_others(
     await house.hass.async_block_till_done()
 
 
-@pytest.mark.parametrize(
-    ("own_meter", "load", "consumed_today", "consumed", "self_consumption"),
-    [
-        # 7.0 and 480.0 kWh without it; 12.0 of 21.0 kWh left the house.
-        (False, 900, 9.0, 1480.0, 42.9),
-        # Nothing of it reaches this house: only the PV counts it.
-        (True, 800, 7.0, 480.0, 36.8),
-    ],
-)
-async def test_an_inverter_outside_the_cluster_is_added_where_it_belongs(
-    house: House,
-    own_meter: bool,
-    load: float,
-    consumed_today: float,
-    consumed: float,
-    self_consumption: float,
-) -> None:
+async def test_an_inverter_outside_the_cluster_is_added(house: House) -> None:
     _master, _slave, site = await house.both()
-    await _name_others(house, site, _other_inverter(house.hass, own_meter))
+    await _name_others(house, site, _other_inverter(house.hass))
 
     assert house.value("pv_power") == 5600
     assert house.value("daily_pv_generation") == pytest.approx(21.0)
     assert house.value("total_pv_generation") == pytest.approx(2900.0)
-    assert house.value("load_power") == load
-    assert house.value("daily_consumed_energy") == pytest.approx(consumed_today)
-    assert house.value("total_consumed_energy") == pytest.approx(consumed)
-    assert house.value("self_consumption_of_today") == pytest.approx(
-        self_consumption, abs=0.1
-    )
+    # 800 W, 7.0 and 480.0 kWh without it; 12.0 of 21.0 kWh left the house.
+    assert house.value("load_power") == 900
+    assert house.value("daily_consumed_energy") == pytest.approx(9.0)
+    assert house.value("total_consumed_energy") == pytest.approx(1480.0)
+    assert house.value("self_consumption_of_today") == pytest.approx(42.9, abs=0.1)
 
 
-async def test_each_inverter_outside_the_cluster_has_a_place_of_its_own(
-    house: House,
-) -> None:
-    """One behind the meter and one that is not, the latter without kWh."""
+async def test_one_without_kwh_is_left_out_of_those_sums_only(house: House) -> None:
     _master, _slave, site = await house.both()
-    apart = {
+    garage = {
         "name": "Garage",
         "power": _foreign(house.hass, "sensor.garage", "300", "W"),
-        "own_meter": True,
     }
-    await _name_others(house, site, _other_inverter(house.hass), apart)
+    await _name_others(house, site, _other_inverter(house.hass), garage)
 
     assert house.value("pv_power") == 5900
-    assert house.value("load_power") == 900
+    assert house.value("load_power") == 1200
     assert house.value("daily_pv_generation") == pytest.approx(21.0)
     (told,) = cluster.devices(house.hass)["clusters"]
     assert told["others"] == [
@@ -380,14 +356,12 @@ async def test_each_inverter_outside_the_cluster_has_a_place_of_its_own(
             "name": "Fronius",
             "power": "sensor.other_power",
             "daily_energy": "sensor.other_day",
-            "own_meter": False,
             "device": None,
         },
         {
             "name": "Garage",
             "power": "sensor.garage",
             "daily_energy": None,
-            "own_meter": True,
             "device": None,
         },
     ]
@@ -422,14 +396,12 @@ async def test_what_the_master_said_of_it_moves_to_the_site_and_back(
             "sensor.barn_total_active_power",
             _foreign(hass, "sensor.other_power", "100", "W"),
         ],
-        CONF_EXTERNAL_PLACEMENT: PLACEMENT_BEHIND_METER,
     }
     master, _slave, site = await house.both(**said)
     assert not set(said) & set(master.options)
     assert site.options[CONF_OTHERS][1] == {
         "name": "other power",
         "power": "sensor.other_power",
-        "own_meter": False,
     }
     assert house.value("load_power") == 900
     assert house.value("pv_power") == 5600
@@ -449,7 +421,7 @@ async def test_what_the_master_said_of_it_moves_to_the_site_and_back(
 async def test_the_site_s_page_keeps_the_inverters_it_is_given(house: House) -> None:
     _master, _slave, site = await house.both()
     hass = house.hass
-    others = [_other_inverter(hass, True)]
+    others = [_other_inverter(hass)]
     result = await hass.config_entries.options.async_init(site.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],

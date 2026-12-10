@@ -67,7 +67,6 @@ from .const import (
     CONF_EXPORT_WRITE_SCALE,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
     CONF_EXPORT_WRITE_SCALE_PROBE,
-    CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_INTERVALS,
     CONF_KIND,
@@ -76,7 +75,6 @@ from .const import (
     CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
     CONF_WIFI_MODULE,
-    DEFAULT_EXTERNAL_PLACEMENT,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     INTERVAL_NEVER,
@@ -828,9 +826,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         # reloads when they change, which is what creates or removes the two
         # corrected entities.
         external_sources=tuple(entry.options.get(CONF_EXTERNAL_SOURCES, ())),
-        external_placement=entry.options.get(
-            CONF_EXTERNAL_PLACEMENT, DEFAULT_EXTERNAL_PLACEMENT
-        ),
     )
 
     # The diagnosis's own state, and the view that hands the finished document
@@ -1359,7 +1354,7 @@ def _async_drop_unused_corrections(
     registry = er.async_get(hass)
     runtime = entry.runtime_data
     for description in EXTERNAL_SENSORS:
-        if runtime.serves(description) and runtime.corrects(description):
+        if runtime.serves(description) and runtime.external_sources:
             continue
         entity_id = registry.async_get_entity_id(
             Platform.SENSOR, DOMAIN, f"{serial}_{description.key}"

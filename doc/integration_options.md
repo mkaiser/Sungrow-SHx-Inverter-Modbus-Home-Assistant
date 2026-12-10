@@ -53,7 +53,7 @@ one more field:
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Other inverters in this house* | none | A list of inverters that are neither master nor slave, each with a name, its sensors and whether it has a meter of its own ([step by step](master_slave.md#an-inverter-that-is-neither-master-nor-slave)) |
+| *Other inverters in this house* | none | A list of inverters that are neither master nor slave, each with a name and its sensors ([step by step](master_slave.md#an-inverter-that-is-neither-master-nor-slave)) |
 
 ## Another inverter on the same supply
 
@@ -62,8 +62,7 @@ too: [an inverter that is neither](master_slave.md#an-inverter-that-is-neither-m
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Power sensors for the other generation* | none | Power sensors of a non-Sungrow inverter. The Sungrow cannot see it, so its house load reads low by what that inverter makes; these correct it. Empty switches the correction off |
-| *Where it is connected* | behind the same grid meter | Behind the meter, or on its own supply. It changes the arithmetic |
+| *Power sensors for the other generation* | none | Power sensors of a non-Sungrow inverter behind the same grid meter. The Sungrow cannot see it, so its house load reads low by what that inverter makes; these correct it. Empty switches the correction off |
 
 ## Battery
 

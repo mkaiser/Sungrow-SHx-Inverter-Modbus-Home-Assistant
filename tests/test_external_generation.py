@@ -8,9 +8,8 @@ the wrong answer looks like a reading.
 
 What is asserted here is mostly the *refusals* -- the places where this could
 quietly produce a plausible wrong number instead of admitting it does not
-know. A partial sum, a unit guessed at, a correction applied to wiring it does
-not suit, a negative load tidied away to zero: each is a number a dashboard
-would show without complaint.
+know. A partial sum, a unit guessed at, a negative load tidied away to zero:
+each is a number a dashboard would show without complaint.
 """
 
 from __future__ import annotations
@@ -22,12 +21,9 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
-    CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_UNIT_ID,
     DOMAIN,
-    PLACEMENT_BEHIND_METER,
-    PLACEMENT_SEPARATE,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
     SECTION_DIAGNOSIS,
@@ -82,10 +78,7 @@ async def _setup(
 
 
 def _behind(*sources: str) -> dict:
-    return {
-        CONF_EXTERNAL_SOURCES: list(sources),
-        CONF_EXTERNAL_PLACEMENT: PLACEMENT_BEHIND_METER,
-    }
+    return {CONF_EXTERNAL_SOURCES: list(sources)}
 
 
 # -- the arithmetic, on its own ------------------------------------------------
@@ -153,9 +146,6 @@ def test_a_house_making_more_than_it_uses_stays_negative() -> None:
     """
     assert combined(-200.0, 3000.0) == 2800.0
     assert combined(500.0, 4000.0) == 4500.0
-    # The house is drawing 500 W and the foreign inverter making 4 kW, so the
-    # supply is exporting: true load 4.5 kW is wrong, and this is the case
-    # the placement question exists to get right -- see the module docstring.
     assert combined(None, 1000.0) is None
     assert combined(1000.0, None) is None
 
@@ -185,32 +175,10 @@ async def test_the_corrected_load_is_the_reported_load_plus_the_foreign_power(
     assert float(hass.states.get(CORRECTED).state) == pytest.approx(reported + 1500)
 
 
-async def test_separately_metered_generation_does_not_correct_the_load(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
-) -> None:
-    """It never passed this meter, so the load figure is already right.
-
-    Site production still counts it -- the site makes what it makes -- which
-    is why one entity appears and the other does not.
-    """
-    _report(hass, FOREIGN, "1500", unit="W")
-    await _setup(
-        hass,
-        sungrow_unit,
-        {
-            CONF_EXTERNAL_SOURCES: [FOREIGN],
-            CONF_EXTERNAL_PLACEMENT: PLACEMENT_SEPARATE,
-        },
-    )
-
-    assert hass.states.get(CORRECTED) is None
-    assert hass.states.get(SITE) is not None
-
-
 async def test_site_production_adds_the_foreign_inverter(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """Both halves, however the other one is metered."""
+    """Both halves."""
     _report(hass, FOREIGN, "2.0", unit="kW")
     await _setup(hass, sungrow_unit, _behind(FOREIGN))
 
@@ -287,17 +255,11 @@ async def test_the_options_flow_records_the_sources_and_creates_the_entities(
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(
-                external={
-                    CONF_EXTERNAL_SOURCES: [FOREIGN],
-                    CONF_EXTERNAL_PLACEMENT: PLACEMENT_BEHIND_METER,
-                }
-            ),
+            _options(external={CONF_EXTERNAL_SOURCES: [FOREIGN]}),
         )
         await hass.async_block_till_done()
 
     assert entry.options[CONF_EXTERNAL_SOURCES] == [FOREIGN]
-    assert entry.options[CONF_EXTERNAL_PLACEMENT] == PLACEMENT_BEHIND_METER
     # The entry reloads on an options change, which is what builds them.
     assert hass.states.get(CORRECTED) is not None
 
@@ -316,12 +278,7 @@ async def test_emptying_the_list_removes_the_correction(
     ):
         await hass.config_entries.options.async_configure(
             result["flow_id"],
-            _options(
-                external={
-                    CONF_EXTERNAL_SOURCES: [],
-                    CONF_EXTERNAL_PLACEMENT: PLACEMENT_BEHIND_METER,
-                }
-            ),
+            _options(external={CONF_EXTERNAL_SOURCES: []}),
         )
         await hass.async_block_till_done()
 

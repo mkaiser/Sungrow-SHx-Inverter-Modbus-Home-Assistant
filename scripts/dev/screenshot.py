@@ -308,8 +308,7 @@ def dashboard_cluster(page: Page, url: str) -> Path:
 def dashboard_site(page: Page, url: str) -> Path:
     """Shoot the Site's power flow.
 
-    Needs a Site with two inverters named as *Other inverters in this house*,
-    one of them with a meter of its own.
+    Needs a Site with one inverter named as *Other inverters in this house*.
     """
     open_dashboard(page, url, "site")
     target = IMAGES / "HA-dashboard-site.png"

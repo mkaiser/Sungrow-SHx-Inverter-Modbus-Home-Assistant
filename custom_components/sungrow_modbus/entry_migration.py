@@ -12,6 +12,11 @@ entry of its own writes to a wallbox. A wallbox with an address of its own
 is added through the search instead; no history is carried over (the YAML
 package never had a wallbox). The sub-device the option made goes with it.
 
+Minor version 4 drops the question where another inverter is connected
+(`external_placement`). What was said to have a grid meter of its own goes with
+it: the correction left is for inverters behind this one's meter only, and one
+that is not would make the house load wrong.
+
 The snapshot is the part that must not be lost: it is what puts the owner's
 settings back after a capability test that did not finish. It is copied to
 its new key and only then removed from the old one, so an interruption at
@@ -48,6 +53,7 @@ from .const import (
     CONF_DIAGNOSIS_POLLERS,
     CONF_DIAGNOSIS_PROXY,
     CONF_DIAGNOSIS_TRANSPORT,
+    CONF_EXTERNAL_SOURCES,
     CONF_KIND,
     CONF_PERMISSIONS,
     DOMAIN,
@@ -58,7 +64,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 #: The minor version this module brings an entry to.
-MINOR_VERSION = 3
+MINOR_VERSION = 4
 
 #: Options minor version 3 removes from an inverter entry.
 REMOVED_INVERTER_OPTIONS = (
@@ -162,9 +168,34 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await _async_migrate_names(hass, entry)
     if entry.minor_version < 3:
         _async_drop_wallbox_options(hass, entry)
+    if entry.minor_version < 4:
+        _async_drop_separate_inverters(hass, entry)
     hass.config_entries.async_update_entry(entry, minor_version=MINOR_VERSION)
     _LOGGER.debug("%s: migrated to minor version %d", entry.title, MINOR_VERSION)
     return True
+
+
+@callback
+def _async_drop_separate_inverters(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove what minor version 4 takes: inverters with a meter of their own."""
+    options = dict(entry.options)
+    placement = options.pop("external_placement", None)
+    if placement is None:
+        return
+    dropped = (
+        options.pop(CONF_EXTERNAL_SOURCES, None)
+        if placement == "separately_metered"
+        else None
+    )
+    hass.config_entries.async_update_entry(entry, options=options)
+    if dropped:
+        _LOGGER.warning(
+            "%s: %s no longer added to the PV power: an inverter with a grid "
+            "meter of its own is not supported any more, only one behind the "
+            "same meter",
+            entry.title,
+            ", ".join(dropped),
+        )
 
 
 @callback

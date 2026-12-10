@@ -246,10 +246,10 @@ const buildCard = (card, ctx) => {
       config: {
         type: `custom:${SITE_CARD}`, kind: card.kind, entities: of(card.roles, family),
         members: ctx.members.map((member) => ({ name: ctx.deviceName(member.root), device_id: member.root, entities: of(card.each, member.family) })),
-        others: ctx.others.map(({ name, power, daily_energy, device, own_meter }) => {
+        others: ctx.others.map(({ name, power, daily_energy, device }) => {
           // Its one sensor is what it makes of its panels, as the Site counts it.
           const entities = card.kind === "power" ? { solar: power, output: power } : daily_energy ? { solar: daily_energy } : {};
-          return { name, device_id: device ?? undefined, own_meter, entities };
+          return { name, device_id: device ?? undefined, entities };
         }),
         grid_options: { columns: "full" },
       },

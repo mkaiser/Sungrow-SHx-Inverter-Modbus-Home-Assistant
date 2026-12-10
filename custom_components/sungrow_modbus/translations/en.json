@@ -1931,12 +1931,6 @@
         "users": "Any user who can control this device"
       }
     },
-    "external_placement": {
-      "options": {
-        "behind_meter": "Behind the same grid meter — it reduces what the house imports",
-        "separately_metered": "On its own supply — none of it passes this inverter's meter"
-      }
-    },
     "diagnosis_transport": {
       "options": {
         "direct_lan": "A cable straight into the inverter's own LAN port",
@@ -2116,10 +2110,6 @@
         "total_energy": {
           "name": "Energy in total",
           "description": "What it has made since it was installed. On a Sungrow: Total PV generation. The Site's totals rise once by that amount when you add it."
-        },
-        "own_meter": {
-          "name": "It has a grid meter of its own",
-          "description": "Off: it is behind the master's meter and feeds the same house. On: the Site counts it as PV only, not in the house load."
         }
       }
     }
@@ -2293,12 +2283,10 @@
             "name": "Another inverter on the same supply",
             "description": "This inverter works out your house load from its own production and its grid meter, so a second, non-Sungrow inverter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.",
             "data": {
-              "external_sources": "Power sensors for the other generation",
-              "external_placement": "Where it is connected"
+              "external_sources": "Power sensors for the other generation"
             },
             "data_description": {
-              "external_sources": "Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see; leave empty to switch the correction off.",
-              "external_placement": "This changes the arithmetic, so it is asked rather than guessed."
+              "external_sources": "Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off."
             }
           },
           "advanced": {
@@ -2468,7 +2456,7 @@
       },
       "site": {
         "title": "Site",
-        "description": "This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.\n\n**Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Set a Sungrow up as a device of its own first.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
+        "description": "This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.\n\n**Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Add only those behind the master's grid meter: one with a grid meter of its own would make it read too high. Set a Sungrow up as a device of its own first.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
         "data": {
           "master": "Master",
           "slaves": "Slaves",

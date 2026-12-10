@@ -37,7 +37,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
 )
 from sungrow_modbus.model import SETTLES_NOTHING
 
-from .const import DEFAULT_EXTERNAL_PLACEMENT, DOMAIN, PLACEMENT_BEHIND_METER
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -752,9 +752,6 @@ class SungrowRuntimeData:
     correct for and a correction of zero is a duplicate reading.
     """
 
-    external_placement: str = DEFAULT_EXTERNAL_PLACEMENT
-    """Where that generation sits relative to the grid meter."""
-
     legacy_ids: bool = False
     """Whether this entry took over the YAML package's entity ids.
 
@@ -986,20 +983,6 @@ class SungrowRuntimeData:
         if depends:
             return all(self.component_of(f) in self.coordinators for f in depends)
         return getattr(description, "component", None) in self.coordinators
-
-    def corrects(self, description: object) -> bool:
-        """Whether a correction entity applies to how this house is wired.
-
-        Separate from `serves`, which answers what the hardware and the mode
-        allow. This answers something only the owner knows and only an option
-        records, and it is the difference between an entity that says
-        something new and one that copies `load_power` under a second name.
-        """
-        if not self.external_sources:
-            return False
-        if getattr(description, "behind_meter_only", False):
-            return self.external_placement == PLACEMENT_BEHIND_METER
-        return True
 
     def component_of(self, field: str) -> str:
         """Return the component a register field lives in."""

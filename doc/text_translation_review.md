@@ -1,6 +1,6 @@
 # The texts, for review
 
-**567 texts**: everything in `strings.json` that is not an entity name, by its
+**561 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1214,7 +1214,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (158)
+## Selector options (154)
 
 ### `selector.entity_ids.options.new`
 
@@ -1239,18 +1239,6 @@ and bold are kept.
 > **EN** Any user who can control this device
 
 > **DE** Jeder Benutzer, der dieses Gerät steuern darf
-
-### `selector.external_placement.options.behind_meter`
-
-> **EN** Behind the same grid meter — it reduces what the house imports
-
-> **DE** Hinter demselben Netzzähler – er verringert, was das Haus bezieht
-
-### `selector.external_placement.options.separately_metered`
-
-> **EN** On its own supply — none of it passes this inverter's meter
-
-> **DE** An einem eigenen Anschluss – nichts davon passiert den Zähler dieses Wechselrichters
 
 ### `selector.diagnosis_transport.options.direct_lan`
 
@@ -2156,18 +2144,6 @@ and bold are kept.
 
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
-### `selector.other_inverter.fields.own_meter.name`
-
-> **EN** It has a grid meter of its own
-
-> **DE** Er hat einen eigenen Netzzähler
-
-### `selector.other_inverter.fields.own_meter.description`
-
-> **EN** Off: it is behind the master's meter and feeds the same house. On: the Site counts it as PV only, not in the house load.
-
-> **DE** Aus: Er hängt hinter dem Zähler des Masters und versorgt dasselbe Haus. An: Er zählt in der Anlage nur als PV, nicht bei der Hauslast.
-
 
 ## Repairs (37)
 
@@ -2540,7 +2516,7 @@ and bold are kept.
 > - Ist er endgültig weg, nimm ihn bei **{title}** unter **Konfigurieren** heraus, oder lösche **{title}**, wenn nur ein Wechselrichter übrig ist.
 
 
-## Options flow (147)
+## Options flow (145)
 
 ### `options.step.init.title`
 
@@ -2732,23 +2708,11 @@ and bold are kept.
 
 > **DE** Leistungssensoren für die andere Erzeugung
 
-### `options.step.init.sections.external.data.external_placement`
-
-> **EN** Where it is connected
-
-> **DE** Wo er angeschlossen ist
-
 ### `options.step.init.sections.external.data_description.external_sources`
 
-> **EN** Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see; leave empty to switch the correction off.
+> **EN** Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off.
 
-> **DE** Nur Leistungssensoren werden aufgelistet. Wähle jeden, der Erzeugung meldet, die dieser Sungrow nicht sehen kann; leer lassen, um die Korrektur auszuschalten.
-
-### `options.step.init.sections.external.data_description.external_placement`
-
-> **EN** This changes the arithmetic, so it is asked rather than guessed.
-
-> **DE** Das ändert die Rechnung, daher wird gefragt statt geraten.
+> **DE** Nur Leistungssensoren werden aufgelistet. Wähle jeden, der Erzeugung meldet, die dieser Sungrow nicht sehen kann, aber nur von Wechselrichtern hinter demselben Netzzähler: Einer mit eigenem Netzzähler würde die Last zu hoch erscheinen lassen. Leer lassen, um die Korrektur auszuschalten.
 
 ### `options.step.init.sections.advanced.name`
 
@@ -3410,13 +3374,13 @@ and bold are kept.
 
 > **EN** This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.
 >
-> **Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Set a Sungrow up as a device of its own first.
+> **Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Add only those behind the master's grid meter: one with a grid meter of its own would make it read too high. Set a Sungrow up as a device of its own first.
 >
 > To stop adding them up, delete the *Site*. The inverters and their own entities are not affected.
 
 > **DE** Diese *Anlage* zählt die hier genannten Wechselrichter zusammen. Wird ein anderer Wechselrichter der Master, kommt einer dazu oder fällt einer weg, ändere es hier: Die Sensoren und ihr Verlauf bleiben.
 >
-> **Andere Wechselrichter in diesem Haus** sind weder Master noch Slave: einer von einem anderen Hersteller, ein Sungrow-String-Wechselrichter (SG) oder ein Sungrow-Hybrid, der für sich arbeitet. Der Master sieht sie nicht, deshalb ist die Hauslast ohne sie zu niedrig. Einen Sungrow richtest du vorher als eigenes Gerät ein.
+> **Andere Wechselrichter in diesem Haus** sind weder Master noch Slave: einer von einem anderen Hersteller, ein Sungrow-String-Wechselrichter (SG) oder ein Sungrow-Hybrid, der für sich arbeitet. Der Master sieht sie nicht, deshalb ist die Hauslast ohne sie zu niedrig. Füge nur solche hinter dem Netzzähler des Masters hinzu: Einer mit eigenem Netzzähler würde sie zu hoch erscheinen lassen. Einen Sungrow richtest du vorher als eigenes Gerät ein.
 >
 > Sollen sie nicht mehr zusammengezählt werden, lösche die *Anlage*. Die Wechselrichter und ihre eigenen Entitäten betrifft das nicht.
 

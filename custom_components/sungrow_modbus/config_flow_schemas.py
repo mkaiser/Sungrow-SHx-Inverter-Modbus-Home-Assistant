@@ -68,7 +68,6 @@ from .const import (
     ENTITY_IDS_NEW,
     OTHER_DAILY_ENERGY,
     OTHER_NAME,
-    OTHER_OWN_METER,
     OTHER_POWER,
     OTHER_TOTAL_ENERGY,
     ROLE_MASTER,
@@ -445,11 +444,6 @@ def others_field(others: list[dict[str, Any]]) -> dict[Any, Any]:
                     ),
                     OTHER_TOTAL_ENERGY: ObjectSelectorField(
                         selector=sensor(SensorDeviceClass.ENERGY)
-                    ),
-                    # Yes or no: a choice in here would show its raw keys, which
-                    # Home Assistant does not translate inside a list.
-                    OTHER_OWN_METER: ObjectSelectorField(
-                        default=False, selector=BooleanSelector()
                     ),
                 },
             )

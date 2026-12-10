@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.capability_test import async_leftover
@@ -182,3 +183,35 @@ async def test_an_entry_already_current_is_left_and_a_newer_one_refused(
     assert await async_migrate_entry(hass, current) is True
     assert current.options == {"x": 1}
     assert await async_migrate_entry(hass, newer) is False
+
+
+@pytest.mark.parametrize(
+    ("placement", "kept"),
+    [
+        ("behind_meter", {"external_sources": ["sensor.fronius"]}),
+        ("separately_metered", {}),
+    ],
+)
+async def test_an_inverter_with_a_grid_meter_of_its_own_is_let_go(
+    hass: HomeAssistant,
+    caplog: pytest.LogCaptureFixture,
+    placement: str,
+    kept: dict[str, list[str]],
+) -> None:
+    """Kept, it would be added to a load it never reaches; and it is said."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        version=1,
+        minor_version=3,
+        options={
+            "external_sources": ["sensor.fronius"],
+            "external_placement": placement,
+            "scan": 1,
+        },
+    )
+    entry.add_to_hass(hass)
+
+    assert await async_migrate_entry(hass, entry) is True
+    assert entry.options == {"scan": 1, **kept}
+    assert entry.minor_version == MINOR_VERSION
+    assert ("sensor.fronius" in caplog.text) is not bool(kept)

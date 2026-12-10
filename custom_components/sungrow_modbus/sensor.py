@@ -204,7 +204,7 @@ async def async_setup_entry(
     async_add_entities(
         SungrowExternalSensor(runtime_data, description)
         for description in EXTERNAL_SENSORS
-        if runtime_data.serves(description) and runtime_data.corrects(description)
+        if runtime_data.serves(description) and runtime_data.external_sources
     )
 
     # The pack's own entities, when this endpoint reaches one. Two gates

@@ -79,9 +79,9 @@ what it makes.
    | *Energy today* | *Daily PV generation* | today's PV, consumption and self-consumption leave it out |
    | *Energy in total* | *Total PV generation* | the lifetime PV and consumption leave it out |
 
-   Behind the master's grid meter it feeds the same house and counts
-   everywhere. Switch on *It has a grid meter of its own* where it has one: it
-   then counts as PV only.
+   It has to be behind the master's grid meter, so that it feeds the same
+   house. Leave out one with a grid connection and meter of its own: its power
+   never reaches the house, and the house load would read too high by it.
 
 Pick sensors that report 0 at night: while one is unavailable, so are the sums
 that need it, and *Inverters counted* names it. The *Site*'s lifetime totals

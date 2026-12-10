@@ -42,7 +42,6 @@ from .const import (
     CLUSTER_SLAVES,
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
-    CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_KIND,
     CONF_OTHERS,
@@ -52,10 +51,7 @@ from .const import (
     KIND_SITE,
     OTHER_DAILY_ENERGY,
     OTHER_NAME,
-    OTHER_OWN_METER,
     OTHER_POWER,
-    PLACEMENT_BEHIND_METER,
-    PLACEMENT_SEPARATE,
     ROLE_MASTER,
     ROLE_SLAVE,
 )
@@ -227,7 +223,6 @@ def devices(hass: HomeAssistant) -> dict[str, Any]:
                         "name": one[OTHER_NAME],
                         "power": one[OTHER_POWER],
                         "daily_energy": one.get(OTHER_DAILY_ENERGY),
-                        "own_meter": bool(one.get(OTHER_OWN_METER)),
                         "device": (
                             entity.device_id
                             if (entity := entities.async_get(one[OTHER_POWER]))
@@ -361,8 +356,7 @@ def async_adopt_external(hass: HomeAssistant, site: ConfigEntry) -> None:
             continue
         rest = dict(entry.options)
         sources = rest.pop(CONF_EXTERNAL_SOURCES, None)
-        placement = rest.pop(CONF_EXTERNAL_PLACEMENT, None)
-        if sources is None and placement is None:
+        if sources is None:
             continue
         cleared.append((entry, rest))
         known = {one[OTHER_POWER] for one in told}
@@ -370,9 +364,8 @@ def async_adopt_external(hass: HomeAssistant, site: ConfigEntry) -> None:
             {
                 OTHER_NAME: _name_of(hass, source),
                 OTHER_POWER: source,
-                OTHER_OWN_METER: placement == PLACEMENT_SEPARATE,
             }
-            for source in sources or ()
+            for source in sources
             if source not in known
         ]
     if told != site.options.get(CONF_OTHERS, []):
@@ -388,23 +381,16 @@ def async_site_removed(hass: HomeAssistant, site: ConfigEntry) -> None:
     """Take a deleted Site for the answer that its inverters stand alone.
 
     What it knew of other inverters goes back to the master, whose own
-    sensors need it again. An inverter has one placement for all of them, so
-    where they differ only those behind its meter go: they are the ones that
-    make its load read low.
+    sensors need it again.
     """
     ir.async_delete_issue(hass, DOMAIN, missing_issue_id(site))
     master = hybrid_entries(hass).get(site.options[CONF_CLUSTER][CLUSTER_MASTER])
     if master is not None and (told := site.options.get(CONF_OTHERS)):
-        behind = [one for one in told if not one.get(OTHER_OWN_METER)]
-        given = behind or told
         hass.config_entries.async_update_entry(
             master,
             options={
                 **master.options,
-                CONF_EXTERNAL_SOURCES: [one[OTHER_POWER] for one in given],
-                CONF_EXTERNAL_PLACEMENT: (
-                    PLACEMENT_BEHIND_METER if behind else PLACEMENT_SEPARATE
-                ),
+                CONF_EXTERNAL_SOURCES: [one[OTHER_POWER] for one in told],
             },
         )
     _async_mark_asked(hass, site.options[CONF_CLUSTER][CLUSTER_ASKED])

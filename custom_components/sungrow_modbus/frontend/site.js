@@ -6,9 +6,7 @@
 
 // Every inverter in a row of its own, with its PV on the left, its battery above
 // it and the line all of them feed on the right, and behind that line the grid,
-// the house and the car. Below, an inverter with a meter of its own. The strategy
-// hands over the devices and sensors; which meter an inverter is behind is the
-// answer given in the Site's Configure, nothing here measures it.
+// the house and the car. The strategy hands over the devices and sensors.
 
 const { el, language, say } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
@@ -196,7 +194,7 @@ export class SungrowModbusSiteCard extends HTMLElement {
         values: [[level], [charge, "↓ ", COLORS.charge], [discharge, "↑ ", COLORS.discharge]],
       });
     }
-    this._line(`M${INVERTER + BOX},${y} H${one.own_meter ? RIGHT - RADIUS : BUS}`, () => {
+    this._line(`M${INVERTER + BOX},${y} H${BUS}`, () => {
       // The day has no sensor of an inverter's output: its PV says it worked.
       const entity = output ?? solar;
       return { amount: this._amount(entity), color: COLORS.solar };
@@ -215,15 +213,13 @@ export class SungrowModbusSiteCard extends HTMLElement {
     this._seen = undefined;
     const behind = [
       ...members.map((one, index) => [one, index ? `${say("slave", lang)}${members.length > 2 ? ` ${index}` : ""}` : say("master", lang)]),
-      ...others.filter((one) => !one.own_meter).map((one) => [one]),
+      ...others.map((one) => [one]),
     ];
-    const apart = others.filter((one) => one.own_meter);
     const right = ["grid", "home", ...(entities.car ? ["car"] : [])];
     const rows = behind.reduce((sum, [one]) => sum + rowOf(one), 0);
     const circles = right.length * STEP;
     const main = Math.max(rows, circles);
-    const gap = 34;
-    this._height = main + (apart.length ? gap + apart.reduce((sum, one) => sum + rowOf(one), 0) + 14 : 0) + 4;
+    this._height = main + 4;
 
     const drawing = el("div", "drawing");
     drawing.style.aspectRatio = `${WIDTH} / ${this._height}`;
@@ -259,18 +255,6 @@ export class SungrowModbusSiteCard extends HTMLElement {
     const ends = [...joints, ...Object.values(place)];
     bus.setAttribute("d", `M${BUS},${Math.min(...ends)} V${Math.max(...ends)}`);
 
-    if (apart.length) {
-      const heading = el("div", "apart", say("own_meter", lang));
-      heading.style.top = `${((main + gap / 2) / this._height) * 100}%`;
-      this._nodes.append(heading);
-      top = main + gap;
-      for (const one of apart) {
-        const { y, height } = this._inverter(one, undefined, top);
-        this._node({ x: RIGHT, y, icon: "mdi:transmission-tower", color: COLORS.export, label: say("grid", lang), values: [] });
-        top += height;
-      }
-    }
-
     const style = el("style");
     style.textContent = `
       .content { padding: 16px 12px 12px; container-type: inline-size; }
@@ -295,8 +279,6 @@ export class SungrowModbusSiteCard extends HTMLElement {
       .value { white-space: nowrap; }
       .value:empty { display: none; }
       .label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
-      .apart { position: absolute; inset-inline: 0; transform: translateY(-50%); border-top: 1px solid var(--divider-color); padding-top: calc(6 * var(--u));
-        font-size: calc(11.5 * var(--u)); color: var(--secondary-text-color); }
       .silent { border-style: dashed; border-color: var(--divider-color); color: var(--disabled-text-color); }
       .silent ha-icon, .silent .about { color: var(--disabled-text-color); }
       .note { margin-top: 12px; font-size: 12px; color: var(--secondary-text-color); }

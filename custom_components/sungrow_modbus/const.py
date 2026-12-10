@@ -331,14 +331,6 @@ CONF_EXPORT_WRITE_SCALE_PROBE = "export_write_scale_probe"
 #: be able to say so without deleting the entry.
 CONF_EXTERNAL_SOURCES = "external_sources"
 
-#: Where that generation sits relative to the Sungrow's grid meter.
-#:
-#: Asked because the arithmetic differs and nothing can read the answer. See
-#: `external.py`: behind the same meter the foreign output offsets grid
-#: import and the load figure needs correcting; separately metered it never
-#: touches that meter and correcting would introduce the error.
-CONF_EXTERNAL_PLACEMENT = "external_placement"
-
 #: A Site's inverters that are neither master nor slave: a list of records,
 #: one per inverter, with the fields below.
 CONF_OTHERS = "other_inverters"
@@ -346,19 +338,6 @@ OTHER_NAME = "name"
 OTHER_POWER = "power"
 OTHER_DAILY_ENERGY = "daily_energy"
 OTHER_TOTAL_ENERGY = "total_energy"
-OTHER_OWN_METER = "own_meter"
-
-PLACEMENT_BEHIND_METER = "behind_meter"
-"""On the house side of the Sungrow's grid meter -- the common case."""
-
-PLACEMENT_SEPARATE = "separately_metered"
-"""Its own supply point, so none of it passes the Sungrow's meter."""
-
-#: The default, and the reason is that it is both the common wiring and the
-#: only one where anything is wrong today. Somebody who has gone to the
-#: trouble of naming their other inverter's power sensor is telling us their
-#: load figure looks wrong, which is the behind-the-meter symptom.
-DEFAULT_EXTERNAL_PLACEMENT = PLACEMENT_BEHIND_METER
 
 #: The testimony a diagnosis needs and no register can answer.
 #:

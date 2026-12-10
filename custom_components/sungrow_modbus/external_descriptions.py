@@ -54,7 +54,6 @@ EXTERNAL_SENSORS: tuple[SungrowExternalSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfPower.WATT,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
-        behind_meter_only=True,
     ),
     # What the whole site is generating. `total_dc_power` is measured on the
     # Sungrow's **DC** side while a foreign inverter almost certainly reports

@@ -486,8 +486,10 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
 - **An inverter outside the cluster is named on the Site**, by its sensors:
   another make's, an SG, or a hybrid that works alone. One mechanism for all
   three, because a Sungrow's own sensors are sensors like any other. One record
-  per inverter, each with its own answer to which meter it is behind, which is
-  what Home's flow of the Site (`frontend/site.js`) shows; nothing measures it. The Site
+  per inverter. Only one behind the same grid meter belongs there, and on an
+  inverter's own page: one with a grid meter of its own is not supported, since
+  it never reaches the house load, and a switch for it asked every owner about
+  a wiring almost none has. The Site
   takes over what a member's options said of it (`cluster.async_adopt_external`)
   and gives it back to the master when it is deleted. It has kWh sensors too,
   unlike an inverter's own page: the Site's consumption is a balance in kWh and
