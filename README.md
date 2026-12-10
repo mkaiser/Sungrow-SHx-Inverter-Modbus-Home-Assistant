@@ -221,3 +221,12 @@ theirs out by measurement:
 
 [`doc/wallbox_registers.md`](doc/wallbox_registers.md) compares all three,
 register by register, and says which of them holds each line.
+
+The dashboard's power flow and the day's energy flow are drawn by two cards
+from one author, published under the MIT licence:
+
+- **[Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus)** and
+  **[Energy Flow Card Plus](https://github.com/flixlix/energy-flow-card-plus)**
+  by flixlix, from the [flixlix-cards](https://github.com/flixlix/flixlix-cards)
+  collection. They come with the integration, under names of their own, so a
+  copy you installed yourself is left alone.

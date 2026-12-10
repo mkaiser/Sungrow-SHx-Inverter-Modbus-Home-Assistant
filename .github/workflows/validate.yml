@@ -28,6 +28,7 @@ on:
       - "doc/**"
       - ".wiki/**"
       - ".github/workflows/validate.yml"
+      - ".github/renovate.json5"
   pull_request:
   workflow_dispatch:
   # Weekly, because `requirements_dev.txt` takes the newest Home Assistant: a
@@ -59,6 +60,20 @@ jobs:
       - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
         with:
           category: integration
+
+  # The cards are fetched at release and never committed, so this is where a
+  # moved pin (Renovate's pull request, `.github/renovate.json5`) is tried: the
+  # digest, and the patches that match upstream's minified code.
+  cards:
+    name: Dashboard cards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: The pinned cards fetch and patch
+        run: python scripts/release/fetch_cards.py
 
   lint-and-test:
     name: Lint and test

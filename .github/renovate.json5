@@ -1,0 +1,43 @@
+// Renovate, the bot that proposes updates of the two dashboard cards in the
+// library's wheel (scripts/release/fetch_cards.py). Nothing else is its
+// business here: every other version is moved by hand, for the reasons beside it.
+// What its pull request needs from a person: doc/maintainer_setup.md, section 10.
+//
+// Renovate reads this file from the default branch alone.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  enabledManagers: ["custom.regex"],
+  // The integration is developed here until it is merged into `main`, and the
+  // line goes with the merge: REMOVE-WHEN(T-047).
+  baseBranchPatterns: ["proper-ha-integration"],
+  timezone: "Europe/Berlin",
+  schedule: ["* 0-7 * * 1"],
+  // Upstream has released twice in a day; a week lets the second one arrive.
+  minimumReleaseAge: "7 days",
+  automerge: false,
+  dependencyDashboard: { enabled: false },
+  customManagers: [
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^scripts/release/fetch_cards\\.py$/"],
+      matchStrings: [
+        '"(?<depName>[a-z-]+-card-plus)",\\s+"(?<currentValue>v[0-9.]+)",\\s+"(?<currentDigest>[0-9a-f]{64})"',
+      ],
+      packageNameTemplate: "flixlix/{{{depName}}}",
+      // Reads the release's own file, so the pull request moves the version
+      // and its SHA-256 together.
+      datasourceTemplate: "github-release-attachments",
+      versioningTemplate: "semver",
+    },
+  ],
+  packageRules: [
+    {
+      matchManagers: ["custom.regex"],
+      groupName: "dashboard cards",
+      commitMessagePrefix: "Dashboard:",
+      prBodyNotes: [
+        "**Before merging:** the check *Dashboard cards* is green (red means upstream's code moved and `Card.patches` in `scripts/release/fetch_cards.py` has to follow), and on a test instance the power flow and the day's energy flow draw, with no error in the browser console.",
+      ],
+    },
+  ],
+}

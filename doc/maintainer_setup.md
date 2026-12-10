@@ -338,3 +338,28 @@ meantime, but only a copy lets a migration actually be run and rolled back.
 
 Two sites on the same subnet cannot both be routed; check before trusting an
 address. Section 4 has the access details.
+
+## 10. The dashboard cards' updates
+
+The two cards in the library's wheel are pinned by version and SHA-256 in
+`scripts/release/fetch_cards.py`. [Renovate](https://docs.renovatebot.com/), a
+GitHub app, looks for a new stable release every Monday morning and opens one
+pull request that moves both lines, with upstream's release notes in it
+(`.github/renovate.json5`). It waits until a release is a week old, proposes no
+betas, touches no other version here and merges nothing.
+
+It needs two things: the app installed on this repository
+(https://github.com/apps/renovate), and its file on the default branch, the only
+one it reads it from.
+
+What the pull request needs from you:
+
+- **The check *Dashboard cards* is green.** Red on `expected exactly one ...`
+  means upstream's minified code moved: read the new file, correct the card's
+  `picker` text or `Card.patches`, and push that to the pull request.
+- **The cards draw**: `make build`, then the power flow on *Home* and the day's
+  energy flow on a test instance, with no error in the browser console.
+
+By hand it is the same two lines, then `python scripts/release/fetch_cards.py`.
+Upstream develops both cards in `flixlix/flixlix-cards` and releases them in the
+repository of each card. Should the releases there stop, Renovate stays silent.

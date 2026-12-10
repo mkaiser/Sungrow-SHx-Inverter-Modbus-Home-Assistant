@@ -10,6 +10,7 @@ from __future__ import annotations
 from http import HTTPStatus
 import importlib.util
 from pathlib import Path
+import re
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
@@ -117,4 +118,24 @@ def test_the_bundle_s_patches_must_match(card) -> None:
     assert tuple(fetch_cards.LICENCES) == cards.LICENCES
     assert set(fetch_cards.LICENCES.values()) == {
         card.repo for card in fetch_cards.CARDS_BY_BUNDLE.values()
+    }
+
+
+def test_renovate_finds_both_pins() -> None:
+    """Its pattern matches `fetch_cards.py` as it is written.
+
+    A pattern that matches nothing is no error to Renovate: the pull requests
+    would stop, and nobody would hear of it.
+    """
+    config = (SCRIPT.parents[2] / ".github" / "renovate.json5").read_text("utf-8")
+    written = re.search(r"matchStrings: \[\s*'(.+)',\s*\]", config)
+    assert written is not None
+    pattern = written[1].replace("\\\\", "\\").replace("(?<", "(?P<")
+    found = {
+        (m["depName"], m["currentValue"], m["currentDigest"])
+        for m in re.finditer(pattern, SCRIPT.read_text("utf-8"))
+    }
+    assert found == {
+        (card.repo, card.version, card.digest)
+        for card in fetch_cards.CARDS_BY_BUNDLE.values()
     }

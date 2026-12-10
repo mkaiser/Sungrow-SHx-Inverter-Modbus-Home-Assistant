@@ -1,27 +1,28 @@
 ---
 id: T-081
 title: Included cards upkeep
-status: Decision
+status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-10T11:07:28Z'
 labels:
   - docs
   - agent
   - upstream
   - updates
-milestone: m-1
+milestone: m-3
 dependencies: []
-requires:
-  - "go: Allow GitHub Actions to create pull requests switched on, once agreed"
 ordinal: 6000
+requires:
+  - "go: the Renovate app installed on the repository, and its file on main"
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Should the included cards be kept current by a weekly bump pull request, with their author credited?
+Keep the included cards current by Renovate's weekly pull request, and credit their author.
 
-*Needs*: *Allow GitHub Actions to create pull requests* switched on, once agreed.
+*Needs*: the Renovate app installed on the repository, and its file on `main`.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -54,25 +55,10 @@ published is a `-beta.N` pre-release (power-flow v0.6.2-beta.3 on 2026-11-23, ag
 
 ## Keeping them current
 
-**Not Renovate.** A bump is a version, a digest and, possibly, three patches that match minified code
-(`Card.patches`); a regex rule can write the first two and cannot know the third broke. A bot's pull request that
-merges green would ship an upstream file nobody read, into every user's browser. What we want is **a person looks at each
-bump, and a machine does the arithmetic**.
-
-1. **`.github/workflows/cards.yml`, weekly and on demand.** For each card: the latest GitHub release of its repository
-   (`gh api repos/flixlix/<repo>/releases/latest`), skipping pre-releases. Newer than the pinned version: download the asset,
-   compute its SHA-256, run `Card.patched` on it, and read stable releases only (`prerelease: false`), and open **one pull request** against the integration branch that
-   changes only `VERSION` and the digest in `fetch_cards.py`. The patch's failure (`expected exactly one ...`) is the
-   result worth having: the run goes red and the pull request says why instead of being opened green.
-2. **The review is the pull request's body**: both versions, the release notes upstream wrote, the diff of the two bundles'
-   size, and a checklist -- load the dashboard on the scratch instance, *Home -> Today* and *Now* draw, no console error.
-   Nothing merges by itself, and a release is the maintainer's as ever.
-3. **A test that fails on a stale pin** is not wanted: a card a month old is no fault.
-4. **`doc/maintainer_setup.md`** gets a section: what the workflow does, how to bump by hand
-   (`python scripts/release/fetch_cards.py` after editing the two lines), and that a new patch means reading the new bundle.
-
-Cost: one small workflow and a section; no new dependency. Needs from the maintainer: permission for the workflow to open
-pull requests (repository setting *Allow GitHub Actions to create pull requests*).
+**Renovate, the maintainer's decision of 2026-12-10**: every Monday, one pull request for both cards, merged by a
+person. Its datasource `github-release-attachments` moves the version and the SHA-256 together, and the check *Dashboard
+cards* in `validate.yml` fetches and patches the bundles, so a patch that no longer fits turns the pull request red.
+What it does and what a pull request needs: `doc/maintainer_setup.md`, section 10.
 
 ## Crediting the author
 
@@ -93,8 +79,7 @@ A third group after the wallbox sources, in the section's voice (what it gave us
 >   come with the integration unchanged but for the element's name, so that nothing needs HACS and a copy of yours is
 >   left alone. Their licence travels in the package.
 
-The versions in that text are the pins, so a bump of `fetch_cards.py` edits the README line too: a test
-(`tests/test_dashboard.py`) holds the README's two versions to `fetch_cards.POWER` and `ENERGY`, so they cannot drift.
+In the README without the versions, so that a bump has one place to edit.
 
 ### The dashboard
 
@@ -130,7 +115,8 @@ The versions in that text are the pins, so a bump of `fetch_cards.py` edits the 
 
 1. The README group and its test, the release-note line (maintainer_setup, the release skill) and the *Info* link with its
    layout revision -- one small change.
-2. The workflow and its section, tried once on a `workflow_dispatch` run against the current pins (it must open nothing).
+2. Renovate: the app on the repository and its file on `main`, then the first Monday's run (it must open nothing while
+   the pins are current).
 3. The note to the author, with the maintainer.
 <!-- SECTION:PLAN:END -->
 
@@ -145,4 +131,6 @@ The versions in that text are the pins, so a bump of `fetch_cards.py` edits the 
   now*. Nothing of ours uses that card.
 
 - **2026-11-24**: the wheel carries a licence file for each card (the same text, MIT); nothing else built.
+
+2026-12-10 12:07 CET: Renovate's file, the check, its test, the maintainer section and the README credit are built. Tried with Renovate 45.25.3 in a local dry run against a copy pinned to v0.6.0 and v0.5.0: one branch, both updates, the betas left out, and the two SHA-256 it computed are the ones pinned here. Next: the app installed by the maintainer, and the file on `main`. The dashboard link, the release-note line and the note to the author are not built.
 <!-- SECTION:NOTES:END -->
