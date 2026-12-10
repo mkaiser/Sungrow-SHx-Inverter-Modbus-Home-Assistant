@@ -51,6 +51,7 @@ def _network(wallboxes: dict[str, str]) -> Iterator[list[str]]:
         patch(f"{FLOW}._async_probe_wallbox", wallbox),
         patch(f"{FLOW}._async_probe", inverter),
         patch(f"{FLOW}._async_probe_unit_247", unit_247),
+        patch(f"{FLOW}.async_port_open", return_value=False),
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),
     ):
         yield asked

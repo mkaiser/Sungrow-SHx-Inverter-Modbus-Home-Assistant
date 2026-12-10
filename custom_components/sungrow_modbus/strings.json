@@ -52,7 +52,7 @@
       },
       "manual": {
         "title": "The device's address",
-        "description": "The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.\n\nAn iHomeManager or a Sungrow Logger is added here too, at its own address and port; leave the device address as it is. For a wallbox with an address of its own, its address is enough.\n\nIf the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}",
+        "description": "The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.\n\nAn iHomeManager, a Sungrow Logger or a wallbox with an address of its own is added here too: its address is enough. If nothing answers on the port given here, the other ports a Sungrow device uses are tried, which can take up to a minute.\n\nIf the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}",
         "data": {
           "host": "IP address or hostname",
           "port": "Port",

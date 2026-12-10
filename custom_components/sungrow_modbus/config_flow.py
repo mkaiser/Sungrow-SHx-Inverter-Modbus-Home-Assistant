@@ -56,6 +56,7 @@ from sungrow_modbus.discovery import (
     TIMEOUT,
     Identity,
     async_identify_unit_247_on,
+    async_port_open,
 )
 from sungrow_modbus.identity import STRING_INVERTER
 from sungrow_modbus.network_names import async_mac_prefix
@@ -1744,16 +1745,10 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Take the connection details from the user, and add what is there.
 
-        Unit 247 is asked at the same place, after the inverter and never
-        beside it: an iHomeManager takes one connection per port. Asked even
-        where an inverter answered, because an iHomeManager may pass on the
-        one behind it, and then the owner says which of the two they meant --
-        before the inverter is claimed, or an entry it already has would be
-        offered a move to the iHomeManager's address.
-
-        A wallbox is asked for too, on 516 whatever port was typed: first
-        where 516 was, because it refuses connections in quick succession,
-        and otherwise only where nothing else answered.
+        The typed port first, and only where nothing answers on it the other
+        ports a Sungrow device may serve, so that the address alone is enough.
+        An answer that cannot be used ends it: its error says more than the
+        next port would.
         """
         errors: dict[str, str] = {}
         # The description ends in `{error}`, so it must be present on the
@@ -1761,13 +1756,80 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         placeholders: dict[str, str] = {"error": ""}
 
         if user_input is not None:
-            host, port = user_input[CONF_HOST], user_input[CONF_PORT]
-            unit_id = user_input[CONF_UNIT_ID]
-            tls = port == WALLBOX_TLS_PORT
+            added = await self._async_add_typed(user_input, errors, placeholders)
+            if added is None and errors["base"] == "cannot_connect":
+                added = await self._async_add_at_other_ports(user_input)
+            if added is not None:
+                return added
+
+        return self.async_show_form(
+            step_id="manual",
+            data_schema=STEP_USER_DATA_SCHEMA,
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def _async_add_at_other_ports(
+        self, typed: dict[str, Any]
+    ) -> ConfigFlowResult | None:
+        """Add what answers at the typed address on a port nobody typed, or None.
+
+        The search's ports and its division of them: an inverter is asked for
+        on `SCAN_PORTS`, unit 247 on every plain port. Only where a connection
+        opens, because a closed port costs a second and a Modbus request to it
+        ten.
+
+        516 comes last, and the wallbox is asked there without that look: it
+        refuses connections in quick succession.
+        """
+        host, typed_port = typed[CONF_HOST], typed[CONF_PORT]
+        for port in SWEEP_PORTS:
+            if port in (typed_port, WALLBOX_TLS_PORT):
+                continue
+            if await async_port_open(host, port) and (
+                added := await self._async_add_typed(
+                    {**typed, CONF_PORT: port}, {}, {}, ask_inverter=port in SCAN_PORTS
+                )
+            ):
+                return added
+        if typed_port == WALLBOX_TLS_PORT:
+            return None
+        if (added := await self._async_wallbox_at(host)) is not None:
+            return added
+        if not await async_port_open(host, WALLBOX_TLS_PORT):
+            return None
+        return await self._async_add_typed(
+            {**typed, CONF_PORT: WALLBOX_TLS_PORT}, {}, {}, ask_inverter=False
+        )
+
+    async def _async_add_typed(
+        self,
+        typed: dict[str, Any],
+        errors: dict[str, str],
+        placeholders: dict[str, str],
+        *,
+        ask_inverter: bool = True,
+    ) -> ConfigFlowResult | None:
+        """Add what answers at one address and port, or say why not in `errors`.
+
+        Unit 247 is asked at the same place, after the inverter and never
+        beside it: an iHomeManager takes one connection per port. Asked even
+        where an inverter answered, because an iHomeManager may pass on the
+        one behind it, and then the owner says which of the two they meant --
+        before the inverter is claimed, or an entry it already has would be
+        offered a move to the iHomeManager's address.
+
+        On 516 a wallbox is asked for first, because it refuses connections in
+        quick succession.
+        """
+        host, port = typed[CONF_HOST], typed[CONF_PORT]
+        unit_id = typed[CONF_UNIT_ID]
+        tls = port == WALLBOX_TLS_PORT
+        inverter = None
+        direct = battery = None
+        if ask_inverter:
             if tls and (added := await self._async_wallbox_at(host)) is not None:
                 return added
-            inverter = None
-            direct = battery = None
             try:
                 inverter, direct, battery = await _async_probe(
                     self.hass, host, port, unit_id
@@ -1784,56 +1846,43 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                     placeholders["code"] = (
                         "unknown" if code is None else f"0x{code:04X}"
                     )
-            who = await _async_probe_unit_247(self.hass, host, port, tls=tls)
-            if who is not None:
-                texts = await flow_texts(self)
-                key = f"{host}:{port}"
-                self._unit_247 = {
-                    key: await _async_unit_247_row(
-                        who, host, port, tls=tls, texts=texts
-                    )
-                }
-                if inverter is None or errors:
-                    return await self._async_add_unit_247(key)
-                row = await _async_inverter_row(
-                    inverter, host, port, unit_id, direct=direct, battery=battery
-                )
-                local = await _async_local_addresses(self.hass)
-                self._found = _described({host: row}, local, texts=texts)
-                self._wallboxes = {}
-                return await self.async_step_pick()
-            if inverter is not None and not errors:
-                serial = inverter.serial_number
-                assert serial is not None
-                if (
-                    claimed := await self._async_claim(serial, user_input, direct)
-                ) is not None:
-                    return claimed
-                self._data = {**user_input, **_kind_data(inverter.device_type_code)}
-                self._title = _model_of(inverter) or DEFAULT_NAME
-                # `_found` is what the later steps read about this address, so
-                # a typed one carries the probe's findings as a searched one
-                # does.
-                self._found = {
-                    host: {
-                        CONF_HOST: host,
-                        CONF_PORT: port,
-                        CONF_UNIT_ID: unit_id,
-                        "serial": serial,
-                        "model": _model_of(inverter),
-                        "direct": direct,
-                    }
-                }
-                return await self.async_step_cluster()
-            if not tls and (added := await self._async_wallbox_at(host)) is not None:
-                return added
-
-        return self.async_show_form(
-            step_id="manual",
-            data_schema=STEP_USER_DATA_SCHEMA,
-            errors=errors,
-            description_placeholders=placeholders,
-        )
+        who = await _async_probe_unit_247(self.hass, host, port, tls=tls)
+        if who is not None:
+            texts = await flow_texts(self)
+            key = f"{host}:{port}"
+            self._unit_247 = {
+                key: await _async_unit_247_row(who, host, port, tls=tls, texts=texts)
+            }
+            if inverter is None or errors:
+                return await self._async_add_unit_247(key)
+            row = await _async_inverter_row(
+                inverter, host, port, unit_id, direct=direct, battery=battery
+            )
+            local = await _async_local_addresses(self.hass)
+            self._found = _described({host: row}, local, texts=texts)
+            self._wallboxes = {}
+            return await self.async_step_pick()
+        if inverter is None or errors:
+            return None
+        serial = inverter.serial_number
+        assert serial is not None
+        if (claimed := await self._async_claim(serial, typed, direct)) is not None:
+            return claimed
+        self._data = {**typed, **_kind_data(inverter.device_type_code)}
+        self._title = _model_of(inverter) or DEFAULT_NAME
+        # `_found` is what the later steps read about this address, so a typed
+        # one carries the probe's findings as a searched one does.
+        self._found = {
+            host: {
+                CONF_HOST: host,
+                CONF_PORT: port,
+                CONF_UNIT_ID: unit_id,
+                "serial": serial,
+                "model": _model_of(inverter),
+                "direct": direct,
+            }
+        }
+        return await self.async_step_cluster()
 
     async def async_step_entity_ids(
         self, user_input: dict[str, Any] | None = None

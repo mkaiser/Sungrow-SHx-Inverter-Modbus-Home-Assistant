@@ -249,13 +249,13 @@ and bold are kept.
 
 > **EN** The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.
 >
-> An iHomeManager or a Sungrow Logger is added here too, at its own address and port; leave the device address as it is. For a wallbox with an address of its own, its address is enough.
+> An iHomeManager, a Sungrow Logger or a wallbox with an address of its own is added here too: its address is enough. If nothing answers on the port given here, the other ports a Sungrow device uses are tried, which can take up to a minute.
 >
 > If the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}
 
 > **DE** Die IP-Adresse des Wechselrichters sowie der Modbus-TCP-Port und die Geräteadresse, unter denen er antwortet. Die Standardwerte passen für fast jede Installation: Port 502, Geräteadresse 1.
 >
-> Auch ein iHomeManager oder ein Sungrow Logger wird hier hinzugefügt, mit seiner eigenen Adresse und seinem Port; lass die Geräteadresse, wie sie ist. Bei einer Wallbox mit eigener Adresse genügt ihre Adresse.
+> Auch ein iHomeManager, ein Sungrow Logger oder eine Wallbox mit eigener Adresse wird hier hinzugefügt: Die Adresse genügt. Antwortet auf dem hier angegebenen Port nichts, werden die anderen Ports versucht, die Sungrow-Geräte verwenden; das kann bis zu einer Minute dauern.
 >
 > Befindet sich der Wechselrichter hinter einem WiNet-S-Dongle, ist dies die Adresse des Dongles, nicht die des Wechselrichters selbst. Richte für die Adresse zuerst eine Reservierung im Router ein. Ändert sie sich trotzdem, richtet **Neu konfigurieren** am Eintrag ihn auf die neue aus.{error}
 

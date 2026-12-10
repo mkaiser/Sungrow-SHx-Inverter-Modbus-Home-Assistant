@@ -2839,3 +2839,8 @@ deadline stays outcome 5, the maintainer's decision. Page: `capability-test-rest
 T-172 (Wallbox by address). "The wallbox serial did not read" at Omar's (#786) was any lost first read, and the address
 form never asked for a wallbox. Both changed; a typed address is not moved by an announcement. Pages: `device-wallbox`,
 `installation-omar`.
+
+## [2026-12-10] updated | the address alone finds an iHomeManager on any of its ports
+
+T-173 (Address without port). The address form tries the ports nobody typed where nothing answers on the typed one. Page:
+`device-ihomemanager`.

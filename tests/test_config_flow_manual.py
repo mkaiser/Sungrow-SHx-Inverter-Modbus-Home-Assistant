@@ -44,6 +44,7 @@ def only_an_inverter():
     with (
         patch(f"{flow}._async_probe_unit_247", return_value=None),
         patch(f"{flow}._async_probe_wallbox", return_value=None),
+        patch(f"{flow}.async_port_open", return_value=False),
     ):
         yield
 

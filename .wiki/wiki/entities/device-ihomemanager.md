@@ -69,7 +69,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   map posted in discussion #262; any other code is reported by its number
   and not read (`discovery.UNIT_247_DEVICE`).
 - **In Home Assistant:** the network search asks unit 247 on every open
-  port 502-505, the address form at the typed port, and each offers an
+  port 502-505, the address form at the typed port and then on the others where nothing answers, and each offers an
   iHomeManager as an entry of its own (`custom_components/sungrow_modbus/config_flow.py`).
   Where an inverter answers at the same address too, the owner chooses.
   *Reconfigure* moves the entry to another address or port where the same kind answers; its

@@ -52,7 +52,7 @@
       },
       "manual": {
         "title": "Adresse des Geräts",
-        "description": "Die IP-Adresse des Wechselrichters sowie der Modbus-TCP-Port und die Geräteadresse, unter denen er antwortet. Die Standardwerte passen für fast jede Installation: Port 502, Geräteadresse 1.\n\nAuch ein iHomeManager oder ein Sungrow Logger wird hier hinzugefügt, mit seiner eigenen Adresse und seinem Port; lass die Geräteadresse, wie sie ist. Bei einer Wallbox mit eigener Adresse genügt ihre Adresse.\n\nBefindet sich der Wechselrichter hinter einem WiNet-S-Dongle, ist dies die Adresse des Dongles, nicht die des Wechselrichters selbst. Richte für die Adresse zuerst eine Reservierung im Router ein. Ändert sie sich trotzdem, richtet **Neu konfigurieren** am Eintrag ihn auf die neue aus.{error}",
+        "description": "Die IP-Adresse des Wechselrichters sowie der Modbus-TCP-Port und die Geräteadresse, unter denen er antwortet. Die Standardwerte passen für fast jede Installation: Port 502, Geräteadresse 1.\n\nAuch ein iHomeManager, ein Sungrow Logger oder eine Wallbox mit eigener Adresse wird hier hinzugefügt: Die Adresse genügt. Antwortet auf dem hier angegebenen Port nichts, werden die anderen Ports versucht, die Sungrow-Geräte verwenden; das kann bis zu einer Minute dauern.\n\nBefindet sich der Wechselrichter hinter einem WiNet-S-Dongle, ist dies die Adresse des Dongles, nicht die des Wechselrichters selbst. Richte für die Adresse zuerst eine Reservierung im Router ein. Ändert sie sich trotzdem, richtet **Neu konfigurieren** am Eintrag ihn auf die neue aus.{error}",
         "data": {
           "host": "IP-Adresse oder Hostname",
           "port": "Port",
