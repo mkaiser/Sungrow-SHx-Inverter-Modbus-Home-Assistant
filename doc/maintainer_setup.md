@@ -185,16 +185,13 @@ out before a tunnel answers.
 
 ## 5. HACS and brands
 
-HACS validates a repository's brand: it wants the domain listed in the Home
-Assistant [brands repository](https://github.com/home-assistant/brands), and
-falls back to `custom_components/<domain>/brand/icon.png` inside the
-repository. The icons are at `custom_components/sungrow_modbus/brand/`
-(`scripts/helpers/make_brand_icon.py` draws them), which satisfies the
-fallback.
-
-Submitting `sungrow_modbus` to the brands repository puts a real icon in
-Home Assistant's own UI, not only in HACS; it is part of the merge decision,
-T-047 (Merge into main).
+HACS validates a repository's brand: `custom_components/<domain>/brand/icon.png`
+inside the repository is enough. The icons are at
+`custom_components/sungrow_modbus/brand/` (`scripts/helpers/make_brand_icon.py`
+draws them). Home Assistant shows them once the integration is installed, and
+the Marketplace before that, from the latest release. Nothing is submitted to the
+[brands repository](https://github.com/home-assistant/brands), which asks custom
+integrations to ship their own.
 
 HACS reads a repository's *default branch* unless there is a stable release
 (`version_to_download()` in HACS's `repositories/base.py`), and this

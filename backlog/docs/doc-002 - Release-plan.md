@@ -12,8 +12,9 @@ catalog, the preview channel, the production database and the YAML track.
 Todo items T-047 (Merge into main)-T053 and T-068 (Legacy branch and pointer).
 
 ## T-047 (Merge into main) - When to merge into `main`.** The merge retires the preview channel
-and opens the HACS default store, which also needs the brand in
-`home-assistant/brands` (`scripts/helpers/make_brand_icon.py` draws it).
+and opens the HACS default store. The brand needs nothing more: a custom
+integration ships its images in its own `brand/` folder, which is there, and
+`home-assistant/brands` no longer asks for them.
 At the merge, the links that name the `proper-ha-integration` branch move
 to `main` (`grep -rn proper-ha-integration custom_components`: the Energy
 dashboard guide, the preview repair's entity names and the dashboard
@@ -119,7 +120,12 @@ from a personal account adds `owner/repository` to its `integration`
 file, alphabetically, with the template filled in. Review is automated
 checks and then "months" in the queue (read on hacs.xyz and
 contributors.home-assistant.io/marketplace, 2026-11-06; not checked
-against `hacs/default` itself). Where this repository stands:
+against `hacs/default` itself), so the PR goes out right after the first full
+release; until it is merged, users add the repository from a link. The catalog is
+the only way in: Home Assistant Core takes no new integrations since 2026-12-01
+and invites the ones it wants
+(contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace).
+Where this repository stands:
 
 | Requirement | Here |
 | --- | --- |
