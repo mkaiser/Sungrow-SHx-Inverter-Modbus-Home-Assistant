@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "sungrow-modbus==0.1.70",
+#     "sungrow-modbus==0.1.71",
 #     "modbus-connection[tmodbus]==4.12.7",
 # ]
 # ///
