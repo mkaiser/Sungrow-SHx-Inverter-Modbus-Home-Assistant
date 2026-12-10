@@ -528,3 +528,57 @@ async def test_an_undetermined_slot_refuses_the_move_to_legacy(
     assert entry.data[CONF_ENTITY_IDS] == ENTITY_IDS_NEW
     assert entry.data[CONF_LEGACY_SLOT] is None
     assert _where(entity_registry) == MODERN_ID
+
+
+def _two_inverter_package_was_here(entity_registry: er.EntityRegistry) -> None:
+    """Leave the rows of a two-inverter YAML install, with no serial to match."""
+    for suffix in ("", "_inv_2"):
+        entity_registry.async_get_or_create(
+            "sensor",
+            "modbus",
+            f"sg_total_pv_generation{suffix}",
+            suggested_object_id=f"total_pv_generation{suffix}",
+        )
+
+
+async def test_an_entry_from_before_the_slot_keeps_the_ids_it_holds(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """On legacy ids with no slot stored, the unsuffixed slot is a fact.
+
+    It is what the entry claimed. Measured instead, this house answers
+    "unknown", and the way back would be refused for good.
+    """
+    _two_inverter_package_was_here(entity_registry)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+    assert CONF_LEGACY_SLOT not in entry.data
+    assert _where(entity_registry) == LEGACY_ID
+
+    await _switch(hass, entry, sungrow_unit, ENTITY_IDS_NEW)
+    assert _where(entity_registry) == MODERN_ID
+    assert entry.data[CONF_LEGACY_SLOT] == ""
+
+    await _switch(hass, entry, sungrow_unit, ENTITY_IDS_MIGRATE)
+    assert _where(entity_registry) == LEGACY_ID
+
+
+async def test_an_entry_that_never_claimed_is_measured_before_it_does(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """No slot stored and modern ids: nothing says it was the first inverter.
+
+    Reading it as the unsuffixed slot could hand it the other one's history.
+    """
+    _two_inverter_package_was_here(entity_registry)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
+    assert CONF_LEGACY_SLOT not in entry.data
+
+    result = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
+
+    assert result["errors"] == {"base": "legacy_slot_unknown"}
+    assert _where(entity_registry) == MODERN_ID

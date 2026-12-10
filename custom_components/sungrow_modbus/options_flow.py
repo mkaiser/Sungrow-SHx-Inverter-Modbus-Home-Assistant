@@ -114,6 +114,7 @@ from .migration import (
     async_plan_id_switch,
     async_resolve_legacy_slot,
     async_switch_entity_ids,
+    stored_legacy_slot,
 )
 from .route import async_direct
 from .texts import Texts
@@ -844,12 +845,18 @@ class SungrowOptionsFlow(OptionsFlow):
     async def _async_slot(self) -> str | None:
         """Return the entry's YAML slot, measuring again where none is known.
 
-        Stored and known wins. Absent -- a diagnostics entry, whose setup
-        never asked -- or stored as undetermined is measured again, since the
-        package may be running now; the page that told the owner it could
-        not be determined said that is how to fix it.
+        Stored and known wins. An entry on legacy ids with no stored slot
+        predates the slot and holds the unsuffixed ids: that is what it
+        claimed, and measuring could find another slot and leave its entities
+        where they are. Any other absent slot -- a diagnostics entry, whose
+        setup never asked, or an entry that never claimed -- and one stored as
+        undetermined is measured, since the package may be running now; the
+        page that told the owner it could not be determined said that is how
+        to fix it.
         """
         slot: str | None = self.config_entry.data.get(CONF_LEGACY_SLOT)
+        if self._entity_id_style() == ENTITY_IDS_MIGRATE:
+            slot = stored_legacy_slot(self.config_entry)
         if slot is None:
             slot = await async_resolve_legacy_slot(
                 self.hass, self.config_entry.unique_id

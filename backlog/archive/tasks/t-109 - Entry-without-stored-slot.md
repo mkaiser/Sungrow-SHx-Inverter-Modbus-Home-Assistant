@@ -38,4 +38,6 @@ Proposed: measure only for a diagnostics entry or a stored `None`, and read an a
 
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
+
+2026-12-10 10:47 CET: decided by the maintainer and built, narrower than proposed: an absent slot is the unsuffixed one only on an entry that is on legacy ids, since those are the ids it holds. An entry on modern ids without a stored slot (or a diagnostics entry) is still measured: it never claimed, so it could be a second inverter, and reading it as the first would offer it the first one's history. `SungrowOptionsFlow._async_slot`; two tests in tests/test_entity_id_switch.py, the first failing on the old code.
 <!-- SECTION:NOTES:END -->

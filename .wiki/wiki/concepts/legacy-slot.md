@@ -26,13 +26,18 @@ Each of these rules, if broken, loses somebody's history:
   Reading it as the unsuffixed slot would silently hand a second inverter the
   first one's years of readings, and no later guess undoes that. So `None` is
   stored as `None`, `stored_legacy_slot` returns it, and a `None` entry
-  claims no legacy ids. An absent key is the unsuffixed slot of an entry that
-  predates the slot.
+  claims no legacy ids. **An absent key on an entry that is on legacy ids is
+  the unsuffixed slot**: the entry predates the slot, and those are the ids it
+  claimed and holds. On any other entry, a diagnostics entry or one that never
+  claimed, an absent key says nothing, and it is measured before legacy ids
+  are offered: read as the unsuffixed slot, it could hand a second inverter
+  the first one's history.
 - **The slot is stored in `data` under `CONF_LEGACY_SLOT`**, because detection
   needs the YAML package installed, or its serial still in the recorder, and
   the migration's next instruction is to remove it. The claim at setup reads
   the stored slot and never re-derives it. Only the options flow measures
-  again, for a slot stored as `None`.
+  again (`SungrowOptionsFlow._async_slot`), for a slot stored as `None` and for an
+  absent one on an entry that is not on legacy ids (`tests/test_entity_id_switch.py`).
 - **The suffix goes on the name, not the id.** The YAML names the entity
   `Total DC power inv 2`, and Home Assistant slugifies that. Appending
   `_inv_2` to the finished id agrees today, and stops agreeing the first time
@@ -45,12 +50,3 @@ Each of these rules, if broken, loses somebody's history:
 Held by `tests/test_legacy_slots.py`: three layouts (plain and 2; 1 and 2; 1, 2 and 3), live, recorded and claimed.
 
 See [adopting the legacy entity ids](legacy-id-adoption.md).
-
-## Where the code disagrees with this page
-
-The code review of 2026-11-28 found that the options flow (`custom_components/sungrow_modbus/config_flow.py`,
-`SungrowOptionsFlow._async_slot`) measures the slot again for an **absent** key too, not only for a stored
-`None`, and writes what it measured when the entry switches **Entity IDs**. That contradicts "an absent key
-is the unsuffixed slot" above: such an entry can be refused the way back to legacy ids (`None`), or be given
-another slot. The rules on this page are the intended behaviour; the fix is the maintainer's call (T-109 (Entry without stored slot) in
-the backlog).
