@@ -109,9 +109,10 @@ dashboards when they switch ([doc/integration_migration.md](doc/integration_migr
   it and puts everything back
   ([device-diagnosis/README.md](device-diagnosis/README.md)).
 
-An **iHomeManager** found by the network search gets an entry of its own,
-read only: the site's flows, its grid meter and its settings as set. A
-**Sungrow Logger** gets one with its diagnosis and nothing else.
+An **iHomeManager**, found by the network search or added by its address, gets
+an entry of its own, read only: the site's flows, its grid meter and its
+settings as set. A **Sungrow Logger** gets one with its diagnosis and nothing
+else.
 
 **Not yet:** the Logger's readings (never measured; see
 [devices-wanted.md](device-diagnosis/devices-wanted.md)) and writing to the

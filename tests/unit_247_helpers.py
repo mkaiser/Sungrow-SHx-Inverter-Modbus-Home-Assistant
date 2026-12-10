@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
@@ -52,6 +54,12 @@ def unit_247(kind: str) -> MockModbusUnit:
         unit.input = filled(inputs, LOGGER_BANDS)
         unit.holding = dict.fromkeys(range(7999, 8199), 0)
     return unit
+
+
+@asynccontextmanager
+async def temporary_unit(unit: MockModbusUnit) -> AsyncIterator[MockModbusUnit]:
+    """Stand in for `async_get_temporary_unit`, around one unit."""
+    yield unit
 
 
 async def setup_unit_247(

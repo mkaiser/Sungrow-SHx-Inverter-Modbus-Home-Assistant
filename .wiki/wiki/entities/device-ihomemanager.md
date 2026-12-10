@@ -54,7 +54,9 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   version.
 - **What it is not, by its document:** a gateway. It forwards system energy dispatch data,
   not the devices behind it, so its inverters are separate endpoints. **One reading contradicts
-  that, in part**: an SH15T "connected with IHomemanager", read in 0.1.0a43, anonymous
+  that, in part**, and a user's report agrees that something is passed on (Jellyneck, on Discord,
+  2026-12-10, no document: an iHomeManager typed by its address and port 504 was added as an
+  inverter and a battery): an SH15T "connected with IHomemanager", read in 0.1.0a43, anonymous
   ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). Units 1 and 2 answered through it, but the inverter's identity did not
   (5000 0xFFFF, no firmware block), and at night its live values read 0 or 0xFFFF, phase voltages
   included; the nominal power (150, 15 kW), the battery capacity (1520) and the SBH150's cells
@@ -67,7 +69,11 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   map posted in discussion #262; any other code is reported by its number
   and not read (`discovery.UNIT_247_DEVICE`).
 - **In Home Assistant:** the network search asks unit 247 on every open
-  port 502-505 and offers an iHomeManager as an entry of its own, with
+  port 502-505, the address form at the typed port, and each offers an
+  iHomeManager as an entry of its own (`custom_components/sungrow_modbus/config_flow.py`).
+  Where an inverter answers at the same address too, the owner chooses.
+  *Reconfigure* moves the entry to another address or port where the same kind answers; its
+  unique id stays the place it was first found, which its entities are keyed by. It has
   read-only sensors (`custom_components/sungrow_modbus/ihomemanager_descriptions.py`,
   which leaves out 8554, the unknown codes, channel 2 and 8029) and its
   diagnosis. The entry holds its port while loaded, and each port takes one

@@ -233,6 +233,10 @@ async def test_the_config_flow_records_an_sg_and_skips_the_battery(
             "custom_components.sungrow_modbus.config_flow._async_probe",
             return_value=(probed, True, None),
         ),
+        patch(
+            "custom_components.sungrow_modbus.config_flow._async_probe_unit_247",
+            return_value=None,
+        ),
         # The entry is created by this same call now, so setup has to be held
         # off here rather than a step later.
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),

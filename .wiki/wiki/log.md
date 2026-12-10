@@ -2822,3 +2822,8 @@ slept before it; two other restarts there came back after dark at 0.0 % and 1.4 
 state just before the stop, and a restart that ends in Standby names the state. The legacy slot's page now says which
 entries an absent slot is the unsuffixed one for: T-109 (Entry without stored slot). Pages: `capability-test`, `register-13000`,
 `installation-peter-sm`, `legacy-slot`.
+
+## [2026-12-10] updated | an iHomeManager added by its address, and moved
+
+T-170 (iHomeManager by address). Second report of an iHomeManager passing an inverter on (Jellyneck, no document). The address
+form asks unit 247 too, and *Reconfigure* moves such an entry. Page: `device-ihomemanager`.

@@ -8,7 +8,6 @@
       "connection_unchanged": "That is the connection this entry already uses. Nothing was changed.",
       "not_identified": "The device at {host} did not answer as a Sungrow device over Modbus. A Sungrow accepts very few Modbus connections: if another integration, a second Home Assistant or the YAML package is still polling it, stop that and try again, or use **Add integration → Search my network**.",
       "not_supported": "This announcement does not name a Sungrow device that can be set up from it. A WiNet-S naming no inverter behind it has nothing to add.",
-      "unit_247_entry": "This entry shows an iHomeManager's readings and its diagnosis, or a Sungrow Logger's diagnosis, and has no settings. If the device moves to another address or port, search your network again and add it there.",
       "wallbox_entry": "This is a wallbox read at its own address, and its address is not changed here: to follow it to a new address, search your network again and pick it; the entry finds it by its serial. Its capability test and diagnosis settings are under **Configure**.",
       "wifi_module_linked": "The WiFi module is now shown on **{title}**'s device page, with a link to its web page.",
       "wifi_module_no_inverter": "A RAK WiFi module is on your network at {host}, but no Sungrow inverter is set up yet to link it to. Set up the inverter first; the module is offered again when Home Assistant next sees it.",
@@ -24,7 +23,8 @@
       "invalid_network": "Not a network range: {error}",
       "cluster_no_master": "Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.",
       "cluster_no_slave": "A master is picked but no slave. Pick every inverter that follows it, or empty both fields.",
-      "cluster_master_is_slave": "One inverter is picked as master and as slave. It can only be one of them."
+      "cluster_master_is_slave": "One inverter is picked as master and as slave. It can only be one of them.",
+      "unit_247_not_there": "No device of this entry's kind answered there, so nothing was changed. An iHomeManager takes one connection per port: if another program holds this one, try another of its ports (502, 503 or 504)."
     },
     "step": {
       "entity_ids": {
@@ -50,8 +50,8 @@
         }
       },
       "manual": {
-        "title": "The inverter's address",
-        "description": "The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.\n\nIf the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}",
+        "title": "The device's address",
+        "description": "The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.\n\nAn iHomeManager or a Sungrow Logger is added here too, at its own address and port; leave the device address as it is.\n\nIf the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}",
         "data": {
           "host": "IP address or hostname",
           "port": "Port",
@@ -59,7 +59,7 @@
         },
         "data_description": {
           "host": "As your router lists it.",
-          "port": "502 unless somebody changed it. A Sungrow Logger uses 503.",
+          "port": "502 unless somebody changed it. A Sungrow Logger uses 503. An iHomeManager answers on 502, 503 or 504, with one connection per port.",
           "unit_id": "1 for a single inverter. A second inverter in a master/slave cluster answers on 2, and its own address is the one to give here."
         }
       },
@@ -146,6 +146,18 @@
         "description": "A RAK WiFi module, **{hostname}**, is on your network at **{host}**. It is the WiFi stick some Sungrow inverters carry, and it is not a Modbus device: it cannot be set up on its own, and the inverter does not say whether it carries one.\n\nIf it is plugged into one of your inverters, pick that inverter: its device page then shows the module, with a link to the module's web page ({url}, behind the module's own login). To link nothing, close this dialog; **Ignore** stops this offer.",
         "data": {
           "inverter": "Inverter it is plugged into"
+        }
+      },
+      "reconfigure_unit_247": {
+        "title": "Change the connection",
+        "description": "**{title}** is read at **{host}**, port **{port}**. Give the **same** device's new address or port.\n\nThe device reports no serial number, so only its kind is checked there, not that it is the same one. Entity IDs, history and settings stay as they are.",
+        "data": {
+          "host": "IP address or hostname",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "As your router lists it.",
+          "port": "An iHomeManager answers on 502, 503 or 504; a Sungrow Logger on 502 to 505, or on 516."
         }
       }
     },
@@ -2090,7 +2102,8 @@
         "tier_slowest": "Slowest, {interval}: energy counters, firmware and monthly and yearly totals ({count} registers).",
         "connection_direct": "direct, no dongle",
         "connection_winet": "via WiNet-S",
-        "connection_module": "via a communication module"
+        "connection_module": "via a communication module",
+        "search_through_ihomemanager": "**An inverter at the iHomeManager's address is one it passes on**, and its readings there may be incomplete. Add the inverter at its own address instead, where it has one."
       }
     },
     "other_inverter": {
@@ -2424,7 +2437,7 @@
       },
       "ihomemanager": {
         "title": "iHomeManager settings",
-        "description": "An iHomeManager read at its own address. To follow it to a new address or port, search your network again and add it there.",
+        "description": "An iHomeManager read at its own address. If it moves to a new address or port, **Reconfigure** on the entry points it there.",
         "sections": {
           "capability_test": {
             "name": "What the iHomeManager capability test may do",
@@ -2481,7 +2494,7 @@
       "running_diagnosis": "Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute."
     },
     "abort": {
-      "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, search your network again and add it there."
+      "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there."
     }
   },
   "services": {

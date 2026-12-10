@@ -22,7 +22,7 @@ Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 4, Dependency 8, 
 | [T-167 (Forced discharge at reserve)](tasks/t-167%20-%20Forced-discharge-at-reserve.md) | Built |  |  |  | 2026-12-10 | capability-test, agent | Do not judge a forced discharge while the battery is at its backup reserve with backup mode on. |  |  |
 | [T-168 (Battery discharge ceiling)](tasks/t-168%20-%20Battery-discharge-ceiling.md) | Built |  |  |  | 2026-12-10 | battery, agent | Bound a battery's discharge by what the BMS allows for discharge, not by its charge current. |  |  |
 | [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Built |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  |  |
-| [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Ready |  |  |  | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  |  |
+| [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Built |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  |  |
 
 ## Decision
 

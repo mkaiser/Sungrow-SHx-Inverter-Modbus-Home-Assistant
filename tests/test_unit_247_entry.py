@@ -12,7 +12,7 @@ import json
 from unittest.mock import patch
 
 from modbus_connection import ModbusConnectionError
-from modbus_connection.mock import MockModbusConnection, MockModbusUnit
+from modbus_connection.mock import MockModbusConnection
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -32,18 +32,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 
 from .flow_helpers import finish_sweep
-from .unit_247_helpers import HOST, setup_unit_247, unit_247
-
-
-class _Unit:
-    def __init__(self, unit: MockModbusUnit) -> None:
-        self._unit = unit
-
-    async def __aenter__(self) -> MockModbusUnit:
-        return self._unit
-
-    async def __aexit__(self, *args: object) -> None:
-        return None
+from .unit_247_helpers import HOST, setup_unit_247, temporary_unit, unit_247
 
 
 async def _scan(hass: HomeAssistant, answers: dict[int, str]) -> dict:
@@ -56,7 +45,7 @@ async def _scan(hass: HomeAssistant, answers: dict[int, str]) -> dict:
         kind = answers.get(params.port)
         if unit_id != 247 or kind is None:
             raise ModbusConnectionError("nothing here")
-        return _Unit(unit_247(kind))
+        return temporary_unit(unit_247(kind))
 
     with (
         patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),

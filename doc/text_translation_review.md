@@ -1,6 +1,6 @@
 # The texts, for review
 
-**561 texts**: everything in `strings.json` that is not an entity name, by its
+**568 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (83)
+## Setup flow (89)
 
 ### `config.flow_title`
 
@@ -54,12 +54,6 @@ and bold are kept.
 > **EN** This announcement does not name a Sungrow device that can be set up from it. A WiNet-S naming no inverter behind it has nothing to add.
 
 > **DE** Diese Ankündigung nennt kein Sungrow-Gerät, das sich daraus einrichten lässt. Ein WiNet-S, der keinen Wechselrichter hinter sich nennt, hat nichts hinzuzufügen.
-
-### `config.abort.unit_247_entry`
-
-> **EN** This entry shows an iHomeManager's readings and its diagnosis, or a Sungrow Logger's diagnosis, and has no settings. If the device moves to another address or port, search your network again and add it there.
-
-> **DE** Dieser Eintrag zeigt die Messwerte und die Diagnose eines iHomeManagers oder die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, durchsuche dein Netzwerk erneut und füge es dort hinzu.
 
 ### `config.abort.wallbox_entry`
 
@@ -144,6 +138,12 @@ and bold are kept.
 > **EN** One inverter is picked as master and as slave. It can only be one of them.
 
 > **DE** Ein Wechselrichter ist als Master und als Slave ausgewählt. Er kann nur eines davon sein.
+
+### `config.error.unit_247_not_there`
+
+> **EN** No device of this entry's kind answered there, so nothing was changed. An iHomeManager takes one connection per port: if another program holds this one, try another of its ports (502, 503 or 504).
+
+> **DE** Dort hat kein Gerät der Art dieses Eintrags geantwortet, daher wurde nichts geändert. Ein iHomeManager nimmt pro Port eine Verbindung an: Belegt ein anderes Programm diesen, versuche einen anderen seiner Ports (502, 503 oder 504).
 
 ### `config.step.entity_ids.title`
 
@@ -235,17 +235,21 @@ and bold are kept.
 
 ### `config.step.manual.title`
 
-> **EN** The inverter's address
+> **EN** The device's address
 
-> **DE** Adresse des Wechselrichters
+> **DE** Adresse des Geräts
 
 ### `config.step.manual.description`
 
 > **EN** The inverter's IP address, and the Modbus TCP port and device address it answers on. The defaults are right for almost every installation: port 502, device address 1.
 >
+> An iHomeManager or a Sungrow Logger is added here too, at its own address and port; leave the device address as it is.
+>
 > If the inverter is behind a WiNet-S dongle, this is the dongle's address rather than the inverter's own. Give the address a reservation in your router first. If it moves anyway, **Reconfigure** on the entry points it at the new one.{error}
 
 > **DE** Die IP-Adresse des Wechselrichters sowie der Modbus-TCP-Port und die Geräteadresse, unter denen er antwortet. Die Standardwerte passen für fast jede Installation: Port 502, Geräteadresse 1.
+>
+> Auch ein iHomeManager oder ein Sungrow Logger wird hier hinzugefügt, mit seiner eigenen Adresse und seinem Port; lass die Geräteadresse, wie sie ist.
 >
 > Befindet sich der Wechselrichter hinter einem WiNet-S-Dongle, ist dies die Adresse des Dongles, nicht die des Wechselrichters selbst. Richte für die Adresse zuerst eine Reservierung im Router ein. Ändert sie sich trotzdem, richtet **Neu konfigurieren** am Eintrag ihn auf die neue aus.{error}
 
@@ -275,9 +279,9 @@ and bold are kept.
 
 ### `config.step.manual.data_description.port`
 
-> **EN** 502 unless somebody changed it. A Sungrow Logger uses 503.
+> **EN** 502 unless somebody changed it. A Sungrow Logger uses 503. An iHomeManager answers on 502, 503 or 504, with one connection per port.
 
-> **DE** 502, sofern es niemand geändert hat. Ein Sungrow Logger verwendet 503.
+> **DE** 502, sofern es niemand geändert hat. Ein Sungrow Logger verwendet 503. Ein iHomeManager antwortet auf 502, 503 oder 504, mit einer Verbindung pro Port.
 
 ### `config.step.manual.data_description.unit_id`
 
@@ -602,6 +606,46 @@ and bold are kept.
 > **EN** Inverter it is plugged into
 
 > **DE** Wechselrichter, in dem es steckt
+
+### `config.step.reconfigure_unit_247.title`
+
+> **EN** Change the connection
+
+> **DE** Verbindung ändern
+
+### `config.step.reconfigure_unit_247.description`
+
+> **EN** **{title}** is read at **{host}**, port **{port}**. Give the **same** device's new address or port.
+>
+> The device reports no serial number, so only its kind is checked there, not that it is the same one. Entity IDs, history and settings stay as they are.
+
+> **DE** **{title}** wird unter **{host}**, Port **{port}** gelesen. Gib die neue Adresse oder den neuen Port **desselben** Geräts an.
+>
+> Das Gerät meldet keine Seriennummer, daher wird dort nur seine Art geprüft, nicht, ob es dasselbe ist. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.
+
+### `config.step.reconfigure_unit_247.data.host`
+
+> **EN** IP address or hostname
+
+> **DE** IP-Adresse oder Hostname
+
+### `config.step.reconfigure_unit_247.data.port`
+
+> **EN** Port
+
+> **DE** Port
+
+### `config.step.reconfigure_unit_247.data_description.host`
+
+> **EN** As your router lists it.
+
+> **DE** So, wie dein Router sie anzeigt.
+
+### `config.step.reconfigure_unit_247.data_description.port`
+
+> **EN** An iHomeManager answers on 502, 503 or 504; a Sungrow Logger on 502 to 505, or on 516.
+
+> **DE** Ein iHomeManager antwortet auf 502, 503 oder 504, ein Sungrow Logger auf 502 bis 505 oder auf 516.
 
 ### `config.progress.searching`
 
@@ -1214,7 +1258,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (154)
+## Selector options (155)
 
 ### `selector.entity_ids.options.new`
 
@@ -2095,6 +2139,12 @@ and bold are kept.
 > **EN** via a communication module
 
 > **DE** über ein Kommunikationsmodul
+
+### `selector.flow_text.options.search_through_ihomemanager`
+
+> **EN** **An inverter at the iHomeManager's address is one it passes on**, and its readings there may be incomplete. Add the inverter at its own address instead, where it has one.
+
+> **DE** **Ein Wechselrichter an der Adresse des iHomeManagers wird von diesem durchgereicht**, und seine Messwerte können dort unvollständig sein. Füge den Wechselrichter stattdessen an seiner eigenen Adresse hinzu, wenn er eine hat.
 
 ### `selector.other_inverter.fields.name.name`
 
@@ -3276,9 +3326,9 @@ and bold are kept.
 
 ### `options.step.ihomemanager.description`
 
-> **EN** An iHomeManager read at its own address. To follow it to a new address or port, search your network again and add it there.
+> **EN** An iHomeManager read at its own address. If it moves to a new address or port, **Reconfigure** on the entry points it there.
 
-> **DE** Ein iHomeManager, gelesen an seiner eigenen Adresse. Um ihm zu einer neuen Adresse oder einem neuen Port zu folgen, durchsuche dein Netzwerk erneut und füge ihn dort hinzu.
+> **DE** Ein iHomeManager, gelesen an seiner eigenen Adresse. Zieht er auf eine neue Adresse oder einen neuen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 ### `options.step.ihomemanager.sections.capability_test.name`
 
@@ -3464,9 +3514,9 @@ and bold are kept.
 
 ### `options.abort.unit_247_entry`
 
-> **EN** This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, search your network again and add it there.
+> **EN** This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there.
 
-> **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, durchsuche dein Netzwerk erneut und füge es dort hinzu.
+> **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 
 ## Actions (18)

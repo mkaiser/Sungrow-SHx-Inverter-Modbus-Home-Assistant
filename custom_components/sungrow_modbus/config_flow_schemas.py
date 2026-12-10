@@ -94,6 +94,15 @@ STEP_USER_DATA_SCHEMA = probatio.Schema(
     }
 )
 
+#: An iHomeManager or a Logger is always unit 247, so only where it is.
+UNIT_247_DATA_SCHEMA = probatio.Schema(
+    {
+        key: value
+        for key, value in STEP_USER_DATA_SCHEMA.schema.items()
+        if key != CONF_UNIT_ID
+    }
+)
+
 
 def _scan_schema(network: str) -> probatio.Schema:
     """Return the search form: the range, as text, holding `network`.

@@ -1,9 +1,11 @@
 ---
 id: T-170
 title: iHomeManager by address
-status: Ready
-assignee: []
+status: Built
+assignee:
+  - '@claude'
 created_date: '2026-12-10T09:52:05Z'
+updated_date: '2026-12-10T10:15:35Z'
 labels:
   - integration
   - agent
@@ -21,3 +23,9 @@ Evidence: Jellyneck, on Discord, 2026-12-10: the network search offers their iHo
 
 Plan: in async_step_manual ask _async_probe_unit_247 at the typed address and port too, and where it answers offer that device as the search does. Where an inverter answers there as well, let the owner choose: an iHomeManager passed an inverter through twice now (.wiki/wiki/entities/device-ihomemanager.md), and what it passes on is not a reading to trust. Decide whether reconfigure may change the port. Tests: typed address with 247 alone, with both, with neither. Other sessions edit config_flow.py: re-read it first.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: built. The address form asks unit 247 at the typed address and port too (inside TLS on 516): alone there, it is added; beside an inverter, the owner picks. Reconfigure moves such an entry to an address or port where the same kind answers, and keeps its unique id, so entities and history stay. Tests: tests/test_unit_247_by_address.py. Live verification: Jellyneck adds their iHomeManager by its address and port 504 with the next release.
+<!-- SECTION:NOTES:END -->

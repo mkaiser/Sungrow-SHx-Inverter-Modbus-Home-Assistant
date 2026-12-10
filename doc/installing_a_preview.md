@@ -66,7 +66,8 @@ a network problem, not a bug.
 
 The first screen asks *Where is the inverter?*. **Search my network for it**
 probes the range you confirm and identifies what answers; **I know the
-address** takes the address (behind a WiNet-S, the dongle's). Where more than
+address** takes the address (behind a WiNet-S, the dongle's), an
+iHomeManager's or a Logger's too. Where more than
 one device answers, it lists them with each inverter's part in a cluster.
 With more than one inverter it asks which is master and which are slaves
 ([step by step](master_slave.md)) and what to call this one, and only where the YAML package's ids are there to take over, which entity
@@ -78,8 +79,8 @@ Typing the address asks for three things:
 | Field | Default | What to give |
 | --- | --- | --- |
 | *IP address or hostname* | none | The inverter's address as your router lists it; behind a WiNet-S, the dongle's. Reserve it in the router first. If it moves anyway, **Reconfigure** on the entry points it at the new one |
-| *Port* | 502 | 502 unless somebody changed it; a Sungrow Logger uses 503 |
-| *Device address* | 1 | 1 for a single inverter. The second inverter of a master/slave cluster answers on 2: give its own address, and add each inverter as its own entry. Setup then asks which is master and which slave ([step by step](master_slave.md)) |
+| *Port* | 502 | 502 unless somebody changed it; a Sungrow Logger uses 503; an iHomeManager answers on 502, 503 or 504, with one connection per port, so give one no other program holds |
+| *Device address* | 1 | 1 for a single inverter; leave it for an iHomeManager or a Logger. The second inverter of a master/slave cluster answers on 2: give its own address, and add each inverter as its own entry. Setup then asks which is master and which slave ([step by step](master_slave.md)) |
 
 A Sungrow accepts very few Modbus connections at once. Stop anything else
 that polls it (the YAML package, another Home Assistant, another tool)

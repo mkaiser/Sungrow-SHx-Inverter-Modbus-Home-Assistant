@@ -37,6 +37,16 @@ ADDRESS = {CONF_HOST: "192.0.2.5", CONF_PORT: 502, CONF_UNIT_ID: 1}
 PROBE = "custom_components.sungrow_modbus.config_flow._async_probe"
 
 
+@pytest.fixture(autouse=True)
+def nothing_at_unit_247():
+    """No iHomeManager here: that is `test_unit_247_by_address.py`'s."""
+    with patch(
+        "custom_components.sungrow_modbus.config_flow._async_probe_unit_247",
+        return_value=None,
+    ):
+        yield
+
+
 def _inverter(serial: str | None = SERIAL, code: int | None = 0x0E0F, model="SH10RT"):
     return SimpleNamespace(serial_number=serial, device_type_code=code, model=model)
 
