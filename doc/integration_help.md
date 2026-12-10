@@ -33,7 +33,7 @@ entry has only its own diagnosis buttons.
 | `sungrow_modbus.start_inverter` | Boots an inverter that has been shut down |
 | `sungrow_modbus.stop_inverter` | Shuts it down: no generation, no charging, no discharging, until started again |
 | `sungrow_modbus.run_diagnosis` | Reads the installation and produces the diagnosis document; writes nothing. Same as **Diagnosis: start** in mode *Read-only* |
-| `sungrow_modbus.run_capability_test` | Writes each control, checks it and puts it back. **Changes settings while it runs**; same as **Diagnosis: start** in mode *Extended test (single run)*. Read [what it does](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests) first. With *Forced startup only* (`forced_startup: true`) it tests only forced startup, on an inverter in low-SoC standby, and is refused in any other state |
+| `sungrow_modbus.run_capability_test` | Writes each control, checks it and puts it back. **Changes settings while it runs**; same as **Diagnosis: start** in mode *Extended test (single run)*. Read [what it does](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests) first. With *Forced startup only* (`forced_startup: true`) it tests only forced startup, on an inverter in low-SoC standby, and is refused in any other state. On an SG string inverter it runs that inverter's own test; *Forced startup only*, start and stop are refused there |
 
 Start and stop are actions rather than buttons on purpose: a button has no
 confirmation dialog. Who may call them, and who may run the capability test, is

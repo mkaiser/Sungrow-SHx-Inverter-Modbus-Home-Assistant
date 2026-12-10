@@ -2487,7 +2487,7 @@
   "services": {
     "run_capability_test": {
       "name": "Run extended diagnosis",
-      "description": "Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there.",
+      "description": "Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there. On a string inverter it runs that inverter's own test.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -2495,7 +2495,7 @@
         },
         "forced_startup": {
           "name": "Forced startup only",
-          "description": "Instead of the capability test, test forced startup under low SoC: with the inverter in standby because its battery is at the minimum and there is no PV, write 0xAA to register 13017, watch the inverter start, write 0x55, watch it go back to standby, and restore the register. Refused in any other state."
+          "description": "Instead of the capability test, test forced startup under low SoC: with the inverter in standby because its battery is at the minimum and there is no PV, write 0xAA to register 13017, watch the inverter start, write 0x55, watch it go back to standby, and restore the register. Refused in any other state. A string inverter has none."
         }
       }
     },
@@ -2550,7 +2550,7 @@
       "message": "A diagnosis is already running on this inverter. Two at once would compete for one of its very few Modbus connections."
     },
     "not_on_string_inverter": {
-      "message": "{title} is a string inverter. This action writes to a hybrid inverter's registers; a string inverter's own capability test is **Diagnosis: start** on its device page, in an extended mode."
+      "message": "{title} is a string inverter. Starting, stopping and forced startup write to registers only a hybrid inverter has. A string inverter's own capability test is **Run extended diagnosis** without *Forced startup only*."
     },
     "ev_charger_user_current_mode": {
       "message": "The user-defined current is taken only in the user-defined charge mode; the inverter refuses it in any other. Set {mode_entity} to User defined first."

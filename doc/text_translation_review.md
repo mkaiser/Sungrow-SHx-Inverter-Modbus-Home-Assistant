@@ -3479,9 +3479,9 @@ and bold are kept.
 
 ### `services.run_capability_test.description`
 
-> **EN** Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there.
+> **EN** Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there. On a string inverter it runs that inverter's own test.
 
-> **DE** Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird.
+> **DE** Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird. An einem String-Wechselrichter läuft dessen eigener Test.
 
 ### `services.run_capability_test.fields.device_id.name`
 
@@ -3503,9 +3503,9 @@ and bold are kept.
 
 ### `services.run_capability_test.fields.forced_startup.description`
 
-> **EN** Instead of the capability test, test forced startup under low SoC: with the inverter in standby because its battery is at the minimum and there is no PV, write 0xAA to register 13017, watch the inverter start, write 0x55, watch it go back to standby, and restore the register. Refused in any other state.
+> **EN** Instead of the capability test, test forced startup under low SoC: with the inverter in standby because its battery is at the minimum and there is no PV, write 0xAA to register 13017, watch the inverter start, write 0x55, watch it go back to standby, and restore the register. Refused in any other state. A string inverter has none.
 
-> **DE** Statt des Funktionstests den Zwangsstart bei niedrigem Ladezustand testen: Steht der Wechselrichter im Standby, weil die Batterie am Minimum ist und kein PV anliegt, wird 0xAA in Register 13017 geschrieben, der Start beobachtet, 0x55 geschrieben, die Rückkehr in den Standby beobachtet und das Register zurückgesetzt. In jedem anderen Zustand verweigert.
+> **DE** Statt des Funktionstests den Zwangsstart bei niedrigem Ladezustand testen: Steht der Wechselrichter im Standby, weil die Batterie am Minimum ist und kein PV anliegt, wird 0xAA in Register 13017 geschrieben, der Start beobachtet, 0x55 geschrieben, die Rückkehr in den Standby beobachtet und das Register zurückgesetzt. In jedem anderen Zustand verweigert. Ein String-Wechselrichter hat keinen.
 
 ### `services.run_diagnosis.name`
 
@@ -3620,9 +3620,9 @@ and bold are kept.
 
 ### `exceptions.not_on_string_inverter.message`
 
-> **EN** {title} is a string inverter. This action writes to a hybrid inverter's registers; a string inverter's own capability test is **Diagnosis: start** on its device page, in an extended mode.
+> **EN** {title} is a string inverter. Starting, stopping and forced startup write to registers only a hybrid inverter has. A string inverter's own capability test is **Run extended diagnosis** without *Forced startup only*.
 
-> **DE** {title} ist ein String-Wechselrichter. Diese Aktion schreibt in die Register eines Hybrid-Wechselrichters; den eigenen Funktionstest eines String-Wechselrichters startet **Diagnose: starten** auf seiner Geräteseite, in einem erweiterten Modus.
+> **DE** {title} ist ein String-Wechselrichter. Starten, Stoppen und der Zwangsstart schreiben in Register, die nur ein Hybrid-Wechselrichter hat. Den eigenen Funktionstest eines String-Wechselrichters startet **Erweiterte Diagnose ausführen** ohne *Nur Zwangsstart*.
 
 ### `exceptions.ev_charger_user_current_mode.message`
 

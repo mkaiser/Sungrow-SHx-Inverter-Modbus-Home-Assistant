@@ -1,9 +1,10 @@
 """An SG string inverter as a Home Assistant entry: set up, read, diagnosed.
 
-Read only, by decision: no capability test button, and both writing actions
-refuse. Its sensors exist only where its field read a value, because tracker
-and phase counts differ by model. No SG has been diagnosed, so the words are
-Sungrow's string-inverter protocol V1.1.53 as an SG5.0RS would answer it.
+It has no controls: starting, stopping and forced startup refuse, and what
+writes is its own capability test (`test_sg_capability_test.py`). Its sensors
+exist only where its field read a value, because tracker and phase counts
+differ by model. The words are Sungrow's string-inverter protocol V1.1.53 as
+an SG5.0RS would answer it.
 """
 
 from __future__ import annotations
@@ -183,14 +184,23 @@ async def test_a_diagnostics_entry_diagnoses_an_sg_into_its_own_document(
     assert state.fields_read == len(document["string_inverter"]["readings"]) > 0
 
 
-@pytest.mark.parametrize("action", ["run_capability_test", "start_inverter"])
-async def test_a_writing_action_refuses_an_sg(hass: HomeAssistant, action) -> None:
+@pytest.mark.parametrize(
+    ("action", "data"),
+    [
+        ("start_inverter", {}),
+        ("stop_inverter", {}),
+        ("run_capability_test", {"forced_startup": True}),
+    ],
+)
+async def test_an_action_on_a_hybrids_registers_refuses_an_sg(
+    hass: HomeAssistant, action, data
+) -> None:
     entry = await setup_sg(hass, MODE_DIAGNOSTICS)
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
 
     with pytest.raises(HomeAssistantError) as raised:
         await hass.services.async_call(
-            DOMAIN, action, {"device_id": device.id}, blocking=True
+            DOMAIN, action, {"device_id": device.id, **data}, blocking=True
         )
     assert raised.value.translation_key == "not_on_string_inverter"
 

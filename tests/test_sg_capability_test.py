@@ -270,7 +270,8 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     """Part B on an SG entry: the documented checks, put back, kept, published.
 
     The mock SG holds its controls and takes writes; its output never moves,
-    so the limit's effect is NO_EFFECT, and start/stop is not consented.
+    so the limit's effect is NO_EFFECT, and start/stop is not consented. Started
+    by the action, which runs what *Diagnosis: start* runs.
     """
     from unittest.mock import patch
 
@@ -279,7 +280,9 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
 
     from custom_components.sungrow_modbus import documented_capability_test as dct
     from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
+    from homeassistant.helpers import device_registry as dr
 
+    from .capability_test_helpers import ANSWERED
     from .conftest import SERIAL
     from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
@@ -297,6 +300,7 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     entry = MockConfigEntry(
         domain=DOMAIN,
         data={**ENTRY_DATA, "mode": MODE_DIAGNOSTICS},
+        options=ANSWERED,
         unique_id=SERIAL,
         title="SG5.0RS",
     )
@@ -308,7 +312,12 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         runner = entry.runtime_data.diagnosis
-        assert runner.async_start(capability_test=True)
+        device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[
+            0
+        ]
+        await hass.services.async_call(
+            DOMAIN, "run_capability_test", {"device_id": device.id}, blocking=True
+        )
         await hass.async_block_till_done()
         await runner._task
 

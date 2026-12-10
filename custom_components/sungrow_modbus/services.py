@@ -144,9 +144,13 @@ async def _async_run_capability_test(call: ServiceCall) -> None:
     here the reason is stronger than a session count: two runs writing at once
     would restore each other's probe values, and each would then report the
     other's leftovers as a finding.
+
+    On an SG it runs that inverter's own test, as *Diagnosis: start* does
+    (`documented_capability_test.py`); forced startup is the hybrid's alone.
     """
     entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID])
-    _refuse_on_string_inverter(entry)
+    if call.data.get(ATTR_FORCED_STARTUP, False):
+        _refuse_on_string_inverter(entry)
     await _async_authorize(call, entry, PERMISSION_CAPABILITY_TEST)
     # The same gate the button has: a run that writes is read against the
     # house it ran in, and a script is no more able to say what the house is
@@ -279,7 +283,7 @@ async def _async_write(call: ServiceCall, value: int, what: str) -> None:
 
 
 def _refuse_on_string_inverter(entry: SungrowConfigEntry) -> None:
-    """Refuse a hybrid's writing action on an SG; its own test runs in the diagnosis."""
+    """Refuse on an SG what writes to registers only a hybrid has."""
     if entry.runtime_data.is_string_inverter:
         raise HomeAssistantError(
             translation_domain=DOMAIN,

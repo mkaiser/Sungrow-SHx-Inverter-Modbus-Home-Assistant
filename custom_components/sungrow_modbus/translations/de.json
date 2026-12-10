@@ -2487,7 +2487,7 @@
   "services": {
     "run_capability_test": {
       "name": "Erweiterte Diagnose ausführen",
-      "description": "Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird.",
+      "description": "Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird. An einem String-Wechselrichter läuft dessen eigener Test.",
       "fields": {
         "device_id": {
           "name": "Gerät",
@@ -2495,7 +2495,7 @@
         },
         "forced_startup": {
           "name": "Nur Zwangsstart",
-          "description": "Statt des Funktionstests den Zwangsstart bei niedrigem Ladezustand testen: Steht der Wechselrichter im Standby, weil die Batterie am Minimum ist und kein PV anliegt, wird 0xAA in Register 13017 geschrieben, der Start beobachtet, 0x55 geschrieben, die Rückkehr in den Standby beobachtet und das Register zurückgesetzt. In jedem anderen Zustand verweigert."
+          "description": "Statt des Funktionstests den Zwangsstart bei niedrigem Ladezustand testen: Steht der Wechselrichter im Standby, weil die Batterie am Minimum ist und kein PV anliegt, wird 0xAA in Register 13017 geschrieben, der Start beobachtet, 0x55 geschrieben, die Rückkehr in den Standby beobachtet und das Register zurückgesetzt. In jedem anderen Zustand verweigert. Ein String-Wechselrichter hat keinen."
         }
       }
     },
@@ -2550,7 +2550,7 @@
       "message": "Auf diesem Wechselrichter läuft bereits eine Diagnose. Zwei gleichzeitig würden um eine seiner sehr wenigen Modbus-Verbindungen konkurrieren."
     },
     "not_on_string_inverter": {
-      "message": "{title} ist ein String-Wechselrichter. Diese Aktion schreibt in die Register eines Hybrid-Wechselrichters; den eigenen Funktionstest eines String-Wechselrichters startet **Diagnose: starten** auf seiner Geräteseite, in einem erweiterten Modus."
+      "message": "{title} ist ein String-Wechselrichter. Starten, Stoppen und der Zwangsstart schreiben in Register, die nur ein Hybrid-Wechselrichter hat. Den eigenen Funktionstest eines String-Wechselrichters startet **Erweiterte Diagnose ausführen** ohne *Nur Zwangsstart*."
     },
     "ev_charger_user_current_mode": {
       "message": "Der benutzerdefinierte Ladestrom wird nur im Lademodus „Benutzerdefiniert“ übernommen; der Wechselrichter lehnt ihn in jedem anderen ab. Stellen Sie zuerst {mode_entity} auf „Benutzerdefiniert“."
