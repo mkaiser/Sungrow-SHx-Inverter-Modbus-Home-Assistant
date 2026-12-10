@@ -1,7 +1,7 @@
 ---
 id: T-159
 title: Busy-dongle availability
-status: Built
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-05T20:59:24Z'
@@ -12,6 +12,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 45000
+requires:
+  - "event: a day of polling through a shared WiNet-S on the next release, with no entity lost to a single 0x04"
 ---
 
 ## Description

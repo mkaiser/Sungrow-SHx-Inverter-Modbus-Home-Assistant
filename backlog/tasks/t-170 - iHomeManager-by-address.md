@@ -1,7 +1,7 @@
 ---
 id: T-170
 title: iHomeManager by address
-status: Built
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-10T09:52:05Z'
@@ -12,6 +12,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 55000
+requires:
+  - "event: Jellyneck adds an iHomeManager by its address and port 504 on the next release"
 ---
 
 ## Description

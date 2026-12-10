@@ -25,6 +25,11 @@ Per agent of the copier answer `agents` (.copier-answers.yml):
                in the file as dotted keys (Codex loads a project config only for trusted
                projects)
   cursor       .cursor/mcp.json
+  cline        its per-user file ~/.cline/data/settings/cline_mcp_settings.json (Cline reads no
+               project file; the container's ~/.cline is its own): servers of the source's
+               names replaced, others kept, a backup before a change; `type: "http"` becomes
+               "streamableHttp", an argument naming a path of the project (".wiki") absolute,
+               `${env:NAME}` passed as written. Written only, never checked (outside the repo).
   mcp.py            write the project files
   mcp.py --check    exit 1 when a project file differs from its render (gate, precommit)
 Nested copies (`nested_copies` in backlog/config.yml): each with an initialised wiki
@@ -201,6 +206,38 @@ def claude_settings(old_text, source):
 
 
 
+CLINE_USER = os.path.expanduser("~/.cline/data/settings/cline_mcp_settings.json")
+
+
+def cline_servers(source):
+    out = {}
+    for name, s in servers_for(source, "cline").items():
+        if s.get("type") == "http":
+            s = {**s, "type": "streamableHttp"}
+        if isinstance(s.get("args"), list):
+            s = {**s, "args": [os.path.join(ROOT, a) if isinstance(a, str) and a.startswith(".")
+                               and os.path.exists(os.path.join(ROOT, a)) else a for a in s["args"]]}
+        out[name] = s
+    return out
+
+
+def write_cline(source, path=CLINE_USER):
+    """merge the source's servers into Cline's per-user file (a symlink is written through)"""
+    old = read(path)
+    data = json.loads(old) if old and old.strip() else {}
+    data.setdefault("mcpServers", {}).update(cline_servers(source))
+    new = dump(data)
+    if new == old:
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if old is not None:
+        with open(f"{path}.bak", "w", encoding="utf-8") as f:
+            f.write(old)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new)
+    print(f"mcp.py: wrote {path}")
+
+
 def read(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -283,6 +320,8 @@ def main(argv):
     if stale:
         print(f"mcp.py: {', '.join(stale)} differ from {SOURCE}: run python3 .agents/tools/mcp.py", file=sys.stderr)
         return 1
+    if "--check" not in argv and "cline" in agents():
+        write_cline(source)
     return 0
 
 

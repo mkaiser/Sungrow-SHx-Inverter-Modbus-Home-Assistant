@@ -1,7 +1,7 @@
 ---
 id: T-168
 title: Battery discharge ceiling
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-10T07:51:28Z'
 updated_date: '2026-12-10T08:34:11Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 53000
+requires:
+  - "event: an SBH owner's maximum charging power on the next release, at the datasheet's figure"
 ---
 
 ## Description

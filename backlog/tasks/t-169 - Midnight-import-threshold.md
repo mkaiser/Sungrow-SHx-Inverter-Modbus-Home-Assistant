@@ -1,7 +1,7 @@
 ---
 id: T-169
 title: Midnight import threshold
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-10T07:51:29Z'
 updated_date: '2026-12-10T08:34:12Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 54000
+requires:
+  - "event: the next midnights at Mike Grant's on the next release"
 ---
 
 ## Description

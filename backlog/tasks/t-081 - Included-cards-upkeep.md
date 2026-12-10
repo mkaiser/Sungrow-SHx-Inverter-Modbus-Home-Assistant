@@ -1,7 +1,7 @@
 ---
 id: T-081
 title: Included cards upkeep
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-10T11:26:52Z'
@@ -13,6 +13,8 @@ labels:
 milestone: m-3
 dependencies: []
 ordinal: 6000
+requires:
+  - "event: Renovate's first Monday run, 2026-12-14, which opens nothing while both pins are current"
 ---
 
 ## Description

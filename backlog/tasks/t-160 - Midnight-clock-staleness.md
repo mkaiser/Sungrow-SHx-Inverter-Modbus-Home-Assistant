@@ -1,7 +1,7 @@
 ---
 id: T-160
 title: Midnight clock staleness
-status: Built
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-05T20:59:25Z'
@@ -12,6 +12,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 46000
+requires:
+  - "event: a midnight on hardware on the next release, with no clock offset reported"
 ---
 
 ## Description

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Set the derived fields of every open task, from its state (backlog_files.blocked_reasons):
-  - for a task not in progress (WIP, Built and Done stay), the status of what it waits on
+  - for a task not in progress (WIP, Verify and Done stay), the status of what it waits on
     (bf.WAITING: Decision, On-demand, Go, Dependency, Upstream-release, Event, Hands; the
     first that applies), or Ready;
   - status Recurring and label `recurring` on exactly the tasks in milestone Recurring

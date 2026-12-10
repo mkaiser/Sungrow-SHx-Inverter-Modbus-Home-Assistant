@@ -27,6 +27,8 @@ Fails on:
     Recurring (derive.py), or missing from config.yml `labels` / `statuses`;
   - a task in milestone Recurring with neither a `due_date` (time-based) nor a `requires:`
     trigger (event-based);
+  - a Verify task that names no run to prove it: no `event:` or `hands:` entry in
+    `requires:` and no open task in `dependencies` (an event task);
   - a reference to an open or archived task without its brief (`T-182` instead of
     `T-182 (brief)`), or in the old `T182` form, in the markdown of backlog/, the docs
     (`docs_dir`), AGENTS.md and the project's skills (.agents/skills; a vendored layer's
@@ -48,9 +50,11 @@ Fails on:
   - a conflict marker in backlog/;
   - a milestone id defined twice, a milestone or task file that does not parse;
   - (worktree mode) `.agents/tools/mcp.py --check`: a rendered MCP file out of date;
+    `.agents/tools/devcontainer.py --check`: devcontainer.json out of date with its layers;
     `.agents/tools/guard.py --check` / `--selftest`: the agent guard not registered, a guard module
     failing its CASES.
-  - a file the template ships executable (`.githooks/*`, `.agents/tools/*.sh`, `mcp.py`, `guard.py`)
+  - a file the template ships executable (`.githooks/*`, `.agents/tools/*.sh`, `mcp.py`,
+    `devcontainer.py`, `guard.py`)
     recorded in git without the executable bit (core.fileMode=false drops it on `git add`; git
     then skips the hook silently): `bash .agents/tools/setup.sh` stages the bit;
   - a `nested_copies` entry (config.yml) that holds no copy of the method; (worktree mode) a
@@ -170,6 +174,12 @@ def check_tasks(staged, errs):
                         f" {bf.RECURRING}: run backlog/tools/derive.py")
         if recurring and not (fm.get("due_date") or fm.get("requires")):
             errs.append(f"{path}: a Recurring task needs a due_date or a requires: trigger")
+        if fm.get("status") == bf.VERIFY and not (
+                any(bf.need_kind(r) in [bf.NEED_KINDS[k] for k in bf.VERIFY_KINDS]
+                    for r in bf.as_list(fm.get("requires")))
+                or any(d in tasks for d in fm.get("dependencies", []) or [])):
+            errs.append(f"{path}: a Verify task names the run that proves it: a `requires:` entry"
+                        " `event: …` (`hands: …` where a person runs it) or a dependency on its event task")
         parent = fm.get("parent_task_id")
         if parent and parent not in tasks:
             errs.append(f"{path}: parent {parent} " + ("is archived but this subtask is open"
@@ -381,6 +391,10 @@ def main(argv):
         r = subprocess.run([sys.executable, ".agents/tools/mcp.py", "--check"], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append(r.stderr.strip() or "mcp.py --check failed")
+    if not staged and os.path.exists(".agents/tools/devcontainer.py"):
+        r = subprocess.run([sys.executable, ".agents/tools/devcontainer.py", "--check"], capture_output=True, text=True)
+        if r.returncode != 0:
+            errs.append(r.stderr.strip() or "devcontainer.py --check failed")
     if not staged and os.path.exists(".agents/tools/guard.py"):
         for arg in ("--check", "--selftest"):
             r = subprocess.run([sys.executable, ".agents/tools/guard.py", arg], capture_output=True, text=True)

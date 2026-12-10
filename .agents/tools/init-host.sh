@@ -21,3 +21,14 @@ grep -v '^[[:space:]]*//' .devcontainer/devcontainer.json \
     | while IFS= read -r s; do
         echo "init-host: WARNING: $s is not created (only source=\${localEnv:HOME}\${localEnv:USERPROFILE}/... is)" >&2
     done
+# Cline's shared API provider (agent cline: the mount ~/.cline/devcontainer/shared): a placeholder providers.json when there is
+# none, filled in by the user on the host (or written by Cline's UI); readable by the user only. baseUrl must stay
+# a valid URL (Cline rejects the file otherwise). .agents/tools/cline.py reports it while the placeholders are in.
+if grep -v '^[[:space:]]*//' .devcontainer/devcontainer.json | grep -q "$prefix/\.cline/devcontainer/shared,"; then
+    f="$home/.cline/devcontainer/shared/providers.json"
+    if [ ! -e "$f" ]; then
+        now=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)
+        (umask 077; printf '%s\n' "{\"version\": 1, \"lastUsedProvider\": \"litellm\", \"providers\": {\"litellm\": {\"settings\": {\"provider\": \"litellm\", \"baseUrl\": \"https://llm.example.invalid\", \"apiKey\": \"PUT-API-KEY-HERE\", \"model\": \"PUT-MODEL-ID-HERE\"}, \"updatedAt\": \"$now\", \"tokenSource\": \"manual\"}}}" > "$f")
+        echo "init-host: created $f - fill in baseUrl, apiKey and model (or set the provider in Cline once)"
+    fi
+fi

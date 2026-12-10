@@ -2,12 +2,12 @@
 
 # Sungrow Modbus — working notes
 
-The rules, and where everything else is. Read `AGENTS.workflow.md` first: it is
-the portable part of the method (copier-agent-workflow, which the maintainer
-also maintains, https://github.com/mkaiser/copier-agent-workflow;
-`.copier-answers.yml` names the version) and is never edited here; this file is the project's part and outranks it and
-every other document, the wiki included. Each rule is written down once;
-everywhere else links to it.
+The rules, and where everything else is. This file is the project's part and
+outranks `AGENTS.workflow.md` (the portable part of the method,
+copier-agent-workflow, which the maintainer also maintains,
+https://github.com/mkaiser/copier-agent-workflow) and every other document,
+the wiki included. Each rule is written down once; everywhere else links to
+it.
 
 ## Where everything is
 
@@ -159,20 +159,19 @@ rest — what counts as evidence, which sources are immutable, naming, the lint
 
 ## Where knowledge goes
 
+Beyond `AGENTS.workflow.md`, *Docs*:
+
 - A hardware reading, a register's behaviour, a device's quirk or trap -> its
   wiki page, cited, with an entry in `.wiki/wiki/log.md`.
 - A decision about the integration or the library -> `doc/architecture.md`.
 - A dev-loop or environment trap -> `doc/development.md`.
 - How users install, migrate and use it -> the other pages in `doc/`, which
   are for people.
-- A procedure -> a skill; history -> git; what is still to do -> a task.
 
 ## Backlog
 
-Work is tracked in `backlog/` (Backlog.md); its rules are `backlog/AGENTS.md`.
-Its host contract: the gate is `make check`, commits follow
-`AGENTS.workflow.md`, knowledge goes where *Where knowledge goes* says, and
-issues are this repository's GitHub issues. Labels: one topic (a device, or
+The gate is `make check`, and issues are this repository's GitHub issues.
+Labels: one topic (a device, or
 integration, diagnosis, capability-test, migration, release, docs, tooling),
 one actor (`agent`; `agent-live` for an agent on real hardware or a real Home
 Assistant; `person` for hands, daylight, a contributor or the maintainer),

@@ -1,7 +1,7 @@
 ---
 id: T-164
 title: Translate state texts
-status: Built
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-10T05:47:39Z'
@@ -12,6 +12,8 @@ labels:
 milestone: m-3
 dependencies: []
 ordinal: 49000
+requires:
+  - "event: the next release, whose notes name the changed state values"
 ---
 
 ## Description

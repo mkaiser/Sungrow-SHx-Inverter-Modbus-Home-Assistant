@@ -10,7 +10,7 @@ description: Drive a web app in a headless browser with Playwright: setup (own n
   lockfile, `playwright` pinned there), apart from the project's dependencies. The pinned
   version decides the browser build: after a bump (dependency bot), `npx playwright install
   chromium` fetches the matching one (~130 MB, `~/.cache/ms-playwright`, per user).
-- System libraries: the devcontainer skeleton has chromium's (`playwright install-deps` in its
+- System libraries: the template's devcontainer has chromium's (`playwright install-deps` in its
   Dockerfile). Elsewhere: `sudo npx playwright install-deps chromium` once, or
   `npx playwright install --with-deps chromium`.
 - ⚠ `playwright install chromium` succeeds without the system libraries; the browser then dies

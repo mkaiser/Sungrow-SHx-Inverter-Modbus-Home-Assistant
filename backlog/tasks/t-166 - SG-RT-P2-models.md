@@ -1,7 +1,7 @@
 ---
 id: T-166
 title: SG-RT-P2 models
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-10T07:51:26Z'
 updated_date: '2026-12-10T08:34:09Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 51000
+requires:
+  - "event: kev-wegn's SG15RT-P2 set up on the next release, and its diagnosis"
 ---
 
 ## Description

@@ -1,7 +1,7 @@
 ---
 id: T-154
 title: Stop futile dongle retries
-status: Built
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-02T11:08:42Z'
@@ -39,4 +39,6 @@ and test it against the document
 2026-12-02: built. ledger.futile names every check tried MAX_ATTEMPTS times in vain or noted UNCURABLE; auto repeat passes it as Options.futile, so a run started for another check leaves those out too, recorded in conditions.skipped_futile (never as established). An upper bound taken through a known dongle is noted UNCURABLE the first time; an unknown transport falls to the 3-try cap. Verified by unit tests only; live verification: an auto-repeat run behind a WiNet-S that lists skipped_futile.
 
 2026-12-02 13:40 CET: released in 0.1.63 (PyPI, GitHub release). Next: an auto-repeat run behind a WiNet-S on 0.1.63 that lists conditions.skipped_futile, then Done.
+
+2026-12-10 12:52 CET: done. Mike Grant's auto-repeat runs on 0.1.68 behind a WiNet-S2 (the `-lan-5` document) list five checks in conditions.skipped_futile, three runs in a row.
 <!-- SECTION:NOTES:END -->

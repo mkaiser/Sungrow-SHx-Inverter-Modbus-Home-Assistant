@@ -24,7 +24,7 @@ step:
    llmwiki (built, `llmwiki-mcp` on PATH) and the CLIs of the chosen `agents`, each at its
    newest release on every run; it sets `core.hooksPath .githooks`, writes the skill entries
    (`stubs.py`) and the agents' MCP files (`mcp.py`). Call it from the project's install
-   script, or from the devcontainer (`devcontainer` answer: a skeleton calls it post-create
+   script, or from the devcontainer (`devcontainer` answer: its base layer calls it post-create
    and post-start); never copy its functions. Needs Linux or WSL, bash, Node.js 22+, Python 3, git, curl; a global
    npm install falls back to sudo. The VS Code extension `ysamlan.vscode-backlog-md` shows
    the board (recommended by `.vscode/extensions.json`, or the devcontainer's extensions).

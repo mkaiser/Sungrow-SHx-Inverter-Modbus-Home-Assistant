@@ -1,7 +1,7 @@
 ---
 id: T-167
 title: Forced discharge at reserve
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-10T07:51:27Z'
 updated_date: '2026-12-10T08:34:10Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 52000
+requires:
+  - "event: a forced discharge check with the battery at its reserve on the next release (Mike Grant or firetribe)"
 ---
 
 ## Description

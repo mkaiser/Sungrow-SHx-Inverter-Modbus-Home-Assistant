@@ -1,7 +1,7 @@
 ---
 id: T-155
 title: Forced-charging schedule gate
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-02T11:18:25Z'
 updated_date: '2026-12-06T00:13:04Z'

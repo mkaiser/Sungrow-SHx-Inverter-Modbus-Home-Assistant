@@ -4,7 +4,8 @@
   check.py --staged   precommit: a staged doc whose source summary is not staged, and a
                       staged file a wiki page names when no .wiki page is staged at all
   check.py            report pages that name a repo path which no longer exists (for the
-                      copier-agent-workflow-wiki-cleanup skill)
+                      copier-agent-workflow-wiki-cleanup skill); a path git stopped tracking
+                      that is still on disk (made gitignored, a local settings file) exists
 
 A page "names" a path when it writes it in backticks and the path is (or was) tracked. A
 named file covers itself; a named folder covers the files directly in it, not its subfolders.
@@ -109,7 +110,7 @@ def main(argv):
         return 0
     ever = set(git("log", "--all", "--relative", "--format=", "--name-only", "--diff-filter=D").splitlines())
     for path, text in pages():
-        gone = sorted(p for p in named_paths(text) if p in ever and p not in exists)
+        gone = sorted(p for p in named_paths(text) if p in ever and p not in exists and not os.path.exists(p))
         if gone:
             print(f"{path}: names removed paths: {', '.join(gone)}")
     return 0

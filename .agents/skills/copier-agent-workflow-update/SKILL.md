@@ -24,8 +24,9 @@ temporary worktree.
 2. `S=$PWD && W=$(mktemp -d) && git worktree add --detach "$W" HEAD && cd "$W"`, chained
    with `&&`: if a step fails, nothing runs in the shared tree. Before step 3, `git rev-parse
    --show-toplevel` must print `$W`.
-3. `copier update --vcs-ref <tag> --defaults` (`--data key=value` for new questions; answers
-   stay in `.copier-answers.yml`). With `core.fileMode=false` copier may stage mode changes
+3. `copier update --trust --vcs-ref <tag> --defaults` (`--trust`: the template runs a task and
+   migrations, which rename what the project owns, e.g. a task status; `--data key=value` for new
+   questions; answers stay in `.copier-answers.yml`). With `core.fileMode=false` copier may stage mode changes
    of its files, either way (`git diff --cached --summary`): `git reset -q`; `setup.sh` in
    step 5 stages the bits the files need.
 4. Conflicts (inline markers or `.rej`): keep the project's adaptations, take the template's
@@ -33,7 +34,11 @@ temporary worktree.
 5. `bash .agents/tools/setup.sh` (newest releases, skill entries, MCP files: it runs stubs.py and
    mcp.py), `python3 backlog/tools/derive.py`, the CHANGELOG's manual steps; `git diff
    .agents/AGENTS.skeleton.md` shows what changed in the AGENTS.md skeleton: carry it into
-   AGENTS.md (never overwritten). Then stage everything (`git add -A`) and run `setup.sh`
+   AGENTS.md (never overwritten). With the `devcontainer` answer copier's task re-rendered
+   `.devcontainer/devcontainer.json` (`.agents/tools/devcontainer.py`); when it refused, or copier
+   merged a devcontainer.json from before the layers into it (conflict markers), move that file's
+   own entries into `.devcontainer/project.jsonc`, delete it, run `devcontainer.py`. A changed
+   devcontainer.json needs a rebuild: tell the maintainer. Then stage everything (`git add -A`) and run `setup.sh`
    once more: a file copier deleted stays in the index until staged, and a test that lists
    files by `git ls-files` fails on it; and with `core.fileMode=false`, `git add` drops the
    executable bit of a new file, which the pre-commit hook refuses and the second run stages.

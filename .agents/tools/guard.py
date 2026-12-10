@@ -30,8 +30,8 @@ Registrations (--write; only the guard's own entry changes, the rest of each fil
   codex        .codex/hooks.json, the same shape (Codex reads a repo layer only when trusted)
   cursor       .cursor/hooks.json beforeShellExecution, beforeReadFile, beforeMCPExecution,
                failClosed
-  Cline is no `agents` choice: a layer that ships Cline writes `.clinerules/hooks/PreToolUse`
-  calling this script.
+  cline        .clinerules/hooks/PreToolUse, a script calling this one (executable); Cline runs
+               it only while its setting "Enable Hooks" is on (cline.py turns it back on)
 The registered command finds this script without CLAUDE_PROJECT_DIR and blocks (exit 2) when the
 script or python3 is missing: a guard that cannot run lets nothing through.
 Runs in its own copy's root (.agents/tools/../..), from any directory. Upstream-owned.
@@ -272,6 +272,22 @@ def cursor_shape(old_text):
     return m.dump(data, m.indent_of(old_text))
 
 
+CLINE_HOOK = ".clinerules/hooks/PreToolUse"
+CLINE_SCRIPT = f"""#!/usr/bin/env bash
+# Cline's pre-tool hook (written by {MARK} --write; never edit): the agent guard, which answers
+# Cline with {{"cancel": ...}}. Cline runs it only while "Enable Hooks" is on (.agents/tools/cline.py
+# turns it back on at every container start). Without the guard or python3 every tool call is cancelled.
+root="$(cd "$(dirname "${{BASH_SOURCE[0]}}")/../.." && pwd)"
+guard="$root/{MARK}"
+if [ ! -f "$guard" ] || ! command -v python3 >/dev/null 2>&1; then
+    echo '{{"cancel": true, "errorMessage": "agent guard missing ({MARK} or python3)"}}'
+    exit 0
+fi
+exec python3 "$guard"
+"""
+EXECUTABLE = {CLINE_HOOK}
+
+
 def renders():
     m = _mcp()
     out, chosen = {}, m.agents()
@@ -281,6 +297,8 @@ def renders():
         out[".codex/hooks.json"] = claude_shape(m.read(".codex/hooks.json"))
     if "cursor" in chosen:
         out[".cursor/hooks.json"] = cursor_shape(m.read(".cursor/hooks.json"))
+    if "cline" in chosen:
+        out[CLINE_HOOK] = CLINE_SCRIPT
     return out
 
 
@@ -292,14 +310,18 @@ def register(check):
         return 0
     stale = []
     for path, text in renders().items():
-        if m.read(path) == text:
+        runs = path not in EXECUTABLE or os.access(path, os.X_OK)
+        if m.read(path) == text and runs:
             continue
         if check:
             stale.append(path)
             continue
-        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
+        if m.read(path) != text:
+            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        if path in EXECUTABLE:
+            os.chmod(path, 0o755)
         print(f"guard.py: wrote {path}")
     if stale:
         print(f"guard.py: the agent guard is not registered in {', '.join(stale)}: run python3 {MARK} --write",

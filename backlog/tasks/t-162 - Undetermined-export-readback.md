@@ -1,7 +1,7 @@
 ---
 id: T-162
 title: Undetermined export readback
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-08T12:54:44Z'
 updated_date: '2026-12-08T17:28:47Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 47000
+requires:
+  - "event: a capability test at an inverter holding a 0 W export limit (BiergitKraft), ending in could-not-tell for 13074"
 ---
 
 ## Description

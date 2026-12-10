@@ -4,8 +4,8 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-06T10:53:52Z'
-due_date: '2027-01-17'
+updated_date: '2026-12-10T12:00:21Z'
+due_date: '2027-01-21'
 labels:
   - tooling
   - agent
@@ -43,4 +43,6 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-06 11:55 CET: template v0.16.5 -> v0.16.7 (no conflicts). Manual: AGENTS.md's section on the template-owned files removed, as AGENTS.workflow.md's header now says it (the maintainer-maintains-upstream fact kept in the opening paragraph); attribution was already empty (815898e), so mcp.py left .claude/settings.json alone; no REMOVE-WHEN forms or auto-memory line to drop. The gate passed first time with the new staging step. Tools unchanged since this morning: uv 0.13.13, gh 2.106.1, copier 9.19.1, backlog 1.57.4, llmwiki v1.1.0, Claude Code 2.1.337, node v22.23.5. sessionCost.py breakdown: about 44.5k tokens before the first word; the claude-artifacts MCP (about 6.2k), 13 anthropic-skills (about 3.6k) and the Claude Docs connector are candidates to hide, the maintainer's call. Next: due date.
 
 2026-12-06 21:40 CET: Artifacts, the claude.ai connectors and the 13 anthropic-skills hidden in .claude/settings.json (8c0ecb2): a headless start went from 40.5k to 27.6k tokens. Upstream ships no such setting, by design (which parts a project can do without differs); proposed and published instead as copier-agent-workflow v0.16.10 (706de15), on top of the maintainer's v0.16.8 and v0.16.9 (prompt-cache keep-alive): the update skill's new part 4 *Session cost*, and `sessionCost.py overrides`, which found all 13 keys valid here. Template v0.16.7 -> v0.16.10 (no conflicts): the keep-alive hook is registered in .claude/settings.json; setup.sh wrote its auto mode rule to the user's ~/.claude/settings.json; this project had no keep-alive hook of its own to delete. Tools unchanged. Session cost from now on: 27.6k tokens headless (the baseline for part 4).
+
+2026-12-10 13:00 CET: template v0.16.10 -> v0.17.3 (no conflicts). Manual steps: status Built -> Verify (config.yml, 14 tasks), each Verify task names the run it waits for; T-153 (Preview README badge) and T-154 (Stop futile dongle retries) archived, both proven; AGENTS.md trimmed as the skeleton asks. The template's managed devcontainer is not taken: the maintainer keeps this project's own, on Microsoft's Python image (devcontainer: false, own_devcontainer: true). Tools, each runs here: Claude Code 2.1.337 -> 2.1.341 (changelog 2.1.339 to 2.1.341: nothing that needs a change here; auto mode no longer refuses actions a hook changed, accept-edits mode asks before every mv); uv 0.13.13, gh 2.106.1, copier 9.19.1, backlog 1.57.4, llmwiki v1.1.0 (Seed line current), node v22.23.5 unchanged. Extensions: python 2026.10.0 -> 2026.14.0, pull-request-github 0.184.0 -> 0.186.0, the rest unchanged; changelogs of the two not read. hassfest and hacs/action pins at their branch heads. anthropics/claude-code#31005 still open. Session cost: 31.7k to 31.9k tokens at the first call of the last three sessions, 44k to 45k before Artifacts, connectors and skills were hidden; the 13 skillOverrides all name a skill. Next: due date.
 <!-- SECTION:NOTES:END -->

@@ -128,7 +128,7 @@ ensure_llmwiki() {
     fi
 }
 
-# Agents (copier answer `agents`): CLI installs; an IDE agent (cursor) needs none here.
+# Agents (copier answer `agents`): CLI installs; an IDE agent (cursor, cline) needs none here.
 ensure_agent_claude_code() {   # `claude update` looks up the newest release itself
     if command -v claude >/dev/null 2>&1; then
         local before after
@@ -151,6 +151,7 @@ ensure_agent_codex() {
         && echo "[codex] Installed $new" || failed codex codex "npm install failed"
 }
 ensure_agent_cursor() { echo "[cursor] IDE agent, nothing to install"; }
+ensure_agent_cline() { echo "[cline] IDE agent (VS Code extension), nothing to install"; }
 
 # core.fileMode=false (Windows checkouts) drops the executable bit on `git add`; git then skips
 # .githooks/pre-commit without an error. Sets the bit on disk and stages it in git: only the mode,
@@ -162,7 +163,8 @@ ensure_exec_bits() {
     git rev-parse --git-dir >/dev/null 2>&1 || return 0
     local f mode sha path fixed=()
     for f in .githooks/pre-commit .githooks/pre-push .agents/tools/setup.sh .agents/tools/mcp.py .agents/tools/guard.py \
-             .agents/tools/prepush.sh .agents/tools/init-host.sh; do
+             .agents/tools/devcontainer.py .agents/tools/prepush.sh .agents/tools/init-host.sh \
+             .clinerules/hooks/PreToolUse; do
         [[ -f $f ]] || continue
         [[ -x $f ]] || chmod +x "$f" 2>/dev/null || echo "[githooks] cannot set +x on $f (not its owner?)"
         read -r mode sha _ path < <(git ls-files -s --full-name -- "$f")
@@ -192,7 +194,7 @@ ensure_backlog_md
 ensure_llmwiki
 for a in $AGENTS; do
     if declare -F "ensure_agent_${a//-/_}" >/dev/null; then "ensure_agent_${a//-/_}"
-    else echo "[agents] WARNING: unknown agent '$a' in the copier answers (agents: claude-code, codex, cursor)" >&2; fi
+    else echo "[agents] WARNING: unknown agent '$a' in the copier answers (agents: claude-code, codex, cursor, cline)" >&2; fi
 done
 check_path() {   # the caller's shell must run what was installed here, not another copy
     case ":$CALLER_PATH:" in
@@ -216,4 +218,5 @@ python3 backlog/tools/stubs.py || rc=1
 python3 .agents/tools/mcp.py || rc=1
 if [[ " $AGENTS " == *" claude-code "* ]]; then python3 .agents/tools/keepAlive.py --install || rc=1; fi
 python3 .agents/tools/guard.py --write || rc=1
+if [[ " $AGENTS " == *" cline "* ]]; then python3 .agents/tools/cline.py || rc=1; fi
 exit $rc

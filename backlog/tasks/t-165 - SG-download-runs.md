@@ -1,7 +1,7 @@
 ---
 id: T-165
 title: SG download runs
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-12-10T07:51:25Z'
 updated_date: '2026-12-10T08:34:08Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-0
 dependencies: []
 ordinal: 50000
+requires:
+  - "event: nicklas-la's first diagnostics download from the next release, with the kept runs in it"
 ---
 
 ## Description

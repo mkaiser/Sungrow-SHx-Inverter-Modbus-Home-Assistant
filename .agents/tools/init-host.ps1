@@ -23,3 +23,18 @@ foreach ($line in Get-Content -LiteralPath '.devcontainer/devcontainer.json') {
         }
     }
 }
+# Cline's shared API provider (agent cline: the mount ~/.cline/devcontainer/shared): a placeholder providers.json when there is
+# none, filled in by the user in Explorer (or written by Cline's UI); readable by the user only. baseUrl must stay a
+# valid URL (Cline rejects the file otherwise). .agents/tools/cline.py reports it while the placeholders are in.
+$shared = Select-String -LiteralPath '.devcontainer/devcontainer.json' -SimpleMatch -Pattern '${localEnv:USERPROFILE}/.cline/devcontainer/shared,' -Quiet
+$file = Join-Path $userHome '.cline\devcontainer\shared\providers.json'
+if ($shared -and -not (Test-Path -LiteralPath $file)) {
+    $now = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+    $json = '{"version": 1, "lastUsedProvider": "litellm", "providers": {"litellm": {"settings": {"provider": "litellm", ' +
+        '"baseUrl": "https://llm.example.invalid", "apiKey": "PUT-API-KEY-HERE", "model": "PUT-MODEL-ID-HERE"}, ' +
+        '"updatedAt": "' + $now + '", "tokenSource": "manual"}}}'
+    [System.IO.File]::WriteAllText($file, $json + "`n")   # UTF-8 without BOM (Set-Content in PowerShell 5 adds one)
+    & icacls.exe $file /inheritance:r /grant:r "$($env:USERNAME):F" | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Warning "init-host: could not limit $file to $env:USERNAME (icacls)" }
+    Write-Output "init-host: created $file - fill in baseUrl, apiKey and model (or set the provider in Cline once)"
+}

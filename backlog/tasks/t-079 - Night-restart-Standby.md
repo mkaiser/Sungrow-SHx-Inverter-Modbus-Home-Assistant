@@ -1,7 +1,7 @@
 ---
 id: T-079
 title: Night restart Standby
-status: Built
+status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-10T09:47:43Z'
@@ -11,6 +11,8 @@ labels:
 milestone: m-1
 dependencies: []
 ordinal: 2000
+requires:
+  - "event: a night capability test with an almost empty battery on the next release (peter-sm)"
 ---
 
 ## Description

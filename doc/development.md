@@ -19,6 +19,10 @@ newer - installs Home Assistant and the tooling via
 simulator), 8125 (`make dev-real`, the same tree against real hardware), 8126
 (the Marketplace testbed) and 8124 (the HACS testbed, for the upgrade only).
 
+The devcontainer is this project's own, on Microsoft's Python image. The one
+copier-agent-workflow can manage is not used here (`own_devcontainer` in
+`.copier-answers.yml`): its base is a slim Python image without the build tools.
+
 On Windows, clone into a **named container volume** (*Dev Containers: Clone
 Repository in Container Volume*) rather than bind-mounting the Windows
 filesystem. A bind mount works but makes Home Assistant startup and pytest

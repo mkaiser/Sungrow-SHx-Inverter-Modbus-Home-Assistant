@@ -5,7 +5,8 @@
 #   bash .agents/tools/precommit.sh --all   the same checks over the worktree, for the project's
 #                                           gate (make check): renders backlog/SUMMARY.md from the
 #                                           worktree (stages nothing), then check.py, which also
-#                                           runs mcp.py --check and each nested copy's check.py
+#                                           runs mcp.py --check, devcontainer.py --check and each
+#                                           nested copy's check.py
 # Runs in its own copy's root (.agents/tools/../..), then the precommit.sh of each nested
 # copy (`nested_copies` in backlog/config.yml). Exit 1 when a check fails, 2 on a wrong argument.
 set -euo pipefail
@@ -42,6 +43,7 @@ python3 backlog/tools/summary.py --staged
 python3 backlog/tools/check.py --staged
 python3 .wiki/tools/check.py --staged
 python3 .agents/tools/mcp.py --check
+python3 .agents/tools/devcontainer.py --check
 python3 .agents/tools/guard.py --check
 python3 .agents/tools/guard.py --selftest >/dev/null || { python3 .agents/tools/guard.py --selftest; exit 1; }
 # nested copies of the method (backlog/config.yml nested_copies): their own checks

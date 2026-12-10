@@ -52,6 +52,10 @@ copier-agent-workflow-update. The project's AGENTS.md outranks this file.
 - Gate (AGENTS.md) before committing; read its exit code.
 
 ## Docs
+- Where knowledge goes: design, how-to, a code decision → the docs folder (`docs_dir`); what
+  agents find out (traps, measured behaviour, cited external facts) → a `.wiki/` page; a rule →
+  AGENTS.md; a procedure → a skill (`.agents/skills/<name>/SKILL.md`: read the matching one
+  before acting); history → git. AGENTS.md adds only the project's own kinds.
 - Current state only: no history, dates or phase numbers (a credential's last-rotation date
   and a decision log AGENTS.md names excepted); no versions (name the pinning file) unless the version is the constraint.
 - Roles or labels, never replaceable hosts. Every doc has a reader.
@@ -65,8 +69,9 @@ copier-agent-workflow-update. The project's AGENTS.md outranks this file.
 - Through llmwiki's MCP server (its instructions carry `.wiki/AGENTS.md`; without the
   server, read the files); `wiki_lint` before committing a wiki change.
 - A wiki of a layer vendored into the repo (a shared subtree or submodule, its own `.wiki/`) is
-  read through its own MCP server name, read-only here; findings for it go to its repository.
-  AGENTS.md names such wikis and which kind of finding goes where.
+  read through its own MCP server, or as files where AGENTS.md says so (each server sends its
+  instructions in every session); findings for it go to its repository. AGENTS.md names such
+  wikis and which kind of finding goes where.
 - After a doc OR code change, update the `.wiki/` pages that cover it (summary, entity,
   concept) in the same commit; precommit warns when a named file changes without them.
 
@@ -74,8 +79,7 @@ copier-agent-workflow-update. The project's AGENTS.md outranks this file.
 - Search the docs and the wiki for a symptom before debugging it.
 - Only the unattended path verifies a fix. Report verified vs worked around; unproven
   leftovers become tasks.
-- Auto-memory is an inbox: move each finding to the wiki, a rule to AGENTS.md, a procedure
-  to a skill.
+- Auto-memory is an inbox: move each entry where *Where knowledge goes* (Docs) sends it.
 
 ## Tasks
 - Write a task as `T-### (brief)`: id plus its 1–4 word title, everywhere. Rules:
