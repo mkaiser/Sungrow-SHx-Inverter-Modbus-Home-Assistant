@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 75. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 5, Dependency 8, Upstream-release 1, Event 5, Hands 25.
+Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 4, Dependency 8, Upstream-release 1, Event 5, Hands 25.
 
 ## Next
 
@@ -83,7 +83,7 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 5, Dependency 8, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md) | Go |  |  |  | 2026-12-10 | docs, agent, upstream, updates | Keep the included cards current by Renovate's weekly pull request, and credit their author. |  | go: the Renovate app installed on the repository, and its file on main |
+| [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md) | Built |  |  |  | 2026-12-10 | docs, agent, upstream, updates | Keep the included cards current by Renovate's weekly pull request, and credit their author. |  |  |
 | [T-151 (Sponsoring links)](tasks/t-151%20-%20Sponsoring-links.md) | Hands |  |  |  | 2026-12-01 | docs, person | Offer Buy Me a Coffee and GitHub Sponsors as ways to support the project: `.github/FUNDING.yml` and a short README section. |  | hands: the maintainer's Buy Me a Coffee and GitHub Sponsors account names |
 
 ## Future
@@ -215,11 +215,10 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md), Future: T-060 (evcc drives Sungrow); on-demand: a house with a dynamic tariff whose owner wants it
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 
-### Go (5)
+### Go (4)
 
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: owners' diagnoses: an SH-T, another SH-RS, a lone 01011.95.03, a second cluster; go: the daylight cap at fwitten, which the maintainer deferred
 - [T-085 (RAK module web page)](tasks/t-085%20-%20RAK-module-web-page.md), Future: hands: a house with a RAK module; go: the maintainer's word before any login is tried
-- [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md), Release: go: the Renovate app installed on the repository, and its file on main
 - [T-126 (Preview version numbers)](tasks/t-126%20-%20Preview-version-numbers.md), Future: go: the maintainer's wish, before the integration reaches main
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: go: the maintainer's decision on keeping the mirror running after the release
 

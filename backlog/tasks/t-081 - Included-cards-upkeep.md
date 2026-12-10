@@ -1,10 +1,10 @@
 ---
 id: T-081
 title: Included cards upkeep
-status: Go
+status: Built
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T11:07:28Z'
+updated_date: '2026-12-10T11:26:52Z'
 labels:
   - docs
   - agent
@@ -13,16 +13,12 @@ labels:
 milestone: m-3
 dependencies: []
 ordinal: 6000
-requires:
-  - "go: the Renovate app installed on the repository, and its file on main"
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Keep the included cards current by Renovate's weekly pull request, and credit their author.
-
-*Needs*: the Renovate app installed on the repository, and its file on `main`.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -133,4 +129,6 @@ In the README without the versions, so that a bump has one place to edit.
 - **2026-11-24**: the wheel carries a licence file for each card (the same text, MIT); nothing else built.
 
 2026-12-10 12:07 CET: Renovate's file, the check, its test, the maintainer section and the README credit are built. Tried with Renovate 45.25.3 in a local dry run against a copy pinned to v0.6.0 and v0.5.0: one branch, both updates, the betas left out, and the two SHA-256 it computed are the ones pinned here. Next: the app installed by the maintainer, and the file on `main`. The dashboard link, the release-note line and the note to the author are not built.
+
+2026-12-10 12:26 CET: the maintainer installed the app, and its file is on `main` (c023837, pushed). Next: the first Monday's run, 2026-12-14, which must open nothing for this repository while both pins are current. The check *Dashboard cards* runs on GitHub only once this branch is pushed. Still open: the dashboard link, the release-note line and the note to the author.
 <!-- SECTION:NOTES:END -->
