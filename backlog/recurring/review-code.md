@@ -20,7 +20,7 @@ hand-edit*).
 | Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects.py`, `plausibility.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-01 |
 | Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `cards/` | 2026-12-01 |
 | Library core | `src/sungrow_modbus/*.py` | 2026-12-01 |
-| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `coordinator.py`, `config_flow.py`, `config_flow_schemas.py`, `options_flow.py`, `migration.py`, `entry_migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `wifi_module.py` | 2026-12-01 |
+| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `coordinator.py`, `config_flow.py`, `config_flow_schemas.py`, `options_flow.py`, `migration.py`, `entry_migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `mac.py` | 2026-12-01 |
 | Integration: entities | `custom_components/sungrow_modbus/` `entity.py`, the platforms (`sensor.py`, `number.py`, `switch.py`, `select.py`, `time.py`, `button.py`, `binary_sensor.py`), `write_owner.py`, `continuous.py`, `external.py`, the hand-written `*_descriptions.py` | 2026-12-01 |
 | Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py` | 2026-12-01 |
 | Diagnosis scripts | `device-diagnosis/scripts/` | 2026-12-01 |

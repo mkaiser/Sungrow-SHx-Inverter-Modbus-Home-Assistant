@@ -48,7 +48,7 @@ therefore carries a prefix no different in shape from a maker's -- which is
 the maintainer's own stack, where only the machine's age put it on the other
 side of the test.
 
-Those prefixes are named in a short list (`wifi_module.VIRTUAL_MAC_PREFIXES`)
+Those prefixes are named in a short list (`mac.VIRTUAL_MAC_PREFIXES`)
 and rank a card like an invented address, because the claim is positive: a
 port answering as an inverter from a VMware block is a relay, and Sungrow
 would have to ship an inverter with one for it to be wrong. The list stays
@@ -90,7 +90,7 @@ a reading taken off the segment says so, instead of leaving a null vendor
 prefix and an empty mDNS browse to be read as findings about the device.
 
 Read where it is available: `network_names.async_mac_prefix` (`/proc/net/arp`
-on Linux, `arp -a` elsewhere), `wifi_module.is_locally_administered`, and the
+on Linux, `arp -a` elsewhere), `mac.is_locally_administered`, and the
 picker's labels in `config_flow_schemas.py`. The diagnosis publishes the
 prefix it found as `mac_vendor_prefix` (`src/sungrow_modbus/network_names.py`), never the whole address:
 the last three octets identify one unit
