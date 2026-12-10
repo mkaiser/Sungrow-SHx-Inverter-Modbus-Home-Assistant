@@ -899,7 +899,7 @@ and bold are kept.
 
 > **EN** Run
 
-> **DE** Betrieb
+> **DE** Normalbetrieb
 
 ### `entity.sensor.sg_work_state.state.stop`
 
@@ -977,7 +977,7 @@ and bold are kept.
 
 > **EN** Running
 
-> **DE** Betrieb
+> **DE** Normalbetrieb
 
 ### `entity.sensor.sungrow_inverter_state.state.stop`
 

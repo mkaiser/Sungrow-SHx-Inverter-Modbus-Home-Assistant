@@ -1579,7 +1579,7 @@
       "sg_work_state": {
         "name": "Betriebszustand",
         "state": {
-          "run": "Betrieb",
+          "run": "Normalbetrieb",
           "stop": "Gestoppt",
           "key_stop": "Per Taste gestoppt",
           "emergency_stop": "Not-Aus",
@@ -1645,7 +1645,7 @@
       "sungrow_inverter_state": {
         "name": "Betriebszustand",
         "state": {
-          "running": "Betrieb",
+          "running": "Normalbetrieb",
           "stop": "Gestoppt",
           "key_stop": "Per Taste gestoppt",
           "emergency_stop": "Not-Aus",
