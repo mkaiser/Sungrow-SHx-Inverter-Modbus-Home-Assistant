@@ -19,6 +19,9 @@ Holding registers 33047 and 33048 (protocol 33046 and 33047), the most the batte
 | SH-T [P067](firmware-pearl-h-b000-v000-p067.md) | **taken** (stored unknown through the dongle): 2101-2166 W on 33047 and 2113 W on 33048, 100 W over the live ceiling; **30000 W refused** with 0x04 | [Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), through a WiNet-S2 |
 | SH-T [P041](firmware-pearl-h-b001-v001-p041.md) | **refused** with 0x04: 1550 W over 1450 W, the battery's live ceiling at 5-14 % | [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md), through a WiNet-S2 |
 
+In Home Assistant a Sungrow pack's datasheet power bounds both numbers instead ([SBR](device-sbr-battery.md),
+[SBH](device-sbh-battery.md)); the live ceilings bound the others, and the capability test's probes of an SBH.
+
 **Charge and discharge have a live ceiling each**: the BMS's current for that direction times the voltage (`ceiling`,
 `src/sungrow_modbus/battery/power.py`). Every ceiling in the table above is the charge one, which runs up to 0.1.68 used for both.
 In a cold pack the two are far apart: at Mike Grant's, at 6.3 °C, the BMS

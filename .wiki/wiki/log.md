@@ -2808,3 +2808,9 @@ The forced discharge waits for the backup reserve (T-167 (Forced discharge at re
 current (T-168 (Battery discharge ceiling)), the midnight check allows for what a house can have moved since (T-169 (Midnight import threshold)), an SG's and an
 iHomeManager's download carry their kept runs (T-165 (SG download runs)), and the RT-P2 models are named (T-166 (SG-RT-P2 models)). Pages:
 `capability-test`, `register-13100`, `register-33047-and-33048`, `device-sg-rt`, `installation-nicklas-la`.
+
+## [2026-12-10] updated | an SBH takes its datasheet power
+
+The maintainer's decision on T-168 (Battery discharge ceiling). The battery firmware string (13280) names the family, so an
+SBH is granted `SUNGROW_BATTERY`; the capability test keeps the live limit for it, which P041 enforces. Pages:
+`device-sbh-battery`, `device-sbr-battery`, `register-33047-and-33048`.

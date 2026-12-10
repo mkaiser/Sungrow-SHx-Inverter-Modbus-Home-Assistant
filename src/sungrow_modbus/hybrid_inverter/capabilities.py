@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from enum import StrEnum
 
-from ..battery.power import model_for_capacity
+from ..battery.power import family_of, model_for_capacity
 from ..const import model_for
 from . import ev_charger
 
@@ -62,10 +62,8 @@ class Capability(StrEnum):
 
     Not probed by `resolve`: it needs a second unit. `with_sungrow_battery`
     grants it once a pack has answered on its own unit **and** register 5639's
-    capacity names an **SBR**. An SBH is not granted yet: every SBH diagnosed
-    was read through a WiNet-S, so its own-unit reading on a direct link is
-    unmeasured. Granting it moves write bounds, from BMS current times voltage
-    to the datasheet's conservative power (`battery.ceiling`).
+    capacity names a model. Granting it moves write bounds, from BMS current
+    times voltage to the datasheet's conservative power (`battery.ceiling`).
     """
 
     FIRMWARE_VERSIONS = "firmware_versions"
@@ -948,18 +946,21 @@ def with_sungrow_battery(
     *,
     pack_found: bool,
     capacity_kwh: float | None,
+    battery_firmware: object = None,
 ) -> frozenset[Capability]:
-    """Return `capabilities`, with `SUNGROW_BATTERY` where an SBR is proven.
+    """Return `capabilities`, with `SUNGROW_BATTERY` where the model is proven.
 
     Two signals, both required: a pack answered on its own unit
-    (`battery.probe_units`), and the inverter's capacity register names an
-    SBR model. Either alone is not enough -- a capacity alone fits a
-    third-party pack of the same size, and a pack alone may be an SBH, which
-    is not granted until one is measured on a direct link.
+    (`battery.probe_units`), and the inverter's capacity register names a
+    model. Either alone is not enough -- a capacity alone fits a third-party
+    pack of the same size, and a pack alone has no size. The battery's
+    firmware string (13280) says which family to look in, and an SBH needs its
+    word: two SBRs of different sizes can add up to an SBH's capacity.
     """
     if not pack_found:
         return capabilities
-    model = model_for_capacity(capacity_kwh)
-    if model is None or not model.name.startswith("SBR"):
+    family = family_of(battery_firmware)
+    model = model_for_capacity(capacity_kwh, family)
+    if model is None or not model.name.startswith(family or "SBR"):
         return capabilities
     return capabilities | {Capability.SUNGROW_BATTERY}

@@ -13,6 +13,7 @@ from .power import (
     MODELS,
     BatteryModel,
     ceiling,
+    family_of,
     model_for_capacity,
     power_from_bms,
 )
@@ -28,6 +29,7 @@ __all__ = [
     "BatteryModel",
     "SungrowBattery",
     "ceiling",
+    "family_of",
     "model_for_capacity",
     "power_from_bms",
     "probe_units",

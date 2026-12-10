@@ -340,24 +340,33 @@ def test_every_firmware_entry_names_a_committed_document() -> None:
             assert version in path.read_text(encoding="utf-8"), name
 
 
+SBR, SBH = "SBRBCU-S_22011.01.30", "SBHBCU-S_22011.04.09"
+
+
 @pytest.mark.parametrize(
-    ("pack_found", "capacity", "granted"),
+    ("pack_found", "capacity", "firmware", "granted"),
     [
-        (True, 9.6, True),  # SBR096 on its own unit
-        (True, 16.0, True),  # SBR160
-        (True, 40.55, False),  # SBH400: not until one is read on a direct link
-        (False, 9.6, False),  # an SBR's size, but no pack answered: third party
-        (True, None, False),  # a pack, but 5639 did not read
-        (True, 7.1, False),  # a pack whose capacity names no model
+        (True, 9.6, SBR, True),  # SBR096 on its own unit
+        (True, 16.0, None, True),  # SBR160, its firmware unread
+        (True, 20.27, SBH, True),  # Mike Grant's SBH200
+        (True, 40.55, SBH, True),  # ra1k-0's SBH400
+        (True, 25.34, SBH, True),  # bleughb's SBH250, beside an SBR256
+        (True, 35.2, SBR, False),  # an SBR160 and an SBR192, not an SBH350
+        (True, 35.2, None, False),  # an SBH needs the firmware's word
+        (False, 9.6, SBR, False),  # no pack answered on a unit of its own
+        (True, None, SBH, False),  # a pack, but 5639 did not read
+        (True, 7.1, SBR, False),  # a pack whose capacity names no model
     ],
 )
-def test_sungrow_battery_is_granted_for_an_sbr_on_its_own_unit(
-    pack_found, capacity, granted
+def test_sungrow_battery_is_granted_where_the_model_is_proven(
+    pack_found, capacity, firmware, granted
 ) -> None:
     from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
 
     base = frozenset({Capability.BATTERY})
-    result = with_sungrow_battery(base, pack_found=pack_found, capacity_kwh=capacity)
+    result = with_sungrow_battery(
+        base, pack_found=pack_found, capacity_kwh=capacity, battery_firmware=firmware
+    )
 
     assert (Capability.SUNGROW_BATTERY in result) is granted
     assert base <= result

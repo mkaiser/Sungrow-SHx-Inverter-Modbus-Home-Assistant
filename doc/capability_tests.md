@@ -45,7 +45,7 @@ Nothing here can be written, so a read is the whole test.
 | `meter_direct` | the meter block | the block answers | reads it; a WiNet-S refuses it | nothing further |
 | `meter_channel_2` | 13200-13207 | the second channel answers | reads it | nothing further |
 | `meter_phase_measurements` | 5741-5746 | the registers answer, over a cable | reads them; a dongle answers 0 | nothing further |
-| `sungrow_battery` | the pack's own unit, and the datasheet's write bounds | the pack answers on unit 200 (cable) or 2 (dongle), and 5639 names an SBR | reads the pack | an SBH over a cable, to grant it there too |
+| `sungrow_battery` | the pack's own unit, and the datasheet's write bounds | the pack answers on unit 200 (cable) or 2 (dongle), and 5639 names a model of the family the battery firmware string (13280) says | reads the pack; an SBH's limits are probed under what its BMS allows now, not under the datasheet | nothing further |
 | `firmware_versions`, `sub_controller_firmware`, `battery_firmware` | the firmware strings | the strings answer; 2613 and 2629 arrive padded | reads them; the block read test names the count | nothing further |
 | `energy_history` | monthly and yearly totals, 6227-6637 | a monthly PV value is not zero | reads them over a cable; no dongle forwards them | nothing further |
 | `pv_power_limitation` | 13018, SH-T only | the register answers | reads it | write it with a watched PV limit: not a control yet, so first the readback and the watched effect on an SH-T |

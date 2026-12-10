@@ -35,13 +35,18 @@ refusal there, so their `battery-thirdparty` cannot tell the two apart
 
 ## Its write bounds
 
-Once a pack answers on its own unit and register 5639's capacity names an
-SBR model, the inverter is granted `Capability.SUNGROW_BATTERY`
+Once a pack answers on its own unit and register 5639's capacity names a
+model, the inverter is granted `Capability.SUNGROW_BATTERY`
 (`hybrid_inverter.capabilities.with_sungrow_battery`, held by
 `tests/test_capabilities.py`). The battery's power controls then take the
 datasheet's conservative power for that model (`battery/power.py`) instead of
 BMS current times voltage. The integration and the capability test grant it the
-same way. An [SBH](device-sbh-battery.md) is not granted yet.
+same way.
+
+Which family to look in is the battery's firmware string's word, register 13280: `SBRBCU-S_...` or
+`SBHBCU-S_...`, read on a cable and through a dongle alike (`family_of`, `battery/power.py`). It keeps
+two SBRs whose sum is an SBH's capacity from being taken for one. An [SBH](device-sbh-battery.md) is
+granted only with it.
 
 ## A second pack has units of its own
 

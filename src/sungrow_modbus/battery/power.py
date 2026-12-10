@@ -85,7 +85,20 @@ FALLBACK_W = 5000
 CAPACITY_TOLERANCE_FRACTION = 0.02
 
 
-def model_for_capacity(capacity_kwh: float | None) -> BatteryModel | None:
+def family_of(firmware: object) -> str | None:
+    """Return the family a battery's firmware string names, SBR or SBH, or None.
+
+    Register 13280 reads `SBRBCU-S_22011.01.30` or `SBHBCU-S_22011.04.09`, on
+    a cable and through a dongle alike, in every diagnosis whose battery's
+    family is known and which read the register.
+    """
+    text = str(firmware or "")
+    return next((name for name in ("SBR", "SBH") if text.startswith(name)), None)
+
+
+def model_for_capacity(
+    capacity_kwh: float | None, family: str | None = None
+) -> BatteryModel | None:
     """Return the Sungrow battery whose rated capacity this matches.
 
     Only meaningful once the pack is known to be a Sungrow: a third-party
@@ -96,13 +109,15 @@ def model_for_capacity(capacity_kwh: float | None) -> BatteryModel | None:
     models -- 25.3 kWh, between SBH250 at 25.0 and SBR256 at 25.6 -- names
     neither rather than whichever is a hair closer: the caller falls back to
     what the BMS reports, which is a measurement rather than a coin toss.
+    `family` (`family_of`) decides that pair: 25.34 kWh on an SBH is an SBH250.
     """
     if capacity_kwh is None:
         return None
     within = [
         model
         for model in MODELS
-        if abs(model.capacity_kwh - capacity_kwh)
+        if (family is None or model.name.startswith(family))
+        and abs(model.capacity_kwh - capacity_kwh)
         <= model.capacity_kwh * CAPACITY_TOLERANCE_FRACTION
     ]
     return within[0] if len(within) == 1 else None
@@ -125,6 +140,7 @@ def ceiling(
     *,
     configured_w: float | None = None,
     sungrow_capacity_kwh: float | None = None,
+    sungrow_family: str | None = None,
     bms_max_charging_current_a: float | None = None,
     bms_max_discharging_current_a: float | None = None,
     battery_voltage_v: float | None = None,
@@ -157,7 +173,9 @@ def ceiling(
     pack: int | None = None
     if configured_w:
         pack = int(configured_w)
-    elif (model := model_for_capacity(sungrow_capacity_kwh)) is not None:
+    elif (
+        model := model_for_capacity(sungrow_capacity_kwh, sungrow_family)
+    ) is not None:
         pack = model.conservative_w
     else:
         current = bms_max_charging_current_a

@@ -39,6 +39,7 @@ from sungrow_modbus import (
     power_from_bms,
 )
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
+from sungrow_modbus.battery import family_of
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
 
 from . import cluster
@@ -1221,7 +1222,9 @@ class SungrowOptionsFlow(OptionsFlow):
         )
 
         if Capability.SUNGROW_BATTERY in runtime.capabilities:
-            model = model_for_capacity(capacity)
+            model = model_for_capacity(
+                capacity, family_of(device.field("battery_firmware_version"))
+            )
             if model is not None:
                 return texts(
                     "battery_sungrow",

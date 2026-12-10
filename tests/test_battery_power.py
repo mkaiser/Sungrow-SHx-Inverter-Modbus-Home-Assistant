@@ -2,7 +2,7 @@
 
 import pytest
 
-from sungrow_modbus.battery.power import MODELS, model_for_capacity
+from sungrow_modbus.battery.power import MODELS, family_of, model_for_capacity
 
 
 @pytest.mark.parametrize("model", MODELS, ids=lambda m: m.name)
@@ -22,3 +22,19 @@ def test_two_packs_summed_name_no_model():
 
 def test_no_capacity_names_no_model():
     assert model_for_capacity(None) is None
+
+
+def test_the_firmware_string_names_the_family() -> None:
+    """Register 13280, as the diagnoses read it."""
+    assert family_of("SBRBCU-S_22011.01.30") == "SBR"
+    assert family_of("SBHBCU-S_22011.04.09") == "SBH"
+    assert family_of("") is None
+    assert family_of(None) is None
+
+
+def test_the_family_decides_between_two_close_models() -> None:
+    """25.34 kWh lies between an SBH250 and an SBR256: bleughb's SBH."""
+    assert model_for_capacity(25.34) is None
+    found = model_for_capacity(25.34, "SBH")
+    assert found is not None
+    assert found.name == "SBH250"

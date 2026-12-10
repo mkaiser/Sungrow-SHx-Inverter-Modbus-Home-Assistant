@@ -38,7 +38,7 @@ from sungrow_modbus.battery.registers import (
     SbrBatteryPack,
 )
 
-from .conftest import SERIAL
+from .conftest import SERIAL, encode_string
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
@@ -437,6 +437,24 @@ async def test_an_sbr_on_its_own_unit_grants_the_sungrow_battery_capability(
     entry = await _setup(hass, sungrow_unit, _pack({**PACK_WORDS, **CELL_WORDS}))
 
     assert Capability.SUNGROW_BATTERY in entry.runtime_data.capabilities
+
+
+async def test_an_sbh_takes_its_datasheet_power(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Mike Grant's SBH200 in the cold: 7 A of charge at 289 V was 2023 W.
+
+    The firmware string names the family and 5639 the size, so the number
+    offers the datasheet's 11880 W.
+    """
+    sungrow_unit.input.update({5627: 150, 5634: 7, 5635: 39, 13019: 2890})
+    sungrow_unit.input[13279] = encode_string("SBHBCU-S_22011.04.09", 15)
+    sungrow_unit.holding.update({33046: 100, 33047: 100})
+    await _setup(hass, sungrow_unit, _pack(PACK_WORDS), capacity=2027)
+
+    for number in ("charging", "discharging"):
+        state = hass.states.get(f"number.sh10rt_battery_max_{number}_power")
+        assert state.attributes["max"] == 11880
 
 
 async def test_no_pack_grants_no_sungrow_battery_capability(

@@ -286,11 +286,16 @@ def _capabilities(
         capacity = _decode(dump, "battery_capacity_high_precision")
     except NotRead:
         capacity = None
+    try:
+        battery_firmware = _decode(dump, "battery_firmware_version")
+    except NotRead:
+        battery_firmware = None
     return capabilities.with_sungrow_battery(
         found,
         # A pack on its own unit, 200 or (behind a dongle) 2.
         pack_found=_pack_decoded(document),
         capacity_kwh=float(capacity) if isinstance(capacity, int | float) else None,
+        battery_firmware=battery_firmware,
     )
 
 

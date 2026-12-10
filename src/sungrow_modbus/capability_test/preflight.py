@@ -6,7 +6,7 @@ import logging
 
 from modbus_connection import ModbusError
 
-from ..battery import ceiling as battery_ceiling
+from ..battery import ceiling as battery_ceiling, family_of
 from ..hybrid_inverter.capabilities import Capability, with_sungrow_battery
 from ..hybrid_inverter.derived import RUNNING_STATES
 from .base import refused
@@ -39,9 +39,15 @@ class PreflightSteps(RestoreSteps):
     # -- preflight -----------------------------------------------------------
 
     def _battery_ceiling(self, *, discharging: bool = False) -> float | None:
-        """Return what this battery takes, or gives, by the one shared ladder."""
+        """Return what this battery takes, or gives, by the one shared ladder.
+
+        Not the datasheet for an SBH, though the number entities use it: the
+        SH-T it hangs on may refuse a limit over what the BMS allows now (P041,
+        1550 W over 1450 W), so a probe or its restore would be refused there.
+        """
         capacity = None
-        if Capability.SUNGROW_BATTERY in self.capabilities:
+        sbh = family_of(self._value("battery_firmware_version")) == "SBH"
+        if Capability.SUNGROW_BATTERY in self.capabilities and not sbh:
             capacity = self._value("battery_capacity_high_precision")
         return battery_ceiling(
             configured_w=self.options.configured_battery_w,
@@ -284,6 +290,7 @@ class PreflightSteps(RestoreSteps):
             self.inverter.capabilities(),
             pack_found=self._sungrow_pack,
             capacity_kwh=self._value("battery_capacity_high_precision"),
+            battery_firmware=self._value("battery_firmware_version"),
         )
         self.direct = await self._detect_transport()
         self._transport_checked = True

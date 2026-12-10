@@ -25,7 +25,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import FALLBACK_W, Capability
-from sungrow_modbus.battery import ceiling as battery_ceiling
+from sungrow_modbus.battery import ceiling as battery_ceiling, family_of
 from sungrow_modbus.capability_test import FORCE_DISCHARGE, FORCED_CMD
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
 
@@ -157,6 +157,7 @@ class SungrowNumber(SungrowEntity, NumberEntity):
                 CONF_BATTERY_MAX_POWER
             ),
             sungrow_capacity_kwh=sungrow_capacity,
+            sungrow_family=family_of(self._field("battery_firmware_version")),
             bms_max_charging_current_a=self._float("bms_max_charging_current"),
             bms_max_discharging_current_a=self._float("bms_max_discharging_current"),
             battery_voltage_v=self._float("battery_voltage"),

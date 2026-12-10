@@ -34,5 +34,15 @@ diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its component
   an SBH400 ([jm493](../sources/sh15t-b000v000p071-3p-jm493-anon-00578206904-battery-sbh200-winet-lan-summary.md), [ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-summary.md)). So `model_for_capacity` names a
   pack within a window either side of its rating, not only below it.
 
+- **Its power limits in Home Assistant are the datasheet's**, 11880 W for an SBH200: the firmware string
+  (13280, `SBHBCU-S_...`) names the family and 5639 the size, and the two together settle the 25.34 kWh of
+  [bleughb](installation-bleughb.md)'s, which lies between an SBH250 and an SBR256
+  ([the reading](../sources/sh10rs-b000v002p057-1p-bleughb-anon-92100523190-battery-sungrow-winet-wlan-summary.md)).
+  The BMS current gave 2023 W for a cold SBH200 that discharged 10687 W
+  ([Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)).
+- **The inverter may still refuse a limit over what the BMS allows now**, as P041 does
+  ([registers 33047 and 33048](register-33047-and-33048.md)), so the capability test probes an SBH under
+  that live limit, not under the datasheet (`_battery_ceiling`, `src/sungrow_modbus/capability_test/preflight.py`).
+
 Unmeasured: an SBH on an inverter's own LAN port, which is what would read
 its cell and module layout.

@@ -31,4 +31,6 @@ Also to decide: granting SUNGROW_BATTERY to an SBH. This SBH200 matches the data
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-10: built. battery.ceiling takes the direction; 33048 and the manufactured export use the BMS discharge current, 33047 the charge current, and 13052 follows the command in Home Assistant and stays under the charge ceiling in the capability test. A BMS that states no discharge current falls back to the charge current. Still the maintainer's: granting SUNGROW_BATTERY to an SBH, which the code holds back until one is measured on a direct link. Live verification: the maximum of Battery max. discharging power at a cold SBH.
+
+2026-12-10: the maintainer decided for the datasheet. An SBH is granted SUNGROW_BATTERY where the battery firmware string (13280) says SBH, the pack answers on its own unit and 5639 names a model; the family also settles 25.34 kWh (SBH250, not SBR256). Home Assistant's numbers then take the datasheet power; the capability test keeps an SBH's live limit, because P041 refuses a limit above it. Live verification: an SBH owner's Battery max. charging power shows the datasheet's figure after the next release.
 <!-- SECTION:NOTES:END -->

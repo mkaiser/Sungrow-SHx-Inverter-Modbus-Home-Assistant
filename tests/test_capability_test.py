@@ -32,7 +32,7 @@ from modbus_connection import (
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
-from sungrow_modbus import SungrowInverter
+from sungrow_modbus import Capability, SungrowInverter
 from sungrow_modbus.capability_test import (
     CLAMPED,
     CONFIRMED,
@@ -90,7 +90,7 @@ sys.path.insert(
 
 import writes
 
-from .conftest import FakeClock
+from .conftest import FakeClock, encode_string
 
 #: Protocol address of register 13087, the feed-in limitation switch.
 EXPORT_MODE_ADDRESS = 13086
@@ -3085,6 +3085,25 @@ async def test_the_discharge_bound_is_the_bms_discharge_current(
     assert run.snapshot.bounds["battery_max_charge_power"][1] == 2023
     assert run.snapshot.bounds["battery_max_discharge_power"][1] == 11271
     assert run.snapshot.bounds["battery_forced_charge_discharge_power"][1] == 2023
+
+
+async def test_an_sbh_is_probed_under_its_live_limit(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The datasheet's 11880 W is no bound for a probe: an SH-T may refuse it.
+
+    P041 refused 1550 W over a live 1450 W, and a refused restore is exit 5.
+    """
+    full_unit.input.update({5627: 150, 5634: 7, 5635: 39, 13019: 2890, 5638: 2027})
+    full_unit.input[13279] = encode_string("SBHBCU-S_22011.04.09", 15)
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, clock=FakeClock(), sungrow_pack=True)
+    await run._preflight()
+
+    assert Capability.SUNGROW_BATTERY in run.capabilities
+    assert run.snapshot.battery_ceiling == 2023
+    assert run.snapshot.battery_discharge_ceiling == 11271
 
 
 async def test_a_zero_cap_is_not_a_cap(full_unit: MockModbusUnit) -> None:

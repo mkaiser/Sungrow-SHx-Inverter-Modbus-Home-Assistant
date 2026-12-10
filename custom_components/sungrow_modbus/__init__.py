@@ -795,12 +795,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         hass, entry, inverter, intervals
     )
     # Only now: the pack is on a unit of its own, which the inverter's
-    # registers cannot see, and an SBR is what lets a battery's write bounds
+    # registers cannot see, and a Sungrow pack is what lets a battery's write bounds
     # come from its datasheet rather than from BMS current times voltage.
     capabilities = with_sungrow_battery(
         capabilities,
         pack_found=battery is not None,
         capacity_kwh=_capacity(inverter),
+        battery_firmware=inverter.field("battery_firmware_version"),
     )
     wallbox, wallbox_elsewhere = await _async_wallbox(hass, entry, inverter, intervals)
     inverter_device_id = _async_register_inverter(
