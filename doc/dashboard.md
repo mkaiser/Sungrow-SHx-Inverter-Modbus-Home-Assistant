@@ -65,14 +65,14 @@ inverter; below, what there is of the one you chose.
 
 The Site's flow has a row for every inverter, with its PV on the left and its
 battery above it, and the grid, the house and the car on the other side of the
-line they all feed. An inverter of another make has one
-sensor, its power, which stands for its PV too. A
-box is grey while its inverter does not answer; a tap opens its device page, or
+line they all feed. Each box is headed *Master* or *Slave*, with the model
+below it, and shows the inverter's own name when you point at it. An inverter
+of another make has one sensor, its power, which stands for its PV too. A box
+is grey while its inverter does not answer; a tap opens its device page, or
 the sensor behind a number. Under **Today** the same drawing shows the day's
-energy. Which inverters are in it is what you
-say under **Configure** of the *Site*, where
-[an inverter that is neither master nor slave](master_slave.md#an-inverter-that-is-neither-master-nor-slave)
-is added too.
+energy. Which inverters are in it is what you say under **Configure** of the
+*Site*, where
+[an inverter that is neither master nor slave](master_slave.md#an-inverter-that-is-neither-master-nor-slave) is added too.
 
 If two inverters look like such a pair and you were never asked, Home says so
 and leads to the question.

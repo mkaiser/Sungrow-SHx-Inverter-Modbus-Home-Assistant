@@ -94,15 +94,17 @@ export class SungrowModbusSiteCard extends HTMLElement {
 
   // A circle or an inverter's box at a place in the drawing. `values` are its
   // lines, each `[entity, sign, color]`; without any reading it is greyed, and
-  // `always` greys one that has no sensor either. Of two
+  // `always` greys one that has no sensor either. `hint` is the owner's name
+  // for it, where the title is another. Of two
   // directions of a power only the one it goes in is written.
-  _node({ x, y, kind = "circle", icon, color, label, title, about, values, device, always = false }) {
+  _node({ x, y, kind = "circle", icon, color, label, title, about, hint, values, device, always = false }) {
     const entity = values.find(([id]) => id)?.[0];
     const target = this._hass.user?.is_admin ? device : undefined;
     const node = el(entity || target ? "button" : "div", `node ${kind}`);
     node.style.left = `${(x / WIDTH) * 100}%`;
     node.style.top = `${(y / this._height) * 100}%`;
     if (color) node.style.setProperty("--line", color);
+    if (hint) node.title = hint;
     const symbol = el("ha-icon");
     symbol.setAttribute("icon", icon);
     node.append(symbol);
@@ -126,7 +128,7 @@ export class SungrowModbusSiteCard extends HTMLElement {
     }
     const missing = el("span", "value");
     node.append(missing);
-    const name = [title ?? label, about].filter(Boolean).join(", ");
+    const name = [title ?? label, about, hint].filter(Boolean).join(", ");
     this._updates.push(() => {
       const answers = lines.map((line) => line());
       const silent = (always || lines.length > 0) && !answers.some(Boolean);
@@ -181,7 +183,9 @@ export class SungrowModbusSiteCard extends HTMLElement {
     const y = top + height - ROW / 2;
     const batteryY = y - ABOVE;
     const model = this._hass.devices?.[one.device_id]?.model;
-    const about = [role, model].filter((part) => part && !one.name.toLowerCase().includes(part.toLowerCase())).join(" · ");
+    // The role tells them apart where the names are too long for the box.
+    const title = role ?? one.name;
+    const about = role ? (model ?? one.name) : model && !one.name.toLowerCase().includes(model.toLowerCase()) ? model : undefined;
     this._line(`M${LEFT + RADIUS},${y} H${INVERTER - BOX}`, this._flow(solar, COLORS.solar));
     this._node({ x: LEFT, y, icon: "mdi:solar-power", color: COLORS.solar, label: `${say("solar", lang)} ${one.name}`, values: [[solar]], always: true });
     if (level) {
@@ -200,7 +204,7 @@ export class SungrowModbusSiteCard extends HTMLElement {
       return { amount: this._amount(entity), color: COLORS.solar };
     });
     this._node({
-      x: INVERTER, y, kind: "box", icon: "mdi:solar-power-variant", title: one.name, about, values: [[output]], device: one.device_id,
+      x: INVERTER, y, kind: "box", icon: "mdi:solar-power-variant", title, about, hint: one.name, values: [[output]], device: one.device_id,
     });
     return { y, height };
   }
@@ -274,7 +278,8 @@ export class SungrowModbusSiteCard extends HTMLElement {
       .circle { --mdc-icon-size: calc(18 * var(--u)); }
       .circle ha-icon { color: var(--line); }
       .box ha-icon { color: var(--secondary-text-color); }
-      .name { font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .name { font-weight: 500; max-width: 100%; text-align: center; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+      .about { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .about, .label { font-size: calc(11 * var(--u)); color: var(--secondary-text-color); }
       .value { white-space: nowrap; }
       .value:empty { display: none; }
