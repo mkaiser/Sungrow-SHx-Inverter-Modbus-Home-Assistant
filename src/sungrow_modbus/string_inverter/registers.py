@@ -33,7 +33,9 @@ from ..addresses import reg
 from ..model import RegisterValue, energy_counter
 
 #: Which SG a device type code names (input 5000), from the source's model
-#: table. The codes interleave with nothing in the hybrid's `DEVICE_TYPES`.
+#: table; SG17RT, SG22RT, SG23RT, SG25RT and the RT-P2 models are from
+#: Appendix 5 of Sungrow's SG protocol V1.1.53. The codes interleave with
+#: nothing in the hybrid's `DEVICE_TYPES`.
 MODELS: dict[int, str] = {
     0x2603: "SG3.0RS",
     0x2604: "SG3.6RS",
@@ -51,7 +53,24 @@ MODELS: dict[int, str] = {
     0x2433: "SG10RT",
     0x2434: "SG12RT",
     0x2435: "SG15RT",
+    0x2436: "SG17RT",
     0x2437: "SG20RT",
+    0x2438: "SG22RT",
+    0x243B: "SG23RT",
+    0x2439: "SG25RT",
+    0x244D: "SG3.0RT-P2",
+    0x244E: "SG4.0RT-P2",
+    0x2440: "SG5.0RT-P2",
+    0x2441: "SG6.0RT-P2",
+    0x244C: "SG7.0RT-P2",
+    0x2442: "SG8.0RT-P2",
+    0x2443: "SG10RT-P2",
+    0x2444: "SG12RT-P2",
+    0x2445: "SG15RT-P2",
+    0x2446: "SG17RT-P2",
+    0x2447: "SG20RT-P2",
+    0x244B: "SG23RT-P2",
+    0x2449: "SG25RT-P2",
     0x0026: "SG10KTL",
     0x0029: "SG12KTL",
     0x0028: "SG15KTL",
@@ -78,7 +97,8 @@ MODELS: dict[int, str] = {
 }
 
 #: How many MPP trackers each model has, from the same source's model table
-#: (many of its entries marked unverified against a datasheet). Measured on
+#: (many of its entries marked unverified against a datasheet) and, for the
+#: models named above, from the same appendix. Measured on
 #: the SG5.0RS only: two trackers answer, and MPPT3 and up read 0 where the
 #: protocol promises 0xFFFF, so a value alone cannot say a tracker exists.
 MPPT_COUNTS: dict[int, int] = {
@@ -98,7 +118,24 @@ MPPT_COUNTS: dict[int, int] = {
     0x2433: 2,  # SG10RT
     0x2434: 2,  # SG12RT
     0x2435: 2,  # SG15RT
+    0x2436: 2,  # SG17RT
     0x2437: 2,  # SG20RT
+    0x2438: 2,  # SG22RT
+    0x243B: 2,  # SG23RT
+    0x2439: 2,  # SG25RT
+    0x244D: 2,  # SG3.0RT-P2
+    0x244E: 2,  # SG4.0RT-P2
+    0x2440: 2,  # SG5.0RT-P2
+    0x2441: 2,  # SG6.0RT-P2
+    0x244C: 2,  # SG7.0RT-P2
+    0x2442: 2,  # SG8.0RT-P2
+    0x2443: 2,  # SG10RT-P2
+    0x2444: 2,  # SG12RT-P2
+    0x2445: 2,  # SG15RT-P2
+    0x2446: 2,  # SG17RT-P2
+    0x2447: 2,  # SG20RT-P2
+    0x244B: 2,  # SG23RT-P2
+    0x2449: 2,  # SG25RT-P2
     0x0026: 2,  # SG10KTL
     0x0029: 2,  # SG12KTL
     0x0028: 2,  # SG15KTL

@@ -370,3 +370,13 @@ def test_every_model_has_a_tracker_count() -> None:
 
     assert set(MPPT_COUNTS) == set(MODELS)
     assert MPPT_COUNTS[0x2606] == 2, "measured: two trackers answer on an SG5.0RS"
+
+
+def test_an_rt_p2_is_named() -> None:
+    """An SG15RT-P2 answers 0x2445 (#786), which setup refused as unknown."""
+    from sungrow_modbus.const import DEVICE_TYPES
+    from sungrow_modbus.string_inverter.registers import MODELS
+
+    assert MODELS[0x2445] == "SG15RT-P2"
+    assert len(set(MODELS.values())) == len(MODELS)
+    assert not set(MODELS) & set(DEVICE_TYPES)

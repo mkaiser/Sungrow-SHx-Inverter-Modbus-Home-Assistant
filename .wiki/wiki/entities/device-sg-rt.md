@@ -53,7 +53,7 @@ runs there found is missing from the downloads ([the recording](../sources/nickl
 ## The P2 models have type codes of their own
 
 [kev-wegn](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7569339317)'s
-SG15RT-P2, through a WiNet-S, answers type code **`0x2445`** and is refused at setup as unrecognized; nothing else of
+SG15RT-P2, through a WiNet-S, answers type code **`0x2445`** and was refused at setup as unrecognized; nothing else of
 it has been read. Sungrow's SG protocol V1.1.53, Appendix 5
 ([where it is](../queries/where-are-sungrows-documents.md)), lists the same code, and gives every model below two MPPTs:
 
@@ -74,5 +74,6 @@ it has been read. Sungrow's SG protocol V1.1.53, Appendix 5
 | SG23 | `0x243B` | `0x244B` |
 | SG25 | `0x2439` | `0x2449` |
 
-The integration knows the RT column up to SG12, SG15 and SG20 (`MODELS`,
-`src/sungrow_modbus/string_inverter/registers.py`); the rest is T-166 (SG-RT-P2 models).
+The integration names every one of them (`MODELS`, `src/sungrow_modbus/string_inverter/registers.py`); up to 0.1.68 it
+refused the P2 column and SG17RT, SG22RT, SG23RT and SG25RT. That a P2 answers the same registers is the document's
+word, not measured.

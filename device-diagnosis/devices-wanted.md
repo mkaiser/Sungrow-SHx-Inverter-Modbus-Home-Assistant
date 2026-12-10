@@ -69,7 +69,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | --- | --- | --- |
 | Hybrid inverter model | **13 of 61**: SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT-V112 | the other models |
 | Product family | RS, RT, T | CX, K, MG, RL, TL |
-| SG string inverter model | **3 of 40**: SG10RT, SG15RT, SG5.0RS | the other models |
+| SG string inverter model | **3 of 57**: SG10RT, SG15RT, SG5.0RS | the other models |
 | Phase / output type | single phase, three phase 3P4L | three phase 3P3L |
 | Inverter firmware | PEARL-H `B000.V000.P067`, `B000.V000.P071`, `B001.V001.P038`, `B001.V001.P041`; SAPPHIRE-H `B001.V000.P020`, `B001.V000.P022`, `B001.V000.P023`; SUNSTONE-H `B000.V001.P066`, `B000.V001.P068`, `B000.V002.P057`, `B000.V002.P059`, `B000.V002.P065`, `B000.V002.P067` | any other |
 | Version 1 | PEARL-H `01011.01.41`, `01011.01.42`, `01011.01.45`, `01011.94.41`, `01011.95.41`; SAPPHIRE-H `01011.95.03`, `01011.95.11`, `01011.95.12`, `01011.95.13`, `01011.95.14`; SUNSTONE-H `01011.02.61`, `01011.02.65`, `01011.02.67`, `01011.02.69`, `01011.03.68` | see item 7 |
