@@ -59,7 +59,7 @@ from sungrow_modbus.addresses import field_address
 from sungrow_modbus.hybrid_inverter.capabilities import OUTPUT_TYPES, known_absent
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
-from . import documented_capability_test as documented, recording, wifi_module
+from . import documented_capability_test as documented, recording
 from .const import (
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
@@ -216,8 +216,6 @@ async def _async_report(
         "polling": _polling(runtime),
         "entities": _entities(hass, runtime),
         "readings": async_redact_data(_readings(device), TO_REDACT),
-        # A WiFi module the owner linked to this inverter, with no address.
-        "wifi_module": wifi_module.diagnostics(entry),
     }
 
     # A publishable capability diagnosis, in the same format the standalone
@@ -294,8 +292,6 @@ async def _async_string_inverter_diagnostics(
             ]
         ),
         "readings": async_redact_data(_readings(device), TO_REDACT),
-        # A WiFi module the owner linked to this inverter, with no address.
-        "wifi_module": wifi_module.diagnostics(entry),
     }
     try:
         report["diagnosis"] = await async_build(hass, entry, allow_network_names=True)

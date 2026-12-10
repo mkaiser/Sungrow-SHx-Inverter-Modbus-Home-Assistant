@@ -28,9 +28,6 @@
   "dhcp": [
     {
       "macaddress": "AC199F*"
-    },
-    {
-      "hostname": "rakmodule-*"
     }
   ],
   "documentation": "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant",

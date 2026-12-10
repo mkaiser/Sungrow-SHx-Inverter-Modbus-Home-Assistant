@@ -1,6 +1,6 @@
 # The texts, for review
 
-**574 texts**: everything in `strings.json` that is not an entity name, by its
+**569 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (94)
+## Setup flow (89)
 
 ### `config.flow_title`
 
@@ -54,18 +54,6 @@ and bold are kept.
 > **EN** This announcement does not name a Sungrow device that can be set up from it. A WiNet-S naming no inverter behind it has nothing to add.
 
 > **DE** Diese Ankündigung nennt kein Sungrow-Gerät, das sich daraus einrichten lässt. Ein WiNet-S, der keinen Wechselrichter hinter sich nennt, hat nichts hinzuzufügen.
-
-### `config.abort.wifi_module_linked`
-
-> **EN** The WiFi module is now shown on **{title}**'s device page, with a link to its web page.
-
-> **DE** Das WLAN-Modul erscheint jetzt auf der Geräteseite von **{title}**, mit einem Link auf seine Webseite.
-
-### `config.abort.wifi_module_no_inverter`
-
-> **EN** A RAK WiFi module is on your network at {host}, but no Sungrow inverter is set up yet to link it to. Set up the inverter first; the module is offered again when Home Assistant next sees it.
-
-> **DE** Ein RAK-WLAN-Modul ist in deinem Netzwerk unter {host}, aber es ist noch kein Sungrow-Wechselrichter eingerichtet, mit dem es sich verknüpfen ließe. Richte zuerst den Wechselrichter ein; das Modul wird wieder angeboten, wenn Home Assistant es das nächste Mal sieht.
 
 ### `config.abort.wrong_device`
 
@@ -590,28 +578,6 @@ and bold are kept.
 > **DE** Ein Gerät mit Sungrows Netzwerk-Adresspräfix hat deinen Router nach einer Adresse gefragt: **{host}**. So sehen der eigene LAN-Anschluss eines Wechselrichters und ein WiNet-S aus.
 >
 > Beim Einrichten wird das Gerät zuerst über Modbus gefragt, was es ist: Die Sichtung ist nur ein Hinweis. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst.
-
-### `config.step.wifi_module.title`
-
-> **EN** WiFi module found
-
-> **DE** WLAN-Modul gefunden
-
-### `config.step.wifi_module.description`
-
-> **EN** A RAK WiFi module, **{hostname}**, is on your network at **{host}**. It is the WiFi stick some Sungrow inverters carry, and it is not a Modbus device: it cannot be set up on its own, and the inverter does not say whether it carries one.
->
-> If it is plugged into one of your inverters, pick that inverter: its device page then shows the module, with a link to the module's web page ({url}, behind the module's own login). To link nothing, close this dialog; **Ignore** stops this offer.
-
-> **DE** Ein RAK-WLAN-Modul, **{hostname}**, ist in deinem Netzwerk unter **{host}**. Es ist der WLAN-Stick, den manche Sungrow-Wechselrichter tragen, und kein Modbus-Gerät: Es lässt sich nicht für sich einrichten, und der Wechselrichter sagt nicht, ob er eines trägt.
->
-> Steckt es in einem deiner Wechselrichter, wähle diesen: Seine Geräteseite zeigt dann das Modul, mit einem Link auf die Webseite des Moduls ({url}, hinter dessen eigener Anmeldung). Um nichts zu verknüpfen, schließe diesen Dialog; **Ignorieren** beendet dieses Angebot.
-
-### `config.step.wifi_module.data.inverter`
-
-> **EN** Inverter it is plugged into
-
-> **DE** Wechselrichter, in dem es steckt
 
 ### `config.step.reconfigure_unit_247.title`
 

@@ -59,7 +59,7 @@ const loadLayout = () => {
 // ---------------------------------------------------------------- the house
 
 // Group the integration's entities by device family: an inverter and the
-// devices that hang off it (battery, wallbox, WiFi module). A wallbox entry of
+// devices that hang off it (battery, wallbox). A wallbox entry of
 // its own is a family of its own, which `guests` then takes into the inverter's
 // views.
 const indexHouse = (hass) => {

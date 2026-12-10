@@ -2844,3 +2844,15 @@ form never asked for a wallbox. Both changed; a typed address is not moved by an
 
 T-173 (Address without port). The address form tries the ports nobody typed where nothing answers on the typed one. Page:
 `device-ihomemanager`.
+
+## [2026-12-10] measured | the "RAK WiFi module" is a Sungrow WiFi dongle; its linking feature is removed
+
+The stick beside the maintainer's inverter is Sungrow's own older WiFi dongle (label: model `WiFi`,
+CMIIT ID `2019DP0025`, SUNGROW POWER SUPPLY; the EyeM4 generation before the WiNet-S), built on a
+RAKwireless module — which is why it shows `rak_mini_server`, a `rakmodule-` hostname and `AC:1F:09`.
+Its port-80 page is the RAK module's own, behind a vendor login: `admin`/`admin`, blank, `pw1111`,
+`pw8888`, `root`/`root` and the device serial were all refused (401) over the LAN. Sungrow's config UI
+is not on the LAN at all — it is at `11.11.11.1` over the dongle's own hotspot (`admin`/`pw1111` for
+this generation). The integration's `rakmodule-` linking feature was removed: a cloud-only dongle with
+no Modbus and a dead LAN login earned no place; the `AC:19:9F` inverter-port DHCP offer stays. Page:
+`device-rak-wifi-module`. Code: `mac.py` (was `wifi_module.py`), `config_flow.py`.

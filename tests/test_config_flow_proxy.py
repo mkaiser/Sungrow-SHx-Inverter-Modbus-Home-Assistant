@@ -25,7 +25,7 @@ from custom_components.sungrow_modbus.const import (
     DOMAIN,
     MODE_DEVICES,
 )
-from custom_components.sungrow_modbus.wifi_module import (
+from custom_components.sungrow_modbus.mac import (
     is_locally_administered,
     virtual_nic_vendor,
 )

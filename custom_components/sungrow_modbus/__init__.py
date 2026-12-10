@@ -58,7 +58,7 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import cluster, recording, wifi_module
+from . import cluster, recording
 from .battery_descriptions import MODULE_DESCRIPTIONS
 from .const import (
     CONF_BATTERY_CAPACITY,
@@ -74,7 +74,6 @@ from .const import (
     CONF_TLS,
     CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
-    CONF_WIFI_MODULE,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     INTERVAL_NEVER,
@@ -969,14 +968,11 @@ def _async_register_inverter(
         coordinator.route = route
         coordinator.web_interface = link
     device_info = next(iter(coordinators.values())).device_info
-    device_id = (
+    return (
         dr.async_get(hass)
         .async_get_or_create(config_entry_id=entry.entry_id, **device_info.as_dict())
         .id
     )
-    # After the inverter, which the module names as the device it hangs off.
-    wifi_module.async_register(hass, entry, device_info)
-    return device_id
 
 
 async def _async_route(inverter: Any) -> str | None:
@@ -1389,10 +1385,6 @@ def _built_from(entry: SungrowConfigEntry) -> tuple[dict[str, Any], dict[str, An
         CONF_EXPORT_WRITE_SCALE,
         CONF_EXPORT_WRITE_SCALE_FIRMWARE,
         CONF_EXPORT_WRITE_SCALE_PROBE,
-        # The linked WiFi module is a device of its own, kept in step where
-        # the link changes (`wifi_module.async_refresh`); a reload there would
-        # race the device registry removing the module's device.
-        CONF_WIFI_MODULE,
     }
     data = {k: v for k, v in entry.data.items() if k not in measured}
     # And the diagnosis's options, read when a run starts: a reload would end
@@ -1413,14 +1405,6 @@ async def async_remove_config_entry_device(
     the owner knows it is gone for good. The inverter and every device this
     setup found refuse, because the next poll would recreate them.
     """
-    if wifi_module.is_module_device(device_entry):
-        # The owner's link, so the owner's to undo; without it the next setup
-        # would put the device back.
-        hass.config_entries.async_update_entry(
-            entry,
-            data={k: v for k, v in entry.data.items() if k != CONF_WIFI_MODULE},
-        )
-        return True
     runtime = getattr(entry, "runtime_data", None)
     if runtime is None:
         # Not loaded -- the device is offline and setup is retrying -- so this

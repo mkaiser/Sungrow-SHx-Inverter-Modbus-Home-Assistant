@@ -142,10 +142,9 @@ way a setup path stays reviewable as it grows.
 
 Every option is read during setup, so the update listener reloads the entry on
 any change -- except what setup never reads: the export limit's measured write
-scale, which the entity stores in `data` mid-write; the linked WiFi module,
-kept in step by `wifi_module.py`; and the diagnosis's run options
-(`diagnosis_settings.RUN_OPTIONS`), read when a run starts. `_built_from` is
-what tells them apart.
+scale, which the entity stores in `data` mid-write; and the diagnosis's run
+options (`diagnosis_settings.RUN_OPTIONS`), read when a run starts. `_built_from`
+is what tells them apart.
 
 ## Three devices, and why the unit ids are not settings
 

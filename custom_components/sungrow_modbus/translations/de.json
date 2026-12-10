@@ -8,8 +8,6 @@
       "connection_unchanged": "Das ist bereits die Verbindung dieses Eintrags. Es wurde nichts geändert.",
       "not_identified": "Das Gerät unter {host} hat über Modbus nicht als Sungrow-Gerät geantwortet. Ein Sungrow nimmt nur sehr wenige Modbus-Verbindungen an: Fragt eine andere Integration, ein zweites Home Assistant oder das YAML-Paket es noch ab, beende das und versuche es erneut, oder nutze **Integration hinzufügen → Mein Netzwerk durchsuchen**.",
       "not_supported": "Diese Ankündigung nennt kein Sungrow-Gerät, das sich daraus einrichten lässt. Ein WiNet-S, der keinen Wechselrichter hinter sich nennt, hat nichts hinzuzufügen.",
-      "wifi_module_linked": "Das WLAN-Modul erscheint jetzt auf der Geräteseite von **{title}**, mit einem Link auf seine Webseite.",
-      "wifi_module_no_inverter": "Ein RAK-WLAN-Modul ist in deinem Netzwerk unter {host}, aber es ist noch kein Sungrow-Wechselrichter eingerichtet, mit dem es sich verknüpfen ließe. Richte zuerst den Wechselrichter ein; das Modul wird wieder angeboten, wenn Home Assistant es das nächste Mal sieht.",
       "wrong_device": "Diese Adresse meldet sich als anderer Wechselrichter ({model}), nicht als der hinter „{title}“. Es wurde nichts geändert. Jeder Wechselrichter behält seinen eigenen Eintrag; um jenen hinzuzufügen, wähle „Integration hinzufügen“.",
       "site_entry": "Eine *Anlage* hat keine eigene Verbindung: Sie zählt die Wechselrichter neben ihr zusammen. Welche, steht unter **Konfigurieren**.",
       "wrong_wallbox": "Diese Adresse meldet sich als andere Wallbox, nicht als die hinter „{title}“. Es wurde nichts geändert. Jede Wallbox behält ihren eigenen Eintrag; um jene hinzuzufügen, wähle „Integration hinzufügen“."
@@ -141,13 +139,6 @@
       "dhcp_confirm": {
         "title": "Sungrow-Gerät gefunden",
         "description": "Ein Gerät mit Sungrows Netzwerk-Adresspräfix hat deinen Router nach einer Adresse gefragt: **{host}**. So sehen der eigene LAN-Anschluss eines Wechselrichters und ein WiNet-S aus.\n\nBeim Einrichten wird das Gerät zuerst über Modbus gefragt, was es ist: Die Sichtung ist nur ein Hinweis. Fragt das YAML-Paket oder eine andere Integration es noch ab, beende das zuerst."
-      },
-      "wifi_module": {
-        "title": "WLAN-Modul gefunden",
-        "description": "Ein RAK-WLAN-Modul, **{hostname}**, ist in deinem Netzwerk unter **{host}**. Es ist der WLAN-Stick, den manche Sungrow-Wechselrichter tragen, und kein Modbus-Gerät: Es lässt sich nicht für sich einrichten, und der Wechselrichter sagt nicht, ob er eines trägt.\n\nSteckt es in einem deiner Wechselrichter, wähle diesen: Seine Geräteseite zeigt dann das Modul, mit einem Link auf die Webseite des Moduls ({url}, hinter dessen eigener Anmeldung). Um nichts zu verknüpfen, schließe diesen Dialog; **Ignorieren** beendet dieses Angebot.",
-        "data": {
-          "inverter": "Wechselrichter, in dem es steckt"
-        }
       },
       "reconfigure_unit_247": {
         "title": "Verbindung ändern",

@@ -73,8 +73,8 @@ from .const import (
     ROLE_MASTER,
     ROLE_SLAVE,
 )
+from .mac import is_locally_administered, is_sungrow_mac, virtual_nic_vendor
 from .texts import Texts
-from .wifi_module import is_locally_administered, is_sungrow_mac, virtual_nic_vendor
 
 STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
@@ -545,8 +545,9 @@ def _described(
 
     A merely foreign prefix is a note and not a ranking, deliberately.
     Sungrow could register a second prefix tomorrow, and a communication
-    module carries its own maker's prefix anyway (a RAK stick is
-    `AC:1F:09`), so the cost of being wrong that way is telling somebody
+    dongle carries its own maker's prefix anyway (a Sungrow WiFi dongle is
+    built on a RAKwireless module and reads `AC:1F:09`), so the cost of being
+    wrong that way is telling somebody
     their inverter is a proxy; the cost of a missing note is only that two
     cards read alike, which is where this started.
 
