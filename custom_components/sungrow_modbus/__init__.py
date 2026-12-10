@@ -22,6 +22,11 @@ from modbus_connection import (
 )
 
 from homeassistant.components.modbus import async_get_unit
+from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
+    ConfigEntry,
+    ConfigEntryChange,
+)
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
@@ -31,6 +36,7 @@ from homeassistant.helpers import (
     entity_registry as er,
     issue_registry as ir,
 )
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import (
     DEFAULT_INTERVALS,
@@ -52,10 +58,11 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import cluster, recording, site, wifi_module
+from . import cluster, recording, wifi_module
 from .battery_descriptions import MODULE_DESCRIPTIONS
 from .const import (
     CONF_BATTERY_CAPACITY,
+    CONF_CLUSTER_ASKED,
     CONF_ENTITY_IDS,
     CONF_EXPORT_WRITE_SCALE,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
@@ -74,6 +81,7 @@ from .const import (
     ENTITY_IDS_MIGRATE,
     INTERVAL_NEVER,
     KIND_IHOMEMANAGER,
+    KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
     MODE_DEVICES,
@@ -176,8 +184,14 @@ WALLBOX_PLATFORMS: list[Platform] = [
 ]
 
 
+#: What a Site entry sets up: its sums.
+SITE_PLATFORMS: list[Platform] = [Platform.SENSOR]
+
+
 def _platforms(entry: SungrowConfigEntry) -> list[Platform]:
     """Return what this entry forwards, so setup and unload cannot disagree."""
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        return SITE_PLATFORMS
     if entry.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
         return IHOMEMANAGER_PLATFORMS
     if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
@@ -726,8 +740,36 @@ async def async_migrate_entry(hass: HomeAssistant, entry: SungrowConfigEntry) ->
     return await migrate(hass, entry)
 
 
+async def _async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
+    """Set up a Site: no connection, and no `runtime_data`.
+
+    Nothing here waits for an inverter. The sensors follow the members'
+    entries (`site.py`), which may load later, or again.
+    """
+
+    @callback
+    def _check(_change: ConfigEntryChange, other: ConfigEntry) -> None:
+        if other.domain == DOMAIN and other.entry_id != entry.entry_id:
+            cluster.async_check_members(hass, entry)
+
+    cluster.async_check_members(hass, entry)
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _check)
+    )
+    entry.async_on_unload(entry.add_update_listener(_async_site_changed))
+    await hass.config_entries.async_forward_entry_setups(entry, SITE_PLATFORMS)
+    return True
+
+
+async def _async_site_changed(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """Reload a Site whose owner named other inverters."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
-    """Set up a Sungrow inverter from a config entry, hybrid or string."""
+    """Set up one entry: an inverter, another Sungrow device, or a Site."""
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        return await _async_setup_site(hass, entry)
     if entry.data.get(CONF_KIND) == KIND_STRING_INVERTER:
         return await _async_setup_string_inverter(hass, entry)
     if entry.data.get(CONF_KIND) == KIND_WALLBOX:
@@ -799,7 +841,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     await entry.runtime_data.diagnosis.async_load_ledger()
 
     _async_drop_unused_corrections(hass, entry, serial)
-    _async_drop_unused_site(hass, entry, serial)
     _async_remove_retired_controls(hass, serial)
 
     await _async_take_over_legacy_ids(hass, entry, serial, capabilities, legacy_ids)
@@ -845,7 +886,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_tell_managed_wallbox(hass, entry)
-    site.async_slave_loaded(hass, entry)
     return True
 
 
@@ -1328,25 +1368,6 @@ def _async_drop_unused_corrections(
             registry.async_remove(entity_id)
 
 
-@callback
-def _async_drop_unused_site(
-    hass: HomeAssistant, entry: SungrowConfigEntry, serial: str
-) -> None:
-    """Delete the site device once this inverter is no cluster's master.
-
-    For `_async_drop_unused_corrections`' reason: only the owner's answer made
-    it, and the same answer took it back.
-    """
-    if cluster.slaves_of(entry):
-        return
-    registry = dr.async_get(hass)
-    device = registry.async_get_device_by_identifier(
-        cluster.site_identifier(serial), entry.entry_id
-    )
-    if device is not None:
-        registry.async_remove_device(device.id)
-
-
 async def _async_options_changed(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> None:
@@ -1375,8 +1396,10 @@ def _built_from(entry: SungrowConfigEntry) -> tuple[dict[str, Any], dict[str, An
     }
     data = {k: v for k, v in entry.data.items() if k not in measured}
     # And the diagnosis's options, read when a run starts: a reload would end
-    # a collection that is between two runs.
-    options = {k: v for k, v in entry.options.items() if k not in RUN_OPTIONS}
+    # a collection that is between two runs. What the owner was asked about a
+    # cluster is for the next question only.
+    unread = {*RUN_OPTIONS, CONF_CLUSTER_ASKED}
+    options = {k: v for k, v in entry.options.items() if k not in unread}
     return data, options
 
 
@@ -1414,8 +1437,6 @@ async def async_remove_config_entry_device(
         c.device_info for c in (runtime.battery, runtime.wallbox) if c is not None
     ]
     in_use = set().union(*(_identifiers(info) for info in infos))
-    if cluster.slaves_of(entry):
-        in_use |= _identifiers(site.device_info(entry))
     return not device_entry.identifiers & in_use
 
 
@@ -1444,6 +1465,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     reason `repairs.py` raises the issue at *setup*, where somebody can still
     act on it.
     """
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        cluster.async_site_removed(hass, entry)
+        return
     # Imported here rather than at module level, matching
     # `_async_check_capability_test` above: `check_pinned_library.py` reads this
     # module's `sungrow_modbus` imports, and `capability_test` pulls in the
@@ -1468,7 +1492,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     await wallbox_plausibility_store(hass, entry).async_remove()
     await wallbox_snapshot_store(hass, entry).async_remove()
     if entry.unique_id and entry.data.get(CONF_KIND) is None:
-        cluster.async_forget(hass, entry.unique_id)
+        cluster.async_inverter_removed(hass, entry.unique_id)
     if entry.data.get(CONF_KIND) == KIND_WALLBOX and entry.unique_id:
         # The inverter entry that left this wallbox to it reads it again.
         for other in hass.config_entries.async_entries(DOMAIN):

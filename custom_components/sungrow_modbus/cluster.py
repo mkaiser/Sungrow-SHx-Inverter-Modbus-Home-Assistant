@@ -5,14 +5,18 @@ cluster it is in: 33500 says that it is in one, and a device address other
 than 1 that it is a slave, which a WiNet-S hides. So the owner is asked, in
 setup and in the options, with what was measured as the suggestion.
 
-The answer is one record, kept in the options of every entry it is about:
+A cluster is a config entry too, the **Site**, beside its inverters' entries:
+it holds the answer, and `site.py` adds the members up on it. The answer is
+one record in its options:
 
-    {"master": serial or None, "slaves": [serials], "asked": [serials]}
+    {"master": serial, "slaves": [serials], "asked": [serials]}
 
 By serial, because an inverter named in the question need not be set up yet.
 `asked` is every inverter the question listed, so that setting the next one
 up finds the answer (`known_answer`) instead of asking again. An inverter
-that is neither master nor slave stands alone.
+that is neither master nor slave stands alone, and where that was the whole
+answer there is no Site: the inverters remember having been asked
+(`CONF_CLUSTER_ASKED`).
 """
 
 from __future__ import annotations
@@ -20,32 +24,40 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntry
+from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 
 from .const import (
     CLUSTER_ASKED,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
     CONF_KIND,
     CONF_UNIT_ID,
     DEFAULT_UNIT_ID,
     DOMAIN,
+    KIND_SITE,
+    ROLE_MASTER,
+    ROLE_SLAVE,
 )
 
 type Record = dict[str, Any]
 
 
-def site_identifier(serial: str) -> tuple[str, str]:
-    """Return what identifies the site device of the cluster this master leads."""
-    return (DOMAIN, f"{serial}_site")
+def site_identifier(site: ConfigEntry) -> tuple[str, str]:
+    """Return what identifies a Site's device.
+
+    By its entry and not by the master's serial: the owner may name another
+    master, and the device, its sensors and their history stay.
+    """
+    return (DOMAIN, site.entry_id)
 
 
 def record(master: str | None, slaves: Iterable[str], asked: Iterable[str]) -> Record:
-    """Return the owner's answer as it is stored."""
+    """Return the owner's answer, as a Site stores it."""
     return {
         CLUSTER_MASTER: master,
         CLUSTER_SLAVES: sorted(slaves),
@@ -60,12 +72,23 @@ def members(answer: Mapping[str, Any] | None) -> frozenset[str]:
     return frozenset({answer[CLUSTER_MASTER], *answer[CLUSTER_SLAVES]})
 
 
-def slaves_of(entry: ConfigEntry) -> tuple[str, ...]:
-    """Return the slaves' serials where this entry is a master, else nothing."""
-    answer = entry.options.get(CONF_CLUSTER) or {}
-    if entry.unique_id is None or answer.get(CLUSTER_MASTER) != entry.unique_id:
-        return ()
-    return tuple(answer[CLUSTER_SLAVES])
+@callback
+def site_entries(hass: HomeAssistant) -> list[ConfigEntry]:
+    """Return the Site entries, one per cluster."""
+    return [
+        entry
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        if entry.data.get(CONF_KIND) == KIND_SITE
+    ]
+
+
+@callback
+def site_of(hass: HomeAssistant, serial: str) -> ConfigEntry | None:
+    """Return the Site this inverter is counted on, or None."""
+    for site in site_entries(hass):
+        if serial in members(site.options[CONF_CLUSTER]):
+            return site
+    return None
 
 
 def problem(master: str | None, slaves: Iterable[str]) -> str | None:
@@ -84,8 +107,8 @@ def problem(master: str | None, slaves: Iterable[str]) -> str | None:
 def hybrid_entries(hass: HomeAssistant) -> dict[str, ConfigEntry]:
     """Return the entries that can be in a cluster, by serial.
 
-    An SG, a wallbox, an iHomeManager and a Logger have a `kind`; an SHx
-    entry has none.
+    An SG, a wallbox, an iHomeManager, a Logger and a Site have a `kind`; an
+    SHx entry has none.
     """
     return {
         entry.unique_id: entry
@@ -119,14 +142,18 @@ def entry_label(hass: HomeAssistant, entry: ConfigEntry) -> str:
 @callback
 def known_answer(hass: HomeAssistant, serial: str) -> Record | None:
     """Return what an earlier question already said about this inverter."""
-    for entry in hybrid_entries(hass).values():
-        answer = entry.options.get(CONF_CLUSTER)
-        if answer and serial in members(answer):
-            return dict(answer)
-    for entry in hybrid_entries(hass).values():
-        answer = entry.options.get(CONF_CLUSTER)
-        if answer and serial in answer[CLUSTER_ASKED]:
-            return record(None, (), answer[CLUSTER_ASKED])
+    if (site := site_of(hass, serial)) is not None:
+        return dict(site.options[CONF_CLUSTER])
+    lists = [
+        *(site.options[CONF_CLUSTER][CLUSTER_ASKED] for site in site_entries(hass)),
+        *(
+            entry.options.get(CONF_CLUSTER_ASKED, ())
+            for entry in hybrid_entries(hass).values()
+        ),
+    ]
+    for asked in lists:
+        if serial in asked:
+            return record(None, (), asked)
     return None
 
 
@@ -164,17 +191,20 @@ def devices(hass: HomeAssistant) -> dict[str, Any]:
         return device.id if device else None
 
     clusters = []
-    for serial, entry in entries.items():
-        if (master := device_of(serial)) is None or not (slaves := slaves_of(entry)):
+    for site in site_entries(hass):
+        answer = site.options[CONF_CLUSTER]
+        if (master := device_of(answer[CLUSTER_MASTER])) is None:
             continue
-        site = registry.async_get_device_by_identifier(
-            site_identifier(serial), entry.entry_id
+        device = registry.async_get_device_by_identifier(
+            site_identifier(site), site.entry_id
         )
         clusters.append(
             {
                 "master": master,
-                "slaves": [one for slave in slaves if (one := device_of(slave))],
-                "site": site.id if site else None,
+                "slaves": [
+                    one for slave in answer[CLUSTER_SLAVES] if (one := device_of(slave))
+                ],
+                "site": device.id if device else None,
             }
         )
     unasked = {
@@ -191,49 +221,134 @@ def unit_of(entry: ConfigEntry) -> int:
 
 
 @callback
-def async_apply(hass: HomeAssistant, subject: str, answer: Record) -> None:
-    """Store an answer in every entry it changes, which reloads them.
+def async_store(hass: HomeAssistant, answer: Record) -> None:
+    """Keep an answer: a cluster on a Site, "none of them" on the inverters.
 
-    `subject` is the inverter the question was asked for. A cluster that
-    lost a member to this answer, or that the subject left, is dissolved; one
-    the answer does not touch is left alone, because the question describes a
-    single cluster and a house may have two.
+    The Site of the same master is changed and anything else becomes a new
+    one, made by a flow of its own because an entry is made no other way. A
+    cluster the answer does not touch is left alone: the question describes
+    one, and a house may have two.
     """
-    chosen = members(answer)
-    entries = hybrid_entries(hass)
-    touched = set(chosen) | {subject}
-    for entry in entries.values():
-        old = members(entry.options.get(CONF_CLUSTER))
-        if old & (chosen | {subject}):
-            touched |= old
-    for serial in touched & set(entries):
-        entry = entries[serial]
-        new = answer if serial in chosen else record(None, (), answer[CLUSTER_ASKED])
-        if entry.options.get(CONF_CLUSTER) != new:
-            hass.config_entries.async_update_entry(
-                entry, options={**entry.options, CONF_CLUSTER: new}
+    if not members(answer):
+        _async_mark_asked(hass, answer[CLUSTER_ASKED])
+        return
+    site = next(
+        (
+            one
+            for one in site_entries(hass)
+            if one.options[CONF_CLUSTER][CLUSTER_MASTER] == answer[CLUSTER_MASTER]
+        ),
+        None,
+    )
+    async_replace_others(hass, answer, site)
+    if site is not None:
+        hass.config_entries.async_update_entry(site, options={CONF_CLUSTER: answer})
+        return
+    hass.async_create_task(
+        hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_IMPORT}, data=answer
+        ),
+        "sungrow_modbus site",
+    )
+
+
+@callback
+def async_replace_others(
+    hass: HomeAssistant, answer: Record, keep: ConfigEntry | None
+) -> None:
+    """Remove every other Site that counts an inverter of this answer.
+
+    An inverter is in one cluster, and one counted on two Sites would be in
+    both sums.
+    """
+    for other in site_entries(hass):
+        if other is not keep and members(other.options[CONF_CLUSTER]) & members(answer):
+            hass.async_create_task(
+                hass.config_entries.async_remove(other.entry_id),
+                "sungrow_modbus site replaced",
             )
 
 
 @callback
-def async_forget(hass: HomeAssistant, serial: str) -> None:
-    """Take a removed inverter out of every record that names it.
+def _async_mark_asked(hass: HomeAssistant, asked: Iterable[str]) -> None:
+    """Have the inverters set up remember that the question was answered."""
+    serials = sorted(asked)
+    for serial, entry in hybrid_entries(hass).items():
+        if serial in serials and entry.options.get(CONF_CLUSTER_ASKED) != serials:
+            hass.config_entries.async_update_entry(
+                entry, options={**entry.options, CONF_CLUSTER_ASKED: serials}
+            )
 
-    Its cluster goes on without it, and ends where the master or the last
-    slave went. Setting the inverter up again asks again.
+
+@callback
+def async_site_removed(hass: HomeAssistant, site: ConfigEntry) -> None:
+    """Take a deleted Site for the answer that its inverters stand alone."""
+    ir.async_delete_issue(hass, DOMAIN, missing_issue_id(site))
+    _async_mark_asked(hass, site.options[CONF_CLUSTER][CLUSTER_ASKED])
+
+
+@callback
+def async_inverter_removed(hass: HomeAssistant, serial: str) -> None:
+    """Follow the removal of an inverter's entry.
+
+    Its Site stays, says that it is missing and counts it again once it is
+    set up again, so that replacing an entry costs no sensor its history. A
+    Site left with no inverter at all goes. An inverter that stood alone is
+    asked about again.
     """
-    for entry in hybrid_entries(hass).values():
-        answer = entry.options.get(CONF_CLUSTER)
-        if not answer or entry.unique_id == serial:
-            continue
-        if serial not in {*members(answer), *answer[CLUSTER_ASKED]}:
-            continue
-        master = answer[CLUSTER_MASTER]
-        slaves = [s for s in answer[CLUSTER_SLAVES] if s != serial]
-        if master == serial or not slaves:
-            master, slaves = None, []
-        asked = [s for s in answer[CLUSTER_ASKED] if s != serial]
-        hass.config_entries.async_update_entry(
-            entry,
-            options={**entry.options, CONF_CLUSTER: record(master, slaves, asked)},
+    remaining = {one: e for one, e in hybrid_entries(hass).items() if one != serial}
+    for site in site_entries(hass):
+        if not members(site.options[CONF_CLUSTER]) & set(remaining):
+            hass.async_create_task(
+                hass.config_entries.async_remove(site.entry_id),
+                "sungrow_modbus site without inverters",
+            )
+    for entry in remaining.values():
+        asked = entry.options.get(CONF_CLUSTER_ASKED, [])
+        if serial in asked:
+            hass.config_entries.async_update_entry(
+                entry,
+                options={
+                    **entry.options,
+                    CONF_CLUSTER_ASKED: [one for one in asked if one != serial],
+                },
+            )
+
+
+def missing_issue_id(site: ConfigEntry) -> str:
+    """Return the id of the repair naming a Site's missing inverters."""
+    return f"site_inverter_missing_{site.entry_id}"
+
+
+@callback
+def async_check_members(hass: HomeAssistant, site: ConfigEntry) -> None:
+    """Say which of a Site's inverters are not set up, or take that back.
+
+    Not one that is offline: its own entry says so, and it comes back by
+    itself.
+    """
+    answer = site.options[CONF_CLUSTER]
+    entries = hybrid_entries(hass)
+    missing = [
+        f"{role.capitalize()} {serial}"
+        for role, serial in (
+            (ROLE_MASTER, answer[CLUSTER_MASTER]),
+            *((ROLE_SLAVE, slave) for slave in answer[CLUSTER_SLAVES]),
         )
+        if serial not in entries
+    ]
+    if not missing:
+        ir.async_delete_issue(hass, DOMAIN, missing_issue_id(site))
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        missing_issue_id(site),
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="site_inverter_missing",
+        translation_placeholders={
+            "title": site.title,
+            "missing": ", ".join(missing),
+        },
+    )

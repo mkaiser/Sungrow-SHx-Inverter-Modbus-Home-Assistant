@@ -1,6 +1,6 @@
 # The texts, for review
 
-**462 texts**: everything in `strings.json` that is not an entity name, by its
+**473 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (82)
+## Setup flow (83)
 
 ### `config.flow_title`
 
@@ -84,6 +84,12 @@ and bold are kept.
 > **EN** That address answers as a different inverter ({model}), not the one behind “{title}”. Nothing was changed. Each inverter keeps its own entry; to add that one, use Add integration.
 
 > **DE** Diese Adresse meldet sich als anderer Wechselrichter ({model}), nicht als der hinter „{title}“. Es wurde nichts geändert. Jeder Wechselrichter behält seinen eigenen Eintrag; um jenen hinzuzufügen, wähle „Integration hinzufügen“.
+
+### `config.abort.site_entry`
+
+> **EN** A *Site* has no connection of its own: it adds up the inverters beside it. Which ones is under **Configure**.
+
+> **DE** Eine *Anlage* hat keine eigene Verbindung: Sie zählt die Wechselrichter neben ihr zusammen. Welche, steht unter **Konfigurieren**.
 
 ### `config.error.cannot_connect`
 
@@ -283,17 +289,17 @@ and bold are kept.
 
 ### `config.step.cluster.description`
 
-> **EN** {count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and the master gets a *Site* device that adds them up: PV, house load and consumption of the whole house. On their own, the master's house load leaves out what the slaves make.
+> **EN** {count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and a *Site* appears beside them that adds them up: PV, house load and consumption of the whole house. On its own, the master's house load leaves out what the slaves make.
 >
 > An inverter in neither field stands alone. Leave both empty if none of them work together.
 >
-> What is filled in was measured: a slave's device address is not 1. Through a WiNet-S that address is hidden, so nothing may be filled in. Asked once; change it later under **Configure**.
+> What is filled in was measured: a slave's device address is not 1. A WiNet-S hides that address, so there may be nothing filled in. You are asked once; **Configure** on the *Site* changes it later.
 
-> **DE** {count} Wechselrichter sind hier bekannt. Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am **Master** hängt der Netzzähler, und die **Slaves** folgen ihm. Gib sie an, dann bekommt der Master ein Gerät *Anlage*, das sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Für sich allein fehlt in der Hauslast des Masters, was die Slaves erzeugen.
+> **DE** {count} Wechselrichter sind hier bekannt. Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am **Master** hängt der Netzzähler, und die **Slaves** folgen ihm. Gib sie an, dann erscheint neben ihnen eine *Anlage*, die sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. In der Hauslast des Masters allein fehlt, was die Slaves erzeugen.
 >
 > Ein Wechselrichter in keinem der beiden Felder steht für sich. Lass beide leer, wenn keine zusammenarbeiten.
 >
-> Was ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Hinter einem WiNet-S ist diese Adresse verborgen, dann ist womöglich nichts ausgefüllt. Das wird einmal gefragt; ändern lässt es sich später unter **Konfigurieren**.
+> Was ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Ein WiNet-S verbirgt diese Adresse, dann ist womöglich nichts ausgefüllt. Du wirst einmal gefragt; später ändert es **Konfigurieren** an der *Anlage*.
 
 ### `config.step.cluster.data.master`
 
@@ -768,7 +774,7 @@ and bold are kept.
 > **DE** Über ein Kommunikationsmodul
 
 
-## Selector options (137)
+## Selector options (138)
 
 ### `selector.entity_ids.options.migrate`
 
@@ -1600,8 +1606,14 @@ and bold are kept.
 
 > **DE** Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.
 
+### `selector.flow_text.options.site_title`
 
-## Repairs (35)
+> **EN** Site
+
+> **DE** Anlage
+
+
+## Repairs (37)
 
 ### `issues.preview_release.title`
 
@@ -1949,8 +1961,30 @@ and bold are kept.
 
 > **DE** Es konnte nicht alles zurückgesetzt werden: {error}
 
+### `issues.site_inverter_missing.title`
 
-## Options flow (140)
+> **EN** {title}: an inverter is not set up
+
+> **DE** {title}: Ein Wechselrichter ist nicht eingerichtet
+
+### `issues.site_inverter_missing.description`
+
+> **EN** **{title}** adds up inverters that are not all set up in this integration. Missing: **{missing}**.
+>
+> Until it is there, most of the sums are unavailable, because a sum without it would be wrong.
+>
+> - To count it, set it up: **Settings → Devices & services**, as a *Discovered* card or with **Add integration**. It joins by itself.
+> - If it is gone for good, take it out under **Configure** on **{title}**, or delete **{title}** if only one inverter is left.
+
+> **DE** **{title}** zählt Wechselrichter zusammen, die nicht alle in dieser Integration eingerichtet sind. Es fehlt: **{missing}**.
+>
+> Solange er fehlt, sind die meisten Summen nicht verfügbar, weil eine Summe ohne ihn falsch wäre.
+>
+> - Soll er mitzählen, richte ihn ein: **Einstellungen → Geräte & Dienste**, als Karte unter *Entdeckt* oder mit **Integration hinzufügen**. Er kommt von selbst dazu.
+> - Ist er endgültig weg, nimm ihn bei **{title}** unter **Konfigurieren** heraus, oder lösche **{title}**, wenn nur ein Wechselrichter übrig ist.
+
+
+## Options flow (146)
 
 ### `options.step.init.title`
 
@@ -2096,9 +2130,9 @@ and bold are kept.
 
 ### `options.step.init.sections.cluster.description`
 
-> **EN** Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Naming them gives the master a Site device that adds them up: PV, house load and consumption of the whole house. An inverter in neither field stands alone; empty both to take the Site device and its sensors away. The answer is stored for every inverter in it.
+> **EN** Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Name them, and a Site appears beside them that adds them up: PV, house load and consumption of the whole house. Configure on the Site changes the answer afterwards. Leave both fields empty if this inverter stands alone.
 
-> **DE** Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am Master hängt der Netzzähler, und die Slaves folgen ihm. Sind sie angegeben, bekommt der Master ein Gerät „Anlage“, das sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Ein Wechselrichter in keinem der beiden Felder steht für sich; leere beide, um das Gerät „Anlage“ und seine Sensoren zu entfernen. Die Antwort gilt für jeden Wechselrichter darin.
+> **DE** Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am Master hängt der Netzzähler, und die Slaves folgen ihm. Gib sie an, dann erscheint neben ihnen eine „Anlage“, die sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Danach ändert „Konfigurieren“ an der Anlage die Antwort. Lass beide Felder leer, wenn dieser Wechselrichter für sich steht.
 
 ### `options.step.init.sections.cluster.data.master`
 
@@ -2810,6 +2844,46 @@ and bold are kept.
 
 > **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
 
+### `options.step.site.title`
+
+> **EN** Master and slaves
+
+> **DE** Master und Slaves
+
+### `options.step.site.description`
+
+> **EN** This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.
+>
+> To stop adding them up, delete the *Site*. The inverters and their own entities are not affected.
+
+> **DE** Diese *Anlage* zählt die hier genannten Wechselrichter zusammen. Wird ein anderer Wechselrichter der Master, kommt einer dazu oder fällt einer weg, ändere es hier: Die Sensoren und ihr Verlauf bleiben.
+>
+> Sollen sie nicht mehr zusammengezählt werden, lösche die *Anlage*. Die Wechselrichter und ihre eigenen Entitäten betrifft das nicht.
+
+### `options.step.site.data.master`
+
+> **EN** Master
+
+> **DE** Master
+
+### `options.step.site.data.slaves`
+
+> **EN** Slaves
+
+> **DE** Slaves
+
+### `options.step.site.data_description.master`
+
+> **EN** The inverter the grid meter is wired to.
+
+> **DE** Der Wechselrichter, an dem der Netzzähler hängt.
+
+### `options.step.site.data_description.slaves`
+
+> **EN** Every inverter that follows this master.
+
+> **DE** Jeder Wechselrichter, der diesem Master folgt.
+
 ### `options.error.nothing_left_to_poll`
 
 > **EN** Every group is set to never, which would leave the integration with nothing to read and no entities at all. Leave at least one group with an interval.
@@ -2842,9 +2916,9 @@ and bold are kept.
 
 ### `options.error.cluster_no_slave`
 
-> **EN** A master is picked but no slave. Pick every inverter that follows it, or empty both fields.
+> **EN** A master is picked but no slave. Pick every inverter that follows it. If none does, there is nothing to add up.
 
-> **DE** Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt, oder leere beide Felder.
+> **DE** Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt. Folgt ihm keiner, gibt es nichts zusammenzuzählen.
 
 ### `options.error.cluster_master_is_slave`
 
@@ -2976,7 +3050,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (27)
+## Error messages (28)
 
 ### `exceptions.device_not_found.message`
 
@@ -3139,3 +3213,9 @@ and bold are kept.
 > **EN** {title}: answer the diagnosis's questions before an extended test. An extended test writes settings and reads them back, and what it finds can only be understood together with the house it ran in — no register reports any of this. On Settings → Devices & services → Sungrow Modbus → Configure, under "Contribute a capability diagnosis", answer: "How this inverter is connected", "Is a Modbus proxy in the path?" and "Is there another inverter here that is not a Sungrow?". Each has an answer for every house — "not sure", "I do not know", "no" — so none of them asks you to guess. A read-only diagnosis runs without them.
 
 > **DE** {title}: Beantworte die Fragen der Diagnose, bevor ein erweiterter Test läuft. Ein erweiterter Test schreibt Einstellungen und liest sie zurück, und was er findet, lässt sich nur zusammen mit dem Haus verstehen, in dem er lief — kein Register meldet davon etwas. Unter Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren, im Abschnitt „Eine Funktionsdiagnose beisteuern“, beantworte: „Wie dieser Wechselrichter angebunden ist“, „Befindet sich ein Modbus-Proxy im Pfad?“ und „Gibt es hier einen weiteren Wechselrichter, der kein Sungrow ist?“. Jede davon hat für jedes Haus eine Antwort — „nicht sicher“, „weiß ich nicht“, „nein“ — keine verlangt also zu raten. Eine rein lesende Diagnose läuft auch ohne sie.
+
+### `exceptions.not_on_site.message`
+
+> **EN** {title} adds up several inverters and is not one itself. Choose the inverter this action is meant for.
+
+> **DE** {title} zählt mehrere Wechselrichter zusammen und ist selbst keiner. Wähle den Wechselrichter, für den diese Aktion gedacht ist.

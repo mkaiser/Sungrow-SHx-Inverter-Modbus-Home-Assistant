@@ -20,11 +20,13 @@ from custom_components.sungrow_modbus import cluster
 from custom_components.sungrow_modbus.config_flow import SungrowConfigFlow
 from custom_components.sungrow_modbus.const import (
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
     CONF_EXTERNAL_PLACEMENT,
     CONF_EXTERNAL_SOURCES,
     CONF_KIND,
     CONF_UNIT_ID,
     DOMAIN,
+    KIND_SITE,
     KIND_STRING_INVERTER,
     PLACEMENT_BEHIND_METER,
     SECTION_CLUSTER,
@@ -32,12 +34,20 @@ from custom_components.sungrow_modbus.const import (
 from custom_components.sungrow_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.sungrow_modbus.services import _async_entry_for
+from custom_components.sungrow_modbus.site import Site
 from custom_components.sungrow_modbus.websocket import async_register
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
+from sungrow_modbus import Capability
 
 from .flow_helpers import (
     SERIAL_A as MASTER,
@@ -49,6 +59,8 @@ from .flow_helpers import (
 
 CLUSTER = cluster.record(MASTER, [SLAVE], [MASTER, SLAVE])
 ALONE = cluster.record(None, [], [MASTER, SLAVE])
+#: What an inverter that stands alone remembers of the question.
+ASKED = {CONF_CLUSTER_ASKED: [MASTER, SLAVE]}
 
 #: Protocol addresses, and whether the value is two words, low word first.
 FIELDS = {
@@ -96,8 +108,18 @@ def _unit(serial: str, reads: dict[str, int]) -> MockModbusUnit:
     return unit
 
 
+def site_entry(answer: cluster.Record = CLUSTER) -> MockConfigEntry:
+    """Return a Site's entry, not added yet."""
+    return MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_KIND: KIND_SITE},
+        options={CONF_CLUSTER: answer},
+        title="Site",
+    )
+
+
 class House:
-    """Two entries, each answered by its own mock inverter."""
+    """Two entries, each answered by its own mock inverter, and their Site."""
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Build both inverters."""
@@ -128,15 +150,30 @@ class House:
         await self.hass.async_block_till_done()
         return entry
 
-    async def both(self, **options: Any) -> tuple[MockConfigEntry, MockConfigEntry]:
-        """Set both up, the master first: it has to wait for the slave."""
-        master = await self.add("192.0.2.1", **{CONF_CLUSTER: CLUSTER, **options})
-        slave = await self.add("192.0.2.2", **{CONF_CLUSTER: CLUSTER})
-        return master, slave
+    async def site(self, answer: cluster.Record = CLUSTER) -> MockConfigEntry:
+        """Set the Site's entry up."""
+        entry = site_entry(answer)
+        entry.add_to_hass(self.hass)
+        await self.hass.config_entries.async_setup(entry.entry_id)
+        await self.hass.async_block_till_done()
+        return entry
+
+    async def both(
+        self, **options: Any
+    ) -> tuple[MockConfigEntry, MockConfigEntry, MockConfigEntry]:
+        """Set all three up, the Site first: it has to wait for the others."""
+        site = await self.site()
+        master = await self.add("192.0.2.1", **options)
+        slave = await self.add("192.0.2.2")
+        return master, slave, site
+
+    def state(self, key: str) -> State | None:
+        """Return a Site sensor's state."""
+        return self.hass.states.get(f"sensor.site_{key}")
 
     def value(self, key: str) -> float:
         """Return a site sensor's reading."""
-        state = self.hass.states.get(f"sensor.site_{key}")
+        state = self.state(key)
         assert state is not None, key
         return float(state.state)
 
@@ -180,17 +217,49 @@ async def test_consumed_energy_is_one_balance_not_two_clamped_ones(
     assert house.value("self_consumption_of_today") == pytest.approx(36.8, abs=0.1)
 
 
+@pytest.mark.parametrize(
+    "order",
+    [
+        ("site", "192.0.2.1", "192.0.2.2"),
+        ("192.0.2.2", "site", "192.0.2.1"),
+        ("192.0.2.1", "192.0.2.2", "site"),
+    ],
+)
+async def test_the_order_the_entries_load_in_does_not_matter(
+    house: House, order: tuple[str, ...]
+) -> None:
+    for one in order:
+        await (house.site() if one == "site" else house.add(one))
+    assert house.value("load_power") == 800
+    assert house.value("total_consumed_energy") == pytest.approx(480.0)
+    assert house.value("inverters_counted") == 2
+
+
 async def test_a_missing_inverter_leaves_no_partial_sum(house: House) -> None:
-    master, slave = await house.both()
+    _master, slave, _site = await house.both()
     await house.hass.config_entries.async_unload(slave.entry_id)
-    await master.runtime_data.inverter_coordinator.async_refresh()
-    for coordinator in master.runtime_data.coordinators.values():
-        await coordinator.async_refresh()
     await house.hass.async_block_till_done()
 
-    assert house.hass.states.get("sensor.site_load_power").state == STATE_UNAVAILABLE
-    counted = house.hass.states.get("sensor.site_inverters_counted")
+    assert house.state("load_power").state == STATE_UNAVAILABLE
+    counted = house.state("inverters_counted")
     assert (counted.state, counted.attributes["not_reporting"]) == ("1", ["Barn"])
+
+
+@pytest.mark.parametrize("which", [0, 1])
+async def test_an_inverter_that_reloads_is_counted_again(
+    house: House, which: int
+) -> None:
+    """The sums follow the new coordinators, not the ones that went."""
+    entries = await house.both()
+    await house.hass.config_entries.async_reload(entries[which].entry_id)
+    await house.hass.async_block_till_done()
+    assert house.value("load_power") == 800
+
+    house.units["192.0.2.1"].input[FIELDS["load"][0]] = -1500 & 0xFFFF
+    for coordinator in entries[0].runtime_data.coordinators.values():
+        await coordinator.async_refresh()
+    await house.hass.async_block_till_done()
+    assert house.value("load_power") == 900
 
 
 async def test_a_slave_named_as_a_foreign_inverter_is_not_counted_twice(
@@ -213,25 +282,140 @@ async def test_a_slave_named_as_a_foreign_inverter_is_not_counted_twice(
     assert house.value("pv_power") == 5600
 
 
-async def test_only_a_master_has_the_site_and_loses_it_with_the_answer(
+# -- the Site's entry -----------------------------------------------------------
+
+
+def _site_issue(hass: HomeAssistant, site: MockConfigEntry) -> ir.IssueEntry | None:
+    return ir.async_get(hass).async_get_issue(DOMAIN, cluster.missing_issue_id(site))
+
+
+async def test_the_site_is_beside_the_inverters_and_polls_nothing(
     house: House,
 ) -> None:
-    master, slave = await house.both()
+    master, slave, site = await house.both()
     devices = dr.async_get(house.hass)
-    identifier = (DOMAIN, f"{MASTER}_site")
-    site = devices.async_get_device_by_identifier(identifier, master.entry_id)
-    assert site is not None
+    (device,) = dr.async_entries_for_config_entry(devices, site.entry_id)
+    assert device.via_device_id is None
+    assert device.entry_type is dr.DeviceEntryType.SERVICE
+    assert not hasattr(site, "runtime_data")
+    entities = er.async_get(house.hass)
+    for inverter in (master, slave):
+        assert not [
+            one.entity_id
+            for one in er.async_entries_for_config_entry(entities, inverter.entry_id)
+            if one.entity_id.startswith("sensor.site_")
+        ]
 
-    cluster.async_apply(house.hass, MASTER, ALONE)
+
+async def test_another_master_keeps_the_sensors(house: House) -> None:
+    """By the entry's id: the owner named the wrong one, or rewired the meter."""
+    _master, _slave, site = await house.both()
+    before = {
+        one.entity_id: one.unique_id
+        for one in er.async_entries_for_config_entry(
+            er.async_get(house.hass), site.entry_id
+        )
+    }
+    result = await house.hass.config_entries.options.async_init(site.entry_id)
+    assert result["step_id"] == "site"
+    result = await house.hass.config_entries.options.async_configure(
+        result["flow_id"], {"master": SLAVE, "slaves": []}
+    )
+    assert result["errors"] == {"base": "cluster_no_slave"}
+    result = await house.hass.config_entries.options.async_configure(
+        result["flow_id"], {"master": SLAVE, "slaves": [MASTER]}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
     await house.hass.async_block_till_done()
 
-    assert devices.async_get_device_by_identifier(identifier, master.entry_id) is None
-    assert not [
-        e
-        for e in er.async_get(house.hass).entities.values()
-        if "_site_" in e.unique_id and e.platform == DOMAIN
-    ]
-    assert slave.options[CONF_CLUSTER] == ALONE
+    assert house.value("pv_power") == 5500
+    assert before == {
+        one.entity_id: one.unique_id
+        for one in er.async_entries_for_config_entry(
+            er.async_get(house.hass), site.entry_id
+        )
+    }
+
+
+async def test_deleting_the_site_ends_it_and_nobody_is_asked_again(
+    house: House,
+) -> None:
+    master, slave, site = await house.both()
+    await house.hass.config_entries.async_remove(site.entry_id)
+    await house.hass.async_block_till_done()
+
+    assert house.state("load_power") is None
+    assert cluster.known_answer(house.hass, SLAVE) == ALONE
+    assert master.options == slave.options == ASKED
+    assert cluster.devices(house.hass) == {"clusters": [], "unanswered": False}
+
+
+@pytest.mark.parametrize(
+    ("which", "named"), [(0, f"Master {MASTER}"), (1, f"Slave {SLAVE}")]
+)
+async def test_a_removed_inverter_is_named_and_counted_again_when_it_returns(
+    house: House, which: int, named: str
+) -> None:
+    entries = await house.both()
+    hass, site = house.hass, entries[2]
+    assert _site_issue(hass, site) is None
+
+    await hass.config_entries.async_remove(entries[which].entry_id)
+    await hass.async_block_till_done()
+    issue = _site_issue(hass, site)
+    assert issue is not None
+    assert issue.translation_placeholders == {"title": "Site", "missing": named}
+    assert house.state("load_power").state == STATE_UNAVAILABLE
+
+    await house.add(("192.0.2.1", "192.0.2.2")[which])
+    assert _site_issue(hass, site) is None
+    assert house.value("load_power") == 800
+
+
+async def test_an_inverter_offline_is_no_missing_one(house: House) -> None:
+    _master, slave, site = await house.both()
+    await house.hass.config_entries.async_unload(slave.entry_id)
+    await house.hass.async_block_till_done()
+    assert _site_issue(house.hass, site) is None
+
+
+async def test_a_site_with_no_inverter_left_goes_with_the_last(house: House) -> None:
+    master, slave, site = await house.both()
+    for entry in (master, slave):
+        await house.hass.config_entries.async_remove(entry.entry_id)
+        await house.hass.async_block_till_done()
+    assert cluster.site_entries(house.hass) == []
+    assert _site_issue(house.hass, site) is None
+
+
+async def test_a_site_has_no_connection_to_change(house: House) -> None:
+    site = await house.site()
+    result = await site.start_reconfigure_flow(house.hass)
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "site_entry")
+
+
+async def test_an_action_on_a_site_says_to_pick_an_inverter(house: House) -> None:
+    _master, _slave, site = await house.both()
+    (device,) = dr.async_entries_for_config_entry(
+        dr.async_get(house.hass), site.entry_id
+    )
+    with pytest.raises(ServiceValidationError) as refused:
+        _async_entry_for(house.hass, device.id)
+    assert refused.value.translation_key == "not_on_site"
+
+
+async def test_a_battery_behind_either_inverter_is_shown(house: House) -> None:
+    """The master's capability alone would leave a slave's pack out."""
+    await house.both()
+    assert house.state("battery_power") is not None
+    site = Site(house.hass, cluster.site_entries(house.hass)[0])
+    entries = cluster.hybrid_entries(house.hass)
+    runtime = entries[MASTER].runtime_data
+    runtime.capabilities = runtime.capabilities - {Capability.BATTERY}
+    assert site.can_have(("battery_power",), Capability.BATTERY)
+    runtime = entries[SLAVE].runtime_data
+    runtime.capabilities = runtime.capabilities - {Capability.BATTERY}
+    assert not site.can_have(("battery_power",), Capability.BATTERY)
 
 
 async def test_the_ids_are_english_on_a_german_system(house: House) -> None:
@@ -242,21 +426,32 @@ async def test_the_ids_are_english_on_a_german_system(house: House) -> None:
     assert state.name == "Anlage PV-Leistung"
 
 
-async def test_removing_an_inverter_takes_it_out_of_the_answer(house: House) -> None:
-    master, slave = await house.both()
-    await house.hass.config_entries.async_remove(slave.entry_id)
-    await house.hass.async_block_till_done()
-
-    assert master.options[CONF_CLUSTER] == cluster.record(None, [], [MASTER])
-    assert house.hass.states.get("sensor.site_load_power") is None
+async def test_an_inverter_that_stood_alone_is_asked_about_again(
+    hass: HomeAssistant, no_setup: None
+) -> None:
+    entries = {
+        serial: MockConfigEntry(domain=DOMAIN, unique_id=serial, options=ASKED)
+        for serial in (MASTER, SLAVE)
+    }
+    for entry in entries.values():
+        entry.add_to_hass(hass)
+    await hass.config_entries.async_remove(entries[SLAVE].entry_id)
+    assert cluster.known_answer(hass, SLAVE) is None
+    assert cluster.known_answer(hass, MASTER) is not None
 
 
 async def test_the_serials_in_the_answer_stay_out_of_the_diagnostics(
     house: House,
 ) -> None:
-    master, _slave = await house.both()
+    master, _slave, site = await house.both()
+    house.hass.config_entries.async_update_entry(master, options=ASKED)
     document = await async_get_config_entry_diagnostics(house.hass, master)
     assert SLAVE not in str(document["entry"])
+
+    document = await async_get_config_entry_diagnostics(house.hass, site)
+    assert MASTER not in str(document)
+    assert SLAVE not in str(document)
+    assert document["readings"]["site_load_power"] == 800
 
 
 # -- the answer ----------------------------------------------------------------
@@ -289,25 +484,27 @@ def test_only_a_measured_slave_is_suggested() -> None:
 async def test_a_second_cluster_leaves_the_first_alone(
     hass: HomeAssistant, no_setup: None
 ) -> None:
-    entries = {
-        serial: MockConfigEntry(
-            domain=DOMAIN,
-            unique_id=serial,
-            data={},
-            options={CONF_CLUSTER: CLUSTER} if serial in {MASTER, SLAVE} else {},
-        )
-        for serial in (MASTER, SLAVE, "C", "D")
-    }
-    for entry in entries.values():
-        entry.add_to_hass(hass)
-    second = cluster.record("C", ["D"], entries)
-    cluster.async_apply(hass, "C", second)
-    assert entries[MASTER].options[CONF_CLUSTER] == CLUSTER
-    assert entries["D"].options[CONF_CLUSTER] == second
+    serials = (MASTER, SLAVE, "C", "D")
+    for serial in serials:
+        MockConfigEntry(domain=DOMAIN, unique_id=serial).add_to_hass(hass)
 
-    # Taking the first one's slave dissolves the first.
-    cluster.async_apply(hass, "C", cluster.record("C", ["D", SLAVE], entries))
-    assert cluster.members(entries[MASTER].options[CONF_CLUSTER]) == frozenset()
+    def sites() -> list[frozenset[str]]:
+        return [
+            cluster.members(one.options[CONF_CLUSTER])
+            for one in cluster.site_entries(hass)
+        ]
+
+    for answer in (CLUSTER, cluster.record("C", ["D"], serials)):
+        cluster.async_store(hass, answer)
+        await hass.async_block_till_done()
+    assert sites() == [{MASTER, SLAVE}, {"C", "D"}]
+
+    # Taking the first one's slave ends the first, and changes the second.
+    (_first, second) = cluster.site_entries(hass)
+    cluster.async_store(hass, cluster.record("C", ["D", SLAVE], serials))
+    await hass.async_block_till_done()
+    assert sites() == [{"C", "D", SLAVE}]
+    assert cluster.site_entries(hass) == [second]
 
 
 # -- the dashboard --------------------------------------------------------------
@@ -330,10 +527,15 @@ def _registered(hass: HomeAssistant, serial: str, unit: int, **options: Any) -> 
 async def test_the_dashboard_is_told_the_devices(hass: HomeAssistant) -> None:
     """Device ids and no serial; a slave not set up is left out."""
     answer = cluster.record(MASTER, [SLAVE, "later"], [MASTER, SLAVE, "later"])
-    master = _registered(hass, MASTER, 1, **{CONF_CLUSTER: answer})
-    slave = _registered(hass, SLAVE, 2, **{CONF_CLUSTER: answer})
+    master = _registered(hass, MASTER, 1)
+    slave = _registered(hass, SLAVE, 2)
+    entry = site_entry(answer)
+    entry.add_to_hass(hass)
+    site = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={cluster.site_identifier(entry)}
+    )
     assert cluster.devices(hass) == {
-        "clusters": [{"master": master, "slaves": [slave], "site": None}],
+        "clusters": [{"master": master, "slaves": [slave], "site": site.id}],
         "unanswered": False,
     }
 
@@ -355,8 +557,8 @@ async def test_a_pair_never_asked_about_is_said_to_look_like_one(
 async def test_an_answer_of_neither_is_an_answer(
     hass: HomeAssistant, unit: int
 ) -> None:
-    _registered(hass, MASTER, 1, **{CONF_CLUSTER: ALONE})
-    _registered(hass, SLAVE, unit, **{CONF_CLUSTER: ALONE})
+    _registered(hass, MASTER, 1, **ASKED)
+    _registered(hass, SLAVE, unit, **ASKED)
     assert cluster.devices(hass) == {"clusters": [], "unanswered": False}
 
 
@@ -418,7 +620,10 @@ async def test_the_question_is_asked_once_for_both(
     assert result["description_placeholders"]["suggestion"] == "SH10RT master"
     result = await _finish(hass, result, "Roof")
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["result"].options[CONF_CLUSTER] == CLUSTER
+    assert result["result"].options == {}
+    await hass.async_block_till_done()
+    (site,) = cluster.site_entries(hass)
+    assert (site.title, site.options) == ("Site", {CONF_CLUSTER: CLUSTER})
 
     # The other one, from its card: the answer is there already.
     (card,) = (
@@ -429,7 +634,9 @@ async def test_the_question_is_asked_once_for_both(
     result = await hass.config_entries.flow.async_configure(card["flow_id"], {})
     assert result["description_placeholders"]["suggestion"] == "SH10RT slave"
     result = await _finish(hass, result, "Barn")
-    assert result["result"].options[CONF_CLUSTER] == CLUSTER
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert cluster.site_entries(hass) == [site]
 
 
 async def test_two_that_stand_alone_are_not_asked_about_again(
@@ -440,11 +647,11 @@ async def test_two_that_stand_alone_are_not_asked_about_again(
         result["flow_id"], {"slaves": []}
     )
     result = await _finish(hass, result, "Roof")
-    assert result["result"].options[CONF_CLUSTER] == ALONE
+    assert result["result"].options == ASKED
 
     result = await _search_and_pick(hass, "192.0.2.2")
     result = await _finish(hass, result, "Barn")
-    assert result["result"].options[CONF_CLUSTER] == ALONE
+    assert result["result"].options == ASKED
 
 
 async def test_two_of_one_model_read_apart_in_the_question(
@@ -519,19 +726,22 @@ async def test_an_sg_beside_a_hybrid_is_not_a_cluster(
 
 async def test_the_options_page_answers_for_both_entries(house: House) -> None:
     """How a house set up before the question existed gets its site."""
-    slave = await house.add("192.0.2.2")
+    await house.add("192.0.2.2")
     master = await house.add("192.0.2.1")
     hass = house.hass
 
-    result = await hass.config_entries.options.async_init(master.entry_id)
-    schema = result["data_schema"].schema
-    section = next(v for k, v in schema.items() if str(k) == SECTION_CLUSTER)
+    async def page() -> tuple[dict, dict[str, Any]]:
+        result = await hass.config_entries.options.async_init(master.entry_id)
+        return result, {str(k): v for k, v in result["data_schema"].schema.items()}
+
+    result, schema = await page()
+    section = schema[SECTION_CLUSTER]
     assert section.options["collapsed"] is False
     shown = {"data_schema": section.schema}
     assert _prefilled(shown) == {"master": MASTER, "slaves": [SLAVE]}
 
     sections = {
-        str(key): value.schema({}) if str(key) != SECTION_CLUSTER else {}
+        key: value.schema({}) if key != SECTION_CLUSTER else {}
         for key, value in schema.items()
         if hasattr(value, "schema")
     }
@@ -547,5 +757,10 @@ async def test_the_options_page_answers_for_both_entries(house: House) -> None:
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert slave.options[CONF_CLUSTER] == master.options[CONF_CLUSTER] == CLUSTER
+    (site,) = cluster.site_entries(hass)
+    assert site.options == {CONF_CLUSTER: CLUSTER}
     assert house.value("load_power") == 800
+
+    # From here on the Site has the answer, and this page does not ask.
+    _result, schema = await page()
+    assert SECTION_CLUSTER not in schema

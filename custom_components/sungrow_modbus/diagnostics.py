@@ -62,15 +62,19 @@ from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TI
 from . import recording, wifi_module
 from .const import (
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
     CONF_KIND,
     CONF_REGISTER_DUMP,
     CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
     DOMAIN,
+    KIND_SITE,
 )
 from .coordinator import COMPONENT_TIERS, SungrowConfigEntry
 from .diagnosis_document import async_build, attach_capability_test
 from .migration import DESCRIPTIONS, legacy_entity_id
+from .site import NotReporting, Site
+from .site_descriptions import SITE_SENSORS, SungrowSiteSensorDescription
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,13 +84,14 @@ _LOGGER = logging.getLogger(__name__)
 #: block alone leaves it sitting in the readings, which is what
 #: `test_the_serial_and_host_are_redacted` exists to catch.
 #: `CONF_WALLBOX_MANAGED_BY` is an option whose value is an inverter's serial,
-#: and `CONF_CLUSTER` one that lists the cluster's.
+#: and `CONF_CLUSTER` and `CONF_CLUSTER_ASKED` list several.
 TO_REDACT = {
     CONF_HOST,
     "serial_number",
     "sungrow_inverter_serial",
     CONF_WALLBOX_MANAGED_BY,
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
 }
 
 #: Register addresses holding the serial number, excluded from the raw dump.
@@ -100,9 +105,37 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> dict[str, Any]:
     """Return everything worth knowing about this entry, its recording included."""
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        return _site(hass, entry)
     report = await _async_report(hass, entry)
     await recording.async_attach(report, entry)
     return report
+
+
+def _site(hass: HomeAssistant, entry: SungrowConfigEntry) -> dict[str, Any]:
+    """Return a Site's report: what it counts, with no serial in it."""
+    site = Site(hass, entry)
+    return {
+        "entry": async_redact_data(
+            {"kind": KIND_SITE, "options": dict(entry.options)}, TO_REDACT
+        ),
+        "inverters": len(site.serials),
+        "reporting": site.reporting,
+        "readings": {
+            description.key: _site_reading(site, description)
+            for description in SITE_SENSORS
+        },
+    }
+
+
+def _site_reading(
+    site: Site, description: SungrowSiteSensorDescription
+) -> float | None:
+    """Return a Site's value, None while an inverter it needs is silent."""
+    try:
+        return description.value(site)
+    except NotReporting:
+        return None
 
 
 async def _async_report(

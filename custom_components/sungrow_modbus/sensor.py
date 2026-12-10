@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
 )
 from homeassistant.const import CONF_HOST, CONF_PORT, EntityCategory
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
@@ -23,13 +23,19 @@ from sungrow_modbus.hybrid_inverter.daily_cycle import DailyCycle
 from sungrow_modbus.hybrid_inverter.faults import active
 from sungrow_modbus.hybrid_inverter.smoothing import TimeWeightedAverage
 
-from . import cluster
 from .battery_descriptions import (
     CELL_DESCRIPTIONS,
     MODULE_DESCRIPTIONS,
     PACK_DESCRIPTIONS,
 )
-from .const import CONF_MODE, DOMAIN, MODE_DEVICES, MODE_DIAGNOSTICS
+from .const import (
+    CONF_KIND,
+    CONF_MODE,
+    DOMAIN,
+    KIND_SITE,
+    MODE_DEVICES,
+    MODE_DIAGNOSTICS,
+)
 from .coordinator import SungrowConfigEntry, SungrowRuntimeData
 from .derived_descriptions import DERIVED_SENSORS
 from .diagnosis_entities import (
@@ -58,8 +64,8 @@ from .ihomemanager import SungrowIHomeManagerSensor
 from .ihomemanager_descriptions import IHOMEMANAGER_DESCRIPTIONS
 from .route import ROUTE_LABELS, address
 from .sensor_descriptions import SENSOR_DESCRIPTIONS
-from .site import NotReporting, Site, device_info as site_device_info
-from .site_descriptions import SITE_SENSORS, SungrowSiteSensorDescription
+from .site import NotReporting, Site
+from .site_descriptions import SITE_COUNT, SITE_SENSORS, SungrowSiteSensorDescription
 from .string_inverter_descriptions import STRING_INVERTER_DESCRIPTIONS
 from .wallbox_descriptions import WALLBOX_DESCRIPTIONS
 
@@ -73,6 +79,10 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the Sungrow sensors."""
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        _async_setup_site(hass, entry, async_add_entities)
+        return
+
     runtime_data = entry.runtime_data
 
     # An iHomeManager or Logger entry: its diagnosis, and an iHomeManager's
@@ -195,15 +205,6 @@ async def async_setup_entry(
         for description in EXTERNAL_SENSORS
         if runtime_data.serves(description) and runtime_data.corrects(description)
     )
-
-    # The house behind a cluster, on a device of its own, where the owner said
-    # this inverter is a cluster's master.
-    if cluster.slaves_of(entry):
-        async_add_entities(
-            SungrowSiteSensor(hass, entry, description)
-            for description in SITE_SENSORS
-            if runtime_data.serves(description)
-        )
 
     # The pack's own entities, when this endpoint reaches one. Two gates
     # rather than one, because the pack's two blocks fail separately: a
@@ -744,45 +745,108 @@ class SungrowExternalSensor(SungrowEntity, SensorEntity):
         }
 
 
-class SungrowSiteSensor(SungrowEntity, SensorEntity):
-    """A value of the whole cluster, on the site device (`site.py`).
+@callback
+def _async_setup_site(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add a Site's sensors, the rest of them as its inverters load.
+
+    The count is there at once, because it says which inverter the others
+    are waiting for.
+    """
+    site = Site(hass, entry)
+    made: set[str] = set()
+
+    @callback
+    def _add() -> None:
+        new = [
+            description
+            for description in SITE_SENSORS
+            if description.key not in made
+            and (
+                description.key == SITE_COUNT
+                or site.can_have(description.depends_on, description.requires)
+            )
+        ]
+        made.update(description.key for description in new)
+        if new:
+            async_add_entities(SungrowSiteSensor(site, one) for one in new)
+
+    _add()
+    entry.async_on_unload(site.async_on_member_change(_add))
+
+
+class SungrowSiteSensor(EnglishEntityId, SensorEntity):
+    """A value of the whole cluster, on the Site's device (`site.py`).
 
     Written on the master's poll, with what each slave last read: a slave's
     own poll would advance the sum by half. Unavailable while a member is.
     """
 
+    _attr_has_entity_name = True
+    _attr_should_poll = False
     entity_description: SungrowSiteSensorDescription
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        entry: SungrowConfigEntry,
-        description: SungrowSiteSensorDescription,
-    ) -> None:
-        """Put the sensor on the site's device instead of the inverter's.
+    def __init__(self, site: Site, description: SungrowSiteSensorDescription) -> None:
+        """Put the sensor on the Site's device.
 
         The id is given whole, `sensor.site_...`: the device's name is
         translated, and an id built from it would differ by language.
         """
-        super().__init__(entry.runtime_data, description)
+        self.entity_description = description
         self.entity_id = f"{SENSOR_DOMAIN}.{description.key}"
-        self._site = Site(hass, entry)
-        self._attr_device_info = site_device_info(entry)
+        self._site = site
+        self._attr_unique_id = f"{site.entry_id}_{description.key}"
+        self._attr_device_info = site.device_info
+        self._unfollow: CALLBACK_TYPE | None = None
 
-    @property
-    def _value(self) -> float | None:
-        return self.entity_description.value(self._site)
+    async def async_added_to_hass(self) -> None:
+        """Follow the master's polls, and find it again when it reloads."""
+        self.async_on_remove(self._site.async_on_member_change(self._member_changed))
+        self.async_on_remove(self._stop_following)
+        self._follow()
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Take a new entity id in place; nothing here is keyed on the id.
+
+        Defining it opts this class's add hook out of Home Assistant's
+        remove-and-re-add on a rename (2026.11 to 2027.11).
+        """
+        super().async_entity_id_changed(old_entity_id)
+
+    @callback
+    def _follow(self) -> None:
+        self._stop_following()
+        self._unfollow = self._site.async_listen(
+            self.entity_description.depends_on, self.async_write_ha_state
+        )
+
+    @callback
+    def _stop_following(self) -> None:
+        if self._unfollow is not None:
+            self._unfollow()
+            self._unfollow = None
+
+    @callback
+    def _member_changed(self) -> None:
+        self._follow()
+        self.async_write_ha_state()
 
     @property
     def available(self) -> bool:
         """Whether every inverter the value needs is answering."""
-        if not super().available:
-            return False
         try:
             self._value  # noqa: B018
         except NotReporting:
             return False
         return True
+
+    @property
+    def _value(self) -> float | None:
+        return self.entity_description.value(self._site)
 
     @property
     def native_value(self) -> float | None:
@@ -795,6 +859,6 @@ class SungrowSiteSensor(SungrowEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, list[str]] | None:
         """Name the inverters not answering, on the sensor that counts them."""
-        if self.entity_description.key != "site_inverters_counted":
+        if self.entity_description.key != SITE_COUNT:
             return None
         return {"not_reporting": self._site.silent}

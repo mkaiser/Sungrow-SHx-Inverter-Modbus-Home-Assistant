@@ -31,6 +31,9 @@ Each inverter is added on its own, and it does not matter which comes first.
    *Discovered*. Press **Add** there. You are not asked about master and slave
    again.
 
+**Site** has meanwhile appeared beside the first inverter. Until the second one
+is there, it says under **Settings → Repairs** which is missing.
+
 If you type the addresses in yourself (**I know the address**), the second
 inverter's device address is usually 2 on its own LAN port and 1 through a
 WiNet-S. The question then comes with the second inverter.
@@ -43,13 +46,23 @@ inverters**.
 
 ![The options' section with a master chosen and one slave ticked](images/HA-settings-configure-cluster.png)
 
-One answer is enough: it is stored for every inverter in it. Change it here
-too, or empty both fields to undo it. Your inverters' own entities and their
-history stay as they are either way.
+One answer is enough, at either inverter.
+
+## Changing it later
+
+The **Site** has the answer from then on, not the inverters:
+
+- **Another master, or one inverter more or less**: the cog (**Configure**) of
+  the *Site*. Its sensors and their history stay.
+- **No longer adding them up**: delete the *Site*.
+- **An inverter's entry deleted**: the *Site* stays and names it under
+  **Settings → Repairs**. Add the inverter again and it is counted again.
+
+The inverters' own entities and their history stay as they are either way.
 
 ## What you get
 
-The master gets a device **Site** with the sums:
+A **Site** beside the inverters, with the sums:
 [each sensor, and which belong in the Energy dashboard](energy_dashboard.md#a-masterslave-pair).
 
 Use its *Load power* for the house, not the master's. The master works its
@@ -66,6 +79,6 @@ inverters as one house.
 
 | What you see | What it is |
 | --- | --- |
-| No **Master and slave inverters** under **Configure** | Only one hybrid inverter is set up. Add the other one |
+| No **Master and slave inverters** under an inverter's **Configure** | Only one hybrid inverter is set up, so add the other one; or there is a *Site* already, and its **Configure** has the answer |
 | *Site* sensors are unavailable | One of the inverters does not answer; *Inverters counted* says how many do. No sum is shown rather than one that is too low |
 | *Load power* of the *Site* is below zero for minutes | Something generates that is not in the cluster. Another make's inverter is [an option of its own](integration_options.md#another-inverter-on-the-same-supply) |

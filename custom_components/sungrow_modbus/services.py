@@ -53,9 +53,11 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 
 from .const import (
     AUDIENCE_USERS,
+    CONF_KIND,
     CONF_PERMISSIONS,
     DEFAULT_PERMISSIONS,
     DOMAIN,
+    KIND_SITE,
     PERMISSION_CAPABILITY_TEST,
     PERMISSION_START_STOP,
 )
@@ -310,6 +312,12 @@ def _async_entry_for(hass: HomeAssistant, device_id: str) -> SungrowConfigEntry:
             translation_domain=DOMAIN,
             translation_key="not_a_sungrow_device",
             translation_placeholders={"name": device.name or device_id},
+        )
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="not_on_site",
+            translation_placeholders={"title": entry.title},
         )
     if not hasattr(entry, "runtime_data"):
         raise ServiceValidationError(

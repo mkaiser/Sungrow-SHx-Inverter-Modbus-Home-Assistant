@@ -18,18 +18,36 @@ the members; the grid is the master's, whose meter it is.
 **Never a partial sum.** One member not answering makes the value
 unavailable, as `external.py` has it for a foreign inverter: a total missing
 an inverter is a plausible wrong number.
+
+The Site is a config entry of its own (`cluster.py`) and polls nothing: its
+sensors are written when the master has read, so they appear and come back
+with the inverters, in whatever order the entries load.
 """
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, callback
+from collections.abc import Callable, Iterable
+
+from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
+    ConfigEntry,
+    ConfigEntryChange,
+    ConfigEntryState,
+)
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from sungrow_modbus import Capability
 
 from . import cluster
-from .const import PLACEMENT_BEHIND_METER
-from .coordinator import SungrowConfigEntry, SungrowRuntimeData
+from .const import (
+    CLUSTER_MASTER,
+    CLUSTER_SLAVES,
+    CONF_CLUSTER,
+    DOMAIN,
+    PLACEMENT_BEHIND_METER,
+)
+from .coordinator import SungrowRuntimeData
 from .external import external_power
 
 #: Fields an inverter without a battery need not answer: it adds nothing.
@@ -44,49 +62,94 @@ BATTERY_FIELDS = frozenset(
 )
 
 
-def device_info(master: SungrowConfigEntry) -> dr.DeviceInfo:
-    """Return the site device: a service of the master's entry, no hardware."""
-    assert master.unique_id is not None
-    return dr.DeviceInfo(
-        identifiers={cluster.site_identifier(master.unique_id)},
-        translation_key="site",
-        manufacturer="Sungrow",
-        entry_type=dr.DeviceEntryType.SERVICE,
-    )
-
-
-@callback
-def async_slave_loaded(hass: HomeAssistant, slave: SungrowConfigEntry) -> None:
-    """Have its master's site add this inverter in now.
-
-    At a restart the master may load first, and its energies would then stay
-    unavailable until the slowest tier's next poll, ten minutes on.
-    """
-    for entry in cluster.hybrid_entries(hass).values():
-        if slave.unique_id not in cluster.slaves_of(entry):
-            continue
-        runtime: SungrowRuntimeData | None = getattr(entry, "runtime_data", None)
-        for coordinator in runtime.coordinators.values() if runtime else ():
-            coordinator.async_update_listeners()
-
-
 class NotReporting(Exception):
     """An inverter or a source the value needs is not answering."""
 
 
 class Site:
-    """Read the cluster whose master is this entry."""
+    """Read the cluster a Site entry names."""
 
-    def __init__(self, hass: HomeAssistant, master: SungrowConfigEntry) -> None:
-        """Hold the master's entry; the slaves are looked up on each reading."""
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        """Take the members' serials; the inverters are looked up on each reading."""
+        answer = entry.options[CONF_CLUSTER]
         self._hass = hass
-        self._master = master
+        self._entry = entry
+        #: Every member's serial, the master's first.
+        self.serials: tuple[str, ...] = (
+            answer[CLUSTER_MASTER],
+            *answer[CLUSTER_SLAVES],
+        )
 
     @property
-    def serials(self) -> tuple[str, ...]:
-        """Return every member's serial, the master's first."""
-        assert self._master.unique_id is not None
-        return (self._master.unique_id, *cluster.slaves_of(self._master))
+    def entry_id(self) -> str:
+        """Return the Site entry's id, which its sensors' unique ids start with."""
+        return self._entry.entry_id
+
+    @property
+    def device_info(self) -> dr.DeviceInfo:
+        """Return the Site's device: a service, no hardware."""
+        return dr.DeviceInfo(
+            identifiers={cluster.site_identifier(self._entry)},
+            translation_key="site",
+            manufacturer="Sungrow",
+            entry_type=dr.DeviceEntryType.SERVICE,
+        )
+
+    @callback
+    def async_on_member_change(self, act: CALLBACK_TYPE) -> CALLBACK_TYPE:
+        """Call back when a member's entry loads, unloads, comes or goes."""
+
+        @callback
+        def _changed(_change: ConfigEntryChange, entry: ConfigEntry) -> None:
+            if entry.domain == DOMAIN and entry.unique_id in self.serials:
+                act()
+
+        return async_dispatcher_connect(
+            self._hass, SIGNAL_CONFIG_ENTRY_CHANGED, _changed
+        )
+
+    def can_have(self, fields: Iterable[str], requires: Capability | None) -> bool:
+        """Whether a sensor of these fields can exist yet.
+
+        Asked again whenever a member changes: which groups the master polls,
+        and whether anyone has a battery, is known once they have loaded.
+        """
+        runtime = self._loaded(self.serials[0])
+        if runtime is None or self._polled(runtime, fields) is None:
+            return False
+        return requires is None or any(
+            requires in member.capabilities
+            for serial in self.serials
+            if (member := self._loaded(serial)) is not None
+        )
+
+    @callback
+    def async_listen(
+        self, fields: Iterable[str], act: Callable[[], None]
+    ) -> CALLBACK_TYPE | None:
+        """Call back on the master's poll of these fields, or None while it is down."""
+        runtime = self._loaded(self.serials[0])
+        if runtime is None or (component := self._polled(runtime, fields)) is None:
+            return None
+        return runtime.coordinator_for(component).async_add_listener(act)
+
+    @staticmethod
+    def _polled(runtime: SungrowRuntimeData, fields: Iterable[str]) -> str | None:
+        """Return the component polled most often of these, None if one is not.
+
+        A master with no battery polls no battery power; its PV is on the
+        same group and stands in.
+        """
+        named = tuple(
+            "total_dc_power"
+            if field in BATTERY_FIELDS
+            and Capability.BATTERY not in runtime.capabilities
+            else field
+            for field in fields
+        )
+        if any(runtime.component_of(one) not in runtime.coordinators for one in named):
+            return None
+        return runtime.fastest_component(named)
 
     @property
     def reporting(self) -> int:
@@ -103,17 +166,17 @@ class Site:
             if self._runtime(serial) is None
         ]
 
-    def _runtime(self, serial: str) -> SungrowRuntimeData | None:
+    def _loaded(self, serial: str) -> SungrowRuntimeData | None:
+        """Return a member's runtime data, None while its entry is not loaded."""
         entry = cluster.hybrid_entries(self._hass).get(serial)
-        # In progress counts: the sensors are added, and a slave announces
-        # itself (`async_slave_loaded`), before the entry's state says loaded.
-        if entry is None or entry.state not in (
-            ConfigEntryState.LOADED,
-            ConfigEntryState.SETUP_IN_PROGRESS,
-        ):
+        if entry is None or entry.state is not ConfigEntryState.LOADED:
             return None
         runtime: SungrowRuntimeData | None = getattr(entry, "runtime_data", None)
-        if runtime is None:
+        return runtime
+
+    def _runtime(self, serial: str) -> SungrowRuntimeData | None:
+        """Return the runtime data of a member that answers, else None."""
+        if (runtime := self._loaded(serial)) is None:
             return None
         answering = any(c.last_update_success for c in runtime.coordinators.values())
         return runtime if answering else None
@@ -154,7 +217,9 @@ class Site:
 
         A cluster member named there is left out: it is in the sums already.
         """
-        runtime: SungrowRuntimeData = self._master.runtime_data
+        runtime = self._runtime(self.serials[0])
+        if runtime is None:
+            raise NotReporting("external_sources")
         if behind_meter_only and runtime.external_placement != PLACEMENT_BEHIND_METER:
             return 0.0
         entries = cluster.hybrid_entries(self._hass)

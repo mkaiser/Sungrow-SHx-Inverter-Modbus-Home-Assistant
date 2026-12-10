@@ -425,7 +425,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 
 ## Site (10)
 
-A device of its own on the entry of a master/slave cluster's master: the house's values, added up from every inverter of the cluster. Ids shown for `Site`.
+An entry of its own beside a master/slave cluster's inverters: the house's values, added up from every inverter of the cluster. Ids shown for `Site`.
 
 ### Everything (10)
 

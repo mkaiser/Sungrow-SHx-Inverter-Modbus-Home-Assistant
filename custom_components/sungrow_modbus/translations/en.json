@@ -12,7 +12,8 @@
       "wallbox_entry": "This is a wallbox read at its own address, and its address is not changed here: to follow it to a new address, search your network again and pick it; the entry finds it by its serial. Its capability test and diagnosis settings are under **Configure**.",
       "wifi_module_linked": "The WiFi module is now shown on **{title}**'s device page, with a link to its web page.",
       "wifi_module_no_inverter": "A RAK WiFi module is on your network at {host}, but no Sungrow inverter is set up yet to link it to. Set up the inverter first; the module is offered again when Home Assistant next sees it.",
-      "wrong_device": "That address answers as a different inverter ({model}), not the one behind “{title}”. Nothing was changed. Each inverter keeps its own entry; to add that one, use Add integration."
+      "wrong_device": "That address answers as a different inverter ({model}), not the one behind “{title}”. Nothing was changed. Each inverter keeps its own entry; to add that one, use Add integration.",
+      "site_entry": "A *Site* has no connection of its own: it adds up the inverters beside it. Which ones is under **Configure**."
     },
     "error": {
       "cannot_connect": "Failed to connect: {error}",
@@ -64,7 +65,7 @@
       },
       "cluster": {
         "title": "Do these inverters work together?",
-        "description": "{count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and the master gets a *Site* device that adds them up: PV, house load and consumption of the whole house. On their own, the master's house load leaves out what the slaves make.\n\nAn inverter in neither field stands alone. Leave both empty if none of them work together.\n\nWhat is filled in was measured: a slave's device address is not 1. Through a WiNet-S that address is hidden, so nothing may be filled in. Asked once; change it later under **Configure**.",
+        "description": "{count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and a *Site* appears beside them that adds them up: PV, house load and consumption of the whole house. On its own, the master's house load leaves out what the slaves make.\n\nAn inverter in neither field stands alone. Leave both empty if none of them work together.\n\nWhat is filled in was measured: a slave's device address is not 1. A WiNet-S hides that address, so there may be nothing filled in. You are asked once; **Configure** on the *Site* changes it later.",
         "data": {
           "master": "Master",
           "slaves": "Slaves"
@@ -1987,7 +1988,8 @@
         "notice_name_missing": "The diagnosis will run and write its document. One question is unanswered, and it is the one that decides whether anybody can come back to you about what it finds:",
         "notice_anonymous": "Leaving it empty contributes anonymously, which is a choice this project offers; it is not required.",
         "notice_suggested": "Not required, and worth having: **{question}** -- an anonymous reading cannot be asked a follow-up question.",
-        "notice_answer_where": "Answer them under **Settings → Devices & services → Sungrow Modbus → Configure**, in *Contribute a capability diagnosis*. Saving the options reloads this entry, so answer them before a long run rather than during one."
+        "notice_answer_where": "Answer them under **Settings → Devices & services → Sungrow Modbus → Configure**, in *Contribute a capability diagnosis*. Saving the options reloads this entry, so answer them before a long run rather than during one.",
+        "site_title": "Site"
       }
     }
   },
@@ -2096,6 +2098,10 @@
           "restore_failed": "Could not put everything back: {error}"
         }
       }
+    },
+    "site_inverter_missing": {
+      "title": "{title}: an inverter is not set up",
+      "description": "**{title}** adds up inverters that are not all set up in this integration. Missing: **{missing}**.\n\nUntil it is there, most of the sums are unavailable, because a sum without it would be wrong.\n\n- To count it, set it up: **Settings → Devices & services**, as a *Discovered* card or with **Add integration**. It joins by itself.\n- If it is gone for good, take it out under **Configure** on **{title}**, or delete **{title}** if only one inverter is left."
     }
   },
   "options": {
@@ -2142,7 +2148,7 @@
           },
           "cluster": {
             "name": "Master and slave inverters",
-            "description": "Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Naming them gives the master a Site device that adds them up: PV, house load and consumption of the whole house. An inverter in neither field stands alone; empty both to take the Site device and its sensors away. The answer is stored for every inverter in it.",
+            "description": "Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Name them, and a Site appears beside them that adds them up: PV, house load and consumption of the whole house. Configure on the Site changes the answer afterwards. Leave both fields empty if this inverter stands alone.",
             "data": {
               "master": "Master",
               "slaves": "Slaves"
@@ -2328,6 +2334,18 @@
             }
           }
         }
+      },
+      "site": {
+        "title": "Master and slaves",
+        "description": "This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
+        "data": {
+          "master": "Master",
+          "slaves": "Slaves"
+        },
+        "data_description": {
+          "master": "The inverter the grid meter is wired to.",
+          "slaves": "Every inverter that follows this master."
+        }
       }
     },
     "error": {
@@ -2336,7 +2354,7 @@
       "legacy_slot_unknown": "This house ran the YAML package for more than one inverter, and Home Assistant cannot tell which of them this one was, so the old IDs could be another inverter's. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.",
       "wallbox_standalone_and_managed": "This wallbox is declared as one no inverter manages, and an inverter is named as managing it. Answer one of the two.",
       "cluster_no_master": "Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.",
-      "cluster_no_slave": "A master is picked but no slave. Pick every inverter that follows it, or empty both fields.",
+      "cluster_no_slave": "A master is picked but no slave. Pick every inverter that follows it. If none does, there is nothing to add up.",
       "cluster_master_is_slave": "One inverter is picked as master and as slave. It can only be one of them."
     },
     "progress": {
@@ -2473,6 +2491,9 @@
     },
     "testimony_missing": {
       "message": "{title}: answer the diagnosis's questions before an extended test. An extended test writes settings and reads them back, and what it finds can only be understood together with the house it ran in — no register reports any of this. On Settings → Devices & services → Sungrow Modbus → Configure, under \"Contribute a capability diagnosis\", answer: \"How this inverter is connected\", \"Is a Modbus proxy in the path?\" and \"Is there another inverter here that is not a Sungrow?\". Each has an answer for every house — \"not sure\", \"I do not know\", \"no\" — so none of them asks you to guess. A read-only diagnosis runs without them."
+    },
+    "not_on_site": {
+      "message": "{title} adds up several inverters and is not one itself. Choose the inverter this action is meant for."
     }
   }
 }

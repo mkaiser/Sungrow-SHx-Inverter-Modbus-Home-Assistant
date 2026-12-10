@@ -1,6 +1,6 @@
-"""The sensors of a cluster's site device.
+"""The sensors of a Site entry: a master and its slaves added up.
 
-On the master's entry, for a master only. No legacy ids: the YAML package
+No legacy ids: the YAML package
 had one set of entities per inverter and no sum. `site.py` has the
 arithmetic and why it is not simply each inverter's own figure added up.
 
@@ -30,8 +30,8 @@ from .entity import SungrowSensorDescription
 class SungrowSiteSensorDescription(SungrowSensorDescription):
     """Describe a value of the whole cluster.
 
-    `depends_on` names the master's fields among what it reads: they place
-    the sensor on a poll tier and decide whether it can exist.
+    `depends_on` names the master's fields among what it reads: the sensor
+    is written when the master has read them, and cannot exist without.
     """
 
     value: Callable[[site.Site], float | None]
@@ -75,6 +75,9 @@ def _energy(
         suggested_display_precision=1,
     )
 
+
+#: The sensor that counts the inverters answering, and names the silent ones.
+SITE_COUNT = "site_inverters_counted"
 
 SITE_SENSORS: tuple[SungrowSiteSensorDescription, ...] = (
     _power("site_pv_power", site.pv_power, "total_dc_power"),
@@ -120,8 +123,8 @@ SITE_SENSORS: tuple[SungrowSiteSensorDescription, ...] = (
         suggested_display_precision=0,
     ),
     SungrowSiteSensorDescription(
-        key="site_inverters_counted",
-        translation_key="site_inverters_counted",
+        key=SITE_COUNT,
+        translation_key=SITE_COUNT,
         value=lambda cluster: cluster.reporting,
         depends_on=("total_dc_power",),
         entity_category=EntityCategory.DIAGNOSTIC,

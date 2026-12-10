@@ -100,7 +100,7 @@ IHOMEMANAGER = Device(
 SITE = Device(
     "Site",
     "Site",
-    "A device of its own on the entry of a master/slave cluster's master: "
+    "An entry of its own beside a master/slave cluster's inverters: "
     "the house's values, added up from every inverter of the cluster.",
 )
 DEVICES = (INVERTER, SITE, BATTERY, WALLBOX, STRING_INVERTER, IHOMEMANAGER)

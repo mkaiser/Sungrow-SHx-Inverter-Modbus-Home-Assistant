@@ -23,13 +23,18 @@ ROLE_MASTER = "master"
 
 CONF_UNIT_ID = "unit_id"
 
-#: An option: which inverters form a master/slave cluster (`cluster.py`), and
-#: the keys of its record. The options page's section goes by the same name.
+#: A Site entry's option: which inverters form the master/slave cluster it adds
+#: up (`cluster.py`), and the keys of its record. The section an inverter's
+#: options page asks in goes by the same name.
 CONF_CLUSTER = "cluster"
 CLUSTER_MASTER = "master"
 CLUSTER_SLAVES = "slaves"
 CLUSTER_ASKED = "asked"
 SECTION_CLUSTER = "cluster"
+
+#: An inverter's option: the serials listed when its owner was asked about a
+#: cluster and said that this one stands alone.
+CONF_CLUSTER_ASKED = "cluster_asked"
 
 #: The subnet a discovery sweep covers. Asked for, never assumed: every
 #: address probed is an ARP entry and a SYN on somebody's network.
@@ -438,6 +443,10 @@ KIND_IHOMEMANAGER = "ihomemanager"
 
 KIND_LOGGER = "logger"
 """A Sungrow Logger at unit 247: a diagnosis and nothing measured."""
+
+KIND_SITE = "site"
+"""A master and its slaves added up (`site.py`): no device and no connection
+of its own, only the other entries' readings."""
 
 #: Every kind whose entry is only a diagnosis, found at unit 247.
 UNIT_247_KINDS = (KIND_IHOMEMANAGER, KIND_LOGGER)

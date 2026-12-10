@@ -250,6 +250,9 @@ serialized connection, which is the only grouping that makes the contention
 manageable, and it is why the config flow probes and identifies devices by
 what answers rather than by unit id.
 
+The exception is a **Site**, which has no endpoint: a master and its slaves
+added up from their own entries ([below](#decisions)).
+
 The unique id is the inverter's serial; the endpoint is the owner's choice.
 Reconfigure, or Add integration finding the same serial at another address,
 moves the entry there (`async_step_move`) with every entity id and its history
@@ -457,13 +460,24 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
 - **Which inverters form a cluster is the owner's answer** (`cluster.py`),
   asked in setup and in the options, because no register names the cluster and
   a dongle hides the slave's address. Only a measured address preselects
-  anything. One record, by serial, sits in the options of every entry it is
-  about, so the next inverter set up finds it and is not asked; an inverter
-  named and not set up yet is a member that is not answering. One cluster per
-  answer, and a second one leaves the first alone.
-- **A cluster's sums sit on a *Site* device of the master's entry** (`site.py`,
-  `site_descriptions.py`), the one thing above the one-entry-per-inverter
-  rule. Each inverter's own load and consumption are wrong for the house, so
+  anything. One record, by serial, so an inverter named and not set up yet is
+  a member that is not answering, and the next one set up finds the answer
+  and is not asked. One cluster per answer, and a second one leaves the first
+  alone.
+- **A cluster is a config entry of its own, the *Site***, beside its
+  inverters' (`KIND_SITE`): neither inverter owns the house. It holds the
+  record, its *Configure* is the one place that changes it, and deleting it
+  ends the cluster. An internal flow makes it out of the answer
+  (`cluster.async_store`); the answer "none of them" is remembered on the
+  inverters instead (`CONF_CLUSTER_ASKED`). Its device and unique ids carry
+  its entry id, not the master's serial, so naming another master keeps the
+  sensors. A removed inverter leaves it standing, with a repair that names
+  who is missing, and is counted again once it returns; the last one takes
+  it along.
+- **The Site polls nothing** (`site.py`, `site_descriptions.py`). It follows its
+  members' entries as they load and unload and writes on the master's polls,
+  so the order entries load in does not matter. Each inverter's own load and
+  consumption are wrong for the house, so
   neither is summed: the load is the master's plus the slaves' AC output, the
   consumption one balance over every counter. No partial sum: a member not
   answering makes the value unavailable. The daily sums carry no state class,
@@ -509,7 +523,7 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   - **A cluster is one house.** The registry links no slave to its master, so
     the dashboard asks for the owner's answer (`sungrow_modbus/clusters`,
     open to every user, device ids only). Home and Energy are built from the
-    master's family with the site device's sums in it; every other view has a
+    master's family with the Site's sums in it; every other view has a
     part per inverter, headed *Master* and *Slave*. A server that does not
     know the command shows each inverter alone. `tests/test_dashboard_strategy.py`
     runs the strategy in Node.js on houses made of entities.

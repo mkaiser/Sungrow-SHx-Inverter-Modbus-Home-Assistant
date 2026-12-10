@@ -429,9 +429,16 @@ def _roles(
 
 
 def cluster_fields(
-    labels: dict[str, str], master: str | None, slaves: list[str]
+    labels: dict[str, str],
+    master: str | None,
+    slaves: list[str],
+    *,
+    required: bool = False,
 ) -> dict[Any, Any]:
     """Return the two questions about a cluster, over these inverters.
+
+    `required` where the cluster exists and its Site is being changed: a Site
+    with no master or no slave is deleted, not emptied.
 
     One answer for all of them rather than a role per inverter: the form's
     fields are fixed, and what is in neither list stands alone.
@@ -440,7 +447,7 @@ def cluster_fields(
         SelectOptionDict(value=serial, label=label) for serial, label in labels.items()
     ]
     return {
-        probatio.Optional(
+        (probatio.Required if required else probatio.Optional)(
             CLUSTER_MASTER, description={"suggested_value": master}
         ): SelectSelector(
             SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)

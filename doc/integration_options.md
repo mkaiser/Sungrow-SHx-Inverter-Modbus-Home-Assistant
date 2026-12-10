@@ -37,18 +37,18 @@ entry ([below](#a-wallboxs-own-entry)) have their own short lists.
 
 ## Master and slave inverters
 
-Only where two or more hybrid inverters are set up. Setup asks the same
-([step by step](master_slave.md)).
+Where two or more hybrid inverters are set up and this one is on no *Site*
+yet. Setup asks the same ([step by step](master_slave.md)).
 
 | Option | Default | What it does |
 | --- | --- | --- |
 | *Master* | what was measured, or none | The inverter the grid meter is wired to |
 | *Slaves* | what was measured, or none | Every inverter that follows this master. An inverter in neither field stands alone |
 
-The master then gets a *Site* device that adds the cluster up: PV, house load
-and consumption ([what each sensor is](energy_dashboard.md#a-masterslave-pair)).
-Emptying both takes the device and its sensors away. The answer is stored for
-every inverter in it, so it is given once.
+A *Site* then appears beside the inverters and adds them up: PV, house load and
+consumption ([what each sensor is](energy_dashboard.md#a-masterslave-pair)).
+From then on the two fields are under **Configure** of the *Site*, and this
+section is gone from its inverters. Deleting the *Site* ends it.
 
 ## Another inverter on the same supply
 

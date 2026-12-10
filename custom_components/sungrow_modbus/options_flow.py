@@ -54,6 +54,7 @@ from .const import (
     AUDIENCE_USERS,
     CAPABILITY_TEST_OPTIONS,
     CAPABILITY_TEST_PERMISSION_DEFAULT,
+    CLUSTER_ASKED,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
     CONF_ADD_DEVICES,
@@ -89,6 +90,7 @@ from .const import (
     INTERVAL_MINIMUM,
     INTERVAL_NEVER,
     KIND_IHOMEMANAGER,
+    KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
     MODE_DEVICES,
@@ -204,6 +206,8 @@ class SungrowOptionsFlow(OptionsFlow):
             return await self.async_step_ihomemanager()
         if self.config_entry.data.get(CONF_KIND) in UNIT_247_KINDS:
             return self.async_abort(reason="unit_247_entry")
+        if self.config_entry.data.get(CONF_KIND) == KIND_SITE:
+            return await self.async_step_site()
         errors: dict[str, str] = {}
         if user_input is not None:
             intervals = {
@@ -222,7 +226,16 @@ class SungrowOptionsFlow(OptionsFlow):
                 errors["base"] = problem
             else:
                 if SECTION_CLUSTER in user_input:
-                    self._async_store_cluster(user_input[SECTION_CLUSTER])
+                    # Before the rest of the page is built on this entry's
+                    # options, which the answer may be added to.
+                    cluster.async_store(
+                        self.hass,
+                        cluster.record(
+                            asked.get(CLUSTER_MASTER),
+                            asked.get(CLUSTER_SLAVES, []),
+                            cluster.hybrid_entries(self.hass),
+                        ),
+                    )
                 external = user_input[SECTION_EXTERNAL]
                 options: dict[str, Any] = {
                     **self.config_entry.options,
@@ -342,8 +355,8 @@ class SungrowOptionsFlow(OptionsFlow):
             self._async_polling_schema(current), {"collapsed": False}
         )
         schema[probatio.Required(SECTION_PERMISSIONS)] = self._permissions_section()
-        if (labels := self._cluster_labels()) is not None:
-            schema[probatio.Required(SECTION_CLUSTER)] = self._cluster_section(labels)
+        if (cluster_section := self._cluster_section()) is not None:
+            schema[probatio.Required(SECTION_CLUSTER)] = cluster_section
         schema[probatio.Required(SECTION_EXTERNAL)] = self._external_section()
         schema[probatio.Required(SECTION_ADVANCED)] = self._advanced_section()
         schema[probatio.Required(SECTION_DIAGNOSIS)] = self._diagnosis_section()
@@ -383,57 +396,75 @@ class SungrowOptionsFlow(OptionsFlow):
             {"collapsed": True},
         )
 
-    @callback
-    def _async_store_cluster(self, asked: dict[str, Any]) -> None:
-        """Store the cluster in every entry it changes, this one included.
+    async def async_step_site(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change which inverters a Site adds up.
 
-        Before the rest of the page is built on this entry's options, and
-        only where the answer moved: storing it reloads the entries.
+        The one place that says so once there is a Site. Both fields must be
+        filled: deleting the entry is how a cluster ends.
         """
-        stored = self.config_entry.options.get(CONF_CLUSTER)
-        answer = cluster.record(
-            asked.get(CLUSTER_MASTER),
-            asked.get(CLUSTER_SLAVES, []),
-            cluster.hybrid_entries(self.hass),
+        answer = self.config_entry.options[CONF_CLUSTER]
+        master, slaves = answer[CLUSTER_MASTER], answer[CLUSTER_SLAVES]
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            master, slaves = user_input[CLUSTER_MASTER], user_input[CLUSTER_SLAVES]
+            if (problem := cluster.problem(master, slaves)) is None:
+                changed = cluster.record(
+                    master,
+                    slaves,
+                    {
+                        *answer[CLUSTER_ASKED],
+                        *cluster.hybrid_entries(self.hass),
+                    },
+                )
+                cluster.async_replace_others(self.hass, changed, self.config_entry)
+                return self.async_create_entry(data={CONF_CLUSTER: changed})
+            errors["base"] = problem
+        labels = self._cluster_labels()
+        for serial in cluster.members(answer):
+            # A member that is not set up stays in the answer, and in view.
+            labels.setdefault(serial, serial)
+        return self.async_show_form(
+            step_id="site",
+            data_schema=probatio.Schema(
+                cluster_fields(labels, master, slaves, required=True)
+            ),
+            errors=errors,
         )
-        if stored is None or any(
-            stored[key] != answer[key] for key in (CLUSTER_MASTER, CLUSTER_SLAVES)
-        ):
-            assert self.config_entry.unique_id is not None
-            cluster.async_apply(self.hass, self.config_entry.unique_id, answer)
 
-    def _cluster_labels(self) -> dict[str, str] | None:
-        """Return the hybrid inverters set up here, or None where it is one."""
-        entries = cluster.hybrid_entries(self.hass)
-        if self.config_entry.unique_id not in entries or len(entries) < 2:
-            return None
+    def _cluster_labels(self) -> dict[str, str]:
+        """Return the hybrid inverters set up here, by serial."""
         return {
             serial: cluster.entry_label(self.hass, entry)
-            for serial, entry in entries.items()
+            for serial, entry in cluster.hybrid_entries(self.hass).items()
         }
 
-    def _cluster_section(self, labels: dict[str, str]) -> Any:
-        """Return the setup's question about a cluster, as answered so far.
+    def _cluster_section(self) -> Any:
+        """Return the setup's question about a cluster, or None.
 
-        Unanswered, it opens with what the device addresses suggest and
-        unfolded: the entry was set up before the question existed.
+        Only with two inverters, and only for one that is on no Site: the
+        Site's own page has the answer then. Never asked, it opens with what
+        the device addresses suggest and unfolded: the entry was set up
+        before the question existed.
         """
-        answer = self.config_entry.options.get(CONF_CLUSTER)
-        if answer is None:
-            master, slaves = cluster.suggestion(
-                {
-                    serial: cluster.unit_of(entry)
-                    for serial, entry in cluster.hybrid_entries(self.hass).items()
-                }
+        entries = cluster.hybrid_entries(self.hass)
+        serial = self.config_entry.unique_id
+        if serial not in entries or len(entries) < 2:
+            return None
+        if cluster.site_of(self.hass, serial) is not None:
+            return None
+        asked = cluster.known_answer(self.hass, serial) is not None
+        master, slaves = (
+            (None, [])
+            if asked
+            else cluster.suggestion(
+                {one: cluster.unit_of(entry) for one, entry in entries.items()}
             )
-        else:
-            master, slaves = answer[CLUSTER_MASTER], answer[CLUSTER_SLAVES]
-            # A member named and not set up stays in the answer, and in view.
-            for serial in cluster.members(answer):
-                labels.setdefault(serial, serial)
+        )
         return section(
-            probatio.Schema(cluster_fields(labels, master, slaves)),
-            {"collapsed": answer is not None},
+            probatio.Schema(cluster_fields(self._cluster_labels(), master, slaves)),
+            {"collapsed": asked},
         )
 
     def _external_section(self) -> Any:
@@ -784,7 +815,8 @@ class SungrowOptionsFlow(OptionsFlow):
         """Return (serial, title) of every inverter entry that could manage a wallbox.
 
         Every entry of this integration that is an inverter -- not a wallbox,
-        not an iHomeManager, Logger or other unit-247 device -- with a serial
+        not an iHomeManager, Logger or other unit-247 device, not a Site --
+        with a serial
         to be named by. Which one manages the wallbox is the owner's to say:
         an inverter's EV charger block reads its factory state on houses with
         no wallbox at all, so nothing read here could choose for them.

@@ -73,9 +73,11 @@ from .config_flow_schemas import (
     cluster_fields,
 )
 from .const import (
+    CLUSTER_ASKED,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
     CONF_KIND,
@@ -94,6 +96,7 @@ from .const import (
     ENTITY_IDS_NEW,
     IDENTIFY_UNITS,
     KIND_IHOMEMANAGER,
+    KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
     MODE_DEVICES,
@@ -454,6 +457,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="wallbox_entry")
         if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
             return self.async_abort(reason="unit_247_entry")
+        if entry.data.get(CONF_KIND) == KIND_SITE:
+            return self.async_abort(reason="site_entry")
         errors: dict[str, str] = {}
         texts = await flow_texts(self)
         placeholders: dict[str, str] = {
@@ -1730,6 +1735,25 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             last_step=False,
         )
 
+    async def async_step_import(self, answer: cluster.Record) -> ConfigFlowResult:
+        """Create the Site of a cluster the owner named (`cluster.async_store`).
+
+        From the answer alone, with nothing to show: the question was put in
+        an inverter's setup or options. The answer again, for the same
+        master, has its Site already.
+        """
+        if any(
+            site.options[CONF_CLUSTER][CLUSTER_MASTER] == answer[CLUSTER_MASTER]
+            for site in cluster.site_entries(self.hass)
+        ):
+            return self.async_abort(reason="already_configured")
+        texts = await flow_texts(self)
+        return self.async_create_entry(
+            title=texts("site_title"),
+            data={CONF_KIND: KIND_SITE},
+            options={CONF_CLUSTER: answer},
+        )
+
     def _cluster_candidates(self) -> tuple[dict[str, str], dict[str, int]]:
         """Return a label and the highest device address seen, by serial.
 
@@ -1847,9 +1871,9 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             data[CONF_NAME] = self._title
         options: dict[str, Any] = {}
         if self._cluster is not None:
-            assert self.unique_id is not None
-            options[CONF_CLUSTER] = self._cluster
-            cluster.async_apply(self.hass, self.unique_id, self._cluster)
+            if self.unique_id not in cluster.members(self._cluster):
+                options[CONF_CLUSTER_ASKED] = self._cluster[CLUSTER_ASKED]
+            cluster.async_store(self.hass, self._cluster)
         return self.async_create_entry(
             title=self._title,
             data=data,

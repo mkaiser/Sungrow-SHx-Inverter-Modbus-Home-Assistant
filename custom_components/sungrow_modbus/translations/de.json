@@ -12,7 +12,8 @@
       "wallbox_entry": "Das ist eine Wallbox, die unter ihrer eigenen Adresse gelesen wird, und ihre Adresse wird hier nicht geändert: Um ihr an eine neue Adresse zu folgen, durchsuche dein Netzwerk erneut und wähle sie aus; der Eintrag findet sie über ihre Seriennummer. Die Einstellungen für ihren Funktionstest und ihre Diagnose findest du unter **Konfigurieren**.",
       "wifi_module_linked": "Das WLAN-Modul erscheint jetzt auf der Geräteseite von **{title}**, mit einem Link auf seine Webseite.",
       "wifi_module_no_inverter": "Ein RAK-WLAN-Modul ist in deinem Netzwerk unter {host}, aber es ist noch kein Sungrow-Wechselrichter eingerichtet, mit dem es sich verknüpfen ließe. Richte zuerst den Wechselrichter ein; das Modul wird wieder angeboten, wenn Home Assistant es das nächste Mal sieht.",
-      "wrong_device": "Diese Adresse meldet sich als anderer Wechselrichter ({model}), nicht als der hinter „{title}“. Es wurde nichts geändert. Jeder Wechselrichter behält seinen eigenen Eintrag; um jenen hinzuzufügen, wähle „Integration hinzufügen“."
+      "wrong_device": "Diese Adresse meldet sich als anderer Wechselrichter ({model}), nicht als der hinter „{title}“. Es wurde nichts geändert. Jeder Wechselrichter behält seinen eigenen Eintrag; um jenen hinzuzufügen, wähle „Integration hinzufügen“.",
+      "site_entry": "Eine *Anlage* hat keine eigene Verbindung: Sie zählt die Wechselrichter neben ihr zusammen. Welche, steht unter **Konfigurieren**."
     },
     "error": {
       "cannot_connect": "Verbindung fehlgeschlagen: {error}",
@@ -64,7 +65,7 @@
       },
       "cluster": {
         "title": "Arbeiten diese Wechselrichter zusammen?",
-        "description": "{count} Wechselrichter sind hier bekannt. Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am **Master** hängt der Netzzähler, und die **Slaves** folgen ihm. Gib sie an, dann bekommt der Master ein Gerät *Anlage*, das sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Für sich allein fehlt in der Hauslast des Masters, was die Slaves erzeugen.\n\nEin Wechselrichter in keinem der beiden Felder steht für sich. Lass beide leer, wenn keine zusammenarbeiten.\n\nWas ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Hinter einem WiNet-S ist diese Adresse verborgen, dann ist womöglich nichts ausgefüllt. Das wird einmal gefragt; ändern lässt es sich später unter **Konfigurieren**.",
+        "description": "{count} Wechselrichter sind hier bekannt. Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am **Master** hängt der Netzzähler, und die **Slaves** folgen ihm. Gib sie an, dann erscheint neben ihnen eine *Anlage*, die sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. In der Hauslast des Masters allein fehlt, was die Slaves erzeugen.\n\nEin Wechselrichter in keinem der beiden Felder steht für sich. Lass beide leer, wenn keine zusammenarbeiten.\n\nWas ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Ein WiNet-S verbirgt diese Adresse, dann ist womöglich nichts ausgefüllt. Du wirst einmal gefragt; später ändert es **Konfigurieren** an der *Anlage*.",
         "data": {
           "master": "Master",
           "slaves": "Slaves"
@@ -1987,7 +1988,8 @@
         "notice_name_missing": "Die Diagnose läuft und schreibt ihr Dokument. Eine Frage ist unbeantwortet, und sie entscheidet, ob sich jemand wegen der Ergebnisse bei dir melden kann:",
         "notice_anonymous": "Bleibt sie leer, trägst du anonym bei. Das bietet dieses Projekt bewusst an; sie ist nicht nötig.",
         "notice_suggested": "Nicht nötig, aber hilfreich: **{question}** — bei einer anonymen Messung kann niemand nachfragen.",
-        "notice_answer_where": "Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen."
+        "notice_answer_where": "Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.",
+        "site_title": "Anlage"
       }
     }
   },
@@ -2096,6 +2098,10 @@
           "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
         }
       }
+    },
+    "site_inverter_missing": {
+      "title": "{title}: Ein Wechselrichter ist nicht eingerichtet",
+      "description": "**{title}** zählt Wechselrichter zusammen, die nicht alle in dieser Integration eingerichtet sind. Es fehlt: **{missing}**.\n\nSolange er fehlt, sind die meisten Summen nicht verfügbar, weil eine Summe ohne ihn falsch wäre.\n\n- Soll er mitzählen, richte ihn ein: **Einstellungen → Geräte & Dienste**, als Karte unter *Entdeckt* oder mit **Integration hinzufügen**. Er kommt von selbst dazu.\n- Ist er endgültig weg, nimm ihn bei **{title}** unter **Konfigurieren** heraus, oder lösche **{title}**, wenn nur ein Wechselrichter übrig ist."
     }
   },
   "options": {
@@ -2142,7 +2148,7 @@
           },
           "cluster": {
             "name": "Master- und Slave-Wechselrichter",
-            "description": "Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am Master hängt der Netzzähler, und die Slaves folgen ihm. Sind sie angegeben, bekommt der Master ein Gerät „Anlage“, das sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Ein Wechselrichter in keinem der beiden Felder steht für sich; leere beide, um das Gerät „Anlage“ und seine Sensoren zu entfernen. Die Antwort gilt für jeden Wechselrichter darin.",
+            "description": "Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am Master hängt der Netzzähler, und die Slaves folgen ihm. Gib sie an, dann erscheint neben ihnen eine „Anlage“, die sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Danach ändert „Konfigurieren“ an der Anlage die Antwort. Lass beide Felder leer, wenn dieser Wechselrichter für sich steht.",
             "data": {
               "master": "Master",
               "slaves": "Slaves"
@@ -2328,6 +2334,18 @@
             }
           }
         }
+      },
+      "site": {
+        "title": "Master und Slaves",
+        "description": "Diese *Anlage* zählt die hier genannten Wechselrichter zusammen. Wird ein anderer Wechselrichter der Master, kommt einer dazu oder fällt einer weg, ändere es hier: Die Sensoren und ihr Verlauf bleiben.\n\nSollen sie nicht mehr zusammengezählt werden, lösche die *Anlage*. Die Wechselrichter und ihre eigenen Entitäten betrifft das nicht.",
+        "data": {
+          "master": "Master",
+          "slaves": "Slaves"
+        },
+        "data_description": {
+          "master": "Der Wechselrichter, an dem der Netzzähler hängt.",
+          "slaves": "Jeder Wechselrichter, der diesem Master folgt."
+        }
       }
     },
     "error": {
@@ -2336,7 +2354,7 @@
       "legacy_slot_unknown": "In diesem Haus lief das YAML-Paket für mehr als einen Wechselrichter, und Home Assistant kann nicht erkennen, welcher davon dieser war, die alten IDs könnten also die eines anderen Wechselrichters sein. Aktiviere das YAML-Paket für einen Neustart wieder, damit die Seriennummer dieses Wechselrichters aufgezeichnet wird, entferne es dann, starte erneut und komm hierher zurück.",
       "wallbox_standalone_and_managed": "Diese Wallbox ist als eine angegeben, die kein Wechselrichter verwaltet, und zugleich ist ein Wechselrichter genannt, der sie verwaltet. Beantworte nur eine der beiden Fragen.",
       "cluster_no_master": "Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.",
-      "cluster_no_slave": "Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt, oder leere beide Felder.",
+      "cluster_no_slave": "Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt. Folgt ihm keiner, gibt es nichts zusammenzuzählen.",
       "cluster_master_is_slave": "Ein Wechselrichter ist als Master und als Slave ausgewählt. Er kann nur eines davon sein."
     },
     "progress": {
@@ -2473,6 +2491,9 @@
     },
     "testimony_missing": {
       "message": "{title}: Beantworte die Fragen der Diagnose, bevor ein erweiterter Test läuft. Ein erweiterter Test schreibt Einstellungen und liest sie zurück, und was er findet, lässt sich nur zusammen mit dem Haus verstehen, in dem er lief — kein Register meldet davon etwas. Unter Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren, im Abschnitt „Eine Funktionsdiagnose beisteuern“, beantworte: „Wie dieser Wechselrichter angebunden ist“, „Befindet sich ein Modbus-Proxy im Pfad?“ und „Gibt es hier einen weiteren Wechselrichter, der kein Sungrow ist?“. Jede davon hat für jedes Haus eine Antwort — „nicht sicher“, „weiß ich nicht“, „nein“ — keine verlangt also zu raten. Eine rein lesende Diagnose läuft auch ohne sie."
+    },
+    "not_on_site": {
+      "message": "{title} zählt mehrere Wechselrichter zusammen und ist selbst keiner. Wähle den Wechselrichter, für den diese Aktion gedacht ist."
     }
   }
 }

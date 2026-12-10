@@ -109,10 +109,9 @@ what the slaves make: at noon its load reads too low, or negative, and its
 load at all.
 
 [Tell the integration which inverter is which](master_slave.md), in setup or
-under **Configure**, and it adds them up. The master then gets a device
-**Site**:
+under **Configure**, and it adds them up on a **Site** beside the inverters:
 
-| On the *Site* device | What it is |
+| On the *Site* | What it is |
 | --- | --- |
 | *PV power*, *AC output power*, *Battery power* | every inverter's, added up |
 | *Load power* | the master's, plus what the slaves put out |
