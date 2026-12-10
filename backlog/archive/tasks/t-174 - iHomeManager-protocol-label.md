@@ -1,9 +1,10 @@
 ---
 id: T-174
 title: iHomeManager protocol label
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-10T20:05:28Z'
+updated_date: '2026-12-10T20:30:37Z'
 labels:
   - ihomemanager
   - agent
@@ -21,3 +22,9 @@ Evidence: the download posted to #786 on 2026-12-10 (.wiki/wiki/sources/ihomeman
 
 Fix: words_text(reversed(raw), "utf-8") there, and 0x3000 0x4157 in tests/test_discovery_identity.py, whose fake sends an invented "V1.0" high word first. Decide whether the protocol number belongs in the name at all: it is "AW0" on every unit by the document. Entries already added keep the title they have.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10: fixed; both test fakes send 0x3000 0x4157. The protocol number stays in the name.
+<!-- SECTION:NOTES:END -->

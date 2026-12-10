@@ -325,7 +325,8 @@ async def async_identify_unit_247_on(unit: Any) -> Identity | None:
         return Identity(
             None, code, "iHomeManager", None, IHOMEMANAGER_UNIT, "ihomemanager"
         )
-    protocol = words_text(raw, "utf-8").strip()
+    # Low word first, as the map reads it: "AW0" arrives as 0x3000 0x4157.
+    protocol = words_text(reversed(raw), "utf-8").strip()
     model = "iHomeManager" if not protocol else f"iHomeManager (protocol {protocol})"
     return Identity(None, code, model, None, IHOMEMANAGER_UNIT, "ihomemanager")
 

@@ -2868,3 +2868,8 @@ Posted to #786, read on 0.1.70, firmware `SV930.001.00.P023`. The same registers
 import; 8554 = 0 is not single phase; 8047, 8051 and 8052 hold the same undocumented values on both. Changed: T-042 (Second
 iHomeManager diagnosis) done, T-006 (iHomeManager unmapped fields) unblocked, T-174 (iHomeManager protocol label) filed. Asked: whether a charger is there,
 and an extended test. Pages: `device-ihomemanager`, `installation-daniel-j`, `what-does-an-ihomemanager-answer`.
+
+## [2026-12-10] updated | an iHomeManager is named by its protocol number
+
+T-174 (iHomeManager protocol label). The name made at setup read 8001-8002 high word first and said "protocol 0"; it says "AW0" now.
+Page: the source page of Daniel J's iHomeManager.

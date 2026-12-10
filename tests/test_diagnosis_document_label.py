@@ -1542,7 +1542,7 @@ async def test_an_ihomemanager_is_found_where_no_inverter_answers(
     """
     import probe as probe_module
 
-    connection = _fake_stack({247: {7999: [0x072A], 8000: [0x5631, 0x2E30]}})
+    connection = _fake_stack({247: {7999: [0x072A], 8000: [0x3000, 0x4157]}})
 
     who = await probe_module.identify("192.0.2.50", 502)
 

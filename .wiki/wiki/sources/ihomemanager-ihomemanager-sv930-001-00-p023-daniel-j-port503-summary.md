@@ -73,6 +73,6 @@ run was not an extended one.
 - **Inputs 8645-8650 hold a masked text again**, whose stand-in matches no device diagnosed here.
   Input 8657, beside them and undocumented, reads 100 where the first unit read 50; 8655 and 8656
   read 16384 and 1000 on both.
-- **The download is named "iHomeManager (protocol 0)"** although 8001 reads "AW0": the name is made at
-  setup by `src/sungrow_modbus/discovery.py`, which joins the two words high first and stops at the
-  NUL (T-174 (iHomeManager protocol label)).
+- **The download is named "iHomeManager (protocol 0)"** although 8001 reads "AW0": 0.1.70 made the
+  name at setup from the two words high first, which ends at the NUL. `src/sungrow_modbus/discovery.py`
+  reads them low word first now; an entry added before keeps its title.

@@ -67,14 +67,14 @@ async def test_identify_stops_when_a_unit_answers_without_a_serial() -> None:
 
 @pytest.mark.asyncio
 async def test_identify_finds_ihomemanager_after_inverter_candidates() -> None:
-    connection = _FakeConnection({247: {7999: [0x072A], 8000: [0x5631, 0x2E30]}})
+    connection = _FakeConnection({247: {7999: [0x072A], 8000: [0x3000, 0x4157]}})
 
     identity = await async_identify("192.0.2.3", connection_factory=factory(connection))
 
     assert identity.kind == "ihomemanager"
     assert identity.unit == 247
     assert identity.device_type_code == 0x072A
-    assert identity.model == "iHomeManager (protocol V1.0)"
+    assert identity.model == "iHomeManager (protocol AW0)"
     assert connection.asked == [1, 2, 3, 4, 5, 247]
 
 
