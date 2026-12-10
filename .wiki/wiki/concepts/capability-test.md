@@ -103,6 +103,9 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   forced discharge at 8.8 % read "nothing measurable happened" from a pack idle
   under load, and held 1250 W at 59 %
   ([the recheck](../sources/mkaiser-t096-recheck-2026-11-26-summary.md)).
+- **The backup reserve is a floor too, and the gate does not know it yet.** With backup mode on, a forced
+  discharge at the reserve reads 0 W on two inverters that gave 1250 W above it, and the verdict is
+  kept as settled: [register 13100](../entities/register-13100.md), T-167 (Forced discharge at reserve).
 - **The charge-ceiling check is the only safe behavioural test of a
   state-of-charge limit.** Lowering `max_soc` under a charging battery
   **stops** a charge. Raising `min_soc` above the battery would buy

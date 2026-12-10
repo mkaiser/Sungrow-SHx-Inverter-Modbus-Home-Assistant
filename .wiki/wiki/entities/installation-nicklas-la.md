@@ -22,8 +22,12 @@ the panels under snow.
   then waited for output past 20 %; it now judges from 600 W here (400 W and 4 % of 15 kW), which
   that day passed from about 09:15 to 12:50 UTC.
 - **A second recorded day on 0.1.65** repeated it: two trackers, peak 1273 W (8.5 %), output 600 W or more
-  from 09:11 to 13:13 UTC, enough for 0.1.65's check, yet no test result in the download; whether a
-  run was started is a query for the owner ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)).
+  from 09:11 to 13:13 UTC, enough for 0.1.65's check, yet no test result in the download
+  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)).
+- **A third recorded day, on 0.1.67**: peak 957 W, 600 W or more from 11:13 to 12:48 UTC, and no run longer than a
+  minute in it. The owner had auto repeat on and saw a run finish a minute after sunrise, at about 100 W, that day
+  and the next on 0.1.68. Its result is not in the downloads, because an SG's download leaves the kept runs out
+  ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md), T-165 (SG download runs)).
 - No meter answers: the meter block read 0 while the inverter fed in (same source).
 
 ## Diagnoses
@@ -33,3 +37,5 @@ the panels under snow.
   with [the day's recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)
 - [SG15RT, anon-40465845536, after sunset on 2026-12-04](../sources/sg15rt-3p-nicklas-la-anon-40465845536-3-summary.md),
   with [the day's recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)
+- [SG15RT, anon-40465845536, after sunset on 2026-12-08](../sources/sg15rt-3p-nicklas-la-anon-40465845536-4-summary.md) and
+  [after sunrise on 2026-12-09](../sources/sg15rt-3p-nicklas-la-anon-40465845536-5-summary.md), with [their recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md)

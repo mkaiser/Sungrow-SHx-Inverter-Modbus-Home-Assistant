@@ -28,7 +28,7 @@ protocol forbids redistribution, and the rest are Sungrow's.
 | Hybrid protocol **V1.1.17** (2026-09-30), the newest; V1.1.16 itself was not found and differs from it in device types only | `info-support.sungrowpower.com/general-material/2d6b9595-3579-4124-a82c-68482d545d8c.pdf`, found through episensor.com/devices/sungrow-sh10rt; "no distribution" on its cover | PDF; [summary](../sources/hybrid-protocol-v1-1-17-summary.md) |
 | Hybrid protocol V1.1.4 (2024-08-20; its cover still says V1.1.2) | GitHub attachment `files/34941367`, posted in discussion #795. Older than V1.1.11, the base here: V1.1.3 makes 5726 S32, V1.1.4 adds MPPT4 voltage and current | PDF; nothing V1.1.11 lacks |
 | Hybrid protocol V1.1.9 | openHAB's forum upload (community-openhab-org S3); bohdan-s/Sungrow-Inverter's `Modbus Information` folder | PDF |
-| SG protocol V1.1.53 | shop.kpenergy.fi product sheets | PDF |
+| SG protocol V1.1.53 (2023-01-13) | shop.kpenergy.fi, `ti_20230117_communication-protocol-of--residential-and-commerical-pv-grid-connected-inverter_v1.1.53_en.pdf` | PDF; Appendix 5 is the type code table, the RT-P2 models included ([SG-RT](../entities/device-sg-rt.md)) |
 | SG protocol V1.1.2 | photovoltaicsolar.in, `Sungrow_Manual/Modbus RS485 RTU Protocol.pdf` | PDF |
 | **Wallbox protocol** `AC011E-01_Modbus_Protocol_V1.0.16_EN_Confidential.pdf` | **not public**: named in evcc discussion #7104 | owners report Sungrow support refusing it; the wallbox's names stay this project's own |
 

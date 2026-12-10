@@ -2776,3 +2776,28 @@ report row in `register-13074`; 95.07 stays out of `ABSENT_ON_FIRMWARE`.
 
 The integration adds a master/slave cluster up on a *Site* device (T-057), on swo14's measurement that
 a host's load power leaves the slave out. Pages: `external-generator`.
+
+## [2026-12-10] ingested | Mike Grant's SH15T, fifth reading, four runs on 0.1.68
+
+`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5.json` (#786, schema 32). Everything put
+back. The site import limit held (13339, 12132, 13366 W under 12720 W), so `CONFIRMED_ON_FIRMWARE` gains
+`PEARL-H_B000.V000.P067` for it. 33210 reads the owner's 3: the fourth reading's outcome 5 had changed nothing. **The
+forced discharge read 0 W at the backup reserve**, as in the fourth reading; set beside firetribe's and mkaiser's runs,
+that is the new page `register-13100`, and T-167 (Forced discharge at reserve). The battery discharged 10687 W against
+a computed ceiling of 2023 W, which is the charge limit: T-168 (Battery discharge ceiling). The midnight check's
+"off by something else" is its own 0.5 kWh threshold: T-169 (Midnight import threshold). Pages: the source page,
+`installation-mike-grant`, `firmware-pearl-h-b000-v000-p067`, `device-sh-t`, `register-32998`, `register-33209`,
+`register-33047-and-33048`, `register-13100`, `capability-test`, the P038 query.
+
+## [2026-12-10] ingested | nicklas-la's SG15RT, fourth and fifth readings and a third recorded day
+
+`sg15rt-3p-nicklas-la-anon-40465845536-4.json` and `-5.json` (#786, schema 32), and
+`raw/nicklas-la-sg15rt-recording-2026-12-08.md`. The power limitation is still unwatched. An SG's download leaves its kept
+test runs out, so the absent results of this day and of 2026-12-04 say nothing: T-165 (SG download runs). Pages: the
+three source pages, `installation-nicklas-la`, `device-sg-rt`.
+
+## [2026-12-10] recorded | the SG-RT-P2 type codes, and Omar's wallbox link
+
+From #786, without a document. kev-wegn's SG15RT-P2 answers `0x2445`, refused at setup; Sungrow's SG protocol V1.1.53
+lists it with twelve more P2 codes: T-166 (SG-RT-P2 models). Omar's AC22E-01 is found only at its WLAN address, whose
+link drops. Pages: `device-sg-rt`, `installation-omar`, the documents query.

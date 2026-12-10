@@ -21,7 +21,8 @@ tags: [recording, string-inverter, sg15rt, beryl-s, nicklas-la]
   output, from 400 W and 4 % of the rating: `EFFECT_FLOOR_W`,
   `src/sungrow_modbus/string_inverter/capability_test.py`; 0.1.65 was published on 2026-12-03 at
   18:45 UTC). Yet the download carries no capability test result. Whether the owner started a run
-  that day, or one did not start, the document does not say: a query for the owner. The raw note's
+  that day, or one did not start, the document cannot say: an SG's download leaves its kept runs out
+  ([the next recording](nicklas-la-sg15rt-recording-2026-12-08-summary.md), T-165 (SG download runs)). The raw note's
   "0.1.65 still waits for output over 20 %" is wrong; 0.1.65 already carries the change.
   The power limitation is still unwatched on any SG.
 - **The meter block read 0 throughout** while the inverter fed in, as the day before

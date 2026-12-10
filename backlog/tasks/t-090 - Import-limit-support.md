@@ -4,16 +4,17 @@ title: Import limit support
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-10T07:52:46Z'
 labels:
   - inverter
   - agent
   - firmware
 milestone: m-4
 dependencies: []
+ordinal: 2000
 requires:
   - "hands: owners' diagnoses: an SH-T, another SH-RS, a lone 01011.95.03, a second cluster"
   - "go: the daylight cap at fwitten, which the maintainer deferred"
-ordinal: 2000
 ---
 
 ## Description
@@ -51,7 +52,9 @@ Watched under a forced charge; details in [register 32998](../../.wiki/wiki/enti
 | SH-RS | P066 | holds: icefest (SH6.0RS) | none measured |
 | SH-RS | P065 | holds by the owner's meter: Jam3s97 (SH10RS), no forced charge known | none measured |
 | SH-RS | P057, P059, P067, P068 | not measured | none measured |
-| SH-T | P038, P067, P071 | not measured; a dump reads 43.47 kW (ra1k-0) | none measured |
+| SH-T | P038 | holds: BiergitKraft (SH10T) | none measured |
+| SH-T | P067 | holds: Mike Grant (SH15T) | none measured |
+| SH-T | P041, P071 | not measured; a dump reads 43.47 kW (ra1k-0) | none measured |
 | SH-RT | 95.14 (2582; B001 unknown) | none measured | does not, by report: ulfben (SH10RT-V112 master and slave, by their posts) |
 
 So no firmware has both a lone inverter and a cluster measured except P023, where they differ, and
@@ -99,4 +102,6 @@ the meter's place in a cluster; a site-level controller taking over the limit.
 
 - **2026-11-24, 22:55**: ulfben's plant is a cluster too ([the source](../../.wiki/wiki/sources/github-ulfben-cluster-2026-11-24-summary.md)); the maintainer dropped I3.
   Three failures, three clusters. Next: step 2, or ulfben's offer.
+
+2026-12-10: P038 (BiergitKraft) and P067 (Mike Grant) hold at lone SH-Ts; the table is updated.
 <!-- SECTION:NOTES:END -->

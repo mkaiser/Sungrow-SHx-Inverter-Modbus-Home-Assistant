@@ -23,6 +23,9 @@ Run 19's SoC of 100 % and battery ceiling of 15000 W read like a dongle's placeh
 after 21.8 %, so it is weak evidence. Run 15 is not: the command was written (its restore needed
 one attempt, so the word had moved) and the battery kept charging from PV.
 
+The [backup reserve](../entities/register-13100.md), which stops a forced discharge elsewhere, does not explain it:
+backup mode was off and the reserve 5 %.
+
 Against it, on the same firmware and dongle: the forced charge acted (1250 W for 1250 W, run 6), so
 EMS mode 2 and the command register were forwarded then. Elsewhere the forced discharge acted on
 the SH-T's [P067](../entities/firmware-pearl-h-b000-v000-p067.md) and

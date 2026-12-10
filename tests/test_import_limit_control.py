@@ -38,6 +38,8 @@ CONFIRMED = (
     "SUNSTONE-H_B000.V001.P066",
     # The SH-T's, watched in BiergitKraft's capability test (2026-12-01).
     "PEARL-H_B001.V001.P038",
+    # And in Mike Grant's (2026-12-09).
+    "PEARL-H_B000.V000.P067",
 )
 UNCONFIRMED = "SAPPHIRE-H_01011.95.03"
 KEY = "site_import_power_limit"

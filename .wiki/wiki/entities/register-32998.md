@@ -100,6 +100,11 @@ in kW. The diagnosis's register dump reads it too.
 - **On an [SH10T](device-sh-t.md) on [P038](firmware-pearl-h-b001-v001-p038.md) it holds**, the first SH-T
   watched: at [BiergitKraft](installation-biergitkraft.md)'s, through a WiNet-S2, a 1190 W cap took import from
   1787 W to 1021 W, 1798 W after; the house's own setting is 43.47 kW ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
+- **On an [SH15T](device-sh-t.md) on [P067](firmware-pearl-h-b000-v000-p067.md) it holds**: at
+  [Mike Grant](installation-mike-grant.md)'s, through a WiNet-S2, a 12720 W cap under a 1250 W forced charge took import
+  from 13339 W to 12132 W, 13366 W after ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)). The charge
+  went almost whole, so import ended 588 W under the cap: the limit acts, its scale is not shown there. An earlier run
+  went the same way and could not tell: 2660, 1412, 2667 W under 2030 W.
 - **On [`01011.95.03`](firmware-sapphire-h-01011-95-03.md) it did not hold**, the first measured
   failure: at [swo14](installation-swo14.md)'s SH10RT-20 a 520 W cap against 1030 W of import
   under a forced charge moved nothing (992 W during, 1020.5 W after). That battery was at 3.3 %
@@ -124,7 +129,7 @@ in kW. The diagnosis's register dump reads it too.
 | 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md); who set it is not on record |
 | 1300 | 13.00 | all four SH-RS dumps: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md) and two published as `anonymous` |
 | 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) |
-| 4347 | 43.47 | [ra1k-0](installation-ra1k-0.md)'s [SH20T](device-sh-t.md), and [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) (its readings) |
+| 4347 | 43.47 | [ra1k-0](installation-ra1k-0.md)'s [SH20T](device-sh-t.md), and [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) and [Mike Grant](installation-mike-grant.md)'s [SH15T](device-sh-t.md) (their readings) |
 
 On [swo14](installation-swo14.md)'s cluster both inverters read 2000 as well, the slave included
 -- but its capability test counts the register absent, because the snapshot gates it behind the
@@ -138,11 +143,11 @@ the cable and a WiNet-S alike where a house has both.
 ## For the integration
 
 A control needs a write watched by this repository, per firmware
-([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 one (icefest), P020 three, the last by the
+([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 one (icefest), the SH-T's P038 and P067 one each (BiergitKraft, Mike Grant), P020 three, the last by the
 [capability test](../concepts/capability-test.md)'s `--import-limit` check, which is how other
 firmware gets one.
 
-So on P020, P022, P023 and the SH-RS's P066 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
+So on P020, P022, P023, the SH-RS's P066 and the SH-T's P038 and P067 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
 in `CONFIRMED_ON_FIRMWARE`), 10-50000 W in steps of 10 W, one count each: the words 1-5000 the
 SH10RT and the SH10RS accept. There the read-only sensor is not created. On P023 it fails at a cluster
 ([fwitten](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md), five caps) and holds at single inverters, so

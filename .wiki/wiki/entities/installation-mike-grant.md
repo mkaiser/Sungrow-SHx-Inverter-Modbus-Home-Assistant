@@ -28,6 +28,10 @@ APsystems micro-inverter, limited to 800 W of export, with its own panels and an
   restore, so the run ended in outcome 5 and raised a repair for `forced_charging_start_1_hour` (value 3). Most
   writes taken in the first run were refused with 0x04 in this one, a read of 13074 too, while their restores
   were taken: the busy-dongle pattern ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)).
+- **Four runs on 0.1.68** (2026-12-09, at night) put everything back. 33210 reads the owner's 3, so the repair above was
+  about nothing. The [site import limit](register-32998.md) held; the forced discharge did nothing, the battery at
+  its [backup reserve](register-13100.md) (30 %); and the battery gave 10.7 kW against an assumed ceiling of 2 kW
+  ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)).
 
 ## Diagnoses
 
@@ -35,3 +39,4 @@ APsystems micro-inverter, limited to 800 W of export, with its own panels and an
 - [SH15T, B000.V000.P067, Mike Grant, second reading: the schedules set in iSolarCloud](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, third reading: the discharge window moved again](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, fourth reading: a capability test on 0.1.65](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, fifth reading: four runs on 0.1.68](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)

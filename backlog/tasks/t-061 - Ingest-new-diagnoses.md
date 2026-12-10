@@ -4,8 +4,8 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-08T17:28:48Z'
-due_date: '2026-12-09'
+updated_date: '2026-12-10T07:52:45Z'
+due_date: '2026-12-11'
 labels:
   - diagnosis
   - agent
@@ -30,18 +30,17 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-08T12:44:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-08T12:44:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-10T07:45:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-10T07:45:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-08 12:44 UTC**: BiergitKraft's SH10T, a second reading with 40 capability test runs (#786),
-ingested and evaluated: the PV cut, forced startup, the site import limit and the discharge windows confirmed on
-`PEARL-H_B001.V001.P038`; its outcome 4 is the run's own division by ten on 13074 (T-162 (Undetermined export
-readback)); its 0x04 on the forced-charging schedule came from 0.1.65's ungated controls. Its "External EMS falls
-back" and code-imstillalive's Logger VPP-heartbeat countdown are a lead for T-035 (Register 13080 meaning). Tsopic's
-anonymous SH10RT on P023 came as PR #803, merged. #801 (last_reset) is a bug report on the YAML package, its PR
-#804 deferred. Still open: nicklas-la's test run; Maximo101's AC22E-01 needs a download on a current version.
+Last checked **2026-12-10 07:45 UTC**: Mike Grant's SH15T, a fifth reading with four runs on 0.1.68, and nicklas-la's
+SG15RT, two readings and a recorded day (#786), ingested and evaluated: the site import limit confirmed on
+`PEARL-H_B000.V000.P067`; filed T-165 (SG download runs), T-166 (SG-RT-P2 models) for kev-wegn's `0x2445`, T-167 (Forced
+discharge at reserve), T-168 (Battery discharge ceiling), T-169 (Midnight import threshold). Still open: nicklas-la's
+test runs, which need a download from a version with T-165 (SG download runs); a diagnosis from kev-wegn once its model is recognized; what answers at
+Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -66,4 +65,6 @@ anonymous SH10RT on P023 came as PR #803, merged. #801 (last_reset) is a bug rep
 2026-12-08 12:44 UTC: checked since 2026-12-05 20:24 UTC; BiergitKraft's SH10T second reading ingested (four controls confirmed on P038, T-162 (Undetermined export readback) filed); #803 merged; replies drafted for the maintainer.
 
 2026-12-08 17:40 UTC: #786 replies posted by the maintainer. #802 closed with reply (DeviceInfo fix, 95.03 export-limit write, two test fixes taken, 0.1.68); its rebase comment's 95.07 report ingested (b45f522). #805 to be closed with reply (blueprints belong to evcc/EMHASS). #804 deferred (YAML package).
+
+2026-12-10 07:45 UTC: checked since 2026-12-08 12:44 UTC; on #786 Mike Grant's fifth reading and nicklas-la's two SG15RT downloads ingested; kev-wegn's SG15RT-P2 (0x2445) and Omar's wallbox screenshots recorded; five tasks filed, named in the description; replies drafted for the maintainer.
 <!-- SECTION:NOTES:END -->

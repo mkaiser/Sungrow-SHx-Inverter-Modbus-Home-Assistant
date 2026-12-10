@@ -4,7 +4,7 @@ title: SG capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-03T18:27:48Z'
+updated_date: '2026-12-10T07:52:45Z'
 labels:
   - inverter
   - agent
@@ -88,4 +88,6 @@ check in the options, off by default for start/stop, and the extended modes on t
 2026-12-03 18:50 CET: nicklas-la ran the extended test on auto repeat across a sunny day (#786); it never ran: peak 1058 W, 7 % of 15 kW, under EFFECT_FLOOR's 20 %. Open for the maintainer: a check that sets the limit below current output instead, so a winter day can judge it.
 
 2026-12-03 20:03 CET: the maintainer chose to limit below the output: the effect check now writes half the output from 400 W and 4 % of the rating, and keeps CONFIRMED only if the output rises again after the restore (documented engine's `released`). Committed, not released. Still waits on an SG owner's daylight run.
+
+2026-12-10: nicklas-la ran auto repeat on 0.1.67 and 0.1.68 (#786); the results are not in the downloads, because an SG's download leaves the kept runs out (T-165 (SG download runs)). No effect check was completed on 2026-12-08 although output was 600 W or more from 11:13 to 12:48 UTC. To look at once the runs arrive: whether the WiNet-S reads 5008 back stale after a write (OFF_BY, three tries, then auto repeat gives up), which would end both checks within seconds.
 <!-- SECTION:NOTES:END -->

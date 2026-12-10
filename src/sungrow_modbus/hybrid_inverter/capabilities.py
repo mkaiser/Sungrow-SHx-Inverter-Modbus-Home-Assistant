@@ -645,8 +645,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # BiergitKraft's SH10T through a WiNet-S2, 2026-12-01: a 1190 W cap took
     # import from 1787 W to 1021 W, 1798 W after.
     #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    # Mike Grant's SH15T through a WiNet-S2, 2026-12-09: a 12720 W cap took
+    # import from 13339 W to 12132 W, 13366 W after.
+    #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5.json  # noqa: E501
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
+            "PEARL-H_B000.V000.P067",
             "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",

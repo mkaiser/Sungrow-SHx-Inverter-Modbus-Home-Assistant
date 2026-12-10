@@ -47,3 +47,32 @@ limitation is still unwatched on any SG: the extended test then waited for outpu
 rating, and the day peaked at 7 % ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)).
 It now limits to half the output from 400 W and 4 % of the rating, and keeps a confirmation only if
 the output rises again once the limit is put back (`src/sungrow_modbus/string_inverter/capability_test.py`).
+On 2026-12-08 it had that output for an hour and a half and no such check was completed; what the short
+runs there found is missing from the downloads ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md)).
+
+## The P2 models have type codes of their own
+
+[kev-wegn](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7569339317)'s
+SG15RT-P2, through a WiNet-S, answers type code **`0x2445`** and is refused at setup as unrecognized; nothing else of
+it has been read. Sungrow's SG protocol V1.1.53, Appendix 5
+([where it is](../queries/where-are-sungrows-documents.md)), lists the same code, and gives every model below two MPPTs:
+
+| Model | RT | RT-P2 |
+| --- | --- | --- |
+| SG3.0 | `0x243D` | `0x244D` |
+| SG4.0 | `0x243E` | `0x244E` |
+| SG5.0 | `0x2430` | `0x2440` |
+| SG6.0 | `0x2431` | `0x2441` |
+| SG7.0 | `0x243C` | `0x244C` |
+| SG8.0 | `0x2432` | `0x2442` |
+| SG10 | `0x2433` | `0x2443` |
+| SG12 | `0x2434` | `0x2444` |
+| SG15 | `0x2435` | `0x2445` |
+| SG17 | `0x2436` | `0x2446` |
+| SG20 | `0x2437` | `0x2447` |
+| SG22 | `0x2438` | not listed |
+| SG23 | `0x243B` | `0x244B` |
+| SG25 | `0x2439` | `0x2449` |
+
+The integration knows the RT column up to SG12, SG15 and SG20 (`MODELS`,
+`src/sungrow_modbus/string_inverter/registers.py`); the rest is T-166 (SG-RT-P2 models).

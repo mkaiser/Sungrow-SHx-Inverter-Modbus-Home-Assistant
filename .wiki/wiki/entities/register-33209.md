@@ -50,7 +50,9 @@ The capability test on 0.1.65 at Mike Grant's wrote 33209 its own word 1 by 0x06
 restore's five writes of 33210's original 3 as well, so that run ended in outcome 5 on 33210
 ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)). No Modbus write to the schedule, days or times, by either function code, has
 been taken on P067. The run's other 0x04s came and went like a busy dongle's, so one run through a
-WiNet-S does not settle this alone; 31 earlier runs refusing 33209 do.
+WiNet-S does not settle this alone; 31 earlier runs refusing 33209 do, and four later ones on 0.1.68. **The refused
+writes had changed nothing**: five days later 33210 reads the owner's 3
+([the next reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)).
 
 So the schedule's controls are gated by `FORCED_CHARGING_CONTROL`, in `CONFIRMED_ON_FIRMWARE` for
 P020, P022 and P023 only (`src/sungrow_modbus/hybrid_inverter/capabilities.py`); elsewhere the

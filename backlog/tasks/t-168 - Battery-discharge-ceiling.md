@@ -1,0 +1,27 @@
+---
+id: T-168
+title: Battery discharge ceiling
+status: Ready
+assignee: []
+created_date: '2026-12-10T07:51:28Z'
+labels:
+  - battery
+  - agent
+milestone: m-0
+dependencies: []
+ordinal: 53000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Bound a battery's discharge by what the BMS allows for discharge, not by its charge current.
+
+Evidence: Mike Grant's SH15T (#786), pack at 6 C: BMS 7 A charge, 39 A discharge at 289 V. The ceiling came out at 2023 W for both directions, and the battery discharged 10687 W; .wiki/wiki/sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md.
+
+Effect on an owner: on every pack whose datasheet power is not used (third-party, and every SBH: with_sungrow_battery grants only an SBR), the maximum of Battery max discharge power in Home Assistant is capped at the cold charge limit, so the house's own 15000 W cannot be set. The other way round near empty: peter-sm's BMS allowed 30 A charge and 24 A discharge at 5 %. The capability test also skips 33048 and sizes a manufactured export by it.
+
+Where: ceiling and power_from_bms in src/sungrow_modbus/battery/power.py; callers number.py (_battery_maximum) and capability_test/preflight.py (_battery_ceiling). Read bms_max_discharging_current (5636) for the discharge direction. Open: 13052 is one number for both directions, so it needs the charge or the discharge bound by the command; P041 refuses a value over its live ceiling.
+
+Also to decide: granting SUNGROW_BATTERY to an SBH. This SBH200 matches the datasheet table by capacity (11880 W), a pack answered at unit 2, and its battery firmware string starts SBHBCU-S; the code waits for one measured on a direct link.
+<!-- SECTION:DESCRIPTION:END -->
