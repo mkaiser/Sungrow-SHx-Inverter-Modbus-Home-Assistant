@@ -1,10 +1,10 @@
 ---
 id: T-006
 title: iHomeManager unmapped fields
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T20:05:43Z'
+updated_date: '2026-12-10T21:53:59Z'
 labels:
   - ihomemanager
   - agent
@@ -48,4 +48,6 @@ entity in `ihomemanager_descriptions.py`.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-10: the second unit (P023, three phase, no PROD.CT) reads 8554 = 0, 8047 = 0, 8051 = 0, 8052 = 0x7FFF, 8029 = 0 and channel 2 power = 0 as the first did, so none of those earns an entity from it. Only 8048 read a documented code there (0xA0, fast charging; 0xA7 on the first). What is left to decide: an entity for 8048 with unknown codes left unknown, or closing this until a unit with a PROD.CT or a limitation that was set.
+
+2026-12-10: closed without a new entity, the maintainer's go. The left-out fields read the same undocumented or empty values on both units; 8048 gave a documented code on one and 0xA7 on the other. A unit with a PROD.CT or a limitation that was set reopens it.
 <!-- SECTION:NOTES:END -->

@@ -2873,3 +2873,8 @@ and an extended test. Pages: `device-ihomemanager`, `installation-daniel-j`, `wh
 
 T-174 (iHomeManager protocol label). The name made at setup read 8001-8002 high word first and said "protocol 0"; it says "AW0" now.
 Page: the source page of Daniel J's iHomeManager.
+
+## [2026-12-10] updated | an iHomeManager's forced charge, written and not run
+
+T-120 (iHomeManager capability test). The library has a table for it, checked against a fake and the simulator only; the integration
+does not load it until a recording shows what 8025 and 8026 hold outside compulsory mode. Page: `device-ihomemanager`.

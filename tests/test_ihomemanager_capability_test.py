@@ -12,6 +12,7 @@ from typing import Any
 from unittest.mock import patch
 
 from modbus_connection import IllegalDataValueError
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
@@ -29,6 +30,7 @@ from sungrow_modbus.capability_test.documented import (
     INCONCLUSIVE,
     MATCH,
     NO_EFFECT,
+    OFF_BY,
     SKIPPED,
     DocumentedCapabilityTest,
     Options,
@@ -267,6 +269,217 @@ def test_the_cap_waits_for_export_on_the_last_poll() -> None:
     assert not needs({**exporting, "grid_w": -200})
     assert not needs({**exporting, "inverter_w": 900, "grid_w": 3_000})
     assert not needs({})
+
+
+# -- the forced charge, which nothing runs yet -------------------------------------
+
+EMS_MODE = 8023  # 8024
+COMMAND = 8024  # 8025
+POWER = 8025  # 8026, low word first
+
+
+class FakeForced(FakeIHomeManager):
+    """A system whose battery follows 8025/8026 in compulsory mode.
+
+    `battery_w` is positive on discharge, as the units read so far suggest;
+    `sign` turns that round, because no document gives it.
+    """
+
+    def __init__(self) -> None:
+        """Start as the second unit read did: self-consumption, stop, 0 kW."""
+        super().__init__()
+        self.holding.update(dict.fromkeys(range(EMS_MODE, EMS_MODE + 10), 0))
+        self.holding.update({EMS_MODE: 1, COMMAND: 0xCC, FEED_IN: 0x55, 8032: 600})
+        self.pv_w = 3_000
+        self.idle_w = 300
+        self.level = 55.0
+        self.charge_limit_w = 7_600
+        self.discharge_limit_w = 5_000
+        self.sign = 1
+        self.obeys = True
+        self.lets_go = True
+        self.live = False
+        self._forced = 0
+
+    def _battery_w(self) -> int:
+        if self.obeys and self.holding[EMS_MODE] == 5:
+            asked = self.holding[POWER] * 100
+            self._forced = {0xAA: -asked, 0xBB: asked}.get(self.holding[COMMAND], 0)
+            return self._forced
+        return self.idle_w if self.lets_go or not self._forced else self._forced
+
+    def _inputs(self) -> dict[int, int]:
+        battery = self._battery_w()
+        self.inverter_w = self.pv_w + battery
+        out = super()._inputs()
+        raw = (self.sign * battery // 10) & 0xFFFFFFFF
+        return out | {
+            8150: self.charge_limit_w // 100,
+            8151: 2,
+            8152: self.discharge_limit_w // 100,
+            8153: 2,
+            8160: raw & 0xFFFF,
+            8161: raw >> 16,
+            8162: round(self.level * 10),
+        }
+
+    async def write(self, address: int, words: Sequence[int]) -> None:
+        """Take a write; a live pair outside compulsory mode ignores it."""
+        if self.live and address in (COMMAND, POWER) and self.holding[EMS_MODE] != 5:
+            self.writes.extend((address + i, w) for i, w in enumerate(words))
+            return
+        await super().write(address, words)
+
+
+async def _force(fake: FakeForced, *checks: str) -> Any:
+    async def keep(_snapshot: dict[str, Any]) -> None:
+        return None
+
+    return await DocumentedCapabilityTest(
+        fake,
+        ihm.FORCED_CHARGE_TABLE,
+        Options(leave=True, checks=frozenset(checks) or ihm.FORCED_CHARGE_CHECKS),
+        clock=FakeClock(),
+        on_snapshot=keep,
+    ).async_run()
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+async def test_a_forced_charge_and_discharge_are_followed_and_put_back(
+    sign: int,
+) -> None:
+    fake = FakeForced()
+    fake.sign = sign
+    before = dict(fake.holding)
+
+    outcome = await _force(fake)
+
+    steps = _steps(outcome)
+    assert steps["forced_charge"].verdict == CONFIRMED, steps["forced_charge"].detail
+    assert steps["forced_discharge"].verdict == CONFIRMED
+    assert "heartbeat 600 s" in steps["forced_charge"].detail
+    assert fake.holding == before
+    assert outcome.code == 0
+
+
+async def test_the_mode_is_written_last_and_put_back_first() -> None:
+    fake = FakeForced()
+
+    await _force(fake, "forced_charge")
+
+    assert fake.writes == [
+        (POWER, 20),
+        (POWER + 1, 0),
+        (COMMAND, 0xAA),
+        (EMS_MODE, 5),
+        (EMS_MODE, 1),
+        (COMMAND, 0xCC),
+        (POWER, 0),
+        (POWER + 1, 0),
+    ]
+
+
+async def test_a_live_command_pair_never_reaches_compulsory_mode() -> None:
+    """If 8025/8026 mirror the battery, their readback fails before the mode."""
+    fake = FakeForced()
+    fake.live = True
+
+    outcome = await _force(fake)
+
+    assert all(address != EMS_MODE for address, _ in fake.writes)
+    assert _steps(outcome)["forced_charge"].verdict == OFF_BY
+    assert outcome.code != 5
+
+
+@pytest.mark.parametrize(
+    ("register", "word"), [(EMS_MODE, 4), (EMS_MODE, 5), (COMMAND, 0xBB), (COMMAND, 0)]
+)
+async def test_nothing_is_forced_unless_the_system_is_at_rest(
+    register: int, word: int
+) -> None:
+    """The first unit read here held discharge in self-consumption."""
+    fake = FakeForced()
+    fake.holding[register] = word
+    fake.obeys = False
+
+    outcome = await _force(fake)
+
+    assert fake.writes == []
+    assert {s.verdict for s in outcome.steps} == {SKIPPED}
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "why"),
+    [
+        ("level", 10.0, "at 10 %"),
+        ("level", 95.0, "at 95 %"),
+        ("charge_limit_w", 900, "allows 900 W"),
+        ("idle_w", -1_500, "1500 W already"),
+    ],
+)
+async def test_the_wrong_moment_writes_nothing(
+    field: str, value: float, why: str
+) -> None:
+    fake = FakeForced()
+    setattr(fake, field, value)
+
+    outcome = await _force(fake, "forced_charge")
+
+    step = _steps(outcome)["forced_charge"]
+    assert step.verdict == INCONCLUSIVE
+    assert not step.tried
+    assert why in step.detail
+    assert fake.writes == []
+
+
+async def test_a_battery_that_ignores_the_command_is_no_effect() -> None:
+    fake = FakeForced()
+    fake.obeys = False
+
+    outcome = await _force(fake)
+
+    assert {s.verdict for s in outcome.steps} == {NO_EFFECT}
+    assert fake.holding[EMS_MODE] == 1
+
+
+async def test_a_battery_that_stays_forced_is_not_confirmed() -> None:
+    fake = FakeForced()
+    fake.lets_go = False
+
+    outcome = await _force(fake, "forced_charge")
+
+    step = _steps(outcome)["forced_charge"]
+    assert step.verdict == INCONCLUSIVE
+    assert "after the restore" in step.detail
+
+
+def test_a_battery_that_goes_the_other_way_is_not_confirmed() -> None:
+    """Its size alone is right either way; the inverters' output is not."""
+    verdict = ihm._followed(-1)(
+        [{"battery_w": 0, "inverter_w": 1_000}],
+        [{"battery_w": 2_000, "inverter_w": 3_000, "ems_mode": 5}],
+        {"charge_power": 20},
+    )
+    assert verdict.verdict == INCONCLUSIVE
+
+
+def test_a_mode_that_lapses_is_said() -> None:
+    verdict = ihm._followed(-1)(
+        [{"battery_w": 0, "inverter_w": 1_000, "heartbeat_s": 600}],
+        [{"battery_w": 0, "inverter_w": 1_000, "ems_mode": 1, "heartbeat_s": 0}],
+        {"charge_power": 20},
+    )
+    assert verdict.verdict == INCONCLUSIVE
+    assert "did not hold" in verdict.detail
+
+
+def test_the_integration_cannot_run_a_forced_charge() -> None:
+    """Not before a recording says what 8025 and 8026 hold (T-120)."""
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+
+    shipped = dct.IHOMEMANAGER.table.controls()
+    assert not {"ems_mode", "charge_command", "charge_power"} & set(shipped)
+    assert not ihm.FORCED_CHARGE_CHECKS & {c.name for c in ihm.TABLE.checks}
 
 
 # -- the entry ---------------------------------------------------------------------

@@ -4,7 +4,7 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T20:05:43Z'
+updated_date: '2026-12-10T21:53:59Z'
 labels:
   - ihomemanager
   - agent
@@ -84,4 +84,8 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 - 2026-11-28: planned; waits for T-118 and an iHomeManager recording (T-117). T-005 (iHomeManager in real HA) and T-042 (Second iHomeManager diagnosis) share the owner.
 
 2026-12-10: a second unit (P023, 0.1.70) was read after dark by a plain run, so no check ran. Its 8028 = 0x55 and 8031 = 0 allow the feed-in checks; its 8051/8052 skip the active one, as on the first unit. 8157 is positive on import, so export should read negative.
+
+2026-12-10 22:55 CET: started check 4 (forced charge) ahead of the recording, the maintainer's go: off by default, kept out of releases until a recording confirms what 8025/8026 hold.
+
+2026-12-10: check 4 written as FORCED_CHARGE_TABLE (src/sungrow_modbus/ihomemanager/capability_test.py), which nothing runs: the integration loads TABLE, and tests/test_ihomemanager_capability_test.py holds it to that. Only from 8024 = 1 and 8025 = stop, 20-90 %, the battery allowing 1 kW and moving under half of what is asked (2 kW at most); power and command read back before the mode, the mode back first; 60 s watched, then 60 s after the restore. Checked against a fake and over Modbus on the simulator; no real unit. Next, once a recording is in: if 8025/8026 stand still in self-consumption, add the consent (off by default), its options text, NEEDS and the table to Kind; if they move, decide how their originals are judged back, since the restore would report code 5.
 <!-- SECTION:NOTES:END -->
