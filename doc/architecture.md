@@ -505,7 +505,9 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   unit); `Derived._mode_flag` returns None for anything else.
 - **The running state is a key on modern ids** (`running`), translated, and the
   YAML package's text (`Running`) on legacy ids, where recorded history and
-  automations hold that text (`sensor.SungrowRunningStateSensor`).
+  automations hold that text (`sensor.SungrowRunningStateSensor`). Every coded
+  value of an SG, a wallbox and an iHomeManager is a key always, since the YAML
+  package read none of them (`entity.states_of`).
 - **The YAML package's unnumbered ids go to one inverter.** With no serial on
   record that says whose they were, a slave is not offered them, nor is an
   inverter beside one that has taken them, and beside a second inverter the

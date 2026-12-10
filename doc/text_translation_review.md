@@ -1,6 +1,6 @@
 # The texts, for review
 
-**520 texts**: everything in `strings.json` that is not an entity name, by its
+**567 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -641,7 +641,7 @@ and bold are kept.
 > **DE** Anlage
 
 
-## Select states (48)
+## Select states (95)
 
 ### `entity.select.battery_forced_charge_discharge.state.stop`
 
@@ -774,6 +774,204 @@ and bold are kept.
 > **EN** Via a communication module
 
 > **DE** Über ein Kommunikationsmodul
+
+### `entity.sensor.ihm_charge_command.state.charge`
+
+> **EN** Charge
+
+> **DE** Laden
+
+### `entity.sensor.ihm_charge_command.state.discharge`
+
+> **EN** Discharge
+
+> **DE** Entladen
+
+### `entity.sensor.ihm_charge_command.state.stop`
+
+> **EN** Stop
+
+> **DE** Stopp
+
+### `entity.sensor.ihm_charger_enabled.state.on`
+
+> **EN** On
+
+> **DE** An
+
+### `entity.sensor.ihm_charger_enabled.state.off`
+
+> **EN** Off
+
+> **DE** Aus
+
+### `entity.sensor.ihm_charger_status.state.idle`
+
+> **EN** Idle
+
+> **DE** Frei
+
+### `entity.sensor.ihm_charger_status.state.standby`
+
+> **EN** Standby
+
+> **DE** Bereit
+
+### `entity.sensor.ihm_charger_status.state.charging`
+
+> **EN** Charging
+
+> **DE** Lädt
+
+### `entity.sensor.ihm_charger_status.state.charging_completed`
+
+> **EN** Charging completed
+
+> **DE** Laden abgeschlossen
+
+### `entity.sensor.ihm_ems_mode.state.ai`
+
+> **EN** AI
+
+> **DE** KI
+
+### `entity.sensor.ihm_ems_mode.state.self_consumption`
+
+> **EN** Self-consumption
+
+> **DE** Eigenverbrauch
+
+### `entity.sensor.ihm_ems_mode.state.time_plan`
+
+> **EN** Time plan
+
+> **DE** Zeitplan
+
+### `entity.sensor.ihm_ems_mode.state.vpp`
+
+> **EN** VPP
+
+> **DE** Virtuelles Kraftwerk
+
+### `entity.sensor.ihm_ems_mode.state.compulsory`
+
+> **EN** Compulsory
+
+> **DE** Zwangsmodus
+
+### `entity.sensor.ihm_feed_in_limitation.state.on`
+
+> **EN** On
+
+> **DE** An
+
+### `entity.sensor.ihm_feed_in_limitation.state.off`
+
+> **EN** Off
+
+> **DE** Aus
+
+### `entity.sensor.ihm_grid_draw_permitted.state.on`
+
+> **EN** On
+
+> **DE** An
+
+### `entity.sensor.ihm_grid_draw_permitted.state.off`
+
+> **EN** Off
+
+> **DE** Aus
+
+### `entity.sensor.sg_power_limitation.state.on`
+
+> **EN** On
+
+> **DE** An
+
+### `entity.sensor.sg_power_limitation.state.off`
+
+> **EN** Off
+
+> **DE** Aus
+
+### `entity.sensor.sg_work_state.state.run`
+
+> **EN** Run
+
+> **DE** Betrieb
+
+### `entity.sensor.sg_work_state.state.stop`
+
+> **EN** Stop
+
+> **DE** Gestoppt
+
+### `entity.sensor.sg_work_state.state.key_stop`
+
+> **EN** Key stop
+
+> **DE** Per Taste gestoppt
+
+### `entity.sensor.sg_work_state.state.emergency_stop`
+
+> **EN** Emergency stop
+
+> **DE** Not-Aus
+
+### `entity.sensor.sg_work_state.state.standby`
+
+> **EN** Standby
+
+> **DE** Standby
+
+### `entity.sensor.sg_work_state.state.initial_standby`
+
+> **EN** Initial standby
+
+> **DE** Standby vor dem Start
+
+### `entity.sensor.sg_work_state.state.starting`
+
+> **EN** Starting
+
+> **DE** Startet
+
+### `entity.sensor.sg_work_state.state.alarm_run`
+
+> **EN** Alarm run
+
+> **DE** Betrieb mit Warnung
+
+### `entity.sensor.sg_work_state.state.derating_run`
+
+> **EN** Derating run
+
+> **DE** Betrieb mit gedrosselter Leistung
+
+### `entity.sensor.sg_work_state.state.dispatch_run`
+
+> **EN** Dispatch run
+
+> **DE** Betrieb nach Fernvorgabe
+
+### `entity.sensor.sg_work_state.state.fault`
+
+> **EN** Fault
+
+> **DE** Störung
+
+### `entity.sensor.sg_work_state.state.communicate_fault`
+
+> **EN** Communicate fault
+
+> **DE** Kommunikationsstörung
+
+### `entity.sensor.sg_work_state.state.uninitialized`
+
+> **EN** Uninitialized
+
+> **DE** Nicht initialisiert
 
 ### `entity.sensor.sungrow_inverter_state.state.running`
 
@@ -930,6 +1128,90 @@ and bold are kept.
 > **EN** Warn Running
 
 > **DE** Betrieb mit Warnung
+
+### `entity.sensor.wallbox_charging_status.state.idle`
+
+> **EN** Idle
+
+> **DE** Frei
+
+### `entity.sensor.wallbox_charging_status.state.standby`
+
+> **EN** Standby
+
+> **DE** Bereit
+
+### `entity.sensor.wallbox_charging_status.state.charging`
+
+> **EN** Charging
+
+> **DE** Lädt
+
+### `entity.sensor.wallbox_charging_status.state.suspended_by_the_charge_point`
+
+> **EN** Suspended by the charge point
+
+> **DE** Von der Wallbox pausiert
+
+### `entity.sensor.wallbox_charging_status.state.suspended_by_the_vehicle`
+
+> **EN** Suspended by the vehicle
+
+> **DE** Vom Auto pausiert
+
+### `entity.sensor.wallbox_charging_status.state.completed`
+
+> **EN** Completed
+
+> **DE** Abgeschlossen
+
+### `entity.sensor.wallbox_charging_status.state.reserved`
+
+> **EN** Reserved
+
+> **DE** Reserviert
+
+### `entity.sensor.wallbox_charging_status.state.disabled`
+
+> **EN** Disabled
+
+> **DE** Deaktiviert
+
+### `entity.sensor.wallbox_charging_status.state.fault`
+
+> **EN** Fault
+
+> **DE** Störung
+
+### `entity.sensor.wallbox_phase_mode.state.three_phase`
+
+> **EN** Three phase
+
+> **DE** Dreiphasig
+
+### `entity.sensor.wallbox_phase_mode.state.single_phase`
+
+> **EN** Single phase
+
+> **DE** Einphasig
+
+### `entity.sensor.wallbox_start_mode.state.stopped`
+
+> **EN** Stopped
+
+> **DE** Gestoppt
+
+### `entity.sensor.wallbox_start_mode.state.start_with_ems`
+
+> **EN** Start with EMS
+
+> **DE** Start durch EMS
+
+### `entity.sensor.wallbox_start_mode.state.start_by_swiping`
+
+> **EN** Start by swiping
+
+> **DE** Start mit Karte
 
 
 ## Selector options (158)

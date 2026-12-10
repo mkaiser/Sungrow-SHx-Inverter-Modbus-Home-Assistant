@@ -45,8 +45,9 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPower,
 )
+from sungrow_modbus.wallbox.registers import CHARGING_STATUS, PHASE_MODE, START_MODE
 
-from .entity import SungrowBinarySensorDescription, SungrowSensorDescription
+from .entity import SungrowBinarySensorDescription, SungrowSensorDescription, states_of
 
 #: What it is doing right now: the block worth polling quickly.
 LIVE_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
@@ -93,17 +94,8 @@ LIVE_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         field="charging_status",
         translation_key="wallbox_charging_status",
         device_class=SensorDeviceClass.ENUM,
-        options=[
-            "idle",
-            "standby",
-            "charging",
-            "suspended by the charge point",
-            "suspended by the vehicle",
-            "completed",
-            "reserved",
-            "disabled",
-            "fault",
-        ],
+        options=list(states_of(CHARGING_STATUS)),
+        states=states_of(CHARGING_STATUS),
     ),
     SungrowSensorDescription(
         key="wallbox_phase_a_voltage",
@@ -196,7 +188,8 @@ LIVE_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         field="start_mode",
         translation_key="wallbox_start_mode",
         device_class=SensorDeviceClass.ENUM,
-        options=["stopped", "start with EMS", "start by swiping"],
+        options=list(states_of(START_MODE)),
+        states=states_of(START_MODE),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
@@ -237,7 +230,8 @@ RATING_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         field="phase_mode",
         translation_key="wallbox_phase_mode",
         device_class=SensorDeviceClass.ENUM,
-        options=["single phase", "three phase"],
+        options=list(states_of(PHASE_MODE)),
+        states=states_of(PHASE_MODE),
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     SungrowSensorDescription(

@@ -36,7 +36,7 @@ from sungrow_modbus.model import UpdateReport
 
 from .const import DOMAIN
 from .coordinator import PausableCoordinator, TransitionLog, nothing_answered
-from .entity import EnglishEntityId, SungrowSensorDescription, as_reading
+from .entity import EnglishEntityId, SungrowSensorDescription, as_state
 
 if TYPE_CHECKING:
     from .coordinator import SungrowConfigEntry
@@ -132,4 +132,5 @@ class SungrowIHomeManagerSensor(
     @property
     def native_value(self) -> float | int | str | None:
         """Return the reading, or None where the device has none."""
-        return as_reading(self.coordinator.device.field(self.entity_description.field))
+        description = self.entity_description
+        return as_state(description, self.coordinator.device.field(description.field))

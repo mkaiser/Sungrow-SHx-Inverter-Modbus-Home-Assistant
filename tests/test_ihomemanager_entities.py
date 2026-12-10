@@ -202,8 +202,8 @@ async def test_the_states_are_the_measured_values(hass: HomeAssistant) -> None:
         assert found is not None
         return found.state
 
-    assert state("ems_mode") == "self-consumption"
-    assert state("charger_status") == "charging completed"
+    assert state("ems_mode") == "self_consumption"
+    assert state("charger_status") == "charging_completed"
     assert float(state("battery_level")) == 85.0
     assert float(state("grid_import_energy")) == 184.5
 

@@ -242,7 +242,8 @@ for an on/off mode, a ratio with its unit.
 state is the package's text (`Running`, `Derating Running`), so automations keep
 working. With device-scoped IDs it is a key (`running`, `derating_running`) that
 Home Assistant shows in your language; an automation compares with the key, which
-**Developer tools → States** shows.
+**Developer tools → States** shows. The states of a string inverter (SG), a
+wallbox and an iHomeManager are keys too (`suspended_by_the_vehicle`), always.
 
 **The day's consumed energy has a `last_reset`.** `sensor.daily_consumed_energy`
 and its filtered twin are a `total`, as in the YAML package, and say when the

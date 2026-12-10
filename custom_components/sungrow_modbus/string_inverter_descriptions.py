@@ -38,8 +38,9 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
+from sungrow_modbus.string_inverter.registers import SWITCH, WORK_STATES
 
-from .entity import SungrowBinarySensorDescription, SungrowSensorDescription
+from .entity import SungrowBinarySensorDescription, SungrowSensorDescription, states_of
 
 #: The prefix every key carries, so no translation key meets a hybrid's.
 PREFIX = "sg_"
@@ -65,6 +66,26 @@ def _sensor(
         device_class=device_class,
         native_unit_of_measurement=unit,
         state_class=state_class,
+        entity_category=category,
+    )
+
+
+def _enum(
+    component: str,
+    field: str,
+    table: dict[int, str],
+    category: EntityCategory | None = None,
+) -> SungrowSensorDescription:
+    """Describe a coded value, its states the table's."""
+    key = f"{PREFIX}{field}"
+    return SungrowSensorDescription(
+        key=key,
+        component=component,
+        field=field,
+        translation_key=key,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(states_of(table)),
+        states=states_of(table),
         entity_category=category,
     )
 
@@ -176,7 +197,7 @@ STRING_INVERTER_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         SensorDeviceClass.TEMPERATURE,
         UnitOfTemperature.CELSIUS,
     ),
-    _sensor("sg_realtime", "work_state", state_class=None),
+    _enum("sg_realtime", "work_state", WORK_STATES),
     *_tracker("sg_realtime", 1),
     *_tracker("sg_realtime", 2),
     *_tracker("sg_realtime", 3),
@@ -246,12 +267,7 @@ STRING_INVERTER_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         UnitOfElectricPotential.VOLT,
         category=EntityCategory.DIAGNOSTIC,
     ),
-    _sensor(
-        "sg_power_limit",
-        "power_limitation",
-        state_class=None,
-        category=EntityCategory.DIAGNOSTIC,
-    ),
+    _enum("sg_power_limit", "power_limitation", SWITCH, EntityCategory.DIAGNOSTIC),
     _sensor(
         "sg_power_limit",
         "power_limitation_setting",

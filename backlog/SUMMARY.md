@@ -59,7 +59,7 @@ Waiting (see [Waiting](#waiting)): Decision 7, On-demand 2, Go 4, Dependency 8, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-164 (Translate state texts)](tasks/t-164%20-%20Translate-state-texts.md) | Ready |  |  |  | 2026-12-10 | integration, agent | Give the enum sensors that still show English text in every language translated states, as the running state has on device-scoped ids: the SG running state, the wallbox's and the iHomeManager's. |  |  |
+| [T-164 (Translate state texts)](tasks/t-164%20-%20Translate-state-texts.md) | Built |  |  | @claude | 2026-12-10 | integration, agent | Give the enum sensors that still show English text in every language translated states, as the running state has on device-scoped ids: the SG running state, the wallbox's and the iHomeManager's. |  |  |
 
 ### migration
 

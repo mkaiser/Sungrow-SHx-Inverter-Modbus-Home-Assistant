@@ -931,13 +931,22 @@
         "name": "Battery power range"
       },
       "ihm_charge_command": {
-        "name": "Battery command"
+        "name": "Battery command",
+        "state": {
+          "charge": "Charge",
+          "discharge": "Discharge",
+          "stop": "Stop"
+        }
       },
       "ihm_charge_power": {
         "name": "Battery command power"
       },
       "ihm_charger_enabled": {
-        "name": "Charger enabled"
+        "name": "Charger enabled",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "ihm_charger_phase_a_power": {
         "name": "Charger phase A power"
@@ -952,7 +961,13 @@
         "name": "Charger power"
       },
       "ihm_charger_status": {
-        "name": "Charger status"
+        "name": "Charger status",
+        "state": {
+          "idle": "Idle",
+          "standby": "Standby",
+          "charging": "Charging",
+          "charging_completed": "Charging completed"
+        }
       },
       "ihm_connected_devices": {
         "name": "Connected devices"
@@ -961,10 +976,21 @@
         "name": "Devices in fault"
       },
       "ihm_ems_mode": {
-        "name": "EMS mode"
+        "name": "EMS mode",
+        "state": {
+          "ai": "AI",
+          "self_consumption": "Self-consumption",
+          "time_plan": "Time plan",
+          "vpp": "VPP",
+          "compulsory": "Compulsory"
+        }
       },
       "ihm_feed_in_limitation": {
-        "name": "Feed-in limitation"
+        "name": "Feed-in limitation",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "ihm_feed_in_limitation_ratio": {
         "name": "Feed-in limitation ratio"
@@ -973,7 +999,11 @@
         "name": "Grid power"
       },
       "ihm_grid_draw_permitted": {
-        "name": "Grid charging permitted"
+        "name": "Grid charging permitted",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "ihm_grid_export_energy": {
         "name": "Exported energy"
@@ -1510,7 +1540,11 @@
         "name": "Power factor"
       },
       "sg_power_limitation": {
-        "name": "Power limit active"
+        "name": "Power limit active",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "sg_power_limitation_setting": {
         "name": "Power limit"
@@ -1543,7 +1577,22 @@
         "name": "Total running time"
       },
       "sg_work_state": {
-        "name": "Running state"
+        "name": "Running state",
+        "state": {
+          "run": "Run",
+          "stop": "Stop",
+          "key_stop": "Key stop",
+          "emergency_stop": "Emergency stop",
+          "standby": "Standby",
+          "initial_standby": "Initial standby",
+          "starting": "Starting",
+          "alarm_run": "Alarm run",
+          "derating_run": "Derating run",
+          "dispatch_run": "Dispatch run",
+          "fault": "Fault",
+          "communicate_fault": "Communicate fault",
+          "uninitialized": "Uninitialized"
+        }
       },
       "site_ac_output_power": {
         "name": "AC output power"
@@ -1694,7 +1743,18 @@
         "name": "Charging power"
       },
       "wallbox_charging_status": {
-        "name": "Charging status"
+        "name": "Charging status",
+        "state": {
+          "idle": "Idle",
+          "standby": "Standby",
+          "charging": "Charging",
+          "suspended_by_the_charge_point": "Suspended by the charge point",
+          "suspended_by_the_vehicle": "Suspended by the vehicle",
+          "completed": "Completed",
+          "reserved": "Reserved",
+          "disabled": "Disabled",
+          "fault": "Fault"
+        }
       },
       "wallbox_control_pilot_voltage": {
         "name": "Control pilot voltage"
@@ -1736,7 +1796,11 @@
         "name": "Phase C voltage"
       },
       "wallbox_phase_mode": {
-        "name": "Phase mode"
+        "name": "Phase mode",
+        "state": {
+          "three_phase": "Three phase",
+          "single_phase": "Single phase"
+        }
       },
       "wallbox_power_limit": {
         "name": "Power limit"
@@ -1748,7 +1812,12 @@
         "name": "Session energy"
       },
       "wallbox_start_mode": {
-        "name": "Start mode"
+        "name": "Start mode",
+        "state": {
+          "stopped": "Stopped",
+          "start_with_ems": "Start with EMS",
+          "start_by_swiping": "Start by swiping"
+        }
       },
       "weekday_discharge_window_1": {
         "name": "Weekday discharge window 1"

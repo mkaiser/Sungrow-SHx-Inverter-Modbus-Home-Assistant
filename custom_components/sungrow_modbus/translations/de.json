@@ -931,13 +931,22 @@
         "name": "Batterieleistungsbereich"
       },
       "ihm_charge_command": {
-        "name": "Batteriebefehl"
+        "name": "Batteriebefehl",
+        "state": {
+          "charge": "Laden",
+          "discharge": "Entladen",
+          "stop": "Stopp"
+        }
       },
       "ihm_charge_power": {
         "name": "Leistung des Batteriebefehls"
       },
       "ihm_charger_enabled": {
-        "name": "Ladestation aktiviert"
+        "name": "Ladestation aktiviert",
+        "state": {
+          "on": "An",
+          "off": "Aus"
+        }
       },
       "ihm_charger_phase_a_power": {
         "name": "Ladestation Phase A Leistung"
@@ -952,7 +961,13 @@
         "name": "Leistung der Ladestation"
       },
       "ihm_charger_status": {
-        "name": "Status der Ladestation"
+        "name": "Status der Ladestation",
+        "state": {
+          "idle": "Frei",
+          "standby": "Bereit",
+          "charging": "Lädt",
+          "charging_completed": "Laden abgeschlossen"
+        }
       },
       "ihm_connected_devices": {
         "name": "Verbundene Geräte"
@@ -961,10 +976,21 @@
         "name": "Geräte mit Fehler"
       },
       "ihm_ems_mode": {
-        "name": "EMS-Modus"
+        "name": "EMS-Modus",
+        "state": {
+          "ai": "KI",
+          "self_consumption": "Eigenverbrauch",
+          "time_plan": "Zeitplan",
+          "vpp": "Virtuelles Kraftwerk",
+          "compulsory": "Zwangsmodus"
+        }
       },
       "ihm_feed_in_limitation": {
-        "name": "Einspeisebegrenzung"
+        "name": "Einspeisebegrenzung",
+        "state": {
+          "on": "An",
+          "off": "Aus"
+        }
       },
       "ihm_feed_in_limitation_ratio": {
         "name": "Einspeisebegrenzung prozentual"
@@ -973,7 +999,11 @@
         "name": "Netzleistung"
       },
       "ihm_grid_draw_permitted": {
-        "name": "Laden aus dem Netz erlaubt"
+        "name": "Laden aus dem Netz erlaubt",
+        "state": {
+          "on": "An",
+          "off": "Aus"
+        }
       },
       "ihm_grid_export_energy": {
         "name": "Eingespeiste Energie"
@@ -1510,7 +1540,11 @@
         "name": "Leistungsfaktor"
       },
       "sg_power_limitation": {
-        "name": "Leistungsgrenze aktiv"
+        "name": "Leistungsgrenze aktiv",
+        "state": {
+          "on": "An",
+          "off": "Aus"
+        }
       },
       "sg_power_limitation_setting": {
         "name": "Leistungsgrenze"
@@ -1543,7 +1577,22 @@
         "name": "Gesamte Laufzeit"
       },
       "sg_work_state": {
-        "name": "Betriebszustand"
+        "name": "Betriebszustand",
+        "state": {
+          "run": "Betrieb",
+          "stop": "Gestoppt",
+          "key_stop": "Per Taste gestoppt",
+          "emergency_stop": "Not-Aus",
+          "standby": "Standby",
+          "initial_standby": "Standby vor dem Start",
+          "starting": "Startet",
+          "alarm_run": "Betrieb mit Warnung",
+          "derating_run": "Betrieb mit gedrosselter Leistung",
+          "dispatch_run": "Betrieb nach Fernvorgabe",
+          "fault": "Störung",
+          "communicate_fault": "Kommunikationsstörung",
+          "uninitialized": "Nicht initialisiert"
+        }
       },
       "site_ac_output_power": {
         "name": "AC-Ausgangsleistung"
@@ -1694,7 +1743,18 @@
         "name": "Ladeleistung"
       },
       "wallbox_charging_status": {
-        "name": "Ladestatus"
+        "name": "Ladestatus",
+        "state": {
+          "idle": "Frei",
+          "standby": "Bereit",
+          "charging": "Lädt",
+          "suspended_by_the_charge_point": "Von der Wallbox pausiert",
+          "suspended_by_the_vehicle": "Vom Auto pausiert",
+          "completed": "Abgeschlossen",
+          "reserved": "Reserviert",
+          "disabled": "Deaktiviert",
+          "fault": "Störung"
+        }
       },
       "wallbox_control_pilot_voltage": {
         "name": "Control-Pilot-Spannung"
@@ -1736,7 +1796,11 @@
         "name": "Phase C Spannung"
       },
       "wallbox_phase_mode": {
-        "name": "Phasenmodus"
+        "name": "Phasenmodus",
+        "state": {
+          "three_phase": "Dreiphasig",
+          "single_phase": "Einphasig"
+        }
       },
       "wallbox_power_limit": {
         "name": "Leistungsgrenze"
@@ -1748,7 +1812,12 @@
         "name": "Energie der Ladesitzung"
       },
       "wallbox_start_mode": {
-        "name": "Startmodus"
+        "name": "Startmodus",
+        "state": {
+          "stopped": "Gestoppt",
+          "start_with_ems": "Start durch EMS",
+          "start_by_swiping": "Start mit Karte"
+        }
       },
       "weekday_discharge_window_1": {
         "name": "Entladefenster Werktag 1"

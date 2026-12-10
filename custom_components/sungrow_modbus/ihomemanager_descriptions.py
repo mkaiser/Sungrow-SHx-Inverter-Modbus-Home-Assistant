@@ -52,7 +52,7 @@ from sungrow_modbus.ihomemanager.registers import (
     FEED_IN_LIMITATION,
 )
 
-from .entity import SungrowSensorDescription
+from .entity import SungrowSensorDescription, states_of
 
 #: The prefix every key carries.
 PREFIX = "ihm_"
@@ -90,7 +90,7 @@ def _sensor(
 def _enum(
     component: str, field: str, table: dict[int, str]
 ) -> SungrowSensorDescription:
-    """Describe a coded value, its states the table's words."""
+    """Describe a coded value, its states the table's."""
     key = f"{PREFIX}{field}"
     return SungrowSensorDescription(
         key=key,
@@ -98,7 +98,8 @@ def _enum(
         field=field,
         translation_key=key,
         device_class=SensorDeviceClass.ENUM,
-        options=list(dict.fromkeys(table.values())),
+        options=list(states_of(table)),
+        states=states_of(table),
     )
 
 

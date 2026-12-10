@@ -56,6 +56,7 @@ from .entity import (
     SungrowSensorDescription,
     SungrowStringInverterEntity,
     as_reading,
+    as_state,
 )
 from .external import combined, external_power
 from .external_descriptions import EXTERNAL_SENSORS
@@ -417,7 +418,7 @@ class SungrowWallboxSensor(SungrowDeviceEntity, SensorEntity):
     @property
     def native_value(self) -> float | int | str | None:
         """Return the reading, or None where the block did not answer."""
-        return as_reading(self.native_value_source)
+        return as_state(self.entity_description, self.native_value_source)
 
 
 class SungrowStringInverterSensor(SungrowStringInverterEntity, SensorEntity):
@@ -428,7 +429,8 @@ class SungrowStringInverterSensor(SungrowStringInverterEntity, SensorEntity):
     @property
     def native_value(self) -> float | int | str | None:
         """Return the reading, or None where the device has none."""
-        return as_reading(self.coordinator.device.field(self.entity_description.field))
+        description = self.entity_description
+        return as_state(description, self.coordinator.device.field(description.field))
 
 
 class SungrowStringInverterEnergySensor(SungrowStringInverterEntity, _IntegratesPower):
