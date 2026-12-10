@@ -1,24 +1,44 @@
 ---
 id: T-052
 title: Preview users handover
-status: Go
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-10T14:51:56Z'
 labels:
   - release
   - agent
 milestone: m-3
-dependencies: []
-requires:
-  - "go: the maintainer's decision on keeping the mirror running after the release"
+dependencies:
+  - T-047
 ordinal: 8000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Hand the preview channel's users over to the release.
+Hand the preview channel's users over to the release, then archive the preview.
 
-*Needs*: the maintainer's decision on keeping the
-mirror running after it.
+**Decided (the maintainer, 2026-12-10): archive the preview.** Keeping the mirror alive to publish
+`main`'s release tags was weighed and rejected. There is no automatic handover — the domain conflict
+and the "still set up" refusal are HACS gates with no override, and no id-preserving route works across
+two separate repositories — so every user does the five steps: delete the config entry, remove the
+preview, download the main repository, restart, set it up again (`doc/maintainer_setup.md` §5,
+`backlog/docs/doc-002`). History should survive (ids restored within 30 days); the options are asked again.
+
+The work:
+1. **A handover repair** on the preview install, raised once `main` carries the integration, naming and
+   (where possible) deep-linking the five steps.
+2. **Archive the mirror** at the release.
+3. On `make marketplace`, once `main` carries the integration: check the five steps keep the ids and the
+   history on a migrated install.
+
+Version numbers in the Marketplace (was T-126 (Preview version numbers), archived 2026-12-10) need nothing:
+the mirror is going away.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-10 ~15:50 CET: the maintainer decided to **archive the preview** (not keep the mirror). Reshaped from a Decision into release work depending on T-047 (Merge into main): a handover repair naming the five steps, then archive the mirror. Version numbers (was T-126 (Preview version numbers)) need nothing. Decision recorded in the release plan (doc-002).
+<!-- SECTION:NOTES:END -->

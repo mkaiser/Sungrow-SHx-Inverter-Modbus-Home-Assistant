@@ -4,7 +4,7 @@ title: Import limit support
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T07:52:46Z'
+updated_date: '2026-12-10T14:51:58Z'
 labels:
   - inverter
   - agent
@@ -13,8 +13,8 @@ milestone: m-4
 dependencies: []
 ordinal: 2000
 requires:
-  - "hands: owners' diagnoses: an SH-T, another SH-RS, a lone 01011.95.03, a second cluster"
-  - "go: the daylight cap at fwitten, which the maintainer deferred"
+  - "hands: a second master/slave cluster measured (benji-beit offered one on #786); and owners' diagnoses on untried firmware: an SH-T on P041/P071, another SH-RS, a lone 01011.95.03"
+  - "go: the daylight cap at fwitten, deferred and now a weak test"
 ---
 
 ## Description
@@ -104,4 +104,8 @@ the meter's place in a cluster; a site-level controller taking over the limit.
   Three failures, three clusters. Next: step 2, or ulfben's offer.
 
 2026-12-10: P038 (BiergitKraft) and P067 (Mike Grant) hold at lone SH-Ts; the table is updated.
+
+2026-12-10: benji-beit offered a **second master/slave cluster** on #786 (2026-11-22, comment 7085937511): an SH5.0RT slave + SH10RT master, both P023 (SAPPHIRE-H_B001.V000.P023), each with an SBR battery. The maintainer replied they'd first try a VPN pair; no later reply on record. This is the best-fit missing cluster — asking benji-beit is the next step, ahead of the deferred fwitten daylight cap. Note: the master's backup output feeds critical loads, so a test on the master needs explicit owner leave; they offered the full test on the slave only. Also: firetribe's lone SH6.0RT-V112 on P023 has since held the cap **with backup mode on**, so switching fwitten's backup off is now a weak discriminator. SH-T row partly answered: P038 (BiergitKraft) and P067 (Mike Grant) hold at lone SH-Ts; P041/P071 still open.
+
+2026-12-10 ~15:50 CET (session close): requires reworded; benji-beit's P023 cluster (#786) is the next step. No code or hardware this session; only the task and register-32998 knowledge reviewed.
 <!-- SECTION:NOTES:END -->

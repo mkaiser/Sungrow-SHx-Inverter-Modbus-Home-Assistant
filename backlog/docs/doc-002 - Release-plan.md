@@ -192,15 +192,25 @@ ids, and with them the history, should come back; the options are asked
 again. How that was read out of core 2026.11.0, and the two routes that
 do not help, are in `doc/maintainer_setup.md` §5.
 
-**For the maintainer to decide**: keep the mirror running after the
-release, publishing `main`'s release tags under a name without
-"(preview)", so mirror users get an ordinary *Update* and never switch
-(proposed, since the switch costs a new setup), with a repair of our own
-naming the five steps for whoever wants the main repository; archive the
-mirror once few installs use it. To check on `make marketplace` once
-`main` carries the integration: that the five steps keep the ids and the
-history on a migrated install, and that a commit-tracked install switches
-to versions once the mirror publishes a release.
+**Decided (the maintainer, 2026-12-10): archive the preview at the
+release.** The alternative, keeping the mirror alive to publish `main`'s
+release tags so users get an ordinary *Update*, was weighed and rejected.
+There is no automatic handover: the switch is the five steps above, for
+every user, because the domain conflict (`async_pre_install`) and the
+"still set up" refusal (`repository_in_use`) are HACS gates with no
+supported override, and the two id-preserving routes do not apply across
+two separate repositories (a GitHub rename follows one repo by id but
+cannot merge two; the catalog `removed` feed raises only a non-fixable
+"here is the page" repair). A repair of our own can name and deep-link the
+five steps but cannot perform them.
+
+So the work is: **ship a handover repair** naming the five steps (delete
+the entry, remove the preview, download the main repository, restart, set
+up again), raised on the preview install once `main` carries the
+integration; then **archive the mirror** at the release. To check on
+`make marketplace` once `main` carries the integration: that the five
+steps keep the ids and the history on a migrated install. Version numbers
+in the Marketplace (was T-126 (Preview version numbers)) need nothing: the mirror is going away.
 
 ## T-053 (Retire YAML package) - Deprecating and retiring the YAML package, after the release.** Once
 the integration has parity, is merged into `main` and is in the HACS
