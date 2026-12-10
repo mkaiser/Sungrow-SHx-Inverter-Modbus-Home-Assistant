@@ -48,9 +48,17 @@ yet. Setup asks the same ([step by step](master_slave.md)).
 A *Site* then appears beside the inverters and adds them up: PV, house load and
 consumption ([what each sensor is](energy_dashboard.md#a-masterslave-pair)).
 From then on the two fields are under **Configure** of the *Site*, and this
-section is gone from its inverters. Deleting the *Site* ends it.
+section is gone from its inverters. Deleting the *Site* ends it. The *Site* has
+one more field:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| *Other inverters in this house* | none | A list of inverters that are neither master nor slave, each with a name, its sensors and whether it has a meter of its own ([step by step](master_slave.md#an-inverter-that-is-neither-master-nor-slave)) |
 
 ## Another inverter on the same supply
+
+With a master and slaves this is on the *Site* instead, with energy sensors
+too: [an inverter that is neither](master_slave.md#an-inverter-that-is-neither-master-nor-slave).
 
 | Option | Default | What it does |
 | --- | --- | --- |

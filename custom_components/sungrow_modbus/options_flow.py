@@ -48,6 +48,7 @@ from .config_flow_schemas import (
     _testimony_schema,
     battery_options,
     cluster_fields,
+    others_field,
 )
 from .const import (
     AUDIENCE_ADMINS,
@@ -73,6 +74,7 @@ from .const import (
     CONF_KIND,
     CONF_LEGACY_SLOT,
     CONF_MODE,
+    CONF_OTHERS,
     CONF_PERMISSIONS,
     CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
@@ -246,7 +248,6 @@ class SungrowOptionsFlow(OptionsFlow):
                             cluster.hybrid_entries(self.hass),
                         ),
                     )
-                external = user_input[SECTION_EXTERNAL]
                 options: dict[str, Any] = {
                     **self.config_entry.options,
                     CONF_INTERVALS: intervals,
@@ -255,8 +256,7 @@ class SungrowOptionsFlow(OptionsFlow):
                         **self.config_entry.options.get(CONF_PERMISSIONS, {}),
                         **user_input[SECTION_PERMISSIONS],
                     },
-                    CONF_EXTERNAL_SOURCES: external.get(CONF_EXTERNAL_SOURCES, []),
-                    CONF_EXTERNAL_PLACEMENT: external[CONF_EXTERNAL_PLACEMENT],
+                    **user_input.get(SECTION_EXTERNAL, {}),
                     **user_input[SECTION_DIAGNOSIS],
                     **user_input[SECTION_CAPABILITY_TEST],
                     **battery_options(user_input[SECTION_ADVANCED]),
@@ -368,7 +368,10 @@ class SungrowOptionsFlow(OptionsFlow):
         schema[probatio.Required(SECTION_PERMISSIONS)] = self._permissions_section()
         if (cluster_section := self._cluster_section()) is not None:
             schema[probatio.Required(SECTION_CLUSTER)] = cluster_section
-        schema[probatio.Required(SECTION_EXTERNAL)] = self._external_section()
+        serial = self.config_entry.unique_id
+        if serial is None or cluster.site_of(self.hass, serial) is None:
+            # The Site asks this for the whole house, where there is one.
+            schema[probatio.Required(SECTION_EXTERNAL)] = self._external_section()
         schema[probatio.Required(SECTION_ADVANCED)] = self._advanced_section()
         schema[probatio.Required(SECTION_DIAGNOSIS)] = self._diagnosis_section()
         schema[probatio.Required(SECTION_CAPABILITY_TEST)] = (
@@ -410,10 +413,10 @@ class SungrowOptionsFlow(OptionsFlow):
     async def async_step_site(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change which inverters a Site adds up.
+        """Change which inverters a Site adds up, and what else makes power.
 
-        The one place that says so once there is a Site. Both fields must be
-        filled: deleting the entry is how a cluster ends.
+        The one place that says so once there is a Site. Master and slaves
+        must be filled: deleting the entry is how a cluster ends.
         """
         answer = self.config_entry.options[CONF_CLUSTER]
         master, slaves = answer[CLUSTER_MASTER], answer[CLUSTER_SLAVES]
@@ -430,7 +433,12 @@ class SungrowOptionsFlow(OptionsFlow):
                     },
                 )
                 cluster.async_replace_others(self.hass, changed, self.config_entry)
-                return self.async_create_entry(data={CONF_CLUSTER: changed})
+                return self.async_create_entry(
+                    data={
+                        CONF_CLUSTER: changed,
+                        CONF_OTHERS: user_input.get(CONF_OTHERS, []),
+                    }
+                )
             errors["base"] = problem
         labels = self._cluster_labels()
         for serial in cluster.members(answer):
@@ -439,7 +447,10 @@ class SungrowOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="site",
             data_schema=probatio.Schema(
-                cluster_fields(labels, master, slaves, required=True)
+                {
+                    **cluster_fields(labels, master, slaves, required=True),
+                    **others_field(self.config_entry.options.get(CONF_OTHERS, [])),
+                }
             ),
             errors=errors,
         )

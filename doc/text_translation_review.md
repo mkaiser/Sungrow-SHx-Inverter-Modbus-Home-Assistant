@@ -1,6 +1,6 @@
 # The texts, for review
 
-**509 texts**: everything in `strings.json` that is not an entity name, by its
+**520 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -932,7 +932,7 @@ and bold are kept.
 > **DE** Betrieb mit Warnung
 
 
-## Selector options (148)
+## Selector options (158)
 
 ### `selector.entity_ids.options.migrate`
 
@@ -1826,6 +1826,66 @@ and bold are kept.
 
 > **DE** über ein Kommunikationsmodul
 
+### `selector.other_inverter.fields.name.name`
+
+> **EN** Name
+
+> **DE** Name
+
+### `selector.other_inverter.fields.name.description`
+
+> **EN** What the dashboard calls it.
+
+> **DE** So nennt ihn das Dashboard.
+
+### `selector.other_inverter.fields.power.name`
+
+> **EN** Power now
+
+> **DE** Aktuelle Leistung
+
+### `selector.other_inverter.fields.power.description`
+
+> **EN** Its AC output. On a Sungrow: Total active power. While a sensor is unavailable, so are the sums that need it, so pick ones that report 0 at night.
+
+> **DE** Seine AC-Leistung. Bei einem Sungrow: Gesamte Wirkleistung. Solange ein Sensor nicht verfügbar ist, sind es auch die Summen, die ihn brauchen. Wähle also welche, die nachts 0 melden.
+
+### `selector.other_inverter.fields.daily_energy.name`
+
+> **EN** Energy today
+
+> **DE** Energie heute
+
+### `selector.other_inverter.fields.daily_energy.description`
+
+> **EN** Starts at 0 at midnight. On a Sungrow: Daily PV generation. Without it, today's PV, consumption and self-consumption leave this inverter out.
+
+> **DE** Beginnt um Mitternacht bei 0. Bei einem Sungrow: Tägliche PV-Erzeugung. Ohne diesen Sensor fehlt der Wechselrichter in PV-Erzeugung, Verbrauch und Eigenverbrauch des Tages.
+
+### `selector.other_inverter.fields.total_energy.name`
+
+> **EN** Energy in total
+
+> **DE** Energie gesamt
+
+### `selector.other_inverter.fields.total_energy.description`
+
+> **EN** What it has made since it was installed. On a Sungrow: Total PV generation. The Site's totals rise once by that amount when you add it.
+
+> **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
+
+### `selector.other_inverter.fields.own_meter.name`
+
+> **EN** It has a grid meter of its own
+
+> **DE** Er hat einen eigenen Netzzähler
+
+### `selector.other_inverter.fields.own_meter.description`
+
+> **EN** Off: it is behind the master's meter and feeds the same house. On: the Site counts it as PV only, not in the house load.
+
+> **DE** Aus: Er hängt hinter dem Zähler des Masters und versorgt dasselbe Haus. An: Er zählt in der Anlage nur als PV, nicht bei der Hauslast.
+
 
 ## Repairs (37)
 
@@ -2198,7 +2258,7 @@ and bold are kept.
 > - Ist er endgültig weg, nimm ihn bei **{title}** unter **Konfigurieren** heraus, oder lösche **{title}**, wenn nur ein Wechselrichter übrig ist.
 
 
-## Options flow (146)
+## Options flow (147)
 
 ### `options.step.init.title`
 
@@ -3060,17 +3120,21 @@ and bold are kept.
 
 ### `options.step.site.title`
 
-> **EN** Master and slaves
+> **EN** Site
 
-> **DE** Master und Slaves
+> **DE** Anlage
 
 ### `options.step.site.description`
 
 > **EN** This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.
 >
+> **Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Set a Sungrow up as a device of its own first.
+>
 > To stop adding them up, delete the *Site*. The inverters and their own entities are not affected.
 
 > **DE** Diese *Anlage* zählt die hier genannten Wechselrichter zusammen. Wird ein anderer Wechselrichter der Master, kommt einer dazu oder fällt einer weg, ändere es hier: Die Sensoren und ihr Verlauf bleiben.
+>
+> **Andere Wechselrichter in diesem Haus** sind weder Master noch Slave: einer von einem anderen Hersteller, ein Sungrow-String-Wechselrichter (SG) oder ein Sungrow-Hybrid, der für sich arbeitet. Der Master sieht sie nicht, deshalb ist die Hauslast ohne sie zu niedrig. Einen Sungrow richtest du vorher als eigenes Gerät ein.
 >
 > Sollen sie nicht mehr zusammengezählt werden, lösche die *Anlage*. Die Wechselrichter und ihre eigenen Entitäten betrifft das nicht.
 
@@ -3085,6 +3149,12 @@ and bold are kept.
 > **EN** Slaves
 
 > **DE** Slaves
+
+### `options.step.site.data.other_inverters`
+
+> **EN** Other inverters in this house
+
+> **DE** Andere Wechselrichter in diesem Haus
 
 ### `options.step.site.data_description.master`
 

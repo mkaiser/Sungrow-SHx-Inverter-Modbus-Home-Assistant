@@ -51,19 +51,26 @@ lives here and not in `sungrow_modbus`.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    UnitOfEnergy,
     UnitOfPower,
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.util.unit_conversion import PowerConverter
+from homeassistant.util.unit_conversion import (
+    BaseUnitConverter,
+    EnergyConverter,
+    PowerConverter,
+)
 
 
 def external_power(
-    hass: HomeAssistant, entity_ids: tuple[str, ...] | list[str]
+    hass: HomeAssistant, entity_ids: Iterable[str]
 ) -> tuple[float | None, tuple[str, ...]]:
     """Return the total foreign generation in watts, and what did not answer.
 
@@ -75,28 +82,46 @@ def external_power(
     An empty list of sources is a total of zero rather than unknown. Nothing
     is being corrected for, which is a known quantity.
     """
+    return _total(hass, entity_ids, PowerConverter, UnitOfPower.WATT)
+
+
+def external_energy(
+    hass: HomeAssistant, entity_ids: Iterable[str]
+) -> tuple[float | None, tuple[str, ...]]:
+    """Return the total foreign energy in kWh, and what did not answer."""
+    return _total(hass, entity_ids, EnergyConverter, UnitOfEnergy.KILO_WATT_HOUR)
+
+
+def _total(
+    hass: HomeAssistant,
+    entity_ids: Iterable[str],
+    converter: type[BaseUnitConverter],
+    unit: str,
+) -> tuple[float | None, tuple[str, ...]]:
     total = 0.0
     missing: list[str] = []
     for entity_id in entity_ids:
-        watts = _watts(hass.states.get(entity_id))
-        if watts is None:
+        value = _reading(hass.states.get(entity_id), converter, unit)
+        if value is None:
             missing.append(entity_id)
             continue
-        total += watts
+        total += value
     if missing:
         return None, tuple(missing)
     return total, ()
 
 
-def _watts(state: State | None) -> float | None:
-    """Return one source's reading in watts, or None if it is not usable.
+def _reading(
+    state: State | None, converter: type[BaseUnitConverter], to_unit: str
+) -> float | None:
+    """Return one source's reading in `to_unit`, or None if it is not usable.
 
     The unit is **required**, not assumed. A power sensor is very likely in W
     or kW and guessing between them is an error of 1000x that would look
     entirely plausible in the corrected figure -- the one failure mode this
-    whole module exists to prevent. A source whose unit is missing or is not
-    a power unit therefore counts as not reporting, and is named as such
-    rather than quietly dropped.
+    whole module exists to prevent. A source whose unit is missing or is
+    another quantity's therefore counts as not reporting, and is named as
+    such rather than quietly dropped.
     """
     if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, ""):
         return None
@@ -105,10 +130,10 @@ def _watts(state: State | None) -> float | None:
     except (TypeError, ValueError):
         return None
     unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-    if unit == UnitOfPower.WATT:
+    if unit == to_unit:
         return value
     try:
-        return PowerConverter.convert(value, unit, UnitOfPower.WATT)
+        return converter.convert(value, unit, to_unit)
     except (HomeAssistantError, TypeError):
         return None
 

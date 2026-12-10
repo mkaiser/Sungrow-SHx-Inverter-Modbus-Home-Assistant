@@ -483,6 +483,15 @@ get advice and a script (`scripts/helpers/influx_migration.py`).
   answering makes the value unavailable. The daily sums carry no state class,
   because two inverters reset at midnight by their own clocks. The ids are
   `sensor.site_…` in every language.
+- **An inverter outside the cluster is named on the Site**, by its sensors:
+  another make's, an SG, or a hybrid that works alone. One mechanism for all
+  three, because a Sungrow's own sensors are sensors like any other. One record
+  per inverter, each with its own answer to which meter it is behind, which is
+  what Home's wiring drawing (`frontend/site.js`) shows; nothing measures it. The Site
+  takes over what a member's options said of it (`cluster.async_adopt_external`)
+  and gives it back to the master when it is deleted. It has kWh sensors too,
+  unlike an inverter's own page: the Site's consumption is a balance in kWh and
+  wrong without them.
 - **The fault and alarm words are counted, not split** (`hybrid_inverter.faults`,
   from V1.1.11's Appendix 4). One diagnostic sensor per word reports how
   many named flags are set and names them in an `active` attribute; `Fault

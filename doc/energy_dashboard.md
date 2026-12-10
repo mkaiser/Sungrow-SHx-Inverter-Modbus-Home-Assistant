@@ -136,7 +136,9 @@ and it does not add them up. For one total on a card, make a **Sum** helper
 of several sensors → Sum**) over each one's *Total PV input power*. Never sum a
 *Battery level*, a setting or a state. An inverter of another make beside a
 Sungrow is
-[an option of its own](integration_options.md#another-inverter-on-the-same-supply).
+[an option of its own](integration_options.md#another-inverter-on-the-same-supply),
+and beside a master and its slaves, as any inverter that is neither, it is
+[named on the *Site*](master_slave.md#an-inverter-that-is-neither-master-nor-slave).
 
 ## What is not yet checked
 

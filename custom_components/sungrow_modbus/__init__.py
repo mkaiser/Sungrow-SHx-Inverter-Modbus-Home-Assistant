@@ -751,8 +751,10 @@ async def _async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     def _check(_change: ConfigEntryChange, other: ConfigEntry) -> None:
         if other.domain == DOMAIN and other.entry_id != entry.entry_id:
             cluster.async_check_members(hass, entry)
+            cluster.async_adopt_external(hass, entry)
 
     cluster.async_check_members(hass, entry)
+    cluster.async_adopt_external(hass, entry)
     entry.async_on_unload(
         async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _check)
     )
@@ -762,7 +764,7 @@ async def _async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
 
 async def _async_site_changed(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
-    """Reload a Site whose owner named other inverters."""
+    """Reload a Site whose owner named other inverters or sensors."""
     await hass.config_entries.async_reload(entry.entry_id)
 
 

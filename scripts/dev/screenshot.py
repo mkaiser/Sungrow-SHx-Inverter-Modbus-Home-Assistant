@@ -302,6 +302,18 @@ def dashboard_cluster(page: Page, url: str) -> Path:
     return target
 
 
+def dashboard_site(page: Page, url: str) -> Path:
+    """Shoot Home's drawing of how the site is wired.
+
+    Needs a Site with two inverters named as *Other inverters in this house*,
+    one of them with a meter of its own.
+    """
+    open_dashboard(page, url, "home")
+    target = IMAGES / "HA-dashboard-site.png"
+    page.locator("sungrow-modbus-site-card").first.screenshot(path=str(target))
+    return target
+
+
 def dashboard_controls(page: Page, url: str) -> Path:
     """Shoot the dashboard's Controls, locked: the battery's section."""
     open_dashboard(page, url, "controls")
@@ -493,6 +505,7 @@ def diagnosis_download(page: Page, url: str) -> Path:
 SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "dashboard-add": dashboard_add,
     "dashboard-cluster": dashboard_cluster,
+    "dashboard-site": dashboard_site,
     "dashboard-controls": dashboard_controls,
     "dashboard-create": dashboard_create,
     "dashboard-home": dashboard_home,

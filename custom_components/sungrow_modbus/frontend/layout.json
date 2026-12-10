@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge or an entity once per inverter, a section with a part for each, and such a section only there. tests/test_dashboard_layout.py holds every key to the integration's translations.",
-  "module": 4,
-  "revision": 9,
+  "module": 5,
+  "revision": 10,
   "changes": [
+    {"revision": 10, "text": {
+      "en": "With a master and slaves, Home draws how the site is wired: the grid meter, and which inverter is behind it or has a meter of its own.",
+      "de": "Mit Master und Slaves zeichnet Start, wie die Anlage verdrahtet ist: den Netzzähler, und welcher Wechselrichter dahinter hängt oder einen eigenen Zähler hat."}},
     {"revision": 9, "text": {
       "en": "A master and its slaves share one set of views: the house's own figures on Home and Energy, and Battery, Inverter, Controls and Diagnosis with a part for each inverter.",
       "de": "Ein Master und seine Slaves teilen sich einen Satz Ansichten: Start und Energie mit den Werten des ganzen Hauses, und Batterie, Wechselrichter, Steuerung und Diagnose mit einem Teil je Wechselrichter."}},
@@ -65,6 +68,16 @@
             {"type": "tile", "entity": "sensor.total_dc_power", "name": {"en": "PV", "de": "PV"}, "icon": "mdi:solar-power", "color": "amber", "view": "inverter"},
             {"type": "tile", "entity": "sensor.total_active_power", "name": {"en": "AC output", "de": "AC-Leistung"}, "icon": "mdi:sine-wave", "color": "blue", "view": "inverter"},
             {"type": "tile", "entity": "sensor.sungrow_inverter_state", "name": {"en": "State", "de": "Zustand"}, "icon": "mdi:state-machine", "color": "blue", "view": "inverter"}
+          ]
+        },
+        {
+          "heading": {"en": "Site", "de": "Anlage"},
+          "icon": "mdi:sitemap",
+          "cards": [
+            {"type": "site", "power": "sensor.total_active_power", "level": "sensor.battery_level", "roles": {
+              "home": "sensor.site_load_power",
+              "import": "sensor.import_power",
+              "export": "sensor.export_power"}}
           ]
         },
         {

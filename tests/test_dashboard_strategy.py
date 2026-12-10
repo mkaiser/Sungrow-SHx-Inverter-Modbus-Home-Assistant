@@ -219,6 +219,50 @@ def test_three_slaves_are_one_house_and_told_apart() -> None:
     assert {"Master", "Slave 1", "Slave 2", "Slave 3"} <= shown
 
 
+def _site_card(views: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        card
+        for section in views["home"]["sections"]
+        for card in section["cards"]
+        if card["type"] == "custom:sungrow-modbus-site-card"
+    ]
+
+
+def test_home_draws_how_the_site_is_wired() -> None:
+    other = {"name": "Fronius", "power": "sensor.f", "device": None}
+    answer = CLUSTER["clusters"][0] | {
+        "others": [
+            other | {"own_meter": False},
+            {"name": "SG", "power": "sensor.g", "device": "g", "own_meter": True},
+        ]
+    }
+    devices = {"m": INVERTER + BATTERY, "s": INVERTER, "site": SITE}
+    (card,) = _site_card(_views(devices, {"clusters": [answer]}))
+    assert card["home"] == "sensor.site_site_load_power"
+    assert (card["import"], card["export"]) == (
+        "sensor.m_import_power",
+        "sensor.m_export_power",
+    )
+    # The battery is on the inverter it is wired to, and on no other.
+    assert card["members"] == [
+        {
+            "name": "Name m",
+            "device_id": "m",
+            "power": "sensor.m_total_active_power",
+            "level": "sensor.m_battery_level",
+        },
+        {"name": "Name s", "device_id": "s", "power": "sensor.s_total_active_power"},
+    ]
+    assert card["others"] == [
+        {"name": "Fronius", "power": "sensor.f", "own_meter": False},
+        {"name": "SG", "power": "sensor.g", "device_id": "g", "own_meter": True},
+    ]
+
+
+def test_an_inverter_on_its_own_has_no_wiring_to_draw() -> None:
+    assert _site_card(_views({"m": INVERTER}, {"clusters": []})) == []
+
+
 def test_a_slave_s_battery_is_the_house_s() -> None:
     views = _views({"s": INVERTER + BATTERY, "m": INVERTER, "site": SITE}, CLUSTER)
     assert _flow(views["home"])["level"] == "sensor.s_battery_level"

@@ -58,9 +58,16 @@ share one set of views:
 | View | With a master and slaves |
 | --- | --- |
 | **Home**, **Energy** | The whole house, from the *Site* sensors, with the grid and the battery of the master; PV is split by inverter in the charts, and a badge and a row of tiles show each inverter |
+| **Home**, *Site* | How the house is wired: the master's grid meter, the house and the inverters behind it, and any inverter with a meter of its own. Each box shows its power now, and is grey while it does not answer; a tap opens its device page, or its sensor where it has none |
 | **Inverter** | Master and slave side by side |
 | **Battery** | Headed with the inverter the battery is wired to |
 | **History**, **Controls**, **Diagnosis** | A part for each, the master first. Unlocking one inverter's controls leaves the other's locked |
+
+![The Site card: the grid, the master's meter, and behind it the house, the master, the slave and an inverter of another make; below, a garage with a meter of its own](images/HA-dashboard-site.png)
+
+The drawing is made from what you say under **Configure** of the *Site*, where
+[an inverter that is neither master nor slave](master_slave.md#an-inverter-that-is-neither-master-nor-slave)
+is added too. It shows what is connected to what, not where it stands.
 
 If two inverters look like such a pair and you were never asked, Home says so
 and leads to the question.

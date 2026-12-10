@@ -11,6 +11,9 @@ one record in its options:
 
     {"master": serial, "slaves": [serials], "asked": [serials]}
 
+Beside it, `other_inverters` has the inverters that make power in this house
+and are in no cluster with it (`others`).
+
 By serial, because an inverter named in the question need not be set up yet.
 `asked` is every inverter the question listed, so that setting the next one
 up finds the answer (`known_answer`) instead of asking again. An inverter
@@ -26,8 +29,12 @@ from typing import Any
 
 from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.core import HomeAssistant, callback, split_entity_id
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 
 from .const import (
     CLUSTER_ASKED,
@@ -35,11 +42,19 @@ from .const import (
     CLUSTER_SLAVES,
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
+    CONF_EXTERNAL_PLACEMENT,
+    CONF_EXTERNAL_SOURCES,
     CONF_KIND,
+    CONF_OTHERS,
     CONF_UNIT_ID,
     DEFAULT_UNIT_ID,
     DOMAIN,
     KIND_SITE,
+    OTHER_NAME,
+    OTHER_OWN_METER,
+    OTHER_POWER,
+    PLACEMENT_BEHIND_METER,
+    PLACEMENT_SEPARATE,
     ROLE_MASTER,
     ROLE_SLAVE,
 )
@@ -181,6 +196,7 @@ def devices(hass: HomeAssistant) -> dict[str, Any]:
     """
     entries = hybrid_entries(hass)
     registry = dr.async_get(hass)
+    entities = er.async_get(hass)
 
     def device_of(serial: str) -> str | None:
         if (entry := entries.get(serial)) is None:
@@ -205,6 +221,19 @@ def devices(hass: HomeAssistant) -> dict[str, Any]:
                     one for slave in answer[CLUSTER_SLAVES] if (one := device_of(slave))
                 ],
                 "site": device.id if device else None,
+                "others": [
+                    {
+                        "name": one[OTHER_NAME],
+                        "power": one[OTHER_POWER],
+                        "own_meter": bool(one.get(OTHER_OWN_METER)),
+                        "device": (
+                            entity.device_id
+                            if (entity := entities.async_get(one[OTHER_POWER]))
+                            else None
+                        ),
+                    }
+                    for one in others(hass, site)
+                ],
             }
         )
     unasked = {
@@ -242,7 +271,9 @@ def async_store(hass: HomeAssistant, answer: Record) -> None:
     )
     async_replace_others(hass, answer, site)
     if site is not None:
-        hass.config_entries.async_update_entry(site, options={CONF_CLUSTER: answer})
+        hass.config_entries.async_update_entry(
+            site, options={**site.options, CONF_CLUSTER: answer}
+        )
         return
     hass.async_create_task(
         hass.config_entries.flow.async_init(
@@ -281,9 +312,99 @@ def _async_mark_asked(hass: HomeAssistant, asked: Iterable[str]) -> None:
 
 
 @callback
+def others(hass: HomeAssistant, site: ConfigEntry) -> list[dict[str, Any]]:
+    """Return a Site's inverters that are neither master nor slave.
+
+    Without one whose sensor is a member's own, which is in the sums already:
+    naming the slave there is how an owner corrected the master's load before
+    there was a Site.
+    """
+    entries = hybrid_entries(hass)
+    counted = members(site.options[CONF_CLUSTER])
+    own = {entry.entry_id for serial, entry in entries.items() if serial in counted}
+    registry = er.async_get(hass)
+    return [
+        one
+        for one in site.options.get(CONF_OTHERS, [])
+        if (entity := registry.async_get(one[OTHER_POWER])) is None
+        or entity.config_entry_id not in own
+    ]
+
+
+def _name_of(hass: HomeAssistant, entity_id: str) -> str:
+    """Return what to call the inverter a sensor belongs to, until it is named."""
+    if (entity := er.async_get(hass).async_get(entity_id)) is not None:
+        device = entity.device_id and dr.async_get(hass).async_get(entity.device_id)
+        if device and (name := device.name_by_user or device.name):
+            return name
+        if name := entity.name or entity.original_name:
+            return name
+    return split_entity_id(entity_id)[1].replace("_", " ")
+
+
+@callback
+def async_adopt_external(hass: HomeAssistant, site: ConfigEntry) -> None:
+    """Move what a member's options say of another inverter onto its Site.
+
+    The house has one answer to that, and the member's own page no longer
+    shows it. Called whenever an entry changes, so it does not matter whether
+    the Site or the member's options are written first.
+    """
+    entries = hybrid_entries(hass)
+    told = list(site.options.get(CONF_OTHERS, []))
+    cleared: list[tuple[ConfigEntry, dict[str, Any]]] = []
+    answer = site.options[CONF_CLUSTER]
+    for serial in (answer[CLUSTER_MASTER], *answer[CLUSTER_SLAVES]):
+        if (entry := entries.get(serial)) is None:
+            continue
+        rest = dict(entry.options)
+        sources = rest.pop(CONF_EXTERNAL_SOURCES, None)
+        placement = rest.pop(CONF_EXTERNAL_PLACEMENT, None)
+        if sources is None and placement is None:
+            continue
+        cleared.append((entry, rest))
+        known = {one[OTHER_POWER] for one in told}
+        told += [
+            {
+                OTHER_NAME: _name_of(hass, source),
+                OTHER_POWER: source,
+                OTHER_OWN_METER: placement == PLACEMENT_SEPARATE,
+            }
+            for source in sources or ()
+            if source not in known
+        ]
+    if told != site.options.get(CONF_OTHERS, []):
+        hass.config_entries.async_update_entry(
+            site, options={**site.options, CONF_OTHERS: told}
+        )
+    for entry, rest in cleared:
+        hass.config_entries.async_update_entry(entry, options=rest)
+
+
+@callback
 def async_site_removed(hass: HomeAssistant, site: ConfigEntry) -> None:
-    """Take a deleted Site for the answer that its inverters stand alone."""
+    """Take a deleted Site for the answer that its inverters stand alone.
+
+    What it knew of other inverters goes back to the master, whose own
+    sensors need it again. An inverter has one placement for all of them, so
+    where they differ only those behind its meter go: they are the ones that
+    make its load read low.
+    """
     ir.async_delete_issue(hass, DOMAIN, missing_issue_id(site))
+    master = hybrid_entries(hass).get(site.options[CONF_CLUSTER][CLUSTER_MASTER])
+    if master is not None and (told := site.options.get(CONF_OTHERS)):
+        behind = [one for one in told if not one.get(OTHER_OWN_METER)]
+        given = behind or told
+        hass.config_entries.async_update_entry(
+            master,
+            options={
+                **master.options,
+                CONF_EXTERNAL_SOURCES: [one[OTHER_POWER] for one in given],
+                CONF_EXTERNAL_PLACEMENT: (
+                    PLACEMENT_BEHIND_METER if behind else PLACEMENT_SEPARATE
+                ),
+            },
+        )
     _async_mark_asked(hass, site.options[CONF_CLUSTER][CLUSTER_ASKED])
 
 

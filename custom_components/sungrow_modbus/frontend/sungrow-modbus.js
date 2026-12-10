@@ -22,6 +22,7 @@ const SETTINGS_CARD = "sungrow-modbus-settings-card";
 const RUN_CARD = "sungrow-modbus-run-card";
 const ENERGY_SETUP_CARD = "sungrow-modbus-energy-setup-card";
 const HISTORY_CARD = "sungrow-modbus-history-card";
+const SITE_CARD = "sungrow-modbus-site-card";
 const HERE = new URL(import.meta.url);
 // The views were named `overview` before; an option that still says so is read as `home`.
 const RENAMED = { overview: "home" };
@@ -37,7 +38,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 4;
+const BUILDS = 5;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -107,7 +108,7 @@ const askClusters = async (hass) => {
 // The inverters of a cluster, master first, and the family its house views are
 // built from: the master's, which has the meter, with the site device's sums,
 // and a slave's battery where the master has none.
-const buildCluster = ({ master, slaves, site }, house, lang) => {
+const buildCluster = ({ master, slaves, site, others = [] }, house, lang) => {
   const roots = [master, ...slaves].filter((root) => house.families.has(root));
   const members = roots.map((root, index) => ({
     root,
@@ -120,7 +121,7 @@ const buildCluster = ({ master, slaves, site }, house, lang) => {
     const owner = members.find(({ family }) => family.has("sensor.battery_level"));
     for (const [ref, ids] of owner?.family ?? []) if (ref.includes("battery") && !whole.has(ref)) whole.set(ref, ids);
   }
-  return { members, whole };
+  return { members, whole, others };
 };
 
 // `a|b` takes the first that exists; `~a` may come from anywhere in the
@@ -227,6 +228,22 @@ const buildCard = (card, ctx) => {
       anchor: true,
       config: {
         type: `custom:${RUN_CARD}`, part: card.part, device_id: ctx.hass.entities[anchor.entity].device_id, entities,
+        grid_options: { columns: "full" },
+      },
+    }];
+  }
+  if (card.type === "site") {
+    if (!ctx.members) return [];
+    const of = (ref, within) => resolve(ref, within, everywhere)?.entity;
+    return [{
+      anchor: true,
+      config: {
+        type: `custom:${SITE_CARD}`,
+        ...Object.fromEntries(Object.entries(card.roles).map(([role, ref]) => [role, of(ref, family)])),
+        members: ctx.members.map((member) => ({
+          name: ctx.deviceName(member.root), device_id: member.root, power: of(card.power, member.family), level: of(card.level, member.family),
+        })),
+        others: ctx.others.map(({ name, power, device, own_meter }) => ({ name, power, device_id: device ?? undefined, own_meter })),
         grid_options: { columns: "full" },
       },
     }];
@@ -561,7 +578,10 @@ class SungrowModbusDashboardStrategy extends HTMLElement {
     const viewOf = (view, root, paths) => {
       const members = clusters.get(root)?.members;
       if (!members) return buildView(view, context(root, paths, familyFor(view, root)));
-      if (HOUSE_VIEWS.includes(view.id)) return buildView(view, { ...context(root, paths, familyFor(view, root)), members });
+      if (HOUSE_VIEWS.includes(view.id)) {
+        const { others } = clusters.get(root);
+        return buildView(view, { ...context(root, paths, familyFor(view, root)), members, others, deviceName: house.deviceName });
+      }
       const parts = members
         .map((member, index) => ({
           name: member.name,
@@ -675,6 +695,7 @@ if (SungrowModbusFlowCard) SungrowModbusFlowCard.getStubConfig = async (hass) =>
 const SungrowModbusRunCard = await load("run.js", "SungrowModbusRunCard");
 const SungrowModbusEnergySetupCard = await load("energy-setup.js", "SungrowModbusEnergySetupCard");
 const SungrowModbusHistoryCard = await load("history.js", "SungrowModbusHistoryCard");
+const SungrowModbusSiteCard = await load("site.js", "SungrowModbusSiteCard");
 const SungrowModbusSettingsCard = await load("settings.js", "SungrowModbusSettingsCard");
 
 const CARDS = [
@@ -685,7 +706,7 @@ const CARDS = [
 for (const [tag, element] of [
   [TESTS_CARD, SungrowModbusTestsCard], [UPDATE_CARD, SungrowModbusUpdateCard], [SETTINGS_CARD, SungrowModbusSettingsCard],
   [RUN_CARD, SungrowModbusRunCard], [ENERGY_SETUP_CARD, SungrowModbusEnergySetupCard],
-  [HISTORY_CARD, SungrowModbusHistoryCard],
+  [HISTORY_CARD, SungrowModbusHistoryCard], [SITE_CARD, SungrowModbusSiteCard],
 ]) {
   if (element && !customElements.get(tag)) customElements.define(tag, element);
 }

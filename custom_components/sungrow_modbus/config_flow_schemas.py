@@ -16,12 +16,18 @@ from typing import Any
 
 import probatio
 
+from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    ObjectSelector,
+    ObjectSelectorConfig,
+    ObjectSelectorField,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -49,6 +55,7 @@ from .const import (
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
     CONF_NETWORK,
+    CONF_OTHERS,
     CONF_PUBLISH_ADDRESS,
     CONF_REGISTER_DUMP,
     CONF_REPORTER,
@@ -59,6 +66,11 @@ from .const import (
     DEFAULT_UNIT_ID,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
+    OTHER_DAILY_ENERGY,
+    OTHER_NAME,
+    OTHER_OWN_METER,
+    OTHER_POWER,
+    OTHER_TOTAL_ENERGY,
     ROLE_MASTER,
     ROLE_SLAVE,
 )
@@ -408,6 +420,49 @@ def cluster_fields(
                 options=options, mode=SelectSelectorMode.LIST, multiple=True
             )
         ),
+    }
+
+
+def others_field(others: list[dict[str, Any]]) -> dict[Any, Any]:
+    """Return a Site's list of inverters that are neither master nor slave.
+
+    One record each, because where an inverter is wired is its own answer and
+    the dashboard draws it there.
+    """
+
+    def sensor(device_class: SensorDeviceClass) -> EntitySelector:
+        return EntitySelector(
+            EntitySelectorConfig(domain="sensor", device_class=device_class)
+        )
+
+    return {
+        probatio.Optional(CONF_OTHERS, default=others): ObjectSelector(
+            ObjectSelectorConfig(
+                multiple=True,
+                label_field=OTHER_NAME,
+                description_field=OTHER_POWER,
+                translation_key="other_inverter",
+                fields={
+                    OTHER_NAME: ObjectSelectorField(
+                        required=True, selector=TextSelector()
+                    ),
+                    OTHER_POWER: ObjectSelectorField(
+                        required=True, selector=sensor(SensorDeviceClass.POWER)
+                    ),
+                    OTHER_DAILY_ENERGY: ObjectSelectorField(
+                        selector=sensor(SensorDeviceClass.ENERGY)
+                    ),
+                    OTHER_TOTAL_ENERGY: ObjectSelectorField(
+                        selector=sensor(SensorDeviceClass.ENERGY)
+                    ),
+                    # Yes or no: a choice in here would show its raw keys, which
+                    # Home Assistant does not translate inside a list.
+                    OTHER_OWN_METER: ObjectSelectorField(
+                        default=False, selector=BooleanSelector()
+                    ),
+                },
+            )
+        )
     }
 
 

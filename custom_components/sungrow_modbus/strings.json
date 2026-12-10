@@ -2029,6 +2029,30 @@
         "connection_winet": "via WiNet-S",
         "connection_module": "via a communication module"
       }
+    },
+    "other_inverter": {
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "What the dashboard calls it."
+        },
+        "power": {
+          "name": "Power now",
+          "description": "Its AC output. On a Sungrow: Total active power. While a sensor is unavailable, so are the sums that need it, so pick ones that report 0 at night."
+        },
+        "daily_energy": {
+          "name": "Energy today",
+          "description": "Starts at 0 at midnight. On a Sungrow: Daily PV generation. Without it, today's PV, consumption and self-consumption leave this inverter out."
+        },
+        "total_energy": {
+          "name": "Energy in total",
+          "description": "What it has made since it was installed. On a Sungrow: Total PV generation. The Site's totals rise once by that amount when you add it."
+        },
+        "own_meter": {
+          "name": "It has a grid meter of its own",
+          "description": "Off: it is behind the master's meter and feeds the same house. On: the Site counts it as PV only, not in the house load."
+        }
+      }
     }
   },
   "issues": {
@@ -2374,11 +2398,12 @@
         }
       },
       "site": {
-        "title": "Master and slaves",
-        "description": "This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
+        "title": "Site",
+        "description": "This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.\n\n**Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Set a Sungrow up as a device of its own first.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
         "data": {
           "master": "Master",
-          "slaves": "Slaves"
+          "slaves": "Slaves",
+          "other_inverters": "Other inverters in this house"
         },
         "data_description": {
           "master": "The inverter the grid meter is wired to.",

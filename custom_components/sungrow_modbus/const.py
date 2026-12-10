@@ -339,6 +339,15 @@ CONF_EXTERNAL_SOURCES = "external_sources"
 #: touches that meter and correcting would introduce the error.
 CONF_EXTERNAL_PLACEMENT = "external_placement"
 
+#: A Site's inverters that are neither master nor slave: a list of records,
+#: one per inverter, with the fields below.
+CONF_OTHERS = "other_inverters"
+OTHER_NAME = "name"
+OTHER_POWER = "power"
+OTHER_DAILY_ENERGY = "daily_energy"
+OTHER_TOTAL_ENERGY = "total_energy"
+OTHER_OWN_METER = "own_meter"
+
 PLACEMENT_BEHIND_METER = "behind_meter"
 """On the house side of the Sungrow's grid meter -- the common case."""
 

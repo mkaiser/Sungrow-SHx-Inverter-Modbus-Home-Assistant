@@ -60,6 +60,41 @@ The **Site** has the answer from then on, not the inverters:
 
 The inverters' own entities and their history stay as they are either way.
 
+## An inverter that is neither master nor slave
+
+One of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that
+works on its own: the master cannot see it, so the house load reads too low by
+what it makes.
+
+1. A Sungrow is set up first, as a device of its own (**Add integration**, as
+   above). Leave it out of *Master* and *Slaves*. Another make needs its own
+   integration.
+2. Open the cog (**Configure**) of the *Site*, and there **Other inverters in
+   this house → Add**.
+3. Add an entry for each such inverter: a name and its sensors.
+
+   | Field | On a Sungrow | Without it |
+   | --- | --- | --- |
+   | *Power now* | *Total active power* | *PV power* and *Load power* leave it out |
+   | *Energy today* | *Daily PV generation* | today's PV, consumption and self-consumption leave it out |
+   | *Energy in total* | *Total PV generation* | the lifetime PV and consumption leave it out |
+
+   Behind the master's grid meter it feeds the same house and counts
+   everywhere. Switch on *It has a grid meter of its own* where it has one: it
+   then counts as PV only.
+
+Pick sensors that report 0 at night: while one is unavailable, so are the sums
+that need it, and *Inverters counted* names it. The *Site*'s lifetime totals
+rise once by what the inverter has made so far.
+
+If you had named such an inverter in the master's own options, that moved to
+the *Site* with its sensors, and the master's *Load power (corrected)* and *Total
+site PV power* are gone: the *Site*'s *Load power* and *PV power* replace them.
+Deleting the *Site* brings them back.
+
+Without a master and slaves there is no *Site*; the setting is then
+[in the inverter's own options](integration_options.md#another-inverter-on-the-same-supply).
+
 ## What you get
 
 A **Site** beside the inverters, with the sums:
@@ -72,8 +107,8 @@ make: in sunshine it reads too low, or below zero.
 The grid and the battery are the master's own sensors. A slave has no meter,
 so its grid and load sensors say nothing about the house.
 
-The [Sungrow dashboard](dashboard.md#a-master-and-its-slaves) then shows both
-inverters as one house.
+The [Sungrow dashboard](dashboard.md#a-master-and-its-slaves) then shows the
+inverters as one house, and draws how they are wired.
 
 ## If something is off
 
@@ -81,4 +116,4 @@ inverters as one house.
 | --- | --- |
 | No **Master and slave inverters** under an inverter's **Configure** | Only one hybrid inverter is set up, so add the other one; or there is a *Site* already, and its **Configure** has the answer |
 | *Site* sensors are unavailable | One of the inverters does not answer; *Inverters counted* says how many do. No sum is shown rather than one that is too low |
-| *Load power* of the *Site* is below zero for minutes | Something generates that is not in the cluster. Another make's inverter is [an option of its own](integration_options.md#another-inverter-on-the-same-supply) |
+| *Load power* of the *Site* is below zero for minutes | Something generates that is not in the cluster: [name it on the *Site*](#an-inverter-that-is-neither-master-nor-slave) |

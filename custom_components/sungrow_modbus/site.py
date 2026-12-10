@@ -13,7 +13,9 @@ Each inverter counts itself, and neither tells the house's story alone:
   reads 0. So the balance is made once, over every counter of the cluster.
 
 What an inverter measures itself -- PV, AC output, battery -- is summed over
-the members; the grid is the master's, whose meter it is.
+the members; the grid is the master's, whose meter it is. An inverter that is
+no member but makes power here, of another make or a Sungrow that is neither
+master nor slave, is added from the sensors its owner named on the Site.
 
 **Never a partial sum.** One member not answering makes the value
 unavailable, as `external.py` has it for a foreign inverter: a total missing
@@ -35,7 +37,7 @@ from homeassistant.config_entries import (
     ConfigEntryState,
 )
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from sungrow_modbus import Capability
 
@@ -45,10 +47,13 @@ from .const import (
     CLUSTER_SLAVES,
     CONF_CLUSTER,
     DOMAIN,
-    PLACEMENT_BEHIND_METER,
+    OTHER_DAILY_ENERGY,
+    OTHER_OWN_METER,
+    OTHER_POWER,
+    OTHER_TOTAL_ENERGY,
 )
 from .coordinator import SungrowRuntimeData
-from .external import external_power
+from .external import external_energy, external_power
 
 #: Fields an inverter without a battery need not answer: it adds nothing.
 BATTERY_FIELDS = frozenset(
@@ -60,6 +65,10 @@ BATTERY_FIELDS = frozenset(
         "total_battery_discharge",
     }
 )
+
+
+#: What the record of an inverter outside the cluster may name a sensor for.
+FOREIGN = (OTHER_POWER, OTHER_DAILY_ENERGY, OTHER_TOTAL_ENERGY)
 
 
 class NotReporting(Exception):
@@ -158,12 +167,18 @@ class Site:
 
     @property
     def silent(self) -> list[str]:
-        """Name the members that are not: by title, a serial never shown."""
+        """Name the members that are not, and the other generation's sensors.
+
+        A member by its title, a serial never shown; a sensor by its id.
+        """
         entries = cluster.hybrid_entries(self._hass)
         return [
-            entries[serial].title if serial in entries else "?"
-            for serial in self.serials
-            if self._runtime(serial) is None
+            *(
+                entries[serial].title if serial in entries else "?"
+                for serial in self.serials
+                if self._runtime(serial) is None
+            ),
+            *(source for named in FOREIGN for source in self._foreign(named)[1]),
         ]
 
     def _loaded(self, serial: str) -> SungrowRuntimeData | None:
@@ -212,37 +227,39 @@ class Site:
         """Return a field summed over the slaves."""
         return sum(self._read(serial, field) for serial in self.serials[1:])
 
-    def foreign(self, *, behind_meter_only: bool) -> float:
-        """Return what the master's owner named as other generation, in watts.
+    def foreign(self, quantity: str, *, behind_meter_only: bool) -> float:
+        """Return what the inverters outside the cluster say, in W or kWh.
 
-        A cluster member named there is left out: it is in the sums already.
+        `quantity` is the field of their records that names the sensor. One
+        with no sensor for it is left out: its owner was told so.
         """
-        runtime = self._runtime(self.serials[0])
-        if runtime is None:
-            raise NotReporting("external_sources")
-        if behind_meter_only and runtime.external_placement != PLACEMENT_BEHIND_METER:
-            return 0.0
-        entries = cluster.hybrid_entries(self._hass)
-        own = {entries[s].entry_id for s in self.serials if s in entries}
-        registry = er.async_get(self._hass)
+        value, _missing = self._foreign(quantity, behind_meter_only)
+        if value is None:
+            raise NotReporting(quantity)
+        return value
+
+    def _foreign(
+        self, quantity: str, behind_meter_only: bool = False
+    ) -> tuple[float | None, tuple[str, ...]]:
+        """Return the sum of one quantity, and which sensors did not answer."""
         sources = [
-            source
-            for source in runtime.external_sources
-            if (entry := registry.async_get(source)) is None
-            or entry.config_entry_id not in own
+            one[quantity]
+            for one in cluster.others(self._hass, self._entry)
+            if one.get(quantity)
+            and not (behind_meter_only and one.get(OTHER_OWN_METER))
         ]
-        watts, _missing = external_power(self._hass, sources)
-        if watts is None:
-            raise NotReporting("external_sources")
-        return watts
+        add_up = external_power if quantity == OTHER_POWER else external_energy
+        return add_up(self._hass, sources)
 
 
 # -- the values ---------------------------------------------------------------
 
 
 def pv_power(site: Site) -> float:
-    """PV input of every inverter, and another make's output beside it."""
-    return site.total("total_dc_power") + site.foreign(behind_meter_only=False)
+    """PV input of every inverter, and the output of one outside the cluster."""
+    return site.total("total_dc_power") + site.foreign(
+        OTHER_POWER, behind_meter_only=False
+    )
 
 
 def ac_output_power(site: Site) -> float:
@@ -259,7 +276,7 @@ def load_power(site: Site) -> float:
     return (
         site.master("load_power")
         + site.slaves("total_active_power")
-        + site.foreign(behind_meter_only=True)
+        + site.foreign(OTHER_POWER, behind_meter_only=True)
     )
 
 
@@ -270,18 +287,23 @@ def battery_power(site: Site) -> float:
 
 def daily_pv_generation(site: Site) -> float:
     """PV energy of every inverter today."""
-    return site.total("daily_pv_generation")
+    return site.total("daily_pv_generation") + site.foreign(
+        OTHER_DAILY_ENERGY, behind_meter_only=False
+    )
 
 
 def total_pv_generation(site: Site) -> float:
     """PV energy of every inverter since it was installed."""
-    return site.total("total_pv_generation")
+    return site.total("total_pv_generation") + site.foreign(
+        OTHER_TOTAL_ENERGY, behind_meter_only=False
+    )
 
 
-def _consumed(site: Site, period: str) -> float:
+def _consumed(site: Site, period: str, foreign: str) -> float:
     """Return the cluster's energy balance, clamped as `Derived._consumed` is."""
     return max(
         site.total(f"{period}_pv_generation")
+        + site.foreign(foreign, behind_meter_only=True)
         + site.total(f"{period}_battery_discharge")
         - site.total(f"{period}_battery_charge")
         + site.master(f"{period}_imported_energy")
@@ -292,12 +314,12 @@ def _consumed(site: Site, period: str) -> float:
 
 def daily_consumed_energy(site: Site) -> float:
     """Return what the house used today."""
-    return _consumed(site, "daily")
+    return _consumed(site, "daily", OTHER_DAILY_ENERGY)
 
 
 def total_consumed_energy(site: Site) -> float:
     """Return what the house has used since the cluster was installed."""
-    return _consumed(site, "total")
+    return _consumed(site, "total", OTHER_TOTAL_ENERGY)
 
 
 def self_consumption_today(site: Site) -> float | None:
@@ -305,7 +327,9 @@ def self_consumption_today(site: Site) -> float | None:
 
     None before the day's first generation: a share of nothing.
     """
-    generated = site.total("daily_pv_generation")
+    generated = site.total("daily_pv_generation") + site.foreign(
+        OTHER_DAILY_ENERGY, behind_meter_only=True
+    )
     exported = site.master("daily_exported_energy")
     if generated <= 0:
         return None
