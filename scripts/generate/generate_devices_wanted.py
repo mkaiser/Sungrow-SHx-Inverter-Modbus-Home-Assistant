@@ -288,6 +288,12 @@ def render_section(text: str) -> str:
         ]["value"].removeprefix("iHomeManager-")
         for path in (RESULTS / "ihomemanager").glob("*.json")
     }
+    # No serial to count it by: one unit per file name, a further reading
+    # ("-2", "-3") of a committed device counted once.
+    ihomemanager_units = {
+        re.sub(r"-\d+$", "", path.stem)
+        for path in (RESULTS / "ihomemanager").glob("*.json")
+    }
     loggers = _count("logger")
 
     def plural(n: int, word: str) -> str:
@@ -389,8 +395,14 @@ def render_section(text: str) -> str:
         f"{'its' if sum(1 for _, own in boxes.values() if own) == 1 else 'their'}"
         " own address and "
         f"{sum(1 for _, own in boxes.values() if not own)} on an inverter's bus"
-        f"{', and an iHomeManager' if ihomemanagers else ''}"
-        f"{', and a Logger' if loggers else ''}."
+        + (
+            ", and an iHomeManager"
+            if len(ihomemanager_units) == 1
+            else f", and {len(ihomemanager_units)} iHomeManagers"
+            if ihomemanager_units
+            else ""
+        )
+        + f"{', and a Logger' if loggers else ''}."
     )
     table = ["| Axis | Covered | Missing |", "| --- | --- | --- |"]
     table += [f"| {a} | {b} | {c} |" for a, b, c in rows]

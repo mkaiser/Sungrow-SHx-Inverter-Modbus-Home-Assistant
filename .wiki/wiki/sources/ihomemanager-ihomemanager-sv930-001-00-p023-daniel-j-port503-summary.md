@@ -68,8 +68,8 @@ run was not an extended one.
   skipped on both (`src/sungrow_modbus/ihomemanager/capability_test.py`).
 - **8153 reads 0.0 kW with the battery at 10 %**, where the first unit read 20.0 kW at 85 %: it looks
   like what may be discharged now rather than a rating. One reading each.
-- **8552 = 0 with the charger off and no charger power**: no document lists the code, and the owner has
-  not said whether a charger is there.
+- **8552 = 0 with the charger off and no charger power**: no document lists the code. There is no
+  Sungrow charger: the owner has a Hager witty share (#786, 2026-12-11), so these are the values with none.
 - **Inputs 8645-8650 hold a masked text again**, whose stand-in matches no device diagnosed here.
   Input 8657, beside them and undocumented, reads 100 where the first unit read 50; 8655 and 8656
   read 16384 and 1000 on both.

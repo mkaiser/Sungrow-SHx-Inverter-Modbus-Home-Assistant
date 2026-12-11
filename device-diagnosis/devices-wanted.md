@@ -63,7 +63,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-42 inverters, each counted once by its stand-in serial however many times it was read: 38 hybrids and 4 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and an iHomeManager.
+42 inverters, each counted once by its stand-in serial however many times it was read: 38 hybrids and 4 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 2 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |

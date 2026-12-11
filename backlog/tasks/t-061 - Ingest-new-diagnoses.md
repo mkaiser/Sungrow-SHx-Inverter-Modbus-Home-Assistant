@@ -4,8 +4,8 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T20:05:42Z'
-due_date: '2026-12-11'
+updated_date: '2026-12-11T22:12:54Z'
+due_date: '2026-12-12'
 labels:
   - diagnosis
   - agent
@@ -30,14 +30,15 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-10T20:02:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-10T20:02:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-11T22:12:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-11T22:12:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-10 20:02 UTC**: Daniel J's iHomeManager on P023, the second unit (#786), ingested and evaluated: 8157 is
-positive on import; filed T-174 (iHomeManager protocol label). Still open: Daniel J's extended test and recording, and whether a
-charger is there; nicklas-la's test runs, promised once the snow is off the panels; a diagnosis from kev-wegn's SG15RT-P2 on
+Last checked **2026-12-11 22:12 UTC**: Daniel J's second iHomeManager reading (#786) ingested: the import sign holds, and with no
+Sungrow wallbox (a Hager witty share) the charger registers read 0 / 0xA0 / 0x55; GalKar83's WiNet-S refusal warnings traced, filed
+T-175 (Refused blocks polled); replies drafted. Still open: Daniel J's extended test and recording (asked whether it is safe;
+answer drafted); nicklas-la's test runs, promised once the snow is off the panels; a diagnosis from kev-wegn's SG15RT-P2 on
 0.1.69 or later; what answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -67,4 +68,6 @@ charger is there; nicklas-la's test runs, promised once the snow is off the pane
 2026-12-10 07:45 UTC: checked since 2026-12-08 12:44 UTC; on #786 Mike Grant's fifth reading and nicklas-la's two SG15RT downloads ingested; kev-wegn's SG15RT-P2 (0x2445) and Omar's wallbox screenshots recorded; five tasks filed, named in the description; replies drafted for the maintainer.
 
 2026-12-10 20:02 UTC: checked since 2026-12-10 07:45 UTC; on #786 the maintainer's reply, nicklas-la's answer (snow on the panels, later) and one download, Daniel J's iHomeManager on P023, ingested; T-174 (iHomeManager protocol label) filed, T-042 (Second iHomeManager diagnosis) archived.
+
+2026-12-11 22:12 UTC: checked since 2026-12-10 20:02 UTC; on #786 the maintainer's question, Daniel J's answer and his replaced attachment (a second reading, ingested as -2), GalKar83's report of WiNet-S refusal warnings (traced, T-175 (Refused blocks polled) filed). The wanted list's generated count now counts iHomeManagers. Replies drafted for the maintainer.
 <!-- SECTION:NOTES:END -->

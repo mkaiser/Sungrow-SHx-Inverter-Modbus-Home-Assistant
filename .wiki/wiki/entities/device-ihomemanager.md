@@ -21,17 +21,24 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   serial of an inverter it manages.
 - **8157 is positive on import**: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
   grid make the load's 0.86 kW, and the phase powers (8559-8564) carry the same sign
-  ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)). Export is unread, so negative
+  ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)); an hour later 0.46 kW
+  of grid against 0.43 kW of load, and the import counter (8176) rose 1.4 kWh between the two
+  ([its second reading](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-2-summary.md)). Export is unread, so negative
   there is the expectation, not a measurement.
 - **8153, the maximum discharge power, follows the battery**: 0.0 kW at 10 %, 20.0 kW at 85 %, one reading each
   ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md), [first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)).
+- **With no Sungrow charger, the charger registers read 8552 = 0, 8048 = 0xA0 and 8049 = 0x55**, and its
+  power 0 W: Daniel J's site has a Hager witty share and no Sungrow wallbox (the owner, #786, 2026-12-11), on both
+  readings ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-2-summary.md)). 0 is no status V1.0.2 lists, so the sensor leaves it unnamed.
 - **Where it answers:** slave 247, on port **502, 503 or 504**, and **each
   port takes one TCP connection**, so a port another client holds looks
   closed (Sungrow's V1.0.2 document, table 2, as
   `src/sungrow_modbus/ihomemanager/registers.py` records it).
 - **Its Modbus TCP is off until opened** in the iSolarCloud app:
   *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
-  SSL off (Sungrow's *iHomeManager Modbus Transfer User Guide*, 2025).
+  SSL off (Sungrow's *iHomeManager Modbus Transfer User Guide*, 2025). Daniel J has 502-504 open at
+  once for several pollers, and recalls that opening them needs the installer account (the owner, #786,
+  2026-12-11, from memory).
 - **Port 516 is not an iHomeManager's**: it is a [WiNet-S](device-winet-s.md)'s
   or a [wallbox](device-wallbox.md)'s Modbus over TLS. An iHomeManager is a *client* there: it
   drives the wallbox over 516, so that wallbox is not free for another client at its own

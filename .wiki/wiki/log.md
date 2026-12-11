@@ -2878,3 +2878,10 @@ Page: the source page of Daniel J's iHomeManager.
 
 T-120 (iHomeManager capability test). The library has a table for it, checked against a fake and the simulator only; the integration
 does not load it until a recording shows what 8025 and 8026 hold outside compulsory mode. Page: `device-ihomemanager`.
+
+## [2026-12-11] ingested | Daniel J's iHomeManager, the second reading
+
+Posted to #786 in place of the first, read 67 minutes later on 0.1.70. Only live values differ. Settled: 8157's import sign holds
+(the import counter rose 1.4 kWh beside 0.4-0.9 kW read); the owner has a Hager witty share and no Sungrow wallbox, so 8552 = 0,
+8048 = 0xA0 and 8049 = 0x55 are the charger registers with none. Asked by the owner: whether the extended test risks anything.
+Pages: `device-ihomemanager`, `installation-daniel-j`, both source pages.
