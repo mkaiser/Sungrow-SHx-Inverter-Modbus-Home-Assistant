@@ -15,7 +15,7 @@ hand-edit*).
 
 | Unit | Paths | Last executed |
 |---|---|---|
-| Hybrid inverter map | `src/sungrow_modbus/hybrid_inverter/` | 2026-12-02 |
+| Hybrid inverter map | `src/sungrow_modbus/hybrid_inverter/` | 2026-12-13 |
 | Capability test: running it | `src/sungrow_modbus/capability_test/` `procedure.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | 2026-12-06 |
 | Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects.py`, `plausibility.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-13 |
 | Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `cards/` | 2026-12-13 |
@@ -25,7 +25,7 @@ hand-edit*).
 | Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py`, `site_diagnosis.py`, `id_changes.py`, `frontend/*.js` | 2026-12-12 |
 | Diagnosis scripts | `device-diagnosis/scripts/` | 2026-12-13 |
 | Generators and helpers | `scripts/generate/`, `scripts/helpers/` | 2026-12-12 |
-| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/` | 2026-12-01 |
+| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/` | 2026-12-13 |
 
 ## Checklist, per file
 

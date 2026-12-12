@@ -4,7 +4,7 @@
 The usual cause: the repository was cloned by Git for Windows, whose
 `core.autocrlf=true` writes CRLF on checkout, and then opened in the
 devcontainer. Inside Linux every such file shows as modified, a script's
-shebang line breaks and a test comparing bytes fails. `.gitattributes` now
+shebang line breaks and a test comparing bytes fails. `.gitattributes`
 asks for LF everywhere, which a fresh checkout honours; this repairs one made
 before it.
 

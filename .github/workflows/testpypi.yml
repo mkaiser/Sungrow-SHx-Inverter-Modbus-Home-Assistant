@@ -78,7 +78,7 @@ jobs:
       - name: Check the metadata before uploading
         run: |
           python -m pip install --upgrade twine
-          twine check dist/*
+          twine check --strict dist/*
 
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:

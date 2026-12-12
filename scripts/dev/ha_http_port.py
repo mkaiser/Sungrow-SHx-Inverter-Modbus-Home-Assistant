@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Pin a Home Assistant instance's port where 2026.9 actually keeps it.
+"""Pin a Home Assistant instance's port where it actually keeps it.
 
-`http:` in `configuration.yaml` no longer decides the port. Home Assistant
-2026.9 stores the HTTP
-config in `<config>/.storage/http` as two configs -- `stable` and `pending`
--- and:
+`http:` in `configuration.yaml` no longer decides the port. From 2026.9 Home
+Assistant stores the HTTP config in `<config>/.storage/http` as two configs
+-- `stable` and `pending` -- and:
 
 - YAML becomes **pending**, never stable. Once the store records
   `yaml_migration_done`, the YAML is ignored outright and a repair issue says
