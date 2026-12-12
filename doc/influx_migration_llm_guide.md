@@ -70,7 +70,16 @@ schema.tagValues(bucket: "Home Assistant", tag: "entity_id",
 
 Ask the user for the pairs from their own Home Assistant, which is the only
 reliable source: a renamed entity has the name the user gave it, not a
-generated one. Two ways to get them:
+generated one. Three ways to get them, the first the best:
+
+- **The entry's diagnostics download**, where the integration changed the ids
+  itself (a repair under Settings → Repairs says so): Settings → Devices &
+  services → Sungrow Modbus → the entry's menu → **Download diagnostics**. Its
+  `id_changes` holds each old and new id, as Home Assistant really gave them:
+
+  ```bash
+  python scripts/helpers/influx_migration.py --pairs <download>.json --format table
+  ```
 
 - **This repository's helper** prints every pair the integration produces,
   given the device's name *exactly as Home Assistant shows it*. The new ids'

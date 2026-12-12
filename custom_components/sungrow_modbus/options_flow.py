@@ -107,6 +107,7 @@ from .const import (
     UNIT_247_KINDS,
 )
 from .flow_entity_ids import async_ask_entity_ids, flow_texts
+from .id_changes import async_record_switch
 from .migration import (
     IdSwitch,
     async_legacy_ids_live,
@@ -917,6 +918,7 @@ class SungrowOptionsFlow(OptionsFlow):
                 errors["base"] = "legacy_package_still_loaded"
             else:
                 async_switch_entity_ids(self.hass, self.config_entry, self._switch)
+                await async_record_switch(self.hass, self.config_entry, self._switch)
                 # `data`, as setup and promotion store it. The update reloads
                 # the entry, which is what claims anything left unclaimed
                 # (the raw sensors that exist with legacy ids only) and stops

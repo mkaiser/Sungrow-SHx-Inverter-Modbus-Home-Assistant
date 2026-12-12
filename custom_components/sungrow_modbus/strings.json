@@ -2239,6 +2239,17 @@
     "site_inverter_missing": {
       "title": "{title}: an inverter is not set up",
       "description": "**{title}** adds up inverters that are not all set up in this integration. Missing: **{missing}**.\n\nUntil it is there, most of the sums are unavailable, because a sum without it would be wrong.\n\n- To count it, set it up: **Settings → Devices & services**, as a *Discovered* card or with **Add integration**. It joins by itself.\n- If it is gone for good, take it out under **Configure** on **{title}**, or delete **{title}** if only one inverter is left."
+    },
+    "ids_changed": {
+      "title": "{count} entity ids of {name} changed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Entity ids changed",
+            "description": "Home Assistant's own history follows these entities to their new ids, or stays under the old id where the new one continues a series of its own. **Nothing outside Home Assistant does**: InfluxDB, and with it Grafana, Prometheus, MQTT statestream and Node-RED, keep the old ids and start a new series under each new one.\n\n{ids}\n\nEvery one of the {count}, old id and new, is in this entry's **Download diagnostics** (`id_changes`). The [guide for InfluxDB and Grafana]({guide}) says how to move a series across, by hand or with an AI assistant; [entity_ids.md]({table}) lists every new id beside the YAML package's.\n\nSubmitting only takes this notice down; the list stays in the download."
+          }
+        }
+      }
     }
   },
   "options": {

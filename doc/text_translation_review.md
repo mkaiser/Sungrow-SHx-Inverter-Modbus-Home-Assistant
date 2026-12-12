@@ -1,6 +1,6 @@
 # The texts, for review
 
-**569 texts**: everything in `strings.json` that is not an entity name, by its
+**572 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2201,7 +2201,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (37)
+## Repairs (40)
 
 ### `issues.preview_release.title`
 
@@ -2566,6 +2566,36 @@ and bold are kept.
 >
 > - Soll er mitzählen, richte ihn ein: **Einstellungen → Geräte & Dienste**, als Karte unter *Entdeckt* oder mit **Integration hinzufügen**. Er kommt von selbst dazu.
 > - Ist er endgültig weg, nimm ihn bei **{title}** unter **Konfigurieren** heraus, oder lösche **{title}**, wenn nur ein Wechselrichter übrig ist.
+
+### `issues.ids_changed.title`
+
+> **EN** {count} entity ids of {name} changed
+
+> **DE** {count} Entitäts-IDs von {name} haben sich geändert
+
+### `issues.ids_changed.fix_flow.step.confirm.title`
+
+> **EN** Entity ids changed
+
+> **DE** Entitäts-IDs geändert
+
+### `issues.ids_changed.fix_flow.step.confirm.description`
+
+> **EN** Home Assistant's own history follows these entities to their new ids, or stays under the old id where the new one continues a series of its own. **Nothing outside Home Assistant does**: InfluxDB, and with it Grafana, Prometheus, MQTT statestream and Node-RED, keep the old ids and start a new series under each new one.
+>
+> {ids}
+>
+> Every one of the {count}, old id and new, is in this entry's **Download diagnostics** (`id_changes`). The [guide for InfluxDB and Grafana]({guide}) says how to move a series across, by hand or with an AI assistant; [entity_ids.md]({table}) lists every new id beside the YAML package's.
+>
+> Submitting only takes this notice down; the list stays in the download.
+
+> **DE** Der eigene Verlauf von Home Assistant folgt diesen Entitäten zu ihren neuen IDs, oder bleibt unter der alten ID, wo die neue eine eigene Reihe fortsetzt. **Außerhalb von Home Assistant folgt nichts**: InfluxDB, und damit Grafana, Prometheus, MQTT Statestream und Node-RED, behalten die alten IDs und beginnen unter jeder neuen eine neue Reihe.
+>
+> {ids}
+>
+> Alle {count}, alte und neue ID, stehen in **Diagnosedaten herunterladen** dieses Eintrags (`id_changes`). Die [Anleitung für InfluxDB und Grafana]({guide}) beschreibt, wie man eine Reihe hinüberzieht, von Hand oder mit einem KI-Assistenten; [entity_ids.md]({table}) listet jede neue ID neben der des YAML-Pakets.
+>
+> „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
 
 ## Options flow (145)

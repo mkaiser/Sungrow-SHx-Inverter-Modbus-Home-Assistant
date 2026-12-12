@@ -57,6 +57,10 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   `scripts/generate/tables/legacy_entities.py` against `doc/entity_names.md`.
 - **Each new id beside the YAML id it replaces**, for a user moving dashboards or an InfluxDB: `doc/entity_ids.md`,
   generated from the migration's own claims (`scripts/helpers/review_names.py --ids`).
+- **An id the integration changes is reported, not followed outside Home Assistant**: the options switch and a fresh setup
+  beside recorded YAML history each record old and new id, raise the `ids_changed` repair and put the list in the entry's
+  diagnostics download (`id_changes`), which `scripts/helpers/influx_migration.py --pairs` reads
+  (`custom_components/sungrow_modbus/id_changes.py`, `tests/test_id_changes.py`). Never run against a real InfluxDB yet.
 
 - **Adoption on a production instance** held at [gerd](../entities/installation-gerd.md)'s: 150 ids
   adopted from `restored` placeholders, and the ids an older YAML package version had taken stayed `_2`, as they were under the YAML

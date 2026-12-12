@@ -159,7 +159,7 @@ Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 9, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-058 (Renames outside HA)](tasks/t-058%20-%20Renames-outside-HA.md) | Ready |  | 1 |  | 2026-11-30 | migration, agent, legacy-ids | When an entity id changes, raise a repair naming the affected entities and linking the InfluxDB guide, with an export of old and new ids. |  |  |
+| [T-058 (Renames outside HA)](tasks/t-058%20-%20Renames-outside-HA.md) | Verify |  | 1 | @claude | 2026-12-12 | migration, agent, legacy-ids | When an entity id changes, raise a repair naming the affected entities and linking the InfluxDB guide, with an export of old and new ids. |  | event: the next release on the maintainer's Home Assistant raises the repair for its fresh entry |
 | [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | Hands |  |  |  | 2026-11-30 | migration, agent-live, legacy-ids | Migrate gerd's installation cleanly from the YAML package's history. |  | hands: a full backup at gerd's and his consent |
 | [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | Dependency | 1 |  |  | 2026-12-12 | migration, agent-live, legacy-ids | Run doc/influx_migration_llm_guide.md and scripts/helpers/influx_migration.py against the maintainer's InfluxDB, which holds the YAML package's history, and fix what they get wrong. | T-058 (Renames outside HA) | hands: access to the maintainer's InfluxDB and a copy to write to |
 

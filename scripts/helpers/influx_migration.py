@@ -24,11 +24,18 @@ nothing and needs no rewrite at all.
     python scripts/helpers/influx_migration.py --device SH10RT --format flux
     python scripts/helpers/influx_migration.py --device SH10RT --format influxql
     python scripts/helpers/influx_migration.py --device SH10RT --reverse
+    python scripts/helpers/influx_migration.py --pairs <diagnostics download>.json
+
+`--pairs` reads the ids that really changed from an entry's diagnostics
+download (`id_changes`, written by the integration's `id_changes.py`) instead
+of deriving them from a device name, so a `_2` slot or an id somebody renamed
+comes out right.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -69,6 +76,26 @@ def pairs(device: str) -> list[tuple[str, str, str]]:
         )
         rows.append((description.key, legacy, modern))
     return sorted(rows, key=lambda row: row[1])
+
+
+def pairs_from_download(path: Path) -> list[tuple[str, str, str]]:
+    """Return (why, old object id, new object id) for each recorded change.
+
+    From a diagnostics download, whose report sits under `data`. A change to
+    "" removed the entity: its series has nowhere to go, so it is left out.
+    """
+    document = json.loads(path.read_text(encoding="utf-8"))
+    changes = document.get("data", document).get("id_changes")
+    if changes is None:
+        raise SystemExit(
+            f"{path} has no id_changes: a diagnostics download from an "
+            "integration version that records them is needed"
+        )
+    return sorted(
+        (change["why"], change["old"].split(".", 1)[1], change["new"].split(".", 1)[1])
+        for change in changes
+        if change["new"]
+    )
 
 
 def _direction(row: tuple[str, str, str], reverse: bool) -> tuple[str, str]:
@@ -173,9 +200,15 @@ def influxql(rows: list[tuple[str, str, str]], reverse: bool, database: str) -> 
 def main() -> int:
     """Print the artefacts. Nothing is connected to and nothing is executed."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument(
+        "--pairs",
+        type=Path,
+        help="an entry's diagnostics download, whose id_changes are the ids "
+        "that changed",
+    )
+    source.add_argument(
         "--device",
-        required=True,
         help="the device name Home Assistant shows, e.g. SH10RT -- modern object "
         "ids are slugified from it",
     )
@@ -195,7 +228,10 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    rows = pairs(args.device)
+    rows = pairs_from_download(args.pairs) if args.pairs else pairs(args.device)
+    if not rows:
+        print("No ids changed.", file=sys.stderr)
+        return 0
     if args.format == "table":
         width = max(len(legacy) for _, legacy, _ in rows)
         for row in rows:

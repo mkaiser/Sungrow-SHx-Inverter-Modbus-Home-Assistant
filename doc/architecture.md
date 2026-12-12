@@ -409,7 +409,12 @@ sixty-second delay be tested without waiting sixty seconds.
 | **All models, one map** | Model and wiring differences are capabilities, not forks |
 
 Not a goal: rewriting anything outside Home Assistant. InfluxDB and Grafana
-get advice and a script (`scripts/helpers/influx_migration.py`).
+get advice and a script (`scripts/helpers/influx_migration.py`), and the
+owner is told: an id the integration changes -- by the options page's switch,
+or by a fresh setup beside recorded YAML history -- is recorded and raised as
+a repair, with the old and new ids in the diagnostics download
+(`id_changes.py`). A rename in a release changes no existing id, so it goes
+into the release note instead.
 
 ## Rules that do not move
 

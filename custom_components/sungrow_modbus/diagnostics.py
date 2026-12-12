@@ -109,6 +109,11 @@ async def async_get_config_entry_diagnostics(
         return _site(hass, entry)
     report = await _async_report(hass, entry)
     await recording.async_attach(report, entry)
+    from .id_changes import async_load as async_id_changes
+
+    # Old and new ids, for `scripts/helpers/influx_migration.py --pairs`:
+    # the stores outside Home Assistant keep the old ones.
+    report["id_changes"] = (await async_id_changes(hass, entry))["changes"]
     return report
 
 

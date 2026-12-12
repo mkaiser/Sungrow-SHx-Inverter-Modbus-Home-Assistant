@@ -883,7 +883,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_tell_managed_wallbox(hass, entry)
+    await _async_check_id_changes(hass, entry, serial, legacy_ids)
     return True
+
+
+async def _async_check_id_changes(
+    hass: HomeAssistant, entry: SungrowConfigEntry, serial: str, legacy_ids: bool
+) -> None:
+    """Raise the repair for ids that changed, after the platforms are up.
+
+    After, because a fresh setup's pairs are the ids its entities really got.
+    """
+    from . import id_changes
+
+    await id_changes.async_check(hass, entry)
+    if not legacy_ids:
+        await id_changes.async_check_fresh(
+            hass, entry, serial, stored_legacy_slot(entry)
+        )
 
 
 @callback
@@ -1464,6 +1481,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     )
 
     await async_forget(hass, entry)
+    from .id_changes import async_remove as async_id_changes_remove
+
+    await async_id_changes_remove(hass, entry)
     await recording.RecordingRunner(
         hass, entry, recording.Source(kind="hybrid", devices=dict, read=None)
     ).async_remove()

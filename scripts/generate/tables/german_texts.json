@@ -567,5 +567,8 @@
  "config.step.reconfigure_wallbox.title": "Adresse der Wallbox ändern",
  "config.step.reconfigure_wallbox.description": "**{title}** wird unter **{host}** gelesen. Gib eine andere Adresse **derselben** Wallbox an, etwa ihre LAN- statt ihrer WLAN-Adresse; ihre Seriennummer wird dort geprüft.\n\nDer Eintrag bleibt dann bei der Adresse, die du angibst, auch wenn die Wallbox eine andere ankündigt. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.",
  "config.step.reconfigure_wallbox.data.host": "IP-Adresse oder Hostname",
- "config.step.reconfigure_wallbox.data_description.host": "So, wie dein Router sie anzeigt. Reserviere sie zuerst im Router."
+ "config.step.reconfigure_wallbox.data_description.host": "So, wie dein Router sie anzeigt. Reserviere sie zuerst im Router.",
+ "issues.ids_changed.title": "{count} Entitäts-IDs von {name} haben sich geändert",
+ "issues.ids_changed.fix_flow.step.confirm.title": "Entitäts-IDs geändert",
+ "issues.ids_changed.fix_flow.step.confirm.description": "Der eigene Verlauf von Home Assistant folgt diesen Entitäten zu ihren neuen IDs, oder bleibt unter der alten ID, wo die neue eine eigene Reihe fortsetzt. **Außerhalb von Home Assistant folgt nichts**: InfluxDB, und damit Grafana, Prometheus, MQTT Statestream und Node-RED, behalten die alten IDs und beginnen unter jeder neuen eine neue Reihe.\n\n{ids}\n\nAlle {count}, alte und neue ID, stehen in **Diagnosedaten herunterladen** dieses Eintrags (`id_changes`). Die [Anleitung für InfluxDB und Grafana]({guide}) beschreibt, wie man eine Reihe hinüberzieht, von Hand oder mit einem KI-Assistenten; [entity_ids.md]({table}) listet jede neue ID neben der des YAML-Pakets.\n\n„OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download."
 }

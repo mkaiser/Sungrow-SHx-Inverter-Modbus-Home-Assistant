@@ -1,0 +1,218 @@
+"""Tell the owner when this entry's entity ids changed, and keep the list.
+
+Home Assistant's recorder follows a renamed entity; nothing outside it does.
+InfluxDB, and with it Grafana, Prometheus, MQTT statestream and Node-RED, keep
+writing under the id they knew and start a new series under the new one. The
+integration cannot reach those stores, so it does the two things it can: it
+says so, in a repair naming the entities, and it keeps the list of old and new
+ids for the entry's diagnostics download, which
+`scripts/helpers/influx_migration.py --pairs` reads.
+
+Ids change on two paths:
+
+* the options flow's switch between the YAML package's ids and modern ones
+  (`migration.async_switch_entity_ids`), recorded as it is carried out;
+* setup **starting fresh** beside YAML ids that still have recorded history:
+  the new entities do not continue those series. Looked for once per entry,
+  after its platforms are up, so each pair is the id the entity really got.
+
+A renamed entity name in a release changes no existing id -- an entity keeps
+the id it was created with -- so that is the changelog's to announce, not
+this module's.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN
+from .migration import (
+    DESCRIPTIONS,
+    IdSwitch,
+    async_legacy_ids_with_history,
+    legacy_entity_id,
+)
+
+ISSUE_PREFIX = "ids_changed"
+STORAGE_VERSION = 1
+
+#: What each path says it did, the `why` of a recorded change.
+WHY_TO_LEGACY = "switched_to_legacy"
+WHY_TO_MODERN = "switched_to_modern"
+WHY_FRESH = "fresh_beside_yaml"
+
+#: Pairs shown in the repair itself; the rest are in the download.
+SHOWN = 10
+
+#: Where a user moving an external store is sent from the repair.
+GUIDE_URL = (
+    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
+    "/blob/proper-ha-integration/doc/influx_migration_llm_guide.md"
+)
+IDS_URL = (
+    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
+    "/blob/proper-ha-integration/doc/entity_ids.md"
+)
+
+
+def issue_id(entry: ConfigEntry) -> str:
+    """Return the id of this entry's repair."""
+    return f"{ISSUE_PREFIX}_{entry.entry_id}"
+
+
+def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, Any]]:
+    return Store(hass, STORAGE_VERSION, f"{DOMAIN}.id_changes.{entry.entry_id}")
+
+
+async def async_load(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
+    """Return the entry's record: every change, and whether it was seen."""
+    data = await _store(hass, entry).async_load()
+    return data or {"changes": [], "acknowledged": True, "fresh_checked": False}
+
+
+async def async_record(
+    hass: HomeAssistant, entry: ConfigEntry, pairs: dict[str, str], why: str
+) -> None:
+    """Add `{old id: new id}` to the record and raise the repair.
+
+    A new id of "" is an entity removed on the way, whose history stays under
+    the old id. Nothing is recorded, and nothing raised, where nothing moved.
+    """
+    if not pairs:
+        return
+    data = await async_load(hass, entry)
+    at = dt_util.utcnow().isoformat()
+    data["changes"].extend(
+        {"old": old, "new": new, "why": why, "at": at}
+        for old, new in sorted(pairs.items())
+    )
+    data["acknowledged"] = False
+    await _store(hass, entry).async_save(data)
+    async_raise(hass, entry, data)
+
+
+async def async_record_switch(
+    hass: HomeAssistant, entry: ConfigEntry, plan: IdSwitch
+) -> None:
+    """Record what a switch between legacy and modern ids just did."""
+    pairs = {**plan.renames, **plan.joins, **dict.fromkeys(plan.dropped, "")}
+    await async_record(
+        hass, entry, pairs, WHY_TO_LEGACY if plan.to_legacy else WHY_TO_MODERN
+    )
+
+
+def describe(changes: list[dict[str, str]]) -> str:
+    """Return the changes as lines, old id to new, at most `SHOWN` of them."""
+    lines = [
+        f"- `{change['old']}` → `{change['new']}`"
+        if change["new"]
+        else f"- `{change['old']}` (removed)"
+        for change in changes[:SHOWN]
+    ]
+    if len(changes) > SHOWN:
+        lines.append(f"- … {len(changes) - SHOWN} more")
+    return "\n".join(lines)
+
+
+def _placeholders(entry: ConfigEntry, data: dict[str, Any]) -> dict[str, str]:
+    """Fill the repair's title and its confirm step alike."""
+    return {
+        "name": entry.title,
+        "count": str(len(data["changes"])),
+        "ids": describe(data["changes"]),
+        "guide": GUIDE_URL,
+        "table": IDS_URL,
+    }
+
+
+def async_raise(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any]) -> None:
+    """Raise the repair while the record holds changes nobody acknowledged."""
+    if data.get("acknowledged", True) or not data.get("changes"):
+        ir.async_delete_issue(hass, DOMAIN, issue_id(entry))
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        issue_id(entry),
+        is_fixable=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=ISSUE_PREFIX,
+        translation_placeholders=_placeholders(entry, data),
+        data={"entry_id": entry.entry_id},
+    )
+
+
+async def async_check(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """At setup: raise the repair again for changes not yet acknowledged."""
+    async_raise(hass, entry, await async_load(hass, entry))
+
+
+async def async_check_fresh(
+    hass: HomeAssistant, entry: ConfigEntry, serial: str, slot: str | None
+) -> None:
+    """Once per entry: record YAML ids with history that a fresh setup left behind.
+
+    `slot` is the YAML package's slot for this inverter; None where it could
+    not be determined, and then no YAML id can be tied to this inverter, so
+    nothing is recorded.
+    """
+    data = await async_load(hass, entry)
+    if data.get("fresh_checked"):
+        return
+    pairs: dict[str, str] = {}
+    if slot is not None:
+        with_history = await async_legacy_ids_with_history(hass, slot)
+        registry = er.async_get(hass)
+        for platform, description in DESCRIPTIONS:
+            old = legacy_entity_id(platform, description, slot)
+            if old is None or old not in with_history:
+                continue
+            new = registry.async_get_entity_id(
+                platform, DOMAIN, f"{serial}_{description.key}"
+            )
+            if new is not None and new != old:
+                pairs[old] = new
+    data["fresh_checked"] = True
+    await _store(hass, entry).async_save(data)
+    await async_record(hass, entry, pairs, WHY_FRESH)
+
+
+async def async_remove(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget the record with the entry."""
+    await _store(hass, entry).async_remove()
+
+
+class IdChangesRepairFlow(RepairsFlow):
+    """Name the changed ids again, and take the repair down when confirmed."""
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        """Hold the entry whose ids changed."""
+        self.entry = entry
+
+    async def async_step_init(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Show the changes."""
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(
+        self, user_input: dict[str, str] | None = None
+    ) -> RepairsFlowResult:
+        """Mark the changes seen; the list stays in the diagnostics download."""
+        data = await async_load(self.hass, self.entry)
+        if user_input is None:
+            return self.async_show_form(
+                step_id="confirm",
+                description_placeholders=_placeholders(self.entry, data),
+            )
+        data["acknowledged"] = True
+        await _store(self.hass, self.entry).async_save(data)
+        ir.async_delete_issue(self.hass, DOMAIN, issue_id(self.entry))
+        return self.async_create_entry(data={})

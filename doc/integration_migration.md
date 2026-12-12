@@ -142,7 +142,13 @@ Things that do **not** follow the entity IDs automatically:
   [influx_migration_llm_guide.md](influx_migration_llm_guide.md) for a
   step-by-step guide you can follow yourself or give to an AI assistant.
   [entity_ids.md](entity_ids.md) lists every new id beside the YAML
-  package's.
+  package's. When the integration changes an entity's ID -- you switch
+  between the YAML package's IDs and new ones under **Configure**, or set it
+  up fresh while the YAML package's history is still recorded -- a repair
+  under **Settings → Repairs** names each one, and the entry's **Download
+  diagnostics** holds the full list (`id_changes`), which
+  `influx_migration.py --pairs <download>` turns into the commands for your
+  InfluxDB.
 - **Hand-built Lovelace cards that hard-code an entity ID**, if you chose
   device-scoped IDs.
 - **The label on a card that sets no name of its own.** Home Assistant

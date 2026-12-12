@@ -18,7 +18,11 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    `python scripts/release/check_pinned_library.py --wheel dist/*.whl` on a
    fresh `make wheel`.
 3. Commit `Release X.Y.Z: ...` naming any issue it fixes; `git tag -a vX.Y.Z`
-   with a release note for users (the tag message is published as is).
+   with a release note for users (the tag message is published as is). Where
+   `git diff <previous tag> -- doc/entity_ids.md` changes a row, the note lists
+   each under *Renamed entities*, old and new, and says that an existing
+   install keeps its ids: only a fresh one gets the new. InfluxDB and Grafana
+   users read it there.
 4. With leave: `git push --follow-tags origin proper-ha-integration`.
 5. `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
 6. `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,

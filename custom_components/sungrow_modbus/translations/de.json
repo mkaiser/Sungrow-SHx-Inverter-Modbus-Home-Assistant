@@ -2239,6 +2239,17 @@
     "site_inverter_missing": {
       "title": "{title}: Ein Wechselrichter ist nicht eingerichtet",
       "description": "**{title}** zählt Wechselrichter zusammen, die nicht alle in dieser Integration eingerichtet sind. Es fehlt: **{missing}**.\n\nSolange er fehlt, sind die meisten Summen nicht verfügbar, weil eine Summe ohne ihn falsch wäre.\n\n- Soll er mitzählen, richte ihn ein: **Einstellungen → Geräte & Dienste**, als Karte unter *Entdeckt* oder mit **Integration hinzufügen**. Er kommt von selbst dazu.\n- Ist er endgültig weg, nimm ihn bei **{title}** unter **Konfigurieren** heraus, oder lösche **{title}**, wenn nur ein Wechselrichter übrig ist."
+    },
+    "ids_changed": {
+      "title": "{count} Entitäts-IDs von {name} haben sich geändert",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Entitäts-IDs geändert",
+            "description": "Der eigene Verlauf von Home Assistant folgt diesen Entitäten zu ihren neuen IDs, oder bleibt unter der alten ID, wo die neue eine eigene Reihe fortsetzt. **Außerhalb von Home Assistant folgt nichts**: InfluxDB, und damit Grafana, Prometheus, MQTT Statestream und Node-RED, behalten die alten IDs und beginnen unter jeder neuen eine neue Reihe.\n\n{ids}\n\nAlle {count}, alte und neue ID, stehen in **Diagnosedaten herunterladen** dieses Eintrags (`id_changes`). Die [Anleitung für InfluxDB und Grafana]({guide}) beschreibt, wie man eine Reihe hinüberzieht, von Hand oder mit einem KI-Assistenten; [entity_ids.md]({table}) listet jede neue ID neben der des YAML-Pakets.\n\n„OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download."
+          }
+        }
+      }
     }
   },
   "options": {

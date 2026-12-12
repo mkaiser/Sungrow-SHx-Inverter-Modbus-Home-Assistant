@@ -1,15 +1,19 @@
 ---
 id: T-058
 title: Renames outside HA
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-12T07:35:00Z'
 labels:
   - migration
   - agent
   - legacy-ids
 milestone: m-4
 dependencies: []
+requires:
+  - "event: the next release on the maintainer's Home Assistant raises the repair for its fresh entry"
 ordinal: 3000
 ---
 
@@ -65,3 +69,9 @@ creation), only a fresh install's.
 5. Tests with the real recorder (`tests/test_recorder_migration.py` style): both paths record, the repair appears and is
    dismissed, the diagnostics carry the pairs, the script reads them.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-12: built. id_changes.py records old and new ids on the options switch and on a fresh setup beside recorded YAML history (once per entry), raises the ids_changed repair (dismissed by its fix flow), puts the list in the diagnostics download; influx_migration.py --pairs reads it; the release skill lists changed rows of doc/entity_ids.md in the tag note. tests/test_id_changes.py on a real recorder. Docs: integration_migration.md, influx_migration_llm_guide.md, architecture.md; wiki legacy-id-adoption. Left: T-177 (Influx guide tested) against a real InfluxDB.
+<!-- SECTION:NOTES:END -->
