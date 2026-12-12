@@ -2896,3 +2896,10 @@ the legacy-mode-only and the unported ones too. Asked for by the maintainer with
 T-058 (Renames outside HA). The options switch and a fresh setup beside recorded YAML history record each old and new id, raise
 the `ids_changed` repair and put the list in the diagnostics download, which the Influx helper reads with `--pairs`. A rename in a
 release goes into the tag note under *Renamed entities*. Page: `legacy-id-adoption`.
+
+## [2026-12-12] updated | an SBH has cell data; per-module registers not withdrawn on a cable
+
+From #786 (GalKar83's SH15T and SBH150 behind a WiNet-S; code-imstillalive's report that Sungrow disabled the per-module
+registers). The committed SBH150 reading through an iHomeManager answered cells and modules, so an SBH has them and the dongle
+refuses them; 24 cable readings up to 2026-11-28 answer the per-module block, against the report. Pages: `device-sbh-battery`,
+`device-sbr-battery`.

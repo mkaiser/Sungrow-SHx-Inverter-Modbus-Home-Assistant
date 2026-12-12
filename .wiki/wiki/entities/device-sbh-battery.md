@@ -8,7 +8,8 @@ created: '2026-10-29'
 # SBH battery
 
 The high-voltage pack for the [SH-T](device-sh-t.md), and on an [SH-RS](device-sh-rs.md):
-SBH100, SBH200, SBH300 and SBH400 in this corpus, all read through a [WiNet-S](device-winet-s.md). The
+SBH100, SBH150, SBH200, SBH300 and SBH400 in this corpus, all read through a [WiNet-S](device-winet-s.md)
+but one SBH150 read through an [iHomeManager](device-ihomemanager.md) ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). The
 diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its components carry
 `sbr_battery_*` names.
 
@@ -19,8 +20,12 @@ diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its component
   ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-summary.md)).
 - At [jm493](installation-jm493.md) the SBH200's `sbr_battery_cells` and
   `sbr_battery_modules` did not read. That is the same pattern as an SBR
-  behind a dongle, so it says nothing yet about whether the SBH has cell
-  data.
+  behind a dongle.
+- **An SBH has cell and module data**: the SBH150 read through an iHomeManager answered both blocks at
+  unit 2, three fitted modules each with its highest and lowest cell and a 5.5 mV spread
+  ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). So the refusals above are the dongle's, as on an SBR. That reading is a
+  proxy's at night, whose live inverter values are not to be trusted
+  ([iHomeManager](device-ihomemanager.md)); the cells are the pack's own, read at its own unit.
 
 - **The SBR's scales hold.** Voltage, health and temperature agree with what
   the inverter reports about the same pack ([ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-summary.md), [jm493](../sources/sh15t-b000v000p071-3p-jm493-anon-00578206904-battery-sbh200-winet-lan-summary.md)).

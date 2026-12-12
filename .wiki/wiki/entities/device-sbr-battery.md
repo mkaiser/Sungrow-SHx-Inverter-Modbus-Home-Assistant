@@ -95,6 +95,12 @@ health, temperature, totals, voltage) answers. Every SBR diagnosis shows
 this. The cable path to the same pack reads all three, for example
 [gerd](installation-gerd.md) on both paths.
 
+**Not withdrawn by Sungrow, on a cable.** A user reports that Sungrow disabled the per-module registers
+in 2026 (code-imstillalive, issue #786, 2026-12-12, no register or firmware named). The cable readings
+contradict it so far: 24 diagnoses read the per-module cell extremes, the latest on 2026-11-28 with
+`SBRBCU-S_22011.01.30` ([firetribe](installation-firetribe.md), [gerd](installation-gerd.md)). A refusal
+through a dongle is the dongle's (above).
+
 The battery firmware string (input 2628) is not forwarded either; see
 [transport detection](../concepts/transport-detection.md).
 
