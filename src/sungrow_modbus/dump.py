@@ -169,13 +169,13 @@ WALLBOX_MASKED: tuple[tuple[str, int, int], ...] = (
     ("holding", reg(21250), 10),
 )
 
-#: An iHomeManager's register space, unit 247. Never measured here, so the
-#: first eight bands are what Sungrow's V1.0.2 document defines (plus the
-#: charger power and phase voltages read elsewhere), each read whole; the
-#: rest are the gaps between them, read **last** so that a budget running
-#: out costs exploration and never a documented field. A gap is where an undocumented
-#: register would be, a serial included, so `ihomemanager.document` masks
-#: any text found there.
+#: An iHomeManager's register space, unit 247. The first eight bands are
+#: what Sungrow's V1.0.2 document defines (plus the charger power and phase
+#: voltages read elsewhere), each read whole; the rest are the gaps between
+#: them, read **last** so that a budget running out costs exploration and
+#: never a documented field. A gap is where an undocumented register would
+#: be, a serial included, so `ihomemanager.document` masks any text found
+#: there.
 IHOMEMANAGER_BANDS: tuple[tuple[str, int, int, str], ...] = (
     ("input", reg(8000), 7, "identity: type code, protocol, devices"),
     ("input", reg(8145), 19, "system totals, battery limits, power flows, level"),
@@ -214,8 +214,8 @@ LOGGER_BANDS: tuple[tuple[str, int, int, str], ...] = (
 
 #: An SG string inverter's register space, unit 1. The map is Sungrow's
 #: string-inverter protocol V1.1.53 by way of ha-modbus-manager
-#: (`string_inverter.registers`), never measured here, so the documented
-#: blocks are read whole and the addresses around them raw. The serial at
+#: (`string_inverter.registers`), so the documented blocks are read whole
+#: and the addresses around them raw. The serial at
 #: input 4990-4999 is masked by `DUMP_MASKED`, as on a hybrid.
 SG_BANDS: tuple[tuple[str, int, int, str], ...] = (
     ("input", reg(4950), 210, "identity, firmware, PV, AC, state, meter, trackers"),

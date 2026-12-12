@@ -4,7 +4,7 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-12T23:02:49Z'
+updated_date: '2026-12-12T23:16:53Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -51,4 +51,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-12 CET: unit Integration: entities reviewed (entity, the platforms, write_owner, continuous, external, cluster, site, energy_sums). PARALLEL_UPDATES as the rule says. Fixed: stale docstrings and comments (the switch codes, which 13017 breaks; button.py's forced startup button, now a switch; continuous.py's auto repeat switch, retired, and its log lines; a missing `corrects`; the wallbox's four blocks; `DiagnosisRunner.OBSERVE_EVERY`). Filed T-182 (Cluster busy by Site).
 
 2026-12-13 CET: Other devices reviewed. Fixed: the wallbox ledger waited for ever for enable and below minimum, which a run only records as never done (auto repeat found enable due on every pass); now NEVER_RUN, not awaited, reported as never run; test. Plausibility's schema from SCHEMA, not a literal. Docstrings: leg A described as a library decode, the managed test's refusal paragraph splitting its list, four reads for five components, reflows.
+
+2026-12-13 CET: Library core reviewed. No defect found; comments brought in line with the tree: the iHomeManager and SG described as never measured (two iHomeManagers and three SG models are), an unknown unit-247 code called most likely a Logger (Logger codes are named now), the one connection discovery opens (two), features.STATES called strongest first (_strongest ranks a finding first), the SG map's package and model list, model.py's module docstring.
 <!-- SECTION:NOTES:END -->

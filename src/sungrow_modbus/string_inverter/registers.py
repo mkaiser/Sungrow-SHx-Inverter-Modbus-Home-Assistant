@@ -6,15 +6,16 @@ Grid-Connected Inverters* (V1.1.53). It shares the hybrid's identity block and
 its core PV block, 5000-5035, register for register; everything past that
 differs. There is no 13000 block, no battery, no EMS, and the holding
 registers mean other things entirely. So the map lives here rather than as a
-family in `inverter/`, and the 23 registers both protocols share are declared
+family in `hybrid_inverter/`, and the 23 registers both protocols share are declared
 twice, once per protocol, rather than gated per family.
 
 **Every address here comes from ha-modbus-manager's
 `sungrow_sg_dynamic.yaml`** (MIT, TCzerny, commit `4a1e662`), which is built
-from V1.1.53. Two SG5.0RS diagnoses (`device-diagnosis/results/string_inverter/`)
-read every block through a WiNet-S; a value there is measured only on that
-model. A field's docstring says which models the source says answer it, and
-the entity layer creates an entity only for a field that read a value.
+from V1.1.53. Diagnoses of an SG5.0RS, an SG10RT and an SG15RT
+(`device-diagnosis/results/string_inverter/`) read its blocks; a value there
+is measured only on the models that read it. A field's docstring says which
+models the source says answer it, and the entity layer creates an entity only
+for a field that read a value.
 
 **Nothing here writes.** The power limitation (holding 5007/5008) is read so an
 owner can see that a curtailment is set; writing it waits for a watched write,

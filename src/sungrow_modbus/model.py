@@ -1,4 +1,10 @@
-"""Shared result types for a device update."""
+"""What the library's maps and polls share.
+
+What a poll reports (`UpdateReport`), the exception responses that settle
+nothing (`SETTLES_NOTHING`), how text and energy counters decode
+(`TextField`, `energy_counter` and its ceiling), and the memory of registers
+that went quiet (`Silent`).
+"""
 
 from __future__ import annotations
 

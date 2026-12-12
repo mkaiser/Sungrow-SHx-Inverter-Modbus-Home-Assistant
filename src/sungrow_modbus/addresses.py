@@ -78,9 +78,10 @@ async def read(unit: ModbusUnit, where: Address) -> list[int]:
 #: 13265 cannot stand in for it.
 DIRECT_ONLY_PROBE = Address("input", reg(6100), 2)
 
-#: Input register 8000 on unit 247, the iHomeManager's device type. Mapped by
-#: nothing yet -- no iHomeManager has ever been measured -- and read only to
-#: say what answered.
+#: Input register 8000 on unit 247, the iHomeManager's device type. Discovery
+#: asks it before it knows which map applies -- a Logger answers there too --
+#: so it is a constant here; `ihomemanager.registers` maps the same register,
+#: and this module cannot import that map, which imports `reg` from here.
 IHOMEMANAGER_TYPE = Address("input", reg(8000), 1)
 
 #: Input registers 8001-8002 on the same unit, its protocol number as text.

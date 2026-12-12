@@ -15,9 +15,10 @@ entry and a SYN. A /24 finishes in about a second; a /16 takes minutes and
 floods the segment. So the size is capped and the caller has to raise the cap
 deliberately rather than discover it by waiting.
 
-Nothing here imports Home Assistant, so both sides can use it. The one
-Modbus connection it opens is `async_identify`'s own, for a caller with none
-to share; a caller that holds the link asks `async_identify_unit_247_on`.
+Nothing here imports Home Assistant, so both sides can use it. The Modbus
+connections it opens are `async_identify`'s and `async_identify_unit_247`'s,
+for a caller with none to share; a caller that holds the link asks
+`async_identify_unit_247_on`.
 """
 
 from __future__ import annotations
@@ -69,10 +70,8 @@ IDENTIFY_UNITS: tuple[int, ...] = (1, 2, 3, 4, 5)
 IHOMEMANAGER_UNIT = 247
 
 #: The kind of an endpoint that answers a type code at input 8000 on unit
-#: 247 that is **not** the iHomeManager's 0x072A. A Sungrow Logger answers
-#: there too -- a type code at 8000, its device counts at 8005-8006, by a
-#: map posted in discussion #262 -- so this is most likely a Logger, and
-#: nothing here can yet say which one.
+#: 247 that is neither the iHomeManager's 0x072A nor a Logger's documented
+#: code (`LOGGER_MODELS`): something answers there that nothing here can name.
 UNIT_247_DEVICE = "unit247"
 
 #: The kind of a Logger at unit 247, named by its type code (`LOGGER_MODELS`).

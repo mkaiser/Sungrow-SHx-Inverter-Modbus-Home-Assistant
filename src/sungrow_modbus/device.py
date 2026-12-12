@@ -6,8 +6,8 @@ asked: a set of components on one Modbus unit, each refreshed on its own, a
 value by field name, and raw words for a diagnosis's dump. `Device` is that
 seam, which the entity layer and the diagnosis type against; `MappedDevice` is
 the implementation the SG, the battery, the wallbox and the iHomeManager are
-built on. The
-hybrid meets `Device` on its own: its tiers skip what firmware rules out.
+built on. The hybrid meets `Device` on its own: its tiers skip what firmware
+rules out.
 
 **A lost connection** is a component's failure on a sub-device (a pack, a
 wallbox behind an inverter), and the poll's on a device that is its entry's

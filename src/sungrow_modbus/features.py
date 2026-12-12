@@ -45,7 +45,8 @@ READABLE = "readable"
 NOT_AVAILABLE = "not available"
 NOT_READ = "not read"
 
-#: Every state, strongest evidence first.
+#: Every state, in the order a summary lists them. Which state a set settles
+#: on is `_strongest`'s: there a finding outranks a confirmation.
 STATES: tuple[str, ...] = (
     CONFIRMED,
     WRONG_SCALE,
