@@ -16,10 +16,11 @@ last useful run, does not wait for that: a battery passing through 200 to
 800 W is there for minutes. Each check can shorten the wait once, so a house
 whose readings flicker cannot start a run every few minutes.
 
-**The switch is the leave, and it ends at a restart.** Turning it on is a
-person deciding, once, that runs may start without them at a terminal. It
-lasts until they turn it off or Home Assistant restarts or reloads the entry,
-and it is never restored on: a reboot never resumes writing by itself. What
+**Start is the leave, and it ends at a restart.** Pressing *Diagnosis:
+start* in the auto repeat mode is a person deciding, once, that runs may
+start without them at a terminal. It lasts until *Diagnosis: stop*, or until
+Home Assistant restarts or reloads the entry, and it is never resumed: a
+reboot never starts writing by itself. What
 each run may do is still the entry's options, exactly as for the button.
 
 Every tick between runs also feeds the polled readings to the plausibility
@@ -28,12 +29,12 @@ readings rather than a moment; once no run is left to start, auto repeat stays
 on while any of them is still unsettled, writing nothing for them, for at most
 `OBSERVE_LIMIT`.
 
-Bounded so a forgotten switch cannot become a nuisance: the gaps above, never
-a run while the inverter is not running -- except the forced startup check,
-which needs exactly that: in low-SoC Standby, while no kept run has
-established it, that mode runs
-alone (`_forced_startup_due`) -- at least `QUIET` after the last run ended, and it
-switches itself off once nothing waiting can answer is left. And it waits
+Bounded so a forgotten auto repeat cannot become a nuisance: the gaps above;
+never a run while the inverter is not running, except the forced startup
+check, which needs exactly that and runs alone in low-SoC Standby while no
+kept run has established it (`_forced_startup_due`); at least `QUIET` after
+the last run ended; and it switches itself off once nothing waiting can
+answer is left. And it waits
 after the owner changed a control (`write_owner.OWNER_QUIET`), or a managed
 wallbox's charging (`OWNER_QUIET_EV`): a run then would read the house still
 answering the owner.
@@ -89,8 +90,8 @@ GAP_VAIN = timedelta(minutes=60)
 #: The slot of a wallbox at its own address, with no inverter beside it. Its
 #: runs need a car charging, and a session lasts an hour or two: half-hour slots
 #: would leave most of it unused. Not shorter, because every run interrupts the
-#: charge (stop and start, a phase switch, 75 s unread), and
-#: a car stopped every few minutes may stop resuming. Only checks still missing
+#: charge (stop and start, a phase switch, 75 s unread), and a car stopped
+#: every few minutes may stop resuming. Only checks still missing
 #: run, each at most `ledger.MAX_ATTEMPTS` times, so it cannot run for ever.
 WALLBOX_ALONE_INTERVAL = timedelta(minutes=15)
 
@@ -150,13 +151,14 @@ class ContinuousCapabilityTest:
         if self._cancel is not None:
             return
         _LOGGER.warning(
-            "%s: continuous capability testing is on. Runs that write to the "
-            "device and put everything back start on their own until it is "
-            "switched off or Home Assistant restarts.",
+            "%s: auto repeat is on. Runs that write to the device and put "
+            "everything back start on their own until Diagnosis: stop is "
+            "pressed or Home Assistant restarts.",
             self.entry.title,
         )
-        # Auto repeat always leaves out what is established; the switch says
-        # so, and keeps saying it for the single runs after it.
+        # Auto repeat always leaves out what is established; the *skip
+        # completed tests* switch says so, and keeps it for the single runs
+        # after it.
         self.runner.skip_established = True
         now = dt_util.utcnow()
         self.started_at, self.last_start = now, None
@@ -177,9 +179,7 @@ class ContinuousCapabilityTest:
         if self._cancel is not None:
             self._cancel()
             self._cancel = None
-            _LOGGER.info(
-                "%s: continuous capability testing stopped: %s", self.entry.title, why
-            )
+            _LOGGER.info("%s: auto repeat stopped: %s", self.entry.title, why)
         self.waiting = why
         self.runner.async_notify()
 
@@ -226,7 +226,7 @@ class ContinuousCapabilityTest:
         Its own mode, so `ledger.awaited` never lists it: the inverter must
         answer register 13017 and no kept run may have established it. No
         option of its own: a few minutes awake at night, from the grid, with the
-        register put back to off, harms nothing the auto repeat switch has not
+        register put back to off, harms nothing starting auto repeat has not
         already allowed.
         """
         runtime = self.entry.runtime_data
@@ -313,7 +313,7 @@ class ContinuousCapabilityTest:
             return
         # The readings' checks are fed by the runner's own timer, at the same
         # cadence, whether or not auto repeat is on: they write nothing, so
-        # they are not the leave's to give (`DiagnosisRunner.OBSERVE_EVERY`).
+        # they are not the leave's to give (`diagnosis.OBSERVE_EVERY`).
         folded = self.runner.state.capability_test
         self._judge_last_run(now, folded)
         if self.runner.documented_tests:
@@ -361,7 +361,7 @@ class ContinuousCapabilityTest:
             return False
         self._note_start(now, folded, [ledger.FORCED_STARTUP_CHECK])
         _LOGGER.info(
-            "%s: continuous capability testing started run %d, for %s",
+            "%s: auto repeat started run %d, for %s",
             self.entry.title,
             self.runs_started,
             ledger.FORCED_STARTUP_CHECK,
@@ -435,7 +435,7 @@ class ContinuousCapabilityTest:
         if self.runner.async_start(capability_test=True):
             self._note_start(now, folded, due)
             _LOGGER.info(
-                "%s: continuous capability testing started run %d, for %s",
+                "%s: auto repeat started run %d, for %s",
                 self.entry.title,
                 self.runs_started,
                 ", ".join(due),
@@ -481,7 +481,7 @@ class ContinuousCapabilityTest:
         if self.runner.async_start(capability_test=True):
             self._note_start(now, None, due)
             _LOGGER.info(
-                "%s: continuous capability testing started run %d, for %s",
+                "%s: auto repeat started run %d, for %s",
                 self.entry.title,
                 self.runs_started,
                 ", ".join(due),
@@ -528,7 +528,7 @@ class ContinuousCapabilityTest:
             self._last_wallbox_slot = slot
             self.runs_started += 1
             _LOGGER.info(
-                "%s: continuous capability testing started wallbox run %d, for %s",
+                "%s: auto repeat started wallbox run %d, for %s",
                 self.entry.title,
                 self.runs_started,
                 ", ".join(due),

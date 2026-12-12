@@ -4,7 +4,7 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-12T22:41:31Z'
+updated_date: '2026-12-12T22:43:33Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -47,4 +47,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-12 CET: unit Generators and helpers reviewed (scripts/generate, scripts/helpers, tables). Fixed: the compatibility table's Sungrow battery column now reads a pack decoded on unit 2 through a dongle (78 rows), with tests/test_compatibility_table.py; the Site's diagnosis entities were missing from the name and id sheets (site_diagnosis.SITE_DIAGNOSIS_ENTITIES, tested); one opening helper in descriptions.py; the row label helper in generate_firmware_support; stale comments (read-only discharge schedules, phase numbers in writes.py, wallbox models list). Unit table: site_diagnosis, id_changes and frontend added to the diagnosis unit, cluster, site and energy_sums to the entities unit. No task filed.
 
 2026-12-12 CET: unit Integration: diagnosis and capability test reviewed. Fixed: Download diagnostics left out the wallbox's kept runs and readings' checks that a run's document carries (one DiagnosisRunner.attach_kept for both, tested); an expired link's notice called a stopped run finished (tested); the documented-test methods shared by the inverter's and the device's runner in documented_runs.DocumentedRuns; one recording.utc_stamp for the four read_at; the doc links' branch in const.DOCS_URL, so the merge into main moves them at once; stale docstrings (who may start part B, an SG's sensors, the probe count). Filed: T-180 (Download view audience), T-181 (SG auto repeat status).
+
+2026-12-12 CET: unit Integration: entities reviewed (entity, the platforms, write_owner, continuous, external, cluster, site, energy_sums). PARALLEL_UPDATES as the rule says. Fixed: stale docstrings and comments (the switch codes, which 13017 breaks; button.py's forced startup button, now a switch; continuous.py's auto repeat switch, retired, and its log lines; a missing `corrects`; the wallbox's four blocks; `DiagnosisRunner.OBSERVE_EVERY`). Filed T-182 (Cluster busy by Site).
 <!-- SECTION:NOTES:END -->

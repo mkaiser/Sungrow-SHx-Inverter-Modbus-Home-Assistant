@@ -150,8 +150,9 @@ async def async_setup_entry(
         ]
     )
     if not runtime_data.is_string_inverter:
-        # No capability test on an SG: nothing here writes to one, so a
-        # summary of tests that can never run would only mislead.
+        # These count a hybrid's capability test ledger. An SG's own test
+        # (`documented_capability_test.py`) keeps its runs in a ledger of its
+        # own, which they do not read, so on an SG they would only mislead.
         async_add_entities(
             [
                 DiagnosisNextStartSensor(runtime_data),
@@ -200,7 +201,8 @@ async def async_setup_entry(
     # The corrections, when the owner has said another inverter shares the
     # supply. Gated on an option rather than on a capability -- nothing the
     # inverter answers reveals a generator it cannot see, which is the whole
-    # problem -- so `corrects` asks the runtime data and not the hardware.
+    # problem -- so it asks the runtime data (`external_sources`), not the
+    # hardware.
     async_add_entities(
         SungrowExternalSensor(runtime_data, description)
         for description in EXTERNAL_SENSORS
@@ -227,10 +229,10 @@ async def async_setup_entry(
         )
 
     # The wallbox, when one answered behind this endpoint. One gate, unlike
-    # the battery's two: a wallbox either answers or it does not, and all
-    # four of its blocks came back on the one unit ever measured. The `_raw`
-    # codes and register 21313 have no descriptions, so there is nothing to
-    # filter out here.
+    # the battery's two: a wallbox either answers or it does not, and a block
+    # one refuses is its entities' availability (`SungrowDeviceEntity`), not
+    # a reason to make none. The `_raw` codes and register 21313 have no
+    # descriptions, so there is nothing to filter out here.
     wallbox = runtime_data.wallbox
     if wallbox is not None:
         async_add_entities(

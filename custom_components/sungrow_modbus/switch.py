@@ -62,7 +62,7 @@ async def async_setup_entry(
         or runtime_data.is_wallbox_only
         or entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS
     ):
-        # Neither has controls to offer beside it.
+        # None of them has controls to offer beside it.
         return
     async_add_entities(
         SungrowSwitch(runtime_data, description)

@@ -255,9 +255,10 @@ class SungrowNumberDescription(SungrowEntityDescription, NumberEntityDescription
 class SungrowSwitchDescription(SungrowEntityDescription, SwitchEntityDescription):
     """Describe a Sungrow mode flag.
 
-    The two codes travel with the description rather than being assumed. They
-    are 0xAA and 0x55 for all three switches, which is exactly the kind of
-    coincidence that becomes a bug the day a fourth one is not.
+    The two codes travel with the description rather than being assumed. Most
+    switches are on at 0xAA and off at 0x55, and 13017's forced startup is the
+    other way round (`scripts/generate/tables/writes.py`), which is the bug an
+    assumed pair would have been.
     """
 
     on_value: int

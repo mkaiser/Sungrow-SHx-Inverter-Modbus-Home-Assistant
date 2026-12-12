@@ -1,22 +1,23 @@
 """Buttons: the diagnosis on every entry, and the inverter's commands besides.
 
 **The diagnosis's buttons** -- start, stop, and clear the capability test's
-history -- are on every inverter entry, so the one way this project measures
+runs and readings -- are on every inverter entry, so the one way this project measures
 what a model answers is on the device page of whoever has the model, not
 behind a diagnostics-only entry or an action in Developer tools. They are
 diagnostic-category entities, so Home Assistant files them under their own
 heading on the device page.
 
-The capability test's start is among them, and deliberately: the contributor
-who has hardware is exactly who this project needs a write measurement from.
-What carries the warning is the button's own description, the mode select
-beside it and the guards in `sungrow_modbus.capability_test`, not a missing
-entity.
+Start runs the capability test too, in the extended modes, and
+deliberately: the contributor who has hardware is exactly who this project
+needs a write measurement from. What carries the warning is the button's own
+description, the mode select beside it, the `capability_test` permission and
+the guards in `sungrow_modbus.capability_test`, not a missing entity.
 
 **The commands** in `button_descriptions.py` come after, each gated on a
-capability only a watched write grants. A command register holds no state
-worth a switch -- *Force startup* (13017) never reads back the 0xAA it was
-sent -- so a press writes one word and the device page shows nothing else.
+capability only a watched write grants: a register that holds no state worth
+a switch, so a press writes one word and the device page shows nothing else.
+None exists yet (`writes.BUTTONS`): 13017 holds its state, so forced startup
+is a switch.
 A diagnostics-only entry and an SG get none of them: the first writes nothing
 but the capability test's own probes, and nothing here writes to an SG at all.
 
@@ -89,7 +90,7 @@ async def async_setup_entry(
         )
         return
     if runtime_data.is_device_only:
-        # A read-only diagnosis, nothing else.
+        # Its diagnosis, and an iHomeManager's own test, nothing else.
         async_add_entities(
             [DiagnosisStartButton(runtime_data), DiagnosisStopButton(runtime_data)]
         )
