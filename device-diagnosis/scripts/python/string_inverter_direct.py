@@ -4,8 +4,9 @@ Found by `probe.identify`, which names an SG by its type code at input 5000
 (`string_inverter.MODELS`). An SG answers the identity block and the PV
 registers a hybrid does, and none of the hybrid map past 5035, so it is read
 by its own map: `dump.SG_BANDS` raw, beside the readings
-`string_inverter.readings` decodes from them. No SG has been diagnosed, so the
-words are the evidence and the readings only the map's reading of them.
+`string_inverter.readings` decodes from them. The map is a protocol's, measured
+only on the SGs in `device-diagnosis/results/string_inverter/`, so the words are
+the evidence and the readings only the map's reading of them.
 
 Two things the document imposes:
 

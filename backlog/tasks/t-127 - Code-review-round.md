@@ -4,7 +4,7 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-12T23:16:53Z'
+updated_date: '2026-12-12T23:31:54Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -53,4 +53,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-13 CET: Other devices reviewed. Fixed: the wallbox ledger waited for ever for enable and below minimum, which a run only records as never done (auto repeat found enable due on every pass); now NEVER_RUN, not awaited, reported as never run; test. Plausibility's schema from SCHEMA, not a literal. Docstrings: leg A described as a library decode, the managed test's refusal paragraph splitting its list, four reads for five components, reflows.
 
 2026-12-13 CET: Library core reviewed. No defect found; comments brought in line with the tree: the iHomeManager and SG described as never measured (two iHomeManagers and three SG models are), an unknown unit-247 code called most likely a Logger (Logger codes are named now), the one connection discovery opens (two), features.STATES called strongest first (_strongest ranks a finding first), the SG map's package and model list, model.py's module docstring.
+
+2026-12-13 CET: Capability test: judging it reviewed: documented.py's restore, the ledgers, coverage revisions against the discharge change (0b53525) (forced discharge raised, export limit's change only gates), the effects bracket and forced paths. Fixed plausibility's docstring missing OFF_BY; filed T-183 (Wallbox never-run rows). Diagnosis scripts reviewed: snapshot handling of the three writing scripts as the restore rule asks; docstrings that said no SG and no iHomeManager was measured, the wallbox documents' folder, and reference.md's schema number (31, now 32) dropped for the constant's name.
 <!-- SECTION:NOTES:END -->

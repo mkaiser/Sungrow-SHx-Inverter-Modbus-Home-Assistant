@@ -19,8 +19,8 @@ Read-only, like everything in this folder: function codes 3 and 4.
 
 The document is a **wallbox document**, not an inverter's: it has no
 `device` section, and its own filename. It is published in
-`device-diagnosis/` beside the inverter documents; the corpus checks
-tell the two apart by `"document": "wallbox"`, not by folder.
+`device-diagnosis/results/wallbox/`; the corpus checks tell the two apart by
+`"document": "wallbox"`, not by folder.
 """
 
 from __future__ import annotations

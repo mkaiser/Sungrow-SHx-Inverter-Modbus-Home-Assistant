@@ -76,8 +76,8 @@ Unset, the launchers behave exactly as a contributor's.
 
 ## The document
 
-The format is `sungrow_modbus.diagnosis_document.SCHEMA`, **31**; the comment beside
-it says what each number from 17 admits, and `probe.py` keeps the older ones.
+The format is `sungrow_modbus.diagnosis_document.SCHEMA`; the comment beside it
+says what each number from 17 admits, and `probe.py` keeps the older ones.
 A document is read by its own number, which is often older. Sections in
 order: `schema`, `command_line`, `read_at`,
 `user_inputs`, `ip_address_last_two_octets`, `device`, `firmware`,

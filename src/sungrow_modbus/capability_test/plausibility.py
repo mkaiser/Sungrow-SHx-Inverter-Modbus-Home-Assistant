@@ -18,6 +18,8 @@ words, so the ledger's counters and summary count it with the writes:
 - `INCONCLUSIVE` when the median is neither. Losses, reactive power and
   polling skew move these ratios by percents, so a ratio that is merely off
   is a question for a person, never a failure;
+- `OFF_BY` when a rule is broken rather than a ratio: a lifetime counter
+  that falls, a daily counter that sticks, a running state not in the table;
 - `NO_EFFECT` for a tracker that reads 0 V in full daylight.
 
 Each check names what it needs (`Check.needs`) and counts only the moments

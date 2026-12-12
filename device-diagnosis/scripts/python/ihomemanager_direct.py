@@ -5,10 +5,10 @@ both, handed the device's package (`sungrow_modbus.ihomemanager` by default,
 or `sungrow_modbus.logger`): its bands, its section and its document.
 
 Found by `probe.identify`, which falls back to input 8000 on unit 247 where
-no inverter unit answers. Nothing has ever been measured on one, so this
-reads every register Sungrow's V1.0.2 document defines and then the gaps
-between them, bounded by `dump.BUDGET`, and publishes the words raw beside
-the decoded readings: the first reading is the map.
+no inverter unit answers. Two iHomeManagers have been read and no Logger,
+so this reads every register the device's document defines and then the
+gaps between them, bounded by `dump.BUDGET`, and publishes the words raw
+beside the decoded readings: what the documents leave out is found there.
 
 Either answers Modbus TCP on 502-504, or Modbus inside TLS on 516: a
 current Logger1000 opens only 516, with TLS, from firmware P044 (Sungrow's
