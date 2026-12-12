@@ -35,8 +35,11 @@ been told where your instance is, it asks once and remembers. By hand it is
 | Repository | `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview` |
 | Type | **Integration** |
 
-Adding a repository from a link needs a read-only GitHub connection, which
-the Marketplace asks for at that point; any account works. Browsing,
+<img src="images/HA-marketplace-add-from-link.png" width="450" alt="The Add from a GitHub link dialog, with the preview channel's address typed in">
+
+The dialog asks for the link first. Adding a repository from a link needs a
+read-only GitHub connection, which the Marketplace asks for when you select
+**Add**; any account works. Browsing,
 downloading and updating do not need it. Leave the repository's
 *Pre-release* switch off: the channel publishes no releases, so there is
 nothing for it to change.
