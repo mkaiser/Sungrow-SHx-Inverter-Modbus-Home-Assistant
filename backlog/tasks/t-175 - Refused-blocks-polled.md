@@ -5,15 +5,15 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-11T22:11:18Z'
-updated_date: '2026-12-12T08:30:46Z'
+updated_date: '2026-12-12T14:55:59Z'
 labels:
   - integration
   - agent
 milestone: m-1
 dependencies: []
+ordinal: 59000
 requires:
   - "event: a release that carries it runs behind a WiNet-S without the start-up warnings"
-ordinal: 59000
 ---
 
 ## Description
@@ -52,4 +52,6 @@ Then a test with the real exception type, and the wiki pages above name what the
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-12: built, option 1 (the maintainer: do it). sungrow_modbus.device.RefusalMemory: with skip_refused, a component refused with IllegalDataAddressError before it ever answered is not asked again by that object; a reload builds a new one. Off by default (diagnosis, recording); the integration's _polled() turns it on for the inverter, SG, iHomeManager, pack and wallbox. TransitionLog logs such a refusal at debug instead of warning. tests/test_refused_blocks.py. Needs a library release (the integration imports RefusalMemory).
+
+2026-12-12: released in 0.1.72 (library and integration). Next: a WiNet-S owner (GalKar83, #786) starting without the warnings.
 <!-- SECTION:NOTES:END -->

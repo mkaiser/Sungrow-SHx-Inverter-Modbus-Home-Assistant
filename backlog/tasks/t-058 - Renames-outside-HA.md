@@ -5,16 +5,16 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-12T07:35:00Z'
+updated_date: '2026-12-12T14:55:58Z'
 labels:
   - migration
   - agent
   - legacy-ids
 milestone: m-4
 dependencies: []
+ordinal: 3000
 requires:
   - "event: the next release on the maintainer's Home Assistant raises the repair for its fresh entry"
-ordinal: 3000
 ---
 
 ## Description
@@ -74,4 +74,6 @@ creation), only a fresh install's.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-12: built. id_changes.py records old and new ids on the options switch and on a fresh setup beside recorded YAML history (once per entry), raises the ids_changed repair (dismissed by its fix flow), puts the list in the diagnostics download; influx_migration.py --pairs reads it; the release skill lists changed rows of doc/entity_ids.md in the tag note. tests/test_id_changes.py on a real recorder. Docs: integration_migration.md, influx_migration_llm_guide.md, architecture.md; wiki legacy-id-adoption. Left: T-177 (Influx guide tested) against a real InfluxDB.
+
+2026-12-12: released in 0.1.72. Next: the repair on the maintainer's Home Assistant after updating to it (its entry started fresh beside the YAML history).
 <!-- SECTION:NOTES:END -->
