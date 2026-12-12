@@ -1,9 +1,11 @@
 ---
 id: T-179
 title: SG options page
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-12T18:47:08Z'
+updated_date: '2026-12-12T20:09:26Z'
 labels:
   - inverter
   - agent
@@ -21,3 +23,9 @@ Found in the code review of Integration: setup and flows. `options_flow.SungrowO
 
 Steps: count and word the tiers from the entry's own map (new `tier_*_sg` texts through `scripts/generate/`, German included); leave `SECTION_ADVANCED` and `SECTION_EXTERNAL` off for `KIND_STRING_INVERTER` and make `async_step_init` read them with `.get`; a test in `tests/` on an SG entry's options form.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-12 CET: done. _async_tier_table counts and words an SG's own tiers (new tier_*_sg texts, German in german_texts.json, make gen); SECTION_ADVANCED and SECTION_EXTERNAL are left off an SG's page and async_step_init reads them as optional. doc/integration_options.md says so. Test: test_an_sg_page_describes_an_sg.
+<!-- SECTION:NOTES:END -->

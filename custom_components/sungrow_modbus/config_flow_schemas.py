@@ -291,9 +291,11 @@ def _testimony_schema(
             # similar-looking files from one house apart: a master, a slave
             # and two dongles otherwise produce four documents that look
             # alike. The box is on the screen and can be cleared before
-            # submitting, which is what makes it permission rather than an
-            # assumption; a document from somebody who cleared it reads
-            # `xxx.xxx` and is complete rather than damaged.
+            # submitting -- its section never starts folded
+            # (`options_flow.DIAGNOSIS_SECTION`) -- which is what makes it
+            # permission rather than an assumption; a document from somebody
+            # who cleared it reads `xxx.xxx` and is complete rather than
+            # damaged.
             probatio.Required(
                 CONF_PUBLISH_ADDRESS,
                 default=options.get(CONF_PUBLISH_ADDRESS, True),

@@ -3,9 +3,11 @@
 Everything **Settings → Devices & services → Sungrow Modbus (preview) →
 Configure** offers, with its default. The dialog explains each option in
 more detail; this page is where to find one before opening it. On an
-inverter's entry every section but Polling starts collapsed; a wallbox's and
-an iHomeManager's open at their capability test. A section you do not open
-stays as it is.
+inverter's entry Polling and *Contribute a capability diagnosis* start open
+and the rest collapsed; a wallbox's and an iHomeManager's open both their
+sections. The diagnosis section is open because its *Publish the last two
+octets of the address* is on until you clear it, and saving the page saves
+it. A section you do not open stays as it is.
 
 The host and unit id are not here: changing them means a different device,
 which is **Reconfigure** on the same page. A Logger's entry has no options at
@@ -27,6 +29,9 @@ entry ([below](#a-wallboxs-own-entry)) have their own short lists.
 | *Fast group* | 10 s | |
 | *Medium group* | 60 s | |
 | *Slowest group* | 600 s | |
+
+The page says what each group reads on your device: a string inverter's groups
+hold its own registers.
 
 ## Permissions
 
@@ -120,6 +125,10 @@ Repairs** that restores it. The terminal diagnosis has no such switches: it
 asks before writing anything, and the default is no.
 
 ### An SG string inverter's entry
+
+Its page has no *Another inverter on the same supply* and no *Battery*: an SG
+has no battery, and the correction for another inverter is made on a hybrid's
+readings only.
 
 An SG has its own test of the controls Sungrow's SG protocol documents, run by
 **Diagnosis: start** in *Extended test (single run)* or *Extended test (auto

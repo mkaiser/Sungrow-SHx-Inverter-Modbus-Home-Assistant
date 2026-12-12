@@ -14,7 +14,7 @@ import probatio
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import section
+from homeassistant.data_entry_flow import SectionConfig, section
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
@@ -41,6 +41,8 @@ from sungrow_modbus import (
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.battery import family_of
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
+from sungrow_modbus.string_inverter import TIER_COMPONENTS as SG_TIER_COMPONENTS
+from sungrow_modbus.string_inverter.registers import COMPONENTS as SG_COMPONENTS
 
 from . import cluster
 from .config_flow_schemas import (
@@ -124,12 +126,27 @@ from .texts import Texts
 _LOGGER = logging.getLogger(__name__)
 
 
-#: What each poll tier reads, as a sentence of the polling section.
+#: How the diagnosis section opens, on every options page that has one: never
+#: folded. It holds *Publish the last two octets of the address*, on by
+#: default, and that default is the owner's leave only because the box is in
+#: front of them when they save -- folded, an owner who came to change a poll
+#: interval would save it unseen.
+DIAGNOSIS_SECTION: SectionConfig = {"collapsed": False}
+
+#: What each poll tier reads, as a sentence of the polling section: a
+#: hybrid's, and an SG's, whose tiers hold its own map's blocks.
 TIER_SENTENCES = {
     "realtime": "tier_realtime",
     "fast": "tier_fast",
     "medium": "tier_medium",
     "slowest": "tier_slowest",
+}
+#: Spelled out, so each key is greppable from the table (`tests/test_flow_texts.py`).
+SG_TIER_SENTENCES = {
+    "realtime": "tier_realtime_sg",
+    "fast": "tier_fast_sg",
+    "medium": "tier_medium_sg",
+    "slowest": "tier_slowest_sg",
 }
 
 
@@ -259,9 +276,12 @@ class SungrowOptionsFlow(OptionsFlow):
                     **user_input.get(SECTION_EXTERNAL, {}),
                     **user_input[SECTION_DIAGNOSIS],
                     **user_input[SECTION_CAPABILITY_TEST],
-                    **battery_options(user_input[SECTION_ADVANCED]),
+                    **battery_options(user_input.get(SECTION_ADVANCED, {})),
                 }
-                if CONF_BATTERY_CAPACITY not in user_input[SECTION_ADVANCED]:
+                if (
+                    SECTION_ADVANCED in user_input
+                    and CONF_BATTERY_CAPACITY not in user_input[SECTION_ADVANCED]
+                ):
                     # Emptied: the stored override goes, and the register is
                     # used again.
                     options.pop(CONF_BATTERY_CAPACITY, None)
@@ -334,10 +354,11 @@ class SungrowOptionsFlow(OptionsFlow):
         """Build the one form, in the order somebody reads it.
 
         Polling first because it is what people come here for, and the
-        diagnosis last because it is an offer rather than a setting. Everything
-        except polling starts collapsed: an open section is a claim that you
-        probably want to change this, and three of the four are things most
-        owners will never touch.
+        diagnosis last because it is an offer rather than a setting. The
+        sections between start collapsed: an open section is a claim that you
+        probably want to change this, and most owners will never touch them.
+        The diagnosis is open all the same, for the box it carries
+        (`DIAGNOSIS_SECTION`).
         """
         options = self.config_entry.options
         current = {**DEFAULT_INTERVALS, **options.get(CONF_INTERVALS, {})}
@@ -369,10 +390,14 @@ class SungrowOptionsFlow(OptionsFlow):
         if (cluster_section := self._cluster_section()) is not None:
             schema[probatio.Required(SECTION_CLUSTER)] = cluster_section
         serial = self.config_entry.unique_id
-        if serial is None or cluster.site_of(self.hass, serial) is None:
+        # An SG has no battery, and its setup reads no external sources (the
+        # correction is a hybrid entry's), so neither section is there for it.
+        hybrid = self.config_entry.data.get(CONF_KIND) != KIND_STRING_INVERTER
+        if hybrid and (serial is None or cluster.site_of(self.hass, serial) is None):
             # The Site asks this for the whole house, where there is one.
             schema[probatio.Required(SECTION_EXTERNAL)] = self._external_section()
-        schema[probatio.Required(SECTION_ADVANCED)] = self._advanced_section()
+        if hybrid:
+            schema[probatio.Required(SECTION_ADVANCED)] = self._advanced_section()
         schema[probatio.Required(SECTION_DIAGNOSIS)] = self._diagnosis_section()
         schema[probatio.Required(SECTION_CAPABILITY_TEST)] = (
             self._capability_test_section()
@@ -608,7 +633,7 @@ class SungrowOptionsFlow(OptionsFlow):
         integration behaves, and a person who never opens it loses nothing.
         """
         options = self.config_entry.options
-        return section(_testimony_schema(options), {"collapsed": True})
+        return section(_testimony_schema(options), DIAGNOSIS_SECTION)
 
     # What the capability test is allowed to do, which is a different question
     # from whether to run it. Running it is a button; these decide how far it
@@ -760,7 +785,7 @@ class SungrowOptionsFlow(OptionsFlow):
                                 ): BooleanSelector(),
                             }
                         ),
-                        {"collapsed": True},
+                        DIAGNOSIS_SECTION,
                     ),
                 }
             ),
@@ -815,7 +840,7 @@ class SungrowOptionsFlow(OptionsFlow):
                                 ): BooleanSelector(),
                             }
                         ),
-                        {"collapsed": True},
+                        DIAGNOSIS_SECTION,
                     ),
                 }
             ),
@@ -1110,13 +1135,21 @@ class SungrowOptionsFlow(OptionsFlow):
         I slowing down? Plain text, because Home Assistant renders a
         section's description without markdown, so a table would arrive as a
         row of pipes. What each tier holds is named in words rather than by
-        its first registers, whose names exist in English only.
+        its first registers, whose names exist in English only. An SG's are
+        its own map's, which share the tiers' names and nothing else.
         """
+        if self.config_entry.data.get(CONF_KIND) == KIND_STRING_INVERTER:
+            components, tiers, sentences = (
+                SG_COMPONENTS,
+                SG_TIER_COMPONENTS,
+                SG_TIER_SENTENCES,
+            )
+        else:
+            components, tiers, sentences = COMPONENTS, TIER_COMPONENTS, TIER_SENTENCES
         parts = []
-        for tier, sentence in TIER_SENTENCES.items():
+        for tier, sentence in sentences.items():
             count = sum(
-                len(COMPONENTS[component].declared_fields)
-                for component in TIER_COMPONENTS[tier]
+                len(components[component].declared_fields) for component in tiers[tier]
             )
             interval = current.get(tier, DEFAULT_INTERVALS[tier])
             shown = (

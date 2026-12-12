@@ -2914,3 +2914,8 @@ refused with 0x02 before it ever answered until the entry reloads, and log it at
 
 T-176 (Site diagnosis button). One Start on a cluster's Site runs each member's diagnosis, extended tests one after another,
 master first, so no forced charge moves what another member measures. Page: `capability-test-restore`.
+
+## [2026-12-12] updated | the address-tail box is never folded away
+
+T-178 (Address tail default). The maintainer kept *publish the last two octets* on by default and had its
+section open on every options page, so nobody saves it unseen. Page: `serial-anonymization`.

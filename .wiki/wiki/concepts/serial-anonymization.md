@@ -76,7 +76,10 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
 
 In tests, use an obviously fake serial: `A123456789`, or `A987654321` where
 two must differ, and an address from `192.0.2.0/24`. A document carries
-`ip_address_last_two_octets` only with its owner's agreement, and this wiki
+`ip_address_last_two_octets` only with its owner's agreement: the options
+box that allows it defaults to on, so its section never opens folded
+(`options_flow.DIAGNOSIS_SECTION`) and saving the page is saving a box the
+owner saw; never saved, a run publishes nothing. This wiki
 carries no other owner's address. The exception: the maintainer cleared the
 plain device addresses of four installations, [mkaiser](../entities/installation-mkaiser.md),
 [gerd](../entities/installation-gerd.md), [fwitten](../entities/installation-fwitten.md)

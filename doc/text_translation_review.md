@@ -1,6 +1,6 @@
 # The texts, for review
 
-**574 texts**: everything in `strings.json` that is not an entity name, by its
+**578 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1258,7 +1258,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (156)
+## Selector options (160)
 
 ### `selector.entity_ids.options.new`
 
@@ -2121,6 +2121,30 @@ and bold are kept.
 > **EN** Slowest, {interval}: energy counters, firmware and monthly and yearly totals ({count} registers).
 
 > **DE** Langsamste, {interval}: Energiezähler, Firmware sowie Monats- und Jahressummen ({count} Register).
+
+### `selector.flow_text.options.tier_realtime_sg`
+
+> **EN** Realtime, {interval}: PV and AC power, MPPT 1 to 3, the phases, running state and the day's and total generation ({count} registers).
+
+> **DE** Echtzeit, {interval}: PV- und AC-Leistung, MPPT 1 bis 3, die Phasen, Betriebszustand sowie Tages- und Gesamterzeugung ({count} Register).
+
+### `selector.flow_text.options.tier_fast_sg`
+
+> **EN** Fast, {interval}: the meter's grid power, house load, import and export ({count} registers).
+
+> **DE** Schnell, {interval}: Netzleistung, Hauslast, Bezug und Einspeisung vom Zähler ({count} Register).
+
+### `selector.flow_text.options.tier_medium_sg`
+
+> **EN** Medium, {interval}: MPPT 4 to 12 and this month's generation ({count} registers).
+
+> **DE** Mittel, {interval}: MPPT 4 bis 12 und die Erzeugung dieses Monats ({count} Register).
+
+### `selector.flow_text.options.tier_slowest_sg`
+
+> **EN** Slowest, {interval}: precise generation and grid frequency, the power limitation and start/stop state ({count} registers).
+
+> **DE** Langsamste, {interval}: genaue Erzeugung und Netzfrequenz, die Leistungsbegrenzung und der Start/Stopp-Zustand ({count} Register).
 
 ### `selector.flow_text.options.connection_direct`
 
