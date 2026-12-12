@@ -55,6 +55,8 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   source's unit at runtime (`homeassistant/components/filter/sensor.py`), so
   its points were in `kWh` already. Compared row by row:
   `scripts/generate/tables/legacy_entities.py` against `doc/entity_names.md`.
+- **Each new id beside the YAML id it replaces**, for a user moving dashboards or an InfluxDB: `doc/entity_ids.md`,
+  generated from the migration's own claims (`scripts/helpers/review_names.py --ids`).
 
 - **Adoption on a production instance** held at [gerd](../entities/installation-gerd.md)'s: 150 ids
   adopted from `restored` placeholders, and the ids an older YAML package version had taken stayed `_2`, as they were under the YAML

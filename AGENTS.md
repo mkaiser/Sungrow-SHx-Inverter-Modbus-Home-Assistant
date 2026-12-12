@@ -130,8 +130,8 @@ Edit the source, not the output (`AGENTS.workflow.md`). Here that means:
 - the coverage table in `device-diagnosis/devices-wanted.md`, between its
   markers -- `generate_devices_wanted.py`, from the diagnoses;
 - `scripts/dev/simulator_registers.json` -- `generate_simulator_registers.py`;
-- `doc/entity_names.md` and `doc/text_translation_review.md` --
-  `scripts/helpers/review_names.py --markdown` and `--texts`;
+- `doc/entity_names.md`, `doc/text_translation_review.md` and `doc/entity_ids.md` --
+  `scripts/helpers/review_names.py --markdown`, `--texts` and `--ids`;
 
 `make gen` rewrites them all, and `make gen-check` (and CI) fails on a hand
 edit of any of them. `pyproject.toml`'s version and `manifest.json`'s pin move

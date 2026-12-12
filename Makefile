@@ -155,9 +155,10 @@ gen: ## Rewrite every generated file
 	    echo "  $$g"; \
 	    $(PY) scripts/$$g || exit 1; \
 	done
-	@# The two review documents `gen-check` compares (`review_names.py`).
+	@# The three documents `gen-check` compares (`review_names.py`).
 	@$(PY) scripts/helpers/review_names.py --markdown > doc/entity_names.md
 	@$(PY) scripts/helpers/review_names.py --texts > doc/text_translation_review.md
+	@$(PY) scripts/helpers/review_names.py --ids > doc/entity_ids.md
 .PHONY: gen
 
 gen-check: ## Verify every generated file is current

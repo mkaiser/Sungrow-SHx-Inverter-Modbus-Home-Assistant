@@ -141,6 +141,8 @@ Things that do **not** follow the entity IDs automatically:
   series there. See `scripts/helpers/influx_migration.py`, and
   [influx_migration_llm_guide.md](influx_migration_llm_guide.md) for a
   step-by-step guide you can follow yourself or give to an AI assistant.
+  [entity_ids.md](entity_ids.md) lists every new id beside the YAML
+  package's.
 - **Hand-built Lovelace cards that hard-code an entity ID**, if you chose
   device-scoped IDs.
 - **The label on a card that sets no name of its own.** Home Assistant
