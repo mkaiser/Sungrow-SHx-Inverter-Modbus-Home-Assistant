@@ -383,7 +383,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     #: 2 names the diagnosis and the capability test, 3 takes the wallbox
-    #: options from an inverter entry: `entry_migration.py`.
+    #: options from an inverter entry, 4 drops the other-inverter placement:
+    #: `entry_migration.py`, whose `MINOR_VERSION` this matches.
     MINOR_VERSION = 4
 
     @staticmethod
@@ -1534,7 +1535,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         # By its connection too: an entry moved by *Reconfigure* keeps the
         # unique id of the place it was first found.
         self._async_abort_entries_match(
-            {key: device[key] for key in (CONF_KIND, CONF_HOST, CONF_PORT)}
+            {name: device[name] for name in (CONF_KIND, CONF_HOST, CONF_PORT)}
         )
         unique_id = f"{device[CONF_KIND]}-{device[CONF_HOST]}-{device[CONF_PORT]}"
         await self._async_take_unique_id(unique_id)

@@ -38,6 +38,7 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from sungrow_modbus import (
     DEFAULT_INTERVALS,
     TIER_COMPONENTS,
@@ -206,6 +207,60 @@ def _platforms(entry: SungrowConfigEntry) -> list[Platform]:
     return PLATFORMS
 
 
+def _intervals(entry: SungrowConfigEntry) -> dict[str, int]:
+    """Return seconds per tier: the owner's, else the YAML package's own."""
+    return {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
+
+
+def _tcp_params(entry: SungrowConfigEntry) -> ModbusTcpParams:
+    """Return the plain Modbus TCP endpoint an inverter entry talks to."""
+    return ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT])
+
+
+async def _async_poll_tiers[CoordinatorT: DataUpdateCoordinator[Any]](
+    entry: SungrowConfigEntry,
+    tiers: Mapping[str, tuple[str, ...]],
+    build: Callable[[str, timedelta], CoordinatorT],
+) -> dict[str, CoordinatorT]:
+    """Build one coordinator per poll tier, refresh each once, key them by component.
+
+    A tier set to never gets no coordinator, and its entities are therefore not
+    created. That is the point of the setting: a Sungrow accepts very few
+    Modbus connections, and the cheapest way to stop competing for one is to
+    stop asking for data nobody looks at.
+    """
+    intervals = _intervals(entry)
+    coordinators: dict[str, CoordinatorT] = {}
+    for tier, components in tiers.items():
+        if intervals[tier] == INTERVAL_NEVER:
+            _LOGGER.debug(
+                "%s: tier %s is set to never, not polling it", entry.title, tier
+            )
+            continue
+        coordinator = build(tier, timedelta(seconds=intervals[tier]))
+        await coordinator.async_config_entry_first_refresh()
+        for component in components:
+            coordinators[component] = coordinator
+    return coordinators
+
+
+def _refuse_nothing_to_poll(
+    entry: SungrowConfigEntry, coordinators: Mapping[str, Any]
+) -> None:
+    """Raise when every tier is set to never.
+
+    The one setting that cannot be honoured: an entry that reads nothing has
+    nothing to offer, so it is refused with the sentence that says how to
+    undo it.
+    """
+    if not coordinators:
+        raise ConfigEntryError(
+            translation_domain=DOMAIN,
+            translation_key="nothing_to_poll",
+            translation_placeholders={"title": entry.title},
+        )
+
+
 #: This integration is not configurable from YAML, and says so.
 #:
 #: Required because `async_setup` exists -- it registers the four actions --
@@ -256,7 +311,7 @@ def _unit_factory(
     everything pointed at it shares one serialized connection rather than
     competing for a Sungrow's few sessions.
     """
-    params = ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT])
+    params = _tcp_params(entry)
     return lambda unit_id: async_get_unit(hass, entry, params, unit_id)
 
 
@@ -271,12 +326,7 @@ async def _async_connect(
     `ConfigEntryError`, because every unique id downstream is built from that
     serial and retrying every thirty seconds forever would only fill the log.
     """
-    unit = async_get_unit(
-        hass,
-        entry,
-        ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT]),
-        entry.data[CONF_UNIT_ID],
-    )
+    unit = async_get_unit(hass, entry, _tcp_params(entry), entry.data[CONF_UNIT_ID])
     inverter = _polled(SungrowInverter(unit))
     # The owner's capacity, for the battery charge sensors alone. Changing it
     # reloads the entry, which is what brings a new value here.
@@ -390,46 +440,20 @@ async def _async_read_firmware(
 async def _async_tier_coordinators(
     hass: HomeAssistant, entry: SungrowConfigEntry, inverter: SungrowInverter
 ) -> tuple[dict[str, int], dict[str, SungrowDataUpdateCoordinator]]:
-    """Build one coordinator per poll tier, and refresh each once.
+    """Poll a hybrid by tier (`_async_poll_tiers`), and return the intervals too.
 
     The intervals default to the YAML package's own 5, 10, 60 and 600 seconds,
     so somebody who changes nothing sees the freshness they are used to.
-
-    A tier set to never gets no coordinator, and its entities are therefore not
-    created. That is the point of the setting: a Sungrow accepts very few
-    Modbus connections, and the cheapest way to stop competing for one is to
-    stop asking for data nobody looks at. Setting *every* tier to never is the
-    one case that cannot be honoured, because an entry that reads nothing has
-    nothing to offer -- so it is refused with the sentence that says how to
-    undo it.
     """
-    intervals = {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
-    coordinators: dict[str, SungrowDataUpdateCoordinator] = {}
-    for tier, components in TIER_COMPONENTS.items():
-        interval = intervals.get(tier, DEFAULT_INTERVALS[tier])
-        if interval == INTERVAL_NEVER:
-            _LOGGER.debug(
-                "%s: tier %s is set to never, not polling it", entry.title, tier
-            )
-            continue
-        coordinator = SungrowDataUpdateCoordinator(
-            hass,
-            entry,
-            inverter,
-            partial(inverter.async_update_tier, tier),
-            timedelta(seconds=interval),
-        )
-        await coordinator.async_config_entry_first_refresh()
-        for component in components:
-            coordinators[component] = coordinator
-
-    if not coordinators:
-        raise ConfigEntryError(
-            translation_domain=DOMAIN,
-            translation_key="nothing_to_poll",
-            translation_placeholders={"title": entry.title},
-        )
-    return intervals, coordinators
+    coordinators = await _async_poll_tiers(
+        entry,
+        TIER_COMPONENTS,
+        lambda tier, interval: SungrowDataUpdateCoordinator(
+            hass, entry, inverter, partial(inverter.async_update_tier, tier), interval
+        ),
+    )
+    _refuse_nothing_to_poll(entry, coordinators)
+    return _intervals(entry), coordinators
 
 
 async def _async_take_over_legacy_ids(
@@ -492,41 +516,22 @@ async def _async_setup_string_inverter(
     and means nothing here. What it shares with a hybrid entry is the link,
     the device page, the tiers' intervals and the diagnosis.
     """
-    unit = async_get_unit(
-        hass,
-        entry,
-        ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT]),
-        entry.data[CONF_UNIT_ID],
-    )
+    unit = async_get_unit(hass, entry, _tcp_params(entry), entry.data[CONF_UNIT_ID])
     inverter = _polled(SungrowStringInverter(unit, entry.data[CONF_UNIT_ID]))
     await _async_read_identity(entry, inverter)
 
-    intervals = {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
-    coordinators: dict[str, SungrowStringInverterCoordinator] = {}
-    for tier, components in STRING_INVERTER_TIERS.items():
-        interval = intervals.get(tier, DEFAULT_INTERVALS[tier])
-        if interval == INTERVAL_NEVER:
-            continue
-        coordinator = SungrowStringInverterCoordinator(
-            hass,
-            entry,
-            inverter,
-            partial(inverter.async_update_tier, tier),
-            timedelta(seconds=interval),
-        )
-        await coordinator.async_config_entry_first_refresh()
-        for component in components:
-            coordinators[component] = coordinator
-    if not coordinators:
-        raise ConfigEntryError(
-            translation_domain=DOMAIN,
-            translation_key="nothing_to_poll",
-            translation_placeholders={"title": entry.title},
-        )
+    coordinators = await _async_poll_tiers(
+        entry,
+        STRING_INVERTER_TIERS,
+        lambda tier, interval: SungrowStringInverterCoordinator(
+            hass, entry, inverter, partial(inverter.async_update_tier, tier), interval
+        ),
+    )
+    _refuse_nothing_to_poll(entry, coordinators)
 
     entry.runtime_data = SungrowRuntimeData(
         {},
-        intervals=intervals,
+        intervals=_intervals(entry),
         inverter_device_id=_async_register_inverter(
             hass, entry, coordinators, await _async_route(inverter)
         ),
@@ -557,13 +562,13 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     """
     host = entry.data[CONF_HOST]
     unit = async_get_unit(hass, entry, wallbox_tls_params(host), WALLBOX_TLS_UNIT)
-    intervals = {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
+    intervals = _intervals(entry)
     coordinator = SungrowWallboxCoordinator(
         hass,
         entry,
         _polled(SungrowWallbox(unit, WALLBOX_TLS_UNIT)),
         None,
-        timedelta(seconds=intervals.get("fast", DEFAULT_INTERVALS["fast"])),
+        timedelta(seconds=intervals["fast"]),
     )
     await coordinator.async_config_entry_first_refresh()
     if coordinator.own_serial is None:
@@ -596,7 +601,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     entry.async_on_unload(
         entry.add_update_listener(partial(_async_wallbox_options_changed, answered))
     )
-    await hass.config_entries.async_forward_entry_setups(entry, WALLBOX_PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     return True
 
 
@@ -648,19 +653,13 @@ async def _async_ihomemanager_coordinators(
 
     from .ihomemanager import SungrowIHomeManagerCoordinator
 
-    intervals = {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
-    coordinators: dict[str, Any] = {}
-    for tier, components in TIER_COMPONENTS.items():
-        interval = intervals.get(tier, DEFAULT_INTERVALS[tier])
-        if interval == INTERVAL_NEVER:
-            continue
-        coordinator = SungrowIHomeManagerCoordinator(
-            hass, entry, device, tier, timedelta(seconds=interval), info
-        )
-        await coordinator.async_config_entry_first_refresh()
-        for component in components:
-            coordinators[component] = coordinator
-    return coordinators
+    return await _async_poll_tiers(
+        entry,
+        TIER_COMPONENTS,
+        lambda tier, interval: SungrowIHomeManagerCoordinator(
+            hass, entry, device, tier, interval, info
+        ),
+    )
 
 
 async def _async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
@@ -784,7 +783,7 @@ async def _async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _follow)
     )
     entry.async_on_unload(lambda: site_diagnosis.async_unload(hass, entry))
-    await hass.config_entries.async_forward_entry_setups(entry, SITE_PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     return True
 
 

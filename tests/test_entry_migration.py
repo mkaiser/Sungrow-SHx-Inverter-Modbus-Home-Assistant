@@ -13,6 +13,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.capability_test import async_leftover
+from custom_components.sungrow_modbus.config_flow import SungrowConfigFlow
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_RESTART,
     CONF_DIAGNOSIS_COMMENT,
@@ -55,6 +56,11 @@ def _entry(options: dict[str, Any]) -> MockConfigEntry:
         data={},
         options=options,
     )
+
+
+def test_the_flow_creates_entries_at_the_version_migration_brings_them_to() -> None:
+    """A new entry and a migrated one carry the same minor version."""
+    assert SungrowConfigFlow.MINOR_VERSION == MINOR_VERSION
 
 
 def test_old_option_and_permission_keys_take_their_new_names() -> None:

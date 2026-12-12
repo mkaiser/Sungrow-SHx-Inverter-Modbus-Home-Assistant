@@ -122,8 +122,9 @@ def _scan_schema(network: str) -> probatio.Schema:
     ranges are in the field's help instead.
 
     **No port.** The honest question behind such a field -- "which number?" --
-    has a two-item answer this project already knows: `SCAN_PORTS`. A sweep
-    tries both. Somebody whose setup
+    has an answer this project already knows: `config_flow.SWEEP_PORTS`, every
+    port a Sungrow device serves Modbus on, and a sweep tries them all.
+    Somebody whose setup
     really is elsewhere, behind a proxy or a forwarded port, has the manual
     step, which is where a specific address and a specific port belong.
     """
