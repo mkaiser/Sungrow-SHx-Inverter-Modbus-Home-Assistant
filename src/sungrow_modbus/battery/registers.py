@@ -1,11 +1,8 @@
 """The SBR battery's own registers, which are not the inverter's.
 
-In its own module because it is the battery's map, not the inverter's.
-
-The source here is
-the YAML package's
-`additional_sensors/modbus_sungrow_SBR_battery.yaml`, proven by years
-of use.
+In its own module because it is the battery's map, not the inverter's. The
+source is the YAML package's `additional_sensors/modbus_sungrow_SBR_battery.yaml`,
+proven by years of use.
 
 **Not on the inverter's unit.** Which unit the pack answers on depends on the
 transport: 200 over the inverter's own LAN port, 2 through a WiNet-S. See
@@ -35,9 +32,9 @@ class SbrBatteryPack(Component):
     See `sungrow_modbus.battery.probe_units`.
 
     Ported from the YAML package's
-    `additional_sensors/modbus_sungrow_SBR_battery.yaml`,
-    whose addresses and scales are field-proven; the values below were read
-    off an SBR096 while it was working.
+    `additional_sensors/modbus_sungrow_SBR_battery.yaml`, whose addresses and
+    scales are field-proven; the values below were read off an SBR096 while
+    it was working.
     """
 
     register_space = "input"

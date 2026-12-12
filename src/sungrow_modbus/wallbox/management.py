@@ -3,9 +3,9 @@
 Nothing the wallbox reports says who drives it. Input 21314 has read 1 idle
 and 3 charging, and 3 idle too, coupled and uncoupled alike, and an inverter's
 EV charger block reads its factory state -- PV surplus at 16.0 A -- on houses
-with no wallbox at all
-(wiki: device-wallbox). What does say it is on the inverter: its charger access
-port (holding 33539, `ev_charger.wallbox_on_port`), and the wallbox answering
+with no wallbox at all (wiki: device-wallbox). What does say it is on the
+inverter: its charger access port (holding 33539,
+`ev_charger.wallbox_on_port`), and the wallbox answering
 at unit 3 behind its WiNet-S. Where an entry can read either, its diagnosis
 says *managed* from that and this inference is only a fallback
 (`DiagnosisRunner.wallbox_management_view`). From the wallbox alone the only

@@ -74,6 +74,14 @@ CHECKS: dict[str, tuple[str, str | None]] = {
     "floor": (CHARGING_NEED, "managed"),
 }
 
+#: The checks a run only records as never done (`wct.ENABLE_NEVER`,
+#: `wct.BELOW_MINIMUM_NEVER`). No run can settle them, so none is waited for:
+#: auto repeat would otherwise find one due on every pass.
+NEVER_RUN: dict[str, str] = {
+    "enable": wct.ENABLE_NEVER,
+    "below minimum": wct.BELOW_MINIMUM_NEVER,
+}
+
 #: The checks that cannot be judged without a car.
 NEEDS_CAR = frozenset(
     name for name, (need, _o) in CHECKS.items() if need == CHARGING_NEED
@@ -282,10 +290,11 @@ def awaited(
 
     A check tried `MAX_ATTEMPTS` times without settling is not waited for: it
     is reported as not settled, and a car's own limit never ends a day's run.
+    Nor is one a run never does (`NEVER_RUN`).
     """
     rows = (folded or {}).get("checks") or {}
     out: list[tuple[str, str]] = []
-    for name in sorted(enabled_checks(options)):
+    for name in sorted(enabled_checks(options) - NEVER_RUN.keys()):
         row = rows.get(name)
         if row is not None and row["established"]:
             continue
@@ -321,7 +330,9 @@ def still_missing(
         row = rows.get(name)
         if row is not None and row["established"]:
             continue
-        if row is None:
+        if name in NEVER_RUN:
+            why = f"never run: {NEVER_RUN[name]}"
+        elif row is None:
             why = f"never ran: needs {CHECKS[name][0]}"
         elif row.get("attempts", 0) >= MAX_ATTEMPTS:
             why = f"not settled after {row['attempts']} tries: {row['detail']}"

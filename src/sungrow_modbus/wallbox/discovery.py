@@ -50,9 +50,9 @@ NAME_PREFIX = "AC"
 #: self-validating -- `AC22E-01` is a wallbox and no amount of coincidence
 #: makes an inverter answer that -- where a bare code has to be looked up
 #: against a table with three entries in it, and a device answering a code
-#: outside the table would be dismissed. And the serial sits just below
-#: it, at protocol address 21200, so probing the name rather than the serial keeps a
-#: serial out of a capability probe entirely.
+#: outside the table would be dismissed. And the serial sits just below it,
+#: at protocol address 21200, so probing the name rather than the serial
+#: keeps a serial out of a capability probe entirely.
 MODEL_NAME = field_address("model_name", "wallbox")
 
 #: Words that mean "nothing here", whatever they decode to.

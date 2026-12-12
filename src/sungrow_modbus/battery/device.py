@@ -94,9 +94,9 @@ class SungrowBattery(MappedDevice):
         None, and the zeros firmware leaves them all 0. Cell entities are
         granted only when this is true, because nothing ever removes an
         entity: granting on zeros would leave them reporting 0 V and module 0
-        forever. The pack-level fields need no such guard -- a pack
-        that answers 199 V is a pack. Checked on the two
-        voltages rather than on the positions, because a position of zero is
+        forever. The pack-level fields need no such guard -- a pack that
+        answers 199 V is a pack. Checked on the two voltages rather than on
+        the positions, because a position of zero is
         already mapped to None and would hide a real reading of cell 0 --
         which cannot happen, the registers being one-based, but the voltage
         is the value a person would actually look at.

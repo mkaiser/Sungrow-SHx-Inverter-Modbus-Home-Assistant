@@ -1082,6 +1082,23 @@ async def test_a_check_that_will_not_settle_is_given_up_after_three_tries() -> N
     assert "not settled after 3 tries" in missing[0]["why"]
 
 
+async def test_the_checks_a_run_never_does_are_never_waited_for() -> None:
+    """No run settles enable or below minimum: auto repeat must not wait for them."""
+    options = {"standalone": True, "enable": True, "below_minimum": True}
+    folded = ledger.fold([await _block(FakeWallbox(), enable=True, below_minimum=True)])
+
+    assert folded["checks"]["enable"]["verdict"] == wct.SKIPPED
+    assert ledger.awaited(folded, options) == []
+    assert ledger.due(folded, ledger.Live(3, 9.0, 8.0), options) == []
+    missing = {
+        row["check"]: row["why"] for row in ledger.still_missing(folded, options)
+    }
+    assert missing == {
+        "enable": f"never run: {wct.ENABLE_NEVER}",
+        "below minimum": f"never run: {wct.BELOW_MINIMUM_NEVER}",
+    }
+
+
 async def test_a_wallbox_neither_standalone_nor_managed_awaits_nothing() -> None:
     """Home Assistant cannot write it: auto repeat must not wait for it."""
     assert ledger.awaited(None, {}) == []

@@ -168,7 +168,7 @@ async def async_mapped_words(
 ) -> dict[str, dict[str, int]]:
     """Read each component's span once, in the shape `readings` decodes.
 
-    For a document without the dump: four reads, the same ranges the poll
+    For a document without the dump: one read per component, the ranges the poll
     covers, and never the serial, which no component spans. A span that
     fails is left out, so its fields are absent rather than zero.
     """

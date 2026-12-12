@@ -41,7 +41,8 @@ run like this has settled its scale.
 
 **Three legs, as on the inverter**, with the wallbox's own differences:
 
-* A, plumbing: the library's own decode of a read on the same session.
+* A, plumbing: the word read back on the same session. Reported beside B,
+  never judged, because that read can answer another register's value.
 * B, scale: the raw word, read on a *fresh* session, because a holding read
   straight after a write in the same TLS session was measured to answer with
   another register's value. Against the word written; the two hypotheses are
@@ -572,11 +573,11 @@ class WallboxCapabilityTest:
         # step rather than the run, because a lost read is not a refusal and
         # never write what cannot be put back.
         extra = [(ENABLED, "enabled"), (PHASE_SETPOINT, "phase")]
-        for address, name in extra:
+        for address, label in extra:
             try:
                 self.snapshot["raw"][address] = await self._read_one("holding", address)
             except _LOST as err:
-                self.conditions.setdefault("unreadable", {})[name] = (
+                self.conditions.setdefault("unreadable", {})[label] = (
                     f"{type(err).__name__}: {err}"
                 )
         self.conditions["enabled_word"] = self.snapshot["raw"].get(ENABLED)
@@ -710,7 +711,7 @@ class WallboxCapabilityTest:
             return Step(name, failure, self.conditions["refusals"][OUTPUT_CURRENT])
 
         if self.port.fresh:
-            # Leg A: the same session, through the library's own decode.
+            # Leg A: the same session; reported in the detail, not judged.
             same = await self._read_one("holding", OUTPUT_CURRENT)
             # Leg B: the raw word on a fresh session.
             raw = (await self.port.read_fresh("holding", OUTPUT_CURRENT, 1))[0]

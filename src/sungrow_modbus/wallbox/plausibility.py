@@ -27,6 +27,7 @@ from typing import Any
 from ..capability_test.plausibility import (
     MAX_GAP_S,
     MAX_RATIOS,
+    SCHEMA,
     Check,
     CounterCheck,
     EventCheck,
@@ -309,7 +310,7 @@ class WallboxPlausibility(Plausibility):
     def from_dict(cls, state: Mapping[str, Any] | None) -> WallboxPlausibility:
         """Return a collection from `as_dict`, or a fresh one if it does not fit."""
         out = cls()
-        if not state or state.get("schema") != 1:
+        if not state or state.get("schema") != SCHEMA:
             return out
         base = Plausibility.from_dict(state)
         out.observations, out.first, out.last = base.observations, base.first, base.last

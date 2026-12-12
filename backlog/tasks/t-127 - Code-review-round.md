@@ -4,7 +4,7 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-12T22:43:33Z'
+updated_date: '2026-12-12T23:02:49Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -49,4 +49,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-12 CET: unit Integration: diagnosis and capability test reviewed. Fixed: Download diagnostics left out the wallbox's kept runs and readings' checks that a run's document carries (one DiagnosisRunner.attach_kept for both, tested); an expired link's notice called a stopped run finished (tested); the documented-test methods shared by the inverter's and the device's runner in documented_runs.DocumentedRuns; one recording.utc_stamp for the four read_at; the doc links' branch in const.DOCS_URL, so the merge into main moves them at once; stale docstrings (who may start part B, an SG's sensors, the probe count). Filed: T-180 (Download view audience), T-181 (SG auto repeat status).
 
 2026-12-12 CET: unit Integration: entities reviewed (entity, the platforms, write_owner, continuous, external, cluster, site, energy_sums). PARALLEL_UPDATES as the rule says. Fixed: stale docstrings and comments (the switch codes, which 13017 breaks; button.py's forced startup button, now a switch; continuous.py's auto repeat switch, retired, and its log lines; a missing `corrects`; the wallbox's four blocks; `DiagnosisRunner.OBSERVE_EVERY`). Filed T-182 (Cluster busy by Site).
+
+2026-12-13 CET: Other devices reviewed. Fixed: the wallbox ledger waited for ever for enable and below minimum, which a run only records as never done (auto repeat found enable due on every pass); now NEVER_RUN, not awaited, reported as never run; test. Plausibility's schema from SCHEMA, not a literal. Docstrings: leg A described as a library decode, the managed test's refusal paragraph splitting its list, four reads for five components, reflows.
 <!-- SECTION:NOTES:END -->

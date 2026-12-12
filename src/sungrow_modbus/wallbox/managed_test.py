@@ -18,14 +18,14 @@ The checks, as measured at gerd's on 2026-11-14:
   6, 8 and 10 A by default, never above `max_amps` or the wallbox's rating;
 * *floor*: 5 A is refused by the inverter (exception 0x04). If it is taken,
   6 A is written straight back;
+* *start/stop*: charging off stops the car within seconds, charging on starts
+  it again. A car left stopped too long falls asleep and needs a replug, so
+  the pause is short.
 
 A refusal is believed only as `export_scale` believes one (`_ask`): 0x04 is
 also what a busy WiNet-S answers (`model.SETTLES_NOTHING`), so such an answer
 is asked again, and counts only when every ask was refused and a read straight
 after each was answered. Anything less is "could not tell".
-* *start/stop*: charging off stops the car within seconds, charging on starts
-  it again. A car left stopped too long falls asleep and needs a replug, so
-  the pause is short.
 
 **The restore puts the house back, not only the registers**, never budgeted,
 never deadlined and never skipped: the user current while still in user-
@@ -277,7 +277,7 @@ class ManagedWallboxTest:
     async def _until(
         self, test: Callable[[wct.Sample], bool], timeout: float
     ) -> tuple[float | None, wct.Sample]:
-        """Sample until `test` holds; return the seconds it took (None) and the last."""
+        """Sample until `test` holds; return the seconds (None: never) and the last."""
         start = self.clock.monotonic()
         while True:
             sample = await self._sample()

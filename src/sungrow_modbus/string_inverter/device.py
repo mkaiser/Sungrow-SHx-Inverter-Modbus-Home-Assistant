@@ -13,9 +13,9 @@ the precise totals and the power limitation as set change rarely
 (`slowest`).
 
 **A lost connection is the hybrid's case too** (`lost_link_fails_the_poll`):
-one retry per component,
-then the poll fails as a whole, because as an entry's own inverter "the
-link is gone" is the one thing worth telling apart from a refused block.
+one retry per component, then the poll fails as a whole, because as an
+entry's own inverter "the link is gone" is the one thing worth telling apart
+from a refused block.
 """
 
 from __future__ import annotations
