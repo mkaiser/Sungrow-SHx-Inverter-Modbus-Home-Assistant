@@ -156,15 +156,15 @@ def _default_value(field: Any, width: int) -> list[int]:
     """Return a plausible raw value for one field."""
     if isinstance(field, StringField):
         return [0] * width
-    # Signed types get a small positive value; a zero everywhere would hide
-    # scaling mistakes behind a plausible-looking result.
+    # Every number gets a small nonzero value, low word first; a zero
+    # everywhere would hide scaling mistakes behind a plausible-looking result.
     return [1] + [0] * (width - 1)
 
 
 def _apply_fixtures(spaces: dict[str, dict[int, list[int]]]) -> None:
     """Overwrite the defaults where a plausible value matters more than a zero.
 
-    Five passes, in this order, because each is narrower than the last:
+    Five passes, in this order, a later one winning where two touch a word:
     `STRINGS` gives the text fields something readable, `OVERRIDES` pins
     individual registers a probe would otherwise misread, `HISTORY` fills the
     energy history, `HOLDING_ONLY` adds words that exist on the holding side
@@ -234,6 +234,7 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
+        print(f"{TARGET.relative_to(REPO)} matches the register map")
         return 0
     TARGET.write_text(rendered, encoding="utf-8")
     counts = ", ".join(f"{len(v)} {k}" for k, v in seed.items())

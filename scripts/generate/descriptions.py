@@ -115,6 +115,19 @@ def _formatted(text: str, filename: str) -> str:
     return text
 
 
+def _opening(
+    description: str, key: str, field: str, component: str = "derived"
+) -> list[str]:
+    """Emit the lines every description starts with: what it is and what it reads."""
+    return [
+        f"    {description}(",
+        f'        key="{key}",',
+        f'        component="{component}",',
+        f'        field="{field}",',
+        f'        translation_key="{key}",',
+    ]
+
+
 # --------------------------------------------------------------------------
 # derived: the computed values
 #
@@ -227,11 +240,13 @@ PROBLEMS: dict[str, str] = {
     "alarm_reported": "alarm_reported",
 }
 
-#: The discharge schedules (#785), read only: registers outside Sungrow's
-#: document that two houses answer with the same layout. Each window is one
-#: text sensor, `HH:MM-HH:MM`, because its end can be 24:00, which a `time`
-#: entity cannot show; the weekend enable is one flag. The YAML never read
-#: them, so they replace nothing and need no replacement declared.
+#: The discharge schedules (#785), read for every inverter that answers them:
+#: registers outside Sungrow's document that two houses answer with the same
+#: layout. Their controls are the write table's, gated by
+#: `DISCHARGE_SCHEDULE_CONTROL`. Each window is one text sensor, `HH:MM-HH:MM`,
+#: because its end can be 24:00, which a `time` entity cannot show; the
+#: weekend enable is one flag. The YAML never read them, so they replace
+#: nothing and need no replacement declared.
 DISCHARGE_SCHEDULE: dict[str, tuple[str, ...]] = {
     # key: the registers it reads, which is also its value on `Derived`
     **{
@@ -428,11 +443,7 @@ def _derived_description(
     """Emit one description for a value computed from other registers."""
     lines: list[str] = []
     entry = legacy.get(key, {})
-    lines.append("    SungrowSensorDescription(")
-    lines.append(f'        key="{key}",')
-    lines.append('        component="derived",')
-    lines.append(f'        field="{field}",')
-    lines.append(f'        translation_key="{key}",')
+    lines += _opening("SungrowSensorDescription", key, field)
     if entry.get("name"):
         lines.append(f'        legacy_name="{entry["name"]}",')
     if entry.get("unique_id"):
@@ -475,11 +486,7 @@ def _smoothed_description(
     entry = legacy.get(key, {})
     source_field, depends = DERIVED[source_key]
     source = legacy.get(source_key, {})
-    lines.append("    SungrowSensorDescription(")
-    lines.append(f'        key="{key}",')
-    lines.append('        component="derived",')
-    lines.append(f'        field="{source_field}",')
-    lines.append(f'        translation_key="{key}",')
+    lines += _opening("SungrowSensorDescription", key, source_field)
     if entry.get("name"):
         lines.append(f'        legacy_name="{entry["name"]}",')
     if entry.get("unique_id"):
@@ -522,11 +529,7 @@ def render_derived() -> str:
         lines += _smoothed_description(key, source_key, window, legacy)
 
     for key, (field, depends, window) in BALANCED.items():
-        lines.append("    SungrowSensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{field}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSensorDescription", key, field)
         lines.append(f"        depends_on={depends!r},")
         lines.append(f"        smoothed_over={window},")
         lines.append("        device_class=SensorDeviceClass.POWER,")
@@ -537,11 +540,7 @@ def render_derived() -> str:
 
     for key, balanced in BALANCED_ENERGY.items():
         field, depends, _ = BALANCED[balanced]
-        lines.append("    SungrowSensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{field}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSensorDescription", key, field)
         lines.append(f"        depends_on={depends!r},")
         lines.append("        integrated=True,")
         lines.append("        signed_integral=True,")
@@ -553,11 +552,7 @@ def render_derived() -> str:
 
     for key, source in INTEGRATED.items():
         _, depends = DERIVED[source]
-        lines.append("    SungrowSensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{source}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSensorDescription", key, source)
         lines.append(f"        depends_on={depends!r},")
         if capability := _requires(key):
             lines.append(f"        requires=Capability.{capability},")
@@ -571,11 +566,7 @@ def render_derived() -> str:
     for key, depends in DISCHARGE_SCHEDULE.items():
         if key.endswith("_discharge"):
             continue
-        lines.append("    SungrowSensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{key}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSensorDescription", key, key)
         lines.append(f"        depends_on={depends!r},")
         lines.append(f"        requires=Capability.{_requires(key)},")
         if key in DIAGNOSTIC:
@@ -584,11 +575,7 @@ def render_derived() -> str:
     for key, depends in FORCED_CHARGING_SCHEDULE.items():
         if key in FORCED_CHARGING_FLAGS:
             continue
-        lines.append("    SungrowSensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{key}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSensorDescription", key, key)
         lines.append(f"        depends_on={depends!r},")
         lines.append(f"        requires=Capability.{_requires(key)},")
         if key.endswith("_target"):
@@ -597,11 +584,7 @@ def render_derived() -> str:
             lines.append("        entity_category=EntityCategory.DIAGNOSTIC,")
         lines.append("    ),")
     for key, depends in HISTORY.items():
-        lines.append("    SungrowSensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{key}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSensorDescription", key, key)
         lines.append(f"        depends_on={depends!r},")
         lines.append(f"        requires=Capability.{_requires(key)},")
         lines.append("        history=True,")
@@ -620,11 +603,7 @@ def render_derived() -> str:
         # together in the generated file and in a diff.
         for entity_key, delay in ((key, None), (f"{key}_delay", DELAY_ON)):
             entry = legacy.get(entity_key, {})
-            lines.append("    SungrowBinarySensorDescription(")
-            lines.append(f'        key="{entity_key}",')
-            lines.append('        component="derived",')
-            lines.append(f'        field="{field}",')
-            lines.append(f'        translation_key="{entity_key}",')
+            lines += _opening("SungrowBinarySensorDescription", entity_key, field)
             if entry.get("name"):
                 lines.append(f'        legacy_name="{entry["name"]}",')
             if entry.get("unique_id"):
@@ -644,11 +623,7 @@ def render_derived() -> str:
         # so there is no id to inherit and nothing to migrate. The number it
         # replaces keeps its own history in legacy mode, where it still
         # exists.
-        lines.append("    SungrowBinarySensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{field}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowBinarySensorDescription", key, field)
         lines.append(f"        depends_on={(register,)!r},")
         if capability := _requires(field):
             lines.append(f"        requires=Capability.{capability},")
@@ -658,11 +633,7 @@ def render_derived() -> str:
     for key, depends in DISCHARGE_SCHEDULE.items():
         if not key.endswith("_discharge"):
             continue
-        lines.append("    SungrowBinarySensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{key}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowBinarySensorDescription", key, key)
         lines.append(f"        depends_on={depends!r},")
         lines.append(f"        requires=Capability.{_requires(key)},")
         if key in DIAGNOSTIC:
@@ -670,11 +641,7 @@ def render_derived() -> str:
         lines.append("    ),")
 
     for key in FORCED_CHARGING_FLAGS:
-        lines.append("    SungrowBinarySensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{key}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowBinarySensorDescription", key, key)
         lines.append(f"        depends_on={FORCED_CHARGING_SCHEDULE[key]!r},")
         lines.append(f"        requires=Capability.{_requires(key)},")
         if key in DIAGNOSTIC:
@@ -684,11 +651,7 @@ def render_derived() -> str:
     for key, field in PROBLEMS.items():
         kind = field.removesuffix("_reported")
         depends = tuple(word.field for word in FAULT_WORDS if word.kind == kind)
-        lines.append("    SungrowBinarySensorDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append('        component="derived",')
-        lines.append(f'        field="{field}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowBinarySensorDescription", key, field)
         lines.append(f"        depends_on={depends!r},")
         lines.append("        device_class=BinarySensorDeviceClass.PROBLEM,")
         lines.append("    ),")
@@ -739,11 +702,12 @@ def render_numbers() -> str:
 
     for row in NUMBERS:
         key = row.get("key") or row["field"]
-        lines.append("    SungrowNumberDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append(f'        component="{_component_declaring(row["field"])}",')
-        lines.append(f'        field="{row["field"]}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening(
+            "SungrowNumberDescription",
+            key,
+            row["field"],
+            _component_declaring(row["field"]),
+        )
         # The YAML's `number` entity is what a migrating user has, so its name
         # and platform are what the id is claimed through -- not the sensor's,
         # which reads the same register under a different entity id. A number
@@ -823,11 +787,7 @@ def render_switches() -> str:
         key = row.get("key") or row["field"].removesuffix("_raw")
         component = _component_declaring(row["field"])
 
-        lines.append("    SungrowSwitchDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append(f'        component="{component}",')
-        lines.append(f'        field="{row["field"]}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening("SungrowSwitchDescription", key, row["field"], component)
         # A switch the YAML never had claims no id: there is no history to
         # continue, and inventing a legacy name would adopt somebody else's.
         if unique_id := row.get("legacy_unique_id"):
@@ -907,11 +867,12 @@ def render_selects() -> str:
         slugs = [option["slug"] for option in row["options"]]
         values = {option["slug"]: option["value"] for option in row["options"]}
 
-        lines.append("    SungrowSelectDescription(")
-        lines.append(f'        key="{key}",')
-        lines.append(f'        component="{_component_declaring(row["field"])}",')
-        lines.append(f'        field="{row["field"]}",')
-        lines.append(f'        translation_key="{key}",')
+        lines += _opening(
+            "SungrowSelectDescription",
+            key,
+            row["field"],
+            _component_declaring(row["field"]),
+        )
         if unique_id := row.get("legacy_unique_id"):
             lines.append(f'        legacy_name="{legacy[unique_id]["name"]}",')
             lines.append(f'        legacy_unique_id="{unique_id}",')
@@ -1010,11 +971,12 @@ def render_buttons() -> str:
         return BUTTONS_HEADER.format(imports="").rstrip("\n") + ")\n"
     lines = [BUTTONS_HEADER.format(imports=BUTTONS_IMPORTS)]
     for row in BUTTONS:
-        lines.append("    SungrowButtonDescription(")
-        lines.append(f'        key="{row["key"]}",')
-        lines.append(f'        component="{_component_declaring(row["field"])}",')
-        lines.append(f'        field="{row["field"]}",')
-        lines.append(f'        translation_key="{row["key"]}",')
+        lines += _opening(
+            "SungrowButtonDescription",
+            row["key"],
+            row["field"],
+            _component_declaring(row["field"]),
+        )
         lines.append(f"        requires=Capability.{row['requires']},")
         lines.append(f"        press_value={row['press']:#04x},")
         lines.append("        entity_category=EntityCategory.CONFIG,")

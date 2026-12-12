@@ -169,9 +169,10 @@ def inverters() -> dict[str, Inverter]:
     return found
 
 
-#: Every Sungrow AC wallbox model this project knows a name for, so the
-#: coverage row can say what is missing by subtraction rather than by a
-#: hand-kept list that goes stale the moment one is read.
+#: Every Sungrow AC wallbox model this project knows a name for. No store
+#: holds a model nobody has read, so this list is the one hand-kept part of
+#: the row; what is missing is it minus what the documents read, and a read
+#: model leaves the missing column on its own.
 WALLBOX_MODELS: tuple[str, ...] = ("AC22E-01", "AC011E-01", "AC007-00")
 
 
@@ -283,10 +284,10 @@ def render_section(text: str) -> str:
     tested = sum(i.capability_test for i in hybrids.values())
     through_logger = sum("Logger" in i.routes for i in hybrids.values())
     ihomemanagers = {
-        json.loads(path.read_text(encoding="utf-8"))["ihomemanager"]["readings"][
-            "application_software_version"
-        ]["value"].removeprefix("iHomeManager-")
-        for path in (RESULTS / "ihomemanager").glob("*.json")
+        document["ihomemanager"]["readings"]["application_software_version"][
+            "value"
+        ].removeprefix("iHomeManager-")
+        for document in _documents("ihomemanager")
     }
     # No serial to count it by: one unit per file name, a further reading
     # ("-2", "-3") of a committed device counted once.

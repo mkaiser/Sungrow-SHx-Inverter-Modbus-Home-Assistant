@@ -1440,7 +1440,7 @@ def modern_name(key: str, legacy_name: str) -> str:
 
 #: Keys whose name may start with a device word, because there it names the
 #: subject, not the device: the inverter's own consumption, against the
-#: house's ("Self-consumption of today"). The maintainer's call, 2026-11-11.
+#: house's ("Self-consumption of today"). The maintainer's call.
 DEVICE_WORD_FIRST = frozenset(
     {"inverter_self_consumption", "inverter_self_consumption_energy"}
 )

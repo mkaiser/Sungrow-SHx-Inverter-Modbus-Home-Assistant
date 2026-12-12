@@ -337,7 +337,7 @@ Ids shown for `SH10RT`.
 | Weekend discharge window 1<br>`sensor.sh10rt_weekend_discharge_window_1` |  |
 | Weekend discharge window 2<br>`sensor.sh10rt_weekend_discharge_window_2` |  |
 
-## Site (10)
+## Site (14)
 
 Ids shown for `Site`.
 
@@ -347,6 +347,10 @@ Ids shown for `Site`.
 | Battery power<br>`sensor.site_battery_power` |  |
 | Daily PV generation<br>`sensor.site_daily_pv_generation` |  |
 | Daily consumed energy<br>`sensor.site_daily_consumed_energy` |  |
+| Diagnosis: current step<br>`sensor.site_diagnosis_current_step` |  |
+| Diagnosis: mode<br>`select.site_diagnosis_mode` |  |
+| Diagnosis: start<br>`button.site_diagnosis_start` |  |
+| Diagnosis: stop<br>`button.site_diagnosis_stop` |  |
 | Inverters counted<br>`sensor.site_inverters_counted` |  |
 | Load power<br>`sensor.site_load_power` |  |
 | PV power<br>`sensor.site_pv_power` |  |

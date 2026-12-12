@@ -12,7 +12,7 @@ Every bound was read from two sources that agree: the YAML package's own
 Residential Hybrid Inverter* V1.1.11.
 
 Not here, deliberately: starting and stopping the inverter, which is two
-admin service actions rather than an entity (step 5 below).
+admin service actions rather than an entity (below, after `BUTTONS`).
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ class Number(TypedDict, total=False):
     """
 
 
-#: Step 1: the state-of-charge limits. Percentages with static bounds the
+#: The state-of-charge limits. Percentages with static bounds the
 #: specification states outright, no unit ambiguity, and a worst case of a
 #: battery held at the wrong level.
 NUMBERS: tuple[Number, ...] = (
@@ -116,7 +116,7 @@ NUMBERS: tuple[Number, ...] = (
     },
 )
 
-#: Step 2: the power limits. Bounds come from the hardware rather than a
+#: The power limits. Bounds come from the hardware rather than a
 #: table wherever the hardware states them, which the specification is
 #: explicit about for the charge and discharge maxima.
 NUMBERS += (
@@ -326,7 +326,7 @@ class Switch(TypedDict):
     hold_off_seconds: NotRequired[float]
 
 
-#: Step 3: the switches. Each is one holding register with an on and an off
+#: The switches. Each is one holding register with an on and an off
 #: word, stated by the specification or watched on hardware and kept with the
 #: row, so there is no decoding to get wrong -- only the question of what
 #: turning it off does.
@@ -467,7 +467,7 @@ class Select(TypedDict):
     options: tuple[Option, ...]
 
 
-#: Step 4: the enumerations. Every value below appears in both the YAML
+#: The enumerations. Every value below appears in both the YAML
 #: package's own option map and V1.1.11, and they agree throughout -- including
 #: `3: Disable` for the load control mode, which is easy to miss because the
 #: specification lists it on a continuation line.
@@ -556,7 +556,7 @@ class Time(TypedDict):
     requires: NotRequired[str]
 
 
-#: Step 6: the forced-charging windows, V1.1.16 registers 33210-33213 and
+#: The forced-charging windows, V1.1.16 registers 33210-33213 and
 #: 33215-33218, each an hour (0~23) and a minute (0~59). One `time` entity per
 #: pair, so a window reads 02:00-05:00 rather than as four numbers; setting
 #: one writes the hour, then the minute.
@@ -634,7 +634,7 @@ class Button(TypedDict):
 #: so it is a switch (`SWITCHES`).
 BUTTONS: tuple[Button, ...] = ()
 
-#: Step 5: starting and stopping the inverter. **Not an entity.**
+#: Starting and stopping the inverter. **Not an entity.**
 #:
 #: Register 13000 is the one register in the map that turns the inverter off:
 #: 0xCF boots, 0xCE shuts down. Reading it gives the running state, which is

@@ -618,9 +618,7 @@ def render() -> str:
                 typed.get("battery") or device.get("battery_reported_by_hand") or "—",
                 f"`{document.get('firmware', {}).get('arm') or '—'}`",
             ]
-            through_module = "WiNet" in _connection_cell(
-                document.get("connection", {}), typed
-            ) or "Logger" in _connection_cell(document.get("connection", {}), typed)
+            through_module = "WiNet" in row[3] or "Logger" in row[3]
             for name, register in COLUMNS:
                 if name == "Phases":
                     row.append(str(device.get("output_type", "—")))
@@ -630,6 +628,13 @@ def render() -> str:
                 if name == "Battery" and mark == "—" and _pack_decoded(document):
                     # The probe said nothing and the pack answered elsewhere
                     # in the same document; see `_pack_decoded`.
+                    mark = "yes"
+                if name == "Sungrow battery" and _pack_decoded(document):
+                    # The column's probe is unit 200, a pack's unit on the
+                    # inverter's own port; through a WiNet-S it answers at
+                    # unit 2, and a Home Assistant document reads it in its
+                    # `battery_pack` section. The filename's evidence, so the
+                    # row and its name agree.
                     mark = "yes"
                 if (
                     mark == "yes"
@@ -675,8 +680,9 @@ def render() -> str:
             "",
             "**Battery (as reported)** is free text, because no register",
             "reports a battery's brand. What Modbus can establish is whether",
-            "the pack is a Sungrow one — the SBR/SBH per-module block at unit",
-            "200 answers or it does not — and, when it is, *which* model: the",
+            "the pack is a Sungrow one — the SBR/SBH per-module block answers",
+            "at unit 200 on the inverter's own port, or at unit 2 through a",
+            "WiNet-S, or it does not — and, when it is, *which* model: the",
             "capacity it reports matches one entry in the datasheet table, and",
             "the filename carries that model. For a third-party pack the make",
             "is whatever the person who sent the diagnosis wrote down.",
@@ -745,12 +751,15 @@ def render() -> str:
         "",
         "### First, get the file",
         "",
-        "Either way produces a file with **no serial number, no host address and",
-        "no timestamp**. That is deliberate: it is what lets you post it in",
-        "public without any private channel needing to exist.",
+        "Either way produces a file with **no serial number** (a stand-in",
+        "starting `anon-` instead) and **no address**, except its last two",
+        "octets where you allowed them. It does carry when it was read. That is",
+        "deliberate: it is what lets you post it in public without any private",
+        "channel needing to exist.",
         "",
-        "1. **From the integration** — Settings → Devices & Services → Sungrow",
-        "   Modbus → the three-dot menu → *Download diagnostics*.",
+        "1. **From the integration** — the Sungrow dashboard's **Diagnosis**",
+        "   view, *Download the last diagnosis*",
+        "   ([step by step](dashboard_diagnosis.md)).",
         "2. **Before installing anything** —",
         "   [`device-diagnosis/scripts/python/sungrow_diagnosis.py`]"
         "(../device-diagnosis/scripts/python/sungrow_diagnosis.py),",

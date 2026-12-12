@@ -4,7 +4,7 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-12T18:51:05Z'
+updated_date: '2026-12-12T22:40:13Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -43,4 +43,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-06 01:56 CET: unit Capability test: running it reviewed (all 8 files). Fixed: four put-backs were gated on the write's answer, not on what was sent -- the readback walk's _put_back (on base._written, filled only on success), the 13087 lift for 13074's probe, window 2 and the upper bounds -- so a write whose answer was lost, which may have landed, stayed in the house through the following checks until the final restore; _put_back now gates on Snapshot.moved and base._written is gone. Three tests, each failing without the fix. Deleted: 40 re-exports in capability_test/__init__.py nothing imports. Comment: START_WORD_PROBE named a writes.WRITABLE_FIELDS that no longer exists. No ONE-SHOT markers, no literal addresses. No decision needed, no task filed. Next round: Capability test: judging it.
 
 2026-12-12 20:00 CET: unit Integration: setup and flows reviewed (all 12 files). Fixed: the tier-coordinator loop, copied three times in __init__.py (hybrid, SG, iHomeManager), is one _async_poll_tiers plus _refuse_nothing_to_poll; the interval merge (four copies) is _intervals, the TCP params (three) _tcp_params; wallbox and Site setup forward _platforms(entry) like unload does; config_flow's MINOR_VERSION comment named 2 and 3 of 4, and a test now holds it equal to entry_migration.MINOR_VERSION; a shadowed comprehension variable in _async_add_unit_247; _scan_schema's docstring said a sweep tries the two SCAN_PORTS (it tries SWEEP_PORTS). No dead code, no REMOVE-WHEN markers, no literal addresses. Filed T-178 (Address tail default: publish_address defaults on in a collapsed section) and T-179 (SG options page: hybrid tier texts and sections on an SG). Tests: 448 targeted passed; make check before the commit. Next round: due date, oldest unit first.
+
+2026-12-12 CET: unit Generators and helpers reviewed (scripts/generate, scripts/helpers, tables). Fixed: the compatibility table's Sungrow battery column now reads a pack decoded on unit 2 through a dongle (78 rows), with tests/test_compatibility_table.py; the Site's diagnosis entities were missing from the name and id sheets (site_diagnosis.SITE_DIAGNOSIS_ENTITIES, tested); one opening helper in descriptions.py; the row label helper in generate_firmware_support; stale comments (read-only discharge schedules, phase numbers in writes.py, wallbox models list). Unit table: site_diagnosis, id_changes and frontend added to the diagnosis unit, cluster, site and energy_sums to the entities unit. No task filed.
 <!-- SECTION:NOTES:END -->

@@ -220,11 +220,13 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
 
     From the tuples the generator names them from (`descriptions.names`), so
     one added there cannot be missing here: the inverter entry's diagnosis,
-    route and control entities, and the SG entry's Start and Stop.
+    route and control entities, the Site's diagnosis, and the SG entry's
+    Start and Stop.
     """
     from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
     from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
     from custom_components.sungrow_modbus.route import ROUTE_ENTITIES
+    from custom_components.sungrow_modbus.site_diagnosis import SITE_DIAGNOSIS_ENTITIES
     from custom_components.sungrow_modbus.write_owner import CONTROL_ENTITIES
 
     return (
@@ -237,6 +239,7 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
                 *ENTRY_BUTTONS,
             )
         ),
+        *((SITE, domain, key) for domain, key in SITE_DIAGNOSIS_ENTITIES),
         (STRING_INVERTER, "button", "diagnosis_start"),
         (STRING_INVERTER, "button", "diagnosis_stop"),
     )
@@ -446,7 +449,7 @@ def _quote(label: str, text: str) -> str:
     return "\n".join(f"> {line}".rstrip() for line in lines)
 
 
-REVIEW_DOC = Path(__file__).resolve().parents[2] / "doc" / "entity_names.md"
+REVIEW_DOC = REPO / "doc" / "entity_names.md"
 TEXTS_DOC = REVIEW_DOC.parent / "text_translation_review.md"
 IDS_DOC = REVIEW_DOC.parent / "entity_ids.md"
 

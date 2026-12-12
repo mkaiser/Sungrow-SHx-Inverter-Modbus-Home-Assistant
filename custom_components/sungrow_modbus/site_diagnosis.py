@@ -61,6 +61,16 @@ from .services import async_authorize
 from .testimony import async_check, async_refuse_if_unanswered
 from .write_owner import refuse_while_cluster_tested
 
+#: Domain and translation key of every entity the Site's diagnosis makes,
+#: named like a member's (`diagnosis_entities.DIAGNOSIS_ENTITIES`), so the
+#: review sheets (`scripts/helpers/review_names.py`) list them under the Site.
+SITE_DIAGNOSIS_ENTITIES: tuple[tuple[str, str], ...] = (
+    ("select", "diagnosis_mode"),
+    ("button", "diagnosis_start"),
+    ("button", "diagnosis_stop"),
+    ("sensor", "diagnosis_step"),
+)
+
 if TYPE_CHECKING:
     from .diagnosis import DiagnosisRunner
 

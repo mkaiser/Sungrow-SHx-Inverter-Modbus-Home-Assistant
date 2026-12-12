@@ -1,6 +1,6 @@
 # The entity names
 
-**511 entities** that modern mode can create (Hybrid inverter 317, Site 10, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**515 entities** that modern mode can create (Hybrid inverter 317, Site 14, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -423,11 +423,11 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | *not in the datasheet* (5746) | Meter phase C current | Meter phase C current | Zähler Phase C Strom | `sensor.sh10rt_meter_phase_c_current` | `sensor.meter_phase_c_current` | A |
 | *not in the datasheet* (5743) | Meter phase C voltage | Meter phase C voltage | Zähler Phase C Spannung | `sensor.sh10rt_meter_phase_c_voltage` | `sensor.meter_phase_c_voltage` | V |
 
-## Site (10)
+## Site (14)
 
 An entry of its own beside a master/slave cluster's inverters: the house's values, added up from every inverter of the cluster. Ids shown for `Site`.
 
-### Everything (10)
+### Everything (14)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -435,6 +435,10 @@ An entry of its own beside a master/slave cluster's inverters: the house's value
 |  |  | Battery power | Batterieleistung | `sensor.site_battery_power` |  | W |
 |  |  | Daily PV generation | Tägliche PV-Erzeugung | `sensor.site_daily_pv_generation` |  | kWh |
 |  |  | Daily consumed energy | Tägliche Energieaufnahme Verbraucher | `sensor.site_daily_consumed_energy` |  | kWh |
+|  |  | Diagnosis: current step | Diagnose: aktueller Schritt | `sensor.site_diagnosis_current_step` |  |  |
+|  |  | Diagnosis: mode | Diagnose: Modus | `select.site_diagnosis_mode` |  |  |
+|  |  | Diagnosis: start | Diagnose: starten | `button.site_diagnosis_start` |  |  |
+|  |  | Diagnosis: stop | Diagnose: stoppen | `button.site_diagnosis_stop` |  |  |
 |  |  | Inverters counted | Gezählte Wechselrichter | `sensor.site_inverters_counted` |  |  |
 |  |  | Load power | Leistungsaufnahme Verbraucher | `sensor.site_load_power` |  | W |
 |  |  | PV power | PV-Leistung | `sensor.site_pv_power` |  | W |

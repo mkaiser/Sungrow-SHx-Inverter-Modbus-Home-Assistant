@@ -234,3 +234,39 @@ async def test_refused_with_no_member_loaded(
         await site.async_start(None)
     assert err.value.translation_key == "site_no_inverter_loaded"
     assert site.step() == "master: not loaded; slave: not loaded"
+
+
+def test_the_review_sheets_list_every_entity_the_site_makes(
+    site: SiteDiagnosis,
+) -> None:
+    """Every entity the Site's diagnosis makes is in `SITE_DIAGNOSIS_ENTITIES`.
+
+    The name and id sheets list the Site from it: one added without it would
+    be missing from both.
+    """
+    made = [
+        cls(site, None)
+        for cls in (
+            module.SiteDiagnosisModeSelect,
+            module.SiteDiagnosisStartButton,
+            module.SiteDiagnosisStopButton,
+            module.SiteDiagnosisStepSensor,
+        )
+    ]
+    domains = {"Select": "select", "Button": "button", "Sensor": "sensor"}
+    assert {
+        (
+            next(d for s, d in domains.items() if type(e).__name__.endswith(s)),
+            e.translation_key,
+        )
+        for e in made
+    } == set(module.SITE_DIAGNOSIS_ENTITIES)
+    # Every entity class of the module is among them.
+    classes = {
+        obj
+        for obj in vars(module).values()
+        if isinstance(obj, type)
+        and issubclass(obj, module.SiteDiagnosisEntity)
+        and obj is not module.SiteDiagnosisEntity
+    }
+    assert classes == {type(e) for e in made}

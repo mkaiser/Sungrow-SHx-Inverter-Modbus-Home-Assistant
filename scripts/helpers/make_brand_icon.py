@@ -17,7 +17,7 @@ battery and a car -- generation, conversion, storage and the charge point this
 integration reads. Two colours, slate and amber, and no text: the icon is shown
 at about 32 pixels in Home Assistant's own UI, so every part is a plain
 silhouette, and the parts sit in one row under the array so none overlaps
-another. Chosen by the maintainer on 2026-11-07 from three drafts.
+another. Chosen by the maintainer from three drafts.
 
     python scripts/helpers/make_brand_icon.py            # writes brand/
     python scripts/helpers/make_brand_icon.py --preview  # and build/brand_preview.png

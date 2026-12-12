@@ -646,6 +646,11 @@ def _rows() -> list[tuple[str, str, str, object]]:
     return rows
 
 
+def _label(domain: str, name: str) -> str:
+    """Return an entity's row label: its name, and its domain unless a sensor."""
+    return name if domain == "sensor" else f"{name} *({domain})*"
+
+
 def _escape(text: str) -> str:
     """Return text safe inside a table cell."""
     return text.replace("|", "\\|")
@@ -665,17 +670,14 @@ def _matrix(
             )
             for column, members in columns.items()
         ]
-        label = name if domain == "sensor" else f"{name} *({domain})*"
-        matrix.append((topic, label, cells))
+        matrix.append((topic, _label(domain, name), cells))
     return sorted(matrix, key=lambda row: (row[0], row[1]))
 
 
 def _coverage_by_row() -> dict[tuple[str, str], str]:
     """Return {(topic, row label): coverage} for every inverter entity."""
     return {
-        (topic, name if domain == "sensor" else f"{name} *({domain})*"): _coverage(
-            domain, description
-        )
+        (topic, _label(domain, name)): _coverage(domain, description)
         for topic, domain, name, description in _rows()
     }
 
