@@ -86,7 +86,47 @@ class Inverter(Device, Protocol):
         ...
 
 
-class MappedDevice:
+class RefusalMemory:
+    """Remember the components a device refused before they ever answered.
+
+    An exception 0x02 (illegal data address) is an answer: the device says the
+    block is not there. A WiNet-S says it of 2612, the history from 6196 and an
+    SBR's or SBH's cells and modules on every poll
+    (`.wiki/wiki/entities/device-winet-s.md`), and asking again spends a session
+    on a link that has few. With `skip_refused`, such a component is not asked
+    again by this object, so a new object -- a reload -- asks once more. A
+    component that ever answered is never skipped: a later refusal is news.
+
+    Off by default, because a diagnosis and its recording report every refusal
+    each round; the integration turns it on for the devices it polls.
+    """
+
+    skip_refused = False
+
+    def _init_refusals(self) -> None:
+        self._refused: set[str] = set()
+        self._answered: set[str] = set()
+
+    @property
+    def refused_components(self) -> frozenset[str]:
+        """Components refused with 0x02 before they ever answered."""
+        return frozenset(self._refused)
+
+    def _skips(self, attribute: str) -> bool:
+        return self.skip_refused and attribute in self._refused
+
+    def _note_answer(self, attribute: str) -> None:
+        self._answered.add(attribute)
+        self._refused.discard(attribute)
+
+    def _note_failure(self, attribute: str, err: Exception) -> None:
+        from modbus_connection import IllegalDataAddressError
+
+        if isinstance(err, IllegalDataAddressError) and attribute not in self._answered:
+            self._refused.add(attribute)
+
+
+class MappedDevice(RefusalMemory):
     """A device made of the components in one map, on one Modbus unit.
 
     Every component is bound at construction and held as an attribute under
@@ -106,6 +146,7 @@ class MappedDevice:
     ) -> None:
         """Bind every component to a unit handle, remembering which id it is."""
         self._unit = unit
+        self._init_refusals()
         #: Which unit id answered, kept because it is worth reporting: one
         #: device on two paths answers on two ids, which do not read alike.
         self.unit_id = unit_id
@@ -195,6 +236,9 @@ class MappedDevice:
         updated: set[str] = set()
         failed: dict[str, ModbusError] = {}
         for attribute in self._components if attributes is None else attributes:
+            if self._skips(attribute):
+                # Neither updated nor failed: not asked (`RefusalMemory`).
+                continue
             component = self.component(attribute)
             try:
                 try:
@@ -210,6 +254,8 @@ class MappedDevice:
                 failed[attribute] = err
             except ModbusError as err:
                 failed[attribute] = err
+                self._note_failure(attribute, err)
             else:
                 updated.add(attribute)
+                self._note_answer(attribute)
         return UpdateReport(updated=frozenset(updated), failed=failed)

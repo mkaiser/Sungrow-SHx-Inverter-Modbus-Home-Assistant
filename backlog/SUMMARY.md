@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 73. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 9, Upstream-release 1, Event 5, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 9, Upstream-release 1, Event 5, Hands 24.
 
 ## Next
 
@@ -37,7 +37,7 @@ Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 9, 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-171 (Device test action)](tasks/t-171%20-%20Device-test-action.md) | Decision |  |  |  | 2026-12-10 | integration, person | Decide whether the run_capability_test action also runs the tests of wallbox, iHomeManager and Logger entries, which it refuses today in favour of their own buttons. |  |  |
-| [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Decision |  |  |  | 2026-12-11 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  |  |
+| [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-12 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
 
 ### capability-test
 

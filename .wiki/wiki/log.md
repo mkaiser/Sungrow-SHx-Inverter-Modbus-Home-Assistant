@@ -2903,3 +2903,9 @@ From #786 (GalKar83's SH15T and SBH150 behind a WiNet-S; code-imstillalive's rep
 registers). The committed SBH150 reading through an iHomeManager answered cells and modules, so an SBH has them and the dongle
 refuses them; 24 cable readings up to 2026-11-28 answer the per-module block, against the report. Pages: `device-sbh-battery`,
 `device-sbr-battery`.
+
+## [2026-12-12] updated | a block refused from the start is not asked again
+
+T-175 (Refused blocks polled), from GalKar83's SH15T behind a WiNet-S (#786). The integration's polled devices skip a component
+refused with 0x02 before it ever answered until the entry reloads, and log it at debug. Pages: `failed-read-is-not-refusal`,
+`device-winet-s`.

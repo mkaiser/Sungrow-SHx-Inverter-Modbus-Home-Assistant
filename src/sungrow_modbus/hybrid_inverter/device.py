@@ -13,6 +13,7 @@ from modbus_connection.model import Component
 
 from ..addresses import Address, read
 from ..const import model_for
+from ..device import RefusalMemory
 from ..identity import InverterIdentity
 from ..model import RegisterValue, UpdateReport, present
 from .capabilities import Capability, absent_on_firmware, probe, resolve
@@ -42,7 +43,7 @@ FIRMWARE_GATED_COMPONENTS: dict[Capability, tuple[str, ...]] = {
 FIRMWARE_COMPONENTS: tuple[str, ...] = ("slowest_input", "firmware_block_inverter")
 
 
-class SungrowInverter:
+class SungrowInverter(RefusalMemory):
     """A Sungrow inverter on one Modbus unit.
 
     The register map is split across components by poll interval, so a caller
@@ -54,6 +55,7 @@ class SungrowInverter:
     def __init__(self, unit: ModbusUnit) -> None:
         """Bind every component to a unit handle."""
         self._unit = unit
+        self._init_refusals()
         self.identity = InverterIdentity(unit)
         # Write-only, and not in COMPONENTS, so no coordinator ever polls it.
         self.control = InverterControl(unit)
@@ -284,6 +286,9 @@ class SungrowInverter:
                 # Neither updated nor failed: never asked. Its entities do not
                 # exist, because the same table took their capability away.
                 continue
+            if self._skips(name):
+                # Refused before it ever answered (`RefusalMemory`).
+                continue
             try:
                 try:
                     await self.component(name).async_update()
@@ -295,6 +300,8 @@ class SungrowInverter:
             except ModbusError as err:
                 _LOGGER.debug("%s failed to refresh: %s", name, err)
                 failed[name] = err
+                self._note_failure(name, err)
             else:
                 updated.add(name)
+                self._note_answer(name)
         return UpdateReport(frozenset(updated), failed)

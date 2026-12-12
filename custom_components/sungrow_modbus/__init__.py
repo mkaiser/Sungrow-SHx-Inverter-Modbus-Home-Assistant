@@ -49,6 +49,7 @@ from sungrow_modbus import (
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.battery import probe_units
 from sungrow_modbus.battery.device import SungrowBattery
+from sungrow_modbus.device import RefusalMemory
 from sungrow_modbus.diagnosis_document import stand_in
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
@@ -276,7 +277,7 @@ async def _async_connect(
         ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT]),
         entry.data[CONF_UNIT_ID],
     )
-    inverter = SungrowInverter(unit)
+    inverter = _polled(SungrowInverter(unit))
     # The owner's capacity, for the battery charge sensors alone. Changing it
     # reloads the entry, which is what brings a new value here.
     inverter.derived.capacity_override_kwh = entry.options.get(CONF_BATTERY_CAPACITY)
@@ -341,6 +342,17 @@ def _refuse_another_device(entry: SungrowConfigEntry, serial: str) -> None:
             "expected": stand_in(entry.unique_id),
         },
     )
+
+
+def _polled[DeviceT: RefusalMemory](device: DeviceT) -> DeviceT:
+    """Mark a device this entry polls: a block refused from the start is skipped.
+
+    A WiNet-S refuses some blocks on every poll, with 0x02, an answer; asking
+    again until the entry reloads only spends its few sessions
+    (`sungrow_modbus.device.RefusalMemory`). The coordinator logs it at debug.
+    """
+    device.skip_refused = True
+    return device
 
 
 async def _async_read_firmware(
@@ -486,7 +498,7 @@ async def _async_setup_string_inverter(
         ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT]),
         entry.data[CONF_UNIT_ID],
     )
-    inverter = SungrowStringInverter(unit, entry.data[CONF_UNIT_ID])
+    inverter = _polled(SungrowStringInverter(unit, entry.data[CONF_UNIT_ID]))
     await _async_read_identity(entry, inverter)
 
     intervals = {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
@@ -549,7 +561,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     coordinator = SungrowWallboxCoordinator(
         hass,
         entry,
-        SungrowWallbox(unit, WALLBOX_TLS_UNIT),
+        _polled(SungrowWallbox(unit, WALLBOX_TLS_UNIT)),
         None,
         timedelta(seconds=intervals.get("fast", DEFAULT_INTERVALS["fast"])),
     )
@@ -616,7 +628,7 @@ async def _async_read_ihomemanager(entry: SungrowConfigEntry, unit: Any) -> Any:
     """
     from sungrow_modbus.ihomemanager import SungrowIHomeManager
 
-    device = SungrowIHomeManager(unit)
+    device = _polled(SungrowIHomeManager(unit))
     try:
         await device.async_update_tier("slowest")
     except ModbusError as err:
@@ -1117,7 +1129,7 @@ async def _async_battery(
         _LOGGER.debug("%s: no Sungrow battery pack on this endpoint", entry.title)
         return None, False, ()
 
-    battery = SungrowBattery(_unit_factory(hass, entry)(pack_unit), pack_unit)
+    battery = _polled(SungrowBattery(_unit_factory(hass, entry)(pack_unit), pack_unit))
     coordinator = SungrowBatteryCoordinator(
         hass,
         entry,
@@ -1216,7 +1228,7 @@ async def _async_wallbox(
         _LOGGER.debug("%s: no Sungrow wallbox on this endpoint", entry.title)
         return None, paired
 
-    device = SungrowWallbox(unit_for(wallbox_unit), wallbox_unit)
+    device = _polled(SungrowWallbox(unit_for(wallbox_unit), wallbox_unit))
     coordinator = SungrowWallboxCoordinator(
         hass,
         entry,

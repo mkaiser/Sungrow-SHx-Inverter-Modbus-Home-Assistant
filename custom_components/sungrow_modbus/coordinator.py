@@ -10,6 +10,7 @@ import logging
 from typing import Any
 
 from modbus_connection import (
+    IllegalDataAddressError,
     ModbusConnectionError,
     ModbusError,
     ModbusExceptionError,
@@ -162,6 +163,19 @@ class TransitionLog:
                     continue
             if name not in self._failing:
                 self._failing.add(name)
+                if name not in self._answered and isinstance(
+                    cause, IllegalDataAddressError
+                ):
+                    # The device says the block is not there, from the start:
+                    # what a WiNet-S says of several on every setup. Not asked
+                    # again until the entry reloads (`_polled` in __init__).
+                    self.logger.debug(
+                        "%s: %s is not there (%s); not asked again until reload",
+                        self.name,
+                        name,
+                        cause,
+                    )
+                    continue
                 self.logger.warning(
                     "%s: %s did not answer, its entities are unavailable: %s",
                     self.name,
