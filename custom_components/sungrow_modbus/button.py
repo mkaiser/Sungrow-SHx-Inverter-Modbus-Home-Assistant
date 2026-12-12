@@ -38,7 +38,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .button_descriptions import BUTTON_DESCRIPTIONS
-from .const import CONF_MODE, MODE_DEVICES, MODE_DIAGNOSTICS
+from .const import CONF_KIND, CONF_MODE, KIND_SITE, MODE_DEVICES, MODE_DIAGNOSTICS
 from .coordinator import SungrowConfigEntry
 from .diagnosis_entities import (
     ClearCapabilityTestHistoryButton,
@@ -71,6 +71,9 @@ async def async_setup_entry(
     No command buttons on an SG: only its capability test writes to one, from
     the diagnosis's extended mode.
     """
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        _async_setup_site(hass, entry, async_add_entities)
+        return
     runtime_data = entry.runtime_data
     # The recording's own, on every entry whatever its kind or mode.
     async_add_entities(recording_entities(runtime_data, "button"))
@@ -159,3 +162,26 @@ class LookForNewDevicesButton(EnglishEntityId, ButtonEntity):
         """Schedule the reload, unless a test run holds the controls."""
         refuse_while_test_writes(self._entry.runtime_data, self.entity_id)
         self.hass.config_entries.async_schedule_reload(self._entry.entry_id)
+
+
+def _async_setup_site(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add a Site's Start and Stop, for every member's diagnosis at once."""
+    from .site import Site
+    from .site_diagnosis import (
+        SiteDiagnosisStartButton,
+        SiteDiagnosisStopButton,
+        site_diagnosis,
+    )
+
+    diagnosis = site_diagnosis(hass, entry)
+    device_info = Site(hass, entry).device_info
+    async_add_entities(
+        [
+            SiteDiagnosisStartButton(diagnosis, device_info),
+            SiteDiagnosisStopButton(diagnosis, device_info),
+        ]
+    )

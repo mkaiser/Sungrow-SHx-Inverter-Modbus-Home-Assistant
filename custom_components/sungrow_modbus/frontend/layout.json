@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge or an entity once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
   "module": 6,
-  "revision": 11,
+  "revision": 12,
   "changes": [
+    {"revision": 12, "text": {
+      "en": "The Site has a Diagnosis tab: one start for every inverter, and what each one is doing.",
+      "de": "Die Anlage hat einen Tab Diagnose: ein Start für jeden Wechselrichter, und was jeder gerade tut."}},
     {"revision": 11, "text": {
       "en": "With several inverters the tabs have two rows: the Site and each inverter on top, and what there is of the chosen one below. Home draws every inverter of the Site, with its PV and battery, in one power flow.",
       "de": "Bei mehreren Wechselrichtern haben die Tabs zwei Zeilen: oben die Anlage und jeder Wechselrichter, darunter, was es vom gewählten gibt. Start zeichnet jeden Wechselrichter der Anlage mit PV und Batterie in einem Energiefluss."}},
@@ -548,6 +551,41 @@
         {
           "heading": {"en": "Run", "de": "Ausführen"},
           "icon": "mdi:play-circle",
+          "in": ["site"],
+          "groups": [
+            {"heading": {"en": "Now", "de": "Jetzt"}, "cards": [
+              {"type": "entities", "entities": [
+                {"entity": "sensor.diagnosis_step", "name": {"en": "Every inverter", "de": "Jeder Wechselrichter"}}]},
+              {"type": "tile", "entity": "button.diagnosis_stop", "name": {"en": "Stop all", "de": "Alle stoppen"}, "icon": "mdi:stop-circle", "color": "red", "hide_state": true, "features": [{"type": "button"}]}]},
+            {"heading": {"en": "Start", "de": "Starten"}, "locked": true, "cards": [
+              {"type": "markdown", "content": {
+                "en": "One start for every inverter of the Site. *Read-only* reads them all at once and changes nothing. The *extended* test runs on one after another, the master first, and puts everything back as it was. Each inverter's questions and its own settings still apply.",
+                "de": "Ein Start für jeden Wechselrichter der Anlage. *Nur lesen* liest alle gleichzeitig und ändert nichts. Der *erweiterte* Test läuft auf einem nach dem anderen, der Master zuerst, und stellt alles wieder her. Die Fragen und Einstellungen jedes Wechselrichters gelten weiter."}},
+              {"type": "entities", "entities": [
+                {"entity": "select.diagnosis_mode", "name": {"en": "Mode", "de": "Modus"}}]},
+              {"type": "tile", "entity": "button.diagnosis_start", "name": {"en": "Start all", "de": "Alle starten"}, "icon": "mdi:play-circle", "color": "primary", "hide_state": true, "features": [{"type": "button"}]}]},
+            {"heading": {"en": "Info", "de": "Info"}, "cards": [{"type": "integration-link"}, {"type": "device-link"}]}
+          ]
+        },
+        {
+          "heading": {"en": "Inverters", "de": "Wechselrichter"},
+          "icon": "mdi:solar-power-variant",
+          "in": ["site"],
+          "column_span": 2,
+          "cards": [
+            {"type": "markdown", "content": {
+              "en": "A tap on an inverter opens its own Diagnosis, with its results and the document to download.",
+              "de": "Ein Tipp auf einen Wechselrichter öffnet seine eigene Diagnose, mit den Ergebnissen und dem Dokument zum Herunterladen."}},
+            {"type": "entities", "entities": [
+              {"entity": "sensor.diagnosis_step", "name": {"en": "Now:", "de": "Jetzt:"}, "each": true, "view": "diagnosis"},
+              {"entity": "sensor.capability_test_status", "name": {"en": "Result:", "de": "Ergebnis:"}, "each": true, "view": "diagnosis"},
+              {"entity": "sensor.diagnosis_finished", "name": {"en": "Last finished:", "de": "Zuletzt fertig:"}, "each": true, "view": "diagnosis"}]}
+          ]
+        },
+        {
+          "heading": {"en": "Run", "de": "Ausführen"},
+          "icon": "mdi:play-circle",
+          "in": ["member", "alone"],
           "groups": [
             {"heading": {"en": "Now", "de": "Jetzt"}, "cards": [
               {"type": "run", "part": "now", "roles": {
@@ -573,6 +611,7 @@
         },
         {
           "heading": {"en": "Results", "de": "Ergebnisse"},
+          "in": ["member", "alone"],
           "icon": "mdi:clipboard-check",
           "column_span": 2,
           "cards": [
@@ -581,6 +620,7 @@
         },
         {
           "heading": {"en": "Settings", "de": "Einstellungen"},
+          "in": ["member", "alone"],
           "icon": "mdi:cog",
           "column_span": 3,
           "groups": [

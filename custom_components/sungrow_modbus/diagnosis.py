@@ -737,6 +737,15 @@ class DiagnosisRunner:
             self.continuous.async_turn_off(LEFT_CHANGED)
         return block
 
+    async def async_wait(self) -> None:
+        """Return once the run in flight, if any, has ended; never cancel it.
+
+        `asyncio.wait`, not `await`: a caller that is cancelled while it
+        waits must not cancel the run, whose restore has its own shield.
+        """
+        if self._task is not None and not self._task.done():
+            await asyncio.wait({self._task})
+
     @callback
     def async_stop(self) -> None:
         """End auto repeat, and the run in flight, putting everything back.

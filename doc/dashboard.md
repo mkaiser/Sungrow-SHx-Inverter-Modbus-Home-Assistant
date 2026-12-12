@@ -58,7 +58,7 @@ inverter; below, what there is of the one you chose.
 
 | On top | Below |
 | --- | --- |
-| **Site** | **Home** and **Energy** of the whole house, from the *Site* sensors, with the grid of the master's meter; PV is split by inverter in the charts, and a badge shows each inverter's state |
+| **Site** | **Home**, **Energy** and **Diagnosis** of the whole house, from the *Site* sensors, with the grid of the master's meter; PV is split by inverter in the charts, and a badge shows each inverter's state. Its Diagnosis [starts every inverter's at once](dashboard_diagnosis.md#a-master-and-its-slaves) |
 | **Each inverter**, the master first | **Inverter**, **Energy**, **History**, **Battery**, **Wallbox**, **Controls** and **Diagnosis**, as far as it has them. Its Energy has its own power over 24 hours and its own energy over 30 days; what is the house's is on the Site. Unlocking one inverter's controls leaves the other's locked |
 
 ![The Site's power flow: PV and battery of each inverter, an inverter of another make, the grid and the house](images/HA-dashboard-site.png)

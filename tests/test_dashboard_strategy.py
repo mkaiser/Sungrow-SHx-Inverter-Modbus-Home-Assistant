@@ -152,7 +152,7 @@ WITH_BATTERY = ["inverter", "energy", "history", "battery", "controls", "diagnos
 def test_a_cluster_has_the_site_and_each_inverter_as_tabs() -> None:
     views = _views({"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE}, CLUSTER)
     assert _tabs(views) == {
-        "Site": ["home", "energy"],
+        "Site": ["home", "energy", "diagnosis"],
         "Name m · Master": WITH_BATTERY,
         "Name s · Slave": OF_ONE,
     }
@@ -164,6 +164,44 @@ def test_a_cluster_has_the_site_and_each_inverter_as_tabs() -> None:
         ("Alarm Master", "binary_sensor.m_alarm_reported"),
         ("Alarm Slave", "binary_sensor.s_alarm_reported"),
     ]
+
+
+#: The Site's own diagnosis, which starts every inverter's (`site_diagnosis.py`).
+SITE_DIAGNOSIS = (
+    "select.diagnosis_mode", "button.diagnosis_start", "button.diagnosis_stop",
+    "sensor.diagnosis_step",
+)  # fmt: skip
+
+
+def test_the_site_s_diagnosis_starts_its_own_and_lists_each_inverter() -> None:
+    """Start and Stop are the Site's; each inverter's row opens its own view."""
+    views = _views(
+        {
+            "s": (*INVERTER, "sensor.diagnosis_step"),
+            "m": (*INVERTER, *BATTERY, "sensor.diagnosis_step"),
+            "site": SITE + SITE_DIAGNOSIS,
+        },
+        CLUSTER,
+    )
+    page = json.dumps(views["site-diagnosis"])
+    assert "button.site_diagnosis_start" in page
+    assert "button.site_diagnosis_stop" in page
+    assert "button.m_diagnosis_stop" not in page
+    rows = {
+        row["entity"]: row.get("tap_action", {}).get("navigation_path")
+        for section in views["site-diagnosis"]["sections"]
+        for card in section["cards"]
+        for row in card.get("entities", [])
+        if isinstance(row, dict)
+    }
+    assert rows["sensor.m_diagnosis_step"] == "/sungrow/device-1#diagnosis"
+    assert rows["sensor.s_diagnosis_step"] == "/sungrow/device-2#diagnosis"
+    assert rows["sensor.s_capability_test_status"] == "/sungrow/device-2#diagnosis"
+    assert "sensor.site_diagnosis_step" in page
+    # An inverter's own view keeps its own run, and none of the Site's.
+    own = json.dumps(views["device-1-diagnosis"])
+    assert "site_diagnosis" not in own
+    assert "button.m_diagnosis_stop" in own
 
 
 def test_the_second_row_s_views_are_left_out_of_the_first() -> None:

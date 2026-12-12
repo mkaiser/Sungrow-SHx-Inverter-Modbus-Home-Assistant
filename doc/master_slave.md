@@ -110,6 +110,9 @@ so its grid and load sensors say nothing about the house.
 The [Sungrow dashboard](dashboard.md#a-master-and-its-slaves) then shows the
 inverters as one house, with a tab for each, and draws the power between them.
 
+The *Site* also starts the diagnosis on every inverter at once:
+[one start for the whole Site](dashboard_diagnosis.md#a-master-and-its-slaves).
+
 ## If something is off
 
 | What you see | What it is |

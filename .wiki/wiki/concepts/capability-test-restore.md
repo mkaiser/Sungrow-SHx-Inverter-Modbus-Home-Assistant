@@ -148,7 +148,8 @@ exist so that a house is never left changed without anyone knowing.
   [swo14](../entities/installation-swo14.md) a cluster slave's 13050 read 2 through five restore writes while the
   host's run was under way, and 0 six minutes later ([the run](../sources/sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan-2-summary.md),
   a slave's 13050 [follows the master's](../queries/does-a-cluster-slave-mirror-the-masters-ems-mode.md)). Home Assistant refuses a second
-  run in a cluster, and the other members' controls while one runs (`custom_components/sungrow_modbus/write_owner.py`); from a terminal, test one inverter at a time.
+  run in a cluster, and the other members' controls while one runs (`custom_components/sungrow_modbus/write_owner.py`); the Site's
+  one Start runs the members' extended tests one after another (`custom_components/sungrow_modbus/site_diagnosis.py`); from a terminal, test one inverter at a time.
 - **A run the owner stops raises its repair at once** when its restore left something changed, for the
   wallbox's, the managed wallbox's and the documented devices' runs alike, and the documented driver saves
   the restore's own result first, so the repair lists only what is still out. A CLI interrupt exits 5 only

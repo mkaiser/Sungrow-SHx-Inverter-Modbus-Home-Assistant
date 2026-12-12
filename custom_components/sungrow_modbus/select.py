@@ -21,7 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from sungrow_modbus.hybrid_inverter import ev_charger
 
-from .const import CONF_MODE, MODE_DEVICES, MODE_DIAGNOSTICS
+from .const import CONF_KIND, CONF_MODE, KIND_SITE, MODE_DEVICES, MODE_DIAGNOSTICS
 from .coordinator import SungrowConfigEntry
 from .diagnosis_entities import DiagnosisModeSelect
 from .entity import SungrowEntity, SungrowSelectDescription
@@ -41,6 +41,18 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the modes this device actually has."""
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        from .site import Site
+        from .site_diagnosis import SiteDiagnosisModeSelect, site_diagnosis
+
+        async_add_entities(
+            [
+                SiteDiagnosisModeSelect(
+                    site_diagnosis(hass, entry), Site(hass, entry).device_info
+                )
+            ]
+        )
+        return
     runtime_data = entry.runtime_data
     # What *Diagnosis: start* runs, on every entry that has a diagnosis: the
     # read-only pass, one extended test, or extended on auto repeat.

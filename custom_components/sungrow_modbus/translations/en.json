@@ -2576,6 +2576,12 @@
     "diagnosis_already_running": {
       "message": "A diagnosis is already running on this inverter. Two at once would compete for one of its very few Modbus connections."
     },
+    "site_diagnosis_running": {
+      "message": "A diagnosis is already running on an inverter of this Site. Stop it first, or wait until it has ended."
+    },
+    "site_no_inverter_loaded": {
+      "message": "No inverter of {title} is loaded, so there is nothing to start. Check that each inverter's own entry is set up."
+    },
     "not_on_string_inverter": {
       "message": "{title} is a string inverter. Starting, stopping and forced startup write to registers only a hybrid inverter has. A string inverter's own capability test is **Run extended diagnosis** without *Forced startup only*."
     },

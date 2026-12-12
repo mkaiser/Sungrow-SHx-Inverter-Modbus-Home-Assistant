@@ -183,7 +183,7 @@ WALLBOX_PLATFORMS: list[Platform] = [
 
 
 #: What a Site entry sets up: its sums.
-SITE_PLATFORMS: list[Platform] = [Platform.SENSOR]
+SITE_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SELECT, Platform.SENSOR]
 
 
 def _platforms(entry: SungrowConfigEntry) -> list[Platform]:
@@ -768,6 +768,22 @@ async def _async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _check)
     )
     entry.async_on_unload(entry.add_update_listener(_async_site_changed))
+    # One diagnosis for the cluster, run by the members' own runners
+    # (`site_diagnosis.py`); it follows each member as it loads.
+    from . import site_diagnosis
+
+    diagnosis = site_diagnosis.site_diagnosis(hass, entry)
+
+    @callback
+    def _follow(_change: ConfigEntryChange, other: ConfigEntry) -> None:
+        if other.domain == DOMAIN and other.unique_id in diagnosis.serials():
+            diagnosis.async_follow()
+            diagnosis.async_notify()
+
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _follow)
+    )
+    entry.async_on_unload(lambda: site_diagnosis.async_unload(hass, entry))
     await hass.config_entries.async_forward_entry_setups(entry, SITE_PLATFORMS)
     return True
 

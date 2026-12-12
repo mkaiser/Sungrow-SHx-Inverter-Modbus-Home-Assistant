@@ -146,7 +146,7 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 9, 
 | [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Hands |  | 1 |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). |  | hands: evcc at gerd's with a car; hands: verifybatterymodes on the maintainer's SH10RT |
 | [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md) | On-demand | 1 |  |  | 2026-11-30 | integration, agent | Plan the battery under a dynamic tariff with EMHASS beside evcc. | T-060 (evcc drives Sungrow) | on-demand: a house with a dynamic tariff whose owner wants it |
 | [T-043 (DHCP discovery seen)](tasks/t-043%20-%20DHCP-discovery-seen.md) | Hands |  |  |  | 2026-11-30 | integration, agent | See DHCP discovery find an inverter at one house. |  | hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP |
-| [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Ready |  |  |  | 2026-12-12 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. |  |  |
+| [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | WIP |  |  | @claude | 2026-12-12 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. |  |  |
 
 ### capability-test
 

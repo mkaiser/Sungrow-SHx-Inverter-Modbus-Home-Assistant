@@ -796,6 +796,11 @@ def _async_setup_site(
 
     _add()
     entry.async_on_unload(site.async_on_member_change(_add))
+    from .site_diagnosis import SiteDiagnosisStepSensor, site_diagnosis
+
+    async_add_entities(
+        [SiteDiagnosisStepSensor(site_diagnosis(hass, entry), site.device_info)]
+    )
 
 
 class SungrowSiteSensor(EnglishEntityId, SensorEntity):

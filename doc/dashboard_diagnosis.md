@@ -84,6 +84,26 @@ finished. Please do not restart Home Assistant while it runs.
 **Stop** ends a run early and needs no unlocking. What was measured is kept,
 and everything the test changed is put back.
 
+## A master and its slaves
+
+The *Site* tab has a **Diagnosis** tab of its own, with one **Start all** for
+every inverter of the Site. It takes the *Mode* chosen there:
+
+| Mode | How it runs the inverters |
+| --- | --- |
+| *Read-only* | All at once |
+| *Extended test (single run)* | One after another, the master first, so that one test's charging does not move what another measures |
+| *Extended test (auto repeat)* | Switched on for each; they take turns by themselves |
+
+Each inverter's own questions and *Allowed tests* still apply, so answer them
+on each inverter's own Diagnosis tab first. If one inverter is missing an
+answer, or the permission to write, nothing is started. **Stop all** stops
+every inverter's run.
+
+Below, *Inverters* shows what each one is doing and its last result. Tap one to
+open its own Diagnosis tab: its results, and its download are there. Each
+inverter gives a file of its own; please send each.
+
 ## 6. Download the result and send it
 
 When a run has finished, press **Download the last diagnosis** at the foot of

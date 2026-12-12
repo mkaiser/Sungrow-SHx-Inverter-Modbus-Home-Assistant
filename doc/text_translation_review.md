@@ -1,6 +1,6 @@
 # The texts, for review
 
-**572 texts**: everything in `strings.json` that is not an entity name, by its
+**574 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3662,7 +3662,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (28)
+## Error messages (30)
 
 ### `exceptions.device_not_found.message`
 
@@ -3699,6 +3699,18 @@ and bold are kept.
 > **EN** A diagnosis is already running on this inverter. Two at once would compete for one of its very few Modbus connections.
 
 > **DE** Auf diesem Wechselrichter läuft bereits eine Diagnose. Zwei gleichzeitig würden um eine seiner sehr wenigen Modbus-Verbindungen konkurrieren.
+
+### `exceptions.site_diagnosis_running.message`
+
+> **EN** A diagnosis is already running on an inverter of this Site. Stop it first, or wait until it has ended.
+
+> **DE** Auf einem Wechselrichter dieser Anlage läuft bereits eine Diagnose. Zuerst stoppen oder warten, bis sie beendet ist.
+
+### `exceptions.site_no_inverter_loaded.message`
+
+> **EN** No inverter of {title} is loaded, so there is nothing to start. Check that each inverter's own entry is set up.
+
+> **DE** Kein Wechselrichter von {title} ist geladen, es gibt also nichts zu starten. Prüfen, ob der eigene Eintrag jedes Wechselrichters eingerichtet ist.
 
 ### `exceptions.not_on_string_inverter.message`
 

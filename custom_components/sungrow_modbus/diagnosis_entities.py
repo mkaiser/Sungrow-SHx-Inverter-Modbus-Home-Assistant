@@ -386,21 +386,27 @@ class DiagnosisStepSensor(DiagnosisEntity, SensorEntity):
     @property
     def native_value(self) -> str | None:
         """The current step, what auto repeat waits for, the last failure, or idle."""
-        state = self._runner.state
-        if state.running:
-            return (state.step or f"starting the {state.part or 'diagnosis'}")[
-                :MAX_STATE
-            ]
-        continuous = self._runner.continuous
-        if continuous.active:
-            return f"{WAITING}: {continuous.waiting}"[:MAX_STATE]
-        if state.stopped:
-            return "stopped"
-        if state.error:
-            return f"failed: {state.error}"[:MAX_STATE]
-        if state.finished:
-            return "finished"
-        return "never run"
+        return step_text(self._runner)
+
+
+def step_text(runner: DiagnosisRunner) -> str:
+    """Say what a runner does now: its step, what auto repeat waits for, or idle.
+
+    Shared with the Site's step sensor, which says it for each inverter.
+    """
+    state = runner.state
+    if state.running:
+        return (state.step or f"starting the {state.part or 'diagnosis'}")[:MAX_STATE]
+    continuous = runner.continuous
+    if continuous.active:
+        return f"{WAITING}: {continuous.waiting}"[:MAX_STATE]
+    if state.stopped:
+        return "stopped"
+    if state.error:
+        return f"failed: {state.error}"[:MAX_STATE]
+    if state.finished:
+        return "finished"
+    return "never run"
 
 
 class DiagnosisResultSensor(DiagnosisEntity, SensorEntity):

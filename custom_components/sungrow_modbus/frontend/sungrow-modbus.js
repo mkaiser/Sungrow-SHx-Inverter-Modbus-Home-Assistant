@@ -31,9 +31,10 @@ const VIEW_ORDER = ["home", "energy", "history", "battery", "inverter", "wallbox
 
 const MAX_COLUMNS = 3;
 
-// A cluster's views that are about the whole house. Its inverters have the
-// others each, and of these the energy view, with what is in it of their own.
-const HOUSE_VIEWS = ["home", "energy"];
+// A cluster's views that are about the whole house, and its diagnosis, which
+// starts every inverter's. Its inverters have the others each, and of these
+// the energy and diagnosis views, with what is in them of their own.
+const HOUSE_VIEWS = ["home", "energy", "diagnosis"];
 // The further inverters' colours where a chart shows the same value of each.
 const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
@@ -299,15 +300,18 @@ const buildCard = (card, ctx) => {
     .flatMap((item) => (item.each && ctx.members ? ctx.members : [null]).map((member, index) => ({
       item: member ? { ...item, name: `${text(item.name, lang)} ${member.name}`, color: index ? EACH_COLORS[(index - 1) % EACH_COLORS.length] : item.color } : item,
       found: resolve(item.entity ?? item, member?.family ?? family, everywhere),
+      // A row of one inverter opens that inverter's view.
+      paths: member?.paths ?? ctx.paths,
     })))
     .filter(({ found }) => found && !seen.has(found.entity) && seen.add(found.entity));
   if (!rows.some(({ found }) => found.anchor)) return [];
   const config = {
     type: card.type,
-    entities: rows.map(({ item, found }) => ({
+    entities: rows.map(({ item, found, paths }) => ({
       entity: found.entity,
       name: typeof item.name === "string" ? item.name : item.name ? text(item.name, lang) : { type: "entity" },
       ...(item.color ? { color: item.color } : {}),
+      ...(item.view && paths[item.view] ? { tap_action: navigate(paths[item.view]) } : {}),
     })),
     ...grid,
   };
@@ -550,7 +554,9 @@ const groupedViews = ({ views, roots, context, house, host, lent, wallboxes, clu
       continue;
     }
     const { members, others, whole } = cluster;
-    const family = root === host ? new Map([...whole, ...lent]) : whole;
+    // A wallbox lent to the master is added; what the Site has of its own,
+    // its sums and its diagnosis, stays the Site's and not the master's.
+    const family = root === host ? new Map([...lent, ...whole]) : whole;
     add({
       site: members, title: say("site", lang), icon: "mdi:sitemap", views: views.filter(({ id }) => HOUSE_VIEWS.includes(id)),
       ctx: (paths) => ({ ...context(root, paths, family), members, others, deviceName: house.deviceName }),

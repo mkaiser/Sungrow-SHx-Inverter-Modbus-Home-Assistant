@@ -2909,3 +2909,8 @@ refuses them; 24 cable readings up to 2026-11-28 answer the per-module block, ag
 T-175 (Refused blocks polled), from GalKar83's SH15T behind a WiNet-S (#786). The integration's polled devices skip a component
 refused with 0x02 before it ever answered until the entry reloads, and log it at debug. Pages: `failed-read-is-not-refusal`,
 `device-winet-s`.
+
+## [2026-12-12] updated | the Site starts every member's diagnosis
+
+T-176 (Site diagnosis button). One Start on a cluster's Site runs each member's diagnosis, extended tests one after another,
+master first, so no forced charge moves what another member measures. Page: `capability-test-restore`.

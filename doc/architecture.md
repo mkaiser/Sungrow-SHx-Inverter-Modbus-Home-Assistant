@@ -489,6 +489,15 @@ into the release note instead.
   answering makes the value unavailable. The daily sums carry no state class,
   because two inverters reset at midnight by their own clocks. The ids are
   `sensor.site_…` in every language.
+- **The Site starts every member's diagnosis** (`site_diagnosis.py`): a mode,
+  a Start, a Stop and a step on its device, handing the run to each member's
+  own runner, which still writes the documents, one per inverter. Read-only
+  starts all at once; an extended test runs one after another, master first,
+  because one member's forced charge moves what another measures; auto repeat
+  is switched on for each, which already take turns (`write_owner`). Every
+  member is checked before the first starts (its questions, and the presser's
+  `capability_test` permission for a writing mode), so a refusal never leaves
+  the cluster half started.
 - **An inverter outside the cluster is named on the Site**, by its sensors:
   another make's, an SG, or a hybrid that works alone. One mechanism for all
   three, because a Sungrow's own sensors are sensors like any other. One record
@@ -556,8 +565,10 @@ into the release note instead.
   - **A cluster is one house.** The registry links no slave to its master, so
     the dashboard asks for the owner's answer (`sungrow_modbus/clusters`,
     open to every user, device ids only). The Site's Home and Energy are built
-    from the master's family with the Site's sums in it, and each inverter's tabs
-    from its own, without what is the house's (`in` in the layout). A server that does not
+    from the master's family with the Site's sums and diagnosis in it, which
+    win over the master's entities of the same key; its Diagnosis lists each
+    inverter, a tap opening that inverter's own. Each inverter's tabs are
+    built from its own, without what is the house's (`in` in the layout). A server that does not
     know the command shows each inverter alone. `tests/test_dashboard_strategy.py`
     runs the strategy in Node.js on houses made of entities.
   - **`layout.json` is hand-written source**, and its `_comment` is its
