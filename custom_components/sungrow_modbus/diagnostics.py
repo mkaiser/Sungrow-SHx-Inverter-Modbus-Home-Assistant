@@ -71,7 +71,7 @@ from .const import (
     KIND_SITE,
 )
 from .coordinator import COMPONENT_TIERS, SungrowConfigEntry
-from .diagnosis_document import async_build, attach_capability_test
+from .diagnosis_document import async_build
 from .migration import DESCRIPTIONS, legacy_entity_id
 from .site import NotReporting, Site
 from .site_descriptions import SITE_SENSORS, SungrowSiteSensorDescription
@@ -232,11 +232,11 @@ async def _async_report(
     # Wrapped, and that is not caution for its own sake: diagnostics is what
     # somebody downloads when the integration is *already* misbehaving, so a
     # diagnosis that raised would take away the report they came for. It costs
-    # 19 probe reads, which is small beside the
-    # register dump and not free -- an inverter grants very few sessions.
+    # one read per probe, which is small beside the register dump and not
+    # free -- an inverter grants very few sessions.
     try:
         report["diagnosis"] = await async_build(hass, entry, allow_network_names=True)
-        _carry_capability_test(report["diagnosis"], runtime, device)
+        _carry_kept(report["diagnosis"], runtime)
     # Deliberately broad: the report a user came for matters more than any one
     # section of it.
     except Exception as err:  # and deliberately logged, see below
@@ -380,21 +380,18 @@ async def _async_wallbox_diagnosis(runtime: Any) -> dict[str, Any] | None:
     return document
 
 
-def _carry_capability_test(document: dict[str, Any], runtime: Any, device: Any) -> None:
-    """Put the last run's capability test into a freshly built diagnosis document.
+def _carry_kept(document: dict[str, Any], runtime: Any) -> None:
+    """Put the kept capability test runs into a freshly built diagnosis document.
 
     The download builds part A again but never writes, so part B can only be
     carried. Without it the notification's promise -- that Download
-    diagnostics holds the same document -- fails for exactly the run that is
-    hardest to repeat. Through the same door as the runner, so the serial
-    check applies here too.
+    diagnostics holds the same document -- fails for exactly the runs that
+    are hardest to repeat. Through the runner's own `attach_kept`, so the
+    serial check and every kept part are the same as in a run's document.
     """
     diagnosis = getattr(runtime, "diagnosis", None)
-    block = diagnosis.state.capability_test if diagnosis is not None else None
-    if block:
-        attach_capability_test(document, block, device)
-    if diagnosis is not None and diagnosis.plausibility.observations:
-        document["plausibility"] = diagnosis.plausibility.document()
+    if diagnosis is not None:
+        diagnosis.attach_kept(document)
 
 
 async def async_get_device_diagnostics(

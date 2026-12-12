@@ -22,8 +22,8 @@ Three things this buys that a flow could not:
 
 **A run has two parts.** Part A is the capability diagnosis and reads only. Part
 B is the capability test, which **writes** to each control and puts it back, and
-runs only when a caller asks for it by name -- the capability test button and its
-action, and nothing else. One runner owns both because they share one
+runs only when a caller asks for it by name (`async_start`'s `capability_test`).
+One runner owns both because they share one
 serialized connection, and a Sungrow grants very few sessions: two runs at once
 would interleave, and with writes in the picture that means restoring each
 other's probe values.
@@ -76,6 +76,7 @@ from .const import (
 )
 from .continuous import INTERVAL, ContinuousCapabilityTest
 from .diagnosis_settings import permissions
+from .documented_runs import DocumentedRuns
 from .texts import Texts, async_cached_texts
 from .wallbox_capability_test import (
     PLAUSIBILITY_SAVE_DELAY as WALLBOX_PLAUSIBILITY_SAVE_DELAY,
@@ -210,7 +211,7 @@ def polled_load(device: Any) -> float | None:
     return None if found is None else float(found)
 
 
-class DiagnosisRunner:
+class DiagnosisRunner(DocumentedRuns):
     """Owns one entry's diagnosis: starts it, tracks it, announces it."""
 
     #: Whether this entry has an inverter whose checks auto repeat waits for
@@ -506,8 +507,10 @@ class DiagnosisRunner:
 
         `capability_test` adds part B, which **writes** to every control the
         integration can write to and puts each one back. It is off unless a
-        caller asks for it, and the only caller that asks is the capability test
-        button and its matching action -- so the diagnosis button, the options
+        caller asks for it, and every caller that asks has checked the
+        presser's `capability_test` permission first: the Start button in the
+        extended mode, its action, the Site's Start, and auto repeat, which
+        only those Starts turn on -- so the read-only mode, the options
         flow and the diagnostics download cannot acquire the power to write by
         inheriting a default.
 
@@ -882,19 +885,7 @@ class DiagnosisRunner:
                     # and folded with the runs before it.
                     attach_capability_test(document, block, self._device())
                     self._folded = await self._async_record(block, document)
-                if self._folded is not None:
-                    attach_capability_test(document, self._folded, self._device())
-                if self._wallbox_folded is not None:
-                    document["wallbox_capability_test"] = wallbox_ledger.document(
-                        self._wallbox_folded,
-                        wallbox_check_options(self.entry, self.hass),
-                    )
-                if self.plausibility.observations:
-                    document["plausibility"] = self.plausibility.document()
-                if self.wallbox_plausibility.observations:
-                    document["wallbox_plausibility"] = (
-                        self.wallbox_plausibility.document()
-                    )
+                self.attach_kept(document)
                 await recording.async_attach(document, self.entry)
         except Exception as err:  # a button press must not be able to crash the loop
             # `exception`, not `warning`: this catches everything, so the type
@@ -950,36 +941,33 @@ class DiagnosisRunner:
                 self.entry.title,
             )
 
+    def attach_kept(self, document: dict[str, Any]) -> None:
+        """Put what this entry keeps between runs into a part A document.
+
+        The kept capability test runs, folded, the wallbox's, and what the
+        readings' checks gathered. A run's document and Download diagnostics
+        both carry them through here, so the two cannot differ in it.
+        """
+        from .diagnosis_document import attach_capability_test
+
+        if self._folded is not None:
+            attach_capability_test(document, self._folded, self._device())
+        if self._wallbox_folded is not None:
+            document["wallbox_capability_test"] = wallbox_ledger.document(
+                self._wallbox_folded,
+                wallbox_check_options(self.entry, self.hass),
+            )
+        if self.plausibility.observations:
+            document["plausibility"] = self.plausibility.document()
+        if self.wallbox_plausibility.observations:
+            document["wallbox_plausibility"] = self.wallbox_plausibility.document()
+
     @property
     def documented_tests(self) -> bool:
         """Whether this entry's test is a documented device's (an SG's) table."""
         from .documented_capability_test import kind_of
 
         return kind_of(self.entry) is not None
-
-    def _documented_established(self) -> frozenset[str]:
-        """Return the checks a documented run leaves out: what kept runs established.
-
-        Always under auto repeat; in a single run while *skip completed
-        tests* is on, as on a hybrid.
-        """
-        from sungrow_modbus.capability_test import documented_ledger
-
-        if not (self.skip_established or self.continuous.active):
-            return frozenset()
-        return documented_ledger.established(self.documented_runs)
-
-    def documented_awaited(self) -> list[tuple[str, str]]:
-        """Return (check, what it needs) for every check auto repeat waits on."""
-        from . import documented_capability_test as documented
-
-        return documented.awaited(self.entry, self.documented_runs)
-
-    def documented_due(self) -> list[str]:
-        """Return the awaited checks the device's last poll can answer."""
-        from . import documented_capability_test as documented
-
-        return documented.due(self.entry, self.documented_runs)
 
     async def async_load_ledger(self) -> None:
         """Fold the runs kept from before a restart, for this firmware."""
@@ -1274,7 +1262,7 @@ class DiagnosisRunner:
             f"{summarise(document)}\n\n"
             f"{texts('notice_expired')} {texts('notice_never_expires')}\n\n"
             f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}",
-            title=texts("notice_title_finished", title=self.entry.title),
+            title=self._finished_title(texts),
             notification_id=self._notification_id,
         )
 

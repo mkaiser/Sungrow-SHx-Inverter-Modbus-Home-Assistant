@@ -56,7 +56,6 @@ from typing import Any
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from homeassistant.util import dt as dt_util
 from sungrow_modbus import (
     block_test,
     diagnosis as diagnosis_api,
@@ -68,6 +67,7 @@ from sungrow_modbus import (
 from sungrow_modbus.battery.device import PUBLISHED_NAMES as BATTERY_NAMES
 from sungrow_modbus.diagnosis import summarise as _summarise
 
+from . import recording
 from .const import (
     CONF_DIAGNOSIS_BATTERY,
     CONF_DIAGNOSIS_COMMENT,
@@ -254,7 +254,7 @@ async def async_build(
     # part B's block for the serial; a caller cannot hand it either unshaped.
     document = diagnosis.assemble_document(
         command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnostics",
-        read_at=dt_util.utcnow().isoformat(timespec="seconds").replace("+00:00", "Z"),
+        read_at=recording.utc_stamp(),
         user_inputs=_testimony(options),
         host=entry.data.get(CONF_HOST, ""),
         publish_address=bool(options.get(CONF_PUBLISH_ADDRESS, False)),
@@ -319,7 +319,7 @@ async def _async_build_string_inverter(
     del raw
     return string_inverter.document(
         command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnostics",
-        read_at=dt_util.utcnow().isoformat(timespec="seconds").replace("+00:00", "Z"),
+        read_at=recording.utc_stamp(),
         user_inputs=_testimony(options),
         address_tail=diagnosis.address_tail(
             entry.data.get(CONF_HOST, ""),

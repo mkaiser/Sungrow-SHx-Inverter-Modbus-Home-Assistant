@@ -32,7 +32,7 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import DOCS_URL, DOMAIN
 from .migration import (
     DESCRIPTIONS,
     IdSwitch,
@@ -52,14 +52,8 @@ WHY_FRESH = "fresh_beside_yaml"
 SHOWN = 10
 
 #: Where a user moving an external store is sent from the repair.
-GUIDE_URL = (
-    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/blob/proper-ha-integration/doc/influx_migration_llm_guide.md"
-)
-IDS_URL = (
-    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/blob/proper-ha-integration/doc/entity_ids.md"
-)
+GUIDE_URL = f"{DOCS_URL}influx_migration_llm_guide.md"
+IDS_URL = f"{DOCS_URL}entity_ids.md"
 
 
 def issue_id(entry: ConfigEntry) -> str:

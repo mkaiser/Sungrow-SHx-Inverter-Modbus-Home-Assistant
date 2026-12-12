@@ -78,7 +78,7 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         #: The kept runs, oldest first, for the status sensor's count and log.
         self._wallbox_runs: list[dict[str, Any]] = []
 
-    def attach_kept(self, document: dict[str, Any]) -> dict[str, Any]:
+    def attach_kept(self, document: dict[str, Any]) -> None:
         """Put the kept capability test and readings' checks into a document.
 
         Both outlive the run that measured them -- the ledger and the
@@ -92,7 +92,6 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
             )
         if self.wallbox_plausibility.observations:
             document["wallbox_plausibility"] = self.wallbox_plausibility.document()
-        return document
 
     async def async_read_document(self) -> dict[str, Any]:
         """Read the wallbox now and return its document, with what is kept.
@@ -101,9 +100,11 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         run having happened in this session: `DiagnosisState.document` is held
         in memory and a restart empties it, and an upgrade is a restart. The
         inverter's download builds its document the same way
-        (`device_diagnosis.async_build`); this is the wallbox's.
+        (`diagnosis_document.async_build`); this is the wallbox's.
         """
-        return self.attach_kept(await self._build(lambda fraction, step: None))
+        document = await self._build(lambda fraction, step: None)
+        self.attach_kept(document)
+        return document
 
     @property
     def tests(self) -> dict[str, Any] | None:

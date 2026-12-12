@@ -44,6 +44,7 @@ from custom_components.sungrow_modbus.const import (
 )
 from custom_components.sungrow_modbus.diagnosis import DiagnosisRunner, DiagnosisState
 from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
+from custom_components.sungrow_modbus.texts import async_cached_texts
 from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
@@ -552,6 +553,29 @@ async def test_an_expired_link_says_so_rather_than_sitting_there(
     # The summary survives the rewrite: it is the part worth keeping.
     assert "registers probed" in message
     assert "authSig" not in message
+
+
+async def test_an_expired_link_keeps_a_stopped_run_s_title(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """A run its owner stopped stays *stopped* when the link's notice is rewritten."""
+    entry = await _setup(hass, sungrow_unit, mode=MODE_DIAGNOSTICS)
+    runner = entry.runtime_data.diagnosis
+    runner.async_start()
+    await _finished(hass, runner)
+    # As a run stopped in part B ends: with a document, marked stopped.
+    runner._set(stopped=True)
+
+    with patch(
+        "homeassistant.components.persistent_notification.async_create"
+    ) as notify:
+        async_fire_time_changed(hass, dt_util.utcnow() + LINK_VALID + timedelta(1))
+        await hass.async_block_till_done()
+
+    texts = async_cached_texts(hass)
+    assert notify.call_args.kwargs["title"] == texts(
+        "notice_title_stopped", title=entry.title
+    )
 
 
 async def test_a_second_run_does_not_inherit_the_first_one_s_expiry(

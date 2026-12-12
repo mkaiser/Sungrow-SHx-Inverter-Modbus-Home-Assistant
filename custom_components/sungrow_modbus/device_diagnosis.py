@@ -47,6 +47,7 @@ from .const import (
     LINK_VALID,
 )
 from .coordinator import SungrowConfigEntry
+from .documented_runs import DocumentedRuns
 from .network_records import async_network_names
 from .texts import async_cached_texts
 
@@ -83,7 +84,7 @@ class NoLink(Exception):
     """The device answered nothing: the link, not the device. No document."""
 
 
-class DeviceDiagnosisRunner:
+class DeviceDiagnosisRunner(DocumentedRuns):
     """Owns one non-inverter entry's diagnosis: starts it, tracks it, announces it."""
 
     def __init__(
@@ -141,33 +142,13 @@ class DeviceDiagnosisRunner:
         """Tell the entities something changed that is not in the state."""
         async_dispatcher_send(self.hass, self.signal)
 
-    def _documented_established(self) -> frozenset[str]:
-        """Return the checks a run leaves out: what kept runs established."""
-        from sungrow_modbus.capability_test import documented_ledger
-
-        if not (self.skip_established or self.continuous.active):
-            return frozenset()
-        return documented_ledger.established(self.documented_runs)
-
-    def documented_awaited(self) -> list[tuple[str, str]]:
-        """Return (check, what it needs) for every check auto repeat waits on."""
-        from . import documented_capability_test as documented
-
-        return documented.awaited(self.entry, self.documented_runs)
-
-    def documented_due(self) -> list[str]:
-        """Return the awaited checks the device's last poll can answer."""
-        from . import documented_capability_test as documented
-
-        return documented.due(self.entry, self.documented_runs)
-
     async def async_load_ledger(self) -> None:
         """Take the runs kept from before a restart, for this firmware."""
         if not self.documented_tests:
             return
         from . import documented_capability_test as documented
 
-        if documented.kind_of(self.entry) is None or not self._has_device():
+        if not self._has_device():
             return
         self.documented_runs = await documented.async_ledger_runs(
             self.hass, self.entry, documented.firmware_of(self.entry)
@@ -427,9 +408,7 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
         said, tail = testimony(entry)
         return diagnosis.wallbox_document(
             command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnosis",
-            read_at=dt_util.utcnow()
-            .isoformat(timespec="seconds")
-            .replace("+00:00", "Z"),
+            read_at=recording.utc_stamp(),
             user_inputs=said,
             address_tail=tail,
             connection={"protocol": "Modbus TCP inside TLS", "port": port},
@@ -484,9 +463,7 @@ def unit_247_builder(entry: SungrowConfigEntry, unit: Any, package: Any) -> Buil
         tls = bool(entry.data.get(CONF_TLS, False))
         document: dict[str, Any] = package.document(
             command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnosis",
-            read_at=dt_util.utcnow()
-            .isoformat(timespec="seconds")
-            .replace("+00:00", "Z"),
+            read_at=recording.utc_stamp(),
             user_inputs=said,
             address_tail=tail,
             connection={

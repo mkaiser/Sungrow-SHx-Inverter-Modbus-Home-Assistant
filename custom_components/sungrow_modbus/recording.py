@@ -180,7 +180,8 @@ def source_for(entry: Any, unit: Any = None) -> Source:
     )
 
 
-def _now() -> str:
+def utc_stamp() -> str:
+    """Return now in UTC to the second, as documents write it: `...T20:15:00Z`."""
     return dt_util.utcnow().isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
@@ -294,7 +295,7 @@ class RecordingRunner:
         self.stopped_why = None
         await self._async_write(
             self._recording.start(
-                _now(),
+                utc_stamp(),
                 {
                     "device": self.source.kind,
                     "sample_every_s": int(SAMPLE_EVERY.total_seconds()),
@@ -324,7 +325,7 @@ class RecordingRunner:
         self.active = False
         if why != "stopped by the owner":
             self.stopped_why = why
-        await self._async_write(self._recording.stop(_now(), why))
+        await self._async_write(self._recording.stop(utc_stamp(), why))
 
     async def async_clear(self) -> None:
         """Delete everything recorded; a running recording starts afresh."""
@@ -407,7 +408,7 @@ class RecordingRunner:
     async def _async_sample_tick(self, _now_: datetime | None = None) -> None:
         if not self.active or self._busy() or self.source.readings_of_dump is not None:
             return
-        await self._async_write(self._recording.sample(_now(), self._values()))
+        await self._async_write(self._recording.sample(utc_stamp(), self._values()))
 
     async def _async_dump_tick(self, _now_: datetime | None = None) -> None:
         if not self.active or self._busy():
@@ -439,7 +440,7 @@ class RecordingRunner:
             self.source.mask(dict(raw)), self._serials(self.source.devices())
         )
         del raw
-        at = _now()
+        at = utc_stamp()
         records = [self._recording.dump(at, masked)]
         if self.source.readings_of_dump is not None:
             records.append(

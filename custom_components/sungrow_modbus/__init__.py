@@ -76,6 +76,7 @@ from .const import (
     CONF_TLS,
     CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
+    DOCS_URL,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     INTERVAL_NEVER,
@@ -1367,10 +1368,7 @@ def _async_preview_notice(hass: HomeAssistant) -> None:
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=PREVIEW_ISSUE,
-        learn_more_url=(
-            "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-            "/blob/proper-ha-integration/doc/entity_names.md"
-        ),
+        learn_more_url=f"{DOCS_URL}entity_names.md",
     )
 
 

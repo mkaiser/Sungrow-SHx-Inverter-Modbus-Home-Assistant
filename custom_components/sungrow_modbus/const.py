@@ -489,20 +489,20 @@ DIAGNOSIS_ISSUE_URL = (
     "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786"
 )
 
-#: The integration's own dashboard, linked from the same dialog; moves with
-#: the one below.
-DASHBOARD_GUIDE_URL = (
+#: Where every page of `doc/` that the integration links to is read. On the
+#: development branch until the merge into `main`, which moves every link at
+#: once, here and in the dashboard's `DOCS` (`frontend/shared.js`).
+DOCS_URL = (
     "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/blob/proper-ha-integration/doc/dashboard.md"
+    "/blob/proper-ha-integration/doc/"
 )
 
+#: The integration's own dashboard, linked from the same dialog.
+DASHBOARD_GUIDE_URL = f"{DOCS_URL}dashboard.md"
+
 #: Which sensors to pick in the Energy dashboard, linked from the success
-#: dialog of the ordinary setup. On the development branch until the merge
-#: into `main`, which moves it.
-ENERGY_DASHBOARD_GUIDE_URL = (
-    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/blob/proper-ha-integration/doc/energy_dashboard.md"
-)
+#: dialog of the ordinary setup.
+ENERGY_DASHBOARD_GUIDE_URL = f"{DOCS_URL}energy_dashboard.md"
 
 #: How long a signed diagnosis download link stays valid. Long enough to
 #: notice the notification and press it, short enough that a copied URL in

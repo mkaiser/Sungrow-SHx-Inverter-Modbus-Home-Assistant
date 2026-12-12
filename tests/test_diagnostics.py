@@ -230,8 +230,9 @@ async def test_the_capability_test_is_carried_into_the_diagnosis(
     report = await async_get_config_entry_diagnostics(hass, entry)
     assert "capability_test" not in report["diagnosis"]
 
+    # The kept runs, folded, as a run or the setup's load leaves them.
     block = {"verdict": "pass", "controls": []}
-    entry.runtime_data.diagnosis._set(capability_test=block)
+    entry.runtime_data.diagnosis._folded = block
     report = await async_get_config_entry_diagnostics(hass, entry)
 
     assert report["diagnosis"]["capability_test"] == block

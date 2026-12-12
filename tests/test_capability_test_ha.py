@@ -173,6 +173,33 @@ async def test_the_diagnostics_download_never_runs_part_b(
     assert "capability_test" not in report["diagnosis"]
 
 
+async def test_the_diagnostics_download_carries_what_a_run_s_document_does(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """The kept wallbox runs ride along in the download as in a run's document.
+
+    The run's notice names Download diagnostics as the copy that never
+    expires, so both are built through `DiagnosisRunner.attach_kept`.
+    """
+    from custom_components.sungrow_modbus import diagnosis as module
+    from custom_components.sungrow_modbus.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    entry = await setup_capability_entry(hass, ready_unit)
+    runner = entry.runtime_data.diagnosis
+    runner._wallbox_folded = {"runs": 1}
+    marker = {"kept": "wallbox runs"}
+
+    with (
+        patch.object(module.wallbox_ledger, "document", return_value=marker),
+        patch.object(module, "wallbox_check_options", return_value={}),
+    ):
+        report = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert report["diagnosis"]["wallbox_capability_test"] == marker
+
+
 async def test_the_action_refuses_a_second_run(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:

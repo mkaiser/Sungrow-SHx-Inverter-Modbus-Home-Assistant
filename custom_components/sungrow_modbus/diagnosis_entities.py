@@ -17,8 +17,9 @@ rather than the inverter, and they belong under the diagnostic heading of
 the device page rather than among the readings. Every name starts
 *Diagnosis:* (`naming.py`), because that card sorts by name.
 
-Every inverter entry has the start and stop buttons, and an entry set up
-for the diagnosis alone has the rest, which are its only entities. The
+Every inverter entry has them, whatever its mode; on an entry set up for
+the diagnosis alone they are the only entities. A hybrid's capability test
+adds its own counters and summary, and an SG gets neither (`sensor.py`). The
 `run_diagnosis` and `run_capability_test` actions start the same runs.
 
 What runs is chosen in *Diagnosis: mode* and started by *Diagnosis: start*;
@@ -374,7 +375,7 @@ class DiagnosisProgressSensor(DiagnosisEntity, SensorEntity):
 class DiagnosisStepSensor(DiagnosisEntity, SensorEntity):
     """What the diagnosis is reading right now.
 
-    Its recorded history is the point of it: 19 probes in the order they
+    Its recorded history is the point of it: every probe, in the order it
     happened, which is what tells a maintainer *where* a slow link stalls
     rather than that it did.
     """
@@ -724,8 +725,7 @@ class SkipEstablishedCapabilityTestsSwitch(
     run started at night for the import limit does not write every control
     again. Auto repeat always does, whatever this says. Off, a single run is
     the full test, which is also what can turn up a contradiction between two
-    runs. A check two runs disagree on is never left
-    out.
+    runs. A check two runs disagree on is never left out.
 
     Restored, because it gives no leave to write: it only narrows what a run
     that has leave writes. No permission either way, for the same reason.
@@ -858,10 +858,9 @@ class ControlsHeldByTestBinarySensor(DiagnosisEntity, BinarySensorEntity):
     """On while a capability test holds this entry's controls (`write_owner`).
 
     On every entry with controls, which stay available while held and
-    refuse: an automation
-    that writes then gets an error it can see, and a dashboard can hide them
-    behind this. A wallbox test writing this inverter's EV charger block
-    turns it on too, and names that entry.
+    refuse: an automation that writes then gets an error it can see, and a
+    dashboard can hide them behind this. A wallbox test writing this
+    inverter's EV charger block turns it on too, and names that entry.
     """
 
     def __init__(self, runtime_data: SungrowRuntimeData) -> None:
