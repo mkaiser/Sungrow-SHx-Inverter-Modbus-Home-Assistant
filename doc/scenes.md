@@ -33,7 +33,7 @@ you migrated and kept them.
 
 If you installed fresh, or chose the newer IDs during setup, yours are
 different — and **not simply the same name with your device in front of it**.
-Three of them are named differently as well, because the newer IDs follow the
+Four of them are named differently as well, because the newer IDs follow the
 entity's name rather than the YAML package's variable:
 
 | The ID below | Yours, if you have the newer IDs |

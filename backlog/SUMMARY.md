@@ -188,7 +188,7 @@ Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 9, 
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Recurring, due 2026-12-20 |  |  |  | 2026-12-06 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
+| [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Recurring, due 2026-12-26 |  |  |  | 2026-12-12 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
 | [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Recurring, due 2026-12-30 |  |  |  | 2026-11-30 | docs, agent, recurring | Move the agents' auto-memory facts to where they are read, monthly (skill copier-agent-workflow-memory-sweep). |  |  |
 | [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Recurring, due 2026-12-15 |  |  |  | 2026-11-30 | docs, agent, recurring | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup). |  |  |
 
