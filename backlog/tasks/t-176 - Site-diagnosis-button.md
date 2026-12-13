@@ -1,14 +1,16 @@
 ---
 id: T-176
 title: Site diagnosis button
-status: WIP
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-12T06:58:56Z'
-updated_date: '2026-12-12T14:55:59Z'
+updated_date: '2026-12-13T07:43:21Z'
 labels:
   - integration
   - agent
+requires:
+  - "hands: Start all on a real master-and-slave cluster, read-only and then extended"
 milestone: m-4
 dependencies: []
 ordinal: 60000
@@ -50,4 +52,6 @@ Overlaps T-171 (Device test action), which asks whether the capability action al
 Left from the plan: no Site action (the buttons only; T-171 (Device test action) decides on actions); the questions stay each member's, not asked once on the Site; no screenshot yet (needs two simulated inverters as a cluster).
 
 2026-12-12: committed 06bb760, released in 0.1.72. Next: the screenshot of the Site's Diagnosis tab on two simulated inverters as a cluster, for doc/dashboard_diagnosis.md; then Verify on a real cluster.
+
+2026-12-13 08:45 CET: the screenshot of the Site's Diagnosis tab, on two simulated inverters as a cluster, is in doc/dashboard_diagnosis.md (doc/images/HA-dashboard-site-diagnosis.png, shot dashboard-site-diagnosis in scripts/dev/screenshot.py). Left: Start all on a real cluster (read-only first, then extended), so Verify.
 <!-- SECTION:NOTES:END -->

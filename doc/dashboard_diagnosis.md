@@ -89,6 +89,8 @@ and everything the test changed is put back.
 The *Site* tab has a **Diagnosis** tab of its own, with one **Start all** for
 every inverter of the Site. It takes the *Mode* chosen there:
 
+<img src="images/HA-dashboard-site-diagnosis.png" width="650" alt="The Site's Diagnosis tab: what every inverter is doing, Stop all, the Mode and Start all, and below it each inverter's state and last result">
+
 | Mode | How it runs the inverters |
 | --- | --- |
 | *Read-only* | All at once |

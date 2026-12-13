@@ -316,6 +316,24 @@ def dashboard_site(page: Page, url: str) -> Path:
     return target
 
 
+def dashboard_site_diagnosis(page: Page, url: str) -> Path:
+    """Shoot the Site's Diagnosis tab: one start for all, and each inverter's state.
+
+    Needs a master and its slave set up as a cluster (`setup_cluster`).
+    """
+    open_dashboard(page, url, "site")
+    page.goto(f"{url}/{DASHBOARD}/site#diagnosis")
+    page.wait_for_load_state("networkidle")
+    page.get_by_text("Start all").first.wait_for()
+    page.wait_for_timeout(3_000)
+    target = IMAGES / "HA-dashboard-site-diagnosis.png"
+    box = sections_box(page, 2)
+    page.screenshot(
+        path=str(target), clip=box | {"y": 0, "height": box["y"] + box["height"]}
+    )
+    return target
+
+
 def dashboard_controls(page: Page, url: str) -> Path:
     """Shoot the dashboard's Controls, locked: the battery's section."""
     open_dashboard(page, url, "controls")
@@ -508,6 +526,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "dashboard-add": dashboard_add,
     "dashboard-cluster": dashboard_cluster,
     "dashboard-site": dashboard_site,
+    "dashboard-site-diagnosis": dashboard_site_diagnosis,
     "dashboard-controls": dashboard_controls,
     "dashboard-create": dashboard_create,
     "dashboard-home": dashboard_home,
