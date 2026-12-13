@@ -1,0 +1,28 @@
+---
+id: T-185
+title: Dongle refusals settle checks
+status: Decision
+assignee: []
+created_date: '2026-12-13T05:41:50Z'
+labels:
+  - capability-test
+  - agent
+milestone: m-1
+dependencies: []
+ordinal: 67000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Through a WiNet-S a 0x04 settles nothing (wiki: does-a-busy-winet-s-refuse-with-0x04; effects.py already reads it INCONCLUSIVE there). The readback walk and the write-path checks still treat it as an answer: _probe_once returns REFUSED (ledger: ESTABLISHED) whatever the transport; writepath._upper_bound reports a refused value as the bound enforced (CONFIRMED); _ems_options reports a refused mode as one this firmware does not have; _no_op reports the register as not taking writes. Each is established, so never asked again, and published as a finding about the firmware.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Options:
+1. [recommended] Read a refusal through a transport not known to be a cable as INCONCLUSIVE in readback.py and writepath.py (as effects.py does, UNCURABLE when known a dongle so ledger.futile ends the retries), and fold kept dongle runs' REFUSED rows the same way in the ledger (as _through_dongle does for UNCHANGED). No revision bump, so cable houses measure nothing again.
+2. Same code change, but raise CHECK_REVISIONS for READBACK, the write paths, the bounds and the EMS options: every house re-measures them after the update, cable houses included.
+3. Keep: a dongle refusal stays a finding.
+<!-- SECTION:PLAN:END -->

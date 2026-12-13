@@ -16,7 +16,7 @@ hand-edit*).
 | Unit | Paths | Last executed |
 |---|---|---|
 | Hybrid inverter map | `src/sungrow_modbus/hybrid_inverter/` | 2026-12-13 |
-| Capability test: running it | `src/sungrow_modbus/capability_test/` `procedure.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | 2026-12-06 |
+| Capability test: running it | `src/sungrow_modbus/capability_test/` `procedure.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | 2026-12-13 |
 | Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects.py`, `plausibility.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-13 |
 | Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `cards/` | 2026-12-13 |
 | Library core | `src/sungrow_modbus/*.py` | 2026-12-13 |

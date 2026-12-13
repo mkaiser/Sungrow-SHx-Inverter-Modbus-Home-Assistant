@@ -24,6 +24,7 @@ import sys
 from typing import Any
 
 from modbus_connection import (
+    IllegalDataAddressError,
     IllegalDataValueError,
     ModbusConnectionError,
     ServerDeviceBusyError,
@@ -1956,6 +1957,34 @@ async def test_a_refused_stop_is_reported_and_leaves_nothing_stopped(
     assert restartable.input.get(12999, 0x0000) == 0x0000
 
 
+async def test_a_stop_a_dongle_refused_still_gets_its_start(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Through a WiNet-S a 0x04 has landed: the stop may have, so start it."""
+    full_unit.fail_read(
+        6099, IllegalDataAddressError("exception 0x02"), register_type="input"
+    )
+
+    def obey(event: Any) -> None:
+        if event.address != 12999:
+            return
+        word = event.values[0]
+        full_unit.input[12999] = 0x0008 if word == 0xCE else 0x0000
+        if word == 0xCE:
+            raise IllegalDataValueError("refused, and taken")
+
+    full_unit.on_write(obey)
+
+    run, outcome = await _restart_only(full_unit)
+
+    assert run.direct is False
+    assert outcome.restart is not None
+    assert outcome.restart.verdict == DROPPED
+    assert "the start was sent" in (outcome.restart.detail or "")
+    assert full_unit.input[12999] == 0x0000  # running again
+    assert outcome.code != 5
+
+
 async def test_a_stop_whose_answer_was_lost_still_gets_its_start(
     full_unit: MockModbusUnit,
 ) -> None:
@@ -2068,6 +2097,35 @@ async def test_a_setting_the_restart_did_not_keep_is_reported(
     assert outcome.restart is not None
     assert outcome.restart.running_after is not None
     assert outcome.restart.settings_survived is False
+
+
+async def test_a_setting_never_put_back_is_not_blamed_on_the_restart(
+    restartable: MockModbusUnit,
+) -> None:
+    """A control the restore could not put back differed before the stop."""
+    moved: list[bool] = []
+
+    async def change_it(_snapshot: Any) -> None:
+        if not moved:
+            moved.append(True)
+            restartable.holding[CHARGE_ADDRESS] = 123
+            restartable.fail_write(CHARGE_ADDRESS, IllegalDataValueError("refused"))
+
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter,
+        options=Options(restart=True, restart_only=True),
+        clock=FakeClock(),
+        on_snapshot=change_it,
+    )
+    outcome = await run.async_run()
+
+    assert moved
+    assert any(not row.restored for row in outcome.restores)
+    assert outcome.restart is not None
+    assert outcome.restart.running_after is not None
+    assert outcome.restart.settings_survived is True
 
 
 async def test_a_schedule_setting_the_restart_did_not_keep_is_reported(
@@ -3373,19 +3431,20 @@ async def test_a_futile_check_is_left_out_and_recorded_apart(
     assert outcome.not_restored == ()
 
 
+@pytest.mark.parametrize("left_out_as", ["skip", "futile"])
 async def test_the_export_scale_is_asked_while_the_export_check_still_writes(
-    full_unit: MockModbusUnit,
+    full_unit: MockModbusUnit, left_out_as: str
 ) -> None:
     """The readback of 13074 left out and its behavioural check not: still asked.
 
     Written at the wrong factor, the check would land a decade off on half the
-    firmwares.
+    firmwares. Left out as established or as futile, alike.
     """
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     run = CapabilityTest(
         inverter,
-        options=Options(skip=frozenset({"export_power_limit"})),
+        options=Options(**{left_out_as: frozenset({"export_power_limit"})}),
         clock=FakeClock(),
     )
     asked: list[bool] = []

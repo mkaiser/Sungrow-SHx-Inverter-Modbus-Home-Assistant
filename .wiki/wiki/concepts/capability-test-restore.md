@@ -113,8 +113,16 @@ exist so that a house is never left changed without anyone knowing.
 - **A stop whose answer was lost still gets its start.** A lost answer is not a
   "no" ([a failed read is not a refusal](failed-read-is-not-refusal.md)): the
   start goes out and the inverter has to be seen running, or it is exit 5
-  (`capability_test/restore.py`, `_restart`). Only a stop the inverter refused
-  is taken as nothing stopped.
+  (`capability_test/restore.py`, `_restart`). Only a stop refused over a cable
+  is taken as nothing stopped: through a WiNet-S a 0x04 settles nothing
+  ([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md); gerd's
+  dongle refused a stop it had carried out two days before), so there the start
+  goes out as well (`tests/test_capability_test.py`,
+  `test_a_stop_a_dongle_refused_still_gets_its_start`).
+- **The restart is not blamed for a failed restore.** Whether the settings
+  survived the restart is judged only on the fields the restore put back: one it
+  could not was already changed before the stop (`_restart`, from
+  `last_restores`).
 - **A check puts back what it sent, not what answered.** The readback walk, the
   lift of 13087 for 13074's probe, window 2 and the upper bounds each put the
   snapshot's word back straight after their own write, whether or not the

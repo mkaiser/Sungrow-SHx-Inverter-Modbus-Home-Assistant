@@ -246,15 +246,17 @@ class ReadbackSteps(PreflightSteps):
             (probe for probe in self.plan if probe.field == "export_power_limit"),
             None,
         )
+        left_out = self.options.skip | self.options.futile
         if (
-            "export_power_limit" in self.options.skip
-            and "export power limit" not in self.options.skip
+            "export_write_scale" not in self.conditions
+            and "export power limit" not in left_out
             and export is not None
             and not self.stopped
         ):
             # The export check still writes 13074, and at the wrong factor it
             # lands a decade off: the scale is asked whether or not the
-            # readback of the same register was left out. With feed-in
+            # readback of the same register ran -- left out as established or
+            # as futile, or with no value it could write. With feed-in
             # limitation off the probe declines, so the mode is lifted for it
             # exactly as it is for the readback, and on the same leave.
             lifted = await self._lift_export_mode(export)

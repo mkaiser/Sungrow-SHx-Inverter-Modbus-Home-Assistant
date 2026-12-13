@@ -494,21 +494,31 @@ class RestoreSteps(CapabilityTestBase):
                 "stop, so it had nothing to come back to"
             )
             return None
-        before = dict(self.snapshot.values)
+        # What a failed restore left changed was changed before the stop, and
+        # the restart cannot be blamed for it.
+        changed = {row.field for row in self.last_restores or () if not row.restored}
+        before = {
+            name: value
+            for name, value in self.snapshot.values.items()
+            if name not in changed
+        }
         self.snapshot.stopped_at = self.clock.monotonic()
         if self._on_snapshot is not None:
             await self._on_snapshot(self.snapshot)
 
         self._step("stopping the inverter; the restart may take some minutes")
         failure = await self._write(START_WORD_PROBE, STOP_WORD)
-        if failure == REFUSED:
-            # Answered: the inverter said no, so nothing was stopped.
+        if failure == REFUSED and self.direct is True:
+            # Answered over a cable: the inverter said no, so nothing was
+            # stopped. Through a dongle a 0x04 has landed before (wiki:
+            # busy WiNet-S), so there it is no answer, as below.
             self.snapshot.stopped_at = None
             return RestartResult(
                 None, None, None, None, 0, None, SKIPPED, f"the stop {failure}"
             )
         if failure is not None:
-            # No answer is not a "no": the stop may have landed. So the start
+            # No answer is not a "no", nor is a dongle's refusal: the stop may
+            # have landed. So the start
             # goes out and the inverter has to be seen running, or it is code 5.
             started = await self.async_ensure_running()
             return RestartResult(

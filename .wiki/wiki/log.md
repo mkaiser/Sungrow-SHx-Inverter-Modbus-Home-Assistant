@@ -2919,3 +2919,10 @@ master first, so no forced charge moves what another member measures. Page: `cap
 
 T-178 (Address tail default). The maintainer kept *publish the last two octets* on by default and had its
 section open on every options page, so nobody saves it unseen. Page: `serial-anonymization`.
+
+## [2026-12-13] updated | three restart and export-scale holes the code review found
+
+T-127 (Recurring code review), unit *Capability test: running it*. A stop a WiNet-S refused with 0x04 is no
+longer taken as nothing stopped: the start goes out. A restore that failed is no longer read as a setting the
+restart lost. And the export limit's write scale is asked when the ledger left 13074's readback out as futile,
+not only as established. Pages: `capability-test-restore`, `register-13074`.
