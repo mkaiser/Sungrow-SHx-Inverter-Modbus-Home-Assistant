@@ -979,11 +979,7 @@ class DiagnosisRunner(DocumentedRuns):
         )
 
         if self.documented_tests:
-            from . import documented_capability_test as documented
-
-            self.documented_runs = await documented.async_ledger_runs(
-                self.hass, self.entry, documented.firmware_of(self.entry)
-            )
+            await self.async_load_documented_runs()
 
         firmware = firmware_of(self._device())
         runs = await async_ledger_runs(self.hass, self.entry, firmware)

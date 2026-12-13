@@ -541,6 +541,9 @@ async def _async_setup_string_inverter(
     entry.runtime_data.diagnosis = DiagnosisRunner(hass, entry)
     entry.async_on_unload(entry.runtime_data.diagnosis.async_shutdown)
     recording.async_setup(hass, entry)
+    # Its own test's runs kept from before a restart, which auto repeat
+    # decides by.
+    await entry.runtime_data.diagnosis.async_load_documented_runs()
     # A run that never finished putting its settings back: reported, not
     # written, until the owner or the next run puts it back.
     from .documented_capability_test import async_check_leftover

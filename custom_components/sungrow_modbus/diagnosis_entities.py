@@ -488,6 +488,82 @@ class DiagnosisTestRunsSensor(DiagnosisEntity, SensorEntity):
         return {"runs_started": self._runner.continuous.runs_started}
 
 
+class DocumentedTestRunsSensor(DiagnosisTestRunsSensor):
+    """How many runs of a device's own test are kept: an SG's, an iHomeManager's.
+
+    Their test keeps its runs in a ledger of its own (`documented_runs`), which
+    the hybrid's sensor above does not read.
+    """
+
+    @property
+    def native_value(self) -> int:
+        """The number of kept runs."""
+        return len(self._runner.documented_runs)
+
+
+class DocumentedTestStatusSensor(DiagnosisEntity, SensorEntity):
+    """How far a device's own test has got, and what auto repeat waits on.
+
+    The documented table's counterpart of `CapabilityTestStatusSensor`, one
+    line too: `auto repeat · 1/2 established · 6 runs · waiting for:
+    feed_in_limitation_effect`. Established and awaited are the device
+    ledger's (`documented_ledger`), over the checks the owner allows; each
+    check's row is an attribute, kept out of the recorder.
+    """
+
+    _unrecorded_attributes = frozenset({"checks"})
+
+    def __init__(self, runtime_data: SungrowRuntimeData) -> None:
+        """Name it as the hybrid's status is named: it says the same thing."""
+        super().__init__(runtime_data, "capability_test_status")
+
+    def _counts(self) -> tuple[int, int, list[str]]:
+        """Return (established, allowed, awaited) over the checks allowed."""
+        from sungrow_modbus.capability_test import documented_ledger
+
+        from . import documented_capability_test as documented
+
+        runner = self._runner
+        allowed = documented.consented(runner.entry)
+        established = documented_ledger.established(runner.documented_runs)
+        awaited = [name for name, _need in runner.documented_awaited()]
+        return len(established & allowed), len(allowed), awaited
+
+    @property
+    def native_value(self) -> str:
+        """The one-line progress, or that no run is kept yet."""
+        runner = self._runner
+        prefix = f"{WAITING} · " if runner.continuous.active else ""
+        if not runner.documented_runs:
+            return f"{prefix}{ledger.NO_RUN_YET}"
+        established, allowed, awaited = self._counts()
+        line = (
+            f"{prefix}{established}/{allowed} established · "
+            f"{len(runner.documented_runs)} runs"
+        )
+        if awaited:
+            line += f" · waiting for: {', '.join(awaited)}"
+        return line[:MAX_STATE]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The counts, what is awaited, and each check's folded row."""
+        from sungrow_modbus.capability_test import documented_ledger
+
+        runner = self._runner
+        runs = runner.documented_runs
+        established, allowed, awaited = self._counts()
+        return {
+            **runner.continuous.attributes(),
+            "established": established,
+            "total": allowed,
+            "runs": len(runs),
+            "last_run_at": runs[-1].get("read_at") if runs else None,
+            "waiting_for": awaited,
+            "checks": documented_ledger.checks(runs),
+        }
+
+
 class ClearCapabilityTestHistoryButton(DiagnosisEntity, ButtonEntity):
     """Forget every kept capability test run, to start a collection afresh.
 

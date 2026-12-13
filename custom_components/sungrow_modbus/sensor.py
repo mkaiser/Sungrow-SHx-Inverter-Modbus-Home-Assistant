@@ -46,6 +46,8 @@ from .diagnosis_entities import (
     DiagnosisResultSensor,
     DiagnosisStepSensor,
     DiagnosisTestRunsSensor,
+    DocumentedTestRunsSensor,
+    DocumentedTestStatusSensor,
 )
 from .entity import (
     EnglishEntityId,
@@ -74,6 +76,29 @@ from .wallbox_descriptions import WALLBOX_DESCRIPTIONS
 PARALLEL_UPDATES = 0
 
 
+def _add_documented_test(
+    entry: SungrowConfigEntry,
+    runtime_data: SungrowRuntimeData,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add auto repeat's sensors for a device whose own test is a documented table.
+
+    An SG and an iHomeManager: *next attempt*, the kept runs and the status
+    line, read from that table's ledger. A Logger has no table yet, so none.
+    """
+    from . import documented_capability_test as documented
+
+    if documented.kind_of(entry) is None:
+        return
+    async_add_entities(
+        [
+            DiagnosisNextStartSensor(runtime_data),
+            DocumentedTestRunsSensor(runtime_data),
+            DocumentedTestStatusSensor(runtime_data),
+        ]
+    )
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: SungrowConfigEntry,
@@ -97,6 +122,7 @@ async def async_setup_entry(
                 DiagnosisResultSensor(runtime_data),
             ]
         )
+        _add_documented_test(entry, runtime_data, async_add_entities)
         polled = runtime_data.ihomemanager
         if polled:
             prefix, _info = runtime_data.device
@@ -149,10 +175,12 @@ async def async_setup_entry(
             DiagnosisResultSensor(runtime_data),
         ]
     )
-    if not runtime_data.is_string_inverter:
+    if runtime_data.is_string_inverter:
+        _add_documented_test(entry, runtime_data, async_add_entities)
+    else:
         # These count a hybrid's capability test ledger. An SG's own test
         # (`documented_capability_test.py`) keeps its runs in a ledger of its
-        # own, which they do not read, so on an SG they would only mislead.
+        # own, which `_add_documented_test` reads instead.
         async_add_entities(
             [
                 DiagnosisNextStartSensor(runtime_data),

@@ -351,6 +351,20 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
         report = await async_get_config_entry_diagnostics(hass, entry)
     assert report["diagnosis"][dct.DOCUMENT_KEY]["runs"] == section["runs"]
     assert SERIAL not in str(report["diagnosis"])
+
+    # The device page shows the kept run, from the SG's own ledger
+    # (T-181 (SG auto repeat status)).
+    # Kept across the reload: auto repeat decides by them
+    # (`DocumentedRuns.async_load_documented_runs`).
+    assert entry.runtime_data.diagnosis.documented_runs == section["runs"]
+    states = {s.entity_id: s for s in hass.states.async_all("sensor")}
+    runs = next(v for k, v in states.items() if k.endswith("_diagnosis_test_runs"))
+    status = next(v for k, v in states.items() if k.endswith("_diagnosis_test_summary"))
+    assert runs.state == "1"
+    assert "1 runs" in status.state
+    assert status.attributes["runs"] == 1
+    assert "power_limitation_readback" in status.attributes["checks"]
+    assert any(k.endswith("_diagnosis_next_attempt") for k in states)
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

@@ -14,6 +14,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+
     from .continuous import ContinuousCapabilityTest
     from .coordinator import SungrowConfigEntry
 
@@ -21,6 +23,7 @@ if TYPE_CHECKING:
 class DocumentedRuns:
     """The kept runs of a device's own test, and what auto repeat asks of them."""
 
+    hass: HomeAssistant
     entry: SungrowConfigEntry
     #: Kept runs of its own test, for this firmware, oldest first.
     documented_runs: list[dict[str, Any]]
@@ -47,6 +50,21 @@ class DocumentedRuns:
         if not (self.skip_established or self.continuous.active):
             return frozenset()
         return documented_ledger.given_up(self.documented_runs)
+
+    async def async_load_documented_runs(self) -> None:
+        """Take the runs kept from before a restart, for this firmware.
+
+        At setup, before the platforms: without them auto repeat starts each
+        restart afresh, waiting again on what was established and counting
+        each check's tries from zero.
+        """
+        from . import documented_capability_test as documented
+
+        self.documented_runs = await documented.async_ledger_runs(
+            self.hass,
+            self.entry,
+            documented.firmware_of(self.entry),
+        )
 
     def documented_awaited(self) -> list[tuple[str, str]]:
         """Return (check, what it needs) for every check auto repeat waits on."""

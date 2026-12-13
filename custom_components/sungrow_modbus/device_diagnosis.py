@@ -146,13 +146,10 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         """Take the runs kept from before a restart, for this firmware."""
         if not self.documented_tests:
             return
-        from . import documented_capability_test as documented
 
         if not self._has_device():
             return
-        self.documented_runs = await documented.async_ledger_runs(
-            self.hass, self.entry, documented.firmware_of(self.entry)
-        )
+        await self.async_load_documented_runs()
 
     def _has_device(self) -> bool:
         from . import documented_capability_test as documented
