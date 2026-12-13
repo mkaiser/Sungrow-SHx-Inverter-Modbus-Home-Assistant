@@ -251,6 +251,15 @@ class Capability(StrEnum):
     ways `SungrowRuntimeData.has_wallbox` answers yes.
     """
 
+    EV_CHARGER_WINDOW_CONTROL = "ev_charger_window_control"
+    """User-defined mode's daily window (33546-33549) may be written.
+
+    One four-word write, taken only in mode 163, watched at gerd's on P022
+    from a script (wiki: gerd-wallbox-2026-11-20-test4); granted per firmware
+    only once the integration's own write was read back there, like
+    `EV_CHARGER_CONTROL` where `EV_CHARGER` answered.
+    """
+
     EV_CHARGER_CONTROL = "ev_charger_control"
     """The inverter's EV charger block may be written, because writes were
     watched here.
@@ -580,6 +589,10 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # started it, each mode was followed, the user current by 0.1 A, energy
     # purchase followed the app (wiki: gerd-wallbox-inverter-control-2026-11-14).
     Capability.EV_CHARGER_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P022"}),
+    # The window took a four-word write at gerd's on P022 (2026-11-20, from
+    # a script); empty until the integration's own write is read back there,
+    # over the VPN (T-003 (Finish wallbox control)).
+    Capability.EV_CHARGER_WINDOW_CONTROL: frozenset(),
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
     # 1213 W before, 0 W during, 1199 W after. A trace showed the ramp: 0 W
     # 20 s after 0xAA, back 8 s after 0x55.
@@ -709,6 +722,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
 #: control over a register this particular device does not answer.
 CONTROL_REQUIRES: dict[Capability, Capability] = {
     Capability.EV_CHARGER_CONTROL: Capability.EV_CHARGER,
+    Capability.EV_CHARGER_WINDOW_CONTROL: Capability.EV_CHARGER,
     Capability.PV_GENERATION_CUT_CONTROL: Capability.PV_GENERATION_CUT,
     Capability.FORCED_STARTUP_CONTROL: Capability.FORCED_STARTUP,
     Capability.SITE_IMPORT_LIMIT_CONTROL: Capability.SITE_IMPORT_LIMIT,

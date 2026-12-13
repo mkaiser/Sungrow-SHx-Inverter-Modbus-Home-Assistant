@@ -2965,3 +2965,11 @@ quoted in #806; unavailable while the house islands and asked once a minute then
 entities only where it had counted. Home Assistant's diagnosis reads its window too. Pages:
 `device-energybridge`, `device-wallbox`.
 
+
+## [2026-12-13] update | the wallbox's user-defined window as two controls
+
+The maintainer chose to write the user-defined window (33546-33549) from two time entities rather
+than leave it to the app or write a whole day with every mode change: the one four-word write the
+evening of 2026-11-20 watched, in mode 163 only, and only what the app's dial sets. Gated by
+`EV_CHARGER_WINDOW_CONTROL`, confirmed on no firmware until the integration's own write is read back
+at gerd's (a raw note named `wallbox-window`). Pages: `device-wallbox`.

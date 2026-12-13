@@ -1931,6 +1931,12 @@
       }
     },
     "time": {
+      "ev_charger_window_end": {
+        "name": "Wallbox window end"
+      },
+      "ev_charger_window_start": {
+        "name": "Wallbox window start"
+      },
       "forced_charging_end_1": {
         "name": "Forced charging end 1"
       },
@@ -2625,6 +2631,12 @@
     },
     "not_on_string_inverter": {
       "message": "{title} is a string inverter. Starting, stopping and forced startup write to registers only a hybrid inverter has. A string inverter's own capability test is **Run extended diagnosis** without *Forced startup only*."
+    },
+    "ev_charger_window_mode": {
+      "message": "The wallbox window is taken only in the user-defined charge mode; the inverter refuses it in any other. Set {mode_entity} to User defined first."
+    },
+    "ev_charger_window_invalid": {
+      "message": "A window of {start} to {end} cannot be set: the inverter's app sets the window in steps of 10 minutes, with the end at least an hour after the start and no later than midnight (00:00 as the end means midnight at the day's end). Only such a window has been watched to work."
     },
     "ev_charger_user_current_mode": {
       "message": "The user-defined current is taken only in the user-defined charge mode; the inverter refuses it in any other. Set {mode_entity} to User defined first."

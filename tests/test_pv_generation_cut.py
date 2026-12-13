@@ -157,6 +157,9 @@ WATCHED_IN_RAW_NOTES: dict[Capability, str] = {
     Capability.FORCED_STARTUP_CONTROL: "forced-startup",
     Capability.SITE_IMPORT_LIMIT_CONTROL: "import-limit",
     Capability.EV_CHARGER_CONTROL: "wallbox-inverter-control",
+    # The integration's own write read back, over the VPN at gerd's
+    # (T-003 (Finish wallbox control)); none yet.
+    Capability.EV_CHARGER_WINDOW_CONTROL: "wallbox-window",
     Capability.DISCHARGE_SCHEDULE_CONTROL: "discharge-window",
 }
 RAW_NOTES = Path(__file__).resolve().parent.parent / ".wiki" / "raw"

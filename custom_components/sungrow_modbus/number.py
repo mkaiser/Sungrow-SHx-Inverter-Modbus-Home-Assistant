@@ -457,10 +457,22 @@ class EvChargerUserCurrentNumber(SungrowNumber):
 
     def _mode_entity_id(self) -> str:
         """Return the mode select's entity id, or its key if it has none."""
-        key = self.entity_description.key
-        if self.unique_id and self.unique_id.endswith(key):
-            unique_id = self.unique_id.removesuffix(key) + EV_CHARGER_MODE_KEY
-            registry = er.async_get(self.hass)
-            if entity_id := registry.async_get_entity_id("select", DOMAIN, unique_id):
-                return entity_id
-        return EV_CHARGER_MODE_KEY
+        return ev_charger_mode_entity_id(
+            self.hass, self.unique_id, self.entity_description.key
+        )
+
+
+def ev_charger_mode_entity_id(
+    hass: HomeAssistant, unique_id: str | None, key: str
+) -> str:
+    """Return the mode select's entity id beside a control, or its key if none.
+
+    For the refusals of what the inverter takes only in user-defined mode:
+    they name the select that sets it.
+    """
+    if unique_id and unique_id.endswith(key):
+        mode_id = unique_id.removesuffix(key) + EV_CHARGER_MODE_KEY
+        registry = er.async_get(hass)
+        if entity_id := registry.async_get_entity_id("select", DOMAIN, mode_id):
+            return entity_id
+    return EV_CHARGER_MODE_KEY

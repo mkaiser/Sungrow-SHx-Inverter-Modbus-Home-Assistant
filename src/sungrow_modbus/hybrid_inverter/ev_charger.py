@@ -50,7 +50,8 @@ medium tier. The four words are writable; the integration's write table
   it were UTC. The app's save writes it with mode 163; its end ends a session
   and moves the window a day on, its start switches charging on by itself.
   Writable only in mode 163, and only as one four-word write (gerd's,
-  2026-11-20). Read here, not written.
+  2026-11-20): `window_words` builds it, `window_problem` refuses what the
+  app's dial cannot set.
 * 33550, surplus from the grid: 0x55 no, 0xAA yes. It is the app's energy
   purchase (*Netzbezug*) in PV surplus: switched in the app, it followed within
   5 s both ways. Set to yes with PV surplus, the inverter still ended the
@@ -60,7 +61,7 @@ medium tier. The four words are writable; the integration's write table
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from modbus_connection.model import Component, gauge, integer, uint32
 
@@ -94,6 +95,13 @@ AMPS_PER_COUNT = 0.1
 
 #: The lowest user-defined current the inverter takes. 5.0 A was refused.
 MIN_AMPS = 6.0
+
+#: What the app's dial sets, and so what a write from here may set: steps of
+#: 10 minutes, an end at least an hour after the start, within one day
+#: (midnight to midnight is a whole day). Minutes since midnight.
+WINDOW_STEP = 10
+WINDOW_SHORTEST = 60
+DAY = 24 * 60
 
 
 class EvChargerControl(Component):
@@ -160,6 +168,7 @@ ACCESS_PORT = reg(33539)
 CHARGING = reg(33540)
 MODE = reg(33541)
 USER_CURRENT = reg(33545)
+WINDOW = reg(33546)
 GRID_SURPLUS = reg(33550)
 
 
@@ -184,6 +193,49 @@ def window_times(start: int | None, end: int | None) -> tuple[str, str] | None:
     if until == "00:00" and ends.date() > begins.date():
         until = "24:00"
     return begins.strftime("%H:%M"), until
+
+
+def window_minutes(text: str) -> int:
+    """Return "HH:MM" (`window_times`'s, "24:00" included) as minutes since midnight."""
+    hours, minutes = text.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
+def window_problem(start: int, end: int) -> str | None:
+    """Return why a window, in minutes since midnight, is not one to write.
+
+    None for one the app's dial could have set (`WINDOW_STEP`,
+    `WINDOW_SHORTEST`, within a day); nothing else was ever watched.
+    """
+    if not 0 <= start < end <= DAY:
+        return "order"
+    if start % WINDOW_STEP or end % WINDOW_STEP:
+        return "step"
+    if end - start < WINDOW_SHORTEST:
+        return "short"
+    return None
+
+
+def window_words(start: int, end: int, now: datetime) -> list[int]:
+    """Return the four words of a window, for one write from 33546.
+
+    Each end is its wall-clock time on a day, as seconds since 1970 as if
+    it were UTC, low word first (`window_times` reads it back). The day is
+    today's, as the app's save writes it, or tomorrow's where today's end has
+    passed: the inverter moves a window a day on at its end. `now` is the
+    local time; only its wall clock is read.
+    """
+    if (problem := window_problem(start, end)) is not None:
+        raise ValueError(f"not a window to write: {problem}")
+    day: date = now.date()
+    if now.hour * 60 + now.minute >= end:
+        day += timedelta(days=1)
+    midnight = int(datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp())
+    words: list[int] = []
+    for minutes in (start, end):
+        seconds = midnight + minutes * 60
+        words += [seconds & 0xFFFF, seconds >> 16]
+    return words
 
 
 def wallbox_on_port(port_raw: int | None) -> bool | None:

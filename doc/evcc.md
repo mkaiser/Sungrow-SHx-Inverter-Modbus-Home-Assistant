@@ -86,7 +86,11 @@ Before the first charge, once:
    inverter takes a current only in this mode. Choosing it can start a charge.
 2. **Start charging on plug-in: off**, in Sungrow's app. With it on, every plug-in starts
    a charge whatever evcc decided.
-3. Leave the mode alone after that. Changing it can end a session, and evcc never does.
+3. **The window: a whole day.** In user-defined mode the inverter switches charging on
+   at the window's start and ends the session at its end, every day, behind evcc's
+   back. Set it in the app to cover the whole day; *Wallbox charge mode* shows it as
+   `window_start` 00:00 and `window_end` 24:00 when it does.
+4. Leave the mode alone after that. Changing it can end a session, and evcc never does.
 
 Make a status evcc understands. The wallbox's own status can read *idle* with a car
 plugged in, so this uses the plug instead:

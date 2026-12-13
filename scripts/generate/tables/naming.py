@@ -108,6 +108,8 @@ OVERRIDES: dict[str, str] = {
     "ev_charger_charging": "Wallbox charge",
     "ev_charger_mode": "Wallbox charge mode",
     "ev_charger_user_current": "Wallbox user-defined current",
+    "ev_charger_window_start": "Wallbox window start",
+    "ev_charger_window_end": "Wallbox window end",
     "ev_charger_grid_purchase": "Wallbox grid purchase",
     # -- the SBR pack, which is its own device on its own unit ------------
     #
@@ -926,6 +928,8 @@ GERMAN: dict[str, str] = {
     "ev_charger_grid_purchase": "Wallbox Netzbezug",
     "ev_charger_mode": "Wallbox-Lademodus",
     "ev_charger_user_current": "Wallbox benutzerdefinierter Ladestrom",
+    "ev_charger_window_start": "Wallbox-Zeitfenster Beginn",
+    "ev_charger_window_end": "Wallbox-Zeitfenster Ende",
     "ems_mode": "EMS-Modus",
     "export_power_limit": "Einspeiselimit",
     "export_power_limit_mode": "Einspeiselimit-Modus",

@@ -409,8 +409,11 @@ In order; 1 to 4 need the owner at the app.
 - **The user-defined window** (33546-33549): writing mode 163 and a current from Home Assistant leaves the
   app's window, and a window short of a day ends the session at its end. **Read: built 2026-11-20** as the
   mode select's `window_start` / `window_end` attributes, wall-clock times, a whole day as 00:00-24:00
-  (`ev_charger.window_times`, `tests/test_ev_charger_control.py`). Left: decide whether the mode select
-  writes a whole day's window with 163.
+  (`ev_charger.window_times`, `tests/test_ev_charger_control.py`). **Decided 2026-12-13: the window is a
+  control of its own**, *Wallbox window start* and *end* (`time.py`, `EvChargerWindowTime`), one four-word
+  write, only in 163, only the app's dial; the mode select leaves it alone. Behind
+  `EV_CHARGER_WINDOW_CONTROL`, empty in `CONFIRMED_ON_FIRMWARE` until the integration's own write is read
+  back at gerd's over the VPN, no car needed (`tests/test_ev_charger_window.py`).
 - **Pairing a TLS wallbox entry with its inverter: built and tested 2026-11-20** (`tests/test_wallbox_pairing.py`;
   the tests found that a changed answer reloaded nothing, fixed by the wallbox entry's own options listener). The wallbox's
   **Configure** asks *Which inverter manages this wallbox?* (`CONF_WALLBOX_MANAGED_BY`, the inverter

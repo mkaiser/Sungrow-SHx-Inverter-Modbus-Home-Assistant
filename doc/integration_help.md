@@ -119,6 +119,14 @@ automation:
   `SAPPHIRE-H_B001.V000.P022`. The phases are the inverter's to choose: it
   switches to one phase by itself in PV surplus with grid purchase off, and
   nothing sets them by hand.
+- **User-defined mode has a daily window**, set in the app with the mode:
+  the inverter switches charging on at its start and ends the session at its
+  end, every day, whatever *Wallbox charge* last said. *Wallbox charge mode*
+  shows it (*window start*, *window end*); a whole day reads 00:00 to 24:00.
+  *Wallbox window start* and *Wallbox window end* set it, taken only in
+  user-defined mode, in the app's steps (10 minutes, an hour or more, 00:00
+  as the end for midnight), on inverter firmware where Home Assistant's own
+  write was read back; none yet.
 - **Plugging in can start a charge whatever *Wallbox charge* says**: with the
   app's *Plug&Play* on (*Start charging on plug-in*), the inverter switches
   charging on by itself a few seconds after the car is plugged in, in the mode

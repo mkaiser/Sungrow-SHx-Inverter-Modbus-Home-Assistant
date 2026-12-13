@@ -1085,7 +1085,11 @@ class SungrowRuntimeData:
         # at all (wiki: device-wallbox, "33541 doesn't tell it; 33539 does"),
         # so the block's factory state would otherwise offer somebody four
         # controls for a wallbox they have not got.
-        if required is Capability.EV_CHARGER_CONTROL and not self.has_wallbox:
+        if (
+            required
+            in (Capability.EV_CHARGER_CONTROL, Capability.EV_CHARGER_WINDOW_CONTROL)
+            and not self.has_wallbox
+        ):
             return False
         replaced = getattr(description, "replaced_by", None)
         if replaced is not None and replaced in self.capabilities:

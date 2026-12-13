@@ -1093,6 +1093,7 @@ def names() -> dict[str, dict[str, str]]:
     from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
     from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
     from custom_components.sungrow_modbus.route import ROUTE_ENTITIES
+    from custom_components.sungrow_modbus.time import WINDOW_ENTITIES
     from custom_components.sungrow_modbus.write_owner import CONTROL_ENTITIES
 
     result: dict[str, dict[str, str]] = {}
@@ -1107,6 +1108,7 @@ def names() -> dict[str, dict[str, str]]:
         *ROUTE_ENTITIES,
         *CONTROL_ENTITIES,
         *ENTRY_BUTTONS,
+        *WINDOW_ENTITIES,
     ):
         result.setdefault(domain, {})[key] = modern_name(key, "")
     return result

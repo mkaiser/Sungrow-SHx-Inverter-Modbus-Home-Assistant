@@ -1,6 +1,6 @@
 # The texts, for review
 
-**582 texts**: everything in `strings.json` that is not an entity name, by its
+**584 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3698,7 +3698,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (32)
+## Error messages (34)
 
 ### `exceptions.device_not_found.message`
 
@@ -3753,6 +3753,18 @@ and bold are kept.
 > **EN** {title} is a string inverter. Starting, stopping and forced startup write to registers only a hybrid inverter has. A string inverter's own capability test is **Run extended diagnosis** without *Forced startup only*.
 
 > **DE** {title} ist ein String-Wechselrichter. Starten, Stoppen und der Zwangsstart schreiben in Register, die nur ein Hybrid-Wechselrichter hat. Den eigenen Funktionstest eines String-Wechselrichters startet **Erweiterte Diagnose ausführen** ohne *Nur Zwangsstart*.
+
+### `exceptions.ev_charger_window_mode.message`
+
+> **EN** The wallbox window is taken only in the user-defined charge mode; the inverter refuses it in any other. Set {mode_entity} to User defined first.
+
+> **DE** Das Wallbox-Zeitfenster wird nur im Lademodus „Benutzerdefiniert“ übernommen; der Wechselrichter lehnt es in jedem anderen ab. Stellen Sie zuerst {mode_entity} auf „Benutzerdefiniert“.
+
+### `exceptions.ev_charger_window_invalid.message`
+
+> **EN** A window of {start} to {end} cannot be set: the inverter's app sets the window in steps of 10 minutes, with the end at least an hour after the start and no later than midnight (00:00 as the end means midnight at the day's end). Only such a window has been watched to work.
+
+> **DE** Ein Zeitfenster von {start} bis {end} lässt sich nicht setzen: Die App des Wechselrichters stellt das Zeitfenster in Schritten von 10 Minuten ein, mit dem Ende mindestens eine Stunde nach dem Beginn und spätestens um Mitternacht (00:00 als Ende heißt Mitternacht am Ende des Tages). Nur ein solches Zeitfenster wurde beim Funktionieren beobachtet.
 
 ### `exceptions.ev_charger_user_current_mode.message`
 

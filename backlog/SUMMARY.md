@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 10, Upstream-release 1, Event 4, Hands 24.
 
 ## Next
 
@@ -28,14 +28,6 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 10,
 | [T-180 (Download view audience)](tasks/t-180%20-%20Download-view-audience.md) | Done |  |  | @claude | 2026-12-13 | diagnosis, person, privacy | Decide who may fetch a diagnosis document from `download.DiagnosisDownloadView`. |  |  |
 | [T-184 (Pin the publishing actions)](tasks/t-184%20-%20Pin-the-publishing-actions.md) | Done |  |  | @claude | 2026-12-13 | release, person | release.yml pins hassfest and the HACS action to a commit, saying a push upstream must not change what gates a release unseen (validate.yml the same). |  |  |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | WIP |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  |  |
-
-## Decision
-
-### wallbox
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md) | Decision | 1 | 1 |  | 2026-11-30 | wallbox, agent | Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox. | T-040 (Wallbox unit identity) | go: the maintainer's decision on the controls |
 
 ## Release
 
@@ -106,6 +98,7 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 10,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md) | Event |  |  |  | 2026-11-30 | wallbox, agent-live | Find out why one-phase surplus charging at gerd's ends after 10-30 s, and what a plug-in does in PV surplus ([the source](../.wiki/wiki/sources/gerd-wallbox-2026-11-24-summary.md)). |  | event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full; hands: someone at the car |
+| [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md) | Go | 1 | 1 |  | 2026-12-13 | wallbox, agent-live | Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox. | T-040 (Wallbox unit identity) | go: a VPN slot at gerd's for the window's read-back (no car needed); hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant |
 | [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md) | Dependency | 1 |  |  | 2026-11-30 | wallbox, agent | Measure the standalone inference on a standalone wallbox. | T-040 (Wallbox unit identity) |  |
 | [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md) | On-demand |  |  |  | 2026-11-30 | wallbox, agent | Settle whether 21308/21310 are signed, name inputs 21313 and 21365, and see 21267 across a restart. |  | on-demand: a wallbox seen charging negative or past 32.7 kW |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | Hands |  | 3 |  | 2026-12-06 | wallbox, agent, privacy | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |  | hands: a second wallbox read at its own address on schema 32 (after the release that carries it) |
@@ -197,9 +190,10 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md), Future: T-060 (evcc drives Sungrow); on-demand: a house with a dynamic tariff whose owner wants it
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 
-### Go (1)
+### Go (2)
 
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a second master/slave cluster measured (benji-beit offered one on #786); and owners' diagnoses on untried firmware: an SH-T on P041/P071, another SH-RS, a lone 01011.95.03; go: the daylight cap at fwitten, deferred and now a weak test
+- [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md), Future: T-040 (Wallbox unit identity); go: a VPN slot at gerd's for the window's read-back (no car needed); hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant
 
 ### Dependency (10)
 

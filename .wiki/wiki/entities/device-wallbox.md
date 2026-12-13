@@ -70,7 +70,10 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   Through the WiNet-S the block read 360 times in an hour at 10 s with none lost.
   **The window's start switches charging on by itself** as its end switches it off, a daily schedule; and each
   mode's words take a write only in that mode -- the window only in 163 and only as one four-word write
-  ([18:20](../sources/gerd-wallbox-2026-11-20-test4-summary.md)).
+  ([18:20](../sources/gerd-wallbox-2026-11-20-test4-summary.md)). The integration writes it from two time
+  entities in that one write, only in 163 and only what the app's dial sets (`ev_charger.window_words`), behind
+  `EV_CHARGER_WINDOW_CONTROL`, granted on no firmware until its own write is read back at gerd's
+  (`CONFIRMED_ON_FIRMWARE`).
 - **24 November 2026** ([the source](../sources/gerd-wallbox-2026-11-24-summary.md)): the managed test passed from Home Assistant. **Plug&Play
   (21298) decides what a plug-in does**: on, the inverter switches its charging word on by itself and the car charges
   within 10 s, whatever the word was; off, the wallbox stays in *standby* until charging is switched on. Switching it
