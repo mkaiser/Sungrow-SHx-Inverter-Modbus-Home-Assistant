@@ -2926,3 +2926,14 @@ T-127 (Recurring code review), unit *Capability test: running it*. A stop a WiNe
 longer taken as nothing stopped: the start goes out. A restore that failed is no longer read as a setting the
 restart lost. And the export limit's write scale is asked when the ledger left 13074's readback out as futile,
 not only as established. Pages: `capability-test-restore`, `register-13074`.
+
+## [2026-12-13] ingested | kev-wegn's SG15RT-P2 and iHomeManager, and an anonymous SH10RT-20
+
+T-061 (Ingest new diagnoses), #786. The first P2 model (SG15RT-P2, `0x2445`): the inputs answer as the RT's map,
+5007/5008 refused with 0x04 through a WiNet-S2 on 19 runs, and auto repeat kept starting runs that could not try
+anything, now a try (`documented.py`). The first iHomeManager capability test: 8031 refused while 8028 is off,
+8145 counts the inverters awake, one masked serial per managed inverter; a check tried in vain is no longer
+written again by a run started for another (`documented_ledger.given_up`). An anonymous SH10RT-20 under an
+external EMS: 13050 = 3, its meter and load read 0; filed T-186 (Load under external EMS). Pages: the three
+sources, `installation-kev-wegn`, `device-ihomemanager`, `device-sg-rt`, `firmware-sapphire-h-b001-v000-p023`.
+

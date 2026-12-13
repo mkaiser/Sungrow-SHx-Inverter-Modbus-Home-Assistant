@@ -93,3 +93,4 @@ The most-measured firmware in the corpus.
 - [SH10RT-V112, B001.V000.P023, anonymous, through a Modbus proxy under load, SBR128](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan-summary.md)
 - [SH10RT-V112, B001.V000.P023, anonymous, through a WiNet-S, with an AC011E-01 at unit 4](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md)
 - [SH10RT, B001.V000.P023, anonymous, the inverter's own LAN port, with capability test](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)
+- [SH10RT-20, B001.V000.P023, anonymous, through a WiNet-S, under an external EMS](../sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md)

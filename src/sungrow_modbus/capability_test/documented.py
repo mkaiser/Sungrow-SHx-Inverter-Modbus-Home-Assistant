@@ -258,6 +258,10 @@ class Options:
     #: Checks earlier runs established, left out of this one (auto repeat,
     #: *skip completed tests*). Recorded as such, not as unconsented.
     skip: frozenset[str] = frozenset()
+    #: Checks tried `documented_ledger.MAX_ATTEMPTS` times without settling,
+    #: left out of a run started for another (`documented_ledger.given_up`),
+    #: as the hybrid's `Options.futile`.
+    futile: frozenset[str] = frozenset()
 
 
 class Step(NamedTuple):
@@ -268,7 +272,8 @@ class Step(NamedTuple):
     detail: str
     #: Whether this run tried it against the device: False only where the
     #: moment (a gate, a device not running), a lost reading, the owner's
-    #: consent or an earlier run kept it out. A device whose own state leaves
+    #: consent or an earlier run kept it out. A control whose read the device
+    #: refused was tried. A device whose own state leaves
     #: no safe value was tried. A verdict alone does not say, because an unmet
     #: gate is INCONCLUSIVE too; auto repeat counts only tries
     #: (`documented_ledger.MAX_ATTEMPTS`).
@@ -352,6 +357,8 @@ class DocumentedCapabilityTest:
         self._on_snapshot = on_snapshot
         self._on_step = on_step
         self._run = _Run()
+        #: Controls whose snapshot read came back an exception response.
+        self._refused_reads: set[str] = set()
 
     # -- state ---------------------------------------------------------------
 
@@ -419,6 +426,14 @@ class DocumentedCapabilityTest:
                             counts=False,
                         )
                         continue
+                    if check.name in self.options.futile:
+                        self._record(
+                            check.name,
+                            SKIPPED,
+                            "tried by earlier runs without settling, so left out",
+                            counts=False,
+                        )
+                        continue
                     if check.name not in self.options.checks:
                         self._record(
                             check.name, SKIPPED, "not consented to", counts=False
@@ -478,6 +493,10 @@ class DocumentedCapabilityTest:
                 self._run.conditions.setdefault("unreadable", {})[name] = (
                     f"{type(err).__name__}: {err}"
                 )
+                if isinstance(err, ModbusExceptionError) and not isinstance(
+                    err, ServerDeviceBusyError
+                ):
+                    self._refused_reads.add(name)
                 continue
             self._run.snapshot["raw"][name] = control.value(words)
         try:
@@ -511,7 +530,17 @@ class DocumentedCapabilityTest:
             needed.append(check.start_stop.control)
         missing = [c.name for c in needed if c.name not in self._run.snapshot["raw"]]
         if missing:
-            self._record(check.name, SKIPPED, f"not read before: {', '.join(missing)}")
+            # A read the device refused is its answer, and a try: auto repeat
+            # gives up after `MAX_ATTEMPTS` of them rather than start a run
+            # every hour for a check that cannot run (an SG15RT-P2 through a
+            # WiNet-S2 refused 5007 and 5008 on 19 runs in 26 hours). A lost
+            # read is the moment, and no try.
+            self._record(
+                check.name,
+                SKIPPED,
+                f"not read before: {', '.join(missing)}",
+                tried=any(name in self._refused_reads for name in missing),
+            )
             return
         before = await self.table.sample(self.port)
         if (reason := check.gate(before)) is not None:

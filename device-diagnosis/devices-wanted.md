@@ -22,14 +22,14 @@ details are under [Why each one](#why-each-one).
 | # | Device or situation | What one diagnosis settles |
 | --- | --- | --- |
 | 1 | **An inverter of the K or MG family** (SH*K, MG*RL) | Nothing from either family has been read, so every capability the two are given today is an inference |
-| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat | Two units have been read, a moment each, and they agree. A recording shows its readings through a day of export and import, and the extended test whether it obeys its feed-in limitation. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
+| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Three units have been read and agree; one ran the extended test six times on a winter day without export, so whether it obeys its feed-in limitation is still unwatched. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **A second SH-T (SH10T, SH20T, SH25T…) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | One SH15T on P071 held its export limit as if register 13074 stores the word as handed, and an SH10T on P041 and an SH15T on P067 took their held limits back as handed; a cap watched holding export at a second house confirms it, or says it holds on another firmware |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01; or a second AC22E-01 read at its own address on 0.1.67 or later | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely; a second AC22E-01 read at its own address on 0.1.67 says whether two masked blocks identify the unit |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066 and P067 only |
-| 9 | **Any SG string inverter**, an **SG-RT-P2** above all: a **recording** of 24 hours or longer across a sunny day, and the extended test on auto repeat | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT only. The extended test watches the documented power limitation, never yet run on an SG |
+| 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test on auto repeat | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT and one SG15RT-P2. The extended test watches the documented power limitation, never yet run on an SG: through a WiNet-S2 the SG15RT-P2 refused its registers |
 | 10 | **Any inverter on a three-wire grid (3P3L, no neutral)**: the diagnosis shows the output type it reads from register 5002 | On 3P3L, registers 5019-5021 carry line voltages, and the integration creates no phase voltages or phase powers there. One reading shows what to create instead |
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022, P023 and one SH-T firmware (P038) only, so the switch is created there only: an SH-T on other firmware above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
 | 12 | **A Sungrow wallbox switched off (disabled) in the app**, once with a car plugged in and once without | What the control pilot (register 21312) reads then, which is what *Car connected* is made from: it has been read unplugged, connected and charging, but never while the wallbox is disabled |
@@ -63,13 +63,13 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-42 inverters, each counted once by its stand-in serial however many times it was read: 38 hybrids and 4 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 2 iHomeManagers.
+44 inverters, each counted once by its stand-in serial however many times it was read: 39 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
 | Hybrid inverter model | **13 of 61**: SH10RS, SH10RT, SH10RT-20, SH10RT-V112, SH10T, SH15T, SH20T, SH25T, SH5.0RT-V112, SH6.0RS, SH6.0RT-20, SH6.0RT-V112, SH8.0RT-V112 | the other models |
 | Product family | RS, RT, T | CX, K, MG, RL, TL |
-| SG string inverter model | **3 of 57**: SG10RT, SG15RT, SG5.0RS | the other models |
+| SG string inverter model | **4 of 57**: SG10RT, SG15RT, SG15RT-P2, SG5.0RS | the other models |
 | Phase / output type | single phase, three phase 3P4L | three phase 3P3L |
 | Inverter firmware | PEARL-H `B000.V000.P067`, `B000.V000.P071`, `B001.V001.P038`, `B001.V001.P041`; SAPPHIRE-H `B001.V000.P020`, `B001.V000.P022`, `B001.V000.P023`; SUNSTONE-H `B000.V001.P066`, `B000.V001.P068`, `B000.V002.P057`, `B000.V002.P059`, `B000.V002.P065`, `B000.V002.P067` | any other |
 | Version 1 | PEARL-H `01011.01.41`, `01011.01.42`, `01011.01.45`, `01011.94.41`, `01011.95.41`; SAPPHIRE-H `01011.95.03`, `01011.95.11`, `01011.95.12`, `01011.95.13`, `01011.95.14`; SUNSTONE-H `01011.02.61`, `01011.02.65`, `01011.02.67`, `01011.02.69`, `01011.03.68` | see item 7 |
@@ -77,7 +77,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
 | Third-party battery (as reported) | 3 inverters | other packs |
 | Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 12 inverters through a Modbus proxy | any route not listed |
-| Capability test | 20 of 38 hybrid inverters | every other model and firmware |
+| Capability test | 20 of 39 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -98,10 +98,12 @@ YAML package gave on the same machine is itself a finding.
 
 ### 2. An iHomeManager, recorded for a day
 
-Two units have been read, on `iHomeManager-SV930.001.00.P020` and `P023`, and
-answered the same registers. What is missing is time: a recording of 24 hours or
-longer shows its readings through a day of export and import, where one
-diagnosis shows a moment, and no capability test has run on one yet. **Open its Modbus TCP first**, in the iSolarCloud app:
+Three units have been read, on `iHomeManager-SV930.001.00.P020` and `P023`, and
+answered the same registers. One ran the extended test six times on a winter day:
+the house never exported 1 kW, so the export cap was never tried, and the feed-in
+limitation's ratio (8031) refused a write while the limitation was off. What is
+missing is a day with export: a recording of 24 hours or longer through export
+and import, with the extended test on auto repeat. **Open its Modbus TCP first**, in the iSolarCloud app:
 *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
 SSL off. Each port takes one connection, so stop other clients. The diagnosis
 finds it at unit 247 and writes a document of its own. In Home Assistant,
@@ -194,7 +196,9 @@ on 2026-11-20 over RS485: 811 W before, 0 W during, 576 W after.
 The SG map is from another project's source and unmeasured for most models,
 and an SG answers 0 for hardware it lacks, so its tracker and phase count
 decide its entities ([SG-RS](../.wiki/wiki/entities/device-sg-rs.md), [SG-RT](../.wiki/wiki/entities/device-sg-rt.md)).
-No P2 model (SG3.0RT-P2 to SG25RT-P2) has been read at all.
+One P2 model has been read, an SG15RT-P2 through a WiNet-S2: its inputs answer as
+the RT's map has them, and it refused the power limitation's holding registers
+(5007, 5008) on 19 runs, so the extended test had nothing to snapshot.
 One SG15RT has been recorded across sunny days, which showed its two
 trackers produce and the rest read 0; every other SG was read at night or at
 dusk, where a tracker at 0 says nothing about its count. A recording of 24 hours or

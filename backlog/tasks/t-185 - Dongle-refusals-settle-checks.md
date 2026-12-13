@@ -4,6 +4,7 @@ title: Dongle refusals settle checks
 status: Decision
 assignee: []
 created_date: '2026-12-13T05:41:50Z'
+updated_date: '2026-12-13T07:16:38Z'
 labels:
   - capability-test
   - agent
@@ -26,3 +27,9 @@ Options:
 2. Same code change, but raise CHECK_REVISIONS for READBACK, the write paths, the bounds and the EMS options: every house re-measures them after the update, cable houses included.
 3. Keep: a dongle refusal stays a finding.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13 08:10 CET: the maintainer chose option 2: re-measuring is fine ("we want to do everything properly; time spent while diagnosis is negligible"). So the code change of option 1, plus CHECK_REVISIONS raised for the readback, the write paths, the bounds and the EMS options.
+<!-- SECTION:NOTES:END -->

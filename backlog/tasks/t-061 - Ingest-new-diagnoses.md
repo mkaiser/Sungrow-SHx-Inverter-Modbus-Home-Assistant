@@ -5,7 +5,7 @@ status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-11T22:12:54Z'
-due_date: '2026-12-12'
+due_date: '2026-12-14'
 labels:
   - diagnosis
   - agent
@@ -30,16 +30,18 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-11T22:12:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-11T22:12:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-13T07:16:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-13T07:16:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-11 22:12 UTC**: Daniel J's second iHomeManager reading (#786) ingested: the import sign holds, and with no
-Sungrow wallbox (a Hager witty share) the charger registers read 0 / 0xA0 / 0x55; GalKar83's WiNet-S refusal warnings traced, filed
-T-175 (Refused blocks polled); replies drafted. Still open: Daniel J's extended test and recording (asked whether it is safe;
-answer drafted); nicklas-la's test runs, promised once the snow is off the panels; a diagnosis from kev-wegn's SG15RT-P2 on
-0.1.69 or later; what answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
+Last checked **2026-12-13 07:16 UTC**: kev-wegn's SG15RT-P2 (the first P2) and iHomeManager (#786) ingested, with an anonymous
+SH10RT-20 from the same post: 5007/5008 refused through the WiNet-S2 on 19 runs; 8031 refused while 8028 off; auto repeat now counts a
+refused read as a try and leaves a check tried in vain out of later runs (documented.py, documented_ledger.given_up). Filed T-186 (Load
+behind an EMS meter) and, from #806 (an EnergyBridge EB80S at unit 3, a feature request), T-187 (EnergyBridge meter device). Replies
+drafted for kev-wegn and code-imstillalive (10757/10759 reading 0 on their battery). Still open: Daniel J's extended test; nicklas-la's
+test runs; a cable read of kev-wegn's SG15RT-P2 or a run while the house exports; what answers at Omar's wallbox's LAN address;
+Maximo101's AC22E-01 needs a download on a current version.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

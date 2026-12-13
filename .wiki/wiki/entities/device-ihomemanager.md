@@ -7,19 +7,27 @@ created: '2026-10-29'
 
 # iHomeManager
 
-Sungrow's energy manager. **Two measured here**, both from Home Assistant on port 503: firmware
-`iHomeManager-SV930.001.00.P020` ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)) and
-`P023` ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)). The same registers
-answered on both, all 56 mapped fields among them. evcc's users have read a few
+Sungrow's energy manager. **Three measured here**, all from Home Assistant: firmware
+`iHomeManager-SV930.001.00.P020` on port 503 ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)),
+`P023` on port 503 ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)) and
+`P023` on port 502, with six capability-test runs ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
+The same registers answered on all three, all 56 mapped fields among them. evcc's users have read a few
 registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
 
 - **The same on both units:** 8028 reads 0x55 for off; 8555-8557 are line to line and
   4358-4362 phase to neutral; the protocol number at 8001-8002 is "AW0" sent low
   word first (the first document, read before the map knew, says "0"); 8554 reads 0 on two
   three-phase sites, so 0 does not mean single phase; 8047 and 8051 read 0 and 8052 0x7FFF, values
-  no document lists; channel 2 reads no power; and inputs 8645-8650 hold a masked text, on the first unit the
-  serial of an inverter it manages.
-- **8157 is positive on import**: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
+  no document lists; channel 2 reads no power; and inputs 8645-8650 hold a masked text, the
+  serial of an inverter it manages. **One slot per managed inverter**: on the third unit 8645 holds the
+  SH10RT-20's and 8658 the SG15RT-P2's ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
+- **8145, the total rated power, counts only the inverters awake**: 10.0 kW at dawn and 25.0 kW once the
+  SG15RT-P2 beside the SH10RT-20 had woken, on the third unit
+  ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
+- **8031 refused a write while 8028 was off**: 1000 (100.0 %) and its own 0, with 0x04, on six runs, direct on
+  port 502 ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)). With 8028
+  on it is unwritten.
+- **8157 is positive on import**, on the third unit too: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
   grid make the load's 0.86 kW, and the phase powers (8559-8564) carry the same sign
   ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)); an hour later 0.46 kW
   of grid against 0.43 kW of load, and the import counter (8176) rose 1.4 kWh between the two
@@ -53,12 +61,12 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
     `phase_voltages`, held `field`.
 - **What V1.0.2 documents as writable**: the EMS mode (8024), a forced charge or discharge (8025, 8026),
   the feed-in limitation (8028, 8031), the VPP heartbeat (8033), **Start/Stop for the whole system (8047)**,
-  the charger (8048-8050) and the active power limitation (8051, 8052); none written on hardware yet
+  the charger (8048-8050) and the active power limitation (8051, 8052); of them only 8031 written on hardware, and refused (above)
   ([controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)). The integration's
   capability test reads back the two limitations at 100 %, and caps export at about half for half a
   minute while the house exports, only from a documented state with the limitation off
-  (`src/sungrow_modbus/ihomemanager/capability_test.py`); on both units read here that leaves the
-  active limitation out, since 8051 reads 0 and 8052 0x7FFF. The document gives 8157 no sign: the
+  (`src/sungrow_modbus/ihomemanager/capability_test.py`); on every unit read here that leaves the
+  active limitation out, since 8051 reads 0 and 8052 0x7FFF, on all three. The document gives 8157 no sign: the
   cap is judged by its size, and each run records which sign export read. **A forced charge and discharge are
   written but run by nothing** (`FORCED_CHARGE_TABLE` there): in self-consumption 8025/8026 read discharge at 6.8 kW on
   the [first unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md) beside 0.81 kW
@@ -96,7 +104,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   connection. *Diagnosis: start* builds the
   same document as the terminal (`custom_components/sungrow_modbus/device_diagnosis.py`,
   from the library's `ihomemanager` package). Identified by kind, host and
-  port, since it documents no serial. Run on two real units; no capability test has.
+  port, since it documents no serial. Run on three real units; the capability test on one, six times.
 - **How it is read:** `sungrow_diagnosis.py` reads it with
   `device-diagnosis/scripts/python/ihomemanager_direct.py`, into a document of
   its own (`"document": "ihomemanager"`): every register the document defines,

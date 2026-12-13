@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from types import SimpleNamespace
 from typing import Any
 
+from modbus_connection import ModbusConnectionError, ServerDeviceFailureError
 import pytest
 
 from sungrow_modbus.capability_test import documented_ledger as ledger
@@ -448,6 +449,34 @@ async def test_a_check_stopped_by_its_gate_did_not_run() -> None:
     assert tried["start_stop"] is False  # not consented
 
 
+@pytest.mark.parametrize(("error", "tried"), [("refused", True), ("lost", False)])
+async def test_a_control_the_sg_refuses_to_read_is_a_try(
+    error: str, tried: bool
+) -> None:
+    """A refused read ends auto repeat's wait after three runs; a lost one does not.
+
+    An SG15RT-P2 through a WiNet-S2 refused 5007 and 5008 with 0x04 on all
+    of 19 runs in 26 hours, and each run counted as no try.
+    """
+    fake = FakeSG()
+    original = fake.read
+
+    async def read(space: str, address: int, count: int) -> list[int]:
+        if space == "holding" and address in (5006, 5007):
+            if error == "refused":
+                raise ServerDeviceFailureError("Modbus Exception 0x04")
+            raise ModbusConnectionError("lost")
+        return await original(space, address, count)
+
+    fake.read = read  # type: ignore[method-assign]
+    outcome = await _run(fake, sg.LIMITATION_CHECKS)
+    steps = {step.name: step for step in outcome.steps}
+    for name in sg.LIMITATION_CHECKS:
+        assert steps[name].verdict == SKIPPED
+        assert steps[name].tried is tried
+    assert fake.writes == []
+
+
 async def test_a_check_established_before_is_left_out_and_says_so() -> None:
     fake = FakeSG()
     fake.pv = 300  # the effect is gated, so nothing at all is written
@@ -494,6 +523,36 @@ def test_auto_repeat_gives_up_on_a_check_after_three_tries() -> None:
     # Nights the gate turned it away are not tries.
     gated = ("power_limitation_effect", INCONCLUSIVE, False)
     assert ledger.awaited(_kept(gated, gated, gated, tried), sg.NEEDS, allowed)
+
+
+async def test_a_check_given_up_on_is_not_written_again() -> None:
+    """Three tries in vain: a run started for another check leaves it out."""
+    tried = ("power_limitation_readback", NO_EFFECT, True)
+    runs = _kept(tried, tried, tried)
+    assert ledger.given_up(runs) == {"power_limitation_readback"}
+    assert ledger.given_up(_kept(tried, tried)) == frozenset()
+
+    fake = FakeSG()
+    fake.pv = 300  # the effect is gated too, so nothing is written
+
+    async def keep(_snapshot: dict[str, Any]) -> None:
+        return None
+
+    outcome = await DocumentedCapabilityTest(
+        fake,
+        sg.TABLE,
+        Options(
+            leave=True,
+            checks=sg.LIMITATION_CHECKS,
+            futile=ledger.given_up(runs),
+        ),
+        clock=Clock(),
+        on_snapshot=keep,
+    ).async_run()
+    step = next(s for s in outcome.steps if s.name == "power_limitation_readback")
+    assert step.verdict == SKIPPED
+    assert step.tried is False
+    assert fake.writes == []
 
 
 def test_a_check_is_due_only_while_the_sg_can_answer_it() -> None:

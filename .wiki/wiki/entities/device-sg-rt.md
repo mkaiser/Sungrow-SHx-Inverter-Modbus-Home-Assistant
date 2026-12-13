@@ -53,8 +53,11 @@ runs there found is missing from the downloads ([the recording](../sources/nickl
 ## The P2 models have type codes of their own
 
 [kev-wegn](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786#issuecomment-7569339317)'s
-SG15RT-P2, through a WiNet-S, answers type code **`0x2445`** and was refused at setup as unrecognized; nothing else of
-it has been read. Sungrow's SG protocol V1.1.53, Appendix 5
+SG15RT-P2, through a WiNet-S2, answers type code **`0x2445`**; it was refused at setup as unrecognized up to 0.1.68.
+Read since ([the diagnosis](../sources/sg15rt-p2-3p-kev-wegn-anon-53567807193-summary.md)): firmware
+`LCD_BERYL-S_V11_V01_A`, the live block from 5003 as the RT's map has it, MPPT1 and MPPT2 generating and MPPT3 at 0 V,
+and **holding 5007 and 5008 refused with 0x04 on 19 runs in 26 hours**, nothing else polling. Whether the P2 or
+the WiNet-S2 refuses them waits for a cable read. Sungrow's SG protocol V1.1.53, Appendix 5
 ([where it is](../queries/where-are-sungrows-documents.md)), lists the same code, and gives every model below two MPPTs:
 
 | Model | RT | RT-P2 |
@@ -75,5 +78,5 @@ it has been read. Sungrow's SG protocol V1.1.53, Appendix 5
 | SG25 | `0x2439` | `0x2449` |
 
 The integration names every one of them (`MODELS`, `src/sungrow_modbus/string_inverter/registers.py`); up to 0.1.68 it
-refused the P2 column and SG17RT, SG22RT, SG23RT and SG25RT. That a P2 answers the same registers is the document's
-word, not measured.
+refused the P2 column and SG17RT, SG22RT, SG23RT and SG25RT. That a P2 answers the same input registers is measured on
+one SG15RT-P2; the power limitation's holding registers are not.

@@ -153,6 +153,21 @@ def due(
     ]
 
 
+def given_up(runs: Iterable[Mapping[str, Any]]) -> frozenset[str]:
+    """Return the checks tried `MAX_ATTEMPTS` times without being established.
+
+    `awaited` starts no run for them; a run started for another check leaves
+    them out too (`Options.futile`) rather than write them again. At kev-wegn's
+    iHomeManager six runs each wrote 8031 again, refused every time, while
+    they waited on daylight for the export check.
+    """
+    return frozenset(
+        name
+        for name, row in checks(runs).items()
+        if not row["established"] and row["attempts"] >= MAX_ATTEMPTS
+    )
+
+
 def established(runs: Iterable[Mapping[str, Any]]) -> frozenset[str]:
     """Return the checks the kept runs settled, so a repeat can leave them out."""
     return frozenset(name for name, row in checks(runs).items() if row["established"])

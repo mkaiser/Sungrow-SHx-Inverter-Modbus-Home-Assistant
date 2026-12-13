@@ -95,7 +95,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | 9 | SAPPHIRE-H | B001.V000.P022 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
 | 10 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 3 |
 | 11 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 33 |
-| 12 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 6 |
+| 12 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 7 |
 | 13 | SUNSTONE-H | B000.V001.P068 | dongle | SH6.0RS | 1 |
 | 14 | SUNSTONE-H | B000.V002.P059 | dongle | SH10RS | 1 |
 | 15 | SUNSTONE-H | B000.V002.P065 | dongle | SH10RS | 1 |
@@ -240,9 +240,9 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Running state code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power code | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox charge *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
-| Wallbox charge mode *(select)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
-| Wallbox user-defined current *(number)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
+| Wallbox charge *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
+| Wallbox charge mode *(select)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
+| Wallbox user-defined current *(number)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
 | Weekday discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
@@ -487,7 +487,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Importing power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox grid purchase *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ |  |  |  |  | ✓ |
+| Wallbox grid purchase *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
 
 ### The house
 

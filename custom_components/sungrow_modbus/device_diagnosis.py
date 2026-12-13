@@ -292,6 +292,7 @@ class DeviceDiagnosisRunner(DocumentedRuns):
                 self.entry,
                 on_progress=lambda label: self._set(step=f"{PART_B}: {label}"),
                 skip=self._documented_established(),
+                futile=self._documented_futile(),
             )
         else:
             section = await documented.async_section(self.hass, self.entry)

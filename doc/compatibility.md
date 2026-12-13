@@ -31,6 +31,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-20-3p-swo14-anon-25617150722-battery-none-direct-lan` | swo14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | none | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-lan` | bar12 | SH10RT-20 (`0x0E13`) | WiNet-S, wired (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-b001v000p020-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan` | bar12 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module` | anonymous | SH10RT-20 (`0x0E13`) | WiNet-S / Logger | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | — | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-meter-direct-lan-2` | bar12 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-meter-direct-lan` | bar12 | SH10RT-20 (`0x0E13`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-2` | bar12 | SH10RT-20 (`0x0E13`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
@@ -294,6 +295,7 @@ that has only one would make the next pair.
 | SH10RT | unstated | B001.V000.P020 (1 reading) |
 | SH10RT-20 | direct_lan | B001.V000.P023 (3 readings) |
 | SH10RT-20 | direct_lan | unknown (7 readings) |
+| SH10RT-20 | module (measured) | B001.V000.P023 (1 reading) |
 | SH10RT-20 | winet_lan | B001.V000.P020 (1 reading) |
 | SH10RT-20 | winet_lan | B001.V000.P023 (1 reading) |
 | SH10RT-20 | winet_wlan | B001.V000.P020 (1 reading) |
@@ -416,6 +418,7 @@ that is not evidence the machine has it.
 | `sg15rt-3p-nicklas-la-anon-40465845536-4` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536-5` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536` | nicklas-la | SG15RT (`0x2435`) | direct LAN port (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
+| `sg15rt-p2-3p-kev-wegn-anon-53567807193` | kev-wegn | SG15RT-P2 (`0x2445`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | no answer |
 | `sg5-0rs-1p-bleughb-anon-85541281016` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |
 | `sg5-0rs-1p-bleughb-anon-91627862515` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |
 
@@ -455,7 +458,7 @@ Every SG model the source names, and whether anybody has tested one:
 | `0x2442` | SG8.0RT-P2 | untested |
 | `0x2443` | SG10RT-P2 | untested |
 | `0x2444` | SG12RT-P2 | untested |
-| `0x2445` | SG15RT-P2 | untested |
+| `0x2445` | SG15RT-P2 | **yes** |
 | `0x2446` | SG17RT-P2 | untested |
 | `0x2447` | SG20RT-P2 | untested |
 | `0x2449` | SG25RT-P2 | untested |

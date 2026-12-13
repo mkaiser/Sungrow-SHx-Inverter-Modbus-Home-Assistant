@@ -868,6 +868,7 @@ class DiagnosisRunner(DocumentedRuns):
                                 0.5, f"{PART_B}: {label}"
                             ),
                             skip=self._documented_established(),
+                            futile=self._documented_futile(),
                         )
                         if capability_test
                         else await documented.async_section(self.hass, self.entry)

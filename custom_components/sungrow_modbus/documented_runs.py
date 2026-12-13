@@ -40,6 +40,14 @@ class DocumentedRuns:
             return frozenset()
         return documented_ledger.established(self.documented_runs)
 
+    def _documented_futile(self) -> frozenset[str]:
+        """Return the checks tried in vain, which a run leaves out with the rest."""
+        from sungrow_modbus.capability_test import documented_ledger
+
+        if not (self.skip_established or self.continuous.active):
+            return frozenset()
+        return documented_ledger.given_up(self.documented_runs)
+
     def documented_awaited(self) -> list[tuple[str, str]]:
         """Return (check, what it needs) for every check auto repeat waits on."""
         from . import documented_capability_test as documented

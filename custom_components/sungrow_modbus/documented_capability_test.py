@@ -417,6 +417,7 @@ async def async_run(
     entry: SungrowConfigEntry,
     on_progress: Callable[[str], None] | None = None,
     skip: frozenset[str] = frozenset(),
+    futile: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Run the device's checks the owner allows, and return the document's section.
 
@@ -424,7 +425,8 @@ async def async_run(
     one that will not go back refuses the run, because a new snapshot would
     record the test's values as the owner's. `skip` names checks kept runs
     already established, which auto repeat and *skip completed tests* leave
-    out; nothing is left out of what the owner allows otherwise.
+    out; `futile` the ones they tried in vain (`documented_ledger.given_up`).
+    Nothing is left out of what the owner allows otherwise.
     """
     from .repairs import async_clear_documented, async_raise_documented
 
@@ -433,7 +435,9 @@ async def async_run(
     kept_for = kind.firmware_key(device)
     port = DevicePort(device)
     store = snapshot_store(hass, entry)
-    options = documented.Options(leave=True, checks=consented(entry), skip=skip)
+    options = documented.Options(
+        leave=True, checks=consented(entry), skip=skip, futile=futile
+    )
 
     async def keep(snapshot: dict[str, Any]) -> None:
         # Awaited before the write it precedes: a snapshot that reaches the
