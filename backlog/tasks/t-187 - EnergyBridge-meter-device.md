@@ -1,13 +1,14 @@
 ---
 id: T-187
 title: EnergyBridge meter device
-status: Decision
+status: Ready
 assignee: []
 created_date: '2026-12-13T07:23:40Z'
+updated_date: '2026-12-13T08:56:54Z'
 labels:
   - integration
   - agent
-milestone: m-1
+milestone: m-4
 dependencies: []
 ordinal: 69000
 ---
@@ -26,3 +27,9 @@ Options:
 2. Build the read-only device now from the issue's measured table, and verify with the reporter on a branch.
 3. Not now: leave the EnergyBridge to the YAML package.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13 CET: the maintainer chose option 1: first the sibling probe that tells a meter from a wallbox at unit 3 and the diagnosis read of 4096-4300 there (no device yet), then a diagnosis from the reporter; the device follows from that reading.
+<!-- SECTION:NOTES:END -->
