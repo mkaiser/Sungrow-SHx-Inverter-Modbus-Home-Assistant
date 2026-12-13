@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:40Z'
-updated_date: '2026-12-13T11:36:51Z'
+updated_date: '2026-12-13T20:39:23Z'
 labels:
   - integration
   - agent
@@ -36,4 +36,8 @@ Datasheet first (AGENTS.md: a map starts from the manufacturer's document): 1. d
 2026-12-13 CET: the maintainer set the order: datasheet first, diagnoses confirm, controls only once confirmed; start the device now from the #806 point table.
 
 2026-12-13 12:40 CET: step 2 built, uncommitted: src/sungrow_modbus/energybridge/ (registers from the #806 point table, read only: identity, switch status, channel 1 voltage and power, frequency, channel 2 power, the four counters, breaker trips; serial read but never a field), SungrowEnergyBridge with async_probe (4127: refused, 0 or the sentinel = no bridge; a timeout raises), SungrowTieredCoordinator shared with the wallbox, SungrowEnergyBridgeCoordinator (backs off to one try in QUIET_FIRINGS while the bridge is dead), set up at unit 3 when no wallbox is there, channel 2 only when its counters are not 0; energybridge_descriptions.py, names in naming.py and German texts, the HA diagnosis document carries the meter section; tests/test_energybridge.py (13), test_naming_convention.py knows the device; README, doc/architecture.md, the wiki page device-energybridge; the rule in AGENTS.md. Gate-13 failed only on test_naming_convention (the EnergyBridge was missing from its device map), fixed; gate-14 running (/tmp/gate-14.log). Next: commit, then a release, then the #806 ask (drafted, for the maintainer). Open: 4171's unit (table says kW x0.001, reads as W: taken as W).
+
+2026-12-13 21:39 CET: released in 0.1.73 (PyPI, GitHub release, preview mirror).
+
+Next: the maintainer posts the drafted #806 reply asking KuzonCode for a diagnosis on 0.1.73, and where the point table comes from.
 <!-- SECTION:NOTES:END -->
