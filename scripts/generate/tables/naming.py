@@ -192,6 +192,23 @@ OVERRIDES: dict[str, str] = {
         for module in range(1, 9)
         for end, word in (("max", "highest"), ("min", "lowest"))
     },
+    # -- the EnergyBridge, its own device at unit 3 ------------------------
+    #
+    # From its point table (`sungrow_modbus.energybridge.registers`). No
+    # device word: Home Assistant says `EB80S` in front. Channel 1 is the grid
+    # port; channel 2 a second CT, named by channel because what it carries
+    # is the site's. Forward and reverse are the table's directions.
+    "energybridge_switch_status": "Switch status",
+    "energybridge_channel_1_voltage": "Channel 1 voltage",
+    "energybridge_frequency": "Grid frequency",
+    "energybridge_channel_1_power": "Channel 1 active power",
+    "energybridge_channel_2_power": "Channel 2 active power",
+    "energybridge_channel_1_forward_energy": "Channel 1 forward energy",
+    "energybridge_channel_1_reverse_energy": "Channel 1 reverse energy",
+    "energybridge_channel_2_forward_energy": "Channel 2 forward energy",
+    "energybridge_channel_2_reverse_energy": "Channel 2 reverse energy",
+    "energybridge_breaker_trips": "Breaker trips",
+    "energybridge_firmware_version": "Firmware version",
     # -- the wallbox, its own device on its own unit ----------------------
     #
     # No legacy name to derive from: the YAML package never covered a wallbox
@@ -752,6 +769,9 @@ DIAGNOSTIC: frozenset[str] = frozenset(
         "wallbox_offline_current",
         "wallbox_power_limit",
         "wallbox_plug_and_play",
+        # The bridge's trips and firmware: what you open when it misbehaves.
+        "energybridge_breaker_trips",
+        "energybridge_firmware_version",
         # A bitmask, whose seven bits are the binary sensors.
         "power_flow_status",
         # Appendix 4's fault and alarm words, counted. What you open when the
@@ -1155,6 +1175,18 @@ GERMAN: dict[str, str] = {
     "weekday_discharge_window_2": "Entladefenster Werktag 2",
     "weekend_discharge_window_1": "Entladefenster Wochenende 1",
     "weekend_discharge_window_2": "Entladefenster Wochenende 2",
+    # -- the EnergyBridge, which is its own device -------------------------
+    "energybridge_switch_status": "Schalterstatus",
+    "energybridge_channel_1_voltage": "Kanal 1 Spannung",
+    "energybridge_frequency": "Netzfrequenz",
+    "energybridge_channel_1_power": "Kanal 1 Wirkleistung",
+    "energybridge_channel_2_power": "Kanal 2 Wirkleistung",
+    "energybridge_channel_1_forward_energy": "Kanal 1 Energie vorwärts",
+    "energybridge_channel_1_reverse_energy": "Kanal 1 Energie rückwärts",
+    "energybridge_channel_2_forward_energy": "Kanal 2 Energie vorwärts",
+    "energybridge_channel_2_reverse_energy": "Kanal 2 Energie rückwärts",
+    "energybridge_breaker_trips": "Auslösungen des Schutzschalters",
+    "energybridge_firmware_version": "Firmware-Version",
     # -- the wallbox, which is its own device -----------------------------
     "wallbox_available_current": "Freigegebener Ladestrom",
     "wallbox_charging_power": "Ladeleistung",

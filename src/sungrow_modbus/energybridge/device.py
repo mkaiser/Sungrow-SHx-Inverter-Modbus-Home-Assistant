@@ -1,0 +1,86 @@
+"""An EnergyBridge as a device, at forwarding unit 3 behind a WiNet-S.
+
+Like the wallbox, separate hardware on a unit of its own, reached through the
+inverter entry's connection and hung off the inverter in the registry. Read
+only: the point table has nothing to write.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from modbus_connection import ModbusExceptionError
+
+from ..device import MappedDevice
+from ..diagnosis_document import UNAVAILABLE
+from ..model import UpdateReport, words_text
+from .registers import (
+    COMPONENTS,
+    SERIAL_COUNT,
+    SERIAL_START,
+    EnergyBridgeCounters,
+    EnergyBridgeIdentity,
+    EnergyBridgeLive,
+)
+
+if TYPE_CHECKING:
+    from modbus_connection import ModbusUnit
+
+#: The unit a WiNet-S forwards it on: device address 246 in the dongle's
+#: device list, forwarding address 3 (#806).
+UNIT = 3
+
+#: Worth reading often: switch, voltage, frequency and power. The identity
+#: and the counters are on the slow tier.
+FAST = ("energybridge_live",)
+SLOW = tuple(name for name in COMPONENTS if name not in FAST)
+
+
+class SungrowEnergyBridge(MappedDevice):
+    """A Sungrow EnergyBridge's meter block on its own unit."""
+
+    energybridge_identity: EnergyBridgeIdentity
+    energybridge_live: EnergyBridgeLive
+    energybridge_counters: EnergyBridgeCounters
+
+    def __init__(self, unit: ModbusUnit, unit_id: int = UNIT) -> None:
+        """Bind every component."""
+        super().__init__(unit, COMPONENTS, unit_id)
+
+    @property
+    def model(self) -> str | None:
+        """Name the model, from its text or its device code."""
+        return self.energybridge_identity.model
+
+    async def async_read_serial(self) -> str | None:
+        """Read the bridge's serial for the device registry, never a document.
+
+        None where the words are not text. Raises on a failed read, because
+        only the caller can tell a refusal from a timeout.
+        """
+        words = await self.async_read_words("input", SERIAL_START, SERIAL_COUNT)
+        text = words_text(words).strip()
+        if not text or not all(32 <= ord(character) < 127 for character in text):
+            return None
+        return text
+
+    async def async_update(self, only: tuple[str, ...] | None = None) -> UpdateReport:
+        """Refresh the components in `only`, each failing alone."""
+        return await self._async_update_components(only or None)
+
+
+async def async_probe(unit: Any) -> bool:
+    """Whether a meter answers its device code here (input 4127).
+
+    A code, not a dongle's 0 or the unavailable sentinel. The same test the
+    diagnosis makes (`diagnosis_document.meter_unit`). An exception response
+    is an answer, False; a timeout or a lost link raises, so a caller can
+    tell "nothing here" from "could not ask".
+    """
+    from ..addresses import METER_DEVICE_CODE
+
+    try:
+        words = await unit.read_input_registers(METER_DEVICE_CODE.address, 1)
+    except ModbusExceptionError:
+        return False
+    return bool(words) and int(words[0]) != 0 and int(words[0]) not in UNAVAILABLE

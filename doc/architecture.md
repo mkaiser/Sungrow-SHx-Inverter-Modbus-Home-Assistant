@@ -35,7 +35,7 @@ flowchart TD
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight, procedure,<br/>readback, effects, restore, ledger, plausibility, coverage<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight, procedure,<br/>readback, effects, restore, ledger, plausibility, coverage<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -243,6 +243,17 @@ The pack is polled on the inverter's *medium* interval. The wallbox fires on
 the *fast* one and reads only its live block, refreshing identity, ratings and
 settings every 30th firing (`SLOW_EVERY`).
 
+An **EnergyBridge** answers at unit 3 behind a WiNet-S as the meter block
+from 4096; asked by its device code (input 4127) only where no wallbox
+answered at unit 3, and polled like the wallbox (`SungrowTieredCoordinator`):
+switch, voltage, frequency and power every firing, identity and counters every
+30th. It is dead while the house islands, so its entities go unavailable, and
+after a firing it does not answer it is asked once in six
+(`QUIET_FIRINGS`), not every ten seconds on the link the inverter shares. Its
+second channel's entities are made only where that channel had counted
+something at setup. Found at setup only: a bridge dead when the entry loads
+is found at the next reload.
+
 ## What one config entry is
 
 **One inverter, reached through one endpoint** — a host and a port — plus
@@ -354,7 +365,7 @@ runs in about a second. Core's `sofar` integration is the reference
 implementation for this shape.
 
 Inside it, **one subpackage per kind of device** -- `hybrid_inverter/`,
-`string_inverter/`, `battery/`, `wallbox/`, `ihomemanager/`, `logger/` -- each holding that device's map (`registers`), the object that
+`string_inverter/`, `battery/`, `wallbox/`, `energybridge/`, `ihomemanager/`, `logger/` -- each holding that device's map (`registers`), the object that
 reads it (`device`) and whatever only that device needs: how it is found on a
 unit, its capabilities, its derived values. What spans devices sits at the
 top: `device` (the seam every device offers, and `MappedDevice`, the base
@@ -697,6 +708,7 @@ into the release note instead.
 | SBH battery | nothing yet | — |
 | iHomeManager | Sungrow's *Communication Protocol of iHomeManager* V1.0.1/V1.0.2, [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s 53-register map, and what evcc's users read off theirs (`.wiki/raw/cross-reference-evcc.md`) | MIT (ha-modbus-manager, evcc's templates) |
 | Wallbox | Our own AC22E-01 measurement, [wallbox_registers.md](wallbox_registers.md), against [KevinD987/sungrow-ac011e](https://github.com/KevinD987/sungrow-ac011e) and Louisbertelsmann's map | MIT (KevinD987); Louisbertelsmann's used with permission, for meanings only. [evcc's `charger/sungrow.go`](https://github.com/evcc-io/evcc/blob/master/charger/sungrow.go) is **not** MIT ("All rights reserved", unlike the rest of evcc) and derives from Louisbertelsmann's: a cross-check, never a source |
+| EnergyBridge (EB80S) | the WiNet-S2's point table for the bridge, as its owner quoted it with readings in #806 (the meter block from 4096 at forwarding unit 3); `src/sungrow_modbus/energybridge/registers.py`, not yet confirmed by a diagnosis (`diagnosis_document.meter_from_dump` reads its whole window) | facts from Sungrow's table, cited |
 | Logger1000/3000/4000 | Sungrow's *Logger Communication Protocol* AW0 **1.0.2.9** (marked public), with 1.0.2.5 beside it; `src/sungrow_modbus/logger/registers.py`, never measured. Where each document was found: `.wiki/wiki/queries/where-are-sungrows-documents.md` | Sungrow's document, kept local and cited, never committed |
 
 The inverter map is audited against V1.1.16: every addition since V1.1.2 is

@@ -1,6 +1,6 @@
 # The texts, for review
 
-**578 texts**: everything in `strings.json` that is not an entity name, by its
+**580 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -685,7 +685,7 @@ and bold are kept.
 > **DE** Anlage
 
 
-## Select states (95)
+## Select states (97)
 
 ### `entity.select.battery_forced_charge_discharge.state.stop`
 
@@ -818,6 +818,18 @@ and bold are kept.
 > **EN** Via a communication module
 
 > **DE** Über ein Kommunikationsmodul
+
+### `entity.sensor.energybridge_switch_status.state.open`
+
+> **EN** Open
+
+> **DE** Offen
+
+### `entity.sensor.energybridge_switch_status.state.closed`
+
+> **EN** Closed
+
+> **DE** Geschlossen
 
 ### `entity.sensor.ihm_charge_command.state.charge`
 

@@ -29,7 +29,7 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
 | --- | --- | --- |
 | Setting up | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
 | Updating | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
-| Devices | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, each a device of its own |
+| Devices | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, EnergyBridge, each a device of its own |
 | Several inverters | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
 | Your model and firmware | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
 | Dashboard | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
@@ -67,6 +67,8 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   its own address over TLS.
 - **An iHomeManager**, found by the network search or added by its address,
   read only: the site's flows, its grid meter and its settings as set.
+- **An EnergyBridge** (EB80S) behind the inverter's WiNet-S, read only: its
+  switch, both measuring channels and its own counters.
 - **A Sungrow Logger**, with its diagnosis.
 - Model, device address and a cluster's roles come from what the devices
   answer, not from what you type.
@@ -96,8 +98,9 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   ([device-diagnosis/README.md](device-diagnosis/README.md)).
 
 **Not yet:** the Logger's readings (never measured; see
-[devices-wanted.md](device-diagnosis/devices-wanted.md)) and writing to the
-wallbox's own settings.
+[devices-wanted.md](device-diagnosis/devices-wanted.md)), writing to the
+wallbox's own settings, and an EnergyBridge confirmed by a diagnosis (its
+map is from its point table).
 
 ## Installing
 

@@ -1007,6 +1007,10 @@ def descriptions() -> list[tuple[str, str, str]]:
         DERIVED_BINARY_SENSORS,
         DERIVED_SENSORS,
     )
+    from custom_components.sungrow_modbus.energybridge_descriptions import (
+        CHANNEL_2_DESCRIPTIONS,
+        ENERGYBRIDGE_DESCRIPTIONS,
+    )
     from custom_components.sungrow_modbus.external_descriptions import EXTERNAL_SENSORS
     from custom_components.sungrow_modbus.history_descriptions import (
         HISTORY_DESCRIPTIONS,
@@ -1053,6 +1057,8 @@ def descriptions() -> list[tuple[str, str, str]]:
             *HISTORY_DESCRIPTIONS,
             *BATTERY_DESCRIPTIONS,
             *WALLBOX_DESCRIPTIONS,
+            *ENERGYBRIDGE_DESCRIPTIONS,
+            *CHANNEL_2_DESCRIPTIONS,
             *EXTERNAL_SENSORS,
             *SITE_SENSORS,
             *STRING_INVERTER_DESCRIPTIONS,
@@ -1113,6 +1119,9 @@ def option_labels() -> dict[str, dict[str, str]]:
     cannot drift -- which is the whole reason the options are not written into
     strings.json by hand.
     """
+    from custom_components.sungrow_modbus.energybridge_descriptions import (
+        ENERGYBRIDGE_DESCRIPTIONS,
+    )
     from custom_components.sungrow_modbus.ihomemanager_descriptions import (
         IHOMEMANAGER_DESCRIPTIONS,
     )
@@ -1142,6 +1151,7 @@ def option_labels() -> dict[str, dict[str, str]]:
             for description in (
                 *STRING_INVERTER_DESCRIPTIONS,
                 *WALLBOX_DESCRIPTIONS,
+                *ENERGYBRIDGE_DESCRIPTIONS,
                 *IHOMEMANAGER_DESCRIPTIONS,
             )
             if description.states is not None

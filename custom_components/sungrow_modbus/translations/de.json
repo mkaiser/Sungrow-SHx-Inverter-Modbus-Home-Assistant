@@ -809,6 +809,43 @@
       "ems_mode_selection_raw": {
         "name": "EMS-Modus Auswahl Code"
       },
+      "energybridge_breaker_trips": {
+        "name": "Auslösungen des Schutzschalters"
+      },
+      "energybridge_channel_1_forward_energy": {
+        "name": "Kanal 1 Energie vorwärts"
+      },
+      "energybridge_channel_1_power": {
+        "name": "Kanal 1 Wirkleistung"
+      },
+      "energybridge_channel_1_reverse_energy": {
+        "name": "Kanal 1 Energie rückwärts"
+      },
+      "energybridge_channel_1_voltage": {
+        "name": "Kanal 1 Spannung"
+      },
+      "energybridge_channel_2_forward_energy": {
+        "name": "Kanal 2 Energie vorwärts"
+      },
+      "energybridge_channel_2_power": {
+        "name": "Kanal 2 Wirkleistung"
+      },
+      "energybridge_channel_2_reverse_energy": {
+        "name": "Kanal 2 Energie rückwärts"
+      },
+      "energybridge_firmware_version": {
+        "name": "Firmware-Version"
+      },
+      "energybridge_frequency": {
+        "name": "Netzfrequenz"
+      },
+      "energybridge_switch_status": {
+        "name": "Schalterstatus",
+        "state": {
+          "open": "Offen",
+          "closed": "Geschlossen"
+        }
+      },
       "export_from_pv_month_1": {
         "name": "Einspeisung aus PV Januar"
       },

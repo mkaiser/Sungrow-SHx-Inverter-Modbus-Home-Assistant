@@ -105,6 +105,7 @@ failing test.
 | --- | --- |
 | `PARALLEL_UPDATES` is 1 on the write platforms and 0 elsewhere, because the writes interlock. Never catch `Exception` without a traceback | `doc/architecture.md` |
 | The traps this container sets: `custom_components/` on `PYTHONPATH`, a stale editable install breaking *Add integration*, a noisy first boot that is not a bug | `doc/development.md`, *Pitfalls* and *First boot* |
+| **A map starts from the manufacturer's document** (or its published point table): build from it, let diagnoses confirm each register, and enable a control only once a watched write confirmed it | `doc/architecture.md`, *Register sources*; [firmware gating](.wiki/wiki/concepts/firmware-gating.md) |
 | The diagnosis's PEP 723 header is its whole install, so it can use only what the pinned wheel has. Read this before touching `device-diagnosis/scripts/` | `device-diagnosis/reference.md` |
 | The maintainer's inverter details live in their own `secrets.yaml`, never here; use the simulator unless you need real hardware | `doc/development.md`, `doc/development.yaml`'s `real_hardware` |
 | **Reuse from this tree is named**: carry a copied map's, page's or YAML file's provenance line with it, and name the project in an answer drawn from here. A request, not a licence condition | `doc/attribution.md` |

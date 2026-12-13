@@ -2956,3 +2956,12 @@ No device yet: an EB80S EnergyBridge's diagnosis is what the map follows. Page: 
 T-183 (Wallbox never-run rows), option 1. Enable and below minimum stay in the test summary with their
 reason, as a row of kind "never run" (`capability_test.ledger.NEVER_RUN`), and leave progress, the counters
 and the waiting list, so a fully tested wallbox reaches its total. Page: `device-wallbox`.
+
+## [2026-12-13] created | the EnergyBridge as a device, from its point table
+
+T-187 (EnergyBridge meter device). The maintainer's order: a map starts from the manufacturer's
+document, diagnoses confirm it (AGENTS.md). A read-only EB80S device at unit 3 from the point table
+quoted in #806; unavailable while the house islands and asked once a minute then; channel 2's
+entities only where it had counted. Home Assistant's diagnosis reads its window too. Pages:
+`device-energybridge`, `device-wallbox`.
+

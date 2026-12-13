@@ -52,6 +52,11 @@ from sungrow_modbus.battery import probe_units
 from sungrow_modbus.battery.device import SungrowBattery
 from sungrow_modbus.device import RefusalMemory
 from sungrow_modbus.diagnosis_document import stand_in
+from sungrow_modbus.energybridge import (
+    UNIT as ENERGYBRIDGE_UNIT,
+    SungrowEnergyBridge,
+    async_probe as energybridge_probe,
+)
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 from sungrow_modbus.wallbox import (
@@ -94,6 +99,7 @@ from .coordinator import (
     SungrowBatteryCoordinator,
     SungrowConfigEntry,
     SungrowDataUpdateCoordinator,
+    SungrowEnergyBridgeCoordinator,
     SungrowRuntimeData,
     SungrowStringInverterCoordinator,
     SungrowWallboxCoordinator,
@@ -832,6 +838,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         battery_firmware=inverter.field("battery_firmware_version"),
     )
     wallbox, wallbox_elsewhere = await _async_wallbox(hass, entry, inverter, intervals)
+    energybridge = (
+        await _async_energybridge(hass, entry, inverter, intervals)
+        if wallbox is None or wallbox.device.unit_id != ENERGYBRIDGE_UNIT
+        else None
+    )
     inverter_device_id = _async_register_inverter(
         hass, entry, coordinators, await _async_route(inverter)
     )
@@ -847,6 +858,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         battery=battery,
         wallbox=wallbox,
         wallbox_elsewhere=wallbox_elsewhere,
+        energybridge=energybridge,
+        energybridge_channel_2=energybridge is not None
+        and _channel_2_counted(energybridge),
         battery_has_cells=battery_has_cells,
         battery_modules=battery_modules,
         legacy_ids=legacy_ids,
@@ -1284,6 +1298,67 @@ async def _async_wallbox(
         device.model or "not named",
     )
     return coordinator, None
+
+
+async def _async_energybridge(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    inverter: SungrowInverter,
+    intervals: dict[str, int],
+) -> SungrowEnergyBridgeCoordinator | None:
+    """Find an EnergyBridge at unit 3 behind this inverter's dongle and poll it.
+
+    An EB80S answers there as the Sungrow meter block from 4096 (#806), and
+    a wallbox, which this is asked after, has unit 3 to itself where it
+    answers. Asked by its device code (input 4127), not by the block's start,
+    whose second word is the serial's first. Finding nothing is the common
+    case, and so is a bridge dead in an outage; neither fails the entry.
+    """
+    unit = _unit_factory(hass, entry)(ENERGYBRIDGE_UNIT)
+    try:
+        found = await energybridge_probe(unit)
+    except (ModbusError, TimeoutError, OSError) as err:
+        _LOGGER.debug("%s: could not probe for an EnergyBridge: %s", entry.title, err)
+        return None
+    if not found:
+        _LOGGER.debug("%s: no EnergyBridge on this endpoint", entry.title)
+        return None
+    device = _polled(SungrowEnergyBridge(unit, ENERGYBRIDGE_UNIT))
+    coordinator = SungrowEnergyBridgeCoordinator(
+        hass,
+        entry,
+        device,
+        inverter,
+        timedelta(seconds=intervals.get("fast", DEFAULT_INTERVALS["fast"])),
+    )
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryNotReady:
+        _LOGGER.debug(
+            "%s: an EnergyBridge answered at unit %s but its first read failed",
+            entry.title,
+            ENERGYBRIDGE_UNIT,
+        )
+        return None
+    _LOGGER.debug(
+        "%s: EnergyBridge on unit %s, model %s",
+        entry.title,
+        ENERGYBRIDGE_UNIT,
+        device.model or "not named",
+    )
+    return coordinator
+
+
+def _channel_2_counted(coordinator: SungrowEnergyBridgeCoordinator) -> bool:
+    """Whether the bridge's second channel has counted any energy since energised."""
+    counters = coordinator.device.energybridge_counters
+    return any(
+        bool(value)
+        for value in (
+            counters.channel_2_forward_energy,
+            counters.channel_2_reverse_energy,
+        )
+    )
 
 
 def _wallbox_managed_by(hass: HomeAssistant, entry: SungrowConfigEntry) -> str | None:

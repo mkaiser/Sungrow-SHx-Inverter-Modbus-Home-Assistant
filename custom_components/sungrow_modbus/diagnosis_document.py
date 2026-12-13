@@ -103,6 +103,7 @@ def planned_steps(
     block_reads: int = 0,
     *,
     wallbox: bool = False,
+    energybridge: bool = False,
 ) -> int:
     """Count the reads a diagnosis will report progress for, before it starts.
 
@@ -121,9 +122,12 @@ def planned_steps(
 
     An inverter entry's wallbox is the one behind its dongle, read with the
     dongle's bands; a wallbox at its own address is an entry of its own, with a
-    read of its own (`device_diagnosis.wallbox_builder`).
+    read of its own (`device_diagnosis.wallbox_builder`). An EnergyBridge's
+    window is read whether or not the dump is on (`_async_meter`).
     """
     total = len(diagnosis.PROBES) + 1 + block_reads
+    if energybridge:
+        total += register_dump.block_count(register_dump.METER_BANDS)
     if dumping:
         total += register_dump.block_count()
         if wallbox:
@@ -228,6 +232,7 @@ async def async_build(
         dumping,
         block_test.planned_steps(blocks) if blocks else 0,
         wallbox=runtime.wallbox is not None,
+        energybridge=runtime.energybridge is not None,
     )
     done = 0
 
@@ -268,6 +273,7 @@ async def async_build(
         contention=_contention(runtime, block_test_run=blocks_measured is not None),
         register_dump=collected.register_dump,
         wallbox=collected.wallbox,
+        meter=collected.meter,
         block_read_test=(
             block_test.document(blocks_measured)
             if blocks_measured is not None
@@ -408,9 +414,7 @@ class _EntrySource:
         return await _async_wallbox(self.runtime, self.dumping, self.step)
 
     async def meter(self, _collected: Any) -> dict[str, Any] | None:
-        # No sibling probe runs here, so no meter is found: the terminal
-        # diagnosis reads one, until a meter device exists to read it from.
-        return None
+        return await _async_meter(self.runtime, self.step)
 
 
 def _lost(step: diagnosis_api.Step, error: BaseException) -> None:
@@ -583,3 +587,27 @@ async def _async_wallbox(
         bands=register_dump.WALLBOX_BANDS,
     )
     return diagnosis.wallbox_from_dump(device.unit_id, raw, path=path)
+
+
+async def _async_meter(runtime: Any, step: Step) -> dict[str, Any] | None:
+    """Return the EnergyBridge's section, when this entry polls one at unit 3.
+
+    Its whole window, 4096-4300, read raw as the terminal diagnosis reads it
+    (`dump.METER_BANDS`), with or without the owner's dump option: the map
+    is from the point table, and this reading is what confirms it. Masked
+    and given its stand-in by the package (`meter_from_dump`).
+    """
+    coordinator = runtime.energybridge
+    if coordinator is None:
+        return None
+    device = coordinator.device
+
+    def on_block(done: int, total: int, why: str) -> None:
+        step(f"reading the EnergyBridge's registers: {why} ({done} of {total})")
+
+    raw = await register_dump.async_dump(
+        device.async_read_words,
+        on_progress=on_block,
+        bands=register_dump.METER_BANDS,
+    )
+    return diagnosis.meter_from_dump(device.unit_id, raw)

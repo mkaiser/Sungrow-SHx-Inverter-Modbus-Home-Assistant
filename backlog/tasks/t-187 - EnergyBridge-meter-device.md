@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:40Z'
-updated_date: '2026-12-13T10:09:27Z'
+updated_date: '2026-12-13T11:36:51Z'
 labels:
   - integration
   - agent
@@ -23,10 +23,7 @@ ordinal: 69000
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Options:
-1. [recommended] First the sibling probe and the diagnosis read of 4096-4300 at unit 3 (no device yet), then ask the reporter for a diagnosis; the device follows from that reading, so the map is measured rather than taken from the issue's table.
-2. Build the read-only device now from the issue's measured table, and verify with the reporter on a branch.
-3. Not now: leave the EnergyBridge to the YAML package.
+Datasheet first (AGENTS.md: a map starts from the manufacturer's document): 1. done (d88ae10): the diagnosis finds a meter at unit 3 and reads 4096-4300 raw, the confirming reading. 2. now: a read-only EnergyBridge sub-device behind the inverter entry at unit 3, mapped from the Sungrow point table quoted in #806 (identity, switch status, channel 1 and 2 power, voltage, frequency, the four resetting counters, breaker trips), unavailable when it stops answering; Home Assistant's diagnosis carries its dump. 3. a release, then ask KuzonCode on #806 to run the diagnosis and test the device (draft for the maintainer); the reading confirms or corrects the map. No controls: the table has none.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -35,4 +32,8 @@ Options:
 2026-12-13 CET: the maintainer chose option 1: first the sibling probe that tells a meter from a wallbox at unit 3 and the diagnosis read of 4096-4300 there (no device yet), then a diagnosis from the reporter; the device follows from that reading.
 
 2026-12-13 CET: option 1 built: schema 33, the probe 'unit 3 meter device code' (input 4127, clear of the serial at 4097-4106), meter_unit (a code, not 0 or the sentinel, and no wallbox at 3), METER_BANDS (4096-4300: the inverter's three blocks whole, then the gaps), METER_MASKED, meter_from_dump with a stand-in, Step.METER; probe.py reads it, Home Assistant's documents carry none. Next: a release carrying it, then ask KuzonCode on #806 for a diagnosis (draft for the maintainer); the device follows from that reading.
+
+2026-12-13 CET: the maintainer set the order: datasheet first, diagnoses confirm, controls only once confirmed; start the device now from the #806 point table.
+
+2026-12-13 12:40 CET: step 2 built, uncommitted: src/sungrow_modbus/energybridge/ (registers from the #806 point table, read only: identity, switch status, channel 1 voltage and power, frequency, channel 2 power, the four counters, breaker trips; serial read but never a field), SungrowEnergyBridge with async_probe (4127: refused, 0 or the sentinel = no bridge; a timeout raises), SungrowTieredCoordinator shared with the wallbox, SungrowEnergyBridgeCoordinator (backs off to one try in QUIET_FIRINGS while the bridge is dead), set up at unit 3 when no wallbox is there, channel 2 only when its counters are not 0; energybridge_descriptions.py, names in naming.py and German texts, the HA diagnosis document carries the meter section; tests/test_energybridge.py (13), test_naming_convention.py knows the device; README, doc/architecture.md, the wiki page device-energybridge; the rule in AGENTS.md. Gate-13 failed only on test_naming_convention (the EnergyBridge was missing from its device map), fixed; gate-14 running (/tmp/gate-14.log). Next: commit, then a release, then the #806 ask (drafted, for the maintainer). Open: 4171's unit (table says kW x0.001, reads as W: taken as W).
 <!-- SECTION:NOTES:END -->

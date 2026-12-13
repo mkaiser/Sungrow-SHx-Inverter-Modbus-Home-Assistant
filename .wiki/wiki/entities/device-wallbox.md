@@ -144,7 +144,7 @@ vehicle, completed) is inconclusive. A car unplugged at 14 A had read as a decad
 | at its own LAN address | Modbus TCP inside TLS, port **516** | **248** | **an entry of its own**, offered by the network search; the preferred path |
 | through the [WiNet-S](device-winet-s.md) | Modbus TCP, port 502 | **3** (2 or 4 reported elsewhere: [which unit](../queries/which-unit-does-a-winet-s-give-a-wallbox.md)) | found behind the inverter's entry by itself, read only, and only while no entry of its own has the same serial |
 
-Unit 3 behind a WiNet-S is not always a wallbox: an EB80S EnergyBridge answers there as
+Unit 3 behind a WiNet-S is not always a wallbox: an [EB80S EnergyBridge](device-energybridge.md) answers there as
 the standard Sungrow meter block from 4096 (device code 4212), and not at the wallbox serial,
 by its owner's own reading (#806, not yet in a diagnosis). From schema 33 the diagnosis asks
 unit 3 for the meter's device code too and reads that block raw when it answers

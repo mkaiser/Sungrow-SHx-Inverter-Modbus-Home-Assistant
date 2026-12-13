@@ -682,6 +682,7 @@ class DiagnosisRunner(DocumentedRuns):
             dumping,
             block_reads,
             wallbox=self.entry.runtime_data.wallbox is not None,
+            energybridge=self.entry.runtime_data.energybridge is not None,
         )
         if not capability_test:
             return 1.0, a_steps

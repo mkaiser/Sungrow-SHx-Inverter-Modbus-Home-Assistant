@@ -1,0 +1,32 @@
+---
+type: entity
+title: Sungrow EnergyBridge (EB80S)
+tags: [energybridge, eb80s, meter, sub-device, winet-s]
+created: '2026-12-13'
+---
+
+# Sungrow EnergyBridge (EB80S)
+
+A whole-home-backup unit: changeover, breaker, meter, bypass and CT in one. Behind a
+[WiNet-S](device-winet-s.md) it answers at **forwarding unit 3** (device address 246 in the
+dongle's device list) as the **standard Sungrow meter block from 4096**, the window the inverter
+itself polls (4096 x 42, 4161 x 32, 4193 x 26) and serves. "EnergyBridge" appears nowhere in the
+SH protocol document. Everything here is its owner's reading and the dongle's point table, quoted
+in #806; no diagnosis of one is in the repository yet.
+
+| Fact | Evidence |
+| --- | --- |
+| Device code 4212 at 4127, protocol version 368 at 4096, firmware `B2F100E_74013.S2.11` at 4128, a 20-character serial at 4097 | #806 |
+| Switch status at 4161: 1 open, 2 closed; 1 as it powered up after an outage, 2 once closed | #806 |
+| Channel 1 (the grid port) power at 4171, S32 low word first; the table says 0.001 kW, the reading is watts, the same integer | #806, against the inverter's meter power the same minute |
+| Channel 2 is a second CT, carrying whatever the site wired to it (an AC-coupled array there) | #806 |
+| Four energy counters at 4209-4215, 32-bit low word first, 0.01 kWh; they **reset when the bridge is energised** | #806 |
+| **Dead while the house islands**: every register gone within ten seconds of the inverter going off-grid, back about a minute after the grid | #806 |
+| It does not answer the wallbox serial at unit 3 | #806 |
+
+In the integration it is a read-only device under the inverter
+(`src/sungrow_modbus/energybridge/`, `custom_components/sungrow_modbus/energybridge_descriptions.py`),
+mapped from the table, unavailable while dead and asked once a minute then
+(`SungrowEnergyBridgeCoordinator`). The diagnosis asks unit 3 for its device code and reads the
+whole window raw, serial masked (`diagnosis_document.meter_unit`, `meter_from_dump`): that reading
+is what confirms the map. Unit 3 is otherwise a [wallbox](device-wallbox.md)'s.

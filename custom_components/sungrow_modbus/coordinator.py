@@ -33,11 +33,16 @@ from sungrow_modbus import (
     SungrowStringInverter,
     UpdateReport,
 )
+from sungrow_modbus.energybridge.device import (
+    FAST as ENERGYBRIDGE_FAST,
+    SLOW as ENERGYBRIDGE_SLOW,
+)
 from sungrow_modbus.hybrid_inverter.capabilities import (
     LINE_VOLTAGE_OUTPUT_TYPE,
     WITHHELD_FROM,
 )
 from sungrow_modbus.model import SETTLES_NOTHING
+from sungrow_modbus.wallbox.device import FAST as WALLBOX_FAST, SLOW as WALLBOX_SLOW
 
 from .const import DOMAIN
 
@@ -591,31 +596,29 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
         return report
 
 
-class SungrowWallboxCoordinator(SungrowSubDeviceCoordinator):
-    """Poll a wallbox's own registers, on its own unit.
+class SungrowTieredCoordinator(SungrowSubDeviceCoordinator):
+    """Poll a device's fast block every firing and the rest every `SLOW_EVERY`.
 
-    **Two intervals, not one**, which is the difference from the battery and
-    the reason this class exists at all rather than being a `kind` string. A
-    pack's registers all move slowly; a wallbox has eighteen fields that
-    change while a car is charging and fourteen that change when somebody
-    reconfigures it. So this coordinator fires on the inverter's *fast* tier
-    and reads only `wallbox_live`, refreshing the rest every `SLOW_EVERY`
-    firings -- reading the ratings every ten seconds would spend a Sungrow's
-    scarce session time on a rated current that cannot change.
-
-    Its unit is either behind an inverter entry's endpoint (unit 3 through a
-    WiNet-S) or, for a wallbox entry of its own, at the wallbox's own address
-    over TLS (unit 248). This class does not care which.
+    **Two intervals, not one**, for a device with a block that changes while
+    it works and blocks that change when somebody reconfigures it: a
+    wallbox's live block against its ratings, an EnergyBridge's power against
+    its identity and counters. It fires on the inverter's *fast* tier and
+    reads only `fast`, refreshing `slow` every `SLOW_EVERY` firings -- reading
+    a rated current every ten seconds would spend a Sungrow's scarce session
+    time on a value that cannot change.
     """
 
-    kind = "wallbox"
+    #: The components read on every firing, and the ones read every
+    #: `SLOW_EVERY`. Set by each subclass from its device module.
+    fast: tuple[str, ...] = ()
+    slow: tuple[str, ...] = ()
 
     #: How many fast polls pass before the slow components are read again.
     #:
     #: 30 on the default 10-second tier is five minutes, which is about how
     #: quickly a person who has just changed a setting in Sungrow's app would
-    #: like to see it. The identity and ratings are also read once at setup,
-    #: so nothing waits five minutes to appear.
+    #: like to see it. The slow blocks are also read on the first poll, so
+    #: nothing waits five minutes to appear.
     SLOW_EVERY = 30
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -624,6 +627,58 @@ class SungrowWallboxCoordinator(SungrowSubDeviceCoordinator):
         self._polls = 0
         #: How often the slow block has been read: the settings are new only then.
         self.slow_reads = 0
+
+    async def _async_update_data(self) -> UpdateReport:
+        """Poll the fast block, and the rest every `SLOW_EVERY` firings."""
+        if (paused := self._skip_while_paused()) is not None:
+            # Deliberately before the counter moves. A paused firing is not a
+            # poll, and letting it advance `_polls` would drift the slow block
+            # out of its every-nth rhythm for the rest of the entry's life.
+            return paused
+        due = self._polls % self.SLOW_EVERY == 0
+        self._polls += 1
+        async with self._reading():
+            report: UpdateReport = await self.device.async_update(only=self.fast)
+            if due:
+                slow: UpdateReport = await self.device.async_update(only=self.slow)
+                if not slow.failed:
+                    self.slow_reads += 1
+                report = report | slow
+        # A slow component that was not read this time keeps the values it
+        # had, so it must not be reported as failed -- an entity would go
+        # unavailable for four minutes out of five. Only the slow components'
+        # verdicts are carried: a fast one was just read, and an old failure
+        # of it kept here would hold its entities unavailable after the link
+        # is back, until the next slow read.
+        if not due and self.data is not None:
+            slow_failed = {
+                name: err
+                for name, err in self.data.failed.items()
+                if name not in self.fast
+            }
+            report = UpdateReport(
+                updated=report.updated | (self.data.updated - set(self.fast)),
+                failed={**slow_failed, **report.failed},
+            )
+        self._log_transitions(report)
+        return report
+
+
+class SungrowWallboxCoordinator(SungrowTieredCoordinator):
+    """Poll a wallbox's own registers, on its own unit.
+
+    Eighteen fields change while a car is charging and fourteen when somebody
+    reconfigures it, so the live block is the fast tier
+    (`SungrowTieredCoordinator`).
+
+    Its unit is either behind an inverter entry's endpoint (unit 3 through a
+    WiNet-S) or, for a wallbox entry of its own, at the wallbox's own address
+    over TLS (unit 248). This class does not care which.
+    """
+
+    kind = "wallbox"
+    fast = WALLBOX_FAST
+    slow = WALLBOX_SLOW
 
     async def _async_setup(self) -> None:
         """Read the wallbox's serial once, because it cannot change.
@@ -654,40 +709,65 @@ class SungrowWallboxCoordinator(SungrowSubDeviceCoordinator):
         model: str | None = self.device.model
         return model
 
-    async def _async_update_data(self) -> UpdateReport:
-        """Poll the live block, and the rest every `SLOW_EVERY` firings."""
-        from sungrow_modbus.wallbox.device import FAST, SLOW
 
-        if (paused := self._skip_while_paused()) is not None:
-            # Deliberately before the counter moves. A paused firing is not a
-            # poll, and letting it advance `_polls` would drift the slow block
-            # out of its every-nth rhythm for the rest of the entry's life.
-            return paused
-        due = self._polls % self.SLOW_EVERY == 0
-        self._polls += 1
-        async with self._reading():
-            report: UpdateReport = await self.device.async_update(only=FAST)
-            if due:
-                slow: UpdateReport = await self.device.async_update(only=SLOW)
-                if not slow.failed:
-                    self.slow_reads += 1
-                report = report | slow
-        # A slow component that was not read this time keeps the values it
-        # had, so it must not be reported as failed -- an entity would go
-        # unavailable for four minutes out of five. Only the slow components'
-        # verdicts are carried: a fast one was just read, and an old failure
-        # of it kept here would hold its entities unavailable after the link
-        # is back, until the next slow read.
-        if not due and self.data is not None:
-            slow_failed = {
-                name: err for name, err in self.data.failed.items() if name not in FAST
-            }
-            report = UpdateReport(
-                updated=report.updated | (self.data.updated - set(FAST)),
-                failed={**slow_failed, **report.failed},
-            )
-        self._log_transitions(report)
+class SungrowEnergyBridgeCoordinator(SungrowTieredCoordinator):
+    """Poll an EnergyBridge's meter block at unit 3 behind the inverter's dongle.
+
+    Switch, voltage, frequency and power on the fast tier; identity and the
+    counters on the slow one. While the house islands the bridge is dead, so
+    every read fails and its entities go unavailable until the grid is back.
+    """
+
+    kind = "energybridge"
+    fast = ENERGYBRIDGE_FAST
+    slow = ENERGYBRIDGE_SLOW
+
+    #: Firings to let pass after one the bridge did not answer. An outage
+    #: lasts hours, and a dead unit behind a dongle can cost a timeout per
+    #: read on the link the inverter's own polls share -- exactly while the
+    #: owner is watching the island. Six on the 10-second tier asks about
+    #: once a minute, about as soon as the bridge is back with the grid.
+    QUIET_FIRINGS = 6
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Initialize the coordinator, answering from the start."""
+        super().__init__(*args, **kwargs)
+        self._quiet = 0
+        self._quiet_error: UpdateFailed | None = None
+
+    async def _async_update_data(self) -> UpdateReport:
+        """Poll as the tiers say, but not every firing while the bridge is dead."""
+        if self._quiet > 0 and self.data is not None:
+            self._quiet -= 1
+            if self._quiet_error is not None:
+                raise self._quiet_error
+            kept: UpdateReport = self.data
+            return kept
+        try:
+            report: UpdateReport = await super()._async_update_data()
+        except UpdateFailed as err:
+            self._quiet, self._quiet_error = self.QUIET_FIRINGS - 1, err
+            raise
+        dead = all(name in report.failed for name in self.fast)
+        self._quiet = self.QUIET_FIRINGS - 1 if dead else 0
+        self._quiet_error = None
         return report
+
+    async def _async_setup(self) -> None:
+        """Read the bridge's serial once, for its device page only.
+
+        Masked in every document (`dump.METER_MASKED`); a failed read leaves
+        the device without one.
+        """
+        try:
+            self.own_serial = await self.device.async_read_serial()
+        except (ModbusError, TimeoutError, OSError):
+            _LOGGER.debug("%s: the EnergyBridge serial did not read", self.name)
+
+    def _model(self) -> str | None:
+        """Name the bridge from its model text or device code."""
+        model: str | None = self.device.model
+        return model
 
 
 @dataclass
@@ -751,6 +831,21 @@ class SungrowRuntimeData:
     Set when this inverter entry found the wallbox at unit 3 and a wallbox
     entry already reads it at its own address. That entry's removal reloads
     this one, which then reads the wallbox through the dongle again.
+    """
+
+    energybridge: SungrowEnergyBridgeCoordinator | None = None
+    """The EnergyBridge's coordinator, when one answered at unit 3.
+
+    `None` is the common case, and the whole of every outage that was under
+    way when this entry set up: the bridge is dead while the house islands.
+    """
+
+    energybridge_channel_2: bool = False
+    """Whether the bridge's second channel had counted anything at setup.
+
+    A site with nothing on the second CT reads 0 there, and nothing ever
+    removes an entity: its four entities are made only where a counter of its
+    own had moved, which it does within minutes of being wired.
     """
 
     battery_has_cells: bool = False

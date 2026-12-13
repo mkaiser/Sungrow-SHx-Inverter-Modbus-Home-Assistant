@@ -53,6 +53,10 @@ from custom_components.sungrow_modbus.derived_descriptions import (
     DERIVED_SENSORS,
 )
 from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
+from custom_components.sungrow_modbus.energybridge_descriptions import (
+    CHANNEL_2_DESCRIPTIONS,
+    ENERGYBRIDGE_DESCRIPTIONS,
+)
 from custom_components.sungrow_modbus.external_descriptions import EXTERNAL_SENSORS
 from custom_components.sungrow_modbus.history_descriptions import HISTORY_DESCRIPTIONS
 from custom_components.sungrow_modbus.ihomemanager_descriptions import (
@@ -103,6 +107,9 @@ DESCRIPTIONS = {
         *STRING_INVERTER_DESCRIPTIONS,
         # An iHomeManager's, an entry of its own: no legacy name either.
         *IHOMEMANAGER_DESCRIPTIONS,
+        # An EnergyBridge meter's, from its point table: no legacy name.
+        *ENERGYBRIDGE_DESCRIPTIONS,
+        *CHANNEL_2_DESCRIPTIONS,
     ),
     "binary_sensor": (
         *DERIVED_BINARY_SENSORS,
@@ -331,6 +338,9 @@ DEVICE_OF = {
         ("string_inverter", STRING_INVERTER_BINARY_DESCRIPTIONS),
         # An iHomeManager entry: its own device, never beside an inverter.
         ("ihomemanager", IHOMEMANAGER_DESCRIPTIONS),
+        # An EnergyBridge at unit 3: a device of its own on the entry.
+        ("energybridge", ENERGYBRIDGE_DESCRIPTIONS),
+        ("energybridge", CHANNEL_2_DESCRIPTIONS),
         # A cluster's site device: the master's entry, a page of its own.
         ("site", SITE_SENSORS),
     )

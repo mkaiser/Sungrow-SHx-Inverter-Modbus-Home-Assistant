@@ -49,6 +49,7 @@ from .diagnosis_entities import (
     DocumentedTestRunsSensor,
     DocumentedTestStatusSensor,
 )
+from .energybridge_descriptions import CHANNEL_2_DESCRIPTIONS, ENERGYBRIDGE_DESCRIPTIONS
 from .entity import (
     EnglishEntityId,
     SungrowBatteryEntity,
@@ -141,7 +142,7 @@ async def async_setup_entry(
     if runtime_data.is_wallbox_only:
         assert runtime_data.wallbox is not None
         async_add_entities(
-            SungrowWallboxSensor(runtime_data.wallbox, description)
+            SungrowDeviceSensor(runtime_data.wallbox, description)
             for description in WALLBOX_DESCRIPTIONS
         )
         # And the diagnosis's sensors, the capability test's beside them.
@@ -264,8 +265,20 @@ async def async_setup_entry(
     wallbox = runtime_data.wallbox
     if wallbox is not None:
         async_add_entities(
-            SungrowWallboxSensor(wallbox, description)
+            SungrowDeviceSensor(wallbox, description)
             for description in WALLBOX_DESCRIPTIONS
+        )
+
+    # The EnergyBridge at unit 3, when one answered; its second channel only
+    # where that channel had counted something (`energybridge_channel_2`).
+    energybridge = runtime_data.energybridge
+    if energybridge is not None:
+        descriptions = ENERGYBRIDGE_DESCRIPTIONS
+        if runtime_data.energybridge_channel_2:
+            descriptions += CHANNEL_2_DESCRIPTIONS
+        async_add_entities(
+            SungrowDeviceSensor(energybridge, description)
+            for description in descriptions
         )
 
 
@@ -440,8 +453,8 @@ class SungrowEnergySensor(SungrowEntity, _IntegratesPower):
         super()._handle_coordinator_update()
 
 
-class SungrowWallboxSensor(SungrowDeviceEntity, SensorEntity):
-    """A sensor reading one value a wallbox reports about itself."""
+class SungrowDeviceSensor(SungrowDeviceEntity, SensorEntity):
+    """A sensor reading one value a wallbox or an EnergyBridge reports itself."""
 
     entity_description: SungrowSensorDescription
 
