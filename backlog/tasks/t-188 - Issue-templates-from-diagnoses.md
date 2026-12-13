@@ -4,6 +4,7 @@ title: Issue templates from diagnoses
 status: Ready
 assignee: []
 created_date: '2026-12-13T11:41:02Z'
+updated_date: '2026-12-13T11:46:50Z'
 labels:
   - release
   - agent
@@ -33,3 +34,9 @@ Scope:
 - [ ] #2 integration_bug.yml requires a diagnosis or the diagnostics download
 - [ ] #3 No template refers to modbus_sungrow.yaml on this branch
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13: filed from the README review session; T-047 (Merge into main) now depends on it, because GitHub reads issue templates from the default branch. Nothing started. Next: rewrite integration_bug.yml and compatibility_report.yml around a required diagnosis, retire bug_report.md with the YAML package. Uncommitted: none.
+<!-- SECTION:NOTES:END -->

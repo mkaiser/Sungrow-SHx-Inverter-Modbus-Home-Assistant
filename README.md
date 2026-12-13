@@ -12,124 +12,138 @@
 Local control of Sungrow inverters, batteries and wallboxes from Home
 Assistant: Modbus over your LAN or WiFi, no cloud required.
 
-> ## ⚠️ Preview. Do not use this branch on a system you care about.
+> ## ⚠️ Preview
 >
-> This is the `proper-ha-integration` branch: a rewrite of this project as a
-> real Home Assistant integration, released only as previews (`0.1.0aN`).
-> Registers can move, entity IDs can change, and nothing here promises
-> backwards compatibility yet.
+> This is the `proper-ha-integration` branch: this project rebuilt as a real
+> Home Assistant integration, released as `0.1.x` previews through a preview
+> channel. Registers and entities can still change between previews.
 >
-> **If you are a normal user, you want [`main`](../../tree/main)** — the YAML
-> package, evolved over five years, in use by thousands of people, and the only thing
-> that is finished.
+> **If you want the finished, five-year-old YAML package that thousands of
+> people run, use [`main`](../../tree/main).**
 
-## What's new compared with the YAML package
+![The integration's dashboard: power flow, battery and today's energy](doc/images/HA-dashboard-home.png)
 
-- **All your Sungrow devices, not only a hybrid inverter.** Hybrid inverters
-  (SH) with their battery packs, string inverters (SG) and wallboxes each
-  become a device of their own. An iHomeManager and a Sungrow Logger are found
-  and set up too, with more of their readings to come.
-- **Updates arrive through the Marketplace.** No YAML file to copy into your
-  configuration and merge by hand: Home Assistant offers the new version, and
-  you press *Update*.
-- **Set up from a dialog, not a file.** Home Assistant finds an inverter
-  behind a WiNet-S by itself, or the integration searches your network; model,
-  device address and a cluster's roles come from what the devices answer.
-- **Fitted to your model and firmware.** Sungrow changed behaviour between
-  firmware versions, and the integration knows which version does what: a
-  sensor your inverter does not have is not created at all, rather than
-  showing 0 or *unavailable*, and a control such as the PV cut is offered only
-  on firmware where it has been seen working.
-- **A dashboard in one click.** *Settings → Dashboards → Add dashboard →
-  Sungrow Modbus* gives you power flow, battery, inverter and history views,
-  and it updates with the integration ([doc/dashboard.md](doc/dashboard.md)).
-- **Repairs for broken readings.** If your Energy dashboard shows one hour with
-  a huge negative amount after switching, because an energy sum restarted at 0
-  after a long gap, the integration notices it and offers under *Settings →
-  Repairs* to continue the sum where it left off
-  ([doc/integration_migration.md](doc/integration_migration.md)).
-- **Your history stays.** It takes over the YAML package's entity ids, so
-  recorder history, long-term statistics and dashboards carry on.
+## YAML package or integration?
 
-The YAML package's [changelog](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/archive/2026-legacy/doc/changelog.md)
-stays as its history.
+| | YAML package | Integration |
+| --- | --- | --- |
+| Setting up | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
+| Updating | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
+| Devices | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, each a device of its own |
+| Several inverters | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
+| Your model and firmware | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
+| Dashboard | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
+| Language | English | English and German; entity ids stay English |
+| History | — | Takes over the YAML package's entity ids: history, statistics and dashboards carry on |
 
-## Trying it
+## What it does
 
-It needs Home Assistant 2026.11 or later. This badge opens your own instance
-at the preview channel:
+**Reading**
 
-[![Open your Home Assistant instance and open the preview channel in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview&category=integration)
+- Every reading of the YAML package, held to it by tests, with the unit and
+  state class of every entity it replaces — and created **only where the
+  hardware has it**.
+- **Poll intervals per group**, from 5 seconds to never, and **one shared
+  connection per inverter**, so no Modbus proxy is needed.
 
-If your browser does not know your instance, add the channel by hand instead:
-**Settings → Marketplace → Add from link**,
-`https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,
-type *Integration*. The Marketplace reads a repository's default branch, and
-this one's is the YAML package.
-[doc/installing_a_preview.md](doc/installing_a_preview.md) has the steps;
-[doc/integration_options.md](doc/integration_options.md) lists every option
-under *Configure*, and [doc/integration_help.md](doc/integration_help.md) the
-actions, the known limitations and what to try when something fails.
+**Controlling** — each write is read back at once
 
-## What this is
+- The battery's state-of-charge limits and charge and discharge power, the
+  export power limit, the EMS mode, forced charge or discharge, load
+  adjustment, backup mode, and the forced-charging schedule (two windows,
+  each with a target SoC).
+- Offered only on firmware where a write has been watched: the grid import
+  limit, the PV cut, the discharge windows, low-SoC standby and the EV
+  charger an inverter manages.
+- **Start and stop as actions**, with who may call them yours to choose
+  (administrators by default).
 
-A Home Assistant integration on core's Modbus connection, meant to
-**replace** the YAML package. The hard requirement is that existing users keep their recorder history, long-term statistics and
-dashboards when they switch ([doc/integration_migration.md](doc/integration_migration.md)).
+**Devices**
 
-**What it does:**
+- **Hybrid inverters (SH)** and **string inverters (SG)**, with an SG's own
+  diagnosis and capability test.
+- **The battery pack** (SBR or SBH) as a device of its own.
+- **The wallbox** (AC011E-01 / AC22E-01, read only), behind a WiNet-S or at
+  its own address over TLS.
+- **An iHomeManager**, found by the network search or added by its address,
+  read only: the site's flows, its grid meter and its settings as set.
+- **A Sungrow Logger**, with its diagnosis.
+- Model, device address and a cluster's roles come from what the devices
+  answer, not from what you type.
 
-- All 180 read entities of the YAML package (166 sensors, 14 binary
-  sensors), held to it by tests, with the unit and state class of every entry
-  they replace; created **only where the hardware has them**.
-- **Writes**, each read back at once: the battery's state-of-charge limits and
-  charge and discharge power, the export power limit, the EMS mode, forced
-  charge or discharge, load adjustment, backup mode, and the forced-charging
-  schedule (two windows as times, with a target SoC each). The grid import
-  limit, the PV cut, the discharge windows, low-SoC standby and the EV charger
-  an inverter manages are offered only on firmware where a write has been
-  watched. Start and stop are **actions**, with who may call them yours to
-  choose (administrators by default).
-- **The battery pack** (SBR or SBH) and **the wallbox** (AC011E-01 /
-  AC22E-01, read-only) as devices of their own, behind a WiNet-S or, for the
-  wallbox, at its own address over TLS.
-- **One shared connection per inverter**, so no external Modbus proxy.
-- **Discovered by Home Assistant** behind a WiNet-S, and a wallbox at its
-  own address; otherwise set up by **searching the network** or typing the
-  address. Model, unit id
-  and a cluster slave's role come from what the devices answer.
-- **Configurable poll intervals**, per group, from 5 seconds to never.
-- **A generator the Sungrow cannot see**: a non-Sungrow inverter behind the
-  same meter, added back into the house load.
-- **English and German**: names, dialogs and messages follow Home
-  Assistant's language; entity ids stay English on every system, so one id
-  means the same entity everywhere.
+**A house with several inverters as one Site**
+
+- A master and its slaves get a **Site** device. It adds up PV, load,
+  battery and grid, today's energy and the lifetime totals, and the
+  dashboard shows the house as one, with every inverter's power flow.
+- Inverters the master cannot see but that sit behind the same grid meter —
+  a stand-alone Sungrow hybrid, an SG, or another make through its own
+  integration — are counted in under the Site's *Configure*, so the house
+  load no longer reads too low. A single inverter has the same correction
+  in its own options.
+- One diagnosis start covers every inverter on the Site.
+
+**Staying healthy**
+
+- **Repairs** under *Settings → Repairs*: an energy sum that restarted at 0
+  after switching is continued where it left off; entity ids that changed
+  are listed, for the stores outside Home Assistant too; an inverter a test
+  left stopped is named.
 - **Diagnostics** to attach to a bug report, serial and host removed.
-- **The diagnosis**, which reads what your installation answers, and the
-  **capability test**, which writes each control, checks the inverter acted on
-  it and puts everything back
+- **The diagnosis** reads what your installation answers, and the
+  **capability test** writes each control, checks the inverter acted on it,
+  and puts everything back. Both run from the dashboard
   ([device-diagnosis/README.md](device-diagnosis/README.md)).
-
-An **iHomeManager**, found by the network search or added by its address, gets
-an entry of its own, read only: the site's flows, its grid meter and its
-settings as set. A **Sungrow Logger** gets one with its diagnosis and nothing
-else.
 
 **Not yet:** the Logger's readings (never measured; see
 [devices-wanted.md](device-diagnosis/devices-wanted.md)) and writing to the
 wallbox's own settings.
 
-[doc/dashboard.md](doc/dashboard.md) is the integration's own dashboard,
-with the controls behind a hold-to-unlock lock,
-[doc/dashboard_diagnosis.md](doc/dashboard_diagnosis.md) adds it and runs the
-diagnosis from it, step by step with screenshots,
-[doc/master_slave.md](doc/master_slave.md) sets up a master and its slaves,
-[doc/energy_dashboard.md](doc/energy_dashboard.md) says which sensors to pick
-for Home Assistant's Energy dashboard,
-[doc/evcc.md](doc/evcc.md) connects evcc through Home Assistant,
-[doc/architecture.md](doc/architecture.md) is how it is built and why,
-[the backlog](backlog/SUMMARY.md) what is open, and
-[doc/compatibility.md](doc/compatibility.md) which setups have been diagnosed.
+## Installing
+
+It needs Home Assistant 2026.11 or later. This badge adds the preview
+channel to the Marketplace of your own instance:
+
+[![Open your Home Assistant instance and open the preview channel in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview&category=integration)
+
+If your browser does not know your instance: **Settings → Marketplace → Add
+from link**, `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,
+type *Integration*. (The preview channel is a repository of its own because
+the Marketplace reads a repository's default branch, and this one's is the
+YAML package.) [doc/installing_a_preview.md](doc/installing_a_preview.md)
+has every step, with screenshots.
+
+## Switching from the YAML package
+
+1. **Read [doc/integration_migration.md](doc/integration_migration.md)
+   first.** On the YAML package's entity ids, history, statistics and
+   dashboards carry on; *Configure* moves an entry onto them later too.
+2. Check **Settings → Repairs** afterwards: an energy sum that restarted
+   at 0 is continued there, and ids that changed are listed.
+3. Look up any id in [doc/entity_ids.md](doc/entity_ids.md), the new id
+   beside the YAML package's.
+4. The YAML package's scenes, rewritten for the integration:
+   [doc/scenes.md](doc/scenes.md).
+5. An InfluxDB keyed by the old ids:
+   [doc/influx_migration_llm_guide.md](doc/influx_migration_llm_guide.md),
+   a guide you can hand to an AI assistant or follow yourself.
+
+## Documentation
+
+- **Using it:** [options](doc/integration_options.md) ·
+  [actions, limitations, troubleshooting](doc/integration_help.md) ·
+  [the dashboard](doc/dashboard.md) ·
+  [the Energy dashboard](doc/energy_dashboard.md) ·
+  [evcc](doc/evcc.md)
+- **Several inverters:** [master, slaves and the Site](doc/master_slave.md)
+- **What your hardware supports:** [diagnosed setups](doc/compatibility.md) ·
+  [entities by firmware](doc/firmware_support.md) ·
+  [what the capability test checks](doc/capability_tests.md) ·
+  [the wallbox registers](doc/wallbox_registers.md)
+- **Running the diagnosis:** [from the dashboard](doc/dashboard_diagnosis.md) ·
+  [from the command line](device-diagnosis/README.md)
+- **How it is built:** [architecture](doc/architecture.md) ·
+  [what is open](backlog/SUMMARY.md)
 
 ## Developing
 
@@ -166,9 +180,12 @@ which is where users should get it.
 
 ## Register documentation
 
-The mapping follows Sungrow's *Communication Protocol of Residential and Small
-Industrial Hybrid Inverter*, **V1.1.16**, available from Sungrow support. If you
-have a newer version, say so in the [discussions](../../discussions).
+The hybrid inverter's map follows Sungrow's *Communication Protocol of
+Residential and Small Industrial Hybrid Inverter*, **V1.1.16**, available from
+Sungrow support; if you have a newer version, say so in the
+[discussions](../../discussions). The other devices' maps, and where each
+comes from, are in [doc/architecture.md](doc/architecture.md), *Register
+sources*.
 
 ## Help and contributions
 
