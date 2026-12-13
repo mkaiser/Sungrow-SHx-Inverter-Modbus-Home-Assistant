@@ -84,8 +84,8 @@ What moves between firmware versions of one platform, over one kind of link:
 
 | Column | Platform | Firmware | Link | Models | Diagnoses |
 | --- | --- | --- | --- | --- | --- |
-| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T, SH25T | 7 |
-| 2 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 6 |
+| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T, SH25T | 8 |
+| 2 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 7 |
 | 3 | PEARL-H | B001.V001.P038 | dongle | SH10T | 1 |
 | 4 | PEARL-H | B001.V001.P041 | dongle | SH10T | 2 |
 | 5 | SAPPHIRE-H | 01011.95.03 | direct | SH10RT-V112 | 2 |
@@ -148,28 +148,28 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Export power limit write scale (13074) | 1:1 |  |  | 1:1 | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 |  |  | 1:1 |  |
 | Settings read back as written, over a cable |  |  |  |  | 12/12 |  | 16/16 |  | 36/36 |  | 228/228 |  |  |  |  |  |
-| Restart: running again after | 142–167 s | 148 s |  | 143 s | 170–197 s |  | 186–187 s |  | 181–185 s | 181 s | 168–363 s | 186 s |  |  |  |  |
-| Behaviour: forced charge | ✓ 2, ? 1 | ? 1 |  | ? 1 |  |  | ✓ 1 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 12, ✗ 2 | ✓ 2 |  |  |  | ✓ 1 |
-| Behaviour: forced discharge | ✓ 1, ✗ 2 | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 15, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |
-| Behaviour: charge ceiling |  |  |  |  |  |  |  | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |
-| Behaviour: export power limit |  |  |  |  | ✗ 1 |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 16, ? 3 | ✓ 1 |  |  | ? 1 |  |
-| Behaviour: PV generation cut | ✓ 1 | ✓ 1 |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 |  |  | ✓ 1 | ✓ 1 |
+| Restart: running again after | 141–167 s | 148 s |  | 143 s | 170–197 s |  | 186–187 s |  | 181–185 s | 181 s | 168–363 s | 186 s |  |  |  |  |
+| Behaviour: forced charge | ✓ 3, ? 1 | ? 1 |  | ? 1 |  |  | ✓ 1 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 12, ✗ 2 | ✓ 2 |  |  |  | ✓ 1 |
+| Behaviour: forced discharge | ✓ 2, ✗ 2 | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 15, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |
+| Behaviour: charge ceiling | ? 1 |  |  |  |  |  |  | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |
+| Behaviour: export power limit | ✓ 1 |  |  |  | ✗ 1 |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 16, ? 3 | ✓ 1 |  |  | ? 1 |  |
+| Behaviour: PV generation cut | ✓ 2 | ✓ 1 |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 |  |  | ✓ 1 | ✓ 1 |
 | Behaviour: forced-charging window | ? 2 | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |
-| Behaviour: discharge windows away from now | ✓ 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |
-| Behaviour: site import limit | ✓ 1, ✗ 1, ? 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6 |  |  |  |  |  |
+| Behaviour: discharge windows away from now | ✓ 1, ? 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |
+| Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6 |  |  |  |  |  |
 | Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |
-| Behaviour: backup mode write path | ✓ 3 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
-| Behaviour: load control write path | ✓ 3 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
-| Behaviour: weekend discharge enable write path | ✓ 3 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  |  |
+| Behaviour: backup mode write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: load control write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: weekend discharge enable write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  |  |
 | Behaviour: forced-charging window 2 encoding |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  |  |
-| Behaviour: EMS mode options | ✓ 3 | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 9 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_min_soc | ✓ 1 | ✓ 1 |  |  |  |  |  |  |  |  | ✓ 8 |  |  |  |  |  |
-| Behaviour: upper bound of battery_max_soc | ✓ 3 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_max_charge_power | ? 3 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 9 |  |  |  |  | ✓ 1 |
+| Behaviour: EMS mode options | ✓ 4 | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 9 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_min_soc | ✓ 2 | ✓ 1 |  |  |  |  |  |  |  |  | ✓ 8 |  |  |  |  |  |
+| Behaviour: upper bound of battery_max_soc | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_max_charge_power | ? 4 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 9 |  |  |  |  | ✓ 1 |
 | Behaviour: upper bound of battery_max_discharge_power | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 11 |  |  |  |  | ✓ 1 |
-| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 3 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✓ 1, ✗ 10 |  |  |  |  | ✓ 1 |
+| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 4 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✓ 1, ✗ 10 |  |  |  |  | ✓ 1 |
 | Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 11 |  |  |  |  |  |
 | Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 11 |  |  |  |  |  |
 
@@ -240,9 +240,9 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Running state code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power code | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox charge *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
-| Wallbox charge mode *(select)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
-| Wallbox user-defined current *(number)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
+| Wallbox charge *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
+| Wallbox charge mode *(select)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
+| Wallbox user-defined current *(number)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
 | Weekday discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ |
@@ -487,7 +487,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Importing power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox grid purchase *(switch)* | read | ✗ |  |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
+| Wallbox grid purchase *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ |
 
 ### The house
 
@@ -594,8 +594,8 @@ What moves between firmware versions of one platform, over one kind of link:
 | --- | --- | --- | --- | --- | --- |
 | B1 | SBHBCU-S | 22011.04.07 | unit 2 (dongle) | 25.34 kWh, no single model | 1 |
 | B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 |
-| B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 7 |
-| B4 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | SBH100, SBH150, SBH200, SBH400 | 9 |
+| B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 |
+| B4 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | SBH100, SBH150, SBH200, SBH400 | 10 |
 | B5 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 1 |
 | B6 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 |
 | B7 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 |

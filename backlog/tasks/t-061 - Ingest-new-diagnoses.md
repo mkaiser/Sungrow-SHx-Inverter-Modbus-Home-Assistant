@@ -30,18 +30,17 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-13T07:16:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-13T07:16:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-13T20:04:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-13T20:04:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-13 07:16 UTC**: kev-wegn's SG15RT-P2 (the first P2) and iHomeManager (#786) ingested, with an anonymous
-SH10RT-20 from the same post: 5007/5008 refused through the WiNet-S2 on 19 runs; 8031 refused while 8028 off; auto repeat now counts a
-refused read as a try and leaves a check tried in vain out of later runs (documented.py, documented_ledger.given_up). Filed T-186 (Load
-behind an EMS meter) and, from #806 (an EnergyBridge EB80S at unit 3, a feature request), T-187 (EnergyBridge meter device). Replies
-drafted for kev-wegn and code-imstillalive (10757/10759 reading 0 on their battery). Still open: Daniel J's extended test; nicklas-la's
-test runs; a cable read of kev-wegn's SG15RT-P2 or a run while the house exports; what answers at Omar's wallbox's LAN address;
-Maximo101's AC22E-01 needs a download on a current version.
+Last checked **2026-12-13 20:04 UTC**: Mike Grant's sixth SH15T reading (45 runs on auto repeat) and an anonymous SH20T (P071, SBH100,
+read only; s-hamann) ingested from #786. P067's export cap is watched now (1225 W and 1251 W under 1250 W); the rest confirms what was
+known, no code change. Filed T-189 (Inverter over TLS 516), from the SH20T owner's WiNet-S2 with only 516 on, and T-190 (Timed rapid
+charge) from #808, a feature request. s-hamann offers a capability test: worth a reply.
+Still open: Daniel J's extended test; nicklas-la's test runs; a cable read of kev-wegn's SG15RT-P2 or a run while the house
+exports; what answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

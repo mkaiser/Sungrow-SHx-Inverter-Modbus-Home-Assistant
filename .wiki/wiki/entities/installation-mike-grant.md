@@ -32,6 +32,10 @@ APsystems micro-inverter, limited to 800 W of export, with its own panels and an
   about nothing. The [site import limit](register-32998.md) held; the forced discharge did nothing, the battery at
   its [backup reserve](register-13100.md) (30 %); and the battery gave 10.7 kW against an assumed ceiling of 2 kW
   ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)).
+- **45 runs on auto repeat** (2026-12-12 to 2026-12-13), after the owner charged the battery up: the export cap held
+  by day and in the evening, and the forced discharge, the forced charge and the PV cut did as told. The house's
+  15000 W in 33048 and 13052 stayed unwritten, above the battery's live limits
+  ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)).
 
 ## Diagnoses
 
@@ -40,3 +44,4 @@ APsystems micro-inverter, limited to 800 W of export, with its own panels and an
 - [SH15T, B000.V000.P067, Mike Grant, third reading: the discharge window moved again](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, fourth reading: a capability test on 0.1.65](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, fifth reading: four runs on 0.1.68](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, sixth reading: 45 runs, the export cap watched](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)

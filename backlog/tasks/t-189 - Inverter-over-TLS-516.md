@@ -1,0 +1,19 @@
+---
+id: T-189
+title: Inverter over TLS 516
+status: Ready
+assignee: []
+created_date: '2026-12-13T20:11:18Z'
+labels:
+  - diagnosis
+  - agent
+milestone: m-4
+dependencies: []
+ordinal: 71000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+A WiNet-S2 can come with port 502 off and only 516 (Modbus inside TLS) on: s-hamann's SH20T did (#786, .wiki/wiki/sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md). The diagnosis and the integration read an inverter over plain TCP only; the owner had to turn 502 on. The wallbox is already read over TLS on 516 (unit 248; src/sungrow_modbus/dump.py WALLBOX_TLS_BANDS, .wiki/wiki/entities/device-winet-s.md, Port 516: one Sungrow certificate on every unit, so verifying it gains nothing). Wanted: the diagnosis and the config flow try 516 with TLS for the inverter (unit 1) where 502 does not answer, and say so. Open: whether the inverter answers at unit 1 on 516 at all, and which registers TLS's first-register rule refuses there; needs a reading from a house with 516 on (s-hamann could switch 502 off for a run).
+<!-- SECTION:DESCRIPTION:END -->

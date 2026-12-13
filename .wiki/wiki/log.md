@@ -2995,3 +2995,15 @@ The consumption and the load and grid flags computed from those zeros are unavai
 dashboard gives an iHomeManager entry a tab of its own, and where an inverter's grid reads unavailable its
 flows take the iHomeManager's grid and house (`standIn` in the dashboard's `shared.js`). Pages: none; the
 design is `doc/architecture.md`'s.
+
+## [2026-12-13] ingest | Mike Grant's sixth reading and an anonymous SH20T
+
+`sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6.json` (#786): 45 capability test runs on auto repeat. P067's export cap is watched now, 1225 W and 1251 W under
+1250 W, so 13074 stores as handed there by watching, not by the probe alone; the forced charge, the forced discharge
+and the PV cut did as told by day. The battery power limits stay unwritten, the house's 15000 W above the live limits.
+No code change: the scale is probed per device and P067 is already confirmed for what was watched.
+`sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan.json` (#786): read only, the first SBH100 on an SH20T; it answers and refuses as ra1k_0's SH20T. Its WiNet-S2 came
+with only 516 on, which neither the diagnosis nor the integration reads for an inverter: T-189 (Inverter over TLS 516).
+Pages: `register-13074`, `firmware-pearl-h-b000-v000-p067`, `firmware-pearl-h-b000-v000-p071`, `installation-mike-grant`,
+the two source summaries, the wanted list's row 3.
+

@@ -23,7 +23,7 @@ details are under [Why each one](#why-each-one).
 | --- | --- | --- |
 | 1 | **An inverter of the K or MG family** (SH*K, MG*RL) | Nothing from either family has been read, so every capability the two are given today is an inference |
 | 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Three units have been read and agree; one ran the extended test six times on a winter day without export, so whether it obeys its feed-in limitation is still unwatched. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
-| 3 | **A second SH-T (SH10T, SH20T, SH25T…) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | One SH15T on P071 held its export limit as if register 13074 stores the word as handed, and an SH10T on P041 and an SH15T on P067 took their held limits back as handed; a cap watched holding export at a second house confirms it, or says it holds on another firmware |
+| 3 | **An SH10T (or any SH-T on P038 or P041) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | Two SH15Ts held their export limit with register 13074 storing the word as handed, on P071 and on P067; on the SH10T's P041 that answer is the probe's alone, with no export to cap. A cap watched holding export there settles it for the SH10T too |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01; or a second AC22E-01 read at its own address on 0.1.67 or later | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely; a second AC22E-01 read at its own address on 0.1.67 says whether two masked blocks identify the unit |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
@@ -63,7 +63,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-44 inverters, each counted once by its stand-in serial however many times it was read: 39 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
+45 inverters, each counted once by its stand-in serial however many times it was read: 40 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
 | Third-party battery (as reported) | 3 inverters | other packs |
 | Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 12 inverters through a Modbus proxy | any route not listed |
-| Capability test | 20 of 39 hybrid inverters | every other model and firmware |
+| Capability test | 20 of 40 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -117,18 +117,17 @@ minute and watches it follow. It writes only where a limitation is off, and
 inverter registers 5741-5746 (#647, #651). See
 [iHomeManager](../.wiki/wiki/entities/device-ihomemanager.md).
 
-### 3. A second SH-T through its WiNet-S, in daylight, with export
+### 3. An SH10T through its WiNet-S, in daylight, with export
 
 Every T so far was read through a WiNet-S or a Logger, and the T seems to have no LAN
 port of its own (an SH20T owner says so; Sungrow's SH5T-SH25T manual lists a
 WiNet-S2 and a COM2 terminal). Run it with the capability test, feed-in
 limitation allowed, while the house exports, with every other poller stopped: through a dongle only
 what the inverter does counts. One SH15T held 106.5 W for a word of 125, which says P071 stores
-the word as handed; its readback was refused by a busy dongle. An SH10T on
+the word as handed, and a second, on P067, held 1225 W under a cap of 1250 W. An SH10T on
 P041 took its held 8200 W back, where ten times that would have been refused:
-the same answer, but by the probe alone, with no export to cap; so did an SH15T on P067
-with its held 15000 W, its battery at the floor. An SBH pack's cell layout, which a dongle refuses, stays unread. See
-[SH-T](../.wiki/wiki/entities/device-sh-t.md).
+the same answer, but by the probe alone, with no export to cap. An SBH pack's cell layout, which a dongle refuses, stays unread. See
+[SH-T](../.wiki/wiki/entities/device-sh-t.md) and [register 13074](../.wiki/wiki/entities/register-13074.md).
 
 ### 4. A Sungrow Logger1000, 3000 or 4000
 

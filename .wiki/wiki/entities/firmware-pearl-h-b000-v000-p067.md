@@ -34,8 +34,8 @@ WiNet-S2, with 31 capability test runs. Version 1 is `PEARL-H_01011.95.41` on th
   ([the next reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)). Before it, both windows read 00:00-23:59, not 24:00.
 - 33149 and 33150 (battery start power) answer 0xFFFF on both, which decodes as unavailable.
 - 13018 answers 85 on both (the SH15T's probe had no answer; its dump read it).
-- [Register 13074](register-13074.md) stores the word as handed, by the no-op probe at Mike Grant's
-  (15000 W held, the maximum); no limit was watched.
+- [Register 13074](register-13074.md) stores the word as handed: a 1250 W cap held export at 1225 W by day and
+  1251 W in the evening at Mike Grant's, through the dongle ([the sixth reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)).
 
 ## Diagnoses
 
@@ -46,3 +46,4 @@ WiNet-S2, with 31 capability test runs. Version 1 is `PEARL-H_01011.95.41` on th
 - [SH15T, B000.V000.P067, Mike Grant, third reading: the discharge window moved again](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, fourth reading: a capability test on 0.1.65](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md)
 - [SH15T, B000.V000.P067, Mike Grant, fifth reading: four runs on 0.1.68](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)
+- [SH15T, B000.V000.P067, Mike Grant, sixth reading: 45 runs, the export cap watched](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)
