@@ -6,12 +6,13 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
 
 ## Next
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
+| [T-065 (Acknowledgements names)](tasks/t-065%20-%20Acknowledgements-names.md) | Done |  |  | @claude | 2026-12-13 | docs, agent | Whom should the README's *Acknowledgements* name among the people who answer others' questions? |  |  |
 | [T-159 (Busy-dongle availability)](tasks/t-159%20-%20Busy-dongle-availability.md) | Verify |  |  | @claude | 2026-12-06 | integration, agent | Keep an entity available on its last value when its block got an answer that settles nothing (0x04/0x06 through a busy dongle), for a bounded time, instead of taking it unavailable on one refusal. |  | event: a day of polling through a shared WiNet-S on the next release, with no entity lost to a single 0x04 |
 | [T-160 (Midnight clock staleness)](tasks/t-160%20-%20Midnight-clock-staleness.md) | Verify |  |  | @claude | 2026-12-06 | capability-test, agent | Make the readings check's midnight sentence allow for the age of the inverter clock it prints, so a clock read up to 600 s before the reset is not reported as an offset between the clocks. |  | event: a midnight on hardware on the next release, with no clock offset reported |
 | [T-162 (Undetermined export readback)](tasks/t-162%20-%20Undetermined-export-readback.md) | Verify |  |  |  | 2026-12-08 | capability-test, agent | Stop leg B from reporting a decade error on 13074 when the export write scale was not determined: the run itself wrote the word divided by ten, so a readback compared against the specification's 1:1 says nothing about the device. |  | event: a capability test at an inverter holding a 0 W export limit (BiergitKraft), ending in could-not-tell for 13074 |
@@ -35,12 +36,6 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 1, Dependency 10,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md) | Decision | 1 | 1 |  | 2026-11-30 | wallbox, agent | Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox. | T-040 (Wallbox unit identity) | go: the maintainer's decision on the controls |
-
-### docs
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-065 (Acknowledgements names)](tasks/t-065%20-%20Acknowledgements-names.md) | Decision |  |  |  | 2026-12-01 | docs, agent | Whom should the README's *Acknowledgements* name among the people who answer others' questions? |  |  |
 
 ## Release
 

@@ -58,8 +58,8 @@ ingest workflow); this is the order to apply them in.
    *Why each one* heading numbered and named like its row, since the table's
    anchors point at them. Its coverage table is generated (next step); never
    edit between its markers.
-9. `make gen` (`doc/compatibility.md`, `doc/firmware_support.md` and the
-   coverage table), then
+9. `make gen` (`doc/compatibility.md`, `doc/firmware_support.md`, the
+   coverage table and the README's list of diagnosis contributors), then
    `pytest tests/test_wiki.py tests/test_no_real_serials.py tests/test_no_real_addresses.py tests/test_pv_generation_cut.py tests/test_diagnosis_issue_body.py`.
 10. **Commit** naming the contributor (no `@`) and the issue, unless the diagnosis
    says `anonymous`. Move the last-checked time in T-061 (Ingest new diagnoses) on, and its `due_date`

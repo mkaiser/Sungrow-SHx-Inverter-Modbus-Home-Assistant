@@ -130,6 +130,8 @@ Edit the source, not the output (`AGENTS.workflow.md`). Here that means:
   `generate_compatibility.py` and `generate_firmware_support.py`, from the diagnoses;
 - the coverage table in `device-diagnosis/devices-wanted.md`, between its
   markers -- `generate_devices_wanted.py`, from the diagnoses;
+- the list of diagnosis contributors in `README.md`, between its markers --
+  `generate_contributors.py`, from the diagnoses;
 - `scripts/dev/simulator_registers.json` -- `generate_simulator_registers.py`;
 - `doc/entity_names.md`, `doc/text_translation_review.md` and `doc/entity_ids.md` --
   `scripts/helpers/review_names.py --markdown`, `--texts` and `--ids`;

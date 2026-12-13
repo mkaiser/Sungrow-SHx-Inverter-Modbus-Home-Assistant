@@ -22,6 +22,7 @@ FILE    ?=
 GENERATORS := generate/descriptions.py generate/generate_compatibility.py \
               generate/generate_firmware_support.py \
               generate/generate_devices_wanted.py \
+              generate/generate_contributors.py \
               generate/generate_simulator_registers.py
 
 .DEFAULT_GOAL := help
