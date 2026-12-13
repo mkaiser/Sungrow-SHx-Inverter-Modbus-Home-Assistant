@@ -56,6 +56,8 @@ from .const import (
     CONF_KIND,
     CONF_PERMISSIONS,
     DEFAULT_PERMISSIONS,
+    DIAGNOSIS_MODE_EXTENDED,
+    DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
     KIND_SITE,
     PERMISSION_CAPABILITY_TEST,
@@ -145,12 +147,32 @@ async def _async_run_capability_test(call: ServiceCall) -> None:
     would restore each other's probe values, and each would then report the
     other's leftovers as a finding.
 
-    On an SG it runs that inverter's own test, as *Diagnosis: start* does
-    (`documented_capability_test.py`); forced startup is the hybrid's alone.
+    Every device's own test, as its *Diagnosis: start* in the extended mode
+    starts it: an SG's and an iHomeManager's (`documented_capability_test.py`),
+    a wallbox's at its own address, and on a Site every inverter's, one after
+    another (`site_diagnosis.py`). A Logger has no test and is refused, and
+    forced startup is a hybrid inverter's alone.
     """
-    entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID])
-    if call.data.get(ATTR_FORCED_STARTUP, False):
-        _refuse_on_string_inverter(entry)
+    entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID], site=True)
+    forced = call.data.get(ATTR_FORCED_STARTUP, False)
+    if forced:
+        _refuse_forced_startup(entry)
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        from .site_diagnosis import site_diagnosis
+
+        _log_capability_test(call, entry)
+        # Its own checks of every member, authorisation and answers included.
+        await site_diagnosis(call.hass, entry).async_start(
+            call.context, DIAGNOSIS_MODE_EXTENDED
+        )
+        return
+    runner = entry.runtime_data.diagnosis
+    if not runner.has_capability_test:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="no_capability_test",
+            translation_placeholders={"title": entry.title},
+        )
     await _async_authorize(call, entry, PERMISSION_CAPABILITY_TEST)
     # The same gate the button has: a run that writes is read against the
     # house it ran in, and a script is no more able to say what the house is
@@ -160,6 +182,15 @@ async def _async_run_capability_test(call: ServiceCall) -> None:
 
     async_refuse_if_unanswered(call.hass, entry)
     refuse_while_cluster_tested(call.hass, entry)
+    _log_capability_test(call, entry)
+    if not runner.async_start(capability_test=True, forced_startup=forced):
+        raise HomeAssistantError(
+            translation_domain=DOMAIN, translation_key="diagnosis_already_running"
+        )
+
+
+def _log_capability_test(call: ServiceCall, entry: SungrowConfigEntry) -> None:
+    """Say who asked for a run that writes, where somebody will look."""
     _LOGGER.warning(
         "%s: capability test requested through the %s.%s action by %s. It writes to "
         "every control this integration can write to, and puts each one back.",
@@ -168,12 +199,6 @@ async def _async_run_capability_test(call: ServiceCall) -> None:
         SERVICE_RUN_CAPABILITY_TEST,
         call.context.user_id or "an automation or script",
     )
-    if not entry.runtime_data.diagnosis.async_start(
-        capability_test=True, forced_startup=call.data.get(ATTR_FORCED_STARTUP, False)
-    ):
-        raise HomeAssistantError(
-            translation_domain=DOMAIN, translation_key="diagnosis_already_running"
-        )
 
 
 async def _async_start(call: ServiceCall) -> None:
@@ -191,9 +216,17 @@ async def _async_run_diagnosis(call: ServiceCall) -> None:
 
     Refuses politely when one is already running: two diagnoses interleaving
     their reads on one serialized connection is what a Sungrow's very small
-    session count cannot take.
+    session count cannot take. Every device's own, and on a Site every
+    inverter's at once, as its *Start all* in the read-only mode.
     """
-    entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID])
+    entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID], site=True)
+    if entry.data.get(CONF_KIND) == KIND_SITE:
+        from .site_diagnosis import site_diagnosis
+
+        await site_diagnosis(call.hass, entry).async_start(
+            call.context, DIAGNOSIS_MODE_READ_ONLY
+        )
+        return
     if not entry.runtime_data.diagnosis.async_start():
         raise HomeAssistantError(
             translation_domain=DOMAIN, translation_key="diagnosis_already_running"
@@ -250,6 +283,7 @@ async def async_authorize(
 async def _async_write(call: ServiceCall, value: int, what: str) -> None:
     """Write the start/stop register of the device this call targets."""
     entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID])
+    _refuse_on_other_devices(entry)
     _refuse_on_string_inverter(entry)
     await _async_authorize(call, entry)
     # A run that holds the controls may itself have stopped the inverter, and
@@ -292,8 +326,35 @@ def _refuse_on_string_inverter(entry: SungrowConfigEntry) -> None:
         )
 
 
-def _async_entry_for(hass: HomeAssistant, device_id: str) -> SungrowConfigEntry:
+def _refuse_on_other_devices(entry: SungrowConfigEntry) -> None:
+    """Refuse on a wallbox, iHomeManager or Logger entry what only an inverter has."""
+    if entry.runtime_data.is_wallbox_only or entry.runtime_data.is_device_only:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="not_on_wallbox",
+            translation_placeholders={"title": entry.title},
+        )
+
+
+def _refuse_forced_startup(entry: SungrowConfigEntry) -> None:
+    """Refuse forced startup on anything but one hybrid inverter."""
+    if entry.data.get(CONF_KIND) == KIND_SITE or (
+        entry.runtime_data.is_wallbox_only or entry.runtime_data.is_device_only
+    ):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="forced_startup_hybrid_only",
+            translation_placeholders={"title": entry.title},
+        )
+    _refuse_on_string_inverter(entry)
+
+
+def _async_entry_for(
+    hass: HomeAssistant, device_id: str, *, site: bool = False
+) -> SungrowConfigEntry:
     """Return the loaded config entry behind a device id, or explain why not.
+
+    A Site's only where the action has something to do there (`site`).
 
     Every failure here is the caller's mistake rather than the device's — a
     stale device id in a script that outlived a re-add, most often — so each
@@ -318,6 +379,8 @@ def _async_entry_for(hass: HomeAssistant, device_id: str) -> SungrowConfigEntry:
             translation_placeholders={"name": device.name or device_id},
         )
     if entry.data.get(CONF_KIND) == KIND_SITE:
+        if site:
+            return entry
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="not_on_site",
@@ -327,12 +390,6 @@ def _async_entry_for(hass: HomeAssistant, device_id: str) -> SungrowConfigEntry:
         raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="entry_not_loaded",
-            translation_placeholders={"title": entry.title},
-        )
-    if entry.runtime_data.is_wallbox_only or entry.runtime_data.is_device_only:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="not_on_wallbox",
             translation_placeholders={"title": entry.title},
         )
     return entry

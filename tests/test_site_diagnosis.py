@@ -146,6 +146,16 @@ async def test_auto_repeat_turns_on_each(
     assert all(r.continuous.active for r in runners.values())
 
 
+async def test_an_action_s_mode_is_run_whatever_the_select_says(
+    hass: HomeAssistant, site: SiteDiagnosis, log: list[str]
+) -> None:
+    site.mode = DIAGNOSIS_MODE_READ_ONLY
+    await site.async_start(None, DIAGNOSIS_MODE_EXTENDED)
+    await hass.async_block_till_done(wait_background_tasks=False)
+    assert log == ["start master B", f"announce master {DIAGNOSIS_MODE_EXTENDED}"]
+    site.async_stop()
+
+
 async def test_extended_runs_one_after_another_master_first(
     hass: HomeAssistant,
     site: SiteDiagnosis,

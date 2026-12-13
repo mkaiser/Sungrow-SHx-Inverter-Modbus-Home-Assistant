@@ -2555,7 +2555,7 @@
   "services": {
     "run_capability_test": {
       "name": "Run extended diagnosis",
-      "description": "Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there. On a string inverter it runs that inverter's own test.",
+      "description": "Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there. On any other device it runs that device's own test: a string inverter's, a wallbox's, an iHomeManager's, and on a Site every inverter's, one after another. A Logger has none.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -2569,7 +2569,7 @@
     },
     "run_diagnosis": {
       "name": "Run read-only diagnosis",
-      "description": "Reads this installation's registers and produces a document describing what answered, so support for it can be measured rather than guessed. Reads only; nothing is written to the inverter, and the serial number is replaced by a stand-in. The finished document arrives as a notification with a download link.",
+      "description": "Reads this installation's registers and produces a document describing what answered, so support for it can be measured rather than guessed. Reads only; nothing is written to the inverter, and the serial number is replaced by a stand-in. The finished document arrives as a notification with a download link. Any device can be chosen; on a Site it reads every inverter at once.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -2681,7 +2681,13 @@
       "message": "Error reading the {device}: {error}"
     },
     "not_on_wallbox": {
-      "message": "{title} is not an inverter. This action works on an inverter; a wallbox, iHomeManager or Logger entry has only its own diagnosis buttons, which run its own test."
+      "message": "{title} is not an inverter. Starting and stopping write to a register only an inverter has."
+    },
+    "no_capability_test": {
+      "message": "{title} has no capability test of its own yet. **Run read-only diagnosis** reads it."
+    },
+    "forced_startup_hybrid_only": {
+      "message": "Forced startup writes to a register only a hybrid inverter has, so it runs on one hybrid inverter and not on {title}. Leave *Forced startup only* off to run {title}'s own test."
     },
     "testimony_missing": {
       "message": "{title}: answer the diagnosis's questions before an extended test. An extended test writes settings and reads them back, and what it finds can only be understood together with the house it ran in — no register reports any of this. On Settings → Devices & services → Sungrow Modbus → Configure, under \"Contribute a capability diagnosis\", answer: \"How this inverter is connected\", \"Is a Modbus proxy in the path?\" and \"Is there another inverter here that is not a Sungrow?\". Each has an answer for every house — \"not sure\", \"I do not know\", \"no\" — so none of them asks you to guess. A read-only diagnosis runs without them."

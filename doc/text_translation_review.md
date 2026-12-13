@@ -1,6 +1,6 @@
 # The texts, for review
 
-**580 texts**: everything in `strings.json` that is not an entity name, by its
+**582 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3597,9 +3597,9 @@ and bold are kept.
 
 ### `services.run_capability_test.description`
 
-> **EN** Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there. On a string inverter it runs that inverter's own test.
+> **EN** Writes to every control this integration can write to, checks each one three ways and puts it back. Unlike the capability diagnosis, this CHANGES SETTINGS on the inverter: it limits the battery and the export, and it briefly forces a charge and a discharge. Everything is recorded before the first write and restored afterwards, and the run reports anything it could not put back. It exists because a wrong scale is invisible to a readback -- write 700 W, get 700 W back -- and only writing can find it. What it may do -- the restart, the export limit, the PV cut and the rest -- is set in the integration's options, each allowed until it is switched off there. On any other device it runs that device's own test: a string inverter's, a wallbox's, an iHomeManager's, and on a Site every inverter's, one after another. A Logger has none.
 
-> **DE** Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird. An einem String-Wechselrichter läuft dessen eigener Test.
+> **DE** Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird. An jedem anderen Gerät läuft dessen eigener Test: der eines String-Wechselrichters, einer Wallbox, eines iHomeManagers, und an einer Anlage der jedes Wechselrichters, einer nach dem anderen. Ein Logger hat keinen.
 
 ### `services.run_capability_test.fields.device_id.name`
 
@@ -3633,9 +3633,9 @@ and bold are kept.
 
 ### `services.run_diagnosis.description`
 
-> **EN** Reads this installation's registers and produces a document describing what answered, so support for it can be measured rather than guessed. Reads only; nothing is written to the inverter, and the serial number is replaced by a stand-in. The finished document arrives as a notification with a download link.
+> **EN** Reads this installation's registers and produces a document describing what answered, so support for it can be measured rather than guessed. Reads only; nothing is written to the inverter, and the serial number is replaced by a stand-in. The finished document arrives as a notification with a download link. Any device can be chosen; on a Site it reads every inverter at once.
 
-> **DE** Liest die Register dieser Installation und erzeugt ein Dokument, das beschreibt, was geantwortet hat, damit die Unterstützung dafür gemessen statt geraten werden kann. Nur Lesen; es wird nichts in den Wechselrichter geschrieben, und die Seriennummer wird durch einen Platzhalter ersetzt. Das fertige Dokument kommt als Benachrichtigung mit Download-Link.
+> **DE** Liest die Register dieser Installation und erzeugt ein Dokument, das beschreibt, was geantwortet hat, damit die Unterstützung dafür gemessen statt geraten werden kann. Nur Lesen; es wird nichts in den Wechselrichter geschrieben, und die Seriennummer wird durch einen Platzhalter ersetzt. Das fertige Dokument kommt als Benachrichtigung mit Download-Link. Jedes Gerät kann gewählt werden; an einer Anlage liest sie alle Wechselrichter gleichzeitig.
 
 ### `services.run_diagnosis.fields.device_id.name`
 
@@ -3698,7 +3698,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (30)
+## Error messages (32)
 
 ### `exceptions.device_not_found.message`
 
@@ -3864,9 +3864,21 @@ and bold are kept.
 
 ### `exceptions.not_on_wallbox.message`
 
-> **EN** {title} is not an inverter. This action works on an inverter; a wallbox, iHomeManager or Logger entry has only its own diagnosis buttons, which run its own test.
+> **EN** {title} is not an inverter. Starting and stopping write to a register only an inverter has.
 
-> **DE** {title} ist kein Wechselrichter. Diese Aktion arbeitet an einem Wechselrichter; ein Eintrag für eine Wallbox, einen iHomeManager oder einen Logger hat nur seine eigenen Diagnose-Schaltflächen, die seinen eigenen Test starten.
+> **DE** {title} ist kein Wechselrichter. Starten und Stoppen schreiben in ein Register, das nur ein Wechselrichter hat.
+
+### `exceptions.no_capability_test.message`
+
+> **EN** {title} has no capability test of its own yet. **Run read-only diagnosis** reads it.
+
+> **DE** {title} hat noch keinen eigenen Funktionstest. **Diagnose ausführen (nur lesend)** liest es aus.
+
+### `exceptions.forced_startup_hybrid_only.message`
+
+> **EN** Forced startup writes to a register only a hybrid inverter has, so it runs on one hybrid inverter and not on {title}. Leave *Forced startup only* off to run {title}'s own test.
+
+> **DE** Der Zwangsstart schreibt in ein Register, das nur ein Hybrid-Wechselrichter hat, und läuft deshalb an einem Hybrid-Wechselrichter, nicht an {title}. Lass *Nur Zwangsstart* aus, um den eigenen Test von {title} zu starten.
 
 ### `exceptions.testimony_missing.message`
 

@@ -2555,7 +2555,7 @@
   "services": {
     "run_capability_test": {
       "name": "Erweiterte Diagnose ausführen",
-      "description": "Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird. An einem String-Wechselrichter läuft dessen eigener Test.",
+      "description": "Schreibt in jede Steuerung, in die diese Integration schreiben kann, prüft jede auf drei Arten und setzt sie zurück. Anders als die Diagnose ÄNDERT dies EINSTELLUNGEN am Wechselrichter: Es begrenzt die Batterie und die Einspeisung und erzwingt kurz ein Laden und ein Entladen. Alles wird vor dem ersten Schreiben festgehalten und danach wiederhergestellt, und der Lauf meldet alles, was er nicht zurücksetzen konnte. Es gibt sie, weil ein falscher Skalierungsfaktor für ein Zurücklesen unsichtbar ist – 700 W schreiben, 700 W zurückbekommen – und nur Schreiben ihn finden kann. Was er tun darf – den Neustart, die Einspeisebegrenzung, das Abschalten der PV und den Rest – wird in den Optionen der Integration festgelegt, und jedes ist erlaubt, bis es dort ausgeschaltet wird. An jedem anderen Gerät läuft dessen eigener Test: der eines String-Wechselrichters, einer Wallbox, eines iHomeManagers, und an einer Anlage der jedes Wechselrichters, einer nach dem anderen. Ein Logger hat keinen.",
       "fields": {
         "device_id": {
           "name": "Gerät",
@@ -2569,7 +2569,7 @@
     },
     "run_diagnosis": {
       "name": "Diagnose ausführen (nur lesend)",
-      "description": "Liest die Register dieser Installation und erzeugt ein Dokument, das beschreibt, was geantwortet hat, damit die Unterstützung dafür gemessen statt geraten werden kann. Nur Lesen; es wird nichts in den Wechselrichter geschrieben, und die Seriennummer wird durch einen Platzhalter ersetzt. Das fertige Dokument kommt als Benachrichtigung mit Download-Link.",
+      "description": "Liest die Register dieser Installation und erzeugt ein Dokument, das beschreibt, was geantwortet hat, damit die Unterstützung dafür gemessen statt geraten werden kann. Nur Lesen; es wird nichts in den Wechselrichter geschrieben, und die Seriennummer wird durch einen Platzhalter ersetzt. Das fertige Dokument kommt als Benachrichtigung mit Download-Link. Jedes Gerät kann gewählt werden; an einer Anlage liest sie alle Wechselrichter gleichzeitig.",
       "fields": {
         "device_id": {
           "name": "Gerät",
@@ -2681,7 +2681,13 @@
       "message": "Fehler beim Lesen von {device}: {error}"
     },
     "not_on_wallbox": {
-      "message": "{title} ist kein Wechselrichter. Diese Aktion arbeitet an einem Wechselrichter; ein Eintrag für eine Wallbox, einen iHomeManager oder einen Logger hat nur seine eigenen Diagnose-Schaltflächen, die seinen eigenen Test starten."
+      "message": "{title} ist kein Wechselrichter. Starten und Stoppen schreiben in ein Register, das nur ein Wechselrichter hat."
+    },
+    "no_capability_test": {
+      "message": "{title} hat noch keinen eigenen Funktionstest. **Diagnose ausführen (nur lesend)** liest es aus."
+    },
+    "forced_startup_hybrid_only": {
+      "message": "Der Zwangsstart schreibt in ein Register, das nur ein Hybrid-Wechselrichter hat, und läuft deshalb an einem Hybrid-Wechselrichter, nicht an {title}. Lass *Nur Zwangsstart* aus, um den eigenen Test von {title} zu starten."
     },
     "testimony_missing": {
       "message": "{title}: Beantworte die Fragen der Diagnose, bevor ein erweiterter Test läuft. Ein erweiterter Test schreibt Einstellungen und liest sie zurück, und was er findet, lässt sich nur zusammen mit dem Haus verstehen, in dem er lief — kein Register meldet davon etwas. Unter Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren, im Abschnitt „Eine Funktionsdiagnose beisteuern“, beantworte: „Wie dieser Wechselrichter angebunden ist“, „Befindet sich ein Modbus-Proxy im Pfad?“ und „Gibt es hier einen weiteren Wechselrichter, der kein Sungrow ist?“. Jede davon hat für jedes Haus eine Antwort — „nicht sicher“, „weiß ich nicht“, „nein“ — keine verlangt also zu raten. Eine rein lesende Diagnose läuft auch ohne sie."

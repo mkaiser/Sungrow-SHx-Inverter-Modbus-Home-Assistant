@@ -4,11 +4,11 @@ title: Night restart Standby
 status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T09:47:43Z'
+updated_date: '2026-12-13T14:15:19Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-4
 dependencies: []
 ordinal: 2000
 requires:

@@ -165,12 +165,16 @@ class SiteDiagnosis:
         """Tell the Site's entities something changed."""
         async_dispatcher_send(self.hass, self.signal)
 
-    async def async_start(self, context: Context | None) -> None:
+    async def async_start(
+        self, context: Context | None, mode: str | None = None
+    ) -> None:
         """Start the chosen mode on every loaded member, or refuse before any.
 
         Every member is checked before the first is started, so a refusal
-        leaves the cluster as it was rather than half started.
+        leaves the cluster as it was rather than half started. `mode` is an
+        action's, which says what it runs; the Start button runs the select's.
         """
+        mode = mode or self.mode
         runners: list[tuple[ConfigEntry, DiagnosisRunner]] = [
             (entry, runner) for _, entry, runner in self.members() if runner is not None
         ]
@@ -186,37 +190,39 @@ class SiteDiagnosis:
             )
         for entry, _runner in runners:
             async_check(self.hass, entry)
-            if self.mode != DIAGNOSIS_MODE_READ_ONLY:
+            if mode != DIAGNOSIS_MODE_READ_ONLY:
                 await async_authorize(
                     self.hass, context, entry, PERMISSION_CAPABILITY_TEST
                 )
                 async_refuse_if_unanswered(self.hass, entry)
-            if self.mode == DIAGNOSIS_MODE_EXTENDED:
+            if mode == DIAGNOSIS_MODE_EXTENDED:
                 refuse_while_cluster_tested(self.hass, entry)
 
         self.async_follow()
-        if self.mode == DIAGNOSIS_MODE_AUTO_REPEAT:
+        if mode == DIAGNOSIS_MODE_AUTO_REPEAT:
             for _entry, runner in runners:
-                runner.async_announce_start(self.mode)
+                runner.async_announce_start(mode)
                 runner.continuous.async_turn_on()
-        elif self.mode == DIAGNOSIS_MODE_READ_ONLY:
+        elif mode == DIAGNOSIS_MODE_READ_ONLY:
             for _entry, runner in runners:
                 if runner.async_start():
-                    runner.async_announce_start(self.mode)
+                    runner.async_announce_start(mode)
         else:
             self._task = self.entry.async_create_background_task(
                 self.hass,
-                self._async_one_after_another([r for _, r in runners]),
+                self._async_one_after_another([r for _, r in runners], mode),
                 name=f"sungrow site diagnosis {self.entry.entry_id}",
             )
         self.async_notify()
 
-    async def _async_one_after_another(self, runners: list[DiagnosisRunner]) -> None:
+    async def _async_one_after_another(
+        self, runners: list[DiagnosisRunner], mode: str
+    ) -> None:
         """Run each member's extended test, the next once the last has ended."""
         try:
             for runner in runners:
                 if runner.async_start(capability_test=True):
-                    runner.async_announce_start(self.mode)
+                    runner.async_announce_start(mode)
                     self.async_notify()
                     await runner.async_wait()
         finally:

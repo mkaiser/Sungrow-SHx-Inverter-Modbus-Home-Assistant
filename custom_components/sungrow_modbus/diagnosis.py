@@ -219,6 +219,10 @@ class DiagnosisRunner(DocumentedRuns):
     #: wallbox at its own address (`wallbox_diagnosis.WallboxDiagnosisRunner`).
     inverter_tests = True
 
+    #: Whether part B has anything to run: always here, an inverter's and a
+    #: wallbox's (`device_diagnosis.DeviceDiagnosisRunner` says per device).
+    has_capability_test = True
+
     #: How far apart auto repeat starts the wallbox's runs.
     wallbox_interval = INTERVAL
 

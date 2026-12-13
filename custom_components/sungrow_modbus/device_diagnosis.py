@@ -157,10 +157,15 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         kind = documented.kind_of(self.entry)
         return kind is not None and kind.device(self.entry) is not None
 
+    @property
+    def has_capability_test(self) -> bool:
+        """Whether the device has a test of its own: an iHomeManager, not a Logger."""
+        return self.documented_tests and self._has_device()
+
     @callback
     def async_start(self, *, capability_test: bool = False, **_: Any) -> bool:
         """Begin a read, and the device's own test after it if asked and it has one."""
-        if capability_test and not (self.documented_tests and self._has_device()):
+        if capability_test and not self.has_capability_test:
             _LOGGER.warning(
                 "%s has no capability test; only the read-only diagnosis runs",
                 self.entry.title,

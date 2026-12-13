@@ -558,6 +558,43 @@ async def test_an_action_on_a_site_says_to_pick_an_inverter(house: House) -> Non
     assert refused.value.translation_key == "not_on_site"
 
 
+@pytest.mark.parametrize(
+    ("action", "mode"),
+    [("run_capability_test", "extended"), ("run_diagnosis", "read_only")],
+)
+async def test_the_diagnosis_actions_start_all_on_a_site(
+    house: House, action: str, mode: str
+) -> None:
+    """As the Site's own *Start all*, in the mode the action names."""
+    _master, _slave, site = await house.both()
+    (device,) = dr.async_entries_for_config_entry(
+        dr.async_get(house.hass), site.entry_id
+    )
+    with patch(
+        "custom_components.sungrow_modbus.site_diagnosis.SiteDiagnosis.async_start"
+    ) as start:
+        await house.hass.services.async_call(
+            DOMAIN, action, {"device_id": device.id}, blocking=True
+        )
+    (call,) = start.await_args_list
+    assert call.args[1] == mode
+
+
+async def test_forced_startup_is_never_a_site_s(house: House) -> None:
+    _master, _slave, site = await house.both()
+    (device,) = dr.async_entries_for_config_entry(
+        dr.async_get(house.hass), site.entry_id
+    )
+    with pytest.raises(ServiceValidationError) as refused:
+        await house.hass.services.async_call(
+            DOMAIN,
+            "run_capability_test",
+            {"device_id": device.id, "forced_startup": True},
+            blocking=True,
+        )
+    assert refused.value.translation_key == "forced_startup_hybrid_only"
+
+
 async def test_a_battery_behind_either_inverter_is_shown(house: House) -> None:
     """The master's capability alone would leave a slave's pack out."""
     await house.both()

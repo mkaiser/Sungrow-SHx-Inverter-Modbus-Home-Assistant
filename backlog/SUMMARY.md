@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
 
 ## Next
 
@@ -21,6 +21,7 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 10,
 | [T-168 (Battery discharge ceiling)](tasks/t-168%20-%20Battery-discharge-ceiling.md) | Verify |  |  |  | 2026-12-10 | battery, agent | Bound a battery's discharge by what the BMS allows for discharge, not by its charge current. |  | event: an SBH owner's maximum charging power on the next release, at the datasheet's figure |
 | [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  | event: the next midnights at Mike Grant's on the next release |
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck adds an iHomeManager by its address and port 504 on the next release |
+| [T-171 (Device test action)](tasks/t-171%20-%20Device-test-action.md) | Done |  |  | @claude | 2026-12-13 | integration, person | Decide whether the run_capability_test action also runs the tests of wallbox, iHomeManager and Logger entries, which it refuses today in favour of their own buttons. |  |  |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-173 (Address without port)](tasks/t-173%20-%20Address-without-port.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Find a device from its typed address alone, whatever port it serves. |  | event: somebody adds an iHomeManager or a Logger by its address alone on the next release |
 | [T-180 (Download view audience)](tasks/t-180%20-%20Download-view-audience.md) | Done |  |  | @claude | 2026-12-13 | diagnosis, person, privacy | Decide who may fetch a diagnosis document from `download.DiagnosisDownloadView`. |  |  |
@@ -34,18 +35,6 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 10,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md) | Decision | 1 | 1 |  | 2026-11-30 | wallbox, agent | Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox. | T-040 (Wallbox unit identity) | go: the maintainer's decision on the controls |
-
-### integration
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-171 (Device test action)](tasks/t-171%20-%20Device-test-action.md) | Decision |  |  |  | 2026-12-10 | integration, person | Decide whether the run_capability_test action also runs the tests of wallbox, iHomeManager and Logger entries, which it refuses today in favour of their own buttons. |  |  |
-
-### capability-test
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  | event: a night capability test with an almost empty battery on the next release (peter-sm) |
 
 ### docs
 
@@ -160,6 +149,7 @@ Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 10,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
+| [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Verify |  |  |  | 2026-12-13 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  | event: a night capability test with an almost empty battery on the next release (peter-sm) |
 | [T-044 (Restore through WiNet-S)](tasks/t-044%20-%20Restore-through-WiNet-S.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent-live | Confirm the capability test's restore through a WiNet-S on hardware. |  | hands: a dongle-only run at gerd's with the battery above 30 %, and a cable read after it |
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent | Find out whether writing 33213 drops the link at peter_sm's because of the register or the house ([the query](../.wiki/wiki/queries/does-writing-33213-drop-the-link-at-peter-sm.md)); no code changes before the run. |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
 | [T-185 (Dongle refusals settle checks)](tasks/t-185%20-%20Dongle-refusals-settle-checks.md) | Done |  |  |  | 2026-12-13 | capability-test, agent | Through a WiNet-S a 0x04 settles nothing (wiki: does-a-busy-winet-s-refuse-with-0x04; effects.py already reads it INCONCLUSIVE there). |  |  |
