@@ -73,6 +73,9 @@ const plusConfig = (e, lang) => {
     };
   }
   entities.home = { name: say("home", lang), color_icon: true };
+  // Where an energy manager stands in, its house: worked out here from this
+  // inverter's PV, it would miss any other inverter the manager drives.
+  if (e.grid && e.home) Object.assign(entities.home, { entity: e.home, override_state: true });
   if (e.car) {
     entities.individual = [{ entity: e.car, name: say("car", lang), icon: "mdi:car-electric", color: "#9c27b0", display_zero: true }];
   }

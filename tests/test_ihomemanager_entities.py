@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from modbus_connection import ModbusConnectionError
@@ -32,6 +33,8 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.setup import async_setup_component
+from sungrow_modbus.capability_test.documented import CONFIRMED
 from sungrow_modbus.ihomemanager import TIER_COMPONENTS, SungrowIHomeManager
 
 DOCUMENT = (
@@ -273,3 +276,50 @@ async def test_a_component_going_quiet_is_logged_once_and_its_return_too(
     again = [r for r in caplog.records if "answering again" in r.getMessage()]
     assert len(quiet) == 1 and component in quiet[0].getMessage()
     assert len(again) == 1 and component in again[0].getMessage()
+
+
+async def _results(
+    hass: HomeAssistant, hass_ws_client: Any, entry: MockConfigEntry
+) -> Any:
+    device = next(
+        iter(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id))
+    )
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "sungrow_modbus/diagnosis/results", "device_id": device.id}
+    )
+    return await client.receive_json()
+
+
+async def test_its_results_card_answers_with_nothing_kept(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    """The Diagnosis view's results, which once failed on a missing `tests`."""
+    assert await async_setup_component(hass, "websocket_api", {})
+    entry = await _setup(hass)
+    answer = await _results(hass, hass_ws_client, entry)
+    assert answer["success"], answer
+    assert answer["result"]["rows"] == []
+
+
+async def test_its_results_card_shows_its_kept_runs(
+    hass: HomeAssistant, hass_ws_client: Any
+) -> None:
+    assert await async_setup_component(hass, "websocket_api", {})
+    entry = await _setup(hass)
+    entry.runtime_data.diagnosis.documented_runs = [
+        {
+            "read_at": "2026-12-01T10:00:00+00:00",
+            "code": 0,
+            "outcome_means": "every check ran",
+            "steps": [
+                {"check": "feed-in limitation", "verdict": CONFIRMED, "tried": True}
+            ],
+            "restores": [{"control": "feed_in_limitation", "restored": True}],
+        }
+    ]
+    answer = await _results(hass, hass_ws_client, entry)
+    assert answer["success"], answer
+    (row,) = answer["result"]["rows"]
+    assert (row["name"], row["established"]) == ("feed-in limitation", True)
+    assert answer["result"]["runs"][0]["restored"] == 1

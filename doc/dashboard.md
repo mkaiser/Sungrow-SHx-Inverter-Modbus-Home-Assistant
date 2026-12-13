@@ -109,6 +109,10 @@ drives reads its grid and house as unavailable. Where the iHomeManager has an
 entry of its own, the flow then takes the grid and the house from it: the power
 from its *Grid power* and *Load power*, the day's from its import and export
 counters. It switches back by itself once the inverter's grid reads again.
+The Energy view's suggestions for the Energy dashboard take the iHomeManager's
+grid counters and grid power too. Its *Since installation* tiles keep the
+inverter's grid totals, which hold still; the iHomeManager's own are on its
+tab.
 With one inverter, the iHomeManager's views are tabs beside the inverter's,
 and its diagnosis is part of the inverter's Diagnosis view.
 

@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge or an entity once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
-  "module": 7,
-  "revision": 13,
+  "module": 8,
+  "revision": 14,
   "changes": [
+    {"revision": 14, "text": {
+      "en": "Where an iHomeManager holds the meter, the Energy setup suggests its grid counters and grid power.",
+      "de": "Wo ein iHomeManager den Zähler hat, schlägt die Energie-Einrichtung seine Netzzähler und seine Netzleistung vor."}},
     {"revision": 13, "text": {
       "en": "An iHomeManager has a tab of its own, Energy manager. Where it holds the meter, the power flow takes the grid and the house from it.",
       "de": "Ein iHomeManager hat einen eigenen Tab, Energiemanager. Wo er den Zähler hat, nimmt der Energiefluss Netz und Haus von ihm."}},
@@ -179,7 +182,10 @@
             "battery_power": "sensor.battery_power",
             "soc": "sensor.battery_level",
             "capacity": "sensor.battery_capacity_high_precision",
-            "car": "~sensor.wallbox_lifetime_energy"}}]
+            "car": "~sensor.wallbox_lifetime_energy",
+            "manager_import": "~sensor.ihm_grid_import_energy",
+            "manager_export": "~sensor.ihm_grid_export_energy",
+            "manager_grid_power": "~sensor.ihm_grid_active_power"}}]
         },
         {
           "heading": {"en": "Last 24 hours", "de": "Letzte 24 Stunden"},

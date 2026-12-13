@@ -42,6 +42,15 @@ export const energyPrefs = (e, more = []) => {
   return { sources, devices: e.car ? [{ stat_consumption: e.car }] : [] };
 };
 
+// Under an energy manager that holds the meter, its counters and its power are
+// the grid's: the inverter's meter then reads unavailable
+// (`Derived.grid_unmeasured`), its lifetime counters frozen. `manager_*` are
+// the iHomeManager's, found only where there is one.
+export const managedGrid = (e, hass) =>
+  e.manager_import && e.grid_power && hass?.states?.[e.grid_power]?.state === "unavailable"
+    ? { ...e, import: e.manager_import, export: e.manager_export, grid_power: e.manager_grid_power }
+    : e;
+
 export class SungrowModbusEnergySetupCard extends HTMLElement {
   static getStubConfig() {
     return { entities: {} };
@@ -56,7 +65,13 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const lang = language(hass);
-    if (lang !== this._lang) this._render(lang);
+    const entities = managedGrid(this._config.entities, hass);
+    const shown = JSON.stringify(entities);
+    if (lang !== this._lang || shown !== this._shown) {
+      this._shown = shown;
+      this._entities = entities;
+      this._render(lang);
+    }
     for (const [cell, id] of this._values) cell.textContent = this._value(id);
   }
 
@@ -108,7 +123,8 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
     card.append(content);
     this._root.replaceChildren(style, card);
     this._values = [];
-    const { entities, done, several } = this._config;
+    const { done, several } = this._config;
+    const entities = this._entities;
     let body = content;
     if (done) {
       const fold = el("details");
@@ -198,7 +214,7 @@ export class SungrowModbusEnergySetupCard extends HTMLElement {
         said.textContent = say("energy_already", lang);
         return true;
       }
-      const { sources, devices } = energyPrefs(this._config.entities, this._config.solar);
+      const { sources, devices } = energyPrefs(this._entities, this._config.solar);
       const addDevices = devices.length && !now.device_consumption?.length;
       await this._hass.callWS({
         type: "energy/save_prefs", energy_sources: sources, ...(addDevices ? { device_consumption: devices } : {}),

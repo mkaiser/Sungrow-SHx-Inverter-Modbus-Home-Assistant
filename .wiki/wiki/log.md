@@ -3007,3 +3007,10 @@ with only 516 on, which neither the diagnosis nor the integration reads for an i
 Pages: `register-13074`, `firmware-pearl-h-b000-v000-p067`, `firmware-pearl-h-b000-v000-p071`, `installation-mike-grant`,
 the two source summaries, the wanted list's row 3.
 
+
+## [2026-12-13] change | The energy manager's house and grid counters in the dashboard
+
+Where an iHomeManager stands in for an inverter's unmeasured grid, the power flow's house is the iHomeManager's
+*Load power* rather than a balance of the one inverter's PV, and the Energy view suggests its grid counters and grid
+power for Home Assistant's Energy dashboard (`managedGrid` in `energy-setup.js`). Checked on the simulator only;
+no iHomeManager house has seen it. Pages: none; `doc/energy_dashboard.md` and `doc/architecture.md` say how.

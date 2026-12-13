@@ -77,6 +77,16 @@ grid. **Solar production energy** takes *Total PV generation*; with a meter,
 **Grid consumption** takes *Total imported energy* and **Return to grid**
 *Total exported energy*.
 
+## Under an iHomeManager
+
+An inverter driven by an iHomeManager has no meter of its own: the energy
+manager measures the grid, and the inverter's *Meter active power* reads
+unavailable. Take the grid from the iHomeManager's own entry: **Grid
+consumption** its *Imported energy*, **Return to grid** its *Exported energy*,
+**Grid power** its *Grid power*. The dashboard's Energy view suggests these
+where the iHomeManager has an entry of its own. The inverter's *Total imported
+energy* and *Total exported energy* stay, but hold still.
+
 ## The battery
 
 A battery pack's own sensors (SBR or SBH) sit on its own device: its cells

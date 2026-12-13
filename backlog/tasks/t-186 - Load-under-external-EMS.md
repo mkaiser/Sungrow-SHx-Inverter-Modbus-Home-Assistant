@@ -1,17 +1,19 @@
 ---
 id: T-186
 title: Load under external EMS
-status: WIP
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:39Z'
-updated_date: '2026-12-13T20:39:22Z'
+updated_date: '2026-12-13T21:17:22Z'
 labels:
   - integration
   - agent
-milestone: m-0
+milestone: m-4
 dependencies: []
 ordinal: 68000
+requires:
+  - "hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters"
 ---
 
 ## Description
@@ -34,4 +36,6 @@ An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no mete
 2026-12-13 21:39 CET: released in 0.1.73 (PyPI, GitHub release, preview mirror).
 
 Next: a look at the dashboard in a real browser with an iHomeManager entry (kev-wegn's or Daniel J's, or the simulator's); the Energy view's suggestions still name the inverter's meter.
+
+2026-12-13 CET: the rest built and looked at in a browser on the simulator (an SH10RT under External EMS and an iHomeManager entry): the flow's house is now the iHomeManager's Load power (override_state), not a balance of the one inverter's PV; the Energy view suggests its import/export counters and grid power while the inverter's grid reads unavailable (managedGrid in energy-setup.js; layout revision 14, module 8); the iHomeManager's results card no longer fails (DocumentedRuns.tests). Left as is: the Since installation tiles keep the inverter's held-still grid totals; the iHomeManager's are on its tab. Verify: a real iHomeManager house.
 <!-- SECTION:NOTES:END -->

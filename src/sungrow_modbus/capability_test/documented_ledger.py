@@ -173,6 +173,47 @@ def established(runs: Iterable[Mapping[str, Any]]) -> frozenset[str]:
     return frozenset(name for name, row in checks(runs).items() if row["established"])
 
 
+def fold(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Return the kept runs in the hybrid ledger's folded shape.
+
+    What the results card reads (`results.view`): a summary row per check,
+    its last verdict and whether it is settled, the checks two runs disagree
+    on, and each run's line with what it put back.
+    """
+    folded = checks(runs)
+    return {
+        "summary": {
+            name: {
+                "kind": "effect",
+                "verdict": row["last"],
+                "established": row["established"],
+                "read_at": row["verdicts"][-1]["read_at"],
+                "attempts": row["attempts"],
+            }
+            for name, row in folded.items()
+        },
+        "contradictions": [
+            {"name": name} for name, row in folded.items() if row["open"]
+        ],
+        "runs": [
+            {
+                "read_at": run.get("read_at"),
+                "outcome": run.get("code"),
+                "outcome_means": run.get("outcome_means"),
+                "restored": [
+                    {"field": row.get("control"), "restored": row.get("restored")}
+                    for row in run.get("restores") or ()
+                ],
+                "effects": [
+                    {"check": step.get("check"), "verdict": step.get("verdict")}
+                    for step in run.get("steps") or ()
+                ],
+            }
+            for run in runs
+        ],
+    }
+
+
 def document(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Return the document's section: every kept run, and the checks folded."""
     worst_first = sorted(

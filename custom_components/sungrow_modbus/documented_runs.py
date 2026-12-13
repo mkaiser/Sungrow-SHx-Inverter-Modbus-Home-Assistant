@@ -31,6 +31,15 @@ class DocumentedRuns:
     skip_established: bool
     continuous: ContinuousCapabilityTest
 
+    @property
+    def tests(self) -> dict[str, Any] | None:
+        """The kept runs, folded as the results card reads them; None if none."""
+        from sungrow_modbus.capability_test import documented_ledger
+
+        if not self.documented_runs:
+            return None
+        return documented_ledger.fold(self.documented_runs)
+
     def _documented_established(self) -> frozenset[str]:
         """Return the checks a run leaves out: what kept runs established.
 

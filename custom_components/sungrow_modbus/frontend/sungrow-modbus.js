@@ -40,7 +40,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 7;
+const BUILDS = 8;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 

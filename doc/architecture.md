@@ -616,7 +616,10 @@ into the release note instead.
     (`Derived.grid_unmeasured`), and the flows (`flow.js`, `site.js`) then
     take the iHomeManager's, found by `~` so only where there is exactly
     one (`standIn` in `shared.js`), switching back when the inverter's grid
-    reads again. Decided at draw time from the states, since the strategy is
+    reads again. Where it stands in, the house is its *Load power*, not a
+    balance of this inverter's PV, which would miss the other inverters it
+    drives; the Energy view's suggestions take its counters (`managedGrid`
+    in `energy-setup.js`). Decided at draw time from the states, since the strategy is
     rebuilt only on a registry change. The iHomeManager has a tab of its own
     and its diagnosis joins the inverter's, as a wallbox entry's does.
   - **The flow cards are fetched, not vendored**: `fetch_cards.py` puts the

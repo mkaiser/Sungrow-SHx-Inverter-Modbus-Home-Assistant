@@ -472,15 +472,23 @@ def test_without_an_energy_manager_the_flow_has_none() -> None:
     assert "manager_grid" not in _flow(views["home"])
 
 
-def _stand_in(entities: dict[str, str], states: dict[str, str], kind: str) -> Any:
-    """Run `standIn` from `shared.js` on these entities and states."""
+def _stand_in(
+    entities: dict[str, str],
+    states: dict[str, str],
+    kind: str,
+    *,
+    module: str = "shared.js",
+    name: str = "standIn",
+) -> Any:
+    """Run a frontend function (`standIn` of `shared.js`) on entities and states."""
     assert NODE is not None
     script = (
-        f"const {{ standIn }} = await import('{(_FOLDER[-1] / 'shared.js').as_uri()}');"
+        "globalThis.HTMLElement = class {};"
+        f"const {{ {name} }} = await import('{(_FOLDER[-1] / module).as_uri()}');"
         "const [e, states, kind] = JSON.parse(process.argv[1]);"
         "const hass = { states: Object.fromEntries(Object.entries(states)"
         ".map(([id, state]) => [id, { state }])) };"
-        "console.log(JSON.stringify(standIn(e, hass, kind) ?? null));"
+        f"console.log(JSON.stringify({name}(e, hass, kind) ?? null));"
     )
     given = json.dumps([entities, states, kind])
     done = subprocess.run(
@@ -527,3 +535,27 @@ def test_the_day_s_flow_takes_the_manager_s_counters() -> None:
 def test_without_a_manager_an_unavailable_grid_stays_as_it_is() -> None:
     alone = {k: v for k, v in POWER.items() if not k.startswith("manager_")}
     assert _stand_in(alone, UNMEASURED, "power") == alone
+
+
+SETUP = {
+    "import": "sensor.total_in", "export": "sensor.total_out",
+    "grid_power": "sensor.meter", "manager_import": "sensor.ihm_in",
+    "manager_export": "sensor.ihm_out", "manager_grid_power": "sensor.ihm_grid",
+}  # fmt: skip
+
+
+def _managed(states: dict[str, str]) -> Any:
+    return _stand_in(SETUP, states, "", module="energy-setup.js", name="managedGrid")
+
+
+def test_the_energy_suggestions_take_the_manager_s_grid_where_unmeasured() -> None:
+    shown = _managed({"sensor.meter": "unavailable"})
+    assert (shown["import"], shown["export"], shown["grid_power"]) == (
+        "sensor.ihm_in",
+        "sensor.ihm_out",
+        "sensor.ihm_grid",
+    )
+
+
+def test_a_measured_meter_keeps_the_inverter_s_suggestions() -> None:
+    assert _managed({"sensor.meter": "-320"}) == SETUP
