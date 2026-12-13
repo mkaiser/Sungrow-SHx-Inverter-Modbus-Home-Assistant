@@ -600,11 +600,20 @@ def established(
     return frozenset(names)
 
 
+def counted(folded: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    """Return the summary rows the figures count: all but the `NEVER_RUN` ones."""
+    return {
+        name: row
+        for name, row in (folded.get("summary") or {}).items()
+        if row.get("kind") != NEVER_RUN
+    }
+
+
 def progress(folded: Mapping[str, Any]) -> tuple[int, int]:
-    """Return (established, total) over a folded block's summary."""
-    summary = folded.get("summary") or {}
-    established = sum(1 for row in summary.values() if row.get("established"))
-    return established, len(summary)
+    """Return (established, total) over a folded block's counted rows."""
+    rows = counted(folded)
+    established = sum(1 for row in rows.values() if row.get("established"))
+    return established, len(rows)
 
 
 #: The outcome buckets a folded block's checks are counted in, in the order a
@@ -648,7 +657,7 @@ def bucket(verdict: str | None) -> str:
 def counts(folded: Mapping[str, Any]) -> dict[str, int]:
     """Count a folded block's checks per bucket; they sum to `progress`'s total."""
     out = dict.fromkeys(BUCKETS, 0)
-    for row in (folded.get("summary") or {}).values():
+    for row in counted(folded).values():
         out[bucket(row.get("verdict"))] += 1
     return out
 
@@ -717,6 +726,12 @@ def _source(row: Mapping[str, Any]) -> str:
 #: (`plausibility.KIND`).
 PLAUSIBILITY = "plausibility"
 
+#: How a summary row no run ever writes is marked: a check left out on
+#: purpose, because writing it once cost a house its charging
+#: (`wallbox.ledger.NEVER_RUN`). Shown with its reason, never counted
+#: (`counted`) and never awaited: nothing can establish it.
+NEVER_RUN = "never run"
+
 
 def with_plausibility(
     folded: Mapping[str, Any] | None, rows: Mapping[str, Mapping[str, Any]]
@@ -742,7 +757,7 @@ def with_plausibility(
                 "why": f"{name}: waits for {row.get('needs')} ({row.get('detail')})",
             }
             for name, row in rows.items()
-            if not row.get("established")
+            if not row.get("established") and row.get("kind") != NEVER_RUN
         ),
     ]
     return out

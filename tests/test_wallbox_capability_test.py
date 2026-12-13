@@ -1099,6 +1099,31 @@ async def test_the_checks_a_run_never_does_are_never_waited_for() -> None:
     }
 
 
+async def test_the_checks_a_run_never_does_are_shown_and_never_counted() -> None:
+    """T-183: the page says why, and a wallbox can still reach its total.
+
+    The two rows keep their reason in the summary, but neither progress,
+    the counters nor the status line's waiting list counts them.
+    """
+    from sungrow_modbus.capability_test import ledger as inverter_ledger
+
+    options = {"standalone": True, "enable": True, "below_minimum": True}
+    folded = ledger.fold([await _block(FakeWallbox(), enable=True, below_minimum=True)])
+    rows = ledger.summary_rows(folded, options)
+
+    assert rows["wallbox enable"]["kind"] == inverter_ledger.NEVER_RUN
+    assert rows["wallbox enable"]["detail"] == wct.ENABLE_NEVER
+    shown = inverter_ledger.with_plausibility(None, rows)
+    assert shown is not None
+    never = {"wallbox enable", "wallbox below minimum"}
+    assert never <= rows.keys()
+    assert never.isdisjoint(inverter_ledger.counted(shown))
+    assert inverter_ledger.progress(shown)[1] == len(rows) - 2
+    assert sum(inverter_ledger.counts(shown).values()) == len(rows) - 2
+    assert never.isdisjoint(item["name"] for item in shown["still_missing"])
+    assert sum(ledger.counts(folded).values()) == len(folded["checks"]) - 2
+
+
 async def test_a_wallbox_neither_standalone_nor_managed_awaits_nothing() -> None:
     """Home Assistant cannot write it: auto repeat must not wait for it."""
     assert ledger.awaited(None, {}) == []

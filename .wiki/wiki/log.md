@@ -2950,3 +2950,9 @@ T-187 (EnergyBridge meter device), option 1. Schema 33: a probe of input 4127 at
 meter's device code, clear of its serial at 4097-4106), and where a code answers and no wallbox
 does, the window 4096-4300 read raw into a `meter` section, serial masked, stand-in beside it.
 No device yet: an EB80S EnergyBridge's diagnosis is what the map follows. Page: `device-wallbox`.
+
+## [2026-12-13] updated | the wallbox's never-run checks are shown, not counted
+
+T-183 (Wallbox never-run rows), option 1. Enable and below minimum stay in the test summary with their
+reason, as a row of kind "never run" (`capability_test.ledger.NEVER_RUN`), and leave progress, the counters
+and the waiting list, so a fully tested wallbox reaches its total. Page: `device-wallbox`.

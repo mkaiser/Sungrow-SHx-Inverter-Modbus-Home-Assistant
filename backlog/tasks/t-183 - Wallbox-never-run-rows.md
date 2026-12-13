@@ -1,9 +1,11 @@
 ---
 id: T-183
 title: Wallbox never-run rows
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-12T23:17:47Z'
+updated_date: '2026-12-13T10:58:20Z'
 labels:
   - integration
   - agent
@@ -22,3 +24,9 @@ Options:
 2. Drop the two rows from summary_rows; the document's still_missing keeps the reason.
 3. Keep as is.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13 CET: the maintainer chose option 1. Built: summary rows of kind 'never run' (capability_test.ledger.NEVER_RUN) with the reason as detail; ledger.counted() leaves them out of progress, counts and the bucket sensors' checks; with_plausibility keeps them out of still_missing; wallbox ledger.counts leaves NEVER_RUN out. Test: test_the_checks_a_run_never_does_are_shown_and_never_counted.
+<!-- SECTION:NOTES:END -->

@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
-from ..capability_test import procedure as inverter
+from ..capability_test import ledger as inverter_ledger, procedure as inverter
 from . import capability_test as wct, managed_test as mt
 
 #: Bumped when the shape of a folded ledger changes.
@@ -343,8 +343,15 @@ def still_missing(
 
 
 def counts(folded: Mapping[str, Any] | None) -> dict[str, int]:
-    """Return findings, answered and unanswered checks, for the counters."""
-    rows = (folded or {}).get("checks") or {}
+    """Return findings, answered and unanswered checks, for the counters.
+
+    A check no run ever does (`NEVER_RUN`) is none of the three.
+    """
+    rows = {
+        name: row
+        for name, row in ((folded or {}).get("checks") or {}).items()
+        if name not in NEVER_RUN
+    }
     found = sum(1 for r in rows.values() if rank(r["verdict"]) == FINDING)
     answered = sum(
         1 for r in rows.values() if r["established"] and rank(r["verdict"]) < FINDING
@@ -403,11 +410,23 @@ def summary_rows(
     """Return a row per allowed check in the inverter ledger's summary shape.
 
     A check no run has reached is a row without a verdict, so the counters
-    total what could be asked, not only what has been.
+    total what could be asked, not only what has been. A check no run ever
+    does (`NEVER_RUN`) is a row of its own kind with its reason, which the
+    figures leave out (`inverter_ledger.counted`): nothing can establish it.
     """
     rows = (folded or {}).get("checks") or {}
     out: dict[str, dict[str, Any]] = {}
     for name in sorted(enabled_checks(options)):
+        if name in NEVER_RUN:
+            out[f"wallbox {name}"] = {
+                "kind": inverter_ledger.NEVER_RUN,
+                "verdict": None,
+                "detail": NEVER_RUN[name],
+                "needs": "",
+                "established": False,
+                "read_at": None,
+            }
+            continue
         row = rows.get(name)
         out[f"wallbox {name}"] = {
             "kind": "wallbox",

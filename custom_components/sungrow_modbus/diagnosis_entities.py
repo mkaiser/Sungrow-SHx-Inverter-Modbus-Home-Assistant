@@ -781,7 +781,7 @@ class CapabilityTestCountSensor(DiagnosisEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """The checks in this bucket, by name."""
-        summary = (self._runner.tests or {}).get("summary") or {}
+        summary = ledger.counted(self._runner.tests or {})
         return {
             "checks": sorted(
                 name
