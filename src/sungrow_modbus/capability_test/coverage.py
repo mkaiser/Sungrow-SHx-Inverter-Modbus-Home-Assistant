@@ -86,7 +86,10 @@ RESTART = "restart"
 #: (`ledger.run_revision`). `tests/test_capability_ledger.py` holds the keys
 #: to `EFFECT_FIELDS`.
 CHECK_REVISIONS: dict[str, int] = {
-    READBACK: 1,
+    # 2 since 2026-12-13: a write refused through a dongle, or a link not
+    # known to be a cable, read as `REFUSED`, established; a busy WiNet-S
+    # refuses writes it would take. Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
+    READBACK: 2,
     RESTART: 1,
     # 2 since 2026-11-29: a battery already charging (or discharging) at or
     # above the command, and holding there, read as `NO_EFFECT` -- established,
@@ -117,7 +120,9 @@ CHECK_REVISIONS: dict[str, int] = {
     "forced startup under low SoC": 2,
     "charging start threshold": 1,
     "discharging start threshold": 2,
-    **dict.fromkeys(WRITE_PATH_CHECKS, 1),
+    # 2 since 2026-12-13, as `READBACK`: a refusal through a dongle read as
+    # the register refusing writes, or as an EMS option the firmware lacks.
+    **dict.fromkeys(WRITE_PATH_CHECKS, 2),
     # 2 since 2026-12-01: a readback lost after the write read as a mismatch
     # (`NO_EFFECT`, established). Now `INCONCLUSIVE`.
     "forced-charging window 2 encoding": 2,
@@ -130,7 +135,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # Measured at a real house: 7374 W written, 7370 stored, bound 7274.
     # 3 since 2026-12-01: a readback lost after the write read as a bound not
     # enforced (`NO_EFFECT`, established). Now `INCONCLUSIVE`.
-    **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 3),
+    # 4 since 2026-12-13: a value refused through a dongle read as the bound
+    # enforced (`CONFIRMED`). Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
+    **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 4),
 }
 
 #: Every field the readback walk writes and checks by raw word.

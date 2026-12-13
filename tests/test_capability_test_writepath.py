@@ -24,6 +24,7 @@ from sungrow_modbus.capability_test.coverage import (
 from sungrow_modbus.capability_test.procedure import (
     CLAMPED,
     CONFIRMED,
+    DONGLE_REFUSAL,
     INCONCLUSIVE,
     NO_EFFECT,
     REFUSED,
@@ -486,3 +487,67 @@ async def test_the_whole_run_restores_every_word(house: MockModbusUnit) -> None:
     assert all(row.restored for row in outcome.restores)
     for address in (BACKUP, LOAD_ENABLE, LOAD_MODE, EMS, WEEKEND_ENABLE, MAX_SOC):
         assert house.holding[address] == before[address], address
+
+
+# -- a refusal through a dongle -------------------------------------------------
+#
+# T-185 (Dongle refusals settle checks): a busy WiNet-S refuses writes it would
+# take, so a refusal through a link not known to be a cable settles nothing.
+
+
+@pytest.mark.parametrize("direct", [False, None])
+async def test_a_no_op_refused_through_a_dongle_is_inconclusive(
+    house: MockModbusUnit, direct: bool | None
+) -> None:
+    _refuse(house, BACKUP)
+    run = await _run(house)
+    run.direct = direct
+    row = _by_check(await run._write_paths())["backup mode write path"]
+    assert row.verdict == INCONCLUSIVE
+    assert DONGLE_REFUSAL in row.detail
+
+
+@pytest.mark.parametrize("direct", [False, None])
+async def test_a_bound_refused_through_a_dongle_is_not_enforced(
+    house: MockModbusUnit, direct: bool | None
+) -> None:
+    _refuse(house, MAX_SOC, when=lambda word: word > 1000)
+    run = await _run(house)
+    run.direct = direct
+    row = _by_check(await run._write_paths())[bound_check("battery_max_soc")]
+    assert row.verdict == INCONCLUSIVE
+    assert DONGLE_REFUSAL in row.detail
+    assert house.holding[MAX_SOC] == 1000
+
+
+async def test_an_ems_option_refused_through_a_dongle_is_not_missing(
+    house: MockModbusUnit,
+) -> None:
+    _refuse(house, EMS, when=lambda word: word == 4)
+    run = await _run(house)
+    run.direct = False
+    row = _by_check(await run._write_paths())[EMS_CHECK]
+    assert row.verdict == INCONCLUSIVE
+    assert house.holding[EMS] == 0
+
+
+async def test_a_readback_refused_through_a_dongle_is_inconclusive(
+    house: MockModbusUnit,
+) -> None:
+    _refuse(house, MAX_SOC, when=lambda word: word != 1000)
+    run = await _run(house, allow_dark=True)
+    run.direct = False
+    rows = {row.field: row for row in await run._readback()}
+    assert rows["battery_max_soc"].verdict == INCONCLUSIVE
+    assert DONGLE_REFUSAL in (rows["battery_max_soc"].detail or "")
+    assert house.holding[MAX_SOC] == 1000
+
+
+async def test_a_readback_refused_over_a_cable_is_the_devices_answer(
+    house: MockModbusUnit,
+) -> None:
+    _refuse(house, MAX_SOC, when=lambda word: word != 1000)
+    run = await _run(house, allow_dark=True)
+    assert run.direct is True
+    rows = {row.field: row for row in await run._readback()}
+    assert rows["battery_max_soc"].verdict == REFUSED

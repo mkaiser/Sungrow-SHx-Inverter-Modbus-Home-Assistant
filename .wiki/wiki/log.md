@@ -2937,3 +2937,10 @@ written again by a run started for another (`documented_ledger.given_up`). An an
 external EMS: 13050 = 3, its meter and load read 0; filed T-186 (Load under external EMS). Pages: the three
 sources, `installation-kev-wegn`, `device-ihomemanager`, `device-sg-rt`, `firmware-sapphire-h-b001-v000-p023`.
 
+## [2026-12-13] updated | a refusal through a dongle settles no check
+
+T-185 (Dongle refusals settle checks). The readback, the write paths, the upper bounds and the EMS options
+read a write refused through a WiNet-S, or a link not known to be a cable, as *could not tell*; before, a
+bound read as enforced and an EMS option as missing. Their revisions are raised, so every house measures them
+again. Page: `capability-test`.
+

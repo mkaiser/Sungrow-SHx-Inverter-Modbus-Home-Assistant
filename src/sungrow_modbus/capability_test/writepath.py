@@ -11,18 +11,19 @@ Each check here writes only what cannot change how the house runs, and puts
 the snapshot's word back straight after:
 
 - **write path**: the snapshot's own word, written back to itself. Taken is
-  the write path proven; refused is the register not taking writes.
+  the write path proven; refused over a cable is the register not taking
+  writes, and through a dongle settles nothing (`DONGLE_REFUSAL`).
 - **window 2 encoding**: the second forced-charging window and the days,
   written to other values and read back by raw word -- only while the
   schedule is off, when no window can start a charge, and only over a cable,
   where a readback is the register.
-- **upper bound**: one value a step above each number's maximum. Refused is
-  the bound enforced; taken is a bound the firmware does not enforce, and the
+- **upper bound**: one value a step above each number's maximum. Refused over
+  a cable is the bound enforced; taken is a bound the firmware does not enforce, and the
   word goes back at once. A state-of-charge floor is raised only where the
   battery stands well above it, as the readback walk guards it.
 - **EMS mode options**: each documented option of 13050 written once, the
-  snapshot's word straight after each. Refused is an option this firmware
-  does not have.
+  snapshot's word straight after each. Refused over a cable is an option
+  this firmware does not have.
 
 Every write is touched into the snapshot first, and the ordinary restore puts
 every word back again, checked.
@@ -35,6 +36,7 @@ from .procedure import (
     BACKUP_MODE,
     CLAMPED,
     CONFIRMED,
+    DONGLE_REFUSAL,
     DROPPED,
     EMS_MODE,
     EMS_OPTIONS,
@@ -175,6 +177,8 @@ class WritePathSteps(EffectSteps):
         self._worst(3)
         if any(f == DROPPED for _p, f in failures):
             return [row(check, DROPPED, detail)]
+        if self.direct is not True:
+            return [row(check, INCONCLUSIVE, f"{DONGLE_REFUSAL}: {detail}")]
         return [row(check, REFUSED, detail)]
 
     async def _window_2(self) -> list[EffectResult]:
@@ -273,6 +277,19 @@ class WritePathSteps(EffectSteps):
         # Back at once whatever the answer was: a write whose answer was lost,
         # or one a dongle refused, may have landed above the maximum.
         await self._word(probe, original)
+        if failure == REFUSED and self.direct is not True:
+            # Not the bound enforced: through a dongle the value may have
+            # landed, and went back above with the original.
+            self._worst(3)
+            return [
+                row(
+                    check,
+                    INCONCLUSIVE,
+                    f"{value:g} {probe.unit} {DONGLE_REFUSAL}: {refusal}",
+                    commanded=value,
+                    unit=probe.unit,
+                )
+            ]
         if failure == REFUSED:
             return [
                 row(
@@ -385,6 +402,10 @@ class WritePathSteps(EffectSteps):
             self._worst(3)
             return [row(EMS_CHECK, DROPPED, detail)]
         if any(answer.startswith(REFUSED) for answer in answers.values()):
+            if self.direct is not True:
+                # Not an option this firmware lacks: see `DONGLE_REFUSAL`.
+                self._worst(3)
+                return [row(EMS_CHECK, INCONCLUSIVE, f"{DONGLE_REFUSAL}: {detail}")]
             return [row(EMS_CHECK, REFUSED, detail)]
         return [row(EMS_CHECK, CONFIRMED, detail)]
 

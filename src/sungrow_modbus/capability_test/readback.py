@@ -13,6 +13,7 @@ from .procedure import (
     CLAMPED,
     DECADE_OUT_OF_RANGE,
     DEVICE,
+    DONGLE_REFUSAL,
     DROPPED,
     EXPORT_MODE,
     INCONCLUSIVE,
@@ -21,6 +22,7 @@ from .procedure import (
     MODE_ON,
     OFF_BY,
     OUT_OF_TIME,
+    REFUSED,
     SCALED,
     SKIPPED,
     SLOPE_WRONG,
@@ -114,9 +116,12 @@ class ReadbackSteps(PreflightSteps):
         failure = await self._write(probe, value)
         if failure is not None:
             self._worst(3)
-            return blank._replace(
-                verdict=failure, detail=self.refusals.get(probe.field)
-            )
+            refusal = self.refusals.get(probe.field)
+            if failure == REFUSED and self.direct is not True:
+                return blank._replace(
+                    verdict=INCONCLUSIVE, detail=f"{DONGLE_REFUSAL}: {refusal}"
+                )
+            return blank._replace(verdict=failure, detail=refusal)
         if self.options.dry_run:
             return blank._replace(
                 verdict=SKIPPED, detail="dry run: nothing was written"

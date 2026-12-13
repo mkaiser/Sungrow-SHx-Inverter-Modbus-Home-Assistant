@@ -35,7 +35,13 @@ decade error fails the suite on the commit that introduces it.
 
 **Through a [WiNet-S](../entities/device-winet-s.md), only leg C survives**:
 the dongle forwards the write and reads it back stale. A run through a
-dongle says so above its readback table.
+dongle says so above its readback table. **Nor does a refusal settle
+anything there**: a busy WiNet-S answers 0x04 to writes it would take
+([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md)), so a write refused through a link not
+known to be a cable is *could not tell* in the readback, the write paths, the upper bounds and the EMS
+options, as in the behavioural checks, and a refused stop still gets its start
+(`DONGLE_REFUSAL` in `src/sungrow_modbus/capability_test/procedure.py`; revisions raised, so every
+house measures them again).
 
 **13074's leg B needs its write scale.** Where the scale probe cannot answer
 (the house holds a limit that leaves it no word to ask with, such as 0 W),

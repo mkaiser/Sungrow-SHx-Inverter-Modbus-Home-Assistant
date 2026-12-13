@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 81. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 7, On-demand 2, Go 1, Dependency 9, Upstream-release 1, Event 5, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 6, On-demand 2, Go 1, Dependency 9, Upstream-release 1, Event 5, Hands 24.
 
 ## Next
 
@@ -51,7 +51,7 @@ Waiting (see [Waiting](#waiting)): Decision 7, On-demand 2, Go 1, Dependency 9, 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  | event: a night capability test with an almost empty battery on the next release (peter-sm) |
-| [T-185 (Dongle refusals settle checks)](tasks/t-185%20-%20Dongle-refusals-settle-checks.md) | Decision |  |  |  | 2026-12-13 | capability-test, agent | Through a WiNet-S a 0x04 settles nothing (wiki: does-a-busy-winet-s-refuse-with-0x04; effects.py already reads it INCONCLUSIVE there). |  |  |
+| [T-185 (Dongle refusals settle checks)](tasks/t-185%20-%20Dongle-refusals-settle-checks.md) | Done |  |  |  | 2026-12-13 | capability-test, agent | Through a WiNet-S a 0x04 settles nothing (wiki: does-a-busy-winet-s-refuse-with-0x04; effects.py already reads it INCONCLUSIVE there). |  |  |
 
 ### release
 

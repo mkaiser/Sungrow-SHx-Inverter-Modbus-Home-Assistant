@@ -327,6 +327,18 @@ STALE_READBACK = (
     f"cable can tell, {UNCURABLE}"
 )
 
+#: Why a write refused through a link not known to be the inverter's own port
+#: settles nothing: a busy WiNet-S answers 0x04 to writes it would take, and
+#: one it refused has landed (wiki: does-a-busy-winet-s-refuse-with-0x04). So
+#: the readback and the write-path checks record it "could not tell", as the
+#: behavioural checks do, and auto repeat's three tries end the wait
+#: (`ledger.MAX_ATTEMPTS`). A cable's refusal is the device's answer.
+DONGLE_REFUSAL = (
+    "refused through a link not known to be the inverter's own port, where a "
+    "busy WiNet-S refuses writes it would take, so the refusal says nothing "
+    "about the register"
+)
+
 #: Why a 13074 readback that came back a decade off settles nothing when the
 #: export limit's write scale was not determined: the run wrote its own guess,
 #: the word divided by ten, so a 1:1 firmware -- or a WiNet-S echoing the word

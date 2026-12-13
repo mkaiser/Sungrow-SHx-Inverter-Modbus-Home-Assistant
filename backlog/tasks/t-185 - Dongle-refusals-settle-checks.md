@@ -1,10 +1,10 @@
 ---
 id: T-185
 title: Dongle refusals settle checks
-status: Decision
+status: Done
 assignee: []
 created_date: '2026-12-13T05:41:50Z'
-updated_date: '2026-12-13T07:16:38Z'
+updated_date: '2026-12-13T08:07:34Z'
 labels:
   - capability-test
   - agent
@@ -32,4 +32,6 @@ Options:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-13 08:10 CET: the maintainer chose option 2: re-measuring is fine ("we want to do everything properly; time spent while diagnosis is negligible"). So the code change of option 1, plus CHECK_REVISIONS raised for the readback, the write paths, the bounds and the EMS options.
+
+2026-12-13 CET: done as option 2. DONGLE_REFUSAL (procedure.py); readback._probe_once, writepath._no_op, _upper_bound and _ems_options read a refusal through a link not known to be a cable as INCONCLUSIVE; CHECK_REVISIONS: READBACK 2, the write paths 2, the bounds 4 (window 2 runs only over a cable and stays). tests/test_capability_test_writepath.py.
 <!-- SECTION:NOTES:END -->
