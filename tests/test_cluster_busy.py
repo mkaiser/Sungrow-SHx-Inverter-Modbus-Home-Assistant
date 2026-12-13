@@ -34,6 +34,7 @@ from sungrow_modbus.capability_test import Snapshot
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .capability_test_helpers import setup_capability_entry
+from .conftest import SERIAL
 
 CLUSTER_MODE_ADDRESS = 33499
 MEMBER = frozenset({Capability.CLUSTER_MEMBER})
@@ -185,3 +186,39 @@ async def test_auto_repeat_waits_rather_than_failing(
     assert started is False
     assert RUN_BY in runner.continuous.waiting
     other.runtime_data.write_owners.clear()
+
+
+@pytest.mark.parametrize(
+    ("clusters", "busy"),
+    [
+        # The owner named both in one cluster: one at a time.
+        ([(SERIAL, ["the-other"])], True),
+        # Two clusters of their own: each tests while the other does.
+        ([(SERIAL, ["slave-a"]), ("the-other", ["slave-b"])], False),
+    ],
+)
+async def test_the_sites_answer_says_which_cluster(
+    hass: HomeAssistant,
+    member_unit: MockModbusUnit,
+    *,
+    clusters: list[tuple[str, list[str]]],
+    busy: bool,
+) -> None:
+    """T-182 (Cluster busy by Site): the owner's record, not every member."""
+    from custom_components.sungrow_modbus.cluster import record
+    from custom_components.sungrow_modbus.const import (
+        CONF_CLUSTER,
+        CONF_KIND,
+        KIND_SITE,
+    )
+
+    entry = await setup_capability_entry(hass, member_unit)
+    _other(hass)
+    for master, slaves in clusters:
+        MockConfigEntry(
+            domain=DOMAIN,
+            data={CONF_KIND: KIND_SITE},
+            options={CONF_CLUSTER: record(master, slaves, [master, *slaves])},
+        ).add_to_hass(hass)
+
+    assert (cluster_busy(hass, entry) is not None) is busy

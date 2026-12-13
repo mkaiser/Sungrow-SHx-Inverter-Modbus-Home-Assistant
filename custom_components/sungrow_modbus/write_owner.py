@@ -201,16 +201,25 @@ def cluster_busy(
     does-a-cluster-slave-mirror-the-masters-ems-mode), so a run on one member
     changes what a run on the other reads and cannot put back: swo14's slave
     ended in outcome 5 beside the host's run. No register says *which* cluster
-    an inverter is in, so two members on one instance are taken for one
-    cluster; a house with two clusters tests them one after the other.
+    an inverter is in, so the owner's answer does: where a Site names this
+    inverter, only its own cluster's members hold a run off, and a house with
+    two clusters tests them at once. Where no Site names it, every member on
+    this instance does, as one cluster.
 
     Only runs of this Home Assistant are seen. A restore is never refused.
     """
+    from .cluster import members, site_of
+    from .const import CONF_CLUSTER
+
     runtime = entry.runtime_data
     if Capability.CLUSTER_MEMBER not in runtime.capabilities:
         return None
+    site = site_of(hass, entry.unique_id) if entry.unique_id else None
+    recorded = members(site.options[CONF_CLUSTER]) if site is not None else None
     for other in hass.config_entries.async_entries(DOMAIN):
         if other.entry_id == entry.entry_id:
+            continue
+        if recorded is not None and other.unique_id not in recorded:
             continue
         theirs = getattr(other, "runtime_data", None)
         if (

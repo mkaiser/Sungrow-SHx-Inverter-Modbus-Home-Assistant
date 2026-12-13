@@ -665,7 +665,9 @@ into the release note instead.
   missed read changes nothing. A number already created there is left in the registry for its owner to delete.
 - **One capability test at a time in a cluster.** A slave's 13050 follows the master's, so a second run on the
   cluster is refused before it writes, and auto repeat waits (`write_owner.cluster_busy`). Members are known by
-  33500 = 0xAA, and two on one instance are taken for one cluster. A restore is never refused. A run from a
+  33500 = 0xAA, and which cluster by the owner's answer: where a Site names the inverter, only its own
+  cluster's members hold a run off, so two clusters test at once; where none does, every member on the
+  instance counts as one cluster. A restore is never refused. A run from a
   terminal, or from another Home Assistant, is not seen.
 - **Delivery is the Marketplace** (HACS as built into Home Assistant
   2026.11, the minimum), through the preview channel until the merge into
