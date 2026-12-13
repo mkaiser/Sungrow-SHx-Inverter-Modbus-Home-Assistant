@@ -72,8 +72,10 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   mode's words take a write only in that mode -- the window only in 163 and only as one four-word write
   ([18:20](../sources/gerd-wallbox-2026-11-20-test4-summary.md)). The integration writes it from two time
   entities in that one write, only in 163 and only what the app's dial sets (`ev_charger.window_words`), behind
-  `EV_CHARGER_WINDOW_CONTROL`, granted on no firmware until its own write is read back at gerd's
-  (`CONFIRMED_ON_FIRMWARE`).
+  `EV_CHARGER_WINDOW_CONTROL`, granted on `SAPPHIRE-H_B001.V000.P022`: at gerd's on 2026-12-13, no car, that
+  write read back word for word. **In 163 the inverter moves a window whose end has passed on by itself within
+  seconds**; in fast mode it stays as written; the four words are one window, whatever the mode
+  ([the evening](../sources/gerd-wallbox-window-2026-12-13-summary.md)).
 - **24 November 2026** ([the source](../sources/gerd-wallbox-2026-11-24-summary.md)): the managed test passed from Home Assistant. **Plug&Play
   (21298) decides what a plug-in does**: on, the inverter switches its charging word on by itself and the car charges
   within 10 s, whatever the word was; off, the wallbox stays in *standby* until charging is switched on. Switching it

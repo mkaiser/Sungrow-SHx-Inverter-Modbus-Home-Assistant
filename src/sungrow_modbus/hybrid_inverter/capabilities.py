@@ -254,10 +254,10 @@ class Capability(StrEnum):
     EV_CHARGER_WINDOW_CONTROL = "ev_charger_window_control"
     """User-defined mode's daily window (33546-33549) may be written.
 
-    One four-word write, taken only in mode 163, watched at gerd's on P022
-    from a script (wiki: gerd-wallbox-2026-11-20-test4); granted per firmware
-    only once the integration's own write was read back there, like
-    `EV_CHARGER_CONTROL` where `EV_CHARGER` answered.
+    One four-word write, taken only in mode 163: the integration's own
+    write (`ev_charger.window_words`) read back word for word at gerd's on
+    P022 (wiki: device-wallbox). Granted per firmware in
+    `CONFIRMED_ON_FIRMWARE`, where `EV_CHARGER` answered.
     """
 
     EV_CHARGER_CONTROL = "ev_charger_control"
@@ -589,10 +589,10 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # started it, each mode was followed, the user current by 0.1 A, energy
     # purchase followed the app (wiki: gerd-wallbox-inverter-control-2026-11-14).
     Capability.EV_CHARGER_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P022"}),
-    # The window took a four-word write at gerd's on P022 (2026-11-20, from
-    # a script); empty until the integration's own write is read back there,
-    # over the VPN (T-003 (Finish wallbox control)).
-    Capability.EV_CHARGER_WINDOW_CONTROL: frozenset(),
+    # gerd's SH8.0RT-V112, 2026-12-13, no car: `ev_charger.window_words` as one
+    # four-word write in mode 163, read back word for word, everything put back
+    # (wiki raw: gerd-wallbox-window-2026-12-13).
+    Capability.EV_CHARGER_WINDOW_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P022"}),
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
     # 1213 W before, 0 W during, 1199 W after. A trace showed the ramp: 0 W
     # 20 s after 0xAA, back 8 s after 0x55.

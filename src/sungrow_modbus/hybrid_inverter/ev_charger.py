@@ -51,7 +51,9 @@ medium tier. The four words are writable; the integration's write table
   and moves the window a day on, its start switches charging on by itself.
   Writable only in mode 163, and only as one four-word write (gerd's,
   2026-11-20): `window_words` builds it, `window_problem` refuses what the
-  app's dial cannot set.
+  app's dial cannot set. In 163 the inverter moves a window whose end has
+  passed on by itself within seconds; in another mode it stays as written
+  (gerd's, 2026-12-13).
 * 33550, surplus from the grid: 0x55 no, 0xAA yes. It is the app's energy
   purchase (*Netzbezug*) in PV surplus: switched in the app, it followed within
   5 s both ways. Set to yes with PV surplus, the inverter still ended the

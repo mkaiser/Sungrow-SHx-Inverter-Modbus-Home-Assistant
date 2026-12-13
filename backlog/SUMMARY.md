@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 10, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 24.
 
 ## Next
 
@@ -98,7 +98,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 10, Upstream-re
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md) | Event |  |  |  | 2026-11-30 | wallbox, agent-live | Find out why one-phase surplus charging at gerd's ends after 10-30 s, and what a plug-in does in PV surplus ([the source](../.wiki/wiki/sources/gerd-wallbox-2026-11-24-summary.md)). |  | event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full; hands: someone at the car |
-| [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md) | Go | 1 | 1 |  | 2026-12-13 | wallbox, agent-live | Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox. | T-040 (Wallbox unit identity) | go: a VPN slot at gerd's for the window's read-back (no car needed); hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant |
+| [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md) | Dependency | 1 | 1 |  | 2026-12-13 | wallbox, agent-live | Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox. | T-040 (Wallbox unit identity) | hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant |
 | [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md) | Dependency | 1 |  |  | 2026-11-30 | wallbox, agent | Measure the standalone inference on a standalone wallbox. | T-040 (Wallbox unit identity) |  |
 | [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md) | On-demand |  |  |  | 2026-11-30 | wallbox, agent | Settle whether 21308/21310 are signed, name inputs 21313 and 21365, and see 21267 across a restart. |  | on-demand: a wallbox seen charging negative or past 32.7 kW |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | Hands |  | 3 |  | 2026-12-06 | wallbox, agent, privacy | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |  | hands: a second wallbox read at its own address on schema 32 (after the release that carries it) |
@@ -190,12 +190,11 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md), Future: T-060 (evcc drives Sungrow); on-demand: a house with a dynamic tariff whose owner wants it
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 
-### Go (2)
+### Go (1)
 
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a second master/slave cluster measured (benji-beit offered one on #786); and owners' diagnoses on untried firmware: an SH-T on P041/P071, another SH-RS, a lone 01011.95.03; go: the daylight cap at fwitten, deferred and now a weak test
-- [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md), Future: T-040 (Wallbox unit identity); go: a VPN slot at gerd's for the window's read-back (no car needed); hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant
 
-### Dependency (10)
+### Dependency (11)
 
 - [T-047 (Merge into main)](tasks/t-047%20-%20Merge-into-main.md), Release: T-188 (Issue templates from diagnoses); event: the proper-ha-integration links moved to main
 - [T-068 (Legacy branch and pointer)](tasks/t-068%20-%20Legacy-branch-and-pointer.md), Release: T-047 (Merge into main)
@@ -204,6 +203,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: T-047 (Merge into main)
 - [T-031 (SG reads and limitation)](tasks/t-031%20-%20SG-reads-and-limitation.md), Future: T-119 (SG capability test); hands: an SG recording across a sunny day (devices-wanted, row 9)
 - [T-053 (Retire YAML package)](tasks/t-053%20-%20Retire-YAML-package.md), Release: T-047 (Merge into main); T-048 (HACS catalog submission); event: parity with the YAML package
+- [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md), Future: T-040 (Wallbox unit identity); hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant
 - [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md), Future: T-040 (Wallbox unit identity)
 - [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md), Future: T-003 (Finish wallbox control)
 - [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md), Future: T-058 (Renames outside HA); hands: access to the maintainer's InfluxDB and a copy to write to

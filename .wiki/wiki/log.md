@@ -2973,3 +2973,11 @@ than leave it to the app or write a whole day with every mode change: the one fo
 evening of 2026-11-20 watched, in mode 163 only, and only what the app's dial sets. Gated by
 `EV_CHARGER_WINDOW_CONTROL`, confirmed on no firmware until the integration's own write is read back
 at gerd's (a raw note named `wallbox-window`). Pages: `device-wallbox`.
+
+## [2026-12-13] ingest | the window write at gerd's
+
+`raw/gerd-wallbox-window-2026-12-13.md`, over VPN, no car: `ev_charger.window_words` as one four-word
+write in mode 163 read back word for word on P022, so `EV_CHARGER_WINDOW_CONTROL` is granted there. In
+163 the inverter moves a window whose end has passed on within seconds; the four words are one window
+whatever the mode. Everything put back word for word. Pages: `device-wallbox`, `installation-gerd`, the
+new source summary.

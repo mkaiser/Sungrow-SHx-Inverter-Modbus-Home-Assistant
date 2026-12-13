@@ -6,8 +6,8 @@ word first, the local wall-clock time as if UTC. Watched at gerd's on P022
 charging on, its end ends the session and moves it a day on, and it takes a
 write only in mode 163 and only as one four-word write.
 
-The entities wait for the integration's own write to be read back on a
-firmware (`CONFIRMED_ON_FIRMWARE` is empty): these tests grant it to see them.
+Granted on the firmware where the integration's own write was read back
+(gerd's P022, 2026-12-13), and nowhere else.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from homeassistant.exceptions import ServiceValidationError
 from sungrow_modbus.hybrid_inverter import capabilities, ev_charger as ev
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
-from .test_ev_charger_entities import WATCHED, _entity_id, _setup
+from .test_ev_charger_entities import UNWATCHED, WATCHED, _entity_id, _setup
 
 
 def _words(start: str, end: str) -> list[int]:
@@ -76,13 +76,11 @@ def test_only_what_the_app_s_dial_sets(start: int, end: int, problem: str) -> No
 
 
 @pytest.fixture
-def granted(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Grant the window on the watched firmware, as a read-back will."""
-    monkeypatch.setitem(
-        capabilities.CONFIRMED_ON_FIRMWARE,
-        Capability.EV_CHARGER_WINDOW_CONTROL,
-        frozenset({WATCHED}),
-    )
+def granted() -> None:
+    """Check the tests run on the firmware the write was read back on."""
+    assert capabilities.CONFIRMED_ON_FIRMWARE[
+        Capability.EV_CHARGER_WINDOW_CONTROL
+    ] == frozenset({WATCHED})
 
 
 def _hold(unit: MockModbusUnit, start: str, end: str) -> None:
@@ -99,15 +97,12 @@ async def _set(hass: HomeAssistant, key: str, value: str) -> None:
     )
 
 
-async def test_no_firmware_has_it_yet(
+async def test_firmware_nobody_watched_has_none(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    assert not capabilities.CONFIRMED_ON_FIRMWARE[Capability.EV_CHARGER_WINDOW_CONTROL]
     _hold(sungrow_unit, "16:30", "17:30")
-    await _setup(hass, sungrow_unit, mode=ev.USER_DEFINED)
+    await _setup(hass, sungrow_unit, mode=ev.USER_DEFINED, firmware=UNWATCHED)
     assert _entity_id(hass, "time", "ev_charger_window_start") is None
-    # The mode select's attributes still show it.
-    assert _entity_id(hass, "select", "ev_charger_mode") is not None
 
 
 async def test_the_window_reads_as_two_times_and_a_whole_day_ends_at_midnight(
