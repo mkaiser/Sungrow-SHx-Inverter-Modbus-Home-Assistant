@@ -161,7 +161,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 11, Upstream-re
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-14 |  |  |  | 2026-12-11 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-14 |  |  |  | 2026-12-13 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 
