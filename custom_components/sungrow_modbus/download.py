@@ -13,9 +13,9 @@ Assistant, forever, with no expiry and no authentication. The document
 carries a stand-in serial rather than a real one, but it is still a
 description of somebody's house.
 
-So: the document stays in memory on the runner, this view serves it to a
-signed request, and the notification that appears when a diagnosis finishes
-carries the link.
+So: the document stays in memory on the runner, this view serves it to an
+admin or to a link Home Assistant signed itself, and the notification that
+appears when a diagnosis finishes carries that link.
 """
 
 from __future__ import annotations
@@ -28,8 +28,12 @@ from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
 
-from homeassistant.components.http import HomeAssistantView
-from homeassistant.components.http.auth import async_sign_path
+from homeassistant.components.http import (
+    KEY_HASS_REFRESH_TOKEN_ID,
+    KEY_HASS_USER,
+    HomeAssistantView,
+)
+from homeassistant.components.http.auth import STORAGE_KEY, async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from sungrow_modbus.diagnosis_document import label_for
 
@@ -60,15 +64,20 @@ class DiagnosisDownloadView(HomeAssistantView):
     # unauthenticated caller could read, signature or not -- which is the
     # opposite of the intent.
     #
-    # Not `@require_admin`, unlike core's diagnostics download: that link is
-    # signed by the frontend on behalf of the admin who clicked it, while
-    # this one is signed by a background task finishing a diagnosis, which
-    # `async_sign_path` attributes to the content user. Requiring admin would
-    # reject the very link this integration hands out.
+    # Admin only, like core's diagnostics download, with one exception: a
+    # link signed by a background task finishing a diagnosis, which
+    # `async_sign_path` attributes to Home Assistant's content user (a
+    # read-only system user) rather than to an admin. `@require_admin` would
+    # reject that link, so `_allowed` lets it through by its refresh token.
+    # A non-admin's own session, or a link a non-admin signed for themselves,
+    # carries their token and gets 401. The notification is shown to every
+    # user, so its link works for whoever sees it, for `LINK_VALID`.
 
     async def get(self, request: web.Request, entry_id: str) -> web.Response:
         """Return the document, or say why there is none."""
         hass: HomeAssistant = request.app["hass"]
+        if not _allowed(hass, request):
+            return web.Response(status=HTTPStatus.UNAUTHORIZED)
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.domain != DOMAIN:
             return web.Response(status=HTTPStatus.NOT_FOUND)
@@ -101,6 +110,17 @@ class DiagnosisDownloadView(HomeAssistantView):
             content_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+
+
+def _allowed(hass: HomeAssistant, request: web.Request) -> bool:
+    """Say whether an admin asks, or a link Home Assistant signed itself."""
+    if request[KEY_HASS_USER].is_admin:
+        return True
+    content_token = hass.data.get(STORAGE_KEY)
+    return (
+        content_token is not None
+        and request.get(KEY_HASS_REFRESH_TOKEN_ID) == content_token
+    )
 
 
 def _filename(document: dict[str, Any]) -> str:

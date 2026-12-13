@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
 
 ## Next
 
@@ -23,6 +23,7 @@ Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 10,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck adds an iHomeManager by its address and port 504 on the next release |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-173 (Address without port)](tasks/t-173%20-%20Address-without-port.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Find a device from its typed address alone, whatever port it serves. |  | event: somebody adds an iHomeManager or a Logger by its address alone on the next release |
+| [T-180 (Download view audience)](tasks/t-180%20-%20Download-view-audience.md) | Done |  |  | @claude | 2026-12-13 | diagnosis, person, privacy | Decide who may fetch a diagnosis document from `download.DiagnosisDownloadView`. |  |  |
 | [T-184 (Pin the publishing actions)](tasks/t-184%20-%20Pin-the-publishing-actions.md) | Done |  |  | @claude | 2026-12-13 | release, person | release.yml pins hassfest and the HACS action to a commit, saying a push upstream must not change what gates a release unseen (validate.yml the same). |  |  |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | WIP |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  |  |
 
@@ -39,12 +40,6 @@ Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 10,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-171 (Device test action)](tasks/t-171%20-%20Device-test-action.md) | Decision |  |  |  | 2026-12-10 | integration, person | Decide whether the run_capability_test action also runs the tests of wallbox, iHomeManager and Logger entries, which it refuses today in favour of their own buttons. |  |  |
-
-### diagnosis
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-180 (Download view audience)](tasks/t-180%20-%20Download-view-audience.md) | Decision |  |  |  | 2026-12-12 | diagnosis, person, privacy | Decide who may fetch a diagnosis document from `download.DiagnosisDownloadView`. |  |  |
 
 ### capability-test
 

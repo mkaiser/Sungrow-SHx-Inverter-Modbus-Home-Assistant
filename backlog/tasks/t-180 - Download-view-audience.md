@@ -1,14 +1,16 @@
 ---
 id: T-180
 title: Download view audience
-status: Decision
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-12T22:24:11Z'
+updated_date: '2026-12-13T13:24:39Z'
 labels:
   - diagnosis
   - person
   - privacy
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 62000
 ---
@@ -25,3 +27,9 @@ Options:
 2. Admin only, and sign the notice's link per admin: the notice carries one link per admin, or none, and the dashboard's own download button is the way in.
 3. Keep as is: any logged-in user; say so in `download.py`'s comment and in `doc/dashboard_diagnosis.md`.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13 14:13 CET: the maintainer chose option 1. Built: download.py's _allowed serves an admin, or a request whose refresh token is Home Assistant's content user's (the link a background task signs for the notification); a non-admin's own login or self-signed link gets 401. The notification is shown to every user, so its link works for whoever sees it, for LINK_VALID. Two tests, both failing without the check; doc/development.md says who may download. Gate-15 green (11839 passed).
+<!-- SECTION:NOTES:END -->

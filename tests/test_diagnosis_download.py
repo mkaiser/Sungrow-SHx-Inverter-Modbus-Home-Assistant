@@ -1,9 +1,11 @@
 """The diagnosis document's download link.
 
 The notification at the end of a diagnosis links here, signed and time-limited.
-The view keeps Home Assistant's authentication: the signature is what lets
-the link through, and nothing else does. Without one, a document carrying a
-house's readings would be readable by anyone who can reach port 8123.
+The view keeps Home Assistant's authentication and serves an admin, or a
+link Home Assistant signed itself; a non-admin's own login or self-signed link
+is refused, as core's diagnostics download refuses it. Without
+authentication, a document carrying a house's readings would be readable by
+anyone who can reach port 8123.
 """
 
 from __future__ import annotations
@@ -16,8 +18,9 @@ from unittest.mock import patch
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN, LINK_VALID
 from custom_components.sungrow_modbus.download import URL, async_download_url
+from homeassistant.components.http.auth import async_sign_path
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.diagnosis_document import label_for
@@ -97,3 +100,43 @@ async def test_another_integration_s_entry_is_not_served(
     response = await client.get(URL.format(entry_id=other.entry_id))
 
     assert response.status == HTTPStatus.NOT_FOUND
+
+
+async def test_a_non_admin_s_own_login_is_refused(
+    hass: HomeAssistant,
+    hass_client,
+    hass_read_only_access_token: str,
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    entry = await _entry(hass, sungrow_unit)
+    _finish_a_diagnosis(entry)
+    client = await hass_client(hass_read_only_access_token)
+
+    response = await client.get(URL.format(entry_id=entry.entry_id))
+
+    assert response.status == HTTPStatus.UNAUTHORIZED
+
+
+async def test_a_link_a_non_admin_signed_for_themselves_is_refused(
+    hass: HomeAssistant,
+    hass_client_no_auth,
+    hass_read_only_access_token: str,
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    # Any logged-in user may sign a path over the websocket (auth/sign_path);
+    # the signature then carries their token, not the content user's.
+    entry = await _entry(hass, sungrow_unit)
+    _finish_a_diagnosis(entry)
+    token = hass.auth.async_validate_access_token(hass_read_only_access_token)
+    assert token is not None
+    url = async_sign_path(
+        hass,
+        URL.format(entry_id=entry.entry_id),
+        LINK_VALID,
+        refresh_token_id=token.id,
+    )
+    client = await hass_client_no_auth()
+
+    response = await client.get(url)
+
+    assert response.status == HTTPStatus.UNAUTHORIZED

@@ -675,6 +675,12 @@ statistics rows survive and become an "entity no longer exists" repair for
 somebody who uninstalled weeks ago. Hourly averages of a progress bar are
 worth nothing anyway.
 
+Who may download: an admin, or the link Home Assistant signed itself for the
+notification (by its content user's token); a non-admin's own login, or a
+link a non-admin signed for themselves, gets 401, as core's diagnostics
+download refuses it (`download.py`, `_allowed`). The notification is shown to
+every user, so its link works for whoever sees it, for its hour.
+
 The download link is **signed and short-lived** — an hour — and the
 notification that carries it is not. Left alone, an hour later there is a
 notification in the sidebar pointing at a URL that now 401s, which reads as a
