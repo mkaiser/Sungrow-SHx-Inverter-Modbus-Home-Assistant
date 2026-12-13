@@ -15,12 +15,12 @@ same whichever of the two wrote it.
 | --- | --- |
 | The order a diagnosis reads in, and what a lost step costs (only its own section) | `diagnosis.async_capability_diagnosis`, given a `DiagnosisSource` per producer |
 | Document shape, schema number, privacy (stand-in serials, address tail, masked dumps, `NEVER_PUBLISH`) | `diagnosis_document.assemble_document` (both producers), `publish_document` (the terminal's collected dicts), `attach_capability_test` |
-| Sections: readings, battery pack, wallbox, firmware, connection | `diagnosis_document.readings_section`, `battery_pack_section`, `wallbox_section` / `wallbox_from_dump`, `firmware_section`, `connection_block` |
+| Sections: readings, battery pack, wallbox, meter, firmware, connection | `diagnosis_document.readings_section`, `battery_pack_section`, `wallbox_section` / `wallbox_from_dump`, `meter_from_dump`, `firmware_section`, `connection_block` |
 | A wallbox read at its own address, and its filename | `diagnosis_document.wallbox_document`, `wallbox_label_for` |
 | An SG string inverter's document, its masks and its filename | `string_inverter.document`, `section`, `mask`, `label_for` |
 | Capability probes, retries, refusal versus no answer | `diagnosis.async_probe_words`, `async_read_retrying`, `failure_state` |
 | Every decoded register, with multi-pass reads and field-by-field salvage | `diagnosis.async_decoded_readings` |
-| Firmware strings read raw; the battery, slave and wallbox units behind the endpoint | `diagnosis.async_read_firmware`, `async_probe_siblings`; `diagnosis_document.battery_pack_unit`, `wallbox_unit` |
+| Firmware strings read raw; the battery, slave, wallbox and meter units behind the endpoint | `diagnosis.async_read_firmware`, `async_probe_siblings`; `diagnosis_document.battery_pack_unit`, `wallbox_unit`, `meter_unit` |
 | The raw register dump, with its budget and single-address fallback | `dump.async_dump` |
 | The block read test, with either client | `block_test.measure`, `raw_client.RawClient` |
 | The filename | `diagnosis_document.label_for` |
@@ -82,7 +82,7 @@ A document is read by its own number, which is often older. Sections in
 order: `schema`, `command_line`, `read_at`,
 `user_inputs`, `ip_address_last_two_octets`, `device`, `firmware`,
 `connection`, `readings`, `capability_probes`, then whichever of
-`steps_lost`, `contention`, `register_dump`, `wallbox`, `block_read_test`, `battery_pack`,
+`steps_lost`, `contention`, `register_dump`, `wallbox`, `meter`, `block_read_test`, `battery_pack`,
 `network_names`, `capability_test`, `plausibility` and `export_scale` the run produced, and last
 `features`.
 Up to schema 24 the `capability_test` block is called `control_test`.
@@ -152,6 +152,10 @@ The rest of what is removed before anything is published:
   say whether a block tells one unit from another. Eight digits are too few
   to search back to a short code; a block that read all 0 (a dongle) or
   lacks a word gets none;
+* a meter's serial at unit 3 (input 4097-4106, schema 33), masked the same
+  way, with its stand-in in `meter.serial_anonymized_hashed`; its presence
+  probe reads the device code at 4127, not the block's start, whose second
+  word is the serial's first;
 * the address, except its last two octets and only with leave.
 
 The real serial and the full address are written to no file but the run's
@@ -213,7 +217,7 @@ polling, but not always: an inverter's own LAN port has dropped a dozen times
 with nothing else connected.
 
 **`steps_lost`** names each diagnosis step the link lost (`identity`,
-`readings`, `probes`, `connection`, `register dump`, `battery`, `wallbox`,
+`readings`, `probes`, `connection`, `register dump`, `battery`, `wallbox`, `meter`,
 as `sungrow_modbus.diagnosis.Step` names them), with the exception's type. That
 step's section is absent because the link failed, not because the device had
 nothing there. It is written only when a step was lost, so from schema 24 its
@@ -502,6 +506,18 @@ under one reading, out of range and refused under the other. The answer is the
 through a WiNet-S too. Its absence means the question was not asked. A
 `capability_test` block carries the factor its run wrote 13074 at in
 `conditions.export_write_scale`.
+
+### A `meter` section, where a document has one
+
+From schema 33 the diagnosis asks unit 3 for a Sungrow meter's device code
+(input 4127) beside the wallbox serial. Where it answers with a code — not
+0, not the sentinel — and no wallbox answered there, the meter's window,
+input 4096-4300, is read raw (`dump.METER_BANDS`: the three blocks the
+inverter itself polls first, each whole, then the gaps) into `meter`: its
+`unit`, `serial_anonymized_hashed` and `register_dump`, the serial masked.
+An EB80S EnergyBridge answers there (#806). No device maps these registers
+yet; a document with this section is what the map is built from. Home
+Assistant's documents run no sibling probes and carry none.
 
 ### Wallbox documents
 

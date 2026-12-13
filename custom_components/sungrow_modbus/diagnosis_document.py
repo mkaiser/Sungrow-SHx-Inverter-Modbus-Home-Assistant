@@ -407,6 +407,11 @@ class _EntrySource:
     async def wallbox(self, _collected: Any) -> dict[str, Any] | None:
         return await _async_wallbox(self.runtime, self.dumping, self.step)
 
+    async def meter(self, _collected: Any) -> dict[str, Any] | None:
+        # No sibling probe runs here, so no meter is found: the terminal
+        # diagnosis reads one, until a meter device exists to read it from.
+        return None
+
 
 def _lost(step: diagnosis_api.Step, error: BaseException) -> None:
     """Log a step the link lost; the document is published without it."""

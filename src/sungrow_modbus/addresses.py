@@ -94,6 +94,14 @@ IHOMEMANAGER_PROTOCOL = Address("input", reg(8001), 2)
 #: every published document masks what it answered.
 WALLBOX_SERIAL = Address("input", reg(21201), 6)
 
+#: Input register 4127, the device code of a Sungrow meter answering the
+#: standard meter block from 4096 at forwarding unit 3 -- an EB80S
+#: EnergyBridge answers 4212 there (#806). The diagnosis's presence probe
+#: for a meter, at 4127 rather than the block's start because the two words
+#: from 4096 would be the protocol version and the first two characters of
+#: the meter's serial (4097-4106).
+METER_DEVICE_CODE = Address("input", reg(4127), 1)
+
 
 Device = Literal["inverter", "battery", "wallbox"]
 

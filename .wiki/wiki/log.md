@@ -2944,3 +2944,9 @@ read a write refused through a WiNet-S, or a link not known to be a cable, as *c
 bound read as enforced and an EMS option as missing. Their revisions are raised, so every house measures them
 again. Page: `capability-test`.
 
+## [2026-12-13] updated | the diagnosis asks unit 3 for a meter
+
+T-187 (EnergyBridge meter device), option 1. Schema 33: a probe of input 4127 at unit 3 (the
+meter's device code, clear of its serial at 4097-4106), and where a code answers and no wallbox
+does, the window 4096-4300 read raw into a `meter` section, serial masked, stand-in beside it.
+No device yet: an EB80S EnergyBridge's diagnosis is what the map follows. Page: `device-wallbox`.

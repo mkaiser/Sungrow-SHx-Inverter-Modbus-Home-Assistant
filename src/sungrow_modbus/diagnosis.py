@@ -458,6 +458,7 @@ class Step(StrEnum):
     REGISTER_DUMP = "register dump"
     BATTERY = "battery"
     WALLBOX = "wallbox"
+    METER = "meter"
 
 
 class DiagnosisSource(Protocol):
@@ -493,6 +494,9 @@ class DiagnosisSource(Protocol):
     async def wallbox(self, diagnosis: CapabilityDiagnosis) -> dict[str, Any] | None:
         """Return the wallbox's section, or None without one."""
 
+    async def meter(self, diagnosis: CapabilityDiagnosis) -> dict[str, Any] | None:
+        """Return the meter's `{"unit", "register_dump"}`, or None without one."""
+
 
 @dataclass
 class CapabilityDiagnosis:
@@ -512,6 +516,7 @@ class CapabilityDiagnosis:
     register_dump: dict[str, Any] | None = None
     battery_pack: dict[str, Any] | None = None
     wallbox: dict[str, Any] | None = None
+    meter: dict[str, Any] | None = None
     failed: dict[Step, str] = field(default_factory=dict)
 
     @property
@@ -558,7 +563,8 @@ async def async_capability_diagnosis(
 
     Identity first, because firmware is what makes two documents comparable;
     then the decoded readings; then the probes, and the connection from them;
-    then the optional extras -- the raw bands, the pack, the wallbox -- which
+    then the optional extras -- the raw bands, the pack, the wallbox, a
+    meter at unit 3 -- which
     are the slow part and the part a link is most likely to drop.
 
     **A step the link loses costs its own section and nothing else.** A
@@ -595,6 +601,7 @@ async def async_capability_diagnosis(
     diagnosis.register_dump = await take(Step.REGISTER_DUMP, source.register_dump)
     diagnosis.battery_pack = await take(Step.BATTERY, lambda: source.battery(diagnosis))
     diagnosis.wallbox = await take(Step.WALLBOX, lambda: source.wallbox(diagnosis))
+    diagnosis.meter = await take(Step.METER, lambda: source.meter(diagnosis))
     return diagnosis
 
 

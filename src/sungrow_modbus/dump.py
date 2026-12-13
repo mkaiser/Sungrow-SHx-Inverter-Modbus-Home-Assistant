@@ -169,6 +169,26 @@ WALLBOX_MASKED: tuple[tuple[str, int, int], ...] = (
     ("holding", reg(21250), 10),
 )
 
+#: A Sungrow meter's block at forwarding unit 3 -- an EB80S EnergyBridge's
+#: (#806) -- which the inverter itself polls and serves from 4096 to 4300.
+#: Read raw, with no device map yet: the map follows from what this reads.
+#:
+#: The three blocks the inverter reads come first, each whole (identity
+#: 4096-4137, the measurements 4161-4192, reactive power, counters and trips
+#: 4193-4218), then the gaps between and above them, so a budget running out
+#: costs exploration and never a block the reporter's table names.
+METER_BANDS: tuple[tuple[str, int, int, str], ...] = (
+    ("input", reg(4096), 42, "identity: protocol, model, maker, code, firmware"),
+    ("input", reg(4161), 32, "switch status, voltages, frequency, power, current"),
+    ("input", reg(4193), 26, "reactive power, energy counters, breaker trips"),
+    ("input", reg(4138), 23, "undocumented, between identity and measurements"),
+    ("input", reg(4219), 82, "undocumented, up to the end of the window (4300)"),
+)
+
+#: The meter's serial, input 4097-4106: twenty characters, which the
+#: dongle's device list shows beside its address.
+METER_MASKED: tuple[tuple[str, int, int], ...] = (("input", reg(4097), 10),)
+
 #: An iHomeManager's register space, unit 247. The first eight bands are
 #: what Sungrow's V1.0.2 document defines (plus the charger power and phase
 #: voltages read elsewhere), each read whole; the rest are the gaps between

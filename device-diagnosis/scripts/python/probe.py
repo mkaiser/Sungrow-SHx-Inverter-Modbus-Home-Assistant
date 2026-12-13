@@ -56,6 +56,7 @@ from sungrow_modbus import (
     dump as register_dump,
     hosts_in,
     label_for as package_label_for,
+    meter_unit,
     model_for_capacity,
     network_of,
     publish_document,
@@ -88,7 +89,7 @@ from sungrow_modbus.diagnosis_document import (
     transport_contradiction,
 )
 from sungrow_modbus.discovery import Identity, async_identify
-from sungrow_modbus.dump import DUMP_BANDS, WALLBOX_BANDS
+from sungrow_modbus.dump import DUMP_BANDS, METER_BANDS, WALLBOX_BANDS
 from sungrow_modbus.model import SETTLES_NOTHING, Silent, words_text
 from sungrow_modbus.network_names import async_mdns_services
 
@@ -1170,6 +1171,20 @@ class _TerminalSource:
         )
         return {"unit": wallbox_at, "register_dump": dump}
 
+    async def meter(self, diagnosis: CapabilityDiagnosis) -> dict | None:
+        # A Sungrow meter at unit 3 -- an EB80S EnergyBridge answers there as
+        # the meter block from 4096 -- read whole and raw, as the wallbox is:
+        # no device maps it yet, and this reading is what the map follows.
+        meter_at = meter_unit(diagnosis.probe_states, diagnosis.probe_values)
+        if meter_at is None:
+            return None
+        print(f"  {'meter dump':<38}unit {meter_at}, 205 addresses...")
+        dump = await _async_dump_bands(
+            self.conn.for_unit(meter_at), bands=METER_BANDS, what="meter dump"
+        )
+        print(f"  {'meter dump':<38}{register_dump.answered(dump)} addresses answered")
+        return {"unit": meter_at, "register_dump": dump}
+
 
 #: What a terminal says when the link loses a step, on the step's own line.
 _LOST = {
@@ -1180,6 +1195,7 @@ _LOST = {
     ),
     Step.BATTERY: ("battery readings", "failed ({error})"),
     Step.WALLBOX: ("wallbox dump", "stopped early ({error})"),
+    Step.METER: ("meter dump", "stopped early ({error})"),
 }
 
 
@@ -1253,6 +1269,8 @@ async def capabilities(args: argparse.Namespace) -> Reading:
         raw["battery_pack"] = diagnosis.battery_pack
     if diagnosis.wallbox is not None:
         raw["wallbox"] = diagnosis.wallbox
+    if diagnosis.meter is not None:
+        raw["meter"] = diagnosis.meter
     if diagnosis.failed:
         raw["steps_lost"] = dict(diagnosis.failed)
 

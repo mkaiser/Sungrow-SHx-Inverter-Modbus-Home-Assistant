@@ -1,10 +1,11 @@
 ---
 id: T-187
 title: EnergyBridge meter device
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@claude'
 created_date: '2026-12-13T07:23:40Z'
-updated_date: '2026-12-13T08:56:54Z'
+updated_date: '2026-12-13T10:09:27Z'
 labels:
   - integration
   - agent
@@ -32,4 +33,6 @@ Options:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-13 CET: the maintainer chose option 1: first the sibling probe that tells a meter from a wallbox at unit 3 and the diagnosis read of 4096-4300 there (no device yet), then a diagnosis from the reporter; the device follows from that reading.
+
+2026-12-13 CET: option 1 built: schema 33, the probe 'unit 3 meter device code' (input 4127, clear of the serial at 4097-4106), meter_unit (a code, not 0 or the sentinel, and no wallbox at 3), METER_BANDS (4096-4300: the inverter's three blocks whole, then the gaps), METER_MASKED, meter_from_dump with a stand-in, Step.METER; probe.py reads it, Home Assistant's documents carry none. Next: a release carrying it, then ask KuzonCode on #806 for a diagnosis (draft for the maintainer); the device follows from that reading.
 <!-- SECTION:NOTES:END -->

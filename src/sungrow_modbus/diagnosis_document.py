@@ -16,7 +16,7 @@ connection.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
 from enum import StrEnum
 import hashlib
@@ -24,7 +24,7 @@ import ipaddress
 import json
 from typing import Any, NamedTuple, Protocol, cast
 
-from .addresses import WALLBOX_SERIAL, field_address, reg
+from .addresses import METER_DEVICE_CODE, WALLBOX_SERIAL, field_address, reg
 from .battery import PACK_UNITS, PACK_VOLTAGE, model_for_capacity
 from .const import model_for
 
@@ -151,7 +151,13 @@ from .const import model_for
 #: the dump (`wallbox.block_stand_ins`), so two wallboxes' documents say
 #: whether a block identifies the unit without publishing it. Before 32 the
 #: blocks are only `null`, and "not answered" must be told from "predates it".
-SCHEMA = 32
+#:
+#: 33 admits the probe **"unit 3 meter device code"** and a **`meter`**
+#: section (`meter_from_dump`): a Sungrow meter's block at unit 3, such as an
+#: EB80S EnergyBridge's, raw with its serial masked and a stand-in in its
+#: place. Before 33 nothing asked unit 3 for a meter, so a document without
+#: the probe says nothing about one.
+SCHEMA = 33
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"
@@ -301,6 +307,11 @@ PACK_PROBES: dict[int, str] = {
     unit: f"unit {unit} SBR battery module block" for unit in PACK_UNITS
 }
 
+#: The probe for a Sungrow meter at forwarding unit 3 -- an EB80S
+#: EnergyBridge answers there as the meter block from 4096 (#806), and a
+#: wallbox's serial probe at unit 3 finds nothing on it.
+METER_PROBE = "unit 3 meter device code"
+
 #: Devices that live on unit ids of their own behind the inverter's endpoint,
 #: as (published label, unit, input address). Any answer is `present`; a
 #: failure is `refused` or `no answer` as `diagnosis.failure_state` tells
@@ -319,6 +330,7 @@ SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
     ),
     ("unit 3 wallbox serial", 3, WALLBOX_SERIAL.address),
     ("unit 248 wallbox serial (direct)", 248, WALLBOX_SERIAL.address),
+    (METER_PROBE, 3, METER_DEVICE_CODE.address),
 )
 
 #: The wallbox labels by unit, through a dongle and at its own address.
@@ -355,6 +367,47 @@ def wallbox_unit(states: Mapping[str, object]) -> int | None:
         if states.get(label) == State.PRESENT:
             return unit
     return None
+
+
+def meter_unit(
+    states: Mapping[str, object], values: Mapping[str, Sequence[int]]
+) -> int | None:
+    """Return 3 where a meter answered there, from the sibling probes.
+
+    The device code must be a code: a dongle's 0 and the unavailable
+    sentinel are not evidence of a device (`classify`), and a wallbox at
+    unit 3 is a wallbox, whatever else that unit answers.
+    """
+    if states.get(METER_PROBE) != State.PRESENT or wallbox_unit(states) == 3:
+        return None
+    words = values.get(METER_PROBE) or []
+    if not words or int(words[0]) == 0 or int(words[0]) in UNAVAILABLE:
+        return None
+    return 3
+
+
+def meter_from_dump(unit: int, raw_dump: Mapping[str, Any]) -> dict[str, object]:
+    """Return a meter's section from its unmasked register dump.
+
+    Masked with the meter's own mask (`dump.METER_MASKED`, its serial at
+    4097-4106) -- the inverter's would leave it published -- and the serial
+    replaced by its stand-in, hashed before the mask, so one meter is
+    recognisable across readings. No stand-in where the words are not text.
+    """
+    from . import dump as register_dump
+    from .model import words_text
+
+    _space, start, count = register_dump.METER_MASKED[0]
+    found = [(raw_dump.get("input") or {}).get(str(start + i)) for i in range(count)]
+    section: dict[str, object] = {"unit": unit}
+    if all(word is not None for word in found):
+        text = words_text(int(word) for word in found if word is not None).strip()
+        if text and all(32 <= ord(character) < 127 for character in text):
+            section["serial_anonymized_hashed"] = stand_in(text)
+    section["register_dump"] = register_dump.masked(
+        dict(raw_dump), register_dump.METER_MASKED
+    )
+    return section
 
 
 #: What a stand-in serial always begins with, and cannot occur in a real one.
@@ -777,6 +830,7 @@ def assemble_document(
     contention: Mapping[str, object] | None = None,
     register_dump: Mapping[str, Any] | None = None,
     wallbox: Mapping[str, object] | None = None,
+    meter: Mapping[str, object] | None = None,
     block_read_test: object = None,
     battery_pack: Mapping[str, Any] | None = None,
     capability_test: Mapping[str, object] | None = None,
@@ -807,7 +861,8 @@ def assemble_document(
     `register_dump` is the raw bands and is masked here, never by a caller:
     the serial's ten registers sit inside the identity band and would
     otherwise be published as words. `wallbox` is a finished section, from
-    `wallbox_section` or `wallbox_from_dump`, which own its mask. A
+    `wallbox_section` or `wallbox_from_dump`, which own its mask, and `meter`
+    one from `meter_from_dump`, which owns the meter's. A
     `battery_pack` with no value read is left out: a pack that answered its
     presence probe already says so under `capability_probes`.
     """
@@ -841,6 +896,8 @@ def assemble_document(
         document["register_dump"] = dump_module.masked(dict(register_dump))
     if wallbox:
         document["wallbox"] = dict(wallbox)
+    if meter:
+        document["meter"] = dict(meter)
     # What the block read test measured, when one ran. A maintainer reading a
     # submitted document needs it to see which blocks the integration would
     # fail on; the transcript, which also has it, is the file a contributor
@@ -912,11 +969,13 @@ def publish_document(
     optional dumps, block test, battery and capability test -- and
     ``probed`` the identity and the probe states, as `probe.py`
     collects them. This only unpacks them for `assemble_document`; the
-    wallbox arrives as a raw dump and is shaped by `wallbox_from_dump`.
+    wallbox arrives as a raw dump and is shaped by `wallbox_from_dump`, the
+    meter likewise by `meter_from_dump`.
     """
     raw_data = cast(dict[str, Any], raw)
     probed_data = cast(dict[str, Any], probed)
     wallbox_raw = raw_data.get("wallbox") or {}
+    meter_raw = raw_data.get("meter") or {}
     return assemble_document(
         command_line=command_line,
         read_at=str(raw_data["read_at"]),
@@ -944,6 +1003,11 @@ def publish_document(
                 connection=wallbox_raw.get("connection"),
             )
             if wallbox_raw.get("register_dump")
+            else None
+        ),
+        meter=(
+            meter_from_dump(meter_raw["unit"], meter_raw["register_dump"])
+            if meter_raw.get("register_dump")
             else None
         ),
         block_read_test=raw_data.get("block_read_test"),

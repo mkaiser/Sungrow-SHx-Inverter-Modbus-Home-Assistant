@@ -1,5 +1,7 @@
 """Tests for the backend-neutral diagnosis consumer API."""
 
+import json
+
 from modbus_connection import (
     IllegalDataAddressError,
     ModbusExceptionError,
@@ -501,6 +503,102 @@ def test_a_wallbox_is_found_through_a_dongle_or_at_its_own_address() -> None:
     assert wallbox_unit({"unit 3 wallbox serial": "no answer"}) is None
 
 
+@pytest.mark.parametrize(
+    ("states", "values", "unit"),
+    [
+        # An EB80S EnergyBridge answers its device code, 4212 (#806).
+        (
+            {"unit 3 meter device code": "present"},
+            {"unit 3 meter device code": [4212, 0]},
+            3,
+        ),
+        # A dongle's 0 and the sentinel are no device (zero means absent).
+        (
+            {"unit 3 meter device code": "present"},
+            {"unit 3 meter device code": [0, 0]},
+            None,
+        ),
+        (
+            {"unit 3 meter device code": "present"},
+            {"unit 3 meter device code": [0xFFFF, 0]},
+            None,
+        ),
+        ({"unit 3 meter device code": "refused"}, {}, None),
+        # A wallbox at unit 3 is a wallbox, whatever else it answers.
+        (
+            {"unit 3 meter device code": "present", "unit 3 wallbox serial": "present"},
+            {"unit 3 meter device code": [4212, 0]},
+            None,
+        ),
+    ],
+)
+def test_a_meter_is_found_at_unit_3_by_its_device_code(states, values, unit) -> None:
+    from sungrow_modbus import meter_unit
+
+    assert meter_unit(states, values) == unit
+
+
+def test_a_meter_dump_is_masked_at_the_meters_serial() -> None:
+    """The meter's serial, 4097-4106, never published; its stand-in is.
+
+    The probe sits at 4127 for the same reason: two words from 4096 would
+    have carried the serial's first two characters into `capability_probes`.
+    """
+    from sungrow_modbus import meter_from_dump
+    from sungrow_modbus.diagnosis_document import stand_in
+
+    serial = "B123456789C123456789"  # invented
+    words = [int.from_bytes(serial[i : i + 2].encode(), "big") for i in range(0, 20, 2)]
+    raw = {
+        "input": {
+            "4095": 368,
+            **{str(4096 + i): word for i, word in enumerate(words)},
+            "4126": 4212,
+            "4160": 2,
+        },
+        "no_answer": [],
+    }
+    section = meter_from_dump(3, raw)
+
+    assert section["unit"] == 3
+    assert section["serial_anonymized_hashed"] == stand_in(serial)
+    dumped = section["register_dump"]["input"]
+    assert [dumped[str(4096 + i)] for i in range(10)] == [None] * 10
+    assert (dumped["4095"], dumped["4126"], dumped["4160"]) == (368, 4212, 2)
+    assert "123456789" not in json.dumps(section)
+
+
+def test_a_published_document_carries_the_meter_masked() -> None:
+    from sungrow_modbus import publish_document
+
+    serial_words = [int.from_bytes(b"B1", "big")] * 10
+    raw = {
+        "read_at": "2026-12-13T10:00:00+00:00",
+        "registers": {},
+        "meter": {
+            "unit": 3,
+            "register_dump": {
+                "input": {
+                    **{str(4096 + i): word for i, word in enumerate(serial_words)},
+                    "4126": 4212,
+                }
+            },
+        },
+    }
+    document = publish_document(
+        raw,
+        {"registers": {}},
+        command_line="probe.py capabilities <host>",
+        host="",
+        publish_address=False,
+        user_inputs={},
+        serial="",
+    )
+    assert document["meter"]["register_dump"]["input"]["4096"] is None
+    assert document["meter"]["register_dump"]["input"]["4126"] == 4212
+    assert "serial_anonymized_hashed" in document["meter"]
+
+
 @pytest.mark.asyncio
 async def test_unread_firmware_is_absent_and_empty_firmware_is_none() -> None:
     from sungrow_modbus.diagnosis import async_read_firmware
@@ -583,8 +681,10 @@ async def test_a_sibling_refusal_is_recorded_as_one(monkeypatch) -> None:
     assert states["unit 200 SBR battery module block"] == "refused"
     assert states["unit 2 SBR battery module block"] == "no answer"
     assert states["unit 3 wallbox serial"] == "no answer"
+    assert states["unit 3 meter device code"] == "no answer"
     assert reads[200] == 1
-    assert reads[3] == 2
+    # Unit 3 is asked twice: for a wallbox, then for a meter.
+    assert reads[3] == 2 + 2
     # Unit 2 is asked twice: the module block with the back-off, then the
     # device type code with two short attempts.
     assert reads[2] == len(CONTENTION_BACKOFF) + 1 + 2
@@ -633,6 +733,9 @@ class _Source:
     async def wallbox(self, diagnosis):
         return await self._answer("wallbox", None)
 
+    async def meter(self, diagnosis):
+        return await self._answer("meter", None)
+
 
 async def test_one_order_for_both_producers() -> None:
     from sungrow_modbus.diagnosis import Step, async_capability_diagnosis
@@ -660,7 +763,7 @@ async def test_a_step_the_link_loses_costs_only_its_own_section() -> None:
     }
     assert diagnosis.readings is None and diagnosis.register_dump is None
     # Everything after the lost steps was still taken.
-    assert source.asked[-2:] == ["battery", "wallbox"]
+    assert source.asked[-3:] == ["battery", "wallbox", "meter"]
     assert diagnosis.thin() == ["output type (5002)", "the decoded readings"]
 
 
