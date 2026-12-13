@@ -611,6 +611,14 @@ into the release note instead.
   - **The Site's flow is drawn here** (`site.js`), since the fetched cards know
     one PV and one battery: a row for each inverter with what is wired to it,
     and the grid, the house and the car behind the line they share.
+  - **An energy manager's grid stands in where it holds the meter**: an
+    inverter under External EMS reads its grid and load as unavailable
+    (`Derived.grid_unmeasured`), and the flows (`flow.js`, `site.js`) then
+    take the iHomeManager's, found by `~` so only where there is exactly
+    one (`standIn` in `shared.js`), switching back when the inverter's grid
+    reads again. Decided at draw time from the states, since the strategy is
+    rebuilt only on a registry change. The iHomeManager has a tab of its own
+    and its diagnosis joins the inverter's, as a wallbox entry's does.
   - **The flow cards are fetched, not vendored**: `fetch_cards.py` puts the
     pinned, digest-checked `power-flow-card-plus` and `energy-flow-card-plus`
     into the wheel, renamed and out of the card picker; a source checkout

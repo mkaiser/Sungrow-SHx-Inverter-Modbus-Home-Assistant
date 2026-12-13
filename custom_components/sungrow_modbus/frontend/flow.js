@@ -10,7 +10,7 @@
 // filled in; tiles where one is missing or fails to load. It chooses when it
 // is shown, so a dashboard taken over follows too.
 
-const { language, say } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { language, say, standIn } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 // `kind` of the card: the element, and its file. Not versioned: the server
 // revalidates it, and an element is defined once per page.
@@ -47,7 +47,7 @@ const energyConfig = (e, lang) => {
       color_circle: true,
     };
   }
-  entities.home = { entity: e.home, name: say("home", lang), color_icon: true };
+  entities.home = { ...(e.home ? { entity: e.home } : {}), name: say("home", lang), color_icon: true };
   // The lifetime counter: the card takes what it rose by in the period.
   if (e.car) {
     entities.individual = [{ entity: e.car, name: say("car", lang), icon: "mdi:car-electric", color: "#9c27b0", display_zero: true }];
@@ -58,7 +58,10 @@ const energyConfig = (e, lang) => {
 const plusConfig = (e, lang) => {
   const entities = {};
   if (e.solar) entities.solar = { entity: e.solar, name: say("solar", lang) };
-  if (e.import || e.export) {
+  if (e.grid) {
+    // One signed sensor, positive on import: the card's own reading of one.
+    entities.grid = { entity: e.grid, name: say("grid", lang), color_circle: true };
+  } else if (e.import || e.export) {
     entities.grid = { entity: { consumption: e.import, production: e.export }, name: say("grid", lang), color_circle: true };
   }
   if (e.charge || e.discharge) {
@@ -88,6 +91,7 @@ const plusConfig = (e, lang) => {
 const TILES = [
   ["solar", "mdi:solar-power", "amber"],
   ["home", "mdi:home", "blue"],
+  ["grid", "mdi:transmission-tower", "red"],
   ["import", "mdi:transmission-tower-import", "red"],
   ["export", "mdi:transmission-tower-export", "green"],
   ["charge", "mdi:battery-plus", "teal"],
@@ -107,14 +111,22 @@ export class SungrowModbusFlowCard extends HTMLElement {
   setConfig(config) {
     if (!config?.entities) throw new Error("`entities` is required");
     this._config = config;
-    this._started = false;
-    if (this._hass) this._start();
+    this._shown = undefined;
+    if (this._hass) this.hass = this._hass;
   }
 
+  // Built again only when what it shows changes: an energy manager's grid
+  // standing in for the inverter's, or no longer.
   set hass(hass) {
     this._hass = hass;
-    if (this._child) this._child.hass = hass;
-    if (this._config && !this._started) this._start();
+    if (!this._config) return;
+    const kind = this._config.kind === "energy" ? "energy" : "power";
+    const e = standIn(this._config.entities, hass, kind);
+    const shown = JSON.stringify(e);
+    if (shown !== this._shown) {
+      this._shown = shown;
+      this._start(e, kind);
+    } else if (this._child) this._child.hass = hass;
   }
 
   getCardSize() {
@@ -125,14 +137,14 @@ export class SungrowModbusFlowCard extends HTMLElement {
     return { columns: "full", rows: "auto" };
   }
 
-  async _start() {
-    this._started = true;
+  async _start(e, kind) {
+    const started = (this._starts = (this._starts ?? 0) + 1);
     this.style.display = "block";
     const lang = language(this._hass);
-    const kind = this._config.kind === "energy" ? "energy" : "power";
     const plus = this._config.style !== "tiles" && (await available(kind));
     const helpers = await window.loadCardHelpers();
-    const e = this._config.entities;
+    // A later start won the race: what it builds is the current one.
+    if (started !== this._starts) return;
     const child = helpers.createCardElement(
       !plus ? tilesConfig(e, lang) : kind === "energy" ? energyConfig(e, lang) : plusConfig(e, lang),
     );

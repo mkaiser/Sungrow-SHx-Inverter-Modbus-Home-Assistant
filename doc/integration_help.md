@@ -105,8 +105,10 @@ automation:
   an iHomeManager) the meter is on the manager's side and the inverter reads
   0 for the load and the grid. While the load, the meter and the export all
   read 0, *Load power*, the meter's sensors, *Import/Export power* and the
-  daily import and export show unavailable rather than 0 W. The energy
-  manager's own entry measures them.
+  daily import and export, and the consumption worked out from them, show
+  unavailable rather than 0 W. The energy
+  manager's own entry measures them, and the dashboard's power flow takes
+  them from there ([the power flow](dashboard.md#the-power-flow)).
 - **On a three-wire grid (3P3L, no neutral)** the inverter reports the
   voltages *between* phases (A-B, B-C, C-A, about 400 V) where a four-wire
   one reports each phase against neutral (about 230 V). The integration

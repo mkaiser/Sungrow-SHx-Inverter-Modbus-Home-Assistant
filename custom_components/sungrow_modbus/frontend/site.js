@@ -8,7 +8,7 @@
 // it and the line all of them feed on the right, and behind that line the grid,
 // the house and the car. The strategy hands over the devices and sensors.
 
-const { el, language, say } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { el, language, say, standIn } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 const GONE = ["unavailable", "unknown"];
 // The drawing's own units, which the stylesheet scales to the card's width.
@@ -51,7 +51,9 @@ export class SungrowModbusSiteCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const devices = this._config.members.map((one) => hass.devices?.[one.device_id]?.model).join();
-    const built = `${language(hass)} ${hass.user?.is_admin} ${devices}`;
+    // An energy manager's grid and house stand in where it holds the meter.
+    this._entities = standIn(this._config.entities, hass, this._config.kind);
+    const built = `${language(hass)} ${hass.user?.is_admin} ${devices} ${JSON.stringify(this._entities)}`;
     if (built !== this._built) {
       this._built = built;
       this._build();
@@ -210,7 +212,8 @@ export class SungrowModbusSiteCard extends HTMLElement {
   }
 
   _build() {
-    const { members, others, entities, kind } = this._config;
+    const { members, others, kind } = this._config;
+    const entities = this._entities;
     const lang = language(this._hass);
     this._updates = [];
     this._watched = [];
@@ -243,12 +246,13 @@ export class SungrowModbusSiteCard extends HTMLElement {
     const edge = RIGHT - RADIUS;
 
     this._line(`M${BUS},${place.grid} H${edge}`, () => {
-      const net = this._amount(entities.export) - this._amount(entities.import);
+      // One signed sensor, positive on import, where an energy manager's stands in.
+      const net = entities.grid ? -this._amount(entities.grid) : this._amount(entities.export) - this._amount(entities.import);
       return { amount: net, color: net < 0 ? COLORS.import : COLORS.export };
     });
     this._node({
       x: RIGHT, y: place.grid, icon: "mdi:transmission-tower", color: COLORS.import, label: say("grid", lang),
-      values: [[entities.import, "→ ", COLORS.import], [entities.export, "← ", COLORS.export]],
+      values: entities.grid ? [[entities.grid]] : [[entities.import, "→ ", COLORS.import], [entities.export, "← ", COLORS.export]],
     });
     this._line(`M${BUS},${place.home} H${edge}`, this._flow(entities.home, COLORS.home));
     this._node({ x: RIGHT, y: place.home, icon: "mdi:home", color: COLORS.home, label: say("home", lang), values: [[entities.home]] });

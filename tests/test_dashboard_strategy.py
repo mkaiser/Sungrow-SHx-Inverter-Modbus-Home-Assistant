@@ -431,3 +431,99 @@ def test_a_server_without_the_command_shows_each_alone() -> None:
     """An update before its restart: the new module, the old integration."""
     views = _views({"s": INVERTER, "m": INVERTER})
     assert list(_tabs(views)) == ["Name m", "Name s"]
+
+
+#: An iHomeManager's entry: its own family, its keys prefixed `ihm_`.
+MANAGER = (
+    "sensor.ihm_grid_active_power", "sensor.ihm_load_active_power",
+    "sensor.ihm_grid_import_energy", "sensor.ihm_grid_export_energy",
+    "sensor.ihm_battery_level", "sensor.capability_test_status",
+    "button.diagnosis_stop",
+)  # fmt: skip
+
+
+def test_an_energy_manager_beside_one_inverter_has_a_view_of_its_own() -> None:
+    views = _views({"m": INVERTER + BATTERY, "h": MANAGER}, {"clusters": []})
+    assert "manager" in views
+    assert "sensor.h_ihm_grid_active_power" in json.dumps(views["manager"])
+    # Its diagnosis is beside the inverter's, as a wallbox's is.
+    assert "diagnosis-2" not in views
+    assert any("Name h" in heading for heading in _headings(views["diagnosis"]))
+    flow = _flow(views["home"])
+    assert flow["import"] == "sensor.m_import_power"
+    assert flow["manager_grid"] == "sensor.h_ihm_grid_active_power"
+    assert flow["manager_home"] == "sensor.h_ihm_load_active_power"
+    day = _flow(views["home"], "energy")
+    assert day["manager_import"] == "sensor.h_ihm_grid_import_energy"
+
+
+def test_an_energy_manager_beside_a_cluster_has_a_tab_beside_the_site() -> None:
+    views = _views(
+        {"s": INVERTER, "m": INVERTER + BATTERY, "site": SITE, "h": MANAGER}, CLUSTER
+    )
+    assert _tabs(views)["Name h"] == ["manager", "diagnosis"]
+    (card,) = _site_card(views)
+    assert card["entities"]["manager_grid"] == "sensor.h_ihm_grid_active_power"
+
+
+def test_without_an_energy_manager_the_flow_has_none() -> None:
+    views = _views({"m": INVERTER + BATTERY}, {"clusters": []})
+    assert "manager" not in views
+    assert "manager_grid" not in _flow(views["home"])
+
+
+def _stand_in(entities: dict[str, str], states: dict[str, str], kind: str) -> Any:
+    """Run `standIn` from `shared.js` on these entities and states."""
+    assert NODE is not None
+    script = (
+        f"const {{ standIn }} = await import('{(_FOLDER[-1] / 'shared.js').as_uri()}');"
+        "const [e, states, kind] = JSON.parse(process.argv[1]);"
+        "const hass = { states: Object.fromEntries(Object.entries(states)"
+        ".map(([id, state]) => [id, { state }])) };"
+        "console.log(JSON.stringify(standIn(e, hass, kind) ?? null));"
+    )
+    given = json.dumps([entities, states, kind])
+    done = subprocess.run(
+        [NODE, "--input-type=module", "-e", script, given],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+POWER = {
+    "home": "sensor.load", "import": "sensor.import", "export": "sensor.export",
+    "manager_grid": "sensor.ihm_grid", "manager_home": "sensor.ihm_load",
+}  # fmt: skip
+UNMEASURED = {"sensor.import": "unavailable", "sensor.export": "unavailable"}
+
+
+def test_the_manager_s_grid_stands_in_where_the_inverter_s_is_unavailable() -> None:
+    shown = _stand_in(POWER, UNMEASURED, "power")
+    assert shown["grid"] == "sensor.ihm_grid"
+    assert shown["home"] == "sensor.ihm_load"
+    assert "import" not in shown
+    assert "export" not in shown
+
+
+def test_a_measured_grid_keeps_the_inverter_s() -> None:
+    measured = {"sensor.import": "0", "sensor.export": "1200"}
+    assert _stand_in(POWER, measured, "power") == POWER
+
+
+def test_the_day_s_flow_takes_the_manager_s_counters() -> None:
+    day = {
+        "home": "sensor.consumed", "import": "sensor.import", "export": "sensor.export",
+        "manager_import": "sensor.ihm_in", "manager_export": "sensor.ihm_out",
+    }  # fmt: skip
+    shown = _stand_in(day, UNMEASURED, "energy")
+    assert (shown["import"], shown["export"]) == ("sensor.ihm_in", "sensor.ihm_out")
+    assert "home" not in shown
+
+
+def test_without_a_manager_an_unavailable_grid_stays_as_it_is() -> None:
+    alone = {k: v for k, v in POWER.items() if not k.startswith("manager_")}
+    assert _stand_in(alone, UNMEASURED, "power") == alone

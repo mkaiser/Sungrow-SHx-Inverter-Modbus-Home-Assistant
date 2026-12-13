@@ -98,6 +98,13 @@ UNMEASURED_UNDER_EMS: frozenset[str] = frozenset(
         "daily_imported_energy",
         "daily_exported_energy",
         "inverter_self_consumption",
+        # Computed from the zeros above.
+        "daily_consumed_energy",
+        "total_consumed_energy",
+        "positive_load_power",
+        "negative_load_power",
+        "exporting_power",
+        "importing_power",
     }
 )
 

@@ -2988,3 +2988,10 @@ An inverter with 13050 = 3 whose load (13008), meter (5601) and export (13010) a
 on the energy manager's side: the integration shows its load, meter, grid power and daily import and
 export as unavailable rather than 0 W (`Derived.grid_unmeasured`). Pages: the anonymous SH10RT-20
 summary.
+
+## [2026-12-13] update | an iHomeManager's grid in the dashboard
+
+The consumption and the load and grid flags computed from those zeros are unavailable too. The default
+dashboard gives an iHomeManager entry a tab of its own, and where an inverter's grid reads unavailable its
+flows take the iHomeManager's grid and house (`standIn` in the dashboard's `shared.js`). Pages: none; the
+design is `doc/architecture.md`'s.

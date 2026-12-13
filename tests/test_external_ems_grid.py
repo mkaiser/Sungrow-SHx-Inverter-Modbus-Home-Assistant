@@ -107,6 +107,7 @@ async def test_the_load_and_grid_are_unavailable_not_zero(
     assert _state(hass, "load_power") == STATE_UNAVAILABLE
     assert _state(hass, "meter_active_power") == STATE_UNAVAILABLE
     assert _state(hass, "import_power") == STATE_UNAVAILABLE
+    assert _state(hass, "daily_consumed_energy") == STATE_UNAVAILABLE
     assert _state(hass, "battery_level") != STATE_UNAVAILABLE
     sungrow_unit.input[LOAD] = 1200
     await _poll(hass, entry)

@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:39Z'
-updated_date: '2026-12-13T17:30:52Z'
+updated_date: '2026-12-13T18:49:19Z'
 labels:
   - integration
   - agent
@@ -28,4 +28,6 @@ An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no mete
 2026-12-13 12:52 CET: the maintainer chose option 3, both now: on the inverter, load and grid unavailable while 13050 = 3 and the meter and 13008 read 0 throughout; on the Site, grid and load from an iHomeManager entry on the same Site.
 
 2026-12-13 18:30 CET: part 1 built: Derived.grid_unmeasured (13050 = 3 and the load, meter and export all 0) takes the load, the meter and its phases, import/export power, the daily import and export and the inverter's self-consumption to unavailable (UNMEASURED_UNDER_EMS); those entities also listen to the tiers the verdict reads. tests/test_external_ems_grid.py; doc/integration_help.md; the anonymous SH10RT-20 summary. Part 2 open: a Site exists only for a master/slave cluster, so the single SH10RT-20 under an iHomeManager that raised this has no Site to take grid and load from; asked the maintainer where they should appear.
+
+2026-12-13 19:49 CET: the maintainer chose: the iHomeManager keeps its own device, gets a dashboard tab (view 'manager'), and its grid and house stand in for an inverter's in the flows where those read unavailable (standIn in shared.js; flow.js, site.js; layout revision 13, module 7). The consumption and load/grid flags computed from the zeros are unavailable too. Tests: test_dashboard_strategy.py (strategy and standIn in Node), test_external_ems_grid.py. Left: a look in a real browser with an iHomeManager entry, which needs one (kev-wegn's or Daniel J's) or the simulator's; the Energy view's suggestions still name the inverter's meter.
 <!-- SECTION:NOTES:END -->

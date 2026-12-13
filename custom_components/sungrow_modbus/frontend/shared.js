@@ -179,6 +179,21 @@ export const text = (value, lang) => (typeof value === "string" ? value : value?
 export const say = (key, lang, values = {}) =>
   TEXT[lang][key].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
 
+// The flow's entities, with an energy manager's standing in for the grid and
+// the house where it holds the meter: an inverter it drives reads its import
+// and export as unavailable then (`Derived.grid_unmeasured`). `manager_*` are
+// the iHomeManager's, found only where there is one. The power's grid becomes
+// one signed sensor, positive on import (8157); the day's is left to its
+// counters, so the house is the flow's to work out.
+export const standIn = (e, hass, kind = "power") => {
+  const own = [e.import, e.export].filter(Boolean);
+  if (!own.length || !own.every((id) => hass?.states?.[id]?.state === "unavailable")) return e;
+  if (kind === "energy") {
+    return e.manager_import || e.manager_export ? { ...e, import: e.manager_import, export: e.manager_export, home: undefined } : e;
+  }
+  return e.manager_grid ? { ...e, import: undefined, export: undefined, grid: e.manager_grid, home: e.manager_home ?? e.home } : e;
+};
+
 // Call `done` once `target` was held for `seconds()`; `bar` fills meanwhile.
 // Returns what cancels a hold in progress.
 export const onHold = (target, bar, seconds, done) => {

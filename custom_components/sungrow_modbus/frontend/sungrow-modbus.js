@@ -27,7 +27,7 @@ const TABS_VIEW = "sungrow-modbus-tabs-view";
 const HERE = new URL(import.meta.url);
 // The views were named `overview` before; an option that still says so is read as `home`.
 const RENAMED = { overview: "home" };
-const VIEW_ORDER = ["home", "energy", "history", "battery", "inverter", "wallbox", "controls", "diagnosis"];
+const VIEW_ORDER = ["home", "energy", "history", "battery", "inverter", "wallbox", "manager", "controls", "diagnosis"];
 
 const MAX_COLUMNS = 3;
 
@@ -40,7 +40,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 6;
+const BUILDS = 7;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -460,11 +460,13 @@ const energyIsSetUp = async (hass) => {
 // A wallbox entry beside inverters: which families are wallboxes of their own,
 // which inverter they are the guests of -- the only one, or none, since nothing
 // says which of several a wallbox belongs to -- and that inverter's family with
-// the first wallbox's entities lent to it.
+// the first wallbox's entities lent to it. An iHomeManager is a guest too: a tab
+// of its own, and its diagnosis beside the inverter's.
 const guests = (layout, roots, context, families) => {
   const fills = (id, root) => Boolean(buildView(layout.views.find((view) => view.id === id), context(root, {})));
   const inverters = roots.filter((root) => fills("inverter", root));
   const wallboxes = roots.filter((root) => !inverters.includes(root) && fills("wallbox", root));
+  const managers = roots.filter((root) => !inverters.includes(root) && fills("manager", root));
   const host = inverters.length === 1 ? inverters[0] : null;
   const lent = new Map(host ? families.get(host) : []);
   // A wallbox whose entities the inverter already shows keeps its own controls.
@@ -475,7 +477,7 @@ const guests = (layout, roots, context, families) => {
     for (const [ref, ids] of own) lent.set(ref, ids);
     merged.add(root);
   }
-  return { inverters, wallboxes, host, lent, merged };
+  return { inverters, wallboxes, managers, host, lent, merged };
 };
 
 // The sections of several devices under each other, each named by its device.
@@ -501,7 +503,7 @@ const integrationVersion = async (hass) => {
 
 // The views of one inverter, beside each other. A wallbox entry beside it lends
 // it its entities; what they do not cover has a tab with the device's name.
-const flatViews = ({ views, roots, context, house, host, lent, merged, wallboxes, dashboard }) => {
+const flatViews = ({ views, roots, context, house, host, lent, merged, wallboxes, managers, dashboard }) => {
   const familyFor = (view, root) => (root === host && ["home", "controls"].includes(view.id) ? lent : house.families.get(root));
   const viewOf = (view, root, paths) => buildView(view, context(root, paths, familyFor(view, root)));
   // What a wallbox entry gives to the inverter's view instead of a tab of its own.
@@ -515,7 +517,7 @@ const flatViews = ({ views, roots, context, house, host, lent, merged, wallboxes
     let filled = roots.filter((root) => !isGuest(view, root) && viewOf(view, root, {}));
     let joined = [];
     if (view.id === "diagnosis" && filled.includes(host)) {
-      joined = filled.filter((root) => wallboxes.includes(root));
+      joined = filled.filter((root) => wallboxes.includes(root) || managers.includes(root));
       filled = filled.filter((root) => !joined.includes(root));
     }
     for (const [index, root] of filled.entries()) {
@@ -540,7 +542,7 @@ const flatViews = ({ views, roots, context, house, host, lent, merged, wallboxes
 // A tab for the Site and for each inverter and wallbox, and what there is of
 // each in a second row below it (tabs.js). Home Assistant has one row only, so
 // each entry of the second is a view of its own, left out of the first.
-const groupedViews = ({ views, roots, context, house, host, lent, wallboxes, clusters, dashboard, lang }) => {
+const groupedViews = ({ views, roots, context, house, host, lent, wallboxes, managers, clusters, dashboard, lang }) => {
   const groups = [];
   const add = (group) => groups.push({ paths: {}, ...group });
   const own = (root, extra = {}) => (paths, part) => ({ ...context(root, paths), part, ...extra });
@@ -548,9 +550,11 @@ const groupedViews = ({ views, roots, context, house, host, lent, wallboxes, clu
     const cluster = clusters.get(root);
     if (!cluster) {
       const wallbox = wallboxes.includes(root);
+      const manager = managers.includes(root);
       // Its part of Home is on the Site's, where there is one.
-      const shown = views.filter((view) => !wallbox || view.id !== "home");
-      add({ root, wallbox, title: house.deviceName(root), icon: wallbox ? "mdi:ev-station" : "mdi:solar-power-variant", views: shown, ctx: own(root) });
+      const shown = views.filter((view) => !(wallbox || manager) || view.id !== "home");
+      const icon = wallbox ? "mdi:ev-station" : manager ? "mdi:home-lightning-bolt-outline" : "mdi:solar-power-variant";
+      add({ root, wallbox, title: house.deviceName(root), icon, views: shown, ctx: own(root) });
       continue;
     }
     const { members, others, whole } = cluster;
@@ -646,7 +650,7 @@ class SungrowModbusDashboardStrategy extends HTMLElement {
       family, everywhere: house.everywhere, hass, lang, root, options, admins, energy, paths, several, version,
     });
 
-    const { inverters, wallboxes, host, lent, merged } = guests(layout, roots, context, house.families);
+    const { inverters, wallboxes, managers, host, lent, merged } = guests(layout, roots, context, house.families);
     several = inverters.length > 1;
     // Inverters first, so that a wallbox never takes the first tab.
     roots.sort((a, b) => inverters.includes(b) - inverters.includes(a));
@@ -655,8 +659,8 @@ class SungrowModbusDashboardStrategy extends HTMLElement {
     // a tab for each, and a second row below.
     const flat = roots.length < 2 || (inverters.length === 1 && !clusters.size);
     const built = flat && !clusters.size
-      ? flatViews({ views, roots, context, house, host, lent, merged, wallboxes, dashboard })
-      : groupedViews({ views, roots, context, house, host, lent, wallboxes, clusters, dashboard, lang });
+      ? flatViews({ views, roots, context, house, host, lent, merged, wallboxes, managers, dashboard })
+      : groupedViews({ views, roots, context, house, host, lent, wallboxes, managers, clusters, dashboard, lang });
     if (!built.length) {
       return messageView(say("empty", lang));
     }
