@@ -1,13 +1,15 @@
 ---
 id: T-184
 title: Pin the publishing actions
-status: Decision
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-12T23:32:07Z'
+updated_date: '2026-12-13T11:53:55Z'
 labels:
   - release
   - person
-milestone: m-1
+milestone: m-0
 dependencies: []
 ordinal: 66000
 ---
@@ -22,3 +24,9 @@ Options:
 2. Pin every action, GitHub's own included.
 3. Keep as is: PyPA documents release/v1 as the reference, and a pin would lag its fixes.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-13 12:52 CET: the maintainer chose option 1. Pinned pypa/gh-action-pypi-publish to 7245906 (v1.14.3, the head of release/v1) in release.yml and testpypi.yml (both publish with id-token: write) and softprops/action-gh-release to 76df9a0 (v3.0.6) in release.yml, the ref beside each; doc/maintainer_setup.md says the copier-agent-workflow-update review bumps them with hassfest.
+<!-- SECTION:NOTES:END -->

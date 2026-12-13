@@ -80,7 +80,7 @@ jobs:
           python -m pip install --upgrade twine
           twine check --strict dist/*
 
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
         with:
           repository-url: https://test.pypi.org/legacy/
 

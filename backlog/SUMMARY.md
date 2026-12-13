@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 4, On-demand 2, Go 1, Dependency 10, Upstream-release 1, Event 4, Hands 24.
 
 ## Next
 
@@ -23,6 +23,8 @@ Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 1, Dependency 10,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck adds an iHomeManager by its address and port 504 on the next release |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-173 (Address without port)](tasks/t-173%20-%20Address-without-port.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Find a device from its typed address alone, whatever port it serves. |  | event: somebody adds an iHomeManager or a Logger by its address alone on the next release |
+| [T-184 (Pin the publishing actions)](tasks/t-184%20-%20Pin-the-publishing-actions.md) | Done |  |  | @claude | 2026-12-13 | release, person | release.yml pins hassfest and the HACS action to a commit, saying a push upstream must not change what gates a release unseen (validate.yml the same). |  |  |
+| [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | WIP |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  |  |
 
 ## Decision
 
@@ -37,7 +39,6 @@ Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 1, Dependency 10,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-171 (Device test action)](tasks/t-171%20-%20Device-test-action.md) | Decision |  |  |  | 2026-12-10 | integration, person | Decide whether the run_capability_test action also runs the tests of wallbox, iHomeManager and Logger entries, which it refuses today in favour of their own buttons. |  |  |
-| [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-12 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
 
 ### diagnosis
 
@@ -50,13 +51,6 @@ Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 1, Dependency 10,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  | event: a night capability test with an almost empty battery on the next release (peter-sm) |
-| [T-185 (Dongle refusals settle checks)](tasks/t-185%20-%20Dongle-refusals-settle-checks.md) | Done |  |  |  | 2026-12-13 | capability-test, agent | Through a WiNet-S a 0x04 settles nothing (wiki: does-a-busy-winet-s-refuse-with-0x04; effects.py already reads it INCONCLUSIVE there). |  |  |
-
-### release
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-184 (Pin the publishing actions)](tasks/t-184%20-%20Pin-the-publishing-actions.md) | Decision |  |  |  | 2026-12-12 | release, person | release.yml pins hassfest and the HACS action to a commit, saying a push upstream must not change what gates a release unseen (validate.yml the same). |  |  |
 
 ### docs
 
@@ -160,11 +154,11 @@ Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 1, Dependency 10,
 | [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Hands |  | 1 |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). |  | hands: evcc at gerd's with a car; hands: verifybatterymodes on the maintainer's SH10RT |
 | [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md) | On-demand | 1 |  |  | 2026-11-30 | integration, agent | Plan the battery under a dynamic tariff with EMHASS beside evcc. | T-060 (evcc drives Sungrow) | on-demand: a house with a dynamic tariff whose owner wants it |
 | [T-043 (DHCP discovery seen)](tasks/t-043%20-%20DHCP-discovery-seen.md) | Hands |  |  |  | 2026-11-30 | integration, agent | See DHCP discovery find an inverter at one house. |  | hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP |
+| [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
 | [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. |  | hands: Start all on a real master-and-slave cluster, read-only and then extended |
 | [T-181 (SG auto repeat status)](tasks/t-181%20-%20SG-auto-repeat-status.md) | Done |  |  |  | 2026-12-13 | integration, agent | Show an SG's auto repeat on its device page. |  |  |
 | [T-182 (Cluster busy by Site)](tasks/t-182%20-%20Cluster-busy-by-Site.md) | Done |  |  |  | 2026-12-13 | integration, agent | Hold a capability test to one cluster at a time by the owner's answer, not by every cluster member on the instance. |  |  |
 | [T-183 (Wallbox never-run rows)](tasks/t-183%20-%20Wallbox-never-run-rows.md) | Done |  |  | @claude | 2026-12-13 | integration, agent | The wallbox's enable and below-minimum checks are only ever recorded as never done (wallbox/capability_test.py ENABLE_NEVER, BELOW_MINIMUM_NEVER; wallbox/ledger.py NEVER_RUN). |  |  |
-| [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Ready |  |  |  | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  |  |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | WIP |  |  | @claude | 2026-12-13 | integration, agent | #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. |  |  |
 
 ### capability-test
@@ -173,6 +167,7 @@ Waiting (see [Waiting](#waiting)): Decision 5, On-demand 2, Go 1, Dependency 10,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-044 (Restore through WiNet-S)](tasks/t-044%20-%20Restore-through-WiNet-S.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent-live | Confirm the capability test's restore through a WiNet-S on hardware. |  | hands: a dongle-only run at gerd's with the battery above 30 %, and a cable read after it |
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent | Find out whether writing 33213 drops the link at peter_sm's because of the register or the house ([the query](../.wiki/wiki/queries/does-writing-33213-drop-the-link-at-peter-sm.md)); no code changes before the run. |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
+| [T-185 (Dongle refusals settle checks)](tasks/t-185%20-%20Dongle-refusals-settle-checks.md) | Done |  |  |  | 2026-12-13 | capability-test, agent | Through a WiNet-S a 0x04 settles nothing (wiki: does-a-busy-winet-s-refuse-with-0x04; effects.py already reads it INCONCLUSIVE there). |  |  |
 
 ### migration
 

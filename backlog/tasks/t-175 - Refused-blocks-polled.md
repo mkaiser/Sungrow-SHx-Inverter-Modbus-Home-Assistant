@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-11T22:11:18Z'
-updated_date: '2026-12-12T14:55:59Z'
+updated_date: '2026-12-13T11:53:38Z'
 labels:
   - integration
   - agent
-milestone: m-1
+milestone: m-4
 dependencies: []
 ordinal: 59000
 requires:

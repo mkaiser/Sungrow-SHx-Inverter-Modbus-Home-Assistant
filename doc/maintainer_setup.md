@@ -54,8 +54,13 @@ GitHub's own generator would list every commit since 2022.
 
 hassfest and the HACS action are pinned to commit SHAs, the branch named in
 a comment beside each, in `release.yml` and `validate.yml` alike, so an
-upstream push cannot change what gates a release unseen. The copier-agent-workflow-update
-review (`.agents/skills/copier-agent-workflow-update/`) bumps them, both files in one commit.
+upstream push cannot change what gates a release unseen. The two publishing
+actions, `pypa/gh-action-pypi-publish` (also in `testpypi.yml`) and
+`softprops/action-gh-release`, are pinned the same way, because they run with
+the release's credentials. GitHub's own actions keep their tags. The
+copier-agent-workflow-update review
+(`.agents/skills/copier-agent-workflow-update/`) bumps all of them, every file
+in one commit.
 
 Before tagging:
 

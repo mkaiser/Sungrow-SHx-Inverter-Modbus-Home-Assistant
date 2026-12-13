@@ -4,11 +4,11 @@ title: Dongle refusals settle checks
 status: Done
 assignee: []
 created_date: '2026-12-13T05:41:50Z'
-updated_date: '2026-12-13T08:07:34Z'
+updated_date: '2026-12-13T11:53:37Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-4
 dependencies: []
 ordinal: 67000
 ---
