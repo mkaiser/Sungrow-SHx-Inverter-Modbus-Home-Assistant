@@ -1,11 +1,11 @@
 ---
 id: T-057
 title: Site-wide sensors
-status: WIP
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-09T22:08:13Z'
+updated_date: '2026-12-13T08:04:22Z'
 labels:
   - integration
   - agent
@@ -13,7 +13,7 @@ milestone: m-4
 dependencies: []
 ordinal: 2000
 requires:
-  - "on-demand: users asking for them"
+  - "hands: a cluster in daylight on a released version: Site load power against the house's own load"
 ---
 
 ## Description
@@ -74,4 +74,6 @@ words renames the helper, not the integration.
 2026-12-10: three and four inverters are tested. The maintainer asked for the setting for another make's inverter on the Site: it is there now, as a list of the inverters that are neither master nor slave (another make, an SG, a hybrid that works alone), each with a name, its power, today's and the lifetime kWh, and whether it has a meter of its own. Home draws the wiring from it (frontend/site.js), checked in a browser with a slave that stopped answering. What the master's options said of it moves to the Site, and back when the Site is deleted.
 2026-12-10: the maintainer asked for a hierarchy in the dashboard and one flow with every inverter: several devices now have two rows of tabs (Site, each inverter, a wallbox entry; below, each one's views), and Home of the Site draws PV and battery of each inverter, the other makes', the grid and the house in one picture, for the power and the day (`frontend/tabs.js`, `site.js`). Checked in a browser on simulators: links between tabs, going back, a phone's width, a copy taken over and edited, a silent slave. Setup recommends and preselects starting fresh, with the YAML package's ids second.
 2026-12-10: the maintainer dropped the question whether another inverter has a grid meter of its own, on the Site and on an inverter's own page: only one behind the same meter is added. Entry minor version 4 lets go of what was entered as separately metered, with a warning in the log. For the release notes: a house that used it loses Total site PV power, until an inverter behind the meter is named.
+
+2026-12-13 CET: built and released (0.1.72); nothing left for an agent. Verify: at a master-and-slave cluster in daylight, Site load power against the house's load, and the Site's Home with a member that stops answering (unavailable, not 0). The on-demand need is spent: the maintainer asked for it at fwitten's.
 <!-- SECTION:NOTES:END -->
