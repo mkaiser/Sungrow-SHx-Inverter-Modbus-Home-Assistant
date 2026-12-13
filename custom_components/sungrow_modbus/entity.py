@@ -14,11 +14,16 @@ from homeassistant.components.select import SelectEntityDescription
 from homeassistant.components.sensor import SensorEntityDescription
 from homeassistant.components.switch import SwitchEntityDescription
 from homeassistant.components.time import TimeEntityDescription
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import Entity, EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 from sungrow_modbus import Capability, RegisterValue, present
+from sungrow_modbus.hybrid_inverter.derived import (
+    GRID_VERDICT_FIELDS,
+    UNMEASURED_UNDER_EMS,
+)
 
 from .const import DOMAIN
 from .coordinator import (
@@ -465,15 +470,50 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         """
         await self.coordinator.async_refresh()
 
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Take a new entity id in place; nothing here is keyed on the id.
+
+        Defining it opts this class's add hook out of Home Assistant's
+        remove-and-re-add on a rename (2026.11 to 2027.11).
+        """
+        super().async_entity_id_changed(old_entity_id)
+
+    async def async_added_to_hass(self) -> None:
+        """Also follow the tiers that decide whether the grid is measured.
+
+        The verdict reads 13050, the load, the meter and the export, polled
+        on three tiers; an entity it can take away hears each, or it would
+        keep a stale verdict until its own tier's data changed.
+        """
+        await super().async_added_to_hass()
+        if self.entity_description.field not in UNMEASURED_UNDER_EMS:
+            return
+        coordinators = self._runtime_data.coordinators
+        for component in {
+            self._runtime_data.component_of(field) for field in GRID_VERDICT_FIELDS
+        }:
+            coordinator = coordinators.get(component)
+            if coordinator is not None and coordinator is not self.coordinator:
+                self.async_on_remove(
+                    coordinator.async_add_listener(self._handle_coordinator_update)
+                )
+
     @property
     def available(self) -> bool:
         """Whether every component this entity reads is answering.
 
         A component a busy dongle put off for a poll or two keeps its last
-        value and its entities (`TransitionLog`, `UNSETTLED_POLLS`).
+        value and its entities (`TransitionLog`, `UNSETTLED_POLLS`). The grid
+        and the load are unavailable, not 0 W, while an energy manager whose
+        meter is elsewhere drives the inverter (`Derived.grid_unmeasured`).
         """
         if not super().available:
             return False
+        if self.entity_description.field in UNMEASURED_UNDER_EMS:
+            derived = getattr(self.coordinator.device, "derived", None)
+            if derived is not None and derived.grid_unmeasured:
+                return False
         return all(
             self._runtime_data.coordinator_for(component).answering(component)
             for component in self._sources

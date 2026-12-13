@@ -101,6 +101,12 @@ automation:
   lower *Battery max charging power* first. Lowering it again stops the charge
   within a minute, but an inverter already in low-SoC standby stays there until
   PV returns; turning *Low-SoC standby* off wakes it.
+- **Under an external energy manager** (EMS mode *External EMS*, for example
+  an iHomeManager) the meter is on the manager's side and the inverter reads
+  0 for the load and the grid. While the load, the meter and the export all
+  read 0, *Load power*, the meter's sensors, *Import/Export power* and the
+  daily import and export show unavailable rather than 0 W. The energy
+  manager's own entry measures them.
 - **On a three-wire grid (3P3L, no neutral)** the inverter reports the
   voltages *between* phases (A-B, B-C, C-A, about 400 V) where a four-wire
   one reports each phase against neutral (about 230 V). The integration

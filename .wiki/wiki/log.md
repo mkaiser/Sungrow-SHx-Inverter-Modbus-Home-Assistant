@@ -2981,3 +2981,10 @@ write in mode 163 read back word for word on P022, so `EV_CHARGER_WINDOW_CONTROL
 163 the inverter moves a window whose end has passed on within seconds; the four words are one window
 whatever the mode. Everything put back word for word. Pages: `device-wallbox`, `installation-gerd`, the
 new source summary.
+
+## [2026-12-13] update | no reading under an external EMS
+
+An inverter with 13050 = 3 whose load (13008), meter (5601) and export (13010) all read 0 has its meter
+on the energy manager's side: the integration shows its load, meter, grid power and daily import and
+export as unavailable rather than 0 W (`Derived.grid_unmeasured`). Pages: the anonymous SH10RT-20
+summary.

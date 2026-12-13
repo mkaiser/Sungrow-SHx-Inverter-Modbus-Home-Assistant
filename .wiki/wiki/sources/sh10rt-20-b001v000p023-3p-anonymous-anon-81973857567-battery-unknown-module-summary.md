@@ -33,4 +33,7 @@ battery, its firmware unread; a recording of 1584 samples over 27 hours and 1712
 ## Against the code
 
 The meter reading 0 is right for a meter that is not there. The load sensor reading 0 W on such a site is
-not: the load is the energy manager's to measure. Filed as T-186 (Load under external EMS).
+not: the load is the energy manager's to measure. The integration now shows the load, the meter, the
+grid power and the daily import and export as unavailable while 13050 reads 3 and the load, the meter
+and the export all read 0 (`Derived.grid_unmeasured`, `UNMEASURED_UNDER_EMS`,
+`tests/test_external_ems_grid.py`); taking them from the energy manager is T-186 (Load under external EMS).

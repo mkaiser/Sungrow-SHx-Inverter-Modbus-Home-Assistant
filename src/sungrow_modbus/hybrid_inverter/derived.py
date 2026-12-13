@@ -74,6 +74,42 @@ SIGNED_13022_FIRMWARE: frozenset[str] = frozenset({"SAPPHIRE-H_01011.95.03"})
 
 #: What Sungrow's writable mode registers mean. One pair, used by every one of
 #: them, and `scripts/generate/tables/writes.py` sends exactly these two values.
+#: 13050's External EMS mode: an energy manager drives the inverter.
+EXTERNAL_EMS = 3
+
+#: What the inverter reads of the grid and the house, by field: its meter,
+#: the load (13008) and the flows computed from them. Under an energy manager
+#: whose meter is not on this inverter they all read 0, which is no
+#: reading of a house (`Derived.grid_unmeasured`; wiki: the anonymous
+#: SH10RT-20 under an external EMS, 2026-12-12). The lifetime totals stay:
+#: they held still there, as counters do while nothing is counted.
+UNMEASURED_UNDER_EMS: frozenset[str] = frozenset(
+    {
+        "load_power",
+        "meter_active_power",
+        *(
+            f"meter_phase_{p}_{q}"
+            for p in "abc"
+            for q in ("active_power", "voltage", "current")
+        ),
+        "export_power_raw",
+        "export_power",
+        "import_power",
+        "daily_imported_energy",
+        "daily_exported_energy",
+        "inverter_self_consumption",
+    }
+)
+
+#: The fields `Derived.grid_unmeasured` reads: an entity it can take away
+#: has to hear about each of them, whichever tier polls it.
+GRID_VERDICT_FIELDS: tuple[str, ...] = (
+    "ems_mode_selection_raw",
+    "load_power",
+    "meter_active_power",
+    "export_power_raw",
+)
+
 MODE_ENABLED = 0xAA
 MODE_DISABLED = 0x55
 
@@ -556,6 +592,21 @@ class Derived:
         """Power entering the house, or zero while exporting."""
         raw = self._value("export_power_raw")
         return None if raw is None else max(-int(raw), 0)
+
+    @property
+    def grid_unmeasured(self) -> bool:
+        """Whether an energy manager drives the inverter and its meter is elsewhere.
+
+        13050 in External EMS, and the load, the meter's power and the export
+        each reading exactly 0: a house with its meter on this inverter draws
+        something, so all three at 0 together is a meter that is not here.
+        The grid and the load are then the energy manager's to measure, and
+        `UNMEASURED_UNDER_EMS` is no reading rather than 0 W.
+        """
+        if self._value("ems_mode_selection_raw") != EXTERNAL_EMS:
+            return False
+        readings = [self._value(field) for field in GRID_VERDICT_FIELDS[1:]]
+        return all(value is not None and float(value) == 0 for value in readings)
 
     # -- energy balance ---------------------------------------------------
 

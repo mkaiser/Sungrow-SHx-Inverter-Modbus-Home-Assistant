@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:39Z'
-updated_date: '2026-12-13T11:53:36Z'
+updated_date: '2026-12-13T17:30:52Z'
 labels:
   - integration
   - agent
@@ -26,4 +26,6 @@ An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no mete
 2026-12-13 12:40 CET: moved to Decision: the description asks the maintainer to choose. Options: (1) the inverter's load and grid sensors go unavailable while 13050 = 3 and the meter registers and 13008 read 0 throughout, rather than a false 0 W; (2) take grid and load from an iHomeManager entry on the same Site (T-057 (Site-wide sensors)); (3) both, unavailable on the inverter and the Site's from the iHomeManager; (4) leave the 0. Recommended: (1) now, which needs no second device and is testable on the anonymous SH10RT-20 reading; (2) once a Site has had an iHomeManager checked live.
 
 2026-12-13 12:52 CET: the maintainer chose option 3, both now: on the inverter, load and grid unavailable while 13050 = 3 and the meter and 13008 read 0 throughout; on the Site, grid and load from an iHomeManager entry on the same Site.
+
+2026-12-13 18:30 CET: part 1 built: Derived.grid_unmeasured (13050 = 3 and the load, meter and export all 0) takes the load, the meter and its phases, import/export power, the daily import and export and the inverter's self-consumption to unavailable (UNMEASURED_UNDER_EMS); those entities also listen to the tiers the verdict reads. tests/test_external_ems_grid.py; doc/integration_help.md; the anonymous SH10RT-20 summary. Part 2 open: a Site exists only for a master/slave cluster, so the single SH10RT-20 under an iHomeManager that raised this has no Site to take grid and load from; asked the maintainer where they should appear.
 <!-- SECTION:NOTES:END -->
