@@ -3047,3 +3047,11 @@ Logger past AW0 1.0.2.9, and no wallbox, SBH, SBR or EnergyBridge point table. N
 safety manual (502 off and 516 on with TLS by default, replaceable certificates), the iHomeManager datasheet,
 the SH-RS and SH-T user manuals and an integrator's guide; KRoperUK/sungrow-hass is a map not yet read. Pages:
 [where Sungrow's documents are](queries/where-are-sungrows-documents.md), [WiNet-S](entities/device-winet-s.md).
+
+## [2026-12-14] ingested | SG protocol V1.1.58 and V1.1.85 (T-193)
+
+The SG map was built from V1.1.53. V1.1.58 (the maintainer's English copy) and V1.1.85 (2026-03-27, Chinese, on
+Sungrow's info-support site, found during the audit) add no register the map lacks except the export limit (holding
+5010, 5011, 5015), now documented for the RS and RT; 139 type codes went into `MODELS`. V1.1.85 gives 5011 0.01 kW,
+which reads the SG10RT's 866 as 8.66 kW where the page had 866 W: open. Pages: the new source summary,
+[SG-RT](entities/device-sg-rt.md), [where Sungrow's documents are](queries/where-are-sungrows-documents.md).

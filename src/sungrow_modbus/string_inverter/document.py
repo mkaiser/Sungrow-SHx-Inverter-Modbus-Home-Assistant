@@ -28,7 +28,7 @@ STRING_INVERTER_DOCUMENT = "string_inverter"
 SOURCE = (
     "ha-modbus-manager sungrow_sg_dynamic.yaml (MIT, commit 4a1e662), from "
     "Sungrow's Communication Protocol of PV Grid-Connected String "
-    "Inverters V1.1.53; unmeasured"
+    "Inverters V1.1.53; type codes from V1.1.58 and V1.1.85; unmeasured"
 )
 
 #: The codes a reading publishes with their meaning beside the number.

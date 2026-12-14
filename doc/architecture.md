@@ -714,7 +714,7 @@ into the release note instead.
 | Device | Map from | Licence |
 | --- | --- | --- |
 | Inverter | the YAML package's `modbus_sungrow.yaml` (`archive/2026-legacy`) plus Sungrow's *Communication Protocol of Residential and Small Industrial Hybrid Inverter* **V1.1.16** | MIT, this repo |
-| SG string inverters | [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s `sungrow_sg_dynamic.yaml` (commit `4a1e662`), built from Sungrow's *Communication Protocol of PV Grid-Connected String Inverters* **V1.1.53**, whose Appendix 5 adds the RT-P2 and four RT type codes; `src/sungrow_modbus/string_inverter/registers.py` | MIT (ha-modbus-manager) |
+| SG string inverters | [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s `sungrow_sg_dynamic.yaml` (commit `4a1e662`), built from Sungrow's *Communication Protocol of PV Grid-Connected String Inverters* **V1.1.53**, checked against **V1.1.58** and the Chinese **V1.1.85** (2026-03-27), which add type codes, fault codes, and the meter block and export limit for the RS and RT; their appendices give every type code the YAML lacks; `src/sungrow_modbus/string_inverter/registers.py` | MIT (ha-modbus-manager) |
 | SBR battery | the YAML package's `additional_sensors/modbus_sungrow_SBR_battery.yaml`, input 10740-10788 | MIT, this repo |
 | SBH battery | nothing yet | — |
 | iHomeManager | Sungrow's *Communication Protocol of iHomeManager* V1.0.1/V1.0.2, [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s 53-register map, and what evcc's users read off theirs (`.wiki/raw/cross-reference-evcc.md`) | MIT (ha-modbus-manager, evcc's templates) |

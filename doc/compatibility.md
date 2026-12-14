@@ -448,14 +448,37 @@ Every SG model the source names, and whether anybody has tested one:
 | `0x0028` | SG15KTL | untested |
 | `0x0029` | SG12KTL | untested |
 | `0x002A` | SG20KTL | untested |
+| `0x002C` | SG30KU | untested |
 | `0x002D` | SG36KTL | untested |
+| `0x002E` | SG36KU | untested |
 | `0x002F` | SG40KTL | untested |
+| `0x0070` | SG30KTL-M-V31 | untested |
+| `0x0072` | SG34KJ | untested |
+| `0x0073` | LP_P34KSG | untested |
+| `0x0074` | SG36KTL-M | untested |
 | `0x010F` | SG60KTL | untested |
+| `0x0116` | SG50KTL | untested |
 | `0x011B` | SG50KTL-M | untested |
 | `0x0131` | SG60KTL-M | untested |
+| `0x0132` | SG60KU-M | untested |
+| `0x0134` | SG33KTL-M | untested |
 | `0x0135` | SG40KTL-M | untested |
+| `0x0136` | SG60KU | untested |
+| `0x0137` | SG49K5J | untested |
 | `0x0138` | SG80KTL | untested |
+| `0x0139` | SG80KTL-M | untested |
+| `0x013B` | SG125HV | untested |
+| `0x013C` | SG12KTL-M | untested |
+| `0x013D` | SG33K3J | untested |
+| `0x013E` | SG10KTL-M | untested |
+| `0x013F` | SG8KTL-M | untested |
 | `0x0141` | SG30KTL-M | untested |
+| `0x0142` | SG15KTL-M | untested |
+| `0x0143` | SG20KTL-M | untested |
+| `0x0147` | SG5KTL-MT | untested |
+| `0x0148` | SG6KTL-MT | untested |
+| `0x0149` | SG17KTL-M | untested |
+| `0x014C` | SG111HV | untested |
 | `0x2430` | SG5.0RT | untested |
 | `0x2431` | SG6.0RT | untested |
 | `0x2432` | SG8.0RT | untested |
@@ -466,6 +489,7 @@ Every SG model the source names, and whether anybody has tested one:
 | `0x2437` | SG20RT | untested |
 | `0x2438` | SG22RT | untested |
 | `0x2439` | SG25RT | untested |
+| `0x243A` | SG11RT-20 | untested |
 | `0x243B` | SG23RT | untested |
 | `0x243C` | SG7.0RT | untested |
 | `0x243D` | SG3.0RT | untested |
@@ -483,6 +507,38 @@ Every SG model the source names, and whether anybody has tested one:
 | `0x244C` | SG7.0RT-P2 | untested |
 | `0x244D` | SG3.0RT-P2 | untested |
 | `0x244E` | SG4.0RT-P2 | untested |
+| `0x2473` | SG10T-CN | untested |
+| `0x2474` | SG12T-CN | untested |
+| `0x2475` | SG15T-CN | untested |
+| `0x2476` | SG17T-CN | untested |
+| `0x2477` | SG20T-CN | untested |
+| `0x2479` | SG25T-CN | untested |
+| `0x247B` | SG23T-CN | untested |
+| `0x247C` | SG30T-CN | untested |
+| `0x247D` | SG5.0RT (AU) | untested |
+| `0x247E` | SG6.0RT (AU) | untested |
+| `0x247F` | SG8.0RT (AU) | untested |
+| `0x2480` | SG10RT (AU) | untested |
+| `0x2481` | SG12RT (AU) | untested |
+| `0x2482` | SG15RT (AU) | untested |
+| `0x2483` | SG17RT (AU) | untested |
+| `0x2484` | SG20RT (AU) | untested |
+| `0x2485` | SG25RT (AU) | untested |
+| `0x2486` | SG23RT (AU) | untested |
+| `0x2487` | SG7.0RT (AU) | untested |
+| `0x2488` | SG3.0RT (AU) | untested |
+| `0x2489` | SG4.0RT (AU) | untested |
+| `0x2497` | SG20T-P2-CN | untested |
+| `0x2498` | SG23T-P2-CN | untested |
+| `0x2499` | SG25T-P2-CN | untested |
+| `0x249A` | SG30T-P2-CN | untested |
+| `0x249B` | SG33T-P2-CN | untested |
+| `0x249C` | SG36CX-P3-CN | untested |
+| `0x249D` | SG40CX-P3-CN | untested |
+| `0x249E` | SG50CX-P3-CN | untested |
+| `0x2600` | SG2.0RS-S | untested |
+| `0x2601` | SG2.5RS-S | untested |
+| `0x2602` | SG3.0RS-S | untested |
 | `0x2603` | SG3.0RS | untested |
 | `0x2604` | SG3.6RS | untested |
 | `0x2605` | SG4.0RS | untested |
@@ -490,16 +546,99 @@ Every SG model the source names, and whether anybody has tested one:
 | `0x2607` | SG6.0RS | untested |
 | `0x2608` | SG8.0RS | untested |
 | `0x2609` | SG10RS | untested |
+| `0x260D` | SG5.5RS-JP | untested |
+| `0x260E` | SG9.0RS | untested |
+| `0x260F` | SG5.0RS-ADA | untested |
+| `0x2611` | SG8.0RS-L | untested |
+| `0x2612` | SG3.0RS-L | untested |
+| `0x2613` | SG4.0RS-L | untested |
+| `0x2614` | SG5.0RS-L | untested |
+| `0x2615` | SG6.0RS-L | untested |
+| `0x2616` | SG9.0RS-L | untested |
+| `0x2617` | SG10RS-L | untested |
+| `0x2618` | SG3.3RS-L | untested |
+| `0x2619` | SG4.6RS-L | untested |
+| `0x261A` | SG7.5RS-L | untested |
+| `0x2622` | SG3.0RS-L2 | untested |
+| `0x2623` | SG4.0RS-L2 | untested |
+| `0x2624` | SG5.0RS-L2 | untested |
+| `0x2625` | SG6.0RS-L2 | untested |
+| `0x2626` | SG7.5RS-L2 | untested |
+| `0x2627` | SG8.0RS-L2 | untested |
+| `0x2628` | SG10RS-L2 | untested |
+| `0x2629` | SG3.0RS-L2-IN | untested |
+| `0x262A` | SG3.3RS-L2-IN | untested |
+| `0x262C` | SG3.0RS-L2-S | untested |
+| `0x262D` | SG3.3RS-L2-S | untested |
+| `0x262E` | SG4.0RS-L2-S | untested |
 | `0x2C00` | SG33CX | untested |
 | `0x2C01` | SG40CX | untested |
 | `0x2C02` | SG50CX | untested |
+| `0x2C03` | SG125HV-20 | untested |
+| `0x2C05` | SG100CX | untested |
 | `0x2C06` | SG110CX | untested |
+| `0x2C08` | SG136TX | untested |
+| `0x2C0A` | SG36CX-US | untested |
+| `0x2C0B` | SG60CX-US | untested |
 | `0x2C0C` | SG250HX | untested |
+| `0x2C0F` | SG10KTL-MT | untested |
 | `0x2C10` | SG30CX | untested |
-| `0x2C12` | SG100CX | untested |
+| `0x2C11` | SG250HX-US | untested |
+| `0x2C12` | SG100CX-JP | untested |
+| `0x2C13` | SG250HX-IN | untested |
+| `0x2C15` | SG25CX-SA | untested |
+| `0x2C1C` | SG125HX | untested |
+| `0x2C21` | SG49.5CX-JP | untested |
 | `0x2C22` | SG75CX | untested |
+| `0x2C23` | SG30CX-P2-CN | untested |
+| `0x2C24` | SG40CX-P2-CN | untested |
+| `0x2C25` | SG125HX-JP | untested |
 | `0x2C26` | SG320HX | untested |
 | `0x2C27` | SG350HX | untested |
+| `0x2C2C` | SG110CX-P2-CN | untested |
+| `0x2C2D` | SG125CX-P2 | untested |
+| `0x2C2F` | SG33CX-P2-CN | untested |
+| `0x2C30` | SG36CX-P2-CN | untested |
+| `0x2C31` | SG50CX-P2-CN | untested |
+| `0x2C32` | SG50CX-P2 | untested |
+| `0x2C33` | SG25CX-P2 | untested |
+| `0x2C34` | SG30CX-P2 | untested |
+| `0x2C35` | SG33CX-P2 | untested |
+| `0x2C36` | SG36CX-P2 | untested |
+| `0x2C37` | SG40CX-P2 | untested |
+| `0x2C3F` | SG75CX-P2 | untested |
+| `0x2C40` | SG110CX-P2 | untested |
+| `0x2C43` | SG285HX | untested |
+| `0x2C46` | SG333HX | untested |
+| `0x2C4A` | SG36CX-P2H-CN | untested |
+| `0x2C4B` | SG40CX-P2H-CN | untested |
+| `0x2C4C` | SG50CX-P2H-CN | untested |
+| `0x2C4D` | SG110CX-P2H-CN | untested |
+| `0x2C4F` | SG350HX-US | untested |
+| `0x2C50` | SG320HX-20 | untested |
+| `0x2C51` | SG350HX-20 | untested |
+| `0x2C53` | SG15CX-P2-LV | untested |
+| `0x2C54` | SG20CX-P2-LV | untested |
+| `0x2C55` | SG25CX-P2-LV | untested |
+| `0x2C56` | SG200HX-US | untested |
+| `0x2C57` | SG150CX | untested |
+| `0x2C58` | SG150CX-CN-V12 | untested |
+| `0x2C59` | SG150CX-CN-V11 | untested |
+| `0x2C60` | SG50CX-P2-JP | untested |
+| `0x2C72` | SG40TX | untested |
+| `0x2C73` | SG50TX | untested |
+| `0x2C74` | SG60TX | untested |
+| `0x2C75` | SG75CX-LV | untested |
+| `0x2C7C` | SG125CX-P3 | untested |
+| `0x2C7D` | SG110CX-P3-CN A | untested |
+| `0x2C7E` | SG110CX-P3-CN | untested |
+| `0x2C7F` | SG100CX-P2 | untested |
+| `0x2C80` | SG50CX-P2-LV | untested |
+| `0x2C82` | SG100CX-P2-CN | untested |
+| `0x2C85` | SG100CX-P3-CN A | untested |
+| `0x2C86` | SG100CX-P3-CN | untested |
+| `0x2C89` | SG80CX-P3 | untested |
+| `0x2C8A` | SG110CX-P3 | untested |
 
 ## Sending one
 

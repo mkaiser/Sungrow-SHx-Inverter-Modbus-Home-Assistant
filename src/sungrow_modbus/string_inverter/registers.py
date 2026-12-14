@@ -2,20 +2,25 @@
 
 An SG is a PV inverter with no battery, and Sungrow documents it in a protocol
 of its own, the *Communication Protocol of PV Grid-Connected String
-Inverters* (V1.1.53). It shares the hybrid's identity block and
-its core PV block, 5000-5035, register for register; everything past that
-differs. There is no 13000 block, no battery, no EMS, and the holding
-registers mean other things entirely. So the map lives here rather than as a
-family in `hybrid_inverter/`, and the 23 registers both protocols share are declared
-twice, once per protocol, rather than gated per family.
+Inverters* (V1.1.85, in Chinese; V1.1.58 in English). It shares the
+hybrid's identity block and its core PV block, 5000-5035, register for
+register; everything past that differs. There is no 13000 block, no battery,
+no EMS, and the holding registers mean other things entirely. So the map
+lives here rather than as a family in `hybrid_inverter/`, and the 23
+registers both protocols share are declared twice, once per protocol, rather
+than gated per family.
 
 **Every address here comes from ha-modbus-manager's
 `sungrow_sg_dynamic.yaml`** (MIT, TCzerny, commit `4a1e662`), which is built
-from V1.1.53. Diagnoses of an SG5.0RS, an SG10RT and an SG15RT
+from V1.1.53. V1.1.54 to V1.1.85 add type codes and fault codes, drop the
+utility models (HX, HV) and their registers, and extend the meter block
+(5083-5100) and the export limit (holding 5010, 5011, 5015), both documented
+for the KTL series before, to the RS, RS-L2 and RT; no other register.
+Diagnoses of an SG5.0RS, an SG10RT and an SG15RT
 (`device-diagnosis/results/string_inverter/`) read its blocks; a value there
 is measured only on the models that read it. A field's docstring says which
-models the source says answer it, and the entity layer creates an entity only
-for a field that read a value.
+models the source says answer it, and the entity layer creates an entity
+only for a field that read a value.
 
 **Nothing here writes.** The power limitation (holding 5007/5008) is read so an
 owner can see that a curtailment is set; writing it waits for a watched write,
@@ -34,8 +39,11 @@ from ..addresses import reg
 from ..model import RegisterValue, energy_counter
 
 #: Which SG a device type code names (input 5000), from the source's model
-#: table; SG17RT, SG22RT, SG23RT, SG25RT and the RT-P2 models are from
-#: Appendix 5 of Sungrow's SG protocol V1.1.53. The codes interleave with
+#: table; SG17RT, SG22RT, SG23RT, SG25RT, the RT-P2 models and every code
+#: after SG350HX are from Appendix 5 of Sungrow's SG protocol V1.1.58 (where
+#: SG80KTL-20 shares SG80KTL's code) and Appendix 1 of V1.1.85 (which names
+#: the RT codes also SG..RT-20, 0x2607-0x2609 also SG..RS-CN, and drops the
+#: HX and HV utility models, kept here). The codes interleave with
 #: nothing in the hybrid's `DEVICE_TYPES`.
 MODELS: dict[int, str] = {
     0x2603: "SG3.0RS",
@@ -90,11 +98,152 @@ MODELS: dict[int, str] = {
     0x2C01: "SG40CX",
     0x2C02: "SG50CX",
     0x2C22: "SG75CX",
-    0x2C12: "SG100CX",
+    0x2C12: "SG100CX-JP",  # V1.1.58 also SG100CX; V1.1.85 gives that 0x2C05
     0x2C06: "SG110CX",
     0x2C0C: "SG250HX",
     0x2C26: "SG320HX",
     0x2C27: "SG350HX",
+    # The rest of Appendix 5 of V1.1.58.
+    0x002C: "SG30KU",
+    0x002E: "SG36KU",
+    0x0136: "SG60KU",
+    0x0070: "SG30KTL-M-V31",
+    0x0134: "SG33KTL-M",
+    0x0074: "SG36KTL-M",
+    0x013D: "SG33K3J",
+    0x0137: "SG49K5J",
+    0x0072: "SG34KJ",
+    0x0073: "LP_P34KSG",
+    0x0132: "SG60KU-M",
+    0x0147: "SG5KTL-MT",
+    0x0148: "SG6KTL-MT",
+    0x013F: "SG8KTL-M",
+    0x013E: "SG10KTL-M",
+    0x2C0F: "SG10KTL-MT",
+    0x013C: "SG12KTL-M",
+    0x0142: "SG15KTL-M",
+    0x0149: "SG17KTL-M",
+    0x0143: "SG20KTL-M",
+    0x0139: "SG80KTL-M",
+    0x014C: "SG111HV",
+    0x013B: "SG125HV",
+    0x2C03: "SG125HV-20",
+    0x2C0A: "SG36CX-US",
+    0x2C0B: "SG60CX-US",
+    0x2C21: "SG49.5CX-JP",
+    0x2C11: "SG250HX-US",
+    0x2C13: "SG250HX-IN",
+    0x2C15: "SG25CX-SA",
+    0x2C1C: "SG125HX",
+    0x260D: "SG5.5RS-JP",
+    0x2600: "SG2.0RS-S",
+    0x2601: "SG2.5RS-S",
+    0x2602: "SG3.0RS-S",
+    0x260E: "SG9.0RS",
+    0x260F: "SG5.0RS-ADA",
+    0x2C25: "SG125HX-JP",
+    0x2C2D: "SG125CX-P2",
+    0x2C40: "SG110CX-P2",
+    0x2C3F: "SG75CX-P2",
+    0x2C43: "SG285HX",
+    0x2C46: "SG333HX",
+    0x2C4F: "SG350HX-US",
+    0x2C50: "SG320HX-20",
+    0x2C51: "SG350HX-20",
+    0x2C56: "SG200HX-US",
+    0x2C33: "SG25CX-P2",
+    0x2C34: "SG30CX-P2",
+    0x2C35: "SG33CX-P2",
+    0x2C36: "SG36CX-P2",
+    0x2C37: "SG40CX-P2",
+    0x2C32: "SG50CX-P2",
+    0x2612: "SG3.0RS-L",
+    0x2613: "SG4.0RS-L",
+    0x2614: "SG5.0RS-L",
+    0x2615: "SG6.0RS-L",
+    0x2611: "SG8.0RS-L",
+    0x2616: "SG9.0RS-L",
+    0x2617: "SG10RS-L",
+    0x2C53: "SG15CX-P2-LV",
+    0x2C54: "SG20CX-P2-LV",
+    0x2C55: "SG25CX-P2-LV",
+    # Appendix 1 of V1.1.85 (Chinese), the codes V1.1.58 lacks.
+    0x243A: "SG11RT-20",
+    0x2473: "SG10T-CN",
+    0x2474: "SG12T-CN",
+    0x2475: "SG15T-CN",
+    0x2476: "SG17T-CN",
+    0x2477: "SG20T-CN",
+    0x247B: "SG23T-CN",
+    0x2479: "SG25T-CN",
+    0x247C: "SG30T-CN",
+    0x2497: "SG20T-P2-CN",
+    0x2498: "SG23T-P2-CN",
+    0x2499: "SG25T-P2-CN",
+    0x249A: "SG30T-P2-CN",
+    0x249B: "SG33T-P2-CN",
+    0x2C05: "SG100CX",
+    0x2C23: "SG30CX-P2-CN",
+    0x2C2F: "SG33CX-P2-CN",
+    0x2C30: "SG36CX-P2-CN",
+    0x2C24: "SG40CX-P2-CN",
+    0x2C31: "SG50CX-P2-CN",
+    0x2C2C: "SG110CX-P2-CN",
+    0x2C82: "SG100CX-P2-CN",
+    0x2C4A: "SG36CX-P2H-CN",
+    0x2C4B: "SG40CX-P2H-CN",
+    0x2C4C: "SG50CX-P2H-CN",
+    0x2C4D: "SG110CX-P2H-CN",
+    0x2C58: "SG150CX-CN-V12",
+    0x2C59: "SG150CX-CN-V11",
+    0x249C: "SG36CX-P3-CN",
+    0x249D: "SG40CX-P3-CN",
+    0x249E: "SG50CX-P3-CN",
+    0x2C72: "SG40TX",
+    0x2C73: "SG50TX",
+    0x2C74: "SG60TX",
+    0x2C08: "SG136TX",
+    0x2488: "SG3.0RT (AU)",
+    0x2489: "SG4.0RT (AU)",
+    0x247D: "SG5.0RT (AU)",
+    0x247E: "SG6.0RT (AU)",
+    0x2487: "SG7.0RT (AU)",
+    0x247F: "SG8.0RT (AU)",
+    0x2480: "SG10RT (AU)",
+    0x2481: "SG12RT (AU)",
+    0x2482: "SG15RT (AU)",
+    0x2483: "SG17RT (AU)",
+    0x2484: "SG20RT (AU)",
+    0x2486: "SG23RT (AU)",
+    0x2485: "SG25RT (AU)",
+    0x2C60: "SG50CX-P2-JP",
+    0x2C7F: "SG100CX-P2",
+    0x2C75: "SG75CX-LV",
+    0x2C80: "SG50CX-P2-LV",
+    0x2C57: "SG150CX",
+    0x2C7C: "SG125CX-P3",
+    0x2C89: "SG80CX-P3",
+    0x2C8A: "SG110CX-P3",
+    0x2C7D: "SG110CX-P3-CN A",
+    0x2C7E: "SG110CX-P3-CN",
+    0x2C85: "SG100CX-P3-CN A",
+    0x2C86: "SG100CX-P3-CN",
+    0x0116: "SG50KTL",
+    0x2618: "SG3.3RS-L",
+    0x2619: "SG4.6RS-L",
+    0x261A: "SG7.5RS-L",
+    0x2622: "SG3.0RS-L2",
+    0x2623: "SG4.0RS-L2",
+    0x2624: "SG5.0RS-L2",
+    0x2625: "SG6.0RS-L2",
+    0x2626: "SG7.5RS-L2",
+    0x2627: "SG8.0RS-L2",
+    0x2628: "SG10RS-L2",
+    0x2629: "SG3.0RS-L2-IN",
+    0x262A: "SG3.3RS-L2-IN",
+    0x262C: "SG3.0RS-L2-S",
+    0x262D: "SG3.3RS-L2-S",
+    0x262E: "SG4.0RS-L2-S",
 }
 
 #: How many MPP trackers each model has, from the same source's model table
@@ -155,11 +304,152 @@ MPPT_COUNTS: dict[int, int] = {
     0x2C01: 4,  # SG40CX
     0x2C02: 5,  # SG50CX
     0x2C22: 9,  # SG75CX
-    0x2C12: 12,  # SG100CX
+    0x2C12: 12,  # SG100CX-JP
     0x2C06: 9,  # SG110CX
     0x2C0C: 12,  # SG250HX
     0x2C26: 12,  # SG320HX
     0x2C27: 12,  # SG350HX
+    # The rest of Appendix 5 of V1.1.58, capped at the 12 trackers mapped.
+    0x002C: 2,  # SG30KU
+    0x002E: 2,  # SG36KU
+    0x0136: 1,  # SG60KU
+    0x0070: 3,  # SG30KTL-M-V31
+    0x0134: 3,  # SG33KTL-M
+    0x0074: 3,  # SG36KTL-M
+    0x013D: 3,  # SG33K3J
+    0x0137: 4,  # SG49K5J
+    0x0072: 2,  # SG34KJ
+    0x0073: 1,  # LP_P34KSG
+    0x0132: 4,  # SG60KU-M
+    0x0147: 2,  # SG5KTL-MT
+    0x0148: 2,  # SG6KTL-MT
+    0x013F: 2,  # SG8KTL-M
+    0x013E: 2,  # SG10KTL-M
+    0x2C0F: 2,  # SG10KTL-MT
+    0x013C: 2,  # SG12KTL-M
+    0x0142: 2,  # SG15KTL-M
+    0x0149: 2,  # SG17KTL-M
+    0x0143: 2,  # SG20KTL-M
+    0x0139: 4,  # SG80KTL-M
+    0x014C: 1,  # SG111HV
+    0x013B: 1,  # SG125HV
+    0x2C03: 1,  # SG125HV-20
+    0x2C0A: 3,  # SG36CX-US
+    0x2C0B: 5,  # SG60CX-US
+    0x2C21: 6,  # SG49.5CX-JP
+    0x2C11: 12,  # SG250HX-US
+    0x2C13: 12,  # SG250HX-IN
+    0x2C15: 3,  # SG25CX-SA
+    0x2C1C: 6,  # SG125HX
+    0x260D: 3,  # SG5.5RS-JP
+    0x2600: 1,  # SG2.0RS-S
+    0x2601: 1,  # SG2.5RS-S
+    0x2602: 1,  # SG3.0RS-S
+    0x260E: 3,  # SG9.0RS
+    0x260F: 3,  # SG5.0RS-ADA
+    0x2C25: 12,  # SG125HX-JP
+    0x2C2D: 12,  # SG125CX-P2
+    0x2C40: 12,  # SG110CX-P2
+    0x2C3F: 8,  # SG75CX-P2
+    0x2C43: 12,  # SG285HX
+    0x2C46: 12,  # SG333HX
+    0x2C4F: 12,  # SG350HX-US
+    0x2C50: 6,  # SG320HX-20
+    0x2C51: 6,  # SG350HX-20
+    0x2C56: 12,  # SG200HX-US
+    0x2C33: 3,  # SG25CX-P2
+    0x2C34: 3,  # SG30CX-P2
+    0x2C35: 3,  # SG33CX-P2
+    0x2C36: 4,  # SG36CX-P2
+    0x2C37: 4,  # SG40CX-P2
+    0x2C32: 4,  # SG50CX-P2
+    0x2612: 1,  # SG3.0RS-L
+    0x2613: 2,  # SG4.0RS-L
+    0x2614: 2,  # SG5.0RS-L
+    0x2615: 2,  # SG6.0RS-L
+    0x2611: 2,  # SG8.0RS-L
+    0x2616: 3,  # SG9.0RS-L
+    0x2617: 3,  # SG10RS-L
+    0x2C53: 2,  # SG15CX-P2-LV
+    0x2C54: 3,  # SG20CX-P2-LV
+    0x2C55: 3,  # SG25CX-P2-LV
+    # Appendix 1 of V1.1.85, the same.
+    0x243A: 2,  # SG11RT-20
+    0x2473: 2,  # SG10T-CN
+    0x2474: 2,  # SG12T-CN
+    0x2475: 2,  # SG15T-CN
+    0x2476: 2,  # SG17T-CN
+    0x2477: 2,  # SG20T-CN
+    0x247B: 2,  # SG23T-CN
+    0x2479: 2,  # SG25T-CN
+    0x247C: 2,  # SG30T-CN
+    0x2497: 2,  # SG20T-P2-CN
+    0x2498: 2,  # SG23T-P2-CN
+    0x2499: 2,  # SG25T-P2-CN
+    0x249A: 3,  # SG30T-P2-CN
+    0x249B: 3,  # SG33T-P2-CN
+    0x2C05: 9,  # SG100CX
+    0x2C23: 3,  # SG30CX-P2-CN
+    0x2C2F: 3,  # SG33CX-P2-CN
+    0x2C30: 3,  # SG36CX-P2-CN
+    0x2C24: 3,  # SG40CX-P2-CN
+    0x2C31: 4,  # SG50CX-P2-CN
+    0x2C2C: 9,  # SG110CX-P2-CN
+    0x2C82: 9,  # SG100CX-P2-CN
+    0x2C4A: 3,  # SG36CX-P2H-CN
+    0x2C4B: 3,  # SG40CX-P2H-CN
+    0x2C4C: 4,  # SG50CX-P2H-CN
+    0x2C4D: 9,  # SG110CX-P2H-CN
+    0x2C58: 7,  # SG150CX-CN-V12
+    0x2C59: 7,  # SG150CX-CN-V11
+    0x249C: 4,  # SG36CX-P3-CN
+    0x249D: 4,  # SG40CX-P3-CN
+    0x249E: 4,  # SG50CX-P3-CN
+    0x2C72: 6,  # SG40TX
+    0x2C73: 6,  # SG50TX
+    0x2C74: 6,  # SG60TX
+    0x2C08: 12,  # SG136TX
+    0x2488: 2,  # SG3.0RT (AU)
+    0x2489: 2,  # SG4.0RT (AU)
+    0x247D: 2,  # SG5.0RT (AU)
+    0x247E: 2,  # SG6.0RT (AU)
+    0x2487: 2,  # SG7.0RT (AU)
+    0x247F: 2,  # SG8.0RT (AU)
+    0x2480: 2,  # SG10RT (AU)
+    0x2481: 2,  # SG12RT (AU)
+    0x2482: 2,  # SG15RT (AU)
+    0x2483: 2,  # SG17RT (AU)
+    0x2484: 2,  # SG20RT (AU)
+    0x2486: 2,  # SG23RT (AU)
+    0x2485: 2,  # SG25RT (AU)
+    0x2C60: 4,  # SG50CX-P2-JP
+    0x2C7F: 12,  # SG100CX-P2
+    0x2C75: 7,  # SG75CX-LV
+    0x2C80: 8,  # SG50CX-P2-LV
+    0x2C57: 7,  # SG150CX
+    0x2C7C: 10,  # SG125CX-P3
+    0x2C89: 10,  # SG80CX-P3
+    0x2C8A: 10,  # SG110CX-P3
+    0x2C7D: 8,  # SG110CX-P3-CN A
+    0x2C7E: 8,  # SG110CX-P3-CN
+    0x2C85: 8,  # SG100CX-P3-CN A
+    0x2C86: 8,  # SG100CX-P3-CN
+    0x0116: 3,  # SG50KTL
+    0x2618: 1,  # SG3.3RS-L
+    0x2619: 2,  # SG4.6RS-L
+    0x261A: 2,  # SG7.5RS-L
+    0x2622: 1,  # SG3.0RS-L2
+    0x2623: 2,  # SG4.0RS-L2
+    0x2624: 2,  # SG5.0RS-L2
+    0x2625: 2,  # SG6.0RS-L2
+    0x2626: 3,  # SG7.5RS-L2
+    0x2627: 3,  # SG8.0RS-L2
+    0x2628: 3,  # SG10RS-L2
+    0x2629: 1,  # SG3.0RS-L2-IN
+    0x262A: 1,  # SG3.3RS-L2-IN
+    0x262C: 1,  # SG3.0RS-L2-S
+    0x262D: 1,  # SG3.3RS-L2-S
+    0x262E: 1,  # SG4.0RS-L2-S
 }
 
 #: What input 5038, the work state, says. Codes, not bits.
@@ -320,9 +610,11 @@ class SgRealtime(Component):
 class SgMeter(Component):
     """Meter, load and grid energy, input 5083-5104. Fast tier.
 
-    The source says V1.1.53 documents this block for the KTL series, and
-    adds the RS models (and the SG10RT) undocumented. Its own component so
-    a model that refuses it costs only itself.
+    V1.1.53 and V1.1.58 document this block for the KTL series; V1.1.85
+    documents it for the SG2.0-10RS, RS-L2, SG3.0-25RT and RT-P2 too, only
+    where a smart meter is wired to the inverter, and not through a
+    Logger1000. Its own component so a model that refuses it costs only
+    itself.
     """
 
     register_space = "input"

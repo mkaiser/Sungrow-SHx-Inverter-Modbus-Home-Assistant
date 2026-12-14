@@ -35,9 +35,14 @@ the same as for the [SG-RS](device-sg-rs.md).
 - **The SG15RT's 5039 reads 165**, 16.5 kW: 110 % of its 15 kW, the limit 5008 states in kW. Whether 110 %
   is the overload ceiling (5020, "RT Series") or evcc's reset while off is open
   ([SG controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)).
-- **The SG10RT has an export limitation set**: 5010 0xAA, 5011 866 W, 5015 69.9 %.
+- **The SG10RT has an export limitation set**: 5010 0xAA, 5011 866, 5015 69.9 %. Read as 1 W, 5011 is
+  866 W; Sungrow's V1.1.85 gives 5011 a unit of **0.01 kW**, which makes it 8.66 kW. V1.1.58 prints no
+  unit. Which is right is open until an owner names the setting
+  ([SG V1.1.58 and V1.1.85](../sources/sg-protocol-v1-1-58-and-v1-1-85-summary.md)).
 - **The meter block reads 0**, and says nothing about a meter
-  ([zero means absent](../concepts/zero-means-absent.md)).
+  ([zero means absent](../concepts/zero-means-absent.md)). V1.1.85 documents 5083-5100 for the RT and
+  RT-P2 only where a smart meter is wired to the inverter, and never through a Logger1000
+  ([SG V1.1.58 and V1.1.85](../sources/sg-protocol-v1-1-58-and-v1-1-85-summary.md)).
 
 **Under load** (the SG15RT, up to 1058 W): work state run from 07:39 to 14:01 UTC with starting and
 standby alternating around sunrise; three phases at equal current, power factor 1.0; in the
@@ -80,3 +85,8 @@ the WiNet-S2 refuses them waits for a cable read. Sungrow's SG protocol V1.1.53,
 The integration names every one of them (`MODELS`, `src/sungrow_modbus/string_inverter/registers.py`); up to 0.1.68 it
 refused the P2 column and SG17RT, SG22RT, SG23RT and SG25RT. That a P2 answers the same input registers is measured on
 one SG15RT-P2; the power limitation's holding registers are not.
+
+V1.1.85 (2026-03-27) lists the codes above also as SG..RT-20, and gives an Australian RT line codes of its own:
+SG5.0RT `0x247D`, SG6.0RT `0x247E`, SG8.0RT `0x247F`, SG10RT `0x2480` to SG25RT `0x2485` (SG23RT `0x2486`),
+SG7.0RT `0x2487`, SG3.0RT `0x2488`, SG4.0RT `0x2489`; the integration names them "(AU)"
+([SG V1.1.58 and V1.1.85](../sources/sg-protocol-v1-1-58-and-v1-1-85-summary.md)).

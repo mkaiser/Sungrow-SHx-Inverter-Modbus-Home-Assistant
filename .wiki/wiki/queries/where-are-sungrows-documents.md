@@ -4,7 +4,7 @@ title: "Where are Sungrow's documents?"
 tags: [specification, logger, ihomemanager, wallbox, answered]
 created: '2026-11-06'
 query: "Where can each Sungrow protocol document and community register map be read, and which searches came up empty?"
-results_count: 33
+results_count: 35
 ---
 
 # Where are Sungrow's documents?
@@ -30,6 +30,8 @@ are Sungrow's.
 | Hybrid protocol V1.1.4 (2024-08-20; its cover still says V1.1.2) | GitHub attachment `files/34941367`, posted in discussion #795. Older than V1.1.11, the base here: V1.1.3 makes 5726 S32, V1.1.4 adds MPPT4 voltage and current | PDF; nothing V1.1.11 lacks |
 | Hybrid protocol V1.1.9 | openHAB's forum upload (community-openhab-org S3); bohdan-s/Sungrow-Inverter's `Modbus Information` folder | PDF |
 | SG protocol V1.1.53 (2023-01-13) | shop.kpenergy.fi, `ti_20230117_communication-protocol-of--residential-and-commerical-pv-grid-connected-inverter_v1.1.53_en.pdf` | PDF; Appendix 5 is the type code table, the RT-P2 models included ([SG-RT](../entities/device-sg-rt.md)) |
+| SG protocol **V1.1.85** (2026-03-27), Chinese, *户用及工商业光伏并网逆变器通信协议*, the newest | `info-support.sungrowpower.com/general-material/d07bb8ab-df8b-4764-ace0-8117371efbba.pdf`; "no spreading" on its cover | PDF; [summary](../sources/sg-protocol-v1-1-58-and-v1-1-85-summary.md) |
+| SG protocol V1.1.58 (2023-09-11), English | the maintainer's copy, `Modbus_Register_Protokoll_SG_50_-110_V1.1.58_EN.pdf`; where it came from is not recorded, and no public copy turned up under that name | PDF; [summary](../sources/sg-protocol-v1-1-58-and-v1-1-85-summary.md) |
 | SG protocol V1.1.2 | photovoltaicsolar.in, `Sungrow_Manual/Modbus RS485 RTU Protocol.pdf` | PDF |
 | **Wallbox protocol** `AC011E-01_Modbus_Protocol_V1.0.16_EN_Confidential.pdf` | **not public**: named in evcc discussion #7104 | owners report Sungrow support refusing it; the wallbox's names stay this project's own |
 
@@ -77,8 +79,8 @@ are Sungrow's.
   10 requests a minute.
 - No public copy of any wallbox protocol, on any site.
 - No Wayback Machine copy of the Logger protocol.
-- 2026-12-14: no hybrid protocol past V1.1.17 nor V1.1.16 itself, no SG past
-  V1.1.58, no iHomeManager past V1.0.2, no Logger past AW0 1.0.2.9, no wallbox
+- 2026-12-14: no hybrid protocol past V1.1.17 nor V1.1.16 itself, no English SG
+  past V1.1.58 (the Chinese V1.1.85 is above), no iHomeManager past V1.0.2, no Logger past AW0 1.0.2.9, no wallbox
   protocol, and no SBH, SBR or EnergyBridge point table, on any public site.
   The other copies found (hybrid V1.0.20 at devicelib.my-gekko.com, V1.1.2 on
   community.symcon.de, SG V1.1.37 in bohdan-s/Sungrow-Inverter) are older than
