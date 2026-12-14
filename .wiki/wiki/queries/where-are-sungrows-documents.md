@@ -4,16 +4,17 @@ title: "Where are Sungrow's documents?"
 tags: [specification, logger, ihomemanager, wallbox, answered]
 created: '2026-11-06'
 query: "Where can each Sungrow protocol document and community register map be read, and which searches came up empty?"
-results_count: 26
+results_count: 33
 ---
 
 # Where are Sungrow's documents?
 
-**Answered for every device this project reads, as searched on 2026-11-05
-and 2026-11-06.** Look here before searching again. Copies are kept in the
-maintainer's gitignored `tmp/manuals/` (a bind mount of a folder outside the
-repository, `.devcontainer/devcontainer.json`), never committed: the iHomeManager
-protocol forbids redistribution, and the rest are Sungrow's.
+**Answered for every device this project reads, as searched on 2026-11-05,
+2026-11-06 and 2026-12-14.** Look here before searching again. Copies are kept in the
+maintainer's `~/.claude/sungrow/manuals/` (the host's `~/.claude`, bound into
+the container by `.devcontainer/devcontainer.json`), outside the repository and
+never committed: the iHomeManager protocol forbids redistribution, and the rest
+are Sungrow's.
 
 ## Protocol documents
 
@@ -47,6 +48,12 @@ protocol forbids redistribution, and the rest are Sungrow's.
 | iSolarCloud user manual V146 Ver28-202610 | info-support.sungrowpower.com (`/cms/...` path) | the charger's modes and settings; no phase setting |
 | Sungrow EV Power Guide (2023) | a dealer's site, cleanpowersweden.com | the AC011E-01's modes, 4.14 kW minimum |
 | iHomeManager user manual (English) | ManualsLib, manual 3715764 | **not read**: a bot check; said to hold the 1.38-4.14 kW one-phase rule |
+| iHomeManager datasheet, Version 5 (2025) | info-support.sungrowpower.com, `/datasheet-materials/6bc4d1f2-ac9c-4295-8678-edc1ca5357e9.pdf` | supported protocols Modbus TCP, Modbus RTU and SunSpec; at most five inverters, one charger, one heat pump |
+| WiNet-S/S2 *User Safety Operation Manual* UEN-Ver11-202506 | info-support.sungrowpower.com, `/application/pdf/2025/06/09/WiNet-SS2...-UEN-Ver11-202505...en-US.pdf` | the port matrix, 502 off and 516 on with TLS by default, and the replaceable certificates: [WiNet-S](../entities/device-winet-s.md) |
+| WiNet-S/S2 user manual Ver12 | support.sungrowpower.com, `Document?materialId=material-66f26458-...` | **not read**: the portal is a script-only page |
+| SH8.0RS/SH10RS user manual Ver14-202405 | info-support.sungrowpower.com, `/application/pdf/2024/08/15/SH8.0-10RS-UEN-Ver14-202405.pdf` | installation and settings; no registers |
+| SH5-25T user manual Ver17-202504 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SH5-25T-EN-Ver17-202504.pdf` | installation and settings; no registers |
+| *Sungrow Inverter Integration Guide* V2.2 (2025-06), Combined Energy Technologies | solahart.combined.energy, `docs/` | an integrator's steps: port 502 enabled under System > Forwarding Configuration, the inverter's forwarding Modbus ID read from the device list (3 for an SH10RS behind a WiNet-S2) |
 
 ## Community register maps
 
@@ -60,6 +67,7 @@ protocol forbids redistribution, and the rest are Sungrow's.
 | Voyanti/ha-sungrow (Logger module) | GPL-3.0 | read for what exists; superseded by the Logger protocol |
 | RafAustralia/Sungrow-Logger1000a-Modbus | none | read; agrees with the Logger protocol |
 | Jam3s97/sungrow_ihomemanager | GPL-3.0 | read for what exists |
+| KRoperUK/sungrow-hass (`custom_components/sungrow/modbus_registers.py`) | MIT | **not read**: a cloud-first integration with a local Modbus mode; its AC22E-01 issue asks for a verified map |
 | hjsmoostrong-beep/sungrow-modbus-analysis | MIT | a traffic capture of a plant behind a Logger; it calls unit 247 a weather station, but polls the Logger's own 8061-8085 |
 
 ## Searches that found nothing
@@ -69,3 +77,11 @@ protocol forbids redistribution, and the rest are Sungrow's.
   10 requests a minute.
 - No public copy of any wallbox protocol, on any site.
 - No Wayback Machine copy of the Logger protocol.
+- 2026-12-14: no hybrid protocol past V1.1.17 nor V1.1.16 itself, no SG past
+  V1.1.58, no iHomeManager past V1.0.2, no Logger past AW0 1.0.2.9, no wallbox
+  protocol, and no SBH, SBR or EnergyBridge point table, on any public site.
+  The other copies found (hybrid V1.0.20 at devicelib.my-gekko.com, V1.1.2 on
+  community.symcon.de, SG V1.1.37 in bohdan-s/Sungrow-Inverter) are older than
+  those held. Sungrow's support portal (support.sungrowpower.com) lists the
+  hybrid protocol as Ver11, updated 2026-11-05, but renders only in a browser:
+  its version was not read.

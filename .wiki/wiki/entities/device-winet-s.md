@@ -52,6 +52,12 @@ SHA-256 `84505e46778f2611df26ed1ad8a4e872945f7eb33e050e617c96a73add005b5b`
 at another house ([bar12's](../sources/bar12-tls-certificate-2026-11-06-summary.md)): one
 certificate built into the firmware, its private key on every unit, so this TLS
 authenticates nothing and verifying it gains nothing.
+Sungrow's *User Safety Operation Manual* (UEN-Ver11-202506, in
+[where Sungrow's documents are](../queries/where-are-sungrows-documents.md)) agrees: 502 is
+off by default and 516 on with TLS; the pre-configured certificates are valid
+30 years and come with no promise of security, and an owner can import their own
+under System > Certificate management. An owner who did that serves 516 with a
+certificate of their own, which is one more reason not to verify it.
 `sungrow_diagnosis.py` reports a WiNet-S's 516 without reading it, after asking it for a wallbox at unit 248 and a Logger at unit 247.
 
 ## mDNS and its web page

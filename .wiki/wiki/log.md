@@ -3031,3 +3031,19 @@ another inverter, a load in the house, or not set. A generator there joins the c
 the clamp reading production negative, as at KuzonCode's (an AC-coupled SolaX, 13008 at -3224 W against a house of
 about 1.5 kW). An answer keeps the channel through a night at 0 W, which the probe alone reads as no channel. 13200
 answers on that SH10RS although V1.1.16 says the SH-RS does not support it. Pages: the KuzonCode source summary.
+
+## [2026-12-14] moved | the manufacturers' documents
+
+The protocol PDFs and manuals now sit in one folder, the maintainer's `~/.claude/sungrow/manuals/`,
+which the host's sessions and the container share; the wallbox manuals of
+[the phase sources](sources/wallbox-phase-switching-sources-2026-11-14-summary.md) moved there from
+`tmp/wallbox-sources/`, and the `tmp/manuals/` bind mount is gone. Recorded in
+[where Sungrow's documents are](queries/where-are-sungrows-documents.md).
+
+## [2026-12-14] query | searched again for Sungrow's documents (T-194)
+
+No newer register document is public: no hybrid protocol past V1.1.17, SG past V1.1.58, iHomeManager past V1.0.2,
+Logger past AW0 1.0.2.9, and no wallbox, SBH, SBR or EnergyBridge point table. New manuals: the WiNet-S/S2
+safety manual (502 off and 516 on with TLS by default, replaceable certificates), the iHomeManager datasheet,
+the SH-RS and SH-T user manuals and an integrator's guide; KRoperUK/sungrow-hass is a map not yet read. Pages:
+[where Sungrow's documents are](queries/where-are-sungrows-documents.md), [WiNet-S](entities/device-winet-s.md).
