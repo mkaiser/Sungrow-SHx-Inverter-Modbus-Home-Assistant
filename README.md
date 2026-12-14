@@ -197,6 +197,17 @@ diagnoses of real installations confirm its registers (the Logger's not yet).
 | Wallbox (AC011E-01, AC22E-01) | no public document: our own measurement, [doc/wallbox_registers.md](doc/wallbox_registers.md) | — | — |
 | SBR battery | no document: the YAML package's map | — | — |
 
+No newer version of any of these is public, and no wallbox, battery or
+EnergyBridge point table is. Sungrow's manuals and datasheets add a few
+facts the protocols lack:
+
+| Document | What it adds |
+| --- | --- |
+| WiNet-S/S2 *User Safety Operation Manual* (WiNet-S/S2-UEN-Ver11-202506) | Modbus TCP on port 502 is **off by default**: turn it on in the WiNet-S's web page, *System > Forwarding Configuration*. Port 516 is on by default and serves the same Modbus inside TLS |
+| Logger1000A/B user manual (Ver129-202609) | the Logger, too, serves Modbus over TLS on port 516 by default |
+| iHomeManager datasheet (Version 5) | it speaks Modbus TCP, Modbus RTU and SunSpec |
+| AC22E-01 user manual (Ver18-202509) | the wallbox switches phases itself; it has no phase setting |
+
 The documents are available from Sungrow support. If you have a newer
 version, say so in the [discussions](../../discussions). Where each map comes
 from in detail, and under which licence, is in
