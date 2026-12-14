@@ -1,17 +1,19 @@
 ---
 id: T-187
 title: EnergyBridge meter device
-status: WIP
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:40Z'
-updated_date: '2026-12-14T07:26:38Z'
+updated_date: '2026-12-14T21:53:24Z'
 labels:
   - integration
   - agent
 milestone: m-4
 dependencies: []
 ordinal: 69000
+requires:
+  - "hands: KuzonCode on 0.1.73 or later: the EnergyBridge device on a live EB80S"
 ---
 
 ## Description
@@ -42,4 +44,6 @@ Datasheet first (AGENTS.md: a map starts from the manufacturer's document): 1. d
 Next: the maintainer posts the drafted #806 reply asking KuzonCode for a diagnosis on 0.1.73, and where the point table comes from.
 
 2026-12-14 CET: KuzonCode's diagnosis (#786) confirms every mapped field on an EB80S (maker LAZZEN at 4117). Its currents and reactive power are T-191 (EnergyBridge currents). Left for this task: the device on a live EnergyBridge, KuzonCode on 0.1.73 or later.
+
+2026-12-14 CET, session close: nothing left for an agent; Verify until KuzonCode runs it live.
 <!-- SECTION:NOTES:END -->
