@@ -4,7 +4,7 @@ title: "Where are Sungrow's documents?"
 tags: [specification, logger, ihomemanager, wallbox, answered]
 created: '2026-11-06'
 query: "Where can each Sungrow protocol document and community register map be read, and which searches came up empty?"
-results_count: 35
+results_count: 43
 ---
 
 # Where are Sungrow's documents?
@@ -55,7 +55,15 @@ deleted as a duplicate.
 | iHomeManager user manual (English) | ManualsLib, manual 3715764 | **not read**: a bot check; said to hold the 1.38-4.14 kW one-phase rule |
 | iHomeManager datasheet, Version 5 (2025) | info-support.sungrowpower.com, `/datasheet-materials/6bc4d1f2-ac9c-4295-8678-edc1ca5357e9.pdf` | supported protocols Modbus TCP, Modbus RTU and SunSpec; at most five inverters, one charger, one heat pump |
 | WiNet-S/S2 *User Safety Operation Manual* UEN-Ver11-202506 | info-support.sungrowpower.com, `/application/pdf/2025/06/09/WiNet-SS2...-UEN-Ver11-202505...en-US.pdf` | the port matrix, 502 off and 516 on with TLS by default, and the replaceable certificates: [WiNet-S](../entities/device-winet-s.md) |
-| WiNet-S/S2 user manual Ver12 | support.sungrowpower.com, `Document?materialId=material-66f26458-...` | **not read**: the portal is a script-only page |
+| WiNet-S/S2 user manual Ver12-202512 | info-support.sungrowpower.com, `/product-materials/ef25502d-fc34-4349-a794-12d16a19accf.pdf` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| EnergyBridge EB80S/EB80T datasheet, Version 1 (2026) | info-support.sungrowpower.com, `/datasheet-material/817a8895-fd07-493f-9997-3928a593a519.pdf` | 80 A, backup switch within 10 ms; no registers |
+| EnergyBridge quick installation guide EB80S/EB80T-QIEN-Ver13-202606 | info-support.sungrowpower.com, `/product-material/22fc35b0-a398-45da-8aae-b7bc2aaec411.pdf` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| AC011E-01 user manual Ver16-202509 | info-support.sungrowpower.com, `/product-materials/af59f3db-48e1-4275-bdbb-3ccfeb15a76a.pdf` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| SBR064-256 user manual Ver22-202502 | info-support.sungrowpower.com, `/application/pdf/2025/03/04/SBR064-256-UEN-Ver22-202502.pdf` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| SBH100-400 user manual Ver15-202509 | info-support.sungrowpower.com, `/product-materials/7121dcb1-efca-4f83-83b2-02f59ce4a319.pdf` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| SBH100-400 datasheet, Version 3.1 (2024, German) | ger.sungrowpower.com, `/upload/file/20240308/` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| SH5.0-10RT datasheet, Version 17 (2022) | uk.sungrowpower.com, `/upload/file/20230123/` | held, not yet read through: T-196 (Ingest the manuals folder) |
+| SH8.0/10RS datasheet V2 (2023-08-24, AU) | info-support.sungrowpower.com, `/application/pdf/2023/11/03/` | held, not yet read through: T-196 (Ingest the manuals folder) |
 | SH8.0RS/SH10RS user manual Ver14-202405 | info-support.sungrowpower.com, `/application/pdf/2024/08/15/SH8.0-10RS-UEN-Ver14-202405.pdf` | installation and settings; no registers |
 | SH5-25T user manual Ver17-202504 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SH5-25T-EN-Ver17-202504.pdf` | installation and settings; no registers |
 | *Sungrow Inverter Integration Guide* V2.2 (2025-06), Combined Energy Technologies | solahart.combined.energy, `docs/` | an integrator's steps: port 502 enabled under System > Forwarding Configuration, the inverter's forwarding Modbus ID read from the device list (3 for an SH10RS behind a WiNet-S2) |

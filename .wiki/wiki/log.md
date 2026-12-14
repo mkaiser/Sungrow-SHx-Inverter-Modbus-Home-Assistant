@@ -3060,3 +3060,10 @@ which reads the SG10RT's 866 as 8.66 kW where the page had 866 W: open. Pages: t
 
 Read in a browser by the maintainer: the portal's "Ver11, updated 2026-11-05" is V1.1.17, the copy already held. The
 manuals are named after their covers. Page: [where Sungrow's documents are](queries/where-are-sungrows-documents.md).
+
+## [2026-12-14] query | nine more manuals and datasheets held
+
+The maintainer downloaded the WiNet-S/S2 manual Ver12, the EnergyBridge datasheet and installation guide, the
+AC011E-01 manual Ver16, the SBR and SBH manuals and SBH datasheet, and the SH-RT and SH-RS datasheets; each is a
+row in [where Sungrow's documents are](queries/where-are-sungrows-documents.md), its content left to T-196
+(Ingest the manuals folder).
