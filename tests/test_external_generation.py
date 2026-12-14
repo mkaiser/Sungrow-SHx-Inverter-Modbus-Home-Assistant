@@ -21,7 +21,10 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
+    CHANNEL_2_GENERATOR,
+    CHANNEL_2_LOAD,
     CONF_EXTERNAL_SOURCES,
+    CONF_METER_CHANNEL_2,
     CONF_UNIT_ID,
     DOMAIN,
     SECTION_ADVANCED,
@@ -36,6 +39,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, STATE_U
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
+from sungrow_modbus.addresses import reg
 
 from .conftest import SERIAL
 
@@ -294,3 +298,122 @@ async def test_emptying_the_list_removes_the_correction(
         )
         is None
     )
+
+
+# -- a generator on the meter's channel 2 ----------------------------------------
+
+#: The meter's channel 2 total, S32 low word first, as the inverter reads it.
+CHANNEL_2 = reg(13200)
+
+
+def _channel_2(unit: MockModbusUnit, watts: int) -> MockModbusUnit:
+    """Put `watts` on the meter's channel 2: negative while a generator makes."""
+    value = watts & 0xFFFFFFFF
+    unit.input[CHANNEL_2] = value & 0xFFFF
+    unit.input[CHANNEL_2 + 1] = value >> 16
+    return unit
+
+
+async def test_a_generator_on_channel_2_is_added_to_the_load(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """KuzonCode's house (#786): an AC-coupled SolaX through the meter's clamp.
+
+    The clamp reads it negative while it produces, and the inverter leaves it
+    out of its load; the owner's answer makes it one more source.
+    """
+    _channel_2(sungrow_unit, -4654)
+    await _setup(hass, sungrow_unit, {CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR})
+
+    reported = float(hass.states.get(REPORTED).state)
+    state = hass.states.get(CORRECTED)
+    assert float(state.state) == pytest.approx(reported + 4654)
+    assert state.attributes["external_sources"] == ["meter_channel_2"]
+    sungrow = float(hass.states.get("sensor.sh10rt_total_pv_input_power").state)
+    assert float(hass.states.get(SITE).state) == pytest.approx(sungrow + 4654)
+
+
+async def test_channel_2_and_a_named_source_add_up(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Two generators the inverter cannot see, one measured on its own meter."""
+    _channel_2(sungrow_unit, -1000)
+    _report(hass, FOREIGN, "500")
+    await _setup(
+        hass,
+        sungrow_unit,
+        {**_behind(FOREIGN), CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR},
+    )
+
+    reported = float(hass.states.get(REPORTED).state)
+    assert float(hass.states.get(CORRECTED).state) == pytest.approx(reported + 1500)
+
+
+async def test_a_load_on_channel_2_corrects_nothing(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """The house load already holds a load the clamp measures."""
+    _channel_2(sungrow_unit, 2000)
+    await _setup(hass, sungrow_unit, {CONF_METER_CHANNEL_2: CHANNEL_2_LOAD})
+
+    assert hass.states.get(CORRECTED) is None
+
+
+async def test_an_idle_generator_at_night_keeps_its_correction(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """0 W reads as no channel to the probe; the owner's answer keeps it.
+
+    Otherwise a restart at night would drop the corrected sensors.
+    """
+    _channel_2(sungrow_unit, 0)
+    entry = await _setup(
+        hass, sungrow_unit, {CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR}
+    )
+
+    assert entry.runtime_data.channel_2_generator
+    reported = float(hass.states.get(REPORTED).state)
+    assert float(hass.states.get(CORRECTED).state) == pytest.approx(reported)
+
+
+def _channel_2_asked(result: dict) -> bool:
+    external = next(
+        field
+        for field in result["data_schema"].schema
+        if str(field) == SECTION_EXTERNAL
+    )
+    schema = result["data_schema"].schema[external].schema.schema
+    return CONF_METER_CHANNEL_2 in {str(field) for field in schema}
+
+
+@pytest.mark.parametrize(("watts", "asked"), [(-4654, True), (0, False), (-1, False)])
+async def test_the_question_is_put_only_where_channel_2_carries_power(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, watts: int, asked: bool
+) -> None:
+    """Almost no house has anything on it: -1 W is an SH6.0RS's noise."""
+    entry = await _setup(hass, _channel_2(sungrow_unit, watts))
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert _channel_2_asked(result) is asked
+
+
+async def test_the_answer_is_recorded_and_builds_the_correction(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Through the page, as an owner gives it."""
+    entry = await _setup(hass, _channel_2(sungrow_unit, -4654))
+    assert hass.states.get(CORRECTED) is None
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    with patch(
+        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+    ):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            _options(external={CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR}),
+        )
+        await hass.async_block_till_done()
+
+    assert entry.options[CONF_METER_CHANNEL_2] == CHANNEL_2_GENERATOR
+    assert hass.states.get(CORRECTED) is not None

@@ -40,6 +40,12 @@ This module reads other integrations' entities, which the register library
 deliberately cannot do. That makes it the one place in this integration where
 a value comes from Home Assistant rather than from Modbus, and the reason it
 lives here and not in `sungrow_modbus`.
+
+**Or the inverter's own meter measures it**, on channel 2, where an owner has
+said that clamp is on a generator (`CONF_METER_CHANNEL_2`): an AC-coupled
+array wired through the meter. The inverter reads it and still leaves it out
+of its load (#786: -3224 W against a house of about 1.5 kW). It is then one
+more source, negated, since the clamp reads production negative.
 """
 
 from __future__ import annotations
@@ -60,6 +66,10 @@ from homeassistant.util.unit_conversion import (
     EnergyConverter,
     PowerConverter,
 )
+
+#: How the attributes name a generator on the meter's channel 2, which has no
+#: entity of another integration behind it.
+CHANNEL_2_SOURCE = "meter_channel_2"
 
 
 def external_power(

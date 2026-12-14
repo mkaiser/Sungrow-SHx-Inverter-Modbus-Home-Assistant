@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 78. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 23.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 23.
 
 ## Next
 
@@ -23,14 +23,6 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck adds an iHomeManager by its address and port 504 on the next release |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-173 (Address without port)](tasks/t-173%20-%20Address-without-port.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Find a device from its typed address alone, whatever port it serves. |  | event: somebody adds an iHomeManager or a Logger by its address alone on the next release |
-
-## Decision
-
-### integration
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | Decision |  |  |  | 2026-12-14 | integration, agent | At KuzonCode's (#786; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) a SolaX is AC-coupled on the meter's channel 2 (an EnergyBridge's second CT). |  |  |
 
 ## Release
 
@@ -135,6 +127,7 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11,
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | WIP |  |  | @claude | 2026-12-14 | integration, agent | #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. |  |  |
 | [T-191 (EnergyBridge currents)](tasks/t-191%20-%20EnergyBridge-currents.md) | Verify |  |  | @claude | 2026-12-14 | integration, agent | KuzonCode's EB80S diagnosis (#786, #806; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) reads registers the point table leaves unscaled: 4179 = 584 and 4190 = 2068, the channel 1 and 2 currents at 0.01 A (5.84 A, 20.68 A), and 4193 = 1267 (repeated at 4195), reactive power whose current, 5.26 A at 240.9 V, explains channel 1's 5.84 A beside -9 W. |  | hands: KuzonCode's EnergyBridge on a released version: the currents and reactive power beside the inverter's readings |
+| [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | Verify |  |  | @claude | 2026-12-14 | integration, agent | At KuzonCode's (#786; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) a SolaX is AC-coupled on the meter's channel 2 (an EnergyBridge's second CT). |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
 
 ### diagnosis
 

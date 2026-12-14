@@ -58,6 +58,9 @@ from .const import (
     AUDIENCE_USERS,
     CAPABILITY_TEST_OPTIONS,
     CAPABILITY_TEST_PERMISSION_DEFAULT,
+    CHANNEL_2_CHOICES,
+    CHANNEL_2_NOISE,
+    CHANNEL_2_NOT_SET,
     CLUSTER_ASKED,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
@@ -75,6 +78,7 @@ from .const import (
     CONF_INTERVALS,
     CONF_KIND,
     CONF_LEGACY_SLOT,
+    CONF_METER_CHANNEL_2,
     CONF_MODE,
     CONF_OTHERS,
     CONF_PERMISSIONS,
@@ -523,23 +527,54 @@ class SungrowOptionsFlow(OptionsFlow):
         so, which is why this is asked rather than measured.
         """
         options = self.config_entry.options
-        return section(
-            probatio.Schema(
-                {
-                    probatio.Optional(
-                        CONF_EXTERNAL_SOURCES,
-                        default=list(options.get(CONF_EXTERNAL_SOURCES, ())),
-                    ): EntitySelector(
-                        EntitySelectorConfig(
-                            domain="sensor",
-                            device_class=SensorDeviceClass.POWER,
-                            multiple=True,
-                        )
-                    ),
-                }
+        fields: dict[Any, Any] = {
+            probatio.Optional(
+                CONF_EXTERNAL_SOURCES,
+                default=list(options.get(CONF_EXTERNAL_SOURCES, ())),
+            ): EntitySelector(
+                EntitySelectorConfig(
+                    domain="sensor",
+                    device_class=SensorDeviceClass.POWER,
+                    multiple=True,
+                )
             ),
-            {"collapsed": True},
-        )
+        }
+        if self._channel_2_asked():
+            fields[
+                probatio.Required(
+                    CONF_METER_CHANNEL_2,
+                    default=options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET),
+                )
+            ] = SelectSelector(
+                SelectSelectorConfig(
+                    mode=SelectSelectorMode.LIST,
+                    translation_key=CONF_METER_CHANNEL_2,
+                    options=list(CHANNEL_2_CHOICES),
+                )
+            )
+        return section(probatio.Schema(fields), {"collapsed": True})
+
+    def _channel_2_asked(self) -> bool:
+        """Whether to ask what the meter's channel 2 measures.
+
+        Where it carries power now, beyond a meter's noise, or was answered
+        before: almost no house has anything on it, and a question every
+        owner must read for the few who have is a worse page. Not where the
+        inverter has no channel 2 (`Capability.METER_CHANNEL_2`).
+        """
+        options = self.config_entry.options
+        if options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET) != CHANNEL_2_NOT_SET:
+            return True
+        runtime = getattr(self.config_entry, "runtime_data", None)
+        if runtime is None or Capability.METER_CHANNEL_2 not in runtime.capabilities:
+            return False
+        try:
+            power = runtime.inverter_coordinator.device.field(
+                "meter_channel_2_total_active_power"
+            )
+        except (AttributeError, KeyError):
+            return False
+        return isinstance(power, (int, float)) and abs(power) >= CHANNEL_2_NOISE
 
     def _advanced_section(self) -> Any:
         """Return what the integration cannot learn from the pack: ceiling, capacity.

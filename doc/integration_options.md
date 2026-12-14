@@ -68,6 +68,10 @@ too: [an inverter that is neither](master_slave.md#an-inverter-that-is-neither-m
 | Option | Default | What it does |
 | --- | --- | --- |
 | *Power sensors for the other generation* | none | Power sensors of a non-Sungrow inverter behind the same grid meter. The Sungrow cannot see it, so its house load reads low by what that inverter makes; these correct it. Empty switches the correction off |
+| *What is on the meter's channel 2?* | Not set | Asked only where your meter's second channel measures power, as a dual-channel meter or an EnergyBridge can. *Another inverter*: an array whose output runs through that clamp, such as an AC-coupled one; the inverter reads it but leaves it out of the house load, so it is added to the corrected sensors like a power sensor above, with no integration for it needed. *A load in the house*: nothing to correct. Not on a cluster's members yet |
+
+Both make two sensors, *Load power (corrected)* and *Total site PV power*; the
+dashboard's power flow takes them where they exist.
 
 ## Battery
 

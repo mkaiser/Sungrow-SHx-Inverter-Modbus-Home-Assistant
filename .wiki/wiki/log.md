@@ -3023,3 +3023,11 @@ and 4190 read as currents at 0.01 A and 4193 as reactive power, unmapped (T-191 
 ends at 4250. The inverter, on the new P073, leaves meter channel 2 (an AC-coupled SolaX) out of 13008, so its load
 read -3224 W against a house of about 1.49 kW: T-192 (Channel 2 house load). Pages: `device-energybridge`,
 `device-sh-rs`, `firmware-sunstone-h-b000-v002-p073` and `installation-kuzoncode` (new), the source summary.
+
+## [2026-12-14] change | What is on the meter's channel 2
+
+Configure asks what the meter's channel 2 measures where it carries power (20 W or more), since no register says:
+another inverter, a load in the house, or not set. A generator there joins the corrected load and site PV as -channel 2,
+the clamp reading production negative, as at KuzonCode's (an AC-coupled SolaX, 13008 at -3224 W against a house of
+about 1.5 kW). An answer keeps the channel through a night at 0 W, which the probe alone reads as no channel. 13200
+answers on that SH10RS although V1.1.16 says the SH-RS does not support it. Pages: the KuzonCode source summary.

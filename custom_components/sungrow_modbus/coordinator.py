@@ -873,6 +873,18 @@ class SungrowRuntimeData:
     correct for and a correction of zero is a duplicate reading.
     """
 
+    channel_2_generator: bool = False
+    """Whether the owner said the meter's channel 2 measures a generator.
+
+    Then it is a source of the corrections beside `external_sources`, read
+    from this inverter's own meter (`CONF_METER_CHANNEL_2`).
+    """
+
+    @property
+    def corrects(self) -> bool:
+        """Whether anything is added to the load: the corrections exist."""
+        return bool(self.external_sources) or self.channel_2_generator
+
     legacy_ids: bool = False
     """Whether this entry took over the YAML package's entity ids.
 

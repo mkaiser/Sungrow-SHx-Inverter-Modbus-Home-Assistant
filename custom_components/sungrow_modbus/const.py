@@ -331,6 +331,22 @@ CONF_EXPORT_WRITE_SCALE_PROBE = "export_write_scale_probe"
 #: be able to say so without deleting the entry.
 CONF_EXTERNAL_SOURCES = "external_sources"
 
+#: What the meter's channel 2 measures, as the owner says: nothing over
+#: Modbus does. 13200 is "meter channel 2" in the protocol document, an
+#: EnergyBridge's "channel 2" in its point table, and the clamp can be on a
+#: generator or on a load. Asked only where it carries power
+#: (`CHANNEL_2_NOISE`). A generator there is added to the corrections, as
+#: `external_sources` are, as -channel 2: the clamp reads it negative while it
+#: produces (#786, an AC-coupled SolaX). A load needs nothing: the house load
+#: already holds it.
+CONF_METER_CHANNEL_2 = "meter_channel_2"
+CHANNEL_2_NOT_SET = "not_set"
+CHANNEL_2_GENERATOR = "generator"
+CHANNEL_2_LOAD = "load"
+CHANNEL_2_CHOICES = (CHANNEL_2_NOT_SET, CHANNEL_2_GENERATOR, CHANNEL_2_LOAD)
+#: Watts a channel with nothing on it reads as noise: -1 W at an SH6.0RS's.
+CHANNEL_2_NOISE = 20
+
 #: A Site's inverters that are neither master nor slave: a list of records,
 #: one per inverter, with the fields below.
 CONF_OTHERS = "other_inverters"

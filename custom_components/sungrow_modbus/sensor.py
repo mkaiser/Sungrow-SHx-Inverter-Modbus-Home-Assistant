@@ -22,6 +22,7 @@ from sungrow_modbus.energy_integral import EnergyIntegral
 from sungrow_modbus.hybrid_inverter.daily_cycle import DailyCycle
 from sungrow_modbus.hybrid_inverter.faults import active
 from sungrow_modbus.hybrid_inverter.smoothing import TimeWeightedAverage
+from sungrow_modbus.model import present
 
 from .battery_descriptions import (
     CELL_DESCRIPTIONS,
@@ -61,7 +62,7 @@ from .entity import (
     as_reading,
     as_state,
 )
-from .external import combined, external_power
+from .external import CHANNEL_2_SOURCE, combined, external_power
 from .external_descriptions import EXTERNAL_SENSORS
 from .history_descriptions import HISTORY_DESCRIPTIONS, YEAR_OF
 from .ihomemanager import SungrowIHomeManagerSensor
@@ -235,7 +236,7 @@ async def async_setup_entry(
     async_add_entities(
         SungrowExternalSensor(runtime_data, description)
         for description in EXTERNAL_SENSORS
-        if runtime_data.serves(description) and runtime_data.external_sources
+        if runtime_data.serves(description) and runtime_data.corrects
     )
 
     # The pack's own entities, when this endpoint reaches one. Two gates
@@ -780,8 +781,21 @@ class SungrowExternalSensor(SungrowEntity, SensorEntity):
 
     @property
     def _external(self) -> tuple[float | None, tuple[str, ...]]:
-        """Return the foreign total, and any source that did not answer."""
-        return external_power(self.hass, self._runtime_data.external_sources)
+        """Return the foreign total, and any source that did not answer.
+
+        A generator on the meter's channel 2 is one more source, read from
+        this inverter's own meter and negated: the clamp reads it negative
+        while it produces. Unread, it is missing like any other source.
+        """
+        total, missing = external_power(self.hass, self._runtime_data.external_sources)
+        if not self._runtime_data.channel_2_generator:
+            return total, missing
+        channel_2 = present(
+            self.coordinator.device.field("meter_channel_2_total_active_power")
+        )
+        if not isinstance(channel_2, (int, float)) or isinstance(channel_2, bool):
+            return None, (*missing, CHANNEL_2_SOURCE)
+        return (None if total is None else total - channel_2), missing
 
     @property
     def native_value(self) -> float | None:
@@ -802,8 +816,11 @@ class SungrowExternalSensor(SungrowEntity, SensorEntity):
         unknown, and nothing else on the device did.
         """
         _, missing = self._external
+        sources = list(self._runtime_data.external_sources)
+        if self._runtime_data.channel_2_generator:
+            sources.append(CHANNEL_2_SOURCE)
         return {
-            "external_sources": list(self._runtime_data.external_sources),
+            "external_sources": sources,
             "external_sources_not_reporting": list(missing),
         }
 

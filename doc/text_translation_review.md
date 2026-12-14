@@ -1,6 +1,6 @@
 # The texts, for review
 
-**584 texts**: everything in `strings.json` that is not an entity name, by its
+**589 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1270,7 +1270,25 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (160)
+## Selector options (163)
+
+### `selector.meter_channel_2.options.not_set`
+
+> **EN** Not set
+
+> **DE** Nicht festgelegt
+
+### `selector.meter_channel_2.options.generator`
+
+> **EN** Another inverter
+
+> **DE** Ein anderer Wechselrichter
+
+### `selector.meter_channel_2.options.load`
+
+> **EN** A load in the house
+
+> **DE** Ein Verbraucher im Haus
 
 ### `selector.entity_ids.options.new`
 
@@ -2634,7 +2652,7 @@ and bold are kept.
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
 
-## Options flow (145)
+## Options flow (147)
 
 ### `options.step.init.title`
 
@@ -2826,11 +2844,23 @@ and bold are kept.
 
 > **DE** Leistungssensoren für die andere Erzeugung
 
+### `options.step.init.sections.external.data.meter_channel_2`
+
+> **EN** What is on the meter's channel 2?
+
+> **DE** Was hängt an Kanal 2 des Zählers?
+
 ### `options.step.init.sections.external.data_description.external_sources`
 
 > **EN** Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off.
 
 > **DE** Nur Leistungssensoren werden aufgelistet. Wähle jeden, der Erzeugung meldet, die dieser Sungrow nicht sehen kann, aber nur von Wechselrichtern hinter demselben Netzzähler: Einer mit eigenem Netzzähler würde die Last zu hoch erscheinen lassen. Leer lassen, um die Korrektur auszuschalten.
+
+### `options.step.init.sections.external.data_description.meter_channel_2`
+
+> **EN** Your meter's second channel measures power, and nothing the inverter reports says what it is on. Another inverter: an array whose output runs through that clamp, such as an AC-coupled one; its output is added to the two corrected sensors, as the power sensors above are, without an integration for it. A load in the house: nothing to correct, as the house load already holds it. Not set: nothing changes.
+
+> **DE** Der zweite Kanal deines Zählers misst Leistung, und nichts, was der Wechselrichter meldet, sagt, woran er hängt. Ein anderer Wechselrichter: eine Anlage, deren Leistung durch diese Messzange läuft, etwa eine AC-gekoppelte; ihre Leistung wird zu den beiden korrigierten Sensoren addiert wie die Leistungssensoren oben, ohne eine Integration dafür. Ein Verbraucher im Haus: nichts zu korrigieren, die Hauslast enthält ihn schon. Nicht festgelegt: nichts ändert sich.
 
 ### `options.step.init.sections.advanced.name`
 

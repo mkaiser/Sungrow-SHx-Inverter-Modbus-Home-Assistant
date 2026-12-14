@@ -81,4 +81,8 @@ What the table leaves unscaled reads as follows:
 - **The window**: `METER_BANDS` reads to 4300 on purpose, since a three-phase bridge may serve more; one reading of an
   EB80S does not shorten it.
 - **The house load of an AC-coupled site is negative** where the coupled array is on the meter's channel 2: 13008
-  leaves channel 2 out, and the integration shows 13008 as *Load power*. T-192 (Channel 2 house load).
+  leaves channel 2 out, and the integration shows 13008 as *Load power*. T-192 (Channel 2 house load): Configure
+  now asks what is on channel 2 where it carries power, and a generator there joins the corrected sensors
+  (`CONF_METER_CHANNEL_2`, `custom_components/sungrow_modbus/external.py`).
+- **13200 answers on this SH-RS**, which V1.1.16 says the SH3.0-10RS does not support; the probe, not the family
+  table, decides (`capabilities.resolve`), so the integration reads it here.

@@ -68,6 +68,8 @@ from sungrow_modbus.wallbox.device import SungrowWallbox
 from . import cluster, recording
 from .battery_descriptions import MODULE_DESCRIPTIONS
 from .const import (
+    CHANNEL_2_GENERATOR,
+    CHANNEL_2_NOT_SET,
     CONF_BATTERY_CAPACITY,
     CONF_CLUSTER_ASKED,
     CONF_ENTITY_IDS,
@@ -77,6 +79,7 @@ from .const import (
     CONF_EXTERNAL_SOURCES,
     CONF_INTERVALS,
     CONF_KIND,
+    CONF_METER_CHANNEL_2,
     CONF_MODE,
     CONF_TLS,
     CONF_UNIT_ID,
@@ -802,6 +805,30 @@ async def _async_site_changed(hass: HomeAssistant, entry: SungrowConfigEntry) ->
     await hass.config_entries.async_reload(entry.entry_id)
 
 
+def _with_owned_channel_2(
+    entry: SungrowConfigEntry,
+    inverter: Any,
+    capabilities: frozenset[Capability],
+) -> frozenset[Capability]:
+    """Keep the meter's channel 2 where its owner said what is on it.
+
+    The probe reads an all-zero channel as no channel (`ZERO_MEANS_ABSENT`),
+    which a generator on it is at night: a restart then would drop the
+    corrections built on it, and their entities. The owner's answer says the
+    clamp is there, so any reading, 0 W included, keeps it; a channel that
+    does not answer at all is still absent.
+    """
+    if entry.options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET) == CHANNEL_2_NOT_SET:
+        return capabilities
+    try:
+        reading = inverter.field("meter_channel_2_total_active_power")
+    except AttributeError:
+        return capabilities
+    if reading is None:
+        return capabilities
+    return capabilities | {Capability.METER_CHANNEL_2}
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
     """Set up one entry: an inverter, another Sungrow device, or a Site."""
     if entry.data.get(CONF_KIND) == KIND_SITE:
@@ -819,7 +846,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     # Probed after the first poll, not before: every optional block looks
     # absent until something has actually been read.
-    capabilities = inverter.capabilities()
+    capabilities = _with_owned_channel_2(entry, inverter, inverter.capabilities())
     _LOGGER.debug(
         "%s reports capabilities: %s",
         entry.title,
@@ -870,6 +897,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         # reloads when they change, which is what creates or removes the two
         # corrected entities.
         external_sources=tuple(entry.options.get(CONF_EXTERNAL_SOURCES, ())),
+        channel_2_generator=(
+            entry.options.get(CONF_METER_CHANNEL_2) == CHANNEL_2_GENERATOR
+            and Capability.METER_CHANNEL_2 in capabilities
+        ),
     )
 
     # The diagnosis's own state, and the view that hands the finished document
@@ -1472,7 +1503,7 @@ def _async_drop_unused_corrections(
     registry = er.async_get(hass)
     runtime = entry.runtime_data
     for description in EXTERNAL_SENSORS:
-        if runtime.serves(description) and runtime.external_sources:
+        if runtime.serves(description) and runtime.corrects:
             continue
         entity_id = registry.async_get_entity_id(
             Platform.SENSOR, DOMAIN, f"{serial}_{description.key}"

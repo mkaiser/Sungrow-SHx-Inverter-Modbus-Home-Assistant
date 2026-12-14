@@ -1988,6 +1988,13 @@
     }
   },
   "selector": {
+    "meter_channel_2": {
+      "options": {
+        "not_set": "Nicht festgelegt",
+        "generator": "Ein anderer Wechselrichter",
+        "load": "Ein Verbraucher im Haus"
+      }
+    },
     "entity_ids": {
       "options": {
         "new": "Neu beginnen (empfohlen)",
@@ -2369,10 +2376,12 @@
             "name": "Ein weiterer Wechselrichter an derselben Einspeisung",
             "description": "Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter, der kein Sungrow ist, lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn stattdessen als Solarquelle im Energie-Dashboard hinzu. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.",
             "data": {
-              "external_sources": "Leistungssensoren für die andere Erzeugung"
+              "external_sources": "Leistungssensoren für die andere Erzeugung",
+              "meter_channel_2": "Was hängt an Kanal 2 des Zählers?"
             },
             "data_description": {
-              "external_sources": "Nur Leistungssensoren werden aufgelistet. Wähle jeden, der Erzeugung meldet, die dieser Sungrow nicht sehen kann, aber nur von Wechselrichtern hinter demselben Netzzähler: Einer mit eigenem Netzzähler würde die Last zu hoch erscheinen lassen. Leer lassen, um die Korrektur auszuschalten."
+              "external_sources": "Nur Leistungssensoren werden aufgelistet. Wähle jeden, der Erzeugung meldet, die dieser Sungrow nicht sehen kann, aber nur von Wechselrichtern hinter demselben Netzzähler: Einer mit eigenem Netzzähler würde die Last zu hoch erscheinen lassen. Leer lassen, um die Korrektur auszuschalten.",
+              "meter_channel_2": "Der zweite Kanal deines Zählers misst Leistung, und nichts, was der Wechselrichter meldet, sagt, woran er hängt. Ein anderer Wechselrichter: eine Anlage, deren Leistung durch diese Messzange läuft, etwa eine AC-gekoppelte; ihre Leistung wird zu den beiden korrigierten Sensoren addiert wie die Leistungssensoren oben, ohne eine Integration dafür. Ein Verbraucher im Haus: nichts zu korrigieren, die Hauslast enthält ihn schon. Nicht festgelegt: nichts ändert sich."
             }
           },
           "advanced": {

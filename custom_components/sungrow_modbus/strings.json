@@ -1988,6 +1988,13 @@
     }
   },
   "selector": {
+    "meter_channel_2": {
+      "options": {
+        "not_set": "Not set",
+        "generator": "Another inverter",
+        "load": "A load in the house"
+      }
+    },
     "entity_ids": {
       "options": {
         "new": "Start fresh (recommended)",
@@ -2369,10 +2376,12 @@
             "name": "Another inverter on the same supply",
             "description": "This inverter works out your house load from its own production and its grid meter, so a second, non-Sungrow inverter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.",
             "data": {
-              "external_sources": "Power sensors for the other generation"
+              "external_sources": "Power sensors for the other generation",
+              "meter_channel_2": "What is on the meter's channel 2?"
             },
             "data_description": {
-              "external_sources": "Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off."
+              "external_sources": "Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off.",
+              "meter_channel_2": "Your meter's second channel measures power, and nothing the inverter reports says what it is on. Another inverter: an array whose output runs through that clamp, such as an AC-coupled one; its output is added to the two corrected sensors, as the power sensors above are, without an integration for it. A load in the house: nothing to correct, as the house load already holds it. Not set: nothing changes."
             }
           },
           "advanced": {
