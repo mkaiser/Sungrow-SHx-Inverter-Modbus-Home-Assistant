@@ -69,7 +69,7 @@ are Sungrow's.
 | Voyanti/ha-sungrow (Logger module) | GPL-3.0 | read for what exists; superseded by the Logger protocol |
 | RafAustralia/Sungrow-Logger1000a-Modbus | none | read; agrees with the Logger protocol |
 | Jam3s97/sungrow_ihomemanager | GPL-3.0 | read for what exists |
-| KRoperUK/sungrow-hass (`custom_components/sungrow/modbus_registers.py`) | MIT | **not read**: a cloud-first integration with a local Modbus mode; its AC22E-01 issue asks for a verified map |
+| KRoperUK/sungrow-hass (its modbus_registers.py) | MIT | **not read**: a cloud-first integration with a local Modbus mode; its AC22E-01 issue asks for a verified map |
 | hjsmoostrong-beep/sungrow-modbus-analysis | MIT | a traffic capture of a plant behind a Logger; it calls unit 247 a weather station, but polls the Logger's own 8061-8085 |
 
 ## Searches that found nothing
