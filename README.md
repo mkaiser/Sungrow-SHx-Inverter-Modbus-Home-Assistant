@@ -189,8 +189,8 @@ diagnoses of real installations confirm its registers (the Logger's not yet).
 
 | Device | Sungrow document (title as on its cover) | Version | Sungrow's file name |
 | --- | --- | --- | --- |
-| Hybrid inverters (SH…) | *Communication Protocol of Residential and Small Industrial Hybrid Inverter* | **V1.1.16**, checked against V1.1.17 (2026-09-30), which adds device types only | `TI_20260930_Communication Protocol of Residential and Small Industrial Hybrid Inverter_V1.1.17_EN` |
-| String inverters (SG…) | *Communication Protocol of PV Grid-Connected String Inverters* | **V1.1.53**, checked against V1.1.58 (2023-09-11) and the Chinese V1.1.85 (2026-03-27), which add models, fault codes, and the meter and export limit registers for the RS and RT | `TI_20230117_Communication_Protocol_of_Residential_and_Commercial_PV_Grid-Connected_Inverter_V1.1.53_EN`; V1.1.58 circulates as `Modbus_Register_Protokoll_SG_50_-110_V1.1.58_EN`; V1.1.85 is *户用及工商业光伏并网逆变器通信协议* |
+| Hybrid inverters (SH…) | *Communication Protocol of Residential and Small Industrial Hybrid Inverter* | **V1.1.16**, checked against [V1.1.17](https://info-support.sungrowpower.com/general-material/2d6b9595-3579-4124-a82c-68482d545d8c.pdf) (2026-09-30), which adds device types only | `TI_20260930_Communication Protocol of Residential and Small Industrial Hybrid Inverter_V1.1.17_EN` |
+| String inverters (SG…) | *Communication Protocol of PV Grid-Connected String Inverters* | **V1.1.53**, checked against V1.1.58 (2023-09-11) and the Chinese [V1.1.85](https://info-support.sungrowpower.com/general-material/d07bb8ab-df8b-4764-ace0-8117371efbba.pdf) (2026-03-27), which add models, fault codes, and the meter and export limit registers for the RS and RT | `TI_20230117_Communication_Protocol_of_Residential_and_Commercial_PV_Grid-Connected_Inverter_V1.1.53_EN`; V1.1.58 circulates as `Modbus_Register_Protokoll_SG_50_-110_V1.1.58_EN`; V1.1.85 is *户用及工商业光伏并网逆变器通信协议* |
 | iHomeManager | *iHM Communication Protocol* | **V1.0.1**, **V1.0.2** (2026-01-21) | `TI_20253104_Communication_Protocol_of_iHomeManager_V1.0.1_EN`, `iHM.Communication.Protocol-20260121` |
 | Logger1000/3000/4000 | *Logger Communication Protocol* | **AW0 1.0.2.9** (2022-06-14), with 1.0.2.5 | `TI_20210113_Logger_Communication_Protocol_V1.0.2.5_EN` (1.0.2.9 circulates without one) |
 | EnergyBridge (EB80S) | no document: the WiNet-S2's point table for the bridge | — | — |
@@ -208,7 +208,8 @@ facts the protocols lack:
 | [iHomeManager datasheet](https://info-support.sungrowpower.com/datasheet-materials/6bc4d1f2-ac9c-4295-8678-edc1ca5357e9.pdf) (Version 5) | it speaks Modbus TCP, Modbus RTU and SunSpec |
 | [AC22E-01 user manual](https://info-support.sungrowpower.com/product-materials/77d88c6d-f17c-427f-a94e-8a63b4041eef.pdf) (Ver18-202509) | the wallbox switches phases itself; it has no phase setting |
 
-The documents are available from Sungrow support. If you have a newer
+The linked versions are Sungrow's own copies; the others are available
+from Sungrow support. If you have a newer
 version, say so in the [discussions](../../discussions). Where each map comes
 from in detail, and under which licence, is in
 [doc/architecture.md](doc/architecture.md), *Register sources*.
