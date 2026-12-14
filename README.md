@@ -184,12 +184,23 @@ which is where users should get it.
 
 ## Register documentation
 
-The hybrid inverter's map follows Sungrow's *Communication Protocol of
-Residential and Small Industrial Hybrid Inverter*, **V1.1.16**, available from
-Sungrow support; if you have a newer version, say so in the
-[discussions](../../discussions). The other devices' maps, and where each
-comes from, are in [doc/architecture.md](doc/architecture.md), *Register
-sources*.
+Each device's map starts from Sungrow's own document where one exists, and
+diagnoses of real installations confirm its registers (the Logger's not yet).
+
+| Device | Sungrow document (title as on its cover) | Version | Sungrow's file name |
+| --- | --- | --- | --- |
+| Hybrid inverters (SH…) | *Communication Protocol of Residential and Small Industrial Hybrid Inverter* | **V1.1.16**, checked against V1.1.17 (2026-09-30), which adds device types only | `TI_20260930_Communication Protocol of Residential and Small Industrial Hybrid Inverter_V1.1.17_EN` |
+| String inverters (SG…) | *Communication Protocol of PV Grid-Connected String Inverters* | **V1.1.53** | `TI_20230117_Communication_Protocol_of_Residential_and_Commercial_PV_Grid-Connected_Inverter_V1.1.53_EN` |
+| iHomeManager | *iHM Communication Protocol* | **V1.0.1**, **V1.0.2** (2026-01-21) | `TI_20253104_Communication_Protocol_of_iHomeManager_V1.0.1_EN`, `iHM.Communication.Protocol-20260121` |
+| Logger1000/3000/4000 | *Logger Communication Protocol* | **AW0 1.0.2.9** (2022-06-14), with 1.0.2.5 | `TI_20210113_Logger_Communication_Protocol_V1.0.2.5_EN` (1.0.2.9 circulates without one) |
+| EnergyBridge (EB80S) | no document: the WiNet-S2's point table for the bridge | — | — |
+| Wallbox (AC011E-01, AC22E-01) | no public document: our own measurement, [doc/wallbox_registers.md](doc/wallbox_registers.md) | — | — |
+| SBR battery | no document: the YAML package's map | — | — |
+
+The documents are available from Sungrow support. If you have a newer
+version, say so in the [discussions](../../discussions). Where each map comes
+from in detail, and under which licence, is in
+[doc/architecture.md](doc/architecture.md), *Register sources*.
 
 ## Help and contributions
 
@@ -203,8 +214,9 @@ sources*.
 
 ## Supporting the project
 
-This is a hobby project, MIT on purpose so that everyone can use it. If it
-saves you money or time, a contribution helps cover what building it costs:
+This is a hobby project, MIT-licenced on purpose so that it is and stays really free and everyone can use it.
+Developing this took me a lot of time and probably a couple of hundred Euros in LLM tokens. If it saves you money or time, a contribution helps to cover at least my personal financial expenses.
+I would be happy if you support the project with a small (<=5€) donation via:
 [GitHub Sponsors](https://github.com/sponsors/mkaiser) or
 [Buy Me a Coffee](https://buymeacoffee.com/mkaiser).
 

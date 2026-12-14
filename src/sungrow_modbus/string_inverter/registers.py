@@ -1,8 +1,8 @@
 """The SG string inverters' registers: a map of their own, read only.
 
 An SG is a PV inverter with no battery, and Sungrow documents it in a protocol
-of its own, the *Communication Protocol of Residential and Commercial PV
-Grid-Connected Inverters* (V1.1.53). It shares the hybrid's identity block and
+of its own, the *Communication Protocol of PV Grid-Connected String
+Inverters* (V1.1.53). It shares the hybrid's identity block and
 its core PV block, 5000-5035, register for register; everything past that
 differs. There is no 13000 block, no battery, no EMS, and the holding
 registers mean other things entirely. So the map lives here rather than as a

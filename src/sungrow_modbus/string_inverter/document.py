@@ -27,8 +27,8 @@ STRING_INVERTER_DOCUMENT = "string_inverter"
 #: Where every address in `registers` comes from, said once per document.
 SOURCE = (
     "ha-modbus-manager sungrow_sg_dynamic.yaml (MIT, commit 4a1e662), from "
-    "Sungrow's Communication Protocol of Residential and Commercial PV "
-    "Grid-Connected Inverters V1.1.53; unmeasured"
+    "Sungrow's Communication Protocol of PV Grid-Connected String "
+    "Inverters V1.1.53; unmeasured"
 )
 
 #: The codes a reading publishes with their meaning beside the number.
