@@ -42,13 +42,13 @@ deleted as a duplicate.
 
 | Document | Where | What it adds |
 | --- | --- | --- |
-| Logger1000A/B user manual Ver129-202609 | info-support.sungrowpower.com (`/cms/...` path; search the site for "Logger1000A_B-UEN") | port 516 with TLS by default, forwarding addresses, 10 s cadence |
+| Logger1000A/B user manual Ver129-202609 | info-support.sungrowpower.com, `/cms/af994f1d-bb0d-408a-b310-6ad732402c99/GUID-9D5C6FC1-0355-457F-9EAC-6CBF3B2E17A4_1_en-US_PDF ..._1790746643614_compressed.pdf` (full address in `README.md`) | port 516 with TLS by default, forwarding addresses, 10 s cadence |
 | Logger3000 user manual Ver20-202002 | ManualsLib, manual 1904222 | forwarding addresses |
 | Logger1000 quick guides TD_202002 V1.2 and TD_202006 V1.4 | service.sungrowpower.com.au, `files/Web_Files/FAQ/` | commissioning only |
 | Third-party meter via Logger1000, TI_20201127 | sungrowpowerservice.com, `Files/KnowledgeBase/Monitoring/TechDoc/` | meter point tables |
 | COM100D/E user manual Ver11 | info-support.sungrowpower.com, linked from discussion #262 | **no registers**: a cabinet around a Logger |
 | iHomeManager user manual (German) | ger.sungrowpower.com | installation only |
-| AC22E-01 user manual Ver18-202509, datasheet V6 | info-support.sungrowpower.com (`/product-materials/...` and `/application/pdf/2025/08/04/...`) | automatic phase switching, no phase setting; EMS mode needs the inverter's RS485 or an iHomeManager: [phase sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md) |
+| AC22E-01 user manual Ver18-202509, datasheet V6 | info-support.sungrowpower.com, `/product-materials/77d88c6d-f17c-427f-a94e-8a63b4041eef.pdf` and `/application/pdf/2025/08/04/DS_20250722_AC22E-01_Datasheet_V6_EN.pdf` | automatic phase switching, no phase setting; EMS mode needs the inverter's RS485 or an iHomeManager: [phase sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md) |
 | SH5.0-10RT user manual Ver24-202503 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SHRT User Manual.pdf` | the minimum charger firmware; nothing on charging modes |
 | iSolarCloud user manual V146 Ver28-202610 | info-support.sungrowpower.com (`/cms/...` path) | the charger's modes and settings; no phase setting |
 | Sungrow EV Power Guide (2023) | a dealer's site, cleanpowersweden.com | the AC011E-01's modes, 4.14 kW minimum |
