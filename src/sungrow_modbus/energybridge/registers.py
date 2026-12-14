@@ -6,7 +6,8 @@ Sungrow meter block from 4096, the window the inverter itself polls and
 serves. **Mapped from the dongle's point table for the bridge**, as its owner
 quoted it with readings in #806 -- the project's rule is a map from the
 manufacturer's document, confirmed by diagnoses (`diagnosis_document.
-meter_from_dump` reads the whole window raw). Register numbers here are the
+meter_from_dump` reads the whole window raw); the first, an EB80S's in #786,
+decodes every field here as the table says. Register numbers here are the
 table's, 1-based; `reg()` makes them protocol addresses.
 
 Only the rows the table gives a type and a scale are fields. The rest of the
@@ -66,7 +67,7 @@ class EnergyBridgeIdentity(Component):
     """Model as text, eight characters by the table."""
 
     manufacturer = string(reg(4117), 10)
-    """Manufacturer as text, ten characters by the table."""
+    """Manufacturer as text, ten characters by the table: `LAZZEN` on an EB80S."""
 
     device_code = integer(reg(4127), signed=False)
     """Device code: 4212 on an EB80S. Not the dongle's device type (92)."""

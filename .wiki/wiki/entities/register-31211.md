@@ -28,6 +28,7 @@ By the committed register dumps (asserted in `tests/test_pv_generation_cut.py`):
 | [SUNSTONE-H_B000.V001.P066](firmware-sunstone-h-b000-v001-p066.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P065](firmware-sunstone-h-b000-v002-p065.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P067](firmware-sunstone-h-b000-v002-p067.md) | 0x55 |
+| [SUNSTONE-H_B000.V002.P073](firmware-sunstone-h-b000-v002-p073.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P059](firmware-sunstone-h-b000-v002-p059.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P057](firmware-sunstone-h-b000-v002-p057.md) | 0x55 (read in `readings`; the document has no dump) |
 

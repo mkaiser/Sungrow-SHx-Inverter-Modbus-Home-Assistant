@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:40Z'
-updated_date: '2026-12-13T20:39:23Z'
+updated_date: '2026-12-14T07:26:38Z'
 labels:
   - integration
   - agent
@@ -40,4 +40,6 @@ Datasheet first (AGENTS.md: a map starts from the manufacturer's document): 1. d
 2026-12-13 21:39 CET: released in 0.1.73 (PyPI, GitHub release, preview mirror).
 
 Next: the maintainer posts the drafted #806 reply asking KuzonCode for a diagnosis on 0.1.73, and where the point table comes from.
+
+2026-12-14 CET: KuzonCode's diagnosis (#786) confirms every mapped field on an EB80S (maker LAZZEN at 4117). Its currents and reactive power are T-191 (EnergyBridge currents). Left for this task: the device on a live EnergyBridge, KuzonCode on 0.1.73 or later.
 <!-- SECTION:NOTES:END -->

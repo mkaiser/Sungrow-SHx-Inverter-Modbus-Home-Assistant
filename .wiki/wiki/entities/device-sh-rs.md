@@ -32,6 +32,11 @@ on the same firmware again with two SBR224 and the PV cut confirmed. And
 [`SUNSTONE-H_B000.V001.P066`](firmware-sunstone-h-b000-v001-p066.md) with an SBR192, read twice
 in ten minutes: through a [WiNet-S](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-winet-lan-summary.md) and
 [over RS485](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-summary.md), the first SH-RS read on a direct link.
+And [KuzonCode](installation-kuzoncode.md)'s
+[SH10RS](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) on
+[`SUNSTONE-H_B000.V002.P073`](firmware-sunstone-h-b000-v002-p073.md) with an SBH300, its meter an
+[EnergyBridge](device-energybridge.md) with a SolaX AC-coupled on channel 2, where 13008, the load, leaves
+channel 2 out and reads negative while the SolaX charges the battery.
 
 ## What is established
 

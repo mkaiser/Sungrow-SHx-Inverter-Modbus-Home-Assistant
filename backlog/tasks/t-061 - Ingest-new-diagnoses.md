@@ -4,8 +4,8 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-13T21:42:25Z'
-due_date: '2026-12-14'
+updated_date: '2026-12-14T07:26:38Z'
+due_date: '2026-12-15'
 labels:
   - diagnosis
   - agent
@@ -35,7 +35,7 @@ gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-13 21:42 UTC**: nothing new since 20:04. At 20:04: Mike Grant's sixth SH15T reading (45 runs on auto repeat) and an anonymous SH20T (P071, SBH100,
+Last checked **2026-12-14 07:23 UTC**: KuzonCode's SH10RS (P073, SBH300, read only) with the first EnergyBridge reading, ingested from #786: every mapped EB80S field holds; filed T-191 (EnergyBridge currents) and T-192 (Channel 2 house load), the inverter's load negative with an AC-coupled array on meter channel 2. Before, 2026-12-13 20:04: Mike Grant's sixth SH15T reading (45 runs on auto repeat) and an anonymous SH20T (P071, SBH100,
 read only; s-hamann) ingested from #786. P067's export cap is watched now (1225 W and 1251 W under 1250 W); the rest confirms what was
 known, no code change. Filed T-189 (Inverter over TLS 516), from the SH20T owner's WiNet-S2 with only 516 on, and T-190 (Timed rapid
 charge) from #808, a feature request. s-hamann offers a capability test: worth a reply.
@@ -73,4 +73,6 @@ exports; what answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 need
 2026-12-11 22:12 UTC: checked since 2026-12-10 20:02 UTC; on #786 the maintainer's question, Daniel J's answer and his replaced attachment (a second reading, ingested as -2), GalKar83's report of WiNet-S refusal warnings (traced, T-175 (Refused blocks polled) filed). The wanted list's generated count now counts iHomeManagers. Replies drafted for the maintainer.
 
 2026-12-13 22:43 CET: checked #786 and new issues since 20:04 UTC; nothing new. Release 0.1.74 follows.
+
+2026-12-14 CET: KuzonCode's EnergyBridge diagnosis ingested; T-191 (EnergyBridge currents) and T-192 (Channel 2 house load) filed.
 <!-- SECTION:NOTES:END -->

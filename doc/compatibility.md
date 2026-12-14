@@ -22,6 +22,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rs-b000v002p067-1p-brendan-anon-01362170354-battery-sungrow-winet-lan` | brendan | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported), **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes | yes | yes | yes | — | yes | no |
 | `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported), **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes | yes | yes | yes | — | yes | no |
+| `sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan` | KuzonCode | SH10RS (`0x0D1B`) | WiNet-S, WiFi (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan` | sw14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | none at this inverter (connected to host inverter) | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-2` | swo14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | BYD HVM 11kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | — | no |
 | `sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-3` | swo14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | BYD HVM 11kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | — | no |
@@ -196,6 +197,18 @@ fitted (battery, meter, wallbox) is left out.
 same way on B000.V002.P059 and B000.V002.P065 and B000.V002.P067, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
+### SH10RS, winet_wlan
+
+Same model, same transport, different firmware — so a difference
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
+
+**No capability differs.** Every curated probe answered the
+same way on B000.V002.P057 and B000.V002.P073, which is a result worth having: it says this firmware
+change moved nothing this project reads.
+
 ### SH10RT, direct_lan
 
 Same model, same transport, different firmware — so a difference
@@ -292,6 +305,7 @@ that has only one would make the next pair.
 | SH10RS | winet_lan | B000.V002.P065 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P067 (2 readings) |
 | SH10RS | winet_wlan | B000.V002.P057 (1 reading) |
+| SH10RS | winet_wlan | B000.V002.P073 (1 reading) |
 | SH10RT | direct_lan | B001.V000.P020 (7 readings) |
 | SH10RT | direct_lan | B001.V000.P023 (1 reading) |
 | SH10RT | unstated | B001.V000.P020 (1 reading) |

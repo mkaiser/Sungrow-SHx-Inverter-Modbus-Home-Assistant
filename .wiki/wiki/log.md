@@ -3014,3 +3014,12 @@ Where an iHomeManager stands in for an inverter's unmeasured grid, the power flo
 *Load power* rather than a balance of the one inverter's PV, and the Energy view suggests its grid counters and grid
 power for Home Assistant's Energy dashboard (`managedGrid` in `energy-setup.js`). Checked on the simulator only;
 no iHomeManager house has seen it. Pages: none; `doc/energy_dashboard.md` and `doc/architecture.md` say how.
+
+## [2026-12-14] ingest | KuzonCode's SH10RS and the first EnergyBridge reading
+
+`sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan.json` (#786, for #806): read only, schema 33, the first document with a meter section. The EB80S at unit 3
+decodes every field the integration maps from the point table as the table says; its maker reads `LAZZEN`; 4179
+and 4190 read as currents at 0.01 A and 4193 as reactive power, unmapped (T-191 (EnergyBridge currents)); the window
+ends at 4250. The inverter, on the new P073, leaves meter channel 2 (an AC-coupled SolaX) out of 13008, so its load
+read -3224 W against a house of about 1.49 kW: T-192 (Channel 2 house load). Pages: `device-energybridge`,
+`device-sh-rs`, `firmware-sunstone-h-b000-v002-p073` and `installation-kuzoncode` (new), the source summary.
