@@ -812,11 +812,17 @@
       "energybridge_breaker_trips": {
         "name": "Auslösungen des Schutzschalters"
       },
+      "energybridge_channel_1_current": {
+        "name": "Kanal 1 Strom"
+      },
       "energybridge_channel_1_forward_energy": {
         "name": "Kanal 1 Energie vorwärts"
       },
       "energybridge_channel_1_power": {
         "name": "Kanal 1 Wirkleistung"
+      },
+      "energybridge_channel_1_reactive_power": {
+        "name": "Kanal 1 Blindleistung"
       },
       "energybridge_channel_1_reverse_energy": {
         "name": "Kanal 1 Energie rückwärts"
@@ -824,11 +830,17 @@
       "energybridge_channel_1_voltage": {
         "name": "Kanal 1 Spannung"
       },
+      "energybridge_channel_2_current": {
+        "name": "Kanal 2 Strom"
+      },
       "energybridge_channel_2_forward_energy": {
         "name": "Kanal 2 Energie vorwärts"
       },
       "energybridge_channel_2_power": {
         "name": "Kanal 2 Wirkleistung"
+      },
+      "energybridge_channel_2_reactive_power": {
+        "name": "Kanal 2 Blindleistung"
       },
       "energybridge_channel_2_reverse_energy": {
         "name": "Kanal 2 Energie rückwärts"

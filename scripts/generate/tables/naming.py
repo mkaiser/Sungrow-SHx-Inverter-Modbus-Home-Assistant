@@ -205,6 +205,10 @@ OVERRIDES: dict[str, str] = {
     "energybridge_frequency": "Grid frequency",
     "energybridge_channel_1_power": "Channel 1 active power",
     "energybridge_channel_2_power": "Channel 2 active power",
+    "energybridge_channel_1_current": "Channel 1 current",
+    "energybridge_channel_2_current": "Channel 2 current",
+    "energybridge_channel_1_reactive_power": "Channel 1 reactive power",
+    "energybridge_channel_2_reactive_power": "Channel 2 reactive power",
     "energybridge_channel_1_forward_energy": "Channel 1 forward energy",
     "energybridge_channel_1_reverse_energy": "Channel 1 reverse energy",
     "energybridge_channel_2_forward_energy": "Channel 2 forward energy",
@@ -771,9 +775,12 @@ DIAGNOSTIC: frozenset[str] = frozenset(
         "wallbox_offline_current",
         "wallbox_power_limit",
         "wallbox_plug_and_play",
-        # The bridge's trips and firmware: what you open when it misbehaves.
+        # The bridge's trips and firmware: what you open when it misbehaves;
+        # its reactive power, read only with the counters.
         "energybridge_breaker_trips",
         "energybridge_firmware_version",
+        "energybridge_channel_1_reactive_power",
+        "energybridge_channel_2_reactive_power",
         # A bitmask, whose seven bits are the binary sensors.
         "power_flow_status",
         # Appendix 4's fault and alarm words, counted. What you open when the
@@ -1185,6 +1192,10 @@ GERMAN: dict[str, str] = {
     "energybridge_frequency": "Netzfrequenz",
     "energybridge_channel_1_power": "Kanal 1 Wirkleistung",
     "energybridge_channel_2_power": "Kanal 2 Wirkleistung",
+    "energybridge_channel_1_current": "Kanal 1 Strom",
+    "energybridge_channel_2_current": "Kanal 2 Strom",
+    "energybridge_channel_1_reactive_power": "Kanal 1 Blindleistung",
+    "energybridge_channel_2_reactive_power": "Kanal 2 Blindleistung",
     "energybridge_channel_1_forward_energy": "Kanal 1 Energie vorwärts",
     "energybridge_channel_1_reverse_energy": "Kanal 1 Energie rückwärts",
     "energybridge_channel_2_forward_energy": "Kanal 2 Energie vorwärts",

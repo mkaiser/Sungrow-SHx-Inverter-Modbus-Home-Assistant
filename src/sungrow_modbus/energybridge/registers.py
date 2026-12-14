@@ -10,10 +10,13 @@ meter_from_dump` reads the whole window raw); the first, an EB80S's in #786,
 decodes every field here as the table says. Register numbers here are the
 table's, 1-based; `reg()` makes them protocol addresses.
 
-Only the rows the table gives a type and a scale are fields. The rest of the
-46 -- per-phase power and current, the grid phase and amplitude differences,
-reactive power, four unnamed words -- are in the diagnosis's dump until a
-reading says how to decode them.
+The rows the table gives a type and a scale are fields, and so are those a
+diagnosis decoded: each channel's phase A current and its reactive power,
+which add up with its active power and voltage. The rest of the 46 -- the
+per-phase powers, which repeat the channel totals on a single-phase bridge,
+phases B and C, the grid phase and amplitude differences, four unnamed
+words -- are in the diagnosis's dump until a reading says how to decode
+them; a three-phase bridge will need phases B and C.
 
 **It is dead while the house islands**: its electronics are fed from the grid
 side, so every register stops answering within seconds of an outage and
@@ -115,6 +118,21 @@ class EnergyBridgeLive(Component):
     channel_2_power = int32(reg(4182), word_order="little", nan=0x7FFFFFFF, unit="W")
     """Channel 2 active power, S32 low word first. -816 W in #806."""
 
+    channel_1_current = gauge(reg(4179), 0.01, signed=False, nan=0xFFFF, unit="A")
+    """Channel 1 phase A current, 0.01 A.
+
+    Not scaled in the table; decoded from an EB80S's diagnosis (#786): 584,
+    5.84 A beside -9 W of active power and 1267 var of reactive power at
+    240.9 V, which make 5.26 A.
+    """
+
+    channel_2_current = gauge(reg(4190), 0.01, signed=False, nan=0xFFFF, unit="A")
+    """Channel 2 phase A current, 0.01 A.
+
+    2068, 20.68 A in the same reading, against 20.6 A from its -4566 W and
+    1933 var at 240.9 V.
+    """
+
     @property
     def switch_status(self) -> str | None:
         """Whether the bridge's switch is open or closed."""
@@ -125,13 +143,29 @@ class EnergyBridgeLive(Component):
 class EnergyBridgeCounters(Component):
     """Its own energy counters and breaker trips, which reset on energising.
 
-    Within the block the inverter reads as 4193 x 26. All four counters are
-    32-bit, low word first, 0.01 kWh. On channel 1 forward is energy into the
-    house and reverse out to the grid; on channel 2 they are only directions
-    through that CT.
+    Within the block the inverter reads as 4193 x 26, which starts with the
+    table's eight reactive-power registers: each channel's total, then its
+    three phases. All four counters are 32-bit, low word first, 0.01 kWh. On
+    channel 1 forward is energy into the house and reverse out to the grid;
+    on channel 2 they are only directions through that CT.
     """
 
     register_space = "input"
+
+    channel_1_reactive_power = int32(
+        reg(4193), word_order="little", nan=0x7FFFFFFF, unit="var"
+    )
+    """Channel 1 reactive power, S32 low word first, as the active power is.
+
+    Not scaled in the table, which lists it among the reactive-power
+    registers; read as var, the same integer as 0.001 kvar, from one EB80S's
+    diagnosis (#786): 1267 beside 5.84 A at -9 W. One reading.
+    """
+
+    channel_2_reactive_power = int32(
+        reg(4201), word_order="little", nan=0x7FFFFFFF, unit="var"
+    )
+    """Channel 2 reactive power, S32 low word first: 1933 in the same reading."""
 
     channel_1_forward_energy = energy_counter(
         reg(4209), scale=0.01, word_order="little"

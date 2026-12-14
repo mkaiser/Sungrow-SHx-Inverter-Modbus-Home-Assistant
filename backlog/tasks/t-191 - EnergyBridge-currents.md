@@ -1,14 +1,18 @@
 ---
 id: T-191
 title: EnergyBridge currents
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-14T07:26:24Z'
+updated_date: '2026-12-14T08:06:16Z'
 labels:
   - integration
   - agent
 milestone: m-4
 dependencies: []
+requires:
+  - "hands: KuzonCode's EnergyBridge on a released version: the currents and reactive power beside the inverter's readings"
 ordinal: 73000
 ---
 
@@ -23,3 +27,9 @@ KuzonCode's EB80S diagnosis (#786, #806; .wiki/wiki/sources/sh10rs-b000v002p073-
 <!-- SECTION:PLAN:BEGIN -->
 1. Fields in EnergyBridgeLive/Counters, the scales above, docstrings citing the source page. 2. Descriptions, translations through make gen. 3. A test decoding the diagnosis's dump. 4. Wiki device-energybridge.md.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-14 CET: built: channel 1 and 2 current (4179, 4190, 0.01 A, every firing) and reactive power (4193, 4201, S32 low word first, var; with the counters every 30th firing, so diagnostic sensors). 4201 is channel 2's total by the table's layout (eight reactive registers: each channel's total, then its phases); its 1933 var makes channel 2's current add up within 0.5 %. Test: test_energybridge.py decodes KuzonCode's committed dump. Verify: the sensors on KuzonCode's bridge after a release.
+<!-- SECTION:NOTES:END -->

@@ -812,11 +812,17 @@
       "energybridge_breaker_trips": {
         "name": "Breaker trips"
       },
+      "energybridge_channel_1_current": {
+        "name": "Channel 1 current"
+      },
       "energybridge_channel_1_forward_energy": {
         "name": "Channel 1 forward energy"
       },
       "energybridge_channel_1_power": {
         "name": "Channel 1 active power"
+      },
+      "energybridge_channel_1_reactive_power": {
+        "name": "Channel 1 reactive power"
       },
       "energybridge_channel_1_reverse_energy": {
         "name": "Channel 1 reverse energy"
@@ -824,11 +830,17 @@
       "energybridge_channel_1_voltage": {
         "name": "Channel 1 voltage"
       },
+      "energybridge_channel_2_current": {
+        "name": "Channel 2 current"
+      },
       "energybridge_channel_2_forward_energy": {
         "name": "Channel 2 forward energy"
       },
       "energybridge_channel_2_power": {
         "name": "Channel 2 active power"
+      },
+      "energybridge_channel_2_reactive_power": {
+        "name": "Channel 2 reactive power"
       },
       "energybridge_channel_2_reverse_energy": {
         "name": "Channel 2 reverse energy"

@@ -20,10 +20,12 @@ from __future__ import annotations
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     EntityCategory,
+    UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
     UnitOfFrequency,
     UnitOfPower,
+    UnitOfReactivePower,
 )
 from sungrow_modbus.energybridge.registers import SWITCH_STATUS
 
@@ -39,6 +41,35 @@ def _power(channel: int) -> SungrowSensorDescription:
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.WATT,
         state_class=SensorStateClass.MEASUREMENT,
+    )
+
+
+def _current(channel: int) -> SungrowSensorDescription:
+    return SungrowSensorDescription(
+        key=f"energybridge_channel_{channel}_current",
+        component="energybridge_live",
+        field=f"channel_{channel}_current",
+        translation_key=f"energybridge_channel_{channel}_current",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+    )
+
+
+def _reactive(channel: int) -> SungrowSensorDescription:
+    # Read with the counters, every 30th firing, rather than in a request of
+    # its own on the link the inverter shares: a diagnostic, for the power
+    # factor, not a live reading.
+    return SungrowSensorDescription(
+        key=f"energybridge_channel_{channel}_reactive_power",
+        component="energybridge_counters",
+        field=f"channel_{channel}_reactive_power",
+        translation_key=f"energybridge_channel_{channel}_reactive_power",
+        device_class=SensorDeviceClass.REACTIVE_POWER,
+        native_unit_of_measurement=UnitOfReactivePower.VOLT_AMPERE_REACTIVE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     )
 
 
@@ -87,6 +118,8 @@ ENERGYBRIDGE_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         suggested_display_precision=2,
     ),
     _power(1),
+    _current(1),
+    _reactive(1),
     _energy(1, "forward"),
     _energy(1, "reverse"),
     SungrowSensorDescription(
@@ -109,6 +142,8 @@ ENERGYBRIDGE_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
 #: The second CT's, where it carries something.
 CHANNEL_2_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     _power(2),
+    _current(2),
+    _reactive(2),
     _energy(2, "forward"),
     _energy(2, "reverse"),
 )

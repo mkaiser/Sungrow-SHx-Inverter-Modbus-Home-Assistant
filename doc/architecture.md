@@ -246,8 +246,8 @@ settings every 30th firing (`SLOW_EVERY`).
 An **EnergyBridge** answers at unit 3 behind a WiNet-S as the meter block
 from 4096; asked by its device code (input 4127) only where no wallbox
 answered at unit 3, and polled like the wallbox (`SungrowTieredCoordinator`):
-switch, voltage, frequency and power every firing, identity and counters every
-30th. It is dead while the house islands, so its entities go unavailable, and
+switch, voltage, frequency, power and current every firing; identity,
+counters and reactive power (diagnostic sensors) every 30th. It is dead while the house islands, so its entities go unavailable, and
 after a firing it does not answer it is asked once in six
 (`QUIET_FIRINGS`), not every ten seconds on the link the inverter shares. Its
 second channel's entities are made only where that channel had counted
@@ -719,7 +719,7 @@ into the release note instead.
 | SBH battery | nothing yet | — |
 | iHomeManager | Sungrow's *Communication Protocol of iHomeManager* V1.0.1/V1.0.2, [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s 53-register map, and what evcc's users read off theirs (`.wiki/raw/cross-reference-evcc.md`) | MIT (ha-modbus-manager, evcc's templates) |
 | Wallbox | Our own AC22E-01 measurement, [wallbox_registers.md](wallbox_registers.md), against [KevinD987/sungrow-ac011e](https://github.com/KevinD987/sungrow-ac011e) and Louisbertelsmann's map | MIT (KevinD987); Louisbertelsmann's used with permission, for meanings only. [evcc's `charger/sungrow.go`](https://github.com/evcc-io/evcc/blob/master/charger/sungrow.go) is **not** MIT ("All rights reserved", unlike the rest of evcc) and derives from Louisbertelsmann's: a cross-check, never a source |
-| EnergyBridge (EB80S) | the WiNet-S2's point table for the bridge, as its owner quoted it with readings in #806 (the meter block from 4096 at forwarding unit 3); `src/sungrow_modbus/energybridge/registers.py`, not yet confirmed by a diagnosis (`diagnosis_document.meter_from_dump` reads its whole window) | facts from Sungrow's table, cited |
+| EnergyBridge (EB80S) | the WiNet-S2's point table for the bridge, as its owner quoted it with readings in #806 (the meter block from 4096 at forwarding unit 3); `src/sungrow_modbus/energybridge/registers.py`, every field confirmed by one EB80S's diagnosis, which also decoded the currents and reactive power the table leaves unscaled (`diagnosis_document.meter_from_dump` reads its whole window) | facts from Sungrow's table, cited |
 | Logger1000/3000/4000 | Sungrow's *Logger Communication Protocol* AW0 **1.0.2.9** (marked public), with 1.0.2.5 beside it; `src/sungrow_modbus/logger/registers.py`, never measured. Where each document was found: `.wiki/wiki/queries/where-are-sungrows-documents.md` | Sungrow's document, kept local and cited, never committed |
 
 The inverter map is audited against V1.1.16: every addition since V1.1.2 is

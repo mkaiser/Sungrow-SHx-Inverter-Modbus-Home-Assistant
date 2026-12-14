@@ -30,8 +30,8 @@ if TYPE_CHECKING:
 #: device list, forwarding address 3 (#806).
 UNIT = 3
 
-#: Worth reading often: switch, voltage, frequency and power. The identity
-#: and the counters are on the slow tier.
+#: Worth reading often: switch, voltage, frequency, power and current. The
+#: identity, and the counters with the reactive power, are on the slow tier.
 FAST = ("energybridge_live",)
 SLOW = tuple(name for name in COMPONENTS if name not in FAST)
 

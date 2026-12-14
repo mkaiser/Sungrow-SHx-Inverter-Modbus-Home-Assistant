@@ -26,7 +26,7 @@ SH protocol document. The map is the dongle's point table, quoted in #806; one d
 | It does not answer the wallbox serial at unit 3 | #806 |
 | Model `EB80S` at 4107, maker **`LAZZEN`** at 4117; switch, voltage, frequency, both channels' power and the four counters decode as the table says | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
 | 4173 and 4184, the per-phase powers, repeat the channel totals on this single-phase bridge | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
-| 4179 and 4190 read as currents at 0.01 A, and 4193 (repeated at 4195) as reactive power, 1267 beside 5.84 A at -9 W; not mapped yet | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md), #806 |
+| 4179 and 4190 read as currents at 0.01 A, and 4193 and 4201 as the channels' reactive power (the table's eight reactive registers, each channel's total then its phases): 1267 var beside 5.84 A at -9 W, and channel 2's 4566 W and 1933 var make 20.6 A against 20.68 A. Mapped as sensors | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md), #806 |
 | The window ends at 4250: 4138-4160 and 4251-4300 are refused | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
 | The inverter reads the bridge's channel 2 as its meter's channel 2, and leaves it out of its load (13008) | [diagnosis](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) |
 

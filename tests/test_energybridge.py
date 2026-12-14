@@ -8,6 +8,8 @@ own diagnosis is what confirms the table.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 from modbus_connection import (
@@ -69,6 +71,24 @@ def bridge_words(channel_2: bool = True) -> dict[int, int]:
     return words
 
 
+#: The first diagnosis that read a bridge: an EB80S, its serial masked (#786).
+DIAGNOSIS = (
+    Path(__file__).parent.parent
+    / "device-diagnosis/results/inverter"
+    / "sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan.json"
+)
+
+
+def diagnosis_words() -> dict[int, int]:
+    """Return that diagnosis's window, keyed by protocol address.
+
+    An invented serial stands where the document masks the real one.
+    """
+    dump = json.loads(DIAGNOSIS.read_text(encoding="utf-8"))["meter"]["register_dump"]
+    words = {int(a): w for a, w in dump["input"].items() if w is not None}
+    return words | _text(4097, BRIDGE_SERIAL, 10)
+
+
 def bridge_unit(words: dict[int, int] | None = None) -> MockModbusUnit:
     unit = MockModbusConnection().for_unit(3)
     unit.input = dict(bridge_words() if words is None else words)
@@ -97,6 +117,55 @@ async def test_the_table_decodes_as_its_owner_read_it() -> None:
     assert counters.channel_2_reverse_energy == pytest.approx(95.92)
     assert counters.breaker_trips == 13
     assert await device.async_read_serial() == BRIDGE_SERIAL
+
+
+async def test_an_eb80s_s_diagnosis_decodes_every_field() -> None:
+    """The map against a real bridge: KuzonCode's reading, as #806 sets it out."""
+    device = SungrowEnergyBridge(bridge_unit(diagnosis_words()))
+    report = await device.async_update()
+
+    assert not report.failed
+    assert device.model == "EB80S"
+    identity = device.energybridge_identity
+    assert (identity.protocol_version, identity.device_code) == (368, 4212)
+    assert identity.manufacturer == "LAZZEN"
+    assert identity.firmware_version == "B2F100E_74013.S2.11"
+    live = device.energybridge_live
+    assert live.switch_status == "closed"
+    assert (live.channel_1_voltage, live.frequency) == pytest.approx((240.9, 49.97))
+    assert (live.channel_1_power, live.channel_2_power) == (-9, -4566)
+    assert (live.channel_1_current, live.channel_2_current) == pytest.approx(
+        (5.84, 20.68)
+    )
+    counters = device.energybridge_counters
+    assert (
+        counters.channel_1_reactive_power,
+        counters.channel_2_reactive_power,
+    ) == (1267, 1933)
+    assert (
+        counters.channel_1_forward_energy,
+        counters.channel_1_reverse_energy,
+        counters.channel_2_forward_energy,
+        counters.channel_2_reverse_energy,
+    ) == pytest.approx((45.85, 0.38, 0.04, 132.76))
+    assert counters.breaker_trips == 13
+
+
+def test_the_currents_agree_with_the_powers() -> None:
+    """Why 4179 and 4190 are 0.01 A: the apparent power over the voltage."""
+    words = diagnosis_words()
+
+    def s32(register: int) -> int:
+        value = words[reg(register)] | words[reg(register) + 1] << 16
+        return value - (1 << 32) if value & 0x80000000 else value
+
+    volts = words[reg(4163)] / 10
+    for power, reactive, current, within in (
+        (4171, 4193, 4179, 0.12),
+        (4182, 4201, 4190, 0.01),
+    ):
+        apparent = (s32(power) ** 2 + s32(reactive) ** 2) ** 0.5
+        assert words[reg(current)] / 100 == pytest.approx(apparent / volts, rel=within)
 
 
 def test_the_serial_is_no_field() -> None:
