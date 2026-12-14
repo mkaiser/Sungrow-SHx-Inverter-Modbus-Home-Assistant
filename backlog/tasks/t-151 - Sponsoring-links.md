@@ -1,10 +1,11 @@
 ---
 id: T-151
 title: Sponsoring links
-status: Hands
-assignee: []
-created_date: 2026-12-01 12:47
-updated_date: '2026-12-01T13:17:00Z'
+status: WIP
+assignee:
+  - '@claude'
+created_date: '2026-12-01T12:47:00Z'
+updated_date: '2026-12-14T08:59:16Z'
 labels:
   - docs
   - person
@@ -29,4 +30,6 @@ wording.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-01: taken in with the maintainer: both platforms. An agent can do it once both account names exist.
+
+2026-12-14: accounts exist (buymeacoffee.com/mkaiser, github.com/sponsors/mkaiser). FUNDING.yml lists both on proper-ha-integration and, for the Sponsor button now, on main; README badge and section *Supporting the project* drafted. Next: the maintainer reviews the section's wording, then archive.
 <!-- SECTION:NOTES:END -->

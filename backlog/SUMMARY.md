@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 78. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 23.
 
 ## Next
 
@@ -66,7 +66,7 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md) | Verify |  |  |  | 2026-12-10 | docs, agent, upstream, updates | Keep the included cards current by Renovate's weekly pull request, and credit their author. |  | event: Renovate's first Monday run, 2026-12-14, which opens nothing while both pins are current |
-| [T-151 (Sponsoring links)](tasks/t-151%20-%20Sponsoring-links.md) | Hands |  |  |  | 2026-12-01 | docs, person | Offer Buy Me a Coffee and GitHub Sponsors as ways to support the project: `.github/FUNDING.yml` and a short README section. |  | hands: the maintainer's Buy Me a Coffee and GitHub Sponsors account names |
+| [T-151 (Sponsoring links)](tasks/t-151%20-%20Sponsoring-links.md) | WIP |  |  | @claude | 2026-12-14 | docs, person | Offer Buy Me a Coffee and GitHub Sponsors as ways to support the project: `.github/FUNDING.yml` and a short README section. |  | hands: the maintainer's Buy Me a Coffee and GitHub Sponsors account names |
 
 ## Future
 
@@ -227,7 +227,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-051 (YAML docs pointer)](tasks/t-051%20-%20YAML-docs-pointer.md), Release: event: the release
 - [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md), Future: event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full; hands: someone at the car
 
-### Hands (24)
+### Hands (23)
 
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
 - [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md), Future: hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)
@@ -252,4 +252,3 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-043 (DHCP discovery seen)](tasks/t-043%20-%20DHCP-discovery-seen.md), Future: hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP
 - [T-044 (Restore through WiNet-S)](tasks/t-044%20-%20Restore-through-WiNet-S.md), Future: hands: a dongle-only run at gerd's with the battery above 30 %, and a cable read after it
 - [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md), Future: hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value
-- [T-151 (Sponsoring links)](tasks/t-151%20-%20Sponsoring-links.md), Release: hands: the maintainer's Buy Me a Coffee and GitHub Sponsors account names

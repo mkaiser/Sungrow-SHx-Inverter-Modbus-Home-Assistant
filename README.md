@@ -201,6 +201,13 @@ sources*.
   says everything works included: send it to
   [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
 
+## Supporting the project
+
+This is a hobby project, MIT on purpose so that everyone can use it. If it
+saves you money or time, a contribution helps cover what building it costs:
+[GitHub Sponsors](https://github.com/sponsors/mkaiser) or
+[Buy Me a Coffee](https://buymeacoffee.com/mkaiser).
+
 ## Related work
 
 - **[HA Modbus Manager](https://github.com/TCzerny/ha-modbus-manager)**
