@@ -3081,3 +3081,10 @@ actions, granted on P020 (`TIMED_CHARGE_CONTROL`). Pages: the new
 The maintainer wants the integration to carry Modbus features, not actions built on top of them: `charge_battery`,
 `end_battery_charge` and `TIMED_CHARGE_CONTROL` are removed again. The measurement stands, on
 [register 13080](entities/register-13080.md) and the [source summary](sources/mkaiser-ems-charge-2026-12-14-summary.md).
+
+## [2026-12-14] hardware | iSolarCloud's rapid charge over Modbus (#808)
+
+Read only at the maintainer's SH10RT (P020) while the app ran a 0.5 h rapid charge: VPP (13050 = 4), 0xAA at 5300 W,
+and the heartbeat 13080, topped up to 600 by the cloud every five minutes and left to run out at the end; 33145-33148
+copy it. Pages: the new [source summary](sources/mkaiser-rapid-charge-2026-12-14-summary.md),
+[register 13080](entities/register-13080.md), [register 13052](entities/register-13052.md), [P020](entities/firmware-sapphire-h-b001-v000-p020.md).

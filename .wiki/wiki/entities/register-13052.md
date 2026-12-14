@@ -8,7 +8,8 @@ created: '2026-11-21'
 # Register 13052 (forced charge/discharge power)
 
 Holding register 13052, the power a forced charge or discharge runs at, 1 W per count, documented as
-"0-100 % of BDC rated power". It acts only in forced mode (EMS mode 2); in self-consumption the inverter
+"0-100 % of BDC rated power". It acts in forced mode (EMS mode 2), and under External EMS (3) and VPP (4) with a charge command
+([the External EMS charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md), [the app's rapid charge](../sources/mkaiser-rapid-charge-2026-12-14-summary.md)); in self-consumption the inverter
 ignores it. The integration's `battery_forced_charge_discharge_power`, and the power every forced check of
 the [capability test](../concepts/capability-test.md) commands through.
 

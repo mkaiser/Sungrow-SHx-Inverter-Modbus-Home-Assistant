@@ -36,4 +36,9 @@ different value between 303 and 998, and two reading 330 in mode 0
 report of a fallback from External EMS
 ([BiergitKraft](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
 
+**It runs in VPP (13050 = 4) as well**, and that is how iSolarCloud's rapid charge works: VPP with a charge command
+at the asked power, under a heartbeat the cloud tops up to 600 every five minutes; to end it the cloud stops, and
+600 s later the inverter clears mode, command and power itself. 33145-33148 copy the countdown, the mode, the command
+and the power (0.01 kW) meanwhile ([the rapid charge](../sources/mkaiser-rapid-charge-2026-12-14-summary.md)).
+
 Measured on P020 only; the SH-T's and the 330 in mode 0 are not.
