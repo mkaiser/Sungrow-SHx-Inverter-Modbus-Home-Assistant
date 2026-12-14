@@ -4,6 +4,7 @@ title: SG export limit read
 status: Ready
 assignee: []
 created_date: '2026-12-14T10:01:49Z'
+updated_date: '2026-12-14T11:16:21Z'
 labels:
   - inverter
   - agent
@@ -19,3 +20,9 @@ Read the SG's export limit, holding 5010 (switch, 0xAA/0x55), 5011 (value) and 5
 
 First settle 5011's scale: V1.1.85 says 0.01 kW, V1.1.58 prints no unit, and the SG10RT's diagnosis reads 866 (8.66 kW or 866 W). Ask in the diagnosis thread for an owner's export limit setting beside a reading, through device-diagnosis/devices-wanted.md's Most wanted, never from a named person. Writing waits for a watched write (firmware gating).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-14 12:16 CET: created from T-193 (SG protocol V1.1.58); not started. Next: a Most wanted entry in device-diagnosis/devices-wanted.md asking for an SG owner's export limit setting beside a reading, to settle 5011's scale.
+<!-- SECTION:NOTES:END -->
