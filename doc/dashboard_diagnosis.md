@@ -43,6 +43,11 @@ Under *Settings* at the bottom of the view is **About your installation**. No
 register can answer these, and a result is worth more with them. The three
 marked \* are needed before an extended test; each has an answer for every
 house, *not sure* included. Each answer is saved when you leave its field.
+Above the questions, *Where it answers* shows the address, port and unit
+of each device the integration reads: the inverter, a wallbox and an
+EnergyBridge. It is for you: crop it out of a screenshot you share. The
+results card shows *the device* instead, and the document carries it only
+as you allowed (section 6).
 
 <img src="images/HA-dashboard-diagnosis-questions.png" width="350" alt="About your installation, with the three required questions answered">
 

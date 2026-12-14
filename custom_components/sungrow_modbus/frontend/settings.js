@@ -134,6 +134,20 @@ export class SungrowModbusSettingsCard extends HTMLElement {
     return input;
   }
 
+  // Where each device of the entry answers, for the owner: what Configure
+  // was given and what the dongle answered on. Not part of any document.
+  _addresses(addresses) {
+    const block = el("div", "field");
+    block.append(el("span", "", say("addresses", this._lang)));
+    for (const { device, host, port, unit_id: unit, tls } of addresses) {
+      const where = [`${host.includes(":") ? `[${host}]` : host}:${port}`];
+      if (unit != null) where.push(say("address_unit", this._lang, { unit }));
+      if (tls) where.push(say("address_tls", this._lang));
+      block.append(el("div", "hint address", `${say(`address_${device}`, this._lang)}: ${where.join(", ")}`));
+    }
+    return block;
+  }
+
   _render(view) {
     this._root ??= this.attachShadow({ mode: "open" });
     this._view = view;
@@ -162,6 +176,7 @@ export class SungrowModbusSettingsCard extends HTMLElement {
     else if (view.running) content.append(el("div", "hint", say("settings_running", this._lang)));
     const rows = view?.[this._config.part] ?? [];
     if (view && !rows.length) content.append(el("div", "hint", say("settings_none", this._lang)));
+    if (this._config.part === "answers" && view?.addresses?.length) content.append(this._addresses(view.addresses));
     const asks = this._config.part === "answers" && rows.length;
     if (asks) content.append(el("div", "hint intro", say("answers_intro", this._lang)));
     for (const row of rows) {

@@ -1,4 +1,4 @@
-"""The results command: administrators only, and no address in its answer."""
+"""The commands: administrators only, and no address in the results' answer."""
 
 from __future__ import annotations
 
@@ -12,7 +12,13 @@ from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry, MockUser
 
 from custom_components.sungrow_modbus import diagnosis_settings
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import (
+    CONF_KIND,
+    CONF_UNIT_ID,
+    CONF_WALLBOX_MANAGED_BY,
+    DOMAIN,
+    KIND_WALLBOX,
+)
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -150,6 +156,11 @@ async def test_settings_are_the_options_and_saving_does_not_reload(
     # Unanswered, nothing of the address is published.
     assert _values(view, "answers")["publish_address"] is False
 
+    # The owner sees where the inverter answers; the results card does not.
+    assert view["addresses"] == [
+        {"device": "inverter", "host": HOST, "port": 502, "unit_id": 1, "tls": False}
+    ]
+
     saved = await _settings(client, device, "tests", capability_test_restart=False)
     assert _values(saved["result"], "tests")["capability_test_restart"] is False
     await _settings(client, device, "answers", reporter="me", diagnosis_proxy="no")
@@ -240,3 +251,24 @@ async def test_every_setting_has_a_text(hass: HomeAssistant) -> None:
                     assert key in options["step"]["other_inverter"]["data"]
                 else:
                     assert key in texts, (step, key)
+
+
+async def test_settings_name_the_wallbox_this_inverter_manages(
+    hass: HomeAssistant, hass_ws_client: Any, sungrow_unit: MockModbusUnit
+) -> None:
+    MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: "192.0.2.9", CONF_KIND: KIND_WALLBOX},
+        options={CONF_WALLBOX_MANAGED_BY: SERIAL},
+        unique_id="wallbox-stand-in",
+        title="Wallbox",
+    ).add_to_hass(hass)
+    entry = await _setup(hass, sungrow_unit)
+    view = await _settings(await hass_ws_client(hass), _device(hass, entry.entry_id))
+    assert view["result"]["addresses"][-1] == {
+        "device": "wallbox",
+        "host": "192.0.2.9",
+        "port": 516,
+        "unit_id": 248,
+        "tls": True,
+    }

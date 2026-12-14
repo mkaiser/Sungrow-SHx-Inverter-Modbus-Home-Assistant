@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.diagnosis_document import (
     OTHER_INVERTER_CLAIMS,
@@ -40,15 +41,21 @@ from .const import (
     CONF_KIND,
     CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
+    CONF_TLS,
+    CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
     CONF_WALLBOX_MAX_AMPS,
     CONF_WALLBOX_STANDALONE,
     DEFAULT_CAPABILITY_TEST_WALLBOX,
     DEFAULT_DIAGNOSIS_DUMP,
+    DEFAULT_PORT,
     DEFAULT_WALLBOX_STANDALONE,
+    DOMAIN,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
     UNIT_247_KINDS,
+    WALLBOX_TLS_PORT,
+    WALLBOX_TLS_UNIT,
 )
 from .coordinator import SungrowConfigEntry
 
@@ -135,6 +142,60 @@ def parts(entry: SungrowConfigEntry) -> dict[str, dict[str, Field]]:
     return {ANSWERS: _SAID, TESTS: _ALLOWED}
 
 
+#: The unit an iHomeManager or a Logger answers on (`sungrow_modbus.discovery`).
+_UNIT_247 = 247
+
+
+def addresses(hass: HomeAssistant, entry: SungrowConfigEntry) -> list[dict[str, Any]]:
+    """Return where this entry's devices answer, its own device first.
+
+    Host, port, unit and whether inside TLS: the inverter (or the entry's
+    wallbox, iHomeManager or Logger), then a wallbox or an EnergyBridge read
+    through the same dongle, at the unit that answered, and a wallbox entry of
+    its own that names this inverter as the one managing it, whose views the
+    dashboard folds into this one's. A Site has none.
+
+    For the owner's eyes only, behind `require_admin`: the results card takes
+    the host out of what it shows, and a document carries it only with
+    `CONF_PUBLISH_ADDRESS`.
+    """
+    host = entry.data.get(CONF_HOST)
+    if not host:
+        return []
+    kind = entry.data.get(CONF_KIND)
+    port = entry.data.get(CONF_PORT, DEFAULT_PORT)
+    tls = bool(entry.data.get(CONF_TLS, False))
+    if kind == KIND_WALLBOX:
+        return [_row("wallbox", host, WALLBOX_TLS_PORT, WALLBOX_TLS_UNIT, tls=True)]
+    if kind in UNIT_247_KINDS:
+        return [_row(kind, host, port, _UNIT_247, tls=tls)]
+    rows = [_row("inverter", host, port, entry.data.get(CONF_UNIT_ID), tls=tls)]
+    runtime = getattr(entry, "runtime_data", None)
+    for device in ("wallbox", "energybridge"):
+        if (coordinator := getattr(runtime, device, None)) is not None:
+            rows.append(_row(device, host, port, coordinator.device.unit_id, tls=tls))
+    for other in hass.config_entries.async_entries(DOMAIN):
+        if (
+            entry.unique_id
+            and other.data.get(CONF_KIND) == KIND_WALLBOX
+            and other.options.get(CONF_WALLBOX_MANAGED_BY) == entry.unique_id
+        ):
+            rows += addresses(hass, other)
+    return rows
+
+
+def _row(
+    device: str, host: str, port: int, unit_id: int | None, *, tls: bool
+) -> dict[str, Any]:
+    return {
+        "device": device,
+        "host": host,
+        "port": port,
+        "unit_id": unit_id,
+        "tls": tls,
+    }
+
+
 def view(hass: HomeAssistant, entry: SungrowConfigEntry) -> dict[str, Any]:
     """Return what the view shows: each field, what it holds and may hold.
 
@@ -170,6 +231,7 @@ def view(hass: HomeAssistant, entry: SungrowConfigEntry) -> dict[str, Any]:
         },
         "step": "wallbox" if wallbox else "init",
         "running": entry.runtime_data.diagnosis.state.running,
+        "addresses": addresses(hass, entry),
         **shown,
     }
 
