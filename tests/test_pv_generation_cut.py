@@ -161,7 +161,6 @@ WATCHED_IN_RAW_NOTES: dict[Capability, str] = {
     # The integration's own write read back over the VPN at gerd's.
     Capability.EV_CHARGER_WINDOW_CONTROL: "wallbox-window",
     Capability.DISCHARGE_SCHEDULE_CONTROL: "discharge-window",
-    Capability.TIMED_CHARGE_CONTROL: "ems-charge",
 }
 RAW_NOTES = Path(__file__).resolve().parent.parent / ".wiki" / "raw"
 

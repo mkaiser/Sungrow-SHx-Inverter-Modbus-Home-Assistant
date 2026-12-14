@@ -1,7 +1,7 @@
 ---
 type: source
 title: mkaiser-ems-charge-2026-12-14.md
-source_path: ../raw/mkaiser-ems-charge-2026-12-14.md
+source_path: raw/mkaiser-ems-charge-2026-12-14.md
 ingested: '2026-12-14'
 created: '2026-12-14'
 tags:

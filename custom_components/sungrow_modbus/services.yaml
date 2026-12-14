@@ -55,38 +55,3 @@ run_capability_test:
       default: false
       selector:
         boolean:
-
-# A one-off battery charge the inverter ends by itself (#808): External EMS
-# with a charge command at a power, under a heartbeat of the duration. When it
-# runs out the inverter returns to self-consumption on its own, so the end
-# does not depend on Home Assistant. Up to 1000 s, the heartbeat's range.
-charge_battery:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: sungrow_modbus
-    power:
-      required: true
-      example: 1000
-      selector:
-        number:
-          min: 1
-          max: 30000
-          step: 1
-          unit_of_measurement: W
-          mode: box
-    duration:
-      required: true
-      example: "00:15:00"
-      selector:
-        duration:
-
-end_battery_charge:
-  fields:
-    device_id:
-      required: true
-      selector:
-        device:
-          integration: sungrow_modbus

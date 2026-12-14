@@ -16,7 +16,8 @@ does not work.
 - **Steering the battery and the export**: the charge limits, the export
   power limit and, where the firmware is known to take it, the
   forced-charging schedule are entities an automation can set, for example to charge from the grid at a cheap tariff or to cap
-  export where the grid operator requires it.
+  export where the grid operator requires it. How to charge the battery for a while:
+  [below](#charging-the-battery-for-a-while).
 - **Stopping at a negative price**: the actions below.
 - **Telling the project what your installation can do**: the diagnosis reads
   it and writes a document, so support for your model is measured rather
@@ -25,7 +26,7 @@ does not work.
 ## Actions
 
 Under **Developer tools → Actions**, or in an automation. Each takes the
-Sungrow device to act on (`device_id`). Start, stop and the battery charge take an inverter only;
+Sungrow device to act on (`device_id`). Start and stop take an inverter only;
 the two diagnosis actions take any device, as its own **Diagnosis: start**
 does.
 
@@ -33,19 +34,16 @@ does.
 | --- | --- |
 | `sungrow_modbus.start_inverter` | Boots an inverter that has been shut down |
 | `sungrow_modbus.stop_inverter` | Shuts it down: no generation, no charging, no discharging, until started again |
-| `sungrow_modbus.charge_battery` | Charges the battery at a power (W) for a while (up to 16 min 40 s), then **the inverter itself** returns to self-consumption, whether Home Assistant is running or not. Only from self-consumption, and only on firmware a charge was watched on (SH-RT `P020` so far). *External EMS heartbeat* shows the seconds left; to charge longer, call it again before that runs out |
-| `sungrow_modbus.end_battery_charge` | Ends that charge now. It ends only a charge this Home Assistant started, never an energy manager's |
 | `sungrow_modbus.run_diagnosis` | Reads the installation and produces the diagnosis document; writes nothing. Same as **Diagnosis: start** in mode *Read-only*. On a Site it reads every inverter at once |
 | `sungrow_modbus.run_capability_test` | Writes each control, checks it and puts it back. **Changes settings while it runs**; same as **Diagnosis: start** in mode *Extended test (single run)*. Read [what it does](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests) first. With *Forced startup only* (`forced_startup: true`) it tests only forced startup, on an inverter in low-SoC standby, and is refused in any other state. On any other device it runs that device's own test: an SG string inverter's, a wallbox's, an iHomeManager's, and on a Site every inverter's, one after another, as its *Start all* does. A Logger has none. *Forced startup only* runs on a hybrid inverter alone |
 
 Start and stop are actions rather than buttons on purpose: a button has no
-confirmation dialog. The battery charge is open to any user who may control
-the inverter's entities. Who may call start and stop, and who may run the capability test, is
+confirmation dialog. Who may call them, and who may run the capability test, is
 under **Configure → Permissions**; both default to administrators.
 
 An action that cannot be carried out says why: the device is not loaded, a
 diagnosis is already running, the inverter did not take the write, or a
-capability test holds the controls. The writing actions are refused on an SG string
+capability test holds the controls. The three writing actions are refused on an SG string
 inverter, whose own test is **Diagnosis: start** in an extended mode. The capability test also waits until three
 of the diagnosis's questions under **Configure** are answered (see
 [the options](integration_options.md#contribute-a-capability-diagnosis)), and
@@ -77,6 +75,77 @@ automation:
 ```
 
 `sensor.export_price` stands for whatever price sensor you have.
+
+## Charging the battery for a while
+
+A one-off charge -- say 1000 W for 15 minutes, or from the grid between 02:00
+and 04:00 -- has a start and an end, so it is a script or the inverter's own
+schedule, not an action of the integration. Two ways, with entities the
+integration already has. The ids below are for a device called "SH10RT"; use
+your own from **Developer tools → States**.
+
+**At a power you choose, on any hybrid inverter.** A script puts the battery
+into forced charge, waits, and hands it back to self-consumption:
+
+```yaml
+script:
+  charge_battery_for_a_while:
+    fields:
+      power:
+        example: 1000
+      duration:
+        example: "00:15:00"
+    sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.sh10rt_battery_forced_charge_discharge_power
+        data:
+          value: "{{ power }}"
+      - action: select.select_option
+        target:
+          entity_id: select.sh10rt_battery_forced_charge_discharge
+        data:
+          option: charge
+      - action: select.select_option
+        target:
+          entity_id: select.sh10rt_ems_mode
+        data:
+          option: forced
+      - delay: "{{ duration }}"
+      - action: select.select_option
+        target:
+          entity_id: select.sh10rt_ems_mode
+        data:
+          option: self_consumption
+      - action: select.select_option
+        target:
+          entity_id: select.sh10rt_battery_forced_charge_discharge
+        data:
+          option: stop
+    mode: restart
+```
+
+Call it as `script.charge_battery_for_a_while` with `power` and `duration`,
+from a dashboard button or an automation (a time trigger at 02:00 with
+`duration: "02:00:00"` is the window above). **Home Assistant ends this
+charge, not the inverter**: restart Home Assistant during the delay and the
+battery stays in forced charge until you set *EMS mode* back to
+*Self-consumption*. Power and command go first so the inverter charges at
+your power from the first second.
+
+Do not use *External EMS* for this: choosing it starts the inverter's
+heartbeat (register 13080, the *External EMS heartbeat* sensor) at 20 s, and
+when that runs out the inverter goes back to self-consumption by itself.
+
+**In the inverter's own window, on an SH-RT.** On firmware where it was
+watched (P020, P022, P023) the integration has the inverter's forced-charging
+schedule: *Forced charging start 1* and *end 1*, *Forced charging target SoC
+1*, *Forced charging days* and the *Forced charging schedule* switch. Here the
+inverter starts and ends the charge itself, whether Home Assistant runs or
+not, and charges up to the target state of charge. The window has no power
+of its own, and it repeats on its days until the switch goes off: for a
+one-off charge, turn the switch off in an automation after the window's end.
+The SH-T and SH-RS refuse these writes, so the entities are not there.
 
 ## Known limitations
 

@@ -825,13 +825,6 @@ class SungrowRuntimeData:
     an entry of its own, whose runtime data holds it here instead.
     """
 
-    timed_charge_until: float | None = None
-    """When the timed charge this Home Assistant started runs out, monotonic.
-
-    What lets `end_battery_charge` tell its own External EMS from an energy
-    manager's; `None` where none was started since setup.
-    """
-
     wallbox_elsewhere: str | None = None
     """The serial of the wallbox behind this dongle left to an entry of its own.
 

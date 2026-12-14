@@ -16,7 +16,7 @@ from ..addresses import reg
 
 
 class InverterControl(Component):
-    """The start/stop register, and the External EMS heartbeat's write.
+    """The start/stop register, and only that.
 
     Register 13000 appears in **both** of Sungrow's tables, and they are
     different address spaces rather than two descriptions of one thing:
@@ -39,11 +39,3 @@ class InverterControl(Component):
 
     start_stop = integer(reg(13000), signed=False, writable=True)
     """Register 13000: 0xCF boots the inverter, 0xCE shuts it down."""
-
-    ems_heartbeat = integer(reg(13080), signed=False, writable=True)
-    """Register 13080, written: the seconds External EMS has left, 0-1000.
-
-    Read as `InverterFastHolding.ems_heartbeat`; written only here, by the
-    timed charge (`TIMED_CHARGE_CONTROL`), never by the capability test's
-    walk of the generated controls.
-    """

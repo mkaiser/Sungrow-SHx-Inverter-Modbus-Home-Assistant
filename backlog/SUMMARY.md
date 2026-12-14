@@ -88,7 +88,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 11, Upstream-re
 | [T-038 (SBH module arrays)](tasks/t-038%20-%20SBH-module-arrays.md) | Upstream-release |  |  |  | 2026-11-30 | battery, agent | Read the SBH's per-module arrays. |  | upstream-release: the SBH register document |
 | [T-064 (Start threshold maximum)](tasks/t-064%20-%20Start-threshold-maximum.md) | Hands |  |  |  | 2026-11-30 | battery, agent | Check whether the start thresholds' 1000 W maximum is the right judgement (the inverter does not enforce it). |  | hands: a watched hour at a house setting a threshold above the battery's maximum charging power |
 | [T-112 (Unit 2 lost answer)](tasks/t-112%20-%20Unit-2-lost-answer.md) | Hands |  |  |  | 2026-11-30 | battery, agent | Stop filing a lost answer at unit 2 as a battery pack. |  | hands: a diagnosis recording what a pack at unit 2 answers to 5000 through a WiNet-S |
-| [T-190 (Timed rapid charge)](tasks/t-190%20-%20Timed-rapid-charge.md) | Verify |  |  | @claude | 2026-12-14 | battery, agent | Issue #808 (fortem-advisory, SH10RT-20 P023, Pylontech Force H3, direct LAN): the iSolarCloud app offers a one-off rapid charge (25/50/100 % power, up to two hours). |  | hands: the #808 reporter or the maintainer on a released version: a charge from an automation ends by itself |
+| [T-190 (Timed rapid charge)](tasks/t-190%20-%20Timed-rapid-charge.md) | Done |  |  | @claude | 2026-12-14 | battery, agent | Issue #808 (fortem-advisory, SH10RT-20 P023, Pylontech Force H3, direct LAN): the iSolarCloud app offers a one-off rapid charge (25/50/100 % power, up to two hours). |  |  |
 
 ### wallbox
 

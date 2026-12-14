@@ -1,18 +1,16 @@
 ---
 id: T-190
 title: Timed rapid charge
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-13T20:11:18Z'
-updated_date: '2026-12-14T13:08:50Z'
+updated_date: '2026-12-14T15:01:53Z'
 labels:
   - battery
   - agent
 milestone: m-4
 dependencies: []
-requires:
-  - "hands: the #808 reporter or the maintainer on a released version: a charge from an automation ends by itself"
 ordinal: 72000
 ---
 
@@ -26,4 +24,6 @@ Issue #808 (fortem-advisory, SH10RT-20 P023, Pylontech Force H3, direct LAN): th
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-14 CET: measured on the maintainer's SH10RT (P020), 13:56-14:00: 1000 W, 0xAA, External EMS and a 900 s heartbeat charged at 1000 W, and at 0 the inverter returned to self-consumption and cleared the command and power itself (wiki raw mkaiser-ems-charge-2026-12-14). Built: actions charge_battery (power, duration 10-1000 s; only from self-consumption; TIMED_CHARGE_CONTROL granted on P020) and end_battery_charge (heartbeat 1, only for a charge this Home Assistant started; an energy manager's External EMS is refused). Docs: integration_help Actions. Verify: a user on a released version, and another firmware's watched charge to widen the grant.
+
+2026-12-14 CET: withdrawn by the maintainer: the integration carries Modbus features only, not actions built on top of them. The actions charge_battery/end_battery_charge and TIMED_CHARGE_CONTROL (e99c4f1, pushed) are reverted; the measurement stays in the wiki (register 13080, source mkaiser-ems-charge-2026-12-14); the rule is in doc/architecture.md, Goals. #808 gets an answer pointing to an automation over the existing entities.
 <!-- SECTION:NOTES:END -->

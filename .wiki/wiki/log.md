@@ -3075,3 +3075,9 @@ On the maintainer's SH10RT (P020): 1000 W, a charge command, External EMS and a 
 self-consumption and clears the command and its power. Built on it: the `charge_battery` and `end_battery_charge`
 actions, granted on P020 (`TIMED_CHARGE_CONTROL`). Pages: the new
 [source summary](sources/mkaiser-ems-charge-2026-12-14-summary.md), [register 13080](entities/register-13080.md).
+
+## [2026-12-14] change | the timed-charge actions withdrawn
+
+The maintainer wants the integration to carry Modbus features, not actions built on top of them: `charge_battery`,
+`end_battery_charge` and `TIMED_CHARGE_CONTROL` are removed again. The measurement stands, on
+[register 13080](entities/register-13080.md) and the [source summary](sources/mkaiser-ems-charge-2026-12-14-summary.md).

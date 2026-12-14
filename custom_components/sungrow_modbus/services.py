@@ -35,10 +35,7 @@ to copy.
 
 from __future__ import annotations
 
-from datetime import timedelta
 import logging
-import time
-from typing import Any
 
 from modbus_connection import ModbusError
 import probatio
@@ -53,7 +50,6 @@ from homeassistant.exceptions import (
     UnknownUser,
 )
 from homeassistant.helpers import config_validation as cv, device_registry as dr
-from sungrow_modbus import Capability
 
 from .const import (
     AUDIENCE_USERS,
@@ -100,32 +96,7 @@ FIELD = "start_stop"
 #: that was written would show the old state.
 STATE_COMPONENT = "realtime_input"
 
-#: A one-off charge the inverter ends by itself (#808): External EMS with a
-#: charge command, under a heartbeat. The fallback is self-consumption, always.
-SERVICE_CHARGE_BATTERY = "charge_battery"
-SERVICE_END_BATTERY_CHARGE = "end_battery_charge"
-ATTR_POWER = "power"
-ATTR_DURATION = "duration"
-#: Register 13080's range, V1.1.17: "0-1000 s". 900 was watched taken.
-LONGEST_CHARGE = timedelta(seconds=1000)
-#: V1.1.11: EMS mode 0 self-consumption, 3 External EMS; command 0xAA charge.
-SELF_CONSUMPTION, EXTERNAL_EMS, CHARGE = 0, 3, 0xAA
-#: Where the heartbeat lives, read and written.
-EMS_COMPONENT = "fast_holding"
-
 SCHEMA = probatio.Schema({probatio.Required(ATTR_DEVICE_ID): cv.string})
-CHARGE_SCHEMA = probatio.Schema(
-    {
-        probatio.Required(ATTR_DEVICE_ID): cv.string,
-        probatio.Required(ATTR_POWER): probatio.All(
-            probatio.Coerce(int), probatio.Range(min=1, max=30000)
-        ),
-        probatio.Required(ATTR_DURATION): probatio.All(
-            cv.time_period,
-            probatio.Range(min=timedelta(seconds=10), max=LONGEST_CHARGE),
-        ),
-    }
-)
 #: The capability test's: `forced_startup` runs the forced startup check
 #: alone, on an inverter in low-SoC standby.
 ATTR_FORCED_STARTUP = "forced_startup"
@@ -166,138 +137,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
         _async_run_capability_test,
         schema=CAPABILITY_TEST_SCHEMA,
     )
-    # Who may call them: whoever may change this device's settings, since the
-    # forced charge's own entities already let them do as much.
-    hass.services.async_register(
-        DOMAIN, SERVICE_CHARGE_BATTERY, _async_charge_battery, schema=CHARGE_SCHEMA
-    )
-    hass.services.async_register(
-        DOMAIN, SERVICE_END_BATTERY_CHARGE, _async_end_battery_charge, schema=SCHEMA
-    )
-
-
-async def _async_charge_battery(call: ServiceCall) -> None:
-    """Charge the battery at a power for a while; the inverter ends it.
-
-    External EMS (13050 = 3) with a charge command at that power, under a
-    heartbeat (13080) of the duration: when it runs out the inverter returns
-    to self-consumption and clears the command itself, so the end does not
-    depend on Home Assistant (wiki: register-13080). Only from
-    self-consumption, since that is where the inverter falls back to: a house
-    in forced mode or VPP would come back to something else than its owner
-    set, and an energy manager's External EMS is not self-consumption either.
-    Gated to firmware a charge was watched on (`TIMED_CHARGE_CONTROL`).
-    """
-    entry, device = await _async_timed_charge_entry(call)
-    mode = device.field("ems_mode_selection_raw")
-    if mode != SELF_CONSUMPTION:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="charge_needs_self_consumption",
-            translation_placeholders={"title": entry.title},
-        )
-    power = call.data[ATTR_POWER]
-    seconds = int(call.data[ATTR_DURATION].total_seconds())
-    _LOGGER.warning(
-        "%s: battery charge at %s W for %s s requested through the %s.%s action "
-        "by %s; the inverter returns to self-consumption by itself after it",
-        entry.title,
-        power,
-        seconds,
-        DOMAIN,
-        SERVICE_CHARGE_BATTERY,
-        call.context.user_id or "an automation or script",
-    )
-    ems = device.component(EMS_COMPONENT)
-    # The order watched: power and command before the mode, the heartbeat last.
-    await _async_charge_write(
-        entry,
-        (ems, "battery_forced_charge_discharge_power", power),
-        (ems, "battery_forced_charge_discharge_cmd_raw", CHARGE),
-        (ems, "ems_mode_selection_raw", EXTERNAL_EMS),
-        (device.component(COMPONENT), "ems_heartbeat", seconds),
-    )
-    entry.runtime_data.timed_charge_until = time.monotonic() + seconds
-
-
-async def _async_end_battery_charge(call: ServiceCall) -> None:
-    """End a running timed charge now: a heartbeat of one second.
-
-    The inverter then does what it does at the end of any: self-consumption,
-    the command and its power cleared. Nothing to do where none runs. Only a
-    charge this Home Assistant started: External EMS can as well be an energy
-    manager's, which a second of heartbeat would knock out of control, and
-    nothing on the wire tells the two apart.
-    """
-    entry, device = await _async_timed_charge_entry(call)
-    runtime = entry.runtime_data
-    if device.field("ems_mode_selection_raw") != EXTERNAL_EMS:
-        runtime.timed_charge_until = None
-        return
-    until = runtime.timed_charge_until
-    if until is None or time.monotonic() >= until:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="charge_not_ours",
-            translation_placeholders={"title": entry.title},
-        )
-    _LOGGER.warning(
-        "%s: battery charge ended through the %s.%s action by %s",
-        entry.title,
-        DOMAIN,
-        SERVICE_END_BATTERY_CHARGE,
-        call.context.user_id or "an automation or script",
-    )
-    await _async_charge_write(entry, (device.component(COMPONENT), "ems_heartbeat", 1))
-    runtime.timed_charge_until = None
-
-
-async def _async_timed_charge_entry(
-    call: ServiceCall,
-) -> tuple[SungrowConfigEntry, Any]:
-    """Return the entry and inverter a timed charge may act on, or refuse."""
-    entry = _async_entry_for(call.hass, call.data[ATTR_DEVICE_ID])
-    _refuse_on_other_devices(entry)
-    _refuse_on_string_inverter(entry)
-    await async_authorize_control(call.hass, call.context)
-    refuse_while_test_writes(entry.runtime_data, entry.title)
-    refuse_while_cluster_tested(call.hass, entry)
-    runtime = entry.runtime_data
-    if Capability.TIMED_CHARGE_CONTROL not in runtime.capabilities:
-        raise ServiceValidationError(
-            translation_domain=DOMAIN,
-            translation_key="timed_charge_unconfirmed",
-            translation_placeholders={"title": entry.title},
-        )
-    return entry, runtime.inverter_coordinator.device
-
-
-async def _async_charge_write(
-    entry: SungrowConfigEntry, *writes: tuple[Any, str, int]
-) -> None:
-    """Write in order, then refresh what shows the result."""
-    try:
-        for component, field, value in writes:
-            await component.write(field, value)
-    except ModbusError as err:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="write_failed",
-            translation_placeholders={"entity_id": entry.title, "error": str(err)},
-        ) from err
-    if (ems := entry.runtime_data.coordinators.get(EMS_COMPONENT)) is not None:
-        await ems.async_refresh()
-
-
-async def async_authorize_control(hass: HomeAssistant, context: Context | None) -> None:
-    """Raise unless the caller may change settings: as an entity's control does."""
-    if context is None or not context.user_id:
-        return
-    user = await hass.auth.async_get_user(context.user_id)
-    if user is None:
-        raise UnknownUser(context=context)
-    if not user.is_admin and not user.permissions.access_all_entities(POLICY_CONTROL):
-        raise Unauthorized(context=context)
 
 
 async def _async_run_capability_test(call: ServiceCall) -> None:
