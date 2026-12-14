@@ -8,6 +8,7 @@
 # Sungrow Modbus — Home Assistant integration
 
 [![Discord Chat](https://img.shields.io/discord/1127341524770898062.svg)](https://discord.gg/ZvYBejFkm2)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-mkaiser-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mkaiser)
 
 Local control of Sungrow inverters, batteries and wallboxes from Home
 Assistant: Modbus over your LAN or WiFi, no cloud required.
