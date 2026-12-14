@@ -608,6 +608,9 @@ into the release note instead.
     (`diagnosis_settings.py`), saved over the websocket by administrators.
     Saving does not reload (`_built_from` leaves `RUN_OPTIONS` out), since a
     reload would end a collection, and the server refuses a save during a run.
+    The same view carries where each device answers (`addresses()`): the
+    owner needs it, and it is admin-only. The results card takes the host
+    out, because that card is what gets screenshotted and posted.
   - **The Site's flow is drawn here** (`site.js`), since the fetched cards know
     one PV and one battery: a row for each inverter with what is wired to it,
     and the grid, the house and the car behind the line they share.
