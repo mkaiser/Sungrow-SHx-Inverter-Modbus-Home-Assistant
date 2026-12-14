@@ -23,7 +23,13 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
 - At 0 the inverter sets 13050 back to 0 itself, and 13000 leaves 0x4000 (External EMS) for Running.
 - In any other EMS mode it reads 0, and a word written to it is accepted and not held.
 
-So an external EMS has to write 13080 again before it runs out, or the inverter leaves External EMS.
+- **900 is taken** (the documented range is 0-1000 s), and a shorter word written mid-count takes over.
+- **A charge command runs under it and ends with it**: 13052 = 1000 W, 13051 = 0xAA and 13050 = 3 charged the pack
+  at 1000 W, and at 0 the inverter cleared 13051 to 0xCC and 13052 to 0 as well as 13050
+  ([the charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md)).
+
+So an external EMS has to write 13080 again before it runs out, or the inverter leaves External EMS; and a charge
+started this way is ended by the inverter, with nothing needed from whoever started it.
 That fits the diagnoses: the nine dumps where it is non-zero are seven in EMS mode 3, each a
 different value between 303 and 998, and two reading 330 in mode 0
 ([the V1.1.17 registers](../queries/what-do-the-v1-1-17-only-registers-read.md)), and an SH10T owner's

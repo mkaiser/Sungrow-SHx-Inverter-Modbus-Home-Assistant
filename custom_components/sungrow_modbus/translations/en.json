@@ -2623,6 +2623,34 @@
           "description": "Which inverter to stop."
         }
       }
+    },
+    "charge_battery": {
+      "name": "Charge battery for a while",
+      "description": "Charges the battery at a set power for up to 16 minutes 40 seconds, then the inverter returns to self-consumption by itself, even if Home Assistant is down by then. Only from self-consumption, and only on firmware where it has been tested. The time left shows in the EMS heartbeat sensor.",
+      "fields": {
+        "device_id": {
+          "name": "Inverter",
+          "description": "Which inverter charges its battery."
+        },
+        "power": {
+          "name": "Power",
+          "description": "Charging power in watts. The battery may take less."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long, from 10 seconds to 16 minutes 40 seconds (1000 seconds)."
+        }
+      }
+    },
+    "end_battery_charge": {
+      "name": "End battery charge",
+      "description": "Ends a charge started by Charge battery for a while now, and the inverter returns to self-consumption. Does nothing where none is running.",
+      "fields": {
+        "device_id": {
+          "name": "Inverter",
+          "description": "Which inverter's charge to end."
+        }
+      }
     }
   },
   "exceptions": {
@@ -2727,6 +2755,15 @@
     },
     "not_on_site": {
       "message": "{title} adds up several inverters and is not one itself. Choose the inverter this action is meant for."
+    },
+    "charge_needs_self_consumption": {
+      "message": "{title} is not in self-consumption. A timed charge starts only from there, because that is where the inverter returns when it ends."
+    },
+    "timed_charge_unconfirmed": {
+      "message": "{title} has no battery, or a timed charge has not been tested on its firmware yet. It has been on SH-RT firmware P020."
+    },
+    "charge_not_ours": {
+      "message": "{title} is in External EMS, but not for a charge this Home Assistant started: an energy manager may drive it, or the charge was started before Home Assistant restarted. A charge of this action ends by itself when its duration runs out."
     }
   }
 }

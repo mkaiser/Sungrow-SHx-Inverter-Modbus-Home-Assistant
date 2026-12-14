@@ -25,7 +25,7 @@ does not work.
 ## Actions
 
 Under **Developer tools → Actions**, or in an automation. Each takes the
-Sungrow device to act on (`device_id`). Start and stop take an inverter only;
+Sungrow device to act on (`device_id`). Start, stop and the battery charge take an inverter only;
 the two diagnosis actions take any device, as its own **Diagnosis: start**
 does.
 
@@ -33,16 +33,19 @@ does.
 | --- | --- |
 | `sungrow_modbus.start_inverter` | Boots an inverter that has been shut down |
 | `sungrow_modbus.stop_inverter` | Shuts it down: no generation, no charging, no discharging, until started again |
+| `sungrow_modbus.charge_battery` | Charges the battery at a power (W) for a while (up to 16 min 40 s), then **the inverter itself** returns to self-consumption, whether Home Assistant is running or not. Only from self-consumption, and only on firmware a charge was watched on (SH-RT `P020` so far). *External EMS heartbeat* shows the seconds left; to charge longer, call it again before that runs out |
+| `sungrow_modbus.end_battery_charge` | Ends that charge now. It ends only a charge this Home Assistant started, never an energy manager's |
 | `sungrow_modbus.run_diagnosis` | Reads the installation and produces the diagnosis document; writes nothing. Same as **Diagnosis: start** in mode *Read-only*. On a Site it reads every inverter at once |
 | `sungrow_modbus.run_capability_test` | Writes each control, checks it and puts it back. **Changes settings while it runs**; same as **Diagnosis: start** in mode *Extended test (single run)*. Read [what it does](../device-diagnosis/README.md#two-modes-read-only-or-with-capability-tests) first. With *Forced startup only* (`forced_startup: true`) it tests only forced startup, on an inverter in low-SoC standby, and is refused in any other state. On any other device it runs that device's own test: an SG string inverter's, a wallbox's, an iHomeManager's, and on a Site every inverter's, one after another, as its *Start all* does. A Logger has none. *Forced startup only* runs on a hybrid inverter alone |
 
 Start and stop are actions rather than buttons on purpose: a button has no
-confirmation dialog. Who may call them, and who may run the capability test, is
+confirmation dialog. The battery charge is open to any user who may control
+the inverter's entities. Who may call start and stop, and who may run the capability test, is
 under **Configure → Permissions**; both default to administrators.
 
 An action that cannot be carried out says why: the device is not loaded, a
 diagnosis is already running, the inverter did not take the write, or a
-capability test holds the controls. The three writing actions are refused on an SG string
+capability test holds the controls. The writing actions are refused on an SG string
 inverter, whose own test is **Diagnosis: start** in an extended mode. The capability test also waits until three
 of the diagnosis's questions under **Configure** are answered (see
 [the options](integration_options.md#contribute-a-capability-diagnosis)), and

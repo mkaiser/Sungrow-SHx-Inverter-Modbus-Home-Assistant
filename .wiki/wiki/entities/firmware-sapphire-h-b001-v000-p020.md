@@ -56,6 +56,10 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)). Version strings
   With the battery's discharge limit below the load, a 0.05 kW cap neither made it discharge past
   the limit nor cut the load; [the discharge run](../sources/mkaiser-import-limit-discharge-2026-11-08-summary.md).
   So it is a control here: the number *Grid import limit*.
+- **A one-off charge ends by itself under the External EMS heartbeat ([register 13080](register-13080.md))**:
+  External EMS with a charge command at 1000 W and a heartbeat of 900 s charged at 1000 W, and at 0 the inverter
+  went back to self-consumption and cleared the command and its power; [the run](../sources/mkaiser-ems-charge-2026-12-14-summary.md).
+  So the actions *Charge battery for a while* and *End battery charge* are granted here.
 - **[Register 13017](register-13017.md), forced startup under low SoC, is a switch here too**: 0xAA
   woke the inverter from low-SoC Standby (Running after 3 min 35 s), 0x55 sent it back, 0x01 and 0
   are refused; [the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md). So the switch

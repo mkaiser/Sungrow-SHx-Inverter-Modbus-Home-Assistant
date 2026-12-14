@@ -26,7 +26,7 @@ flowchart TD
         coord["coordinator<br/>four for the inverter, one per tier:<br/>realtime 5s, fast 10s, medium 60s, slowest 600s<br/><br/>one more per extra device that answered:<br/>the SBR pack on medium, the wallbox on fast<br/>with its slow blocks every 30th poll<br/><br/>an SG string inverter: the same four tiers,<br/>its own coordinator class<br/><br/>an iHomeManager entry: one per tier,<br/>read only"]
         ent["entity<br/>sensor, binary_sensor, button,<br/>number, switch, select, time<br/>an SG entry: sensor and binary_sensor,<br/>button and select for the diagnosis only<br/><br/>diagnosis_entities: on every entry,<br/>the diagnosis's buttons and progress sensors,<br/>and where the entry has those platforms<br/>its mode select and skip switch"]
         mig["migration<br/>claim the YAML entity_id,<br/>or take a modern id then rename"]
-        svc["services<br/>start_inverter, stop_inverter,<br/>run_capability_test: audience set per entry,<br/>admins only by default<br/>run_diagnosis: anyone;<br/>both on any device"]
+        svc["services<br/>start_inverter, stop_inverter,<br/>charge_battery, end_battery_charge,<br/>run_capability_test: audience set per entry,<br/>admins only by default<br/>run_diagnosis: anyone;<br/>both on any device"]
         diag["diagnostics<br/>the downloadable report"]
         gen["sensor_descriptions.py, history_descriptions.py:<br/>source, edited by hand<br/>derived/number/switch/select/time/button: generated from<br/>the library's derived module and scripts/generate/tables"]
         hand["battery_descriptions.py, wallbox_descriptions.py,<br/>string_inverter_descriptions.py, external_descriptions.py,<br/>ihomemanager_descriptions.py, site_descriptions.py<br/>source: none of them is in the legacy record"]

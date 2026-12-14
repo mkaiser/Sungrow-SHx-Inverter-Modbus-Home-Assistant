@@ -49,6 +49,12 @@
     }
   },
   "services": {
+    "charge_battery": {
+      "service": "mdi:battery-charging-high"
+    },
+    "end_battery_charge": {
+      "service": "mdi:battery-check"
+    },
     "run_capability_test": {
       "service": "mdi:tune-variant"
     },

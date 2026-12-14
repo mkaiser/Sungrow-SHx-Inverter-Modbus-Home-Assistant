@@ -1,6 +1,6 @@
 # The texts, for review
 
-**589 texts**: everything in `strings.json` that is not an entity name, by its
+**604 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3617,7 +3617,7 @@ and bold are kept.
 > **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 
-## Actions (18)
+## Actions (30)
 
 ### `services.run_capability_test.name`
 
@@ -3727,8 +3727,80 @@ and bold are kept.
 
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
+### `services.charge_battery.name`
 
-## Error messages (34)
+> **EN** Charge battery for a while
+
+> **DE** Batterie eine Weile laden
+
+### `services.charge_battery.description`
+
+> **EN** Charges the battery at a set power for up to 16 minutes 40 seconds, then the inverter returns to self-consumption by itself, even if Home Assistant is down by then. Only from self-consumption, and only on firmware where it has been tested. The time left shows in the EMS heartbeat sensor.
+
+> **DE** Lädt die Batterie mit einer festen Leistung für bis zu 16 Minuten 40 Sekunden, danach kehrt der Wechselrichter von selbst zum Eigenverbrauch zurück, auch wenn Home Assistant dann nicht läuft. Nur aus dem Eigenverbrauch heraus, und nur auf Firmware, auf der es getestet wurde. Die verbleibende Zeit zeigt der Sensor EMS-Heartbeat.
+
+### `services.charge_battery.fields.device_id.name`
+
+> **EN** Inverter
+
+> **DE** Wechselrichter
+
+### `services.charge_battery.fields.device_id.description`
+
+> **EN** Which inverter charges its battery.
+
+> **DE** Welcher Wechselrichter seine Batterie lädt.
+
+### `services.charge_battery.fields.power.name`
+
+> **EN** Power
+
+> **DE** Leistung
+
+### `services.charge_battery.fields.power.description`
+
+> **EN** Charging power in watts. The battery may take less.
+
+> **DE** Ladeleistung in Watt. Die Batterie nimmt eventuell weniger.
+
+### `services.charge_battery.fields.duration.name`
+
+> **EN** Duration
+
+> **DE** Dauer
+
+### `services.charge_battery.fields.duration.description`
+
+> **EN** How long, from 10 seconds to 16 minutes 40 seconds (1000 seconds).
+
+> **DE** Wie lange, von 10 Sekunden bis 16 Minuten 40 Sekunden (1000 Sekunden).
+
+### `services.end_battery_charge.name`
+
+> **EN** End battery charge
+
+> **DE** Batterieladung beenden
+
+### `services.end_battery_charge.description`
+
+> **EN** Ends a charge started by Charge battery for a while now, and the inverter returns to self-consumption. Does nothing where none is running.
+
+> **DE** Beendet eine mit Batterie eine Weile laden gestartete Ladung sofort, und der Wechselrichter kehrt zum Eigenverbrauch zurück. Tut nichts, wenn keine läuft.
+
+### `services.end_battery_charge.fields.device_id.name`
+
+> **EN** Inverter
+
+> **DE** Wechselrichter
+
+### `services.end_battery_charge.fields.device_id.description`
+
+> **EN** Which inverter's charge to end.
+
+> **DE** Welche Ladung eines Wechselrichters beendet werden soll.
+
+
+## Error messages (37)
 
 ### `exceptions.device_not_found.message`
 
@@ -3933,3 +4005,21 @@ and bold are kept.
 > **EN** {title} adds up several inverters and is not one itself. Choose the inverter this action is meant for.
 
 > **DE** {title} zählt mehrere Wechselrichter zusammen und ist selbst keiner. Wähle den Wechselrichter, für den diese Aktion gedacht ist.
+
+### `exceptions.charge_needs_self_consumption.message`
+
+> **EN** {title} is not in self-consumption. A timed charge starts only from there, because that is where the inverter returns when it ends.
+
+> **DE** {title} ist nicht im Eigenverbrauch. Eine zeitlich begrenzte Ladung startet nur von dort, weil der Wechselrichter an ihrem Ende dorthin zurückkehrt.
+
+### `exceptions.timed_charge_unconfirmed.message`
+
+> **EN** {title} has no battery, or a timed charge has not been tested on its firmware yet. It has been on SH-RT firmware P020.
+
+> **DE** {title} hat keine Batterie, oder eine zeitlich begrenzte Ladung wurde auf seiner Firmware noch nicht getestet. Getestet ist sie auf der SH-RT-Firmware P020.
+
+### `exceptions.charge_not_ours.message`
+
+> **EN** {title} is in External EMS, but not for a charge this Home Assistant started: an energy manager may drive it, or the charge was started before Home Assistant restarted. A charge of this action ends by itself when its duration runs out.
+
+> **DE** {title} ist im Modus Externes EMS, aber nicht für eine Ladung, die dieses Home Assistant gestartet hat: Vielleicht steuert ein Energiemanager ihn, oder die Ladung begann vor einem Neustart von Home Assistant. Eine Ladung dieser Aktion endet von selbst, wenn ihre Dauer abgelaufen ist.

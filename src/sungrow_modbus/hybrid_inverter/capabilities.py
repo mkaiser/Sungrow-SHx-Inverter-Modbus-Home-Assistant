@@ -151,6 +151,17 @@ class Capability(StrEnum):
     `CONFIRMED_ON_FIRMWARE`.
     """
 
+    TIMED_CHARGE_CONTROL = "timed_charge_control"
+    """A one-off charge the inverter ends by itself, because one was watched here.
+
+    External EMS (13050 = 3) with a charge command (13051 = 0xAA) at a power
+    (13052) and a heartbeat (13080) of up to 1000 s: the pack charges at that
+    power, and when the heartbeat runs out the inverter returns to
+    self-consumption and clears the command and its power itself. Never
+    probed; granted by `resolve` where a `BATTERY` answered **and** the
+    firmware is in `CONFIRMED_ON_FIRMWARE`.
+    """
+
     PV_POWER_LIMITATION = "pv_power_limitation"
     """Whether PV generation itself may be limited (register 13018).
 
@@ -631,6 +642,11 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SUNSTONE-H_B000.V002.P067",
         }
     ),
+    # The maintainer's SH10RT over its own LAN port, 2026-12-14: 1000 W asked,
+    # 1000 W charged under External EMS for three minutes, 13080 took 900 and
+    # counted down, and at 0 the inverter set 13050, 13051 and 13052 back
+    # itself (wiki raw: mkaiser-ems-charge-2026-12-14).
+    Capability.TIMED_CHARGE_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P020"}),
     # Watched at bar12 (SH10RT-20, P023), over the cable and through a
     # WiNet-S, at the maintainer's SH10RT (P020) and at gerd's SH8.0RT (P022)
     # over the cable: 0xAA woke the standby inverter, 0x55 put it back.
@@ -728,6 +744,7 @@ CONTROL_REQUIRES: dict[Capability, Capability] = {
     Capability.SITE_IMPORT_LIMIT_CONTROL: Capability.SITE_IMPORT_LIMIT,
     Capability.FORCED_CHARGING_CONTROL: Capability.FORCED_CHARGING,
     Capability.DISCHARGE_SCHEDULE_CONTROL: Capability.DISCHARGE_SCHEDULE,
+    Capability.TIMED_CHARGE_CONTROL: Capability.BATTERY,
 }
 
 

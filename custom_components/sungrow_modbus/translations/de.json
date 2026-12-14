@@ -2623,6 +2623,34 @@
           "description": "Welcher Wechselrichter gestoppt werden soll."
         }
       }
+    },
+    "charge_battery": {
+      "name": "Batterie eine Weile laden",
+      "description": "Lädt die Batterie mit einer festen Leistung für bis zu 16 Minuten 40 Sekunden, danach kehrt der Wechselrichter von selbst zum Eigenverbrauch zurück, auch wenn Home Assistant dann nicht läuft. Nur aus dem Eigenverbrauch heraus, und nur auf Firmware, auf der es getestet wurde. Die verbleibende Zeit zeigt der Sensor EMS-Heartbeat.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter",
+          "description": "Welcher Wechselrichter seine Batterie lädt."
+        },
+        "power": {
+          "name": "Leistung",
+          "description": "Ladeleistung in Watt. Die Batterie nimmt eventuell weniger."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Wie lange, von 10 Sekunden bis 16 Minuten 40 Sekunden (1000 Sekunden)."
+        }
+      }
+    },
+    "end_battery_charge": {
+      "name": "Batterieladung beenden",
+      "description": "Beendet eine mit Batterie eine Weile laden gestartete Ladung sofort, und der Wechselrichter kehrt zum Eigenverbrauch zurück. Tut nichts, wenn keine läuft.",
+      "fields": {
+        "device_id": {
+          "name": "Wechselrichter",
+          "description": "Welche Ladung eines Wechselrichters beendet werden soll."
+        }
+      }
     }
   },
   "exceptions": {
@@ -2727,6 +2755,15 @@
     },
     "not_on_site": {
       "message": "{title} zählt mehrere Wechselrichter zusammen und ist selbst keiner. Wähle den Wechselrichter, für den diese Aktion gedacht ist."
+    },
+    "charge_needs_self_consumption": {
+      "message": "{title} ist nicht im Eigenverbrauch. Eine zeitlich begrenzte Ladung startet nur von dort, weil der Wechselrichter an ihrem Ende dorthin zurückkehrt."
+    },
+    "timed_charge_unconfirmed": {
+      "message": "{title} hat keine Batterie, oder eine zeitlich begrenzte Ladung wurde auf seiner Firmware noch nicht getestet. Getestet ist sie auf der SH-RT-Firmware P020."
+    },
+    "charge_not_ours": {
+      "message": "{title} ist im Modus Externes EMS, aber nicht für eine Ladung, die dieses Home Assistant gestartet hat: Vielleicht steuert ein Energiemanager ihn, oder die Ladung begann vor einem Neustart von Home Assistant. Eine Ladung dieser Aktion endet von selbst, wenn ihre Dauer abgelaufen ist."
     }
   }
 }

@@ -3067,3 +3067,11 @@ The maintainer downloaded the WiNet-S/S2 manual Ver12, the EnergyBridge datashee
 AC011E-01 manual Ver16, the SBR and SBH manuals and SBH datasheet, and the SH-RT and SH-RS datasheets; each is a
 row in [where Sungrow's documents are](queries/where-are-sungrows-documents.md), its content left to T-196
 (Ingest the manuals folder).
+
+## [2026-12-14] hardware | a one-off charge under the External EMS heartbeat (#808)
+
+On the maintainer's SH10RT (P020): 1000 W, a charge command, External EMS and a heartbeat of 900 s charged the pack at
+1000 W; the heartbeat counts down, takes a shorter value mid-count, and at 0 the inverter returns to
+self-consumption and clears the command and its power. Built on it: the `charge_battery` and `end_battery_charge`
+actions, granted on P020 (`TIMED_CHARGE_CONTROL`). Pages: the new
+[source summary](sources/mkaiser-ems-charge-2026-12-14-summary.md), [register 13080](entities/register-13080.md).
