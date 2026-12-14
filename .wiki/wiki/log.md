@@ -3055,3 +3055,8 @@ Sungrow's info-support site, found during the audit) add no register the map lac
 5010, 5011, 5015), now documented for the RS and RT; 139 type codes went into `MODELS`. V1.1.85 gives 5011 0.01 kW,
 which reads the SG10RT's 866 as 8.66 kW where the page had 866 W: open. Pages: the new source summary,
 [SG-RT](entities/device-sg-rt.md), [where Sungrow's documents are](queries/where-are-sungrows-documents.md).
+
+## [2026-12-14] query | the support portal's hybrid protocol (T-194)
+
+Read in a browser by the maintainer: the portal's "Ver11, updated 2026-11-05" is V1.1.17, the copy already held. The
+manuals are named after their covers. Page: [where Sungrow's documents are](queries/where-are-sungrows-documents.md).

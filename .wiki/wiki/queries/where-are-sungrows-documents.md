@@ -14,7 +14,10 @@ results_count: 35
 maintainer's `~/.claude/sungrow/manuals/` (the host's `~/.claude`, bound into
 the container by `.devcontainer/devcontainer.json`), outside the repository and
 never committed: the iHomeManager protocol forbids redistribution, and the rest
-are Sungrow's.
+are Sungrow's. Each is named after its cover, as Sungrow's own TI files are:
+`TI_<release date>_<title>_<version>_<language>.pdf`; a download whose name
+carries no version is read, compared with the copies held, and renamed or
+deleted as a duplicate.
 
 ## Protocol documents
 
@@ -85,5 +88,7 @@ are Sungrow's.
   The other copies found (hybrid V1.0.20 at devicelib.my-gekko.com, V1.1.2 on
   community.symcon.de, SG V1.1.37 in bohdan-s/Sungrow-Inverter) are older than
   those held. Sungrow's support portal (support.sungrowpower.com) lists the
-  hybrid protocol as Ver11, updated 2026-11-05, but renders only in a browser:
-  its version was not read.
+  hybrid protocol as Ver11, updated 2026-11-05: read in a browser by the
+  maintainer, it is V1.1.17, byte for byte the copy held. "Ver11" is the
+  portal's own revision, not the protocol's; the portal's file name carries
+  no version, so a download is named after its cover.

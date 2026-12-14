@@ -1,17 +1,15 @@
 ---
 id: T-194
 title: Find more Sungrow documents
-status: Hands
+status: Done
 assignee: []
 created_date: '2026-12-14T09:26:27Z'
-updated_date: '2026-12-14T09:49:39Z'
+updated_date: '2026-12-14T10:46:14Z'
 labels:
   - docs
-  - person
+  - agent
 milestone: m-4
 dependencies: []
-requires:
-  - "hands: the maintainer reads the hybrid protocol's version on Sungrow's support portal in a browser"
 ordinal: 76000
 ---
 
@@ -29,4 +27,6 @@ Wanted first: hybrid protocol V1.1.16 itself and anything past V1.1.17; SG past 
 2026-12-14 10:50 CET: the maintainer chose ~/.claude/sungrow/manuals/ as the one documents folder. The five wallbox PDFs moved there from tmp/wallbox-sources/ (cmp-verified); the tmp/manuals/ bind left .devcontainer/devcontainer.json; the wiki page and log name the new folder. Next: the search.
 
 2026-12-14 11:35 CET: searched (hybrid, SG, iHM, Logger, wallbox, SBH/SBR, EnergyBridge, WiNet-S): no newer register document is public, so no audit task. Saved to ~/.claude/sungrow/manuals/: WiNet-S/S2 safety manual Ver11-202506, iHomeManager datasheet V5, SH8.0-10RS manual Ver14, SH5-25T manual Ver17, Combined Energy's integration guide V2.2. Wiki: where-are-sungrows-documents (rows, searches that found nothing), device-winet-s (port matrix, certificates), log. Left for the maintainer: support.sungrowpower.com lists the hybrid protocol as Ver11, updated 2026-11-05; the portal renders only in a browser (its API was not to be called by script). Open it, and if its cover is past V1.1.17, save it to the manuals folder; an agent then adds its row and an audit task. Then Done.
+
+2026-12-14 CET: the maintainer read the portal's hybrid protocol: V1.1.17, identical to the copy held (cmp); the version-less download deleted. Naming rule (cover's TI_<date>_<title>_<version>_<lang>) in where-are-sungrows-documents and T-195 (Sungrow documents check).
 <!-- SECTION:NOTES:END -->
