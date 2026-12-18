@@ -3178,3 +3178,11 @@ no EV charger is supported beside it, channel 2 is for a third-party PV inverter
 
 Read whole: no registers. New: the AC011E-01 for an SH-RT and the standalone L1 are two versions, the fault thresholds and
 the light codes. Pages: [the manual](sources/ac011e-01-user-manual-ver16-summary.md), [wallbox](entities/device-wallbox.md).
+
+## [2026-12-18] updated | What later diagnoses settled (T-030, T-112, T-120)
+
+Read again, nothing new ingested. A pack at unit 2 refuses 5000 at four houses, so a lost answer there no longer names a
+pack. The SH-T's export and output counters are separate on three units; they read equal on two, both behind WiNet-S P032.
+8025/8026 stand still in self-consumption, so the iHomeManager's forced charge is in its test, off until switched on. Pages:
+[failed reads](concepts/failed-read-is-not-refusal.md), [SH-T](entities/device-sh-t.md),
+[iHomeManager](entities/device-ihomemanager.md).

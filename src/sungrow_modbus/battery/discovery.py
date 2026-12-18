@@ -10,6 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..addresses import field_address, read
+from ..model import SETTLES_NOTHING
 
 #: Where an SBR's own registers answer, and why there are two.
 #:
@@ -58,7 +59,7 @@ async def probe_units(
     read is satisfied by a device answering zeros, and that is precisely what
     sits between us and a battery in most installations.
     """
-    from modbus_connection import ModbusError
+    from modbus_connection import ModbusError, ModbusExceptionError
 
     for unit in units:
         try:
@@ -72,9 +73,16 @@ async def probe_units(
             return unit
         try:
             code = await read(unit_for(unit), INVERTER_TYPE)
-        except (ModbusError, TimeoutError, OSError):
-            # No device type code at all: a battery rather than an inverter.
-            return unit
+        except (ModbusError, TimeoutError, OSError) as error:
+            # Refused: a battery rather than an inverter. A pack behind a
+            # WiNet-S answers this read with an exception response, measured
+            # at four houses. A lost answer says neither, and a pack's grant
+            # moves write bounds, so a slave must not get one by it.
+            if isinstance(error, ModbusExceptionError) and not isinstance(
+                error, SETTLES_NOTHING
+            ):
+                return unit
+            return None
         if not code or int(code[0]) in IMPLAUSIBLE:
             # Answered, but with nothing: still a battery. A slave inverter
             # names itself here, and every model code in `const.DEVICE_TYPES`

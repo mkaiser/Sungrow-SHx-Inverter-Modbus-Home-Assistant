@@ -6,7 +6,12 @@ a set of fake units answering, refusing or staying silent.
 
 from __future__ import annotations
 
-from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusTimeoutError,
+    ServerDeviceFailureError,
+)
+import pytest
 
 from sungrow_modbus.battery import INVERTER_TYPE, PACK_VOLTAGE, probe_units
 
@@ -52,6 +57,19 @@ async def test_a_slave_inverter_at_2_is_not_a_pack() -> None:
     """It answers a device type code, which no pack does."""
     words = {PACK_VOLTAGE.address: 1990, INVERTER_TYPE.address: 0x0E0F}
     assert await probe_units(_units(u2=Unit(words))) is None
+
+
+@pytest.mark.parametrize("error", [ModbusTimeoutError, ServerDeviceFailureError])
+async def test_a_lost_device_type_names_no_pack(error: type[Exception]) -> None:
+    """A slave whose answer got lost, or a busy dongle's 0x04, is no pack."""
+
+    class Lost(Unit):
+        async def read_input_registers(self, address: int, count: int) -> list[int]:
+            if address == INVERTER_TYPE.address:
+                raise error("lost")
+            return await super().read_input_registers(address, count)
+
+    assert await probe_units(_units(u2=Lost({PACK_VOLTAGE.address: 1990}))) is None
 
 
 async def test_a_dongles_zero_voltage_is_no_pack() -> None:

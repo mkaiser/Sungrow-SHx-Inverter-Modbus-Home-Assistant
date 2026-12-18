@@ -63,6 +63,18 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   firmware) and zeros at night, but its rating, capacity and pack right; one anonymous 0.1.0a43 reading
   ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).
 
+## The export counters are the map's
+
+Total export (13046-13047) and total output (5004-5005) are separate counters, and the daily export (13045) counts:
+[Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-4-summary.md) read 46.2 kWh
+exported of 316.7, 0.8 that day, and the
+[anonymous SH20T](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md) on P071 27.2 of
+181.2, 0.1 that day. Two readings on P071 show the two totals **equal**, with 0 that day:
+[ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-summary.md) (19030.6 kWh, exporting
+8.5 kW) and [jm493](../sources/sh15t-b000v000p071-3p-jm493-anon-00578206904-battery-sbh200-winet-lan-summary.md) (31727.7 kWh).
+Both came through WiNet-S firmware P032, the others on P071 through P033: a hint at the dongle, not a measurement.
+ra1k-0's later readings, under an iHomeManager (13050 = 3), read 0 in every export register.
+
 ## Version strings are their own series
 
 Version 1 on the T reads `PEARL-H_01011.01.45` (ra1k-0 and jm493), and `PEARL-H_01011.01.42` on

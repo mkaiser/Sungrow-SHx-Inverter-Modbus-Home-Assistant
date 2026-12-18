@@ -71,9 +71,14 @@ Consequences:
 
 Related: [contention](contention.md), which looks like refusal and is not.
 
-## Where the code still reads a non-answer as an answer
+## A pack at unit 2 refuses the device type code
 
-Found by the code review of 2026-11-28, from the source; each is a task in the backlog:
-
-- `src/sungrow_modbus/battery/discovery.py` reads a timeout on the device type read at unit 2 as "no type
-  code, a pack" (T-112 (Unit 2 lost answer), which waits on a read of what a pack at unit 2 answers through a WiNet-S).
+Behind a WiNet-S the [battery](../entities/device-sbr-battery.md) sits at unit 2, where a slave inverter would be, and
+the read of the device type code (5000) tells them apart. A pack **refuses** it with an exception response that
+settles the question, at four houses: [bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md),
+[gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md),
+[KuzonCode](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) (SBH300) and
+[s-hamann](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md) (SBH100).
+Documents before schema 30 say `no answer` there, because they did not keep a refusal apart from a lost read. So
+`src/sungrow_modbus/battery/discovery.py` takes a refusal for a pack, and a timeout, a lost link or a busy dongle's
+0x04 for neither: a slave whose answer got lost is not granted a pack, which would move write bounds.
