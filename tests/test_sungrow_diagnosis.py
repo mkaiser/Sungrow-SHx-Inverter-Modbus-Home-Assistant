@@ -505,6 +505,10 @@ def test_a_port_that_cannot_be_read_is_reported_rather_than_dropped() -> None:
     # And it says the port is not a fault, which is what measurement showed:
     # on a WiNet-S 516 works and serves the same registers as 502.
     assert "not a fault" in text
+    # And where 502 found nothing, what to do: a WiNet-S may ship with 502 off
+    # (T-189 (Inverter over TLS 516)), which the integration reads past.
+    assert "502 switched off" in text
+    assert "port 502) on" in text
 
 
 def test_nothing_is_said_when_every_port_could_be_read() -> None:

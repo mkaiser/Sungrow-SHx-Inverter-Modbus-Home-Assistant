@@ -1381,8 +1381,10 @@ def _summary_unreadable(echo) -> None:
     echo("        a Logger or an iHomeManager. On a WiNet-S this is normal and")
     echo("        not a fault: the port works and serves the same registers as")
     echo("        502, refusing the same ones.")
-    echo("        Worth mentioning in an issue only if 502 found nothing --")
-    echo("        then this is where your device is.")
+    echo("        If 502 found nothing, this is where your inverter is: a WiNet-S")
+    echo("        may come with 502 switched off. Home Assistant's integration")
+    echo("        reads it here; for this tool, switch Modbus TCP (port 502) on")
+    echo("        in the WiNet-S's settings and run it again.")
     echo("")
 
 

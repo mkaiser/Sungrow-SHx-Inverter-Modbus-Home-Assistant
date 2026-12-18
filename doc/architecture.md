@@ -221,6 +221,15 @@ diagnosis document carries it as `recording`; the library's
 `sungrow_modbus.recording` does the encoding. A Logger, which has no
 coordinator, records the readings decoded from its dump.
 
+Where no wallbox answered on 516 and no inverter on 502 or 503, the sweep asks
+there for an **inverter inside TLS**: a WiNet-S may come with 502 switched off
+and serve the inverter on 516 alone, which is Sungrow's default. The entry
+records `CONF_TLS`, and its link is built from it (`links.link_params`); for an
+inverter TLS follows the port, so a move or *Reconfigure* to 516 or back
+carries it. The form's address alone tries 516 the same way, after the
+wallbox. The standalone diagnosis does not read an inverter there yet; it says
+where the inverter is and to switch 502 on.
+
 The sweep also asks **unit 247** on every open port 502-505, and over TLS on
 516 where no wallbox answered there: an iHomeManager (type code 0x072A) or a
 Sungrow Logger (`logger.MODELS`) is offered as an entry of kind `ihomemanager`

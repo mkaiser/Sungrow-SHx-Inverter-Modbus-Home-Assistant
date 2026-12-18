@@ -18,6 +18,7 @@ from modbus_connection import (
     ModbusConnectionError,
     ModbusError,
     ModbusTcpParams,
+    ModbusTlsParams,
     ModbusUnit,
 )
 
@@ -112,7 +113,7 @@ from .diagnosis import DiagnosisRunner
 from .diagnosis_settings import RUN_OPTIONS
 from .download import async_register as async_register_download
 from .external_descriptions import EXTERNAL_SENSORS
-from .links import wallbox_tls_params
+from .links import link_params, wallbox_tls_params
 from .migration import (
     async_claim_legacy_ids,
     async_legacy_ids_with_history,
@@ -222,9 +223,13 @@ def _intervals(entry: SungrowConfigEntry) -> dict[str, int]:
     return {**DEFAULT_INTERVALS, **entry.options.get(CONF_INTERVALS, {})}
 
 
-def _tcp_params(entry: SungrowConfigEntry) -> ModbusTcpParams:
-    """Return the plain Modbus TCP endpoint an inverter entry talks to."""
-    return ModbusTcpParams(host=entry.data[CONF_HOST], port=entry.data[CONF_PORT])
+def _link_params(entry: SungrowConfigEntry) -> ModbusTcpParams | ModbusTlsParams:
+    """Return the endpoint an inverter entry talks to: plain, or inside TLS."""
+    return link_params(
+        entry.data[CONF_HOST],
+        entry.data[CONF_PORT],
+        tls=entry.data.get(CONF_TLS, False),
+    )
 
 
 async def _async_poll_tiers[CoordinatorT: DataUpdateCoordinator[Any]](
@@ -321,7 +326,7 @@ def _unit_factory(
     everything pointed at it shares one serialized connection rather than
     competing for a Sungrow's few sessions.
     """
-    params = _tcp_params(entry)
+    params = _link_params(entry)
     return lambda unit_id: async_get_unit(hass, entry, params, unit_id)
 
 
@@ -336,7 +341,7 @@ async def _async_connect(
     `ConfigEntryError`, because every unique id downstream is built from that
     serial and retrying every thirty seconds forever would only fill the log.
     """
-    unit = async_get_unit(hass, entry, _tcp_params(entry), entry.data[CONF_UNIT_ID])
+    unit = async_get_unit(hass, entry, _link_params(entry), entry.data[CONF_UNIT_ID])
     inverter = _polled(SungrowInverter(unit))
     # The owner's capacity, for the battery charge sensors alone. Changing it
     # reloads the entry, which is what brings a new value here.
@@ -526,7 +531,7 @@ async def _async_setup_string_inverter(
     and means nothing here. What it shares with a hybrid entry is the link,
     the device page, the tiers' intervals and the diagnosis.
     """
-    unit = async_get_unit(hass, entry, _tcp_params(entry), entry.data[CONF_UNIT_ID])
+    unit = async_get_unit(hass, entry, _link_params(entry), entry.data[CONF_UNIT_ID])
     inverter = _polled(SungrowStringInverter(unit, entry.data[CONF_UNIT_ID]))
     await _async_read_identity(entry, inverter)
 
@@ -694,13 +699,12 @@ async def _async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) 
         unit_247_builder,
         unit_247_summary,
     )
-    from .links import unit_247_params
 
     kind = entry.data[CONF_KIND]
     unit = async_get_unit(
         hass,
         entry,
-        unit_247_params(
+        link_params(
             entry.data[CONF_HOST],
             entry.data[CONF_PORT],
             tls=entry.data.get(CONF_TLS, False),

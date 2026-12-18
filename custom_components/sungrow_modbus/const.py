@@ -455,7 +455,8 @@ of its own, only the other entries' readings."""
 #: Every kind whose entry is only a diagnosis, found at unit 247.
 UNIT_247_KINDS = (KIND_IHOMEMANAGER, KIND_LOGGER)
 
-#: Entry data: the endpoint speaks Modbus inside TLS (a Logger on 516).
+#: Entry data: the endpoint speaks Modbus inside TLS (port 516: a Logger, or
+#: an inverter behind a WiNet-S with 502 off).
 CONF_TLS = "tls"
 
 #: Entry data: the owner typed this wallbox's address. A wallbox on LAN and
@@ -561,10 +562,12 @@ CONF_ADD_DEVICES = "add_devices"
 #: lands when something already holds 502 -- Sungrow's setting is "Modbus TCP
 #: on the iHM" rather than a port.
 #:
-#: 516 is deliberately absent. A WiNet-S serves the same Modbus over TLS
-#: there, which offers nothing 502 does not; a wallbox serves it on its own
-#: address, and the search offers that as a wallbox entry of its own
-#: (`KIND_WALLBOX`), never as an inverter endpoint.
+#: 516 is not among them. A WiNet-S serves the same Modbus over TLS there,
+#: which offers nothing 502 does not where 502 is on; a wallbox serves it on
+#: its own address, and the search offers that as a wallbox entry of its own
+#: (`KIND_WALLBOX`). Only an address where no wallbox answered on 516 and
+#: no inverter on these is asked for one there, inside TLS: a WiNet-S may
+#: come with 502 off (`config_flow`, T-189 (Inverter over TLS 516)).
 #:
 #: Not a question in the form: somebody whose next question would be "which
 #: number?" is better served by trying the two that are known.

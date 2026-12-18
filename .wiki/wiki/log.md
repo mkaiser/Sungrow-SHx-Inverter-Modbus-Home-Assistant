@@ -3114,3 +3114,9 @@ The SH-T has no LAN port of its own (two owners, Sungrow's manual): [SH-T](entit
 list's row 14 now ask for RS485. code-imstillalive names `SBHBCU-S_22011.04.10` as the firmware that muted the SBR's
 cell registers ([SBR](entities/device-sbr-battery.md)). #808 asks for 13080 writable. Page: the
 [source](sources/github-786-808-2026-12-14-to-16-summary.md).
+
+## [2026-12-18] change | an inverter inside TLS on 516 (T-189)
+
+The integration now reads an inverter over TLS on 516 where no wallbox and no plain port answered, for a WiNet-S with
+502 off as at s-hamann's SH20T; the standalone diagnosis says where the inverter is and to switch 502 on. Unrun at a
+house. Page: [WiNet-S](entities/device-winet-s.md).

@@ -40,7 +40,7 @@ def _network(wallboxes: dict[str, str]) -> Iterator[list[str]]:
         asked.append("wallbox")
         return ("AC22E-01", wallboxes[host]) if host in wallboxes else None
 
-    async def inverter(*args: object) -> None:
+    async def inverter(*args: object, **kwargs: object) -> None:
         asked.append("inverter")
         raise ModbusConnectionError("refused")
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+from modbus_connection import ModbusConnectionError, ModbusTlsParams
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -25,6 +26,7 @@ from custom_components.sungrow_modbus.config_flow import (
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
     CONF_NETWORK,
+    CONF_TLS,
     CONF_UNIT_ID,
     DOMAIN,
 )
@@ -632,3 +634,57 @@ async def test_a_network_wider_than_the_sweep_is_offered_as_its_slash_24(
     )
 
     assert default == "10.20.30.0/24"
+
+
+async def test_an_inverter_behind_tls_alone_is_offered_on_516(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, no_setup: None
+) -> None:
+    """A WiNet-S with 502 off: only 516 opens, and the inverter answers inside TLS.
+
+    Asked only after the wallbox has said no, and only over TLS: a plain
+    request to 516 is no Modbus at all.
+    """
+    host = "192.168.1.50"
+
+    async def sweep(network: str, *, port: int, **kwargs: object) -> list[str]:
+        return [host] if port == 516 else []
+
+    class _Unit:
+        async def __aenter__(self) -> MockModbusUnit:
+            return sungrow_unit
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+    def temporary_unit(hass, params, unit_id):
+        if not isinstance(params, ModbusTlsParams) or unit_id == 247:
+            raise ModbusConnectionError("nothing listening")
+        return _Unit()
+
+    with (
+        patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
+        patch(
+            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            return_value=None,
+        ),
+        patch(
+            "custom_components.sungrow_modbus.config_flow._async_probe_wallbox",
+            return_value=None,
+        ),
+        patch(
+            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            side_effect=temporary_unit,
+        ),
+    ):
+        result = await open_search(hass)
+        result = await finish_sweep(hass, result)
+
+        assert result["step_id"] == "pick"
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: host}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_PORT] == 516
+    assert result["data"][CONF_TLS] is True
+    assert result["context"]["unique_id"] == SERIAL

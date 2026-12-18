@@ -58,7 +58,12 @@ off by default and 516 on with TLS; the pre-configured certificates are valid
 30 years and come with no promise of security, and an owner can import their own
 under System > Certificate management. An owner who did that serves 516 with a
 certificate of their own, which is one more reason not to verify it.
-`sungrow_diagnosis.py` reports a WiNet-S's 516 without reading it, after asking it for a wallbox at unit 248 and a Logger at unit 247.
+`sungrow_diagnosis.py` reports a WiNet-S's 516 without reading it, after asking it for a wallbox at unit 248 and a Logger at unit 247,
+and where 502 found nothing says that the inverter is there and to switch 502 on. **A WiNet-S2 can come with 502 off and only
+516 on**: s-hamann's SH20T did, and the owner switched 502 on to run the diagnosis
+([the diagnosis](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)).
+The integration reads an inverter there inside TLS where no wallbox and no plain port answered (`custom_components/sungrow_modbus/config_flow.py`,
+`links.link_params`); that path has not run at a house yet.
 
 ## mDNS and its web page
 

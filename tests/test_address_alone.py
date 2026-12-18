@@ -12,9 +12,10 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
+from modbus_connection import ModbusConnectionError, ModbusTcpParams, ModbusTlsParams
 import pytest
 
+from custom_components.sungrow_modbus import _link_params
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
     CONF_TLS,
@@ -53,7 +54,11 @@ def _device(
     """
     asked: list[tuple[str, int]] = []
 
-    async def inverter(hass: HomeAssistant, host: str, port: int, unit: int) -> tuple:
+    async def inverter(
+        hass: HomeAssistant, host: str, port: int, unit: int, *, tls: bool = False
+    ) -> tuple:
+        # Inside TLS on 516 and only there, as a WiNet-S serves it.
+        assert tls is (port == 516)
         asked.append(("inverter", port))
         if isinstance(found := answers.get(port), SimpleNamespace):
             return found, True, None
@@ -171,3 +176,63 @@ async def test_nothing_anywhere_is_the_typed_ports_error(hass: HomeAssistant) ->
 
     assert result["errors"] == {"base": "cannot_connect"}
     assert "refused on 502" in result["description_placeholders"]["error"]
+
+
+async def test_an_inverter_behind_tls_alone_is_found_on_516(
+    hass: HomeAssistant,
+) -> None:
+    """A WiNet-S with 502 off serves its inverter inside TLS on 516 alone.
+
+    The wallbox is asked first and once: it refuses connections in quick
+    succession. The entry records TLS, which its link is built from.
+    """
+    with _device({516: _inverter()}) as asked:
+        result = await _type(hass)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == SERIAL
+    assert result["data"][CONF_PORT] == 516
+    assert result["data"][CONF_TLS] is True
+    assert asked == [
+        ("inverter", 502),
+        ("unit 247", 502),
+        ("wallbox", 516),
+        ("inverter", 516),
+        ("unit 247", 516),
+    ]
+
+
+async def test_an_inverter_typed_on_516_is_asked_inside_tls(
+    hass: HomeAssistant,
+) -> None:
+    with _device({516: _inverter()}) as asked:
+        result = await _type(hass, 516)
+
+    assert result["data"][CONF_PORT] == 516
+    assert result["data"][CONF_TLS] is True
+    assert asked[:2] == [("wallbox", 516), ("inverter", 516)]
+
+
+async def test_an_inverter_on_502_is_not_marked_tls(hass: HomeAssistant) -> None:
+    with _device({502: _inverter()}):
+        result = await _type(hass)
+
+    assert result["data"][CONF_TLS] is False
+
+
+@pytest.mark.parametrize(
+    ("data", "link"),
+    [
+        ({CONF_HOST: HOST, CONF_PORT: 516, CONF_TLS: True}, ModbusTlsParams),
+        ({CONF_HOST: HOST, CONF_PORT: 502, CONF_TLS: False}, ModbusTcpParams),
+        # Every entry made before inverters could be reached inside TLS.
+        ({CONF_HOST: HOST, CONF_PORT: 502}, ModbusTcpParams),
+    ],
+)
+def test_an_inverter_entry_is_reached_the_way_it_was_found(
+    data: dict, link: type
+) -> None:
+    params = _link_params(SimpleNamespace(data=data))
+
+    assert type(params) is link
+    assert (params.host, params.port) == (HOST, data[CONF_PORT])

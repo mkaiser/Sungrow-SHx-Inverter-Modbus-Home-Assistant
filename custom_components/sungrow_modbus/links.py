@@ -7,13 +7,16 @@ from modbus_connection import ModbusTcpParams, ModbusTlsParams
 from .const import WALLBOX_TLS_PORT
 
 
-def unit_247_params(
+def link_params(
     host: str, port: int, *, tls: bool
 ) -> ModbusTcpParams | ModbusTlsParams:
-    """Return the link to an iHomeManager or a Logger: plain, or inside TLS.
+    """Return the link to a device: plain Modbus TCP, or Modbus inside TLS.
 
-    Unverified inside TLS, as for a wallbox: the certificate is Sungrow's own,
-    and what answers is checked by its type code, not by the certificate.
+    TLS is port 516: a WiNet-S may serve an inverter there with 502 switched
+    off, which is Sungrow's default (`.wiki/wiki/entities/device-winet-s.md`),
+    and a Logger opens only 516. Unverified, as for a wallbox: the certificate
+    is Sungrow's own, and what answers is checked by its type code and
+    serial, not by the certificate.
     """
     if tls:
         return ModbusTlsParams(host=host, port=port, verify=False, check_hostname=False)

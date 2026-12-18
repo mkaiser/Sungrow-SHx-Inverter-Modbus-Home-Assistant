@@ -8,7 +8,7 @@ from contextlib import suppress
 import logging
 from typing import Any
 
-from modbus_connection import ModbusError, ModbusTcpParams
+from modbus_connection import ModbusError
 import probatio
 
 from homeassistant.components import network
@@ -112,7 +112,7 @@ from .const import (
     WALLBOX_TLS_UNIT,
 )
 from .flow_entity_ids import async_ask_entity_ids, flow_texts
-from .links import unit_247_params, wallbox_tls_params
+from .links import link_params, wallbox_tls_params
 from .migration import (
     async_measured_slot,
     async_plain_slot_taken,
@@ -154,7 +154,7 @@ async def _async_local_addresses(hass: HomeAssistant) -> frozenset[str]:
 
 
 async def _async_probe(
-    hass: HomeAssistant, host: str, port: int, unit_id: int
+    hass: HomeAssistant, host: str, port: int, unit_id: int, *, tls: bool = False
 ) -> tuple[SungrowInverter, bool | None, bool | None]:
     """Read the identity, the route and whether a battery is attached, or raise.
 
@@ -170,8 +170,11 @@ async def _async_probe(
     A config flow has no config entry yet to hang a connection hold on, which
     is what async_get_temporary_unit exists for: it shares a connection that
     is already up, and closes one it opened itself.
+
+    `tls` for port 516, where a WiNet-S serves the same Modbus inside TLS
+    and may be the only port open (`links.link_params`).
     """
-    params = ModbusTcpParams(host=host, port=port)
+    params = link_params(host, port, tls=tls)
     async with async_get_temporary_unit(hass, params, unit_id) as unit:
         inverter = SungrowInverter(unit)
         await inverter.async_update_identity()
@@ -259,8 +262,15 @@ ENDPOINT = (CONF_HOST, CONF_PORT, CONF_UNIT_ID)
 
 
 def _endpoint(data: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the connection part of an entry's data, or of a probe's."""
-    return {key: data.get(key) for key in ENDPOINT}
+    """Return the connection part of an entry's data, or of a probe's.
+
+    An inverter speaks TLS on 516 and on 516 only, so the flag follows the
+    port; stored, so the link is built from the entry as a Logger's is.
+    """
+    return {
+        **{key: data.get(key) for key in ENDPOINT},
+        CONF_TLS: data.get(CONF_PORT) == WALLBOX_TLS_PORT,
+    }
 
 
 def _where(data: Mapping[str, Any], texts: Texts) -> str:
@@ -315,7 +325,7 @@ async def _async_probe_unit_247(
     """
     try:
         async with async_get_temporary_unit(
-            hass, unit_247_params(host, port, tls=tls), IHOMEMANAGER_UNIT
+            hass, link_params(host, port, tls=tls), IHOMEMANAGER_UNIT
         ) as unit:
             found = await async_identify_unit_247_on(unit)
     except (ModbusError, TimeoutError, OSError, HomeAssistantError) as err:
@@ -521,6 +531,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                     user_input[CONF_HOST],
                     user_input[CONF_PORT],
                     user_input[CONF_UNIT_ID],
+                    tls=user_input[CONF_PORT] == WALLBOX_TLS_PORT,
                 )
             except (ModbusError, HomeAssistantError) as err:
                 errors["base"] = "cannot_connect"
@@ -1118,19 +1129,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             open_ports.setdefault(host, []).append(port)
         candidates = [(h, p) for h, p in candidates if p in SCAN_PORTS]
 
-        def _identifying(host: str, index: int, of: int) -> None:
-            self.async_update_progress(sweeping + (1 - sweeping) * (index - 1) / of)
-            self._set_stage(
-                texts(
-                    "search_asking",
-                    host=host,
-                    index=index,
-                    of=of,
-                    ports=", ".join(str(p) for p in sorted(set(open_ports[host]))),
-                )
-            )
-
-        self._found = await self._async_identify(candidates, on_candidate=_identifying)
+        # Wallboxes before any inverter is asked on 516: a wallbox refuses
+        # connections in quick succession.
         self._wallboxes = {}
         for host in wallbox_hosts:
             if (wallbox := await _async_probe_wallbox(self.hass, host)) is None:
@@ -1149,12 +1149,37 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             self._searched,
             ", ".join(sorted(self._wallboxes)) or "none",
         )
+        # 516 last, inside TLS, where no wallbox answered: a WiNet-S may
+        # serve its inverter there alone, with 502 off (`_async_identify`
+        # skips an address already identified on a plain port).
+        candidates += [
+            (h, WALLBOX_TLS_PORT) for h in wallbox_hosts if h not in self._wallboxes
+        ]
+
+        def _identifying(host: str, index: int, of: int) -> None:
+            self.async_update_progress(sweeping + (1 - sweeping) * (index - 1) / of)
+            self._set_stage(
+                texts(
+                    "search_asking",
+                    host=host,
+                    index=index,
+                    of=of,
+                    ports=", ".join(str(p) for p in sorted(set(open_ports[host]))),
+                )
+            )
+
+        self._found = await self._async_identify(candidates, on_candidate=_identifying)
         # Unit 247 last: on a plain port wherever one was open, and over TLS
         # on 516 wherever no wallbox answered there -- a current Logger1000
         # opens only 516. One device per address: an iHomeManager may answer
         # on more than one port, and the first is enough.
         self._unit_247 = {}
-        tls_hosts = [h for h in wallbox_hosts if h not in self._wallboxes]
+        tls_hosts = [
+            h
+            for h in wallbox_hosts
+            if h not in self._wallboxes
+            and self._found.get(h, {}).get(CONF_PORT) != WALLBOX_TLS_PORT
+        ]
         tried = [(h, p, False) for h, p in unit_247_candidates]
         tried += [(h, WALLBOX_TLS_PORT, True) for h in tls_hosts]
         seen: set[str] = set()
@@ -1265,12 +1290,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             ) is not None:
                 return claimed
-            self._data = {
-                CONF_HOST: found[CONF_HOST],
-                CONF_PORT: found[CONF_PORT],
-                CONF_UNIT_ID: found[CONF_UNIT_ID],
-                **found.get("kind", {}),
-            }
+            self._data = {**_endpoint(found), **found.get("kind", {})}
             self._title = found["model"] or DEFAULT_NAME
             self._role = found.get("role")
             # Only where there is more than one inverter to tell apart, and
@@ -1620,7 +1640,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             for unit_id in IDENTIFY_UNITS:
                 try:
                     inverter, direct, battery = await _async_probe(
-                        self.hass, host, port, unit_id
+                        self.hass, host, port, unit_id, tls=port == WALLBOX_TLS_PORT
                     )
                 except (ModbusError, HomeAssistantError):
                     # Something is listening on the Modbus port that is not a
@@ -1682,7 +1702,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         ten.
 
         516 comes last, and the wallbox is asked there without that look: it
-        refuses connections in quick succession.
+        refuses connections in quick succession. Then, where 516 is open, an
+        inverter inside TLS: a WiNet-S may serve it there alone, with 502 off.
         """
         host, typed_port = typed[CONF_HOST], typed[CONF_PORT]
         for port in SWEEP_PORTS:
@@ -1701,7 +1722,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         if not await async_port_open(host, WALLBOX_TLS_PORT):
             return None
         return await self._async_add_typed(
-            {**typed, CONF_PORT: WALLBOX_TLS_PORT}, {}, {}, ask_inverter=False
+            {**typed, CONF_PORT: WALLBOX_TLS_PORT}, {}, {}, wallbox_asked=True
         )
 
     async def _async_add_typed(
@@ -1711,6 +1732,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         placeholders: dict[str, str],
         *,
         ask_inverter: bool = True,
+        wallbox_asked: bool = False,
     ) -> ConfigFlowResult | None:
         """Add what answers at one address and port, or say why not in `errors`.
 
@@ -1721,8 +1743,8 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         before the inverter is claimed, or an entry it already has would be
         offered a move to the iHomeManager's address.
 
-        On 516 a wallbox is asked for first, because it refuses connections in
-        quick succession.
+        On 516 everything is asked inside TLS, and a wallbox first, because it
+        refuses connections in quick succession (unless the caller just asked).
         """
         host, port = typed[CONF_HOST], typed[CONF_PORT]
         unit_id = typed[CONF_UNIT_ID]
@@ -1730,11 +1752,15 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
         inverter = None
         direct = battery = None
         if ask_inverter:
-            if tls and (added := await self._async_wallbox_at(host)) is not None:
+            if (
+                tls
+                and not wallbox_asked
+                and (added := await self._async_wallbox_at(host)) is not None
+            ):
                 return added
             try:
                 inverter, direct, battery = await _async_probe(
-                    self.hass, host, port, unit_id
+                    self.hass, host, port, unit_id, tls=tls
                 )
             except (ModbusError, HomeAssistantError) as err:
                 errors["base"] = "cannot_connect"
@@ -1768,6 +1794,7 @@ class SungrowConfigFlow(ConfigFlow, domain=DOMAIN):
             return None
         serial = inverter.serial_number
         assert serial is not None
+        typed = {**typed, **_endpoint(typed)}
         if (claimed := await self._async_claim(serial, typed, direct)) is not None:
             return claimed
         self._data = {**typed, **_kind_data(inverter.device_type_code)}
