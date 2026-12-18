@@ -1,13 +1,15 @@
 ---
 id: T-202
 title: Load adjustment beside EnergyBridge
-status: Decision
-assignee: []
+status: Done
+assignee:
+  - '@claude-manuals'
 created_date: '2026-12-18T21:40:02Z'
+updated_date: '2026-12-18T21:56:52Z'
 labels:
   - integration
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
 priority: low
 ordinal: 83000
@@ -22,3 +24,9 @@ Sungrow's quick guide Ver13 says the bridge takes over the inverter's DO relay (
 
 Options: 1. a sentence in doc/integration_help.md and the two entities' help (recommended: the guide says the function is off, and nothing measured contradicts it); 2. leave both entities out while a bridge answers at unit 3, which would remove existing users' entities.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18 22:56 CET: the maintainer chose option 1. The note is in doc/integration_help.md, Known limitations; Home Assistant's entities carry no help text of their own to put it in, so the entities are unchanged.
+<!-- SECTION:NOTES:END -->

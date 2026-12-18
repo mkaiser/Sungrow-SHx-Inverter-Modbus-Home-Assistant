@@ -200,6 +200,11 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   unavailable rather than 0 W. The energy
   manager's own entry measures them, and the dashboard's power flow takes
   them from there ([the power flow](dashboard.md#the-power-flow)).
+- **With an EnergyBridge, leave *Load control* and *Load control mode*
+  alone.** The bridge uses the inverter's relay output (DO) to switch its own
+  breaker, and Sungrow's installation guide says the output's original
+  function, switching a load, is then off. What the two controls do there has
+  not been tested.
 - **On a three-wire grid (3P3L, no neutral)** the inverter reports the
   voltages *between* phases (A-B, B-C, C-A, about 400 V) where a four-wire
   one reports each phase against neutral (about 230 V). The integration
