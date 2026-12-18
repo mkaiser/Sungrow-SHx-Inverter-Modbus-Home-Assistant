@@ -13,8 +13,11 @@ read nothing -- refused, or the protocol's "unavailable" -- gets no entity,
 rather than one that is unavailable forever; nor does a phase or tracker the
 model lacks, which an SG answers as 0 (`SungrowStringInverter.serves`).
 
-**Nothing is writable.** The power limitation is shown so an owner can see a
-curtailment is set; writing it waits for a watched write.
+**One control: the power limit**, and only where a write was watched limiting
+the output (`SungrowStringInverter.limits_power`). There the number shows the
+setting and its sensor is not created; elsewhere the sensor shows an owner
+that a curtailment is set. No switch beside it: writing the limitation *off*
+has not been watched, and 110 % limits nothing.
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
 where `doc/architecture.md` records which document or measurement each
@@ -24,6 +27,7 @@ register comes from. Keep this line with any copy -- `doc/attribution.md`.
 from __future__ import annotations
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.number import NumberMode
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     PERCENTAGE,
@@ -40,7 +44,12 @@ from homeassistant.const import (
 )
 from sungrow_modbus.string_inverter.registers import SWITCH, WORK_STATES
 
-from .entity import SungrowBinarySensorDescription, SungrowSensorDescription, states_of
+from .entity import (
+    SungrowBinarySensorDescription,
+    SungrowNumberDescription,
+    SungrowSensorDescription,
+    states_of,
+)
 
 #: The prefix every key carries, so no translation key meets a hybrid's.
 PREFIX = "sg_"
@@ -274,6 +283,24 @@ STRING_INVERTER_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         unit=PERCENTAGE,
         category=EntityCategory.DIAGNOSTIC,
     ),
+)
+
+#: The power limit as a setting. 0-110 % is the protocol's range (V1.1.58,
+#: Appendix 5); an SG15RT holds 110 % when nothing limits it.
+POWER_LIMIT = SungrowNumberDescription(
+    key=f"{PREFIX}power_limitation_setting",
+    component="sg_power_limit",
+    field="power_limitation_setting",
+    translation_key=f"{PREFIX}power_limitation_setting",
+    native_min_value=0,
+    native_max_value=110,
+    native_step=0.1,
+    native_unit_of_measurement=PERCENTAGE,
+    mode=NumberMode.BOX,
+    entity_category=EntityCategory.CONFIG,
+)
+STRING_INVERTER_NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
+    POWER_LIMIT,
 )
 
 #: States, where a boolean is the honest shape, as on the hybrid. The power

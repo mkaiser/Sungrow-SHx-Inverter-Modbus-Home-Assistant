@@ -4,7 +4,7 @@ title: Backlog audit
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-18T22:17:03Z'
+updated_date: '2026-12-18T22:18:42Z'
 due_date: '2027-01-18'
 labels:
   - tooling
@@ -38,7 +38,7 @@ Audit every task not updated since the last audit, monthly (skill copier-agent-w
 - T-030 (T-series energy counters): rewrite, Ready | 14 more SH-T documents are here: at jm493 the total export equals the total output too, at Mike Grant, FullHD23 and the anonymous SH20T they differ; ra1k-0's later ones read 0 | medium
 - T-112 (Unit 2 lost answer): rewrite, Ready | bar12, gerd, KuzonCode and the anonymous SH20T: a pack at unit 2 behind a WiNet-S refuses 5000; older readings say no answer, to be explained first | medium
 - T-120 (iHomeManager capability test): rewrite, Ready | kev-wegn's six-hour recording is in: 8025/8026 stood still in self-consumption, which the forced charge check waited for; 8031 refused while 8028 is off | medium
-- T-031 (SG reads and limitation): rewrite, Decision | the recording and one obeyed limit (SG15RT, 2026-12-04) are in; open is whether 5007/5008 become a control on that firmware; dependency on T-119 (SG capability test) dropped | medium
+- T-031 (SG per-string words): rewrite, Decision | the recording and one obeyed limit (SG15RT, 2026-12-04) are in; open is whether 5007/5008 become a control on that firmware; dependency on T-119 (SG capability test) dropped | medium
 - T-119 (SG capability test): rewrite | the limitation check has passed; left: start/stop, never run, and a second firmware | medium
 - T-026 (13074 scale on P071): rewrite | wants a second watched run on P071; s-hamann offered one on #786 (2026-12-13); the direct link goes, the T series has no LAN port | medium
 - T-081 (Included cards upkeep): rewrite, Ready | Monday 2026-12-14 opened nothing, as it should; new card releases of 2026-12-18 are seven days old on 12-25, so the first pull request is due Monday 12-28; the dashboard link, release-note line and note to the author are not built | medium
@@ -117,4 +117,6 @@ No cycles. New work not in the backlog: pull request #807 (burakkavak) gives the
 2026-12-18 22:49 CET (save): the maintainer's go: apply all rows but those on T-196 (Ingest the manuals folder), T-200 (Writable EMS heartbeat) and T-201 (Diagnosis over TLS 516), create the four event tasks, commit locally; no task for #807. Not applied yet; it comes after the commits of T-030 (T-series energy counters), T-081 (Included cards upkeep), T-112 (Unit 2 lost answer) and T-120 (iHomeManager capability test), whose rows follow their outcome. Uncommitted: the notes of these tasks and T-130 (Method and tool updates).
 
 2026-12-18 CET (audit): applied: all rows but those on T-196 (Ingest the manuals folder), T-200 (Writable EMS heartbeat) and T-201 (Diagnosis over TLS 516). T-030 (T-series energy counters) and T-112 (Unit 2 lost answer) were settled by the work and archived; T-120 (iHomeManager capability test) and T-081 (Included cards upkeep) wait on an owner and on Renovate. Next audit 2027-01-18.
+
+2026-12-18 23:18 CET (save): the audit is committed as f828950, not pushed. Open with the maintainer: T-031 (SG per-string words), whether the SG15RT's power limitation becomes a control on its watched firmware. Uncommitted: this note and those of T-081 (Included cards upkeep) and T-120 (iHomeManager capability test).
 <!-- SECTION:NOTES:END -->

@@ -85,7 +85,7 @@ check in the options, off by default for start/stop, and the extended modes on t
   `MappedDevice.async_write_words` writes raw words for it. Tests: `tests/test_sg_capability_test.py` (a fake SG,
   the ledger, an SG entry end to end, the leftover and its repair). **No auto repeat** for an SG yet: what it
   should wait for wants a run on hardware first. Left: a preview release, then an SG owner's run in daylight
-  (bleughb, nicklas-la), ingested; then T-031 (SG reads and limitation) and T-033 (SG MPPT counts) can close.
+  (bleughb, nicklas-la), ingested; then T-031 (SG per-string words) and T-033 (SG MPPT counts) can close.
 
 2026-12-03 18:50 CET: nicklas-la ran the extended test on auto repeat across a sunny day (#786); it never ran: peak 1058 W, 7 % of 15 kW, under EFFECT_FLOOR's 20 %. Open for the maintainer: a check that sets the limit below current output instead, so a winter day can judge it.
 

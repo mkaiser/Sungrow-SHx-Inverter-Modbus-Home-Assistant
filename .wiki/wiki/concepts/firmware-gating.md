@@ -28,6 +28,10 @@ The firmware decides what is read at all and what may be written, so it is
   identity, and the factor is stored with 13250 as None. A 13250 that only
   refused a read is not that measurement and still refuses the write.
 
+**An SG is matched by type code, ARM and DSP together**, its table being `POWER_LIMITATION_CONFIRMED`
+(`src/sungrow_modbus/string_inverter/firmware.py`): it reports no inverter firmware string, and an SG10RT and an
+SG15RT read the same two ([SG-RT](../entities/device-sg-rt.md)).
+
 Example: [register 31211](../entities/register-31211.md), where a read gives
 the binary sensor and only a confirmed firmware gives the switch. The
 forced-charging schedule is gated the same way: read-only sensors wherever

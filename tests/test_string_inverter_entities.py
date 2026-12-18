@@ -1,7 +1,8 @@
 """An SG string inverter as a Home Assistant entry: set up, read, diagnosed.
 
-It has no controls: starting, stopping and forced startup refuse, and what
-writes is its own capability test (`test_sg_capability_test.py`). Its sensors
+Starting, stopping and forced startup refuse; what writes is its own capability
+test (`test_sg_capability_test.py`) and, on one firmware, the power limit
+(`test_sg_power_limit.py`). Its sensors
 exist only where its field read a value, because tracker and phase counts
 differ by model. The words are Sungrow's string-inverter protocol V1.1.53 as
 an SG5.0RS would answer it.

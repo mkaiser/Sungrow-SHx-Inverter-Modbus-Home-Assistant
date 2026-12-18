@@ -32,7 +32,7 @@ run steps aside for the owner the other way round:
   (`async_owner_wrote`). A run that did not finish leaves its snapshot, and
   the next restore would write it back over a value the owner has set since.
   The owner's value is the one the house should keep: the inverter's snapshot
-  drops that field, a managed wallbox's takes the owner's word. A write whose
+  drops that field, an SG's and a managed wallbox's take the owner's word. A write whose
   answer was lost (a timeout, a lost connection) may have landed, so it counts
   the same, quiet period included; only a refusal (an exception response) is
   known not to have.
@@ -316,6 +316,7 @@ async def async_owner_wrote(
     addresses = {address for address, _word in writes}
     try:
         await _async_amend_inverter_leftover(hass, entry, addresses)
+        await _async_amend_documented_leftover(hass, entry, writes)
         if component == EV_CHARGER:
             await _async_amend_managed_leftover(hass, entry, writes)
     except Exception:  # the write succeeded; the leftover keeps its repair
@@ -364,6 +365,35 @@ async def _async_amend_inverter_leftover(
         return
     await async_keep(hass, entry, snapshot)
     async_raise(hass, entry, snapshot)
+
+
+async def _async_amend_documented_leftover(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    writes: Sequence[tuple[int, int | None]],
+) -> None:
+    """Give an SG's leftover snapshot the owner's words."""
+    from .documented_capability_test import async_leftover, kind_of, snapshot_store
+
+    kind = kind_of(entry)
+    if kind is None or (leftover := await async_leftover(hass, entry)) is None:
+        return
+    names = {control.address: name for name, control in kind.table.controls().items()}
+    taken = {
+        names[address]: word
+        for address, word in writes
+        if word is not None and names.get(address) in leftover["raw"]
+    }
+    if not taken:
+        return
+    leftover["raw"] = {**leftover["raw"], **taken}
+    await snapshot_store(hass, entry).async_save(leftover)
+    _LOGGER.warning(
+        "%s: the owner set %s after a capability test left it changed; the "
+        "test's leftover now puts the owner's value back",
+        entry.title,
+        ", ".join(sorted(taken)),
+    )
 
 
 async def _async_amend_managed_leftover(

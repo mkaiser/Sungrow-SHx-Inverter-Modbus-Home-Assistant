@@ -1,4 +1,4 @@
-"""An SG string inverter as a device: the entry's own inverter, read only.
+"""An SG string inverter as a device: the entry's own inverter.
 
 Not a sub-device: where input 5000 names an SG (`identity.inverter_kind`), it
 takes the place `SungrowInverter` takes for a hybrid, on unit 1 of the
@@ -28,6 +28,7 @@ from modbus_connection import ModbusConnectionError, ModbusError
 from ..device import MappedDevice
 from ..identity import InverterIdentity
 from ..model import UpdateReport
+from .firmware import POWER_LIMITATION_CONFIRMED, firmware_key
 from .registers import (
     COMPONENTS,
     MPPT_COUNTS,
@@ -104,6 +105,11 @@ class SungrowStringInverter(MappedDevice):
     def model(self) -> str | None:
         """Name the SG from input 5000, or None for a code nobody mapped."""
         return model_for(self.device_type_code)
+
+    @property
+    def limits_power(self) -> bool:
+        """Whether the power limitation was watched working on this firmware."""
+        return firmware_key(self) in POWER_LIMITATION_CONFIRMED
 
     async def async_update_identity(self) -> None:
         """Read the identity block. Raises on failure; the caller decides."""

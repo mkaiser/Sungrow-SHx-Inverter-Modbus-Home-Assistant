@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from modbus_connection import ModbusError, ModbusExceptionError
 
@@ -374,43 +375,15 @@ def write_failed(entity_id: str, error: object) -> HomeAssistantError:
     )
 
 
-class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordinator]):
-    """Base entity backed by one field of one component."""
+class WritingEntity(EnglishEntityId):
+    """What a control does with its field: write it, record it, read it back.
 
-    _attr_has_entity_name = True
+    For a control of the entry's own inverter, hybrid or SG.
+    """
+
     entity_description: SungrowEntityDescription
-
-    def __init__(
-        self,
-        runtime_data: SungrowRuntimeData,
-        entity_description: SungrowEntityDescription,
-    ) -> None:
-        """Initialize the entity."""
-        # A derived value has no component of its own, so it is written by
-        # the fastest tier it reads — otherwise it would visibly lag the raw
-        # sensors it is computed from.
-        if entity_description.depends_on:
-            polled = runtime_data.fastest_component(entity_description.depends_on)
-        else:
-            polled = entity_description.component
-        super().__init__(runtime_data.coordinator_for(polled))
-        self._runtime_data = runtime_data
-        self.entity_description = entity_description
-        serial = self.coordinator.device.serial_number
-        assert serial is not None
-        self._attr_unique_id = f"{serial}_{entity_description.key}"
-        self._attr_device_info = self.coordinator.device_info
-
-    @property
-    def native_value_source(self) -> RegisterValue:
-        """Return the decoded field value, or None if it was never read."""
-        device = self.coordinator.device
-        component = (
-            device.derived
-            if self.entity_description.component == "derived"
-            else device.component(self.entity_description.component)
-        )
-        return present(getattr(component, self.entity_description.field))
+    coordinator: Any
+    _runtime_data: SungrowRuntimeData
 
     async def _async_write(self, *writes: tuple[str, float]) -> None:
         """Write fields of this entity's component in order, then read back.
@@ -469,6 +442,46 @@ class SungrowEntity(EnglishEntityId, CoordinatorEntity[SungrowDataUpdateCoordina
         requests. An explicit user action is not a storm.
         """
         await self.coordinator.async_refresh()
+
+
+class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinator]):
+    """Base entity backed by one field of one component."""
+
+    _attr_has_entity_name = True
+    coordinator: SungrowDataUpdateCoordinator
+    entity_description: SungrowEntityDescription
+
+    def __init__(
+        self,
+        runtime_data: SungrowRuntimeData,
+        entity_description: SungrowEntityDescription,
+    ) -> None:
+        """Initialize the entity."""
+        # A derived value has no component of its own, so it is written by
+        # the fastest tier it reads — otherwise it would visibly lag the raw
+        # sensors it is computed from.
+        if entity_description.depends_on:
+            polled = runtime_data.fastest_component(entity_description.depends_on)
+        else:
+            polled = entity_description.component
+        super().__init__(runtime_data.coordinator_for(polled))
+        self._runtime_data = runtime_data
+        self.entity_description = entity_description
+        serial = self.coordinator.device.serial_number
+        assert serial is not None
+        self._attr_unique_id = f"{serial}_{entity_description.key}"
+        self._attr_device_info = self.coordinator.device_info
+
+    @property
+    def native_value_source(self) -> RegisterValue:
+        """Return the decoded field value, or None if it was never read."""
+        device = self.coordinator.device
+        component = (
+            device.derived
+            if self.entity_description.component == "derived"
+            else device.component(self.entity_description.component)
+        )
+        return present(getattr(component, self.entity_description.field))
 
     @callback
     def async_entity_id_changed(self, old_entity_id: str) -> None:
@@ -608,7 +621,7 @@ class SungrowStringInverterEntity(
     """Base for a value read off an SG.
 
     Its own small base rather than `SungrowEntity`, which is built on the
-    hybrid's map: capabilities, derived values, writes. The unique id is
+    hybrid's map: capabilities and derived values. The unique id is
     `{serial}_{key}`, the inverter's own shape, and every key starts `sg_`.
     """
 

@@ -56,8 +56,12 @@ strings on two MPPTs by the owner. Which string each word is, and its scale, are
 Switch 0xAA and setting 900 read back as written on ten runs, and every run put the setting back to 1100
 ([the runs](../sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md)). The test limits to half the output from 600 W here (400 W, or twice its lowest limit of 2 % of the
 rating) and keeps a confirmation only if the output rises again once the limit is put back
-(`src/sungrow_modbus/string_inverter/capability_test.py`). One firmware triple and one transport; the integration still
-reads holding 5007 / 5008 only.
+(`src/sungrow_modbus/string_inverter/capability_test.py`). One model on one firmware, and one transport.
+
+**The integration offers the limit as a number there and nowhere else** (`POWER_LIMITATION_CONFIRMED`,
+`src/sungrow_modbus/string_inverter/firmware.py`), by type code, ARM and DSP together: the SG10RT reads the same two
+strings and nobody has tried it, and the SG15RT-P2, on the same ARM string, refuses 5007 and 5008. Setting it writes the switch on, then the
+setting, as the test did. There is no switch beside it: nothing has watched 0x55 (off), and 110 % limits nothing.
 
 ## The P2 models have type codes of their own
 

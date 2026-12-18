@@ -22,9 +22,10 @@ is measured only on the models that read it. A field's docstring says which
 models the source says answer it, and the entity layer creates an entity
 only for a field that read a value.
 
-**Nothing here writes.** The power limitation (holding 5007/5008) is read so an
-owner can see that a curtailment is set; writing it waits for a watched write,
-as 31211 did on the hybrids.
+**Only the power limitation (holding 5007/5008) is writable**, and the integration
+offers it only where a write was watched limiting the output
+(`firmware.POWER_LIMITATION_CONFIRMED`); elsewhere it is read, so an owner can
+see that a curtailment is set.
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
 where `doc/architecture.md` records which document or measurement each
@@ -475,6 +476,9 @@ FAULT_STATES = frozenset({"fault", "communicate fault"})
 #: The power limitation switch, holding 5007.
 SWITCH: dict[int, str] = {0xAA: "on", 0x55: "off"}
 
+#: What switches the power limitation on.
+LIMITATION_ON = 0xAA
+
 #: Start/Stop, holding 5006 (SG protocol V1.1.58, parameter 7). Every SG
 #: diagnosis reads 0xCF, a Standby at night included: the word is the last
 #: command, not the work state (input 5038 is that).
@@ -755,7 +759,7 @@ class SgPrecision(Component):
 class SgPowerLimit(Component):
     """Start/stop and the power limitation as set, holding 5006-5008.
 
-    Slowest tier, read only: nothing here writes to an SG.
+    Slowest tier. Written only by `SungrowStringInverter`'s power limit control.
     """
 
     register_space = "holding"
@@ -763,10 +767,12 @@ class SgPowerLimit(Component):
     start_stop_raw = integer(reg(5006), signed=False)
     """0xCF start, 0xCE stop: the last command, not the work state."""
 
-    power_limitation_raw = integer(reg(5007), signed=False)
+    power_limitation_raw = integer(reg(5007), signed=False, writable=True)
     """0xAA on, 0x55 off; `power_limitation` is what it means."""
 
-    power_limitation_setting = gauge(reg(5008), 0.1, signed=False, unit="%")
+    power_limitation_setting = gauge(
+        reg(5008), 0.1, signed=False, unit="%", writable=True
+    )
     """The limit, as a share of rated power.
 
     Reset to 110 % while the switch is off, by evcc's account, so a writer

@@ -159,17 +159,18 @@ DIAGNOSTIC_PLATFORMS: list[Platform] = [
     Platform.SWITCH,
 ]
 
-#: What an ordinary SG entry sets up: its readings, and the diagnosis, and no
-#: controls. Only its capability test writes, with the owner's leave
-#: (`documented_capability_test.py`), until a write has been watched on one --
-#: so the button, select and switch platforms are here for the diagnosis's
-#: own entities, and `button.py`, `select.py` and `switch.py` return before
-#: the commands and the settings. The diagnosis is the point of
-#: an SG entry as much as the readings are: eight of them have been measured,
-#: against eighty hybrids.
+#: What an ordinary SG entry sets up: its readings, the diagnosis, and its
+#: power limit as a number where a write was watched (`number.py`). Otherwise
+#: only its capability test writes, with the owner's leave
+#: (`documented_capability_test.py`), so the button, select and switch
+#: platforms are here for the diagnosis's own entities, and `button.py`,
+#: `select.py` and `switch.py` return before the commands and the settings.
+#: The diagnosis is the point of an SG entry as much as the readings are:
+#: eight of them have been measured, against eighty hybrids.
 STRING_INVERTER_PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,

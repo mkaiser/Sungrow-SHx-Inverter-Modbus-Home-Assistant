@@ -24,7 +24,7 @@ built-in `modbus` integration. The note gives protocol addresses; the register n
 Where the note and a diagnosis differ: the note lists register 5039 as "5" and the diagnoses read 50
 (holding register 5039), which fits 5.0 kW at 0.1 kW; the diagnosis is the evidence.
 
-**No write has been watched by this repository**, so nothing here enters `CONFIRMED_ON_FIRMWARE`
-([firmware gating](../concepts/firmware-gating.md)), and the integration writes an SG only in its capability test, with the owner's leave
-(`src/sungrow_modbus/string_inverter/capability_test.py`).
+**No write on an SG-RS has been watched by this repository**, so the integration offers no power limit on one
+([firmware gating](../concepts/firmware-gating.md)) and writes it only in its capability test, with the owner's leave
+(`src/sungrow_modbus/string_inverter/capability_test.py`). The [SG15RT](../entities/device-sg-rt.md) has the control.
 The note's firmware is the placeholder `<FIRMWARE>`; the diagnoses carry the ARM and DSP names only.

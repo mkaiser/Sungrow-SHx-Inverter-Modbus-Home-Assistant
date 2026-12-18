@@ -69,6 +69,7 @@ from custom_components.sungrow_modbus.site_descriptions import SITE_SENSORS
 from custom_components.sungrow_modbus.string_inverter_descriptions import (
     STRING_INVERTER_BINARY_DESCRIPTIONS,
     STRING_INVERTER_DESCRIPTIONS,
+    STRING_INVERTER_NUMBER_DESCRIPTIONS,
 )
 from custom_components.sungrow_modbus.switch_descriptions import SWITCH_DESCRIPTIONS
 from custom_components.sungrow_modbus.wallbox_descriptions import (
@@ -82,7 +83,7 @@ from homeassistant.util import slugify
 #: never share a device page, so they may share a name (`replaced_by`).
 REPLACED_SENSORS = frozenset(
     d.key for d in SENSOR_DESCRIPTIONS if d.replaced_by is not None
-)
+) | {d.key for d in STRING_INVERTER_NUMBER_DESCRIPTIONS}
 
 REPO = Path(__file__).resolve().parent.parent
 COMPONENT = REPO / "custom_components" / "sungrow_modbus"
@@ -119,7 +120,7 @@ DESCRIPTIONS = {
     # The writable platforms are held to the same convention. They carry the
     # worst of the YAML's names -- `Battery Max Soc`, `Battery Reserved SoC
     # for Backup` -- which is exactly why they are checked and not exempted.
-    "number": NUMBER_DESCRIPTIONS,
+    "number": (*NUMBER_DESCRIPTIONS, *STRING_INVERTER_NUMBER_DESCRIPTIONS),
     "switch": SWITCH_DESCRIPTIONS,
     "select": SELECT_DESCRIPTIONS,
 }
@@ -336,6 +337,7 @@ DEVICE_OF = {
         # An SG entry's own inverter: never on one page with a hybrid's.
         ("string_inverter", STRING_INVERTER_DESCRIPTIONS),
         ("string_inverter", STRING_INVERTER_BINARY_DESCRIPTIONS),
+        ("string_inverter", STRING_INVERTER_NUMBER_DESCRIPTIONS),
         # An iHomeManager entry: its own device, never beside an inverter.
         ("ihomemanager", IHOMEMANAGER_DESCRIPTIONS),
         # An EnergyBridge at unit 3: a device of its own on the entry.

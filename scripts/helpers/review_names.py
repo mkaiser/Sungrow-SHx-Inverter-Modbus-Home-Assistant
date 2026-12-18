@@ -161,6 +161,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
     from custom_components.sungrow_modbus.string_inverter_descriptions import (
         STRING_INVERTER_BINARY_DESCRIPTIONS,
         STRING_INVERTER_DESCRIPTIONS,
+        STRING_INVERTER_NUMBER_DESCRIPTIONS,
     )
     from custom_components.sungrow_modbus.switch_descriptions import SWITCH_DESCRIPTIONS
     from custom_components.sungrow_modbus.time_descriptions import TIME_DESCRIPTIONS
@@ -188,6 +189,7 @@ def _descriptions() -> list[tuple[Device, str, object]]:
         (WALLBOX, "binary_sensor", WALLBOX_BINARY_DESCRIPTIONS),
         (STRING_INVERTER, "sensor", STRING_INVERTER_DESCRIPTIONS),
         (STRING_INVERTER, "binary_sensor", STRING_INVERTER_BINARY_DESCRIPTIONS),
+        (STRING_INVERTER, "number", STRING_INVERTER_NUMBER_DESCRIPTIONS),
         (IHOMEMANAGER, "sensor", IHOMEMANAGER_DESCRIPTIONS),
     )
     return [

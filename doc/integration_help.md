@@ -213,8 +213,9 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   phase name and powers about 1.7 times too high. The phase currents are
   created as usual. No 3P3L inverter has been diagnosed yet.
 - **Not supported yet:** the Sungrow Logger (its entry runs only the
-  diagnosis), and controls for a wallbox's own settings or an SG string
-  inverter; only their capability tests write to them.
+  diagnosis), and controls for a wallbox's own settings; only its capability
+  test writes to them. [An SG string inverter](#an-sg-string-inverter) has one
+  control, the power limit, on one model so far.
 - **A wallbox the inverter manages** (set up as its EV charger in
   iSolarCloud) is controlled through the inverter: its entry offers *Wallbox
   charge*, *Wallbox charge mode*, *Wallbox user-defined current* (taken only
@@ -264,10 +265,16 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
 ## An SG string inverter
 
 An SG (SG5.0RS and the rest of Sungrow's PV-only inverters) is set up like a
-hybrid and gets a map of its own, **read only**: what it makes, its trackers
-and phases, its totals, its work state, `Fault reported`, and the power
-limitation as set. Only its own capability test writes to it
-([what it may do](integration_options.md#an-sg-string-inverters-entry)).
+hybrid and gets a map of its own: what it makes, its trackers and phases, its
+totals, its work state, `Fault reported`, and the power limitation as set.
+
+- **Power limit** (`number`, % of the rated power) limits what the inverter
+  makes. It exists only where a limit was watched working: so far the SG15RT on
+  `LCD_BERYL-S_V11_V01_A` / `MDSP_BERYL-S_V11_V01_A`. Setting it also switches
+  the limitation on; **110 % limits nothing**, and is how you lift a limit. 0 %
+  stops generation. On every other SG the same value is a sensor; an extended
+  test run on yours is what could add it
+  ([what the test may do](integration_options.md#an-sg-string-inverters-entry)).
 
 - **Energy dashboard**: under *Solar production*, add **Total PV generation**.
   Not *Daily PV generation*: the dashboard wants a total that only climbs

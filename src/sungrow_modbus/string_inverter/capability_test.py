@@ -48,6 +48,7 @@ from ..capability_test.documented import (
     Write,
     switch,
 )
+from .firmware import firmware_key as firmware_key
 from .registers import WORK_STATES
 
 START_WORD = 0xCF
@@ -265,20 +266,3 @@ NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
 #: The checks a run may do, by the consent each needs.
 LIMITATION_CHECKS = frozenset({"power_limitation_readback", "power_limitation_effect"})
 START_STOP_CHECKS = frozenset({"start_stop"})
-
-
-def firmware_key(device: Any) -> str:
-    """Return what an SG's evidence is kept for: type code, ARM and DSP.
-
-    An SG reports no inverter firmware string, only these; a finding on one
-    triple says nothing about another.
-    """
-    identity = device.identity
-    code = device.device_type_code
-    return "/".join(
-        (
-            f"{code:#06x}" if code is not None else "unknown",
-            str(getattr(identity, "arm_software", None) or "").strip(),
-            str(getattr(identity, "dsp_software", None) or "").strip(),
-        )
-    )

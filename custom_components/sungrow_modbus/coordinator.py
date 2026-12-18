@@ -963,6 +963,17 @@ class SungrowRuntimeData:
         return bool(self.string_inverter)
 
     @property
+    def limits_sg_power(self) -> bool:
+        """Whether this SG's power limit is a control here, not a sensor.
+
+        Where a write was watched on its firmware, and the block answered.
+        """
+        if "sg_power_limit" not in self.string_inverter:
+            return False
+        device = self.inverter_coordinator.device
+        return bool(device.limits_power and device.serves("power_limitation_setting"))
+
+    @property
     def inverter_coordinator(self) -> InverterCoordinator[Any]:
         """Return a coordinator of the entry's own inverter, whichever kind.
 

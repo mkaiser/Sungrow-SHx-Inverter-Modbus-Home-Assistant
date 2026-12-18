@@ -325,6 +325,9 @@
       "forced_charging_target_soc_2": {
         "name": "Forced charging target SoC 2"
       },
+      "sg_power_limitation_setting": {
+        "name": "Power limit"
+      },
       "site_import_power_limit": {
         "name": "Grid import limit"
       }

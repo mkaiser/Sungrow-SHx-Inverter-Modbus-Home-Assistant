@@ -1,7 +1,8 @@
 """The SG string inverters: a PV inverter with no battery, on a map of its own.
 
 Recognised by input 5000 (`is_string_inverter`), read as the entry's inverter
-with the components in `registers`, read only. See `registers` for why the
+with the components in `registers`. Its one control is the power limitation,
+where a write was watched (`firmware`). See `registers` for why the
 map is not a family of the hybrid one, and where every address comes from.
 The published form is a document of its own kind (`document`).
 """

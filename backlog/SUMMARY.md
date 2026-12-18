@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 75. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 3, On-demand 2, Dependency 16, Upstream-release 1, Event 1, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Dependency 16, Upstream-release 1, Event 1, Hands 25.
 
 ## Start now
 
@@ -37,7 +37,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | medium | Hands | Future |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | medium | Hands | Future |  | hands: a full backup at gerd's and his consent |
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | medium | Hands | Future |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
-| [T-031 (SG reads and limitation)](tasks/t-031%20-%20SG-reads-and-limitation.md) | medium | Decision | Decision |  | the maintainer's answer |
+| [T-031 (SG per-string words)](tasks/t-031%20-%20SG-per-string-words.md) | medium | Hands | Future |  | hands: an SG-RT owner's reading of each string's current beside a recording under load |
 | [T-119 (SG capability test)](tasks/t-119%20-%20SG-capability-test.md) | medium | Hands | Future |  | hands: an SG owner's daylight run with start/stop allowed, or the extended test on another SG firmware (devices-wanted row 9) |
 | [T-034 (PV cut coverage)](tasks/t-034%20-%20PV-cut-coverage.md) | medium | Hands | Future |  | hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device |
 | [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | medium | Hands | Future |  | hands: an iHomeManager owner's run on the first release after 0.1.75, the forced charge switched on (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
@@ -73,12 +73,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-196 (Ingest the manuals folder)](tasks/t-196%20-%20Ingest-the-manuals-folder.md) | WIP |  |  | @claude-manuals | 2026-12-18 | docs, agent | Read every document in the maintainer's ~/.claude/sungrow/manuals/ (protocols, manuals, datasheets, integrator guides) against the wiki and ingest what it says that the wiki does not yet hold: a register's behaviour, a default, a port, a setting's range, a device type, a limit. |  |  |
 
 ## Decision
-
-### inverter
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-031 (SG reads and limitation)](tasks/t-031%20-%20SG-reads-and-limitation.md) | Decision |  |  |  | 2026-12-18 | inverter, agent | Decide whether the SG's power limitation (holding 5007-5008) becomes a control on the SG15RT's firmware ([SG-RT](../.wiki/wiki/entities/device-sg-rt.md)). |  |  |
 
 ### integration
 
@@ -130,6 +124,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | Hands |  |  |  | 2026-11-30 | inverter, agent, firmware | Confirm forced startup (13017) on an SH-T firmware beyond P038 ([register 13017](../.wiki/wiki/entities/register-13017.md)). |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
 | [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md) | Event |  |  |  | 2026-11-30 | inverter, agent | See the fault words during a real fault. |  | event: a reading during a real grid or battery fault; hands: the battery words through a dongle |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | Hands |  |  |  | 2026-12-18 | inverter, agent | Decide whether the meter phase voltage and current (5741-5746) need reading on their own on dongle houses (closed #756; `layout.py` changes only on measurement). |  | hands: a diagnosis from an affected owner |
+| [T-031 (SG per-string words)](tasks/t-031%20-%20SG-per-string-words.md) | Hands |  |  |  | 2026-12-18 | inverter, agent | The SG15RT's power limit is a control (a number, 0-110 % of the rating), on the one type code, ARM and DSP where a write was watched; the maintainer's decision ([SG-RT](../.wiki/wiki/entities/device-sg-rt.md)). |  | hands: an SG-RT owner's reading of each string's current beside a recording under load |
 | [T-119 (SG capability test)](tasks/t-119%20-%20SG-capability-test.md) | Hands |  |  |  | 2026-12-18 | inverter, agent | Test the SG's start/stop and, on a second firmware, its power limitation, from SG protocol V1.1.58. |  | hands: an SG owner's daylight run with start/stop allowed, or the extended test on another SG firmware (devices-wanted row 9) |
 | [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md) | Hands |  |  |  | 2026-12-03 | inverter, agent | Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS, SG10RT, SG15RT and SG15RT-P2 (the SG15RT's 2 measured across a recorded day, 9d79dcb). |  | hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9) |
 | [T-034 (PV cut coverage)](tasks/t-034%20-%20PV-cut-coverage.md) | Hands |  |  |  | 2026-12-18 | inverter, agent, firmware | Extend the PV cut (31211) beyond its confirmed firmwares ([register 31211](../.wiki/wiki/entities/register-31211.md)), and learn whether a cut survives a night. |  | hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device |
@@ -274,7 +269,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 - [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md), Future: event: a reading during a real grid or battery fault; hands: the battery words through a dongle
 
-### Hands (24)
+### Hands (25)
 
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
 - [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md), Future: hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)
@@ -284,6 +279,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md), Future: hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041
 - [T-050 (Migration at production scale)](tasks/t-050%20-%20Migration-at-production-scale.md), Release: hands: a copy of the maintainer's instance files, or an IPv4 route to it
 - [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md), Future: hands: a diagnosis from an affected owner
+- [T-031 (SG per-string words)](tasks/t-031%20-%20SG-per-string-words.md), Future: hands: an SG-RT owner's reading of each string's current beside a recording under load
 - [T-119 (SG capability test)](tasks/t-119%20-%20SG-capability-test.md), Future: hands: an SG owner's daylight run with start/stop allowed, or the extended test on another SG firmware (devices-wanted row 9)
 - [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md), Future: hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9)
 - [T-034 (PV cut coverage)](tasks/t-034%20-%20PV-cut-coverage.md), Future: hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device

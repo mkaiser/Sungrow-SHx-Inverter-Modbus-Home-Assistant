@@ -14,6 +14,7 @@ ported.
 
 from __future__ import annotations
 
+from contextlib import suppress
 import logging
 
 from modbus_connection import ModbusError, ModbusExceptionError
@@ -28,17 +29,33 @@ from sungrow_modbus import FALLBACK_W, Capability
 from sungrow_modbus.battery import ceiling as battery_ceiling, family_of
 from sungrow_modbus.capability_test import FORCE_DISCHARGE, FORCED_CMD
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
+from sungrow_modbus.string_inverter.registers import LIMITATION_ON
 
 from .const import (
     CONF_BATTERY_MAX_POWER,
     CONF_EXPORT_WRITE_SCALE,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
     CONF_EXPORT_WRITE_SCALE_PROBE,
+    CONF_MODE,
     DOMAIN,
+    MODE_DEVICES,
+    MODE_DIAGNOSTICS,
 )
-from .coordinator import SungrowConfigEntry, SungrowWallboxCoordinator
-from .entity import SungrowEntity, SungrowNumberDescription, write_failed
+from .coordinator import (
+    SungrowConfigEntry,
+    SungrowRuntimeData,
+    SungrowStringInverterCoordinator,
+    SungrowWallboxCoordinator,
+)
+from .entity import (
+    SungrowEntity,
+    SungrowNumberDescription,
+    SungrowStringInverterEntity,
+    WritingEntity,
+    write_failed,
+)
 from .number_descriptions import NUMBER_DESCRIPTIONS
+from .string_inverter_descriptions import POWER_LIMIT
 from .write_owner import (
     async_owner_wrote,
     refuse_while_cluster_tested,
@@ -89,6 +106,12 @@ async def async_setup_entry(
 ) -> None:
     """Set up the settings this device actually has."""
     runtime_data = entry.runtime_data
+    if runtime_data.is_string_inverter:
+        if entry.data.get(CONF_MODE, MODE_DEVICES) != MODE_DIAGNOSTICS and (
+            runtime_data.limits_sg_power
+        ):
+            async_add_entities([SgPowerLimitNumber(runtime_data)])
+        return
     async_add_entities(
         _number_class(description)(runtime_data, description)
         for description in NUMBER_DESCRIPTIONS
@@ -503,6 +526,50 @@ class EvChargerUserCurrentNumber(SungrowNumber):
         return ev_charger_mode_entity_id(
             self.hass, self.unique_id, self.entity_description.key
         )
+
+
+class SgPowerLimitNumber(WritingEntity, SungrowStringInverterEntity, NumberEntity):
+    """An SG's power limit, as a share of its rated power (holding 5008)."""
+
+    entity_description: SungrowNumberDescription
+    coordinator: SungrowStringInverterCoordinator
+
+    def __init__(self, runtime_data: SungrowRuntimeData) -> None:
+        """Initialize the entity."""
+        super().__init__(
+            runtime_data.string_inverter[POWER_LIMIT.component], POWER_LIMIT
+        )
+        self._runtime_data = runtime_data
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the limit the inverter holds, or None where it did not read."""
+        value = self.coordinator.device.field(self.entity_description.field)
+        return float(value) if isinstance(value, int | float) else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Switch the limitation on, then set it.
+
+        In the order that was watched working: the inverter takes the setting
+        only while the switch (5007) is on.
+        """
+        await self._async_write(
+            ("power_limitation_raw", LIMITATION_ON),
+            (self.entity_description.field, value),
+        )
+
+    async def async_refresh_after_write(self) -> None:
+        """Read the block twice and show the second answer.
+
+        A WiNet-S answers the first read after a write from its cache, and
+        this tier is next polled minutes later. The capability test reads
+        back the same way (`capability_test.documented`).
+        """
+        with suppress(ModbusError):
+            await self.coordinator.device.component(
+                self.entity_description.component
+            ).async_update()
+        await super().async_refresh_after_write()
 
 
 def ev_charger_mode_entity_id(

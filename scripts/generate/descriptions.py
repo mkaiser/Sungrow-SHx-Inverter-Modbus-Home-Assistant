@@ -1029,6 +1029,7 @@ def descriptions() -> list[tuple[str, str, str]]:
     from custom_components.sungrow_modbus.string_inverter_descriptions import (
         STRING_INVERTER_BINARY_DESCRIPTIONS,
         STRING_INVERTER_DESCRIPTIONS,
+        STRING_INVERTER_NUMBER_DESCRIPTIONS,
     )
     from custom_components.sungrow_modbus.switch_descriptions import SWITCH_DESCRIPTIONS
     from custom_components.sungrow_modbus.time_descriptions import TIME_DESCRIPTIONS
@@ -1077,7 +1078,10 @@ def descriptions() -> list[tuple[str, str, str]]:
             *STRING_INVERTER_BINARY_DESCRIPTIONS,
         )
     ]
-    entries += [("number", d) for d in NUMBER_DESCRIPTIONS]
+    entries += [
+        ("number", d)
+        for d in (*NUMBER_DESCRIPTIONS, *STRING_INVERTER_NUMBER_DESCRIPTIONS)
+    ]
     entries += [("switch", d) for d in SWITCH_DESCRIPTIONS]
     entries += [("select", d) for d in SELECT_DESCRIPTIONS]
     entries += [("time", d) for d in TIME_DESCRIPTIONS]

@@ -60,6 +60,9 @@ async def async_setup_entry(
             if description.component in runtime_data.string_inverter
             and runtime_data.inverter_coordinator.device.serves(description.field)
         )
+        if runtime_data.limits_sg_power:
+            # It has a control for its test to hold.
+            async_add_entities([ControlsHeldByTestBinarySensor(runtime_data)])
         return
 
     async_add_entities(

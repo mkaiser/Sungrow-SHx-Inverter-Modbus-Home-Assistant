@@ -128,10 +128,15 @@ async def test_a_block_refused_costs_only_itself() -> None:
     assert device.field("total_dc_power") == 1890
 
 
-def test_nothing_in_the_map_writes() -> None:
-    for component in COMPONENTS.values():
-        for name, field in vars(component).items():
-            assert not getattr(field, "writable", False), f"{component.__name__}.{name}"
+def test_only_the_power_limitation_is_writable() -> None:
+    """Start/stop stays out: only the capability test sends it, with leave."""
+    writable = {
+        name
+        for component in COMPONENTS.values()
+        for name, field in component.declared_fields.items()
+        if getattr(field, "writable", False)
+    }
+    assert writable == {"power_limitation_raw", "power_limitation_setting"}
 
 
 def _text(text: str, count: int) -> list[int]:

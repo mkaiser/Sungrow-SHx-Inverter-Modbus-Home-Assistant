@@ -71,7 +71,7 @@ from .route import ROUTE_TEXTS, address
 from .sensor_descriptions import SENSOR_DESCRIPTIONS
 from .site import NotReporting, Site
 from .site_descriptions import SITE_COUNT, SITE_SENSORS, SungrowSiteSensorDescription
-from .string_inverter_descriptions import STRING_INVERTER_DESCRIPTIONS
+from .string_inverter_descriptions import POWER_LIMIT, STRING_INVERTER_DESCRIPTIONS
 from .wallbox_descriptions import WALLBOX_DESCRIPTIONS
 
 # The coordinator does the polling; entities never talk to the inverter.
@@ -212,6 +212,10 @@ async def async_setup_entry(
             )(runtime_data.string_inverter[description.component], description)
             for description in STRING_INVERTER_DESCRIPTIONS
             if description.component in runtime_data.string_inverter
+            # The number shows it where the limit is a control.
+            and not (
+                description.key == POWER_LIMIT.key and runtime_data.limits_sg_power
+            )
             and runtime_data.inverter_coordinator.device.serves(description.field)
         )
         return

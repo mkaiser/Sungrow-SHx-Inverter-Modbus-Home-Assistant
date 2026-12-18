@@ -1,6 +1,6 @@
 # The entity names
 
-**516 entities** that modern mode can create (Hybrid inverter 318, Site 14, SBR battery 34, Wallbox 25, SG string inverter 85, iHomeManager 40).
+**517 entities** that modern mode can create (Hybrid inverter 318, Site 14, SBR battery 34, Wallbox 25, SG string inverter 86, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -524,11 +524,11 @@ A device of its own under the inverter, named after the model it reports, `Wallb
 |  |  | Start mode | Startmodus | `sensor.ac22e_01_start_mode` |  |  |
 |  |  | Total charged energy | Gesamte Ladeenergie | `sensor.ac22e_01_total_charged_energy` |  | Wh |
 
-## SG string inverter (85)
+## SG string inverter (86)
 
 An entry of its own, never beside a hybrid. Trackers and phases exist only where the model serves them, so this is every one a model can have. Ids shown for `SG5.0RS`.
 
-### Everything (85)
+### Everything (86)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -605,6 +605,7 @@ An entry of its own, never beside a hybrid. Trackers and phases exist only where
 | Phase C current (5024) |  | Phase C current | Phase C Strom | `sensor.sg5_0rs_phase_c_current` |  | A |
 | C-A line Voltage/phase C Voltage (5021) |  | Phase C voltage | Phase C Spannung | `sensor.sg5_0rs_phase_c_voltage` |  | V |
 | Power factor (5035) |  | Power factor | Leistungsfaktor | `sensor.sg5_0rs_power_factor` |  |  |
+| Power limitation setting (5008) |  | Power limit | Leistungsgrenze | `number.sg5_0rs_power_limit` |  | % |
 | Power limitation setting (5008) |  | Power limit | Leistungsgrenze | `sensor.sg5_0rs_power_limit` |  | % |
 |  |  | Power limit active | Leistungsgrenze aktiv | `sensor.sg5_0rs_power_limit_active` |  |  |
 | Total reactive power (5033) |  | Reactive power | Blindleistung | `sensor.sg5_0rs_reactive_power` |  | var |

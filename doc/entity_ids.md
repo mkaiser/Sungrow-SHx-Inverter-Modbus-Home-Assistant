@@ -432,7 +432,7 @@ Ids shown for `AC22E-01`.
 | Start mode<br>`sensor.ac22e_01_start_mode` |  |
 | Total charged energy<br>`sensor.ac22e_01_total_charged_energy` |  |
 
-## SG string inverter (85)
+## SG string inverter (86)
 
 Ids shown for `SG5.0RS`.
 
@@ -511,6 +511,7 @@ Ids shown for `SG5.0RS`.
 | Phase C current<br>`sensor.sg5_0rs_phase_c_current` |  |
 | Phase C voltage<br>`sensor.sg5_0rs_phase_c_voltage` |  |
 | Power factor<br>`sensor.sg5_0rs_power_factor` |  |
+| Power limit<br>`number.sg5_0rs_power_limit` |  |
 | Power limit<br>`sensor.sg5_0rs_power_limit` |  |
 | Power limit active<br>`sensor.sg5_0rs_power_limit_active` |  |
 | Reactive power<br>`sensor.sg5_0rs_reactive_power` |  |

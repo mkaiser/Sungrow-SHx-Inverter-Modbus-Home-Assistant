@@ -3193,3 +3193,9 @@ No registers in any. New: 20 A for an SBR064 on an SH-RT, the SBH's standard V11
 ranges. Corrected: the SBR is a high-voltage pack. Pages: [SBR manual](sources/sbr064-256-user-manual-ver22-summary.md),
 [SBH manual](sources/sbh100-400-user-manual-ver15-summary.md), [SBR](entities/device-sbr-battery.md),
 [SBH](entities/device-sbh-battery.md).
+
+## [2026-12-18] updated | The SG15RT's power limit is a control (T-031)
+
+The maintainer's decision on the write watched on 2026-12-04: a number on the one type code, ARM and DSP it was watched
+on, no switch. Pages: [SG-RT](entities/device-sg-rt.md), [firmware gating](concepts/firmware-gating.md),
+[bleughb's note](sources/bleughb-sg-power-limitation-registers-786-summary.md).
