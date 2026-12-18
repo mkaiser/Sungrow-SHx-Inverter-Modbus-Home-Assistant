@@ -41,5 +41,5 @@ to 5000 through a WiNet-S. Wanted: that read, through a WiNet-S with a pack (a d
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-28: moved here from `Todo.md`'s entry; nothing started.
 
-2026-12-18 22:49 CET (save): built: a pack at unit 2 refuses 5000 at four houses, so probe_units takes only a settling refusal for a pack and a lost or busy answer for neither; tests and the wiki page failed-read-is-not-refusal. Targeted tests pass. Then archive. Uncommitted in the git worktree /tmp/tmp.cr9rdGc0yb/wt (branch audit-tasks, on 392243c); the gate runs there since 22:46, log /tmp/tmp.cr9rdGc0yb/gate.out (again: PYTHONPATH=$PWD/src:$PWD make check). Next, once green: commit with commit.py, --blob for files other sessions have open, and carry the change into the shared tree.
+2026-12-18 22:49 CET (save): built: a pack at unit 2 refuses 5000 at four houses, so probe_units takes only a settling refusal for a pack and a lost or busy answer for neither; tests and the wiki page failed-read-is-not-refusal. Targeted tests pass. Then archive.
 <!-- SECTION:NOTES:END -->

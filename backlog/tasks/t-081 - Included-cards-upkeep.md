@@ -4,7 +4,7 @@ title: Included cards upkeep
 status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T21:49:44Z'
+updated_date: '2026-12-18T22:18:42Z'
 labels:
   - docs
   - agent
@@ -136,5 +136,7 @@ In the README without the versions, so that a bump has one place to edit.
 
 2026-12-10 12:26 CET: the maintainer installed the app, and its file is on `main` (c023837, pushed). Next: the first Monday's run, 2026-12-14, which must open nothing for this repository while both pins are current. The check *Dashboard cards* runs on GitHub only once this branch is pushed. Still open: the dashboard link, the release-note line and the note to the author.
 
-2026-12-18 22:49 CET (save): built: the credit-link button under Info (layout revision 15, module 9), the release note's standing line (release skill, maintainer_setup), and the note to the author drafted in tmp/replies.md for the maintainer to post. Renovate opened nothing on 2026-12-14; v0.6.2 and v0.5.2 came out 2026-12-18, so its first pull request is due 2026-12-28. Uncommitted in the git worktree /tmp/tmp.cr9rdGc0yb/wt (branch audit-tasks, on 392243c); the gate runs there since 22:46, log /tmp/tmp.cr9rdGc0yb/gate.out (again: PYTHONPATH=$PWD/src:$PWD make check). Next, once green: commit with commit.py, --blob for files other sessions have open, and carry the change into the shared tree.
+2026-12-18 22:49 CET (save): built: the credit-link button under Info (layout revision 15, module 9), the release note's standing line (release skill, maintainer_setup), and the note to the author drafted in tmp/replies.md for the maintainer to post. Renovate opened nothing on 2026-12-14; v0.6.2 and v0.5.2 came out 2026-12-18, so its first pull request is due 2026-12-28.
+
+2026-12-18 23:18 CET (save): committed as 09e3d88, gate green, not pushed; the worktree named above is gone. Next: the maintainer posts the note to the author (tmp/replies.md); Renovate's first pull request, due 2026-12-28.
 <!-- SECTION:NOTES:END -->

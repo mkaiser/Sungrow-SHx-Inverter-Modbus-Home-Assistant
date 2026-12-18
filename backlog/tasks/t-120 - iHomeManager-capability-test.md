@@ -4,7 +4,7 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T21:49:43Z'
+updated_date: '2026-12-18T22:18:41Z'
 labels:
   - ihomemanager
   - agent
@@ -88,5 +88,7 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 
 2026-12-10: check 4 written as FORCED_CHARGE_TABLE (src/sungrow_modbus/ihomemanager/capability_test.py), which nothing runs: the integration loads TABLE, and tests/test_ihomemanager_capability_test.py holds it to that. Only from 8024 = 1 and 8025 = stop, 20-90 %, the battery allowing 1 kW and moving under half of what is asked (2 kW at most); power and command read back before the mode, the mode back first; 60 s watched, then 60 s after the restore. Checked against a fake and over Modbus on the simulator; no real unit. Next, once a recording is in: if 8025/8026 stand still in self-consumption, add the consent (off by default), its options text, NEEDS and the table to Kind; if they move, decide how their originals are judged back, since the restore would report code 5.
 
-2026-12-18 22:49 CET (save): 8025/8026 stood at stop and 0 for six hours in kev-wegn's recording, so the forced charge and discharge are in TABLE behind a consent that is off by default (capability_test_ihm_forced), with auto repeat's needs, texts, docs and the device-ihomemanager wiki page. Last full run of its test file: 33 passed, 1 failed on the test's own assertion, since fixed, not yet rerun on its own. Left after it: an owner's run, and start/stop for a unit reading 0xCF. Uncommitted in the git worktree /tmp/tmp.cr9rdGc0yb/wt (branch audit-tasks, on 392243c); the gate runs there since 22:46, log /tmp/tmp.cr9rdGc0yb/gate.out (again: PYTHONPATH=$PWD/src:$PWD make check). Next, once green: commit with commit.py, --blob for files other sessions have open, and carry the change into the shared tree.
+2026-12-18 22:49 CET (save): 8025/8026 stood at stop and 0 for six hours in kev-wegn's recording, so the forced charge and discharge are in TABLE behind a consent that is off by default (capability_test_ihm_forced), with auto repeat's needs, texts, docs and the device-ihomemanager wiki page. Last full run of its test file: 33 passed, 1 failed on the test's own assertion, since fixed, not yet rerun on its own. Left after it: an owner's run, and start/stop for a unit reading 0xCF.
+
+2026-12-18 23:18 CET (save): committed as 64192d3, gate green (12327 passed), not pushed; the worktree named above is gone. Next: the release after 0.1.75, then an owner's run with the forced charge switched on.
 <!-- SECTION:NOTES:END -->
