@@ -1,6 +1,6 @@
 # The texts, for review
 
-**589 texts**: everything in `strings.json` that is not an entity name, by its
+**590 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3728,7 +3728,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (34)
+## Error messages (35)
 
 ### `exceptions.device_not_found.message`
 
@@ -3795,6 +3795,12 @@ and bold are kept.
 > **EN** A window of {start} to {end} cannot be set: the inverter's app sets the window in steps of 10 minutes, with the end at least an hour after the start and no later than midnight (00:00 as the end means midnight at the day's end). Only such a window has been watched to work.
 
 > **DE** Ein Zeitfenster von {start} bis {end} lässt sich nicht setzen: Die App des Wechselrichters stellt das Zeitfenster in Schritten von 10 Minuten ein, mit dem Ende mindestens eine Stunde nach dem Beginn und spätestens um Mitternacht (00:00 als Ende heißt Mitternacht am Ende des Tages). Nur ein solches Zeitfenster wurde beim Funktionieren beobachtet.
+
+### `exceptions.ems_heartbeat_mode.message`
+
+> **EN** The External EMS heartbeat counts only in the External EMS and VPP modes; in any other the inverter drops it. Set {mode_entity} to External EMS first.
+
+> **DE** Der Heartbeat des externen EMS zählt nur in den Modi „Externes EMS“ und „VPP“; in jedem anderen verwirft ihn der Wechselrichter. Stellen Sie zuerst {mode_entity} auf „Externes EMS“.
 
 ### `exceptions.ev_charger_user_current_mode.message`
 

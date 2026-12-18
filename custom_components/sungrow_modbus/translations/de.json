@@ -310,6 +310,9 @@
       "battery_reserved_soc_for_backup": {
         "name": "Reservierter Batterie-Ladezustand für Backup"
       },
+      "ems_heartbeat": {
+        "name": "Heartbeat externes EMS"
+      },
       "ev_charger_user_current": {
         "name": "Wallbox benutzerdefinierter Ladestrom"
       },
@@ -2658,6 +2661,9 @@
     },
     "ev_charger_window_invalid": {
       "message": "Ein Zeitfenster von {start} bis {end} lässt sich nicht setzen: Die App des Wechselrichters stellt das Zeitfenster in Schritten von 10 Minuten ein, mit dem Ende mindestens eine Stunde nach dem Beginn und spätestens um Mitternacht (00:00 als Ende heißt Mitternacht am Ende des Tages). Nur ein solches Zeitfenster wurde beim Funktionieren beobachtet."
+    },
+    "ems_heartbeat_mode": {
+      "message": "Der Heartbeat des externen EMS zählt nur in den Modi „Externes EMS“ und „VPP“; in jedem anderen verwirft ihn der Wechselrichter. Stellen Sie zuerst {mode_entity} auf „Externes EMS“."
     },
     "ev_charger_user_current_mode": {
       "message": "Der benutzerdefinierte Ladestrom wird nur im Lademodus „Benutzerdefiniert“ übernommen; der Wechselrichter lehnt ihn in jedem anderen ab. Stellen Sie zuerst {mode_entity} auf „Benutzerdefiniert“."

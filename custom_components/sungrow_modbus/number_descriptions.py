@@ -21,6 +21,7 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfElectricCurrent,
     UnitOfPower,
+    UnitOfTime,
 )
 from sungrow_modbus import Capability
 
@@ -237,6 +238,20 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
         native_step=1,
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         device_class=NumberDeviceClass.CURRENT,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+    ),
+    SungrowNumberDescription(
+        key="ems_heartbeat",
+        component="fast_holding",
+        field="ems_heartbeat",
+        translation_key="ems_heartbeat",
+        requires=Capability.EMS_HEARTBEAT_CONTROL,
+        native_min_value=1,
+        native_max_value=1000,
+        native_step=1,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        device_class=NumberDeviceClass.DURATION,
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
     ),

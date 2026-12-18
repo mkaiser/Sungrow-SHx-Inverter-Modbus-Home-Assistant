@@ -270,6 +270,16 @@ class Capability(StrEnum):
     firmware is in `CONFIRMED_ON_FIRMWARE`.
     """
 
+    EMS_HEARTBEAT_CONTROL = "ems_heartbeat_control"
+    """Register 13080, the External EMS heartbeat, may be written, because a
+    write was watched here.
+
+    In External EMS and VPP a written word restarts the countdown, and at 0
+    the inverter goes back to self-consumption and ends the charge command.
+    Never probed: granted by `resolve` per firmware in
+    `CONFIRMED_ON_FIRMWARE`, where there is a `BATTERY` to command.
+    """
+
     PV_GENERATION_CUT_CONTROL = "pv_generation_cut_control"
     """Register 31211 may be written, because a write was confirmed here.
 
@@ -593,6 +603,11 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # four-word write in mode 163, read back word for word, everything put back
     # (wiki raw: gerd-wallbox-window-2026-12-13).
     Capability.EV_CHARGER_WINDOW_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P022"}),
+    # The maintainer's SH10RT, 2026-12-08 and 2026-12-14, over the cable: 60
+    # and 900 were taken in External EMS and counted down once a second; at 0
+    # the inverter cleared 13050, 13051 and 13052 itself and the charge ended
+    # (wiki raw: mkaiser-ems-heartbeat-2026-12-08, mkaiser-ems-charge-2026-12-14).
+    Capability.EMS_HEARTBEAT_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P020"}),
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
     # 1213 W before, 0 W during, 1199 W after. A trace showed the ramp: 0 W
     # 20 s after 0xAA, back 8 s after 0x55.
@@ -723,6 +738,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
 CONTROL_REQUIRES: dict[Capability, Capability] = {
     Capability.EV_CHARGER_CONTROL: Capability.EV_CHARGER,
     Capability.EV_CHARGER_WINDOW_CONTROL: Capability.EV_CHARGER,
+    # 13080 sits in the block every inverter is polled for; what its running
+    # out ends is a battery command.
+    Capability.EMS_HEARTBEAT_CONTROL: Capability.BATTERY,
     Capability.PV_GENERATION_CUT_CONTROL: Capability.PV_GENERATION_CUT,
     Capability.FORCED_STARTUP_CONTROL: Capability.FORCED_STARTUP,
     Capability.SITE_IMPORT_LIMIT_CONTROL: Capability.SITE_IMPORT_LIMIT,

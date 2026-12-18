@@ -675,6 +675,8 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         component="fast_holding",
         field="ems_heartbeat",
         translation_key="ems_heartbeat",
+        # Where a write was watched the number of the same name shows it.
+        replaced_by=Capability.EMS_HEARTBEAT_CONTROL,
         entity_category=EntityCategory.DIAGNOSTIC,
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement="s",

@@ -8,9 +8,11 @@ created: '2026-12-08'
 # Register 13080 (External EMS heartbeat)
 
 Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
-"External EMS heartbeat, 0-1000 s, default 20 s", read-write. The integration reads it as the
-diagnostic sensor `ems_heartbeat` (`src/sungrow_modbus/hybrid_inverter/registers.py`,
-`InverterFastHolding`) and does not write it.
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, the one firmware where a write was
+watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
+`EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
+inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
+([firmware gating](../concepts/firmware-gating.md)). What writing 0 does is not measured, so the number does not offer it.
 
 ## What the hardware does
 

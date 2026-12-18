@@ -310,6 +310,9 @@
       "battery_reserved_soc_for_backup": {
         "name": "Battery reserved SoC for backup"
       },
+      "ems_heartbeat": {
+        "name": "External EMS heartbeat"
+      },
       "ev_charger_user_current": {
         "name": "Wallbox user-defined current"
       },
@@ -2658,6 +2661,9 @@
     },
     "ev_charger_window_invalid": {
       "message": "A window of {start} to {end} cannot be set: the inverter's app sets the window in steps of 10 minutes, with the end at least an hour after the start and no later than midnight (00:00 as the end means midnight at the day's end). Only such a window has been watched to work."
+    },
+    "ems_heartbeat_mode": {
+      "message": "The External EMS heartbeat counts only in the External EMS and VPP modes; in any other the inverter drops it. Set {mode_entity} to External EMS first."
     },
     "ev_charger_user_current_mode": {
       "message": "The user-defined current is taken only in the user-defined charge mode; the inverter refuses it in any other. Set {mode_entity} to User defined first."

@@ -34,7 +34,7 @@ class Number(TypedDict, total=False):
     step: float
 
     unit: str
-    """`%`, `W` or `A`. Decides the device class too."""
+    """`%`, `W`, `A` or `s`. Decides the device class too."""
 
     minimum_field: str
     """Read the lower bound from this register instead of using `minimum`.
@@ -301,6 +301,25 @@ NUMBERS += (
         "unit": "A",
         "minimum": 6,
         "maximum": 32,
+        "step": 1,
+    },
+)
+
+#: Register 13080, the External EMS heartbeat (V1.1.17: 0-1000 s, default
+#: 20 s): the seconds until the inverter leaves External EMS or VPP for
+#: self-consumption by itself and ends a charge command. Watched on P020: 60
+#: and 900 were taken and counted down (wiki: register-13080). A 0 was never
+#: written, so 1 is the floor. In any other mode the inverter accepts a word
+#: and drops it, so the number refuses before writing there (`number.py`).
+#: Gated by `EMS_HEARTBEAT_CONTROL`, which
+#: `capabilities.CONFIRMED_ON_FIRMWARE` grants per watched firmware.
+NUMBERS += (
+    {
+        "field": "ems_heartbeat",
+        "requires": "EMS_HEARTBEAT_CONTROL",
+        "unit": "s",
+        "minimum": 1,
+        "maximum": 1000,
         "step": 1,
     },
 )

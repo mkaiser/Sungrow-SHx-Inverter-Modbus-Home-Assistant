@@ -6,7 +6,7 @@ extension. What to start next: `python3 backlog/tools/next.py`.
 
 Open tasks: 82. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11, Upstream-release 1, Event 4, Hands 24.
 
 ## Start now
 
@@ -63,7 +63,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-043 (DHCP discovery seen)](tasks/t-043%20-%20DHCP-discovery-seen.md) | low | Hands | Future |  | hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP |
 | [T-156 (Upstream description and topics)](tasks/t-156%20-%20Upstream-description-and-topics.md) | low | Ready | Release |  | a person does it: At the release, set the upstream repository's GitHub description and topics to lead with local control, as README.md's opening sentence does. |
 | [T-157 (Preview description and topics)](tasks/t-157%20-%20Preview-description-and-topics.md) | low | Ready | Release |  | a person does it: At the release, set the preview repository's GitHub description and topics, which today are empty. |
-| [T-200 (Writable EMS heartbeat)](tasks/t-200%20-%20Writable-EMS-heartbeat.md) | low | Decision | Decision |  | the maintainer's answer |
+| [T-200 (Writable EMS heartbeat)](tasks/t-200%20-%20Writable-EMS-heartbeat.md) | low | Verify | Decision |  | hands: the number set from Home Assistant on P020, and a watched write on P023 (the asker's firmware in #808) and others |
 
 ## Next
 
@@ -89,7 +89,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | Decision |  |  |  | 2026-12-18 | integration, person, legacy-ids | Decide whether a cluster member keeps the export limit (13074) as a control, now that three cluster masters ignored it under a manufactured discharge (fwitten and ulfben on P023, swo14 on .95.03) while every single inverter held it; swo14's master did hold PV export in its first run. |  |  |
-| [T-200 (Writable EMS heartbeat)](tasks/t-200%20-%20Writable-EMS-heartbeat.md) | Decision |  |  |  | 2026-12-18 | integration, person | Decide whether register 13080 (External EMS heartbeat) becomes a writable number, as fortem-advisory asks in #808, so a charge an EMS starts through 13050-13052 ends at the inverter when Home Assistant stops writing. |  |  |
+| [T-200 (Writable EMS heartbeat)](tasks/t-200%20-%20Writable-EMS-heartbeat.md) | Verify |  |  |  | 2026-12-18 | integration, person | Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory asks in #808 and the maintainer decided on 2026-12-18, so a charge an EMS starts through 13050-13052 ends at the inverter when Home Assistant stops writing. |  | hands: the number set from Home Assistant on P020, and a watched write on P023 (the asker's firmware in #808) and others |
 
 ## Release
 

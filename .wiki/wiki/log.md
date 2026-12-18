@@ -3149,3 +3149,9 @@ answered. At bar12 13017 was written and restored over TLS, awake and asleep aga
 took on 2026-11-16, and the cable confirmed the restore. The standalone diagnosis now reads an inverter there where 502 found none. Pages:
 [bar12's](sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd's](sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md),
 [WiNet-S](entities/device-winet-s.md).
+
+## [2026-12-18] change | 13080 is a writable number on P020 (T-200, #808)
+
+The maintainer's decision: the External EMS heartbeat becomes a number where its write was watched, so a charge under
+External EMS ends at the inverter when Home Assistant stops writing. Other firmware keeps the sensor until a watched
+write there. Page: [register 13080](entities/register-13080.md).

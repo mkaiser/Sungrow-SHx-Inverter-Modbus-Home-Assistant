@@ -685,6 +685,7 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfElectricCurrent,
     UnitOfPower,
+    UnitOfTime,
 )
 
 from sungrow_modbus import Capability
@@ -739,6 +740,9 @@ def render_numbers() -> str:
                 "        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,"
             )
             lines.append("        device_class=NumberDeviceClass.CURRENT,")
+        elif row["unit"] == "s":
+            lines.append("        native_unit_of_measurement=UnitOfTime.SECONDS,")
+            lines.append("        device_class=NumberDeviceClass.DURATION,")
         else:
             lines.append("        native_unit_of_measurement=UnitOfPower.WATT,")
             lines.append("        device_class=NumberDeviceClass.POWER,")

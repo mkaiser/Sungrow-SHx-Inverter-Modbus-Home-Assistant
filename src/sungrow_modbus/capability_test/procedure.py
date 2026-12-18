@@ -920,6 +920,11 @@ NOT_PROBED: dict[str, str] = {
         "a switch with no scale to get wrong, written only by the forced startup "
         "check, with leave, which judges it by whether the inverter wakes"
     ),
+    "ems_heartbeat": (
+        "a countdown in whole seconds, so a readback never matches the word "
+        "written and there is no scale to get wrong; held only in External EMS "
+        "or VPP, which this walk never enters"
+    ),
     # Register 32998: a readback cannot show its scale wrong, because a cap
     # written as 10x is still accepted up to 5000 -- only what import does can.
     "site_import_power_limit": (

@@ -66,6 +66,13 @@ EXPORT_LIMIT = "export_power_limit"
 EV_CHARGER_USER_CURRENT = "ev_charger_user_current"
 EV_CHARGER_MODE_KEY = "ev_charger_mode"
 
+#: The External EMS heartbeat (13080), and the EMS modes (13050) it runs in:
+#: External EMS and VPP. In any other the inverter takes a word and drops it.
+EMS_HEARTBEAT = "ems_heartbeat"
+EMS_MODE = "ems_mode_selection_raw"
+EMS_MODE_KEY = "ems_mode"
+HEARTBEAT_MODES = (3, 4)
+
 #: The wallbox's own rated current (input 21263), which bounds that current.
 WALLBOX_RATED_CURRENT = "rated_current"
 
@@ -95,6 +102,8 @@ def _number_class(description: SungrowNumberDescription) -> type[SungrowNumber]:
         return SungrowExportLimitNumber
     if description.field == EV_CHARGER_USER_CURRENT:
         return EvChargerUserCurrentNumber
+    if description.field == EMS_HEARTBEAT:
+        return EmsHeartbeatNumber
     return SungrowNumber
 
 
@@ -378,6 +387,40 @@ class SungrowExportLimitNumber(SungrowNumber):
         return None
 
 
+class EmsHeartbeatNumber(SungrowNumber):
+    """The seconds until the inverter leaves External EMS or VPP by itself.
+
+    A countdown, so what it shows falls between writes. An automation writes
+    it again to stay in the mode; when Home Assistant stops writing, the
+    inverter ends the charge and returns to self-consumption on its own.
+    """
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Restart the countdown, or refuse where the inverter would drop it."""
+        if not self._counts():
+            # The mode may have been set since the last poll, by an app or an
+            # energy manager: ask before refusing.
+            await self.coordinator.async_refresh()
+            if not self._counts():
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="ems_heartbeat_mode",
+                    translation_placeholders={
+                        "mode_entity": _sibling_select(
+                            self.hass,
+                            self.unique_id,
+                            self.entity_description.key,
+                            EMS_MODE_KEY,
+                        )
+                    },
+                )
+        await super().async_set_native_value(value)
+
+    def _counts(self) -> bool:
+        """Whether the inverter is in a mode the heartbeat runs in."""
+        return self._field(EMS_MODE) in HEARTBEAT_MODES
+
+
 class EvChargerUserCurrentNumber(SungrowNumber):
     """The managed wallbox's user-defined current, taken only in that mode.
 
@@ -470,9 +513,17 @@ def ev_charger_mode_entity_id(
     For the refusals of what the inverter takes only in user-defined mode:
     they name the select that sets it.
     """
+    return _sibling_select(hass, unique_id, key, EV_CHARGER_MODE_KEY)
+
+
+def _sibling_select(
+    hass: HomeAssistant, unique_id: str | None, key: str, select_key: str
+) -> str:
+    """Return the entity id of the same device's select, or its key if none."""
     if unique_id and unique_id.endswith(key):
-        mode_id = unique_id.removesuffix(key) + EV_CHARGER_MODE_KEY
         registry = er.async_get(hass)
-        if entity_id := registry.async_get_entity_id("select", DOMAIN, mode_id):
+        if entity_id := registry.async_get_entity_id(
+            "select", DOMAIN, unique_id.removesuffix(key) + select_key
+        ):
             return entity_id
-    return EV_CHARGER_MODE_KEY
+    return select_key

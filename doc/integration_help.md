@@ -133,9 +133,28 @@ battery stays in forced charge until you set *EMS mode* back to
 *Self-consumption*. Power and command go first so the inverter charges at
 your power from the first second.
 
-Do not use *External EMS* for this: choosing it starts the inverter's
-heartbeat (register 13080, the *External EMS heartbeat* sensor) at 20 s, and
-when that runs out the inverter goes back to self-consumption by itself.
+**With External EMS, where the inverter ends the charge itself.** Choosing
+*External EMS* starts the inverter's heartbeat (register 13080) at 20 s, and
+when it runs out the inverter goes back to self-consumption and ends the
+charge by itself, whether Home Assistant runs or not. On firmware where
+writing it was watched (so far `SAPPHIRE-H_B001.V000.P020`) *External EMS
+heartbeat* is a number you can set, from 1 to 1000 s: set the power and
+*Forced charge*, then *EMS mode* to *External EMS*, then at once the
+heartbeat, and write the heartbeat again before it runs out for as long as
+the charge should go on:
+
+```yaml
+action: number.set_value
+target:
+  entity_id: number.sh10rt_external_ems_heartbeat
+data:
+  value: 600
+```
+
+It counts down, so the number falls between writes. In any other mode than
+*External EMS* and *VPP* the inverter drops the value, so the integration
+refuses it there. On other firmware it is a read-only sensor: do not use
+*External EMS* for a charge there, because it ends after 20 s.
 
 **In the inverter's own window, on an SH-RT.** On firmware where it was
 watched (P020, P022, P023) the integration has the inverter's forced-charging
