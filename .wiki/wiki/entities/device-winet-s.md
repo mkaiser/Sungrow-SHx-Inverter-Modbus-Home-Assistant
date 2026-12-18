@@ -11,6 +11,15 @@ Sungrow's WiFi/Ethernet dongle. It plugs into the inverter, forwards Modbus
 TCP on port 502, and serves the same Modbus inside TLS on **port 516**. Much of
 what a diagnosis sees through it is the dongle's doing, not the inverter's.
 
+## Which module fits which inverter
+
+By Sungrow's user manual Ver12 ([summary](../sources/winet-s-s2-user-manual-ver12-summary.md)): the
+**WiNet-S** alone for the [SH-RT](device-sh-rt.md), SH5.0-10RT and -20; the **WiNet-S2** alone for the
+[SH-T](device-sh-t.md), the SH8.0/10RS, the SH5.0/6.0RS-20 and the SG-RT-P2; either for the SH3.0-6.0RS and the
+[SG-RS](device-sg-rs.md). Contributors, and pages here that repeat them, often say "WiNet-S" for both, and a
+diagnosis does not record which module it was: on an SH-T or an SH10RS, read "WiNet-S" as a WiNet-S2 unless the
+page names its firmware (`WINET-SV200` is the S, `WINET-SV300` the S2).
+
 ## What it changes
 
 | Behaviour | Consequence | Page |
@@ -70,6 +79,19 @@ found none, or with `--port 516` (`probe.link_params`). **A WiNet-S2 can come wi
 ([the diagnosis](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)).
 The integration reads an inverter there inside TLS where no wallbox and no plain port answered (`custom_components/sungrow_modbus/config_flow.py`,
 `links.link_params`); that path has not run at a house yet.
+
+## Its own settings
+
+From the same manual ([summary](../sources/winet-s-s2-user-manual-ver12-summary.md)), none of it measured here:
+
+- With WiFi and LAN both enabled it uses **LAN**; they cannot both be off.
+- Holding the button over 30 s restores factory defaults, the login password included. Whether that also puts
+  502 back to off, its default, the manual does not say.
+- The iSolarCloud connection, cloud-to-device commands and the third-party cloud each have a switch under
+  System > Communication settings, all on by default, from `WINET-SV200.001.00.P038` and
+  `WINET-SV300.001.03.P025`. The manual says nothing about local Modbus there.
+- Connecting the app over the module's own WiFi forces a firmware update before login when a package exists, so a
+  visit with the app can change the firmware between two diagnoses.
 
 ## mDNS and its web page
 

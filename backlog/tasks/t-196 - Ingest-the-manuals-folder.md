@@ -1,10 +1,11 @@
 ---
 id: T-196
 title: Ingest the manuals folder
-status: Ready
-assignee: []
+status: WIP
+assignee:
+  - '@claude-manuals'
 created_date: '2026-12-14T09:54:53Z'
-updated_date: '2026-12-14T11:16:20Z'
+updated_date: '2026-12-18T21:22:07Z'
 labels:
   - docs
   - agent
@@ -25,4 +26,6 @@ Per document: what it adds, cited by its title and version (the PDF is never com
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-14 12:16 CET: created this session; not started. The folder now holds ~45 documents named after their covers (where-are-sungrows-documents lists each with where it came from); the nine downloaded today are marked there as not yet read through. Start with the WiNet-S/S2 manual Ver12, the EnergyBridge datasheet and guide, AC011E-01 Ver16, SBR and SBH manuals.
+
+2026-12-18 22:22 CET: WiNet-S/S2 manual Ver12 read whole and ingested (raw note, source page, WiNet-S, SH-T, SH-RS, where-are-sungrows-documents). No registers or ports in it; its compatibility table says WiNet-S2 only for SH-T and SH8/10RS. No code difference, no follow-up task. Next: EB80S datasheet and quick guide Ver13, AC011E-01 Ver16, SBR Ver22, SBH Ver15; extract with pdftotext -layout.
 <!-- SECTION:NOTES:END -->

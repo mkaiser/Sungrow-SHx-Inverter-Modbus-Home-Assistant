@@ -12,14 +12,13 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 11,
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-188 (Issue templates from diagnoses)](tasks/t-188%20-%20Issue-templates-from-diagnoses.md) | medium | agent | Release | 5 | Rework .github/ISSUE_TEMPLATE/ for the integration as main, so that a diagnosis report is the only source of truth for model, firmware, transport and attached devices, not what the reporter types. |
-| [T-196 (Ingest the manuals folder)](tasks/t-196%20-%20Ingest-the-manuals-folder.md) | medium | agent | Next |  | Read every document in the maintainer's ~/.claude/sungrow/manuals/ (protocols, manuals, datasheets, integrator guides) against the wiki and ingest what it says that the wiki does not yet hold: a register's behaviour, a default, a port, a setting's range, a device type, a limit. |
 | [T-201 (Diagnosis over TLS 516)](tasks/t-201%20-%20Diagnosis-over-TLS-516.md) | medium | agent | Future |  | Let the standalone diagnosis read an inverter inside TLS on 516 where 502 found nothing, as the integration now does (T-189 (Inverter over TLS 516)): every connection it opens to an inverter is plain Modbus TCP today (probe.py, blocks.py, sungrow_capability_test.py, string_inverter_direct.py, sungrow_diagnosis.py's transport check), so a tls flag has to reach each, the capability test's restore path included. |
 
 ### Maintainer (36)
@@ -80,7 +79,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck adds an iHomeManager by its address and port 504 on the next release |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-173 (Address without port)](tasks/t-173%20-%20Address-without-port.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Find a device from its typed address alone, whatever port it serves. |  | event: somebody adds an iHomeManager or a Logger by its address alone on the next release |
-| [T-196 (Ingest the manuals folder)](tasks/t-196%20-%20Ingest-the-manuals-folder.md) | Ready |  |  |  | 2026-12-14 | docs, agent | Read every document in the maintainer's ~/.claude/sungrow/manuals/ (protocols, manuals, datasheets, integrator guides) against the wiki and ingest what it says that the wiki does not yet hold: a register's behaviour, a default, a port, a setting's range, a device type, a limit. |  |  |
+| [T-196 (Ingest the manuals folder)](tasks/t-196%20-%20Ingest-the-manuals-folder.md) | WIP |  |  | @claude-manuals | 2026-12-18 | docs, agent | Read every document in the maintainer's ~/.claude/sungrow/manuals/ (protocols, manuals, datasheets, integrator guides) against the wiki and ingest what it says that the wiki does not yet hold: a register's behaviour, a default, a port, a setting's range, a device type, a limit. |  |  |
 
 ## Decision
 

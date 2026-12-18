@@ -7,6 +7,9 @@ created: '2026-10-31'
 
 # SH-RS hybrid inverters
 
+Sungrow lists the WiNet-S2 alone for the SH8.0/10RS and the SH5.0/6.0RS-20, and either module for the SH3.0-6.0RS
+([the manual](../sources/winet-s-s2-user-manual-ver12-summary.md)), so "WiNet-S" at an SH10RS below is the S2.
+
 The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Twelve diagnoses in
 the corpus, eight of them named for a [WiNet-S](device-winet-s.md), two more measured behind
 one and two over RS485: an anonymous

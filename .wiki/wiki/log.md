@@ -3155,3 +3155,10 @@ took on 2026-11-16, and the cable confirmed the restore. The standalone diagnosi
 The maintainer's decision: the External EMS heartbeat becomes a number where its write was watched, so a charge under
 External EMS ends at the inverter when Home Assistant stops writing. Other firmware keeps the sensor until a watched
 write there. Page: [register 13080](entities/register-13080.md).
+
+## [2026-12-18] ingested | WiNet-S/S2 user manual Ver12 (T-196)
+
+Read whole: no registers, Modbus or ports in it. New: which module fits which inverter (the SH-T and SH8.0/10RS take the
+WiNet-S2 alone, the SH-RT the WiNet-S alone), LAN before WiFi, the button, the cloud switches, the forced update. Pages:
+[the manual](sources/winet-s-s2-user-manual-ver12-summary.md), [WiNet-S](entities/device-winet-s.md),
+[SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md).
