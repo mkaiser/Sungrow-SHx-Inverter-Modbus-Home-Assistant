@@ -137,7 +137,8 @@ your power from the first second.
 *External EMS* starts the inverter's heartbeat (register 13080) at 20 s, and
 when it runs out the inverter goes back to self-consumption and ends the
 charge by itself, whether Home Assistant runs or not. On firmware where
-writing it was watched (so far `SAPPHIRE-H_B001.V000.P020`) *External EMS
+writing it was watched (so far `SAPPHIRE-H_B001.V000.P020` and
+`SAPPHIRE-H_B001.V000.P023`) *External EMS
 heartbeat* is a number you can set, from 1 to 1000 s: set the power and
 *Forced charge*, then *EMS mode* to *External EMS*, then at once the
 heartbeat, and write the heartbeat again before it runs out for as long as

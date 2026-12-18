@@ -8,7 +8,7 @@ created: '2026-12-08'
 # Register 13080 (External EMS heartbeat)
 
 Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
-"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, the one firmware where a write was
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020 and P023, where a write was
 watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
 `EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
@@ -29,6 +29,9 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
 - In any other EMS mode it reads 0, and a word written to it is accepted and not held.
 
 - **900 is taken** (the documented range is 0-1000 s), and a shorter word written mid-count takes over.
+- **P023 does the same**: 40 written at bar12 ended a 1250 W charge 40 to 42 s later, 13050 back to 0 by itself
+  ([the check](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as on P020 the same night
+  ([the check](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)).
 - **A charge command runs under it and ends with it**: 13052 = 1000 W, 13051 = 0xAA and 13050 = 3 charged the pack
   at 1000 W, and at 0 the inverter cleared 13051 to 0xCC and 13052 to 0 as well as 13050
   ([the charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md)).
@@ -46,4 +49,4 @@ at the asked power, under a heartbeat the cloud tops up to 600 every five minute
 600 s later the inverter clears mode, command and power itself. 33145-33148 copy the countdown, the mode, the command
 and the power (0.01 kW) meanwhile ([the rapid charge](../sources/mkaiser-rapid-charge-2026-12-14-summary.md)).
 
-Measured on P020 only; the SH-T's, and the 330 and 599 in mode 0, are not.
+Measured on P020 and P023 only (VPP and the cloud's charge on P020 alone); the SH-T's, and the 330 and 599 in mode 0, are not.

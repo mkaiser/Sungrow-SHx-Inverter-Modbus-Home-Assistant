@@ -307,10 +307,11 @@ NUMBERS += (
 
 #: Register 13080, the External EMS heartbeat (V1.1.17: 0-1000 s, default
 #: 20 s): the seconds until the inverter leaves External EMS or VPP for
-#: self-consumption by itself and ends a charge command. Watched on P020: 60
-#: and 900 were taken and counted down (wiki: register-13080). A 0 was never
-#: written, so 1 is the floor. In any other mode the inverter accepts a word
-#: and drops it, so the number refuses before writing there (`number.py`).
+#: self-consumption by itself and ends a charge command. Watched on P020 and
+#: P023: 40, 60 and 900 were taken and counted down (wiki: register-13080). A
+#: 0 was never written, so 1 is the floor. In any other mode the inverter
+#: accepts a word and drops it, so the number refuses before writing there
+#: (`number.py`).
 #: Gated by `EMS_HEARTBEAT_CONTROL`, which
 #: `capabilities.CONFIRMED_ON_FIRMWARE` grants per watched firmware.
 NUMBERS += (

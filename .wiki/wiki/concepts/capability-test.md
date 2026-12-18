@@ -244,7 +244,9 @@ outside External EMS and VPP it holds nothing, and what writing its 0 does is no
 (`EMS_HEARTBEAT` in `src/sungrow_modbus/capability_test/procedure.py`). It skips itself in External EMS or VPP, where
 another controller runs the inverter, and when the battery is full or charging already.
 
-The check has not run on an inverter yet; its figures are the one-off runs'
+**It passed on P020 and P023**, over the cable on 2026-12-18: the charge ended by itself 40 to 42 s after the write on
+both ([mkaiser](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md),
+[bar12](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as the one-off runs had found
 ([the countdown](../sources/mkaiser-ems-heartbeat-2026-12-08-summary.md),
 [the charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md)). A confirmed one in a diagnosis is the evidence
 for `Capability.EMS_HEARTBEAT_CONTROL` on that firmware.

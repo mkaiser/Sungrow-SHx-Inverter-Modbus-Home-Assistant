@@ -48,6 +48,10 @@ refused ([the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md)):
 - **It is a switch, not a pulse.** `0xAA` wakes an inverter in low-SoC Standby with no other
   command (Starting after 2.5-4 min, Running after ~5 min, battery idle), reads back `0xAA`, and
   keeps the inverter running: 23 minutes later it was still `0xAA` and Running.
+- **It can take 11 minutes**: at mkaiser on 2026-12-18, with `0xAA` held throughout, Starting came after 664 s and
+  Running after 749 s ([the run](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)), against 121-123 s on three
+  earlier nights; why is not known. The capability test's forced startup check waits 10 minutes, so it would have
+  called this one no effect.
 - **`0x55` is off**: a running inverter at low SoC returns to Standby within ~20 s.
 - **Only `0xAA` and `0x55` are taken**: 0, 0x01 and 0xFF are refused with exception 0x04. So the
   factory 0 cannot be written back; a restore writes `0x55`.

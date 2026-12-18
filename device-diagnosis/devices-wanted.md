@@ -36,7 +36,7 @@ details are under [Why each one](#why-each-one).
 | 13 | **A hybrid whose grid import limit nobody has watched**: an SH-T on other firmware than P038 and P067, an SH-RS on other firmware than P066, a single SH-RT on version 1 `.95.03`, or, above all, **any master/slave cluster**; with `--import-limit` (in Home Assistant, the `run_capability_test` action), after dark | Which firmware and models obey the site import limit (register 32998), and whether a cluster is what stops it: it held at every single inverter tried and failed at all three clusters, each with backup mode on. A cluster with backup mode off tells the two apart |
 | 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), with the capability test allowed, in daylight | Every SH-T so far was read through a WiNet-S or a Logger, so what the capability test's checks do without a module in the path on the T series is unmeasured |
 | 15 | **An SG string inverter with an export (feed-in) limit set**, its value as the app or the inverter's web page shows it written in the diagnosis's comment, and read by the standalone diagnosis (its register dump) | What unit holding 5011, the export limit's value, has: Sungrow's documents disagree (0.01 kW, or none printed), and the one SG read with a limit set (an SG10RT: 5011 = 866, 5015 = 69.9 %) fits neither reading. See [item 15](#15-an-sg-with-an-export-limit-set) |
-| 16 | **Any hybrid with a battery on other firmware than P020**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
+| 16 | **Any hybrid with a battery on other firmware than P020 and P023**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
 
 ## Not needed any more
 
@@ -265,7 +265,7 @@ as set, with its unit, into the comment.
 ### 16. A heartbeat watched on other firmware
 
 Under External EMS the inverter counts register 13080 down and goes back to self-consumption at 0, so a charge an
-energy manager started ends even when the energy manager is gone. That was watched on P020 only
+energy manager started ends even when the energy manager is gone. That was watched on P020 and P023 only
 ([register 13080](../.wiki/wiki/entities/register-13080.md)), so the setting is offered there only. The
 `--ems-heartbeat` check charges the battery for about 40 seconds and watches the inverter end the charge by itself; it
 writes only with your leave and puts everything back.

@@ -4,7 +4,7 @@ title: Writable EMS heartbeat
 status: Verify
 assignee: []
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-18T22:04:01Z'
+updated_date: '2026-12-18T23:19:30Z'
 labels:
   - integration
   - person
@@ -34,4 +34,10 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-18 22:42 CET (save): the heartbeat check is built and uncommitted; 6160 related tests pass, the script dry-runs against the simulator on this tree and on the published 0.1.75 wheel (which has no such check: the script says so and goes on). The full gate runs since 22:39 (log .testdata/gate-hb.log); nothing commits by itself: on exit 0 commit with .agents/tools/commit.py the library (src/sungrow_modbus/capability_test, features.py), custom_components (const, diagnosis_settings, strings, translations), the two device-diagnosis scripts, README.md and devices-wanted.md there, doc/ (firmware_support, integration_options, text_translation_review), german_texts.json, the three tests (test_capability_test_ems_heartbeat, test_capability_test_ha, test_pv_generation_cut), the wiki pages capability-test, register-13080 and log.md, this task and SUMMARY.md; T-130 (Method and tool updates) and T-132 (Backlog audit) in the tree are another session's. Asked the maintainer, no answer yet: leave to run the check on the SH10RT (P020).
 
 2026-12-18 23:05 CET: the check is committed as 61c4f7e, not pushed. The gate run ended red (7 failed, 12307 passed), all in tests/test_one_rule_one_home.py and all from another session moving and editing backlog task files meanwhile. On the maintainer's go, the capability test with --ems-heartbeat --allow-dark --no-restart was started at mkaiser's SH10RT (P020) and bar12's SH10RT-20 (P023), both over the cable: both refused in preflight (exit 2), because both inverters were in Standby with the battery at 0 % and no PV; nothing was written. Next: the same command at both in daylight, once they run; take bar12's tunnel up only after the home run, its LAN shadows the maintainer's.
+
+2026-12-18 23:52 CET: on the maintainer's go both inverters were woken through 13017 and the capability test run with --ems-heartbeat over the cable: the check passed at bar12 (P023) and mkaiser (P020), the charge over by itself 40 to 42 s after 40 was written; everything put back, 13017 at 0x55, both in Standby, tunnel down (.wiki/raw/bar12-ems-heartbeat-2026-12-18.md, mkaiser-ems-heartbeat-check-2026-12-18.md). P023, the asker's firmware in #808, is in CONFIRMED_ON_FIRMWARE. mkaiser's took 664 s to leave Standby, so FORCED_STARTUP_WAKE (600 s) can read a slow wake as no effect: to fix. Full gate running (log .testdata/gate-p023.log), then commit. Next: P022 (gerd), and the number set from Home Assistant.
+
+2026-12-18 23:53 CET (save): the affected tests (4331) pass; the full gate runs since 23:53 (log .testdata/gate-p023.log) and nothing commits by itself. On exit 0 commit with .agents/tools/commit.py: capabilities.py, writes.py, tests/test_ems_heartbeat_control.py, doc/firmware_support.md, doc/integration_help.md, devices-wanted.md, the two raw notes and two source pages named *ems-heartbeat*2026-12-18*, the wiki pages capability-test, installation-bar12, firmware P023, register-13017, register-13080 and log.md, this task and SUMMARY.md; index.md also holds another session's line (the SH-RT datasheets), so commit it with --blob. Asked the maintainer, no answer yet: raise FORCED_STARTUP_WAKE to 20 minutes and the check's revision, so older results are measured again.
+
+2026-12-19 00:19 CET: the full gate passed (12399); P023 committed with this note, not pushed. Open: P022 (gerd), the number set from Home Assistant, and the maintainer's answer on the forced startup check's wait.
 <!-- SECTION:NOTES:END -->

@@ -607,7 +607,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # and 900 were taken in External EMS and counted down once a second; at 0
     # the inverter cleared 13050, 13051 and 13052 itself and the charge ended
     # (wiki raw: mkaiser-ems-heartbeat-2026-12-08, mkaiser-ems-charge-2026-12-14).
-    Capability.EMS_HEARTBEAT_CONTROL: frozenset({"SAPPHIRE-H_B001.V000.P020"}),
+    # bar12's SH10RT-20, 2026-12-18, the capability test over the cable: 40
+    # written under External EMS ended a 1250 W charge 40 to 42 s later
+    # (wiki raw: bar12-ems-heartbeat-2026-12-18).
+    Capability.EMS_HEARTBEAT_CONTROL: frozenset(
+        {"SAPPHIRE-H_B001.V000.P020", "SAPPHIRE-H_B001.V000.P023"}
+    ),
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
     # 1213 W before, 0 W during, 1199 W after. A trace showed the ramp: 0 W
     # 20 s after 0xAA, back 8 s after 0x55.

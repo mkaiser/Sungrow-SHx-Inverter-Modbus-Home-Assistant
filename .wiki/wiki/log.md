@@ -3200,6 +3200,13 @@ The maintainer's decision on the write watched on 2026-12-04: a number on the on
 on, no switch. Pages: [SG-RT](entities/device-sg-rt.md), [firmware gating](concepts/firmware-gating.md),
 [bleughb's note](sources/bleughb-sg-power-limitation-registers-786-summary.md).
 
+## [2026-12-18] ingested | The heartbeat check passed at mkaiser and bar12 (T-200, #808)
+
+13080 at 40 s ended a 1250 W charge by itself on P020 and P023, so P023 gets the writable number. 13017 took 11 minutes to
+wake mkaiser's inverter, longer than the forced startup check waits. Pages:
+[bar12's run](sources/bar12-ems-heartbeat-2026-12-18-summary.md), [mkaiser's](sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md),
+[register 13080](entities/register-13080.md), [register 13017](entities/register-13017.md), [capability test](concepts/capability-test.md).
+
 ## [2026-12-18] ingested | SH5.0-10RT datasheet V17 and SH8.0/10RS datasheet V2 (T-196)
 
 Read whole: no registers. New: the SH-RT's battery power is above its AC rating, which is what 5628 reads; the battery

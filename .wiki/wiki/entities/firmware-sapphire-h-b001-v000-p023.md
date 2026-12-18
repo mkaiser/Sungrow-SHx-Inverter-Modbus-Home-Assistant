@@ -42,6 +42,8 @@ The most-measured firmware in the corpus.
   charge, over the cable with nothing else polling ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)).
 - **The discharge windows obey**: 958.5 W, 0 W, 993.5 W at [firetribe](installation-firetribe.md), with an SBR096
   ([second reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
+- **[Register 13080](register-13080.md), the External EMS heartbeat, ends a charge by itself**: 40 written, a 1250 W
+  charge over 40 to 42 s later ([the check](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)).
 - [Register 13017](register-13017.md) is a **switch**: `0xAA` wakes a low-SoC standby inverter and
   keeps it running, `0x55` returns it to Standby, any other word is refused
   ([the run](../sources/bar12-forced-startup-2026-11-07-summary.md)). A forced charge, EMS or
