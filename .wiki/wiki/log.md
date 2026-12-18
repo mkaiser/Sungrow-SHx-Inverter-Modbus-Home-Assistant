@@ -3162,3 +3162,9 @@ Read whole: no registers, Modbus or ports in it. New: which module fits which in
 WiNet-S2 alone, the SH-RT the WiNet-S alone), LAN before WiFi, the button, the cloud switches, the forced update. Pages:
 [the manual](sources/winet-s-s2-user-manual-ver12-summary.md), [WiNet-S](entities/device-winet-s.md),
 [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md).
+
+## [2026-12-18] ingested | EnergyBridge datasheet V1 and quick guide Ver13 (T-196)
+
+Read whole: no registers. New: the EB80T is the three-phase model, the bridge takes the inverter's DO relay and RSD input,
+no EV charger is supported beside it, channel 2 is for a third-party PV inverter only, and the minimum firmware. Pages:
+[the documents](sources/energybridge-datasheet-and-guide-ver13-summary.md), [EnergyBridge](entities/device-energybridge.md).

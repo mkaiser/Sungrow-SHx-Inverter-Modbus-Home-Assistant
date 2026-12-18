@@ -36,3 +36,23 @@ mapped from the table, unavailable while dead and asked once a minute then
 (`SungrowEnergyBridgeCoordinator`). The diagnosis asks unit 3 for its device code and reads the
 whole window raw, serial masked (`diagnosis_document.meter_unit`, `meter_from_dump`): that reading
 is what confirms the map. Unit 3 is otherwise a [wallbox](device-wallbox.md)'s.
+
+## What Sungrow's datasheet and guide add
+
+From the datasheet Version 1 and the quick guide Ver13 ([summary](../sources/energybridge-datasheet-and-guide-ver13-summary.md)), not measured here:
+
+- **The EB80T is the three-phase one**, for an SH5-25T; the EB80S is for an SH5.0-10RS. The SH-RT is not listed for
+  either. No EB80T has been read, so phases B and C, and its device code, are unknown.
+- **It sits on the inverter's Meter port**, which is why the inverter polls the same block from 4096.
+- **No EV charger is supported beside it**, so a [wallbox](device-wallbox.md) and a bridge should not meet at unit 3.
+- **It takes the inverter's DO relay and RSD input** for its breaker and its status, and their own functions are off.
+  The load adjustment settings (registers 13002 and 13011) drive a DO relay on an inverter without a bridge; at
+  [KuzonCode](installation-kuzoncode.md) they read disabled and off
+  ([the reading](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md)).
+  What writing them does beside a bridge is untested.
+- **Channel 2 (CT2) is for a third-party PV inverter**; a retrofitted Sungrow one reports through its own module
+  instead, so channel 2 can be empty although a second array exists.
+- It closes 1 to 10 minutes after the grid returns. #806 measured its registers back after about a minute.
+- It asks for minimum firmware: `SUNSTONE-H_B000.V002.P066` (SH5.0/6.0RS) or P063 (SH8.0/10RS),
+  `PEARL-H_B001.V001.P038` (SH5/10T), `PEARL-H_B000.V000.P068` (SH15-25T), `WINET-SV300.001.03.P031` and
+  `WINET-SV200.001.00.P043`. P067 on an SH15T is one short.
