@@ -4,15 +4,16 @@ title: Battery discharge ceiling
 status: Verify
 assignee: []
 created_date: '2026-12-10T07:51:28Z'
-updated_date: '2026-12-13T20:39:23Z'
+updated_date: '2026-12-18T22:16:55Z'
 labels:
   - battery
   - agent
 milestone: m-0
 dependencies: []
+priority: low
 ordinal: 53000
 requires:
-  - "event: an SBH owner's maximum charging power on the next release, at the datasheet's figure"
+  - "event: an SBH owner's maximum of Battery max. charging power on 0.1.69 or later, at the datasheet's figure"
 ---
 
 ## Description

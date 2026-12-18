@@ -12,15 +12,17 @@ milestone: m-4
 dependencies: []
 ordinal: 10000
 requires:
-  - "hands: an SG owner's runs in daylight on 0.1.61 or later"
+  - "hands: an SG owner's daylight run with start/stop allowed, or the extended test on another SG firmware (devices-wanted row 9)"
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Test the SG's start/stop and power limitation from SG protocol V1.1.58.
+Test the SG's start/stop and, on a second firmware, its power limitation, from SG protocol V1.1.58.
 
-*Unblocked by*: an SG owner's runs in daylight on 0.1.61 or later.
+The power limitation obeyed on an SG15RT (2026-12-04); start/stop has never been run.
+
+*Unblocked by*: an SG owner's run in daylight with start/stop allowed, or any other SG model's extended test.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

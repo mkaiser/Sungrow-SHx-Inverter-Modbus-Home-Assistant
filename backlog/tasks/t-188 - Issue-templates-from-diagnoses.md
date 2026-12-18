@@ -4,12 +4,13 @@ title: Issue templates from diagnoses
 status: Ready
 assignee: []
 created_date: '2026-12-13T11:41:02Z'
-updated_date: '2026-12-13T11:46:50Z'
+updated_date: '2026-12-18T22:16:58Z'
 labels:
   - release
   - agent
 milestone: m-3
 dependencies: []
+priority: high
 ordinal: 70000
 ---
 

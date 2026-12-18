@@ -4,15 +4,17 @@ title: Clean migration at gerd
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-18T22:17:02Z'
 labels:
   - migration
   - agent-live
   - legacy-ids
 milestone: m-4
 dependencies: []
+priority: medium
+ordinal: 4000
 requires:
   - "hands: a full backup at gerd's and his consent"
-ordinal: 4000
 ---
 
 ## Description

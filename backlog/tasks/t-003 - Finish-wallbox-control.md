@@ -9,19 +9,19 @@ labels:
   - wallbox
   - agent-live
 milestone: m-4
-dependencies:
-  - T-040
+priority: medium
 ordinal: 19000
-requires:
-  - "hands: a car charging at gerd's, for the mode select's timing and the managed test from Home Assistant"
+dependencies:
+  - T-204
+  - T-205
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Finish controlling the wallbox: the user-defined window, scheduled charging (162) and a standalone wallbox.
+Finish controlling the wallbox: the mode select's timing and the managed test from Home Assistant, and the controls of a standalone wallbox.
 
-*Unblocked by*: a standalone wallbox's capability test (T-040 (Wallbox unit identity)), and the maintainer's decision on the controls.
+*Unblocked by*: a car at gerd's and a standalone wallbox; the maintainer's decision on the standalone controls follows the latter.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

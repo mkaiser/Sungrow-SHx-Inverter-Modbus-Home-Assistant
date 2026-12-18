@@ -9,9 +9,11 @@ labels:
   - release
   - agent
 milestone: m-3
+priority: high
+ordinal: 8000
 dependencies:
   - T-047
-ordinal: 8000
+  - T-207
 ---
 
 ## Description

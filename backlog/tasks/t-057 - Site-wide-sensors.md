@@ -10,10 +10,10 @@ labels:
   - integration
   - agent
 milestone: m-4
-dependencies: []
+priority: medium
 ordinal: 2000
-requires:
-  - "hands: a cluster in daylight on a released version: Site load power against the house's own load"
+dependencies:
+  - T-206
 ---
 
 ## Description

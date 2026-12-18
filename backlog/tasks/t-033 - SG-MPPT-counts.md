@@ -18,7 +18,7 @@ requires:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS, SG10RT and SG15RT (the SG15RT's 2 measured across a recorded day, 9d79dcb).
+Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS, SG10RT, SG15RT and SG15RT-P2 (the SG15RT's 2 measured across a recorded day, 9d79dcb).
 
 *Unblocked by*: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9).
 <!-- SECTION:DESCRIPTION:END -->

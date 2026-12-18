@@ -4,13 +4,13 @@ title: Inverter over TLS 516
 status: Verify
 assignee: []
 created_date: '2026-12-13T20:11:18Z'
-updated_date: '2026-12-18T20:10:21Z'
+updated_date: '2026-12-18T22:17:00Z'
 labels:
   - diagnosis
   - agent
 milestone: m-4
 dependencies: []
-priority: high
+priority: medium
 ordinal: 71000
 requires:
   - "hands: a house whose WiNet-S has 502 off sets the integration up over 516"

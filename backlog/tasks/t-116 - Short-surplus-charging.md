@@ -1,18 +1,19 @@
 ---
 id: T-116
 title: Short surplus charging
-status: Event
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - wallbox
   - agent-live
 milestone: m-4
-dependencies: []
+priority: medium
+ordinal: 18000
+dependencies:
+  - T-205
 requires:
   - "event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full"
-  - "hands: someone at the car"
-ordinal: 18000
 ---
 
 ## Description

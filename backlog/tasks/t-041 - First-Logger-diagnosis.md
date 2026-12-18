@@ -4,14 +4,16 @@ title: First Logger diagnosis
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-18T22:16:53Z'
 labels:
   - logger
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
+ordinal: 24000
 requires:
   - "hands: a contributor with a Logger1000/3000/4000"
-ordinal: 24000
 ---
 
 ## Description
@@ -51,3 +53,9 @@ It reached diagnoses with 0.1.0a26, which the diagnosis pins. Missing:
    word first; the one iHomeManager measured sends "AW0" low word first
    (fixed for it, 2026-11-10). Check the Logger's on its first reading.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-18 CET (audit): lead: code-imstillalive, active on #786, reads an SH15T and an SH25T through a Logger.
+<!-- SECTION:NOTES:END -->

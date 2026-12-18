@@ -10,17 +10,18 @@ labels:
   - firmware
 milestone: m-4
 dependencies: []
-requires:
-  - "hands: a watched run after dark at an SH-T house (P071), in low-SoC standby"
+priority: medium
 ordinal: 5000
+requires:
+  - "hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041"
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Confirm forced startup (13017) on an SH-T ([register 13017](../../.wiki/wiki/entities/register-13017.md)).
+Confirm forced startup (13017) on an SH-T firmware beyond P038 ([register 13017](../../.wiki/wiki/entities/register-13017.md)).
 
-*Unblocked by*: a watched run after dark at an SH-T house (P071), in low-SoC standby.
+*Unblocked by*: a watched run after dark in low-SoC standby at an SH-T on P071, P067 or P041 (devices-wanted, row 11).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

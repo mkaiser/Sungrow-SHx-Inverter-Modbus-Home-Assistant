@@ -1,10 +1,10 @@
 ---
 id: T-090
 title: Import limit support
-status: Go
+status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T13:26:05Z'
+updated_date: '2026-12-18T22:16:54Z'
 labels:
   - inverter
   - agent
@@ -13,8 +13,7 @@ milestone: m-4
 dependencies: []
 ordinal: 2000
 requires:
-  - "hands: a second master/slave cluster measured (benji-beit offered one on #786); and owners' diagnoses on untried firmware: an SH-T on P041/P071, another SH-RS, a lone 01011.95.03"
-  - "go: the daylight cap at fwitten, deferred and now a weak test"
+  - "hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware"
 ---
 
 ## Description
@@ -22,8 +21,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Find which firmware and models support the site import limit.
 
-*Unblocked by*: owners' diagnoses (an SH-T, another SH-RS, a lone 01011.95.03, a second cluster), and the daylight
-cap at fwitten, which the maintainer deferred.
+*Unblocked by*: owners' diagnoses (devices-wanted, row 13): a cluster with backup mode off above all, an SH-T on P041 or P071, another SH-RS, a lone 01011.95.03.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -109,4 +107,6 @@ the meter's place in a cluster; a site-level controller taking over the limit.
 2026-12-10 ~15:50 CET (session close): requires reworded; benji-beit's P023 cluster (#786) is the next step. No code or hardware this session; only the task and register-32998 knowledge reviewed.
 
 2026-12-18 CET: ulfben's cluster master SH10RT-V112 on P023 (#786) ignored a 1330 W cap under the test's own forced charge (~1960 W import), over the cable with nothing else polling: the third cluster master where 32998 fails, all three with backup mode on; every single inverter tried obeys. Open: a cluster with backup mode off (devices-wanted row 13).
+
+2026-12-18 CET (audit): fwitten's daylight cap dropped from what this waits on: a weak test since firetribe held the cap with backup mode on.
 <!-- SECTION:NOTES:END -->

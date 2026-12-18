@@ -5,7 +5,7 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:40Z'
-updated_date: '2026-12-14T21:53:24Z'
+updated_date: '2026-12-18T22:16:51Z'
 labels:
   - integration
   - agent
@@ -13,7 +13,7 @@ milestone: m-4
 dependencies: []
 ordinal: 69000
 requires:
-  - "hands: KuzonCode on 0.1.73 or later: the EnergyBridge device on a live EB80S"
+  - "hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included"
 ---
 
 ## Description
@@ -46,4 +46,6 @@ Next: the maintainer posts the drafted #806 reply asking KuzonCode for a diagnos
 2026-12-14 CET: KuzonCode's diagnosis (#786) confirms every mapped field on an EB80S (maker LAZZEN at 4117). Its currents and reactive power are T-191 (EnergyBridge currents). Left for this task: the device on a live EnergyBridge, KuzonCode on 0.1.73 or later.
 
 2026-12-14 CET, session close: nothing left for an agent; Verify until KuzonCode runs it live.
+
+2026-12-18 CET (audit): T-191 (EnergyBridge currents) merged in: currents (4179, 4190, 0.01 A) and reactive power (4193, 4201, var) are built, released in 0.1.75; one look at the live device proves both.
 <!-- SECTION:NOTES:END -->

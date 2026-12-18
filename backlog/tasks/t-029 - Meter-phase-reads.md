@@ -4,14 +4,16 @@ title: Meter phase reads
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-18T22:16:58Z'
 labels:
   - inverter
   - agent
 milestone: m-4
 dependencies: []
+priority: low
+ordinal: 7000
 requires:
   - "hands: a diagnosis from an affected owner"
-ordinal: 7000
 ---
 
 ## Description

@@ -9,11 +9,11 @@ updated_date: '2026-12-13T07:43:21Z'
 labels:
   - integration
   - agent
-requires:
-  - "hands: Start all on a real master-and-slave cluster, read-only and then extended"
 milestone: m-4
-dependencies: []
+priority: medium
 ordinal: 60000
+dependencies:
+  - T-206
 ---
 
 ## Description

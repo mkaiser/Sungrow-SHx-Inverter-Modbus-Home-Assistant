@@ -4,7 +4,7 @@ title: Included cards upkeep
 status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T11:26:52Z'
+updated_date: '2026-12-18T21:49:44Z'
 labels:
   - docs
   - agent
@@ -14,13 +14,15 @@ milestone: m-3
 dependencies: []
 ordinal: 6000
 requires:
-  - "event: Renovate's first Monday run, 2026-12-14, which opens nothing while both pins are current"
+  - "event: Renovate's first pull request, due Monday 2026-12-28 (power-flow-card-plus v0.6.2, energy-flow-card-plus v0.5.2)"
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Keep the included cards current by Renovate's weekly pull request, and credit their author.
+
+The credits are built. Left: Renovate's first pull request, and the thank-you note (tmp/replies.md), which the maintainer posts.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -133,4 +135,6 @@ In the README without the versions, so that a bump has one place to edit.
 2026-12-10 12:07 CET: Renovate's file, the check, its test, the maintainer section and the README credit are built. Tried with Renovate 45.25.3 in a local dry run against a copy pinned to v0.6.0 and v0.5.0: one branch, both updates, the betas left out, and the two SHA-256 it computed are the ones pinned here. Next: the app installed by the maintainer, and the file on `main`. The dashboard link, the release-note line and the note to the author are not built.
 
 2026-12-10 12:26 CET: the maintainer installed the app, and its file is on `main` (c023837, pushed). Next: the first Monday's run, 2026-12-14, which must open nothing for this repository while both pins are current. The check *Dashboard cards* runs on GitHub only once this branch is pushed. Still open: the dashboard link, the release-note line and the note to the author.
+
+2026-12-18 22:49 CET (save): built: the credit-link button under Info (layout revision 15, module 9), the release note's standing line (release skill, maintainer_setup), and the note to the author drafted in tmp/replies.md for the maintainer to post. Renovate opened nothing on 2026-12-14; v0.6.2 and v0.5.2 came out 2026-12-18, so its first pull request is due 2026-12-28. Uncommitted in the git worktree /tmp/tmp.cr9rdGc0yb/wt (branch audit-tasks, on 392243c); the gate runs there since 22:46, log /tmp/tmp.cr9rdGc0yb/gate.out (again: PYTHONPATH=$PWD/src:$PWD make check). Next, once green: commit with commit.py, --blob for files other sessions have open, and carry the change into the shared tree.
 <!-- SECTION:NOTES:END -->

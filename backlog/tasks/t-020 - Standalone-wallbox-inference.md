@@ -8,17 +8,16 @@ labels:
   - wallbox
   - agent
 milestone: m-4
-dependencies:
-  - T-040
+priority: medium
 ordinal: 20000
+dependencies:
+  - T-204
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Measure the standalone inference on a standalone wallbox.
-
-*Unblocked by*: a standalone wallbox (T-040 (Wallbox unit identity)).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

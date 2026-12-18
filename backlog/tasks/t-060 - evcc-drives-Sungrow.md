@@ -1,18 +1,19 @@
 ---
 id: T-060
 title: evcc drives Sungrow
-status: Hands
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - integration
   - agent-live
 milestone: m-4
-dependencies: []
-requires:
-  - "hands: evcc at gerd's with a car"
-  - "hands: verifybatterymodes on the maintainer's SH10RT"
+priority: medium
 ordinal: 6000
+dependencies:
+  - T-205
+requires:
+  - "hands: verifybatterymodes on the maintainer's SH10RT"
 ---
 
 ## Description

@@ -1,33 +1,35 @@
 ---
 id: T-034
-title: PV cut beyond four
+title: PV cut coverage
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-18T22:17:02Z'
 labels:
   - inverter
   - agent
   - firmware
 milestone: m-4
 dependencies: []
+priority: medium
+ordinal: 12000
 requires:
   - "hands: a capability test on one of the listed firmwares"
   - "hands: one evening's watch on a confirmed device"
-ordinal: 12000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Extend the PV cut (31211) beyond its four confirmed firmwares, and learn whether a cut survives.
+Extend the PV cut (31211) beyond its confirmed firmwares ([register 31211](../../.wiki/wiki/entities/register-31211.md)), and learn whether a cut survives a night.
 
-*Unblocked by*: a capability test on one of the listed firmwares; one evening's watch on a confirmed device.
+*Unblocked by*: a capability test on P057, P059, P068, P073 (SH-RS) or P041 (SH-T); one evening's watch on a confirmed device.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-**The PV cut (31211, #738) beyond the four confirmed firmwares**
+**The PV cut (31211, #738) beyond the confirmed firmwares**
 
 Two questions: which further firmware takes the cut, and whether a cut survives a night or a restart, or
 iSolarCloud rewrites it. No firmware here or at the maintainer's P020 extends the list; the survival half needs

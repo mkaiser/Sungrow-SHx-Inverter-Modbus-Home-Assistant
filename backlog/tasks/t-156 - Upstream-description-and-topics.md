@@ -1,15 +1,17 @@
 ---
 id: T-156
 title: Upstream description and topics
-status: Ready
+status: Dependency
 assignee: []
 created_date: '2026-12-02T11:26:53Z'
 labels:
   - release
   - person
 milestone: m-3
-dependencies: []
+priority: low
 ordinal: 42000
+dependencies:
+  - T-047
 ---
 
 ## Description

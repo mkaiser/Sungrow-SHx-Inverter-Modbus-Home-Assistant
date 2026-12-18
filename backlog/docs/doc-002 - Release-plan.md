@@ -9,7 +9,7 @@ created_date: '2026-11-30T15:30:00Z'
 
 What the first stable release needs, and what follows it: `main`, the
 catalog, the preview channel, the production database and the YAML track.
-Todo items T-047 (Merge into main)-T053 and T-068 (Legacy branch and pointer).
+Todo items T-047 (Merge into main) to T-053 (Retire YAML package).
 
 ## T-047 (Merge into main) - When to merge into `main`.** The merge retires the preview channel
 and opens the HACS default store. The brand needs nothing more: a custom
@@ -20,7 +20,7 @@ to `main` (`grep -rn proper-ha-integration custom_components`: the Energy
 dashboard guide, the preview repair's entity names and the dashboard
 strategy's documentation link).
 
-## T-068 (Legacy branch and pointer) - What a `main` link finds after the merge.** `main` changes
+## T-047 (Merge into main) - What a `main` link finds after the merge.** `main` changes
 meaning at the merge: today the YAML package's root, afterwards the
 integration. Of the 38 files on today's `main` (`doc/images/` and
 `.github/` aside), **four** paths exist on this branch -- `.gitignore`,

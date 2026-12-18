@@ -1,15 +1,17 @@
 ---
 id: T-157
 title: Preview description and topics
-status: Ready
+status: Dependency
 assignee: []
 created_date: '2026-12-02T11:26:55Z'
 labels:
   - release
   - person
 milestone: m-3
-dependencies: []
+priority: low
 ordinal: 43000
+dependencies:
+  - T-047
 ---
 
 ## Description

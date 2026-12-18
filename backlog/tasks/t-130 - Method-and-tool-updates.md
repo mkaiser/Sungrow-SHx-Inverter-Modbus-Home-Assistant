@@ -4,7 +4,7 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-18T15:48:00Z'
+updated_date: '2026-12-18T21:49:46Z'
 due_date: '2027-01-29'
 labels:
   - tooling
@@ -50,4 +50,16 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-18 16:05 CET (save): everything of this session is committed (6d09b91..the T-197 (SG export limit read) commits); nothing pushed: the maintainer deferred the push, which also rewrites #786's body. Reply drafts for #786/#808 are in tmp/replies.md (untracked). Keep-alive job 5f3f04fc on, save mode. Next: push on the maintainer's go.
 
 2026-12-18 16:40 CET (close): session closed; reply drafts shortened in tmp/replies.md; the maintainer rebuilds the devcontainer (OpenCode/Kilo mounts, Kilo extension). Nothing pushed. Next run: due date.
+
+2026-12-18 18:27 CET: devcontainer start failed: the OpenCode/Kilo mounts made Docker create ~/.local and ~/.local/share root-owned, so every install into ~/.local failed (postStart, and postCreate too). Fixed upstream: copier-agent-workflow v0.29.5 (a9d4f15) - setup.sh chowns such parents via sudo -n before installing; template tests green, repair checked on this container. Running container repaired by hand (docker exec chown). Running: scripts/dev/setup.sh in the container (log /tmp/postcreate.log in the container). Next: commit the update to v0.29.5 (ready in worktree /tmp/tmp.45joVvDZZA in the container: .agents/tools/setup.sh, .copier-answers.yml; message /tmp/update-msg; failed hook only because sungrow_modbus was not installed yet) - copy both files into the shared tree, commit.py -F /tmp/update-msg, then git worktree remove; then one clean rebuild to verify unattended.
+
+2026-12-18 20:43 CET: template v0.29.4 -> v0.29.5 committed; setup.sh and the answers are identical to a fresh render of the tag. Verified by the rebuild of 20:11, unattended: the mounts' parents are the user's, every tool is installed and sungrow_modbus imports. scripts/dev/setup.sh (the project's own) now runs the agent tooling before pip, for the same ~/.local, and trusts the workspace in git's system config where the mount shows it as root's. Next: due date.
+
+2026-12-18 20:48 CET: the other half of the devcontainer fix prepared for the template, not pushed: setup.sh trusts a bind-mounted clone git refuses, before its git steps (v0.29.5 did so only at postAttach, so a first create skipped the git hooks without a word). Commit 5b1a50f on a clone of v0.29.5, template tests green; patch in tmp/0001-setup.sh-trust-a-bind-mounted-clone-before-its-git-s.patch (untracked). Next: push and release on the maintainer's go, then copier update here.
+
+2026-12-18 21:19 CET: the prepared fix is released as copier-agent-workflow v0.29.6 (e159152) and taken here, v0.29.5 -> v0.29.6: setup.sh and the answers only, no manual step, identical to a fresh render of the tag. Full gate in a worktree: 12195 passed, 1 failed on HEAD's own T-201 (Diagnosis over TLS 516) log, reworded, that test then green. Tools: Kilo 7.9.0 -> 7.10.0 (changelog not read), the rest unchanged. Not yet seen: a first create from a Windows folder with v0.29.6. Nothing of this repository pushed. Next: due date.
+
+2026-12-18 22:28 CET (save): the backlog audit's dependency search and full scope prepared for the template, not pushed: commit 3ca97ec on a clone of v0.29.6, template tests green; patch in tmp/0001-Backlog-audit-search-the-dependencies-over-all-open-.patch (untracked). Next: push and release as v0.29.7 on the maintainer's go, then copier update here. Uncommitted: this note.
+
+2026-12-18 22:49 CET (save): copier-agent-workflow v0.29.7 (the backlog audit searches the dependencies) is pushed and released, its CI green; not yet taken into this project (skill copier-agent-workflow-update).
 <!-- SECTION:NOTES:END -->

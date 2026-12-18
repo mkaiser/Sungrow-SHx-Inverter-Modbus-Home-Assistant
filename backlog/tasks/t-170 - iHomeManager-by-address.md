@@ -5,7 +5,7 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-10T09:52:05Z'
-updated_date: '2026-12-10T10:15:35Z'
+updated_date: '2026-12-18T22:16:50Z'
 labels:
   - integration
   - agent
@@ -13,7 +13,7 @@ milestone: m-0
 dependencies: []
 ordinal: 55000
 requires:
-  - "event: Jellyneck adds an iHomeManager by its address and port 504 on the next release"
+  - "event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port"
 ---
 
 ## Description
@@ -30,4 +30,6 @@ Plan: in async_step_manual ask _async_probe_unit_247 at the typed address and po
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-10: built. The address form asks unit 247 at the typed address and port too (inside TLS on 516): alone there, it is added; beside an inverter, the owner picks. Reconfigure moves such an entry to an address or port where the same kind answers, and keeps its unique id, so entities and history stay. Tests: tests/test_unit_247_by_address.py. Live verification: Jellyneck adds their iHomeManager by its address and port 504 with the next release.
+
+2026-12-18 CET (audit): T-173 (Address without port) merged in: where nothing answers on the typed port the form tries the other usual ones, and 516 last (tests/test_address_alone.py). One look proves both.
 <!-- SECTION:NOTES:END -->

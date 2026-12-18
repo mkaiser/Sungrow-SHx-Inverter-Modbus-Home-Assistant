@@ -1,17 +1,20 @@
 ---
 id: T-121
 title: Logger capability test
-status: Hands
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-18T22:16:57Z'
 labels:
   - logger
   - agent
 milestone: m-4
-dependencies: []
-requires:
-  - "hands: a Logger recording first (devices-wanted, row 4)"
+dependencies:
+  - T-041
+priority: low
 ordinal: 25000
+requires:
+  - "hands: a Logger recording (devices-wanted, row 4)"
 ---
 
 ## Description

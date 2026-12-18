@@ -1,20 +1,20 @@
 ---
 id: T-177
 title: Influx guide tested
-status: Dependency
+status: Hands
 assignee: []
 created_date: '2026-12-12T06:59:15Z'
-updated_date: '2026-12-12T06:59:46Z'
+updated_date: '2026-12-18T22:16:56Z'
 labels:
   - migration
   - agent-live
   - legacy-ids
 milestone: m-4
-dependencies:
-  - T-058
+priority: medium
 ordinal: 61000
 requires:
   - "hands: access to the maintainer's InfluxDB and a copy to write to"
+dependencies: []
 ---
 
 ## Description
