@@ -60,7 +60,7 @@ from pathlib import Path
 import sys
 from typing import Any
 
-from modbus_connection import ModbusError, ModbusTcpParams
+from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe
 import wallbox_direct
@@ -112,7 +112,7 @@ class InverterPort:
     def __init__(self, host: str, port: int, timeout: float, unit: int = 1) -> None:
         """Remember where to connect; nothing is opened yet."""
         self.connection = ModbusConnection(
-            ModbusTcpParams(host=host, port=port), timeout=timeout
+            probe.link_params(host, port), timeout=timeout
         )
         self.unit = self.connection.for_unit(unit)
 

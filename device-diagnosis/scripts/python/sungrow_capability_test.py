@@ -53,7 +53,7 @@ from pathlib import Path
 import sys
 from typing import Any
 
-from modbus_connection import ModbusError, ModbusTcpParams
+from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe
 
@@ -95,6 +95,10 @@ CANCELLED = -2
 #: run writes, or the one `--restore` works from. An interrupt reads it, so
 #: exit 5 is only ever "a snapshot is on disk", never a guess.
 _SNAPSHOTS: list[Path] = []
+
+#: The port and unit each run was started on, for the restore command an
+#: interrupt prints.
+_ENDPOINTS: list[tuple[int, int]] = []
 
 #: The schema that admits `export_scale`. A merge stamps this number on an
 #: older document and no higher: a higher one would claim what the merge did
@@ -375,7 +379,11 @@ def summarise(outcome: Outcome) -> str:
     for row in outcome.probes:
         counted[row.verdict] = counted.get(row.verdict, 0) + 1
     parts = [f"{count} {verdict}" for verdict, count in sorted(counted.items())]
-    return ", ".join(parts) or "nothing was written"
+    if parts:
+        return ", ".join(parts)
+    # A forced startup or a restart writes and has no readback row.
+    wrote = outcome.effects and not outcome.conditions.get("dry_run")
+    return "no readback to count" if wrote else "nothing was written"
 
 
 # -- connecting and running --------------------------------------------------
@@ -406,9 +414,7 @@ class _Terminal:
 
 async def _connect(host: str, port: int, unit_id: int, timeout: float) -> Any:
     """Open one connection and return it with its unit handle."""
-    connection = ModbusConnection(
-        ModbusTcpParams(host=host, port=port), timeout=timeout
-    )
+    connection = ModbusConnection(probe.link_params(host, port), timeout=timeout)
     return connection, connection.for_unit(unit_id)
 
 
@@ -486,6 +492,18 @@ def _restore_command(args: argparse.Namespace, snapshot: Path | str) -> str:
     return (
         f"./diagnosis.sh tests {args.host} --port {args.port} --unit {args.unit} "
         f"--restore {snapshot}"
+    )
+
+
+def interrupted_command(snapshot: Path) -> str:
+    """Return the restore command after an interrupt, the host a placeholder.
+
+    The port and the unit are the run's own: an inverter a WiNet-S serves on
+    516 alone is not reached on the default port.
+    """
+    port, unit = _ENDPOINTS[-1] if _ENDPOINTS else (502, 1)
+    return (
+        f"./diagnosis.sh tests <host> --port {port} --unit {unit} --restore {snapshot}"
     )
 
 
@@ -659,6 +677,7 @@ async def _start_only_mode(inverter: SungrowInverter) -> int:
 
 async def _run(args: argparse.Namespace) -> int:
     """Do the whole thing, and return the exit code."""
+    _ENDPOINTS.append((args.port, args.unit))
     if args.restore:
         return await _restore_run(args)
 
@@ -1115,7 +1134,7 @@ def main(argv: list[str] | None = None) -> int:
             return COULD_NOT_RUN
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may "
-            f"still carry this run's values: run --restore {left[-1]}",
+            f"still carry this run's values: run\n  {interrupted_command(left[-1])}",
             file=sys.stderr,
         )
         return 5

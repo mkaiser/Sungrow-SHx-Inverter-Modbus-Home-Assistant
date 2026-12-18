@@ -227,8 +227,9 @@ and serve the inverter on 516 alone, which is Sungrow's default. The entry
 records `CONF_TLS`, and its link is built from it (`links.link_params`); for an
 inverter TLS follows the port, so a move or *Reconfigure* to 516 or back
 carries it. The form's address alone tries 516 the same way, after the
-wallbox. The standalone diagnosis does not read an inverter there yet; it says
-where the inverter is and to switch 502 on.
+wallbox. The standalone diagnosis reads an inverter there where 502 found none,
+and with `--port 516`; in its scripts the port alone decides the link
+(`probe.link_params`), so the capability test's restore command carries it.
 
 The sweep also asks **unit 247** on every open port 502-505, and over TLS on
 516 where no wallbox answered there: an iHomeManager (type code 0x072A) or a

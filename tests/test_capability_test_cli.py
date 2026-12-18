@@ -672,3 +672,21 @@ async def test_a_wallbox_probe_tells_a_lost_read_from_a_refusal(
         assert found is None
     else:
         assert type(found).__name__ == expected
+
+
+@pytest.mark.parametrize(
+    ("effects", "dry_run", "said"),
+    [
+        ((object(),), False, "no readback to count"),
+        ((object(),), True, "nothing was written"),
+        ((), False, "nothing was written"),
+    ],
+)
+def test_a_run_without_readbacks_does_not_claim_it_wrote_nothing(
+    cli, effects, dry_run: bool, said: str
+) -> None:
+    """The forced startup writes 13017 and has no readback row."""
+    outcome = argparse.Namespace(
+        probes=(), effects=effects, conditions={"dry_run": dry_run}
+    )
+    assert cli.summarise(outcome) == said

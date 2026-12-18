@@ -320,7 +320,8 @@ async def test_a_logger_behind_an_inverter_is_found_when_the_owner_says_so() -> 
     )
     asked: list[tuple[str, int]] = []
 
-    async def identify_247(host, port):
+    async def identify_247(host, port, *, connection_factory):
+        assert connection_factory is sungrow_diagnosis.probe.open_link
         asked.append((host, port))
         return SimpleNamespace(kind="logger", model="a Logger1000", unit=247)
 

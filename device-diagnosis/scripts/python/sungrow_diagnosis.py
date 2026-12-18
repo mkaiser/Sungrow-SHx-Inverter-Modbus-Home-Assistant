@@ -110,14 +110,12 @@ from sungrow_modbus.discovery import (
 #: The ports a sweep looks at, what answering on each one means, and whether
 #: this tool can then read it.
 #:
-#: 502 and 503 are Modbus TCP and get identified. **516 is swept, and read
-#: only from a wallbox, a Logger or an iHomeManager**; what it is was measured
-#: rather than taken from the web.
-#:
-#: It is Modbus TCP **inside TLS**, served by several devices. A
-#: **WiNet-S** has it beside its 502, and is not read here: it refuses the same
-#: registers over TLS as on 502 -- inputs 2612 and 2628 with 0x02 -- so it is
-#: not a way round what a dongle will not forward. A **wallbox with a network
+#: 502 and 503 are Modbus TCP and get identified. 516 is Modbus TCP **inside
+#: TLS** (`probe.link_params`), served by several devices. A **WiNet-S** has
+#: it beside its 502 or, as Sungrow ships it, instead: its inverter is read
+#: there only where 502 found none, because both ports answer and refuse the
+#: same registers (measured at bar12), so it is not a way round what a dongle
+#: will not forward. A **wallbox with a network
 #: connection of its own** has only this, answering as unit 248, and is read:
 #: `wallbox_direct.py` finds it by its model name and diagnoses it into a
 #: document of its own. A **Logger1000** from firmware P044 opens only this
@@ -140,8 +138,8 @@ SWEEP_PORTS: tuple[tuple[int, str, bool], ...] = (
     (503, "a Logger1000/3000, or an iHomeManager at unit 247", True),
     (
         516,
-        "Modbus over TLS: a wallbox at its own address or a Logger (read),"
-        "\n          or a WiNet-S (reported only)",
+        "Modbus over TLS: a wallbox at its own address, a Logger, or a"
+        "\n          WiNet-S, read here where 502 finds no inverter",
         False,
     ),
 )
@@ -349,7 +347,7 @@ def _preamble(echo, transcript: Path) -> None:
     echo("")
 
 
-#: Addresses that answered a port this tool cannot read, as (host, port).
+#: Addresses that answered a port this run did not read, as (host, port).
 #:
 #: Module level rather than returned, because it is a finding about the
 #: *network* and not about any one device -- and `_find` already returns the
@@ -463,7 +461,9 @@ async def _find(args, echo) -> list[Found]:
             if isinstance(found_wallbox, wallbox_direct.Found):
                 wallboxes.append(found_wallbox)
                 echo(f"  {host}:{wallbox_direct.PORT}  a {found_wallbox.model} wallbox")
-                if not await probe._tcp_open(host, args.port, 2.0):
+                if args.port == probe.TLS_PORT or not await probe._tcp_open(
+                    host, args.port, 2.0
+                ):
                     continue
             addresses.append((host, args.port))
     else:
@@ -475,10 +475,8 @@ async def _find(args, echo) -> list[Found]:
         echo("  is on another network, in the form 192.168.1.0/24.")
         echo("")
         echo("  Three ports get looked at, and they mean different devices:")
-        for port, means, readable in SWEEP_PORTS:
+        for port, means, _readable in SWEEP_PORTS:
             echo(f"    {port}   {means}")
-            if not readable:
-                echo("          reported only -- this tool cannot read it")
         echo("")
         echo("  A quiet address costs the full 4 seconds, so a network of 254")
         echo("  addresses takes about a minute per port. Nothing is written to")
@@ -486,6 +484,7 @@ async def _find(args, echo) -> list[Found]:
         echo("")
         network = _ask_network(echo)
         addresses = []
+        tls_hosts: list[str] = []
         for port, _means, readable in SWEEP_PORTS:
             echo(f"\n  sweeping {network} on port {port}")
             hosts, elapsed = await probe._sweep_addresses(network, port)
@@ -493,10 +492,8 @@ async def _find(args, echo) -> list[Found]:
             if readable:
                 addresses += [(host, port) for host in hosts]
                 continue
-            # A wallbox at its own address is read; anything else here is
-            # found and not read. Saying so is the whole value: a user whose
-            # dongle answers here would otherwise conclude it has no Modbus
-            # at all, when it has Modbus this tool does not read.
+            # A wallbox or a Logger is read by its own map. What is left is a
+            # WiNet-S, read below where its 502 found no inverter.
             for host in hosts:
                 found_wallbox = await wallbox_direct.async_identify(host)
                 if isinstance(found_wallbox, wallbox_direct.Found):
@@ -515,8 +512,10 @@ async def _find(args, echo) -> list[Found]:
                         f"the question ({found_wallbox.error}); run again to know"
                     )
                     continue
-                unreadable.append((host, port))
-                echo(f"    {host}:{port} answered, and cannot be read -- see below")
+                tls_hosts.append(host)
+                echo(f"    {host}:{port} answered, Modbus inside TLS")
+        plain = {host for host, _port in addresses}
+        addresses += [(host, probe.TLS_PORT) for host in tls_hosts if host not in plain]
         if not addresses:
             echo("")
             echo("  Nothing answered. An inverter reached over a VPN often needs")
@@ -544,14 +543,33 @@ async def _find(args, echo) -> list[Found]:
                 managers.append(found_tls)
             echo(f"  {host}:{found_tls.port}  {found_tls.model}, over TLS")
             continue
+        if (
+            who.error is not None
+            and port != probe.TLS_PORT
+            and await probe._tcp_open(host, probe.TLS_PORT, 2.0)
+        ):
+            # A WiNet-S may come with 502 off and the inverter on 516 alone.
+            echo(f"  {host}:{port}  {probe.described(who)}")
+            who_tls = await probe.identify(host, probe.TLS_PORT)
+            if who_tls.error is None:
+                port, who = probe.TLS_PORT, who_tls
         echo(f"  {host}:{port}  {probe.described(who)}")
+        if port == probe.TLS_PORT and who.error is not None and not args.host:
+            # A sweep's stray 516: nothing this tool knows answered there.
+            unreadable.append((host, port))
+            continue
         if who.kind == "ihomemanager":
             # Read by its own map, not the inverter's: every inverter block
             # refuses at unit 247. One device answering on 502 and 503 is
             # read once, on the first port it answered.
             if not any(manager.host == host for manager in managers):
                 managers.append(
-                    ihomemanager_direct.Found(host, port, who.model or "iHomeManager")
+                    ihomemanager_direct.Found(
+                        host,
+                        port,
+                        who.model or "iHomeManager",
+                        tls=port == probe.TLS_PORT,
+                    )
                 )
             continue
         if who.kind == "logger":
@@ -559,7 +577,9 @@ async def _find(args, echo) -> list[Found]:
             # like an iHomeManager, by its own package.
             if not any(manager.host == host for manager in managers):
                 managers.append(
-                    ihomemanager_direct.Found(host, port, who.model, "logger")
+                    ihomemanager_direct.Found(
+                        host, port, who.model, "logger", tls=port == probe.TLS_PORT
+                    )
                 )
             continue
         if who.kind == "string_inverter":
@@ -933,7 +953,7 @@ async def _check_transport(entry: Found, answers, echo) -> Transport:
     echo("-" * 72)
 
     connection = probe.ModbusConnection(
-        probe.ModbusTcpParams(host=entry.host, port=entry.port),
+        probe.link_params(entry.host, entry.port),
         timeout=answers.timeout,
     )
     try:
@@ -1351,40 +1371,25 @@ def _summary_blocks(result: Outcome, echo) -> None:
 
 
 def _summary_unreadable(echo) -> None:
-    """Say what answered a port this tool cannot speak, or say nothing.
+    """Say what answered on 516 and was not read, or say nothing.
 
-    One case today: a **WiNet-S serving Modbus over TLS on 516**. Measured on
-    two dongles -- TLS 1.2, a Sungrow-signed certificate, and real registers
-    through the tunnel -- and refused on the inverters' own LAN ports, so it
-    is the dongle's port and not, as reported elsewhere, an iHomeManager's.
-
-    A wallbox, a Logger or an iHomeManager on 516 is read and never lands
-    here (`wallbox_direct.py`, `ihomemanager_direct.py`); a
-    dongle's TLS port is only reported, because it serves what its 502
-    serves. Printed as a finding rather than a warning, because a user told
-    there is nothing on 516 would be told something false -- there is a
-    working Modbus interface there.
-
-    It is **not** a way round the dongle's forwarding limits: 2612 and 2628
-    refuse over TLS exactly as they do on 502.
+    A sweep found Modbus inside TLS there, and no wallbox, Logger,
+    iHomeManager or inverter answered through it. Said as a finding: a user
+    told there is nothing on 516 would be told something false.
 
     The address is said by its last two octets, never whole, because the
     summary is what gets pasted.
     """
     if not _UNREADABLE:
         return
-    echo("  Answered a port this tool cannot read")
+    echo("  Answered, and nothing this diagnosis knows was behind it")
     for host, port in _UNREADABLE:
         tail = probe.last_two_octets(host) or "xxx.xxx"
         echo(f"  read  tail {tail}, port {port}")
-    echo("        Modbus over TLS, which this diagnosis reads only from a wallbox,")
-    echo("        a Logger or an iHomeManager. On a WiNet-S this is normal and")
-    echo("        not a fault: the port works and serves the same registers as")
-    echo("        502, refusing the same ones.")
-    echo("        If 502 found nothing, this is where your inverter is: a WiNet-S")
-    echo("        may come with 502 switched off. Home Assistant's integration")
-    echo("        reads it here; for this tool, switch Modbus TCP (port 502) on")
-    echo("        in the WiNet-S's settings and run it again.")
+    echo("        Modbus over TLS, as a WiNet-S serves it, but no inverter,")
+    echo("        wallbox, Logger or iHomeManager answered through it. A dongle")
+    echo("        short of sessions looks like this: stop whatever else polls it,")
+    echo("        wait 90 seconds and run this again.")
     echo("")
 
 
@@ -1598,12 +1603,18 @@ async def _find_loggers_behind(results: list[Outcome], echo) -> None:
         host, port = result.found.host, result.found.port
         if any(manager.host == host for manager in _MANAGERS):
             continue
-        who = await async_identify_unit_247(host, port)
+        who = await async_identify_unit_247(
+            host, port, connection_factory=probe.open_link
+        )
         if who is None or who.kind != "logger":
             echo(f"  {host}:{port}  no Logger answered at unit 247")
             continue
         echo(f"  {host}:{port}  {probe.described(who)}, read after the inverter")
-        _MANAGERS.append(ihomemanager_direct.Found(host, port, who.model, "logger"))
+        _MANAGERS.append(
+            ihomemanager_direct.Found(
+                host, port, who.model, "logger", tls=port == probe.TLS_PORT
+            )
+        )
 
 
 async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) -> int:
@@ -1929,7 +1940,8 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 "\nStopped during the capability test. Its snapshot is still on "
                 "disk, so the house may carry its values: "
-                f"`./diagnosis.sh tests <host> --restore {left[-1]}` restores it."
+                f"`{sungrow_capability_test.interrupted_command(left[-1])}` "
+                "restores it."
             )
             return 5
         if started:

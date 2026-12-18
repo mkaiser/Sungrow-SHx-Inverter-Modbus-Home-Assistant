@@ -200,6 +200,10 @@ command that runs it later, into the document just written:
 scripts/diagnosis.sh tests <host> --port 502 --unit 1 --merge-into <diagnosis-file>.json
 ```
 
+Take `--port` from the printed line: 516 means the inverter was reached
+inside TLS, as behind a WiNet-S whose port 502 is off, and a `--restore`
+needs the same port.
+
 Run it again into the same file at another moment of the day, and both runs
 are kept: some checks need sun, some need the dark (the site import limit,
 for one), and one document then carries them all, each dated. `--replace`
@@ -245,7 +249,7 @@ transcript loses `$?`. Over several devices the worst one wins.
 | Code | Means |
 | --- | --- |
 | 0 | the scan completed and every device produced a whole document |
-| 1 | nothing was collected — no device found, or the link went before the first read. Try giving the address; port 502 is usual, a Logger uses 503 |
+| 1 | nothing was collected — no device found, or the link went before the first read. Try giving the address; port 502 is usual, a Logger uses 503, and a WiNet-S with 502 off answers on 516, which is tried by itself |
 | 2 | this cannot run here — an address or `--address-tail` that cannot be used |
 | 3 | collected, but something the filename is built from did not read (the device type, the output type, the serial or the readings), so the name under-claims. Worth a second run, and worth sending anyway |
 | 4 | collected, but the reported transport contradicts the measurement. Settle that before publishing |

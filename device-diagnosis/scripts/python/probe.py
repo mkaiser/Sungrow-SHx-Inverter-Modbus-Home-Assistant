@@ -39,7 +39,12 @@ import sys
 import time
 from typing import Any, NamedTuple
 
-from modbus_connection import ModbusError, ModbusExceptionError, ModbusTcpParams
+from modbus_connection import (
+    ModbusError,
+    ModbusExceptionError,
+    ModbusTcpParams,
+    ModbusTlsParams,
+)
 from modbus_connection.tmodbus import ModbusConnection
 
 from sungrow_modbus import (
@@ -158,6 +163,33 @@ async def cmd_mdns(args: argparse.Namespace) -> int:
     return 0
 
 
+#: Where a WiNet-S, a wallbox and a Logger serve Modbus inside TLS.
+TLS_PORT = 516
+
+
+def link_params(host: str, port: int) -> ModbusTcpParams | ModbusTlsParams:
+    """Return the link to an endpoint: inside TLS on 516, plain on any other port.
+
+    The port decides, so every path that carries one -- the capability test's
+    restore command above all -- reaches the device the way the run did, with
+    no second flag to lose. Unverified: the certificate is Sungrow's own, its
+    key on every unit, or one the owner imported; what answers is checked by
+    its serial and type code (wiki: device-winet-s, Port 516).
+    """
+    if port == TLS_PORT:
+        return ModbusTlsParams(host=host, port=port, verify=False, check_hostname=False)
+    return ModbusTcpParams(host=host, port=port)
+
+
+def open_link(params: ModbusTcpParams, *, timeout: float) -> ModbusConnection:
+    """Open what the library asks for, inside TLS where the port says so.
+
+    The `connection_factory` for `sungrow_modbus.discovery`, which builds
+    plain parameters for any port.
+    """
+    return ModbusConnection(link_params(params.host, params.port), timeout=timeout)
+
+
 async def _tcp_open(host: str, port: int, timeout: float) -> bool:
     """Return True if a TCP connection to host:port completes."""
     try:
@@ -240,7 +272,7 @@ async def cmd_units(args: argparse.Namespace) -> int:
     # One connection for every probe: these units share a link in the real
     # integration too, and opening one per probe is what overwhelms a WiNet-S.
     connection = ModbusConnection(
-        ModbusTcpParams(host=args.host, port=args.port), timeout=args.timeout
+        link_params(args.host, args.port), timeout=args.timeout
     )
     answered = 0
     try:
@@ -1207,9 +1239,7 @@ def _lost(step: Step, error: BaseException) -> None:
 
 async def capabilities(args: argparse.Namespace) -> Reading:
     """Print one device's capability diagnosis, for comparing setups."""
-    conn = ModbusConnection(
-        ModbusTcpParams(host=args.host, port=args.port), timeout=args.timeout
-    )
+    conn = ModbusConnection(link_params(args.host, args.port), timeout=args.timeout)
     raw: dict[str, object] = {
         "host": args.host,
         "port": args.port,
@@ -1329,9 +1359,7 @@ async def cmd_dump(args: argparse.Namespace) -> int:
     fifteen good ones beside it. An address the device refused and one that
     got no answer are kept apart: a timeout says nothing about the register.
     """
-    conn = ModbusConnection(
-        ModbusTcpParams(host=args.host, port=args.port), timeout=args.timeout
-    )
+    conn = ModbusConnection(link_params(args.host, args.port), timeout=args.timeout)
     unit = conn.for_unit(args.unit)
     read = (
         unit.read_input_registers
@@ -1537,7 +1565,7 @@ async def identify(host: str, port: int) -> Identity:
     return await async_identify(
         host,
         port,
-        connection_factory=ModbusConnection,
+        connection_factory=open_link,
     )
 
 
@@ -1709,7 +1737,7 @@ async def _ask_battery(host: str, port: int, unit_id: int) -> str:
     battery whose module block did not answer -- or when its voltage did not
     read, which leaves the registers unable to say whether one is attached.
     """
-    connection = ModbusConnection(ModbusTcpParams(host=host, port=port), timeout=6)
+    connection = ModbusConnection(link_params(host, port), timeout=6)
     capacity: float | None = None
     sungrow_pack = False
     # None until the voltage reads: a read the link lost is not "no battery".

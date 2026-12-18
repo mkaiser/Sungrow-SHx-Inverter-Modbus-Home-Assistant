@@ -471,8 +471,8 @@ def test_the_sweep_looks_at_the_ihomemanager_ports() -> None:
         port for port, _means, readable in sungrow_diagnosis.SWEEP_PORTS if readable
     }
     assert readable == {502, 503}, (
-        "516 carries Modbus over TLS, so a plain socket meets a handshake "
-        "where it expects an MBAP header -- it can be found and not read"
+        "516 carries Modbus over TLS and is asked for a wallbox and a Logger "
+        "first, and for an inverter only where 502 found none"
     )
     # Each port says what it means, because a list of numbers explains
     # nothing to somebody deciding whether to wait for three sweeps.
@@ -481,14 +481,8 @@ def test_the_sweep_looks_at_the_ihomemanager_ports() -> None:
         assert not means.startswith(str(port)), "the number is printed already"
 
 
-def test_a_port_that_cannot_be_read_is_reported_rather_than_dropped() -> None:
-    """The finding, and it is a finding rather than a warning.
-
-    Measured: 516 on a WiNet-S is Modbus over TLS and it works, so a user
-    told there is nothing there would be told something false. What the
-    diagnosis cannot do is read it, having no TLS client -- and the message says
-    which of those two it means.
-    """
+def test_a_516_nothing_answered_through_is_reported_rather_than_dropped() -> None:
+    """A user told there is nothing on 516 would be told something false."""
     sungrow_diagnosis._UNREADABLE.clear()
     sungrow_diagnosis._UNREADABLE.append(("192.0.2.7", 516))
     try:
@@ -500,21 +494,14 @@ def test_a_port_that_cannot_be_read_is_reported_rather_than_dropped() -> None:
 
     assert "192.0.2.7" not in text, "the summary is pasted; it says the tail"
     assert "tail 002.007, port 516" in text
-    assert "cannot read" in text
     assert "TLS" in text
-    # And it says the port is not a fault, which is what measurement showed:
-    # on a WiNet-S 516 works and serves the same registers as 502.
-    assert "not a fault" in text
-    # And where 502 found nothing, what to do: a WiNet-S may ship with 502 off
-    # (T-189 (Inverter over TLS 516)), which the integration reads past.
-    assert "502 switched off" in text
-    assert "port 502) on" in text
+    assert "wait 90 seconds" in text
 
 
 def test_nothing_is_said_when_every_port_could_be_read() -> None:
     """Silence about what did not happen, which is the house style here.
 
-    A section headed "answered a port this tool cannot read" on every scan
+    A section about an unread port on every scan
     that found nothing of the kind would train people to skip it.
     """
     sungrow_diagnosis._UNREADABLE.clear()
