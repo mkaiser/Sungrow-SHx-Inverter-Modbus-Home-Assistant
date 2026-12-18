@@ -4,9 +4,27 @@ set -e
 
 cd "$(dirname "$0")/../.."
 
-# First, before anything reads a file: a clone made by Git for Windows and
+# A Windows host's bind mount shows the clone as root's, and git refuses a
+# repository another user owns. In the system config, not ~/.gitconfig: VS Code
+# copies the host's ~/.gitconfig in after this script, and only where none exists.
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+    sudo -n git config --system --add safe.directory "$PWD"
+fi
+
+# Before anything else reads a file: a clone made by Git for Windows and
 # opened here can carry CRLF line endings, which break scripts and tests.
 python3 scripts/dev/check_line_endings.py --fix
+
+# The agent tooling of the working method (AGENTS.md, copier-agent-workflow):
+# Backlog.md, copier, llmwiki's MCP server, uv, gh and Claude Code, each at its
+# newest release; the git hook (core.hooksPath .githooks), the skill stubs and
+# the MCP files. Upstream-owned; the devcontainer runs it again on every start.
+# Node.js itself comes from the devcontainer's node feature.
+# Before pip: it hands ~/.local back to the user, which Docker creates as root's
+# for the mounts below it, and pip installs there. A tool it could not install
+# does not stop the rest; it fails this script at the end.
+agent_tools=0
+bash .agents/tools/setup.sh || agent_tools=$?
 
 # Two passes: the first lets pip upgrade itself before the bulk install.
 python3 -m pip install --upgrade pip
@@ -44,9 +62,4 @@ sudo apt-get update
 sudo apt-get install -y --no-install-recommends \
     wireguard-tools poppler-utils ffmpeg libturbojpeg0 libpcap0.8
 
-# The agent tooling of the working method (AGENTS.md, copier-agent-workflow):
-# Backlog.md, copier, llmwiki's MCP server, uv, gh and Claude Code, each at its
-# newest release; the git hook (core.hooksPath .githooks), the skill stubs and
-# the MCP files. Upstream-owned; the devcontainer runs it again on every start.
-# Node.js itself comes from the devcontainer's node feature.
-bash .agents/tools/setup.sh
+exit "$agent_tools"
