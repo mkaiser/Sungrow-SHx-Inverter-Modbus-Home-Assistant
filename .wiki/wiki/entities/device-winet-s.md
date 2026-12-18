@@ -43,7 +43,10 @@ A dongle forwards about 1020 of 1510 dumped addresses, where a cable forwards
 
 ## Port 516
 
-Real Modbus behind TLS 1.2. It refuses the same registers as 502, and it
+Real Modbus behind TLS 1.2. The inverter answers there at unit 1 exactly as on 502: at
+[bar12](installation-bar12.md) the same 34 of 39 polled blocks and the same 1070 dumped addresses, reads starting
+anywhere, unlike a [wallbox](device-wallbox.md)'s own 516
+([the comparison](../sources/bar12-tls-516-inverter-2026-12-18-summary.md)); writes are not tried. It
 exhausts under rapid reconnects the same way. The certificate is
 Sungrow-signed (issuer `OT.SUNGROW`, CN `sun`, serial number 1, RSA-2048, valid
 2024-10-24 to 2054-10-17) and byte-identical to the wallbox's at the same house,

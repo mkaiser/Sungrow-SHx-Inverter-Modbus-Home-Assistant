@@ -3125,3 +3125,9 @@ house. Page: [WiNet-S](entities/device-winet-s.md).
 
 5015's 69.9 % beside 5011's 866 on the SG10RT fits neither 8.66 kW nor 866 W; devices-wanted row 15 asks for an SG
 with an export limit set and its value as the owner sees it. Page: [SG-RT](entities/device-sg-rt.md).
+
+## [2026-12-18] ingested | an inverter read over TLS 516 at bar12 (T-201, T-189)
+
+Through bar12's WiNet-S, 516 and 502 gave the same polled blocks, the same refusals and the same dumped addresses;
+no first-register rule. Pages: the [source](sources/bar12-tls-516-inverter-2026-12-18-summary.md),
+[WiNet-S](entities/device-winet-s.md), [bar12](entities/installation-bar12.md).
