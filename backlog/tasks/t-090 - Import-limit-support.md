@@ -47,7 +47,7 @@ Watched under a forced charge; details in [register 32998](../../.wiki/wiki/enti
 | --- | --- | --- | --- |
 | SH-RT | P020 | holds: mkaiser (SH10RT) | none measured |
 | SH-RT | P022 | holds: gerd (SH8.0RT-V112) | none measured |
-| SH-RT | P023 | holds: bar12 (SH10RT-20), peter-sm (SH10RT-V112) | does not: fwitten (SH10RT-V112), five caps |
+| SH-RT | P023 | holds: bar12 (SH10RT-20), peter-sm (SH10RT-V112) | does not: fwitten (SH10RT-V112), five caps; ulfben (SH10RT-V112 master), one cap |
 | SH-RT | 01011.95.03 | **none measured** | does not: swo14 (SH10RT-20), one cap, battery at 3.3 % against a 10 % floor |
 | SH-RS | P066 | holds: icefest (SH6.0RS) | none measured |
 | SH-RS | P065 | holds by the owner's meter: Jam3s97 (SH10RS), no forced charge known | none measured |
@@ -55,7 +55,6 @@ Watched under a forced charge; details in [register 32998](../../.wiki/wiki/enti
 | SH-T | P038 | holds: BiergitKraft (SH10T) | none measured |
 | SH-T | P067 | holds: Mike Grant (SH15T) | none measured |
 | SH-T | P041, P071 | not measured; a dump reads 43.47 kW (ra1k-0) | none measured |
-| SH-RT | 95.14 (2582; B001 unknown) | none measured | does not, by report: ulfben (SH10RT-V112 master and slave, by their posts) |
 
 So no firmware has both a lone inverter and a cluster measured except P023, where they differ, and
 01011.95.03 has no lone inverter at all: there, firmware and cluster cannot be told apart.

@@ -35,6 +35,7 @@ details are under [Why each one](#why-each-one).
 | 12 | **A Sungrow wallbox switched off (disabled) in the app**, once with a car plugged in and once without | What the control pilot (register 21312) reads then, which is what *Car connected* is made from: it has been read unplugged, connected and charging, but never while the wallbox is disabled |
 | 13 | **A hybrid whose grid import limit nobody has watched**: an SH-T on other firmware than P038 and P067, an SH-RS on other firmware than P066, a single SH-RT on version 1 `.95.03`, or, above all, **any master/slave cluster**; with `--import-limit` (in Home Assistant, the `run_capability_test` action), after dark | Which firmware and models obey the site import limit (register 32998), and whether a cluster is what stops it: it held at every single inverter tried and failed at all three clusters, each with backup mode on. A cluster with backup mode off tells the two apart |
 | 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), with the capability test allowed, in daylight | Every SH-T so far was read through a WiNet-S or a Logger, so what the capability test's checks do without a module in the path on the T series is unmeasured |
+| 15 | **An SG string inverter with an export (feed-in) limit set**, its value as the app or the inverter's web page shows it written in the diagnosis's comment, and read by the standalone diagnosis (its register dump) | What unit holding 5011, the export limit's value, has: Sungrow's documents disagree (0.01 kW, or none printed), and the one SG read with a limit set (an SG10RT: 5011 = 866, 5015 = 69.9 %) fits neither reading. See [item 15](#15-an-sg-with-an-export-limit-set) |
 
 ## Not needed any more
 
@@ -246,3 +247,15 @@ Register 32998 held on P020, P022, P023, the SH-RS's P066 and the SH-T's P038 an
 ([register 32998](../.wiki/wiki/entities/register-32998.md)). It did not at three
 clusters, each with backup mode on. The `--import-limit` check
 measures it and puts everything back; it writes only with your leave.
+
+### 15. An SG with an export limit set
+
+An SG with a smart meter wired to it can limit what it feeds into the grid
+(holding 5010 switch, 5011 value, 5015 ratio; Sungrow's SG protocol V1.1.85,
+[SG-RT](../.wiki/wiki/entities/device-sg-rt.md)). V1.1.85 gives 5011 a unit of
+0.01 kW, V1.1.58 none, and the one SG10RT read with a limit set answered 866
+beside a ratio of 69.9 %, which is neither 8.66 kW nor 866 W of 10 kW. The
+setting as the owner sees it, beside the diagnosis's register dump, decides
+the unit, and with it whether these become entities. The standalone diagnosis
+reads them (the Home Assistant download has no dump); please write the limit
+as set, with its unit, into the comment.

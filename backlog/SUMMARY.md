@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Go 1, Dependency 11,
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (4)
+### Agent (3)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,10 +20,9 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-188 (Issue templates from diagnoses)](tasks/t-188%20-%20Issue-templates-from-diagnoses.md) | medium | agent | Release | 5 | Rework .github/ISSUE_TEMPLATE/ for the integration as main, so that a diagnosis report is the only source of truth for model, firmware, transport and attached devices, not what the reporter types. |
 | [T-196 (Ingest the manuals folder)](tasks/t-196%20-%20Ingest-the-manuals-folder.md) | medium | agent | Next |  | Read every document in the maintainer's ~/.claude/sungrow/manuals/ (protocols, manuals, datasheets, integrator guides) against the wiki and ingest what it says that the wiki does not yet hold: a register's behaviour, a default, a port, a setting's range, a device type, a limit. |
-| [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | agent | Future |  | Read the SG's export limit, holding 5010 (switch, 0xAA/0x55), 5011 (value) and 5015 (ratio, 0.1 %), read only: Sungrow's SG protocol V1.1.85 documents them for the SG2.0-10RS, RS-L2, SG3.0-25RT and RT-P2 where a smart meter is wired to the inverter (.wiki/raw/sg-protocol-v1-1-58-and-v1-1-85.md); the map (src/sungrow_modbus/string_inverter/registers.py) reads 5007/5008 only. |
 | [T-201 (Diagnosis over TLS 516)](tasks/t-201%20-%20Diagnosis-over-TLS-516.md) | medium | agent | Future |  | Let the standalone diagnosis read an inverter inside TLS on 516 where 502 found nothing, as the integration now does (T-189 (Inverter over TLS 516)): every connection it opens to an inverter is plain Modbus TCP today (probe.py, blocks.py, sungrow_capability_test.py, string_inverter_direct.py, sungrow_diagnosis.py's transport check), so a tls flag has to reach each, the capability test's restore path included. |
 
-### Maintainer (35)
+### Maintainer (36)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -54,6 +53,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | medium | Verify | Future |  | hands: KuzonCode on 0.1.73 or later: the EnergyBridge device on a live EB80S |
 | [T-191 (EnergyBridge currents)](tasks/t-191%20-%20EnergyBridge-currents.md) | medium | Verify | Future |  | hands: KuzonCode's EnergyBridge on a released version: the currents and reactive power beside the inverter's readings |
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | medium | Verify | Future |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
+| [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | WIP | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | Hands | Future | 3 | hands: a second wallbox read at its own address on schema 32 (after the release that carries it) |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
@@ -145,7 +145,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md) | Hands |  |  |  | 2026-12-03 | inverter, agent | Verify `MPPT_COUNTS` for SGs beyond the SG5.0RS, SG10RT and SG15RT (the SG15RT's 2 measured across a recorded day, 9d79dcb). |  | hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9) |
 | [T-034 (PV cut beyond four)](tasks/t-034%20-%20PV-cut-beyond-four.md) | Hands |  |  |  | 2026-11-30 | inverter, agent, firmware | Extend the PV cut (31211) beyond its four confirmed firmwares, and learn whether a cut survives. |  | hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device |
 | [T-046 (Battery power fallback)](tasks/t-046%20-%20Battery-power-fallback.md) | Hands |  |  |  | 2026-11-30 | inverter, agent | Decide *Battery power*'s fallback where 5214 is refused. |  | hands: a diagnosis from a house whose inverter refuses 5214 |
-| [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | Ready |  |  |  | 2026-12-14 | inverter, agent | Read the SG's export limit, holding 5010 (switch, 0xAA/0x55), 5011 (value) and 5015 (ratio, 0.1 %), read only: Sungrow's SG protocol V1.1.85 documents them for the SG2.0-10RS, RS-L2, SG3.0-25RT and RT-P2 where a smart meter is wired to the inverter (.wiki/raw/sg-protocol-v1-1-58-and-v1-1-85.md); the map (src/sungrow_modbus/string_inverter/registers.py) reads 5007/5008 only. |  |  |
+| [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | WIP |  |  |  | 2026-12-18 | inverter, agent | Read the SG's export limit, holding 5010 (switch, 0xAA/0x55), 5011 (value) and 5015 (ratio, 0.1 %), read only: Sungrow's SG protocol V1.1.85 documents them for the SG2.0-10RS, RS-L2, SG3.0-25RT and RT-P2 where a smart meter is wired to the inverter (.wiki/raw/sg-protocol-v1-1-58-and-v1-1-85.md); the map (src/sungrow_modbus/string_inverter/registers.py) reads 5007/5008 only. |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 
 ### battery
 

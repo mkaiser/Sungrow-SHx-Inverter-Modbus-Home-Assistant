@@ -3120,3 +3120,8 @@ cell registers ([SBR](entities/device-sbr-battery.md)). #808 asks for 13080 writ
 The integration now reads an inverter over TLS on 516 where no wallbox and no plain port answered, for a WiNet-S with
 502 off as at s-hamann's SH20T; the standalone diagnosis says where the inverter is and to switch 502 on. Unrun at a
 house. Page: [WiNet-S](entities/device-winet-s.md).
+
+## [2026-12-18] query | the SG's export limit unit asked for (T-197)
+
+5015's 69.9 % beside 5011's 866 on the SG10RT fits neither 8.66 kW nor 866 W; devices-wanted row 15 asks for an SG
+with an export limit set and its value as the owner sees it. Page: [SG-RT](entities/device-sg-rt.md).

@@ -37,7 +37,8 @@ the same as for the [SG-RS](device-sg-rs.md).
   ([SG controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)).
 - **The SG10RT has an export limitation set**: 5010 0xAA, 5011 866, 5015 69.9 %. Read as 1 W, 5011 is
   866 W; Sungrow's V1.1.85 gives 5011 a unit of **0.01 kW**, which makes it 8.66 kW. V1.1.58 prints no
-  unit. Which is right is open until an owner names the setting
+  unit. Nor does 5015 settle it: 69.9 % of 10 kW is 6.99 kW, neither reading of 866. Which is right is open until an
+  owner names the setting (devices-wanted row 15)
   ([SG V1.1.58 and V1.1.85](../sources/sg-protocol-v1-1-58-and-v1-1-85-summary.md)).
 - **The meter block reads 0**, and says nothing about a meter
   ([zero means absent](../concepts/zero-means-absent.md)). V1.1.85 documents 5083-5100 for the RT and

@@ -1,16 +1,18 @@
 ---
 id: T-197
 title: SG export limit read
-status: Ready
+status: WIP
 assignee: []
 created_date: '2026-12-14T10:01:49Z'
-updated_date: '2026-12-14T11:16:21Z'
+updated_date: '2026-12-18T15:02:09Z'
 labels:
   - inverter
   - agent
 milestone: m-4
 dependencies: []
 ordinal: 79000
+requires:
+  - "hands: an SG owner's export limit setting beside a reading (devices-wanted row 15)"
 ---
 
 ## Description
@@ -25,4 +27,6 @@ First settle 5011's scale: V1.1.85 says 0.01 kW, V1.1.58 prints no unit, and the
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-14 12:16 CET: created from T-193 (SG protocol V1.1.58); not started. Next: a Most wanted entry in device-diagnosis/devices-wanted.md asking for an SG owner's export limit setting beside a reading, to settle 5011's scale.
+
+2026-12-18 CET: devices-wanted row 15 asks for an SG with an export limit set, its value as the owner sees it, beside the standalone diagnosis's dump. The one reading fits neither unit: SG10RT 5011 = 866 with 5015 = 69.9 % (6.99 kW of 10 kW), noted on the SG-RT page. Entities wait for that answer. Next: a diagnosis answering row 15.
 <!-- SECTION:NOTES:END -->
