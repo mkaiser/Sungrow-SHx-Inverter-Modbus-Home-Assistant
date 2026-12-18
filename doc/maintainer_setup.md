@@ -50,7 +50,9 @@ then does the last job create the GitHub release (marked pre-release by PEP
 440's rule), so HACS never offers a release whose pin is not on PyPI. A
 failed run is re-run from the Actions page: the upload skips the files PyPI
 already has. Write the tag message for users: it is the release note, and
-GitHub's own generator would list every commit since 2022.
+GitHub's own generator would list every commit since 2022. While the flow
+cards ship in the wheel, every note ends by naming their author and versions
+(the line is in `.agents/skills/release/SKILL.md`, step 3).
 
 hassfest and the HACS action are pinned to commit SHAs, the branch named in
 a comment beside each, in `release.yml` and `validate.yml` alike, so an

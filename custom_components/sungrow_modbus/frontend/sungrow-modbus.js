@@ -40,7 +40,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 8;
+const BUILDS = 9;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -193,6 +193,17 @@ const buildCard = (card, ctx) => {
   if (card.type === "markdown") return [{ anchor: false, config: { type: "markdown", content: text(card.content, lang) } }];
   if (card.type === "device-link") {
     return [{ anchor: false, config: linkButton(say("device_page", lang), "mdi:chip", `/config/devices/device/${root}`) }];
+  }
+  if (card.type === "credit-link") {
+    // Only where the author's cards can be drawn: an inverter in the family.
+    if (!resolve(card.needs, family, everywhere)?.anchor) return [];
+    return [{
+      anchor: false,
+      config: {
+        ...linkButton(say("flow_credit", lang), "mdi:heart-outline", ""),
+        tap_action: { action: "url", url_path: "https://cards.flixlix.com" },
+      },
+    }];
   }
   if (card.type === "integration-link") {
     const label = [say("integration_page", lang), ctx.version].filter(Boolean).join(" ");

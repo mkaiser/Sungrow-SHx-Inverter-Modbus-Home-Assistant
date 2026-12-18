@@ -185,7 +185,8 @@ the inverter is connected, a Modbus proxy, whether the end of its address may
 be published) is not. Each is saved when you leave the field, without
 interrupting a collection, and is fixed while a test runs.
 
-The *Info* buttons lead to the integration's page, labelled with the installed version, and the device's.
+The *Info* buttons lead to the integration's page, labelled with the installed version, to the
+device's, and to the documentation of [flixlix's cards](https://cards.flixlix.com), which draw the power flow.
 
 ## Options
 

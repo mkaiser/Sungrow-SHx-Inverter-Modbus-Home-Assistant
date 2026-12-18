@@ -22,7 +22,10 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    `git diff <previous tag> -- doc/entity_ids.md` changes a row, the note lists
    each under *Renamed entities*, old and new, and says that an existing
    install keeps its ids: only a fresh one gets the new. InfluxDB and Grafana
-   users read it there.
+   users read it there. Every note ends with the line *"Power and energy flow
+   cards by flixlix (MIT): power-flow-card-plus vX, energy-flow-card-plus vY."*,
+   the versions from `scripts/release/fetch_cards.py`; a release that moves a
+   card says so in a bullet of its own, with what changed upstream.
 4. With leave: `git push --follow-tags origin proper-ha-integration`.
 5. `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
 6. `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,
