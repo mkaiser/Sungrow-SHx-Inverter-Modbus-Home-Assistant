@@ -75,6 +75,7 @@ exit 5. RS485-2 uncouples too. Left on RS485-1, as found
 - [SH8.0RT-V112, B001.V000.P022, gerd, the inverter's own LAN port, third reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3-summary.md), 2026-11-03, while a car charged
 - [SH8.0RT-V112, B001.V000.P022, gerd, the inverter's own LAN port, fourth reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-4-summary.md), 2026-11-22, from his Home Assistant, with a day and a half of plausibility checks
 - [SH8.0RT-V112, B001.V000.P022, gerd, a WiNet-S on WiFi, third reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-3-summary.md), 2026-11-03, the wallbox charging
+- [SH8.0RT-V112, B001.V000.P022, gerd, a WiNet-S over TLS 516, fourth reading](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md)
 - [The wallbox through a charging session](../sources/gerd-wallbox-charging-session-2026-11-03-summary.md), 2026-11-03
 - [The battery level against the pack's own SoC](../sources/gerd-battery-level-2026-11-14-summary.md), 2026-11-14: max SoC now reads 100 %, 90 % in the diagnoses until 2026-11-03
 - [AC22E-01 wallbox, gerd, TLS, while charging](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-2-summary.md), 2026-11-03

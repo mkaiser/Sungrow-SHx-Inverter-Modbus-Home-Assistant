@@ -96,6 +96,7 @@ The most-measured firmware in the corpus.
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, the inverter's own LAN port, second reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-meter-direct-lan-2-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, a WiNet-S on WiFi, second reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-2-summary.md)
+- [SH10RT-20, B001.V000.P023, bar12, a WiNet-S over TLS 516, third reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md)
 - [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port, second reading](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-2-summary.md)
 - [SH6.0RT-V112, B001.V000.P023, firetribe, third cable reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)
 - [SH8.0RT-V112, B001.V000.P023, tristangrichard, the inverter's own LAN port](../sources/sh80rt-v112-b001v000p023-3p-tristangrichard-anon-04477133025-battery-sbr096-meter-direct-lan-summary.md)

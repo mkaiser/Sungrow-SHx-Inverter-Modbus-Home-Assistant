@@ -23,6 +23,7 @@ Standby; [register 13017](register-13017.md) and a forced charge each wake it, a
 - [SH10RT-20, B001.V000.P023, bar12, the inverter's own LAN port](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-meter-direct-lan-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, the inverter's own LAN port, second reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-meter-direct-lan-2-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, a WiNet-S on WiFi, second reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-2-summary.md)
+- [SH10RT-20, B001.V000.P023, bar12, a WiNet-S over TLS 516, third reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, a WiNet-S on WiFi](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-summary.md)
 - [The WiNet-S's TLS certificate](../sources/bar12-tls-certificate-2026-11-06-summary.md), 2026-11-06, the same as gerd's
 - [The inverter over TLS 516 and over 502](../sources/bar12-tls-516-inverter-2026-12-18-summary.md), 2026-12-18, the same answers

@@ -3141,3 +3141,11 @@ everywhere; ra1k-0's 0 at [31213](entities/register-31213.md) is the dongle's, t
 has run the power limitation test ([SG-RS](entities/device-sg-rs.md)); gerd's is not the only wallbox measured
 ([gerd](entities/installation-gerd.md)). Diagnoses missing from the P020, P022 and P023 pages and seven sources no page
 linked are linked now.
+
+## [2026-12-18] ingested | two whole diagnoses inside TLS on 516 (T-201)
+
+bar12 (P023) and gerd (P022) through their WiNet-S on 516: the same five blocks refused as on 502, packs and wallbox
+answered. At bar12 13017 was written and restored over TLS, awake and asleep again in the times the maintainer's P020
+took on 2026-11-16, and the cable confirmed the restore. The standalone diagnosis now reads an inverter there where 502 found none. Pages:
+[bar12's](sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd's](sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md),
+[WiNet-S](entities/device-winet-s.md).

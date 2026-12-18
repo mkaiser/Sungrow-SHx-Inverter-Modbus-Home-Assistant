@@ -46,7 +46,10 @@ A dongle forwards about 1020 of 1510 dumped addresses, where a cable forwards
 Real Modbus behind TLS 1.2. The inverter answers there at unit 1 exactly as on 502: at
 [bar12](installation-bar12.md) the same 34 of 39 polled blocks and the same 1070 dumped addresses, reads starting
 anywhere, unlike a [wallbox](device-wallbox.md)'s own 516
-([the comparison](../sources/bar12-tls-516-inverter-2026-12-18-summary.md)); writes are not tried. It
+([the comparison](../sources/bar12-tls-516-inverter-2026-12-18-summary.md)); a whole diagnosis inside TLS
+ran at bar12 and at [gerd](installation-gerd.md) (P022), the battery at unit 2 and the wallbox at unit 3 included, and
+[register 13017](register-13017.md) was written and restored there, the cable confirming it
+([bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md)). It
 exhausts under rapid reconnects the same way. The certificate is
 Sungrow-signed (issuer `OT.SUNGROW`, CN `sun`, serial number 1, RSA-2048, valid
 2024-10-24 to 2054-10-17) and byte-identical to the wallbox's at the same house,
@@ -61,8 +64,8 @@ off by default and 516 on with TLS; the pre-configured certificates are valid
 30 years and come with no promise of security, and an owner can import their own
 under System > Certificate management. An owner who did that serves 516 with a
 certificate of their own, which is one more reason not to verify it.
-`sungrow_diagnosis.py` reports a WiNet-S's 516 without reading it, after asking it for a wallbox at unit 248 and a Logger at unit 247,
-and where 502 found nothing says that the inverter is there and to switch 502 on. **A WiNet-S2 can come with 502 off and only
+`sungrow_diagnosis.py` asks 516 for a wallbox at unit 248 and a Logger at unit 247, then reads the inverter there where 502
+found none, or with `--port 516` (`probe.link_params`). **A WiNet-S2 can come with 502 off and only
 516 on**: s-hamann's SH20T did, and the owner switched 502 on to run the diagnosis
 ([the diagnosis](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)).
 The integration reads an inverter there inside TLS where no wallbox and no plain port answered (`custom_components/sungrow_modbus/config_flow.py`,

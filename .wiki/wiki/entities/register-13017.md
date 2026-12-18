@@ -51,7 +51,9 @@ refused ([the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md)):
 - **`0x55` is off**: a running inverter at low SoC returns to Standby within ~20 s.
 - **Only `0xAA` and `0x55` are taken**: 0, 0x01 and 0xFF are refused with exception 0x04. So the
   factory 0 cannot be written back; a restore writes `0x55`.
-- Through the WiNet-S the same, and the dongle's readback is current.
+- Through the WiNet-S the same, and the dongle's readback is current. Inside TLS on 516 too: left
+  standby after 123 s, Running after 209 s, back in standby 16 s after `0x55`
+  ([the run](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md)).
 - **A forced charge does not need it**: an EMS forced charge or the forced-charging schedule wakes
   a standby inverter by itself in ~2 min ([the import limit runs](../sources/bar12-import-limit-2026-11-07-summary.md)).
 

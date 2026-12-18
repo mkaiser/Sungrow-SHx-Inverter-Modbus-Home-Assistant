@@ -93,9 +93,9 @@ What moves between firmware versions of one platform, over one kind of link:
 | 7 | SAPPHIRE-H | B001.V000.P020 | direct | SH10RT, SH10RT-V112 | 5 |
 | 8 | SAPPHIRE-H | B001.V000.P020 | dongle | SH10RT-20 | 2 |
 | 9 | SAPPHIRE-H | B001.V000.P022 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
-| 10 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 3 |
+| 10 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 4 |
 | 11 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 34 |
-| 12 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 7 |
+| 12 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
 | 13 | SUNSTONE-H | B000.V001.P068 | dongle | SH6.0RS | 1 |
 | 14 | SUNSTONE-H | B000.V002.P059 | dongle | SH10RS | 1 |
 | 15 | SUNSTONE-H | B000.V002.P065 | dongle | SH10RS | 1 |
@@ -158,7 +158,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Behaviour: forced-charging window | ? 2 | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |  |
 | Behaviour: discharge windows away from now | ✓ 1, ? 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |  |
 | Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6, ✗ 1 |  |  |  |  |  |  |
-| Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |  |
 | Behaviour: backup mode write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 12 |  |  |  |  | ✓ 1 |  |
@@ -241,9 +241,9 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Running state code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Shutdown inverter when limited to 0 % power code | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox charge *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ | ✓ |
-| Wallbox charge mode *(select)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ | ✓ |
-| Wallbox user-defined current *(number)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ | ✓ |
+| Wallbox charge *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
+| Wallbox charge mode *(select)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
+| Wallbox user-defined current *(number)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
 | Weekday discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Weekday discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -488,7 +488,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Importing power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Total imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox grid purchase *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W |  | ✓ | ✓ |  |  |  | ✓ | ✓ |
+| Wallbox grid purchase *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
 
 ### The house
 
@@ -600,10 +600,10 @@ What moves between firmware versions of one platform, over one kind of link:
 | B5 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 1 |
 | B6 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 |
 | B7 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 |
-| B8 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 2 |
+| B8 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 |
 | B9 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 |
 | B10 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 40 |
-| B11 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192 | 12 |
+| B11 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192 | 13 |
 | B12 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 |
 
 Left out, with a battery firmware but no pack reading, or no battery firmware:
