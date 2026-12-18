@@ -67,11 +67,12 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   minute while the house exports, only from a documented state with the limitation off
   (`src/sungrow_modbus/ihomemanager/capability_test.py`); on every unit read here that leaves the
   active limitation out, since 8051 reads 0 and 8052 0x7FFF, on all three. The document gives 8157 no sign: the
-  cap is judged by its size, and each run records which sign export read. **A forced charge and discharge are
-  written but run by nothing** (`FORCED_CHARGE_TABLE` there): in self-consumption 8025/8026 read discharge at 6.8 kW on
-  the [first unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md) beside 0.81 kW
-  of battery power, and stop at 0 on the [second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md), so
-  whether they hold a setting that can be put back waits for a recording.
+  cap is judged by its size, and each run records which sign export read. **A forced charge and discharge
+  are in the same test, off until the owner switches them on**: in self-consumption 8025/8026 stood at stop and 0 for
+  six hours on the [third unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md) while its
+  battery moved, so they are settings that can be put back there. The
+  [first unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md) read discharge at 6.8 kW
+  in self-consumption beside 0.81 kW of battery power, and from that state the test writes nothing. No unit has run them.
 - **No serial number** in either revision of Sungrow's document, nor in the
   MIT template. What it says about itself is a type code (`0x072A`), the
   protocol number ("AW0"), the protocol version and its application software

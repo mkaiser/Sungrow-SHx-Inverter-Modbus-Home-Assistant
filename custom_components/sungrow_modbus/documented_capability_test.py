@@ -15,7 +15,8 @@ run, as `wallbox_capability_test.py` does for the wallbox:
   folded per check into the diagnosis document.
 * **the consents**: from the entry's options. An SG's limitation checks until
   switched off and start/stop only once switched on; an iHomeManager's
-  readbacks and its feed-in cap until switched off (its own options page).
+  readbacks and its feed-in cap until switched off, its forced charge and
+  discharge only once switched on (its own options page).
 
 The run itself is part B of the diagnosis (`diagnosis.py` for an SG,
 `device_diagnosis.py` for an iHomeManager), under the entry's polling pause
@@ -40,11 +41,13 @@ from sungrow_modbus.string_inverter import capability_test as sg
 
 from .const import (
     CONF_CAPABILITY_TEST_IHM_FEED_IN,
+    CONF_CAPABILITY_TEST_IHM_FORCED,
     CONF_CAPABILITY_TEST_IHM_READBACK,
     CONF_CAPABILITY_TEST_SG_LIMITATION,
     CONF_CAPABILITY_TEST_SG_START_STOP,
     CONF_KIND,
     DEFAULT_CAPABILITY_TEST_IHM_FEED_IN,
+    DEFAULT_CAPABILITY_TEST_IHM_FORCED,
     DEFAULT_CAPABILITY_TEST_IHM_READBACK,
     DEFAULT_CAPABILITY_TEST_SG_LIMITATION,
     DEFAULT_CAPABILITY_TEST_SG_START_STOP,
@@ -91,11 +94,13 @@ def _ihm_checks(entry: SungrowConfigEntry) -> frozenset[str]:
         CONF_CAPABILITY_TEST_IHM_FEED_IN, DEFAULT_CAPABILITY_TEST_IHM_FEED_IN
     ):
         allowed |= ihm.EFFECT_CHECKS
+    if options.get(CONF_CAPABILITY_TEST_IHM_FORCED, DEFAULT_CAPABILITY_TEST_IHM_FORCED):
+        allowed |= ihm.FORCED_CHARGE_CHECKS
     return frozenset(allowed)
 
 
 def _ihm_polled(entry: SungrowConfigEntry) -> dict[str, Any]:
-    """Return the iHomeManager as last polled, in W, in `ihm.sample`'s shape."""
+    """Return the iHomeManager as last polled, in `ihm.forced_sample`'s shape."""
     device = _ihm_device(entry)
     if device is None:
         return {}
@@ -109,6 +114,10 @@ def _ihm_polled(entry: SungrowConfigEntry) -> dict[str, Any]:
         "inverter_w": watts("inverter_active_power"),
         "grid_w": watts("grid_active_power"),
         "load_w": watts("load_active_power"),
+        "charge_limit_w": watts("max_battery_charge_power"),
+        "discharge_limit_w": watts("max_battery_discharge_power"),
+        "battery_w": watts("battery_power"),
+        "battery_level": _field(device, "battery_level"),
     }
 
 

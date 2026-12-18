@@ -32,15 +32,14 @@ The words are the device's own: 8028 reads 0x55 for off where V1.0.2 says 0
 pair the device read. Never written: the VPP heartbeat (8033), start/stop
 (8047, the whole system), the charger (8048-8050).
 
-**The forced charge is a table of its own, `FORCED_CHARGE_TABLE`, which nothing
-runs yet.** The integration loads `TABLE` and has no permission for the other:
-whether 8025 and 8026 hold a setting or a live value outside compulsory mode
-is unmeasured (one unit read discharge at 6.8 kW in self-consumption, the
-other stop at 0), so whether their originals can be put back is too. A
-recording settles it (T-120 (iHomeManager capability test)). What the table
-does about it meanwhile:
+**`forced_charge` and `forced_discharge`**, only with the owner's leave, off
+until given: they take over the whole house's energy management for a minute
+each. In self-consumption 8025 and 8026 held stop and 0 for six hours while the
+battery moved (kev-wegn's recording), so they are settings there that can be put
+back; another unit read discharge at 6.8 kW in self-consumption, and there
+nothing is written:
 
-* it runs only from self-consumption (8024 = 1) with the command at stop;
+* they run only from self-consumption (8024 = 1) with the command at stop;
 * the power and the command are written and read back **before** the mode, so
   a pair that moves by itself fails its readback while nothing is forced;
 * the mode goes back first, then the command and the power.
@@ -54,6 +53,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
+
+from modbus_connection import ModbusExceptionError
 
 from ..addresses import reg
 from ..capability_test.documented import (
@@ -213,53 +214,13 @@ async def sample(port: Port) -> dict[str, Any]:
     }
 
 
-TABLE = Table(
-    device="iHomeManager",
-    sample=sample,
-    checks=(
-        Check(
-            name="feed_in_limitation_readback",
-            writes=(
-                Write(FEED_IN_RATIO, _full_while_off(FEED_IN_SWITCH, FEED_IN_RATIO)),
-                switch(FEED_IN_SWITCH, True),
-            ),
-        ),
-        Check(
-            name="feed_in_limitation_effect",
-            gate=_exporting,
-            writes=(
-                Write(FEED_IN_RATIO, _half_of_export),
-                switch(FEED_IN_SWITCH, True),
-            ),
-            effect=_capped,
-        ),
-        Check(
-            name="active_power_limitation_readback",
-            writes=(
-                Write(ACTIVE_RATIO, _full_while_off(ACTIVE_SWITCH, ACTIVE_RATIO)),
-                switch(ACTIVE_SWITCH, True),
-            ),
-        ),
-    ),
-)
-
-#: The checks, by the consent each needs in the entry's options; both on
-#: until switched off.
+#: The checks, by the consent each needs in the entry's options: these on
+#: until switched off, `FORCED_CHARGE_CHECKS` off until switched on.
 READBACK_CHECKS = frozenset(
     {"feed_in_limitation_readback", "active_power_limitation_readback"}
 )
 EFFECT_CHECKS = frozenset({"feed_in_limitation_effect"})
-
-#: What auto repeat waits for. The iHomeManager is powered from the grid and
-#: answers day and night, so a readback needs only a run; the effect needs the
-#: house exporting, judged on the last poll, as the check's own gate judges.
-NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
-    **{name: ("a run", lambda _sample: True) for name in READBACK_CHECKS},
-    "feed_in_limitation_effect": (
-        f"the house exporting over {EXPORT_FLOOR_W} W",
-        lambda s: _exporting(s) is None,
-    ),
-}
+FORCED_CHARGE_CHECKS = frozenset({"forced_charge", "forced_discharge"})
 
 
 def firmware_key(device: Any) -> str:
@@ -267,7 +228,7 @@ def firmware_key(device: Any) -> str:
     return str(getattr(device, "software_version", None) or "unknown")
 
 
-# -- the forced charge: a table nothing runs yet (module docstring) --------------
+# -- the forced charge and discharge (module docstring) --------------------------
 
 SELF_CONSUMPTION = 1
 COMPULSORY = 5
@@ -297,10 +258,16 @@ async def forced_sample(port: Port) -> dict[str, Any]:
     """Read `sample`, the battery and the mode: what a forced charge is judged by.
 
     Input 8151 to 8163, then holding 8024 to 8033. The limits (8151, 8153) are
-    what the battery takes or gives now: 8153 read 0 at 10 %.
+    what the battery takes or gives now: 8153 read 0 at 10 %. A block the unit
+    answers with an exception is left out, so that only the checks needing it
+    are skipped; a lost link raises.
     """
     out = await sample(port)
-    words = await port.read("input", reg(8151), 13)
+    try:
+        words = await port.read("input", reg(8151), 13)
+        settings = await port.read("holding", reg(8024), 10)
+    except ModbusExceptionError:
+        return out
     raw = words[10] | (words[11] << 16)
     power = None
     if raw != 0x7FFFFFFF:
@@ -309,7 +276,6 @@ async def forced_sample(port: Port) -> dict[str, Any]:
     def unsigned(word: int, scale: float) -> float | None:
         return None if word == 0xFFFF else word * scale
 
-    settings = await port.read("holding", reg(8024), 10)
     return {
         **out,
         "charge_limit_w": unsigned(words[0], 100),
@@ -433,14 +399,53 @@ def _forced(name: str, command: int, limit: str, direction: int) -> Check:
     )
 
 
-FORCED_CHARGE_TABLE = Table(
+TABLE = Table(
     device="iHomeManager",
     sample=forced_sample,
     checks=(
+        Check(
+            name="feed_in_limitation_readback",
+            writes=(
+                Write(FEED_IN_RATIO, _full_while_off(FEED_IN_SWITCH, FEED_IN_RATIO)),
+                switch(FEED_IN_SWITCH, True),
+            ),
+        ),
+        Check(
+            name="feed_in_limitation_effect",
+            gate=_exporting,
+            writes=(
+                Write(FEED_IN_RATIO, _half_of_export),
+                switch(FEED_IN_SWITCH, True),
+            ),
+            effect=_capped,
+        ),
+        Check(
+            name="active_power_limitation_readback",
+            writes=(
+                Write(ACTIVE_RATIO, _full_while_off(ACTIVE_SWITCH, ACTIVE_RATIO)),
+                switch(ACTIVE_SWITCH, True),
+            ),
+        ),
         _forced("forced_charge", CHARGE, "charge_limit_w", -1),
         _forced("forced_discharge", DISCHARGE, "discharge_limit_w", 1),
     ),
 )
 
-#: The consent these need, off until switched on once the integration has it.
-FORCED_CHARGE_CHECKS = frozenset({"forced_charge", "forced_discharge"})
+#: What auto repeat waits for. The iHomeManager is powered from the grid and
+#: answers day and night, so a readback needs only a run; the effect needs the
+#: house exporting, judged on the last poll, as the check's own gate judges.
+NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
+    **{name: ("a run", lambda _sample: True) for name in READBACK_CHECKS},
+    "feed_in_limitation_effect": (
+        f"the house exporting over {EXPORT_FLOOR_W} W",
+        lambda s: _exporting(s) is None,
+    ),
+    "forced_charge": (
+        "a battery at 20-90 % that can take 1 kW and is near rest",
+        lambda s: _forcible("charge_limit_w")(s) is None,
+    ),
+    "forced_discharge": (
+        "a battery at 20-90 % that can give 1 kW and is near rest",
+        lambda s: _forcible("discharge_limit_w")(s) is None,
+    ),
+}

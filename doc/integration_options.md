@@ -159,9 +159,9 @@ that is already on**: that is the site's grid setting. Its options:
 | --- | --- | --- |
 | *Switch the feed-in and active power limitation on at 100 % and read them back* | on | Sets each ratio (holding 8031, 8052) to 100 %, switches the limitation on (8028, 8051) in the words the device uses, reads both back, and puts the switch back first, then the ratio. At 100 % neither limits anything. Skipped where a limitation reads a value the document does not describe |
 | *Cap export for half a minute while the house exports* | on | Only while the house exports over 1 kW: sets the feed-in ratio to about half of the export, switches the limitation on, and watches the grid power follow for half a minute, then puts both back. It costs half a minute's export |
+| *Force the battery to charge and to discharge for a minute each* | off | Only from self-consumption (8024 = 1) with no command given (8025) and the battery at 20-90 %: writes the power (8026, at most 2 kW) and the command, reads both back, then the compulsory mode, and watches the battery for a minute, once for each direction. The mode goes back first. No iHomeManager has run it yet |
 
-The EMS mode, a forced charge or discharge, start/stop, the VPP heartbeat and
-the charger are never written. Anything not put back becomes a repair. The
+Start/stop, the VPP heartbeat and the charger are never written. Anything not put back becomes a repair. The
 rest of the page is the diagnosis section above, for the iHomeManager's own
 document.
 

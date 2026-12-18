@@ -115,7 +115,8 @@ mode* to *Extended test (auto repeat)* and press *Diagnosis: start* again: it
 reads back the feed-in and the active power limitation, each switched on at
 100 % and put back, and while the house exports it caps export for half a
 minute and watches it follow. It writes only where a limitation is off, and
-*Configure* switches either check off. It may also silence
+*Configure* switches either check off. A third one, off until you switch it on there, forces the
+battery to charge and to discharge for a minute each; no unit has run it yet. It may also silence
 inverter registers 5741-5746 (#647, #651). See
 [iHomeManager](../.wiki/wiki/entities/device-ihomemanager.md).
 

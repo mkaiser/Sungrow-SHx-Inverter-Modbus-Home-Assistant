@@ -2531,11 +2531,13 @@
             "description": "Ein erweiterter Test, gestartet auf der Geräteseite mit „Diagnose: starten“, schreibt die Begrenzungen des iHomeManagers, liest jede zurück und setzt deinen Wert zurück. Eine Begrenzung, die schon an ist, schreibt er nie: Das ist deine Netzeinstellung.",
             "data": {
               "capability_test_ihm_readback": "Einspeise- und Wirkleistungsbegrenzung bei 100 % einschalten und zurücklesen",
-              "capability_test_ihm_feed_in": "Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist"
+              "capability_test_ihm_feed_in": "Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist",
+              "capability_test_ihm_forced": "Die Batterie je eine Minute zum Laden und zum Entladen zwingen"
             },
             "data_description": {
               "capability_test_ihm_readback": "An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet, zurückgelesen und zurückgesetzt, der Schalter zuerst. Bei 100 % begrenzt sie nichts.",
-              "capability_test_ihm_feed_in": "An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung."
+              "capability_test_ihm_feed_in": "An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung.",
+              "capability_test_ihm_forced": "Aus, sofern du es nicht einschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt."
             }
           },
           "diagnosis": {

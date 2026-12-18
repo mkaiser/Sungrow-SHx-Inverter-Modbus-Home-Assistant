@@ -249,10 +249,18 @@ DEFAULT_CAPABILITY_TEST_IHM_READBACK = True
 CONF_CAPABILITY_TEST_IHM_FEED_IN = "capability_test_ihm_feed_in"
 DEFAULT_CAPABILITY_TEST_IHM_FEED_IN = True
 
+#: Let an iHomeManager's capability test force the battery to charge and to
+#: discharge for a minute each (8024-8026), and watch it follow. **Off until
+#: switched on**: it takes over the whole house's energy management, and no
+#: unit has been seen to put it back yet.
+CONF_CAPABILITY_TEST_IHM_FORCED = "capability_test_ihm_forced"
+DEFAULT_CAPABILITY_TEST_IHM_FORCED = False
+
 #: An iHomeManager's permissions, in the order its options page shows them.
 IHM_CAPABILITY_TEST_OPTIONS: tuple[tuple[str, bool], ...] = (
     (CONF_CAPABILITY_TEST_IHM_READBACK, DEFAULT_CAPABILITY_TEST_IHM_READBACK),
     (CONF_CAPABILITY_TEST_IHM_FEED_IN, DEFAULT_CAPABILITY_TEST_IHM_FEED_IN),
+    (CONF_CAPABILITY_TEST_IHM_FORCED, DEFAULT_CAPABILITY_TEST_IHM_FORCED),
 )
 
 #: An SG's permissions, in the order the options page shows them.

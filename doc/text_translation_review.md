@@ -1,6 +1,6 @@
 # The texts, for review
 
-**592 texts**: everything in `strings.json` that is not an entity name, by its
+**594 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2652,7 +2652,7 @@ and bold are kept.
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
 
-## Options flow (149)
+## Options flow (151)
 
 ### `options.step.init.title`
 
@@ -3468,6 +3468,12 @@ and bold are kept.
 
 > **DE** Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist
 
+### `options.step.ihomemanager.sections.capability_test.data.capability_test_ihm_forced`
+
+> **EN** Force the battery to charge and to discharge for a minute each
+
+> **DE** Die Batterie je eine Minute zum Laden und zum Entladen zwingen
+
 ### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_readback`
 
 > **EN** On unless you switch it off. Each limitation is set to 100 %, switched on, read back and put back, the switch first. At 100 % it limits nothing.
@@ -3479,6 +3485,12 @@ and bold are kept.
 > **EN** On unless you switch it off. Only while the house exports over 1 kW: the feed-in limitation is set to about half of what it exports, for half a minute, and the export is watched following it. Your setting is put back afterwards. It costs half a minute's export.
 
 > **DE** An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung.
+
+### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_forced`
+
+> **EN** Off unless you switch it on. Only from self-consumption, with the battery at 20-90 %: the iHomeManager is told to charge the battery at up to 2 kW for a minute, then to discharge it, and the battery is watched following. During that time it steers nothing else in the house. The energy management mode is put back first, then the command and the power. No iHomeManager has run this yet.
+
+> **DE** Aus, sofern du es nicht einschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt.
 
 ### `options.step.ihomemanager.sections.diagnosis.name`
 

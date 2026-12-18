@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from typing import Any
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataValueError
+from modbus_connection import IllegalDataAddressError, IllegalDataValueError
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -92,8 +92,10 @@ class FakeIHomeManager:
         return out
 
     async def read(self, space: str, address: int, count: int) -> list[int]:
-        """Answer from the registers it holds."""
+        """Answer from the registers it holds; refuse the rest, as a device does."""
         table = self.holding if space == "holding" else self._inputs()
+        if any(a not in table for a in range(address, address + count)):
+            raise IllegalDataAddressError("illegal data address")
         return [table[a] for a in range(address, address + count)]
 
     async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
@@ -271,7 +273,7 @@ def test_the_cap_waits_for_export_on_the_last_poll() -> None:
     assert not needs({})
 
 
-# -- the forced charge, which nothing runs yet -------------------------------------
+# -- the forced charge and discharge -----------------------------------------------
 
 EMS_MODE = 8023  # 8024
 COMMAND = 8024  # 8025
@@ -337,7 +339,7 @@ async def _force(fake: FakeForced, *checks: str) -> Any:
 
     return await DocumentedCapabilityTest(
         fake,
-        ihm.FORCED_CHARGE_TABLE,
+        ihm.TABLE,
         Options(leave=True, checks=frozenset(checks) or ihm.FORCED_CHARGE_CHECKS),
         clock=FakeClock(),
         on_snapshot=keep,
@@ -438,7 +440,8 @@ async def test_a_battery_that_ignores_the_command_is_no_effect() -> None:
 
     outcome = await _force(fake)
 
-    assert {s.verdict for s in outcome.steps} == {NO_EFFECT}
+    steps = _steps(outcome)
+    assert {steps[name].verdict for name in ihm.FORCED_CHARGE_CHECKS} == {NO_EFFECT}
     assert fake.holding[EMS_MODE] == 1
 
 
@@ -473,13 +476,28 @@ def test_a_mode_that_lapses_is_said() -> None:
     assert "did not hold" in verdict.detail
 
 
-def test_the_integration_cannot_run_a_forced_charge() -> None:
-    """Not before a recording says what 8025 and 8026 hold (T-120)."""
-    from custom_components.sungrow_modbus import documented_capability_test as dct
+async def test_a_refused_battery_block_leaves_the_other_checks_alone() -> None:
+    fake = FakeIHomeManager()  # answers no battery block and no 8024
+    outcome = await _run(fake, ihm.READBACK_CHECKS | ihm.FORCED_CHARGE_CHECKS)
 
-    shipped = dct.IHOMEMANAGER.table.controls()
-    assert not {"ems_mode", "charge_command", "charge_power"} & set(shipped)
-    assert not ihm.FORCED_CHARGE_CHECKS & {c.name for c in ihm.TABLE.checks}
+    steps = _steps(outcome)
+    assert steps["feed_in_limitation_readback"].verdict == MATCH
+    assert steps["forced_charge"].verdict != CONFIRMED
+    assert all(address != EMS_MODE for address, _ in fake.writes)
+
+
+def test_auto_repeat_waits_for_a_battery_that_can_be_forced() -> None:
+    needs = ihm.NEEDS["forced_discharge"][1]
+    ready = {
+        "inverter_w": 500,
+        "battery_w": 300,
+        "battery_level": 55.0,
+        "discharge_limit_w": 5_000,
+    }
+    assert needs(ready)
+    assert not needs({**ready, "battery_level": 10.0})
+    assert not needs({**ready, "discharge_limit_w": 0})
+    assert not needs({})
 
 
 # -- the entry ---------------------------------------------------------------------
@@ -609,6 +627,7 @@ async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -
     from custom_components.sungrow_modbus import documented_capability_test as dct
     from custom_components.sungrow_modbus.const import (
         CONF_CAPABILITY_TEST_IHM_FEED_IN,
+        CONF_CAPABILITY_TEST_IHM_FORCED,
         CONF_CAPABILITY_TEST_IHM_READBACK,
         CONF_REPORTER,
         SECTION_CAPABILITY_TEST,
@@ -617,6 +636,7 @@ async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -
     from homeassistant.data_entry_flow import FlowResultType
 
     entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
+    # The forced charge needs the owner's word: it is off by default.
     assert dct.consented(entry) == ihm.READBACK_CHECKS | ihm.EFFECT_CHECKS
 
     form = await hass.config_entries.options.async_init(entry.entry_id)
@@ -628,11 +648,12 @@ async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -
             SECTION_CAPABILITY_TEST: {
                 CONF_CAPABILITY_TEST_IHM_READBACK: True,
                 CONF_CAPABILITY_TEST_IHM_FEED_IN: False,
+                CONF_CAPABILITY_TEST_IHM_FORCED: True,
             },
             SECTION_DIAGNOSIS: {CONF_REPORTER: "stand-in"},
         },
     )
     assert done["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_REPORTER] == "stand-in"
-    assert dct.consented(entry) == ihm.READBACK_CHECKS
+    assert dct.consented(entry) == ihm.READBACK_CHECKS | ihm.FORCED_CHARGE_CHECKS
     assert await hass.config_entries.async_unload(entry.entry_id)
