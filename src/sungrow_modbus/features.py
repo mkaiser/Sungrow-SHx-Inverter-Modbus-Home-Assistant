@@ -191,6 +191,13 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         ("site import limit",),
     ),
     FeatureSet(
+        "ems_heartbeat",
+        "External EMS heartbeat",
+        (procedure.EMS_HEARTBEAT.field,),
+        Capability.BATTERY,
+        ("EMS heartbeat",),
+    ),
+    FeatureSet(
         "forced_startup",
         "Low-SoC standby",
         (procedure.FORCED_STARTUP.field,),

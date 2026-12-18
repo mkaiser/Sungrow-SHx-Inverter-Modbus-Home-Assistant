@@ -158,6 +158,7 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Behaviour: forced-charging window | ? 2 | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |  |
 | Behaviour: discharge windows away from now | ✓ 1, ? 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |  |
 | Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6, ✗ 1 |  |  |  |  |  |  |
+| Behaviour: EMS heartbeat |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |  |
@@ -201,8 +202,8 @@ counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter
 | Active power limitation ratio | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | EMS mode *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | EMS mode selection code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| External EMS heartbeat | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| External EMS heartbeat *(number)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| External EMS heartbeat | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| External EMS heartbeat *(number)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Feed-in limit ratio | read | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Forced charging days *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Forced charging enabled *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

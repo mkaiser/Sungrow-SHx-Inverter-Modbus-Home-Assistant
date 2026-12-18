@@ -156,6 +156,8 @@ it, after the reading is finished, it:
   away from now, each for a minute or two, where the inverter has them;
 * caps grid import for about two minutes during a forced charge, where the
   inverter has the site import limit;
+* charges the battery in External EMS mode for about 40 seconds, and watches
+  the inverter end the charge by itself when its heartbeat runs out;
 * stops the inverter and starts it again: 3 to 4 minutes without PV
   production in daylight, over 6 at night, and anything on the backup output
   loses power.
@@ -172,13 +174,13 @@ scripts/diagnosis.sh tests 192.168.1.50 --restore <the file it names>
 #### In Home Assistant, opt out of what you do not want
 
 The button is your yes. The restart, the feed-in limitation, the PV cut,
-the two timed windows and the import limit are each **on unless you switch
-them off**, under *Allowed
+the two timed windows, the import limit and the EMS heartbeat are each **on
+unless you switch them off**, under *Allowed
 tests* on the dashboard's Diagnosis tab, or under *Settings → Devices &
 services → Sungrow Modbus (preview) → Configure → What the capability test
 may do* ([every option there](../doc/integration_options.md)). Switch them
 off **before** pressing the button; what you switch off stays off. With all
-six off, the test still forces the battery and checks every setting's
+seven off, the test still forces the battery and checks every setting's
 scale, and the document records which checks it skipped because you said
 no.
 
@@ -188,7 +190,9 @@ itself at night), the restart puts your model's recovery time on record, and
 the timed windows show whether your firmware obeys a forced-charging window
 and the discharge schedules (they need the battery able to charge, or
 discharging, so they too skip themselves when there is nothing to watch), and
-the import limit whether it holds a grid charge to the cap.
+the import limit whether it holds a grid charge to the cap. The EMS heartbeat
+is how your firmware gets the **External EMS heartbeat** as a setting (it needs
+the battery under 85 % and not charging already).
 
 #### In a terminal, the default is no
 

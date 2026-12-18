@@ -157,8 +157,8 @@ def planned_steps(options: Options) -> int:
         steps += 2
     # One more for each timed window the run was given leave to write.
     steps += options.charge_window + options.discharge_window
-    # And one for the import limit check.
-    steps += options.import_limit
+    # And one each for the import limit and the EMS heartbeat check.
+    steps += options.import_limit + options.ems_heartbeat
     if options.write_paths:
         # Each no-op, the second window, the EMS options, and each bound.
         steps += len(WRITE_PATHS) + 2

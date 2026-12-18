@@ -18,6 +18,7 @@ from ..model import SETTLES_NOTHING
 from .procedure import (
     DROPPED,
     EFFECT_BUDGET,
+    EMS_HEARTBEAT_BUDGET,
     IMPORT_LIMIT_BUDGET,
     PREFLIGHT_BUDGET,
     PV_CUT_BUDGET,
@@ -183,6 +184,7 @@ class CapabilityTestBase:
             self.options.charge_window + self.options.discharge_window
         )
         effect += IMPORT_LIMIT_BUDGET if self.options.import_limit else 0.0
+        effect += EMS_HEARTBEAT_BUDGET if self.options.ems_heartbeat else 0.0
         for name, budget in (
             ("preflight", PREFLIGHT_BUDGET),
             ("readback", READBACK_BUDGET),

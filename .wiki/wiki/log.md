@@ -3163,6 +3163,11 @@ WiNet-S2 alone, the SH-RT the WiNet-S alone), LAN before WiFi, the button, the c
 [the manual](sources/winet-s-s2-user-manual-ver12-summary.md), [WiNet-S](entities/device-winet-s.md),
 [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md).
 
+## [2026-12-18] change | the capability test watches 13080 end a charge (T-200, #808)
+
+A new optional check, *EMS heartbeat*: a charge under External EMS with 13080 at 40 s, judged by when the battery stops.
+Not run on an inverter yet. Pages: [capability test](concepts/capability-test.md), [register 13080](entities/register-13080.md).
+
 ## [2026-12-18] ingested | EnergyBridge datasheet V1 and quick guide Ver13 (T-196)
 
 Read whole: no registers. New: the EB80T is the three-phase model, the bridge takes the inverter's DO relay and RSD input,

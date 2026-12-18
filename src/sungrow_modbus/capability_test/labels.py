@@ -88,6 +88,9 @@ CHECKS: dict[str, Label] = {
     "site import limit": _label(
         "The import limit holds", "Die Bezugsgrenze wird eingehalten"
     ),
+    "EMS heartbeat": _label(
+        "A charge ends with its heartbeat", "Eine Ladung endet mit ihrem Heartbeat"
+    ),
     "forced startup under low SoC": _label(
         "Wakes from low-SoC standby", "Wacht aus dem Standby bei leerer Batterie auf"
     ),

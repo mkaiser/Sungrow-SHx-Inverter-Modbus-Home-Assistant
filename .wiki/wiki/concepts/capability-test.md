@@ -230,6 +230,25 @@ itself when PV covers most of the charge, so it measures best after dark.
 Standby with the battery idle, and the run refused to start. Minutes later it was Running on the
 battery and the next run went through ([the run](../sources/mkaiser-import-limit-engine-2026-11-07-summary.md)).
 
+## EMS heartbeat
+
+`--ems-heartbeat` writes [register 13080](../entities/register-13080.md), the External EMS heartbeat. It commands the
+forced charge under External EMS (13050 = 3), writes 40 to 13080 and then nothing more, and times when the charge
+ends. Entering the mode starts the count at the inverter's own 20 s, so a charge still running 28 s after the write
+was held by the word written; one over by then was not, and one still running at 65 s has no heartbeat. Battery
+power judges it, because a countdown read back proves nothing. Over a cable the EMS mode has to have left External
+EMS too, or the pack's own limit ended the charge. Lost reads across 28 s settle nothing.
+
+The charge is stopped and the EMS mode put back whatever happened. **13080 is neither snapshotted nor restored**:
+outside External EMS and VPP it holds nothing, and what writing its 0 does is not measured
+(`EMS_HEARTBEAT` in `src/sungrow_modbus/capability_test/procedure.py`). It skips itself in External EMS or VPP, where
+another controller runs the inverter, and when the battery is full or charging already.
+
+The check has not run on an inverter yet; its figures are the one-off runs'
+([the countdown](../sources/mkaiser-ems-heartbeat-2026-12-08-summary.md),
+[the charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md)). A confirmed one in a diagnosis is the evidence
+for `Capability.EMS_HEARTBEAT_CONTROL` on that firmware.
+
 ## Several runs, one document
 
 One run answers only what its moment allowed: every behavioural check looks at

@@ -189,6 +189,9 @@ CAPABILITY_TEST_QUESTION = f"""
     * grid import capped for about two minutes during a forced charge at
       {FORCED_EFFECT_W:.0f} W, from the grid if there is no sun, where the
       inverter has the site import limit;
+    * a charge under External EMS at {FORCED_EFFECT_W:.0f} W for about 40
+      seconds, from the grid if there is no sun, which the inverter has to
+      end by itself when its heartbeat runs out;
     * a stop and a start of the inverter. Stopped within seconds, running
       again after 3 to 4 minutes in daylight and over 6 at night. While it
       is stopped there is no PV production, the battery is idle, backup
@@ -1089,8 +1092,8 @@ def control_arguments(
     """Return the capability test's command line for the leave given in step 2.
 
     One yes covers everything the question named, so the restart, the
-    export-limit lift, the PV cut, both timed windows and the import limit
-    are all on.
+    export-limit lift, the PV cut, both timed windows, the import limit and
+    the EMS heartbeat are all on.
     `--allow-dark` because the readback half finds a factor-ten error with or
     without the sun, and refusing a run for want of it would refuse the one
     the person agreed to.
@@ -1119,6 +1122,7 @@ def control_arguments(
         "--charge-window",
         "--discharge-window",
         "--import-limit",
+        "--ems-heartbeat",
         "--allow-dark",
         "--yes",
     ]

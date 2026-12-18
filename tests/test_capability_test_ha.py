@@ -1463,7 +1463,7 @@ async def test_auto_repeat_keeps_quiet_after_a_run(
 
 
 def test_each_permission_sets_its_own_field_of_the_run() -> None:
-    """One option per field, the options page's six and no other."""
+    """One option per field, the options page's and no other."""
     from dataclasses import fields
 
     from custom_components.sungrow_modbus.const import CAPABILITY_TEST_OPTIONS

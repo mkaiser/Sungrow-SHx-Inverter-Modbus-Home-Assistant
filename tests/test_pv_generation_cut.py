@@ -149,6 +149,7 @@ WATCHED_IN_DIAGNOSES: dict[Capability, str] = {
     # The SH-RT's firmware from raw notes, the SH-RS's P066 from icefest's
     # capability test (2026-11-20).
     Capability.SITE_IMPORT_LIMIT_CONTROL: "site import limit",
+    Capability.EMS_HEARTBEAT_CONTROL: "EMS heartbeat",
 }
 
 #: The other place a watched write is recorded: the wiki's raw notes of one-off

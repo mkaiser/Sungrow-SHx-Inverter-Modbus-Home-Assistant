@@ -720,7 +720,18 @@ async def _run(args: argparse.Namespace) -> int:
                 json.dumps(snapshot.to_dict(), indent=2),
             )
 
+        # The launchers run on the published wheel, which lags this tree between
+        # releases. REMOVE-WHEN(T-200 (Writable EMS heartbeat))
+        heartbeat = getattr(args, "ems_heartbeat", False)
+        known = "ems_heartbeat" in Options.__dataclass_fields__
+        if heartbeat and not known:
+            print(
+                "This sungrow-modbus release has no EMS heartbeat check yet; "
+                "the run goes on without it.",
+                file=sys.stderr,
+            )
         options = Options(
+            **({"ems_heartbeat": heartbeat} if known else {}),
             allow_dark=args.allow_dark,
             enable_export_limit=args.enable_export_limit,
             cut_pv=args.cut_pv,
@@ -983,6 +994,14 @@ def _parser() -> argparse.ArgumentParser:
         "charge, from the grid if there is no sun, and watch import meet the "
         "cap; then record which limits the inverter refuses. The limit is put "
         "back afterwards",
+    )
+    parser.add_argument(
+        "--ems-heartbeat",
+        action="store_true",
+        help="charge the battery under External EMS for about 40 s, from the "
+        "grid if there is no sun, and watch the inverter end the charge by "
+        "itself when register 13080, the heartbeat, runs out; the EMS mode, "
+        "the command and the power are put back afterwards",
     )
     restart = parser.add_mutually_exclusive_group()
     restart.add_argument(

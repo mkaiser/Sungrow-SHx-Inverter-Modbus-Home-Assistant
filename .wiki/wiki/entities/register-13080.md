@@ -14,6 +14,9 @@ watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HE
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
 ([firmware gating](../concepts/firmware-gating.md)). What writing 0 does is not measured, so the number does not offer it.
 
+The capability test's [EMS heartbeat check](../concepts/capability-test.md) is the watched write another firmware
+needs: a charge under External EMS that only 13080 ends.
+
 ## What the hardware does
 
 **It is the seconds left before External EMS falls back to self-consumption**, measured on the

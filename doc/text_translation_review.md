@@ -1,6 +1,6 @@
 # The texts, for review
 
-**590 texts**: everything in `strings.json` that is not an entity name, by its
+**592 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2652,7 +2652,7 @@ and bold are kept.
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
 
-## Options flow (147)
+## Options flow (149)
 
 ### `options.step.init.title`
 
@@ -3090,6 +3090,12 @@ and bold are kept.
 
 > **DE** Netzbezug während kurzer Zwangsladung begrenzen
 
+### `options.step.init.sections.capability_test.data.capability_test_ems_heartbeat`
+
+> **EN** Charge under External EMS until its heartbeat runs out
+
+> **DE** Laden im Modus „Externes EMS“, bis der Heartbeat abläuft
+
 ### `options.step.init.sections.capability_test.data.capability_test_sg_limitation`
 
 > **EN** Switch the power limitation on and change it
@@ -3157,6 +3163,16 @@ and bold are kept.
 > **DE** An, sofern du es nicht ausschaltest. Mit dieser Einstellung und wo dein Wechselrichter Register 32998 beantwortet, das Netzbezugslimit, lädt der Test die Batterie zwangsweise, setzt das Limit auf die Mitte zwischen dem, was das Haus dann bezieht, und dem, was es ohne die Ladung beziehen würde, prüft, dass der Netzbezug darauf sinkt, und setzt dein Limit zurück. Danach schreibt er drei Limits an den Enden des Bereichs je einmal, um festzuhalten, welche der Wechselrichter ablehnt. Die Batterie lädt etwa zwei Minuten, aus dem Netz, wenn keine Sonne scheint.
 >
 > Dieses Register steht nicht in Sungrows Dokumentation, weshalb es nur als Messwert angeboten wird. Ein Lauf auf deiner ist der Beleg, dass Schreiben darauf tut, was es soll.
+
+### `options.step.init.sections.capability_test.data_description.capability_test_ems_heartbeat`
+
+> **EN** On unless you switch it off. With this on, the test puts the inverter in External EMS mode, charges the battery and sets the heartbeat, register 13080, to 40 seconds. It then writes nothing more and checks that the inverter ends the charge by itself when the heartbeat runs out. The battery charges for about 40 seconds, from the grid if there is no sun; the charge is then stopped in any case and your EMS mode put back. Skipped where the inverter is already in External EMS or VPP, because another controller is running it.
+>
+> The **External EMS heartbeat** can be set only on firmware where this was watched; elsewhere it is only a reading. A run on yours is how your firmware gets on that list.
+
+> **DE** An, sofern du es nicht ausschaltest. Mit dieser Einstellung versetzt der Test den Wechselrichter in den Modus „Externes EMS“, lädt die Batterie und setzt den Heartbeat, Register 13080, auf 40 Sekunden. Danach schreibt er nichts mehr und prüft, dass der Wechselrichter die Ladung von selbst beendet, wenn der Heartbeat abläuft. Die Batterie lädt etwa 40 Sekunden, aus dem Netz, wenn keine Sonne scheint; danach wird die Ladung in jedem Fall gestoppt und dein EMS-Modus zurückgesetzt. Übersprungen, wo der Wechselrichter schon in „Externes EMS“ oder „VPP“ läuft, weil ihn dann eine andere Steuerung führt.
+>
+> Der **Heartbeat externes EMS** lässt sich nur auf Firmware einstellen, auf der das beobachtet wurde; sonst ist er nur ein Messwert. Ein Lauf auf deiner ist der Weg, wie deine Firmware auf diese Liste kommt.
 
 ### `options.step.init.sections.capability_test.data_description.capability_test_sg_limitation`
 

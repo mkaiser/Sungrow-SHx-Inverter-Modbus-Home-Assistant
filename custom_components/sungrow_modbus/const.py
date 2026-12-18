@@ -196,6 +196,14 @@ CONF_CAPABILITY_TEST_DISCHARGE_WINDOW = "capability_test_discharge_window"
 #: watched write the integration needs before it offers it as a control.
 CONF_CAPABILITY_TEST_IMPORT_LIMIT = "capability_test_import_limit"
 
+#: Let the capability test charge under External EMS until the heartbeat,
+#: register 13080, ends the charge (#808).
+#:
+#: A forced charge for under a minute, from the grid if there is no sun. A run
+#: with this on is the watched write a firmware needs before the integration
+#: offers the heartbeat as a control there.
+CONF_CAPABILITY_TEST_EMS_HEARTBEAT = "capability_test_ems_heartbeat"
+
 #: The capability test's permissions above, in the order the options page
 #: shows them.
 CAPABILITY_TEST_OPTIONS = (
@@ -205,6 +213,7 @@ CAPABILITY_TEST_OPTIONS = (
     CONF_CAPABILITY_TEST_CHARGE_WINDOW,
     CONF_CAPABILITY_TEST_DISCHARGE_WINDOW,
     CONF_CAPABILITY_TEST_IMPORT_LIMIT,
+    CONF_CAPABILITY_TEST_EMS_HEARTBEAT,
 )
 
 #: Let the capability test write to the wallbox (21203, 21204 and 21212, never

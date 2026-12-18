@@ -120,6 +120,23 @@ IMPORT_LIMIT_PROBE_WORDS = (0, 5001, 5000)
 the register takes: the SH10RS and the maintainer's SH10RT refuse 0 and 5001
 with 0x04 and take 5000 (50.00 kW). Each is followed by the snapshot word."""
 
+#: The EMS heartbeat check (`Options.ems_heartbeat`): a forced charge under
+#: External EMS that nothing but register 13080 ends. Entering External EMS
+#: starts the count at the inverter's own 20 s, so the word written is twice
+#: that: a charge still running well past 20 s is what shows it was taken. At
+#: mkaiser's SH10RT (P020, 2026-12-08 and 2026-12-14) a word of 60 ended the
+#: charge 61 s after it was written.
+EMS_HEARTBEAT_BUDGET = 120.0
+EMS_HEARTBEAT_S = 40
+EMS_HEARTBEAT_DEFAULT_S = 20
+EMS_HEARTBEAT_HELD_S = 28.0
+"""Seconds after the write a charge must still be running to count as held by
+the word written, and by which one that was not has ended: the default's 20 s
+and a few more for the battery to follow."""
+EMS_HEARTBEAT_WATCH_S = 65.0
+"""How long the charge is watched: the word, and 25 s for a battery, or a
+dongle's reading of it, to follow."""
+
 EFFECT_FLOOR_W = 200.0
 SIGNIFICANCE = 3.0
 
@@ -736,6 +753,21 @@ IMPORT_LIMIT = Probe(
     leave="import_limit",
 )
 
+#: Register 13080, the External EMS heartbeat: the seconds left before the
+#: inverter leaves External EMS for self-consumption by itself. Written only by
+#: the EMS heartbeat check. **Not snapshotted and not restored**, so not among
+#: `ENUMERATIONS`: outside External EMS and VPP it holds nothing and reads 0,
+#: what writing that 0 does was never measured, and putting the EMS mode back
+#: is what clears it.
+EMS_HEARTBEAT = Probe(
+    field="ems_heartbeat",
+    component="fast_holding",
+    spec_register=13080,
+    spec_units_per_count=1,
+    unit="s",
+    requires=Capability.BATTERY,
+)
+
 #: The registers the write-path checks write (`writepath.py`): each written
 #: only with its own word, or, for the second window, while the schedule is
 #: off; never through the readback walk.
@@ -854,6 +886,9 @@ ENUMERATIONS: tuple[Probe, ...] = (
 )
 
 EMS_FORCED = 2
+EMS_EXTERNAL = 3
+#: The EMS modes another controller runs the inverter in: External EMS, VPP.
+EMS_CONTROLLED = frozenset({EMS_EXTERNAL, 4})
 FORCE_CHARGE = 0xAA
 FORCE_DISCHARGE = 0xBB
 FORCE_STOP = 0xCC
@@ -922,8 +957,8 @@ NOT_PROBED: dict[str, str] = {
     ),
     "ems_heartbeat": (
         "a countdown in whole seconds, so a readback never matches the word "
-        "written and there is no scale to get wrong; held only in External EMS "
-        "or VPP, which this walk never enters"
+        "written and there is no scale to get wrong; written only by the EMS "
+        "heartbeat check, with leave, which judges it by when the charge ends"
     ),
     # Register 32998: a readback cannot show its scale wrong, because a cap
     # written as 10x is still accepted up to 5000 -- only what import does can.
@@ -1341,6 +1376,16 @@ class Options:
     grid where there is no sun: the forced charge check's power, for about two
     minutes. The register is outside Sungrow's document, so this is the
     watched write that would let the integration offer it as a control."""
+
+    ems_heartbeat: bool = False
+    """Charge the battery under External EMS with register 13080, the
+    heartbeat, at 40 s, write nothing more, and watch the inverter end the
+    charge by itself.
+
+    Off by default because it is a charge the house did not ask for, from the
+    grid where there is no sun: the forced charge check's power, for under a
+    minute. A run with this is the watched write that would let the
+    integration offer the heartbeat as a control on another firmware."""
 
     forced_startup: bool = False
     """Run **only** the forced startup check: write 0xAA to register 13017 and

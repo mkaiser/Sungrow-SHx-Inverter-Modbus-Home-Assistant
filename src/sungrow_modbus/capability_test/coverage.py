@@ -13,6 +13,7 @@ from .procedure import (
     BACKUP_MODE,
     CHARGE_WINDOW,
     DISCHARGE_WINDOW,
+    EMS_HEARTBEAT,
     EMS_MODE,
     EXPORT_MODE,
     FORCED_CMD,
@@ -46,6 +47,7 @@ EFFECT_FIELDS: dict[str, tuple[str, ...]] = {
     "forced-charging window": tuple(probe.field for probe in CHARGE_WINDOW),
     "discharge windows away from now": tuple(probe.field for probe in DISCHARGE_WINDOW),
     "site import limit": (*_FORCED, IMPORT_LIMIT.field),
+    "EMS heartbeat": (*_FORCED, EMS_HEARTBEAT.field),
     "forced startup under low SoC": (FORCED_STARTUP.field,),
     "charging start threshold": ("battery_charging_start_power",),
     "discharging start threshold": ("battery_discharging_start_power",),
@@ -114,6 +116,7 @@ CHECK_REVISIONS: dict[str, int] = {
     "forced-charging window": 2,
     "discharge windows away from now": 2,
     "site import limit": 1,
+    "EMS heartbeat": 1,
     # 2 since 2026-12-01: a 0xAA write that was lost, or a wake watched
     # through lost reads, read `NO_EFFECT` -- established, so never asked
     # again. Now `INCONCLUSIVE`.

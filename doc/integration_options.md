@@ -108,12 +108,12 @@ page, in mode *Read-only*.
 
 An extended test (**Diagnosis: start** in an extended mode) writes each
 setting, reads it back against Sungrow's specification, and puts your value
-back. Pressing Start is your consent; the six switches below are the parts that go further, and
+back. Pressing Start is your consent; the seven switches below are the parts that go further, and
 **each is on until you switch it off**. Switch off what you do not want
-*before* pressing the button; what you switch off stays off. With all six
+*before* pressing the button; what you switch off stays off. With all seven
 off, the test still forces the battery and checks every setting's scale. A wallbox has its own test, in the options of its own entry (below).
 
-<img src="images/HA-settings-configure-capability-test.png" width="450" alt="The capability test section of the options dialog, with all six switches on">
+<img src="images/HA-settings-configure-capability-test.png" width="450" alt="The capability test section of the options dialog, with its switches on">
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -123,6 +123,7 @@ off, the test still forces the battery and checks every setting's scale. A wallb
 | *Set a forced-charging window around now* | on | Where your own forced-charging schedule is off: writes a window around the inverter's clock, checks the battery starts charging, and puts every word of the schedule back. Skips itself when the battery is full |
 | *Move the discharge windows away from now* | on | Where the inverter answers the discharge schedules: moves every weekday and weekend window away from now, checks the battery stops discharging, and puts every word back. Skips itself when the battery is not discharging |
 | *Limit grid import during a short forced charge* | on | Where the inverter answers register 32998 (the **Grid import limit** reading): force-charges the battery for about two minutes, sets the limit halfway between the import that causes and the import without it, checks grid import comes down to it, and puts your limit back. Then writes 0, 5001 and 5000 once each to record which the inverter refuses. Skips itself when PV covers most of the charge, or the battery is full |
+| *Charge under External EMS until its heartbeat runs out* | on | Charges the battery in External EMS mode with the heartbeat (register 13080) at 40 seconds, writes nothing more, and checks the inverter ends the charge by itself; your EMS mode is put back. A passed check is how your firmware gets the **External EMS heartbeat** as a setting. Skips itself when the battery is full or charging already, or the inverter is in External EMS or VPP |
 
 Anything the test could not put back becomes a repair under **Settings →
 Repairs** that restores it. The terminal diagnosis has no such switches: it
