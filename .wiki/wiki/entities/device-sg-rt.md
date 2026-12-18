@@ -7,8 +7,9 @@ created: '2026-11-13'
 
 # SG-RT string inverters
 
-The three-phase PV-only inverters, SG10RT and its siblings, on firmware family `BERYL-S`. Two
-diagnoses in the corpus, both through the inverter's own [WiNet-S](device-winet-s.md): an anonymous
+The three-phase PV-only inverters, SG10RT and its siblings, on firmware family `BERYL-S`. Three
+machines in the corpus, each through its own [WiNet-S](device-winet-s.md) or WiNet-S2: [kev-wegn](installation-kev-wegn.md)'s
+SG15RT-P2 (below), an anonymous
 SG10RT at dusk ([anon-05631532143](../sources/sg10rt-3p-anonymous-anon-05631532143-summary.md)) and
 [nicklas-la](installation-nicklas-la.md)'s SG15RT at night
 ([anon-40465845536](../sources/sg15rt-3p-nicklas-la-anon-40465845536-summary.md)), read again after

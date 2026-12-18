@@ -24,6 +24,7 @@ By the committed register dumps (asserted in `tests/test_pv_generation_cut.py`):
 | [PEARL-H_B000.V000.P067](firmware-pearl-h-b000-v000-p067.md) | 0x55 |
 | [PEARL-H_B000.V000.P071](firmware-pearl-h-b000-v000-p071.md) | 0x55 |
 | [PEARL-H_B001.V001.P038](firmware-pearl-h-b001-v001-p038.md) | 0x55 |
+| [PEARL-H_B001.V001.P041](firmware-pearl-h-b001-v001-p041.md) | 0x55 |
 | [SUNSTONE-H_B000.V001.P068](firmware-sunstone-h-b000-v001-p068.md) | 0x55 |
 | [SUNSTONE-H_B000.V001.P066](firmware-sunstone-h-b000-v001-p066.md) | 0x55 |
 | [SUNSTONE-H_B000.V002.P065](firmware-sunstone-h-b000-v002-p065.md) | 0x55 |

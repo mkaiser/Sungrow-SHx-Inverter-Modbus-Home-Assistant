@@ -30,8 +30,8 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
 
 So an external EMS has to write 13080 again before it runs out, or the inverter leaves External EMS; and a charge
 started this way is ended by the inverter, with nothing needed from whoever started it.
-That fits the diagnoses: the nine dumps where it is non-zero are seven in EMS mode 3, each a
-different value between 303 and 998, and two reading 330 in mode 0
+That fits the diagnoses: the eleven dumps where it is non-zero are eight in EMS mode 3, each a
+different value between 303 and 998, and three in mode 0, two reading 330 and one 599
 ([the V1.1.17 registers](../queries/what-do-the-v1-1-17-only-registers-read.md)), and an SH10T owner's
 report of a fallback from External EMS
 ([BiergitKraft](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
@@ -41,4 +41,4 @@ at the asked power, under a heartbeat the cloud tops up to 600 every five minute
 600 s later the inverter clears mode, command and power itself. 33145-33148 copy the countdown, the mode, the command
 and the power (0.01 kW) meanwhile ([the rapid charge](../sources/mkaiser-rapid-charge-2026-12-14-summary.md)).
 
-Measured on P020 only; the SH-T's and the 330 in mode 0 are not.
+Measured on P020 only; the SH-T's, and the 330 and 599 in mode 0, are not.

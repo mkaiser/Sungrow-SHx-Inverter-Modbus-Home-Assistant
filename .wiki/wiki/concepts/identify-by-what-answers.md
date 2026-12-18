@@ -28,8 +28,8 @@ is a Sungrow, and an inverter is not always unit 1.
 | --- | --- | --- | --- |
 | inverter | 1 (slave: 2) | 1 | |
 | [SBR battery](../entities/device-sbr-battery.md) | 200 | 2 | |
-| [wallbox](../entities/device-wallbox.md) | never | 3 | 248, TLS on 516 |
-| [iHomeManager](../entities/device-ihomemanager.md) | | | 247 on 502 or 503 |
+| [wallbox](../entities/device-wallbox.md) | never | 3 (2 or 4 [reported](../queries/which-unit-does-a-winet-s-give-a-wallbox.md)) | 248, TLS on 516 |
+| [iHomeManager](../entities/device-ihomemanager.md) | | | 247 on 502, 503 or 504 |
 | [Logger](../entities/device-logger.md) | | | 247 on 502, or TLS on 516 (by Sungrow's manual) |
 
 Sub-devices are found again whenever an entry's endpoint changes. So moving

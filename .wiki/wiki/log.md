@@ -3131,3 +3131,13 @@ with an export limit set and its value as the owner sees it. Page: [SG-RT](entit
 Through bar12's WiNet-S, 516 and 502 gave the same polled blocks, the same refusals and the same dumped addresses;
 no first-register rule. Pages: the [source](sources/bar12-tls-516-inverter-2026-12-18-summary.md),
 [WiNet-S](entities/device-winet-s.md), [bar12](entities/installation-bar12.md).
+
+## [2026-12-18] cleanup | the claims counted over the diagnoses, recounted (T-131)
+
+Lint clean, no removed paths, no stale source summary. Counts and value tables recounted over the 115 inverter documents.
+Corrected: ulfben's master reads 10.00 kW at [32998](entities/register-32998.md), not 20.00, and bigz2012's SH10RS 10.00,
+not 13.00; [33274](entities/register-33042-and-33274.md) reads 200 at one anonymous SH10RT-20, where the page said 0
+everywhere; ra1k-0's 0 at [31213](entities/register-31213.md) is the dongle's, the same documents' dumps read `0x55`; an SG
+has run the power limitation test ([SG-RS](entities/device-sg-rs.md)); gerd's is not the only wallbox measured
+([gerd](entities/installation-gerd.md)). Diagnoses missing from the P020, P022 and P023 pages and seven sources no page
+linked are linked now.

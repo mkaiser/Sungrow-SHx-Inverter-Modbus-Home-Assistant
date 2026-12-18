@@ -25,10 +25,12 @@ settings (*Device Parameters*, *Energy management parameters*), measured at [ger
   changes it.
 - It held 161 through every charge and mode at gerd's until it was changed by hand
   ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
-- **85 where there is no wallbox**: the bigz2012, peter-sm and firetribe diagnoses read it in their dump of 33538-33550
-  (`src/sungrow_modbus/dump.py`); gerd's is the one other value. Older diagnoses don't dump this range.
+- **85 on every SH-RT and SH-RS that dumps it but gerd's** (`src/sungrow_modbus/dump.py`): [bigz2012](installation-bigz2012.md),
+  [KuzonCode](installation-kuzoncode.md), [peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md),
+  [ulfben](installation-ulfben.md) and two anonymous houses. Older diagnoses don't dump this range.
 - **0xFFFF on an SH10T** ([P041](firmware-pearl-h-b001-v001-p041.md), through a WiNet-S2, [Omar](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)): 33539 to
-  33541 all read 0xFFFF, a blank rather than Off, which grants nothing. That house's wallbox runs on its own, read
+  33541 all read 0xFFFF, a blank rather than Off, which grants nothing.
+  So do [Mike Grant](installation-mike-grant.md)'s SH15T on P067 and an anonymous SH20T on P071, every SH-T that dumps it. Omar's wallbox runs on its own, read
   over TLS, with an iHomeManager running the EMS by the owner's account.
 - **The integration reads it** with the EV charger block (`ev_charger_access_port_raw` in
   `src/sungrow_modbus/hybrid_inverter/ev_charger.py`). A port grants `Capability.EV_CHARGER_PORT`, which

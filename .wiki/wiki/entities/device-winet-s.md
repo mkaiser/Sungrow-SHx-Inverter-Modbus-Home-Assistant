@@ -117,6 +117,6 @@ export (6596) blocks are refused, but the monthly direct consumption (6417) answ
 beside a daily direct consumption of 118.1 kWh: a dongle's zero, not the inverter's history
 ([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
 
-The integration reads the block over the cable as six sensors, this month and this year per
-quantity, gated on `Capability.ENERGY_HISTORY` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`).
+The integration reads the block over the cable, a sensor for each month and for each year that holds something
+([energy history](../concepts/energy-history.md)), gated on `Capability.ENERGY_HISTORY` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`).
 

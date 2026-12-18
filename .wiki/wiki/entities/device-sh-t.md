@@ -24,7 +24,7 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   module, and there is no other way in: **the T series has no LAN port of its own**, only a WiNet-S or an RS485
   adapter, by ra1k-0's owner (issue #772), s-hamann's and Gnarfoz citing Sungrow's SH5-25T manual
   ([the posts](../sources/github-786-808-2026-12-14-to-16-summary.md)). A module-free reading needs RS485.
-- **31211 answers 0x55** on P071 and on P067, as on SH-RT P022/P023, and **the PV cut acts** on both:
+- **31211 answers 0x55** on P071, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on the first three (P038 below):
   20421 W, 28 W, 20395 W at [ra1k-0](installation-ra1k-0.md) on P071 and 1828 W, 2 W, 1762 W at
   [Mike Grant](installation-mike-grant.md) on P067, each through a WiNet-S; see
   [register 31211](register-31211.md). The T also has 13018, which is unwritten.
@@ -74,6 +74,7 @@ never compares the numeric tail across platforms.
 ## Diagnoses
 
 [BiergitKraft](installation-biergitkraft.md) and [Omar](installation-omar.md) (SH10T, a WiNet-S2), [fullhd23](installation-fullhd23.md), [GalKar](installation-galkar.md),
-[jm493](installation-jm493.md), [Mike Grant](installation-mike-grant.md) and [ra1k-0](installation-ra1k-0.md), all through a WiNet-S;
+[jm493](installation-jm493.md), [Mike Grant](installation-mike-grant.md) and [ra1k-0](installation-ra1k-0.md), and
+[an anonymous SH20T](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md), all through a WiNet-S;
 [code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
 through an iHomeManager ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).

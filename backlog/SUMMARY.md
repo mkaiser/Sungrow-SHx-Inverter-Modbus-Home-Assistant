@@ -238,7 +238,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-128 (Doc review round)](tasks/t-128%20-%20Doc-review-round.md) | Recurring, due 2026-12-26 |  |  |  | 2026-12-12 | docs, agent, recurring | Review the doc unit with the oldest Last executed in `backlog/recurring/review-docs.md`, every 2 weeks (skill copier-agent-workflow-doc-round). |  |  |
 | [T-129 (Memory sweep)](tasks/t-129%20-%20Memory-sweep.md) | Recurring, due 2026-12-30 |  |  |  | 2026-11-30 | docs, agent, recurring | Move the agents' auto-memory facts to where they are read, monthly (skill copier-agent-workflow-memory-sweep). |  |  |
-| [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Recurring, due 2026-12-15 |  |  |  | 2026-11-30 | docs, agent, recurring | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup). |  |  |
+| [T-131 (Wiki cleanup)](tasks/t-131%20-%20Wiki-cleanup.md) | Recurring, due 2027-01-15 |  |  |  | 2026-12-18 | docs, agent, recurring | Lint the wiki and fix stale, orphaned or contradicted pages, monthly (skill copier-agent-workflow-wiki-cleanup). |  |  |
 | [T-195 (Sungrow documents check)](tasks/t-195%20-%20Sungrow-documents-check.md) | Recurring, due 2027-03-15 |  |  |  | 2026-12-14 | docs, agent, recurring | Search the internet for Sungrow protocol documents, manuals and datasheets newer than those the wiki's where-are-sungrows-documents page lists, quarterly, and ingest what they add. |  |  |
 
 ### tooling

@@ -7,9 +7,9 @@ created: '2026-10-31'
 
 # SH-RS hybrid inverters
 
-The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Ten diagnoses in
-the corpus, seven of them named for a [WiNet-S](device-winet-s.md) and two more measured behind
-one: an anonymous
+The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Twelve diagnoses in
+the corpus, eight of them named for a [WiNet-S](device-winet-s.md), two more measured behind
+one and two over RS485: an anonymous
 [SH10RS](../sources/sh10rs-b000v002p059-1p-anonymous-anon-27241675299-battery-sungrow-winet-lan-summary.md) on
 [`SUNSTONE-H_B000.V002.P059`](firmware-sunstone-h-b000-v002-p059.md) with an SBR, an
 [SH6.0RS](../sources/sh60rs-b000v001p068-1p-anonymous-anon-17579213881-battery-sbr192-winet-summary.md)
@@ -40,7 +40,7 @@ channel 2 out and reads negative while the SolaX charges the battery.
 
 ## What is established
 
-- **Read on a direct link once**, at icefest over RS485: every component answered there, the
+- **Read on a direct link at one house**, icefest's over RS485: every component answered there, the
   battery firmware, sub-controller and history included, as on an SH-RT's cable.
 - [31211](register-31211.md) answers 0x55; the forced-charging schedule and the discharge
   schedules answer with the SH-RT's layout.
@@ -49,7 +49,7 @@ channel 2 out and reads negative while the SolaX charges the battery.
   unchanged firmware string, see [P067](firmware-sunstone-h-b000-v002-p067.md) -- and
   `SUNSTONE-H_01011.02.65` on P065 and `SUNSTONE-H_01011.02.61` on P059: its own series, like the T's `PEARL-H_01011.01.45`
   (see [SH-T](device-sh-t.md)), never compared numerically with SH-RT's `.95.xx`.
-- **Three capability tests**, all through the dongle. On P065 the PV cut did as it was told
+- **Three capability tests through the dongle**, beside icefest's over RS485. On P065 the PV cut did as it was told
   (3465 W, 0 W, 3092 W) and the stop was refused with an exception. On
   [P067](firmware-sunstone-h-b000-v002-p067.md) it did as well, at
   [bigz2012](installation-bigz2012.md)'s (3467 W, 0 W, 3641 W), with the forced charge and
@@ -61,7 +61,8 @@ channel 2 out and reads negative while the SolaX charges the battery.
 - **The PV cut is watched on P065, P066 and P067**, and the site import limit (32998) on P066
   ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)) -- the first SH-RS on which it was.
 - **[Register 32998](register-32998.md) limits grid import**, at 0.01 kW, on Jam3s97's SH10RS by
-  the owner's meter trace; every SH-RS diagnosed reads 1300 (13.00 kW).
+  the owner's meter trace; the SH-RS diagnosed read 1300 (13.00 kW), but
+  [icefest](installation-icefest.md)'s and [bigz2012](installation-bigz2012.md)'s read 1000 (10.00 kW).
 - **13250 answers on every SH-RS read**, so the firmware strings are available here, against
   V1.1.16's remark that SH3.0-10RS does not support 13250-13369. The model table keeps
   `FIRMWARE_VERSIONS` in the RS family's absent set and the probe overrides it on every machine

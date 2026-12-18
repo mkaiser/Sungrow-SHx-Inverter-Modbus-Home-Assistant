@@ -34,9 +34,9 @@ So the library refuses a reading for its **size**:
   checks. A rule in one of them leaves the others publishing a number the
   first has already refused.
 - **It is far from anything real, on purpose.** The largest honest lifetime
-  counter in the whole corpus is 79,459.6 kWh, at
-  [robbensonmio](../entities/installation-robbensonmio.md)'s; the ceiling
-  stands twelve times above it and four hundred times below the broken
+  counter in the whole corpus is 101,869.8 kWh, exported at
+  [ulfben](../entities/installation-ulfben.md)'s cluster master; the ceiling
+  stands ten times above it and four hundred times below the broken
   reading. It decides nothing a measurement could decide.
 - **A one-word counter needs none.** At 0.1 kWh a `U16` cannot pass 6,553.6
   kWh, which is a lifetime a house can have, and its sentinel is `0xFFFF`.
@@ -65,18 +65,18 @@ anonymous-33472554127's, 0.70 % at [sisu70](../entities/installation-sisu70.md)'
 2.06 % at [icefest](../entities/installation-icefest.md)'s, and by 4.17 % at
 [biergitkraft](../entities/installation-biergitkraft.md)'s, whose counters have
 barely started. The broken ones are out by 32.4 % and 40.6 % (bigz2012) and
-97.3 % and 99.4 % (brendan). Over all 89 inverter documents the check matches
-81, finds 2 and leaves 6 without a verdict.
+97.3 % and 99.4 % (brendan). Over all 115 inverter documents the check matches
+101, finds 2 and leaves 12 without a verdict.
 
 ## Containments Sungrow's counters do **not** honour
 
 Measured over the same corpus, and recorded here so nobody adds them. Three
 read like relations and are not:
 
-- `total_pv_generation_battery_discharge` >= `total_pv_generation`: **54
+- `total_pv_generation_battery_discharge` >= `total_pv_generation`: **77
   violations**, up to 46 % ([ra1k-0](../entities/installation-ra1k-0.md)'s).
-- `total_exported_energy` >= `total_exported_energy_from_pv`: **23**, one of
-  them a 0.0 against 16,758.3 kWh.
+- `total_exported_energy` >= `total_exported_energy_from_pv`: **36**, by at
+  most 1.2 % where both count, the rest a 0.0 (against 16,758.3 kWh at ra1k-0's).
 - `total_pv_generation` >= `total_exported_energy_from_pv`: 20 % out at
   [fwitten](../entities/installation-fwitten.md)'s.
 

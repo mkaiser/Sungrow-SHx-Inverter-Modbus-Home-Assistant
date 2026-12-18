@@ -7,8 +7,8 @@ created: '2026-11-14'
 
 # A managed wallbox's phases are the inverter's, chosen by power
 
-A [wallbox](../entities/device-wallbox.md) that a hybrid inverter manages (EMS mode, on the
-inverter's RS485) charges on one or three phases **as the inverter decides**. Nothing documented
+A [wallbox](../entities/device-wallbox.md) that a hybrid inverter manages (EMS mode, coupled by the
+inverter's [charger access port](../entities/register-33539.md)) charges on one or three phases **as the inverter decides**. Nothing documented
 lets an owner, an installer or a Modbus client choose it.
 
 - **No setting.** Sungrow's datasheet and manual promise only *automatic* phase switching; the

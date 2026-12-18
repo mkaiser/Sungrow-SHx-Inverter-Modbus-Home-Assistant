@@ -11,7 +11,7 @@ An [SH8.0RT-V112](device-sh-rt.md) on [P022](firmware-sapphire-h-b001-v000-p022.
 [SBR096](device-sbr-battery.md) and an AC22E-01 [wallbox](device-wallbox.md). The owner reports the
 wiring: a LAN cable into the inverter, the WiNet-S on WLAN, and the wallbox on a LAN cable of its own.
 The wallbox answers at unit 3 through the dongle and at unit 248 at its own address over TLS.
-The only wallbox measured. [Register 32998](register-32998.md) capped a forced charge over the cable
+The most-measured wallbox here. [Register 32998](register-32998.md) capped a forced charge over the cable
 and through the dongle; a run through the dongle while the house's Home Assistant polled lost the
 dongle mid-restore, and the cable closed every session for minutes
 ([the run](../sources/gerd-import-limit-2026-11-08-summary.md)).
@@ -37,7 +37,7 @@ test's second pass with a restore that held
 that manages it, and that entry gets the EV charger controls; an inverter entry through the WiNet-S gives
 the wallbox up to its own entry and takes it back when that entry is deleted
 ([the pairing](../sources/gerd-wallbox-2026-11-20-pairing-summary.md)). The managed test from Home
-Assistant is left to run with leave and a car charging.
+Assistant passed with a car charging on 2026-11-24 ([the day](../sources/gerd-wallbox-2026-11-24-summary.md)).
 
 **2026-11-21, the diagnosis in auto repeat on his own Home Assistant**: ten runs, 37/55 checks passed and
 none failed. 13052 held 10000 W, above the 8000 W this model accepts, so the first run could not put it
@@ -54,7 +54,7 @@ Standby at night, which the engine had answered with re-sends
 ([the night](../sources/gerd-forced-startup-and-restart-2026-11-22-summary.md)).
 
 **2026-11-25**: his Home Assistant went to device-scoped ids, the Energy dashboard with it
-([the switch](../sources/gerd-entity-id-switch-2026-11-25-summary.md)).
+([the switch](../sources/gerd-entity-id-switch-2026-11-25-summary.md), [after it](../sources/gerd-entity-id-switch-followup-2026-11-25-summary.md)).
 
 **2026-11-29, uncoupled and coupled again**: the wallbox has only a LAN cable, no RS485 link to the inverter; the
 coupling is the inverter's *Charger access port*, [register 33539](register-33539.md) (RS485-1). Set Off, the

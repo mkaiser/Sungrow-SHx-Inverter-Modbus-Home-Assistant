@@ -127,12 +127,13 @@ in kW. The diagnosis's register dump reads it too.
 
 | Value | kW | Where |
 | --- | --- | --- |
-| 2000 | 20.00 | every SH-RT dump on P020, P022 and P023 except two, [ulfben](installation-ulfben.md)'s master included: [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md), [bar12](installation-bar12.md), [fwitten](installation-fwitten.md), [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and two published as `anonymous` |
+| 2000 | 20.00 | every SH-RT dump on P020, P022 and P023 except the three below: [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md), [bar12](installation-bar12.md), [fwitten](installation-fwitten.md), [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and two published as `anonymous` |
 | 950, then 990 | 9.50, 9.90 | [peter-sm](installation-peter-sm.md), whose owner sets it |
-| 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md); who set it is not on record |
-| 1300 | 13.00 | all four SH-RS dumps: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md) and two published as `anonymous` |
-| 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) |
-| 4347 | 43.47 | [ra1k-0](installation-ra1k-0.md)'s [SH20T](device-sh-t.md), and [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) and [Mike Grant](installation-mike-grant.md)'s [SH15T](device-sh-t.md) (their readings) |
+| 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) and [ulfben](installation-ulfben.md)'s master; who set them is not on record |
+| 1300 | 13.00 | SH-RS: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md), [KuzonCode](installation-kuzoncode.md), [Maximo101](installation-maximo101.md) and two published as `anonymous` |
+| 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) and [bigz2012](installation-bigz2012.md)'s SH10RS on P067 |
+| 4200 | 42.00 | [code-imstillalive](installation-code-imstillalive.md)'s SH15T and SH25T on P067, through a Logger |
+| 4347 | 43.47 | every other SH-T: [ra1k-0](installation-ra1k-0.md)'s and an anonymous [SH20T](device-sh-t.md), [GalKar](installation-galkar.md)'s SH15T, [Omar](installation-omar.md)'s SH10T, [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) and [Mike Grant](installation-mike-grant.md)'s [SH15T](device-sh-t.md) |
 
 On [swo14](installation-swo14.md)'s cluster both inverters read 2000 as well, the slave included
 -- but its capability test counts the register absent, because the snapshot gates it behind the

@@ -70,7 +70,7 @@ sound.
 
 `async_mdns_services` browses `_services._dns-sd._udp.local.` for the window to
 learn which service types exist, then browses those types
-(`src/sungrow_modbus/discovery.py`). A device whose type announcement misses
+(`src/sungrow_modbus/network_names.py`). A device whose type announcement misses
 that first window is never asked about at all.
 
 The [RAK WiFi module](../entities/device-rak-wifi-module.md) is the measured

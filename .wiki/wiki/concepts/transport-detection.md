@@ -46,7 +46,7 @@ capability varies by transport as well as by model.
 | input 2612, 2628 (sub-controller, battery firmware) | answers ([padded](padded-frames.md)) | exception 0x02 |
 | input 6100 | answers | refused |
 | SBR cells and modules | answer | refused ([SBR](../entities/device-sbr-battery.md)) |
-| a wallbox | never | unit 3 ([wallbox](../entities/device-wallbox.md)) |
+| a wallbox | never | unit 3, or 4 at one house ([wallbox](../entities/device-wallbox.md)) |
 | a write's readback | current | stale |
 | dumped addresses that answer | about 1461 of 1510 | about 1020 |
 

@@ -105,8 +105,8 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   (`src/sungrow_modbus/hybrid_inverter/capabilities.py`), which grants itself on a named code,
   is granted where there is nothing to charge. The one reading that differs is the house with
   the [AC011E-01](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md):
-  163 (*user defined*) at 10.0 A. **What does tell**: [33539](register-33539.md) other than 85 (85 at three houses with no wallbox, 161 at
-  gerd's), a wallbox answering at unit 3 through the WiNet-S (only while 33539 is 161 at gerd's),
+  163 (*user defined*) at 10.0 A. **What does tell**: [33539](register-33539.md) other than 85 (161 at gerd's, 85 on every other
+  SH-RT and SH-RS that dumps it), a wallbox answering at unit 3 through the WiNet-S (only while 33539 is 161 at gerd's),
   the app showing EV charger settings under the inverter, and 21203 moving with nothing writing
   it. So the four controls ask for a coupled wallbox as well as the capability
   (`SungrowRuntimeData.has_wallbox`, `custom_components/sungrow_modbus/coordinator.py`): 33539

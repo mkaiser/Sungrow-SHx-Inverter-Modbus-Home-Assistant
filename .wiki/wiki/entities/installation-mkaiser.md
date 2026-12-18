@@ -142,7 +142,13 @@ shortening by a newly possible check, and the house deciding after sunset ([the 
 The import limit holds there with **backup mode on** too ([the run](../sources/mkaiser-import-limit-backup-mode-2026-11-24-summary.md)).
 
 *MPPTn energy* came to 0.992 of *Daily PV generation* over five days on the cable, and 13002 follows the integral of 5017
-(DC) within 0.4 % ([the days](../sources/mppt-energy-days-2026-11-26-summary.md)).
+(DC) within 0.4 % ([the days](../sources/mppt-energy-days-2026-11-26-summary.md), [the first day](../sources/mkaiser-mppt-energy-day-2026-11-21-summary.md)).
+
+On 2026-11-17 both start thresholds did as told ([charging](../sources/mkaiser-charging-threshold-2026-11-17-summary.md),
+[discharging](../sources/mkaiser-discharging-threshold-2026-11-17-summary.md)), the house's own drift cost two checks
+([the drift gate](../sources/mkaiser-drift-gate-2026-11-17-summary.md)), and the battery-power bounds were stored past their
+maximum while the state-of-charge maximum was refused ([the range checks](../sources/mkaiser-range-checks-2026-11-17-summary.md)).
+In Standby the self-consumption estimate centres on zero ([the night](../sources/mkaiser-self-consumption-standby-2026-11-21-summary.md)).
 
 Function 0x10 is taken on both schedules there, and a refused block is stored up to the refused word
 ([the block writes](../sources/mkaiser-block-writes-2026-12-03-summary.md)).

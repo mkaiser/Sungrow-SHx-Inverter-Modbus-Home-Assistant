@@ -14,13 +14,15 @@ out ([cross-reference](../sources/cross-reference-modbus-manager-summary.md)). T
 
 ## What the corpus shows
 
-- **33042 reads 0xFFFF, the unavailable value, in all 42 inverter diagnoses whose dump has it**:
-  SH6.0RS, SH10RS, SH10RT, SH10RT-20, SH6.0RT-V112, SH8.0RT-V112, SH10RT-V112, SH15T and SH20T, on
-  P020, P022, P023, P059, P065, P068 and P071, cable and dongle alike
+- **33042 reads 0xFFFF, the unavailable value, in all 82 inverter diagnoses whose dump has it**:
+  SH-RT, SH-RS and SH-T, on every firmware dumped, cable and dongle alike
   (`device-diagnosis/results/inverter/`, `register_dump.holding`, protocol address 33041).
-- **33274 reads 0 in all 19 diagnoses whose dump answered it**, the same spread of models
+- **33274 reads 0 in 58 of the 59 diagnoses whose dump answered it**, the same spread of models
   (protocol address 33273). A zero is not evidence of a capability
   ([zero means absent](../concepts/zero-means-absent.md)).
+- **One reads 200**, 2.00 kW by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md)'s 0.01 kW:
+  [an anonymous SH10RT-20 on P023](../sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md),
+  through a WiNet-S, under an external EMS. Who set it, and whether it does anything, is not on record.
 
-So neither becomes an entity: one is absent on every machine measured, and the other carries
-nothing. A diagnosis where either reads anything else reopens this.
+So neither is an entity: 33042 is absent on every machine measured, and 33274 is a rating somebody
+enters, set at one house. A second house with a value there reopens this.
