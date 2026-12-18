@@ -87,3 +87,10 @@ channel 2 out and reads negative while the SolaX charges the battery.
 - **On P066 the forced-charging window cannot be written**: its days word, holding 33209,
   refuses with 0x04 over RS485 and through the dongle alike. A restart there: 2 s to stop,
   150-165 s to run.
+
+## What Sungrow's datasheet adds
+
+From the SH8.0/10RS datasheet V2 ([summary](../sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md)), not measured here: 10000 W and 50 A for the battery each way, at 80 to 460 V. An
+SBR224 works up to 511 V ([SBR manual](../sources/sbr064-256-user-manual-ver22-summary.md)), past that range, yet SH10RS
+houses here run one ([brendan](installation-brendan.md), [bigz2012](installation-bigz2012.md)). Four trackers at 16 A,
+starting at 50 V. The SH10RS is rated 9999 W; register 5001 reads 10000.

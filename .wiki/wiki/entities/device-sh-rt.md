@@ -70,3 +70,15 @@ The ones with a capability test:
 [peter-sm](installation-peter-sm.md), [firetribe](installation-firetribe.md), whose SH6.0RT-V112 obeyed the
 forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)), and an [anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) (outcome 0: forced discharge 1246 W, watched 1250 W export cap 2502.5 → 1243.5 W, discharge windows obeyed, 13052 refused 10100 W). Read only:
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and others published as `anonymous`.
+
+## What Sungrow's datasheet adds
+
+From the datasheet V17 of 2022 ([summary](../sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md)), not measured here:
+
+- **The battery side is rated above the AC side**: 7500 W charging and 6000 W discharging on an SH5.0RT, 9000 and 7200 W
+  on an SH6.0RT, 10600 W both ways on the SH8.0RT and SH10RT, at no more than 30 A. Register 5628, the *BDC rated power*,
+  reads the AC rating instead ([registers 33047 and 33048](register-33047-and-33048.md)).
+- It gives the battery 150 to 600 V, which leaves out the SBR064 (108-146 V) that Sungrow's later
+  [SBR manual](../sources/sbr064-256-user-manual-ver22-summary.md) allows.
+- Up to five run in parallel, all of one type; in Germany two without ripple control.
+- One DO relay, where the SH8.0/10RS has two.

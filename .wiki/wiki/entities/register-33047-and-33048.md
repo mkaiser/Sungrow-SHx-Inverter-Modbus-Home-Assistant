@@ -44,3 +44,12 @@ bound, 2113 W, to both, though its notes said it would leave them alone, and wri
 refused five times each: outcome 5. A day later 33047 read 2000 W, neither the house's 30000 nor the 2113 written,
 and 33048 15000 W ([the diagnosis](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)). The later runs tried 33047's upper bound only while it held 2000 W,
 and left 33048 alone.
+
+## The rating in 5628 is not the datasheet's
+
+On every SH-RT diagnosis that reads it, 5628 (*BDC rated power*) equals the AC rating: 5000, 6000, 8000 or 10000 W. The
+datasheet ([summary](../sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md)) allows the battery more: 7500 W charging and 6000 W discharging on an SH5.0RT, 9000 and 7200 W on an
+SH6.0RT, 10600 W both ways on the two larger. 33047 and 33048 read 10600 W on SH5.0RT, SH6.0RT and SH10RT alike, for example
+on [mahagon](installation-mahagon.md)'s SH5.0RT and [firetribe](installation-firetribe.md)'s SH6.0RT, so a value there
+can be more than the inverter does. The specification gives 5628 as the top of the range, and the integration follows it
+(`ceiling` in `src/sungrow_modbus/battery/power.py`). On the SH-RS 5628 reads 0.

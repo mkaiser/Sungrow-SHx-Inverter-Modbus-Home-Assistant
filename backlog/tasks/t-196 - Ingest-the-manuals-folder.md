@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude-manuals'
 created_date: '2026-12-14T09:54:53Z'
-updated_date: '2026-12-18T22:14:32Z'
+updated_date: '2026-12-18T22:54:30Z'
 labels:
   - docs
   - agent
@@ -34,4 +34,10 @@ Per document: what it adds, cited by its title and version (the PDF is never com
 2026-12-18 22:56 CET: AC011E-01 manual Ver16 read whole and ingested (raw note, source page, wallbox, where-are-sungrows-documents). No registers, no code difference, no follow-up. T-202 (Load adjustment beside EnergyBridge) done. Next: SBR Ver22, then SBH Ver15 and its datasheet.
 
 2026-12-18 23:14 CET: SBR manual Ver22, SBH manual Ver15 and SBH datasheet V3.1 read and ingested (two raw notes, two source pages, both battery pages, where-are-sungrows-documents). No registers; the SBR page no longer calls the pack low-voltage. Follow-up: T-203 (SBR064 current on SH-RT). Next: the SH5.0-10RT datasheet V17 and SH8.0/10RS datasheet V2, then the SH-RT Ver24, SH-T Ver17 and SH-RS Ver14 manuals read through, the Logger Ver129 and iHomeManager manuals.
+
+2026-12-18 23:16 CET: state: the SBR and SBH manuals' mounting and wiring chapters were skipped, everything else in them read. All work so far is committed (last 471a43c, not pushed); nothing running. Waiting on the maintainer: T-203 (SBR064 current on SH-RT), and the go for the SH5.0-10RT and SH8.0/10RS datasheets. Extract with pdftotext -layout into /tmp/t196/.
+
+2026-12-18 23:44 CET: SH5.0-10RT datasheet V17 and SH8.0/10RS datasheet V2 read whole and ingested (one raw note, one source page, SH-RT, SH-RS, registers 33047 and 33048, where-are-sungrows-documents). No registers. Follow-up: T-208 (Battery power above 5628). Next: the SH-RT Ver24, SH-T Ver17 and SH-RS Ver14 manuals read through, then the Logger Ver129 and iHomeManager manuals.
+
+2026-12-18 23:58 CET: state: the datasheets are committed, not pushed; nothing running. Waiting on the maintainer: T-203 (SBR064 current on SH-RT), T-208 (Battery power above 5628).
 <!-- SECTION:NOTES:END -->

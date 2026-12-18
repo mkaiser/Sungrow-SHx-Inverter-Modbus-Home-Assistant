@@ -3199,3 +3199,10 @@ ranges. Corrected: the SBR is a high-voltage pack. Pages: [SBR manual](sources/s
 The maintainer's decision on the write watched on 2026-12-04: a number on the one type code, ARM and DSP it was watched
 on, no switch. Pages: [SG-RT](entities/device-sg-rt.md), [firmware gating](concepts/firmware-gating.md),
 [bleughb's note](sources/bleughb-sg-power-limitation-registers-786-summary.md).
+
+## [2026-12-18] ingested | SH5.0-10RT datasheet V17 and SH8.0/10RS datasheet V2 (T-196)
+
+Read whole: no registers. New: the SH-RT's battery power is above its AC rating, which is what 5628 reads; the battery
+voltage ranges; five SH-RT in parallel. Pages: [the datasheets](sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md),
+[SH-RT](entities/device-sh-rt.md), [SH-RS](entities/device-sh-rs.md),
+[registers 33047 and 33048](entities/register-33047-and-33048.md).
