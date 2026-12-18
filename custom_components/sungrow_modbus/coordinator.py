@@ -970,7 +970,8 @@ class SungrowRuntimeData:
         registry entry, raw reads for a diagnosis.
         """
         polled: dict[str, Any] = self.coordinators or self.string_inverter
-        return next(iter(polled.values()))
+        first: InverterCoordinator[Any] = next(iter(polled.values()))
+        return first
 
     def coordinator_for(self, component: str) -> SungrowDataUpdateCoordinator:
         """Return the coordinator that owns a component's data."""
