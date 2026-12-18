@@ -3088,3 +3088,29 @@ Read only at the maintainer's SH10RT (P020) while the app ran a 0.5 h rapid char
 and the heartbeat 13080, topped up to 600 by the cloud every five minutes and left to run out at the end; 33145-33148
 copy it. Pages: the new [source summary](sources/mkaiser-rapid-charge-2026-12-14-summary.md),
 [register 13080](entities/register-13080.md), [register 13052](entities/register-13052.md), [P020](entities/firmware-sapphire-h-b001-v000-p020.md).
+
+## [2026-12-18] ingested | ulfben's cluster master on P023, with a capability test (#786)
+
+The first diagnosis of [ulfben](entities/installation-ulfben.md)'s SH10RT-V112 master (P023, SBR256), over the cable
+after dark with nothing else polling: the site import limit (1330 W cap, ~1960 W import) and the export limit (1250 W
+cap, 2540 W export) did nothing, every word read back; forced charge and discharge obeyed exactly. The owner's report
+now measured: three cluster masters fail, every single inverter obeys, all three with backup mode on. Pages: the
+[source](sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md),
+[register 32998](entities/register-32998.md), [the query](queries/does-the-import-limit-hold-during-a-forced-charge.md),
+[register 13074](entities/register-13074.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md),
+[SBR](entities/device-sbr-battery.md). No code change: a cluster member already keeps 32998 read-only.
+
+## [2026-12-18] ingested | nicklas-la's SG15RT runs: the power limitation obeys (#786)
+
+The first download from 0.1.75 carries the SG's 13 kept extended-test runs: on 2026-12-04 a 2.1 % limit took 627 W
+to 295 W and the output came back, the first power limitation watched on any SG. The owner's "finished almost
+immediately" on 2026-12-16 was a run at 12 W with nothing left open. Pages: the
+[source](sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md), [SG-RT](entities/device-sg-rt.md),
+[nicklas-la](entities/installation-nicklas-la.md).
+
+## [2026-12-18] ingested | owners' reports from #786, #806 and #808
+
+The SH-T has no LAN port of its own (two owners, Sungrow's manual): [SH-T](entities/device-sh-t.md) and the wanted
+list's row 14 now ask for RS485. code-imstillalive names `SBHBCU-S_22011.04.10` as the firmware that muted the SBR's
+cell registers ([SBR](entities/device-sbr-battery.md)). #808 asks for 13080 writable. Page: the
+[source](sources/github-786-808-2026-12-14-to-16-summary.md).

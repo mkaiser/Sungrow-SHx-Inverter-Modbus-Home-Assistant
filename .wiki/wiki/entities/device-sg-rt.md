@@ -47,13 +47,15 @@ the same as for the [SG-RS](device-sg-rs.md).
 **Under load** (the SG15RT, up to 1058 W): work state run from 07:39 to 14:01 UTC with starting and
 standby alternating around sunrise; three phases at equal current, power factor 1.0; in the
 per-string block (7013-7032) three words move, 7013, 7015 and 7016, and the rest stay 0, against four
-strings on two MPPTs by the owner. Which string each word is, and its scale, are open. The power
-limitation is still unwatched on any SG: the extended test then waited for output over 20 % of the
-rating, and the day peaked at 7 % ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-03-summary.md)).
-It now limits to half the output from 400 W and 4 % of the rating, and keeps a confirmation only if
-the output rises again once the limit is put back (`src/sungrow_modbus/string_inverter/capability_test.py`).
-On 2026-12-08 it had that output for an hour and a half and no such check was completed; what the short
-runs there found is missing from the downloads ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md)).
+strings on two MPPTs by the owner. Which string each word is, and its scale, are open.
+
+**The power limitation obeys on the SG15RT**, watched once by the extended test through a WiNet-S: on 2026-12-04 at
+09:12 UTC a limit of 2.1 % (315 W) took the output from 627 W to 295 W, and it came back once the limit was put back.
+Switch 0xAA and setting 900 read back as written on ten runs, and every run put the setting back to 1100
+([the runs](../sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md)). The test limits to half the output from 600 W here (400 W, or twice its lowest limit of 2 % of the
+rating) and keeps a confirmation only if the output rises again once the limit is put back
+(`src/sungrow_modbus/string_inverter/capability_test.py`). One firmware triple and one transport; the integration still
+reads holding 5007 / 5008 only.
 
 ## The P2 models have type codes of their own
 

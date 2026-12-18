@@ -86,6 +86,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-9` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-thirdparty-meter-direct-lan` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | yes | no |
+| `sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan` | ulfben | SH10RT-V112 (`0x0E0F`) | direct LAN port | Sungrow SBR256 25.6 kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2` | BiergitKraft | SH10T (`0x0E23`) | WiNet-S, wired (reported) | Sungrow SBH100 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan` | BiergitKraft | SH10T (`0x0E23`) | WiNet-S, wired (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan` | Omar | SH10T (`0x0E23`) | direct LAN port (reported), **via a Modbus proxy** | SHB100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | yes | yes | yes | — | yes | yes |
@@ -316,7 +317,7 @@ that has only one would make the next pair.
 | SH10RT-20 | winet_lan | B001.V000.P023 (1 reading) |
 | SH10RT-20 | winet_wlan | B001.V000.P020 (1 reading) |
 | SH10RT-20 | winet_wlan | B001.V000.P023 (3 readings) |
-| SH10RT-V112 | direct (measured) | B001.V000.P023 (1 reading) |
+| SH10RT-V112 | direct (measured) | B001.V000.P023 (2 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P020 (2 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P023 (27 readings) |
 | SH10RT-V112 | direct_lan | unknown (2 readings) |
@@ -434,6 +435,7 @@ that is not evidence the machine has it.
 | `sg15rt-3p-nicklas-la-anon-40465845536-3` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536-4` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536-5` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
+| `sg15rt-3p-nicklas-la-anon-40465845536-6` | nicklas-la | SG15RT (`0x2435`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-3p-nicklas-la-anon-40465845536` | nicklas-la | SG15RT (`0x2435`) | direct LAN port (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | yes |
 | `sg15rt-p2-3p-kev-wegn-anon-53567807193` | kev-wegn | SG15RT-P2 (`0x2445`) | WiNet-S, wired (reported) | `LCD_BERYL-S_V11_V01_A` | three phase 3P4L | yes | 0 only | 0 only | yes | no answer |
 | `sg5-0rs-1p-bleughb-anon-85541281016` | bleughb | SG5.0RS (`0x2606`) | WiNet-S, WiFi (reported) | `ARM_SUNSTONE-S_V11_V01_A` | single phase | yes | 0 only | 0 only | yes | yes |

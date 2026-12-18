@@ -37,7 +37,9 @@ The most-measured firmware in the corpus.
   It held at peter-sm's SH10RT-V112 as well, but **not at [fwitten](installation-fwitten.md)'s cluster
   master**: a 1090 W cap left a 1250 W forced charge's 1718 W of import as it was
   ([the run](../sources/fwitten-import-limit-engine-2026-11-22-summary.md)), and four more, on either unit and both, changed
-  nothing ([the cluster run](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md)).
+  nothing ([the cluster run](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md)). **Nor at
+  [ulfben](installation-ulfben.md)'s cluster master**: a 1330 W cap left ~1960 W of import under the same 1250 W
+  charge, over the cable with nothing else polling ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)).
 - **The discharge windows obey**: 958.5 W, 0 W, 993.5 W at [firetribe](installation-firetribe.md), with an SBR096
   ([second reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
 - [Register 13017](register-13017.md) is a **switch**: `0xAA` wakes a low-SoC standby inverter and
@@ -94,3 +96,4 @@ The most-measured firmware in the corpus.
 - [SH10RT-V112, B001.V000.P023, anonymous, through a WiNet-S, with an AC011E-01 at unit 4](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet-summary.md)
 - [SH10RT, B001.V000.P023, anonymous, the inverter's own LAN port, with capability test](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)
 - [SH10RT-20, B001.V000.P023, anonymous, through a WiNet-S, under an external EMS](../sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md)
+- [SH10RT-V112, B001.V000.P023, ulfben, cluster master over the cable](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)

@@ -95,11 +95,14 @@ health, temperature, totals, voltage) answers. Every SBR diagnosis shows
 this. The cable path to the same pack reads all three, for example
 [gerd](installation-gerd.md) on both paths.
 
-**Not withdrawn by Sungrow, on a cable.** A user reports that Sungrow disabled the per-module registers
-in 2026 (code-imstillalive, issue #786, 2026-12-12, no register or firmware named). The cable readings
-contradict it so far: 24 diagnoses read the per-module cell extremes, the latest on 2026-11-28 with
-`SBRBCU-S_22011.01.30` ([firetribe](installation-firetribe.md), [gerd](installation-gerd.md)). A refusal
-through a dongle is the dongle's (above).
+**Not withdrawn by Sungrow, on a cable, on the firmware read so far.** A user reports that Sungrow disabled the
+per-module registers before BCU firmware `SBHBCU-S_22011.04.10` (code-imstillalive, issue #786, 2026-12-12 and
+2026-12-14, no register named; [the post](../sources/github-786-808-2026-12-14-to-16-summary.md)). No diagnosis has
+read that firmware. The cable readings answer on every BCU firmware read so far: they read the per-module cell
+extremes, the latest on 2026-12-16 at [ulfben](installation-ulfben.md)'s SBR256, all eight modules, with
+`SBRBCU-S_22011.01.30` ([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)),
+as at [firetribe](installation-firetribe.md) and [gerd](installation-gerd.md). A refusal through a dongle is the
+dongle's (above).
 
 The battery firmware string (input 2628) is not forwarded either; see
 [transport detection](../concepts/transport-detection.md).

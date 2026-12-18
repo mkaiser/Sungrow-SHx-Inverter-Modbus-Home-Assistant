@@ -115,16 +115,19 @@ in kW. The diagnosis's register dump reads it too.
   Not checked again on 2026-11-24, the battery too full ([the host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md)).
   That house is a cluster master too, like fwitten's, where the cap failed on P023 with the
   battery well above its floor; so the low battery may not be the whole explanation here.
-- **On ulfben's SH10RT-V112 plant it does not hold during a forced charge**, by the owner's report, with how the
-  charge was commanded and the B001 firmware unknown. **That plant is a master/slave cluster too**, by the owner's own
-  posts ([the source](../sources/github-ulfben-cluster-2026-11-24-summary.md)): all three failures on record are clusters;
-  [open](../queries/does-the-import-limit-hold-during-a-forced-charge.md).
+- **At [ulfben](installation-ulfben.md)'s master SH10RT-V112 on P023 it did not hold either**, measured now as the
+  owner had reported: over the cable, after dark, evcc and the YAML package stopped, a 1330 W cap under the capability
+  test's own 1250 W forced charge through 13050 and 13051 left import at 1958.5 → 1965.5 → 1962 W, the word read back,
+  the charge obeying exactly and the battery at 56.9 % against a 3 % floor; 0 and 5001 refused with 0x04, 5000 taken
+  ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)). **The third cluster master where it fails, and the third with backup mode on**; every single
+  inverter tried has obeyed. Whether the cluster or backup mode on a cluster stops it waits for a cluster with backup
+  mode off ([open](../queries/does-the-import-limit-hold-during-a-forced-charge.md)).
 
 ## What the diagnoses read
 
 | Value | kW | Where |
 | --- | --- | --- |
-| 2000 | 20.00 | every SH-RT dump on P020, P022 and P023 except two: [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md), [bar12](installation-bar12.md), [fwitten](installation-fwitten.md), [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and two published as `anonymous` |
+| 2000 | 20.00 | every SH-RT dump on P020, P022 and P023 except two, [ulfben](installation-ulfben.md)'s master included: [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md), [bar12](installation-bar12.md), [fwitten](installation-fwitten.md), [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and two published as `anonymous` |
 | 950, then 990 | 9.50, 9.90 | [peter-sm](installation-peter-sm.md), whose owner sets it |
 | 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md); who set it is not on record |
 | 1300 | 13.00 | all four SH-RS dumps: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md) and two published as `anonymous` |

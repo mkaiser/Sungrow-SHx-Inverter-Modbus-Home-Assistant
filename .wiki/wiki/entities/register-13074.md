@@ -48,8 +48,11 @@ nothing about the register. The test now lifts the mode for the probe alone ([ho
 No house has run that yet. Through a WiNet-S the probe may still read 13087 as off from the dongle's cache
 after the lift and decline, which leaves the division by ten; unmeasured, and the ordinary readback shares it.
 
-**Two cluster masters do not hold the limit under a manufactured discharge**:
-[fwitten](installation-fwitten.md) on P023 and swo14 here, where the single inverters did
+**Three cluster masters do not hold the limit under a manufactured discharge**:
+[fwitten](installation-fwitten.md) on P023, swo14 here, and [ulfben](installation-ulfben.md) on P023, a 1250 W cap
+against 2539.5 W of export from a 3320 W discharge leaving 2540.5 W, feed-in limitation on and the write scale probed
+×10 ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)),
+where the single inverters did
 ([bar12](installation-bar12.md), [peter-sm](installation-peter-sm.md)). Whether the cluster is why is not measured;
 swo14's PV export was held in the first run.
 

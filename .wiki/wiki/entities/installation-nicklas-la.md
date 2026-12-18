@@ -29,6 +29,9 @@ the panels under snow.
   and the next on 0.1.68. Its result is not in the downloads, because an SG's download left the kept runs out up
   to 0.1.68; kept for 30 days, they come with the first download from a later version
   ([the recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md)).
+- **The power limitation obeyed** on 2026-12-04 at 09:12 UTC, 627 W limited to 295 W under 2.1 % (315 W), the
+  first watched on any SG. It arrived with the first download from 0.1.75, which carries the 13 kept runs; the run the
+  owner started on 2026-12-16 found 12 W and had nothing else open ([the download](../sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md)).
 - No meter answers: the meter block read 0 while the inverter fed in (same source).
 
 ## Diagnoses
@@ -40,3 +43,4 @@ the panels under snow.
   with [the day's recording](../sources/nicklas-la-sg15rt-recording-2026-12-04-summary.md)
 - [SG15RT, anon-40465845536, after sunset on 2026-12-08](../sources/sg15rt-3p-nicklas-la-anon-40465845536-4-summary.md) and
   [after sunrise on 2026-12-09](../sources/sg15rt-3p-nicklas-la-anon-40465845536-5-summary.md), with [their recording](../sources/nicklas-la-sg15rt-recording-2026-12-08-summary.md)
+- [SG15RT, anon-40465845536, a download from 0.1.75 with the kept extended-test runs, 2026-12-16](../sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md)

@@ -5,7 +5,7 @@ status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-14T07:26:38Z'
-due_date: '2026-12-15'
+due_date: '2026-12-19'
 labels:
   - diagnosis
   - agent
@@ -30,17 +30,21 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-13T20:04:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-13T20:04:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-18T13:20:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-18T13:20:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-14 07:23 UTC**: KuzonCode's SH10RS (P073, SBH300, read only) with the first EnergyBridge reading, ingested from #786: every mapped EB80S field holds; filed T-191 (EnergyBridge currents) and T-192 (Channel 2 house load), the inverter's load negative with an AC-coupled array on meter channel 2. Before, 2026-12-13 20:04: Mike Grant's sixth SH15T reading (45 runs on auto repeat) and an anonymous SH20T (P071, SBH100,
-read only; s-hamann) ingested from #786. P067's export cap is watched now (1225 W and 1251 W under 1250 W); the rest confirms what was
-known, no code change. Filed T-189 (Inverter over TLS 516), from the SH20T owner's WiNet-S2 with only 516 on, and T-190 (Timed rapid
-charge) from #808, a feature request. s-hamann offers a capability test: worth a reply.
-Still open: Daniel J's extended test; nicklas-la's test runs; a cable read of kev-wegn's SG15RT-P2 or a run while the house
-exports; what answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version.
+Last checked **2026-12-18 13:20 UTC**: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
+capability test, and nicklas-la's SG15RT download from 0.1.75 with its 13 kept runs, ingested from #786. At ulfben's the
+site import limit and the export limit did nothing, forced charge and discharge obeyed: three cluster masters fail,
+all with backup mode on; filed T-199 (Export limit at clusters). The SG15RT's power limitation obeyed on 2026-12-04
+(627 -> 295 W), the first on any SG; the owner's 'finished almost immediately' was a 12 W run with nothing left open.
+Also taken in: the SH-T has no LAN port (row 14 now asks for RS485), an SBR cell firmware claim, and #808's request
+for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: KuzonCode's EnergyBridge.
+Still open: Daniel J's extended test; a cable read of kev-wegn's SG15RT-P2 or a run while the house exports; what
+answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version; replies to
+nicklas-la, ulfben, code-imstillalive and fortem-advisory (drafted for the maintainer).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

@@ -4,7 +4,7 @@ title: SG reads and limitation
 status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-03T17:48:11Z'
+updated_date: '2026-12-18T13:26:06Z'
 labels:
   - inverter
   - agent
@@ -28,4 +28,6 @@ Settle what an SG reads and whether its power limitation (holding 5007-5008) may
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-03 18:50 CET: the recording half arrived (nicklas-la's SG15RT, 2026-12-03): reads under load in `.wiki/raw/nicklas-la-sg15rt-recording-2026-12-03.md`; per-string words 7013/7015/7016 move, their mapping and scale open. The limitation write still waits on T-119 (SG capability test).
+
+2026-12-18 CET: the SG15RT's power limitation obeyed once (nicklas-la, through a WiNet-S, BERYL-S): 2026-12-04 09:12 UTC, 627 W limited to 295 W under 2.1 %, the output back after; readback matched on ten runs, the setting restored every time (.wiki/wiki/sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md). One firmware triple and one transport.
 <!-- SECTION:NOTES:END -->

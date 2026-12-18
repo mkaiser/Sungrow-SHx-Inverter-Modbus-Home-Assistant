@@ -29,19 +29,19 @@ details are under [Why each one](#why-each-one).
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066 and P067 only |
-| 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test on auto repeat | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT and one SG15RT-P2. The extended test watches the documented power limitation, never yet run on an SG: through a WiNet-S2 the SG15RT-P2 refused its registers |
+| 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test on auto repeat | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT and one SG15RT-P2. The extended test has watched the documented power limitation once, on the SG15RT through a WiNet-S (627 W cut to 295 W); through a WiNet-S2 the SG15RT-P2 refused its registers |
 | 10 | **Any inverter on a three-wire grid (3P3L, no neutral)**: the diagnosis shows the output type it reads from register 5002 | On 3P3L, registers 5019-5021 carry line voltages, and the integration creates no phase voltages or phase powers there. One reading shows what to create instead |
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022, P023 and one SH-T firmware (P038) only, so the switch is created there only: an SH-T on other firmware above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
 | 12 | **A Sungrow wallbox switched off (disabled) in the app**, once with a car plugged in and once without | What the control pilot (register 21312) reads then, which is what *Car connected* is made from: it has been read unplugged, connected and charging, but never while the wallbox is disabled |
-| 13 | **A hybrid whose grid import limit nobody has watched**: an SH-T on other firmware than P038 and P067, an SH-RS on other firmware than P066, a single SH-RT on version 1 `.95.03`, or, above all, **any master/slave cluster**; with `--import-limit` (in Home Assistant, the `run_capability_test` action), after dark | Which firmware and models obey the site import limit (register 32998), and whether a cluster is what stops it: it held at every single inverter tried and failed at both clusters |
-| 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over its own LAN port**, with the capability test allowed, in daylight | Every SH-T so far was read through a WiNet-S or a Logger, so what the capability test's checks do over a cable on the T series is unmeasured |
+| 13 | **A hybrid whose grid import limit nobody has watched**: an SH-T on other firmware than P038 and P067, an SH-RS on other firmware than P066, a single SH-RT on version 1 `.95.03`, or, above all, **any master/slave cluster**; with `--import-limit` (in Home Assistant, the `run_capability_test` action), after dark | Which firmware and models obey the site import limit (register 32998), and whether a cluster is what stops it: it held at every single inverter tried and failed at all three clusters, each with backup mode on. A cluster with backup mode off tells the two apart |
+| 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), with the capability test allowed, in daylight | Every SH-T so far was read through a WiNet-S or a Logger, so what the capability test's checks do without a module in the path on the T series is unmeasured |
 
 ## Not needed any more
 
 Already read several times over. Please send one of these **only** if it
 differs from what is in [`results/inverter/`](results/inverter/) in one of the ways below:
 
-- an **SH10RT-20 or SH10RT-V112 on P023**, on either path (eight
+- an **SH10RT-20 or SH10RT-V112 on P023**, on either path (nine
   inverters);
 - an **SH8.0RT-V112 on P022** or an **SH6.0RT-V112 on P023**;
 - an **SBR096** behind any of those;
@@ -63,7 +63,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-46 inverters, each counted once by its stand-in serial however many times it was read: 41 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
+47 inverters, each counted once by its stand-in serial however many times it was read: 42 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
 | Third-party battery (as reported) | 3 inverters | other packs |
 | Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 12 inverters through a Modbus proxy | any route not listed |
-| Capability test | 20 of 41 hybrid inverters | every other model and firmware |
+| Capability test | 21 of 42 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -199,7 +199,7 @@ One P2 model has been read, an SG15RT-P2 through a WiNet-S2: its inputs answer a
 the RT's map has them, and it refused the power limitation's holding registers
 (5007, 5008) on 19 runs, so the extended test had nothing to snapshot.
 One SG15RT has been recorded across sunny days, which showed its two
-trackers produce and the rest read 0; every other SG was read at night or at
+trackers produce and the rest read 0, and its power limitation obey once; every other SG was read at night or at
 dusk, where a tracker at 0 says nothing about its count. A recording of 24 hours or
 longer, across a sunny day, shows each tracker produce and the work state go
 from standby to running and back. With the recording on, set *Diagnosis:
@@ -243,6 +243,6 @@ plugged in and without, say whether it can be trusted then.
 ### 13. A hybrid whose grid import limit nobody has watched
 
 Register 32998 held on P020, P022, P023, the SH-RS's P066 and the SH-T's P038 and P067
-([register 32998](../.wiki/wiki/entities/register-32998.md)). It did not at two
-clusters. The `--import-limit` check
+([register 32998](../.wiki/wiki/entities/register-32998.md)). It did not at three
+clusters, each with backup mode on. The `--import-limit` check
 measures it and puts everything back; it writes only with your leave.
