@@ -51,3 +51,14 @@ diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its component
 
 Unmeasured: an SBH on an inverter's own LAN port, which is what would read
 its cell and module layout.
+
+## What Sungrow's manual and datasheet add
+
+From the user manual Ver15 and the datasheet V3.1 ([summary](../sources/sbh100-400-user-manual-ver15-summary.md)), not measured here:
+
+- **50 A on every model**; the voltages and powers agree with the table in `src/sungrow_modbus/battery/power.py`.
+- **Two versions**: the V11 charges from 0 C, the heating V12 from -20 C. A V11 near 0 C therefore has a reason to allow
+  little charge, as the cold SBH200 above did. Which version a pack is, no known register says.
+- Up to four equal V11 racks go in parallel; a V12 stands alone.
+- In Europe it is for the SH-T only; elsewhere the SH-RS too.
+- iSolarCloud's codes 2727 to 2730 concern the heating.

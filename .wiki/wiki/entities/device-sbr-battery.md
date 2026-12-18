@@ -7,8 +7,8 @@ created: '2026-10-29'
 
 # SBR battery
 
-Sungrow's modular low-voltage pack for the [SH-RT](device-sh-rt.md): SBR096 to SBR256 in this
-corpus, three to eight modules. In the integration it is a **device of its
+Sungrow's modular high-voltage pack (108-584 V) for the [SH-RT](device-sh-rt.md), the [SH-RS](device-sh-rs.md) and the
+[SH-T](device-sh-t.md): SBR064 to SBR256 in this corpus, two to eight modules. In the integration it is a **device of its
 own**, with 40 fields in three components (`src/sungrow_modbus/battery/`).
 It is hung off the inverter with `via_device` and identified by the
 inverter's serial, because it reports no usable serial of its own.
@@ -47,6 +47,12 @@ Which family to look in is the battery's firmware string's word, register 13280:
 `SBHBCU-S_...`, read on a cable and through a dongle alike (`family_of`, `battery/power.py`). It keeps
 two SBRs whose sum is an SBH's capacity from being taken for one. An [SBH](device-sbh-battery.md) is
 granted only with it.
+
+**An SBR064 on an SH-RT is the exception**: Sungrow's manual Ver22 ([summary](../sources/sbr064-256-user-manual-ver22-summary.md)) allows it 20 A there, not the 30 A every
+other SBR gets. `MODELS` holds 3240 W for it, 30 A at 108 V, whatever the inverter. The one read, on an
+[SH6.0RT-20](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-summary.md),
+had its BMS allow 30 A both ways and both power limits at 2700 W, so the pack itself doesn't announce the 20 A.
+The other models' voltages and powers in the manual are the table's.
 
 ## A second pack has units of its own
 
@@ -136,3 +142,18 @@ and lowest cell are diagnostic entities, disabled by default, created only for t
 reading are exactly the modules that read a voltage (the same readings). The block is
 polled only while one of them is enabled. Per-module serials at 10822-10885 read NUL bytes on the SBR256
 (BCU `.01.27`) and carry data on [an SBR096 on BCU `.01.30`](../sources/pvsonnenfreund-sbr096-cell-registers-788-summary.md).
+
+## What Sungrow's manual adds
+
+From the user manual Ver22 ([summary](../sources/sbr064-256-user-manual-ver22-summary.md)), not measured here:
+
+- It charges at 0 to 55 C and discharges at -20 to 55 C. Up to four systems go in parallel through a combiner box, which
+  is not sold in the EU.
+- The manual asks for a lower SoC limit of 5 to 50 % and an upper one of 50 to 100 %. The integration's *Battery min SoC*
+  goes down to 0 (`scripts/generate/tables/writes.py`).
+- Its fault text allows 2 to 6 modules on a single-phase inverter and its list leaves out the SH8.0/10RS, yet SH10RS
+  houses here run an SBR224 of seven ([brendan](installation-brendan.md), [bigz2012](installation-bigz2012.md)).
+- *Battery augmentation* in the app charges or discharges the pack by itself to match new modules: a forced charge
+  nobody's automation started.
+- The app's numeric fault codes are in the raw note. They are iSolarCloud's, not the bits of the inverter's fault words
+  (`src/sungrow_modbus/hybrid_inverter/faults.py`).

@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude-manuals'
 created_date: '2026-12-14T09:54:53Z'
-updated_date: '2026-12-18T21:59:21Z'
+updated_date: '2026-12-18T22:14:32Z'
 labels:
   - docs
   - agent
@@ -32,4 +32,6 @@ Per document: what it adds, cited by its title and version (the PDF is never com
 2026-12-18 22:40 CET: EB80S/EB80T datasheet V1 and quick guide Ver13 read whole and ingested (raw note, source page, EnergyBridge, where-are-sungrows-documents). No registers. Follow-up: T-202 (Load adjustment beside EnergyBridge). Next: AC011E-01 Ver16, SBR Ver22, SBH Ver15.
 
 2026-12-18 22:56 CET: AC011E-01 manual Ver16 read whole and ingested (raw note, source page, wallbox, where-are-sungrows-documents). No registers, no code difference, no follow-up. T-202 (Load adjustment beside EnergyBridge) done. Next: SBR Ver22, then SBH Ver15 and its datasheet.
+
+2026-12-18 23:14 CET: SBR manual Ver22, SBH manual Ver15 and SBH datasheet V3.1 read and ingested (two raw notes, two source pages, both battery pages, where-are-sungrows-documents). No registers; the SBR page no longer calls the pack low-voltage. Follow-up: T-203 (SBR064 current on SH-RT). Next: the SH5.0-10RT datasheet V17 and SH8.0/10RS datasheet V2, then the SH-RT Ver24, SH-T Ver17 and SH-RS Ver14 manuals read through, the Logger Ver129 and iHomeManager manuals.
 <!-- SECTION:NOTES:END -->

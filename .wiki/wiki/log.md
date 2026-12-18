@@ -3186,3 +3186,10 @@ pack. The SH-T's export and output counters are separate on three units; they re
 8025/8026 stand still in self-consumption, so the iHomeManager's forced charge is in its test, off until switched on. Pages:
 [failed reads](concepts/failed-read-is-not-refusal.md), [SH-T](entities/device-sh-t.md),
 [iHomeManager](entities/device-ihomemanager.md).
+
+## [2026-12-18] ingested | SBR manual Ver22, SBH manual Ver15 and datasheet V3.1 (T-196)
+
+No registers in any. New: 20 A for an SBR064 on an SH-RT, the SBH's standard V11 and heating V12, temperature and SoC
+ranges. Corrected: the SBR is a high-voltage pack. Pages: [SBR manual](sources/sbr064-256-user-manual-ver22-summary.md),
+[SBH manual](sources/sbh100-400-user-manual-ver15-summary.md), [SBR](entities/device-sbr-battery.md),
+[SBH](entities/device-sbh-battery.md).
