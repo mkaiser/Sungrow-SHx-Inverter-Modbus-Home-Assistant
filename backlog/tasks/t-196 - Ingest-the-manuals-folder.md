@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude-manuals'
 created_date: '2026-12-14T09:54:53Z'
-updated_date: '2026-12-18T21:40:04Z'
+updated_date: '2026-12-18T21:59:21Z'
 labels:
   - docs
   - agent
@@ -30,4 +30,6 @@ Per document: what it adds, cited by its title and version (the PDF is never com
 2026-12-18 22:22 CET: WiNet-S/S2 manual Ver12 read whole and ingested (raw note, source page, WiNet-S, SH-T, SH-RS, where-are-sungrows-documents). No registers or ports in it; its compatibility table says WiNet-S2 only for SH-T and SH8/10RS. No code difference, no follow-up task. Next: EB80S datasheet and quick guide Ver13, AC011E-01 Ver16, SBR Ver22, SBH Ver15; extract with pdftotext -layout.
 
 2026-12-18 22:40 CET: EB80S/EB80T datasheet V1 and quick guide Ver13 read whole and ingested (raw note, source page, EnergyBridge, where-are-sungrows-documents). No registers. Follow-up: T-202 (Load adjustment beside EnergyBridge). Next: AC011E-01 Ver16, SBR Ver22, SBH Ver15.
+
+2026-12-18 22:56 CET: AC011E-01 manual Ver16 read whole and ingested (raw note, source page, wallbox, where-are-sungrows-documents). No registers, no code difference, no follow-up. T-202 (Load adjustment beside EnergyBridge) done. Next: SBR Ver22, then SBH Ver15 and its datasheet.
 <!-- SECTION:NOTES:END -->

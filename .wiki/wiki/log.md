@@ -3168,3 +3168,8 @@ WiNet-S2 alone, the SH-RT the WiNet-S alone), LAN before WiFi, the button, the c
 Read whole: no registers. New: the EB80T is the three-phase model, the bridge takes the inverter's DO relay and RSD input,
 no EV charger is supported beside it, channel 2 is for a third-party PV inverter only, and the minimum firmware. Pages:
 [the documents](sources/energybridge-datasheet-and-guide-ver13-summary.md), [EnergyBridge](entities/device-energybridge.md).
+
+## [2026-12-18] ingested | AC011E-01 user manual Ver16 (T-196)
+
+Read whole: no registers. New: the AC011E-01 for an SH-RT and the standalone L1 are two versions, the fault thresholds and
+the light codes. Pages: [the manual](sources/ac011e-01-user-manual-ver16-summary.md), [wallbox](entities/device-wallbox.md).

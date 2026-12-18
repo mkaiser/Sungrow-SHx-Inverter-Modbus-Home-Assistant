@@ -290,3 +290,12 @@ minimum the 2023 EV Power Guide names, now read from a wallbox
 ([the sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md)). It also
 settles [which unit a WiNet-S gives a wallbox](../queries/which-unit-does-a-winet-s-give-a-wallbox.md):
 not always 3.
+
+## Two versions of the AC011E-01
+
+Sungrow's user manual Ver16 ([summary](../sources/ac011e-01-user-manual-ver16-summary.md)) sells it twice. The plain **AC011E-01** is for an SH5.0-10RT: its RS485 goes to the
+inverter, and it is set up in iSolarCloud. The **AC011E-01 L1** stands alone: its RS485 takes an optional DTSU666 meter,
+and it is set up in iEnergyCharge. So an L1 is expected to be a wallbox no inverter manages. Whether a register tells
+the two apart is unknown: the manual names none, and the one AC011E-01 read does not say which it is. The owner's word
+still decides (`Options.standalone`), and the nameplate shows the version. The manual names no setting for the phases
+of either, as the [other sources](../concepts/managed-wallbox-phases.md) do not.
