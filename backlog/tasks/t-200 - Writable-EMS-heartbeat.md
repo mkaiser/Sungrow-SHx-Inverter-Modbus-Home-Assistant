@@ -4,7 +4,7 @@ title: Writable EMS heartbeat
 status: Verify
 assignee: []
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-18T21:42:05Z'
+updated_date: '2026-12-18T22:04:01Z'
 labels:
   - integration
   - person
@@ -32,4 +32,6 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-18 22:40 CET: committed as 577678c, not pushed. On the maintainer's go the capability test got the check that watches it: `--ems-heartbeat` (Home Assistant: on unless switched off) charges under External EMS with 13080 at 40 s, writes nothing more and times the charge's end by battery power; 13080 is neither snapshotted nor restored. A confirmed check in a diagnosis is the evidence for CONFIRMED_ON_FIRMWARE. Only run against a mock so far. Next: run it on P020, then on P023 and P022, each with leave.
 
 2026-12-18 22:42 CET (save): the heartbeat check is built and uncommitted; 6160 related tests pass, the script dry-runs against the simulator on this tree and on the published 0.1.75 wheel (which has no such check: the script says so and goes on). The full gate runs since 22:39 (log .testdata/gate-hb.log); nothing commits by itself: on exit 0 commit with .agents/tools/commit.py the library (src/sungrow_modbus/capability_test, features.py), custom_components (const, diagnosis_settings, strings, translations), the two device-diagnosis scripts, README.md and devices-wanted.md there, doc/ (firmware_support, integration_options, text_translation_review), german_texts.json, the three tests (test_capability_test_ems_heartbeat, test_capability_test_ha, test_pv_generation_cut), the wiki pages capability-test, register-13080 and log.md, this task and SUMMARY.md; T-130 (Method and tool updates) and T-132 (Backlog audit) in the tree are another session's. Asked the maintainer, no answer yet: leave to run the check on the SH10RT (P020).
+
+2026-12-18 23:05 CET: the check is committed as 61c4f7e, not pushed. The gate run ended red (7 failed, 12307 passed), all in tests/test_one_rule_one_home.py and all from another session moving and editing backlog task files meanwhile. On the maintainer's go, the capability test with --ems-heartbeat --allow-dark --no-restart was started at mkaiser's SH10RT (P020) and bar12's SH10RT-20 (P023), both over the cable: both refused in preflight (exit 2), because both inverters were in Standby with the battery at 0 % and no PV; nothing was written. Next: the same command at both in daylight, once they run; take bar12's tunnel up only after the home run, its LAN shadows the maintainer's.
 <!-- SECTION:NOTES:END -->
