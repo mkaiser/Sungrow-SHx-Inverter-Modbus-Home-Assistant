@@ -1,10 +1,10 @@
 ---
 id: T-197
 title: SG export limit read
-status: WIP
+status: Hands
 assignee: []
 created_date: '2026-12-14T10:01:49Z'
-updated_date: '2026-12-18T15:02:09Z'
+updated_date: '2026-12-18T15:04:22Z'
 labels:
   - inverter
   - agent
