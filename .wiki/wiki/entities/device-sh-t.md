@@ -91,3 +91,16 @@ never compares the numeric tail across platforms.
 [an anonymous SH20T](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md), all through a WiNet-S;
 [code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
 through an iHomeManager ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).
+
+## What Sungrow's manual adds
+
+From the manual Ver17 of 2025-04 ([summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)), not measured here:
+
+- **The battery charges at up to 15000 W on an SH5T to SH12T and 30000 W on an SH15T to SH25T**, above the AC rating, and
+  discharges at the AC rating; 50 A each way. 33047 held exactly those charge figures at
+  [Omar](installation-omar.md)'s SH10T and [Mike Grant](installation-mike-grant.md)'s SH15T
+  ([registers 33047 and 33048](register-33047-and-33048.md)).
+- Above 950 V of PV the battery neither charges nor discharges.
+- An emergency charge, from 3 % under the minimum SoC to 1 % under it, ignores every discharge command.
+- Up to four of one type in parallel. Two DO relays, the second for a generator.
+- The network comes from the WiNet-S2; the RJ45 sockets are for the meter and the battery.

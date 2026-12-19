@@ -94,3 +94,8 @@ From the SH8.0/10RS datasheet V2 ([summary](../sources/sh-rt-v17-and-sh8-10rs-v2
 SBR224 works up to 511 V ([SBR manual](../sources/sbr064-256-user-manual-ver22-summary.md)), past that range, yet SH10RS
 houses here run one ([brendan](installation-brendan.md), [bigz2012](installation-bigz2012.md)). Four trackers at 16 A,
 starting at 50 V. The SH10RS is rated 9999 W; register 5001 reads 10000.
+
+From the SH8.0/10RS manual Ver14 of 2024-05 ([summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)), not measured here either: above 560 V of PV the
+battery neither charges nor discharges; an emergency charge, from 3 % under the minimum SoC to 1 % under it, ignores
+every discharge command; at most three run in parallel. It lists the SBR096-192 and the SBH100-250, not the SBR224
+those two houses run.

@@ -3213,3 +3213,13 @@ Read whole: no registers. New: the SH-RT's battery power is above its AC rating,
 voltage ranges; five SH-RT in parallel. Pages: [the datasheets](sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md),
 [SH-RT](entities/device-sh-rt.md), [SH-RS](entities/device-sh-rs.md),
 [registers 33047 and 33048](entities/register-33047-and-33048.md).
+
+## [2026-12-19] ingested | The SH-RT, SH-T, SH8.0/10RS, Logger1000 and iHomeManager user manuals
+
+No registers in any. New: the SH-RT LAN port off by default from 95.05; an emergency charge ignores discharge commands;
+the SH-T battery charge rating of 15000 and 30000 W; the Logger white list and its output on a silent client; the
+iHomeManager one-phase rule, 1.38 to 4.14 kW. Pages: [the inverter manuals](sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md),
+[Logger manual](sources/logger1000-user-manual-ver129-summary.md), [iHomeManager manual](sources/ihomemanager-user-manual-ver14-summary.md),
+[SH-RT](entities/device-sh-rt.md), [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md),
+[Logger](entities/device-logger.md), [iHomeManager](entities/device-ihomemanager.md), [wallbox](entities/device-wallbox.md),
+[registers 33047 and 33048](entities/register-33047-and-33048.md).

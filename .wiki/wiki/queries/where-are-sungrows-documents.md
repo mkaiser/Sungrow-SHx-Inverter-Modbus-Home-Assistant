@@ -42,14 +42,14 @@ deleted as a duplicate.
 
 | Document | Where | What it adds |
 | --- | --- | --- |
-| Logger1000A/B user manual Ver129-202609 | info-support.sungrowpower.com, `/cms/af994f1d-bb0d-408a-b310-6ad732402c99/GUID-9D5C6FC1-0355-457F-9EAC-6CBF3B2E17A4_1_en-US_PDF ..._1790746643614_compressed.pdf` (full address in `README.md`) | port 516 with TLS by default, forwarding addresses, 10 s cadence |
+| Logger1000A/B user manual Ver129-202609 | info-support.sungrowpower.com, `/cms/af994f1d-bb0d-408a-b310-6ad732402c99/GUID-9D5C6FC1-0355-457F-9EAC-6CBF3B2E17A4_1_en-US_PDF ..._1790746643614_compressed.pdf` (full address in `README.md`) | port 516 with TLS by default, forwarding addresses, 10 s cadence, the client white list: [summary](../sources/logger1000-user-manual-ver129-summary.md) |
 | Logger3000 user manual Ver20-202002 | ManualsLib, manual 1904222 | forwarding addresses |
 | Logger1000 quick guides TD_202002 V1.2 and TD_202006 V1.4 | service.sungrowpower.com.au, `files/Web_Files/FAQ/` | commissioning only |
 | Third-party meter via Logger1000, TI_20201127 | sungrowpowerservice.com, `Files/KnowledgeBase/Monitoring/TechDoc/` | meter point tables |
 | COM100D/E user manual Ver11 | info-support.sungrowpower.com, linked from discussion #262 | **no registers**: a cabinet around a Logger |
-| iHomeManager user manual (German) | ger.sungrowpower.com | installation only |
+| iHomeManager user manual Ver14-202501 (German) | ger.sungrowpower.com | port 516 towards the WiNet-S2, the modes, the 1.38-4.14 kW one-phase rule; no registers: [summary](../sources/ihomemanager-user-manual-ver14-summary.md) |
 | AC22E-01 user manual Ver18-202509, datasheet V6 | info-support.sungrowpower.com, `/product-materials/77d88c6d-f17c-427f-a94e-8a63b4041eef.pdf` and `/application/pdf/2025/08/04/DS_20250722_AC22E-01_Datasheet_V6_EN.pdf` | automatic phase switching, no phase setting; EMS mode needs the inverter's RS485 or an iHomeManager: [phase sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md) |
-| SH5.0-10RT user manual Ver24-202503 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SHRT User Manual.pdf` | the minimum charger firmware; nothing on charging modes |
+| SH5.0-10RT user manual Ver24-202503 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SHRT User Manual.pdf` | the network port off by default from 95.05, emergency charge, minimum firmware; no registers: [summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) |
 | iSolarCloud user manual V146 Ver28-202610 | info-support.sungrowpower.com (`/cms/...` path) | the charger's modes and settings; no phase setting |
 | Sungrow EV Power Guide (2023) | a dealer's site, cleanpowersweden.com | the AC011E-01's modes, 4.14 kW minimum |
 | iHomeManager user manual (English) | ManualsLib, manual 3715764 | **not read**: a bot check; said to hold the 1.38-4.14 kW one-phase rule |
@@ -64,8 +64,8 @@ deleted as a duplicate.
 | SBH100-400 datasheet, Version 3.1 (2024, German) | ger.sungrowpower.com, `/upload/file/20240308/` | the same voltages and powers; no registers: [summary](../sources/sbh100-400-user-manual-ver15-summary.md) |
 | SH5.0-10RT datasheet, Version 17 (2022) | uk.sungrowpower.com, `/upload/file/20230123/` | battery power above the AC rating, five in parallel; no registers: [summary](../sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md) |
 | SH8.0/10RS datasheet V2 (2023-08-24, AU) | info-support.sungrowpower.com, `/application/pdf/2023/11/03/` | battery 10000 W, 80-460 V; no registers: [summary](../sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md) |
-| SH8.0RS/SH10RS user manual Ver14-202405 | info-support.sungrowpower.com, `/application/pdf/2024/08/15/SH8.0-10RS-UEN-Ver14-202405.pdf` | installation and settings; no registers |
-| SH5-25T user manual Ver17-202504 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SH5-25T-EN-Ver17-202504.pdf` | installation and settings; no registers |
+| SH8.0RS/SH10RS user manual Ver14-202405 | info-support.sungrowpower.com, `/application/pdf/2024/08/15/SH8.0-10RS-UEN-Ver14-202405.pdf` | battery limits, emergency charge, fault codes; no registers: [summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) |
+| SH5-25T user manual Ver17-202504 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SH5-25T-EN-Ver17-202504.pdf` | battery limits, emergency charge, fault codes; no registers: [summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) |
 | *Sungrow Inverter Integration Guide* V2.2 (2025-06), Combined Energy Technologies | solahart.combined.energy, `docs/` | an integrator's steps: port 502 enabled under System > Forwarding Configuration, the inverter's forwarding Modbus ID read from the device list (3 for an SH10RS behind a WiNet-S2) |
 
 ## Community register maps

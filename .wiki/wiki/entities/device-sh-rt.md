@@ -80,5 +80,19 @@ From the datasheet V17 of 2022 ([summary](../sources/sh-rt-v17-and-sh8-10rs-v2-d
   reads the AC rating instead ([registers 33047 and 33048](register-33047-and-33048.md)).
 - It gives the battery 150 to 600 V, which leaves out the SBR064 (108-146 V) that Sungrow's later
   [SBR manual](../sources/sbr064-256-user-manual-ver22-summary.md) allows.
-- Up to five run in parallel, all of one type; in Germany two without ripple control.
+- Up to five run in parallel, all of one type; in Germany two without ripple control. The
+  [manual Ver24](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) repeats the five in its data table and says two in its text.
 - One DO relay, where the SH8.0/10RS has two.
+
+## What Sungrow's manual adds
+
+From the manual Ver24 of 2025-03 ([summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)), not measured here:
+
+- **The network port is off by default "starting from version 95.05"**, and an update on site leaves it as it was. So a
+  newer inverter may refuse its own LAN port until Sungrow or an installer opens it. The manual does not say how. The
+  number fits Version 1 (`SAPPHIRE-H_01011.95.xx`), which is this page's reading of it.
+- **An emergency charge ignores every discharge command.** It starts 3 % under the minimum SoC, at a battery
+  under-voltage warning or at the battery's own request, and ends 1 % under the minimum.
+- **Without its meter** the inverter charges but may not discharge, and the feed-in limit has no effect.
+- The SBR064 and the SBH150-350 need `SAPPHIRE-H_B001.V000.P007` or newer, the SBR096-256 `B000.V000.P005`.
+- An EV charger only with the -20 models, and then no second hybrid in parallel.

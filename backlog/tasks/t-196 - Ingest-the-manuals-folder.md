@@ -5,7 +5,7 @@ status: WIP
 assignee:
   - '@claude-manuals'
 created_date: '2026-12-14T09:54:53Z'
-updated_date: '2026-12-18T22:54:30Z'
+updated_date: '2026-12-19T07:34:51Z'
 labels:
   - docs
   - agent
@@ -40,4 +40,6 @@ Per document: what it adds, cited by its title and version (the PDF is never com
 2026-12-18 23:44 CET: SH5.0-10RT datasheet V17 and SH8.0/10RS datasheet V2 read whole and ingested (one raw note, one source page, SH-RT, SH-RS, registers 33047 and 33048, where-are-sungrows-documents). No registers. Follow-up: T-208 (Battery power above 5628). Next: the SH-RT Ver24, SH-T Ver17 and SH-RS Ver14 manuals read through, then the Logger Ver129 and iHomeManager manuals.
 
 2026-12-18 23:58 CET: state: the datasheets are committed, not pushed; nothing running. Waiting on the maintainer: T-203 (SBR064 current on SH-RT), T-208 (Battery power above 5628).
+
+2026-12-19 08:34 CET: the SH-RT Ver24, SH-T Ver17, SH8.0/10RS Ver14, Logger1000 Ver129 and German iHomeManager Ver14 manuals read and ingested (three raw notes, three source pages; SH-RT, SH-T, SH-RS, Logger, iHomeManager, wallbox, registers 33047 and 33048, where-are-sungrows-documents). No registers, no difference from the code. Help page: the SH-RT LAN port off by default from 95.05, and no discharge during an emergency charge. Skimmed only: mounting, wiring, safety, and the Logger's cloud and grid-code chapters.
 <!-- SECTION:NOTES:END -->

@@ -32,6 +32,9 @@ directions: the integration bounds it by the discharge while the command says di
 
 ## A held value a write cannot return
 
+The charge figures below are the inverter's rated battery charge power in Sungrow's manual: 15000 W for an SH10T,
+30000 W for an SH15T ([the manual](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md)).
+
 Omar's house held **15000 W and 5000 W**, far above the live 1450-1482 W ceiling; a write of either is refused. The
 first run (2026-11-29 08:55) tried to write them back five times each and ended in outcome 5, the state unknowable
 through the dongle. Its own writes, 1550 W, had been refused, and the diagnosis three hours later read 15000 and 5000:

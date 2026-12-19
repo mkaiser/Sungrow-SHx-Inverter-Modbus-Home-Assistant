@@ -121,3 +121,15 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
 [ra1k-0](installation-ra1k-0.md) reports an iHomeManager installed, and names it
 as a poller of the inverter. What is still open about the registers:
 [what an iHomeManager answers](../queries/what-does-an-ihomemanager-answer.md).
+
+## What Sungrow's manual adds
+
+From the German manual Ver14 of 2025-01 ([summary](../sources/ihomemanager-user-manual-ver14-summary.md)), not measured here:
+
+- It reaches a WiNet-S2 and a charger over **port 516 with TLS**, so switching that port or its TLS off on either takes
+  it away from the iHomeManager.
+- At most five inverters, one charger and one heat pump. Listed: SH5.0-10RT-20, SH5-25T, SG5.0-20RT and -P2; the older
+  SH-RT and the SH-RS are not.
+- Self-consumption has a purchase and a feed-in threshold, and in a time plan the battery does not discharge outside its
+  windows. A battery idle beside an import can be either of these, not a fault.
+- Storm protection charges to the upper SoC limit whatever else is set.

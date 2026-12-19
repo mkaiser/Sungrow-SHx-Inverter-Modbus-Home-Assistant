@@ -121,6 +121,9 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   ([2026-11-03](../sources/gerd-wallbox-charging-session-2026-11-03-summary.md)). The binary sensor *Car connected* is made from
   it (`WallboxLive.vehicle_connected`): a pilot outside the three bands is unknown, never "no car". What the pilot
   reads while the wallbox is disabled (status 8) has not been measured.
+- **An iHomeManager switches it too**: on PV surplus, to one phase between 1.38 and 4.14 kW and back above, with a
+  moment at 0 W ([the iHomeManager manual](../sources/ihomemanager-user-manual-ver14-summary.md)); behind a [Logger](device-logger.md) the AC22E-01 needs EMS
+  mode switched on first ([the Logger manual](../sources/logger1000-user-manual-ver129-summary.md)).
 - **The phases are the inverter's too**: it switches a managed wallbox to one phase by itself,
   by owners' reports in PV surplus with grid purchase off, and nothing documented chooses them;
   the wallbox's own 21204 did not ([a managed wallbox's phases](../concepts/managed-wallbox-phases.md)).

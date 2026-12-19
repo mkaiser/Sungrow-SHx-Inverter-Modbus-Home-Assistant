@@ -295,6 +295,15 @@ Assistant, EVCC, a logger. Stop it, wait two minutes, and reload the
 integration. The log names the register group that stopped answering, and
 says so again when it answers.
 
+**The inverter's own LAN port never answers** (SH-RT). Sungrow's manual says
+the port is off by default from version 95.05 on; an update on site does not
+change it. The manual names no setting for it: ask your installer or Sungrow
+to enable it, or connect through a WiNet-S/S2.
+
+**A discharge command does nothing at a nearly empty battery.** 3 % below
+*Battery min SoC* the inverter starts an emergency charge, and by Sungrow's
+manuals it obeys no discharge command until that ends.
+
 **Some entities unavailable, the rest fine.** Each register group is judged
 on its own: a dongle that refuses one group takes only that group's
 entities with it. If they never come back, it is likely one of the

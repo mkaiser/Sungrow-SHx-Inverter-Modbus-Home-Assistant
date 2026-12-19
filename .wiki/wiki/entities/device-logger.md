@@ -35,6 +35,11 @@ inverters have been read *through* one ([code-imstillalive](installation-code-im
   unit 247 over TLS on 516 wherever no wallbox answers there, and wherever a
   typed address answers nothing on its plain port
   (`device-diagnosis/scripts/python/ihomemanager_direct.py`, `tests/test_logger.py`).
+- **By its manual Ver129** ([summary](../sources/logger1000-user-manual-ver129-summary.md)), not measured: it forwards on 502 to 516, takes up to 15
+  Modbus TCP links, and forwarding addresses run from 1 to 246. An optional **white list** of client IP addresses shuts
+  everyone else out, and *communication interruption protection* sets the inverters to a set output percentage when a
+  named client goes silent: two things to ask about where a Logger refuses or an inverter is curtailed. Its energy
+  management, for hybrids behind it, works only with remote power control off.
 - **In Home Assistant:** the network search asks unit 247 on every open
   port 502-505, and over TLS on 516 where no wallbox answered there, and
   offers a Logger as an entry of its own that only runs its diagnosis
