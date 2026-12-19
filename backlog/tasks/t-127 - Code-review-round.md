@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T14:26:50Z'
+updated_date: '2026-12-19T17:31:18Z'
 field_updated_at:
-  content: '2026-12-19T14:26:50.025Z'
+  content: '2026-12-19T17:31:18.851Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -85,4 +85,8 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 15:10 CET: six more files split: capability_test/plausibility.py, diagnosis_document.py, generate_firmware_support.py, probe.py, sungrow_diagnosis.py and tests/test_capability_test.py (206 tests before and after). Syntax trees equal but for the intended renames; the four simulator diagnoses (SH, SG, iHomeManager, Logger) match the committed scripts' documents but for read_at. The diagnosis scripts now import library modules the pinned wheel lacks, so they need the next release. Left whole: diagnosis.py, coordinator.py, ledger.py.
 
 2026-12-19 15:27 CET (save): the six splits are committed as d350da5, gate green (12567 passed), not pushed. Nothing is open here.
+
+2026-12-19 (save, evening): the six splits are released with 0.1.76 (d350da5, 543d70c). 0.1.77 is out as well: the network search waits 2.5 s, a dongle is no longer called a proxy; the maintainer confirmed both at bar12. Nothing runs. Uncommitted: this note and the wiki pages of that confirmation (bar12-search-0-1-77-2026-12-19: raw, source, index, log, installation-bar12, why-did-the-search-miss-mkaisers-inverter).
+
+2026-12-19 18:35 CET (close): 0.1.76 and 0.1.77 are released, the preview repository has 0.1.77, and the wiki pages of the search at bar12 are committed with this note. Nothing of this session runs. Open, asked and not answered: a read-only look at bar12's Home Assistant (which entities have no value, whether the entry uses the LAN port, the integration's log); read access was tested and works. Next round due 2026-12-26.
 <!-- SECTION:NOTES:END -->

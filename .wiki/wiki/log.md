@@ -3325,3 +3325,8 @@ A lost first packet is sent again after one second, when the sweep gave up; it w
 a relay only where register 6100 answered. Pages: [the source](sources/bar12-search-misses-2026-12-19-summary.md),
 [the search's miss](queries/why-did-the-search-miss-mkaisers-inverter.md),
 [telling a proxy from the inverter](concepts/telling-a-proxy-from-the-inverter.md), [bar12](entities/installation-bar12.md).
+
+## [2026-12-19] ingested | The search of 0.1.77 finds both addresses at bar12
+
+The LAN port first, the WiNet-S beside it and not called a relay; one search. Pages: [the source](sources/bar12-search-0-1-77-2026-12-19-summary.md),
+[the search's miss](queries/why-did-the-search-miss-mkaisers-inverter.md), [bar12](entities/installation-bar12.md).

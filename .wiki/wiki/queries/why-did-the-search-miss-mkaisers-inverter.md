@@ -54,5 +54,6 @@ the same host now finds it. What went wrong that day is not recoverable from the
 WiFi found neither of two live addresses in 3 of 42 runs, and one connect took 1017 ms where the others took 7: TCP sends
 a lost first packet again after one second, and the sweep gave up at exactly 1.0 s
 ([the runs](../sources/bar12-search-misses-2026-12-19-summary.md)). The sweep now waits 2.5 s (`TIMEOUT` in `src/sungrow_modbus/discovery.py`),
-128 addresses at a time, so a /24 takes about 5 s a port. Two losses in a row still hide a device. It fits the miss here
+128 addresses at a time, so a /24 takes about 5 s a port. Two losses in a row still hide a device. On 0.1.77 the
+search at bar12 listed both ([once](../sources/bar12-search-0-1-77-2026-12-19-summary.md)). It fits the miss here
 and does not prove it: no log of either search was kept.
