@@ -168,4 +168,10 @@ Sources: emhass.readthedocs.io/en/latest/cookbook/heatpump_preheat_house.html,
   The test instance is deleted; its scripts are in tmp/emhass-tests (gitignored, written for /tmp/emhass, an EMHASS 0.20.0 venv there
   and a Home Assistant in tmp/emhass-ha on :8127). Next: step 6, the skill, on the maintainer's go. Waiting on the maintainer: the
   tariff (fixed or hourly), the heat pump's model and its controls in Home Assistant.
+
+- 2026-12-20, CET: step 6 drafted at the maintainer's word: doc/emhass/skills/emhass-battery and emhass-forecast, linked from
+  doc/emhass.md, and doc/emhass/forecast.yaml (Forecast.Solar and Solcast as Home Assistant has them, tests/test_emhass_forecast.py).
+  Checked against EMHASS 0.20.0's source. Not tried: the skills with an owner or an agent, the templates against a running EMHASS
+  or either service, a real inverter. The public address works once this is pushed. Waiting on the maintainer: a read of both
+  skills, the tariff (fixed or hourly), the heat pump's model and its controls.
 <!-- SECTION:NOTES:END -->

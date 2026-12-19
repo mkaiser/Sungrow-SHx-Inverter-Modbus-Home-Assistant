@@ -1,0 +1,68 @@
+# The sun from Forecast.Solar or Solcast, as Home Assistant has it, for EMHASS.
+# Beside package.yaml: copy this to packages/emhass_forecast.yaml, keep the one
+# script you use, replace the parts in <>, and have the automation "EMHASS plan
+# every 5 minutes" call it in place of script.emhass_plan.
+#
+# EMHASS gets 48 half hours in W, the running one first. An hour the source does
+# not name is 0, never left out: EMHASS holds the last value it was given, which
+# would be the evening's sun all night. Without a forecast for tomorrow nothing
+# is passed, and EMHASS uses the source it is configured for.
+
+script:
+  emhass_plan_forecast_solar:
+    alias: EMHASS plan with Forecast.Solar
+    mode: single
+    sequence:
+      - action: forecast_solar.get_forecast
+        continue_on_error: true
+        data:
+          config_entry: <the id of the Forecast.Solar entry>
+          resolution: hourly
+        response_variable: sun
+      - action: script.emhass_plan
+        data:
+          runtime: >-
+            {% set slot = as_timestamp(now()) // 1800 * 1800 %}
+            {% set tomorrow = as_timestamp(today_at() + timedelta(days=1)) %}
+            {% set ns = namespace(watts={}, last=0, plan=[]) %}
+            {% for start, wh in ((sun | default({}, true)).get('wh_period', {})).items() %}
+              {% set at = as_timestamp(start) | int %}
+              {% set ns.watts = dict(ns.watts, **{at | string: wh}) %}
+              {% set ns.last = [ns.last, at] | max %}
+            {% endfor %}
+            {% for i in range(48) %}
+              {% set at = (slot + i * 1800) | int %}
+              {% set ns.plan = ns.plan + [ns.watts.get(at | string,
+                 ns.watts.get((at - 1800) | string, 0)) | round(0)] %}
+            {% endfor %}
+            {{ {'pv_power_forecast': ns.plan} if ns.last >= tomorrow else {} }}
+
+  emhass_plan_solcast:
+    alias: EMHASS plan with Solcast
+    mode: single
+    sequence:
+      - action: script.emhass_plan
+        data:
+          # caution: 0 plans with the likely sun, 1 with the poor day Solcast calls P10.
+          runtime: >-
+            {% set caution = 0.3 %}
+            {% set slot = as_timestamp(now()) // 1800 * 1800 %}
+            {% set tomorrow = as_timestamp(today_at() + timedelta(days=1)) %}
+            {% set ns = namespace(likely={}, poor={}, last=0, plan=[], p10=[]) %}
+            {% for day in ['today', 'tomorrow'] %}
+              {% for part in state_attr('sensor.solcast_pv_forecast_forecast_' ~ day,
+                                        'detailedForecast') or [] %}
+                {% set at = as_timestamp(part.period_start) | int %}
+                {% set ns.likely = dict(ns.likely, **{at | string: part.pv_estimate * 1000}) %}
+                {% set ns.poor = dict(ns.poor, **{at | string: part.pv_estimate10 * 1000}) %}
+                {% set ns.last = [ns.last, at] | max %}
+              {% endfor %}
+            {% endfor %}
+            {% for i in range(48) %}
+              {% set at = (slot + i * 1800) | int | string %}
+              {% set ns.plan = ns.plan + [ns.likely.get(at, 0) | round(0)] %}
+              {% set ns.p10 = ns.p10 + [ns.poor.get(at, 0) | round(0)] %}
+            {% endfor %}
+            {{ {'pv_power_forecast': ns.plan, 'pv_power_forecast_p10': ns.p10,
+                'weather_forecast_pv_quantile_bias': caution}
+               if ns.last >= tomorrow else {} }}

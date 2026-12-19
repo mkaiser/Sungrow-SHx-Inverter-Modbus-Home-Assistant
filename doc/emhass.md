@@ -53,7 +53,13 @@ address and a long-lived access token.
 
 **The weather** comes from [Open-Meteo](https://open-meteo.com), without an account,
 free for private use. EMHASS sends it your location, rounded to about a kilometre.
-Alternatives are in [EMHASS's forecast page](https://emhass.readthedocs.io/en/latest/forecasts.html).
+If Home Assistant already has a forecast from Forecast.Solar or Solcast, hand it on with
+[emhass/forecast.yaml](emhass/forecast.yaml), which says how. More sources are in
+[EMHASS's forecast page](https://emhass.readthedocs.io/en/latest/forecasts.html).
+
+**With an AI agent:** give it [emhass-battery](emhass/skills/emhass-battery/SKILL.md) for this whole
+page, or [emhass-forecast](emhass/skills/emhass-forecast/SKILL.md) for the sun forecast alone. Both
+are drafts. They ask about your house and show you every file before anything is installed.
 
 ## 2. Add the package to Home Assistant
 
