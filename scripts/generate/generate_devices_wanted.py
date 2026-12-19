@@ -285,11 +285,18 @@ def render_section(text: str) -> str:
     proxies = sum(i.proxy for i in hybrids.values())
     tested = sum(i.capability_test for i in hybrids.values())
     through_logger = sum("Logger" in i.routes for i in hybrids.values())
+    # A reading whose version string was lost is still a unit read, below.
     ihomemanagers = {
-        document["ihomemanager"]["readings"]["application_software_version"][
-            "value"
-        ].removeprefix("iHomeManager-")
+        str(version).removeprefix("iHomeManager-")
         for document in _documents("ihomemanager")
+        if (
+            version := (
+                ((document.get("ihomemanager") or {}).get("readings") or {}).get(
+                    "application_software_version"
+                )
+                or {}
+            ).get("value")
+        )
     }
     # No serial to count it by: one unit per file name, a further reading
     # ("-2", "-3") of a committed device counted once.

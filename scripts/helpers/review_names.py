@@ -86,6 +86,13 @@ WALLBOX = Device(
     "A device of its own under the inverter, named after the model it "
     "reports, `Wallbox` where it reports none.",
 )
+ENERGYBRIDGE = Device(
+    "EnergyBridge",
+    "EB80S",
+    "A device of its own under the inverter, read only, named after the model "
+    "it reports, `Energybridge` where it reports none. The second channel's "
+    "entities exist only where it has counted something.",
+)
 STRING_INVERTER = Device(
     "SG string inverter",
     "SG5.0RS",
@@ -104,7 +111,15 @@ SITE = Device(
     "An entry of its own beside a master/slave cluster's inverters: "
     "the house's values, added up from every inverter of the cluster.",
 )
-DEVICES = (INVERTER, SITE, BATTERY, WALLBOX, STRING_INVERTER, IHOMEMANAGER)
+DEVICES = (
+    INVERTER,
+    SITE,
+    BATTERY,
+    WALLBOX,
+    ENERGYBRIDGE,
+    STRING_INVERTER,
+    IHOMEMANAGER,
+)
 
 
 @dataclass(frozen=True)
@@ -147,6 +162,10 @@ def _descriptions() -> list[tuple[Device, str, object]]:
         DERIVED_BINARY_SENSORS,
         DERIVED_SENSORS,
     )
+    from custom_components.sungrow_modbus.energybridge_descriptions import (
+        CHANNEL_2_DESCRIPTIONS,
+        ENERGYBRIDGE_DESCRIPTIONS,
+    )
     from custom_components.sungrow_modbus.external_descriptions import EXTERNAL_SENSORS
     from custom_components.sungrow_modbus.history_descriptions import (
         HISTORY_DESCRIPTIONS,
@@ -187,6 +206,11 @@ def _descriptions() -> list[tuple[Device, str, object]]:
         (BATTERY, "sensor", BATTERY_DESCRIPTIONS),
         (WALLBOX, "sensor", WALLBOX_DESCRIPTIONS),
         (WALLBOX, "binary_sensor", WALLBOX_BINARY_DESCRIPTIONS),
+        (
+            ENERGYBRIDGE,
+            "sensor",
+            (*ENERGYBRIDGE_DESCRIPTIONS, *CHANNEL_2_DESCRIPTIONS),
+        ),
         (STRING_INVERTER, "sensor", STRING_INVERTER_DESCRIPTIONS),
         (STRING_INVERTER, "binary_sensor", STRING_INVERTER_BINARY_DESCRIPTIONS),
         (STRING_INVERTER, "number", STRING_INVERTER_NUMBER_DESCRIPTIONS),
@@ -222,13 +246,15 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
 
     From the tuples the generator names them from (`descriptions.names`), so
     one added there cannot be missing here: the inverter entry's diagnosis,
-    route and control entities, the Site's diagnosis, and the SG entry's
+    route and control entities and the wallbox's charging window, the Site's
+    diagnosis, and the SG entry's
     Start and Stop.
     """
     from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
     from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
     from custom_components.sungrow_modbus.route import ROUTE_ENTITIES
     from custom_components.sungrow_modbus.site_diagnosis import SITE_DIAGNOSIS_ENTITIES
+    from custom_components.sungrow_modbus.time import WINDOW_ENTITIES
     from custom_components.sungrow_modbus.write_owner import CONTROL_ENTITIES
 
     return (
@@ -239,6 +265,7 @@ def _named_entities() -> tuple[tuple[Device, str, str], ...]:
                 *ROUTE_ENTITIES,
                 *CONTROL_ENTITIES,
                 *ENTRY_BUTTONS,
+                *WINDOW_ENTITIES,
             )
         ),
         *((SITE, domain, key) for domain, key in SITE_DIAGNOSIS_ENTITIES),

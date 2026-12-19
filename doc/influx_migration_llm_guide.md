@@ -51,6 +51,10 @@ On every point Home Assistant writes the tags `entity_id` and `domain`. The
 `total_dc_power`, not `sensor.total_dc_power`. A numeric state goes in the
 field `value`, a text state in `state`, and attributes become further fields.
 
+Filter on **both tags** wherever a query below names an id. Two domains can
+share an object id: the YAML package's `sensor.export_power_limit` and
+`switch.export_power_limit` do, and move to two different new ids.
+
 Check this against the data instead of assuming it:
 
 ```sql

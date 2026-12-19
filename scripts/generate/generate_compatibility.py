@@ -78,6 +78,11 @@ def _connection_cell(connection: dict, user_inputs: dict) -> str:
     return cell
 
 
+def _typed(text: object) -> str:
+    """Return what a contributor typed as one table cell, on one line."""
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
 OUTPUT = REPO / "doc" / "compatibility.md"
 
 #: Diagnosis register labels that answer a question a user actually asks,
@@ -287,7 +292,7 @@ def _sg_lines() -> list[str]:
             said = document.get("user_inputs") or {}
             row = [
                 f"`{label}`",
-                str(said.get("reporter") or "anonymous"),
+                _typed(said.get("reporter") or "anonymous"),
                 f"{device.get('device_type', 'unknown')} "
                 f"(`{device.get('device_type_code', '—')}`)",
                 _connection_cell(document.get("connection") or {}, said),
@@ -608,10 +613,16 @@ def render() -> str:
             typed = document.get("user_inputs", {})
             row = [
                 f"`{label}`",
-                typed.get("reporter") or document.get("reporter") or "anonymous",
+                _typed(
+                    typed.get("reporter") or document.get("reporter") or "anonymous"
+                ),
                 f"{model} (`{code}`)",
                 _connection_cell(document.get("connection", {}), typed),
-                typed.get("battery") or device.get("battery_reported_by_hand") or "—",
+                _typed(
+                    typed.get("battery")
+                    or device.get("battery_reported_by_hand")
+                    or "—"
+                ),
                 f"`{document.get('firmware', {}).get('arm') or '—'}`",
             ]
             through_module = "WiNet" in row[3] or "Logger" in row[3]

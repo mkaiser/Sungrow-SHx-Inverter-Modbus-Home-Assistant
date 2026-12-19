@@ -1,6 +1,6 @@
 # The entity names
 
-**517 entities** that modern mode can create (Hybrid inverter 318, Site 14, SBR battery 34, Wallbox 25, SG string inverter 86, iHomeManager 40).
+**534 entities** that modern mode can create (Hybrid inverter 320, Site 14, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 86, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -37,7 +37,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (318)
+## Hybrid inverter (320)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -95,7 +95,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Weekend discharge window 1 | Entladefenster Wochenende 1 | `sensor.sh10rt_weekend_discharge_window_1` |  |  |
 |  |  | Weekend discharge window 2 | Entladefenster Wochenende 2 | `sensor.sh10rt_weekend_discharge_window_2` |  |  |
 
-### Everything else (36)
+### Everything else (38)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -129,6 +129,8 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | *not in the datasheet* (33540) |  | Wallbox charge | Wallbox laden | `switch.sh10rt_wallbox_charge` |  |  |
 | *not in the datasheet* (33541) |  | Wallbox charge mode | Wallbox-Lademodus | `select.sh10rt_wallbox_charge_mode` |  |  |
 | *not in the datasheet* (33545) |  | Wallbox user-defined current | Wallbox benutzerdefinierter Ladestrom | `number.sh10rt_wallbox_user_defined_current` |  | A |
+|  |  | Wallbox window end | Wallbox-Zeitfenster Ende | `time.sh10rt_wallbox_window_end` |  |  |
+|  |  | Wallbox window start | Wallbox-Zeitfenster Beginn | `time.sh10rt_wallbox_window_start` |  |  |
 | *not in the datasheet* (33153) |  | Weekday discharge end 1 | Entladung Werktag Ende 1 | `time.sh10rt_weekday_discharge_end_1` |  |  |
 | *not in the datasheet* (33153) |  | Weekday discharge end 1 all day | Entladung Werktag Ende 1 ganztägig | `switch.sh10rt_weekday_discharge_end_1_all_day` |  |  |
 | *not in the datasheet* (33157) |  | Weekday discharge end 2 | Entladung Werktag Ende 2 | `time.sh10rt_weekday_discharge_end_2` |  |  |
@@ -523,6 +525,30 @@ A device of its own under the inverter, named after the model it reports, `Wallb
 |  |  | Start charging on plug-in | Automatischer Ladestart | `binary_sensor.ac22e_01_start_charging_on_plug_in` |  |  |
 |  |  | Start mode | Startmodus | `sensor.ac22e_01_start_mode` |  |  |
 |  |  | Total charged energy | Gesamte Ladeenergie | `sensor.ac22e_01_total_charged_energy` |  | Wh |
+
+## EnergyBridge (15)
+
+A device of its own under the inverter, read only, named after the model it reports, `Energybridge` where it reports none. The second channel's entities exist only where it has counted something. Ids shown for `EB80S`.
+
+### Everything (15)
+
+| Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
+| --- | --- | --- | --- | --- | --- | --- |
+|  |  | Breaker trips | Auslösungen des Schutzschalters | `sensor.eb80s_breaker_trips` |  |  |
+|  |  | Channel 1 active power | Kanal 1 Wirkleistung | `sensor.eb80s_channel_1_active_power` |  | W |
+|  |  | Channel 1 current | Kanal 1 Strom | `sensor.eb80s_channel_1_current` |  | A |
+|  |  | Channel 1 forward energy | Kanal 1 Energie vorwärts | `sensor.eb80s_channel_1_forward_energy` |  | kWh |
+|  |  | Channel 1 reactive power | Kanal 1 Blindleistung | `sensor.eb80s_channel_1_reactive_power` |  | var |
+|  |  | Channel 1 reverse energy | Kanal 1 Energie rückwärts | `sensor.eb80s_channel_1_reverse_energy` |  | kWh |
+|  |  | Channel 1 voltage | Kanal 1 Spannung | `sensor.eb80s_channel_1_voltage` |  | V |
+|  |  | Channel 2 active power | Kanal 2 Wirkleistung | `sensor.eb80s_channel_2_active_power` |  | W |
+|  |  | Channel 2 current | Kanal 2 Strom | `sensor.eb80s_channel_2_current` |  | A |
+|  |  | Channel 2 forward energy | Kanal 2 Energie vorwärts | `sensor.eb80s_channel_2_forward_energy` |  | kWh |
+|  |  | Channel 2 reactive power | Kanal 2 Blindleistung | `sensor.eb80s_channel_2_reactive_power` |  | var |
+|  |  | Channel 2 reverse energy | Kanal 2 Energie rückwärts | `sensor.eb80s_channel_2_reverse_energy` |  | kWh |
+|  |  | Firmware version | Firmware-Version | `sensor.eb80s_firmware_version` |  |  |
+|  |  | Grid frequency | Netzfrequenz | `sensor.eb80s_grid_frequency` |  | Hz |
+|  |  | Switch status | Schalterstatus | `sensor.eb80s_switch_status` |  |  |
 
 ## SG string inverter (86)
 

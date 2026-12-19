@@ -217,7 +217,7 @@ def test_the_influx_helper_reads_the_download(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert pairs_from_download(download) == [
-        (WHY_FRESH, "total_pv_generation", "sh10rt_total_pv_generation")
+        (WHY_FRESH, "sensor", "total_pv_generation", "sh10rt_total_pv_generation")
     ]
 
 

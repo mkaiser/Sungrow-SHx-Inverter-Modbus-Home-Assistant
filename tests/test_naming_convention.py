@@ -32,6 +32,7 @@ import pytest
 
 sys.path.insert(0, "scripts/generate/tables")
 sys.path.insert(0, "scripts/generate")
+sys.path.insert(0, "scripts/helpers")
 
 from legacy_entities import ENTITIES
 from naming import (
@@ -45,6 +46,7 @@ from naming import (
     text_leaves,
     violations,
 )
+from review_names import _rows
 
 from custom_components.sungrow_modbus.battery_descriptions import BATTERY_DESCRIPTIONS
 from custom_components.sungrow_modbus.button import ENTRY_BUTTONS
@@ -194,6 +196,14 @@ def test_the_diagnoses_own_entities_are_named_too() -> None:
     for domain, key in DIAGNOSIS_ENTITIES:
         assert key in NAMES[domain], f"{domain}.{key} has no name"
         assert NAMES[domain][key], f"{domain}.{key} is named with an empty string"
+
+
+def test_the_review_sheet_lists_every_named_entity() -> None:
+    """The sheets users and translators read (`doc/entity_ids.md`) leave none out."""
+    rows, dropped = _rows()
+    listed = {(row.domain, row.key) for row in (*rows, *(row for row, _ in dropped))}
+    named = {(domain, key) for domain, keys in NAMES.items() for key in keys}
+    assert listed == named
 
 
 @pytest.mark.parametrize("domain", sorted(DESCRIPTIONS))
