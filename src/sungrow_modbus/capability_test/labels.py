@@ -33,6 +33,7 @@ from .verdicts import (
     STOPPED,
     TWO_ANSWERS,
     UNCHANGED,
+    UNCHECKED,
     UNSAFE_STATE,
     USER_DECLINED,
 )
@@ -314,6 +315,7 @@ VERDICTS_DE: dict[str, str] = {
     NO_BOUNDS: "die Grenzen ließen sich nicht bestimmen",
     NO_SNAPSHOT: "der aktuelle Wert ließ sich nicht lesen",
     TWO_ANSWERS: "der WiNet-S gab zwei verschiedene Werte dafür an",
+    UNCHECKED: "der Wert des WiNet-S dafür ließ sich nicht prüfen",
     NO_WINDOW: "kein Prüfwert kann hier einen Zehnerfehler zeigen",
 }
 

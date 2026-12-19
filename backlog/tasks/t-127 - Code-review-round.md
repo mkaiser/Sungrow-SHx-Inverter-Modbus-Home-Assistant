@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T17:50:39Z'
+updated_date: '2026-12-19T22:14:14Z'
 field_updated_at:
-  content: '2026-12-19T17:50:39.076Z'
+  content: '2026-12-19T22:14:14.340Z'
 due_date: '2027-01-02'
 labels:
   - tooling
@@ -97,4 +97,8 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 19:52 CET (close): nothing of the review session runs or is uncommitted. Open: the push, and the maintainer's answer on T-212 (Unchecked dongle snapshot).
 
 2026-12-19 19:40 CET (close): the PV power limitation on/off sensor was created on models without the function, where it stays unknown; it now needs the capability its raw code needs (6019f0b, gate green, 12679 passed). An installation that has it already keeps it as unavailable until its owner deletes it. Not pushed: it, 128048e and three commits of other sessions; the maintainer was asked. Nothing of this session runs.
+
+2026-12-19 22:57 CET: T-212 (Unchecked dongle snapshot) answered by the maintainer: option B, a control whose block never answered is left out (UNCHECKED in capability_test/verdicts.py).
+
+2026-12-19 23:14 CET (close): T-212 (Unchecked dongle snapshot) done and archived, committed with this note, not pushed; reaches users with the next release, not seen on hardware. For the unit tests/: tests/test_one_rule_one_home.py reads every .md git lists, so it fails with FileNotFoundError while an archived task is moved but not staged; stage the move before the gate.
 <!-- SECTION:NOTES:END -->

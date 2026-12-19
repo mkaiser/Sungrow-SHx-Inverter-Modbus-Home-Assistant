@@ -21,7 +21,7 @@ from sungrow_modbus.capability_test.probes import (
     FORCE_CHARGE,
     MODE_ON,
 )
-from sungrow_modbus.capability_test.verdicts import NO_SNAPSHOT, TWO_ANSWERS
+from sungrow_modbus.capability_test.verdicts import NO_SNAPSHOT, TWO_ANSWERS, UNCHECKED
 
 from .capability_run_helpers import (
     CHARGE_ADDRESS,
@@ -209,6 +209,38 @@ async def test_a_value_the_component_got_stale_is_two_answers(
 
 async def _dongle() -> bool:
     return False
+
+
+@pytest.mark.parametrize(
+    "error", [IllegalDataAddressError("no such block"), ModbusConnectionError("lost")]
+)
+async def test_a_dongle_value_no_block_confirms_is_never_written(
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    """Two agreeing reads can be one made-up word, zero or not."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    full_unit.fail_read(6099, IllegalDataAddressError("a WiNet-S"))
+    plain = full_unit.read_holding_registers
+
+    async def read(address: int, count: int) -> list[int]:
+        from sungrow_modbus.dump import BLOCK
+
+        if count == BLOCK and address <= CHARGE_ADDRESS < address + count:
+            raise error
+        return list(await plain(address, count))
+
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    monkeypatch.setattr(full_unit, "read_holding_registers", read)
+    run = CapabilityTest(inverter, clock=FakeClock())
+    run._detect_transport = _dongle  # type: ignore[method-assign]
+    await run._preflight()
+
+    assert run.snapshot.unreadable.get(CHARGE_POWER) == UNCHECKED
+    assert CHARGE_POWER not in run.snapshot.raw
+    assert CHARGE_POWER not in [probe.field for probe in run.plan]
+    assert any(UNCHECKED in note for note in run.unestablished)
+    assert run.code == 3
 
 
 async def test_a_busy_dongle_is_asked_for_the_block_again(

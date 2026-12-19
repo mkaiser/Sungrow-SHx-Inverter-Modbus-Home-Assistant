@@ -36,6 +36,9 @@ NO_SNAPSHOT = "its current value could not be read"
 #: A WiNet-S answers a read that starts on a register it tracks from its own
 #: copy, and that copy can hold a word the inverter never did.
 TWO_ANSWERS = "the WiNet-S gave two different values for it"
+#: The read that held the cable's word at both houses measured is the dump's
+#: block. Without it, the other two can agree on one made-up word.
+UNCHECKED = "the WiNet-S's value for it could not be checked"
 NO_WINDOW = "no probe value can show a decade error here"
 
 #: Ends a skip note that no moment of the day will change, so that auto

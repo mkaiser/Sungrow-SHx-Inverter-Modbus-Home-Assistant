@@ -98,8 +98,9 @@ exist so that a house is never left changed without anyone knowing.
   block, and inside the control's own component, each starting on another register. The block held the cable's word
   everywhere at two houses ([the comparison](../sources/dongle-read-framing-2026-12-19-summary.md)). One that differs
   is left out and named (`_answers_agree` in `src/sungrow_modbus/capability_test/preflight.py`). A block lost or busy is
-  asked again; where it never answers, the other two reads stand and the control is listed in the document's
-  `conditions.snapshot_unchecked`. Before that, at
+  asked again; where it never answers, the control is left out too, with a reason of its own (`UNCHECKED`): the other
+  two reads can both start on registers the dongle answers itself and agree on one wrong word, which is not always 0.
+  Before that, at
   [bar12](../entities/installation-bar12.md) the snapshot read 33210-33214 as 0 while the cable held 13:25-13:50,
   59 %; the charge window check wrote them, the restore wrote 0, and the report said every setting was back. The same
   dongle gave the real words to a read starting below 33208

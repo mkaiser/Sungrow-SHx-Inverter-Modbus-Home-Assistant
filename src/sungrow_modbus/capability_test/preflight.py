@@ -22,7 +22,14 @@ from .records import SAMPLE_COMPONENTS, STATE_COMPONENTS, Guard, Snapshot
 from .restore import RestoreSteps
 from .states import is_running
 from .thresholds import MIN_PV_W, SNAPSHOT_PAUSE, SOC_MARGIN
-from .verdicts import NO_BOUNDS, NO_SNAPSHOT, NOT_CAPABLE, TWO_ANSWERS, UNRESTORABLE
+from .verdicts import (
+    NO_BOUNDS,
+    NO_SNAPSHOT,
+    NOT_CAPABLE,
+    TWO_ANSWERS,
+    UNCHECKED,
+    UNRESTORABLE,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -308,8 +315,9 @@ class PreflightSteps(RestoreSteps):
         The word alone, the word inside the dump's block, and the value from
         the component's own block, each starting on another register. The
         restore writes the word and falls back on the value, and a word the
-        dongle made up would stay in the house. A block that never answered is
-        named in `conditions.snapshot_unchecked`, and the other two stand.
+        dongle made up would stay in the house. Where the block never answered
+        the control is left out too: the other two can start on registers the
+        dongle answers itself, and agree on one made-up word.
         """
         seen = [f"{raw} read alone"]
         resolved = self.inverter.component(probe.component).resolved_fields[probe.field]
@@ -318,18 +326,17 @@ class PreflightSteps(RestoreSteps):
             seen.append(f"{value:g} {probe.unit}".strip() + " with its neighbours")
         block = await self._block_word(probe)
         if block is None:
-            self.conditions.setdefault("snapshot_unchecked", []).append(probe.field)
+            seen.append("no answer in a block")
         elif block != raw:
             agree = False
             seen.append(f"{block} in a block")
-        if not agree:
-            self.snapshot.unreadable[probe.field] = TWO_ANSWERS
-            self._note(
-                f"{probe.field}: {TWO_ANSWERS} ({', '.join(seen)}), so it was "
-                "never written"
-            )
-            self._worst(3)
-        return agree
+        if agree and block is not None:
+            return True
+        why = UNCHECKED if agree else TWO_ANSWERS
+        self.snapshot.unreadable[probe.field] = why
+        self._note(f"{probe.field}: {why} ({', '.join(seen)}), so it was never written")
+        self._worst(3)
+        return False
 
     def _safe_soc_probe(self, probe: Probe, value: float) -> bool:
         """Whether a state-of-charge probe stays below where the battery sits.

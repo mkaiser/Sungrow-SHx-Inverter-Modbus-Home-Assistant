@@ -3336,3 +3336,8 @@ The LAN port first, the WiNet-S beside it and not called a relay; one search. Pa
 A code review of the snapshot and the restore, with failing tests first. New: no check writes a control the snapshot lacks; 13074 off a cable
 only at a factor saved in the snapshot, or a held 0 W; only an answered read counts; one field's error no longer ends the restore; three reads
 compared. Pages: [the restore](concepts/capability-test-restore.md), [the test](concepts/capability-test.md), [13074](entities/register-13074.md).
+
+## [2026-12-19] decision | A dongle's control without a block read is never written
+
+The maintainer's answer to T-212 (Unchecked dongle snapshot): where the dump's block never answers, the control is left out instead of
+restored on the two reads left. Page: [the restore](concepts/capability-test-restore.md).

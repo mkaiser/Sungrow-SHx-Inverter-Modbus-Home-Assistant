@@ -1,9 +1,13 @@
 ---
 id: T-212
 title: Unchecked dongle snapshot
-status: Decision
+status: Done
 assignee: []
 created_date: '2026-12-19T17:39:20Z'
+updated_date: '2026-12-19T21:57:21Z'
+field_updated_at:
+  status: '2026-12-19T21:57:21.766Z'
+  content: '2026-12-19T21:57:21.766Z'
 labels:
   - capability-test
   - person
@@ -14,6 +18,9 @@ ordinal: 89000
 workflow_history:
   - at: '2026-12-19T17:39:20Z'
     status: Ready
+  - at: '2026-12-19T21:57:21Z'
+    from: Decision
+    status: Done
 ---
 
 ## Description
@@ -30,3 +37,9 @@ C. Leave it out only where the two reads are 0, the word a dongle invents. Catch
 
 Recommendation: C. Evidence that would settle it: how often snapshot_unchecked is filled in contributors' runs after the next release.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-19 22:57 CET: the maintainer chose B: left out, never written. Done in preflight.py (_answers_agree), tests in tests/test_capability_test_snapshot.py. Not seen on hardware.
+<!-- SECTION:NOTES:END -->
