@@ -25,5 +25,5 @@ Home Assistant stopped, every sample and write logged with its time.
 | SoC does not move in 80 s at 4.5 kW | 7.7 % throughout: about 0.1 kWh on a 14.4 kWh pack |
 
 What it changed: `WINDOW_RECOVERY` (60 s to 20 s) and the start bracket in `_verdict`
-(`src/sungrow_modbus/capability_test/procedure.py`, `src/sungrow_modbus/capability_test/effects.py`,
+(`src/sungrow_modbus/capability_test/procedure.py`, `src/sungrow_modbus/capability_test/effects_bracket.py`,
 `tests/test_capability_test_windows.py`). See [the capability test](../concepts/capability-test.md).

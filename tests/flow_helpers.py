@@ -68,7 +68,7 @@ def patch_house(topology: dict[str, dict[int, str]]):
         return _Unit(unit_for(serial))
 
     return patch(
-        "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+        "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
         side_effect=temporary_unit,
     )
 
@@ -94,7 +94,7 @@ def patch_probe(sungrow_unit: MockModbusUnit, only: set[str] | None = None):
         return _Unit()
 
     return patch(
-        "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+        "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
         side_effect=temporary_unit,
     )
 

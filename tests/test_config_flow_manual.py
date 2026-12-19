@@ -34,7 +34,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from .conftest import SERIAL
 
 ADDRESS = {CONF_HOST: "192.0.2.5", CONF_PORT: 502, CONF_UNIT_ID: 1}
-PROBE = "custom_components.sungrow_modbus.config_flow._async_probe"
+PROBE = "custom_components.sungrow_modbus.config_flow_probes.async_probe"
 
 
 @pytest.fixture(autouse=True)
@@ -42,9 +42,9 @@ def only_an_inverter():
     """No iHomeManager and no wallbox: each has a `*_by_address.py` of its own."""
     flow = "custom_components.sungrow_modbus.config_flow"
     with (
-        patch(f"{flow}._async_probe_unit_247", return_value=None),
-        patch(f"{flow}._async_probe_wallbox", return_value=None),
-        patch(f"{flow}.async_port_open", return_value=False),
+        patch(f"{flow}_probes.async_probe_unit_247", return_value=None),
+        patch(f"{flow}_probes.async_probe_wallbox", return_value=None),
+        patch(f"{flow}_search.async_port_open", return_value=False),
     ):
         yield
 

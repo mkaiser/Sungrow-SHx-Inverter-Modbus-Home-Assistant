@@ -144,7 +144,7 @@ _GOOD = frozenset({MATCH, CONFIRMED})
 #: A behavioural check's skip note starts with one of these, and names that
 #: check. The notes are sentences for a person (`base._note`); this is the one
 #: place they are read by a program, and `tests/test_capability_ledger.py`
-#: holds the table to the notes `effects.py` actually writes.
+#: holds the table to the notes `effects*.py` actually write.
 NOTE_PREFIXES: tuple[tuple[str, str], ...] = (
     ("no forced charge check", "forced charge"),
     ("no forced discharge check", "forced discharge"),
@@ -868,7 +868,7 @@ _MIN_SOC_BOUND = 50.0 + 1.0 + 5.0 + 1.0
 _SOC_PROBES = 15.0
 
 #: What each behavioural check needs the house to be doing, in words for the
-#: owner and as a test on `Live`. Taken from the guards in `effects.py`, with
+#: owner and as a test on `Live`. Taken from the guards in `effects*.py`, with
 #: margin, so a run started for a check does not refuse it at once; a run is
 #: still the judge, and a check it skips stays missing.
 NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {

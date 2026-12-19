@@ -17,7 +17,7 @@ tags: [capability-test, plausibility, battery, sh10rt, sapphire-h-b001-v000-p020
 
 | Claim | Evidence | Status |
 | --- | --- | --- |
-| A behavioural check is refused when the house drifts more than `max(150 W, 15 %)` | `effects.py`'s drift gate, `DRIFT_ABS_W = 150.0`, `DRIFT_FRACTION = 0.15` | the code |
+| A behavioural check is refused when the house drifts more than `max(150 W, 15 %)` | `effects_bracket.py`'s drift gate, `DRIFT_ABS_W = 150.0`, `DRIFT_FRACTION = 0.15` | the code |
 | The floor dominates at low power, and loses checks there | run 4's discharging start threshold: 216 W of drift against a ~206 W signal, tolerance the 150 W floor | one run |
 | It also loses checks at high power | run 3's export power limit: 2126 W of drift | one run |
 | The start-threshold checks need 200 to 800 W **through the battery** | run 3 "-4282 W"; run 4 "-206 W with -9 W past the battery" | two runs |

@@ -51,7 +51,7 @@ def probe(sungrow_unit: MockModbusUnit):
     # setup is stubbed rather than mocked out device by device.
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             return_value=_Unit(),
         ),
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),

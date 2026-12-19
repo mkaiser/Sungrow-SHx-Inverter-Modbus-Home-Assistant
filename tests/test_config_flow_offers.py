@@ -17,7 +17,8 @@ from unittest.mock import patch
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.config_flow import NOT_LISTED, SungrowConfigFlow
+from custom_components.sungrow_modbus.config_flow import SungrowConfigFlow
+from custom_components.sungrow_modbus.config_flow_schemas import NOT_LISTED
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
     CONF_KIND,
@@ -131,7 +132,7 @@ async def test_every_device_not_picked_is_offered_once(
 async def test_picking_a_wallbox_offers_each_inverter_by_its_first_path(
     hass: HomeAssistant, house: None, no_setup: None
 ) -> None:
-    with patch(f"{FLOW}.async_get_temporary_unit") as connect:
+    with patch(f"{FLOW}_probes.async_get_temporary_unit") as connect:
         result = await _pick(hass, "wallbox:192.168.1.70")
     connect.assert_not_called()
     assert result["type"] is FlowResultType.CREATE_ENTRY

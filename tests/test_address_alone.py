@@ -83,11 +83,11 @@ def _device(
         return port in answers or port in also_open
 
     with (
-        patch(f"{FLOW}._async_probe", inverter),
-        patch(f"{FLOW}._async_probe_unit_247", unit_247),
-        patch(f"{FLOW}._async_probe_wallbox", wallbox),
-        patch(f"{FLOW}.async_port_open", port_open),
-        patch(f"{FLOW}.async_hostname", return_value=None),
+        patch(f"{FLOW}_probes.async_probe", inverter),
+        patch(f"{FLOW}_probes.async_probe_unit_247", unit_247),
+        patch(f"{FLOW}_probes.async_probe_wallbox", wallbox),
+        patch(f"{FLOW}_search.async_port_open", port_open),
+        patch(f"{FLOW}_probes.async_hostname", return_value=None),
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),
     ):
         yield asked

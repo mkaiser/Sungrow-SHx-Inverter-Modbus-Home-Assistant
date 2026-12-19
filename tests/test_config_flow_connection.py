@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.config_flow import _loses_wallbox
+from custom_components.sungrow_modbus.config_flow_probes import loses_wallbox
 from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_COMMENT,
     CONF_DIAGNOSIS_TRANSPORT,
@@ -196,10 +196,10 @@ def test_a_wallbox_read_through_the_dongle_is_warned_about_before_a_cable() -> N
     )
     without = SimpleNamespace(options={}, runtime_data=SimpleNamespace(wallbox=None))
 
-    assert _loses_wallbox(with_wallbox, direct=True)
-    assert not _loses_wallbox(with_wallbox, direct=False)
-    assert not _loses_wallbox(with_wallbox, direct=None)
-    assert not _loses_wallbox(without, direct=True)
+    assert loses_wallbox(with_wallbox, direct=True)
+    assert not loses_wallbox(with_wallbox, direct=False)
+    assert not loses_wallbox(with_wallbox, direct=None)
+    assert not loses_wallbox(without, direct=True)
 
 
 async def test_the_address_form_has_every_placeholder_on_first_showing(

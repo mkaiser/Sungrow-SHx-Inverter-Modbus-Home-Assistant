@@ -79,7 +79,7 @@ certificate of their own, which is one more reason not to verify it.
 found none, or with `--port 516` (`probe.link_params`). **A WiNet-S2 can come with 502 off and only
 516 on**: s-hamann's SH20T did, and the owner switched 502 on to run the diagnosis
 ([the diagnosis](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)).
-The integration reads an inverter there inside TLS where no wallbox and no plain port answered (`custom_components/sungrow_modbus/config_flow.py`,
+The integration reads an inverter there inside TLS where no wallbox and no plain port answered (`custom_components/sungrow_modbus/config_flow_search.py`,
 `links.link_params`); that path has not run at a house yet.
 
 ## Its own settings

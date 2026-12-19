@@ -34,7 +34,7 @@ from sungrow_modbus.capability_test.procedure import (
     bound_check,
 )
 
-EFFECTS = Path(ledger.__file__).with_name("effects.py")
+EFFECTS = sorted(Path(ledger.__file__).parent.glob("effects*.py"))
 RESULTS = Path(__file__).resolve().parent.parent / "device-diagnosis" / "results"
 
 SUNNY_NOON_NOTE = (
@@ -357,9 +357,9 @@ def test_the_status_line_fits_a_state() -> None:
 
 def test_every_skip_note_names_a_check_the_fold_knows() -> None:
     """The prefixes are read from sentences; hold them to the sentences."""
-    source = EFFECTS.read_text(encoding="utf-8")
+    source = "".join(path.read_text(encoding="utf-8") for path in EFFECTS)
     prefixes = set(re.findall(r'"(no [A-Za-z{}\- ]+? checks?)[: ]', source))
-    assert prefixes, "found no skip notes in effects.py"
+    assert prefixes, "found no skip notes in effects*.py"
     for prefix in prefixes:
         if prefix.startswith("no behavioural check"):
             continue

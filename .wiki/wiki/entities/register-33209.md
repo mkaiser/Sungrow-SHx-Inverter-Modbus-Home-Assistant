@@ -58,7 +58,7 @@ So the schedule's controls are gated by `FORCED_CHARGING_CONTROL`, in `CONFIRMED
 P020, P022 and P023 only (`src/sungrow_modbus/hybrid_inverter/capabilities.py`); elsewhere the
 schedule shows as read-only sensors. The charge window check stops where 33209 refuses its own
 word by both function codes, so it no longer writes a time it cannot put back
-(`src/sungrow_modbus/capability_test/effects.py`).
+(`src/sungrow_modbus/capability_test/effects_schedules.py`).
 
 ## Function 0x10 on SH-RT P020, and a refused block is taken in part
 

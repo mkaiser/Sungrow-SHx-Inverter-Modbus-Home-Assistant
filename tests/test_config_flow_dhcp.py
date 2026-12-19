@@ -69,7 +69,7 @@ def test_the_manifest_matches_sungrows_prefix() -> None:
 async def test_a_sungrow_port_is_offered_without_a_modbus_read(
     hass: HomeAssistant,
 ) -> None:
-    with patch(f"{FLOW}.async_get_temporary_unit") as connect:
+    with patch(f"{FLOW}_probes.async_get_temporary_unit") as connect:
         result = await _discover(hass, _port())
     connect.assert_not_called()
     assert result["type"] is FlowResultType.FORM
@@ -83,7 +83,7 @@ async def test_confirming_identifies_over_modbus_and_creates_the_entry(
     result = await _discover(hass, _port())
     with (
         patch_probe(sungrow_unit),
-        patch(f"{FLOW}.async_hostname", return_value=None),
+        patch(f"{FLOW}_probes.async_hostname", return_value=None),
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -104,7 +104,7 @@ async def test_an_inverter_the_owner_ignored_stays_ignored(
     result = await _discover(hass, _port())
     with (
         patch_probe(sungrow_unit),
-        patch(f"{FLOW}.async_hostname", return_value=None),
+        patch(f"{FLOW}_probes.async_hostname", return_value=None),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT

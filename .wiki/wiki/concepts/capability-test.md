@@ -165,7 +165,7 @@ The charge window leaves the days word ([33209](../entities/register-33209.md)) 
 already reads 1, every day, because every SH-T and an SH-RS refuse function 0x06 there, which
 stopped the check before it wrote a time. Instead it writes 33209 its own word, by 0x06 and, if
 refused, by 0x10, and records the answers in `conditions.forced_charging_days_write`
-(`src/sungrow_modbus/capability_test/effects.py`). A word the snapshot found cannot change the
+(`src/sungrow_modbus/capability_test/effects_schedules.py`). A word the snapshot found cannot change the
 house, and one word cannot be taken in part, as a refused block can.
 
 **The charge window works on P020, P022 and P023**: every run raised charge power while the
@@ -193,7 +193,7 @@ than `NO_EFFECT`: at mkaiser a battery charging 2747 W from PV close to its ceil
 The floor is fixed rather than set under the battery's estimated ceiling, which can be wrong both
 ways: the same house's estimate was 2835 W, and a window there charged at 4499 W. Placed too high,
 it would make a battery at its real limit a `NO_EFFECT`, which a run never asks again
-(`src/sungrow_modbus/capability_test/effects.py`, `_verdict`).
+(`src/sungrow_modbus/capability_test/effects_bracket.py`, `_verdict`).
 **The discharge window works on P020, P022, P023, P067 and P038**: moving every window away from now stopped the
 discharge and the restore brought it back (battery discharge power before, during, after):
 

@@ -16,7 +16,7 @@ rules:
     comment: coordinator.py and entity.py.
   config-flow-test-coverage:
     status: todo
-    comment: config_flow.py is covered 97 %; what remains is the probes' failed-read fallbacks and the options page's prose about a loaded entry's readings. Every flow path is the rule.
+    comment: The setup flow (config_flow.py, _search, _entry, _probes) is covered 97 %; what remains is the probes' failed-read fallbacks and the options page's prose about a loaded entry's readings. Every flow path is the rule.
   config-flow: done
   dependency-transparency:
     status: done

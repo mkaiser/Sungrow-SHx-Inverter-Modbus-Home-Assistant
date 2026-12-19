@@ -21,7 +21,7 @@ flowchart TD
 
     subgraph integration["custom_components/sungrow_modbus &mdash; the integration, delivered by the Marketplace"]
         direction TB
-        flow["config_flow<br/>probe, identify, scan the LAN,<br/>ask about entity ids<br/><br/>config_flow_schemas: the forms it shows,<br/>separated from the decisions about showing them"]
+        flow["config_flow<br/>probe, identify, scan the LAN,<br/>ask about entity ids<br/><br/>config_flow_search, _entry, _probes: its steps<br/>config_flow_schemas: the forms it shows,<br/>separated from the decisions about showing them"]
         diagnosis["diagnosis &mdash; both parts, one progress bar<br/><br/>part A: probe every capability,<br/>publish a document that carries a<br/>stand-in serial and at most two octets<br/><br/>part B capability_test (in the library): write each<br/>control, check the raw word against a hand-typed<br/>scale, watch what the inverter does, put it back<br/><br/>repairs: a run that did not finish restoring<br/>becomes a fix flow somebody can click<br/>download: a signed, short-lived link"]
         coord["coordinator<br/>four for the inverter, one per tier:<br/>realtime 5s, fast 10s, medium 60s, slowest 600s<br/><br/>one more per extra device that answered:<br/>the SBR pack on medium, the wallbox on fast<br/>with its slow blocks every 30th poll<br/><br/>an SG string inverter: the same four tiers,<br/>its own coordinator class<br/><br/>an iHomeManager entry: one per tier,<br/>read only"]
         ent["entity<br/>sensor, binary_sensor, button,<br/>number, switch, select, time<br/>an SG entry: sensor and binary_sensor, number for<br/>its power limit on a watched firmware,<br/>button and select for the diagnosis only<br/><br/>diagnosis_entities: on every entry,<br/>the diagnosis's buttons and progress sensors,<br/>and where the entry has those platforms<br/>its mode select and skip switch"]
@@ -69,10 +69,13 @@ lines are worth knowing before moving anything across them.
 
 **Decisions and data are separated where the data got big.**
 `config_flow_schemas.py` holds the `probatio` schemas, the option lists and
-the prose Home Assistant renders above them; `config_flow.py` holds the setup
-flow's steps that decide which of those to show, `options_flow.py` the options
-flow's, and `flow_entity_ids.py` the YAML id question both put. The split keeps the flow readable as flow
-logic. The same instinct puts the `*_descriptions.py` files beside the
+the prose Home Assistant renders above them. The setup flow's steps decide which
+of those to show: `config_flow.py` is every way in (the user, what Home
+Assistant discovered, *Reconfigure*), `config_flow_search.py` finds the device,
+`config_flow_entry.py` makes an entry of it, and `config_flow_probes.py` is what
+they ask an address. `options_flow.py` holds the options flow's steps, and
+`flow_entity_ids.py` the YAML id question both put. The split keeps the flow
+readable as flow logic. The same instinct puts the `*_descriptions.py` files beside the
 platforms that consume them.
 
 **Anything reachable without Home Assistant lives in the library.** That is why
@@ -556,7 +559,7 @@ an action of the integration.
 - **The YAML package's unnumbered ids go to one inverter.** With no serial on
   record that says whose they were, a slave is not offered them, nor is an
   inverter beside one that has taken them, and beside a second inverter the
-  question says that they belonged to one (`config_flow.async_step_entity_ids`).
+  question says that they belonged to one (`config_flow_entry.async_step_entity_ids`).
 - **A parenthetical says what a value is**: `(smoothed)` for the moving
   average, `(delayed)` for the delayed binary sensors.
 - **The naming rule is per device**, and one convention is enforced by test

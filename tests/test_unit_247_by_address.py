@@ -62,12 +62,12 @@ def _network(
         else {"return_value": (inverter, True, None)}
     )
     with (
-        patch(f"{FLOW}._async_probe", **probe),
-        patch(f"{FLOW}.async_get_temporary_unit", side_effect=temporary),
-        patch(f"{FLOW}._async_probe_wallbox", return_value=None),
-        patch(f"{FLOW}.async_port_open", return_value=False),
-        patch(f"{FLOW}.async_hostname", return_value=None),
-        patch(f"{FLOW}.async_mac_prefix", return_value=None),
+        patch(f"{FLOW}_probes.async_probe", **probe),
+        patch(f"{FLOW}_probes.async_get_temporary_unit", side_effect=temporary),
+        patch(f"{FLOW}_probes.async_probe_wallbox", return_value=None),
+        patch(f"{FLOW}_search.async_port_open", return_value=False),
+        patch(f"{FLOW}_probes.async_hostname", return_value=None),
+        patch(f"{FLOW}_probes.async_mac_prefix", return_value=None),
         patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True),
     ):
         yield asked

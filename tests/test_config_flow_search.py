@@ -18,11 +18,9 @@ from modbus_connection import ModbusConnectionError, ModbusTlsParams
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
-from custom_components.sungrow_modbus.config_flow import (
-    NOT_LISTED,
-    SWEEP_PORTS,
-    SungrowConfigFlow,
-)
+from custom_components.sungrow_modbus.config_flow import SungrowConfigFlow
+from custom_components.sungrow_modbus.config_flow_schemas import NOT_LISTED
+from custom_components.sungrow_modbus.config_flow_search import SWEEP_PORTS
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
     CONF_NETWORK,
@@ -94,9 +92,11 @@ async def test_a_sweep_that_found_nothing_is_tried_again_more_slowly(
         return ["192.168.1.50"] if kwargs.get("concurrency") else []
 
     with (
-        patch("custom_components.sungrow_modbus.config_flow.async_sweep", _sweep),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep", _sweep
+        ),
+        patch(
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch_probe(sungrow_unit),
@@ -131,9 +131,11 @@ async def test_a_sweep_that_found_something_is_not_swept_twice(
         return ["192.168.1.50"] if port == 502 else []
 
     with (
-        patch("custom_components.sungrow_modbus.config_flow.async_sweep", _sweep),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep", _sweep
+        ),
+        patch(
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch_probe(sungrow_unit),
@@ -149,11 +151,11 @@ async def test_an_inverter_that_answers_is_offered(
 ) -> None:
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=["192.168.1.50"],
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value="inverter.fritz.box",
         ),
         patch_probe(sungrow_unit),
@@ -185,11 +187,11 @@ async def test_an_open_port_that_is_not_an_inverter_is_not_offered(
     """The RAKwireless case: listening on 502, and not a Sungrow."""
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=["192.168.1.36", "192.168.1.50"],
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch_probe(sungrow_unit, only={"192.168.1.50"}),
@@ -215,7 +217,7 @@ async def test_nothing_found_offers_a_way_out_rather_than_an_error(
     """
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=["192.168.1.36"],
         ),
         patch_probe(sungrow_unit, only=set()),
@@ -239,7 +241,7 @@ async def test_the_dead_end_leads_back_to_the_first_menu(
     """The thing that was missing: a way back to where you started."""
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=[],
         ),
         patch_probe(sungrow_unit, only=set()),
@@ -258,7 +260,7 @@ async def test_the_dead_end_leads_to_entering_an_address(
 ) -> None:
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=[],
         ),
         patch_probe(sungrow_unit, only=set()),
@@ -281,7 +283,7 @@ async def test_the_search_form_can_be_retried_with_another_range(
     """
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=[],
         ),
         patch_probe(sungrow_unit, only=set()),
@@ -304,11 +306,11 @@ async def test_none_of_these_leads_to_entering_an_address(
     """A found inverter may not be the one you meant -- a neighbour's, say."""
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=["192.168.1.50"],
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch_probe(sungrow_unit),
@@ -351,11 +353,11 @@ async def test_the_row_says_the_route_and_the_serial(
     """By address: the other rows name this one by it, not by a hostname."""
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=["192.168.1.50"],
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value="roof.example",
         ),
         patch_probe(sungrow_unit),
@@ -394,7 +396,7 @@ async def test_a_container_bridge_is_not_offered_as_the_network_to_search(
     the honest answer, and a default that looks right is the harmful one.
     """
     with patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
+        "custom_components.sungrow_modbus.config_flow_search.network.async_get_adapters",
         return_value=[
             {
                 "name": "eth0",
@@ -427,7 +429,7 @@ async def test_a_real_adapter_is_still_prefilled(hass: HomeAssistant) -> None:
     would break detection everywhere it currently works.
     """
     with patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
+        "custom_components.sungrow_modbus.config_flow_search.network.async_get_adapters",
         return_value=[
             {
                 "name": "eth0",
@@ -462,7 +464,7 @@ async def test_a_lan_adapter_wins_over_a_bridge_on_the_same_host(
     listed first.
     """
     with patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
+        "custom_components.sungrow_modbus.config_flow_search.network.async_get_adapters",
         return_value=[
             {
                 "name": "docker0",
@@ -534,7 +536,9 @@ async def test_the_sweep_reports_progress_while_it_runs(
                 on_progress(done, len(addresses))
         return []
 
-    with patch("custom_components.sungrow_modbus.config_flow.async_sweep", _sweep):
+    with patch(
+        "custom_components.sungrow_modbus.config_flow_search.async_sweep", _sweep
+    ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_USER}
         )
@@ -585,7 +589,7 @@ async def test_a_stage_shown_after_the_dialog_closed_raises_nothing(
 async def _default_network(hass: HomeAssistant, adapters: list[dict]) -> str:
     """Return what the search form prefills for these adapters."""
     with patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
+        "custom_components.sungrow_modbus.config_flow_search.network.async_get_adapters",
         return_value=adapters,
     ):
         result = await hass.config_entries.flow.async_init(
@@ -662,17 +666,17 @@ async def test_an_inverter_behind_tls_alone_is_offered_on_516(
         return _Unit()
 
     with (
-        patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
+        patch("custom_components.sungrow_modbus.config_flow_search.async_sweep", sweep),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow._async_probe_wallbox",
+            "custom_components.sungrow_modbus.config_flow_probes.async_probe_wallbox",
             return_value=None,
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             side_effect=temporary_unit,
         ),
     ):

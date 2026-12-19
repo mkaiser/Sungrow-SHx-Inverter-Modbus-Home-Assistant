@@ -76,7 +76,7 @@ async def _discover(hass: HomeAssistant, info: ZeroconfServiceInfo) -> dict:
 async def test_a_dongle_is_offered_without_a_modbus_read(
     hass: HomeAssistant,
 ) -> None:
-    with patch(f"{FLOW}.async_get_temporary_unit") as connect:
+    with patch(f"{FLOW}_probes.async_get_temporary_unit") as connect:
         result = await _discover(hass, dongle_advert())
     connect.assert_not_called()
     assert result["type"] is FlowResultType.FORM
@@ -97,7 +97,7 @@ async def test_confirming_identifies_over_modbus_and_creates_the_entry(
     result = await _discover(hass, dongle_advert())
     with (
         patch_probe(sungrow_unit),
-        patch(f"{FLOW}.async_hostname", return_value=None),
+        patch(f"{FLOW}_probes.async_hostname", return_value=None),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -164,7 +164,7 @@ async def test_a_wallbox_gets_an_entry_of_its_own(
     assert result["step_id"] == "discovery_confirm"
     assert result["description_placeholders"]["model"] == "AC22E-01"
     with patch(
-        f"{FLOW}._async_probe_wallbox",
+        f"{FLOW}_probes.async_probe_wallbox",
         AsyncMock(return_value=("AC22E-01", WALLBOX_SERIAL)),
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -194,7 +194,7 @@ async def test_a_wallbox_at_a_new_address_is_followed(hass: HomeAssistant) -> No
 
 async def test_a_wallbox_that_does_not_answer_is_not_added(hass: HomeAssistant) -> None:
     result = await _discover(hass, _wallbox())
-    with patch(f"{FLOW}._async_probe_wallbox", AsyncMock(return_value=None)):
+    with patch(f"{FLOW}_probes.async_probe_wallbox", AsyncMock(return_value=None)):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "not_identified"

@@ -50,11 +50,11 @@ async def _pick_options(
     """Search the house and return the picker's options."""
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=sorted(topology),
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch_house(topology),
@@ -262,15 +262,15 @@ async def test_a_device_that_answers_without_naming_itself_stops_the_sweep(
 
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=["192.168.60.40"],
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             side_effect=temporary_unit,
         ),
     ):
@@ -327,11 +327,11 @@ async def _to_name_step(hass: HomeAssistant, topology, host: str):
     """
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=sorted(topology),
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch_house(topology),
@@ -514,7 +514,7 @@ def _house_with_routes(topology, direct: set[str], capacity: dict | None = None)
         return _Unit(unit, params.host in direct)
 
     return patch(
-        "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+        "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
         side_effect=temporary_unit,
     )
 
@@ -523,11 +523,11 @@ async def _pick_with_routes(hass, topology, direct, capacity=None):
     """Search, and return the picker's result."""
     with (
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_sweep",
+            "custom_components.sungrow_modbus.config_flow_search.async_sweep",
             return_value=sorted(topology),
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         _house_with_routes(topology, direct, capacity),

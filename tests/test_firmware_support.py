@@ -391,11 +391,10 @@ def test_the_diagnosis_column_follows_the_capability_tests_own_tables() -> None:
 
 def test_every_behavioural_check_named_is_one_the_procedure_runs() -> None:
     """`EFFECT_FIELDS` is keyed by `EffectResult.check`; a typo would hide a row."""
+    folder = REPO / "src/sungrow_modbus/capability_test"
     source = "".join(
-        (REPO / f"src/sungrow_modbus/capability_test/{name}.py").read_text(
-            encoding="utf-8"
-        )
-        for name in ("effects", "writepath")
+        path.read_text(encoding="utf-8")
+        for path in (*sorted(folder.glob("effects*.py")), folder / "writepath.py")
     )
     # The bounds are named by `bound_check`, one per probed number.
     bounds = {bound_check(probe.field) for probe in bounded_probes()}

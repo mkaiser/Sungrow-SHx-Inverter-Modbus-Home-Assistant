@@ -83,7 +83,7 @@ with unit 248 (the board string names unit 248 and the info string port 516), an
   names both whenever they differ by 120 s (`CLOCK_DIFFERS_S`, `_clock_said`), so it reads as a clock offset that is
   not there. Changed: the clock is advanced to the poll it is judged at (`DailyResets`).
 - **The wallbox works as designed**: it announced itself over mDNS (`async_step_zeroconf`,
-  `custom_components/sungrow_modbus/config_flow.py`) and is an entry of its own; nothing couples it to the inverter
+  `custom_components/sungrow_modbus/config_flow_search.py`) and is an entry of its own; nothing couples it to the inverter
   (33539 0xFFFF). "Not detected" is a question for the owner: in the inverter's entry, or not offered at all?
 - Running state `0x4001` is named by the library already; 13023, the restore and the block test need nothing.
 

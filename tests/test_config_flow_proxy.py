@@ -49,7 +49,7 @@ pytestmark = pytest.mark.usefixtures("no_setup")
 def _adapters(*addresses: str):
     """Patch Home Assistant's own addresses to exactly these."""
     return patch(
-        "custom_components.sungrow_modbus.config_flow.network.async_get_adapters",
+        "custom_components.sungrow_modbus.config_flow_search.network.async_get_adapters",
         return_value=[
             {
                 "name": "eth0",

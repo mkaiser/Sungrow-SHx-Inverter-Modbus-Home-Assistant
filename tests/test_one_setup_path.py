@@ -70,7 +70,7 @@ async def _set_up(hass: HomeAssistant, unit: MockModbusUnit) -> dict:
     with (
         patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             return_value=_TemporaryUnit(unit),
         ),
     ):

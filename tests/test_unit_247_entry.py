@@ -48,13 +48,13 @@ async def _scan(hass: HomeAssistant, answers: dict[int, str]) -> dict:
         return temporary_unit(unit_247(kind))
 
     with (
-        patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
+        patch("custom_components.sungrow_modbus.config_flow_search.async_sweep", sweep),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             side_effect=temporary,
         ),
     ):

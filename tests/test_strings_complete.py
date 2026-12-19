@@ -35,6 +35,11 @@ def _english() -> dict:
     return json.loads((INTEGRATION / "translations/en.json").read_text())
 
 
+def _flow_modules(flow: str) -> list[str]:
+    """Every module a flow's steps are cut into: `config_flow.py` and its parts."""
+    return sorted(path.name for path in INTEGRATION.glob(f"{flow}_flow*.py"))
+
+
 def _steps_showing_a_form(module: str) -> set[str]:
     """Flow steps that call `async_show_form`, and therefore need words.
 
@@ -73,7 +78,8 @@ def test_every_form_step_has_a_title_and_field_labels():
 
     missing = sorted(
         s
-        for module in ("config_flow.py", "options_flow.py")
+        for flow in ("config", "options")
+        for module in _flow_modules(flow)
         for s in _steps_showing_a_form(module)
         if s not in described
     )
@@ -91,9 +97,10 @@ def test_every_abort_reason_has_a_message():
     setup stops.
     """
     strings = _strings()
-    for module, flow in (("config_flow.py", "config"), ("options_flow.py", "options")):
+    for flow in ("config", "options"):
         used = {
             kw.value.value
+            for module in _flow_modules(flow)
             for node in ast.walk(ast.parse((INTEGRATION / module).read_text()))
             if isinstance(node, ast.Call)
             for kw in node.keywords
@@ -101,7 +108,7 @@ def test_every_abort_reason_has_a_message():
         }
         known = {**strings["config"].get("abort", {}), **strings[flow].get("abort", {})}
         missing = sorted(r for r in used if r not in known)
-        assert not missing, f"{module}: abort reasons with no message: {missing}"
+        assert not missing, f"{flow} flow: abort reasons with no message: {missing}"
 
 
 def test_every_action_is_described_in_both_files():

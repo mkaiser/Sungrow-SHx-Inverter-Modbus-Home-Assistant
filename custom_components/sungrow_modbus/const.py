@@ -584,7 +584,7 @@ CONF_ADD_DEVICES = "add_devices"
 #: its own address, and the search offers that as a wallbox entry of its own
 #: (`KIND_WALLBOX`). Only an address where no wallbox answered on 516 and
 #: no inverter on these is asked for one there, inside TLS: a WiNet-S may
-#: come with 502 off (`config_flow`, T-189 (Inverter over TLS 516)).
+#: come with 502 off (`config_flow_search`, T-189 (Inverter over TLS 516)).
 #:
 #: Not a question in the form: somebody whose next question would be "which
 #: number?" is better served by trying the two that are known.

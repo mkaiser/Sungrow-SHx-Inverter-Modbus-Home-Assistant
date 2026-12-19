@@ -3,9 +3,9 @@
 `probatio` schemas, the option lists they offer, and the paragraphs of prose
 Home Assistant renders above them are not flow logic, and reading the flow
 should not mean scrolling past them. So the data lives here and the decisions
-live in `config_flow.py`. The split is along that
-line rather than along size -- anything that asks *what happens next* stayed
-behind.
+live in `config_flow.py`, `config_flow_search.py` and `config_flow_entry.py`.
+The split is along that line rather than along size -- anything that asks
+*what happens next* is there.
 """
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ def _scan_schema(network: str) -> probatio.Schema:
     ranges are in the field's help instead.
 
     **No port.** The honest question behind such a field -- "which number?" --
-    has an answer this project already knows: `config_flow.SWEEP_PORTS`, every
+    has an answer this project already knows: `config_flow_search.SWEEP_PORTS`, every
     port a Sungrow device serves Modbus on, and a sweep tries them all.
     Somebody whose setup
     really is elsewhere, behind a proxy or a forwarded port, has the manual

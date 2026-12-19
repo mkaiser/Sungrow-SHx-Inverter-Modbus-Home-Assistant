@@ -72,13 +72,13 @@ async def _scan(hass: HomeAssistant, wallbox_hosts: list[str]) -> dict:
         return _Unit(tls_wallbox())
 
     with (
-        patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
+        patch("custom_components.sungrow_modbus.config_flow_search.async_sweep", sweep),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_hostname",
+            "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             side_effect=temporary,
         ),
     ):
@@ -151,9 +151,9 @@ async def test_an_address_that_is_not_a_wallbox_is_not_offered(
         return [HOST] if port == WALLBOX_TLS_PORT else []
 
     with (
-        patch("custom_components.sungrow_modbus.config_flow.async_sweep", sweep),
+        patch("custom_components.sungrow_modbus.config_flow_search.async_sweep", sweep),
         patch(
-            "custom_components.sungrow_modbus.config_flow.async_get_temporary_unit",
+            "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             side_effect=temporary,
         ),
     ):

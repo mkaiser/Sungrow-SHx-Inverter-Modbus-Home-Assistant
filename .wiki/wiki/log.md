@@ -3261,6 +3261,14 @@ The dump's blocks matched the cable at all 487 holding addresses at bar12 and ge
 8. The capability test now compares both before it writes. Pages: [the source](sources/dongle-read-framing-2026-12-19-summary.md),
 [WiNet-S](entities/device-winet-s.md), [the restore](concepts/capability-test-restore.md).
 
+## [2026-12-19] updated | Two large modules cut up; the pages name the new files
+
+The capability test's leg C is `effects.py` (the order of the checks) with `effects_bracket.py` (how a write is
+judged), `effects_schedules.py`, `effects_grid.py` and `effects_modes.py` beside it; the setup flow is `config_flow.py`
+(every way in) with `config_flow_search.py`, `config_flow_entry.py` and `config_flow_probes.py`. No behaviour changed.
+Pages: [the capability test](concepts/capability-test.md), [register 33209](entities/register-33209.md),
+[WiNet-S](entities/device-winet-s.md), [iHomeManager](entities/device-ihomemanager.md).
+
 ## [2026-12-19] ingested | The heartbeat check on P022 at gerd (T-200)
 
 40 written to 13080 ended a 1250 W charge under External EMS 38 to 40 s later, as on P020 and P023, so P022 gets the

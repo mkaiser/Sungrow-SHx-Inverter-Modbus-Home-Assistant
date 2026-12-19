@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T10:46:39Z'
+updated_date: '2026-12-19T11:13:11Z'
 field_updated_at:
-  content: '2026-12-19T10:46:39.812Z'
+  content: '2026-12-19T11:13:11.828Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -69,4 +69,10 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 11:25 CET: the Logger has its own column (Column.logger), the maintainer's go; no split is left. make check started again after it, same log and same commit list as above.
 
 2026-12-19 11:46 CET: the gate: 12463 passed, one red (tests/test_wiki.py, another session's source page not yet tracked, committed since as 1123294 and green now); mypy and gen-check passed after it. Committed with this note, not pushed. Next, on the maintainer's go: the docs units, the rest of the sweep, the file splits; not the heartbeat tests, another session has them.
+
+2026-12-19 11:55 CET: the rest of the sweep read (frontend, descriptions, setup.sh, the SG map): nothing to fix. effects.py and config_flow.py cut along what each piece decides; every function moved unchanged (AST compared), but for the sweep's wallbox row, now config_flow_probes.async_wallbox_row. procedure.py, __init__.py and options_flow.py not cut.
+
+2026-12-19 11:55 CET (save): 0a160ba holds the firmware page, not pushed. Uncommitted: the splits of effects.py and config_flow.py, and the docs round of T-128 (Doc review round). make check runs on both since 11:54 (log .testdata/gate-split.log, its last line is the exit code); a red in tests/test_one_rule_one_home.py can be this note: run that file again. On exit 0 run bash .testdata/commit-both.sh from the root: two commits, messages .testdata/msg-split.txt and msg-docs.txt. No push without the maintainer. Other sessions' dirty files: T-130 (Method and tool updates), T-200 (Writable EMS heartbeat).
+
+2026-12-19 12:15 CET: the gate on both batches: 12505 passed, one red, of the split itself: tests/test_firmware_support.py read effects.py alone. It globs effects*.py now, and tests/test_strings_complete.py, which the split had silently narrowed, every config_flow*.py; both files pass. Committed with this note, not pushed. Next, the maintainer's word: procedure.py, __init__.py and options_flow.py.
 <!-- SECTION:NOTES:END -->
