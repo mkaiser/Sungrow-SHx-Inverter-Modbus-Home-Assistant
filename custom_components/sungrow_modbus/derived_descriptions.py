@@ -977,6 +977,7 @@ DERIVED_BINARY_SENSORS: tuple[SungrowBinarySensorDescription, ...] = (
         field="pv_power_limitation_enabled",
         translation_key="pv_power_limitation_enabled",
         depends_on=("pv_power_limitation_raw",),
+        requires=Capability.PV_POWER_LIMITATION,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     SungrowBinarySensorDescription(

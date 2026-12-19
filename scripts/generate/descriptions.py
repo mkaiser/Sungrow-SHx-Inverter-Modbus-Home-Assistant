@@ -412,6 +412,7 @@ CAPABILITY_BY_PREFIX: tuple[tuple[str, str], ...] = (
     ("phase_b_", "THREE_PHASE"),
     ("phase_c_", "THREE_PHASE"),
     ("pv_generation_cut", "PV_GENERATION_CUT"),
+    ("pv_power_limitation", "PV_POWER_LIMITATION"),
     ("pv_generation_this_", "ENERGY_HISTORY"),
     ("direct_consumption_this_", "ENERGY_HISTORY"),
     ("export_from_pv_this_", "ENERGY_HISTORY"),

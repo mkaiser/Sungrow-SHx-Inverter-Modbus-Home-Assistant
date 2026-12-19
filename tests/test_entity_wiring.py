@@ -183,6 +183,20 @@ def test_optional_hardware_is_gated_by_capability() -> None:
         assert gated.get(key) == Capability.BATTERY, f"{key} on an inverter without one"
 
 
+def test_a_flag_is_gated_like_the_register_it_decodes() -> None:
+    # The raw code is not created where the model lacks the function, and a
+    # flag decoded from it would stay unknown there for good.
+    needs = {d.field: d.requires for d in SENSOR_DESCRIPTIONS if d.requires}
+    ungated = {
+        d.key: needs[d.depends_on[0]]
+        for d in DERIVED_BINARY_SENSORS
+        if len(d.depends_on) == 1
+        and d.depends_on[0] in needs
+        and d.requires != needs[d.depends_on[0]]
+    }
+    assert not ungated, ungated
+
+
 def test_nothing_universal_is_gated() -> None:
     # The opposite mistake: gating something every inverter has would hide it.
     always = {"total_dc_power", "mppt1_voltage", "phase_a_voltage", "load_power"}
