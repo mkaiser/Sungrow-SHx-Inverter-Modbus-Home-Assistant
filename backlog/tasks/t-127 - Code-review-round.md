@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T17:39:54Z'
+updated_date: '2026-12-19T17:50:39Z'
 field_updated_at:
-  content: '2026-12-19T17:39:54.223Z'
+  content: '2026-12-19T17:50:39.076Z'
 due_date: '2027-01-02'
 labels:
   - tooling
@@ -92,9 +92,9 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 
 2026-12-19 CET, unit Capability test: running it (with the effects that write, and the maintainer's go): snapshot and restore reviewed in full. Fixed, each with a test that failed before: a control left out of the snapshot was still written by a helper (13087, 13050); a lost read counted as held; 13074 written back without a known factor through a dongle, 500 W to 5000 W unseen (the factor is in the snapshot now, and without one 13074 is not written off a cable, but for a held 0 W); one field's exception ended the restore; the component's own value was not compared. Filed T-212 (Unchecked dongle snapshot). Unit list: documented_runs.py and energybridge/ added, a unit for tests/. Next unit: the oldest, Integration: setup and flows.
 
-2026-12-19 19:40 CET (close): the PV power limitation on/off sensor was created on models without the function, where it stays unknown; it now needs the capability its raw code needs (6019f0b, gate green, 12679 passed). An installation that has it already keeps it as unavailable until its owner deletes it. Not pushed: it, 128048e and three commits of other sessions; the maintainer was asked. Nothing of this session runs.
-
 2026-12-19 18:50 CET (save): the unit is committed as a56362e, gate green (12664 passed, 1 skipped), not pushed; the maintainer was asked about the push (with 8bb6646 and 128048e) and about T-212 (Unchecked dongle snapshot), no answer yet. Nothing runs. The fixes reach users and the diagnosis scripts with the next release; not seen on hardware.
 
 2026-12-19 19:52 CET (close): nothing of the review session runs or is uncommitted. Open: the push, and the maintainer's answer on T-212 (Unchecked dongle snapshot).
+
+2026-12-19 19:40 CET (close): the PV power limitation on/off sensor was created on models without the function, where it stays unknown; it now needs the capability its raw code needs (6019f0b, gate green, 12679 passed). An installation that has it already keeps it as unavailable until its owner deletes it. Not pushed: it, 128048e and three commits of other sessions; the maintainer was asked. Nothing of this session runs.
 <!-- SECTION:NOTES:END -->
