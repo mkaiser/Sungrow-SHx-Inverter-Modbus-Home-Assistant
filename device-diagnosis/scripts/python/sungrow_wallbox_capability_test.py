@@ -107,6 +107,10 @@ FLAGS = (
 #: Left in the way a person at a terminal is asked a last time.
 CANCELLED = -2
 
+#: The snapshots this process may leave a house described by, for an interrupt.
+_SNAPSHOTS: list[Path] = []
+
+
 #: A wallbox refuses connections opened within seconds of each other, and is
 #: fine again after about ten.
 RECONNECT_QUIET = 10.0
@@ -303,6 +307,7 @@ async def _run(
     directory = _workspace()
     stamp = _stamp()
     snapshot_path = directory / f"{stamp}-wallbox-snapshot.json"
+    _SNAPSHOTS.append(Path(args.restore) if args.restore else snapshot_path)
     try:
         if args.restore:
             return await _restore_mode(port, Path(args.restore))
@@ -346,10 +351,6 @@ async def _run(
             await close()
 
     print(report(outcome, leave=args.leave), file=sys.stderr)
-    merged = None
-    if args.merge_into and outcome.conditions.get("model") and args.leave:
-        merged = _merge(Path(args.merge_into), document(outcome, args), args.host)
-        print(f"\n  merged into {merged}", file=sys.stderr)
     if outcome.conditions.get("model"):
         out = _save(
             directory / f"{stamp}-wallbox-capability-test.json",
@@ -363,6 +364,14 @@ async def _run(
         )
     elif args.leave:
         snapshot_path.unlink(missing_ok=True)
+    # Last: a document that will not take the run must not cost its own file.
+    if args.merge_into and outcome.conditions.get("model") and args.leave:
+        try:
+            merged = _merge(Path(args.merge_into), document(outcome, args), args.host)
+        except (OSError, ValueError) as err:
+            print(f"\n  NOT merged into {args.merge_into}: {err}", file=sys.stderr)
+        else:
+            print(f"\n  merged into {merged}", file=sys.stderr)
     return outcome.code
 
 
@@ -461,7 +470,27 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if not args.host:
         _parser().error("the wallbox's address is required")
-    return asyncio.run(_run(args))
+    for name in ("restore", "merge_into"):
+        if (given := getattr(args, name)) and not Path(given).is_file():
+            # Before anything connects: found out later, it would cost a run.
+            print(f"--{name.replace('_', '-')}: no such file: {given}", file=sys.stderr)
+            return 2
+    try:
+        code = asyncio.run(_run(args))
+    except KeyboardInterrupt:
+        left = [path for path in _SNAPSHOTS if path.exists()]
+        if not left:
+            print("\nInterrupted. Nothing was written.", file=sys.stderr)
+            return 1
+        print(
+            "\nInterrupted. The snapshot is still on disk, so the house may carry "
+            "this run's values. Run this again with the same address and\n"
+            f"  --restore {left[-1]}",
+            file=sys.stderr,
+        )
+        return 5
+    # Nothing ran: a shell would show the negative code as 254.
+    return 1 if code == CANCELLED else code
 
 
 if __name__ == "__main__":

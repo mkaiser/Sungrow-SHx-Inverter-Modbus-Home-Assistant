@@ -268,9 +268,7 @@ async def _ask_all(entry: diagnosis_finding.Found, args, echo) -> argparse.Names
                 print(f"  This device answered on unit {entry.unit}, so that is the")
                 print("  default below. A second inverter in a master/slave cluster")
                 print("  has its own device address, and 2 is what one measured.")
-            answers.unit = int(
-                probe_asking._ask("Modbus unit id (device address)", str(entry.unit))
-            )
+            answers.unit = probe_asking._ask_unit(entry.unit)
         answers.transport_given = args.transport is not None
         answers.transport = args.transport or probe_asking._ask_transport()
         answers.proxy = args.proxy or probe_asking._ask_proxy()
@@ -666,6 +664,7 @@ async def run(args) -> int:
             return _finish(1, echo)
 
         results = []
+        device_codes: list[int] = []
         for number, entry in enumerate(found, 1):
             if number > 1:
                 echo("  Pausing 10s so the previous session is closed before the")
@@ -675,9 +674,10 @@ async def run(args) -> int:
                 results.append(await _diagnosis(entry, args, echo))
             except SystemExit:
                 raise
-            except (OSError, RuntimeError) as error:
+            except (OSError, RuntimeError, probe.ModbusError) as error:
                 echo(f"  {entry.host}:{entry.port} failed: {error}")
-        device_codes = []
+                # Counted, or a device that answered would end the run on 0.
+                device_codes.append(1)
         for found_sg in diagnosis_finding._STRING_INVERTERS:
             if results or device_codes:
                 echo("  Pausing 10s before the next device.")

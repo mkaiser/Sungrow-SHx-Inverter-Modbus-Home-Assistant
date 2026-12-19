@@ -161,3 +161,54 @@ def test_the_address_is_required(cli):
 def test_the_default_cap_is_the_librarys(cli):
     assert _args(cli).max_amps == wct.DEFAULT_MAX_AMPS
     assert _args(cli).leave is False
+
+
+def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, capsys):
+    """Exit 5 and the restore option where a snapshot is left, else exit 1."""
+    saved = tmp_path / "x-wallbox-snapshot.json"
+
+    def interrupted(coroutine):
+        coroutine.close()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
+
+    assert cli.main([HOST, "--leave"]) == 1
+    saved.write_text("{}")
+    assert cli.main([HOST, "--leave"]) == 5
+    assert f"--restore {saved}" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("option", ["--restore", "--merge-into"])
+def test_a_file_that_is_not_there_is_said_before_anything_runs(
+    cli, tmp_path, capsys, option
+):
+    missing = tmp_path / "missing.json"
+
+    assert cli.main([HOST, option, str(missing)]) == 2
+    assert f"{option}: no such file" in capsys.readouterr().err
+
+
+def test_a_run_declined_is_not_a_negative_exit_code(cli, monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+
+    assert cli.main([HOST, "--leave", "--standalone"]) == 1
+
+
+async def test_a_document_that_cannot_take_the_run_keeps_the_runs_own_file(
+    cli, tmp_path, capsys
+):
+    """The merge came first, and its traceback took the result with it."""
+    target = tmp_path / "diagnosis.json"
+    target.write_text("not a document")
+    code = await cli._run(
+        _args(cli, "--leave", "--standalone", "--yes", "--merge-into", str(target)),
+        FakeWallbox(),
+        FakeClock(),
+    )
+
+    assert code == 0
+    assert list(tmp_path.glob("*-wallbox-capability-test.json"))
+    assert not list(tmp_path.glob("*-wallbox-snapshot.json"))
+    assert "NOT merged" in capsys.readouterr().err

@@ -167,3 +167,44 @@ def test_the_inverter_unit_is_1_unless_given(cli) -> None:
     assert _args(cli).unit == 1
     assert _args(cli, "--unit", "2").unit == 2
     assert _args(cli).wallbox_unit is None
+
+
+def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, capsys):
+    """Exit 5 and the restore option where a snapshot is left, else exit 1."""
+    saved = tmp_path / "x-managed-wallbox-snapshot.json"
+
+    def interrupted(coroutine):
+        coroutine.close()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
+
+    assert cli.main([HOST, "--leave"]) == 1
+    saved.write_text("{}")
+    assert cli.main([HOST, "--leave"]) == 5
+    assert f"--restore {saved}" in capsys.readouterr().err
+
+
+def test_a_snapshot_that_is_not_there_is_said_before_anything_runs(
+    cli, tmp_path, capsys
+):
+    assert cli.main([HOST, "--restore", str(tmp_path / "missing.json")]) == 2
+    assert "--restore: no such file" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(("restore", "code"), [(True, 5), (False, 1)])
+async def test_a_restore_that_finds_no_wallbox_is_not_nothing_ran(
+    cli, tmp_path, monkeypatch, restore, code
+):
+    """The house may still carry the test's values, so it is exit 5."""
+
+    async def nothing(_connection):
+        return None
+
+    monkeypatch.setattr(cli, "_find_wallbox_unit", nothing)
+    saved = tmp_path / "x-managed-wallbox-snapshot.json"
+    saved.write_text("{}")
+    flags = ["--restore", str(saved)] if restore else []
+
+    assert await cli._run(_args(cli, *flags)) == code

@@ -463,6 +463,37 @@ def test_a_battery_read_that_timed_out_is_not_no_battery(monkeypatch) -> None:
     assert answer == "some brand, 10 kWh"
 
 
+class _ZerosForAPack(_QuietConnection):
+    """A third-party battery behind a WiNet-S: zeros for the pack's unit."""
+
+    def for_unit(self, unit_id):
+        self.unit_id = unit_id
+        return self
+
+    async def read_input_registers(self, _address, count):
+        return [0 if self.unit_id != 1 else 3000] * count
+
+    read_holding_registers = read_input_registers
+
+
+def test_zeros_where_a_pack_would_be_still_ask_the_brand(monkeypatch) -> None:
+    """Any answer counted as a Sungrow pack, and the brand was never asked."""
+    import probe_asking
+
+    asked: list[str] = []
+    monkeypatch.setattr(
+        probe_asking, "ModbusConnection", lambda *_a, **_k: _ZerosForAPack()
+    )
+    monkeypatch.setattr(
+        probe_asking,
+        "_ask",
+        lambda question, _default="": asked.append(question) or "x",
+    )
+
+    assert asyncio.run(probe_asking._ask_battery("inverter.invalid", 502, 1)) == "x"
+    assert asked
+
+
 class _RefusingThenQuiet:
     """Refuses each read the first time it is asked, then times out."""
 

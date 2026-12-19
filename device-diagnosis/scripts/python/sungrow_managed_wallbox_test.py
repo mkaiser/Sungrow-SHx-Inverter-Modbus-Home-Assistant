@@ -79,6 +79,10 @@ THROUGH_INVERTER_UNITS = tuple(u for u in WALLBOX_UNITS if u != wallbox_direct.U
 #: Left in the way a person at a terminal is asked a last time.
 CANCELLED = -2
 
+#: The snapshots this process may leave a house described by, for an interrupt.
+_SNAPSHOTS: list[Path] = []
+
+
 QUESTION = """
 This writes to your inverter's EV charger settings: the charging mode (to user
 defined), the user-defined current (6, 8 and 10 A, and 5 A, which the inverter
@@ -235,10 +239,12 @@ async def _run(
                     "--wallbox-unit, or the wallbox's own address with --wallbox.",
                     file=sys.stderr,
                 )
-                return 1
+                # A snapshot says the house may be changed, and it still may.
+                return 5 if args.restore else 1
             wallbox = WallboxReader(inverter.connection, wallbox_unit)
     directory = _workspace()
     snapshot_path = directory / f"{_stamp()}-managed-wallbox-snapshot.json"
+    _SNAPSHOTS.append(Path(args.restore) if args.restore else snapshot_path)
     try:
         if args.restore:
             return await _restore_mode(inverter, wallbox, Path(args.restore), clock)
@@ -355,7 +361,27 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if not args.host:
         _parser().error("the inverter's address is required")
-    return asyncio.run(_run(args))
+    for name in ("restore",):
+        if (given := getattr(args, name)) and not Path(given).is_file():
+            # Before anything connects: found out later, it would cost a run.
+            print(f"--{name.replace('_', '-')}: no such file: {given}", file=sys.stderr)
+            return 2
+    try:
+        code = asyncio.run(_run(args))
+    except KeyboardInterrupt:
+        left = [path for path in _SNAPSHOTS if path.exists()]
+        if not left:
+            print("\nInterrupted. Nothing was written.", file=sys.stderr)
+            return 1
+        print(
+            "\nInterrupted. The snapshot is still on disk, so the house may carry "
+            "this run's values. Run this again with the same address and\n"
+            f"  --restore {left[-1]}",
+            file=sys.stderr,
+        )
+        return 5
+    # Nothing ran: a shell would show the negative code as 254.
+    return 1 if code == CANCELLED else code
 
 
 if __name__ == "__main__":

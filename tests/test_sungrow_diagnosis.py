@@ -13,12 +13,14 @@ for the purpose.
 
 from __future__ import annotations
 
+import argparse
 import ast
 import io
 import json
 from pathlib import Path
 import sys
 
+from modbus_connection import ModbusTimeoutError
 import pytest
 
 from sungrow_modbus import block_test
@@ -1010,3 +1012,33 @@ async def test_every_document_of_a_run_reads_the_one_browse(monkeypatch) -> None
     await diagnosis_finding._browse(lambda *_: None)
     section = await diagnosis_finding._network_names("192.0.2.10", [])
     assert section["mdns"]["state"] == "not_browsed"
+
+
+async def test_a_device_that_failed_is_in_the_exit_code(monkeypatch, tmp_path) -> None:
+    """One device read and one lost ended on exit 0, or in a traceback."""
+    read = diagnosis_finding.Found("192.0.2.1", 502, 1, None)
+    lost = read._replace(host="192.0.2.2")
+    outcome = argparse.Namespace(code=0, reported_transport="direct_lan", found=read)
+
+    async def find(_args, _echo):
+        return [read, lost]
+
+    async def diagnosis(entry, _args, _echo):
+        if entry is lost:
+            raise ModbusTimeoutError("no answer")
+        return outcome
+
+    async def nothing(*_args):
+        return None
+
+    monkeypatch.setattr(diagnosis_replay, "_workspace", lambda: (tmp_path, tmp_path))
+    monkeypatch.setattr(diagnosis_finding, "_find", find)
+    monkeypatch.setattr(diagnosis_finding, "_browse", nothing)
+    monkeypatch.setattr(sungrow_diagnosis, "_diagnosis", diagnosis)
+    monkeypatch.setattr(sungrow_diagnosis.asyncio, "sleep", nothing)
+    monkeypatch.setattr(diagnosis_summary, "_summary", lambda *_: None)
+    for name in ("_WALLBOXES", "_MANAGERS", "_STRING_INVERTERS"):
+        monkeypatch.setattr(diagnosis_finding, name, [])
+
+    args = sungrow_diagnosis._parser().parse_args(["192.0.2.1", "192.0.2.2"])
+    assert await sungrow_diagnosis.run(args) == 1

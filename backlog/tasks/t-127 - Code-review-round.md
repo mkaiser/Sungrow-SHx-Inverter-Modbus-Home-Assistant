@@ -121,4 +121,8 @@ battery no longer marks every check as missing, which had auto repeat start runs
 feed-in check no longer takes a passing cloud or a draw from the grid for a confirmed limit; 13 SG fields know the protocol's
 "unavailable"; a wallbox write refused with 0x04 is asked three times; a car unplugged during the managed test is not exit 5.
 Filed: T-214 (Missed sub-device at setup).
+
+2026-12-20, unit Diagnosis scripts: a typo at the unit id question ended the run; a device that failed is in the exit code;
+zeros from a WiNet-S no longer count as a Sungrow pack; a restore has no dry run (through a dongle it claimed everything back);
+the wallbox tests name their snapshot when interrupted and keep their result when the document cannot take it.
 <!-- SECTION:NOTES:END -->

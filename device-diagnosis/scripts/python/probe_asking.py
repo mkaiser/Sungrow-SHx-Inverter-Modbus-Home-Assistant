@@ -8,9 +8,8 @@ from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe_link
 
-from sungrow_modbus import model_for_capacity
+from sungrow_modbus import battery, model_for_capacity
 from sungrow_modbus.addresses import declared_field, field_address
-from sungrow_modbus.battery import PACK_UNITS, PACK_VOLTAGE
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
 from sungrow_modbus.document_privacy import last_two_octets
 from sungrow_modbus.document_transport import (
@@ -143,6 +142,15 @@ def _ask(question: str, default: str = "") -> str:
         print()
         return default
     return answer or default
+
+
+def _ask_unit(default: int) -> int:
+    """Ask for the unit id until the answer is one a Modbus device can have."""
+    while True:
+        answer = _ask("Modbus unit id (device address)", str(default))
+        if answer.isdecimal() and 1 <= int(answer) <= 247:
+            return int(answer)
+        print(f"  {answer!r} is not a unit id: a whole number from 1 to 247.")
 
 
 def _ask_yes(question: str, default: bool = True) -> bool:
@@ -369,19 +377,10 @@ async def _ask_battery(host: str, port: int, unit_id: int) -> str:
                 continue
             if got[0] not in (0, 0xFFFF):
                 extras[name] = declared_field(field).decode(got)
-        space, start, _count = PACK_VOLTAGE
-        for pack_unit in PACK_UNITS:
-            try:
-                await probe_link._async_read_retrying(
-                    probe_link._reader(connection.for_unit(pack_unit), space),
-                    start,
-                    probe_link.PRESENCE_WORDS,
-                    2,
-                )
-            except (ModbusError, TimeoutError, OSError):
-                continue
-            sungrow_pack = True
-            break
+        # The library's question, not "did anything answer": a WiNet-S answers
+        # zeros for a pack that is not there, and a cluster's second inverter
+        # is at unit 2 as well. A lost answer leaves the brand asked.
+        sungrow_pack = await battery.probe_units(connection.for_unit) is not None
     finally:
         await connection.close()
 

@@ -347,3 +347,11 @@ def test_a_device_read_by_its_own_map_is_asked_only_what_no_flag_answers(
     )
     assert asked[0] == "address"
     assert len(asked) == 3
+
+
+def test_a_unit_id_that_is_no_number_is_asked_again(monkeypatch) -> None:
+    """It ended the whole run in a traceback, devices already read included."""
+    typed = iter(["two", "0", "300", "2"])
+    monkeypatch.setattr(probe_asking, "_ask", lambda *_a, **_k: next(typed))
+
+    assert probe_asking._ask_unit(1) == 2

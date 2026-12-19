@@ -126,12 +126,6 @@ def link_drops_sentence(count: int, what: str) -> str:
 IDENTITY_ATTEMPTS = 6
 
 
-#: How many words a presence probe reads -- "does anything answer at this unit"
-#: -- whatever the register's own width. Enough to tell an answer from a
-#: refusal, and the count every published document was read with.
-PRESENCE_WORDS = 2
-
-
 def _reader(unit, space: str):
     """Return the unit's read function for one register table."""
     if space == "holding":

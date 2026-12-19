@@ -714,3 +714,15 @@ def test_the_report_claims_a_readback_only_over_a_cable(
     assert ("read back at its" in section) is (
         conditions == {"direct_connection": True}
     )
+
+
+def test_a_restore_has_no_dry_run(cli, tmp_path, capsys) -> None:
+    """Through a dongle it claimed every register back and wrote none."""
+    saved = tmp_path / "x-snapshot.json"
+    saved.write_text("{}")
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["192.0.2.1", "--restore", str(saved), "--dry-run"])
+
+    assert stopped.value.code == 2
+    assert "no dry run" in capsys.readouterr().err

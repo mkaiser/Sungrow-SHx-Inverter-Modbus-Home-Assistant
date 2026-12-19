@@ -531,7 +531,7 @@ async def _restore_run(args: argparse.Namespace) -> int:
     ran. The snapshot is kept and the command to repeat is printed.
     """
     snapshot = Path(args.restore)
-    saved = Snapshot.from_dict(json.loads(snapshot.read_text()))
+    saved = Snapshot.from_dict(json.loads(snapshot.read_text(encoding="utf-8")))
     _SNAPSHOTS.append(snapshot)
     try:
         connection, unit = await _connect(args.host, args.port, args.unit, args.timeout)
@@ -568,9 +568,7 @@ async def _restore_mode(
     whatever the dongle's cache says.
     """
     terminal = _Terminal()
-    run = CapabilityTest(
-        inverter, options=Options(dry_run=args.dry_run), on_wait=terminal.dot
-    )
+    run = CapabilityTest(inverter, on_wait=terminal.dot)
     if saved.stopped_at is not None:
         print(
             "This snapshot was taken with the inverter stopped. Starting it "
@@ -602,10 +600,9 @@ async def _restore_mode(
             file=sys.stderr,
         )
         return 5
-    if not args.dry_run:
-        # Everything is back, so the snapshot has done its job;
-        # left behind it would turn the next look into a false alarm.
-        Path(args.restore).unlink(missing_ok=True)
+    # Everything is back, so the snapshot has done its job; left behind it
+    # would turn the next look into a false alarm.
+    Path(args.restore).unlink(missing_ok=True)
     print(
         f"\nPut {len(results)} register(s) back"
         + (
@@ -904,7 +901,7 @@ def _merge(
             f"refusing to merge: the block contains the address ({target})"
         )
 
-    document_data = json.loads(target.read_text())
+    document_data = json.loads(target.read_text(encoding="utf-8"))
     schema = document_data.get("schema", 0)
     admitted = EXPORT_SCALE_SCHEMA if key == "export_scale" else 0
     if schema < admitted:
@@ -1140,7 +1137,12 @@ async def async_main(args: argparse.Namespace, drops: probe_link.LinkDrops) -> i
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments and run."""
     probe.use_utf8_console()
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.restore and args.dry_run:
+        # Nothing would be written, and through a WiNet-S, where nothing can be
+        # read back, every register would still be reported as put back.
+        parser.error("--restore has no dry run: it writes only what differs")
     if not _resolve_paths(args):
         return 2
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)

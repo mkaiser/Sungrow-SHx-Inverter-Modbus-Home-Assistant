@@ -40,7 +40,7 @@ from sungrow_modbus.discovery import NetworkTooLarge, async_hostname, hosts_in
 #: connection each**, so a port somebody else holds looks closed; whatever
 #: answers on 502 or 503 is asked for it, and `--port 504` reaches the third.
 #: An iHomeManager is read (`ihomemanager_direct.py`) into a document of its
-#: own. Neither it nor a Logger has answered on any network diagnosed.
+#: own.
 SWEEP_PORTS: tuple[tuple[int, str, bool], ...] = (
     (
         502,
@@ -333,9 +333,8 @@ async def _find(args, echo) -> list[Found]:
         echo("  tracker as it is.")
     if managers:
         echo("")
-        echo("  An iHomeManager or Logger answered. Neither has been read at any")
-        echo("  house before, so its reading is the first: it is read after")
-        echo("  the inverters, into a document of its own.")
+        echo("  An iHomeManager or Logger answered. It is read after the")
+        echo("  inverters, into a document of its own.")
         if not found and any(manager.kind == "logger" for manager in managers):
             echo("")
             echo("  No inverter answered on units 1-5. A Logger gives the inverters")
