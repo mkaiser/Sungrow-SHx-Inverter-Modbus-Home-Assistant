@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 from modbus_connection import (
     IllegalDataAddressError,
+    ModbusConnectionError,
     ModbusError,
     ServerDeviceBusyError,
     ServerDeviceFailureError,
@@ -28,6 +29,7 @@ from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
 from custom_components.sungrow_modbus.coordinator import UNSETTLED_POLLS, TransitionLog
 from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from sungrow_modbus import UpdateReport
 
 from .conftest import SERIAL
@@ -37,6 +39,8 @@ ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 EMS = "select.sh10rt_ems_mode"
 #: Protocol address of 13050, in the fast holding block.
 EMS_ADDRESS = 13049
+#: Power flow status (register 13001), bit 0: PV generating.
+POWER_FLOW_ADDRESS = 13000
 
 
 class _Log(TransitionLog):
@@ -98,6 +102,7 @@ def test_a_failure_carried_over_unasked_is_counted_once() -> None:
 @pytest.fixture
 async def entry(hass: HomeAssistant, sungrow_unit: MockModbusUnit) -> MockConfigEntry:
     sungrow_unit.holding[EMS_ADDRESS] = 0  # self-consumption
+    sungrow_unit.holding[13088] = 0xAA  # active power limitation on
     entry = MockConfigEntry(
         domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
     )
@@ -138,3 +143,53 @@ async def test_a_control_whose_block_is_refused_goes_at_once(
     sungrow_unit.fail_read(EMS_ADDRESS, IllegalDataAddressError(2))
     await _poll(hass, entry)
     assert hass.states.get(EMS).state == STATE_UNAVAILABLE
+
+
+async def test_a_flag_keeps_its_state_through_a_busy_dongle(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, entry: MockConfigEntry
+) -> None:
+    """As a sensor does: not unknown for a poll while it is available."""
+    flag = er.async_get(hass).async_get_entity_id(
+        "binary_sensor", DOMAIN, f"{SERIAL}_active_power_limitation_enabled"
+    )
+    assert flag is not None
+    before = hass.states.get(flag).state
+    assert before in ("on", "off")
+
+    sungrow_unit.fail_read(EMS_ADDRESS, ServerDeviceFailureError(4))
+    await _poll(hass, entry)
+    assert hass.states.get(flag).state == before
+
+
+async def test_a_delayed_flag_stands_while_a_diagnosis_pauses_polling(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, entry: MockConfigEntry
+) -> None:
+    """And a link lost in between starts its minute again."""
+    sungrow_unit.input[POWER_FLOW_ADDRESS] = 0x01
+    runtime = entry.runtime_data
+    coordinator = runtime.coordinator_for(runtime.component_of("power_flow_status"))
+    flag = er.async_get(hass).async_get_entity_id(
+        "binary_sensor", DOMAIN, f"{SERIAL}_pv_generating_delay"
+    )
+    assert flag is not None
+    start = hass.loop.time() + 10_000
+
+    async def _poll_at(second: float) -> str:
+        with patch.object(hass.loop, "time", return_value=start + second):
+            await coordinator.async_refresh()
+            await hass.async_block_till_done()
+        return hass.states.get(flag).state
+
+    await _poll_at(0)
+    assert await _poll_at(61) == "on"
+    runtime.polling_paused = True
+    assert await _poll_at(70) == "on"
+    runtime.polling_paused = False
+    assert await _poll_at(80) == "on"
+
+    with patch.object(
+        coordinator, "_poll", side_effect=ModbusConnectionError("link lost")
+    ):
+        assert await _poll_at(90) == STATE_UNAVAILABLE
+    assert await _poll_at(3600) == "off"
+    assert await _poll_at(3661) == "on"

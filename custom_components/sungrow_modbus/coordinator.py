@@ -81,7 +81,27 @@ class PausableCoordinator:
     """
 
     data: Any
+    last_update_success: bool
     config_entry: ConfigEntry
+
+    @property
+    def paused(self) -> bool:
+        """Whether a diagnosis has the link, and a poll reads nothing."""
+        runtime = getattr(self.config_entry, "runtime_data", None)
+        return bool(getattr(runtime, "polling_paused", False))
+
+    def just_read(self, component: str) -> bool:
+        """Whether the last poll read this component, so its values are new.
+
+        `data` alone cannot say: a paused poll returns the last report again,
+        and a poll that failed as a whole leaves it in place.
+        """
+        return (
+            self.last_update_success
+            and not self.paused
+            and self.data is not None
+            and component in self.data.updated
+        )
 
     def _skip_while_paused(self) -> UpdateReport | None:
         """Return what to report while paused, or None to go ahead and poll.
@@ -90,8 +110,7 @@ class PausableCoordinator:
         entry looks like one whose values are a little old -- which is what it
         is -- and not like one that has lost its inverter.
         """
-        runtime = getattr(self.config_entry, "runtime_data", None)
-        if runtime is None or not getattr(runtime, "polling_paused", False):
+        if not self.paused:
             return None
         return self.data if self.data is not None else UpdateReport()
 

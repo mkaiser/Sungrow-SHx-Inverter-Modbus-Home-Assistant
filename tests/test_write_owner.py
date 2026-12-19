@@ -320,6 +320,22 @@ async def test_the_capability_test_holds_the_controls_for_its_whole_run(
     assert holder(entry.runtime_data) is None
 
 
+async def test_a_hold_that_fails_to_begin_is_let_go(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Otherwise the owner's controls refuse until the entry reloads."""
+    with (
+        patch(
+            "custom_components.sungrow_modbus.write_owner._notify",
+            side_effect=[RuntimeError("listener"), None],
+        ),
+        pytest.raises(RuntimeError, match="listener"),
+    ):
+        async with async_test_owns_writes([entry], RUN_BY):
+            pytest.fail("the hold began")
+    assert holder(entry.runtime_data) is None
+
+
 async def test_a_managed_wallbox_run_holds_the_inverters_controls(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> None:

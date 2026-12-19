@@ -51,6 +51,7 @@ more source, negated, since the clamp reads production negative.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from math import isfinite
 
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -131,6 +132,8 @@ def _reading(
     try:
         value = float(state.state)
     except (TypeError, ValueError):
+        return None
+    if not isfinite(value):
         return None
     unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
     if unit == to_unit:

@@ -77,6 +77,7 @@ from .const import (
 from .continuous import INTERVAL, ContinuousCapabilityTest
 from .diagnosis_settings import permissions
 from .documented_runs import DocumentedRuns
+from .lazy_save import LazySave
 from .texts import Texts, async_cached_texts
 from .wallbox_capability_test import (
     PLAUSIBILITY_SAVE_DELAY as WALLBOX_PLAUSIBILITY_SAVE_DELAY,
@@ -228,6 +229,8 @@ class DiagnosisRunner(DocumentedRuns):
 
     def __init__(self, hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
         """Prepare a runner. Nothing runs until `async_start`."""
+        from .capability_test import PLAUSIBILITY_SAVE_DELAY, plausibility_store
+
         self.hass = hass
         self.entry = entry
         self.state = DiagnosisState()
@@ -259,10 +262,16 @@ class DiagnosisRunner(DocumentedRuns):
         #: timer and kept per firmware (`capability_test.PLAUSIBILITY_KEY`).
         self.plausibility = Plausibility()
         self._plausibility_firmware: str | None = None
+        self._plausibility_save = LazySave(
+            plausibility_store(hass, entry), PLAUSIBILITY_SAVE_DELAY
+        )
         #: The wallbox's kept runs, folded (`sungrow_modbus.wallbox.ledger`).
         self._wallbox_folded: dict[str, Any] | None = None
         #: The wallbox's readings checked against each other, kept per firmware.
         self.wallbox_plausibility = wallbox_plausibility.WallboxPlausibility()
+        self._wallbox_plausibility_save = LazySave(
+            wallbox_plausibility_store(hass, entry), WALLBOX_PLAUSIBILITY_SAVE_DELAY
+        )
         #: What drives the wallbox, inferred from how its output current
         #: setting behaves while a car charges. It decides what is shown and
         #: nothing else: what may be written to a wallbox is the owner's word
@@ -403,13 +412,18 @@ class DiagnosisRunner(DocumentedRuns):
         """Feed the last polled readings to the plausibility checks.
 
         Only between runs: a run holds polling off, and the readings it
-        leaves behind are minutes old.
+        leaves behind are minutes old. Nor from a device that does not answer:
+        it keeps its last values, and a night offline is not a night of polls.
         """
         if self.state.running:
             return
-        if not self.entry.runtime_data.is_string_inverter:
+        runtime = self.entry.runtime_data
+        if not runtime.is_string_inverter and any(
+            coordinator.last_update_success
+            for coordinator in runtime.coordinators.values()
+        ):
             self._async_observe_inverter(now)
-        if self.wallbox_present:
+        if runtime.wallbox is not None and runtime.wallbox.last_update_success:
             self._async_observe_wallbox(now)
 
     @callback
@@ -437,9 +451,8 @@ class DiagnosisRunner(DocumentedRuns):
         self._wallbox_slow_reads = reads
         firmware = self._wallbox_firmware
         collection = self.wallbox_plausibility
-        wallbox_plausibility_store(self.hass, self.entry).async_delay_save(
-            lambda: {"firmware": firmware, "state": collection.as_dict()},
-            WALLBOX_PLAUSIBILITY_SAVE_DELAY,
+        self._wallbox_plausibility_save.async_later(
+            lambda: {"firmware": firmware, "state": collection.as_dict()}
         )
 
     @callback
@@ -461,13 +474,10 @@ class DiagnosisRunner(DocumentedRuns):
     @callback
     def _async_save_plausibility(self) -> None:
         """Save the plausibility state, lazily."""
-        from .capability_test import PLAUSIBILITY_SAVE_DELAY, plausibility_store
-
         firmware = self._plausibility_firmware
         collection = self.plausibility
-        plausibility_store(self.hass, self.entry).async_delay_save(
-            lambda: {"firmware": firmware, "state": collection.as_dict()},
-            PLAUSIBILITY_SAVE_DELAY,
+        self._plausibility_save.async_later(
+            lambda: {"firmware": firmware, "state": collection.as_dict()}
         )
 
     @property
@@ -1054,12 +1064,10 @@ class DiagnosisRunner(DocumentedRuns):
         ordinary polling feeds the checks again from the next minute, whatever
         the diagnosis mode.
         """
-        from .capability_test import plausibility_store
-
-        await plausibility_store(self.hass, self.entry).async_remove()
+        await self._plausibility_save.async_remove()
         self.plausibility = Plausibility()
         if self.wallbox_present:
-            await wallbox_plausibility_store(self.hass, self.entry).async_remove()
+            await self._wallbox_plausibility_save.async_remove()
             self.wallbox_plausibility = wallbox_plausibility.WallboxPlausibility()
         # The summary counts the readings' rows, so it has just changed.
         self.async_notify()
@@ -1215,7 +1223,13 @@ class DiagnosisRunner(DocumentedRuns):
         self._observing = async_track_time_interval(
             self.hass, self._async_observe_tick, OBSERVE_EVERY
         )
+        self.entry.async_on_unload(self._async_save_readings)
         self._async_observe_tick(dt_util.utcnow())
+
+    async def _async_save_readings(self) -> None:
+        """Write what is waiting, before the next setup reads it back."""
+        await self._plausibility_save.async_now()
+        await self._wallbox_plausibility_save.async_now()
 
     @callback
     def _async_observe_tick(self, now: datetime) -> None:

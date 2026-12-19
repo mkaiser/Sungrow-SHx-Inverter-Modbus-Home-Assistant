@@ -539,11 +539,10 @@ class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinato
         Stricter than `available`, which keeps a value through a busy
         dongle's few refusals: for what must not count a kept value twice.
         """
-        for component in self._sources:
-            report = self._runtime_data.coordinator_for(component).data
-            if report is None or component not in report.updated:
-                return False
-        return True
+        return all(
+            self._runtime_data.coordinator_for(component).just_read(component)
+            for component in self._sources
+        )
 
     @property
     def _sources(self) -> set[str]:

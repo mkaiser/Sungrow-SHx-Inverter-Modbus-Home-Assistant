@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import patch
 
+from modbus_connection import ModbusConnectionError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -60,12 +61,16 @@ def test_nothing_is_added_across_a_gap() -> None:
     assert integral.total_kwh == pytest.approx(0.01)
 
 
-def test_a_missing_reading_ends_the_run() -> None:
-    integral = EnergyIntegral(max_gap=600)
+def test_a_missing_reading_is_bridged_and_a_long_silence_is_not() -> None:
+    integral = EnergyIntegral(max_gap=60)
     integral.update(0, 1000.0)
-    integral.update(10, None)
-    integral.update(20, 1000.0)
-    assert integral.total_kwh == 0.0
+    integral.update(18, None)
+    integral.update(36, 1000.0)
+    assert integral.total_kwh == pytest.approx(0.01)
+    for second in range(46, 137, 10):
+        integral.update(second, None)
+    integral.update(146, 1000.0)
+    assert integral.total_kwh == pytest.approx(0.01)
 
 
 def test_the_total_never_falls() -> None:
@@ -203,3 +208,45 @@ async def test_the_total_survives_a_reload(
     await _poll_at(hass, entry, 5000.0)
     await _poll_at(hass, entry, 5018.0)
     assert float(hass.states.get(entity_id).state) == pytest.approx(0.03)
+
+
+async def test_a_paused_poll_adds_no_energy(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """A diagnosis has the link: the kept power is not integrated again."""
+    sungrow_unit.input[MPPT1_VOLTAGE] = 4000
+    sungrow_unit.input[MPPT1_CURRENT] = 50
+    entry = await _setup(hass, sungrow_unit)
+    entity_id = _energy_id(hass, "mppt1_energy")
+    assert entity_id is not None
+    await _poll_at(hass, entry, 1000.0)
+    before = float(hass.states.get(entity_id).state)
+
+    entry.runtime_data.polling_paused = True
+    for second in range(1010, 1300, 10):
+        await _poll_at(hass, entry, float(second))
+    entry.runtime_data.polling_paused = False
+    await _poll_at(hass, entry, 1300.0)
+
+    assert float(hass.states.get(entity_id).state) == before
+
+
+async def test_a_lost_link_adds_no_energy(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """A poll that failed as a whole leaves the last report, and read nothing."""
+    sungrow_unit.input[MPPT1_VOLTAGE] = 4000
+    sungrow_unit.input[MPPT1_CURRENT] = 50
+    entry = await _setup(hass, sungrow_unit)
+    entity_id = _energy_id(hass, "mppt1_energy")
+    assert entity_id is not None
+    await _poll_at(hass, entry, 1000.0)
+    before = float(hass.states.get(entity_id).state)
+
+    coordinator: Any = entry.runtime_data.coordinator_for("fast_input")
+    lost = ModbusConnectionError("link lost")
+    with patch.object(coordinator, "_poll", side_effect=lost):
+        await _poll_at(hass, entry, 1050.0)
+    await _poll_at(hass, entry, 1100.0)
+
+    assert float(hass.states.get(entity_id).state) == before

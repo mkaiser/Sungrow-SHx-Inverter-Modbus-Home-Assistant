@@ -113,6 +113,8 @@ async def test_no_sources_is_a_total_of_zero_not_unknown(
         (STATE_UNAVAILABLE, "W"),
         (STATE_UNKNOWN, "W"),
         ("not a number", "W"),
+        ("nan", "W"),
+        ("inf", "W"),
         # A power sensor with no unit, or a unit that is not power. Guessing
         # watts here is the 1000x error this refuses to make.
         ("1200", None),

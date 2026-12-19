@@ -25,12 +25,12 @@ _WS_PER_KWH = 3_600_000.0
 class EnergyIntegral:
     """A running total in kWh, fed (time, power) samples.
 
-    **Across a gap nothing is added.** A sample that is None -- the tracker
-    did not answer, or the entity was unavailable -- ends the current run,
-    and so does a gap longer than `max_gap` seconds, because nobody knows
-    what the power did meanwhile. The total resumes from the next two
-    samples. Leaving energy out is the safe side for a `total_increasing`
-    sensor: invented energy can never be taken back.
+    **Across a gap nothing is added.** Nobody knows what the power did in a
+    gap longer than `max_gap` seconds, so the total resumes from the next two
+    samples. A sample that is None -- that poll did not read the tracker --
+    is no sample: one or two of them are bridged like any other interval, and
+    a longer silence is a gap. Leaving energy out is the safe side for a
+    `total_increasing` sensor: invented energy can never be taken back.
 
     Power below zero counts as zero: a tracker does not consume, and a
     total that fell would read as a meter reset.
@@ -63,7 +63,6 @@ class EnergyIntegral:
     def update(self, now: float, power_w: float | None) -> float:
         """Feed the power read at `now`, in W, and return the total."""
         if power_w is None:
-            self._last = None
             return self._peak
         power = power_w if self.signed else max(power_w, 0.0)
         if self._last is not None:

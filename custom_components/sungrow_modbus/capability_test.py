@@ -478,17 +478,22 @@ class CapabilityTestRunner:
             # and read as this run's effect.
             async with async_test_owns_writes([self.entry], self.entry.title):
                 outcome = await self._test.async_run()
-        except asyncio.CancelledError:
-            # A restart or an unload: the engine finished its restore before
-            # this reached here, and Home Assistant waits up to 100 s for
-            # it when it stops. Keep only what did not go back, so a restore
-            # that completed leaves no repair behind.
+        except (asyncio.CancelledError, Exception):
+            # A restart, an unload or a fault of the engine's own: it finished
+            # its restore before this reached here, and Home Assistant waits
+            # up to 100 s for it when it stops. Keep only what did not go
+            # back, so a restore that completed leaves no repair behind, and
+            # say so at once where one did not.
             restores = self._test.last_restores
             leftover = await async_leftover(self.hass, self.entry)
             if restores is not None and leftover is not None:
                 # The shutdown hook may have started the inverter already.
                 leftover.stopped_at = self._test.snapshot.stopped_at
-                await async_keep_unrestored(self.hass, self.entry, leftover, restores)
+                leftover = await async_keep_unrestored(
+                    self.hass, self.entry, leftover, restores
+                )
+            if leftover is not None:
+                async_raise(self.hass, self.entry, leftover)
             raise
         finally:
             self._disarm_shutdown_guard()

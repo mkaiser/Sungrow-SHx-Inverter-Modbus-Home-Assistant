@@ -488,8 +488,7 @@ class SungrowStringInverterEnergySensor(SungrowStringInverterEntity, _Integrates
 
     def _power(self) -> float | None:
         """Return the tracker's power, or None where this poll did not read it."""
-        report = self.coordinator.data
-        if report is None or self.entity_description.component not in report.updated:
+        if not self.coordinator.just_read(self.entity_description.component):
             return None
         value = as_reading(self.coordinator.device.field(self.entity_description.field))
         return float(value) if isinstance(value, (int, float)) else None

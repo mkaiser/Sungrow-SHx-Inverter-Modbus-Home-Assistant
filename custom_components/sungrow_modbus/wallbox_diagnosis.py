@@ -56,7 +56,6 @@ from .wallbox_capability_test import (
     consented,
     firmware_of,
     managing_entry,
-    plausibility_store,
 )
 from .write_owner import holder
 
@@ -336,7 +335,7 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
 
     async def async_clear_readings(self) -> None:
         """Forget what the wallbox's readings checks have gathered."""
-        await plausibility_store(self.hass, self.entry).async_remove()
+        await self._wallbox_plausibility_save.async_remove()
         self.wallbox_plausibility = wallbox_plausibility.WallboxPlausibility()
         self.async_notify()
 

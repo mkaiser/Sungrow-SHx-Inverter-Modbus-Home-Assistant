@@ -162,12 +162,13 @@ async def async_test_owns_writes(
     other's.
     """
     owner = WriteOwner(by=by, since=dt_util.utcnow())
-    held = list(entries)
-    for entry in held:
-        entry.runtime_data.write_owners.append(owner)
-        _async_restart_notice(entry)
-        _notify(entry)
+    held: list[SungrowConfigEntry] = []
     try:
+        for entry in entries:
+            entry.runtime_data.write_owners.append(owner)
+            held.append(entry)
+            _async_restart_notice(entry)
+            _notify(entry)
         yield
     finally:
         for entry in held:

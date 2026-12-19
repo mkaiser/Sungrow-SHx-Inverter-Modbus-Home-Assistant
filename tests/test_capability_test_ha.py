@@ -1069,6 +1069,20 @@ async def test_the_tick_feeds_the_readings_and_the_counters_count_them(
     )
 
 
+async def test_an_inverter_that_does_not_answer_is_not_observed(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """It keeps its last values, and they are no new poll."""
+    entry = await setup_capability_entry(hass, ready_unit)
+    runner = entry.runtime_data.diagnosis
+    observed = runner.plausibility.observations
+    for coordinator in entry.runtime_data.coordinators.values():
+        coordinator.last_update_success = False
+
+    runner._async_observe_tick(dt_util.utcnow())
+    assert runner.plausibility.observations == observed
+
+
 async def test_clearing_the_runs_keeps_what_the_readings_gathered(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
@@ -1491,10 +1505,11 @@ def test_each_permission_sets_its_own_field_of_the_run() -> None:
 
 
 @pytest.mark.parametrize("back", [True, False])
-async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back(
-    hass: HomeAssistant, ready_unit: MockModbusUnit, back: bool
+@pytest.mark.parametrize("error", [asyncio.CancelledError(), KeyError("a fault")])
+async def test_a_run_cut_short_after_its_restore_keeps_only_what_did_not_go_back(
+    hass: HomeAssistant, ready_unit: MockModbusUnit, back: bool, error: BaseException
 ) -> None:
-    """A restart cancels the run; the engine's restore finished first.
+    """A restart cancels the run, or the engine fails; its restore finished first.
 
     All back, no snapshot is left to become a repair at the next setup; one
     field not back, the snapshot holds that one alone.
@@ -1503,6 +1518,7 @@ async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back
         CapabilityTestRunner,
         async_leftover,
     )
+    from custom_components.sungrow_modbus.repairs import issue_id
     from sungrow_modbus.capability_test import RestoreResult, Snapshot
 
     entry = await setup_capability_entry(hass, ready_unit)
@@ -1514,7 +1530,7 @@ async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back
         "moved": ["battery_min_soc", "battery_max_soc"],
     }
 
-    class CancelledAfterItsRestore:
+    class EndedAfterItsRestore:
         def __init__(self, *_args: Any, on_snapshot: Any, **_kwargs: Any) -> None:
             self.on_snapshot = on_snapshot
             self.last_restores = None
@@ -1529,24 +1545,27 @@ async def test_a_run_cancelled_after_its_restore_keeps_only_what_did_not_go_back
                 RestoreResult("battery_min_soc", 10.0, 10.0, True, 1, None),
                 RestoreResult("battery_max_soc", 90.0, 95.0, back, 5, "refused"),
             ]
-            raise asyncio.CancelledError
+            raise error
 
     runner = CapabilityTestRunner(hass, entry)
     with (
         patch(
             "custom_components.sungrow_modbus.capability_test.CapabilityTest",
-            CancelledAfterItsRestore,
+            EndedAfterItsRestore,
         ),
-        pytest.raises(asyncio.CancelledError),
+        pytest.raises(type(error)),
     ):
         await runner.async_run()
 
     leftover = await async_leftover(hass, entry)
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry))
     if back:
         assert leftover is None
+        assert issue is None
     else:
         assert leftover is not None
         assert list(leftover.values) == ["battery_max_soc"]
+        assert issue is not None
 
 
 async def test_a_run_whose_transport_is_unknown_never_wipes_the_ledger(

@@ -137,22 +137,17 @@ class SungrowBinarySensor(SungrowEntity, BinarySensorEntity):
 
     @property
     def _bit(self) -> bool | None:
-        """Return the bit as read, or None if there is no current reading.
-
-        None where this poll did not read it, which restarts the delay --
-        "set for sixty seconds" has to mean sixty seconds of knowing it was
-        set, and a component that failed a poll keeps its previous values
-        (and, through a busy dongle, stays available on them) rather than
-        reporting the current one.
-        """
-        if not self.read_this_poll:
-            return None
+        """Return the bit as last read, or None if it never was."""
         value = self.native_value_source
         return None if value is None else bool(value)
 
     @property
     def is_on(self) -> bool | None:
-        """Return whether the bit is set, delay applied if there is one."""
+        """Return whether the bit is set, delay applied if there is one.
+
+        Without a delay it keeps its last value through a busy dongle's few
+        refusals, as every other entity does (`available`).
+        """
         if self._delay is None:
             return self._bit
         return self._delayed
@@ -180,17 +175,26 @@ class SungrowBinarySensor(SungrowEntity, BinarySensorEntity):
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Apply the delay to the new reading, then write state."""
-        if self._delay is not None:
+        """Apply the delay to the new reading, then write state.
+
+        Not while a diagnosis pauses polling: nothing was read, and the state
+        stands until something is.
+        """
+        if self._delay is not None and not self.coordinator.paused:
             self._advance()
         super()._handle_coordinator_update()
 
     @callback
     def _advance(self) -> None:
-        """Feed the current reading to the delay and arm the next wake-up."""
+        """Feed the current reading to the delay and arm the next wake-up.
+
+        None where this poll did not read it, which restarts the delay: "set
+        for sixty seconds" means sixty seconds of knowing it was set.
+        """
         assert self._delay is not None
         self._unschedule()
-        self._delayed = self._delay.update(self.hass.loop.time(), self._bit)
+        bit = self._bit if self.read_this_poll else None
+        self._delayed = self._delay.update(self.hass.loop.time(), bit)
 
         remaining = self._delay.remaining(self.hass.loop.time())
         if remaining is None:
