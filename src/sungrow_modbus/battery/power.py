@@ -67,6 +67,21 @@ MODELS: tuple[BatteryModel, ...] = (
 #: Ver24; the pack's BMS still says 30 A there, so nothing but this knows.
 SBR064_ON_SH_RT_W = 2160
 
+#: The two limit registers' fields, 33047 and 33048.
+LIMIT_FIELDS = frozenset({"battery_max_charge_power", "battery_max_discharge_power"})
+
+#: What an SH-RT's battery side takes and gives, in watts (charge, discharge),
+#: by the BDC rated power it reports (5628), which is only its AC rating. From
+#: the SH5.0-10RT datasheet V17 and the manual Ver24. Only the two limit
+#: registers (33047, 33048) may go this high: firmware P023 stored one above
+#: 5628, and refused the same value as a forced power (13052).
+SH_RT_BATTERY_W: dict[int, tuple[int, int]] = {
+    5000: (7500, 6000),
+    6000: (9000, 7200),
+    8000: (10600, 10600),
+    10000: (10600, 10600),
+}
+
 #: What the YAML package defaults to, and therefore what a user who never
 #: touched it has been running. Not a recommendation — a floor.
 FALLBACK_W = 5000
@@ -152,6 +167,7 @@ def ceiling(
     bdc_rated_power_w: float | None = None,
     discharging: bool = False,
     on_sh_rt: bool = False,
+    limit_register: bool = False,
 ) -> int | None:
     """Return the most power this battery should be asked for, in watts.
 
@@ -173,7 +189,9 @@ def ceiling(
     no discharge current is bounded by its charge current.
 
     `on_sh_rt` says the inverter is an SH-RT, which allows an SBR064 less
-    (`SBR064_ON_SH_RT_W`).
+    (`SBR064_ON_SH_RT_W`). `limit_register` says the bound is for one of the two
+    power limits, not the forced power: on an SH-RT they go to the datasheet's
+    battery power (`SH_RT_BATTERY_W`), where the pack's own limit is known.
 
     Lifted out of the number entity so the entity and the capability test cannot
     disagree about what a battery will take -- a disagreement that would show
@@ -194,9 +212,10 @@ def ceiling(
             current = bms_max_discharging_current_a
         pack = power_from_bms(current, battery_voltage_v)
 
-    limits = [
-        int(limit)
-        for limit in (pack, bdc_rated_power_w)
-        if limit is not None and limit > 0
-    ]
+    rating = bdc_rated_power_w
+    if limit_register and on_sh_rt and pack and rating:
+        charge, discharge = SH_RT_BATTERY_W.get(int(rating), (rating, rating))
+        rating = discharge if discharging else charge
+
+    limits = [int(limit) for limit in (pack, rating) if limit is not None and limit > 0]
     return min(limits) if limits else None

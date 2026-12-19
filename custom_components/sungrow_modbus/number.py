@@ -26,7 +26,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import FALLBACK_W, Capability
-from sungrow_modbus.battery import ceiling as battery_ceiling, family_of
+from sungrow_modbus.battery import LIMIT_FIELDS, ceiling as battery_ceiling, family_of
 from sungrow_modbus.capability_test import FORCE_DISCHARGE, FORCED_CMD
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
 from sungrow_modbus.hybrid_inverter.capabilities import Family, family_for
@@ -198,6 +198,7 @@ class SungrowNumber(SungrowEntity, NumberEntity):
             bdc_rated_power_w=self._field("bdc_rated_power"),
             discharging=self._bounds_a_discharge(),
             on_sh_rt=family_for(None if code is None else int(code)) is Family.RT,
+            limit_register=self.entity_description.field in LIMIT_FIELDS,
         )
         return limit if limit is not None else FALLBACK_W
 

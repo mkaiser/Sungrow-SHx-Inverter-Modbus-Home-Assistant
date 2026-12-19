@@ -6,7 +6,7 @@ import logging
 
 from modbus_connection import ModbusError
 
-from ..battery import ceiling as battery_ceiling, family_of
+from ..battery import LIMIT_FIELDS, ceiling as battery_ceiling, family_of
 from ..hybrid_inverter.capabilities import (
     Capability,
     Family,
@@ -43,7 +43,9 @@ class PreflightSteps(RestoreSteps):
 
     # -- preflight -----------------------------------------------------------
 
-    def _battery_ceiling(self, *, discharging: bool = False) -> float | None:
+    def _battery_ceiling(
+        self, *, discharging: bool = False, limit_register: bool = False
+    ) -> float | None:
         """Return what this battery takes, or gives, by the one shared ladder.
 
         Not the datasheet for an SBH, though the number entities use it: the
@@ -63,6 +65,7 @@ class PreflightSteps(RestoreSteps):
             bdc_rated_power_w=self._value("bdc_rated_power"),
             discharging=discharging,
             on_sh_rt=family_for(self._value("sungrow_device_type_code")) is Family.RT,
+            limit_register=limit_register,
         )
 
     def _bounds(self, probe: Probe) -> tuple[float, float] | None:
@@ -90,8 +93,11 @@ class PreflightSteps(RestoreSteps):
             # The forced power is one register for both directions, so it is
             # probed under the charge ceiling.
             ceiling = (
-                self.snapshot.battery_discharge_ceiling
-                if probe.field == "battery_max_discharge_power"
+                self._battery_ceiling(
+                    discharging=probe.field == "battery_max_discharge_power",
+                    limit_register=True,
+                )
+                if probe.field in LIMIT_FIELDS
                 else self.snapshot.battery_ceiling
             )
             if ceiling is None:

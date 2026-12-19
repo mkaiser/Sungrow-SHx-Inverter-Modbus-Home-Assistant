@@ -10,6 +10,7 @@ from .discovery import IMPLAUSIBLE, INVERTER_TYPE, PACK_UNITS, PACK_VOLTAGE, pro
 from .power import (
     CAPACITY_TOLERANCE_FRACTION,
     FALLBACK_W,
+    LIMIT_FIELDS,
     MODELS,
     BatteryModel,
     ceiling,
@@ -23,6 +24,7 @@ __all__ = [
     "FALLBACK_W",
     "IMPLAUSIBLE",
     "INVERTER_TYPE",
+    "LIMIT_FIELDS",
     "MODELS",
     "PACK_UNITS",
     "PACK_VOLTAGE",

@@ -63,3 +63,47 @@ def test_an_sbr064_gets_less_on_an_sh_rt(
         )
         == expected
     )
+
+
+@pytest.mark.parametrize(
+    ("rating", "charge", "discharge"),
+    [
+        (5000, 7500, 6000),
+        (6000, 9000, 7200),
+        (8000, 10600, 10600),
+        (10000, 10600, 10600),
+    ],
+)
+def test_an_sh_rts_power_limits_reach_its_datasheet(
+    rating: int, charge: int, discharge: int
+) -> None:
+    """With a pack that takes more; the forced power stays at 5628."""
+
+    def most(**kwargs: bool) -> int | None:
+        return ceiling(
+            sungrow_capacity_kwh=25.6,
+            sungrow_family="SBR",
+            bdc_rated_power_w=rating,
+            **kwargs,
+        )
+
+    assert most(on_sh_rt=True, limit_register=True) == charge
+    assert most(on_sh_rt=True, limit_register=True, discharging=True) == discharge
+    assert most(on_sh_rt=True) == rating
+    assert most(limit_register=True) == rating  # another family keeps 5628
+
+
+def test_the_datasheet_power_needs_a_known_pack() -> None:
+    """The pack still bounds it, and an unknown one leaves 5628."""
+
+    def most(capacity: float | None) -> int | None:
+        return ceiling(
+            sungrow_capacity_kwh=capacity,
+            sungrow_family="SBR",
+            bdc_rated_power_w=6000,
+            on_sh_rt=True,
+            limit_register=True,
+        )
+
+    assert most(9.6) == 4860
+    assert most(None) == 6000

@@ -54,5 +54,8 @@ On every SH-RT diagnosis that reads it, 5628 (*BDC rated power*) equals the AC r
 datasheet ([summary](../sources/sh-rt-v17-and-sh8-10rs-v2-datasheets-summary.md)) allows the battery more: 7500 W charging and 6000 W discharging on an SH5.0RT, 9000 and 7200 W on an
 SH6.0RT, 10600 W both ways on the two larger. 33047 and 33048 read 10600 W on SH5.0RT, SH6.0RT and SH10RT alike, for example
 on [mahagon](installation-mahagon.md)'s SH5.0RT and [firetribe](installation-firetribe.md)'s SH6.0RT, so a value there
-can be more than the inverter does. The specification gives 5628 as the top of the range, and the integration follows it
-(`ceiling` in `src/sungrow_modbus/battery/power.py`). On the SH-RS 5628 reads 0.
+can be more than the inverter does. The specification gives 5628 as the top of the range. The integration
+goes past it on an SH-RT for these two registers alone, to the datasheet's figures and never past the pack's own limit
+(`SH_RT_BATTERY_W`, `ceiling` in `src/sungrow_modbus/battery/power.py`): P023 stored 10100 W over a 10000 W rating (the
+table above) and refused it on [13052](register-13052.md), which stays at 5628. No diagnosis has shown a battery running
+above the AC rating. On the SH-RS 5628 reads 0.

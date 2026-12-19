@@ -472,6 +472,23 @@ async def test_an_sbr064_on_an_sh_rt_is_offered_20_a(
         assert float(state.state) == 2700
 
 
+async def test_a_large_pack_lifts_the_limits_but_not_the_forced_power(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """An SBR256 on an SH10RT: 10600 W by the datasheet, 10000 W by 5628."""
+    sungrow_unit.input.update({5627: 100, 5634: 30, 5635: 30, 13019: 5000})
+    sungrow_unit.input[13279] = encode_string("SBRBCU-S_22011.01.30", 15)
+    sungrow_unit.holding.update({13051: 1000, 33046: 500, 33047: 500})
+    await _setup(hass, sungrow_unit, _pack(PACK_WORDS), capacity=2560)
+
+    def most(key: str) -> float:
+        return hass.states.get(f"number.sh10rt_{key}").attributes["max"]
+
+    assert most("battery_max_charging_power") == 10600
+    assert most("battery_max_discharging_power") == 10600
+    assert most("battery_forced_charge_discharge_power") == 10000
+
+
 async def test_no_pack_grants_no_sungrow_battery_capability(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

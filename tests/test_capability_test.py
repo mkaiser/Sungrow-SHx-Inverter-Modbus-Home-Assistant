@@ -1017,6 +1017,23 @@ async def test_the_owners_battery_ceiling_bounds_the_run(
     assert bounded._forced_power() <= 1200
 
 
+async def test_the_limits_are_probed_up_to_the_sh_rt_datasheet(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The run's bounds are the entities': the limits' 7500 and 6000 W, forced 5000."""
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter, clock=FakeClock(), options=Options(configured_battery_w=9000)
+    )
+    await run._preflight()
+
+    bounds = run.snapshot.bounds
+    assert bounds["battery_max_charge_power"][1] == 7500
+    assert bounds["battery_max_discharge_power"][1] == 6000
+    assert bounds["battery_forced_charge_discharge_power"][1] == 5000
+
+
 async def test_the_commanded_power_is_clamped_to_what_the_pack_can_take(
     full_unit: MockModbusUnit,
 ) -> None:

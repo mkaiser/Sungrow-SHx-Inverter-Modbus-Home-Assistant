@@ -681,9 +681,12 @@ an action of the integration.
   guard there is: the inverter stores a battery power above its own maximum
   and took 33 A on a 32 A wallbox (wiki: which write bounds the inverter
   enforces). So the battery powers take the lower of the inverter's BDC rating
-  and the pack's limit (`battery.ceiling`, shared with the capability test),
-  the feed-in limit its own registers' pair, and the managed wallbox's current
-  the wallbox's rated current at input 21263 -- read where that entry polls
+  and the pack's limit (`battery.ceiling`, shared with the capability test);
+  on an SH-RT, whose BDC rating reads only its AC rating, the charge and
+  discharge limits take the datasheet's battery power instead, and the forced
+  power, which the inverter refuses above the rating, does not.
+  The feed-in limit takes its own registers' pair, and the managed wallbox's
+  current the wallbox's rated current at input 21263 -- read where that entry polls
   it, or from the wallbox's own entry where one has it. A static bound is
   either a measured refusal or a judgement, and the write table
   (`scripts/generate/tables/writes.py`) says which beside it.
