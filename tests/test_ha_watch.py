@@ -380,6 +380,22 @@ def test_the_note_goes_when_everything_is_back(tmp_path: Path) -> None:
     assert not note.exists()
 
 
+def test_a_dead_watchs_note_is_never_written_over(tmp_path: Path) -> None:
+    """It is the only record of where the house was before that watch."""
+    note = tmp_path / "note.json"
+    note.write_text("{}", encoding="utf-8")
+    instance = _Fake({"switch.forced_startup": _switch()})
+
+    with (
+        pytest.raises(FileExistsError, match="--restore"),
+        watch_module.watching(instance, note, "x") as watch,
+    ):
+        watch.press("switch.forced_startup", "turn_on")
+
+    assert note.read_text(encoding="utf-8") == "{}"
+    assert instance.states["switch.forced_startup"]["state"] == "off"
+
+
 def test_the_body_failing_restores_first_and_then_raises(tmp_path: Path) -> None:
     """Every way out of the watch goes through the restore."""
     instance = _Fake({"switch.forced_startup": _switch()})

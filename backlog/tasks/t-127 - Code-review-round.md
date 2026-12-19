@@ -131,4 +131,9 @@ with a test that fails on the old code: a WiNet-S answering the second probe val
 error, a clamp and exit 4; a repair stayed up with an empty list after the owner set the last changed control; a move to
 the YAML package's ids broke off where an entity without a unique id holds one; a sum restarted by a later switch to those
 ids, or by an entry deleted and added, was not reported. Not seen on hardware or a real installation.
+
+2026-12-20, unit Dev, release and CI: the pinned-wheel check follows functions called through a module and the keywords of
+classes named through one (0.1.77 has them all); ha_watch no longer overwrites the note of a watch that died.
+Seen, not changed: develop.sh --forget edits .storage under a running instance; the stale-issue workflow has no exemption
+for the pinned diagnosis issue #786; validate.yml does not run on a push of backlog files alone.
 <!-- SECTION:NOTES:END -->

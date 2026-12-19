@@ -25,7 +25,7 @@ hand-edit*).
 | Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `documented_runs.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py`, `site_diagnosis.py`, `id_changes.py`, `frontend/*.js` | 2026-12-19 |
 | Diagnosis scripts | `device-diagnosis/scripts/` | 2026-12-20 |
 | Generators and helpers | `scripts/generate/`, `scripts/helpers/` | 2026-12-19 |
-| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/` | 2026-12-13 |
+| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/` | 2026-12-20 |
 | Tests | `tests/`: what a test really proves, duplicates, tests that read a source file by name | never |
 
 ## Checklist, per file

@@ -270,6 +270,55 @@ def unresolved_attributes(wheel: Path) -> dict[str, str]:
     return missing
 
 
+def module_aliases(tree: ast.Module, modules: dict[str, set[str]]) -> dict[str, str]:
+    """Return the names one file gives a library module, and which module each is.
+
+    `from sungrow_modbus import battery`, `from sungrow_modbus.wallbox import
+    managed_test as mt`. A name the file also binds to anything else is left
+    out: which of the two a use means is not knowable here.
+    """
+    aliases: dict[str, str] = {}
+    bound: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            for alias in node.names:
+                if f"{node.module}.{alias.name}" in modules:
+                    aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+        elif isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+            bound.add(node.id)
+        elif isinstance(node, ast.arg):
+            bound.add(node.arg)
+    return {name: module for name, module in aliases.items() if name not in bound}
+
+
+def unresolved_module_members(wheel: Path) -> dict[str, str]:
+    """`module.name` uses whose name the wheel's module lacks.
+
+    `from sungrow_modbus import battery` resolves against any wheel with that
+    package, and `battery.probe_units(...)` then fails on the first one that
+    predates the function.
+    """
+    modules, _files = provided(wheel)
+    missing: dict[str, str] = {}
+    for path in sources():
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        aliases = module_aliases(tree, modules)
+        for node in ast.walk(tree):
+            if not (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and (module := aliases.get(node.value.id))
+            ):
+                continue
+            if node.attr in modules[module] or f"{module}.{node.attr}" in modules:
+                continue
+            if not node.attr.startswith("__"):
+                missing.setdefault(
+                    f"{module}.{node.attr}", f"{path.name}:{node.lineno}"
+                )
+    return missing
+
+
 def class_members(wheel: Path) -> dict[str, set[str]]:
     """Collect, per class the wheel defines, the names its body and bases give.
 
@@ -417,10 +466,12 @@ def unresolved_keywords(wheel: Path) -> dict[str, str]:
     attribute read off a device, and not an UPPER_CASE class member.
 
     As conservative as its neighbours. Only a class imported by name from the
-    library is asked about, a class taking `**kwargs` is never reported, and
-    a call this cannot resolve is left alone.
+    library, or used through one of its modules, is asked about, a class
+    taking `**kwargs` is never reported, and a call this cannot resolve is
+    left alone.
     """
     parameters, open_ended = class_parameters(wheel)
+    modules, _files = provided(wheel)
     missing: dict[str, str] = {}
     for path in sources():
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -433,10 +484,20 @@ def unresolved_keywords(wheel: Path) -> dict[str, str]:
                 for alias in node.names:
                     if alias.name in parameters:
                         classes[alias.asname or alias.name] = alias.name
+        aliases = module_aliases(tree, modules)
         for node in ast.walk(tree):
-            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
+            if not isinstance(node, ast.Call):
                 continue
-            name = classes.get(node.func.id)
+            name = None
+            if isinstance(node.func, ast.Name):
+                name = classes.get(node.func.id)
+            elif (
+                isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id in aliases
+                and node.func.attr in parameters
+            ):
+                name = node.func.attr
             if name is None or name in open_ended:
                 continue
             for keyword in node.keywords:
@@ -505,7 +566,9 @@ def report(wheel: Path, label: str) -> int:
     ]
     gaps += [
         f"{member} is not in this wheel (used at {where})"
-        for member, where in sorted(unresolved_class_members(wheel).items())
+        for member, where in sorted(
+            (unresolved_class_members(wheel) | unresolved_module_members(wheel)).items()
+        )
     ]
     gaps += [
         f"this wheel's {call} takes no such keyword (passed at {where})"

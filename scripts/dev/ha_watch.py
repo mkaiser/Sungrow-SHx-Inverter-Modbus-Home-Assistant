@@ -421,6 +421,13 @@ def watching(instance: Instance, note: Path, what: str) -> Iterator[Watch]:
     could not finish. An exception from the body is raised after the restore
     has run, not instead of it.
     """
+    if note.exists():
+        # A watch that died left it, and the first press would write over the
+        # only record of where that house was.
+        raise FileExistsError(
+            f"{note} is an earlier watch's, not put back: `ha_watch.py --restore "
+            f"{note}` first, or name another note"
+        )
     watch = Watch(instance, note, what)
     # Before anything is pressed: a credential that cannot be minted now is a
     # watch that could not restore later, and finding that out here costs

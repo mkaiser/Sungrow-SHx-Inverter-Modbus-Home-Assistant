@@ -103,6 +103,11 @@ def test_a_wheel_that_has_everything_passes(tmp_path, capsys):
         f"class SungrowInverter:\n{body or '    pass\n'}"
     )
 
+    # And whatever is used through a module rather than imported from it.
+    for used in check.unresolved_module_members(_wheel(tmp_path / "some", modules)):
+        module, _, name = used.rpartition(".")
+        modules[module] += f"{name} = None\n"
+
     wheel = _wheel(tmp_path, modules)
     assert check.report(wheel, "test") == check.OK
     assert "every import and device attribute resolves" in capsys.readouterr().out
@@ -229,7 +234,9 @@ def test_the_tree_s_own_classes_have_every_member_it_uses(tmp_path):
         for path in (root / "sungrow_modbus").rglob("*.py")
     }
 
-    assert check.unresolved_class_members(_wheel(tmp_path, modules)) == {}
+    wheel = _wheel(tmp_path, modules)
+    assert check.unresolved_class_members(wheel) == {}
+    assert check.unresolved_module_members(wheel) == {}
 
 
 def test_a_constructor_keyword_the_wheel_lacks_is_reported(tmp_path):
@@ -288,3 +295,56 @@ def test_the_tree_s_own_constructors_take_every_keyword_it_passes(tmp_path):
     }
 
     assert check.unresolved_keywords(_wheel(tmp_path, modules)) == {}
+
+
+def _scripts(tmp_path, monkeypatch, source: str) -> None:
+    """Have the check read one file of `source` in place of the tree's own."""
+    script = tmp_path / "script.py"
+    script.write_text(source, encoding="utf-8")
+    monkeypatch.setattr(check, "sources", lambda: [script])
+
+
+def test_a_function_used_through_its_module_is_asked_about(tmp_path, monkeypatch):
+    """`battery.probe_units` on a wheel whose `battery` predates the function."""
+    _scripts(
+        tmp_path,
+        monkeypatch,
+        "from sungrow_modbus import battery, wallbox\n"
+        "from sungrow_modbus.wallbox import managed_test as mt\n"
+        "battery.probe_units()\n"
+        "battery.PACK_UNITS\n"
+        "wallbox.managed_test\n"
+        "mt.Options(leave=True, floor=True)\n",
+    )
+    wheel = _wheel(
+        tmp_path / "wheel",
+        {
+            "sungrow_modbus": "",
+            "sungrow_modbus.battery": "PACK_UNITS = (200, 2)\n",
+            "sungrow_modbus.wallbox": "",
+            "sungrow_modbus.wallbox.managed_test": (
+                "class Options:\n    leave: bool = False\n"
+            ),
+        },
+    )
+
+    assert check.unresolved_module_members(wheel) == {
+        "sungrow_modbus.battery.probe_units": "script.py:3"
+    }
+    assert check.unresolved_keywords(wheel) == {"Options(... floor=...)": "script.py:6"}
+
+
+def test_a_name_that_is_also_a_variable_is_left_alone(tmp_path, monkeypatch):
+    """A parameter called `battery` is not the module: no false alarm."""
+    _scripts(
+        tmp_path,
+        monkeypatch,
+        "from sungrow_modbus import battery\n"
+        "def level(battery):\n"
+        "    return battery.level\n",
+    )
+    wheel = _wheel(
+        tmp_path / "wheel", {"sungrow_modbus": "", "sungrow_modbus.battery": ""}
+    )
+
+    assert check.unresolved_module_members(wheel) == {}
