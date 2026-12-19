@@ -7,6 +7,7 @@ import logging
 from modbus_connection import ModbusError
 
 from ..battery import LIMIT_FIELDS, ceiling as battery_ceiling, family_of
+from ..dump import BLOCK, DUMP_BANDS
 from ..hybrid_inverter.capabilities import (
     Capability,
     Family,
@@ -27,6 +28,7 @@ from .procedure import (
     SNAPSHOT_PAUSE,
     SOC_MARGIN,
     STATE_COMPONENTS,
+    TWO_ANSWERS,
     UNRESTORABLE,
     Guard,
     Probe,
@@ -278,6 +280,38 @@ class PreflightSteps(RestoreSteps):
         _LOGGER.debug("capability test: %s would not read before the run", probe.field)
         return None, None
 
+    async def _block_word(self, probe: Probe) -> int | None:
+        """Read one control's word inside the dump's block, or None.
+
+        A WiNet-S answers a read by its first register: one that starts on a
+        register it tracks gets the dongle's own copy, any other goes through
+        to the inverter. At bar12 and gerd (2026-12-19) the dump's blocks held
+        the cable's word at all 487 holding addresses, where reads of one
+        register were wrong at 18 and 8 of them.
+        """
+        resolved = self.inverter.component(probe.component).resolved_fields.get(
+            probe.field
+        )
+        if resolved is None:
+            return None
+        address = resolved.address
+        for space, start, count, _why in DUMP_BANDS:
+            if space != "holding" or not start <= address < start + count:
+                continue
+            first = start + (address - start) // BLOCK * BLOCK
+            size = min(BLOCK, start + count - first)
+            for attempt in (1, 2, 3):
+                try:
+                    words = await self.inverter.async_read_words("holding", first, size)
+                except (ModbusError, TimeoutError, OSError) as err:
+                    if refused(err):
+                        return None
+                    if attempt < 3:
+                        await self.clock.sleep(SNAPSHOT_PAUSE)
+                    continue
+                return words[address - first]
+        return None
+
     def _safe_soc_probe(self, probe: Probe, value: float) -> bool:
         """Whether a state-of-charge probe stays below where the battery sits.
 
@@ -368,6 +402,18 @@ class PreflightSteps(RestoreSteps):
                 self._note(f"{probe.field}: {NO_SNAPSHOT}, so it was never written")
                 self._worst(3)
                 continue
+            if self.direct is not True:
+                # The restore writes this word back and cannot read it back,
+                # so one the dongle made up would stay in the house.
+                block = await self._block_word(probe)
+                if block is not None and block != raw:
+                    snapshot.unreadable[probe.field] = TWO_ANSWERS
+                    self._note(
+                        f"{probe.field}: {TWO_ANSWERS} ({raw} read alone, {block} "
+                        "in a block), so it was never written"
+                    )
+                    self._worst(3)
+                    continue
             snapshot.values[probe.field] = value
             snapshot.raw[probe.field] = raw
             if probe in ENUMERATIONS:

@@ -12,12 +12,13 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Dependency 16, Upstr
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (0)
+### Agent (1)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
+| [T-211 (Window sensors behind dongle)](tasks/t-211%20-%20Window-sensors-behind-dongle.md) | medium | agent | Future |  | Let the forced-charging schedule's sensors and controls show the inverter's words behind a WiNet-S: the poll reads 33208 x12, and a read starting at 33208 or later can get the dongle's own stale copy (bar12: 0 for 13:25-13:50, 59 %; .wiki/wiki/sources/dongle-read-framing-2026-12-19-summary.md), one starting at 33207 or below the real words. |
 
 ### Maintainer (31)
 
@@ -67,7 +68,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  | event: the next midnights at Mike Grant's on the next release |
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
-| [T-210 (Stale dongle snapshot)](tasks/t-210%20-%20Stale-dongle-snapshot.md) | WIP |  |  | @claude | 2026-12-19 | capability-test, agent | Stop the capability test from restoring words a WiNet-S invented: read its snapshot of the forced-charging schedule so that the dongle returns the real words, and stop the report claiming a readback it did not make. |  |  |
 
 ## Decision
 
@@ -173,6 +173,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | Verify |  |  | @claude | 2026-12-14 | integration, agent | At KuzonCode's (#786; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) a SolaX is AC-coupled on the meter's channel 2 (an EnergyBridge's second CT). |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | Hands |  | 2 |  | 2026-12-18 | integration, person | A look at a real master-and-slave cluster in daylight on a released version. |  | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
+| [T-211 (Window sensors behind dongle)](tasks/t-211%20-%20Window-sensors-behind-dongle.md) | Ready |  |  |  | 2026-12-19 | integration, agent | Let the forced-charging schedule's sensors and controls show the inverter's words behind a WiNet-S: the poll reads 33208 x12, and a read starting at 33208 or later can get the dongle's own stale copy (bar12: 0 for 13:25-13:50, 59 %; .wiki/wiki/sources/dongle-read-framing-2026-12-19-summary.md), one starting at 33207 or below the real words. |  |  |
 
 ### diagnosis
 

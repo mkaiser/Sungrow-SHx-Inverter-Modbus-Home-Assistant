@@ -1,15 +1,15 @@
 ---
 id: T-210
 title: Stale dongle snapshot
-status: WIP
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T10:11:32Z'
-updated_date: '2026-12-19T10:27:59Z'
+updated_date: '2026-12-19T10:43:47Z'
 field_updated_at:
-  status: '2026-12-19T10:14:19.912Z'
+  status: '2026-12-19T10:43:47.032Z'
   assignee: '2026-12-19T10:14:19.912Z'
-  content: '2026-12-19T10:27:59.202Z'
+  content: '2026-12-19T10:43:47.033Z'
 labels:
   - capability-test
   - agent
@@ -23,6 +23,9 @@ workflow_history:
   - at: '2026-12-19T10:14:19Z'
     from: Ready
     status: WIP
+  - at: '2026-12-19T10:43:47Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -44,4 +47,6 @@ Until then a capability test with the charge window through a dongle can zero an
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19 11:28 CET (save): measured read only at bar12 and gerd (.testdata/t210/{measure.py,bar12.json,gerd.json}): the dump's blocks through the dongle equal the cable at all 487 holding addresses, single registers are wrong at 18 and 8; the first register decides. Built in the worktree /tmp/t210-wt (detached at efb2f7a, uncommitted; copy: .testdata/t210/fix.patch): the snapshot compares the single read with the dump's block through a dongle and leaves out what differs (TWO_ANSWERS); the report claims a readback only over a cable; tests. Capability tests green there, a dry run at bar12 leaves the five window words out. Tunnels down. Running: make check over T-188 (Issue templates from diagnoses) and T-201 (Diagnosis over TLS 516) in the main tree, log /tmp/gate-t188-t201.log. Next: green, commit those two; git apply the patch, run .testdata/t210/wiki.py from the root (raw note, source page, WiNet-S, restore, index, log), make check, commit, remove the worktree. Open: a refused block leaves nothing to compare; the integration's window sensors poll from 33208 and can show the stale copy (a task to file); a WiNet-S2 is unmeasured. Uncommitted: all of it.
+
+2026-12-19 CET: done. The full gate passed in the worktree; the integration's own window sensors are T-211 (Window sensors behind dongle). A block the dongle refuses still leaves the single read unchecked; a WiNet-S2 beside a cable is unmeasured.
 <!-- SECTION:NOTES:END -->

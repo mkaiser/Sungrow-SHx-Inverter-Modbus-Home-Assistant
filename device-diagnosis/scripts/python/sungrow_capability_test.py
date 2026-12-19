@@ -270,10 +270,18 @@ def report(outcome: Outcome, *, title: str) -> str:
             f"| {row.detail or ''} |"
             for row in outcome.not_restored
         ]
-    else:
+    elif outcome.conditions.get("dry_run"):
+        lines.append("Nothing: this was a dry run, and nothing was written.")
+    elif outcome.conditions.get("direct_connection") is True:
         lines.append(
             "Every setting this run touched was put back and read back at its "
             "original value."
+        )
+    else:
+        lines.append(
+            "Every setting this run changed was written back, and every write was "
+            "taken. Nothing could be read back to prove it: this link is not known "
+            "to be the inverter's own port."
         )
     lines.append("")
 

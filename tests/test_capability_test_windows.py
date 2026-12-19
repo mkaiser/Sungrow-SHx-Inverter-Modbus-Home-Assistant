@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from modbus_connection import ServerDeviceFailureError
+from modbus_connection import IllegalDataAddressError, ServerDeviceFailureError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
@@ -23,6 +23,7 @@ from sungrow_modbus.capability_test.procedure import (
     CHARGE_WINDOW,
     DISCHARGE_WINDOW,
     NO_EFFECT,
+    TWO_ANSWERS,
     EffectResult,
     Sample,
     inverter_clock,
@@ -499,3 +500,50 @@ async def test_a_window_under_its_after_neighbour_still_answers_to_drift(
 
     assert result.verdict != CONFIRMED
     assert any("W different afterwards" in note for note in run.unestablished)
+
+
+# -- a dongle that answers by the read's first register ------------------------
+
+
+async def test_a_window_the_dongle_hides_is_never_written(
+    house: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At bar12 the restore put a window back as the zeros the dongle had shown.
+
+    The cable held 13:25-13:50, 59 %. A read starting at 33208 or later got the
+    WiNet-S's own copy, all zeros, and one starting lower the real words.
+    """
+    real = dict(zip(range(33209, 33214), (13, 25, 13, 50, 59), strict=True))
+    house.holding.update(real)
+    house.fail_read(6099, IllegalDataAddressError("0x02"), register_type="input")
+    through = house.read_holding_registers
+
+    async def by_first_register(address: int, count: int) -> list[int]:
+        words = list(await through(address, count))
+        if address in CHARGE_BLOCK:
+            words = [
+                0 if address + offset in real else word
+                for offset, word in enumerate(words)
+            ]
+        return words
+
+    monkeypatch.setattr(house, "read_holding_registers", by_first_register)
+    run = await _run(house, charge_window=True)
+    assert run.direct is False
+    assert run.snapshot.unreadable["forced_charging_start_1_hour"] == TWO_ANSWERS
+
+    assert await run._charge_window_effect() == []
+    await run.async_restore()
+
+    assert {address: house.holding[address] for address in real} == real
+    assert any(TWO_ANSWERS in note for note in run.unestablished)
+
+
+async def test_a_dongle_that_agrees_with_itself_keeps_the_window_check(
+    house: MockModbusUnit,
+) -> None:
+    house.fail_read(6099, IllegalDataAddressError("0x02"), register_type="input")
+    run = await _run(house, charge_window=True)
+    assert run.direct is False
+    assert TWO_ANSWERS not in run.snapshot.unreadable.values()
+    assert all(probe.field in run.snapshot.raw for probe in CHARGE_WINDOW)

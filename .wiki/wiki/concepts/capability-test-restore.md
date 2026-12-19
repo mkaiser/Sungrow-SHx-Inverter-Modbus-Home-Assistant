@@ -82,7 +82,10 @@ exist so that a house is never left changed without anyone knowing.
   (`Snapshot.touched`). A register the run did write goes back to the word the
   dongle reported, which is wrong only if it was changed over another path
   since the dongle last read it.
-- **A known hole: what it did write goes back to the dongle's word, which can be one the house never held.** At
+- **Through a dongle a control is snapshotted only where two reads agree**: the register alone, and inside the dump's
+  block, which held the cable's word everywhere at two houses ([the comparison](../sources/dongle-read-framing-2026-12-19-summary.md)). One that differs
+  is left out and named (`_block_word` in `src/sungrow_modbus/capability_test/preflight.py`); where the block is refused
+  or lost there is nothing to compare, and the single read stands. Before that, at
   [bar12](../entities/installation-bar12.md) the snapshot read 33210-33214 as 0 while the cable held 13:25-13:50,
   59 %; the charge window check wrote them, the restore wrote 0, and the report said every setting was back. The same
   dongle gave the real words to a read starting below 33208

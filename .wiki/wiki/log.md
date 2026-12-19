@@ -3246,3 +3246,9 @@ back as 0, the dongle's stale word; the cable found it and put it back. The dong
 read's first register. Pages: [the source](sources/bar12-tls-516-capability-test-2026-12-19-summary.md),
 [WiNet-S](entities/device-winet-s.md), [the restore](concepts/capability-test-restore.md),
 [bar12](entities/installation-bar12.md).
+
+## [2026-12-19] ingested | A WiNet-S answers by the read's first register (T-210)
+
+The dump's blocks matched the cable at all 487 holding addresses at bar12 and gerd; single registers were wrong at 18 and
+8. The capability test now compares both before it writes. Pages: [the source](sources/dongle-read-framing-2026-12-19-summary.md),
+[WiNet-S](entities/device-winet-s.md), [the restore](concepts/capability-test-restore.md).

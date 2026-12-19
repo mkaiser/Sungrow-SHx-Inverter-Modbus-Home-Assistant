@@ -31,6 +31,7 @@ from .procedure import (
     SKIPPED,
     SLOPE_WRONG,
     STOPPED,
+    TWO_ANSWERS,
     UNCHANGED,
     UNSAFE_STATE,
     USER_DECLINED,
@@ -312,6 +313,7 @@ VERDICTS_DE: dict[str, str] = {
     USER_DECLINED: "nicht verlangt",
     NO_BOUNDS: "die Grenzen ließen sich nicht bestimmen",
     NO_SNAPSHOT: "der aktuelle Wert ließ sich nicht lesen",
+    TWO_ANSWERS: "der WiNet-S gab zwei verschiedene Werte dafür an",
     NO_WINDOW: "kein Prüfwert kann hier einen Zehnerfehler zeigen",
 }
 

@@ -690,3 +690,27 @@ def test_a_run_without_readbacks_does_not_claim_it_wrote_nothing(
         probes=(), effects=effects, conditions={"dry_run": dry_run}
     )
     assert cli.summarise(outcome) == said
+
+
+@pytest.mark.parametrize(
+    ("conditions", "says"),
+    [
+        ({"direct_connection": True}, "read back at its original value"),
+        ({"direct_connection": False}, "Nothing could be read back to prove it"),
+        ({"direct_connection": None}, "Nothing could be read back to prove it"),
+        ({"direct_connection": False, "dry_run": True}, "nothing was written"),
+    ],
+)
+def test_the_report_claims_a_readback_only_over_a_cable(
+    cli, conditions: dict[str, bool | None], says: str
+) -> None:
+    """At bar12 it said "read back" of five words the restore had zeroed."""
+    from sungrow_modbus.capability_test.procedure import Outcome
+
+    outcome = Outcome(0, (), (), (), None, conditions, ())
+    text = cli.report(outcome, title="t")
+    section = text.split("## What is still changed", 1)[1].split("\n## ", 1)[0]
+    assert says in section
+    assert ("read back at its" in section) is (
+        conditions == {"direct_connection": True}
+    )

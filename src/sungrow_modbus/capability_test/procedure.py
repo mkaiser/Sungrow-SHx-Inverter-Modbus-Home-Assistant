@@ -318,6 +318,9 @@ UNSAFE_STATE = "the house was in no state for it"
 USER_DECLINED = "not asked for"
 NO_BOUNDS = "its bounds could not be resolved"
 NO_SNAPSHOT = "its current value could not be read"
+#: A WiNet-S answers a read that starts on a register it tracks from its own
+#: copy, and that copy can hold a word the inverter never did.
+TWO_ANSWERS = "the WiNet-S gave two different values for it"
 NO_WINDOW = "no probe value can show a decade error here"
 
 #: Ends a skip note that no moment of the day will change, so that auto
