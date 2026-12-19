@@ -5,12 +5,12 @@ status: WIP
 assignee:
   - '@emhass-session'
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-19T17:46:24Z'
+updated_date: '2026-12-19T18:16:23Z'
 field_updated_at:
   status: '2026-12-19T17:20:49.531Z'
   assignee: '2026-12-19T17:20:49.531Z'
   labels: '2026-12-19T17:09:55.226Z'
-  content: '2026-12-19T17:46:24.144Z'
+  content: '2026-12-19T18:16:23.597Z'
 labels:
   - integration
   - agent-live
@@ -161,4 +161,9 @@ Sources: emhass.readthedocs.io/en/latest/cookbook/heatpump_preheat_house.html,
 
 - 2026-12-19, 19:05 CET: gate: 12660 passed; 8 cases of one test failed only because the old name of this file was still tracked,
   and pass with the rename in the index. Test instance stopped, kept in tmp/emhass-ha and /tmp/emhass. Next: step 6, the skill.
+
+- 2026-12-19, 19:50 CET: session closed. Step 1 is committed (930489d), not pushed; nothing runs, nothing is uncommitted.
+  The test instance is deleted; its scripts are in tmp/emhass-tests (gitignored, written for /tmp/emhass, an EMHASS 0.20.0 venv there
+  and a Home Assistant in tmp/emhass-ha on :8127). Next: step 6, the skill, on the maintainer's go. Waiting on the maintainer: the
+  tariff (fixed or hourly), the heat pump's model and its controls in Home Assistant.
 <!-- SECTION:NOTES:END -->
