@@ -810,9 +810,9 @@ async def _async_connection(unit, firmware: dict) -> dict:
 #: `diagnosis_document.REPORTED_TRANSPORTS`.
 TRANSPORT_MENU: dict[str, str] = {
     "direct_lan": "the inverter's own LAN port",
-    "winet_lan": "a WiNet-S dongle, wired",
-    "winet_wlan": "a WiNet-S dongle, over WiFi",
-    "winet": "a WiNet-S dongle, medium unknown",
+    "winet_lan": "a WiNet-S or WiNet-S2 dongle, wired",
+    "winet_wlan": "a WiNet-S or WiNet-S2 dongle, over WiFi",
+    "winet": "a WiNet-S or WiNet-S2 dongle, medium unknown",
     "logger": "a Logger1000/3000",
     "unsure": "not sure",
 }

@@ -2016,9 +2016,9 @@
     "diagnosis_transport": {
       "options": {
         "direct_lan": "Ein Kabel direkt am eigenen LAN-Port des Wechselrichters",
-        "winet_lan": "Ein WiNet-S-Dongle an seiner Ethernet-Buchse",
-        "winet_wlan": "Ein WiNet-S-Dongle über WLAN",
-        "winet": "Ein WiNet-S-Dongle, aber ich bin nicht sicher, über welches Medium",
+        "winet_lan": "Ein WiNet-S- oder WiNet-S2-Dongle an seiner Ethernet-Buchse",
+        "winet_wlan": "Ein WiNet-S- oder WiNet-S2-Dongle über WLAN",
+        "winet": "Ein WiNet-S- oder WiNet-S2-Dongle, aber ich bin nicht sicher, über welches Medium",
         "logger": "Ein Logger1000 oder Logger3000",
         "unsure": "Nicht sicher"
       }
@@ -2421,7 +2421,7 @@
             },
             "data_description": {
               "reporter": "Wird in der veröffentlichten Messung genannt und gefragt, wenn eine Zeile Fragen aufwirft. Leer lassen, um anonym beizutragen.",
-              "diagnosis_transport": "Kabel gegenüber Dongle ist bereits gemessen. Nur du weißt, ob ein Dongle an seiner Ethernet-Buchse oder per WLAN hängt – ein WiNet-S antwortet in beiden Fällen gleich, daher ist \"nicht sicher\" eine echte Antwort und besser als eine Vermutung.",
+              "diagnosis_transport": "Kabel gegenüber Dongle ist bereits gemessen. Nur du weißt, ob ein Dongle (WiNet-S oder WiNet-S2) an seiner Ethernet-Buchse oder per WLAN hängt – er verrät es uns nicht, daher ist \"nicht sicher\" eine echte Antwort und besser als eine Vermutung.",
               "diagnosis_proxy": "modbus-proxy, der Proxy von evcc, ein Home-Assistant-Add-on. Ein Proxy hält eine Verbindung und verleiht sie weiter, was die Bedeutung eines ausgefallenen Registers verändert – und er baut jeden Frame neu auf, was die Frame-Eigenheiten, die dieses Projekt verfolgt, verbergen oder erzeugen kann.",
               "diagnosis_pollers": "Dieses Home Assistant wird automatisch erfasst. Wichtig ist hier alles andere: ein anderes Home Assistant, das YAML-Paket, evcc, ein Logger. Ein Wechselrichter gewährt sehr wenige Verbindungen, und zwei Clients, die um eine konkurrieren, sehen genau wie ein defektes Register aus.",
               "diagnosis_other_inverter": "Dein Sungrow misst nicht, wie viel dein Haus verbraucht – er errechnet es aus seiner eigenen Leistung plus dem, was der Netzzähler als Bezug meldet. Ein zweiter Wechselrichter am selben Zähler macht daher jeden Lastwert um genau dessen Erzeugung zu niedrig, während alles andere normal aussieht. Kein Register kann uns das sagen: Der Sungrow sieht ihn nicht. Antworte mit Ja, dann fragen wir, was es ist.",

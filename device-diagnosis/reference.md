@@ -667,9 +667,9 @@ this is the one field no measurement can correct.
 | Value | Means | Filename word |
 | --- | --- | --- |
 | `direct_lan` | the inverter's own LAN port | `direct-lan` |
-| `winet_lan` | a WiNet-S dongle, wired | `winet-lan` |
-| `winet_wlan` | a WiNet-S dongle, over WiFi | `winet-wlan` |
-| `winet` | a WiNet-S dongle, medium unknown | `winet` |
+| `winet_lan` | a WiNet-S or WiNet-S2 dongle, wired | `winet-lan` |
+| `winet_wlan` | a WiNet-S or WiNet-S2 dongle, over WiFi | `winet-wlan` |
+| `winet` | a WiNet-S or WiNet-S2 dongle, medium unknown | `winet` |
 | `logger` | a Logger1000/3000 | `logger` |
 | `unsure` | not sure — **the default** | falls back to the measurement |
 

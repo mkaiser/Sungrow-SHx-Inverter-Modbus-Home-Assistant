@@ -2016,9 +2016,9 @@
     "diagnosis_transport": {
       "options": {
         "direct_lan": "A cable straight into the inverter's own LAN port",
-        "winet_lan": "A WiNet-S dongle, on its Ethernet socket",
-        "winet_wlan": "A WiNet-S dongle, over WiFi",
-        "winet": "A WiNet-S dongle, but I am not sure which medium",
+        "winet_lan": "A WiNet-S or WiNet-S2 dongle, on its Ethernet socket",
+        "winet_wlan": "A WiNet-S or WiNet-S2 dongle, over WiFi",
+        "winet": "A WiNet-S or WiNet-S2 dongle, but I am not sure which medium",
         "logger": "A Logger1000 or Logger3000",
         "unsure": "Not sure"
       }
@@ -2421,7 +2421,7 @@
             },
             "data_description": {
               "reporter": "Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.",
-              "diagnosis_transport": "Cable against dongle is measured already. What only you know is whether a dongle is on its Ethernet socket or its WiFi — a WiNet-S answers identically either way, so \"not sure\" is a real answer and better than a guess.",
+              "diagnosis_transport": "Cable against dongle is measured already. What only you know is whether a dongle (WiNet-S or WiNet-S2) is on its Ethernet socket or its WiFi — it does not tell us which, so \"not sure\" is a real answer and better than a guess.",
               "diagnosis_proxy": "modbus-proxy, evcc's proxy, a Home Assistant add-on. A proxy holds one connection and lends it out, so it changes what a dropped register means — and it rebuilds every frame, which can hide or create the frame quirks this project tracks.",
               "diagnosis_pollers": "This Home Assistant is recorded automatically. What matters here is anything else: another Home Assistant, the YAML package, evcc, a logger. An inverter grants very few connections, and two clients competing for one looks exactly like a broken register.",
               "diagnosis_other_inverter": "Your Sungrow does not measure how much your house is using — it works it out from its own output plus what the grid meter says is coming in. A second inverter feeding the same meter therefore makes every load figure too low, by exactly what that inverter is producing, while everything else reads normally. No register can tell us: the Sungrow cannot see it. Say yes and we will ask what it is.",

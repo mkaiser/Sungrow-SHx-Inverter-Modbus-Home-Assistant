@@ -1322,21 +1322,21 @@ and bold are kept.
 
 ### `selector.diagnosis_transport.options.winet_lan`
 
-> **EN** A WiNet-S dongle, on its Ethernet socket
+> **EN** A WiNet-S or WiNet-S2 dongle, on its Ethernet socket
 
-> **DE** Ein WiNet-S-Dongle an seiner Ethernet-Buchse
+> **DE** Ein WiNet-S- oder WiNet-S2-Dongle an seiner Ethernet-Buchse
 
 ### `selector.diagnosis_transport.options.winet_wlan`
 
-> **EN** A WiNet-S dongle, over WiFi
+> **EN** A WiNet-S or WiNet-S2 dongle, over WiFi
 
-> **DE** Ein WiNet-S-Dongle über WLAN
+> **DE** Ein WiNet-S- oder WiNet-S2-Dongle über WLAN
 
 ### `selector.diagnosis_transport.options.winet`
 
-> **EN** A WiNet-S dongle, but I am not sure which medium
+> **EN** A WiNet-S or WiNet-S2 dongle, but I am not sure which medium
 
-> **DE** Ein WiNet-S-Dongle, aber ich bin nicht sicher, über welches Medium
+> **DE** Ein WiNet-S- oder WiNet-S2-Dongle, aber ich bin nicht sicher, über welches Medium
 
 ### `selector.diagnosis_transport.options.logger`
 
@@ -2990,9 +2990,9 @@ and bold are kept.
 
 ### `options.step.init.sections.diagnosis.data_description.diagnosis_transport`
 
-> **EN** Cable against dongle is measured already. What only you know is whether a dongle is on its Ethernet socket or its WiFi — a WiNet-S answers identically either way, so "not sure" is a real answer and better than a guess.
+> **EN** Cable against dongle is measured already. What only you know is whether a dongle (WiNet-S or WiNet-S2) is on its Ethernet socket or its WiFi — it does not tell us which, so "not sure" is a real answer and better than a guess.
 
-> **DE** Kabel gegenüber Dongle ist bereits gemessen. Nur du weißt, ob ein Dongle an seiner Ethernet-Buchse oder per WLAN hängt – ein WiNet-S antwortet in beiden Fällen gleich, daher ist "nicht sicher" eine echte Antwort und besser als eine Vermutung.
+> **DE** Kabel gegenüber Dongle ist bereits gemessen. Nur du weißt, ob ein Dongle (WiNet-S oder WiNet-S2) an seiner Ethernet-Buchse oder per WLAN hängt – er verrät es uns nicht, daher ist "nicht sicher" eine echte Antwort und besser als eine Vermutung.
 
 ### `options.step.init.sections.diagnosis.data_description.diagnosis_proxy`
 
