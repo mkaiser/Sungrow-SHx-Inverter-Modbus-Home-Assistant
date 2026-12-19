@@ -1,0 +1,209 @@
+# EMHASS plans, Home Assistant applies: the battery of a Sungrow hybrid inverter.
+# Replace DEVICE with the inverter's part of your entity ids, and 5000 (marked)
+# with your battery's own maximum discharge power. secrets.yaml needs
+#   emhass_bearer: "Bearer <EMHASS's API token>"
+
+input_boolean:
+  emhass_control:
+    name: EMHASS steers the battery
+    icon: mdi:battery-sync
+
+input_datetime:
+  emhass_last_plan:
+    name: EMHASS last good plan
+    has_date: true
+    has_time: true
+
+rest_command:
+  emhass_mpc:
+    url: http://127.0.0.1:5000/action/naive-mpc-optim
+    method: post
+    timeout: 120
+    content_type: application/json
+    headers: {authorization: !secret emhass_bearer}
+    payload: "{{ body | to_json }}"
+  emhass_publish:
+    url: http://127.0.0.1:5000/action/publish-data
+    method: post
+    timeout: 60
+    content_type: application/json
+    headers: {authorization: !secret emhass_bearer}
+    payload: "{}"
+
+template:
+  # What the battery is to do now, and why. Only where the plan wants something
+  # self consumption would not do is it forced or limited: an error in the load
+  # forecast then stays in the house instead of going to the grid.
+  - sensor:
+      - name: EMHASS battery action
+        unique_id: emhass_battery_action
+        icon: mdi:battery-clock
+        state: >-
+          {% set battery = states('sensor.p_batt_forecast') | float(none) %}
+          {% set grid = states('sensor.p_grid_forecast') | float(none) %}
+          {% set age = as_timestamp(now())
+             - state_attr('input_datetime.emhass_last_plan', 'timestamp') | float(0) %}
+          {% if not is_state('input_boolean.emhass_control', 'on') %}off
+          {% elif battery is none or grid is none or not -60 <= age < 2700
+             or not states('sensor.optim_status').startswith('Optimal') %}no_plan
+          {% elif battery < -100 and grid > 100 %}charge
+          {% elif battery > 100 and grid < -100 %}discharge
+          {% elif grid > 100 %}limit
+          {% else %}self_consumption{% endif %}
+        attributes:
+          power: >-
+            {{ (states('sensor.p_batt_forecast') | float(0) | abs / 100) | round(0) | int * 100 }}
+
+script:
+  emhass_plan:
+    alias: EMHASS plan
+    mode: single
+    fields:
+      runtime:
+        description: More of EMHASS's runtime parameters, prices for example.
+    sequence:
+      - condition: "{{ has_value('sensor.DEVICE_battery_level') }}"
+      - action: rest_command.emhass_mpc
+        response_variable: planned
+        data:
+          body: >-
+            {{ dict({'prediction_horizon': 48,
+                     'soc_init': states('sensor.DEVICE_battery_level') | float / 100},
+                    **(runtime | default({}, true))) }}
+      # A failed run leaves the plan before it in EMHASS, and publishing would
+      # give that a new date. So publish, and date the plan, only after a good one.
+      - condition: "{{ planned.status in (200, 201) }}"
+      - action: rest_command.emhass_publish
+        response_variable: published
+      - condition: "{{ published.status in (200, 201) }}"
+      - action: input_datetime.set_datetime
+        target: {entity_id: input_datetime.emhass_last_plan}
+        data: {timestamp: "{{ as_timestamp(now()) }}"}
+
+  emhass_battery:
+    alias: EMHASS battery (apply the action)
+    mode: queued
+    max: 2
+    max_exceeded: silent
+    variables:
+      ems_entity: select.DEVICE_ems_mode
+      command_entity: select.DEVICE_battery_forced_charge_discharge
+      power_entity: number.DEVICE_battery_forced_charge_discharge_power
+      discharge_entity: number.DEVICE_battery_max_discharging_power
+      full_discharge: 5000        # W: your battery's own maximum
+      want: "{{ action | default(states('sensor.emhass_battery_action')) }}"
+      planned: "{{ state_attr('sensor.emhass_battery_action', 'power') | int(0) }}"
+      forced: "{{ want in ('charge', 'discharge') }}"
+      ems: "{{ 'forced' if forced else 'self_consumption' }}"
+      command: "{{ want if forced else 'stop' }}"
+      limit: "{{ [[planned, 10] | max, full_discharge] | min if want == 'limit' else full_discharge }}"
+    sequence:
+      # The highest power the inverter takes moves with what the battery allows (cold,
+      # nearly full), so a value counts as set when it is the wanted one or that maximum.
+      - repeat:
+          sequence:
+            - if: &power_not_set >-
+                {{ forced and not ([planned, state_attr(power_entity, 'max') | float(0)] | min
+                   <= states(power_entity) | float(-1) <= planned) }}
+              then:
+                - action: number.set_value
+                  continue_on_error: true
+                  target: {entity_id: "{{ power_entity }}"}
+                  data: {value: "{{ [planned, state_attr(power_entity, 'max') | float(0)] | min }}"}
+            - if: >-
+                {{ not ([limit, state_attr(discharge_entity, 'max') | float(0)] | min
+                   <= states(discharge_entity) | float(-1) <= limit) }}
+              then:
+                - action: number.set_value
+                  continue_on_error: true
+                  target: {entity_id: "{{ discharge_entity }}"}
+                  data: {value: "{{ [limit, state_attr(discharge_entity, 'max') | float(0)] | min }}"}
+            - wait_template: >-
+                {{ not forced or [planned, state_attr(power_entity, 'max') | float(0)] | min
+                   <= states(power_entity) | float(-1) <= planned }}
+              timeout: "00:00:20"
+            # Never forced at a power nobody confirmed.
+            - if: *power_not_set
+              then: []
+              else:
+                - if: "{{ not is_state(command_entity, command) }}"
+                  then:
+                    - action: select.select_option
+                      continue_on_error: true
+                      target: {entity_id: "{{ command_entity }}"}
+                      data: {option: "{{ command }}"}
+                - if: "{{ not is_state(ems_entity, ems) }}"
+                  then:
+                    - action: select.select_option
+                      continue_on_error: true
+                      target: {entity_id: "{{ ems_entity }}"}
+                      data: {option: "{{ ems }}"}
+            - wait_template: &all_set >-
+                {{ is_state(ems_entity, ems) and is_state(command_entity, command)
+                   and [limit, state_attr(discharge_entity, 'max') | float(0)] | min
+                       <= states(discharge_entity) | float(-1) <= limit
+                   and (not forced or [planned, state_attr(power_entity, 'max') | float(0)] | min
+                       <= states(power_entity) | float(-1) <= planned) }}
+              timeout: "00:00:20"
+          until:
+            - condition: or
+              conditions:
+                - *all_set
+                - "{{ repeat.index >= 3 }}"
+      - if: *all_set
+        then:
+          - action: persistent_notification.dismiss
+            data: {notification_id: emhass_battery}
+        else:
+          - action: persistent_notification.create
+            data:
+              notification_id: emhass_battery
+              title: EMHASS could not set the battery
+              message: >-
+                Wanted {{ want }}: {{ ems }} / {{ command }} / {{ planned }} W, discharge up to
+                {{ limit }} W. The inverter reads {{ states(ems_entity) }} /
+                {{ states(command_entity) }} / {{ states(power_entity) }} W /
+                {{ states(discharge_entity) }} W.
+
+automation:
+  - id: emhass_plan_every_5_minutes
+    alias: EMHASS plan every 5 minutes
+    triggers:
+      - trigger: time_pattern
+        minutes: /5
+    actions:
+      - action: script.emhass_plan
+
+  - id: emhass_apply
+    alias: EMHASS apply the plan to the battery
+    mode: queued
+    max: 2
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: sensor.emhass_battery_action
+        not_from: ["unavailable", "unknown"]
+      - trigger: time_pattern
+        minutes: /1
+    conditions:
+      # Switched off, the battery is the owner's again: nothing is written
+      # after the one return to self consumption.
+      - >-
+        {{ is_state('input_boolean.emhass_control', 'on')
+           or (trigger.platform == 'state' and trigger.to_state.state == 'off') }}
+      - "{{ has_value('sensor.emhass_battery_action') }}"
+    actions:
+      - action: script.emhass_battery
+
+  - id: emhass_home_assistant_stops
+    alias: EMHASS battery back to normal when Home Assistant stops
+    triggers:
+      - trigger: homeassistant
+        event: shutdown
+    conditions:
+      - condition: state
+        entity_id: input_boolean.emhass_control
+        state: "on"
+    actions:
+      - action: script.emhass_battery
+        data: {action: self_consumption}

@@ -227,6 +227,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `ha_http_port.py` | Write a scripted instance's HTTP port where Home Assistant reads it (since 2026.9), the `stable` config in `.storage/http`. `http:` in `configuration.yaml` only becomes a pending config that reverts after five minutes unless somebody promotes it. `hacs_testbed.sh` and `develop.sh` call it |
 | `simulate.sh` | Regenerate the register seed and serve it on :5020 (`simulator.py`, seed in `simulator_registers.json`) |
 | `simulator.py` | Serve a seed over Modbus TCP, each run of registers as one dense block; `--port`, `--unit-id` and `--seed` pick the device, which is how `make sim-ihm-bg`, `sim-logger-bg` and `sim-sg-bg` serve the other seeds |
+| `simulator_house.py` | The simulator with a house behind it: PV by the clock, a load, and a battery that obeys EMS mode, forced power and the limits. `--refuse <file>` refuses writes while the file exists, all or the protocol addresses in it. What [emhass.md](emhass.md) was tried against |
 | `hassfest.sh` | Run hassfest the way CI does (`make hassfest`), in the 2026.11 venv `.venv-marketplace/`, with core's hassfest from the `make refs` clone |
 | `fetch_references.sh` | Clone HA core + libs into `.reference/` (gitignored) |
 | `screenshot.py` | Retake a documentation screenshot from a scratch instance, on the screenshot venv's Python; see [Screenshots for the docs](#screenshots-for-the-docs) |

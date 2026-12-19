@@ -1,0 +1,127 @@
+# EMHASS plans the battery
+
+> **Experimental.** Tried with EMHASS 0.20.0, Home Assistant and a simulated
+> inverter: planning, charging from the grid, holding, and every failure listed
+> under [What happens when something fails](#what-happens-when-something-fails).
+> Nobody has yet watched it steer a real inverter. Let it plan for some days
+> before you switch the control on.
+
+[EMHASS](https://emhass.readthedocs.io) works out when your battery should charge,
+wait or discharge, from the weather, your usual consumption and your electricity
+price. It only plans. Home Assistant applies the plan through this integration, so
+EMHASS opens no Modbus connection of its own.
+
+It pays where the price changes over the day. With one fixed price, the inverter's
+own self consumption already does nearly the same.
+
+This page is for **one hybrid inverter with a battery**. Let only one program steer
+the battery: switch off any other automation, scene or energy manager that does.
+
+## What you need
+
+- This integration, with *EMS mode* and *Battery forced charge discharge* on the
+  inverter's device page.
+- EMHASS, as a Home Assistant app or in docker:
+  [installation](https://emhass.readthedocs.io/en/latest/installation_methods.html).
+- Your inverter's name in entity ids, `sh10rt` in `sensor.sh10rt_battery_level`.
+  The files below say `DEVICE` in its place. If you took over the YAML package's ids,
+  they have no device in front and some differ: [entity_names.md](entity_names.md).
+- **Two days of history** of PV and load in Home Assistant. With less, EMHASS
+  refuses to plan and says *not enough to use* in its log.
+
+## 1. Configure EMHASS
+
+Take [emhass/config.json](emhass/config.json), replace `DEVICE`, and enter it on
+EMHASS's configuration page. Set these to your house:
+
+| Setting | Yours |
+| --- | --- |
+| `pv_module_model`, `modules_per_string`, `strings_per_inverter` | watts of one module, how many in a string, how many such strings |
+| `surface_tilt`, `surface_azimuth` | the roof: 0 is flat; 90 east, 180 south, 270 west |
+| `pv_inverter_model`, `inverter_ac_output_max`, `inverter_ac_input_max` | the inverter's power in W |
+| `battery_nominal_energy_capacity` | Wh |
+| `battery_charge_power_max`, `battery_discharge_power_max` | W |
+| `battery_minimum_state_of_charge`, `battery_maximum_state_of_charge` | 0 to 1, inside *Battery min SoC* and *Battery max SoC* |
+| `load_peak_hour_periods`, `load_peak_hours_cost`, `load_offpeak_hours_cost` | when power is dear, and both prices per kWh |
+| `photovoltaic_production_sell_price` | what you get per kWh fed in |
+
+Roofs facing several ways: give the five module and roof settings and
+`pv_inverter_model` one value per roof, in the same order.
+
+In EMHASS's secrets, or the app's options, set your location, Home Assistant's
+address and a long-lived access token.
+
+**The weather** comes from [Open-Meteo](https://open-meteo.com), without an account,
+free for private use. EMHASS sends it your location, rounded to about a kilometre.
+Alternatives are in [EMHASS's forecast page](https://emhass.readthedocs.io/en/latest/forecasts.html).
+
+## 2. Add the package to Home Assistant
+
+1. Copy [emhass/package.yaml](emhass/package.yaml) to `packages/emhass.yaml` in Home
+   Assistant's configuration folder. Replace `DEVICE` everywhere, and set
+   `full_discharge` to your battery's highest discharge power in W.
+2. If EMHASS does not run on the same machine, change both `url` lines.
+3. In `configuration.yaml`:
+
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+
+4. In `secrets.yaml`, with [EMHASS's API token](https://emhass.readthedocs.io/en/latest/api_authentication.html):
+
+   ```yaml
+   emhass_bearer: "Bearer <the token>"
+   ```
+
+5. Restart Home Assistant.
+
+## 3. Watch, then switch on
+
+Every five minutes Home Assistant now asks for a plan. `sensor.p_batt_forecast` is
+the battery's planned power, **positive while discharging**, and its attributes hold
+the hours ahead. `sensor.p_pv_forecast` is the expected sun: compare it with your real
+production for some days.
+
+When the plans make sense, switch on **EMHASS steers the battery**. *EMHASS battery
+action* shows what it does:
+
+| Action | The battery | When |
+| --- | --- | --- |
+| `self_consumption` | works as always | the plan wants what the inverter does anyway |
+| `limit` | discharges no more than planned, 10 W at the least; still charges from the sun | it is worth keeping the energy for later |
+| `charge` | charges from the grid | power is cheap now and dear later |
+| `discharge` | feeds into the grid | only if you set `set_nodischarge_to_grid` to false |
+| `no_plan` | works as always | there is no plan younger than 45 minutes |
+| `off` | is yours | the switch is off |
+
+The package sets *EMS mode*, *Battery forced charge discharge* with its power, and
+*Battery max discharging power*. What you set there by hand is overwritten while the
+switch is on.
+
+## A price that changes by the hour
+
+Pass the prices to the script in the automation *EMHASS plan every 5 minutes*, 48 values
+for the next 24 hours in half hours, the running half hour first. Where they come from
+depends on your supplier's integration:
+
+```yaml
+    actions:
+      - action: script.emhass_plan
+        data:
+          runtime:
+            load_cost_forecast: "{{ state_attr('sensor.<prices>', '<list>') }}"
+```
+
+## What happens when something fails
+
+| Event | Result |
+| --- | --- |
+| EMHASS is down, or finds no plan | the last plan is followed until it is 45 minutes old, then self consumption |
+| The inverter refuses a setting | three tries, a notification, and a new try every minute |
+| The inverter refuses the power | it is not switched to forced mode |
+| The switch is turned off | back to self consumption, once |
+| Home Assistant is shut down or restarted | back to self consumption before it stops |
+
+**A power cut or crash of Home Assistant is not covered.** The inverter then keeps what
+it was last told, a forced charge included, until Home Assistant is back.

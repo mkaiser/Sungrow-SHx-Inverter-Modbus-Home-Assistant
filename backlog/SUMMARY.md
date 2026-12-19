@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 71. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 2, On-demand 2, Dependency 16, Upstream-release 1, Event 2, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 1, Dependency 16, Upstream-release 1, Event 2, Hands 24.
 
 ## Start now
 
@@ -26,7 +26,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | Priority | State | Section | Unblocks | Needs |
 |---|---|---|---|---|---|
 | [T-050 (Migration at production scale)](tasks/t-050%20-%20Migration-at-production-scale.md) | high | Hands | Release | 9 | hands: a copy of the maintainer's instance files, or an IPv4 route to it |
-| [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 5 | hands: a car at gerd's and somebody beside it |
+| [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 4 | hands: a car at gerd's and somebody beside it |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | medium | Hands | Future | 3 | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | medium | Hands | Future | 2 | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
 | [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | medium | Hands | Future | 1 | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786) |
@@ -147,7 +147,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | Hands |  |  |  | 2026-12-06 | wallbox, agent, privacy | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |  | hands: a second wallbox read at its own address on schema 32 (after the release that carries it) |
 | [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md) | Dependency | 3 |  |  | 2026-11-30 | wallbox, agent | Decide whether the wallbox's settings (21298, 21299, 21313) may be written as entities. | T-003 (Finish wallbox control) |  |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | Hands |  | 3 |  | 2026-12-18 | wallbox, person | A Sungrow wallbox no inverter manages is tested: its current, start/stop and phases at its own registers, with a car charging (devices-wanted, row 6). |  | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
-| [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | Hands |  | 5 |  | 2026-12-18 | wallbox, person | A session at gerd's with a car that charges and somebody beside it, in daylight with over 3 kW of surplus and the battery nearly full where possible. |  | hands: a car at gerd's and somebody beside it |
+| [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | Hands |  | 4 |  | 2026-12-18 | wallbox, person | A session at gerd's with a car that charges and somebody beside it, in daylight with over 3 kW of surplus and the battery nearly full where possible. |  | hands: a car at gerd's and somebody beside it |
 
 ### logger
 
@@ -168,8 +168,8 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | Site-wide sensors for several inverters. | T-206 (Cluster in daylight) |  |
-| [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Dependency | 1 | 1 |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). | T-205 (Car at gerd's) | hands: verifybatterymodes on the maintainer's SH10RT |
-| [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md) | On-demand | 2 |  |  | 2026-11-30 | integration, agent | Plan the battery under a dynamic tariff with EMHASS beside evcc. | T-060 (evcc drives Sungrow) | on-demand: a house with a dynamic tariff whose owner wants it |
+| [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Dependency | 1 |  |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). | T-205 (Car at gerd's) | hands: verifybatterymodes on the maintainer's SH10RT |
+| [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | WIP |  |  | @emhass-session | 2026-12-19 | integration, agent-live | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |  |  |
 | [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
 | [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. | T-206 (Cluster in daylight) |  |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
@@ -239,9 +239,8 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 What each waiting task waits on, by status (what unblocks it); a task with several reasons stands under the first (`backlog/AGENTS.md`). Decision: the milestone's section.
 
-### On-demand (2)
+### On-demand (1)
 
-- [T-093 (EMHASS battery planning)](tasks/t-093%20-%20EMHASS-battery-planning.md), Future: T-060 (evcc drives Sungrow); on-demand: a house with a dynamic tariff whose owner wants it
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 
 ### Dependency (16)

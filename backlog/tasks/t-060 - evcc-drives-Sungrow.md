@@ -153,7 +153,7 @@ ships three scripts over our entities:
 
 <!-- SECTION:NOTES:BEGIN -->
 - 2026-11-25: `doc/evcc.md` written. MQTT dropped (maintainer); EMHASS moved to
-  T-093 (EMHASS battery planning) (maintainer). The device-scoped inverter ids were read off the
+  T-093 (EMHASS for Sungrow) (maintainer). The device-scoped inverter ids were read off the
   simulator; the wallbox ids come from the entity names, as the simulator serves no
   wallbox. The scripts passed a throwaway harness test (a failed write, a stuck inverter,
   return to normal). evcc itself was not run, and the battery scripts were not run
@@ -162,7 +162,7 @@ ships three scripts over our entities:
 - 2026-11-25, 15:30 CET: evcc 0.319.1 runs as the Home Assistant app at the maintainer's, meter-only
   (the integration's own ids through `http://supervisor/core`, no login step): grid, PV, battery, SoC
   and its limits read, with signs as documented, and the solar forecast loads. Nothing is written to the inverter.
-  Scripts, watchdog and wallbox (a WARP2) are later. Uncommitted: `doc/evcc.md`, T-060 (evcc drives Sungrow), T-093 (EMHASS battery planning), README,
+  Scripts, watchdog and wallbox (a WARP2) are later. Uncommitted: `doc/evcc.md`, T-060 (evcc drives Sungrow), T-093 (EMHASS for Sungrow), README,
   and this work's parts of `Todo.md`, the wiki index and `log.md`, which another session also edits.
 
 - 2026-11-25, 16:00 CET: at the maintainer's, evcc also has the WARP2 and the heat pump (hot water and heating as

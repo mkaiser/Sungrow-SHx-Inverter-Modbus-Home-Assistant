@@ -16,7 +16,7 @@ first. The code is the source of truth; a doc is fixed to it, never the other wa
 |---|---|---|
 | Install and use | `README.md`, `doc/installing_a_preview.md`, `doc/integration_help.md`, `doc/integration_options.md` | 2026-12-19 |
 | Migration | `doc/integration_migration.md`, `doc/influx_migration_llm_guide.md` | 2026-12-06 |
-| Dashboards and automations | `doc/dashboard.md`, `doc/dashboard_diagnosis.md`, `doc/energy_dashboard.md`, `doc/scenes.md`, `doc/evcc.md` | 2026-12-12 |
+| Dashboards and automations | `doc/dashboard.md`, `doc/dashboard_diagnosis.md`, `doc/energy_dashboard.md`, `doc/scenes.md`, `doc/evcc.md`, `doc/emhass.md` with `doc/emhass/` | 2026-12-12 |
 | Capability test and wallbox | `doc/capability_tests.md`, `doc/wallbox_registers.md` | 2026-12-19 |
 | Design | `doc/architecture.md`, `doc/attribution.md` | 2026-12-19 |
 | Development | `doc/development.md`, `doc/development.yaml`, `doc/maintainer_setup.md`, `doc/preview-mirror/` | 2026-12-19 |

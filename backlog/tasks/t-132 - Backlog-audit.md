@@ -88,7 +88,7 @@ Audit every task not updated since the last audit, monthly (skill copier-agent-w
 - T-079 (Night restart Standby): keep | no night run at peter-sm since 0.1.69 | medium
 - T-080 (P071 export-limit fallback): keep | dependency right | medium
 - T-084 (Clean migration at gerd): keep | waits on gerd's consent | high to medium
-- T-093 (EMHASS battery planning): keep | dependency right, nobody has asked | low
+- T-093 (EMHASS for Sungrow): keep | dependency right, nobody has asked | low
 - T-160 (Midnight clock staleness): keep | no midnight on a fixed version with the clocks agreeing; kev-wegn's differ by an hour for real | medium
 - T-162 (Undetermined export readback): keep | BiergitKraft has not posted since 0.1.68 | high to medium
 - T-169 (Midnight import threshold): keep | Mike Grant's later document holds no midnight | medium

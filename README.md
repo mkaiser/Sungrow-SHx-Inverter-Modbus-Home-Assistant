@@ -138,7 +138,8 @@ has every step, with screenshots.
   [actions, limitations, troubleshooting](doc/integration_help.md) ·
   [the dashboard](doc/dashboard.md) ·
   [the Energy dashboard](doc/energy_dashboard.md) ·
-  [evcc](doc/evcc.md)
+  [evcc](doc/evcc.md) ·
+  [EMHASS](doc/emhass.md)
 - **Several inverters:** [master, slaves and the Site](doc/master_slave.md)
 - **What your hardware supports:** [diagnosed setups](doc/compatibility.md) ·
   [entities by firmware](doc/firmware_support.md) ·
