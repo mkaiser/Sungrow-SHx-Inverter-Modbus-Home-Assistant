@@ -564,7 +564,7 @@ an action of the integration.
 - **Start and stop are actions, not buttons**, with an audience set per entry
   (admins only by default); the capability test has an audience of its own, and
   its permissions -- the restart, the export limit, the PV cut, the charge and
-  discharge windows and the import limit -- are each granted until the owner
+  discharge windows, the import limit and the EMS heartbeat -- are each granted until the owner
   switches them off (`CAPABILITY_TEST_PERMISSION_DEFAULT`); the wallbox's is
   off until switched on. The YAML's danger-mode toggle and automations are not
   ported; the dashboard's lock replaces the toggle (below).

@@ -10,15 +10,23 @@ The question: **do devices on the same firmware support the same
 registers?** A column is one platform and firmware, every model seen on
 it pooled, so a cell marked **split** is a place where models on one
 firmware disagree, and names them. A row is an entity the integration
-can create: first on the inverter, then on an SBR or SBH battery pack.
-The wallbox and SG string inverters are not in this page.
+can create: the inverter's [settings](#settings), what the capability test
+measured, the inverter's readings, then an SBR or SBH battery pack. An SG
+string inverter has [one setting](#sg-string-inverters). The wallbox's own
+registers are not in this page.
+
+**Register** is the number in Sungrow's documents, one above the protocol
+address; `h` marks a holding register, the rest are input registers.
 
 ## Reading the tables
 
 | Mark | Means |
 | --- | --- |
 | ✓ | Answered with a value. |
-| ✓ W | Answered, and a write was confirmed on this firmware: read back over a cable by the [capability test](../.wiki/wiki/concepts/capability-test.md), or its effect watched (`CONFIRMED_ON_FIRMWARE`). A writable entity without the W has not had its write confirmed here. |
+| ✓ W | A setting, and a write was confirmed on this firmware: read back or taken over a cable by the [capability test](../.wiki/wiki/concepts/capability-test.md), or its effect watched over any link. |
+| W | The same, where no diagnosis of this column has a register dump. |
+| ✓ on a setting | Offered as a setting; no write confirmed on this firmware yet. |
+| read | The register answers, but the integration offers no setting: it waits for a write watched on this firmware (`CONFIRMED_ON_FIRMWARE`). What it holds is shown as a reading. |
 | ✗ | Answered "unavailable" or refused. In a diagnosis before schema 31 also a read that got no answer, which it cannot tell from a refusal: such a ✗ never counts as a firmware difference. |
 | ? | Did not answer: the read timed out or the link failed (recorded from schema 31). No evidence either way. |
 | 0? | Answered only zeros where the integration reads zero as absent (MPPT3 at night, a dongle's stand-in for "unavailable"): cannot tell. |
@@ -34,9 +42,10 @@ The **Diagnosis** column says how far a diagnosis can test the entity on any inv
 | watched | A behavioural check of the capability test writes it and watches what the inverter does. |
 | *(empty)* | No part of the diagnosis reaches it: a column can only be empty there. |
 
-A **dongle** column was read through a WiNet-S or Logger, which refuses
-some blocks and answers 0 where the inverter answers "unavailable";
-compare a dongle column with a dongle column.
+A **dongle** column was read through a WiNet-S, which refuses some blocks
+and answers 0 where the inverter answers "unavailable"; a **Logger** column
+through a Logger, which forwards fewer registers still. Compare a column
+only with one of the same link.
 
 ## Inverters
 
@@ -46,24 +55,14 @@ answered for the registers that entity reads.
 
 ### What the diagnoses say so far
 
-**6 cell(s) split**: models on one firmware disagree.
-
-- Communication module firmware version, in PEARL-H B000.V000.P067 dongle
-- Export power, in PEARL-H B000.V000.P067 dongle
-- Grid power (export positive), in PEARL-H B000.V000.P067 dongle
-- Import power, in PEARL-H B000.V000.P067 dongle
-- Inverter self consumption (estimated), in PEARL-H B000.V000.P067 dongle
-- Inverter self consumption energy (estimated), in PEARL-H B000.V000.P067 dongle
+**No cell is split.** Wherever two models on one firmware were both
+diagnosed, they answered every entity's registers alike, once what a
+house has fitted is set aside. The assumption holds on this evidence;
+it is tested only where a column pools more than one of the models.
 
 What moves between firmware versions of one platform, over one kind of link:
 
-- **PEARL-H, dongle** (B000.V000.P067, B000.V000.P071, B001.V001.P038, B001.V001.P041): 6 differ.
-  - Communication module firmware version: B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Export power: B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Grid power (export positive): B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Import power: B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Inverter self consumption (estimated): B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
-  - Inverter self consumption energy (estimated): B000.V000.P067 **split**: ✓ SH15T; ✗ SH15T, SH25T, B000.V000.P071 ✓, B001.V001.P038 ✓, B001.V001.P041 ✓
+- **PEARL-H, dongle** (B000.V000.P067, B000.V000.P071, B001.V001.P038, B001.V001.P041): nothing differs.
 - **SAPPHIRE-H, direct** (01011.95.03, B001.V000.P020, B001.V000.P022, B001.V000.P023): 4 differ.
   - Backup frequency: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Cut PV generation *(switch)*: B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
@@ -71,40 +70,43 @@ What moves between firmware versions of one platform, over one kind of link:
   - PV generation cut code: B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
 - **SAPPHIRE-H, dongle** (01011.95.03, B001.V000.P020, B001.V000.P022, B001.V000.P023): 8 differ.
   - Feed-in limit ratio: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
-  - Low-SoC standby *(switch)*: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Communication module firmware version: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Firmware version: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Cut PV generation *(switch)*: 01011.95.03 ✗, B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
+  - Low-SoC standby *(switch)*: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
   - PV generation cut *(binary_sensor)*: 01011.95.03 ✗, B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
   - PV generation cut code: 01011.95.03 ✗, B001.V000.P020 ✗, B001.V000.P022 ✓, B001.V000.P023 ✓
   - Battery firmware version: 01011.95.03 ✗, B001.V000.P020 ✓, B001.V000.P022 ✓, B001.V000.P023 ✓
-- **SUNSTONE-H, dongle** (B000.V001.P068, B000.V002.P059, B000.V002.P065, B000.V002.P067, B000.V002.P073): nothing differs.
+- **SUNSTONE-H, dongle** (B000.V001.P066, B000.V001.P068, B000.V002.P057, B000.V002.P059, B000.V002.P065, B000.V002.P067, B000.V002.P073): nothing differs.
 
 ### Columns
 
 | Column | Platform | Firmware | Link | Models | Diagnoses |
 | --- | --- | --- | --- | --- | --- |
-| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T, SH25T | 8 |
-| 2 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 7 |
-| 3 | PEARL-H | B001.V001.P038 | dongle | SH10T | 1 |
-| 4 | PEARL-H | B001.V001.P041 | dongle | SH10T | 2 |
-| 5 | SAPPHIRE-H | 01011.95.03 | direct | SH10RT-V112 | 2 |
-| 6 | SAPPHIRE-H | 01011.95.03 | dongle | SH10RT-V112 | 2 |
-| 7 | SAPPHIRE-H | B001.V000.P020 | direct | SH10RT, SH10RT-V112 | 5 |
-| 8 | SAPPHIRE-H | B001.V000.P020 | dongle | SH10RT-20 | 2 |
-| 9 | SAPPHIRE-H | B001.V000.P022 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
-| 10 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 4 |
-| 11 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 34 |
-| 12 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
-| 13 | SUNSTONE-H | B000.V001.P068 | dongle | SH6.0RS | 1 |
-| 14 | SUNSTONE-H | B000.V002.P059 | dongle | SH10RS | 1 |
-| 15 | SUNSTONE-H | B000.V002.P065 | dongle | SH10RS | 1 |
-| 16 | SUNSTONE-H | B000.V002.P067 | dongle | SH10RS | 2 |
-| 17 | SUNSTONE-H | B000.V002.P073 | dongle | SH10RS | 1 |
+| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T | 6 |
+| 2 | PEARL-H | B000.V000.P067 | Logger | SH15T, SH25T | 2 |
+| 3 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 9 |
+| 4 | PEARL-H | B001.V001.P038 | dongle | SH10T | 2 |
+| 5 | PEARL-H | B001.V001.P041 | dongle | SH10T | 2 |
+| 6 | SAPPHIRE-H | 01011.95.03 | direct | SH10RT-V112 | 2 |
+| 7 | SAPPHIRE-H | 01011.95.03 | dongle | SH10RT-V112 | 2 |
+| 8 | SAPPHIRE-H | B001.V000.P020 | direct | SH10RT, SH10RT-V112 | 9 |
+| 9 | SAPPHIRE-H | B001.V000.P020 | dongle | SH10RT-20 | 2 |
+| 10 | SAPPHIRE-H | B001.V000.P022 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
+| 11 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 4 |
+| 12 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 35 |
+| 13 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
+| 14 | SUNSTONE-H | B000.V001.P066 | direct | SH6.0RS | 2 |
+| 15 | SUNSTONE-H | B000.V001.P066 | dongle | SH6.0RS | 1 |
+| 16 | SUNSTONE-H | B000.V001.P068 | dongle | SH6.0RS | 1 |
+| 17 | SUNSTONE-H | B000.V002.P057 | dongle | SH10RS | 1 |
+| 18 | SUNSTONE-H | B000.V002.P059 | dongle | SH10RS | 1 |
+| 19 | SUNSTONE-H | B000.V002.P065 | dongle | SH10RS | 1 |
+| 20 | SUNSTONE-H | B000.V002.P067 | dongle | SH10RS | 2 |
+| 21 | SUNSTONE-H | B000.V002.P073 | dongle | SH10RS | 1 |
 
-Left out, with no register dump, no firmware or no way to tell the link:
+Left out, with neither a register dump nor a capability test, no firmware or no way to tell the link:
 
-- `sh10rs-b000v002p057-1p-bleughb-anon-92100523190-battery-sungrow-winet-wlan`
 - `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2`
 - `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan`
 - `sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan`
@@ -118,23 +120,61 @@ Left out, with no register dump, no firmware or no way to tell the link:
 - `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-lan`
 - `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-wlan`
 - `sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter`
-- `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-3`
-- `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-4`
-- `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-5`
-- `sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-6`
 - `sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet`
 - `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-7`
 - `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-8`
-- `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-thirdparty-meter-direct-lan`
-- `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2`
-- `sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2`
-- `sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan`
-- `sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2`
-- `sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan`
-- `sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-winet-lan`
 - `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-2`
 - `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan`
 - `unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan`
+
+### Settings
+
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Backup mode *(switch)* | 13075 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charging start power *(number)* | 33149 h | read + written + watched | ✗ | ✗ | ✗ | ✗ | ✗ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Battery discharging start power *(number)* | 33150 h | read + written + watched | ✗ | ✗ | ✗ | ✗ | ✗ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Battery forced charge/discharge *(select)* | 13051 h | read + watched | ✓ W | ✓ | ✓ W | ✓ W | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | W | W | ✓ |  | ✓ | ✓ | ✓ W | ✓ |
+| Battery forced charge/discharge power *(number)* | 13052 h | read + written + watched | ✓ W | ✓ | ✓ W | ✓ W | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | W | W | ✓ |  | ✓ | ✓ | ✓ W | ✓ |
+| Battery max SoC *(number)* | 13058 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery max charging power *(number)* | 33047 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery max discharging power *(number)* | 33048 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery min SoC *(number)* | 13059 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery reserved SoC for backup *(number)* | 13100 h | read + written | ✓ | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Cut PV generation *(switch)* | 31211 h | read + watched | ✓ W | ✓ W | ✓ W | ✓ W | read |  | ✗ | ✗ | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | W | W | read |  | read | ✓ W | ✓ W | read |
+| EMS mode *(select)* | 13050 h | read + watched | ✓ W | ✓ | ✓ W | ✓ W | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | W | W | ✓ |  | ✓ | ✓ | ✓ W | ✓ |
+| External EMS heartbeat *(number)* | 13080 h | read + watched | read | read | read | read | read |  | read | ✓ W | ✓ W | read | read | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Feed-in limit *(number)* | 13074 h | read + written + watched | ✓ W | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ | ✓ W | ✓ W | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Feed-in limit mode *(switch)* | 13087 h | read + watched | ✓ W | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ | ✓ W | ✓ W | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Forced charging days *(select)* | 33209 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging end 1 *(time)* | 33212-33213 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging end 2 *(time)* | 33217-33218 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging schedule *(switch)* | 33208 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging start 1 *(time)* | 33210-33211 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging start 2 *(time)* | 33215-33216 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging target SoC 1 *(number)* | 33214 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Forced charging target SoC 2 *(number)* | 33219 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Grid import limit *(number)* | 32998 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W | W | W | read |  | read | read | read | read |
+| Load control *(switch)* | 13011 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load control mode *(select)* | 13002 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Low-SoC standby *(switch)* | 13017 h | read + watched | read | read | read | ✓ W | read |  | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Wallbox charge *(switch)* | 33540 h | read | ✗ |  | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | read | read |  |  |  |  |  |  | read | read |
+| Wallbox charge mode *(select)* | 33541 h | read | ✗ |  | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | read | read |  |  |  |  |  |  | read | read |
+| Wallbox grid purchase *(switch)* | 33550 h | read | ✗ |  | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | read | read |  |  |  |  |  |  | read | read |
+| Wallbox user-defined current *(number)* | 33545 h | read | ✗ |  | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | read | read |  |  |  |  |  |  | read | read |
+| Weekday discharge end 1 *(time)* | 33153-33154 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekday discharge end 1 all day *(switch)* | 33153-33154 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekday discharge end 2 *(time)* | 33157-33158 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekday discharge end 2 all day *(switch)* | 33157-33158 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekday discharge start 1 *(time)* | 33151-33152 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekday discharge start 2 *(time)* | 33155-33156 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge end 1 *(time)* | 33182-33183 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge end 1 all day *(switch)* | 33182-33183 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge end 2 *(time)* | 33186-33187 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge end 2 all day *(switch)* | 33186-33187 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge schedule *(switch)* | 33179 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge start 1 *(time)* | 33180-33181 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| Weekend discharge start 2 *(time)* | 33184-33185 h | read + watched | ✓ W | ✓ W | read | ✓ W | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
 
 ### What the capability test measured
 
@@ -143,425 +183,401 @@ diagnosis whose run had the capability test, in the columns above. The
 13074 write scale is asked by a write the device refuses or accepts,
 so it holds through a dongle too; a readback counts over a cable only,
 because a WiNet-S answers a written register stale. A behaviour cell
-counts that check's runs: ✓ the inverter did as it was told, ×10 the inverter acted on a value off by a decade, ± right magnitude, wrong direction, ✗ nothing measurable happened, ? could not tell. An empty cell is a column no run measured.
+counts that check's runs:
 
-| Measurement | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Export power limit write scale (13074) | 1:1 |  |  | 1:1 | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 |  |  | 1:1 |  |  |
-| Settings read back as written, over a cable |  |  |  |  | 12/12 |  | 16/16 |  | 36/36 |  | 237/237 |  |  |  |  |  |  |
-| Restart: running again after | 141–167 s | 148 s |  | 143 s | 170–197 s |  | 186–187 s |  | 181–185 s | 181 s | 168–363 s | 186 s |  |  |  |  |  |
-| Behaviour: forced charge | ✓ 3, ? 1 | ? 1 |  | ? 1 |  |  | ✓ 1 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 13, ✗ 2 | ✓ 2 |  |  |  | ✓ 1 |  |
-| Behaviour: forced discharge | ✓ 2, ✗ 2 | ✓ 2, ✗ 1 |  |  | ✓ 1 |  | ✓ 1 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 16, ✗ 2, ? 6 | ✓ 1, ? 1 |  |  |  | ✓ 1 |  |
-| Behaviour: charge ceiling | ? 1 |  |  |  |  |  |  | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |  |
-| Behaviour: export power limit | ✓ 1 |  |  |  | ✗ 1 |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 16, ✗ 1, ? 3 | ✓ 1 |  |  | ? 1 |  |  |
-| Behaviour: PV generation cut | ✓ 2 | ✓ 1 |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 |  |  | ✓ 1 | ✓ 1 |  |
-| Behaviour: forced-charging window | ? 2 | ? 1 |  | ? 1 |  |  | ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 15 | ? 1 |  |  |  |  |  |
-| Behaviour: discharge windows away from now | ✓ 1, ? 1 | ? 1 |  |  |  |  |  |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |  |
-| Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 6, ✗ 1 |  |  |  |  |  |  |
-| Behaviour: EMS heartbeat |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: forced startup under low SoC |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |
-| Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: discharging start threshold |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |  |
-| Behaviour: backup mode write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 12 |  |  |  |  | ✓ 1 |  |
-| Behaviour: load control write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 12 |  |  |  |  | ✓ 1 |  |
-| Behaviour: weekend discharge enable write path | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 11 |  |  |  |  |  |  |
-| Behaviour: forced-charging window 2 encoding |  |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  |  |  |
-| Behaviour: EMS mode options | ✓ 4 | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  | ✓ 10 |  |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_min_soc | ✓ 2 | ✓ 1 |  |  |  |  |  |  |  |  | ✓ 9 |  |  |  |  |  |  |
-| Behaviour: upper bound of battery_max_soc | ✓ 4 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✓ 1 |  | ✓ 12 |  |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_max_charge_power | ? 4 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 10 |  |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_max_discharge_power | ? 1 | ✓ 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✗ 12 |  |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 4 | ? 1 |  | ✓ 1 |  |  |  |  | ✗ 1 |  | ✓ 1, ✗ 11 |  |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 12 |  |  |  |  |  |  |
-| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  | ✗ 1 |  | ✗ 12 |  |  |  |  |  |  |
+- ✓ the inverter did as it was told; in a *write path* row, the register took the write; in an *upper bound* row, it refused a value above the maximum;
+- ×10 it acted on a value off by a decade, ± right magnitude, wrong direction;
+- ✗ nothing measurable happened; in an *upper bound* row, it stored the value above the maximum;
+- *refused*: the inverter answered the write with an exception, over a cable; *clamped*: it stored the maximum instead;
+- ? could not tell, or the link dropped.
+
+An empty cell is a column no diagnosis measured. A write watched outside a
+diagnosis is recorded in the wiki and shows only as the W in *Settings*.
+
+| Measurement | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Export power limit write scale (13074) | 1:1 |  |  |  | 1:1 | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 | 1:1 | 1:1 |  | 1:1 |  | 1:1 |  |  |
+| Settings read back as written, over a cable |  |  |  |  |  | 12/12 |  | 50/50 |  | 36/36 |  | 246/246 |  | 12/12 |  |  |  |  |  |  |  |
+| Restart: running again after | 141–167 s |  | 145–181 s | 157 s | 143 s | 170–197 s |  | 186–234 s |  | 181–185 s | 181 s | 168–363 s | 186 s | 151–162 s | 163 s |  | 291 s |  |  |  |  |
+| Behaviour: forced charge | ✓ 3, ? 1 |  | ✓ 2, ? 1 | ✓ 1 | ? 1 |  |  | ✓ 5 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 13, ✗ 2 | ✓ 2 | ✓ 1, ? 1 | ✓ 1 |  | ? 1 |  |  | ✓ 1 |  |
+| Behaviour: forced discharge | ✓ 2, ✗ 2 |  | ✓ 2, ✗ 1, ? 2 | ✗ 1 |  | ✓ 1 |  | ✓ 4 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 16, ✗ 2, ? 7 | ✓ 1, ? 1 | ✓ 1 |  |  | ? 1 |  |  | ✓ 1 |  |
+| Behaviour: charge ceiling | ? 1 |  |  | ? 1 |  |  |  | ✓ 3 | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |  |  |  |  |
+| Behaviour: export power limit | ✓ 1 |  | ×10 1, ? 1 |  |  | ✗ 1 |  | ✓ 2 | ✓ 1 | ✓ 1 | ? 1 | ✓ 16, ✗ 1, ? 3 | ✓ 1 | ✓ 1 |  |  |  |  | ? 1 |  |  |
+| Behaviour: PV generation cut | ✓ 2 |  | ✓ 2 | ✓ 1 |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 5 | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 1 | ✓ 1 |  |
+| Behaviour: forced-charging window | ? 2 |  | ? 2 | ? 1 | ? 1 |  |  | ✓ 3, ✗ 1, ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ? 16 | ? 1 | ? 2 | ? 1 |  |  |  |  |  |  |
+| Behaviour: discharge windows away from now | ✓ 1, ? 1 |  | ? 1 | ✓ 1 |  |  |  | ✓ 1, ? 1 |  | ✓ 2 |  | ✓ 3, ? 12 |  |  |  |  |  |  |  |  |  |
+| Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  | ✓ 1 |  |  |  | ✓ 3 |  | ✓ 1 |  | ✓ 6, ✗ 1 |  | ✓ 1 |  |  |  |  |  |  |  |
+| Behaviour: EMS heartbeat |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: forced startup under low SoC |  |  |  | ✓ 1 |  |  |  | ✓ 1 |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |
+| Behaviour: charging start threshold |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: discharging start threshold |  |  |  |  |  |  |  | ✓ 1 |  | ✓ 1 |  | ✓ 3 |  |  |  |  |  |  |  |  |  |
+| Behaviour: backup mode write path | ✓ 4 |  | ✓ 2 | ✓ 1 | ✓ 1 |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 12 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: load control write path | ✓ 4 |  | ✓ 2 | ✓ 1 | ✓ 1 |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 12 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: weekend discharge enable write path | ✓ 4 |  | ✓ 2 | ✓ 1 | ✓ 1 |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 11 |  | ✓ 1 |  |  |  |  |  |  |  |
+| Behaviour: forced-charging window 2 encoding |  |  |  |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 10 |  | refused 1 |  |  |  |  |  |  |  |
+| Behaviour: EMS mode options | ✓ 4 |  | ✓ 2 | ✓ 1 | ? 1 |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 10, ? 2 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_min_soc | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  | ✓ 1 |  |  |  | ✓ 9 |  | ✓ 1 |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_max_soc | ✓ 4 |  | ✓ 2 | ✓ 1 | ✓ 1 |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 12 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_max_charge_power | ? 4 |  | ? 2 | ✓ 1 | ✓ 1 |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 10, ? 2 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_max_discharge_power | ? 1 |  | ✓ 1, ? 1 | ✓ 1 | ✓ 1 |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 12 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 4 |  | ? 2 | ✓ 1 | ✓ 1 |  |  | ✗ 1, clamped 1 |  | ✗ 1 |  | ✓ 1, ✗ 11 |  |  |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 12 |  |  |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 12 |  |  |  |  |  |  |  |  |  |
 
 ### Backup power
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Backup frequency | read | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup mode *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup mode code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase A current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase A power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase A voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase B current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase B power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase B voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase C current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase C power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Backup phase C voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total backup power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Backup frequency | 5734 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup mode code | 13075 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase A current | 5720 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase A power | 5723 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase A voltage | 5731 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase B current | 5721 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase B power | 5724 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase B voltage | 5732 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase C current | 5722 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase C power | 5725 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Backup phase C voltage | 5733 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total backup power | 5726-5727 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### Control
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Active power limitation *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active power limitation code | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active power limitation ratio | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| EMS mode *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| EMS mode selection code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| External EMS heartbeat | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| External EMS heartbeat *(number)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ | ✓ | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit ratio | read | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Forced charging days *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging enabled *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging end 1 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging end 2 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging every day *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging schedule *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging start 1 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging start 2 *(time)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging target SoC 1 *(number)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging target SoC 2 *(number)* | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging window 1 | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging window 1 target | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging window 2 | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Forced charging window 2 target | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge window 1 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge window 2 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge end 2 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge schedule *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge start 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge start 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge window 1 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekend discharge window 2 | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active power limitation *(binary_sensor)* | 13089 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active power limitation code | 13089 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active power limitation ratio | 13090 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| EMS mode selection code | 13050 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| External EMS heartbeat | 13080 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Feed-in limit ratio | 13088 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Forced charging enabled *(binary_sensor)* | 33208 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Forced charging every day *(binary_sensor)* | 33209 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Forced charging window 1 | 33210-33213 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Forced charging window 1 target | 33214 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Forced charging window 2 | 33215-33218 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Forced charging window 2 target | 33219 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge window 1 | 33151-33154 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Weekday discharge window 2 | 33155-33158 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge *(binary_sensor)* | 33179 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge window 1 | 33180-33183 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Weekend discharge window 2 | 33184-33187 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### Everything else
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low-SoC standby *(switch)* | read + watched | ✓ | ✓ | ✓ W | ✓ |  | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Power factor | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Power flow bitmask | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Running state | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Running state code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Shutdown inverter when limited to 0 % power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Shutdown inverter when limited to 0 % power code | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox charge *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
-| Wallbox charge mode *(select)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
-| Wallbox user-defined current *(number)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
-| Weekday discharge end 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge end 1 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge end 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge end 2 all day *(switch)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge start 1 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Weekday discharge start 2 *(time)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Power factor | 5035 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Power flow bitmask | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Running state | 13000 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Running state code | 13000 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Shutdown inverter when limited to 0 % power *(binary_sensor)* | 31213 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Shutdown inverter when limited to 0 % power code | 31213 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### Faults and alarms
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Active BDC-side faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active BDC-side permanent faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active DC-side faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active alarms | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active permanent faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active system faults 1 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active system faults 2 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Any alarm *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Fault reported *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active BDC-side faults | 13062-13063 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active BDC-side permanent faults | 13064-13065 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active DC-side faults | 13058-13059 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active alarms | 13050-13051 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active permanent faults | 13060-13061 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active system faults 1 | 13054-13055 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active system faults 2 | 13056-13057 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Any alarm *(binary_sensor)* | 13050-13051, 13068-13071, 13078-13079 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Fault reported *(binary_sensor)* | 13052-13067, 13072-13077 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### Identity and firmware
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ARM software version | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Communication module firmware version | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | – | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| DSP software version | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Device type | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Device type code | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Firmware version | read | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Firmware version part 1 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Firmware version part 2 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Firmware version part 3 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Protocol version | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Serial number |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ARM software version | 4954-4968 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Communication module firmware version | 13265-13279 | read | ✓ | ✗ | ✓ | ✓ | ✓ | – | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| DSP software version | 4969-4983 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Device type | 5000 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Device type code | 5000 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Firmware version | 13250-13264 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Firmware version part 1 | 2582-2592 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Firmware version part 2 | 2597-2607 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Firmware version part 3 | 2613-2627 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Protocol version | 4952-4953 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Serial number | 4990-4999 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 
 ### Per phase
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Phase A current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Phase A power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Phase A voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Phase B current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Phase B power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Phase B voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Phase C current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Phase C power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Phase C voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phase A current | 13031 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Phase A power | 5019, 13031 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Phase A voltage | 5019 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Phase B current | 13032 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Phase B power | 5020, 13032 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Phase B voltage | 5020 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Phase C current | 13033 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Phase C power | 5021, 13033 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Phase C voltage | 5021 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
 
 ### Power
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| BDC rated power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Rated output power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Reactive power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total PV input power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total active power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BDC rated power | 5628 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Rated output power | 5001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Reactive power | 5033-5034 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total PV input power | 5017-5018 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total active power | 13034-13035 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### Temperatures
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Device temperature | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Device temperature | 5008 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### The PV trackers
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cut PV generation *(switch)* | read + watched | ✓ W | ✓ W | ✓ W | ✓ |  | ✗ | ✗ | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ W | ✓ W | ✓ |
-| Daily PV generation | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily exported energy from PV | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Export from PV 2015 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2016 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2017 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2018 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2019 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2020 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2021 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2022 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2023 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2024 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2025 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2026 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2027 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2028 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV 2029 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV April | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV August | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV December | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV February | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV January | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV July | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV June | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV March | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV May | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV November | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV October | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV September | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV this month | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Export from PV this year | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| MPPT1 current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT1 energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT1 power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT1 voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT2 current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT2 energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT2 power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT2 voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| MPPT3 current | read | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT3 energy | read | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT3 power | read | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT3 voltage | read | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT4 current | read | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT4 energy | read | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT4 power | read | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| MPPT4 voltage | read | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | 0? | 0? | ✓ | ✓ | 0? |
-| PV generating (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| PV generating *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| PV generation 2015 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2016 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2017 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2018 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2019 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2020 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2021 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2022 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2023 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2024 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2025 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2026 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2027 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2028 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation 2029 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation April | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation August | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation December | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation February | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation January | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation July | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation June | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation March | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation May | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation November | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation October | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation September | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation cut *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| PV generation cut code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| PV generation this month | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV generation this year | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV power limitation *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| PV power limitation code | read | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Total PV generation | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total exported energy from PV | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total site PV power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Daily PV generation | 13002 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily exported energy from PV | 13005 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Export from PV 2015 | 6608-6609 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2016 | 6610-6611 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2017 | 6612-6613 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2018 | 6614-6615 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2019 | 6616-6617 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2020 | 6618-6619 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2021 | 6620-6621 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2022 | 6622-6623 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2023 | 6624-6625 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2024 | 6626-6627 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2025 | 6628-6629 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2026 | 6630-6631 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2027 | 6632-6633 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2028 | 6634-6635 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV 2029 | 6636-6637 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV April | 6599 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV August | 6603 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV December | 6607 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV February | 6597 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV January | 6596 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV July | 6602 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV June | 6601 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV March | 6598 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV May | 6600 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV November | 6606 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV October | 6605 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV September | 6604 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV this month | 5000-5001 h, 6596-6637 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Export from PV this year | 5000-5001 h, 6596-6637 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| MPPT1 current | 5012 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT1 energy | 5011-5012 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT1 power | 5011-5012 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT1 voltage | 5011 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT2 current | 5014 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT2 energy | 5013-5014 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT2 power | 5013-5014 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT2 voltage | 5013 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| MPPT3 current | 5016 | read | 0? | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT3 energy | 5015-5016 | read | 0? | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT3 power | 5015-5016 | read | 0? | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT3 voltage | 5015 | read | 0? | ✓ | ✓ | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT4 current | 5116 | read | 0? | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT4 energy | 5115-5116 | read | 0? | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT4 power | 5115-5116 | read | 0? | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| MPPT4 voltage | 5115 | read | 0? | 0? | 0? | 0? | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? | ✗ | 0? |  |  | 0? |  | 0? | ✓ | ✓ | 0? |
+| PV generating (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| PV generating *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| PV generation 2015 | 6250-6251 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2016 | 6252-6253 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2017 | 6254-6255 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2018 | 6256-6257 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2019 | 6258-6259 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2020 | 6260-6261 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2021 | 6262-6263 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2022 | 6264-6265 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2023 | 6266-6267 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2024 | 6268-6269 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2025 | 6270-6271 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2026 | 6272-6273 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2027 | 6274-6275 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2028 | 6276-6277 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation 2029 | 6278-6279 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation April | 6230 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation August | 6234 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation December | 6238 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation February | 6228 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation January | 6227 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation July | 6233 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation June | 6232 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation March | 6229 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation May | 6231 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation November | 6237 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation October | 6236 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation September | 6235 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation cut *(binary_sensor)* | 31211 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| PV generation cut code | 31211 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| PV generation this month | 5000-5001 h, 6227-6238, 6250-6279 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV generation this year | 5000-5001 h, 6227-6238, 6250-6279 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV power limitation *(binary_sensor)* | 13018 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| PV power limitation code | 13018 h | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Total PV generation | 13003-13004 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total exported energy from PV | 13006-13007 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total site PV power | 5017-5018 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### The battery
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Active BMS alarms | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active BMS alarms 2 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active BMS faults 1 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active BMS faults 2 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active BMS protections | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active battery alarms | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Active battery faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| BMS max charging current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| BMS max discharging current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery capacity high precision | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charge | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charge (health-rated) | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charge (nominal) | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charging (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charging *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charging power | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery charging start power | read + written + watched | ✗ | ✗ | ✗ | ✗ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Battery charging start power *(number)* | read + written + watched | ✗ | ✗ | ✗ | ✗ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Battery current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery discharging (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery discharging *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery discharging power | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery discharging start power | read + written + watched | ✗ | ✗ | ✗ | ✗ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Battery discharging start power *(number)* | read + written + watched | ✗ | ✗ | ✗ | ✗ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Battery firmware version | read | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery forced charge/discharge *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery forced charge/discharge command code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery forced charge/discharge power | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery forced charge/discharge power *(number)* | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery level | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery level (nominal) | read | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery max SoC | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery max SoC *(number)* | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery max charging power | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery max charging power *(number)* | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery max discharging power | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery max discharging power *(number)* | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery min SoC | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery min SoC *(number)* | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery power | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery power (charging positive) | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery power (discharging positive) | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery reserved SoC for backup | read + written | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery reserved SoC for backup *(number)* | read + written | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery state of health | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery temperature | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Battery voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily PV generation & battery discharge | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily battery charge energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily battery charge energy from PV | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily battery discharge energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Firmware version part 4 (Sungrow battery) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Total PV generation & battery discharge | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total battery charge energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total battery charge energy from PV | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total battery discharge energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active BMS alarms | 13070-13071 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active BMS alarms 2 | 13078-13079 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active BMS faults 1 | 13074-13075 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active BMS faults 2 | 13076-13077 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active BMS protections | 13072-13073 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active battery alarms | 13068-13069 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Active battery faults | 13066-13067 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| BMS max charging current | 5635 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| BMS max discharging current | 5636 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery capacity high precision | 5639 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charge | 13058-13059 h, 5639 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charge (health-rated) | 13058-13059 h, 5639, 13024 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charge (nominal) | 13058-13059 h, 5639, 13023 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charging (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charging *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charging power | 5214-5215 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery charging start power | 33149 h | read + written + watched | ✗ | ✗ | ✗ | ✗ | ✗ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Battery current | 5631 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery discharging (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery discharging *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery discharging power | 5214-5215 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery discharging start power | 33150 h | read + written + watched | ✗ | ✗ | ✗ | ✗ | ✗ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Battery firmware version | 13280-13294 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery forced charge/discharge command code | 13051 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery forced charge/discharge power | 13052 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery level | 13023 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery level (nominal) | 13058-13059 h, 13023 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery max SoC | 13058 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery max charging power | 33047 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery max discharging power | 33048 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery min SoC | 13059 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery power | 5214-5215 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery power (charging positive) | 5214-5215 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery power (discharging positive) | 5214-5215 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery reserved SoC for backup | 13100 h | read + written | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery state of health | 13024 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery temperature | 13025 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Battery voltage | 13020 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily PV generation & battery discharge | 5003 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily battery charge energy | 13040 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily battery charge energy from PV | 13012 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily battery discharge energy | 13026 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Firmware version part 4 (Sungrow battery) | 2629-2643 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| Total PV generation & battery discharge | 5004-5005 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total battery charge energy | 13041-13042 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total battery charge energy from PV | 13013-13014 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total battery discharge energy | 13027-13028 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### The grid
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Active grid-side faults | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Export power | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Exporting power (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Exporting power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit *(number)* | read + written + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit maximum | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit minimum | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit mode *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit mode code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Grid frequency | read | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Grid import limit | read + watched | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Grid import limit *(number)* | read + watched | ✓ W | ✓ | ✓ W | ✓ |  |  | ✓ W |  | ✓ W | ✓ W | ✓ W | ✓ W | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Grid power (export positive) | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Import power | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Importing power (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Importing power *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total exported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total imported energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Wallbox grid purchase *(switch)* | read | ✗ | ✗ |  | ✗ |  |  |  |  | ✓ W | ✓ W | ✓ | ✓ |  |  |  | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active grid-side faults | 13052-13053 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily exported energy | 13045 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily imported energy | 13036 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Export power | 13010-13011 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Exporting power (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Exporting power *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Feed-in limit | 13074 h | read + written + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Feed-in limit maximum | 5623 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Feed-in limit minimum | 5622 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Feed-in limit mode code | 13087 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Grid frequency | 5242 | read | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Grid import limit | 32998 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Grid power (export positive) | 13010-13011 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Import power | 13010-13011 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Importing power (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Importing power *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total exported energy | 13046-13047 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total imported energy | 13037-13038 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### The house
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Daily consumed energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily consumed energy (smoothed) | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Daily direct energy consumption | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Direct consumption 2015 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2016 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2017 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2018 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2019 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2020 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2021 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2022 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2023 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2024 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2025 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2026 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2027 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2028 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption 2029 | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption April | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption August | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption December | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption February | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption January | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption July | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption June | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption March | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption May | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption November | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption October | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption September | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption this month | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Direct consumption this year | read | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Inverter self consumption (estimated) | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Inverter self consumption energy (estimated) | read | **split**: ✓ SH15T; ✗ SH15T, SH25T | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load control *(switch)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load control mode *(select)* | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load control mode enable code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load control mode selection code | read + watched | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load power (corrected) | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load power negative (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load power negative *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load power positive (delayed) *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Load power positive *(binary_sensor)* | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Self-consumption of today | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total consumed energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total direct energy consumption | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Daily consumed energy | 13002, 13026, 13036, and 2 more | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily consumed energy (smoothed) | 13002, 13026, 13036, and 2 more | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Daily direct energy consumption | 13017 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Direct consumption 2015 | 6429-6430 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2016 | 6431-6432 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2017 | 6433-6434 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2018 | 6435-6436 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2019 | 6437-6438 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2020 | 6439-6440 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2021 | 6441-6442 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2022 | 6443-6444 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2023 | 6445-6446 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2024 | 6447-6448 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2025 | 6449-6450 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2026 | 6451-6452 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2027 | 6453-6454 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2028 | 6455-6456 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption 2029 | 6457-6458 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption April | 6420 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption August | 6424 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption December | 6428 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption February | 6418 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption January | 6417 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption July | 6423 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption June | 6422 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption March | 6419 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption May | 6421 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption November | 6427 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption October | 6426 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption September | 6425 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption this month | 5000-5001 h, 6417-6458 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Direct consumption this year | 5000-5001 h, 6417-6458 | read | ✗ | ✗ | ✗ | ✗ | ✗ |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Inverter self consumption (estimated) | 5017-5018, 13001, 13008-13011, 13022 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Inverter self consumption energy (estimated) | 5017-5018, 13001, 13008-13011, 13022 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load control mode enable code | 13011 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load control mode selection code | 13002 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load power | 13008-13009 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load power (corrected) | 13008-13009 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load power negative (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load power negative *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load power positive (delayed) *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Load power positive *(binary_sensor)* | 13001 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Self-consumption of today | 13029 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total consumed energy | 13003-13004, 13027-13028, 13037-13038, and 2 more | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Total direct energy consumption | 13018-13019 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 
 ### The meter
 
-| Entity | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Meter active power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Meter channel 2 phase A active power | read | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ |
-| Meter channel 2 phase B active power | read | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ |
-| Meter channel 2 phase C active power | read | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ |
-| Meter channel 2 total active power | read | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ |
-| Meter phase A active power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Meter phase A current | read | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | 0? | 0? | 0? | 0? | 0? |
-| Meter phase A voltage | read | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | 0? | 0? | 0? | 0? | 0? |
-| Meter phase B active power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Meter phase B current | read | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | 0? | 0? | 0? | 0? | 0? |
-| Meter phase B voltage | read | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | 0? | 0? | 0? | 0? | 0? |
-| Meter phase C active power | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Meter phase C current | read | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | 0? | 0? | 0? | 0? | 0? |
-| Meter phase C voltage | read | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | 0? | 0? | 0? | 0? | 0? |
+| Entity | Register | Diagnosis | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Meter active power | 5601-5602 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Meter channel 2 phase A active power | 13202-13203 | read | – | – | – | – | – | – | – | – | – | – | – | – | – |  |  | – |  | – | – | – | ✓ |
+| Meter channel 2 phase B active power | 13204-13205 | read | – | – | – | – | – | – | – | – | – | – | – | – | – |  |  | – |  | – | – | – | ✓ |
+| Meter channel 2 phase C active power | 13206-13207 | read | – | – | – | – | – | – | – | – | – | – | – | – | – |  |  | – |  | – | – | – | ✓ |
+| Meter channel 2 total active power | 13200-13201 | read | – | – | – | – | – | – | – | – | – | – | – | – | – |  |  | – |  | – | – | – | ✓ |
+| Meter phase A active power | 5603-5604 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Meter phase A current | 5744 | read | 0? | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? |  |  | 0? |  | 0? | 0? | 0? | 0? |
+| Meter phase A voltage | 5741 | read | 0? | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? |  |  | 0? |  | 0? | 0? | 0? | 0? |
+| Meter phase B active power | 5605-5606 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Meter phase B current | 5745 | read | 0? | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? |  |  | 0? |  | 0? | 0? | 0? | 0? |
+| Meter phase B voltage | 5742 | read | 0? | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? |  |  | 0? |  | 0? | 0? | 0? | 0? |
+| Meter phase C active power | 5607-5608 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Meter phase C current | 5746 | read | 0? | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? |  |  | 0? |  | 0? | 0? | 0? | 0? |
+| Meter phase C voltage | 5743 | read | 0? | 0? | 0? | 0? | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? | ✓ | 0? |  |  | 0? |  | 0? | 0? | 0? | 0? |
+
+## SG string inverters
+
+An SG has one setting, *Power limit* (registers 5007 h and 5008 h), offered
+only where a write was watched limiting the output. Everywhere else it is a
+reading. An SG reports no firmware string of its own, so the type code counts
+with the ARM and DSP versions.
+
+| Model | Type code | ARM | DSP |
+| --- | --- | --- | --- |
+| SG15RT | `0x2435` | `LCD_BERYL-S_V11_V01_A` | `MDSP_BERYL-S_V11_V01_A` |
 
 ## Battery packs
 
@@ -623,39 +639,39 @@ Left out, with a battery firmware but no pack reading, or no battery firmware:
 
 ### Entities
 
-| Entity | Diagnosis | B1 | B2 | B3 | B4 | B5 | B6 | B7 | B8 | B9 | B10 | B11 | B12 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Pack voltage | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Pack current | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Pack temperature | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Pack level | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Pack state of health | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total pack charge energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Total pack discharge energy | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Cell voltage spread | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Warmest module temperature | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Coolest module temperature | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module with highest cell | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Highest cell number | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module with lowest cell | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Lowest cell number | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Warmest module | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Coolest module | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 1 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 1 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 2 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 2 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 3 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 3 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 4 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 4 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 5 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 5 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 6 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 6 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 7 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 7 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 8 highest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Module 8 lowest cell voltage | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Entity | Register | Diagnosis | B1 | B2 | B3 | B4 | B5 | B6 | B7 | B8 | B9 | B10 | B11 | B12 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pack voltage | 10741 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pack current | 10742 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pack temperature | 10743 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pack level | 10744 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pack state of health | 10745 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Total pack charge energy | 10746-10747 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Total pack discharge energy | 10748-10749 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Highest cell voltage | 10757 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Lowest cell voltage | 10759 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Cell voltage spread |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Warmest module temperature | 10761 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Coolest module temperature | 10763 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module with highest cell |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Highest cell number |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module with lowest cell |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Lowest cell number |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Warmest module |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Coolest module |  | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 1 highest cell voltage | 10765 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 1 lowest cell voltage | 10773 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 2 highest cell voltage | 10766 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 2 lowest cell voltage | 10774 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 3 highest cell voltage | 10767 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 3 lowest cell voltage | 10775 | read | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 4 highest cell voltage | 10768 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 4 lowest cell voltage | 10776 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 5 highest cell voltage | 10769 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 5 lowest cell voltage | 10777 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 6 highest cell voltage | 10770 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 6 lowest cell voltage | 10778 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 7 highest cell voltage | 10771 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 7 lowest cell voltage | 10779 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 8 highest cell voltage | 10772 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Module 8 lowest cell voltage | 10780 | read | ✗ | ✗ | ✗ | ✗ | – | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ |

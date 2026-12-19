@@ -3247,6 +3247,14 @@ read's first register. Pages: [the source](sources/bar12-tls-516-capability-test
 [WiNet-S](entities/device-winet-s.md), [the restore](concepts/capability-test-restore.md),
 [bar12](entities/installation-bar12.md).
 
+## [2026-12-19] updated | The firmware page: settings, registers and evidence without a dump
+
+`doc/firmware_support.md` opens with the settings, each with its register, and marks a control the gate keeps a
+reading as *read*. Capability tests in documents without a register dump now count, so `SUNSTONE-H P066` has
+columns. A Logger has its own column: pooled with a WiNet-S it read as models disagreeing on P067. Pages:
+[do models on one firmware answer alike](queries/do-models-on-one-firmware-answer-alike.md),
+[firmware gating](concepts/firmware-gating.md).
+
 ## [2026-12-19] ingested | A WiNet-S answers by the read's first register (T-210)
 
 The dump's blocks matched the cable at all 487 holding addresses at bar12 and gerd; single registers were wrong at 18 and

@@ -27,6 +27,7 @@ from generate_firmware_support import (
     UNTESTED,
     WATCHED,
     WRITABLE,
+    WRITE_ONLY,
     WRITTEN,
     YES,
     ZERO,
@@ -39,13 +40,18 @@ from generate_firmware_support import (
     _cell,
     _columns,
     _coverage,
+    _effect_verdict,
     _export_factor,
     _firmware_differences,
+    _matrix,
     _pack_answer,
     _readings,
+    _registers,
     _rows,
+    _shown,
     _silent,
     _tally,
+    _watched,
     _written,
     printable,
 )
@@ -53,10 +59,14 @@ from generate_firmware_support import (
 from sungrow_modbus import Capability
 from sungrow_modbus.capability_test import coverage
 from sungrow_modbus.capability_test.procedure import (
+    CONFIRMED,
+    INCONCLUSIVE,
     NOT_PROBED,
+    REFUSED,
     bound_check,
     bounded_probes,
 )
+from sungrow_modbus.hybrid_inverter import capabilities
 
 
 def _dump(**words: list[int | None]) -> dict[str, dict[str, int | None]]:
@@ -222,6 +232,88 @@ def test_a_dongle_read_back_confirms_no_write() -> None:
     }
     assert _written(document, dongle=False) == {"battery_min_soc"}
     assert _written(document, dongle=True) == frozenset()
+
+
+def test_a_confirmed_check_confirms_its_writes() -> None:
+    """A behaviour holds through a dongle; a write path only over a cable.
+
+    An upper bound that held is a write the inverter refused: no confirmation.
+    """
+
+    def watched(check: str, *, dongle: bool, **conditions: bool) -> frozenset[str]:
+        effects = [{"check": check, "verdict": CONFIRMED}]
+        block = {"conditions": conditions, "effects": effects}
+        return _watched({"capability_test": block}, dongle)
+
+    assert "ems_mode_selection_raw" in watched("forced charge", dongle=True)
+    assert "ems_heartbeat" in watched("EMS heartbeat", dongle=True)
+    assert watched("backup mode write path", dongle=False) == {"backup_mode_raw"}
+    assert not watched("backup mode write path", dongle=True)
+    assert not watched(bound_check("battery_max_soc"), dongle=False)
+    assert not watched("forced charge", dongle=False, simulated=True)
+
+
+def test_a_dongles_refusal_of_a_check_could_not_tell() -> None:
+    refused = {"check": "EMS mode options", "verdict": REFUSED}
+    cable = _reading(_dump())
+    assert _effect_verdict(cable, refused) == REFUSED
+    assert _effect_verdict(replace(cable, dongle=True), refused) == INCONCLUSIVE
+    assert _tally([REFUSED]) == "refused 1"
+
+
+def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
+    """The heartbeat answers everywhere, and is a setting on two firmwares.
+
+    The gate is ours, so it is never a difference between firmwares.
+    """
+    columns = _columns(_readings()[0])
+    matrix = _matrix(columns)
+    [cells] = [
+        cells
+        for _topic, label, cells in matrix
+        if label == "External EMS heartbeat *(number)*"
+    ]
+    shown = {
+        (column.platform, column.firmware, column.dongle): _shown(cell)
+        for column, cell in zip(columns, cells, strict=True)
+    }
+    assert shown["SAPPHIRE-H", "B001.V000.P020", False] == "✓ W"
+    assert shown["SAPPHIRE-H", "B001.V000.P023", False] == "✓ W"
+    assert shown["SAPPHIRE-H", "B001.V000.P022", False] == "read"
+    assert not any(
+        "heartbeat" in line for line in _firmware_differences(list(columns), matrix)
+    )
+
+
+def test_a_logger_has_a_column_of_its_own() -> None:
+    """Two houses behind a Logger read as six splits on P067 beside a WiNet-S."""
+    columns = _columns(_readings()[0])
+    links = [c.link for c in columns if c.firmware == "B000.V000.P067"]
+    assert links == ["dongle", "Logger"]
+    assert not [
+        (label, column.heading)
+        for _topic, label, cells in _matrix(columns)
+        for column, cell in zip(columns, cells, strict=True)
+        if column.platform == "PEARL-H" and cell.startswith("**split**")
+    ]
+
+
+def test_every_confirmed_firmware_has_a_column() -> None:
+    """`SUNSTONE-H P066` was confirmed by runs whose documents carry no dump."""
+    columns = _columns(_readings()[0])
+    seen = {f"{c.platform}_{c.firmware}" for c in columns}
+    for capability, firmwares in capabilities.CONFIRMED_ON_FIRMWARE.items():
+        assert firmwares <= seen, capability
+    cells = {label: c for _topic, label, c in _matrix(columns)}
+    p066 = list(columns).index(Column("SUNSTONE-H", "B000.V001.P066", False))
+    assert cells["Cut PV generation *(switch)*"][p066] == WRITE_ONLY
+
+
+def test_a_row_names_its_registers_as_sungrow_counts_them() -> None:
+    assert _registers(_entity("ems_heartbeat")) == "13080 h"
+    window = _entity("forced_charging_start_1_hour")
+    window.minute_field = "forced_charging_start_1_minute"
+    assert _registers(window) == "33210-33211 h"
 
 
 def _pack(values: dict[str, object], silent: list[str] | None = None) -> PackReading:

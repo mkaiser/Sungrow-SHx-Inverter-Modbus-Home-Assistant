@@ -73,6 +73,11 @@ _UNSETTLED = frozenset(
 )
 
 
+#: Checks that write several options and are refused where the inverter lacks
+#: one of them, which does not refuse the feature: its other checks decide.
+_PARTIAL = frozenset({"EMS mode options"})
+
+
 @dataclass(frozen=True)
 class FeatureSet:
     """One thing an owner can do with the inverter, as the diagnosis sees it."""
@@ -315,6 +320,11 @@ def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, st
             found.append((CONFIRMED, f"{check}: {verdict}"))
         elif verdict in _EFFECT_FINDINGS:
             found.append((WRONG_SCALE, f"{check}: {verdict}"))
+        elif verdict == procedure.REFUSED and direct and check not in _PARTIAL:
+            found.append((REFUSED, f"{check}: {verdict}"))
+        elif verdict == procedure.REFUSED:
+            # Through a dongle the refusal may be the dongle's own.
+            found.append((INCONCLUSIVE, f"{check}: {verdict}"))
         elif verdict in _UNSETTLED:
             found.append((INCONCLUSIVE, f"{check}: {verdict}"))
     restart = block.get("restart") or {}

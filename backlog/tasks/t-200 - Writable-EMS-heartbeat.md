@@ -4,7 +4,9 @@ title: Writable EMS heartbeat
 status: Verify
 assignee: []
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-19T07:48:13Z'
+updated_date: '2026-12-19T10:21:48Z'
+field_updated_at:
+  content: '2026-12-19T10:21:48.920Z'
 labels:
   - integration
   - person
@@ -44,4 +46,6 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-19 08:34 CET: on the maintainer's go the forced startup check waits 1200 s (FORCED_STARTUP_WAKE) and is at revision 3, so kept runs are measured again; a test replays the 664 s wake. 1991 related tests pass, the full gate runs (log .testdata/gate-wake.log), then commit. Open: P022 (gerd), the number set from Home Assistant.
 
 2026-12-19 08:48 CET: the full gate passed (12424); the startup wait is committed with this note, not pushed. Waiting on the maintainer: push and release of the keep-alive change to copier-agent-workflow (commit 62acd28 in a temporary clone, /tmp/caw.GN5P, its tests pass), then the update here.
+
+2026-12-19 11:21 CET: the heartbeat added to doc/capability_tests.md, where it was missing, and to the permissions in doc/architecture.md; doc/firmware_support.md shows the number per firmware (W on P020 and P023, read elsewhere). Open as before: P022 (gerd), the number set from Home Assistant.
 <!-- SECTION:NOTES:END -->

@@ -17,6 +17,8 @@ The firmware decides what is read at all and what may be written, so it is
   `test_nothing_is_confirmed_without_a_document_that_shows_it` refuses an
   entry without such a document.
 - Both match either string exactly.
+- `doc/firmware_support.md`, *Settings*, shows the result per firmware with each control's register: ✓ W where
+  the write is confirmed, *read* where the gate keeps the control a reading.
 - A string that changes while polling reloads the entry. One that appears
   after reading empty does not.
 - The firmware moves under an entry, so a per-device measurement such as

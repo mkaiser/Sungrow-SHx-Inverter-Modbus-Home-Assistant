@@ -4,7 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-13T05:41:58Z'
+updated_date: '2026-12-19T10:46:39Z'
+field_updated_at:
+  content: '2026-12-19T10:46:39.812Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -59,4 +61,12 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-13 CET: Dev, release and CI reviewed: workflows, Makefile, release and dev scripts; testpypi.yml now checks with --strict as the release does; ha_http_port's and check_line_endings' docstrings; filed T-184 (Pin the publishing actions). Hybrid inverter map: the diff since 2d02e7c reviewed (SBH grant by family, FORCED_CHARGING_CONTROL, refusal memory, 13080, the forced-charging schedule's derived values); nothing to fix. Every unit of the code has now been reviewed in this round.
 
 2026-12-13 06:42 CET: Capability test: running it. Fixed: a stop a WiNet-S refused got no start (the inverter could stay stopped); a failed restore read as a setting the restart lost; 13074's write scale went unasked when its readback was futile. Each with a test that fails without it. Filed T-185 (Dongle refusals settle checks). Every unit now reviewed.
+
+2026-12-19 11:21 CET: on the maintainer's request a sweep of the code changed since the reviews of 2026-12-12 and 13 (library, integration, diagnosis scripts), not a unit round, so no Last executed moved. Fixed: features.feature_report dropped a check the inverter refused over a cable (icefest's second charge window on P066); generate_firmware_support dropped the capability tests of documents without a register dump, hid refused and clamped checks, gave no W to a write a behaviour check confirmed, and showed a gated control as supported. The page has a Settings table with registers. Open: it pools a Logger with a WiNet-S as dongle, which makes its six splits.
+
+2026-12-19 11:23 CET (save): the sweep is uncommitted; make check runs since 11:22 (log .testdata/gate-sweep.log, its last line is the exit code). A red in tests/test_one_rule_one_home.py can be this note, written meanwhile: run that file again. On exit 0 commit with .agents/tools/commit.py, not push: src/sungrow_modbus/features.py, scripts/generate/generate_firmware_support.py, tests/test_features.py, tests/test_firmware_support.py, doc/firmware_support.md, capability_tests.md, architecture.md, development.md, the wiki pages firmware-gating and do-models-on-one-firmware-answer-alike, T-127 (Code review round) and T-200 (Writable EMS heartbeat). .wiki/wiki/log.md also holds another session's entry: commit HEAD's copy plus .testdata/wikilog.txt with --blob. Everything else dirty is another session's.
+
+2026-12-19 11:25 CET: the Logger has its own column (Column.logger), the maintainer's go; no split is left. make check started again after it, same log and same commit list as above.
+
+2026-12-19 11:46 CET: the gate: 12463 passed, one red (tests/test_wiki.py, another session's source page not yet tracked, committed since as 1123294 and green now); mypy and gen-check passed after it. Committed with this note, not pushed. Next, on the maintainer's go: the docs units, the rest of the sweep, the file splits; not the heartbeat tests, another session has them.
 <!-- SECTION:NOTES:END -->

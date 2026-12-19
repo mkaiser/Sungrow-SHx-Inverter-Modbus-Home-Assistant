@@ -27,8 +27,10 @@ those can:
   is how a sensor's scale is tested: a power that is not its voltage times its current, a daily
   counter that does not rise by what its power integrated to. Listed at the end.
 
-The per-firmware results are in [firmware_support.md](firmware_support.md): the *Survey* column
-says what the diagnosis reaches, and *What the capability test measured* says what it found. Each
+The per-firmware results are in [firmware_support.md](firmware_support.md): [Settings](firmware_support.md#settings) says, per
+firmware and with the register, which controls are offered, which had a write confirmed and which
+wait for one; the *Diagnosis* column says what the diagnosis reaches; and *What the capability test
+measured* says what it found. Each
 diagnosis document carries its own `features` section ([reference](../device-diagnosis/reference.md)).
 
 **In a master/slave cluster, test one inverter at a time.** Home Assistant refuses a second run while one is going;
@@ -61,14 +63,15 @@ Nothing here can be written, so a read is the whole test.
 | `forced_charging` → `forced_charging_control` | the forced-charging schedule: switch, days, two windows, two targets; read only, as two window sensors, their targets and two flags, where no window was watched | reads them | **leg C**, *forced-charging window*: window 1 around the inverter's clock, a target a few percent up, watched until the battery charges, then put back; not written where the pack has no room under its ceiling. The days word is left alone where it already reads *every day*, and is then written its own word, by function 0x06 and, if refused, by 0x10, which changes nothing and says which one the inverter takes; refused by both, nothing more of the schedule is written. **Write path**, *forced-charging window 2 encoding*: window 2, its target and the days written elsewhere and read back, only with the schedule off and over a cable, with the same leave | nothing missing |
 | `discharge_schedule` → `discharge_schedule_control` | the four windows, as a `time` per edge with an *all day* switch, and the weekend enable | reads them | **leg C**, *discharge windows away from now*: both days' windows moved off the clock, watched until the battery stops. **Write path**: the weekend enable (33179) written with its own word, with the same leave | nothing missing |
 | `pv_generation_cut` → `pv_generation_cut_control` | *Cut PV generation* (31211) | reads 31211 | **leg C**, *PV generation cut*: 0xAA cuts PV, watched to zero, given 500 W of PV. The control is granted only on firmware where a watched cut is on record (`CONFIRMED_ON_FIRMWARE`) | every firmware not yet on record: the same check in daylight |
-| `forced_startup` → `forced_startup_control` | *Low-SoC standby* (13017; off is 0xAA) | reads 13017 | **leg C**, `diagnosis.sh tests <host> --forced-startup`, a mode of its own: only in low-SoC standby (battery within 5 % of its minimum, no PV). It writes 0xAA and watches Starting and Running, writes 0x55 and watches Standby, then restores; the factory 0 goes back as 0x55. The control is granted per watched firmware | not on a button, because the button refuses a sleeping inverter. In Home Assistant **auto repeat runs it by itself** when it finds the inverter in low-SoC standby and no kept run has established it (a slot of its own, no option: it writes 0x55 back), and the `run_capability_test` action with `forced_startup: true` runs it on demand. Watched on P020, P022 and P023 |
+| `forced_startup` → `forced_startup_control` | *Low-SoC standby* (13017; off is 0xAA) | reads 13017 | **leg C**, `diagnosis.sh tests <host> --forced-startup`, a mode of its own: only in low-SoC standby (battery within 5 % of its minimum, no PV). It writes 0xAA and watches Starting and Running, writes 0x55 and watches Standby, then restores; the factory 0 goes back as 0x55. The control is granted per watched firmware | not on a button, because the button refuses a sleeping inverter. In Home Assistant **auto repeat runs it by itself** when it finds the inverter in low-SoC standby and no kept run has established it (a slot of its own, no option: it writes 0x55 back), and the `run_capability_test` action with `forced_startup: true` runs it on demand. Where it was watched: [Settings](firmware_support.md#settings) |
+| `ems_heartbeat_control` | *External EMS heartbeat* (13080), the seconds until the inverter leaves External EMS or VPP by itself; a reading where no write was watched | reads 13080 | **leg C**, *EMS heartbeat* (`--ems-heartbeat`; in Home Assistant a permission, on until switched off): charges under External EMS with 40 s written, writes nothing more, and watches the inverter end the charge by itself, later than its own 20 s. Needs the battery under 90 % (auto repeat waits for 85 %) and not charging. 13080 is neither read back nor restored: it is a countdown, and putting the EMS mode back clears it | every firmware not yet on record: the same check; what writing 0 does was never measured, so 1 is the lowest offered |
 
 ## Controls no capability gates
 
 | Control | Register | Read-only diagnosis | Capability test today, and how | Could still test |
 | --- | --- | --- | --- | --- |
 | Feed-in limit and its mode | 13074, 13087 | reads them | **leg B** readback at the factor this firmware writes; **leg C**, *export power limit*: the mode switched on, export capped and watched; and `--export-scale`, one write each firmware refuses or accepts, so it holds through a dongle (×10 on B001, 1:1 on 01011.95.03) | nothing missing |
-| Site import limit | 32998 (a number on P020, P022 and P023, unless the inverter is in a cluster; a sensor elsewhere) | reads it | **leg C**, *site import limit*: capped during a forced charge, watched as grid import comes down | the cap on more firmware |
+| Site import limit | 32998 (`site_import_limit_control`: a number where the cap was watched, [Settings](firmware_support.md#settings), unless the inverter is in a cluster; a sensor elsewhere) | reads it | **leg C**, *site import limit*: capped during a forced charge, watched as grid import comes down | the cap on more firmware |
 | EMS mode | 13050 | reads it | written to forced mode (2) by the forced checks and put back; **write path**, *EMS mode options*: each of 0, 2, 3 and 4 once, the snapshot's word straight after each, refusals named | nothing missing |
 | Backup mode | 13075 | reads it | **write path**: its own word written back | nothing missing |
 | Load control and its mode | 13011, 13002 | reads them | **write path**: their own words written back; switching a real load is not something to test | nothing missing |
@@ -202,9 +205,8 @@ Sungrow's own counters cross each other honestly by up to about 4 %.
 **The discharge windows can be written where a watched write is on record.**
 They are in no Sungrow document (#785), so answering the registers says
 nothing about what writing them does; moving every window away from now and
-watching the battery stop does, and that is on record on the SH-RT's
-`SAPPHIRE-H_B001.V000.P020`, `P022` and `P023` and the SH-T's
-`PEARL-H_B000.V000.P067`. On those the
+watching the battery stop does. Where that is on record
+([Settings](firmware_support.md#settings)) the
 windows become entities you can set; everywhere else they stay sensors until
 the same check runs there. **A window's end carries an *all day* switch**
 beside its time, because the end of the day is hour **24** and a Home
@@ -215,8 +217,8 @@ correct.
 **The forced-charging schedule can be written where a watched window is on record.**
 Sungrow's protocol lists it for the SH-T, but every SH-T firmware measured and the
 SH-RS's `SUNSTONE-H_B000.V001.P066` refuse the writes, while the app sets the same
-registers there. Opening a window around now and watching the battery charge is on
-record on the SH-RT's `SAPPHIRE-H_B001.V000.P020`, `P022` and `P023`; on those the
+registers there. Where opening a window around now made the battery charge
+([Settings](firmware_support.md#settings); so far only on the SH-RT) the
 schedule is a switch, a days select, four times and two targets. Everywhere else it
 answers, it shows as read-only sensors: both windows as `HH:MM-HH:MM`, their target
 states of charge, and whether it is on and every day. The capability test still tries

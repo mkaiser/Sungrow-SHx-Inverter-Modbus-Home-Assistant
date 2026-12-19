@@ -12,19 +12,25 @@ results_count: 9
 **Answered, so far: yes.** `doc/firmware_support.md` pools every diagnosis by
 platform and firmware, split by link, and replays each one's register dump
 through the integration's decoding and capability probe
-(`scripts/generate/generate_firmware_support.py`). No cell is split: wherever
-two models on one firmware were both diagnosed, they answered every inverter
-entity's registers alike, once what a house has fitted is set aside.
+(`scripts/generate/generate_firmware_support.py`). Wherever two models on one
+firmware were both diagnosed over the same kind of link, they answered every
+inverter entity's registers alike, once what a house has fitted is set aside.
 
-Five columns pool more than one model, and only these test the question:
+**A Logger is a link of its own.** On [PEARL-H P067](../entities/firmware-pearl-h-b000-v000-p067.md) the two
+houses read through a Logger do not answer the grid power or the communication module's firmware, and the SH15T
+behind a WiNet-S does (`device-diagnosis/results/inverter/`, the two P067 documents named `-logger`). So the page
+gives a Logger its own column, by the owner's answer: no register tells it from a WiNet-S.
+
+Six columns pool more than one model, and only these test the question:
 
 | Platform, firmware, link | Models |
 | --- | --- |
 | [SAPPHIRE-H P020](../entities/firmware-sapphire-h-b001-v000-p020.md), direct | SH10RT, SH10RT-V112 |
 | [SAPPHIRE-H P022](../entities/firmware-sapphire-h-b001-v000-p022.md), direct | SH6.0RT-20, SH8.0RT-V112 |
-| [SAPPHIRE-H P023](../entities/firmware-sapphire-h-b001-v000-p023.md), direct | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 |
-| [SAPPHIRE-H P023](../entities/firmware-sapphire-h-b001-v000-p023.md), WiNet-S | the same four |
+| [SAPPHIRE-H P023](../entities/firmware-sapphire-h-b001-v000-p023.md), direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 |
+| [SAPPHIRE-H P023](../entities/firmware-sapphire-h-b001-v000-p023.md), WiNet-S | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 |
 | [PEARL-H P071](../entities/firmware-pearl-h-b000-v000-p071.md), WiNet-S | SH15T, SH20T |
+| [PEARL-H P067](../entities/firmware-pearl-h-b000-v000-p067.md), Logger | SH15T, SH25T |
 
 What does move is the firmware, within one platform and one link: the PV cut
 at [register 31211](../entities/register-31211.md) is absent on P020 and

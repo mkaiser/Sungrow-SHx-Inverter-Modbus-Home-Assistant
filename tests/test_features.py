@@ -93,6 +93,25 @@ def test_0x04_refuses_over_a_cable_and_settles_nothing_through_a_dongle(
     assert _state(document, "export_limit") == expected
 
 
+@pytest.mark.parametrize(
+    ("check", "direct", "expected"),
+    [
+        ("forced-charging window 2 encoding", True, features.REFUSED),
+        ("forced-charging window 2 encoding", False, features.INCONCLUSIVE),
+        # One EMS option refused is not the forced charge refused.
+        ("EMS mode options", True, features.INCONCLUSIVE),
+    ],
+)
+def test_a_refused_check_is_reported(check: str, direct: bool, expected: str) -> None:
+    """An SH6.0RS refused its second window over RS485, and no row said so."""
+    document = _document(
+        effects=[{"check": check, "verdict": procedure.REFUSED}],
+        conditions={"direct_connection": direct},
+    )
+    feature = next(f for f in features.FEATURE_SETS if check in f.checks)
+    assert _state(document, feature.key) == expected
+
+
 def test_a_watched_effect_confirms_through_a_dongle() -> None:
     document = _document(
         effects=[{"check": "PV generation cut", "verdict": procedure.CONFIRMED}],
