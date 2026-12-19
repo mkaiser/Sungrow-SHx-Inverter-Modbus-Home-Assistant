@@ -12,12 +12,13 @@ Waiting (see [Waiting](#waiting)): Decision 2, On-demand 1, Dependency 16, Upstr
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (0)
+### Agent (1)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
+| [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 
 ### Maintainer (30)
 
@@ -169,7 +170,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | Site-wide sensors for several inverters. | T-206 (Cluster in daylight) |  |
 | [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Dependency | 1 |  |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). | T-205 (Car at gerd's) | hands: verifybatterymodes on the maintainer's SH10RT |
-| [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | WIP |  |  | @emhass-session | 2026-12-19 | integration, agent-live | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |  |  |
+| [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | Ready |  |  |  | 2026-12-19 | integration, agent-live | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |  |  |
 | [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
 | [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. | T-206 (Cluster in daylight) |  |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |

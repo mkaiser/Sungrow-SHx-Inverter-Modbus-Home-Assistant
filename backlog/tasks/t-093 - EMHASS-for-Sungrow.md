@@ -1,14 +1,13 @@
 ---
 id: T-093
 title: EMHASS for Sungrow
-status: WIP
-assignee:
-  - '@emhass-session'
+status: Ready
+assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-19T18:16:23Z'
+updated_date: '2026-12-19T18:52:01Z'
 field_updated_at:
-  status: '2026-12-19T17:20:49.531Z'
-  assignee: '2026-12-19T17:20:49.531Z'
+  status: '2026-12-19T18:52:01.441Z'
+  assignee: '2026-12-19T18:52:01.441Z'
   labels: '2026-12-19T17:09:55.226Z'
   content: '2026-12-19T18:16:23.597Z'
 labels:
@@ -22,6 +21,9 @@ workflow_history:
   - at: '2026-12-19T17:20:49Z'
     from: Ready
     status: WIP
+  - at: '2026-12-19T18:52:01Z'
+    from: WIP
+    status: Ready
 ---
 
 ## Description
