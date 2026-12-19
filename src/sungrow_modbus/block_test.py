@@ -313,7 +313,11 @@ async def attempt(
     if OK in kinds:
         failures = sum(1 for kind, _ in outcomes if kind != OK)
         return INCONSISTENT, f"failed {failures}/{attempts}"
-    kind, detail = outcomes[0]
+    # Attempts that failed in different ways: the outcome that claims least
+    # decides, so one refusal beside a timeout is not evidence (`EVIDENCE`).
+    kind, detail = next((o for o in outcomes if o[0] not in EVIDENCE), outcomes[0])
+    if len(kinds) > 1:
+        every = f"{sum(1 for k, _ in outcomes if k == kind)}/{attempts}"
     return kind, f"{every}, {detail}" if detail else every
 
 

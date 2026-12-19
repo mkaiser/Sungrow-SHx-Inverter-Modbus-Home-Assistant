@@ -193,6 +193,13 @@ async def test_one_failure_among_successes_is_contention() -> None:
     assert detail == "failed 1/2"
 
 
+async def test_a_refusal_beside_a_timeout_is_not_called_a_refusal() -> None:
+    """The refusal did not repeat, so `layout.py` must not be changed on it."""
+    answers = iter([IllegalDataAddressError(2), ModbusTimeoutError("no response")])
+    kind, detail = await attempt(reader(lambda *_: next(answers)), "input", 1, 1, 2)
+    assert (kind, detail) == (TIMED_OUT, "1/2, no response")
+
+
 # -- measuring and narrowing ---------------------------------------------------
 
 
