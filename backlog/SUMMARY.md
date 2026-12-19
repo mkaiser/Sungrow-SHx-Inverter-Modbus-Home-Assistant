@@ -12,13 +12,12 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Dependency 16, Upstr
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (1)
+### Agent (0)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
-| [T-201 (Diagnosis over TLS 516)](tasks/t-201%20-%20Diagnosis-over-TLS-516.md) | medium | agent | Future |  | Let the standalone diagnosis read an inverter inside TLS on 516 where 502 found nothing, as the integration now does (T-189 (Inverter over TLS 516)): every connection it opens to an inverter is plain Modbus TCP today (probe.py, blocks.py, sungrow_capability_test.py, string_inverter_direct.py, sungrow_diagnosis.py's transport check), so a tls flag has to reach each, the capability test's restore path included. |
 
 ### Maintainer (31)
 
@@ -68,6 +67,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  | event: the next midnights at Mike Grant's on the next release |
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
+| [T-210 (Stale dongle snapshot)](tasks/t-210%20-%20Stale-dongle-snapshot.md) | WIP |  |  | @claude | 2026-12-19 | capability-test, agent | Stop the capability test from restoring words a WiNet-S invented: read its snapshot of the forced-charging schedule so that the dongle returns the real words, and stop the report claiming a readback it did not make. |  |  |
 
 ## Decision
 
@@ -179,7 +179,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-189 (Inverter over TLS 516)](tasks/t-189%20-%20Inverter-over-TLS-516.md) | Verify |  |  |  | 2026-12-18 | diagnosis, agent | A WiNet-S2 can come with port 502 off and only 516 (Modbus inside TLS) on: s-hamann's SH20T did (#786, .wiki/wiki/sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md). |  | hands: a house whose WiNet-S has 502 off sets the integration up over 516 |
-| [T-201 (Diagnosis over TLS 516)](tasks/t-201%20-%20Diagnosis-over-TLS-516.md) | Ready |  |  |  | 2026-12-18 | diagnosis, agent | Let the standalone diagnosis read an inverter inside TLS on 516 where 502 found nothing, as the integration now does (T-189 (Inverter over TLS 516)): every connection it opens to an inverter is plain Modbus TCP today (probe.py, blocks.py, sungrow_capability_test.py, string_inverter_direct.py, sungrow_diagnosis.py's transport check), so a tls flag has to reach each, the capability test's restore path included. |  |  |
 
 ### capability-test
 

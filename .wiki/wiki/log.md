@@ -3238,3 +3238,11 @@ grid too; what stops an AC22E-01. Pages: [iSolarCloud manual](sources/isolarclou
 [what a Logger answers](queries/what-does-a-logger-answer.md), [iHomeManager](entities/device-ihomemanager.md),
 [SBR](entities/device-sbr-battery.md), [wallbox](entities/device-wallbox.md),
 [managed wallbox phases](concepts/managed-wallbox-phases.md).
+
+## [2026-12-19] ingested | The full capability test over TLS 516 at bar12
+
+Every check the battery's 2.3 % allowed did as told, the restart included. The restore put a switched-off charge window
+back as 0, the dongle's stale word; the cable found it and put it back. The dongle gives real or stale words by the
+read's first register. Pages: [the source](sources/bar12-tls-516-capability-test-2026-12-19-summary.md),
+[WiNet-S](entities/device-winet-s.md), [the restore](concepts/capability-test-restore.md),
+[bar12](entities/installation-bar12.md).

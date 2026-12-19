@@ -82,6 +82,11 @@ exist so that a house is never left changed without anyone knowing.
   (`Snapshot.touched`). A register the run did write goes back to the word the
   dongle reported, which is wrong only if it was changed over another path
   since the dongle last read it.
+- **A known hole: what it did write goes back to the dongle's word, which can be one the house never held.** At
+  [bar12](../entities/installation-bar12.md) the snapshot read 33210-33214 as 0 while the cable held 13:25-13:50,
+  59 %; the charge window check wrote them, the restore wrote 0, and the report said every setting was back. The same
+  dongle gave the real words to a read starting below 33208
+  ([the run](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md)).
 - **Through a dongle it leaves alone what was only ever sent its own word.** A refusal there proves nothing,
   but a register given back the word the snapshot found is unchanged whether the write landed or not. The
   snapshot records, before each write, every field sent any other word (`Snapshot.moved`); an unknown word and

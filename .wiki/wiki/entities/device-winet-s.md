@@ -33,6 +33,7 @@ page names its firmware (`WINET-SV200` is the S, `WINET-SV300` the S2).
 | Forwards a write and **reads it back stale**, indefinitely | legs A and B of the capability test are not evidence; only leg C survives | [capability test](../concepts/capability-test.md) |
 | Under a polling Home Assistant, **stops answering mid-run**, and a write that timed out can still land; it also reports a stale sample after timeouts and a sample of all zeros ([gerd](installation-gerd.md)) | a restore through a dongle retries without deadline and reads the result over the other path where there is one | [the run](../sources/gerd-import-limit-2026-11-08-summary.md) |
 | At [gerd](installation-gerd.md) on P022 it read the schedule's switch **33208** back current, but its window words **33210-33214** as 0 throughout, though the window took effect | the same register block, two behaviours; the cable confirmed the restore | [the schedule run](../sources/gerd-import-limit-schedule-2026-11-08-summary.md) |
+| **The same words read real or stale by the read's first register**: at [bar12](installation-bar12.md) a read starting at 33207 or below returned the window 33210-33214 as the cable held it, one starting at 33208 or later returned zeros | a snapshot through the dongle can hold words the house never had, and the restore writes them; the integration's poll (33208 x12) shows the stale window | [the test over 516](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md) |
 | Not always: at [bar12](installation-bar12.md) on P023, writes of **13017** and **32998** through the dongle read back current at once, and the cable agreed | one dongle, one night; the rule above stands for the capability test | [forced startup](../sources/bar12-forced-startup-2026-11-07-summary.md), [import limit](../sources/bar12-import-limit-2026-11-07-summary.md) |
 | Answers **0x04** to reads it answers alone, while other clients poll it ([firetribe](installation-firetribe.md), and reproduced at [gerd](installation-gerd.md)) | 0x04 through a dongle settles nothing, like 0x06 | [busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md) |
 | Refuses the SBR's cells and modules blocks | fewer pack fields | [SBR battery](device-sbr-battery.md) |
@@ -59,7 +60,8 @@ anywhere, unlike a [wallbox](device-wallbox.md)'s own 516
 ran at bar12 and at [gerd](installation-gerd.md) (P022), the battery at unit 2 and the wallbox at unit 3 included, and
 [register 13017](register-13017.md) was written and restored there, the cable confirming it
 ([bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md)). It
-exhausts under rapid reconnects the same way. The certificate is
+exhausts under rapid reconnects the same way. The full capability test, its restart included, ran inside it
+([the run](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md)). The certificate is
 Sungrow-signed (issuer `OT.SUNGROW`, CN `sun`, serial number 1, RSA-2048, valid
 2024-10-24 to 2054-10-17) and byte-identical to the wallbox's at the same house,
 SHA-256 `84505e46778f2611df26ed1ad8a4e872945f7eb33e050e617c96a73add005b5b`
