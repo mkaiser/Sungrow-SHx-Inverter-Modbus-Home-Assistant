@@ -37,6 +37,7 @@ details are under [Why each one](#why-each-one).
 | 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), with the capability test allowed, in daylight | Every SH-T so far was read through a WiNet-S or a Logger, so what the capability test's checks do without a module in the path on the T series is unmeasured |
 | 15 | **An SG string inverter with an export (feed-in) limit set**, its value as the app or the inverter's web page shows it written in the diagnosis's comment, and read by the standalone diagnosis (its register dump) | What unit holding 5011, the export limit's value, has: Sungrow's documents disagree (0.01 kW, or none printed), and the one SG read with a limit set (an SG10RT: 5011 = 866, 5015 = 69.9 %) fits neither reading. See [item 15](#15-an-sg-with-an-export-limit-set) |
 | 16 | **Any hybrid with a battery on other firmware than P020, P022 and P023**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
+| 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
 
 ## Not needed any more
 
@@ -265,6 +266,17 @@ energy manager started ends even when the energy manager is gone. That was watch
 ([register 13080](../.wiki/wiki/entities/register-13080.md)), so the setting is offered there only. The
 `--ems-heartbeat` check charges the battery for about 40 seconds and watches the inverter end the charge by itself; it
 writes only with your leave and puts everything back.
+
+### 17. A WiNet-S2 beside the inverter's own LAN port
+
+A WiNet-S answers a read from a copy of its own when the read starts on certain
+registers, and that copy can be old: at one house it showed an empty charge
+window while the inverter held one ([the comparison](../.wiki/wiki/sources/dongle-read-framing-2026-12-19-summary.md)).
+No diagnosis through a WiNet-S2 shows a sign of it, but none had the cable
+beside it, and only the cable shows what the inverter holds. The register
+sweep is part of the diagnosis unless you switch it off. An SH-T has no LAN
+port of its own, so this is mainly one for an SH-RS. It reads only; the
+capability test is not needed.
 
 ## Also worth sending
 
