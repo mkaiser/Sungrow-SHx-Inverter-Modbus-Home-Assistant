@@ -2,7 +2,7 @@
 
 import pytest
 
-from sungrow_modbus.battery.power import MODELS, family_of, model_for_capacity
+from sungrow_modbus.battery.power import MODELS, ceiling, family_of, model_for_capacity
 
 
 @pytest.mark.parametrize("model", MODELS, ids=lambda m: m.name)
@@ -38,3 +38,28 @@ def test_the_family_decides_between_two_close_models() -> None:
     found = model_for_capacity(25.34, "SBH")
     assert found is not None
     assert found.name == "SBH250"
+
+
+@pytest.mark.parametrize(
+    ("capacity", "on_sh_rt", "configured", "expected"),
+    [
+        (6.4, True, None, 2160),  # 20 A, Sungrow's exception
+        (6.4, False, None, 3240),
+        (9.6, True, None, 4860),
+        (6.4, True, 3000, 3000),  # the owner's figure wins
+    ],
+)
+def test_an_sbr064_gets_less_on_an_sh_rt(
+    capacity: float, on_sh_rt: bool, configured: float | None, expected: int
+) -> None:
+    """Only that pack on that inverter, and not over what the owner typed."""
+    assert (
+        ceiling(
+            sungrow_capacity_kwh=capacity,
+            sungrow_family="SBR",
+            on_sh_rt=on_sh_rt,
+            configured_w=configured,
+            bdc_rated_power_w=6000,
+        )
+        == expected
+    )

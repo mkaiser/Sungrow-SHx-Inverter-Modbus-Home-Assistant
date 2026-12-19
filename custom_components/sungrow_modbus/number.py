@@ -29,6 +29,7 @@ from sungrow_modbus import FALLBACK_W, Capability
 from sungrow_modbus.battery import ceiling as battery_ceiling, family_of
 from sungrow_modbus.capability_test import FORCE_DISCHARGE, FORCED_CMD
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
+from sungrow_modbus.hybrid_inverter.capabilities import Family, family_for
 from sungrow_modbus.string_inverter.registers import LIMITATION_ON
 
 from .const import (
@@ -184,6 +185,7 @@ class SungrowNumber(SungrowEntity, NumberEntity):
         sungrow_capacity = None
         if Capability.SUNGROW_BATTERY in self._runtime_data.capabilities:
             sungrow_capacity = self._float("battery_capacity_high_precision")
+        code = self._field("sungrow_device_type_code")
         limit = battery_ceiling(
             configured_w=self.coordinator.config_entry.options.get(
                 CONF_BATTERY_MAX_POWER
@@ -195,6 +197,7 @@ class SungrowNumber(SungrowEntity, NumberEntity):
             battery_voltage_v=self._float("battery_voltage"),
             bdc_rated_power_w=self._field("bdc_rated_power"),
             discharging=self._bounds_a_discharge(),
+            on_sh_rt=family_for(None if code is None else int(code)) is Family.RT,
         )
         return limit if limit is not None else FALLBACK_W
 

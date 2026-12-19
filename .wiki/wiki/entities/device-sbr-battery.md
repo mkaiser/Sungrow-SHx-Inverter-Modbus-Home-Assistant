@@ -49,7 +49,8 @@ two SBRs whose sum is an SBH's capacity from being taken for one. An [SBH](devic
 granted only with it.
 
 **An SBR064 on an SH-RT is the exception**: Sungrow's manual Ver22 ([summary](../sources/sbr064-256-user-manual-ver22-summary.md)) allows it 20 A there, not the 30 A every
-other SBR gets. `MODELS` holds 3240 W for it, 30 A at 108 V, whatever the inverter. The one read, on an
+other SBR gets, and the [SH-RT manual](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) agrees. The integration offers 2160 W there, 20 A at 108 V
+(`SBR064_ON_SH_RT_W`, `src/sungrow_modbus/battery/power.py`), and 3240 W on any other inverter; a power the owner typed wins. The one read, on an
 [SH6.0RT-20](../sources/sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-summary.md),
 had its BMS allow 30 A both ways and both power limits at 2700 W, so the pack itself doesn't announce the 20 A.
 The other models' voltages and powers in the manual are the table's.

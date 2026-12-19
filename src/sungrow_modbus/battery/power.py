@@ -62,6 +62,11 @@ MODELS: tuple[BatteryModel, ...] = (
     BatteryModel("SBH400", 40.0, 23760, 28160),
 )
 
+#: An SBR064 on an SH-RT: 20 A at its lowest voltage, 108 V, where every other
+#: pack and inverter gets 30 A. From the SBR manual Ver22 and the SH-RT manual
+#: Ver24; the pack's BMS still says 30 A there, so nothing but this knows.
+SBR064_ON_SH_RT_W = 2160
+
 #: What the YAML package defaults to, and therefore what a user who never
 #: touched it has been running. Not a recommendation — a floor.
 FALLBACK_W = 5000
@@ -146,6 +151,7 @@ def ceiling(
     battery_voltage_v: float | None = None,
     bdc_rated_power_w: float | None = None,
     discharging: bool = False,
+    on_sh_rt: bool = False,
 ) -> int | None:
     """Return the most power this battery should be asked for, in watts.
 
@@ -166,6 +172,9 @@ def ceiling(
     10687 W discharged where the charge current gave 2023 W. A BMS that states
     no discharge current is bounded by its charge current.
 
+    `on_sh_rt` says the inverter is an SH-RT, which allows an SBR064 less
+    (`SBR064_ON_SH_RT_W`).
+
     Lifted out of the number entity so the entity and the capability test cannot
     disagree about what a battery will take -- a disagreement that would show
     up as the test writing a value the entity would have refused.
@@ -177,6 +186,8 @@ def ceiling(
         model := model_for_capacity(sungrow_capacity_kwh, sungrow_family)
     ) is not None:
         pack = model.conservative_w
+        if on_sh_rt and model.name == "SBR064":
+            pack = SBR064_ON_SH_RT_W
     else:
         current = bms_max_charging_current_a
         if discharging and bms_max_discharging_current_a:

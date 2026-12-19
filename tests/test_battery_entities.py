@@ -457,6 +457,21 @@ async def test_an_sbh_takes_its_datasheet_power(
         assert state.attributes["max"] == 11880
 
 
+async def test_an_sbr064_on_an_sh_rt_is_offered_20_a(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Sungrow allows it 20 A there; a higher limit already set still shows."""
+    sungrow_unit.input.update({5634: 30, 5635: 30, 13019: 1300})
+    sungrow_unit.input[13279] = encode_string("SBRBCU-S_22011.01.30", 15)
+    sungrow_unit.holding.update({33046: 270, 33047: 270})
+    await _setup(hass, sungrow_unit, _pack(PACK_WORDS), capacity=640)
+
+    for number in ("charging", "discharging"):
+        state = hass.states.get(f"number.sh10rt_battery_max_{number}_power")
+        assert state.attributes["max"] == 2160
+        assert float(state.state) == 2700
+
+
 async def test_no_pack_grants_no_sungrow_battery_capability(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

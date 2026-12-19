@@ -7,7 +7,12 @@ import logging
 from modbus_connection import ModbusError
 
 from ..battery import ceiling as battery_ceiling, family_of
-from ..hybrid_inverter.capabilities import Capability, with_sungrow_battery
+from ..hybrid_inverter.capabilities import (
+    Capability,
+    Family,
+    family_for,
+    with_sungrow_battery,
+)
 from ..hybrid_inverter.derived import RUNNING_STATES
 from .base import refused
 from .procedure import (
@@ -57,6 +62,7 @@ class PreflightSteps(RestoreSteps):
             battery_voltage_v=self._value("battery_voltage"),
             bdc_rated_power_w=self._value("bdc_rated_power"),
             discharging=discharging,
+            on_sh_rt=family_for(self._value("sungrow_device_type_code")) is Family.RT,
         )
 
     def _bounds(self, probe: Probe) -> tuple[float, float] | None:
