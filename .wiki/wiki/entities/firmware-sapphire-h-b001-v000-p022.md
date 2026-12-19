@@ -30,6 +30,8 @@ SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)).
   1243 W), the charging start threshold and the charge ceiling did as told, from Home Assistant at gerd.
 - The discharge windows obey (533.5 W to 0 W and back), and the discharging start threshold stops a
   discharge under it ([the evening](../sources/gerd-t076-2026-11-21-summary.md)).
+- **[Register 13080](register-13080.md), the External EMS heartbeat, ends a charge by itself**: 40 written, a 1250 W
+  charge over 38 to 40 s later ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
 
 ## Diagnoses
 

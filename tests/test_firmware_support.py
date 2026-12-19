@@ -262,7 +262,7 @@ def test_a_dongles_refusal_of_a_check_could_not_tell() -> None:
 
 
 def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
-    """The heartbeat answers everywhere, and is a setting on two firmwares.
+    """The heartbeat answers everywhere, and is a setting on three firmwares.
 
     The gate is ours, so it is never a difference between firmwares.
     """
@@ -279,7 +279,8 @@ def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
     }
     assert shown["SAPPHIRE-H", "B001.V000.P020", False] == "✓ W"
     assert shown["SAPPHIRE-H", "B001.V000.P023", False] == "✓ W"
-    assert shown["SAPPHIRE-H", "B001.V000.P022", False] == "read"
+    assert shown["SAPPHIRE-H", "B001.V000.P022", False] == "✓ W"
+    assert shown["PEARL-H", "B000.V000.P071", True] == "read"
     assert not any(
         "heartbeat" in line for line in _firmware_differences(list(columns), matrix)
     )

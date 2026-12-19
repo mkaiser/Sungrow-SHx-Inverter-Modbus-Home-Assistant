@@ -609,9 +609,15 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # (wiki raw: mkaiser-ems-heartbeat-2026-12-08, mkaiser-ems-charge-2026-12-14).
     # bar12's SH10RT-20, 2026-12-18, the capability test over the cable: 40
     # written under External EMS ended a 1250 W charge 40 to 42 s later
-    # (wiki raw: bar12-ems-heartbeat-2026-12-18).
+    # (wiki raw: bar12-ems-heartbeat-2026-12-18). gerd's SH8.0RT-V112,
+    # 2026-12-19, the same check: over 38 to 40 s later
+    # (wiki raw: gerd-ems-heartbeat-2026-12-19).
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
-        {"SAPPHIRE-H_B001.V000.P020", "SAPPHIRE-H_B001.V000.P023"}
+        {
+            "SAPPHIRE-H_B001.V000.P020",
+            "SAPPHIRE-H_B001.V000.P022",
+            "SAPPHIRE-H_B001.V000.P023",
+        }
     ),
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
     # 1213 W before, 0 W during, 1199 W after. A trace showed the ramp: 0 W

@@ -3260,3 +3260,10 @@ columns. A Logger has its own column: pooled with a WiNet-S it read as models di
 The dump's blocks matched the cable at all 487 holding addresses at bar12 and gerd; single registers were wrong at 18 and
 8. The capability test now compares both before it writes. Pages: [the source](sources/dongle-read-framing-2026-12-19-summary.md),
 [WiNet-S](entities/device-winet-s.md), [the restore](concepts/capability-test-restore.md).
+
+## [2026-12-19] ingested | The heartbeat check on P022 at gerd (T-200)
+
+40 written to 13080 ended a 1250 W charge under External EMS 38 to 40 s later, as on P020 and P023, so P022 gets the
+number. Every setting was back. Pages: [the source](sources/gerd-ems-heartbeat-2026-12-19-summary.md),
+[register 13080](entities/register-13080.md), [P022](entities/firmware-sapphire-h-b001-v000-p022.md),
+[the capability test](concepts/capability-test.md), [gerd](entities/installation-gerd.md).

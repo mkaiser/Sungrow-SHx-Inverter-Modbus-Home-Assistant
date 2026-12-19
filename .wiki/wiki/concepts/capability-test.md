@@ -246,7 +246,8 @@ another controller runs the inverter, and when the battery is full or charging a
 
 **It passed on P020 and P023**, over the cable on 2026-12-18: the charge ended by itself 40 to 42 s after the write on
 both ([mkaiser](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md),
-[bar12](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as the one-off runs had found
+[bar12](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), and on P022 on 2026-12-19, 38 to 40 s
+([gerd](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)), as the one-off runs had found
 ([the countdown](../sources/mkaiser-ems-heartbeat-2026-12-08-summary.md),
 [the charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md)). A confirmed one in a diagnosis is the evidence
 for `Capability.EMS_HEARTBEAT_CONTROL` on that firmware.

@@ -143,7 +143,7 @@ Left out, with neither a register dump nor a capability test, no firmware or no 
 | Battery reserved SoC for backup *(number)* | 13100 h | read + written | ✓ | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ | ✓ W | ✓ | ✓ W | ✓ | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Cut PV generation *(switch)* | 31211 h | read + watched | ✓ W | ✓ W | ✓ W | ✓ W | read |  | ✗ | ✗ | ✗ | ✓ W | ✓ W | ✓ W | ✓ W | W | W | read |  | read | ✓ W | ✓ W | read |
 | EMS mode *(select)* | 13050 h | read + watched | ✓ W | ✓ | ✓ W | ✓ W | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | W | W | ✓ |  | ✓ | ✓ | ✓ W | ✓ |
-| External EMS heartbeat *(number)* | 13080 h | read + watched | read | read | read | read | read |  | read | ✓ W | ✓ W | read | read | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
+| External EMS heartbeat *(number)* | 13080 h | read + watched | read | read | read | read | read |  | read | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |
 | Feed-in limit *(number)* | 13074 h | read + written + watched | ✓ W | ✓ | ✓ | ✓ | ✓ | W | ✓ | ✓ W | ✓ W | ✓ W | ✓ | ✓ W | ✓ W | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Feed-in limit mode *(switch)* | 13087 h | read + watched | ✓ W | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ W | ✓ W | ✓ W | ✓ | ✓ W | ✓ W | W |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Forced charging days *(select)* | 33209 h | read + watched | read | read | read | read | read |  |  | ✓ W | W | ✓ W | ✓ W | ✓ W | ✓ W |  |  | read |  | read | read | read | read |

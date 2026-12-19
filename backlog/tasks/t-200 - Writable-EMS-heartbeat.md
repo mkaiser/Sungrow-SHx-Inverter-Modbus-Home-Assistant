@@ -4,9 +4,9 @@ title: Writable EMS heartbeat
 status: Verify
 assignee: []
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-19T10:21:48Z'
+updated_date: '2026-12-19T11:02:27Z'
 field_updated_at:
-  content: '2026-12-19T10:21:48.920Z'
+  content: '2026-12-19T11:02:27.591Z'
 labels:
   - integration
   - person
@@ -48,4 +48,10 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-19 08:48 CET: the full gate passed (12424); the startup wait is committed with this note, not pushed. Waiting on the maintainer: push and release of the keep-alive change to copier-agent-workflow (commit 62acd28 in a temporary clone, /tmp/caw.GN5P, its tests pass), then the update here.
 
 2026-12-19 11:21 CET: the heartbeat added to doc/capability_tests.md, where it was missing, and to the permissions in doc/architecture.md; doc/firmware_support.md shows the number per firmware (W on P020 and P023, read elsewhere). Open as before: P022 (gerd), the number set from Home Assistant.
+
+2026-12-19 11:58 CET: on the maintainer's go the capability test ran with --ems-heartbeat at gerd's SH8.0RT-V112 (P022) over the cable: the check passed, the 1250 W charge over by itself 38 to 40 s after 40 was written; all 487 holding words compared, back; tunnel down (.wiki/raw/gerd-ems-heartbeat-2026-12-19.md; logs .testdata/t200-gerd/). P022 joins CONFIRMED_ON_FIRMWARE. Built and staged in the worktree /tmp/t210-wt on 0a160ba; the full gate runs there (log /tmp/gate-p022.log). Next: green, commit to the branch with .agents/tools/commit.py; devices-wanted.md, integration_help.md and log.md may hold another session's edits, so HEAD's copy plus this change with --blob. Open: the number set from Home Assistant on P020.
+
+2026-12-19 (save, after the 11:58 note): the first gate stopped at lint (a comment over 88 characters in scripts/generate/tables/writes.py), fixed; the full gate runs again in /tmp/t210-wt (log /tmp/gate-p022.log). The change is kept as .testdata/t200-gerd/p022.patch (against 0a160ba), its log.md entry beside it. Committed, not pushed: efb2f7a, c6fe8c5 T-188 (Issue templates from diagnoses), 1123294 T-201 (Diagnosis over TLS 516), 21710f0 T-210 (Stale dongle snapshot). Asked the maintainer, no answer yet: the diagnosis's transport choices as 'WiNet-S or WiNet-S2' (en, de; the module's firmware is measured, so no new question), the push, a release (the dongle snapshot fix reaches users only with one). Next: green, commit P022, remove the worktree. Uncommitted: this note.
+
+2026-12-19 CET: P022 committed with this note after a green full gate (12503 passed), not pushed. Open: the number set from Home Assistant on P020.
 <!-- SECTION:NOTES:END -->
