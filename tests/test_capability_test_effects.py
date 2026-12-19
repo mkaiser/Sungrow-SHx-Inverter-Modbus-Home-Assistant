@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import inspect
 import itertools
 from typing import Any
 
@@ -20,16 +19,20 @@ from sungrow_modbus.capability_test import (
     FORCED_EFFECT_W,
     INCONCLUSIVE,
     MIN_EXPORT_W,
+    MODE_ON,
     NO_EFFECT,
     REFUSED,
     CapabilityTest,
     Options,
     Sample,
 )
+from sungrow_modbus.capability_test.probes import FORCE_STOP
 
 from .capability_run_helpers import (
     CHARGE_ADDRESS,
     CHARGE_POWER,
+    EXPORT_LIMIT_ADDRESS,
+    EXPORT_MODE_ADDRESS,
     charge_probe,
     runner,
     same,
@@ -61,6 +64,8 @@ async def test_lowering_the_ceiling_under_a_charging_battery_stops_it(
 
     assert [row.verdict for row in results] == [CONFIRMED]
     assert results[0].commanded == pytest.approx(78.0)
+    # Once reported as "62.4 W", in a table otherwise full of real watts.
+    assert results[0].commanded_unit == "%"
 
 
 async def test_a_battery_that_is_not_charging_has_nothing_to_stop(
@@ -162,28 +167,6 @@ async def test_a_write_that_loses_the_link_is_not_a_refusal(
 
     assert result.verdict == DROPPED
     assert "Connection lost" in run.refusals[CHARGE_POWER]
-
-
-def test_a_commanded_state_of_charge_is_not_reported_as_watts() -> None:
-    """The charge ceiling commands a percentage; every other check commands power.
-
-    Reported as "62.4 W" on the check's first hardware run -- a state of charge
-    wearing the wrong unit, in a table otherwise full of real watts, so nothing
-    about it looked wrong. The unit travels with the value now.
-    """
-    ceiling = next(
-        row
-        for row in inspect.getsource(CapabilityTest._soc_ceiling_effect).splitlines()
-        if "commanded_unit" in row
-    )
-    assert '"%"' in ceiling
-
-    # And every other bracket keeps the default.
-    for source in (
-        inspect.getsource(CapabilityTest._effects),
-        inspect.getsource(CapabilityTest._export_effect),
-    ):
-        assert "commanded_unit" not in source
 
 
 async def test_a_refused_behavioural_write_is_an_answer_only_over_a_cable(
@@ -608,20 +591,70 @@ async def test_a_clamped_discharge_is_a_yes_and_a_decade_is_still_a_no(
     assert await run._forced(FORCE_DISCHARGE, 3158.0, allow_clamp=True) is not None
 
 
+async def _exporting_by_discharge(full_unit: MockModbusUnit) -> CapabilityTest:
+    """Return a run in a house that exports only while its battery is forced to."""
+    ems, command, power = 13049, 13050, 13051
+    full_unit.input[13022] = 800
+    full_unit.holding[EXPORT_MODE_ADDRESS] = MODE_ON
+    full_unit.holding[EXPORT_LIMIT_ADDRESS] = 10000
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = runner(full_unit, enable_export_limit=True)
+    await run._preflight()
+    held = {at: full_unit.holding.get(at, 0) for at in (ems, command, power)}
+    run.held = held  # type: ignore[attr-defined]
+
+    async def sample() -> Sample:
+        forced = full_unit.holding.get(command) == FORCE_DISCHARGE
+        export = float(full_unit.holding[power]) - 400.0 if forced else 0.0
+        if forced:
+            export = min(export, full_unit.holding[EXPORT_LIMIT_ADDRESS] * 1.0)
+        return Sample(run.clock.monotonic(), 0.0, export, export, 400.0, 80.0)
+
+    run._sample = sample  # type: ignore[method-assign]
+    return run
+
+
+async def test_an_export_made_by_discharging_is_capped_and_released(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The whole check on a house that exports nothing by itself."""
+    run = await _exporting_by_discharge(full_unit)
+
+    (result,) = await run._export_effect()
+
+    assert result.verdict == CONFIRMED
+    assert "export was made by discharging" in result.detail
+    assert {at: full_unit.holding[at] for at in run.held if at != 13050} == {
+        at: word for at, word in run.held.items() if at != 13050
+    }
+    assert full_unit.holding[13050] == FORCE_STOP
+
+
 async def test_the_discharge_is_released_even_when_the_check_fails(
     full_unit: MockModbusUnit,
 ) -> None:
     """A forced discharge left running would be the worst thing here.
 
-    It is held across all three windows on purpose -- released between them,
+    It is held across all three windows on purpose: released between them,
     the "after" reading would measure the discharge stopping rather than the
-    limit lifting -- so the release has to be in a `finally`.
+    limit lifting.
     """
-    import inspect
+    run = await _exporting_by_discharge(full_unit)
+    seen: list[int] = []
 
-    source = inspect.getsource(CapabilityTest._export_effect)
-    assert "finally:" in source
-    assert source.index("finally:") < source.index("return [result]")
+    async def fails(*_args: Any, **_kwargs: Any) -> Any:
+        seen.append(full_unit.holding[13050])
+        raise RuntimeError("the windows failed")
+
+    run._bracket = fails  # type: ignore[method-assign]
+
+    with pytest.raises(RuntimeError, match="the windows failed"):
+        await run._export_effect()
+
+    assert seen == [FORCE_DISCHARGE]
+    assert full_unit.holding[13050] == FORCE_STOP
+    assert full_unit.holding[13049] == run.held[13049]
 
 
 @pytest.mark.parametrize("exporting", [2000.0, 2500.0, 5000.0, 8000.0, 11000.0])

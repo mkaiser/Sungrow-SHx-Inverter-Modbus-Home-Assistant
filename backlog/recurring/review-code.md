@@ -26,7 +26,7 @@ hand-edit*).
 | Diagnosis scripts | `device-diagnosis/scripts/` | 2026-12-20 |
 | Generators and helpers | `scripts/generate/`, `scripts/helpers/` | 2026-12-19 |
 | Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/` | 2026-12-20 |
-| Tests | `tests/`: what a test really proves, duplicates, tests that read a source file by name | never |
+| Tests | `tests/`: what a test really proves, duplicates, tests that read a source file by name | 2026-12-20 |
 
 ## Checklist, per file
 

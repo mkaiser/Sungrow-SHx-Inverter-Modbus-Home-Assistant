@@ -136,4 +136,8 @@ ids, or by an entry deleted and added, was not reported. Not seen on hardware or
 classes named through one (0.1.77 has them all); ha_watch no longer overwrites the note of a watch that died.
 Seen, not changed: develop.sh --forget edits .storage under a running instance; the stale-issue workflow has no exemption
 for the pinned diagnosis issue #786; validate.yml does not run on a push of backlog files alone.
+
+2026-12-20, unit Tests, first review: six tests could not fail (a condition never true, an either/or, nothing written, the
+source text read instead of the behaviour); the forced discharge's release and the export made by discharging are now run.
+Method: a scan for such patterns, coverage of the tests' own lines, and mutants of document_privacy.py (7, all caught).
 <!-- SECTION:NOTES:END -->

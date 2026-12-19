@@ -879,10 +879,10 @@ async def test_auto_repeat_says_what_it_waits_for_as_soon_as_a_run_ends(
     assert hass.states.get(STEP).state.startswith("auto repeat: the next run at")
 
 
-async def test_auto_repeat_leaves_out_what_is_established_and_the_restart(
+async def test_auto_repeat_leaves_out_what_is_established(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
-    """A second auto run writes only for what is missing, and never restarts again."""
+    """A second auto run writes only for what is missing."""
     entry = await setup_capability_entry(hass, ready_unit)
     runner = entry.runtime_data.diagnosis
     await _auto_repeat(hass, True)
@@ -901,8 +901,6 @@ async def test_auto_repeat_leaves_out_what_is_established_and_the_restart(
     _first, second = runner.state.capability_test["runs"]
     assert set(second["conditions"]["skipped_established"]) == established
     assert not {row["field"] for row in second["readback"]} & established
-    if ledger.RESTART in established:
-        assert not second.get("restart")
     await _auto_repeat(hass, False)
 
 

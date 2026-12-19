@@ -376,12 +376,14 @@ async def test_a_write_that_times_out_is_dropped_not_refused() -> None:
     assert box.holding == box.original
 
 
-async def test_a_link_lost_mid_run_still_restores() -> None:
+async def test_a_link_lost_for_good_is_a_house_left_changed() -> None:
+    """No write lands any more, the restore's included, so it is exit 5."""
     box = FakeWallbox(drop_writes_after=1)
     outcome, _ = await _run(box)
 
     assert outcome.steps[-1].verdict == wct.DROPPED
-    assert box.holding == box.original or outcome.code == 5
+    assert box.holding != box.original
+    assert outcome.code == 5
 
 
 async def test_a_restore_that_cannot_land_is_code_5_and_is_tried_again() -> None:
@@ -429,6 +431,7 @@ async def test_start_stop_is_not_run_by_default() -> None:
     box = FakeWallbox()
     await _run(box)
 
+    assert box.writes
     assert all(a != wct.START_STOP for a, _w in box.writes)
 
 
@@ -467,6 +470,7 @@ async def test_enable_is_not_run_by_default() -> None:
     box = FakeWallbox()
     await _run(box)
 
+    assert box.writes
     assert all(a not in (wct.ENABLED, wct.PHASE_SETPOINT) for a, _w in box.writes)
 
 
