@@ -116,4 +116,9 @@ meter -0.1 V and 327.67 A. The export scale question says when the feed-in limit
 
 2026-12-19, unit Capability test: judging it: without a battery the battery checks are skipped, and a note about the
 battery no longer marks every check as missing, which had auto repeat start runs without end on an inverter with no battery.
+
+2026-12-20, unit Other devices: an iHomeManager's 8052 = 0x7FFF is no reading (three units showed 3276.7 %), and its
+feed-in check no longer takes a passing cloud or a draw from the grid for a confirmed limit; 13 SG fields know the protocol's
+"unavailable"; a wallbox write refused with 0x04 is asked three times; a car unplugged during the managed test is not exit 5.
+Filed: T-214 (Missed sub-device at setup).
 <!-- SECTION:NOTES:END -->

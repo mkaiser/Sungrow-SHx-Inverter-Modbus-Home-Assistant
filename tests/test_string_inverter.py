@@ -109,6 +109,24 @@ async def test_the_realtime_block_decodes_as_the_protocol_says() -> None:
     assert device.field("meter_active_power") == -1000
 
 
+def test_the_protocols_unavailable_is_never_a_reading() -> None:
+    """All ones unsigned, the largest positive value signed: no figure of either.
+
+    Codes and settings the switch table names are left out: what they hold is
+    looked up, and an unknown word means nothing.
+    """
+    codes = {"work_state_raw", "start_stop_raw", "power_limitation_raw"}
+    for component in string_inverter.COMPONENTS.values():
+        for name, field in component.declared_fields.items():
+            if name in codes:
+                continue
+            words = [0xFFFF] * field.count
+            if getattr(field, "signed", False):
+                # Low word first, so the sign is in the last word.
+                words[-1] = 0x7FFF
+            assert field.decode(words) is None, name
+
+
 @pytest.mark.asyncio
 async def test_a_block_refused_costs_only_itself() -> None:
     """The meter block is undocumented on RS; a refusal leaves the rest."""

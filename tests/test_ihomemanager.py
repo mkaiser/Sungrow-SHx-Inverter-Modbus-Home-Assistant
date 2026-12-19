@@ -130,6 +130,14 @@ def test_an_unavailable_or_missing_field_is_absent_not_zero() -> None:
     assert "grid_import_energy" not in readings
 
 
+@pytest.mark.parametrize("word", [0x7FFF, 0xFFFF])
+def test_an_active_power_limit_never_set_is_absent(word) -> None:
+    """Register 8052 reads 0x7FFF on every unit read so far, not 3276.7 %."""
+    assert "active_power_limit_ratio" not in ihomemanager.readings(
+        {"holding": {"8051": word}}
+    )
+
+
 def test_text_in_a_gap_is_masked_and_only_its_stand_in_published() -> None:
     masked, records = ihomemanager.masked_text(_dump(_device()))
 

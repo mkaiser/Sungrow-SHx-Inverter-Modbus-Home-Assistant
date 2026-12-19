@@ -459,3 +459,36 @@ async def test_a_session_that_ends_after_the_restore_read_is_started_again() -> 
     assert house.session
     assert house.block == house.original
     assert house.writes[-1] == (ev.CHARGING, ev.ON)
+
+
+async def test_a_car_unplugged_during_the_run_is_no_house_left_changed() -> None:
+    """Nothing is left to charge: the block is back, so no alarm and no waiting."""
+
+    class Unplugging(FakeHouse):
+        async def write(self, address: int, word: int) -> None:
+            await super().write(address, word)
+            self.unplugged = True
+            self.session = False
+
+    class Side(WallboxSide):
+        async def read(self, space: str, address: int, count: int) -> list[int]:
+            if address == mt.PILOT:
+                return [1190 if getattr(self.house, "unplugged", False) else 594]
+            return await super().read(space, address, count)
+
+    async def keep(_data: dict[str, Any]) -> None:
+        return None
+
+    house = Unplugging()
+    outcome = await mt.ManagedWallboxTest(
+        house,
+        Side(house),
+        mt.Options(leave=True),
+        clock=house.clock,
+        on_snapshot=keep,
+    ).async_run()
+
+    assert outcome.restored
+    assert outcome.code != 5
+    assert outcome.conditions["car_unplugged"] is True
+    assert house.block == house.original

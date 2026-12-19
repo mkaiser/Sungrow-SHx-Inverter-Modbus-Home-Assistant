@@ -26,6 +26,7 @@ from modbus_connection import (
     ModbusExceptionError,
     ModbusTimeoutError,
     ServerDeviceBusyError,
+    ServerDeviceFailureError,
 )
 import pytest
 
@@ -319,6 +320,39 @@ async def test_a_busy_answer_is_dropped_not_refused() -> None:
     outcome, _ = await _run(box)
 
     assert outcome.steps[0].verdict == wct.DROPPED
+    assert box.holding == box.original
+
+
+@pytest.mark.parametrize(
+    ("refusals", "reads_fail", "verdict"),
+    [(1, False, wct.CONFIRMED), (99, False, wct.REFUSED), (99, True, wct.DROPPED)],
+)
+async def test_0x04_is_asked_again_before_it_is_a_refusal(
+    refusals: int, reads_fail: bool, verdict: str
+) -> None:
+    """A busy WiNet-S answers 0x04 too, and a refusal is kept for good."""
+
+    class Failing(FakeWallbox):
+        left = refusals
+        failed = False
+
+        async def write(self, address: int, word: int) -> None:
+            if word != self.original[address] and self.left:
+                self.left -= 1
+                self.failed = reads_fail
+                raise ServerDeviceFailureError(4, "server device failure")
+            await super().write(address, word)
+
+        async def read(self, space: str, address: int, count: int) -> list[int]:
+            if self.failed:
+                self.failed = False
+                raise ServerDeviceFailureError(4, "server device failure")
+            return await super().read(space, address, count)
+
+    box = Failing()
+    outcome, _ = await _run(box)
+
+    assert outcome.steps[0].verdict == verdict
     assert box.holding == box.original
 
 

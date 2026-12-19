@@ -13,10 +13,11 @@ readbacks, and one check that caps export for half a minute:
 * **`feed_in_limitation_effect`**: while the house exports over
   `EXPORT_FLOOR_W`, the feed-in ratio set to about half of what it exports,
   as a share of the system's rated power (8145), then switched on; the grid
-  power (8157) has to settle at or under it, and recovers once both are put
-  back. **8157's sign is not documented**, so the check judges its size, and
-  runs only where the inverters make more than the house uses (8155 against
-  8159) and the grid carries over the floor: export, whichever sign it has.
+  power (8157) has to settle at or under it, and to come back over it once both
+  are put back, which a cloud or a kettle would not do. **8157's sign is not
+  documented**, so the check runs only where the inverters make more than the
+  house uses (8155 against 8159) and the grid carries over the floor: export,
+  whichever sign it has, and the same sign is export for the rest of the check.
   Each run records the sign it saw, which settles it.
 
 **Each writes only from a state the document describes, and only while the
@@ -139,28 +140,60 @@ def _half_of_export(snapshot: Mapping[str, int], before: Sample) -> int | None:
 def _capped(
     before: Sequence[Sample], after: Sequence[Sample], written: Mapping[str, int]
 ) -> Verdict:
-    """Judge the grid power's size against the cap written, over the last third."""
+    """Judge the export against the cap written, over the last third."""
     rated = before[0].get("rated_w") or 0
     cap_w = written[FEED_IN_RATIO.name] / 1000 * rated
     tolerance = EFFECT_TOLERANCE * rated
-    tail = after[-max(1, len(after) // 3) :]
-    grids = [s.get("grid_w") for s in tail]
-    if not grids or any(not isinstance(g, int) for g in grids):
+    exports = _exports(before, after)
+    if exports is None:
         return Verdict(INCONCLUSIVE, "the grid power did not read")
     start = before[0].get("grid_w", 0)
-    sizes = [abs(g) for g in grids]  # type: ignore[arg-type]
     sign = "negative" if start < 0 else "positive"
     detail = (
         f"grid {start} W before (export reads {sign}), "
-        f"{grids[-1]} W after a cap of {written[FEED_IN_RATIO.name] / 10:g} % "
-        f"({cap_w:.0f} W)"
+        f"{after[-1]['grid_w']} W after a cap of "
+        f"{written[FEED_IN_RATIO.name] / 10:g} % ({cap_w:.0f} W)"
     )
-    if all(size <= cap_w + tolerance for size in sizes):
+    if all(export <= cap_w + tolerance for export in exports):
         return Verdict(CONFIRMED, detail)
-    if all(size >= abs(start) - tolerance for size in sizes):
+    if all(export >= abs(start) - tolerance for export in exports):
         return Verdict(NO_EFFECT, detail)
     # Fell, but not under the cap: the sun or the cap, not told apart.
     return Verdict(INCONCLUSIVE, detail)
+
+
+def _exports(before: Sequence[Sample], samples: Sequence[Sample]) -> list[int] | None:
+    """Return the export over the last third of a watch, or None if unread.
+
+    In the direction the grid power had before, which was export: what the
+    house then draws from the grid is negative, not export of the same size.
+    """
+    direction = -1 if before[0].get("grid_w", 0) < 0 else 1
+    grids: list[Any] = [s.get("grid_w") for s in samples[-max(1, len(samples) // 3) :]]
+    if not grids or any(not isinstance(g, int) for g in grids):
+        return None
+    return [direction * g for g in grids]
+
+
+def _came_back(
+    before: Sequence[Sample], lifted: Sequence[Sample], written: Mapping[str, int]
+) -> str | None:
+    """Why the export did not rise over the cap again once it was lifted, or None.
+
+    Under the cap and over it again with the restore is the cap; under it and
+    staying there is as likely a cloud, or something the house switched on.
+    """
+    rated = before[0].get("rated_w") or 0
+    margin = (written[FEED_IN_RATIO.name] / 1000 + EFFECT_TOLERANCE) * rated
+    exports = _exports(before, lifted)
+    if exports is None:
+        return "the grid power did not read after the restore"
+    if max(exports) > margin:
+        return None
+    return (
+        f"the export stayed at {exports[-1]} W after the restore, not over "
+        f"{margin:.0f} W: the sun or the house may have moved, not the cap"
+    )
 
 
 def _full_while_off(
@@ -418,6 +451,7 @@ TABLE = Table(
                 switch(FEED_IN_SWITCH, True),
             ),
             effect=_capped,
+            released=_came_back,
         ),
         Check(
             name="active_power_limitation_readback",

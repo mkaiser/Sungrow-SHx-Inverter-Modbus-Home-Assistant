@@ -62,7 +62,12 @@ import logging
 import statistics
 from typing import Any, NamedTuple, Protocol
 
-from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
+from modbus_connection import (
+    ModbusError,
+    ModbusExceptionError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
+)
 
 from ..capability_test.records import Clock, RealClock
 from ..shield import shielded
@@ -105,6 +110,11 @@ SETTLE_SECONDS = 25.0
 SAMPLE_INTERVAL = 5.0
 SAMPLES = 3
 STATE_TIMEOUT = 60.0
+
+#: How many times a write refused with 0x04 is asked before the refusal is
+#: believed, and the pause between asks: as `hybrid_inverter.export_scale.ASKS`.
+ASKS = 3
+ASK_PAUSE = 1.5
 
 RESTORE_ATTEMPTS = 5
 RESTORE_PAUSE = 3.0
@@ -468,7 +478,28 @@ class WallboxCapabilityTest:
             await self._on_snapshot(self.snapshot)
 
     async def _write(self, address: int, word: int) -> str | None:
-        """Write one word. Returns a verdict on failure, None on success."""
+        """Write one word. Returns a verdict on failure, None on success.
+
+        Exception 0x04 is also what a busy WiNet-S answers
+        (`model.SETTLES_NOTHING`), and a refusal is established for good in
+        the ledger. So it is asked `ASKS` times, and believed only when every
+        ask was refused and a read straight after each was answered.
+        """
+        verdict = None
+        for attempt in range(ASKS):
+            if attempt:
+                await self.clock.sleep(ASK_PAUSE)
+            verdict, settled = await self._write_once(address, word)
+            if settled:
+                return verdict
+            try:
+                await self._read_one("holding", address)
+            except _LOST:
+                return DROPPED
+        return verdict
+
+    async def _write_once(self, address: int, word: int) -> tuple[str | None, bool]:
+        """Send one write. Returns (verdict as `_write`, whether it settles it)."""
         await self._touch(address)
         try:
             await self.port.write(address, word)
@@ -477,21 +508,21 @@ class WallboxCapabilityTest:
             self.conditions.setdefault("refusals", {})[address] = (
                 f"{type(err).__name__}: {err}"
             )
-            return DROPPED
+            return DROPPED, True
         except ModbusExceptionError as err:
             self.conditions.setdefault("refusals", {})[address] = (
                 f"{type(err).__name__}: {err}"
             )
-            return REFUSED
+            return REFUSED, not isinstance(err, ServerDeviceFailureError)
         except _LOST as err:
             # A timeout or a lost session is no answer, `ModbusTimeoutError`
             # and `ModbusConnectionError` included: the check is tried again.
             self.conditions.setdefault("refusals", {})[address] = (
                 f"{type(err).__name__}: {err}"
             )
-            return DROPPED
+            return DROPPED, True
         self.written.append((address, word))
-        return None
+        return None, True
 
     async def _wait(self, seconds: float) -> list[Sample]:
         """Wait, reading the live registers, so the session never goes quiet."""

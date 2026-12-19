@@ -326,7 +326,10 @@ class IHomeManagerSettings(Component):
     charger_enabled_raw = integer(reg(8049), signed=False, nan=0xFFFF)
     grid_draw_permitted_raw = integer(reg(8050), signed=False, nan=0xFFFF)
     active_power_limitation_raw = integer(reg(8051), signed=False, nan=0xFFFF)
-    active_power_limit_ratio = gauge(reg(8052), 0.1, signed=False, nan=0xFFFF, unit="%")
+    active_power_limit_ratio = gauge(
+        reg(8052), 0.1, signed=False, nan=(0x7FFF, 0xFFFF), unit="%"
+    )
+    """Read 0x7FFF where no limit was ever set, on three units of three."""
 
     @property
     def ems_mode(self) -> str | None:

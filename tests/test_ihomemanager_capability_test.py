@@ -221,6 +221,40 @@ async def test_a_cap_that_changes_nothing_is_no_effect() -> None:
     assert _steps(outcome)["feed_in_limitation_effect"].verdict == NO_EFFECT
 
 
+async def test_export_that_stays_down_after_the_restore_is_not_the_cap() -> None:
+    """A cloud while the cap was on: under it, and still under it once lifted."""
+
+    class Cloud(FakeIHomeManager):
+        async def write(self, address: int, words: Sequence[int]) -> None:
+            await super().write(address, words)
+            if address == FEED_IN and words[0] == 0xAA:
+                self.inverter_w = 1_500
+
+    fake = Cloud()
+    before = dict(fake.holding)
+
+    outcome = await _run(fake, ihm.EFFECT_CHECKS)
+
+    step = _steps(outcome)["feed_in_limitation_effect"]
+    assert step.verdict == INCONCLUSIVE
+    assert "after the restore" in step.detail
+    assert fake.holding == before
+
+
+async def test_drawing_from_the_grid_is_not_export_of_the_same_size() -> None:
+    """The house switched 11 kW on: 5 kW of import is not a cap without effect."""
+
+    class Oven(FakeIHomeManager):
+        async def write(self, address: int, words: Sequence[int]) -> None:
+            await super().write(address, words)
+            if address == FEED_IN and words[0] == 0xAA:
+                self.load_w = 11_000
+
+    outcome = await _run(Oven(), ihm.EFFECT_CHECKS)
+
+    assert _steps(outcome)["feed_in_limitation_effect"].verdict == INCONCLUSIVE
+
+
 async def test_no_export_is_not_a_try_and_writes_nothing() -> None:
     """A night, or a house using what it makes: the moment, not the device."""
     fake = FakeIHomeManager()

@@ -3346,3 +3346,8 @@ restored on the two reads left. Page: [the restore](concepts/capability-test-res
 
 The hybrid map's 13089/13090, 5741-5746 and 5723-5725 hold all ones or the largest positive value where there is nothing
 to read. Page: [zero means absent](concepts/zero-means-absent.md).
+
+## [2026-12-20] review | An iHomeManager's unset limit and a moving export
+
+The maps declare 8052 = 0x7FFF as no reading, and the iHomeManager's feed-in check judges the export in its own direction with
+a return after the release. No run had confirmed it, so no evidence changes.

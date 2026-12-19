@@ -56,7 +56,7 @@ from ..model import SETTLES_NOTHING
 from ..shield import shielded
 from . import capability_test as wct
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
-from .registers import CHARGING_STATUS
+from .registers import CHARGING_STATUS, PILOT_FREE, WallboxLive
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -125,6 +125,10 @@ CODES = {
 }
 SEVERITY = (0, 3, 1, 2, 5)
 DRY_RUN_MEANS = wct.DRY_RUN_MEANS
+
+#: The control pilot, input 21312: 12 V with nothing plugged in.
+PILOT = wct._address(WallboxLive, "control_pilot_voltage")
+PILOT_V_PER_COUNT = 0.01
 
 #: What to do on site when the restore could not bring the charge back.
 ON_SITE = (
@@ -588,7 +592,9 @@ class ManagedWallboxTest:
         """Return whether a car that was charging charges, and keeps charging.
 
         Charging on is written once more if it does not: a session the
-        inverter ended after the restore read it is started again.
+        inverter ended after the restore read it is started again. A car that
+        was unplugged meanwhile has nothing to come back to: the house is as
+        it was, and no alarm is due.
         """
         if not self.snapshot.get("charging_at_start"):
             return True
@@ -602,7 +608,19 @@ class ManagedWallboxTest:
                 lambda s: s.status == CHARGING, HOLD_SECONDS
             ):
                 return True
+            if await self._unplugged():
+                self.conditions["car_unplugged"] = True
+                return True
         return False
+
+    async def _unplugged(self) -> bool:
+        """Whether the control pilot says nothing is plugged in (12 V).
+
+        Not the status, which can read idle with a car connected
+        (`registers.WallboxLive.vehicle_connected`).
+        """
+        word = (await self.wallbox.read("input", PILOT, 1))[0]
+        return PILOT_FREE[0] < word * PILOT_V_PER_COUNT <= PILOT_FREE[1]
 
     async def _holds(self, test: Callable[[wct.Sample], bool], seconds: float) -> bool:
         """Sample for `seconds`; return whether `test` held in every sample."""

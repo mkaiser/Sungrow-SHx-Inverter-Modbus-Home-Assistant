@@ -7,8 +7,9 @@ the hybrid map past 5035.
 
 The serial is handled as on a hybrid: its ten words are masked out of the dump
 (`dump.DUMP_MASKED`), and the document carries only `serial_anonymized_hashed`.
-The map is unmeasured, so the dump is the evidence and the readings are the
-map's reading of it; a field answering the protocol's "unavailable" is absent.
+The dump is the evidence and the readings are the map's reading of it, measured
+only on the models a diagnosis read (`registers`); a field answering the
+protocol's "unavailable" is absent.
 """
 
 from __future__ import annotations

@@ -39,6 +39,9 @@ from modbus_connection.model import Component, gauge, int32, integer, uint32
 from ..addresses import reg
 from ..model import RegisterValue, energy_counter
 
+#: The protocol's "unavailable" for an unsigned double word.
+_U32 = 0xFFFFFFFF
+
 #: Which SG a device type code names (input 5000), from the source's model
 #: table; SG17RT, SG22RT, SG23RT, SG25RT, the RT-P2 models and every code
 #: after SG350HX are from Appendix 5 of Sungrow's SG protocol V1.1.58 (where
@@ -530,7 +533,7 @@ class SgRealtime(Component):
 
     register_space = "input"
 
-    daily_pv_generation = gauge(reg(5003), 0.1, signed=False, unit="kWh")
+    daily_pv_generation = gauge(reg(5003), 0.1, signed=False, nan=65535, unit="kWh")
     """Energy generated today."""
 
     total_pv_generation = energy_counter(
@@ -538,13 +541,13 @@ class SgRealtime(Component):
     )
     """Energy generated, lifetime, in whole kWh."""
 
-    total_running_time = uint32(reg(5006), word_order="little", unit="h")
+    total_running_time = uint32(reg(5006), word_order="little", nan=_U32, unit="h")
     """Hours run, lifetime."""
 
-    inverter_temperature = gauge(reg(5008), 0.1, signed=True, unit="°C")
+    inverter_temperature = gauge(reg(5008), 0.1, signed=True, nan=32767, unit="°C")
     """Internal temperature."""
 
-    total_apparent_power = uint32(reg(5009), word_order="little", unit="VA")
+    total_apparent_power = uint32(reg(5009), word_order="little", nan=_U32, unit="VA")
     """Apparent power. The source gives it for RT, KTL and CX, not RS."""
 
     mppt1_voltage = gauge(reg(5011), 0.1, signed=False, nan=65535, unit="V")
@@ -564,7 +567,7 @@ class SgRealtime(Component):
     mppt2_power = _tracker_power(2)
     mppt3_power = _tracker_power(3)
 
-    total_dc_power = uint32(reg(5017), word_order="little", unit="W")
+    total_dc_power = uint32(reg(5017), word_order="little", nan=_U32, unit="W")
     """Total DC power."""
 
     phase_a_voltage = gauge(reg(5019), 0.1, signed=False, nan=65535, unit="V")
@@ -580,16 +583,16 @@ class SgRealtime(Component):
     phase_c_current = gauge(reg(5024), 0.1, signed=False, nan=65535, unit="A")
     """Phase C current; three-phase models."""
 
-    total_active_power = uint32(reg(5031), word_order="little", unit="W")
+    total_active_power = uint32(reg(5031), word_order="little", nan=_U32, unit="W")
     """AC output power."""
 
-    reactive_power = int32(reg(5033), word_order="little", unit="var")
+    reactive_power = int32(reg(5033), word_order="little", nan=2147483647, unit="var")
     """Reactive power."""
 
-    power_factor = gauge(reg(5035), 0.001, signed=True)
+    power_factor = gauge(reg(5035), 0.001, signed=True, nan=32767)
     """Power factor, -1 to 1."""
 
-    grid_frequency = gauge(reg(5036), 0.1, signed=False, unit="Hz")
+    grid_frequency = gauge(reg(5036), 0.1, signed=False, nan=65535, unit="Hz")
     """Grid frequency."""
 
     work_state_raw = integer(reg(5038), signed=False)
@@ -677,7 +680,7 @@ class SgTrackers(Component):
 
     register_space = "input"
 
-    daily_running_time = integer(reg(5113), signed=False, unit="min")
+    daily_running_time = integer(reg(5113), signed=False, nan=65535, unit="min")
     """Minutes run today."""
 
     mppt4_voltage = gauge(reg(5115), 0.1, signed=False, nan=65535, unit="V")
@@ -746,10 +749,10 @@ class SgPrecision(Component):
     """Energy generated, lifetime, in tenths of a kWh: `total_pv_generation`
     finer, which is the one to feed the Energy dashboard where it answers."""
 
-    negative_voltage_to_ground = gauge(reg(5146), 0.1, signed=True, unit="V")
+    negative_voltage_to_ground = gauge(reg(5146), 0.1, signed=True, nan=32767, unit="V")
     """Negative pole to ground."""
 
-    bus_voltage = gauge(reg(5147), 0.1, signed=False, unit="V")
+    bus_voltage = gauge(reg(5147), 0.1, signed=False, nan=65535, unit="V")
     """DC bus voltage."""
 
     grid_frequency_precise = gauge(reg(5148), 0.01, signed=False, nan=65535, unit="Hz")
@@ -771,7 +774,7 @@ class SgPowerLimit(Component):
     """0xAA on, 0x55 off; `power_limitation` is what it means."""
 
     power_limitation_setting = gauge(
-        reg(5008), 0.1, signed=False, unit="%", writable=True
+        reg(5008), 0.1, signed=False, nan=65535, unit="%", writable=True
     )
     """The limit, as a share of rated power.
 

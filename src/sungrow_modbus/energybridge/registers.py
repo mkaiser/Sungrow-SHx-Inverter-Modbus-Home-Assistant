@@ -187,7 +187,7 @@ class EnergyBridgeCounters(Component):
     )
     """Channel 2 reverse. 95.92 kWh in #806, an array's output."""
 
-    breaker_trips = integer(reg(4217), signed=False)
+    breaker_trips = integer(reg(4217), signed=False, nan=0xFFFF)
     """How often the breaker has tripped; only ever goes up. 13 in #806."""
 
 
