@@ -22,8 +22,8 @@ import pytest
 
 from sungrow_modbus import string_inverter
 from sungrow_modbus.const import DEVICE_TYPES
-from sungrow_modbus.diagnosis_document import stand_in
 from sungrow_modbus.discovery import async_identify
+from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.identity import STRING_INVERTER
 from sungrow_modbus.model import words_text
 from sungrow_modbus.string_inverter import (
@@ -39,9 +39,9 @@ DIAGNOSIS = (
 )
 sys.path.insert(0, str(DIAGNOSIS))
 
+import diagnosis_finding  # noqa: E402
 import probe  # noqa: E402
 import string_inverter_direct  # noqa: E402
-import sungrow_diagnosis  # noqa: E402
 
 from .corpus import STRING_INVERTER_DOCUMENTS  # noqa: E402
 
@@ -282,14 +282,14 @@ async def test_the_diagnosis_never_reads_an_sg_as_a_hybrid() -> None:
     with (
         patch.object(probe, "identify", identify),
         patch.object(probe, "described", lambda _who: "an SG"),
-        patch.object(sungrow_diagnosis.wallbox_direct, "async_identify", no_wallbox),
+        patch.object(diagnosis_finding.wallbox_direct, "async_identify", no_wallbox),
     ):
-        inverters = await sungrow_diagnosis._find(args, lambda *_a: None)
+        inverters = await diagnosis_finding._find(args, lambda *_a: None)
 
     assert inverters == []
     assert [
         string_inverter_direct.Found("192.0.2.50", 502, 1, "SG5.0RS")
-    ] == sungrow_diagnosis._STRING_INVERTERS
+    ] == diagnosis_finding._STRING_INVERTERS
 
 
 @pytest.mark.parametrize("path", STRING_INVERTER_DOCUMENTS, ids=lambda p: p.stem)

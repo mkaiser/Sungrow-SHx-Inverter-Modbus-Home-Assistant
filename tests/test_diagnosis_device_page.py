@@ -50,7 +50,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
-from sungrow_modbus import block_test, diagnosis_document as diagnosis
+from sungrow_modbus import block_test, document_probes
 
 from .conftest import SERIAL
 
@@ -327,7 +327,7 @@ async def test_the_button_runs_the_block_read_test_first(
     assert measured["client"] == block_test.CLIENT
     assert document["contention"]["block_read_test"].startswith("run")
     # First, before any probe: the probes are reads too.
-    probes = {label for label, *_ in diagnosis.PROBES}
+    probes = {label for label, *_ in document_probes.PROBES}
     last_block = max(i for i, step in enumerate(seen) if "block read" in step)
     first_probe = min(i for i, step in enumerate(seen) if step in probes)
     assert last_block < first_probe

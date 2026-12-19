@@ -15,45 +15,44 @@ from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts" / "generate"))
+sys.path.insert(0, str(REPO / "scripts" / "helpers"))
 
-from generate_firmware_support import (
-    FIELDS,
+from firmware_cells import (
     LOST,
     NO,
     NOT_FITTED,
-    READ,
-    TIMES_TEN,
     UNSETTLED,
     UNTESTED,
-    WATCHED,
-    WRITABLE,
     WRITE_ONLY,
-    WRITTEN,
     YES,
     ZERO,
+    cell_of,
+    shown_as,
+)
+from firmware_measured import TIMES_TEN, agreed, effect_verdict, export_factor, tally
+from firmware_packs import PackReading, pack_answer, silent_components
+from firmware_readings import (
+    FIELDS,
     Column,
-    PackReading,
     Reading,
-    _agreed,
+    all_readings,
+    document_capabilities,
+    printable,
+    watched,
+    written,
+)
+from generate_firmware_support import (
+    READ,
+    WATCHED,
+    WRITABLE,
+    WRITTEN,
     _answer,
-    _capabilities,
-    _cell,
     _columns,
     _coverage,
-    _effect_verdict,
-    _export_factor,
     _firmware_differences,
     _matrix,
-    _pack_answer,
-    _readings,
     _registers,
     _rows,
-    _shown,
-    _silent,
-    _tally,
-    _watched,
-    _written,
-    printable,
 )
 
 from sungrow_modbus import Capability
@@ -127,7 +126,7 @@ def test_a_single_phase_output_type_withdraws_three_phase() -> None:
     """
     dump = _dump(phase_b_voltage=[0], phase_c_voltage=[0])
     document = {"device": {"device_type_code": "0x0D1B", "output_type": "single phase"}}
-    granted = _capabilities(document, dump, "SUNSTONE-H_B000.V002.P067")
+    granted = document_capabilities(document, dump, "SUNSTONE-H_B000.V002.P067")
 
     assert Capability.THREE_PHASE not in granted
     entity = _entity("phase_b_voltage", Capability.THREE_PHASE)
@@ -165,13 +164,13 @@ def test_a_cell_splits_only_on_evidence() -> None:
         return _reading(_dump(), model=model)
 
     agree = [(reading("SH10RT"), YES), (reading("SH8.0RT"), NOT_FITTED)]
-    assert _cell(agree, write=False) == "✓"
-    assert _cell(agree, write=True) == "✓ W"
+    assert cell_of(agree, write=False) == "✓"
+    assert cell_of(agree, write=True) == "✓ W"
 
     split = [(reading("SH10RT"), YES), (reading("SH8.0RT"), NO)]
-    assert _cell(split, write=False) == "**split**: ✓ SH10RT; ✗ SH8.0RT"
+    assert cell_of(split, write=False) == "**split**: ✓ SH10RT; ✗ SH8.0RT"
 
-    assert _cell([(reading("SH10RT"), UNTESTED)], write=False) == ""
+    assert cell_of([(reading("SH10RT"), UNTESTED)], write=False) == ""
 
 
 def test_a_failed_read_is_refused_lost_or_cannot_tell_by_the_dump() -> None:
@@ -201,22 +200,24 @@ def test_no_answer_disagrees_with_nothing_and_an_old_cross_is_unsettled() -> Non
         return _reading(_dump(), model=model)
 
     lost = [(reading("SH10RT"), YES), (reading("SH8.0RT"), LOST)]
-    assert _cell(lost, write=False) == "✓"
-    assert _cell([(reading("SH10RT"), LOST)], write=False) == "?"
+    assert cell_of(lost, write=False) == "✓"
+    assert cell_of([(reading("SH10RT"), LOST)], write=False) == "?"
 
-    old = _cell([(reading("SH10RT"), UNSETTLED)], write=False)
+    old = cell_of([(reading("SH10RT"), UNSETTLED)], write=False)
     assert old == "✗"
     assert not old.settled
-    assert _cell([(reading("SH10RT"), NO), (reading("SH8"), UNSETTLED)], False).settled
+    assert cell_of(
+        [(reading("SH10RT"), NO), (reading("SH8"), UNSETTLED)], False
+    ).settled
 
     columns = [
         Column("SAPPHIRE-H", "B001.V000.P020", False),
         Column("SAPPHIRE-H", "B001.V000.P023", False),
     ]
-    matrix = [("", "an entity", [_cell([(reading("SH10RT"), YES)], False), old])]
+    matrix = [("", "an entity", [cell_of([(reading("SH10RT"), YES)], False), old])]
     assert _firmware_differences(columns, matrix)[0].endswith("nothing differs.")
-    settled = _cell([(reading("SH10RT"), NO)], write=False)
-    matrix = [("", "an entity", [_cell([(reading("SH10RT"), YES)], False), settled])]
+    settled = cell_of([(reading("SH10RT"), NO)], write=False)
+    matrix = [("", "an entity", [cell_of([(reading("SH10RT"), YES)], False), settled])]
     assert _firmware_differences(columns, matrix)[0].endswith("1 differ.")
 
 
@@ -228,8 +229,8 @@ def test_a_dongle_read_back_confirms_no_write() -> None:
             "readback": [{"field": "battery_min_soc", "verdict": "matched"}],
         }
     }
-    assert _written(document, dongle=False) == {"battery_min_soc"}
-    assert _written(document, dongle=True) == frozenset()
+    assert written(document, dongle=False) == {"battery_min_soc"}
+    assert written(document, dongle=True) == frozenset()
 
 
 def test_a_confirmed_check_confirms_its_writes() -> None:
@@ -238,25 +239,25 @@ def test_a_confirmed_check_confirms_its_writes() -> None:
     An upper bound that held is a write the inverter refused: no confirmation.
     """
 
-    def watched(check: str, *, dongle: bool, **conditions: bool) -> frozenset[str]:
+    def watched_by(check: str, *, dongle: bool, **conditions: bool) -> frozenset[str]:
         effects = [{"check": check, "verdict": CONFIRMED}]
         block = {"conditions": conditions, "effects": effects}
-        return _watched({"capability_test": block}, dongle)
+        return watched({"capability_test": block}, dongle)
 
-    assert "ems_mode_selection_raw" in watched("forced charge", dongle=True)
-    assert "ems_heartbeat" in watched("EMS heartbeat", dongle=True)
-    assert watched("backup mode write path", dongle=False) == {"backup_mode_raw"}
-    assert not watched("backup mode write path", dongle=True)
-    assert not watched(bound_check("battery_max_soc"), dongle=False)
-    assert not watched("forced charge", dongle=False, simulated=True)
+    assert "ems_mode_selection_raw" in watched_by("forced charge", dongle=True)
+    assert "ems_heartbeat" in watched_by("EMS heartbeat", dongle=True)
+    assert watched_by("backup mode write path", dongle=False) == {"backup_mode_raw"}
+    assert not watched_by("backup mode write path", dongle=True)
+    assert not watched_by(bound_check("battery_max_soc"), dongle=False)
+    assert not watched_by("forced charge", dongle=False, simulated=True)
 
 
 def test_a_dongles_refusal_of_a_check_could_not_tell() -> None:
     refused = {"check": "EMS mode options", "verdict": REFUSED}
     cable = _reading(_dump())
-    assert _effect_verdict(cable, refused) == REFUSED
-    assert _effect_verdict(replace(cable, dongle=True), refused) == INCONCLUSIVE
-    assert _tally([REFUSED]) == "refused 1"
+    assert effect_verdict(cable, refused) == REFUSED
+    assert effect_verdict(replace(cable, dongle=True), refused) == INCONCLUSIVE
+    assert tally([REFUSED]) == "refused 1"
 
 
 def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
@@ -264,7 +265,7 @@ def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
 
     The gate is ours, so it is never a difference between firmwares.
     """
-    columns = _columns(_readings()[0])
+    columns = _columns(all_readings()[0])
     matrix = _matrix(columns)
     [cells] = [
         cells
@@ -272,7 +273,7 @@ def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
         if label == "External EMS heartbeat *(number)*"
     ]
     shown = {
-        (column.platform, column.firmware, column.dongle): _shown(cell)
+        (column.platform, column.firmware, column.dongle): shown_as(cell)
         for column, cell in zip(columns, cells, strict=True)
     }
     assert shown["SAPPHIRE-H", "B001.V000.P020", False] == "✓ W"
@@ -286,7 +287,7 @@ def test_a_gated_control_is_a_reading_where_no_write_was_watched() -> None:
 
 def test_a_logger_has_a_column_of_its_own() -> None:
     """Two houses behind a Logger read as six splits on P067 beside a WiNet-S."""
-    columns = _columns(_readings()[0])
+    columns = _columns(all_readings()[0])
     links = [c.link for c in columns if c.firmware == "B000.V000.P067"]
     assert links == ["dongle", "Logger"]
     assert not [
@@ -299,7 +300,7 @@ def test_a_logger_has_a_column_of_its_own() -> None:
 
 def test_every_confirmed_firmware_has_a_column() -> None:
     """`SUNSTONE-H P066` was confirmed by runs whose documents carry no dump."""
-    columns = _columns(_readings()[0])
+    columns = _columns(all_readings()[0])
     seen = {f"{c.platform}_{c.firmware}" for c in columns}
     for capability, firmwares in capabilities.CONFIRMED_ON_FIRMWARE.items():
         assert firmwares <= seen, capability
@@ -323,7 +324,7 @@ def _pack(values: dict[str, object], silent: list[str] | None = None) -> PackRea
         firmware="22011.01.30",
         dongle=False,
         values=values,
-        silent=_silent({"components_that_did_not_answer": silent or []}),
+        silent=silent_components({"components_that_did_not_answer": silent or []}),
     )
 
 
@@ -340,10 +341,10 @@ def test_a_pack_refusal_is_absent_and_a_lost_link_is_untested() -> None:
     busy = _pack({}, ["sbr_battery_cells (ServerDeviceBusyError)"])
     untyped = _pack({}, ["sbr_battery_cells"])
 
-    assert _pack_answer(refused, cell) == NO
-    assert _pack_answer(lost, cell) == UNTESTED
-    assert _pack_answer(busy, cell) == UNTESTED
-    assert _pack_answer(untyped, cell) == UNTESTED
+    assert pack_answer(refused, cell) == NO
+    assert pack_answer(lost, cell) == UNTESTED
+    assert pack_answer(busy, cell) == UNTESTED
+    assert pack_answer(untyped, cell) == UNTESTED
 
 
 def test_an_empty_module_slot_is_not_fitted() -> None:
@@ -360,9 +361,9 @@ def test_an_empty_module_slot_is_not_fitted() -> None:
             component="modules", field=f"max_cell_voltage_module_{n}"
         )
 
-    assert _pack_answer(_pack(values), slot(3)) == YES
-    assert _pack_answer(_pack(values), slot(4)) == NOT_FITTED
-    assert _pack_answer(_pack(values), slot(5)) == UNTESTED
+    assert pack_answer(_pack(values), slot(3)) == YES
+    assert pack_answer(_pack(values), slot(4)) == NOT_FITTED
+    assert pack_answer(_pack(values), slot(5)) == UNTESTED
 
 
 def test_the_diagnosis_column_follows_the_capability_tests_own_tables() -> None:
@@ -425,11 +426,11 @@ def test_the_export_write_scale_is_taken_from_either_block() -> None:
     unknown = Reading(
         **{**vars(reading), "export_scale": {"write_units_per_count": None}}
     )
-    assert _export_factor(asked) == 10
-    assert _export_factor(carried) == 1
-    assert _export_factor(unknown) is None
-    assert _agreed([(asked, TIMES_TEN), (carried, TIMES_TEN)]) == TIMES_TEN
-    assert _agreed([]) == ""
+    assert export_factor(asked) == 10
+    assert export_factor(carried) == 1
+    assert export_factor(unknown) is None
+    assert agreed([(asked, TIMES_TEN), (carried, TIMES_TEN)]) == TIMES_TEN
+    assert agreed([]) == ""
 
 
 def test_a_behaviour_cell_counts_each_verdict() -> None:
@@ -438,8 +439,8 @@ def test_a_behaviour_cell_counts_each_verdict() -> None:
         "could not tell",
         "the inverter did as it was told",
     ]
-    assert _tally(verdicts) == "✓ 2, ? 1"
-    assert _tally([]) == ""
+    assert tally(verdicts) == "✓ 2, ? 1"
+    assert tally([]) == ""
 
 
 def test_13074_writes_x10_on_b001_and_as_handed_on_the_older_firmware() -> None:
@@ -448,12 +449,12 @@ def test_13074_writes_x10_on_b001_and_as_handed_on_the_older_firmware() -> None:
     `.wiki/wiki/entities/register-13074.md`: x10 on B001 firmware, 1:1 on
     `SAPPHIRE-H_01011.95.03`.
     """
-    readings, _skipped = _readings()
+    readings, _skipped = all_readings()
     factors: dict[str, set[int]] = {}
     for column, members in _columns(readings).items():
         if column.platform != "SAPPHIRE-H":
             continue
-        found = {f for r in members if (f := _export_factor(r)) is not None}
+        found = {f for r in members if (f := export_factor(r)) is not None}
         if found:
             factors.setdefault(column.firmware, set()).update(found)
     assert factors["01011.95.03"] == {1}

@@ -22,7 +22,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import Capability
-from sungrow_modbus.diagnosis_document import stand_in
+from sungrow_modbus.document_privacy import stand_in
 
 from .conftest import SERIAL, encode_string
 from .flow_helpers import ENTRY_DATA

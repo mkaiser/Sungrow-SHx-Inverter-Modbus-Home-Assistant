@@ -40,10 +40,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass, field as dataclass_field
-import inspect
 from pathlib import Path
-import re
 import sys
 from typing import Any
 
@@ -52,25 +49,43 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts" / "helpers"))
 sys.path.insert(0, str(REPO / "scripts" / "generate"))
 
-from generate_compatibility import _model, _pack_decoded, _reports  # noqa: E402
-from modbus_connection import ModbusExceptionError  # noqa: E402
-from modbus_connection.model import Component  # noqa: E402
+from firmware_cells import (  # noqa: E402
+    LOST,
+    MARKS,
+    NO,
+    NOT_FITTED,
+    READ_ONLY,
+    UNSETTLED,
+    UNTESTED,
+    WRITE_ONLY,
+    YES,
+    ZERO,
+    Mark,
+    cell_of,
+    escape,
+    ranges,
+    row_label,
+    shown_as,
+)
+from firmware_measured import measured_table  # noqa: E402
+from firmware_packs import pack_readings, pack_table, registers_by_pack_row  # noqa: E402
+from firmware_readings import (  # noqa: E402
+    FIELDS,
+    TRAILING,
+    Column,
+    NotRead,
+    Reading,
+    all_readings,
+    decode,
+    dump_words,
+    masked,
+)
 import review_names  # noqa: E402
 
 from sungrow_modbus import Capability  # noqa: E402
-from sungrow_modbus.battery import registers as battery_registers  # noqa: E402
-from sungrow_modbus.battery.device import PUBLISHED_NAMES  # noqa: E402
-from sungrow_modbus.battery.power import model_for_capacity  # noqa: E402
-from sungrow_modbus.capability_test import coverage, probes, verdicts  # noqa: E402
-from sungrow_modbus.diagnosis_document import (  # noqa: E402
-    OUTPUT_TYPES,
-    REPORTED_TRANSPORTS,
-    capability_test_block,
-    claim_of,
-)
-from sungrow_modbus.dump import DUMP_BANDS, DUMP_MASKED, no_answer_addresses  # noqa: E402
-from sungrow_modbus.hybrid_inverter import capabilities, components, layout, registers  # noqa: E402
-from sungrow_modbus.model import SETTLES_NOTHING, present  # noqa: E402
+from sungrow_modbus.capability_test import coverage  # noqa: E402
+from sungrow_modbus.dump import DUMP_BANDS  # noqa: E402
+from sungrow_modbus.hybrid_inverter import capabilities, layout, registers  # noqa: E402
 from sungrow_modbus.string_inverter.firmware import POWER_LIMITATION_CONFIRMED  # noqa: E402
 from sungrow_modbus.string_inverter.registers import MODELS as SG_MODELS  # noqa: E402
 
@@ -115,373 +130,6 @@ WRITABLE = frozenset({"number", "switch", "select", "time"})
 #: The topic the writable entities share, whatever their own would be.
 SETTINGS = "Settings"
 
-#: A confirmed write on a firmware no dump covers, and a control shown only as
-#: a reading because no write was watched on that firmware.
-WRITE_ONLY, READ_ONLY = "W", "read"
-
-#: One diagnosis's answer for one entity, best first: how a column's diagnoses
-#: combine is decided by `_cell`.
-YES, ZERO, NO, NOT_FITTED, UNTESTED = "yes", "zero", "no", "not fitted", "untested"
-
-#: A read that got no answer (`register_dump.no_answer`, from schema 31): no
-#: evidence about the register. And a failed read in a document before 31,
-#: which cannot tell a refusal from no answer: shown as a ✗, never counted as
-#: a firmware difference (`Mark.settled`).
-LOST, UNSETTLED = "no answer", "refused or no answer"
-
-MARKS = {
-    YES: "✓",
-    ZERO: "0?",
-    NO: "✗",
-    UNSETTLED: "✗",
-    LOST: "?",
-    NOT_FITTED: "\u2013",
-    UNTESTED: "",
-}
-
-
-class Mark(str):
-    """A cell's text, and whether a ✗ in it rests on an answer.
-
-    False where every ✗ behind it is `UNSETTLED`: the cell reads as it always
-    did, and `_firmware_differences` leaves it out.
-
-    `withheld` is a control whose register answers and which the integration
-    does not offer here. The answer stays the cell's text, so that a gate of
-    ours never counts as a difference between firmwares (`_shown`).
-    """
-
-    settled = True
-    withheld = False
-
-
-def _mark(text: str, *, settled: bool = True) -> Mark:
-    """Return a cell's text as a `Mark`."""
-    mark = Mark(text)
-    mark.settled = settled
-    return mark
-
-
-@dataclass(frozen=True)
-class Reading:
-    """One diagnosis, reduced to what the table needs."""
-
-    label: str
-    model: str
-    platform: str
-    firmware: str
-    dongle: bool
-    dump: dict[str, dict[str, int | None]]
-    capabilities: frozenset[Capability]
-    #: The parts of `PART_FIELDS` this house has.
-    parts: frozenset[str]
-    #: Fields whose write the capability test read back as written, over a cable.
-    written: frozenset[str]
-    #: Fields a check of the capability test wrote and saw work (`_watched`).
-    watched: frozenset[str] = frozenset()
-    #: The document's capability test block, empty where the run only read.
-    capability_test: dict[str, Any] = dataclass_field(default_factory=dict)
-    #: The document's `export_scale` block, empty where it was not asked.
-    export_scale: dict[str, Any] = dataclass_field(default_factory=dict)
-    #: The dump's addresses that got no answer (`dump.no_answer_addresses`),
-    #: None before schema 31, where a None word cannot say which it was.
-    lost: frozenset[tuple[str, int]] | None = None
-    #: Whether the module in the path is a Logger (`_logger`).
-    logger: bool = False
-
-
-@dataclass(frozen=True)
-class Column:
-    """One platform and firmware, over one kind of link."""
-
-    platform: str
-    firmware: str
-    dongle: bool
-    #: A Logger is a module as a WiNet-S is, and forwards fewer registers: in
-    #: one column the two read as models on one firmware disagreeing.
-    logger: bool = False
-
-    @property
-    def link(self) -> str:
-        """Return the kind of link: direct, dongle or Logger."""
-        if self.logger:
-            return "Logger"
-        return "dongle" if self.dongle else "direct"
-
-    @property
-    def heading(self) -> str:
-        """Return the short heading, the firmware and the link."""
-        return f"{self.firmware} {self.link}"
-
-
-def _fields() -> dict[str, tuple[str, Any]]:
-    """Return {field name: (register space, field)} over every inverter component."""
-    found: dict[str, tuple[str, Any]] = {}
-    # `registers.COMPONENTS` as well as the modules' own classes: the EV
-    # charger's component lives in a module of its own.
-    classes = [*registers.COMPONENTS.values()]
-    for module in (registers, components):
-        classes += vars(module).values()
-    for klass in classes:
-        if (
-            inspect.isclass(klass)
-            and issubclass(klass, Component)
-            and klass is not Component
-        ):
-            for name, field in klass.declared_fields.items():
-                found.setdefault(name, (klass.register_space, field))
-    return found
-
-
-FIELDS = _fields()
-
-
-class NotRead(Exception):
-    """An address the diagnosis's dump never reached: no evidence either way."""
-
-
-def _masked(space: str, address: int) -> bool:
-    """Whether the dump blanks this address, as it does the serial's words."""
-    return any(
-        space == masked_space and start <= address < start + count
-        for masked_space, start, count in DUMP_MASKED
-    )
-
-
-def _words(dump: dict[str, dict[str, int | None]], name: str) -> list[int | None]:
-    """Return the raw words a field occupies, or raise `NotRead`.
-
-    `NotRead` too where the dump cannot speak for the field: an address it
-    masks, and a field whose frame comes padded (`layout.COUNTS`), which only
-    a read of exactly that count decodes -- a dump's 32-word block and its
-    single-address fallback both fail there, on a device that has the data.
-    """
-    space, field = FIELDS[name]
-    band = dump.get(space) or {}
-    addresses = range(field.address, field.address + field.count)
-    if name in layout.COUNTS or any(_masked(space, a) for a in addresses):
-        raise NotRead(name)
-    keys = [str(address) for address in addresses]
-    if not all(key in band for key in keys):
-        raise NotRead(name)
-    return [band[key] for key in keys]
-
-
-def _decode(dump: dict[str, dict[str, int | None]], name: str) -> object:
-    """Return a field's value as the integration would see it, or None.
-
-    None where any word went unanswered, where the field's `nan` matched, or
-    where a string is all NUL -- the three ways a device says it has nothing
-    there. `NotRead` where the dump never asked.
-    """
-    words = _words(dump, name)
-    if any(word is None for word in words):
-        return None
-    return present(FIELDS[name][1].decode([int(w) for w in words if w is not None]))
-
-
-def _reader(dump: dict[str, dict[str, int | None]]) -> Callable[[str], object]:
-    """Return `capabilities.probe`'s `read`, skipping a field never read."""
-
-    def read(name: str) -> object:
-        try:
-            return _decode(dump, name)
-        except (NotRead, KeyError) as err:
-            # probe() skips a capability whose read raises AttributeError.
-            raise AttributeError(name) from err
-
-    return read
-
-
-def _firmware(document: dict, dump: dict[str, dict[str, int | None]]) -> str:
-    """Return the platform-prefixed firmware, from 13250 or else from 2582."""
-    inverter = (document.get("firmware") or {}).get("inverter")
-    if inverter:
-        return str(inverter)
-    try:
-        value = _decode(dump, "sungrow_version_1")
-    except NotRead:
-        value = None
-    return str(value).strip() if value else ""
-
-
-def _capabilities(
-    document: dict, dump: dict[str, dict[str, int | None]], firmware: str
-) -> frozenset[Capability]:
-    """Return what the integration would grant this device, from its dump."""
-    device = document.get("device") or {}
-    # Published as words ("single phase"), and 5002 decides THREE_PHASE, so
-    # it has to reach `resolve` as a code.
-    codes = {text: code for code, text in OUTPUT_TYPES.items()}
-    output_type = codes.get(str(device.get("output_type")))
-    found = capabilities.resolve(
-        output_type, capabilities.probe(_reader(dump)), firmware
-    )
-    try:
-        capacity = _decode(dump, "battery_capacity_high_precision")
-    except NotRead:
-        capacity = None
-    try:
-        battery_firmware = _decode(dump, "battery_firmware_version")
-    except NotRead:
-        battery_firmware = None
-    return capabilities.with_sungrow_battery(
-        found,
-        # A pack on its own unit, 200 or (behind a dongle) 2.
-        pack_found=_pack_decoded(document),
-        capacity_kwh=float(capacity) if isinstance(capacity, int | float) else None,
-        battery_firmware=battery_firmware,
-    )
-
-
-def _dongle(document: dict) -> bool | None:
-    """Return whether a communication module was in the path, None if unknown.
-
-    The measured verdict first, then the owner's answer, both read by
-    `claim_of`: a Logger is a module as a WiNet-S is.
-    """
-    verdict = str((document.get("connection") or {}).get("verdict") or "")
-    reported = REPORTED_TRANSPORTS.get(
-        str((document.get("user_inputs") or {}).get("transport") or "")
-    )
-    claim = claim_of(verdict) or (claim_of(reported.verdict) if reported else None)
-    return None if claim is None else claim == "module"
-
-
-def _logger(document: dict) -> bool:
-    """Return whether the module in the path is a Logger, by the owner's answer.
-
-    Nothing read says it: a WiNet-S and a Logger refuse the same probe
-    (`MEASURED_TRANSPORT_WORDS`).
-    """
-    said = str((document.get("user_inputs") or {}).get("transport") or "")
-    return said == "logger" and bool(_dongle(document))
-
-
-def _parts(
-    document: dict, dongle: bool, granted: frozenset[Capability]
-) -> frozenset[str]:
-    """Return which parts of `PART_FIELDS` the house has, as far as can be told.
-
-    A communication module from the verdict, which names one fitted beside a
-    cable; a Sungrow pack from its own unit answering.
-    """
-    verdict = str((document.get("connection") or {}).get("verdict") or "")
-    found = set()
-    if Capability.METER_DIRECT in granted:
-        found.add("meter")
-    if dongle or "communication module fitted" in verdict:
-        found.add("communication module")
-    if _pack_decoded(document):
-        found.add("Sungrow pack")
-    return frozenset(found)
-
-
-def _written(document: dict, dongle: bool) -> frozenset[str]:
-    """Return the fields the capability test wrote and read back as written.
-
-    Over a cable only: through a WiNet-S a read-back can be stale, so only
-    the behavioural leg is evidence there, and that is `CONFIRMED_ON_FIRMWARE`.
-    """
-    test = capability_test_block(document) or {}
-    conditions = test.get("conditions") or {}
-    if dongle or conditions.get("simulated") or conditions.get("dry_run"):
-        return frozenset()
-    return frozenset(
-        str(entry["field"])
-        for entry in test.get("readback") or []
-        if entry.get("verdict") == "matched" and entry.get("field")
-    )
-
-
-def _watched(document: dict, dongle: bool) -> frozenset[str]:
-    """Return the fields whose write a behavioural check confirmed.
-
-    What the inverter did holds through any link. A write-path check is judged
-    by the register's answer, so it counts over a cable only, and an upper
-    bound that held is a write refused, which confirms none.
-    """
-    test = capability_test_block(document) or {}
-    conditions = test.get("conditions") or {}
-    if conditions.get("simulated") or conditions.get("dry_run"):
-        return frozenset()
-    bounds = {probes.bound_check(p.field) for p in probes.bounded_probes()}
-    return frozenset(
-        field
-        for effect in test.get("effects") or []
-        if effect.get("verdict") == verdicts.CONFIRMED
-        and (check := str(effect.get("check"))) not in bounds
-        and not (dongle and check in coverage.WRITE_PATH_CHECKS)
-        for field in coverage.EFFECT_FIELDS.get(check, ())
-    )
-
-
-def _tested(document: dict) -> bool:
-    """Whether the document holds a capability test's results, off hardware."""
-    test = capability_test_block(document) or {}
-    conditions = test.get("conditions") or {}
-    return bool(test.get("readback") or test.get("effects")) and not (
-        conditions.get("simulated") or conditions.get("dry_run")
-    )
-
-
-#: What a NUL and the bytes after it become in a column label.
-#:
-#: An SBR's BCU string at 13280 can carry bytes **after** its terminating NUL
-#: -- measured on `SUNSTONE-H` P065 and P067, and on three pack firmwares here
-#: -- and those bytes are part of the reading: two packs whose strings differ
-#: only there are two columns, not one. Written through verbatim they put raw
-#: NULs in this page, which makes it a binary file to `grep` and renders as
-#: `22011.04.0832` wherever Markdown is shown. So the NUL is printed, the
-#: label stays unique, and the suffix stays visible as what it is.
-TRAILING = "+"
-
-
-def printable(version: str) -> str:
-    """Return a firmware string safe to put in a Markdown table.
-
-    Only the NUL is replaced: everything else in these strings is ASCII that
-    a table can hold, and replacing more would merge two readings that the
-    device kept apart.
-    """
-    return version.replace("\x00", TRAILING)
-
-
-def _readings() -> tuple[list[Reading], list[str]]:
-    """Return every diagnosis that can be placed, and the labels of the rest."""
-    readings: list[Reading] = []
-    skipped: list[str] = []
-    for label, document in _reports():
-        dump = document.get("register_dump") or {}
-        dongle = _dongle(document)
-        firmware = _firmware(document, dump)
-        platform, _, version = firmware.partition("_")
-        version = printable(version)
-        evidence = dump.get("input") or _tested(document)
-        if not evidence or dongle is None or not version:
-            skipped.append(label)
-            continue
-        granted = _capabilities(document, dump, firmware)
-        readings.append(
-            Reading(
-                label=label,
-                model=_model(document)[0],
-                platform=platform,
-                firmware=version,
-                dongle=dongle,
-                dump=dump,
-                capabilities=granted,
-                parts=_parts(document, dongle, granted),
-                written=_written(document, dongle),
-                watched=_watched(document, dongle),
-                capability_test=dict(capability_test_block(document) or {}),
-                export_scale=document.get("export_scale") or {},
-                lost=no_answer_addresses(dump),
-                logger=_logger(document),
-            )
-        )
-    return readings, skipped
-
 
 def _reads(description: object) -> tuple[str, ...]:
     """Return the register fields an entity reads."""
@@ -507,7 +155,7 @@ def _capability_answer(reading: Reading, capability: Capability) -> str:
         return YES
     probe_fields = capabilities.PROBES.get(capability, ())
     try:
-        values = [_decode(reading.dump, name) for name in probe_fields]
+        values = [decode(reading.dump, name) for name in probe_fields]
     except NotRead:
         return UNTESTED
     zero_absent = (
@@ -535,7 +183,7 @@ def _failure(reading: Reading, names: list[str]) -> str:
             address
             for address, word in zip(
                 range(field.address, field.address + field.count),
-                _words(reading.dump, name),
+                dump_words(reading.dump, name),
                 strict=True,
             )
             if word is None
@@ -562,7 +210,7 @@ def _answer(reading: Reading, description: object) -> str:
     required = getattr(description, "requires", None)
     required = capabilities.CONTROL_REQUIRES.get(required, required)
     try:
-        values = [_decode(reading.dump, name) for name in fields]
+        values = [decode(reading.dump, name) for name in fields]
     except NotRead:
         return UNTESTED
     if required in WIRING:
@@ -583,7 +231,7 @@ def _answer(reading: Reading, description: object) -> str:
         # split. Anything else unknown did not answer.
         zeros = all(
             0 in (getattr(FIELDS[name][1], "nan", None) or ())
-            and all(word == 0 for word in _words(reading.dump, name))
+            and all(word == 0 for word in dump_words(reading.dump, name))
             for name in missing
         )
         answer = ZERO if zeros else _failure(reading, missing)
@@ -638,7 +286,7 @@ def _dumped(name: str) -> bool:
             band_space == space and start <= address < start + count
             for band_space, start, count, _why in DUMP_BANDS
         )
-        and not _masked(space, address)
+        and not masked(space, address)
         for address in range(field.address, field.address + field.count)
     )
 
@@ -667,48 +315,6 @@ def _coverage(domain: str, description: object) -> str:
     if own & coverage.WATCHED:
         levels.append(WATCHED)
     return " + ".join(levels)
-
-
-def _cell(answers: list[tuple[Any, str]], write: bool) -> Mark:
-    """Combine one column's diagnoses into a cell.
-
-    Untested and not-fitted readings say nothing about the firmware, so they
-    drop out first; what remains either agrees or is a **split**. A read that
-    got no answer drops out beside any other answer, as a zero does beside a
-    yes. A ✗ from a document before schema 31 (`UNSETTLED`) shows as any ✗
-    does; the cell is `settled` only where some ✗ behind it is an answer.
-    """
-    evidence = [(r, a) for r, a in answers if a not in (UNTESTED, NOT_FITTED)]
-    # A zero cannot tell (MPPT3 at night, a dongle's "unavailable"), so beside
-    # a reading that answered it disagrees with nothing: P071's SH20T read ✓
-    # by day and 0? by night, which is one inverter, not a split.
-    if any(a == YES for _, a in evidence):
-        evidence = [(r, a) for r, a in evidence if a != ZERO]
-    if any(a != LOST for _, a in evidence):
-        evidence = [(r, a) for r, a in evidence if a != LOST]
-    if not evidence:
-        if any(a == NOT_FITTED for _, a in answers):
-            return _mark(MARKS[NOT_FITTED])
-        return _mark(WRITE_ONLY if write else MARKS[UNTESTED])
-    settled = any(a == NO for _, a in evidence) or not any(
-        a == UNSETTLED for _, a in evidence
-    )
-    evidence = [(r, NO if a == UNSETTLED else a) for r, a in evidence]
-    states = {a for _, a in evidence}
-    if len(states) == 1:
-        mark = MARKS[states.pop()]
-        return _mark(
-            f"{mark} W" if write and mark == MARKS[YES] else mark, settled=settled
-        )
-    by_state: dict[str, set[str]] = defaultdict(set)
-    for reading, answer in evidence:
-        by_state[answer].add(reading.model)
-    parts = [
-        f"{MARKS[state]} {', '.join(sorted(by_state[state]))}"
-        for state in (YES, ZERO, NO)
-        if state in by_state
-    ]
-    return _mark("**split**: " + "; ".join(parts), settled=settled)
 
 
 def _columns(readings: list[Any]) -> dict[Column, list[Any]]:
@@ -751,44 +357,9 @@ def _rows() -> list[tuple[str, str, str, object]]:
     return rows
 
 
-def _label(domain: str, name: str) -> str:
-    """Return an entity's row label: its name, and its domain unless a sensor."""
-    return name if domain == "sensor" else f"{name} *({domain})*"
-
-
-def _escape(text: str) -> str:
-    """Return text safe inside a table cell."""
-    return text.replace("|", "\\|")
-
-
-def _ranges(fields: list[tuple[str, Any]]) -> str:
-    """Return the registers of (space, field) pairs: `5017-5018`, holding `h`.
-
-    Register numbers, as Sungrow's documents count them. A value made of many
-    blocks names the first three.
-    """
-    spans: list[list[Any]] = []
-    for space, start, end in sorted(
-        (space, field.address + 1, field.address + field.count)
-        for space, field in fields
-    ):
-        if spans and spans[-1][0] == space and start <= spans[-1][2] + 1:
-            spans[-1][2] = max(end, spans[-1][2])
-        else:
-            spans.append([space, start, end])
-    texts = [
-        (f"{start}" if start == end else f"{start}-{end}")
-        + (" h" if space == "holding" else "")
-        for space, start, end in spans
-    ]
-    if len(texts) > 4:
-        texts = [*texts[:3], f"and {len(texts) - 3} more"]
-    return ", ".join(texts)
-
-
 def _registers(description: object) -> str:
     """Return the registers an inverter entity reads."""
-    return _ranges([FIELDS[name] for name in _reads(description) if name in FIELDS])
+    return ranges([FIELDS[name] for name in _reads(description) if name in FIELDS])
 
 
 def _matrix(
@@ -800,7 +371,7 @@ def _matrix(
         write = domain in WRITABLE
         cells = []
         for column, members in columns.items():
-            cell = _cell(
+            cell = cell_of(
                 [(r, _answer(r, description)) for r in members],
                 write and _confirmed(column, members, description),
             )
@@ -808,176 +379,19 @@ def _matrix(
                 write and _gated(description) and not _granted(column, description)
             )
             cells.append(cell)
-        matrix.append((topic, _label(domain, name), cells))
+        matrix.append((topic, row_label(domain, name), cells))
     return sorted(matrix, key=lambda row: (row[0], row[1]))
-
-
-def _shown(cell: str) -> str:
-    """Return a cell as the page prints it: *read* for a withheld control."""
-    if getattr(cell, "withheld", False) and cell == MARKS[YES]:
-        return READ_ONLY
-    return cell
 
 
 def _about_row() -> dict[tuple[str, str], tuple[str, str]]:
     """Return {(topic, row label): (registers, coverage)} for every entity."""
     return {
-        (topic, _label(domain, name)): (
+        (topic, row_label(domain, name)): (
             _registers(description),
             _coverage(domain, description),
         )
         for topic, domain, name, description in _rows()
     }
-
-
-def _exception_names(klass: type) -> set[str]:
-    """Return the names of `klass` and every subclass of it."""
-    names = {klass.__name__}
-    for child in klass.__subclasses__():
-        names |= _exception_names(child)
-    return names
-
-
-#: The exception names a diagnosis records that are the device declining, and so
-#: evidence the register is not there. Anything else -- a link failure, a busy
-#: device, or an older diagnosis that did not record the type -- settles nothing
-#: (`.wiki/wiki/concepts/failed-read-is-not-refusal.md`).
-REFUSALS = frozenset(
-    _exception_names(ModbusExceptionError)
-    - {klass.__name__ for klass in SETTLES_NOTHING}
-    - {ModbusExceptionError.__name__}
-)
-
-#: A per-module field, and the slot it reports.
-MODULE_FIELD = re.compile(r"_module_(\d+)$")
-
-
-@dataclass(frozen=True)
-class PackReading:
-    """One diagnosis's reading of a battery pack, on the pack's own unit."""
-
-    label: str
-    model: str
-    platform: str
-    firmware: str
-    dongle: bool
-    values: dict[str, object]
-    #: Published component name to the exception it failed with, None where
-    #: the diagnosis recorded no type.
-    silent: dict[str, str | None]
-    logger: bool = False
-
-
-def _pack_model(capacity: object) -> str:
-    """Return the pack's model from the inverter's capacity register."""
-    if not isinstance(capacity, int | float):
-        return "unknown"
-    model = model_for_capacity(float(capacity))
-    return model.name if model else f"{capacity:g} kWh, no single model"
-
-
-def _silent(readings: dict) -> dict[str, str | None]:
-    """Return {component: exception name or None} for what did not answer."""
-    silent: dict[str, str | None] = {}
-    for entry in readings.get("components_that_did_not_answer") or []:
-        name, _, rest = str(entry).partition(" (")
-        silent[name] = rest.rstrip(")") or None
-    return silent
-
-
-def _pack_readings() -> tuple[list[PackReading], list[str]]:
-    """Return the pack readings that can be placed, and the labels of the rest.
-
-    The firmware is the BCU string the inverter reports at 13280. A diagnosis that
-    names a pack firmware but read no pack is left out, and one with neither
-    is a house without a Sungrow pack.
-    """
-    readings: list[PackReading] = []
-    skipped: list[str] = []
-    for label, document in _reports():
-        pack = document.get("battery_pack") or {}
-        firmware = str((document.get("firmware") or {}).get("battery") or "")
-        if not pack and not firmware:
-            continue
-        platform, _, version = firmware.partition("_")
-        version = printable(version)
-        unit = pack.get("unit")
-        if not pack or not version or unit not in (2, 200):
-            skipped.append(label)
-            continue
-        block = pack.get("readings") or {}
-        capacity = ((document.get("readings") or {}).get("values") or {}).get(
-            "battery_capacity_high_precision"
-        )
-        readings.append(
-            PackReading(
-                label=label,
-                model=_pack_model(capacity),
-                platform=platform,
-                firmware=version,
-                dongle=unit == 2,
-                logger=unit == 2 and _logger(document),
-                values=block.get("values") or {},
-                silent=_silent(block),
-            )
-        )
-    return readings, skipped
-
-
-def _pack_answer(reading: PackReading, description: object) -> str:
-    """Return what one diagnosis says about one pack entity."""
-    field = str(getattr(description, "field", ""))
-    component = PUBLISHED_NAMES[str(getattr(description, "component", ""))]
-    if component in reading.silent:
-        return NO if reading.silent[component] in REFUSALS else UNTESTED
-    if field not in reading.values:
-        return UNTESTED
-    slot = MODULE_FIELD.search(field)
-    if slot and reading.values.get(f"cell_type_module_{slot.group(1)}") == 0:
-        # An empty slot reads 0 V; the cell type names the fitted ones.
-        return NOT_FITTED
-    if reading.values[field] is None:
-        return NO
-    return YES
-
-
-def _pack_registers() -> dict[str, str]:
-    """Return {row label: registers} for every pack entity, all input registers."""
-    declared = {
-        name: field
-        for klass in vars(battery_registers).values()
-        if inspect.isclass(klass) and issubclass(klass, Component)
-        for name, field in klass.declared_fields.items()
-    }
-    names = review_names._names()
-    found = {}
-    for device, domain, description in review_names._descriptions():
-        if device is not review_names.BATTERY:
-            continue
-        key = str(getattr(description, "translation_key", None) or description.key)  # type: ignore[attr-defined]
-        field = declared.get(str(getattr(description, "field", "")))
-        found[names.get((domain, key), key)] = (
-            _ranges([("input", field)]) if field else ""
-        )
-    return found
-
-
-def _pack_matrix(
-    columns: dict[Column, list[PackReading]],
-) -> list[tuple[str, str, list[str]]]:
-    """Return ("", row label, one cell per column) for every pack entity, in order."""
-    names = review_names._names()
-    matrix = []
-    for device, domain, description in review_names._descriptions():
-        if device is not review_names.BATTERY:
-            continue
-        key = str(getattr(description, "translation_key", None) or description.key)  # type: ignore[attr-defined]
-        cells = [
-            _cell([(r, _pack_answer(r, description)) for r in members], write=False)
-            for members in columns.values()
-        ]
-        matrix.append(("", names.get((domain, key), key), cells))
-    return matrix
 
 
 def _firmware_differences(
@@ -1111,195 +525,10 @@ def _tables(
             current = topic
         registers, covered = about(topic, label)
         lines.append(
-            f"| {_escape(label)} | {registers} | {covered} | "
-            + " | ".join(_shown(cell) for cell in cells)
+            f"| {escape(label)} | {registers} | {covered} | "
+            + " | ".join(shown_as(cell) for cell in cells)
             + " |"
         )
-    return lines
-
-
-#: A tenfold factor, as the measurements table writes it.
-TIMES_TEN = "\N{MULTIPLICATION SIGN}10"
-
-#: An effect verdict's mark in the measurements table, in the order shown.
-EFFECT_MARKS = {
-    verdicts.CONFIRMED: "✓",
-    verdicts.EFFECT_SCALED: TIMES_TEN,
-    verdicts.SIGN_INVERTED: "±",
-    verdicts.NO_EFFECT: "✗",
-    verdicts.REFUSED: "refused",
-    verdicts.CLAMPED: "clamped",
-    verdicts.INCONCLUSIVE: "?",
-    verdicts.DROPPED: "?",
-}
-
-
-def _effect_verdict(reading: Reading, effect: dict[str, Any]) -> str:
-    """Return a check's verdict, a refusal through a dongle as *could not tell*.
-
-    A busy WiNet-S refuses writes it takes at other times, and runs from before
-    the checks knew recorded that as the inverter's refusal.
-    """
-    verdict = str(effect.get("verdict"))
-    if verdict == verdicts.REFUSED and reading.dongle:
-        return verdicts.INCONCLUSIVE
-    return verdict
-
-
-def _export_factor(reading: Reading) -> int | None:
-    """Return how this firmware writes 13074 (10 or 1), None if never asked."""
-    conditions = reading.capability_test.get("conditions") or {}
-    for block in (reading.export_scale, conditions.get("export_write_scale") or {}):
-        factor = block.get("write_units_per_count")
-        if factor in (1, 10):
-            return int(factor)
-    return None
-
-
-def _agreed(values: list[tuple[Reading, str]]) -> str:
-    """Return one cell from per-diagnosis marks: the mark, or a split by model."""
-    if not values:
-        return ""
-    marks = {mark for _, mark in values}
-    if len(marks) == 1:
-        return marks.pop()
-    by_mark: dict[str, set[str]] = defaultdict(set)
-    for reading, mark in values:
-        by_mark[mark].add(reading.model)
-    return "**split**: " + "; ".join(
-        f"{mark} {', '.join(sorted(models))}"
-        for mark, models in sorted(by_mark.items())
-    )
-
-
-def _tally(verdicts: list[str]) -> str:
-    """Return a count per effect verdict, `✓ 3, ? 1`, best first."""
-    counts = dict.fromkeys(EFFECT_MARKS.values(), 0)
-    for verdict in verdicts:
-        if verdict in EFFECT_MARKS:
-            counts[EFFECT_MARKS[verdict]] += 1
-    return ", ".join(f"{mark} {n}" for mark, n in counts.items() if n)
-
-
-def _cable_readback(reading: Reading) -> list[dict[str, Any]]:
-    """Return the readback rows that are evidence: over a cable, on hardware."""
-    conditions = reading.capability_test.get("conditions") or {}
-    if reading.dongle or conditions.get("simulated") or conditions.get("dry_run"):
-        return []
-    return [
-        row
-        for row in reading.capability_test.get("readback") or []
-        if row.get("verdict") not in (None, verdicts.SKIPPED)
-    ]
-
-
-def _measured(columns: dict[Column, list[Reading]]) -> list[str]:
-    """Return the section of what the capability test measured, per column."""
-    count = len(columns)
-    header = "| Measurement | " + " | ".join(str(i) for i in range(1, count + 1)) + " |"
-    rows: list[tuple[str, list[str]]] = []
-    marks = {10: TIMES_TEN, 1: "1:1"}
-    rows.append(
-        (
-            "Export power limit write scale (13074)",
-            [
-                _agreed(
-                    [
-                        (r, marks[factor])
-                        for r in members
-                        if (factor := _export_factor(r)) is not None
-                    ]
-                )
-                for members in columns.values()
-            ],
-        )
-    )
-    cells = []
-    for members in columns.values():
-        rows_read = [row for r in members for row in _cable_readback(r)]
-        matched = sum(row.get("verdict") == verdicts.MATCH for row in rows_read)
-        cells.append(f"{matched}/{len(rows_read)}" if rows_read else "")
-    rows.append(("Settings read back as written, over a cable", cells))
-    cells = []
-    for members in columns.values():
-        seconds = [
-            float(restart["running_after"])
-            for r in members
-            if (restart := r.capability_test.get("restart") or {}).get("verdict")
-            == verdicts.CONFIRMED
-            and isinstance(restart.get("running_after"), int | float)
-        ]
-        if not seconds:
-            cells.append("")
-        elif round(min(seconds)) == round(max(seconds)):
-            cells.append(f"{min(seconds):.0f} s")
-        else:
-            cells.append(f"{min(seconds):.0f}\u2013{max(seconds):.0f} s")
-    rows.append(("Restart: running again after", cells))
-    for check in coverage.EFFECT_FIELDS:
-        rows.append(
-            (
-                f"Behaviour: {check}",
-                [
-                    _tally(
-                        [
-                            _effect_verdict(r, effect)
-                            for r in members
-                            for effect in r.capability_test.get("effects") or []
-                            if effect.get("check") == check
-                        ]
-                    )
-                    for members in columns.values()
-                ],
-            )
-        )
-    findings = sorted(
-        {
-            (index, str(row.get("field")), str(row.get("verdict")))
-            for index, members in enumerate(columns.values(), 1)
-            for r in members
-            for row in _cable_readback(r)
-            if row.get("verdict") != verdicts.MATCH
-        }
-    )
-    lines = [
-        "### What the capability test measured",
-        "",
-        "Findings about the firmware rather than about one entity, from every",
-        "diagnosis whose run had the capability test, in the columns above. The",
-        "13074 write scale is asked by a write the device refuses or accepts,",
-        "so it holds through a dongle too; a readback counts over a cable only,",
-        "because a WiNet-S answers a written register stale. A behaviour cell",
-        "counts that check's runs:",
-        "",
-        "- ✓ the inverter did as it was told; in a *write path* row, the register"
-        " took the write; in an *upper bound* row, it refused a value above the"
-        " maximum;",
-        f"- {TIMES_TEN} it acted on a value off by a decade, ± right magnitude,"
-        " wrong direction;",
-        "- ✗ nothing measurable happened; in an *upper bound* row, it stored the"
-        " value above the maximum;",
-        "- *refused*: the inverter answered the write with an exception, over a"
-        " cable; *clamped*: it stored the maximum instead;",
-        "- ? could not tell, or the link dropped.",
-        "",
-        "An empty cell is a column no diagnosis measured. A write watched outside a",
-        "diagnosis is recorded in the wiki and shows only as the W in *Settings*.",
-        "",
-        header,
-        "| --- |" + " --- |" * count,
-        *(f"| {label} | " + " | ".join(cells) + " |" for label, cells in rows),
-    ]
-    if findings:
-        lines += [
-            "",
-            "Readbacks over a cable that did not match:",
-            "",
-            *(
-                f"- column {index}: `{field}`, {verdict}"
-                for index, field, verdict in findings
-            ),
-        ]
     return lines
 
 
@@ -1325,16 +554,16 @@ def _string_inverters() -> list[str]:
 
 def render() -> str:
     """Return the whole page."""
-    readings, skipped = _readings()
+    readings, skipped = all_readings()
     columns = _columns(readings)
     matrix = _matrix(columns)
     about = _about_row()
     settings = [row for row in matrix if row[0] == SETTINGS]
     entities = [row for row in matrix if row[0] != SETTINGS]
-    packs, packs_skipped = _pack_readings()
+    packs, packs_skipped = pack_readings()
     pack_columns = _columns(packs)
-    pack_matrix = _pack_matrix(pack_columns)
-    pack_registers = _pack_registers()
+    pack_matrix = pack_table(pack_columns)
+    pack_registers = registers_by_pack_row()
     lines = [
         "# Entities by firmware",
         "",
@@ -1426,7 +655,7 @@ def render() -> str:
             settings, len(columns), "", lambda topic, label: about[(topic, label)]
         ),
         "",
-        *_measured(columns),
+        *measured_table(columns),
         *_tables(
             entities, len(columns), "", lambda topic, label: about[(topic, label)]
         ),

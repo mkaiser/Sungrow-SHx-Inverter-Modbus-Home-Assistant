@@ -51,7 +51,7 @@ Consequences:
   probes record an exception response as `refused` and a lost read as `no answer`
   (`diagnosis.async_probe_siblings`, schema 30), the pack units 200 and 2 after the
   [contention](contention.md) back-off. Only a Sungrow pack is named from the wire. Battery
-  registers answering without one are `battery-unknown` (`diagnosis_document._battery_word`):
+  registers answering without one are `battery-unknown` (`document_label.battery_word`):
   without an SBR, [mkaiser](../entities/installation-mkaiser.md)'s SH10RT drops the connection at
   units 200 and 2 rather than refusing
   ([the reads](../sources/mkaiser-pack-units-2026-12-01-summary.md)), and a lost read at unit 200

@@ -34,21 +34,15 @@ sys.path.insert(
     ),
 )
 
-from probe import SCRIPT, host_from_tail
+import probe
+from probe import SCRIPT
+from probe_asking import host_from_tail
 
-from sungrow_modbus import diagnosis_document
-from sungrow_modbus.diagnosis_document import (
-    COLLECTED_BY_INTEGRATION,
-    NEVER_PUBLISH,
-    WIFI_OR_ETHERNET,
-    _battery_word,
-    _slug,
-    firmware_word,
-    label_for,
-    last_two_octets,
-    publish_document,
-    transport_verdict,
-)
+from sungrow_modbus import diagnosis_document, document_privacy, document_probes
+from sungrow_modbus.diagnosis_document import COLLECTED_BY_INTEGRATION, publish_document
+from sungrow_modbus.document_label import battery_word, firmware_word, label_for, slug
+from sungrow_modbus.document_privacy import NEVER_PUBLISH, last_two_octets
+from sungrow_modbus.document_transport import WIFI_OR_ETHERNET, transport_verdict
 
 from .corpus import INVERTER_DOCUMENTS
 
@@ -113,7 +107,7 @@ def _derive_label(*args, **kwargs) -> str:
 
 
 def _battery_token(probed: dict, connection: dict, raw: dict) -> str:
-    return _battery_word(_document_for(probed, connection, "", raw))
+    return battery_word(_document_for(probed, connection, "", raw))
 
 
 DIRECT = {"verdict": "direct to the inverter's LAN port"}
@@ -182,9 +176,9 @@ def test_a_decoded_pack_names_its_model_without_the_sibling_probes() -> None:
         }
     }
     document = _document_for(probed, DONGLE, "", raw)
-    assert _battery_word(document) == "battery-unknown"
+    assert battery_word(document) == "battery-unknown"
     document["battery_pack"] = {"unit": 2, "readings": {"values": {"voltage": 259.8}}}
-    assert _battery_word(document) == "battery-sbr128"
+    assert battery_word(document) == "battery-sbr128"
 
 
 def test_a_lost_step_is_published_only_when_there_is_one() -> None:
@@ -225,7 +219,7 @@ def test_the_terminal_diagnoses_lost_steps_reach_its_document() -> None:
     }
     document = _document_for(probed, DIRECT, "", raw)
     assert document["steps_lost"] == {"battery": "ModbusConnectionError"}
-    assert _battery_word(document) == "battery-unknown"
+    assert battery_word(document) == "battery-unknown"
 
 
 def test_the_sentinel_remains_the_ordinary_way_to_say_no_battery() -> None:
@@ -311,7 +305,7 @@ def test_the_octets_are_only_the_octets() -> None:
 
 
 def test_a_previous_tail_uses_the_local_route_prefix(monkeypatch) -> None:
-    monkeypatch.setattr("probe.local_ipv4_for", lambda _host: "192.168.178.20")
+    monkeypatch.setattr("probe_asking.local_ipv4_for", lambda _host: "192.168.178.20")
     assert host_from_tail("060.026") == "192.168.60.26"
 
 
@@ -330,10 +324,10 @@ def test_the_address_tail_is_withheld_unless_its_owner_allowed_it() -> None:
     `xxx.xxx` is a truthful answer where a real value would be a guess about
     what somebody is willing to publish.
     """
-    assert diagnosis_document.address_tail("192.0.2.205", False) == "xxx.xxx"
-    assert diagnosis_document.address_tail("192.0.2.205", True) == "002.205"
+    assert document_privacy.address_tail("192.0.2.205", False) == "xxx.xxx"
+    assert document_privacy.address_tail("192.0.2.205", True) == "002.205"
     # Permission cannot conjure octets a hostname does not have.
-    assert diagnosis_document.address_tail("winet.local", True) == "xxx.xxx"
+    assert document_privacy.address_tail("winet.local", True) == "xxx.xxx"
 
 
 def _sbr_probed() -> tuple[dict, dict]:
@@ -567,7 +561,7 @@ def test_a_refused_6100_means_a_module_even_when_it_does_not_name_itself() -> No
 def test_every_menu_option_is_a_valid_flag_value() -> None:
     # The interactive menu and --transport must not drift apart: the menu
     # offers exactly what the flag accepts, and each has a sentence to show.
-    from probe import REPORTED_TRANSPORTS
+    from probe_asking import REPORTED_TRANSPORTS
 
     for key, (menu_label, verdict, table_label, word) in REPORTED_TRANSPORTS.items():
         assert menu_label, key
@@ -807,7 +801,7 @@ def test_the_menus_are_numbered_and_accept_the_value_itself() -> None:
     hard to tell apart in some terminal fonts, and a contributor checking
     their own answer has to count letters. A number is the position.
     """
-    from probe import PROXY_ANSWERS, REPORTED_TRANSPORTS, _ask_menu
+    from probe_asking import PROXY_ANSWERS, REPORTED_TRANSPORTS, _ask_menu
 
     keys = list(REPORTED_TRANSPORTS)
     labels = {k: v[0] for k, v in REPORTED_TRANSPORTS.items()}
@@ -839,7 +833,8 @@ def test_a_proxy_is_an_answer_of_three_states_and_a_fourth_absence() -> None:
     the other -- the eight documents collected before the question existed
     carry the empty one.
     """
-    from probe import PROXY_ANSWERS, _document
+    from probe import _document
+    from probe_asking import PROXY_ANSWERS
 
     assert list(PROXY_ANSWERS) == ["yes", "no", "unknown"]
 
@@ -859,9 +854,9 @@ def test_pressing_enter_on_the_transport_question_records_nothing() -> None:
     treats `unsure` as claiming nothing, so Enter costs the document nothing
     rather than costing it the truth.
     """
-    from probe import _ask_transport
+    from probe_asking import _ask_transport
 
-    from sungrow_modbus.diagnosis_document import effective_verdict
+    from sungrow_modbus.document_transport import effective_verdict
 
     with _answering([""]):
         assert _ask_transport() == "unsure"
@@ -1012,7 +1007,7 @@ def test_the_stand_in_serial_cannot_be_mistaken_for_a_serial() -> None:
     `serial_anonymized_hashed` stops helping the moment the value is copied
     out of it. So the value says what it is.
     """
-    from sungrow_modbus.diagnosis_document import stand_in as _stand_in
+    from sungrow_modbus.document_privacy import stand_in as _stand_in
 
     stand_in = _stand_in("A123456789")
 
@@ -1097,7 +1092,7 @@ def test_a_published_filename_can_be_checked_against_its_own_document(path) -> N
 
     stand_in = device["serial_anonymized_hashed"]
     assert stand_in, "no stand-in serial to check the filename against"
-    assert _slug(stand_in) in path.stem, (
+    assert slug(stand_in) in path.stem, (
         f"{path.name} does not carry its own stand-in serial {stand_in}"
     )
     firmware = firmware_word(document["firmware"])
@@ -1433,12 +1428,12 @@ def _serial_words(serial: str) -> list[int]:
 @pytest.fixture
 def _fake_stack(monkeypatch: pytest.MonkeyPatch):
     """Let a test hand `identify` a device instead of a network."""
-    import probe as probe_module
+    import probe_link
 
     def install(units: dict[int, dict[int, list[int]]]) -> _FakeConnection:
         connection = _FakeConnection(units)
         monkeypatch.setattr(
-            probe_module, "ModbusConnection", lambda *_a, **_kw: connection
+            probe_link, "ModbusConnection", lambda *_a, **_kw: connection
         )
         return connection
 
@@ -1458,11 +1453,9 @@ async def test_a_cluster_slave_is_found_on_unit_2_without_being_told(
     the answer. A contributor would have been told their inverter is absent,
     while `CANDIDATE_UNITS` had listed unit 2 as "inverter slave" all along.
     """
-    import probe as probe_module
-
     connection = _fake_stack({2: {4989: _serial_words("A987654321"), 4999: [0x0E0F]}})
 
-    who = await probe_module.identify("192.0.2.29", 502)
+    who = await probe.identify("192.0.2.29", 502)
 
     assert who.serial == "A987654321"
     assert who.unit == 2, "the unit that answered has to come back"
@@ -1471,7 +1464,7 @@ async def test_a_cluster_slave_is_found_on_unit_2_without_being_told(
     assert connection.asked[:2] == [1, 2], "unit 1 is still tried first"
     # And it says so, because a reader seeing unit 2 needs to know it is not
     # the usual one rather than wondering if the tool is confused.
-    assert "unit 2" in probe_module.described(who)
+    assert "unit 2" in probe.described(who)
 
 
 async def test_an_inverter_on_unit_1_costs_no_extra_reads(_fake_stack) -> None:
@@ -1480,16 +1473,14 @@ async def test_an_inverter_on_unit_1_costs_no_extra_reads(_fake_stack) -> None:
     Four extra probes against every address would be four timeouts each on a
     slow link, for a house where nothing is wrong.
     """
-    import probe as probe_module
-
     connection = _fake_stack({1: {4989: _serial_words("A987654321"), 4999: [0x0E03]}})
 
-    who = await probe_module.identify("192.0.2.35", 502)
+    who = await probe.identify("192.0.2.35", 502)
 
     assert who.unit == 1
     assert connection.asked == [1], "no unit beyond the first was touched"
     # Unit 1 is the default everywhere, so saying so would be noise.
-    assert "unit" not in probe_module.described(who)
+    assert "unit" not in probe.described(who)
 
 
 async def test_a_modbus_device_that_is_not_a_sungrow_is_not_claimed_as_one(
@@ -1508,11 +1499,9 @@ async def test_a_modbus_device_that_is_not_a_sungrow_is_not_claimed_as_one(
     device, and the error names the exception so that a refusal is
     distinguishable from silence.
     """
-    import probe as probe_module
-
     connection = _fake_stack({unit: {0: [3, 8964]} for unit in (1, 2, 3, 4, 5)})
 
-    who = await probe_module.identify("192.0.2.99", 502)
+    who = await probe.identify("192.0.2.99", 502)
 
     assert who.serial is None
     assert who.unit is None, "nothing answered, so no unit did"
@@ -1540,11 +1529,9 @@ async def test_an_ihomemanager_is_found_where_no_inverter_answers(
     V1.0.2, not from a measurement: no reading of one exists at any house.
     That is the point of the probe.
     """
-    import probe as probe_module
-
     connection = _fake_stack({247: {7999: [0x072A], 8000: [0x3000, 0x4157]}})
 
-    who = await probe_module.identify("192.0.2.50", 502)
+    who = await probe.identify("192.0.2.50", 502)
 
     assert who.kind == "ihomemanager"
     assert who.unit == 247
@@ -1553,7 +1540,7 @@ async def test_an_ihomemanager_is_found_where_no_inverter_answers(
     # No serial is asked for and none is reported: the iHM identity block has
     # none, and this repository does not go hunting for one.
     assert who.serial is None
-    assert "iHomeManager" in probe_module.described(who)
+    assert "iHomeManager" in probe.described(who)
     assert connection.asked == [1, 2, 3, 4, 5, 247]
 
 
@@ -1567,11 +1554,9 @@ async def test_an_ihomemanager_probe_costs_nothing_when_an_inverter_answers(
     failed read costs ten seconds -- the fourth house in
     `src/sungrow_modbus/hybrid_inverter/layout.py`'s notes.
     """
-    import probe as probe_module
-
     connection = _fake_stack({1: {4989: _serial_words("A123456789"), 4999: [0x0E03]}})
 
-    who = await probe_module.identify("192.0.2.51", 502)
+    who = await probe.identify("192.0.2.51", 502)
 
     assert who.kind is None, "an inverter is not an energy manager"
     assert 247 not in connection.asked
@@ -1587,11 +1572,9 @@ async def test_a_zero_device_type_is_not_read_as_an_ihomemanager(
     unavailable sentinel. Granting on 0 here would label some other vendor's
     box an iHomeManager and send a contributor down a long road.
     """
-    import probe as probe_module
-
     for code in (0, 0xFFFF):
         _fake_stack({247: {7999: [code]}})
-        who = await probe_module.identify("192.0.2.52", 502)
+        who = await probe.identify("192.0.2.52", 502)
         assert who.kind is None, f"0x{code:04X} is not an identity"
         assert who.error is not None
 
@@ -1604,8 +1587,6 @@ async def test_a_device_that_answers_but_names_nothing_stops_the_sweep(
     Continuing would let unit 2's answer be reported as the identity of an
     address whose unit 1 is occupied by something else.
     """
-    import probe as probe_module
-
     connection = _fake_stack(
         {
             1: {4989: [0] * 10},
@@ -1613,7 +1594,7 @@ async def test_a_device_that_answers_but_names_nothing_stops_the_sweep(
         }
     )
 
-    who = await probe_module.identify("192.0.2.40", 502)
+    who = await probe.identify("192.0.2.40", 502)
 
     assert who.serial is None
     assert who.unit == 1
@@ -1742,7 +1723,7 @@ def test_every_probe_state_the_committed_documents_use_is_a_known_one() -> None:
                 seen.add(entry["state"])
 
     assert seen, "there should be committed documents with probe states"
-    assert seen <= {state.value for state in diagnosis_document.State}, seen
+    assert seen <= {state.value for state in document_probes.State}, seen
 
 
 def test_the_probe_addresses_are_protocol_addresses() -> None:
@@ -1754,7 +1735,7 @@ def test_the_probe_addresses_are_protocol_addresses() -> None:
     table is where getting it wrong would be least visible.
     """
     checked = 0
-    for label, _space, address, _count, _axis in diagnosis_document.PROBES:
+    for label, _space, address, _count, _axis in document_probes.PROBES:
         match = re.search(r"\((\d{4,5})", label)
         if match is None:
             continue

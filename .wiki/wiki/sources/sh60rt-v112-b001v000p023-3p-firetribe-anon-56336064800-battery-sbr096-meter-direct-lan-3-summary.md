@@ -74,5 +74,5 @@ lifetime counter against its daily one matched; lifetime counters never fell (44
 
 **Battery level follows its power: off.** Twice, 1.0 kWh went into the battery while the level fell, from 11 to 5 %
 and from 5 to 0 %. The sign is not the cause: the forced charge above reads +1248 W as charging, the convention the
-check integrates by (`src/sungrow_modbus/capability_test/plausibility.py`, `SocDirection`). Open:
+check integrates by (`src/sungrow_modbus/capability_test/plausibility_relations.py`, `SocDirection`). Open:
 [does the battery level fall while charging near empty?](../queries/does-the-battery-level-fall-while-charging-near-empty.md)

@@ -65,7 +65,7 @@ for `total_dc_power` to within 1 % in all five, and in one of them exactly (174.
 325.5 x 11.5 + 380.4 x 10.5 = 9,809 W, the reported figure).
 
 `TrackerCheck` grants the tracker on voltage alone (`TRACKER_LIVE_V` is 50 V in
-`src/sungrow_modbus/capability_test/plausibility.py`), so a floating input that drifts above 50 V
+`src/sungrow_modbus/capability_test/plausibility_checks.py`), so a floating input that drifts above 50 V
 in daylight reads as a string. That is what happened here. The current is the discriminator and
 it answers on this model: `mppt4_current` is in the same block, and it is 0.0 A, not absent
 ([zero means absent](../concepts/zero-means-absent.md) cuts the other way only where nothing

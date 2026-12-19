@@ -21,7 +21,7 @@ plausibility store after 932 observations spanning 2026-11-16T17:27Z to 2026-11-
 | The development Home Assistant is on **UTC** | its `/api/config` reports `time_zone: UTC` | measured |
 | The inverter's clock is an hour ahead of it | run 2's conditions: `inverter_clock: 2026-11-17T08:30:39` against `read_at` `2026-11-17T07:30:41Z` | measured |
 | So the fall happened at **00:04 on the inverter's clock**, and the counter went to a clean `0` | the two above | derived |
-| The check judges the fall by Home Assistant's local midnight, not the inverter's | `observe(values, dt_util.as_local(now))` in `custom_components/sungrow_modbus/diagnosis.py`; `_near_midnight` in `src/sungrow_modbus/capability_test/plausibility.py` spans 23:30 to 00:30 | the code |
+| The check judges the fall by Home Assistant's local midnight, not the inverter's | `observe(values, dt_util.as_local(now))` in `custom_components/sungrow_modbus/diagnosis.py`; `_near_midnight` in `src/sungrow_modbus/capability_test/plausibility_relations.py` spans 23:30 to 00:30 | the code |
 | The clock needed to judge it correctly is already collected | `inverter_clock` sits in every run's `conditions` | the code |
 | Everything else that answered, passed | `lifetime counters never fall` 926 passes and no failure; `battery level follows its power` 1; six ratio checks with ratios in hand | measured |
 

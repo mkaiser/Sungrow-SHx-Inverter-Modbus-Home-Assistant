@@ -38,25 +38,9 @@ from .diagnosis import (
 from .diagnosis_document import (
     assemble_document,
     attach_capability_test,
-    battery_pack_section,
-    battery_pack_unit,
-    battery_readings,
-    capability_registers,
-    connection_block,
-    device_block,
-    firmware_section,
-    label_for,
     local_time,
-    measured_connection,
-    meter_from_dump,
-    meter_unit,
     publish_document,
-    readings_section,
     wallbox_document,
-    wallbox_from_dump,
-    wallbox_label_for,
-    wallbox_section,
-    wallbox_unit,
 )
 from .discovery import (
     DEFAULT_PORT,
@@ -70,6 +54,20 @@ from .discovery import (
     hosts_in,
     network_of,
 )
+from .document_label import label_for, wallbox_label_for
+from .document_probes import battery_pack_unit, meter_unit, wallbox_unit
+from .document_sections import (
+    battery_pack_section,
+    battery_readings,
+    capability_registers,
+    device_block,
+    firmware_section,
+    meter_from_dump,
+    readings_section,
+    wallbox_from_dump,
+    wallbox_section,
+)
+from .document_transport import connection_block, measured_connection
 from .hybrid_inverter.capabilities import (
     Capability,
     Family,

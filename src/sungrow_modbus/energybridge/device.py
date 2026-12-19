@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from modbus_connection import ModbusExceptionError
 
 from ..device import MappedDevice
-from ..diagnosis_document import UNAVAILABLE
+from ..document_probes import UNAVAILABLE
 from ..model import UpdateReport, words_text
 from .registers import (
     COMPONENTS,
@@ -73,7 +73,7 @@ async def async_probe(unit: Any) -> bool:
     """Whether a meter answers its device code here (input 4127).
 
     A code, not a dongle's 0 or the unavailable sentinel. The same test the
-    diagnosis makes (`diagnosis_document.meter_unit`). An exception response
+    diagnosis makes (`document_probes.meter_unit`). An exception response
     is an answer, False; a timeout or a lost link raises, so a caller can
     tell "nothing here" from "could not ask".
     """

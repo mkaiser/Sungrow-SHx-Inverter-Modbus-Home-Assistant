@@ -30,10 +30,12 @@ SCRIPTS = (
 sys.path.insert(0, str(SCRIPTS))
 
 import blocks  # noqa: E402
+import diagnosis_finding  # noqa: E402
 import ihomemanager_direct  # noqa: E402
 import probe  # noqa: E402
+import probe_asking  # noqa: E402
+import probe_link  # noqa: E402
 import sungrow_capability_test as cli  # noqa: E402
-import sungrow_diagnosis  # noqa: E402
 import wallbox_direct  # noqa: E402
 
 HOST = "127.0.0.1"
@@ -127,7 +129,7 @@ async def inverter(
     endpoint = TlsInverter(sungrow_unit)
     server = await asyncio.start_server(endpoint.serve, HOST, 0, ssl=context)
     endpoint.port = server.sockets[0].getsockname()[1]
-    monkeypatch.setattr(probe, "TLS_PORT", endpoint.port)
+    monkeypatch.setattr(probe_link, "TLS_PORT", endpoint.port)
     yield endpoint
     server.close()
 
@@ -148,16 +150,16 @@ class _Clock:
 
 def test_the_port_decides_the_link() -> None:
     """One rule for every path, so the restore command's port is enough."""
-    inside = probe.link_params("192.0.2.1", 516)
+    inside = probe_link.link_params("192.0.2.1", 516)
     assert isinstance(inside, ModbusTlsParams)
     assert inside.verify is False
     for port in (502, 503, 5020):
-        assert isinstance(probe.link_params("192.0.2.1", port), ModbusTcpParams)
+        assert isinstance(probe_link.link_params("192.0.2.1", port), ModbusTcpParams)
 
 
 def test_no_script_opens_an_inverter_past_the_rule() -> None:
     """A plain link built elsewhere would meet a TLS handshake on 516."""
-    own = {"probe.py", "ihomemanager_direct.py"}
+    own = {"probe_link.py", "ihomemanager_direct.py"}
     assert [
         path.name
         for path in SCRIPTS.glob("*.py")
@@ -280,12 +282,12 @@ async def test_a_typed_address_falls_back_to_516_only_where_502_found_none(
         return True
 
     monkeypatch.setattr(probe, "identify", identify)
-    monkeypatch.setattr(probe, "_tcp_open", is_open)
+    monkeypatch.setattr(probe_link, "_tcp_open", is_open)
     monkeypatch.setattr(wallbox_direct, "async_identify", nothing)
     monkeypatch.setattr(ihomemanager_direct, "async_identify_tls", nothing)
     args = SimpleNamespace(host=["192.0.2.9"], port=502, unit=None)
 
-    (found,) = await sungrow_diagnosis._find(args, lambda *_a: None)
+    (found,) = await diagnosis_finding._find(args, lambda *_a: None)
 
     assert found.port == expected
     assert asked == ([502] if plain is None else [502, 516])
@@ -306,19 +308,21 @@ async def test_a_sweep_reads_an_inverter_only_516_serves(monkeypatch) -> None:
 
     monkeypatch.setattr(probe, "_sweep_addresses", sweep)
     monkeypatch.setattr(probe, "identify", identify)
-    monkeypatch.setattr(probe, "_ask_menu", lambda *_a, **_k: "all", raising=False)
-    monkeypatch.setattr(sungrow_diagnosis, "_ask_network", lambda _echo: "192.0.2.0/24")
+    monkeypatch.setattr(
+        probe_asking, "_ask_menu", lambda *_a, **_k: "all", raising=False
+    )
+    monkeypatch.setattr(diagnosis_finding, "_ask_network", lambda _echo: "192.0.2.0/24")
     monkeypatch.setattr(wallbox_direct, "async_identify", nothing)
     monkeypatch.setattr(ihomemanager_direct, "async_identify_tls", nothing)
     args = SimpleNamespace(host=[], port=502, unit=None)
 
     try:
-        found = await sungrow_diagnosis._find(args, lambda *_a: None)
+        found = await diagnosis_finding._find(args, lambda *_a: None)
         assert [(entry.host, entry.port) for entry in found] == [
             ("192.0.2.1", 502),
             ("192.0.2.2", 516),
         ]
-        unread = list(sungrow_diagnosis._UNREADABLE)
+        unread = list(diagnosis_finding._UNREADABLE)
         assert unread == [("192.0.2.3", 516)]
     finally:
-        sungrow_diagnosis._UNREADABLE.clear()
+        diagnosis_finding._UNREADABLE.clear()

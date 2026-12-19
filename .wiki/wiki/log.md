@@ -3294,3 +3294,16 @@ showed the window as zeros. The number External EMS heartbeat, set from Home Ass
 end a charge after 41 s. Pages: [the poll's blocks](sources/dongle-window-poll-2026-12-19-summary.md),
 [the number](sources/mkaiser-ems-heartbeat-number-2026-12-19-summary.md), [WiNet-S](entities/device-winet-s.md),
 [register 13080](entities/register-13080.md).
+
+## [2026-12-19] updated | The plausibility checks, the diagnosis document and the diagnosis scripts cut up; the pages name the new files
+
+The kinds of plausibility check are in `plausibility_checks.py` and the relations they hold in `plausibility_relations.py`;
+`plausibility.py` keeps the list of checks, their revisions and the observer. A diagnosis document is
+`diagnosis_document.py` over `document_probes.py`, `document_sections.py`, `document_privacy.py`, `document_transport.py`
+and `document_label.py`. `probe.py` shares its link, questions and reads with the diagnosis through `probe_link.py`,
+`probe_asking.py` and `probe_reading.py`. No behaviour changed.
+Pages: [the capability test](concepts/capability-test.md), [the restore](concepts/capability-test-restore.md),
+[a million kWh is not a reading](concepts/a-million-kwh-is-not-a-reading.md),
+[a failed read is not a refusal](concepts/failed-read-is-not-refusal.md),
+[transport detection](concepts/transport-detection.md), [wallbox](entities/device-wallbox.md),
+[WiNet-S](entities/device-winet-s.md), [EnergyBridge](entities/device-energybridge.md).

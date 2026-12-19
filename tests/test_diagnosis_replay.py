@@ -24,7 +24,12 @@ DIAGNOSIS = (
 )
 sys.path.insert(0, str(DIAGNOSIS))
 
+import diagnosis_devices  # noqa: E402
+import diagnosis_finding  # noqa: E402
+import diagnosis_replay  # noqa: E402
 import probe  # noqa: E402
+import probe_asking  # noqa: E402
+import probe_link  # noqa: E402
 import sungrow_diagnosis  # noqa: E402
 
 SCRIPT = "python/sungrow_diagnosis.py"
@@ -79,7 +84,7 @@ def _answers(**overrides) -> argparse.Namespace:
 
 
 def test_the_line_names_the_diagnosis_and_hides_the_host() -> None:
-    line = sungrow_diagnosis.replay_command(_answers())
+    line = diagnosis_replay.replay_command(_answers())
 
     assert "192.0.2.10" not in line
     words = shlex.split(line)
@@ -88,7 +93,7 @@ def test_the_line_names_the_diagnosis_and_hides_the_host() -> None:
 
 def test_the_line_parses_back_to_every_answer() -> None:
     """The round trip that matters: what was answered is what a replay gets."""
-    line = sungrow_diagnosis.replay_command(_answers())
+    line = diagnosis_replay.replay_command(_answers())
     parsed = sungrow_diagnosis._parser().parse_args(shlex.split(line)[1:])
 
     for name in (
@@ -110,7 +115,7 @@ def test_the_line_parses_back_to_every_answer() -> None:
 def test_an_empty_answer_is_still_given_so_it_is_not_asked() -> None:
     """An absent flag means "ask", so a blank comment has to be `--comment ''`."""
     words = shlex.split(
-        sungrow_diagnosis.replay_command(_answers(comment="", battery=""))
+        diagnosis_replay.replay_command(_answers(comment="", battery=""))
     )
 
     assert words[words.index("--comment") + 1] == ""
@@ -118,9 +123,9 @@ def test_an_empty_answer_is_still_given_so_it_is_not_asked() -> None:
 
 
 def test_shaping_flags_appear_only_away_from_their_defaults() -> None:
-    plain = shlex.split(sungrow_diagnosis.replay_command(_answers()))
+    plain = shlex.split(diagnosis_replay.replay_command(_answers()))
     slow = shlex.split(
-        sungrow_diagnosis.replay_command(_answers(port=503, timeout=20.0, passes=3))
+        diagnosis_replay.replay_command(_answers(port=503, timeout=20.0, passes=3))
     )
 
     assert "--port" not in plain and "--timeout" not in plain
@@ -131,7 +136,7 @@ def test_shaping_flags_appear_only_away_from_their_defaults() -> None:
 
 def test_no_detail_is_written_for_no_other_inverter() -> None:
     words = shlex.split(
-        sungrow_diagnosis.replay_command(
+        diagnosis_replay.replay_command(
             _answers(other_inverter="no", other_inverter_detail="")
         )
     )
@@ -143,9 +148,11 @@ def test_a_copied_folder_names_the_script_alone(monkeypatch, tmp_path) -> None:
     copied = tmp_path / "sungrow_diagnosis" / "sungrow_diagnosis.py"
     copied.parent.mkdir()
     copied.write_text("")
-    monkeypatch.setattr(sungrow_diagnosis, "__file__", str(copied))
+    monkeypatch.setattr(
+        diagnosis_replay, "__file__", str(copied.with_name("diagnosis_replay.py"))
+    )
 
-    assert sungrow_diagnosis._script_name() == "sungrow_diagnosis.py"
+    assert diagnosis_replay._script_name() == "sungrow_diagnosis.py"
 
 
 def test_with_every_flag_given_nothing_is_asked(monkeypatch) -> None:
@@ -166,10 +173,10 @@ def test_with_every_flag_given_nothing_is_asked(monkeypatch) -> None:
         "_ask_address",
         "_ask_battery",
     ):
-        monkeypatch.setattr(probe, name, asked)
+        monkeypatch.setattr(probe_asking, name, asked)
 
     args = sungrow_diagnosis._parser().parse_args(["192.0.2.10", *ANSWERED[1:]])
-    entry = sungrow_diagnosis.Found("192.0.2.10", 502, 2, None)
+    entry = diagnosis_finding.Found("192.0.2.10", 502, 2, None)
     answers = asyncio.run(sungrow_diagnosis._ask_all(entry, args, lambda *_: None))
 
     assert answers.command_line == shlex.join([SCRIPT, *ANSWERED]).replace(
@@ -180,25 +187,25 @@ def test_with_every_flag_given_nothing_is_asked(monkeypatch) -> None:
 
 def test_without_flags_every_question_is_asked(monkeypatch) -> None:
     """And the answers typed are the ones the line carries."""
-    monkeypatch.setattr(probe, "_ask_about_pollers", lambda: "yes")
-    monkeypatch.setattr(probe, "_ask_transport", lambda: "winet_wlan")
-    monkeypatch.setattr(probe, "_ask_proxy", lambda: "unknown")
-    monkeypatch.setattr(probe, "_ask_other_inverter", lambda: ("no", ""))
-    monkeypatch.setattr(probe, "_ask_address", lambda _host: "two_octets")
+    monkeypatch.setattr(probe_asking, "_ask_about_pollers", lambda: "yes")
+    monkeypatch.setattr(probe_asking, "_ask_transport", lambda: "winet_wlan")
+    monkeypatch.setattr(probe_asking, "_ask_proxy", lambda: "unknown")
+    monkeypatch.setattr(probe_asking, "_ask_other_inverter", lambda: ("no", ""))
+    monkeypatch.setattr(probe_asking, "_ask_address", lambda _host: "two_octets")
     typed = iter(["1", "gerd", ""])
-    monkeypatch.setattr(probe, "_ask", lambda *_a, **_k: next(typed))
+    monkeypatch.setattr(probe_asking, "_ask", lambda *_a, **_k: next(typed))
 
     async def battery(*_args):
         return "Pylontech"
 
-    monkeypatch.setattr(probe, "_ask_battery", battery)
+    monkeypatch.setattr(probe_asking, "_ask_battery", battery)
     # At a terminal, so the capability-test question is asked rather than
     # answered no for want of anybody to ask.
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
-    monkeypatch.setattr(probe, "_ask_yes", lambda *_a, **_k: True)
+    monkeypatch.setattr(probe_asking, "_ask_yes", lambda *_a, **_k: True)
 
     args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
-    entry = sungrow_diagnosis.Found("192.0.2.10", 502, 1, None)
+    entry = diagnosis_finding.Found("192.0.2.10", 502, 1, None)
     answers = asyncio.run(sungrow_diagnosis._ask_all(entry, args, lambda *_: None))
 
     words = shlex.split(answers.command_line)
@@ -242,7 +249,7 @@ def test_a_transport_given_as_a_flag_is_kept_against_the_measurement(
         asked.append(True)
         return True
 
-    monkeypatch.setattr(probe, "_ask_yes", ask_yes)
+    monkeypatch.setattr(probe_asking, "_ask_yes", ask_yes)
 
     class _Refusing:
         async def close(self):
@@ -266,7 +273,7 @@ def test_a_transport_given_as_a_flag_is_kept_against_the_measurement(
     async def closed(*_args):
         return False
 
-    monkeypatch.setattr(probe, "_tcp_open", closed)
+    monkeypatch.setattr(probe_link, "_tcp_open", closed)
 
     # A cable answer, against a refused 6100 and a named module: a dongle.
     async def module(_unit):
@@ -275,7 +282,7 @@ def test_a_transport_given_as_a_flag_is_kept_against_the_measurement(
     monkeypatch.setattr(sungrow_diagnosis, "async_read_module", module)
 
     answers = _answers(transport="direct_lan", transport_given=given)
-    entry = sungrow_diagnosis.Found("192.0.2.10", 502, 1, None)
+    entry = diagnosis_finding.Found("192.0.2.10", 502, 1, None)
     asyncio.run(sungrow_diagnosis._check_transport(entry, answers, lambda *_: None))
 
     if given:
@@ -289,7 +296,9 @@ def test_a_transport_given_as_a_flag_is_kept_against_the_measurement(
 def test_nobody_at_a_terminal_is_a_no(monkeypatch) -> None:
     """Leave to write is never assumed: a piped run does not run the test."""
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
-    monkeypatch.setattr(probe, "_ask_yes", lambda *_a, **_k: pytest.fail("asked"))
+    monkeypatch.setattr(
+        probe_asking, "_ask_yes", lambda *_a, **_k: pytest.fail("asked")
+    )
     args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
 
     assert sungrow_diagnosis._ask_capability_test(args) == "no"
@@ -314,14 +323,16 @@ def test_a_device_read_by_its_own_map_is_asked_only_what_no_flag_answers(
     """
     asked: list[str] = []
     monkeypatch.setattr(
-        probe, "_ask_address", lambda _host: asked.append("address") or "hidden"
+        probe_asking, "_ask_address", lambda _host: asked.append("address") or "hidden"
     )
     monkeypatch.setattr(
-        probe, "_ask", lambda question, default="": asked.append(question) or default
+        probe_asking,
+        "_ask",
+        lambda question, default="": asked.append(question) or default,
     )
 
     given = argparse.Namespace(address="two_octets", reporter="somebody", comment="")
-    assert sungrow_diagnosis._ask_consent("wallbox.invalid", given) == (
+    assert diagnosis_devices._ask_consent("wallbox.invalid", given) == (
         "two_octets",
         "somebody",
         "",
@@ -329,7 +340,7 @@ def test_a_device_read_by_its_own_map_is_asked_only_what_no_flag_answers(
     assert asked == []
 
     none = argparse.Namespace(address=None, reporter=None, comment=None)
-    assert sungrow_diagnosis._ask_consent("wallbox.invalid", none) == (
+    assert diagnosis_devices._ask_consent("wallbox.invalid", none) == (
         "hidden",
         "anonymous",
         "",

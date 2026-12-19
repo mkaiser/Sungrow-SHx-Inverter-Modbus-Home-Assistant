@@ -1,9 +1,9 @@
 """Part B on a device page: the button, the action, and the promises around it.
 
-The measurement itself is tested in `test_capability_test.py`, against stubs and
-without Home Assistant. What is tested here is the four things that only exist
-because this runs inside Home Assistant, and each of them is a promise rather
-than a feature:
+The measurement itself is tested in `test_capability_test.py` and its siblings,
+against stubs and without Home Assistant. What is tested here is the four things
+that only exist because this runs inside Home Assistant, and each of them is a
+promise rather than a feature:
 
 * a run writes only when somebody asked for a run that writes -- so the diagnosis
   button, the diagnosis action and the diagnostics download cannot acquire that

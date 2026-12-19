@@ -9,7 +9,7 @@ first — twenty documents in a downloads folder sort by name or they do not
 sort at all, and `device-diagnosis/` should be able to take one without
 renaming it.
 
-`diagnosis_document.label_for` derives that name from the **published document
+`document_label.label_for` derives that name from the **published document
 alone**, where the scanner derives it from the structures it holds before
 publishing. The proof that the two arrive at the same answer is not a pair of
 unit tests: it is the corpus. Every diagnosis this repository has committed
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from sungrow_modbus.diagnosis_document import label_for
+from sungrow_modbus.document_label import label_for
 
 from .corpus import ALL_DOCUMENTS, INVERTER_DOCUMENTS
 

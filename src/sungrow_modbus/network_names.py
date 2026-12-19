@@ -495,7 +495,7 @@ def on_device_segment(
 
 
 def _stand_ins(serials: Iterable[str]) -> dict[str, str]:
-    from .diagnosis_document import stand_in
+    from .document_privacy import stand_in
 
     return {serial: stand_in(serial) for serial in serials if serial}
 

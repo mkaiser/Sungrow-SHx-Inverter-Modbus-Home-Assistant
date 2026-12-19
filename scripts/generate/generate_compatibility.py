@@ -30,12 +30,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from sungrow_modbus import DEVICE_TYPES, family_for, known_absent
-from sungrow_modbus.diagnosis_document import (
-    REPORTED_TRANSPORTS,
-    State,
-    battery_pack_unit,
-    claim_of,
-)
+from sungrow_modbus.document_probes import State, battery_pack_unit
+from sungrow_modbus.document_transport import REPORTED_TRANSPORTS, claim_of
 from sungrow_modbus.dump import no_answer_addresses
 from sungrow_modbus.string_inverter import MODELS as SG_MODELS
 from sungrow_modbus.string_inverter.registers import COMPONENTS as SG_COMPONENTS
@@ -122,7 +118,7 @@ ZERO_MEANS_ABSENT_COLUMNS = ("MPPT3", "MPPT4", "Meter direct")
 #:
 #: fwitten's second inverter is the case: without this the table says
 #: `Battery: yes` while the *filename* of the same document says
-#: `battery-none`. The filename's battery word (`diagnosis_document._battery_word`)
+#: `battery-none`. The filename's battery word (`document_label.battery_word`)
 #: tests for all-zero, because "a zero decodes as a value and would otherwise
 #: be read as evidence of a third-party pack"; this table has to agree.
 #:
@@ -148,7 +144,7 @@ def _pack_decoded(document: dict) -> bool:
     """Whether this document reads a Sungrow pack on a unit of its own.
 
     The same evidence the filename's battery word rests on
-    (`diagnosis_document._battery_word`): the `battery_pack` section a Home
+    (`document_label.battery_word`): the `battery_pack` section a Home
     Assistant document carries, or the sibling probe a terminal run makes at
     unit 200 or unit 2.
 

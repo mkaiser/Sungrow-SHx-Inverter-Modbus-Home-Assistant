@@ -28,9 +28,11 @@ DIAGNOSIS = (
 )
 sys.path.insert(0, str(DIAGNOSIS))
 
+import diagnosis_finding  # noqa: E402
+import diagnosis_replay  # noqa: E402
 import ihomemanager_direct  # noqa: E402
 import probe  # noqa: E402
-import sungrow_diagnosis  # noqa: E402
+import probe_asking  # noqa: E402
 
 from .corpus import IHOMEMANAGER_DOCUMENTS  # noqa: E402
 
@@ -323,12 +325,12 @@ def test_past_the_numbered_names_a_reading_takes_its_time_not_the_last_name(
     tmp_path,
 ) -> None:
     """Every numbered name taken by another device: the time, never an overwrite."""
-    other = json.dumps({"ip_address_last_two_octets": probe.ADDRESS_HIDDEN})
+    other = json.dumps({"ip_address_last_two_octets": probe_asking.ADDRESS_HIDDEN})
     for stem in ("ihm", *(f"ihm-{number}" for number in range(2, 20))):
         (tmp_path / f"{stem}.json").write_text(other)
 
     path = ihomemanager_direct._destination(
-        tmp_path, "ihm", probe.ADDRESS_HIDDEN, "2026-01-01T00:00:00+00:00"
+        tmp_path, "ihm", probe_asking.ADDRESS_HIDDEN, "2026-01-01T00:00:00+00:00"
     )
 
     assert not path.exists()
@@ -351,14 +353,14 @@ async def test_the_diagnosis_reads_an_ihomemanager_instead_of_skipping_it() -> N
     with (
         patch.object(probe, "identify", identify),
         patch.object(probe, "described", lambda _who: "an iHomeManager"),
-        patch.object(sungrow_diagnosis.wallbox_direct, "async_identify", no_wallbox),
+        patch.object(diagnosis_finding.wallbox_direct, "async_identify", no_wallbox),
     ):
-        inverters = await sungrow_diagnosis._find(args, lambda *_a: None)
+        inverters = await diagnosis_finding._find(args, lambda *_a: None)
 
     assert inverters == []
     assert [
         ihomemanager_direct.Found("192.0.2.40", 503, "iHomeManager")
-    ] == sungrow_diagnosis._MANAGERS
+    ] == diagnosis_finding._MANAGERS
 
 
 @pytest.mark.parametrize("path", IHOMEMANAGER_DOCUMENTS, ids=lambda p: p.stem)
@@ -403,14 +405,14 @@ async def test_a_unit_247_device_that_is_not_an_ihomemanager_is_not_read() -> No
     with (
         patch.object(probe, "identify", identify),
         patch.object(probe, "described", lambda _who: "a device at unit 247"),
-        patch.object(sungrow_diagnosis.wallbox_direct, "async_identify", no_wallbox),
+        patch.object(diagnosis_finding.wallbox_direct, "async_identify", no_wallbox),
     ):
-        inverters = await sungrow_diagnosis._find(
+        inverters = await diagnosis_finding._find(
             args, lambda text="": said.append(text)
         )
 
     assert inverters == []
-    assert sungrow_diagnosis._MANAGERS == []
+    assert diagnosis_finding._MANAGERS == []
     assert any("0x0130" in line for line in said)
 
 
@@ -419,7 +421,7 @@ def test_the_replay_line_keeps_the_ihomemanagers_port() -> None:
     asked = argparse.Namespace(
         port=504, timeout=10.0, address="hidden", reporter="tester", comment=""
     )
-    line = sungrow_diagnosis.replay_command(asked)
+    line = diagnosis_replay.replay_command(asked)
     assert "--port 504" in line
     assert "--timeout" not in line
 

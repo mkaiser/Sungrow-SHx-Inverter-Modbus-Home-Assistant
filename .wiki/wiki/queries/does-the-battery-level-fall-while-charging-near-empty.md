@@ -16,7 +16,7 @@ from 11 to 5 % and from 5 to 0 %
 Every other check there matched.
 
 - **Not the sign.** The check integrates 5214 as positive while discharging
-  (`src/sungrow_modbus/capability_test/plausibility.py`, `SocDirection`), and the same document's forced charge read
+  (`src/sungrow_modbus/capability_test/plausibility_relations.py`, `SocDirection`), and the same document's forced charge read
   +1248 W of charge for a 1250 W command.
 - **A guess:** the BMS recalibrating its level near empty, where an SBR096 held around 5-11 % for days. Not evidence.
 

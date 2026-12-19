@@ -158,7 +158,7 @@ Unit 3 behind a WiNet-S is not always a wallbox: an [EB80S EnergyBridge](device-
 the standard Sungrow meter block from 4096 (device code 4212), and not at the wallbox serial,
 by its owner's own reading (#806, not yet in a diagnosis). From schema 33 the diagnosis asks
 unit 3 for the meter's device code too and reads that block raw when it answers
-(`diagnosis_document.meter_unit`, `dump.METER_BANDS`).
+(`document_probes.meter_unit`, `dump.METER_BANDS`).
 
 At its own address it answers mDNS as `_http._tcp` on port 516, which is its Modbus TLS port,
 not a web page (it serves none), with a TXT record naming its model, serial and units 3 and

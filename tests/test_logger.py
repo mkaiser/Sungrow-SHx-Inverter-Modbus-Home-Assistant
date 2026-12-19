@@ -24,6 +24,9 @@ DIAGNOSIS = (
 )
 sys.path.insert(0, str(DIAGNOSIS))
 
+import diagnosis_devices  # noqa: E402
+import diagnosis_finding  # noqa: E402
+import diagnosis_summary  # noqa: E402
 import ihomemanager_direct  # noqa: E402
 import sungrow_diagnosis  # noqa: E402
 
@@ -293,22 +296,22 @@ async def test_a_host_with_only_516_open_is_asked_for_a_logger_over_tls() -> Non
 
     args = SimpleNamespace(host=["192.0.2.65"], port=502, unit=None)
     with (
-        patch.object(sungrow_diagnosis.wallbox_direct, "async_identify", no_wallbox),
+        patch.object(diagnosis_finding.wallbox_direct, "async_identify", no_wallbox),
         patch.object(sungrow_diagnosis.probe, "identify", nothing_on_502),
         patch.object(ihomemanager_direct, "async_identify_tls", logger_over_tls),
     ):
-        found = await sungrow_diagnosis._find(args, lambda *_a: None)
+        found = await diagnosis_finding._find(args, lambda *_a: None)
 
     assert found == []
-    assert [tls] == sungrow_diagnosis._MANAGERS
-    sungrow_diagnosis._MANAGERS.clear()
+    assert [tls] == diagnosis_finding._MANAGERS
+    diagnosis_finding._MANAGERS.clear()
 
 
 async def test_a_logger_behind_an_inverter_is_found_when_the_owner_says_so() -> None:
     """`identify` stops at the inverter; unit 247 is asked only on that answer."""
-    sungrow_diagnosis._MANAGERS.clear()
-    found = sungrow_diagnosis.Found("192.0.2.61", 502, 1, None)
-    outcome = sungrow_diagnosis.Outcome(
+    diagnosis_finding._MANAGERS.clear()
+    found = diagnosis_finding.Found("192.0.2.61", 502, 1, None)
+    outcome = diagnosis_summary.Outcome(
         found=found,
         unit=1,
         document={},
@@ -321,23 +324,23 @@ async def test_a_logger_behind_an_inverter_is_found_when_the_owner_says_so() -> 
     asked: list[tuple[str, int]] = []
 
     async def identify_247(host, port, *, connection_factory):
-        assert connection_factory is sungrow_diagnosis.probe.open_link
+        assert connection_factory is sungrow_diagnosis.probe_link.open_link
         asked.append((host, port))
         return SimpleNamespace(kind="logger", model="a Logger1000", unit=247)
 
     with (
-        patch.object(sungrow_diagnosis, "async_identify_unit_247", identify_247),
+        patch.object(diagnosis_devices, "async_identify_unit_247", identify_247),
         patch.object(sungrow_diagnosis.probe, "described", lambda who: who.model),
     ):
-        await sungrow_diagnosis._find_loggers_behind([outcome], lambda *_a: None)
+        await diagnosis_devices._find_loggers_behind([outcome], lambda *_a: None)
         not_said = outcome._replace(reported_transport="winet_lan")
-        await sungrow_diagnosis._find_loggers_behind([not_said], lambda *_a: None)
+        await diagnosis_devices._find_loggers_behind([not_said], lambda *_a: None)
 
     assert asked == [("192.0.2.61", 502)]
     assert [
         ihomemanager_direct.Found("192.0.2.61", 502, "a Logger1000", "logger")
-    ] == sungrow_diagnosis._MANAGERS
-    sungrow_diagnosis._MANAGERS.clear()
+    ] == diagnosis_finding._MANAGERS
+    diagnosis_finding._MANAGERS.clear()
 
 
 def test_the_simulator_seed_decodes_as_a_logger() -> None:

@@ -17,9 +17,10 @@ from typing import Any, Protocol
 from modbus_connection import ModbusError, ModbusExceptionError
 from modbus_connection.model import Component
 
-from . import diagnosis_document
+from . import document_probes, document_sections, document_transport
 from .addresses import DIRECT_ONLY_PROBE, declared_field, field_address, read
-from .diagnosis_document import OTHER_INVERTER_YES, State, classify
+from .diagnosis_document import OTHER_INVERTER_YES
+from .document_probes import State, classify
 from .dump import CONTENTION_BACKOFF, async_read_retrying as async_read_retrying
 from .hybrid_inverter.device import SungrowInverter
 from .hybrid_inverter.registers import COMPONENTS
@@ -68,13 +69,13 @@ async def async_probe_words(
     announced only once it has finished shows the wrong one throughout.
 
     Raw values are returned for every probe that answered, serial labels
-    included; `diagnosis_document.capability_registers` drops those at publication.
-    `probes` defaults to `diagnosis_document.PROBES`, looked up at the call.
+    included; `document_sections.capability_registers` drops those at publication.
+    `probes` defaults to `document_probes.PROBES`, looked up at the call.
     """
     raw: dict[str, list[int]] = {}
     states: dict[str, str] = {}
     for label, space, address, count, _axis in (
-        diagnosis_document.PROBES if probes is None else probes
+        document_probes.PROBES if probes is None else probes
     ):
         if on_probe is not None:
             on_probe(label)
@@ -125,7 +126,7 @@ async def async_read_6100(unit: Any, *, attempts: int = 6) -> str:
         await async_read_retrying(read, start, count, attempts)
     except (ModbusError, TimeoutError, OSError) as error:
         return failure_state(error)
-    return diagnosis_document.ANSWERED_6100
+    return document_transport.ANSWERED_6100
 
 
 async def async_read_module(unit: Any) -> str | None:
@@ -160,7 +161,7 @@ async def async_read_firmware(
     """
     read_words = word_reader(unit)
     firmware: dict[str, str | None] = {}
-    for name, space, address, count in diagnosis_document.FIRMWARE_STRINGS:
+    for name, space, address, count in document_probes.FIRMWARE_STRINGS:
 
         async def read(start: int, size: int, space: str = space) -> list[int]:
             return await read_words(space, start, size)
@@ -182,13 +183,13 @@ async def async_probe_siblings(
     backoff: Sequence[float] = CONTENTION_BACKOFF,
     on_probe: Callable[[str, list[int] | None], None] | None = None,
 ) -> tuple[dict[str, list[int]], dict[str, str]]:
-    """Ask each unit in `diagnosis_document.SIBLING_PROBES` whether anything answers.
+    """Ask each unit in `document_probes.SIBLING_PROBES` whether anything answers.
 
     `unit_for(unit_id)` returns a modbus-connection unit on the same link.
     A failure is recorded as `failure_state` says, so an exception response
     is `refused` and a lost read `no answer`.
 
-    The pack units (`diagnosis_document.PACK_PROBES`) back off for
+    The pack units (`document_probes.PACK_PROBES`) back off for
     `backoff`, the contention back-off, because whether unit 200 or unit 2
     answers is what separates `battery-sbr096` from `battery-unknown` in a
     filename: a miss there is a published claim about somebody's hardware,
@@ -199,13 +200,13 @@ async def async_probe_siblings(
     """
     raw: dict[str, list[int]] = {}
     states: dict[str, str] = {}
-    pack_labels = set(diagnosis_document.PACK_PROBES.values())
-    for label, unit_id, address in diagnosis_document.SIBLING_PROBES:
+    pack_labels = set(document_probes.PACK_PROBES.values())
+    for label, unit_id, address in document_probes.SIBLING_PROBES:
         try:
             values = await async_read_retrying(
                 unit_for(unit_id).read_input_registers,
                 address,
-                diagnosis_document.PRESENCE_WORDS,
+                document_probes.PRESENCE_WORDS,
                 attempts,
                 backoff=backoff if label in pack_labels else None,
             )
@@ -438,7 +439,7 @@ async def async_decoded_readings(
                 f"{attribute}: {len(recovered)} recovered, {len(refused)} still missing"
             )
 
-    report = diagnosis_document.readings_section(
+    report = document_sections.readings_section(
         inverter, missed, salvaged=salvaged, unreadable=unreadable
     )
     if identity_failed:
@@ -522,7 +523,7 @@ class CapabilityDiagnosis:
     @property
     def capability_probes(self) -> dict[str, dict[str, Any]]:
         """The probes in the published shape, serial-bearing ones removed."""
-        return diagnosis_document.capability_registers(
+        return document_sections.capability_registers(
             self.probe_states, self.probe_values
         )
 
@@ -548,7 +549,7 @@ class CapabilityDiagnosis:
 
     def _probed(self, prefix: str) -> list[int] | None:
         for label, words in self.probe_values.items():
-            unavailable = all(word in diagnosis_document.UNAVAILABLE for word in words)
+            unavailable = all(word in document_probes.UNAVAILABLE for word in words)
             if label.startswith(prefix) and words and not unavailable:
                 return words
         return None

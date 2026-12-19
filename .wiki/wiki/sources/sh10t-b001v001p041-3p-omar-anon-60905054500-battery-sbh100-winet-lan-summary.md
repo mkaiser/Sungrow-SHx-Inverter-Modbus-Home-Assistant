@@ -57,7 +57,7 @@ daily reset at midnight (three nights). **Could not tell**: the power balance (h
 - **The daily counters reset together, near midnight**, on three nights. The check's "at 23:56 by the inverter's
   clock, where Home Assistant read 00:07" (and 23:54 / 00:05) does not mean the clocks are eleven minutes apart: the
   clock block is polled every 600 s, so the inverter time it prints can be up to ten minutes old
-  (`_inverter_time`, `src/sungrow_modbus/capability_test/plausibility.py`). The clock read 16:24:08 in the diagnosis
+  (`_inverter_time`, `src/sungrow_modbus/capability_test/plausibility_relations.py`). The clock read 16:24:08 in the diagnosis
   read at 16:27 local time, the same allowance.
 - **Running states**: `0x4000` (Running in External EMS mode) in 4493 polls, `0x4001` (Emergency Charging Operation)
   in 24, `0x8200` (Dispatch Running) in 4. `0x4001` is the first seen in this corpus.

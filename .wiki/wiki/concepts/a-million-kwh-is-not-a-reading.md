@@ -54,7 +54,7 @@ says anything is wrong. Standing it beside a counter it has to contain does:
   able to give out more than it took in.
 
 `lifetime battery counters contain each other` in
-`src/sungrow_modbus/capability_test/plausibility.py` is that check. It costs
+`src/sungrow_modbus/capability_test/plausibility_relations.py` is that check. It costs
 no Modbus read, and it is judged on **one poll** rather than over days,
 because it is arithmetic between registers read in the same block — which is
 what lets a single diagnosis settle it for a house nobody can visit.

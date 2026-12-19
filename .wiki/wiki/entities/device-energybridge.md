@@ -34,7 +34,7 @@ In the integration it is a read-only device under the inverter
 (`src/sungrow_modbus/energybridge/`, `custom_components/sungrow_modbus/energybridge_descriptions.py`),
 mapped from the table, unavailable while dead and asked once a minute then
 (`SungrowEnergyBridgeCoordinator`). The diagnosis asks unit 3 for its device code and reads the
-whole window raw, serial masked (`diagnosis_document.meter_unit`, `meter_from_dump`): that reading
+whole window raw, serial masked (`document_probes.meter_unit`, `meter_from_dump`): that reading
 is what confirms the map. Unit 3 is otherwise a [wallbox](device-wallbox.md)'s.
 
 ## What Sungrow's datasheet and guide add

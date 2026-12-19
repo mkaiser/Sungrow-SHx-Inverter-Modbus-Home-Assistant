@@ -35,7 +35,7 @@ flowchart TD
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -238,7 +238,7 @@ inverter TLS follows the port, so a move or *Reconfigure* to 516 or back
 carries it. The form's address alone tries 516 the same way, after the
 wallbox. The standalone diagnosis reads an inverter there where 502 found none,
 and with `--port 516`; in its scripts the port alone decides the link
-(`probe.link_params`), so the capability test's restore command carries it.
+(`probe_link.link_params`), so the capability test's restore command carries it.
 
 The sweep also asks **unit 247** on every open port 502-505, and over TLS on
 516 where no wallbox answered there: an iHomeManager (type code 0x072A) or a
@@ -391,8 +391,8 @@ top: `device` (the seam every device offers, and `MappedDevice`, the base
 most are built on), `identity` (the block both inverters answer, and which
 map a type code calls for), `addresses`, `model` (the result types of an
 update), `discovery` and `network_names` (finding a device, and what it calls
-itself on the network), `dump`, the diagnosis (`diagnosis_document`,
-`diagnosis`, `features`), the two tests (`block_test`, `capability_test`) with
+itself on the network), `dump`, the diagnosis (`diagnosis_document`
+with its `document_*` parts, `diagnosis`, `features`), the two tests (`block_test`, `capability_test`) with
 `raw_client`, the terminal's own connection, and `cards`, the dashboard's
 card bundles, shipped in the wheel. A change that concerns one
 device belongs in its subpackage; a second device that needs it is the cue to
@@ -404,8 +404,9 @@ anywhere in the process.
 
 The diagnosis is cut the same way. The library holds everything a capability
 document is made of -- the probes, the decoded-readings algorithm, each
-section's shape and the privacy rules that apply to it (`diagnosis_document.py`,
-`diagnosis.py`), and the feature report every document ends with
+section's shape and the privacy rules that apply to it (`diagnosis_document.py`
+over `document_probes.py`, `document_sections.py`, `document_privacy.py`,
+`document_transport.py` and `document_label.py`; `diagnosis.py`), and the feature report every document ends with
 (`features.py`, computed from the document itself) -- and prints, prompts and writes nothing. It also holds the **order** a diagnosis
 reads in, `diagnosis.async_capability_diagnosis`: each producer hands it a source
 that knows how to collect each step -- raw from a terminal, from what the
@@ -751,7 +752,7 @@ an action of the integration.
 | SBH battery | nothing yet | — |
 | iHomeManager | Sungrow's *Communication Protocol of iHomeManager* V1.0.1/V1.0.2, [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s 53-register map, and what evcc's users read off theirs (`.wiki/raw/cross-reference-evcc.md`) | MIT (ha-modbus-manager, evcc's templates) |
 | Wallbox | Our own AC22E-01 measurement, [wallbox_registers.md](wallbox_registers.md), against [KevinD987/sungrow-ac011e](https://github.com/KevinD987/sungrow-ac011e) and Louisbertelsmann's map | MIT (KevinD987); Louisbertelsmann's used with permission, for meanings only. [evcc's `charger/sungrow.go`](https://github.com/evcc-io/evcc/blob/master/charger/sungrow.go) is **not** MIT ("All rights reserved", unlike the rest of evcc) and derives from Louisbertelsmann's: a cross-check, never a source |
-| EnergyBridge (EB80S) | the WiNet-S2's point table for the bridge, as its owner quoted it with readings in #806 (the meter block from 4096 at forwarding unit 3); `src/sungrow_modbus/energybridge/registers.py`, every field confirmed by one EB80S's diagnosis, which also decoded the currents and reactive power the table leaves unscaled (`diagnosis_document.meter_from_dump` reads its whole window) | facts from Sungrow's table, cited |
+| EnergyBridge (EB80S) | the WiNet-S2's point table for the bridge, as its owner quoted it with readings in #806 (the meter block from 4096 at forwarding unit 3); `src/sungrow_modbus/energybridge/registers.py`, every field confirmed by one EB80S's diagnosis, which also decoded the currents and reactive power the table leaves unscaled (`document_sections.meter_from_dump` reads its whole window) | facts from Sungrow's table, cited |
 | Logger1000/3000/4000 | Sungrow's *Logger Communication Protocol* AW0 **1.0.2.9** (marked public), with 1.0.2.5 beside it; `src/sungrow_modbus/logger/registers.py`, never measured. Where each document was found: `.wiki/wiki/queries/where-are-sungrows-documents.md` | Sungrow's document, kept local and cited, never committed |
 
 The inverter map is audited against V1.1.16: every addition since V1.1.2 is

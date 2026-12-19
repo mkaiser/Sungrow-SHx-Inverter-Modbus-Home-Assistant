@@ -22,7 +22,7 @@ those can:
 - A **write path** (`capability_test/writepath.py`): a control written with its own word, or,
   for the numbers, a step above the maximum. Taken, refused or clamped is the answer; nothing in
   the house changes for longer than one write.
-- A **plausibility check** (`capability_test/plausibility.py`): readings checked against each
+- A **plausibility check** (`capability_test/plausibility*.py`): readings checked against each
   other every minute while *Extended test (auto repeat)* runs, for days. It writes nothing, and
   is how a sensor's scale is tested: a power that is not its voltage times its current, a daily
   counter that does not rise by what its power integrated to. Listed at the end.

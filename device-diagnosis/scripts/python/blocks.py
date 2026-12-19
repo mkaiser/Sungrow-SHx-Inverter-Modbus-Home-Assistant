@@ -53,6 +53,7 @@ from typing import NamedTuple
 
 from modbus_connection.tmodbus import ModbusConnection
 import probe
+import probe_link
 
 from sungrow_modbus import block_test, raw_client
 from sungrow_modbus.addresses import device_components
@@ -101,7 +102,7 @@ def client_for(
     that turns a rejected frame into the count that would have worked.
     """
     if prefer == "raw":
-        if port == probe.TLS_PORT:
+        if port == probe_link.TLS_PORT:
             raise SystemExit(
                 "--client raw speaks plain Modbus TCP only: use the default "
                 f"client on port {port}, or port 502."
@@ -109,7 +110,7 @@ def client_for(
         raw = raw_client.RawClient(host, port, unit, timeout, delay)
         return Client(raw.label, raw.read, lambda: raw.reconnects, raw.close)
 
-    connection = ModbusConnection(probe.link_params(host, port), timeout=timeout)
+    connection = ModbusConnection(probe_link.link_params(host, port), timeout=timeout)
     words = word_reader(connection.for_unit(unit))
 
     async def read(space: str, address: int, count: int) -> list[int]:

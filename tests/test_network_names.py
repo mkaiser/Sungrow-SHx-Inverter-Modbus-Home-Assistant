@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from sungrow_modbus.diagnosis_document import stand_in
+from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.network_names import (
     UNEXPLAINED,
     Advert,

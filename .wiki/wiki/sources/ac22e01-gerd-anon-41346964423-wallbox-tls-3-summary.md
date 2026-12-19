@@ -49,4 +49,4 @@ Idle with no car, the setting at 21203 reads 0.0 A, as it did idle on 2026-11-29
 when they are cleared is not established.
 
 The closing line said "The inverter dropped the connection 2 time(s)" of this wallbox-only run;
-`link_drops_sentence` in `device-diagnosis/scripts/python/probe.py` now says "the device".
+`link_drops_sentence` in `device-diagnosis/scripts/python/probe_link.py` now says "the device".

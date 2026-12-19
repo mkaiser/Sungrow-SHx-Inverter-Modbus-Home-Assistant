@@ -34,68 +34,29 @@ import json
 import logging
 from pathlib import Path
 import shlex
-import socket
 import sys
 import time
 from typing import Any, NamedTuple
 
-from modbus_connection import (
-    ModbusError,
-    ModbusExceptionError,
-    ModbusTcpParams,
-    ModbusTlsParams,
-)
+from modbus_connection import ModbusError, ModbusExceptionError
 from modbus_connection.tmodbus import ModbusConnection
+import probe_asking
+import probe_link
+import probe_reading
 
 from sungrow_modbus import (
-    COMPONENTS,
-    async_decoded_readings,
-    async_probe_fields,
-    async_probe_siblings,
-    async_read_6100,
-    async_read_firmware,
-    async_read_retrying,
-    battery_pack_unit,
-    battery_readings,
-    connection_block,
-    dump as register_dump,
     hosts_in,
     label_for as package_label_for,
-    meter_unit,
-    model_for_capacity,
     network_of,
     publish_document,
-    wallbox_unit,
-    word_reader,
 )
-from sungrow_modbus.addresses import declared_field, field_address
-from sungrow_modbus.battery import PACK_UNITS, PACK_VOLTAGE
-from sungrow_modbus.battery.device import (
-    COMPONENTS as BATTERY_COMPONENTS,
-    DIAGNOSIS_COMPONENTS as BATTERY_DIAGNOSIS_COMPONENTS,
-    PUBLISHED_NAMES as BATTERY_NAMES,
-    SungrowBattery,
-)
-from sungrow_modbus.diagnosis import (
-    CapabilityDiagnosis,
-    Step,
-    async_capability_diagnosis,
-)
-from sungrow_modbus.diagnosis_document import (
-    OTHER_INVERTER_CLAIMS,
-    OUTPUT_TYPES,
-    REPORTED_TRANSPORTS as DOCUMENT_TRANSPORTS,
-    TRANSPORT_CLAIMS,
-    UNAVAILABLE,
-    effective_verdict,
-    last_two_octets,
-    slave_inverter_at,
-    stand_in,
-    transport_contradiction,
-)
+from sungrow_modbus.addresses import field_address
+from sungrow_modbus.battery import PACK_VOLTAGE
+from sungrow_modbus.diagnosis import Step, async_capability_diagnosis
 from sungrow_modbus.discovery import Identity, async_identify
-from sungrow_modbus.dump import DUMP_BANDS, METER_BANDS, WALLBOX_BANDS
-from sungrow_modbus.model import SETTLES_NOTHING, Silent, words_text
+from sungrow_modbus.document_privacy import last_two_octets, stand_in
+from sungrow_modbus.document_probes import UNAVAILABLE
+from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.network_names import async_mdns_services
 
 #: Where every file this folder's tools write goes: beside the scripts,
@@ -163,46 +124,6 @@ async def cmd_mdns(args: argparse.Namespace) -> int:
     return 0
 
 
-#: Where a WiNet-S, a wallbox and a Logger serve Modbus inside TLS.
-TLS_PORT = 516
-
-
-def link_params(host: str, port: int) -> ModbusTcpParams | ModbusTlsParams:
-    """Return the link to an endpoint: inside TLS on 516, plain on any other port.
-
-    The port decides, so every path that carries one -- the capability test's
-    restore command above all -- reaches the device the way the run did, with
-    no second flag to lose. Unverified: the certificate is Sungrow's own, its
-    key on every unit, or one the owner imported; what answers is checked by
-    its serial and type code (wiki: device-winet-s, Port 516).
-    """
-    if port == TLS_PORT:
-        return ModbusTlsParams(host=host, port=port, verify=False, check_hostname=False)
-    return ModbusTcpParams(host=host, port=port)
-
-
-def open_link(params: ModbusTcpParams, *, timeout: float) -> ModbusConnection:
-    """Open what the library asks for, inside TLS where the port says so.
-
-    The `connection_factory` for `sungrow_modbus.discovery`, which builds
-    plain parameters for any port.
-    """
-    return ModbusConnection(link_params(params.host, params.port), timeout=timeout)
-
-
-async def _tcp_open(host: str, port: int, timeout: float) -> bool:
-    """Return True if a TCP connection to host:port completes."""
-    try:
-        fut = asyncio.open_connection(host, port)
-        _, writer = await asyncio.wait_for(fut, timeout)
-        writer.close()
-        with contextlib.suppress(Exception):
-            await writer.wait_closed()
-        return True
-    except (OSError, TimeoutError):
-        return False
-
-
 async def cmd_sweep(args: argparse.Namespace) -> int:
     """Check every address in a subnet for an open Modbus port."""
     net = ipaddress.ip_network(args.subnet, strict=False)
@@ -221,13 +142,13 @@ async def cmd_sweep(args: argparse.Namespace) -> int:
 
     async def check(ip):
         async with sem:
-            if await _tcp_open(str(ip), args.port, args.timeout):
+            if await probe_link._tcp_open(str(ip), args.port, args.timeout):
                 return str(ip)
             return None
 
     # One rewriting line rather than a percentage printed every 10%, which
     # is both less informative than a bar and clutter in a redirected log.
-    bar = _Progress(f"probing {net}", len(hosts))
+    bar = probe_reading._Progress(f"probing {net}", len(hosts))
     hits = 0
 
     async def counted(ip):
@@ -272,7 +193,7 @@ async def cmd_units(args: argparse.Namespace) -> int:
     # One connection for every probe: these units share a link in the real
     # integration too, and opening one per probe is what overwhelms a WiNet-S.
     connection = ModbusConnection(
-        link_params(args.host, args.port), timeout=args.timeout
+        probe_link.link_params(args.host, args.port), timeout=args.timeout
     )
     answered = 0
     try:
@@ -292,8 +213,8 @@ async def cmd_units(args: argparse.Namespace) -> int:
                 # could end as a timeout and print as silence.
                 values, error = None, None
                 try:
-                    values = await _async_read_retrying(
-                        _reader(unit, space), address, count, args.retries
+                    values = await probe_link._async_read_retrying(
+                        probe_link._reader(unit, space), address, count, args.retries
                     )
                 except (ModbusError, TimeoutError, OSError) as err:
                     error = err
@@ -321,106 +242,6 @@ async def cmd_units(args: argparse.Namespace) -> int:
         await connection.close()
     print(f"{answered} of {len(CANDIDATE_UNITS)} candidate unit ids answered.")
     return 0
-
-
-#: The document format's history is beside its number,
-#: `sungrow_modbus.diagnosis_document.SCHEMA`.
-
-
-class LinkDrops(logging.Handler):
-    """Count the Modbus backend's reconnects instead of printing each one.
-
-    `tmodbus` logs every connection the inverter drops, at ERROR, and re-opens
-    it by itself -- so with no logging configured those lines reach the
-    terminal through Python's last-resort handler, in the middle of a progress
-    bar. The diagnosis and the capability test already tolerate and retry each
-    drop; the count goes into the document and one line at the end.
-    """
-
-    def __init__(self) -> None:
-        """Start at no drops, not yet attached to the backend's logger."""
-        super().__init__()
-        self.count = 0
-        self.installed = False
-
-    def emit(self, record: logging.LogRecord) -> None:
-        """Count a lost or closed connection; ignore the opens."""
-        message = record.getMessage()
-        if "connection lost" in message or "closed by remote host" in message:
-            self.count += 1
-
-
-#: One counter for the whole process: the diagnosis and the capability test it
-#: starts share the link, and the document records what the diagnosis's part saw.
-LINK_DROPS = LinkDrops()
-
-
-def count_link_drops() -> LinkDrops:
-    """Keep the backend's connection log off the terminal, and count drops."""
-    if not LINK_DROPS.installed:
-        backend = logging.getLogger("tmodbus")
-        backend.addHandler(LINK_DROPS)
-        backend.propagate = False
-        LINK_DROPS.installed = True
-    return LINK_DROPS
-
-
-def with_link_drops(connection: dict[str, object]) -> dict[str, object]:
-    """Add the drops counted so far, when they were counted.
-
-    Only where `count_link_drops` is installed, so a document says "none" only
-    when somebody was counting.
-    """
-    if not LINK_DROPS.installed:
-        return connection
-    return {**connection, "link_drops": LINK_DROPS.count}
-
-
-def link_drops_sentence(count: int, what: str) -> str:
-    """Return the one line about dropped connections, or "" for none.
-
-    Another client polling is the usual cause, not the only one: an owner
-    reported twelve drops on an SH10RT's own LAN port with nothing else
-    polling (#786).
-    """
-    if not count:
-        return ""
-    return (
-        f"The device dropped the connection {count} time(s); each was "
-        f"re-opened and the {what} carried on. Usually another client is "
-        "polling it -- stop Home Assistant for a cleaner run. If nothing else "
-        "was, the device's port drops by itself."
-    )
-
-
-#: Whether a Modbus proxy is in the path, as the contributor understands it.
-#: `unknown` is a real answer and the default: somebody who does not know what
-#: a Modbus proxy is almost certainly has not installed one, but "probably
-#: not" is not a measurement and must not be recorded as one.
-PROXY_ANSWERS: dict[str, str] = {
-    "yes": "yes -- modbus-proxy, evcc's proxy, a Home Assistant add-on",
-    "no": "no, this talks straight to the inverter",
-    "unknown": "I do not know what that is",
-}
-
-#: The answers to "is there a non-Sungrow inverter here", as a menu.
-#:
-#: Two, where the proxy question has three. Somebody who does not know what a
-#: Modbus proxy is has told us something useful by saying so; somebody who
-#: does not know what is on their own roof is not a case worth a menu entry.
-#:
-#: Keyed by `sungrow_modbus.diagnosis_document.OTHER_INVERTER_CLAIMS`, which is what
-#: the integration offers in its own dialog, so the two cannot disagree.
-OTHER_INVERTER_ANSWERS: dict[str, str] = dict(
-    zip(
-        OTHER_INVERTER_CLAIMS,
-        (
-            "yes -- there is another inverter that is not a Sungrow",
-            "no, the Sungrow is the only inverter here",
-        ),
-        strict=True,
-    )
-)
 
 
 class Reading(NamedTuple):
@@ -529,366 +350,6 @@ def _invocation(args: object | None) -> str:
     return " ".join(parts)
 
 
-#: Attempts for a read whose loss changes the *filename*: the serial, the
-#: device type code, the output type and the 6100 transport signal. A busy
-#: inverter beat three attempts repeatedly on one measured machine, and each
-#: time the published name quietly lost a part -- its hash, its phase word, or
-#: worse, it gained a `winet` it had not earned. More attempts, spread wider,
-#: because the collision is a moment and not a state.
-IDENTITY_ATTEMPTS = 6
-
-
-#: How many words a presence probe reads -- "does anything answer at this unit"
-#: -- whatever the register's own width. Enough to tell an answer from a
-#: refusal, and the count every published document was read with.
-PRESENCE_WORDS = 2
-
-
-def _reader(unit, space: str):
-    """Return the unit's read function for one register table."""
-    if space == "holding":
-        return unit.read_holding_registers
-    return unit.read_input_registers
-
-
-_async_read_retrying = async_read_retrying
-
-
-class _Progress:
-    """A line that rewrites itself while something slow happens.
-
-    Written to **stderr**, so redirecting the report to a file still shows
-    progress on the terminal and the file stays clean.
-
-    Two modes, because both matter here. On a terminal it redraws one line.
-    Piped -- into a log, or a CI job -- redrawing produces a file full of
-    carriage returns, so it prints a line at most every `every` seconds
-    instead. Either way the total is known up front: "47 of 48" tells somebody
-    whether to wait, and a spinner does not.
-
-    No dependency. `tqdm` would do this better and this script is one users
-    run against their own hardware from a checkout, where a pip install is a
-    reason not to bother.
-    """
-
-    WIDTH = 24
-
-    def __init__(self, label: str, total: int, *, every: float = 3.0) -> None:
-        """Start a bar, and draw it once so something appears immediately."""
-        self.label = label
-        self.total = max(total, 1)
-        self.every = every
-        self.done = 0
-        self.live = sys.stderr.isatty()
-        self.last = 0.0
-        self._draw("")
-
-    def step(self, note: str = "") -> None:
-        """Count one unit of work, and redraw if it is time to."""
-        self.done += 1
-        now = time.monotonic()
-        if self.live or now - self.last >= self.every:
-            self.last = now
-            self._draw(note)
-
-    def redraw(self, note: str = "") -> None:
-        """Re-draw at the same count, to show that slow work is still moving.
-
-        `step` advances the count, which is wrong for work that is *inside*
-        one unit -- the dump's fallback to single reads can spend a minute
-        below one block, and counting each read would push the bar past its
-        own total. This keeps the count honest and the note moving, which is
-        the only thing distinguishing slow from stuck.
-        """
-        now = time.monotonic()
-        if self.live or now - self.last >= self.every:
-            self.last = now
-            self._draw(note)
-
-    def finish(self, note: str = "") -> None:
-        """Clear the line, so the report that follows starts clean."""
-        if self.live:
-            sys.stderr.write("\r" + " " * 78 + "\r")
-            sys.stderr.flush()
-        elif note:
-            print(f"  {self.label}: {note}", file=sys.stderr)
-
-    def _draw(self, note: str) -> None:
-        filled = round(self.WIDTH * self.done / self.total)
-        bar = "#" * filled + "-" * (self.WIDTH - filled)
-        line = f"  {self.label} [{bar}] {self.done}/{self.total}"
-        if note:
-            line += f"  {note}"
-        if self.live:
-            sys.stderr.write(f"\r{line[:78]:<78}")
-            sys.stderr.flush()
-        else:
-            print(line, file=sys.stderr)
-
-
-async def _async_dump_bands(
-    unit,
-    block: int = 32,
-    # Enforced per block, so it can stop a run. Measured: the reference
-    # SH10RT's dump takes about 300 seconds -- it stops answering rather than
-    # refusing, so every unmapped address waits out a timeout -- and a budget
-    # of 240 would truncate a dump that completes.
-    budget: float = 600.0,
-    bands: tuple = DUMP_BANDS,
-    what: str = "register dump",
-    silent: Silent | None = None,
-) -> dict:
-    """Read every band raw through `sungrow_modbus.dump.async_dump`, with a bar.
-
-    The library reads; this says what it is reading. The fallback to single
-    reads can wait out a timeout per address, so the bar is redrawn for each
-    one with the register and the seconds spent in the block: a bar that sat
-    unchanged for minutes read as a hung tool, convincingly enough that a run
-    which had in fact finished was killed. Whoever runs this on their own
-    house gets no transcript to check afterwards.
-    """
-    print(f"  {'':<38}reading these ranges, as register numbers:")
-    for space, start, count, why in bands:
-        print(f"  {'':<38}  {space:<8}{start + 1}-{start + count:<7} {why}")
-    print(f"  {'':<38}Most of these addresses are 'Reserved' and answer nothing.")
-    print(f"  {'':<38}A block that fails is retried one register at a time, and")
-    print(f"  {'':<38}an address that does not answer costs a whole timeout -- so")
-    print(f"  {'':<38}the bar can sit on one block for a minute. It says which")
-    print(f"  {'':<38}register it is waiting on and for how long.")
-    bar = _Progress(what, register_dump.block_count(bands, block))
-    current = {"why": "", "fell_back": 0.0}
-
-    def on_block(_done: int, _total: int, why: str) -> None:
-        current["why"] = why
-        bar.step(why)
-
-    def on_narrow(single: int, number: int, size: int) -> None:
-        if number == 1:
-            current["fell_back"] = time.perf_counter()
-        waited = time.perf_counter() - current["fell_back"]
-        bar.redraw(
-            f"{current['why']} -- reg {single + 1} alone, {number} of {size}, "
-            f"{waited:.0f}s in this block"
-        )
-
-    try:
-        return await register_dump.async_dump(
-            word_reader(unit),
-            on_progress=on_block,
-            on_narrow=on_narrow,
-            budget=budget,
-            block=block,
-            bands=bands,
-            silent=silent,
-        )
-    finally:
-        bar.finish()
-
-
-async def _async_battery_readings(connection, unit_id: int) -> dict[str, object]:
-    """Read the SBR's own three components, on the unit that answered for it.
-
-    A probe says *whether* a pack answered; only a reading says what it
-    holds and which blocks a dongle withholds.
-
-    Forty-two registers in three reads, against an inverter dump of two
-    thousand. The
-    wallbox had the same gap and was given its own dump for the same reason:
-    a rare device whose registers nobody else has measured is exactly the one
-    worth carrying.
-
-    The components are read **separately and reported separately**, because
-    they fail separately -- measured on one SBR096 read both ways within
-    seconds, the cell and module blocks refuse through a dongle while the
-    pack block answers. Pooled into one read, a document would say the pack
-    was unreadable when it was not.
-    """
-    battery = SungrowBattery(connection.for_unit(unit_id), unit_id)
-    missed: list[str] = []
-    failed: list[str] = []
-    for attribute in (*BATTERY_COMPONENTS, *BATTERY_DIAGNOSIS_COMPONENTS):
-        try:
-            await battery.component(attribute).async_update()
-        except (ModbusError, TimeoutError, OSError) as err:
-            failed.append(attribute)
-            missed.append(f"{BATTERY_NAMES[attribute]} ({type(err).__name__})")
-    return battery_readings(
-        battery, missed, unanswered_fields=battery.fields_of(failed)
-    )
-
-
-async def _async_decoded_readings(
-    unit, passes: int = 8, silent: Silent | None = None
-) -> dict[str, object]:
-    """Return every register the integration reads, decoded, with a bar.
-
-    `sungrow_modbus.diagnosis.async_decoded_readings` reads; this draws it.
-    """
-    bar = _Progress("reading registers", len(COMPONENTS))
-
-    def note(text: str) -> None:
-        print(f"  {'':<38}{text}", flush=True)
-
-    return await async_decoded_readings(
-        unit,
-        passes=passes,
-        on_component=bar.step,
-        on_passes_done=lambda answered, total: bar.finish(
-            f"{answered} of {total} components"
-        ),
-        on_note=note,
-        silent=silent,
-    )
-
-
-async def _async_connection(unit, firmware: dict) -> dict:
-    """Work out how we got in, from evidence rather than from asking.
-
-    Two signals, both from the specification rather than inferred:
-
-    * **Registers 6100-6195** are documented "WiNet-S/S2 and Logger is not
-      supported". If they answer, we are not behind one of those.
-    * **Register 13265**, Communication Module Firmware Information, names the
-      module if there is one. A direct-LAN inverter has no module and returns
-      the specification's UTF-8 unavailable, which decodes to an empty string.
-
-    The first decides. The second does not: two measured dongles return an
-    empty string for it, which is exactly what an inverter with no module
-    returns, so its silence is no evidence either way, and only its presence
-    adds anything.
-
-    What neither signal can reach is the **medium**: a WiNet-S answers the
-    same wired as it does over WiFi. Nothing in the protocol reports it, so
-    `--transport` is how a contributor supplies what only they can know. Both
-    signals stay in the document regardless.
-
-    Both are recorded, not just the conclusion, because the conclusion is a
-    reading of them and somebody may later read them differently.
-
-    **WiFi versus Ethernet on a WiNet-S is not determinable over Modbus.**
-    Settled on 2026-09-08 against the controlled
-    case: bar12's SH10RT-20, one dongle, read wired and then over WiFi. The
-    structural diff is *nil* -- identical capability probe states, identical
-    failed components, identical fields filled, identical firmware strings.
-    Nothing in the register space moves.
-
-    Round-trip time is not a signal: it describes the path from whoever reads
-    to the inverter -- a VPN for most documents -- and the same dongle varied
-    more between two nights than a cable and a dongle did within one. So
-    `--transport` carries what only the owner knows, and no code guesses.
-    """
-    # Retried with the long budget: this single read decides the transport
-    # verdict, and losing it to a moment's contention once put `winet` in the
-    # filename of a reading taken on an inverter's own LAN port.
-    state_6100 = await async_read_6100(unit, attempts=IDENTITY_ATTEMPTS)
-    module = str(firmware.get("communication_module") or "")
-
-    # Register 6100 decides; 13265 only ever corroborates. The truth table
-    # below is measured on three installations, not reasoned:
-    #
-    #   6100 answered, no module named    fwitten, direct   -> direct
-    #   6100 refused,  no module named    fwitten, dongle   -> dongle
-    #   6100 refused,  module named       bar12, dongle     -> dongle
-    #   6100 answered, module named       gerd, LAN port    -> direct
-    #
-    # Sungrow documents 6100-6195 as not forwarded by a WiNet-S or Logger, so
-    # answering it means nothing is in the way -- and that holds whatever
-    # 13265 says. The last row is the one that settles the module string's
-    # role: gerd's inverter has a WiNet-S fitted and answers on its own LAN
-    # port too, so 13265 names the dongle on a reading that never went
-    # through it. It reports what is **attached**, not the route taken.
-    #
-    # Which leaves 13265 unable to conclude anything in either direction:
-    # fwitten's dongles return it **empty**, exactly as an inverter with no
-    # module does. It is recorded, and it decides nothing.
-    return connection_block(state_6100, module)
-
-
-#: What `--transport` may say, as the menu line a person is asked to agree
-#: with. The rest of each answer -- the verdict it becomes, its table label
-#: and its filename word -- is the document's, in
-#: `diagnosis_document.REPORTED_TRANSPORTS`.
-TRANSPORT_MENU: dict[str, str] = {
-    "direct_lan": "the inverter's own LAN port",
-    "winet_lan": "a WiNet-S or WiNet-S2 dongle, wired",
-    "winet_wlan": "a WiNet-S or WiNet-S2 dongle, over WiFi",
-    "winet": "a WiNet-S or WiNet-S2 dongle, medium unknown",
-    "logger": "a Logger1000/3000",
-    "unsure": "not sure",
-}
-
-#: Each answer whole: (menu line, verdict, table label, filename word).
-REPORTED_TRANSPORTS: dict[str, tuple[str, str, str, str]] = {
-    key: (TRANSPORT_MENU[key], *DOCUMENT_TRANSPORTS[key]) for key in TRANSPORT_CLAIMS
-}
-
-
-#: Whether the document may carry the tail of the address, as its owner
-#: decides. Withholding is the default: consent that was never asked for is
-#: not consent, and `xxx.xxx` is a truthful answer where `178.105` would be a
-#: guess about what somebody is willing to publish.
-ADDRESS_HIDDEN = "xxx.xxx"
-
-ADDRESS_ANSWERS: tuple[str, str] = ("two_octets", "hidden")
-
-
-def local_ipv4_for(host: str) -> str:
-    """Return the local IPv4 address selected for reaching ``host``.
-
-    The UDP socket is never sent; connect only asks the kernel which route and
-    interface would carry traffic to the target.
-    """
-    target = socket.gethostbyname(host)
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        sock.connect((target, 9))
-        address = sock.getsockname()[0]
-    finally:
-        sock.close()
-    if address.startswith("127."):
-        raise OSError(f"no LAN route to {host}")
-    return address
-
-
-def host_from_tail(tail: str) -> str:
-    """Combine a published tail with the local LAN interface prefix."""
-    parts = tail.split(".")
-    if len(parts) != 2 or any(not part.isdigit() for part in parts):
-        raise ValueError("address tail must be two decimal IPv4 octets")
-    if any(not 0 <= int(part) <= 255 for part in parts):
-        raise ValueError("address tail contains an invalid IPv4 octet")
-    local = local_ipv4_for("8.8.8.8").split(".")
-    return ".".join(local[:2] + [str(int(part)) for part in parts])
-
-
-def _ask_address(host: str) -> str:
-    """Ask whether the document may carry the tail of this address.
-
-    Shows the value itself rather than describing it. "The last two octets"
-    is an abstraction somebody has to decode before they can consent to it;
-    `178.105` is the thing that would be published, and a person can look at
-    that and say yes or no.
-    """
-    octets = last_two_octets(host)
-    if octets is None:
-        return "hidden"
-    try:
-        local_prefix = ".".join(local_ipv4_for(host).split(".")[:2])
-    except OSError:
-        local_prefix = "the local LAN prefix"
-    print(
-        "\nThe report can carry the tail of this address, which is what lets"
-        "\nseveral readings from one house be told apart -- a master, a slave"
-        f"\nand two dongles otherwise produce four files that look alike."
-        f"\nThe local route is {local_prefix}.x.x; only {octets} is published."
-    )
-    labels = {
-        "two_octets": f"yes -- publish {octets}",
-        "hidden": f"no -- publish {ADDRESS_HIDDEN}",
-    }
-    return _ask_menu(list(ADDRESS_ANSWERS), labels, "two_octets")
-
-
 def _document(raw: dict, probed: dict) -> dict:
     """Build the publishable document through the shared package API."""
     claimed = raw.get("connection", {})
@@ -953,7 +414,7 @@ def _destination(directory: Path, label: str, raw: dict, document: dict) -> Path
     reading.
     """
     tail = str(document.get("ip_address_last_two_octets") or "")
-    known = bool(tail) and tail != ADDRESS_HIDDEN
+    known = bool(tail) and tail != probe_asking.ADDRESS_HIDDEN
 
     def is_this_device(stem: str) -> bool:
         """Whether the document called `stem` came from this same address."""
@@ -1005,219 +466,6 @@ def _save(directory: Path, label: str, raw: dict, probed: dict) -> list[Path]:
     return [path]
 
 
-class _TerminalSource:
-    """How a terminal collects each step of a diagnosis: raw, and out loud.
-
-    The order is the library's (`async_capability_diagnosis`); what is here is
-    the reading and the lines a contributor watches go by. Nothing is polled
-    yet when a terminal diagnosis runs, so the identity and the readings are
-    read, not looked up.
-    """
-
-    def __init__(self, conn, args: argparse.Namespace, probed: dict) -> None:
-        self.conn = conn
-        self.unit = conn.for_unit(args.unit)
-        self.args = args
-        self.probed = probed
-        # One record for the whole run, so a register that went quiet while
-        # the readings were salvaged is not waited on again by the dump.
-        self.silent = Silent()
-
-    async def identity(self) -> tuple[str | None, dict]:
-        serial = None
-        try:
-            space, start, count = field_address("serial_number")
-            words = await _async_read_retrying(
-                _reader(self.unit, space), start, count, IDENTITY_ATTEMPTS
-            )
-            serial = words_text(words)
-            # Both, so that somebody about to send the file can see exactly
-            # what leaves the building in place of their serial.
-            print(f"  {'serial':<38}{serial}  (anonymized to {stand_in(serial)})")
-        except (ModbusError, TimeoutError, OSError) as err:
-            print(f"  {'serial':<38}unreadable ({type(err).__name__})")
-
-        # Firmware first, because it is what makes two diagnoses
-        # comparable: which registers a device answers moves between versions.
-        firmware = await async_read_firmware(
-            self.unit,
-            on_string=lambda name, value: print(f"  {'firmware ' + name:<38}{value!r}"),
-        )
-        return serial, firmware
-
-    async def readings(self) -> dict:
-        # Every register the integration reads, decoded. 23 block reads for
-        # 105 fields, so the wider net costs almost nothing.
-        readings = await _async_decoded_readings(
-            self.unit, self.args.passes, silent=self.silent
-        )
-        values = readings["values"]
-        answered = sum(1 for value in values.values() if value is not None)
-        missed = readings["components_that_did_not_answer"]
-        note = f", {len(missed)} component(s) missed" if missed else ""
-        print(f"  {'decoded readings':<38}{answered} of {len(values)} fields{note}")
-        return readings
-
-    async def probes(self) -> tuple[dict, dict]:
-        def probe_attempts(label: str) -> int:
-            return (
-                IDENTITY_ATTEMPTS
-                if label.startswith(("device type", "output type", "battery capacity"))
-                else 3
-            )
-
-        values_by_label, states = await async_probe_fields(
-            self.unit, attempts=probe_attempts
-        )
-        for label, state in states.items():
-            values = values_by_label.get(label)
-            if values is None:
-                print(f"  {label:<38}{state}")
-                continue
-            if all(v in UNAVAILABLE for v in values):
-                print(f"  {label:<38}unavailable (0x{values[0]:04X})")
-                continue
-            note = ""
-            if label.startswith("device type"):
-                note = f"  -> 0x{values[0]:04X}"
-                # The model and phase are capability facts, not private ones.
-                self.probed["device_type_code"] = f"0x{values[0]:04X}"
-            elif label.startswith("output type"):
-                note = f"  -> {OUTPUT_TYPES.get(values[0], 'unknown')}"
-                self.probed["output_type"] = OUTPUT_TYPES.get(values[0], "unknown")
-            print(f"  {label:<38}{values}{note}")
-
-        # Devices that live on their own unit ids behind the same endpoint.
-        def sibling(label: str, values: list[int] | None) -> None:
-            unit_word, other_unit, name = label.split(" ", 2)
-            if values is None:
-                print(f"  {unit_word} {other_unit:<4} {name:<32} no answer")
-                return
-            # A device type code is a hex code in Sungrow's document, in the
-            # model table, and in `device.device_type_code` -- so [3598] was
-            # the one place it had to be converted by hand to be looked up.
-            note = (
-                " -> " + ", ".join(f"0x{value:04X}" for value in values)
-                if "device type code" in name
-                else ""
-            )
-            print(f"  {unit_word} {other_unit:<4} {name:<32} {list(values)}{note}")
-
-        sibling_values, sibling_states = await async_probe_siblings(
-            self.conn.for_unit, attempts=IDENTITY_ATTEMPTS, on_probe=sibling
-        )
-        return {**values_by_label, **sibling_values}, {**states, **sibling_states}
-
-    async def connection(self, diagnosis: CapabilityDiagnosis) -> dict:
-        # The connection type, from the two signals the specification gives
-        # rather than from asking the user -- who mostly does not know, and
-        # reasonably confuses a WiNet-S with the inverter's own LAN port.
-        connection = await _async_connection(self.unit, diagnosis.firmware)
-        transport = self.args.transport
-        if transport:
-            connection["reported_by_hand"] = transport
-            # A disagreement between what the contributor reports and what the
-            # signals measured is evidence about the *signals* rather than
-            # about this house, and both have been caught out. It is said
-            # here, at the moment it can be acted on, rather than stored: a
-            # stored comparison of two values in the same file is neither
-            # what a person typed nor what a wire said, and goes stale when
-            # the verdict logic changes. Somebody who has just typed the wrong
-            # cable can retype it; somebody whose hardware really contradicts
-            # the specification has found the interesting case and can say so
-            # in --comment. A measurement that concluded nothing does not
-            # disagree.
-            contradiction = transport_contradiction(
-                str(connection.get("verdict", "")), transport
-            )
-            if contradiction is not None:
-                measured, _said = contradiction
-                print(
-                    f"\n  WARNING: you reported {transport!r}, but the "
-                    f"registers say {measured!r}.\n"
-                    "  Register 6100 has agreed with the reported transport on "
-                    "every reading so far,\n"
-                    "  so this is worth a second look -- and worth a --comment "
-                    "if the hardware really\n"
-                    "  does contradict it.\n"
-                )
-        print(f"  {'connection':<38}{effective_verdict(connection)}")
-        return connection
-
-    async def register_dump(self) -> dict | None:
-        if not self.args.dump:
-            return None
-        print(f"  {'register dump':<38}reading {len(DUMP_BANDS)} bands...")
-        dump = await _async_dump_bands(self.unit, silent=self.silent)
-        bands = [values for values in dump.values() if isinstance(values, dict)]
-        answered = sum(
-            1 for values in bands for value in values.values() if value is not None
-        )
-        total = sum(len(values) for values in bands)
-        if total:
-            print(f"  {'register dump':<38}{answered} of {total} addresses")
-        return dump
-
-    async def battery(self, diagnosis: CapabilityDiagnosis) -> dict | None:
-        # The battery's own registers, on whichever unit answered for it.
-        # Forty-two registers, so it is not behind the dump question either.
-        states = diagnosis.probe_states
-        for unit_id in PACK_UNITS:
-            if slave_inverter_at(states, unit_id) and (
-                states.get(f"unit {unit_id} SBR battery module block") == "present"
-            ):
-                print(
-                    f"  {'battery readings':<38}unit {unit_id} is an inverter, "
-                    "not a pack"
-                )
-        pack_unit = battery_pack_unit(states)
-        if pack_unit is None:
-            return None
-        print(f"  {'battery readings':<38}unit {pack_unit}, 42 registers...")
-        readings = await _async_battery_readings(self.conn, pack_unit)
-        got = len(readings.get("values") or {})
-        missed = readings.get("components_that_did_not_answer") or []
-        print(
-            f"  {'battery readings':<38}{got} values"
-            + (f", missed {', '.join(missed)}" if missed else "")
-        )
-        return {"unit": pack_unit, "readings": readings}
-
-    async def wallbox(self, diagnosis: CapabilityDiagnosis) -> dict | None:
-        # The wallbox's own register space, whenever one answered. Read
-        # unconditionally rather than behind the dump question, because that
-        # question is about the inverter's two thousand addresses and this
-        # is 206:
-        # a wallbox is rare, its registers have no public document at all,
-        # and a diagnosis that recorded only "a wallbox answered" was
-        # throwing away the whole reason to have found it.
-        wallbox_at = wallbox_unit(diagnosis.probe_states)
-        if wallbox_at is None:
-            return None
-        print(f"  {'wallbox dump':<38}unit {wallbox_at}, 206 addresses...")
-        dump = await _async_dump_bands(
-            self.conn.for_unit(wallbox_at), bands=WALLBOX_BANDS, what="wallbox dump"
-        )
-        print(
-            f"  {'wallbox dump':<38}{register_dump.answered(dump)} addresses answered"
-        )
-        return {"unit": wallbox_at, "register_dump": dump}
-
-    async def meter(self, diagnosis: CapabilityDiagnosis) -> dict | None:
-        # A Sungrow meter at unit 3 -- an EB80S EnergyBridge answers there as
-        # the meter block from 4096 -- read whole and raw, as the wallbox is:
-        # no device maps it yet, and this reading is what the map follows.
-        meter_at = meter_unit(diagnosis.probe_states, diagnosis.probe_values)
-        if meter_at is None:
-            return None
-        print(f"  {'meter dump':<38}unit {meter_at}, 205 addresses...")
-        dump = await _async_dump_bands(
-            self.conn.for_unit(meter_at), bands=METER_BANDS, what="meter dump"
-        )
-        print(f"  {'meter dump':<38}{register_dump.answered(dump)} addresses answered")
-        return {"unit": meter_at, "register_dump": dump}
-
-
 #: What a terminal says when the link loses a step, on the step's own line.
 _LOST = {
     Step.READINGS: ("decoded readings", "NONE READ ({error})"),
@@ -1239,7 +487,9 @@ def _lost(step: Step, error: BaseException) -> None:
 
 async def capabilities(args: argparse.Namespace) -> Reading:
     """Print one device's capability diagnosis, for comparing setups."""
-    conn = ModbusConnection(link_params(args.host, args.port), timeout=args.timeout)
+    conn = ModbusConnection(
+        probe_link.link_params(args.host, args.port), timeout=args.timeout
+    )
     raw: dict[str, object] = {
         "host": args.host,
         "port": args.port,
@@ -1280,7 +530,7 @@ async def capabilities(args: argparse.Namespace) -> Reading:
     print(f"{args.host}:{args.port} unit {args.unit}")
     try:
         diagnosis = await async_capability_diagnosis(
-            _TerminalSource(conn, args, probed), on_failure=_lost
+            probe_reading._TerminalSource(conn, args, probed), on_failure=_lost
         )
     finally:
         await conn.close()
@@ -1292,7 +542,7 @@ async def capabilities(args: argparse.Namespace) -> Reading:
         raw["readings"] = diagnosis.readings
     if diagnosis.register_dump is not None:
         raw["register_dump"] = diagnosis.register_dump
-    raw["connection"] = with_link_drops(diagnosis.connection)
+    raw["connection"] = probe_link.with_link_drops(diagnosis.connection)
     raw["registers"] = diagnosis.probe_values
     probed["registers"] = diagnosis.probe_states
     if diagnosis.battery_pack is not None:
@@ -1359,7 +609,9 @@ async def cmd_dump(args: argparse.Namespace) -> int:
     fifteen good ones beside it. An address the device refused and one that
     got no answer are kept apart: a timeout says nothing about the register.
     """
-    conn = ModbusConnection(link_params(args.host, args.port), timeout=args.timeout)
+    conn = ModbusConnection(
+        probe_link.link_params(args.host, args.port), timeout=args.timeout
+    )
     unit = conn.for_unit(args.unit)
     read = (
         unit.read_input_registers
@@ -1440,132 +692,12 @@ async def cmd_dump(args: argparse.Namespace) -> int:
     return 0
 
 
-def _ask(question: str, default: str = "") -> str:
-    """Ask one question, offering a default that Enter accepts."""
-    suffix = f" [{default}]" if default else ""
-    try:
-        answer = input(f"{question}{suffix}: ").strip()
-    except EOFError:
-        # Piped input that ran out. Taking the default beats a traceback.
-        print()
-        return default
-    return answer or default
-
-
-def _ask_yes(question: str, default: bool = True) -> bool:
-    """Ask a yes/no question."""
-    answer = _ask(f"{question} (y/n)", "y" if default else "n").lower()
-    return answer.startswith("y")
-
-
-def _ask_menu(keys: list[str], labels: dict[str, str], default: str) -> str:
-    """Offer a numbered menu and return the chosen key.
-
-    **Numbered, not lettered.** Letters were worse than they looked: `a-h`
-    with six options means half the alphabet is invalid, `l` and `1` are hard
-    to tell apart in some terminal fonts, and a contributor reading the answer
-    back has to count on their fingers to check it. A number is the position.
-
-    The key itself is still accepted, so a copy-paste of `winet_wlan` from the
-    documentation works, and so does re-running a command someone was told.
-    """
-    for number, key in enumerate(keys, start=1):
-        marker = " (default)" if key == default else ""
-        print(f"  {number}) {labels[key]}{marker}")
-    while True:
-        choice = _ask("Choose", str(keys.index(default) + 1)).strip().lower()
-        if choice in keys:
-            return choice
-        if choice.isdigit() and 1 <= int(choice) <= len(keys):
-            return keys[int(choice) - 1]
-        print(f"  Not one of the options. Pick a number from 1 to {len(keys)}.")
-
-
-def _ask_transport() -> str:
-    """Ask how the reading reaches the device, because Modbus cannot tell.
-
-    Offered as a menu rather than a free-text field: the whole value of this
-    answer is that it can be compared between diagnoses, and "WiNet" typed
-    six different ways cannot be. "Not sure" is a first-class answer -- most
-    people genuinely do not know, and a guess recorded as fact is worse than
-    an honest gap.
-    """
-    keys = list(REPORTED_TRANSPORTS)
-    print("\nHow is the inverter connected? Modbus cannot tell, so this is")
-    print("the one thing only you can supply.")
-    # "not sure" is the default, and deliberately so. A WiNet-S is the
-    # commonest fitting, which is what made it tempting -- but a default is
-    # what somebody gets for pressing Enter, and the value of this field is
-    # that it is testimony. Pre-filling the likeliest answer turns a guess
-    # into a record, and this is the one field no measurement can correct.
-    return _ask_menu(keys, {k: v[0] for k, v in REPORTED_TRANSPORTS.items()}, "unsure")
-
-
-def _ask_proxy() -> str:
-    """Ask whether anything is multiplexing the connection.
-
-    This changes how nearly every other line in the document should be read,
-    which is why it is asked rather than assumed absent.
-
-    A Modbus proxy -- `modbus-proxy`, the evcc one, a Home Assistant add-on --
-    exists because a Sungrow accepts very few sessions at once, and it works
-    by holding one connection to the inverter and lending it out. So a
-    diagnosis taken through one is a reading of *the proxy and* the inverter
-    together:
-
-    * a component that never drops says the proxy is serialising well, not
-      that this inverter is generous with connections;
-    * a proxy rebuilds every request and response, so a frame quirk can be
-      normalised away -- or introduced. The padded frames at registers 2613
-      and 2629 are exactly that class of finding, and they are the reason
-      `layout.py` exists.
-
-    Three answers, and the third is the honest one for most people: somebody
-    who does not know what a Modbus proxy is almost certainly does not have
-    one, but "probably not" is not a measurement and is not recorded as one.
-    """
-    print("\nIs anything between you and the inverter multiplexing Modbus")
-    print("-- modbus-proxy, evcc's proxy, a Home Assistant add-on?")
-    return _ask_menu(list(PROXY_ANSWERS), PROXY_ANSWERS, "unknown")
-
-
-def _ask_other_inverter() -> tuple[str, str]:
-    """Ask whether a non-Sungrow inverter shares this installation.
-
-    Returns the answer and, when it is yes, what they said it is.
-
-    Worth a question because of what it does to a figure that otherwise looks
-    like a fault. A Sungrow does not measure house load; it computes it, from
-    its own output plus what the grid meter says is coming in. A second
-    inverter feeding the same meter therefore makes `load_power` low by
-    exactly that inverter's output -- continuously, while every register
-    answers normally and every block reads clean.
-
-    From the maintainer's end that is indistinguishable from a decoding bug,
-    and no register can settle it: the inverter cannot see the thing that is
-    confusing it. So it has to be asked, and the make and size are worth
-    having because they say how large the error is.
-
-    The detail is asked **only after a yes**, rather than as a box that sits
-    there empty for the many people who have one inverter. A question nobody
-    has to answer is cheaper than a field nobody has to fill in.
-    """
-    answer = _ask_menu(list(OTHER_INVERTER_ANSWERS), OTHER_INVERTER_ANSWERS, "no")
-    if answer != "yes":
-        return answer, ""
-    print()
-    print("  What is it? The make, and its size if you know it -- 'Fronius")
-    print("  Symo 8.2' or '5 kW string inverter, south roof'. It explains a")
-    print("  load figure that would otherwise read as a bug in this project.")
-    return answer, _ask("The other inverter")
-
-
 async def identify(host: str, port: int) -> Identity:
     """Identify an endpoint through the reusable package implementation."""
     return await async_identify(
         host,
         port,
-        connection_factory=open_link,
+        connection_factory=probe_link.open_link,
     )
 
 
@@ -1623,13 +755,13 @@ async def _sweep_addresses(network: str, port: int) -> tuple[list[str], float]:
     # listening costs the full timeout, so a quiet network is the slowest
     # case and the one where somebody wonders whether it has hung -- and this
     # sweep is deliberately gentle, 32 at a time with a 4 second timeout.
-    bar = _Progress(f"sweeping {network}", len(hosts))
+    bar = probe_reading._Progress(f"sweeping {network}", len(hosts))
     hits = 0
 
     async def check(host: str) -> str | None:
         nonlocal hits
         async with semaphore:
-            found_here = await _tcp_open(host, port, 4.0)
+            found_here = await probe_link._tcp_open(host, port, 4.0)
         if found_here:
             hits += 1
         bar.step(f"{hits} found" if hits else "")
@@ -1664,175 +796,6 @@ def _default_network() -> str:
     except (OSError, ValueError):
         pass
     return "192.168.178.0/24"
-
-
-#: How to stop Home Assistant polling a Sungrow for a couple of minutes.
-#: Printed rather than linked because the person who needs it is at a
-#: terminal being asked to send a diagnosis, not reading the docs.
-PAUSE_ADVICE = """  A Sungrow accepts very few Modbus sessions at once, so
-  anything already polling it competes with this script for them. It still
-  works -- reads are retried and spread out -- but a quiet inverter gives a
-  fuller report.
-
-  To pause the YAML package: comment it out in Home Assistant's
-  configuration.yaml -- put a # in front of the line that includes
-  modbus_sungrow.yaml -- and then restart Home Assistant:
-
-    Developer Tools  >  YAML  >  "Restart Home Assistant"  >  Restart
-
-  As soon as Home Assistant is back up, carry on with this script.
-
-  AFTERWARDS: take the # out again and restart the same way. Left
-  commented, the YAML package stays switched off and those entities
-  stop recording.
-
-  For the new integration, or any other config entry: Settings > Devices &
-  Services > the entry's menu > Disable, then Enable afterwards.
-
-  Either way the entities go quiet for the duration, which leaves a short
-  gap in the recorder and nothing worse."""
-
-
-def _ask_about_pollers() -> str:
-    """Mention the other pollers, and say how to quiet them.
-
-    Asked rather than assumed, because the answer changes what a thin report
-    means: on a busy inverter a missing component is probably contention and
-    worth re-running, and on a quiet one it is probably the firmware and
-    worth reporting. This does not gate anything -- a report from a busy
-    inverter is still worth having, and refusing to take one would just mean
-    no diagnosis at all.
-
-    Returns "yes" or "no", which `sungrow_diagnosis.py --pollers` takes back.
-    """
-    print()
-    if _ask_yes(
-        "Is Home Assistant -- or anything else -- polling this inverter right now?",
-        default=True,
-    ):
-        print(f"\n{PAUSE_ADVICE}\n")
-        if not _ask_yes("Carry on anyway?", default=True):
-            print("Nothing read. Quiet the pollers and run this again.")
-            raise SystemExit(1)
-        return "yes"
-    print("  Good -- a quiet inverter gives the fullest report.")
-    return "no"
-
-
-async def _ask_battery(host: str, port: int, unit_id: int) -> str:
-    """Ask what the battery is, but only for the part no register reports.
-
-    Most of it is readable. A Sungrow pack reports its capacity at register
-    5639 and answers a block of its own at unit 200 or, behind a WiNet-S, at
-    unit 2; between them that gives the exact model -- SBR096, not merely "a
-    Sungrow" -- so asking would be asking for a fact the file already
-    derives.
-
-    Even a third-party pack is mostly readable: on the measured Pylontech the
-    capacity register reads 0, but max charge and discharge power at
-    33047-33048 read true, and so does state of health. What survives all
-    that is the **brand**, which no register anywhere reports -- an inverter
-    with a Pylontech attached looks exactly like one with an unbranded pack of
-    the same size. So that is the only thing asked, and only when there is a
-    battery whose module block did not answer -- or when its voltage did not
-    read, which leaves the registers unable to say whether one is attached.
-    """
-    connection = ModbusConnection(link_params(host, port), timeout=6)
-    capacity: float | None = None
-    sungrow_pack = False
-    # None until the voltage reads: a read the link lost is not "no battery".
-    has_battery: bool | None = None
-    extras: dict[str, float] = {}
-    try:
-        unit = connection.for_unit(unit_id)
-        try:
-            space, start, count = field_address("battery_capacity_high_precision")
-            words = await _async_read_retrying(_reader(unit, space), start, count, 2)
-        except (ModbusError, TimeoutError, OSError):
-            pass
-        else:
-            if words[0] not in (0, 0xFFFF):
-                capacity = declared_field("battery_capacity_high_precision").decode(
-                    words
-                )
-        try:
-            space, start, count = field_address("battery_voltage")
-            voltage = await _async_read_retrying(_reader(unit, space), start, count, 2)
-        except (ModbusError, TimeoutError, OSError):
-            pass
-        else:
-            has_battery = voltage[0] not in (0, 0xFFFF)
-        # Read even where capacity is not, because a third-party pack answers
-        # these: showing them keeps the question down to the unreadable fact.
-        for name, field in (
-            ("charge_power", "battery_max_charge_power"),
-            ("discharge_power", "battery_max_discharge_power"),
-            ("health", "battery_state_of_health"),
-        ):
-            space, start, count = field_address(field)
-            try:
-                got = await _async_read_retrying(_reader(unit, space), start, count, 2)
-            except (ModbusError, TimeoutError, OSError):
-                continue
-            if got[0] not in (0, 0xFFFF):
-                extras[name] = declared_field(field).decode(got)
-        space, start, _count = PACK_VOLTAGE
-        for pack_unit in PACK_UNITS:
-            try:
-                await _async_read_retrying(
-                    _reader(connection.for_unit(pack_unit), space),
-                    start,
-                    PRESENCE_WORDS,
-                    2,
-                )
-            except (ModbusError, TimeoutError, OSError):
-                continue
-            sungrow_pack = True
-            break
-    finally:
-        await connection.close()
-
-    if sungrow_pack:
-        model = model_for_capacity(capacity)
-        if model is not None:
-            print(
-                f"\n  Battery: a Sungrow {model.name}, {model.capacity_kwh} kWh. "
-                f"Read from register 5639\n  and its own module block, so not asking."
-            )
-            return ""
-        print(
-            "\n  Battery: a Sungrow pack -- its module block answers -- though the\n"
-            "  capacity matched no model, which the file records as it found it."
-        )
-        return ""
-    if has_battery is False:
-        print("\n  Battery: none attached, as far as the registers show. Not asking.")
-        return ""
-
-    if has_battery is None:
-        print(
-            "\n  Battery: its voltage did not read, so the registers cannot say\n"
-            "  whether one is attached. What they do say:"
-        )
-    else:
-        print(
-            "\n  Battery: attached, but its own module block does not answer, so it\n"
-            "  is not a Sungrow pack. What the registers already say:"
-        )
-    for label, value, unit_name in (
-        ("capacity (5639)", capacity, "kWh"),
-        ("max charge power (33047)", extras.get("charge_power"), "W"),
-        ("max discharge power (33048)", extras.get("discharge_power"), "W"),
-        ("state of health (13024)", extras.get("health"), "%"),
-    ):
-        shown = f"{value:g} {unit_name}" if value else "not reported"
-        print(f"    {label:<30}{shown}")
-    print(
-        "\n  Only the brand is left. No register anywhere reports it, and on the\n"
-        "  measured Pylontech the capacity register reads 0 while the power\n"
-        "  registers read true."
-    )
-    return _ask("Brand of the battery, with its size if you know it (blank to skip)")
 
 
 def _ignore_resets(loop: asyncio.AbstractEventLoop, context: dict) -> None:
@@ -2008,7 +971,7 @@ def main() -> int:
     )
     p_caps.add_argument(
         "--transport",
-        choices=tuple(REPORTED_TRANSPORTS),
+        choices=tuple(probe_asking.REPORTED_TRANSPORTS),
         help="how this reading reached the device, when you know. A WiNet-S "
         "answers identically wired and over WiFi, so no register can tell "
         "those apart -- this outranks the measurement, and both are kept in "
@@ -2017,7 +980,7 @@ def main() -> int:
     p_caps.add_argument(
         "--address",
         default="hidden",
-        choices=ADDRESS_ANSWERS,
+        choices=probe_asking.ADDRESS_ANSWERS,
         help="whether the report may carry the last two octets of the "
         "address, e.g. 178.105. It is what lets several readings from one "
         "house be told apart -- a master, a slave and two dongles otherwise "
@@ -2028,7 +991,7 @@ def main() -> int:
     p_caps.add_argument(
         "--proxy",
         default="",
-        choices=("", *PROXY_ANSWERS),
+        choices=("", *probe_asking.PROXY_ANSWERS),
         help="whether a Modbus proxy is in the path -- modbus-proxy, evcc's, "
         "a Home Assistant add-on. It changes how the rest of the document "
         "should be read: a proxy holds one connection and lends it out, so "
@@ -2039,7 +1002,7 @@ def main() -> int:
     p_caps.add_argument(
         "--other-inverter",
         default="",
-        choices=("", *OTHER_INVERTER_ANSWERS),
+        choices=("", *probe_asking.OTHER_INVERTER_ANSWERS),
         help="whether a non-Sungrow inverter shares this installation. It "
         "explains a reading that otherwise looks like a fault: the Sungrow "
         "computes house load from its own output plus grid import, so a "

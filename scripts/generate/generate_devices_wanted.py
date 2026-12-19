@@ -32,11 +32,13 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from generate_firmware_support import NotRead, _decode  # noqa: E402
+from firmware_readings import NotRead, decode  # noqa: E402
 
 from sungrow_modbus import DEVICE_TYPES, family_for  # noqa: E402
 from sungrow_modbus.battery.power import MODELS as BATTERY_MODELS  # noqa: E402
-from sungrow_modbus.diagnosis_document import OUTPUT_TYPES, _battery_word, claim_of  # noqa: E402
+from sungrow_modbus.document_label import battery_word  # noqa: E402
+from sungrow_modbus.document_sections import OUTPUT_TYPES  # noqa: E402
+from sungrow_modbus.document_transport import claim_of  # noqa: E402
 from sungrow_modbus.hybrid_inverter.capabilities import Family  # noqa: E402
 from sungrow_modbus.string_inverter import MODELS as SG_MODELS  # noqa: E402
 
@@ -74,7 +76,7 @@ SUNGROW_SAID = re.compile(r"sungrow|\bs[bh]{1,2}[rh]?\s?\d", re.IGNORECASE)
 def third_party_said(said: str) -> bool:
     """Whether an owner's battery answer names a pack that is not a Sungrow.
 
-    The filename never names a third-party pack (`_battery_word`): no register
+    The filename never names a third-party pack (`battery_word`): no register
     says who made a battery, so the make is the owner's answer and nothing
     else. Empty, "none" and anything naming Sungrow do not count.
     """
@@ -125,7 +127,7 @@ def _code(device: dict[str, Any]) -> int | None:
 
 def _version_1(document: dict[str, Any]) -> str:
     try:
-        value = _decode(document.get("register_dump") or {}, "sungrow_version_1")
+        value = decode(document.get("register_dump") or {}, "sungrow_version_1")
     except (NotRead, KeyError):
         return ""
     return str(value).strip() if value else ""
@@ -157,7 +159,7 @@ def inverters() -> dict[str, Inverter]:
             )
             if module:
                 inverter.modules.add(str(module))
-            inverter.batteries.add(_battery_word(document).removeprefix("battery-"))
+            inverter.batteries.add(battery_word(document).removeprefix("battery-"))
             if route := _route(document):
                 inverter.routes.add(route)
             said = document.get("user_inputs") or {}

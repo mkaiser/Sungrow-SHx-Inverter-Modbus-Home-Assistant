@@ -19,7 +19,7 @@ Capability diagnosis of one inverter, read 2026-11-02 in the evening from Home A
 0.1.0a24, issue #789, with the capability test. **Taken from a diagnostics download**: the owner
 attached the integration's diagnostics, whose `diagnosis` section is the publishable diagnosis
 (`custom_components/sungrow_modbus/diagnostics.py`); that section is committed as it was
-written, under the name the library derives for it (`diagnosis_document.label_for`). A diagnostics
+written, under the name the library derives for it (`document_label.label_for`). A diagnostics
 download carries no register dump and runs no block read test, so this document has neither.
 Source: `device-diagnosis/results/inverter/sh10rs-b000v002p057-1p-bleughb-anon-92100523190-battery-sungrow-winet-wlan.json`.
 

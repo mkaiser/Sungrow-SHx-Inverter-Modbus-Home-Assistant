@@ -33,7 +33,7 @@ from typing import Any, NamedTuple
 
 from modbus_connection import ModbusTcpParams, ModbusTlsParams
 from modbus_connection.tmodbus import ModbusConnection
-from probe import ADDRESS_HIDDEN
+from probe_asking import ADDRESS_HIDDEN
 
 from sungrow_modbus import dump as register_dump, ihomemanager, logger
 from sungrow_modbus.diagnosis import word_reader

@@ -1,7 +1,7 @@
 """What the diagnosis reads and publishes, driven against in-memory devices.
 
-`probe._async_decoded_readings` is every register the integration reads,
-decoded through the library, and `probe._async_battery_readings` the SBR's
+`probe_reading._async_decoded_readings` is every register the integration reads,
+decoded through the library, and `probe_reading._async_battery_readings` the SBR's
 own blocks. A diagnosis's value is read by comparing it against other
 diagnoses, so what these report -- and what they leave out -- is part of
 the format: a component missed has to be said, a serial never.
@@ -21,10 +21,10 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "device-diagnosis" / "scripts" / "python"))
 
-from probe import _async_decoded_readings  # noqa: E402
+from probe_reading import _async_decoded_readings  # noqa: E402
 
 from sungrow_modbus.block_test import inverter_blocks  # noqa: E402
-from sungrow_modbus.diagnosis_document import NEVER_PUBLISH  # noqa: E402
+from sungrow_modbus.document_privacy import NEVER_PUBLISH  # noqa: E402
 
 #: Every read the poll makes, recorded once: `_filled_unit` is also called
 #: from inside a running loop, where recording again could not start one.
@@ -239,8 +239,8 @@ def test_the_battery_pack_decodes_to_what_the_pack_said() -> None:
 
 
 async def _battery_via_library():
-    """Drive `probe._async_battery_readings` against the same words."""
-    from probe import _async_battery_readings
+    """Drive `probe_reading._async_battery_readings` against the same words."""
+    from probe_reading import _async_battery_readings
 
     class _Connection:
         def for_unit(self, unit_id):
@@ -299,7 +299,7 @@ def test_a_cell_block_a_dongle_refuses_leaves_the_pack_summary_intact() -> None:
         def for_unit(self, unit_id):
             return _Refusing(unit_id)
 
-    from probe import _async_battery_readings
+    from probe_reading import _async_battery_readings
 
     result = asyncio.run(_async_battery_readings(_Connection(), 2))
 
@@ -330,7 +330,7 @@ def test_a_cell_block_a_dongle_zeroes_becomes_nothing_not_module_zero() -> None:
             unit.holding = {}
             return unit
 
-    from probe import _async_battery_readings
+    from probe_reading import _async_battery_readings
 
     result = asyncio.run(_async_battery_readings(_Connection(), 2))
     values = result["values"]
@@ -439,7 +439,8 @@ def test_a_battery_read_that_timed_out_is_not_no_battery(monkeypatch) -> None:
     no answer at all it cannot tell, and saying "none attached" would publish
     an unasked question as a reading.
     """
-    import probe
+    import probe_asking
+    import probe_link
 
     async def once(read, address, count, _attempts=1):
         return list(await read(address, count))
@@ -450,11 +451,13 @@ def test_a_battery_read_that_timed_out_is_not_no_battery(monkeypatch) -> None:
         asked.append(question)
         return "some brand, 10 kWh"
 
-    monkeypatch.setattr(probe, "ModbusConnection", lambda *_a, **_k: _QuietConnection())
-    monkeypatch.setattr(probe, "_async_read_retrying", once)
-    monkeypatch.setattr(probe, "_ask", ask)
+    monkeypatch.setattr(
+        probe_asking, "ModbusConnection", lambda *_a, **_k: _QuietConnection()
+    )
+    monkeypatch.setattr(probe_link, "_async_read_retrying", once)
+    monkeypatch.setattr(probe_asking, "_ask", ask)
 
-    answer = asyncio.run(probe._ask_battery("inverter.invalid", 502, 1))
+    answer = asyncio.run(probe_asking._ask_battery("inverter.invalid", 502, 1))
 
     assert asked, "the brand was not asked though nothing answered"
     assert answer == "some brand, 10 kWh"

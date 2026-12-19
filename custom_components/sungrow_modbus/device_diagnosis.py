@@ -34,7 +34,12 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
-from sungrow_modbus import diagnosis_document as diagnosis, dump as register_dump
+from sungrow_modbus import (
+    diagnosis_document as diagnosis,
+    document_privacy,
+    document_sections,
+    dump as register_dump,
+)
 
 from . import recording
 from .const import (
@@ -377,7 +382,7 @@ def testimony(entry: SungrowConfigEntry) -> tuple[dict[str, str], str]:
         "reporter": options.get(CONF_REPORTER) or "anonymous",
         "comment": options.get(CONF_DIAGNOSIS_COMMENT, ""),
     }
-    tail = diagnosis.address_tail(
+    tail = document_privacy.address_tail(
         entry.data.get(CONF_HOST, ""), bool(options.get(CONF_PUBLISH_ADDRESS, False))
     )
     return said, tail
@@ -388,7 +393,7 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
 
     The bands are cut to measured starts (`dump.WALLBOX_TLS_BANDS`): over TLS a
     read must start on a data point's first register. Masked and stood in by
-    the library (`diagnosis_document.wallbox_from_dump`), so this document and
+    the library (`document_sections.wallbox_from_dump`), so this document and
     the one `wallbox_direct.py` writes cannot differ in what they publish.
     """
 
@@ -415,7 +420,9 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
             user_inputs=said,
             address_tail=tail,
             connection={"protocol": "Modbus TCP inside TLS", "port": port},
-            wallbox=diagnosis.wallbox_from_dump(device.unit_id, raw, path="tls"),
+            wallbox=document_sections.wallbox_from_dump(
+                device.unit_id, raw, path="tls"
+            ),
             network_names=await async_network_names(coordinator.hass, entry),
         )
 

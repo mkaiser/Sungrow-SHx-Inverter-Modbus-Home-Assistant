@@ -15,15 +15,15 @@ same whichever of the two wrote it.
 | --- | --- |
 | The order a diagnosis reads in, and what a lost step costs (only its own section) | `diagnosis.async_capability_diagnosis`, given a `DiagnosisSource` per producer |
 | Document shape, schema number, privacy (stand-in serials, address tail, masked dumps, `NEVER_PUBLISH`) | `diagnosis_document.assemble_document` (both producers), `publish_document` (the terminal's collected dicts), `attach_capability_test` |
-| Sections: readings, battery pack, wallbox, meter, firmware, connection | `diagnosis_document.readings_section`, `battery_pack_section`, `wallbox_section` / `wallbox_from_dump`, `meter_from_dump`, `firmware_section`, `connection_block` |
+| Sections: readings, battery pack, wallbox, meter, firmware, connection | `document_sections.readings_section`, `battery_pack_section`, `wallbox_section` / `wallbox_from_dump`, `meter_from_dump`, `firmware_section`, `connection_block` |
 | A wallbox read at its own address, and its filename | `diagnosis_document.wallbox_document`, `wallbox_label_for` |
 | An SG string inverter's document, its masks and its filename | `string_inverter.document`, `section`, `mask`, `label_for` |
 | Capability probes, retries, refusal versus no answer | `diagnosis.async_probe_words`, `async_read_retrying`, `failure_state` |
 | Every decoded register, with multi-pass reads and field-by-field salvage | `diagnosis.async_decoded_readings` |
-| Firmware strings read raw; the battery, slave, wallbox and meter units behind the endpoint | `diagnosis.async_read_firmware`, `async_probe_siblings`; `diagnosis_document.battery_pack_unit`, `wallbox_unit`, `meter_unit` |
+| Firmware strings read raw; the battery, slave, wallbox and meter units behind the endpoint | `diagnosis.async_read_firmware`, `async_probe_siblings`; `document_probes.battery_pack_unit`, `wallbox_unit`, `meter_unit` |
 | The raw register dump, with its budget and single-address fallback | `dump.async_dump` |
 | The block read test, with either client | `block_test.measure`, `raw_client.RawClient` |
-| The filename | `diagnosis_document.label_for` |
+| The filename | `document_label.label_for` |
 | Summaries and follow-up recommendations, as data | `diagnosis.summarise`, `next_steps` |
 
 The package prints nothing, asks nothing, and writes no file: progress comes
@@ -77,7 +77,7 @@ Unset, the launchers behave exactly as a contributor's.
 ## The document
 
 The format is `sungrow_modbus.diagnosis_document.SCHEMA`; the comment beside it
-says what each number from 17 admits, and `probe.py` keeps the older ones.
+says what each number from 17 admits.
 A document is read by its own number, which is often older. Sections in
 order: `schema`, `command_line`, `read_at`,
 `user_inputs`, `ip_address_last_two_octets`, `device`, `firmware`,
@@ -209,7 +209,7 @@ produced identical documents — every capability probe, every decoded field,
 and the same TLS certificate on port 443.
 
 **`connection.link_drops`** counts the connections the device closed while
-the terminal diagnosis read it, each re-opened by the backend (`probe.LINK_DROPS`).
+the terminal diagnosis read it, each re-opened by the backend (`probe_link.LINK_DROPS`).
 It is there only when the diagnosis was counting, so `0` means none rather than
 "not counted"; Home Assistant's documents leave it out, because its own
 coordinators share the link. Many drops usually mean another client is
@@ -573,7 +573,7 @@ was, how long, and a stand-in (`masked_text`). The names are
 ## The filename
 
 Derived from the document alone, and from nothing anybody typed except the
-contributor's name and their transport answer. `diagnosis_document.label_for`
+contributor's name and their transport answer. `document_label.label_for`
 builds it, and `tests/test_document_filenames.py` holds every committed
 document to the name it derives.
 

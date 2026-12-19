@@ -36,11 +36,9 @@ from modbus_connection.tmodbus import ModbusConnection
 from sungrow_modbus import dump as register_dump, wallbox as wallbox_reader
 from sungrow_modbus.addresses import read
 from sungrow_modbus.diagnosis import word_reader
-from sungrow_modbus.diagnosis_document import (
-    wallbox_document,
-    wallbox_label_for as label_for,
-    wallbox_section,
-)
+from sungrow_modbus.diagnosis_document import wallbox_document
+from sungrow_modbus.document_label import wallbox_label_for as label_for
+from sungrow_modbus.document_sections import wallbox_section
 
 #: Where a wallbox answers at its own address. Constants, because they are
 #: the only values measured.

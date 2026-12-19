@@ -80,6 +80,6 @@ unestablished. Running states seen: 0x8200 Dispatch, 0x4000 External EMS, 0x0800
 daylight polls: no string on either.
 
 **The midnight check reads "off by something else", and is wrong**: on one of four nights the import counter was first polled
-at 0.7 kWh, at 00:08, and the check calls anything over 0.5 kWh a counter that did not reset (`_daily_resets`,
-`src/sungrow_modbus/capability_test/plausibility.py`). It fell from 90.8 kWh, and a house drawing 8 kW imports 0.7 kWh in
+at 0.7 kWh, at 00:08, and the check calls anything over 0.5 kWh a counter that did not reset (`daily_resets`,
+`src/sungrow_modbus/capability_test/plausibility_relations.py`). It fell from 90.8 kWh, and a house drawing 8 kW imports 0.7 kWh in
 five minutes. All counters reset together every night.

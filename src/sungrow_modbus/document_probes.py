@@ -1,0 +1,214 @@
+"""Which addresses a diagnosis asks, and what an answer means.
+
+`PROBES` says which registers settle a question, `classify` what came back, and
+the `*_unit` functions which device that puts at a unit id.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from enum import StrEnum
+
+from .addresses import METER_DEVICE_CODE, WALLBOX_SERIAL, field_address, reg
+from .battery import PACK_UNITS, PACK_VOLTAGE
+
+#: Values the specification uses for "this measuring point is not here".
+#: U16, U32, S16, S32.
+UNAVAILABLE = frozenset({0xFFFF, 0x7FFF})
+
+
+class State(StrEnum):
+    """What one probe's read established, in the diagnosis's own vocabulary.
+
+    Four states, and the distinction between the last two is the one that
+    matters most. A device answering an exception 0x02 has **told** you the
+    register is not there; a read that timed out has told you nothing at all,
+    and from this end a silent inverter and a tunnel that lost the answer look
+    identical. Collapsing them would put a guess into `layout.py`.
+    """
+
+    PRESENT = "present"
+    """It answered with something other than the unavailable sentinel."""
+
+    UNAVAILABLE = "unavailable"
+    """It answered, with the specification's "not here" value."""
+
+    REFUSED = "refused"
+    """The device rejected the read. Evidence about the register."""
+
+    NO_ANSWER = "no answer"
+    """Nothing came back. Evidence about the link, not the register."""
+
+
+#: The probe whose answer decides the transport: register 6100 is not
+#: forwarded by a WiNet-S or a Logger, so it answers only on a direct path.
+DIRECT_ONLY_LABEL = "PV power of today (6100, direct-only)"
+
+#: What to read to establish each capability axis.
+#:
+#: Addresses are **protocol addresses**, written as `reg()` of the register
+#: number in Sungrow's document -- so `("device type code (5000)", …,
+#: reg(5000), …)` reads what the document calls register 5000. The label is
+#: what a published document and `doc/compatibility.md` are keyed on, so it
+#: is part of the format: renaming one silently unrelates a new reading from
+#: every old one.
+#:
+#: (label, space, address, count, axis)
+PROBES: tuple[tuple[str, str, int, int, str], ...] = (
+    ("device type code (5000)", "input", reg(5000), 1, "model"),
+    ("nominal output power (5001)", "input", reg(5001), 1, "model"),
+    ("output type (5002)", "input", reg(5002), 1, "phase"),
+    ("MPPT1 voltage", "input", reg(5011), 1, "mppt"),
+    ("MPPT2 voltage", "input", reg(5013), 1, "mppt"),
+    ("MPPT3 voltage", "input", reg(5015), 1, "mppt"),
+    ("MPPT4 voltage", "input", reg(5115), 1, "mppt"),
+    ("phase A voltage", "input", reg(5019), 1, "phase"),
+    ("phase B voltage", "input", reg(5020), 1, "phase"),
+    ("phase C voltage", "input", reg(5021), 1, "phase"),
+    ("meter phase A voltage (5741)", "input", reg(5741), 1, "meter"),
+    ("meter phase A current (5744)", "input", reg(5744), 1, "meter"),
+    ("battery voltage", "input", reg(13020), 1, "battery"),
+    ("battery level", "input", reg(13023), 1, "battery"),
+    ("battery temperature", "input", reg(13025), 1, "battery"),
+    ("battery capacity (5639)", "input", reg(5639), 1, "battery"),
+    ("firmware block (13250, spec V1.1.7+)", "input", reg(13250), 1, "firmware"),
+    (DIRECT_ONLY_LABEL, "input", reg(6100), 2, "transport"),
+    ("PV power limitation (13018, V1.1.10+)", "holding", reg(13018), 1, "firmware"),
+)
+
+#: The firmware strings, which decide more than the model does.
+#:
+#: Which registers a device answers moves between versions, so a diagnosis
+#: without them cannot be compared with one taken a year later. Two of these
+#: are worth knowing the character of: **arm** and **dsp** have been identical
+#: on every document ever collected, because they identify *hardware* rather
+#: than updatable firmware -- so matching readings are evidence of nothing.
+#: `sungrow_version_1`, in the ordinary readings, is the field that actually
+#: tracks an update.
+#:
+#: `communication_module` is **not** a connection signal. It names the module
+#: that is *fitted*, not the one in the path, and through a dongle it can
+#: answer empty -- wrong in both directions. It is reported beside register
+#: 6100, which decides transport, as a separate fact.
+#:
+#: Each published name, by the inverter field that holds it: the one table,
+#: so a diagnosis reading raw words and one reading polled fields cannot drift.
+FIRMWARE_FIELDS: dict[str, str] = {
+    "arm": "sungrow_arm_software",
+    "dsp": "sungrow_dsp_software",
+    "inverter": "inverter_firmware_version",
+    "communication_module": "communication_module_firmware_version",
+    "battery": "battery_firmware_version",
+}
+
+#: The same, as raw reads for a producer that has no polled device:
+#: (name, space, address, count), from the register map.
+FIRMWARE_STRINGS: tuple[tuple[str, str, int, int], ...] = tuple(
+    (name, where.space, where.address, where.length)
+    for name, where in (
+        (name, field_address(field)) for name, field in FIRMWARE_FIELDS.items()
+    )
+)
+
+#: How many words a presence probe reads -- "does anything answer at this
+#: unit" -- whatever the register's own width. Enough to tell an answer from
+#: a refusal, and the count every published document was read with.
+PRESENCE_WORDS = 2
+
+#: The sibling probe that asks a pack unit for the SBR module block, by unit.
+#: Its answer decides the filename's battery word, so it is read with the
+#: contention back-off (`diagnosis.async_probe_siblings`).
+PACK_PROBES: dict[int, str] = {
+    unit: f"unit {unit} SBR battery module block" for unit in PACK_UNITS
+}
+
+#: The probe for a Sungrow meter at forwarding unit 3 -- an EB80S
+#: EnergyBridge answers there as the meter block from 4096 (#806), and a
+#: wallbox's serial probe at unit 3 finds nothing on it.
+METER_PROBE = "unit 3 meter device code"
+
+#: Devices that live on unit ids of their own behind the inverter's endpoint,
+#: as (published label, unit, input address). Any answer is `present`; a
+#: failure is `refused` or `no answer` as `diagnosis.failure_state` tells
+#: them apart (from schema 30), because an exception response from a pack
+#: unit is what tells a third-party pack from a lost read.
+#:
+#: A WiNet-S forwards the SBR at unit 2 instead of 200 -- measured on three
+#: dongles -- and unit 2 is also where a slave inverter lives, so the device
+#: type code is read there too: a slave answers it and a battery does not.
+SIBLING_PROBES: tuple[tuple[str, int, int], ...] = (
+    *((label, unit, PACK_VOLTAGE.address) for unit, label in PACK_PROBES.items()),
+    (
+        "unit 2 inverter device type code",
+        2,
+        field_address("device_type_code").address,
+    ),
+    ("unit 3 wallbox serial", 3, WALLBOX_SERIAL.address),
+    ("unit 248 wallbox serial (direct)", 248, WALLBOX_SERIAL.address),
+    (METER_PROBE, 3, METER_DEVICE_CODE.address),
+)
+
+#: The wallbox labels by unit, through a dongle and at its own address.
+WALLBOX_PROBES: dict[int, str] = {
+    3: "unit 3 wallbox serial",
+    248: "unit 248 wallbox serial (direct)",
+}
+
+
+def slave_inverter_at(states: Mapping[str, object], unit: int) -> bool:
+    """Whether an inverter, not a battery, answered at this sibling unit."""
+    return states.get(f"unit {unit} inverter device type code") == State.PRESENT
+
+
+def battery_pack_unit(states: Mapping[str, object]) -> int | None:
+    """Return the unit a Sungrow pack answered on, from the sibling probes.
+
+    `states` maps each probe label to its state. Unit 200 first, as the
+    specification places it; unit 2 only where no inverter answered there,
+    or a master/slave pair would report the slave as the master's pack.
+    """
+    for unit, label in PACK_PROBES.items():
+        if states.get(label) != State.PRESENT:
+            continue
+        if unit != 200 and slave_inverter_at(states, unit):
+            continue
+        return unit
+    return None
+
+
+def wallbox_unit(states: Mapping[str, object]) -> int | None:
+    """Return the unit a wallbox answered on, from the sibling probes."""
+    for unit, label in WALLBOX_PROBES.items():
+        if states.get(label) == State.PRESENT:
+            return unit
+    return None
+
+
+def meter_unit(
+    states: Mapping[str, object], values: Mapping[str, Sequence[int]]
+) -> int | None:
+    """Return 3 where a meter answered there, from the sibling probes.
+
+    The device code must be a code: a dongle's 0 and the unavailable
+    sentinel are not evidence of a device (`classify`), and a wallbox at
+    unit 3 is a wallbox, whatever else that unit answers.
+    """
+    if states.get(METER_PROBE) != State.PRESENT or wallbox_unit(states) == 3:
+        return None
+    words = values.get(METER_PROBE) or []
+    if not words or int(words[0]) == 0 or int(words[0]) in UNAVAILABLE:
+        return None
+    return 3
+
+
+def classify(words: list[int] | tuple[int, ...] | None) -> State:
+    """Say what a successful read means, by the specification's convention.
+
+    `None` or an empty read is `NO_ANSWER`; a caller that caught a refusal
+    should record `REFUSED` itself, because only it can tell the two apart.
+    """
+    if not words:
+        return State.NO_ANSWER
+    if all(int(word) in UNAVAILABLE for word in words):
+        return State.UNAVAILABLE
+    return State.PRESENT

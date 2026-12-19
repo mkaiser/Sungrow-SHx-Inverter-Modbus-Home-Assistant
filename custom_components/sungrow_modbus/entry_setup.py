@@ -30,7 +30,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from sungrow_modbus import DEFAULT_INTERVALS, Inverter
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.device import RefusalMemory
-from sungrow_modbus.diagnosis_document import stand_in
+from sungrow_modbus.document_privacy import stand_in
 
 from .const import (
     CONF_CLUSTER_ASKED,

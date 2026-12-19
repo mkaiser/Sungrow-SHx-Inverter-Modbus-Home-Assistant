@@ -21,7 +21,7 @@ capability varies by transport as well as by model.
   ([code-imstillalive](../entities/installation-code-imstillalive.md)) refused it, and the
   verdict is "through a communication module". Which module is the owner's answer:
   a measured module without it is `module` in a filename, and `winet` or `logger`
-  only from the answer (`diagnosis_document._transport_word`; a document before
+  only from the answer (`document_label._transport_word`; a document before
   schema 30 named it `winet`).
 - **A Modbus proxy forwards 6100**, so what the probe reports is the path
   *behind* the proxy, not the hop to it: a proxy in front of a cable reads

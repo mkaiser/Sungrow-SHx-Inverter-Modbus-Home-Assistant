@@ -28,7 +28,7 @@ from typing import Any, NamedTuple
 
 from ihomemanager_direct import _destination
 from modbus_connection.tmodbus import ModbusConnection
-import probe
+import probe_link
 
 from sungrow_modbus import dump as register_dump, string_inverter
 from sungrow_modbus.diagnosis import word_reader
@@ -66,7 +66,7 @@ async def async_diagnosis(
     """
     read_at = datetime.now(UTC).isoformat(timespec="seconds")
     connection = ModbusConnection(
-        probe.link_params(found.host, found.port), timeout=answers.timeout
+        probe_link.link_params(found.host, found.port), timeout=answers.timeout
     )
     bands = string_inverter.BANDS
     total = register_dump.block_count(bands)
@@ -101,7 +101,7 @@ async def async_diagnosis(
         firmware=firmware,
         connection={
             "protocol": "Modbus TCP inside TLS"
-            if found.port == probe.TLS_PORT
+            if found.port == probe_link.TLS_PORT
             else "Modbus TCP",
             "port": found.port,
             "unit": found.unit,

@@ -17,7 +17,7 @@ hand-edit*).
 |---|---|---|
 | Hybrid inverter map | `src/sungrow_modbus/hybrid_inverter/` | 2026-12-13 |
 | Capability test: running it | `src/sungrow_modbus/capability_test/` `probes.py`, `thresholds.py`, `states.py`, `verdicts.py`, `choosing.py`, `records.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | 2026-12-13 |
-| Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects*.py`, `plausibility.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-13 |
+| Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects*.py`, `plausibility*.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-13 |
 | Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `cards/` | 2026-12-13 |
 | Library core | `src/sungrow_modbus/*.py` | 2026-12-13 |
 | Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `entry_*.py`, `coordinator.py`, `config_flow*.py`, `options_flow*.py`, `migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `mac.py` | 2026-12-12 |

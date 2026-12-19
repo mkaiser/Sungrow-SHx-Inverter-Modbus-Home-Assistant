@@ -37,7 +37,7 @@ def serial_stand_in(dump: Mapping[str, Any]) -> str | None:
     serial = _printable(words)
     # Imported here: `diagnosis_document` reads the battery package, whose
     # addresses load every device's registers, this package's among them.
-    from ..diagnosis_document import stand_in
+    from ..document_privacy import stand_in
 
     return stand_in(serial) if serial else None
 
@@ -63,7 +63,7 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
     of zeros would make every such reading look like one constant.
     """
     # Imported here, as in `serial_stand_in`.
-    from ..diagnosis_document import STAND_IN_PREFIX
+    from ..document_privacy import STAND_IN_PREFIX
 
     out: dict[str, dict[str, str]] = {}
     for space, start, count in WALLBOX_MASKED[1:]:

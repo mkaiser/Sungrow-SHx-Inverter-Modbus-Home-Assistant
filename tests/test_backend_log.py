@@ -21,7 +21,8 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "device-diagnosis" / "scripts" / "python"))
 
-import probe  # noqa: E402
+import diagnosis_summary  # noqa: E402
+import probe_link  # noqa: E402
 import sungrow_diagnosis  # noqa: E402
 
 CAPABILITY_TEST = (
@@ -42,13 +43,13 @@ def backend():
     """Yield the backend logger, and put `tmodbus` and the counter back."""
     logger = logging.getLogger("tmodbus")
     handlers, propagate = list(logger.handlers), logger.propagate
-    installed = probe.LINK_DROPS.installed
-    probe.LINK_DROPS.count = 0
+    installed = probe_link.LINK_DROPS.installed
+    probe_link.LINK_DROPS.count = 0
     yield logging.getLogger("tmodbus.transport.async_tcp")
     logger.handlers[:] = handlers
     logger.propagate = propagate
-    probe.LINK_DROPS.installed = installed
-    probe.LINK_DROPS.count = 0
+    probe_link.LINK_DROPS.installed = installed
+    probe_link.LINK_DROPS.count = 0
 
 
 @pytest.fixture
@@ -69,13 +70,13 @@ def _emit(logger: logging.Logger) -> None:
 
 
 def test_the_diagnosis_counts_drops_and_prints_none_of_them(backend, capsys) -> None:
-    probe.LINK_DROPS.installed = False
-    probe.count_link_drops()
+    probe_link.LINK_DROPS.installed = False
+    probe_link.count_link_drops()
     _emit(backend)
 
     captured = capsys.readouterr()
     assert "Async TCP" not in captured.out + captured.err
-    assert probe.LINK_DROPS.count == 2, "a loss and a close, not the opens"
+    assert probe_link.LINK_DROPS.count == 2, "a loss and a close, not the opens"
 
     said: list[str] = []
     sungrow_diagnosis._finish(0, said.append)
@@ -88,26 +89,26 @@ def test_the_diagnosis_counts_drops_and_prints_none_of_them(backend, capsys) -> 
 def test_a_diagnosis_without_drops_says_nothing_about_them(backend) -> None:
     said: list[str] = []
     sungrow_diagnosis._finish(0, said.append)
-    assert said == ["exit 0 -- " + sungrow_diagnosis.CODES[0] + "."]
+    assert said == ["exit 0 -- " + diagnosis_summary.CODES[0] + "."]
 
 
 def test_the_document_records_the_drops_only_when_counted(backend) -> None:
     """None is not zero: a document says 0 only when somebody counted."""
     connection = {"verdict": "direct to the inverter's LAN port"}
-    probe.LINK_DROPS.installed = False
-    assert probe.with_link_drops(connection) == connection
+    probe_link.LINK_DROPS.installed = False
+    assert probe_link.with_link_drops(connection) == connection
 
-    probe.count_link_drops()
+    probe_link.count_link_drops()
     _emit(backend)
-    assert probe.with_link_drops(connection) == {**connection, "link_drops": 2}
+    assert probe_link.with_link_drops(connection) == {**connection, "link_drops": 2}
     assert "link_drops" not in connection, "the measured section is not mutated"
 
 
 def test_the_capability_test_counts_drops_and_prints_none_of_them(
     backend, capability_test, capsys
 ) -> None:
-    probe.LINK_DROPS.installed = False
-    drops = capability_test.probe.count_link_drops()
+    probe_link.LINK_DROPS.installed = False
+    drops = capability_test.probe_link.count_link_drops()
     _emit(backend)
 
     captured = capsys.readouterr()

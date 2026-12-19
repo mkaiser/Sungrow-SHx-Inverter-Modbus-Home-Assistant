@@ -19,7 +19,7 @@ of polls reaching their minimum at [mkaiser](../entities/installation-mkaiser.md
 | `lifetime counters never fall` passed | 1464 judged steps across the eleven counters in `TOTALS`, no failure, against a minimum of 1440 | measured |
 | `running states` passed | 1470 polls, four codes, none outside the decode table | measured |
 | The codes seen are Standby 1013, Running 452, Stop 4, Starting 1 | the store's `seen` map | measured |
-| An unknown code would have been the finding | `RunningStates.verdict` in `src/sungrow_modbus/capability_test/plausibility.py` | the code |
+| An unknown code would have been the finding | `RunningStates.verdict` in `src/sungrow_modbus/capability_test/plausibility_checks.py` | the code |
 | This takes the house from 37 to 39 of 54 established | two checks moving from unanswered to passed | derived |
 
 The span is 30 hours from 2026-11-16T17:27Z, taking in a full day, a night, a forced charge from

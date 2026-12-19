@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T11:51:14Z'
+updated_date: '2026-12-19T14:04:14Z'
 field_updated_at:
-  content: '2026-12-19T11:51:14.912Z'
+  content: '2026-12-19T14:04:14.805Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -79,4 +79,8 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 12:40 CET: on the maintainer's word the other three too. procedure.py is gone: probes.py, thresholds.py, states.py, verdicts.py, choosing.py, records.py, and the restore's order in restore.py. __init__.py keeps a hybrid's setup; entry_setup.py, entry_kinds.py, entry_subdevices.py take the rest, every unit opened through entry_setup.async_open_unit. options_flow.py with options_flow_page.py, options_flow_devices.py, options_flow_ids.py. Functions compared by AST: unchanged but for names and async_open_unit. make check runs on it (log .testdata/gate-split3.log, message .testdata/msg-split3.txt); on exit 0 commit, no push. T-130 (Method and tool updates) and T-200 (Writable EMS heartbeat) in the tree are another session's.
 
 2026-12-19 12:53 CET: make check: exit 0, 12543 passed, 3 skipped. Committed with this note, not pushed.
+
+2026-12-19 12:53 CET (save): all five splits are committed, not pushed: 2e0eede (effects.py, config_flow.py), 1d98a1a (procedure.py, __init__.py, options_flow.py); the docs round of T-128 (Doc review round) is f55a68b. Nothing runs, nothing of this session is uncommitted but this note. Next: the maintainer's word on a push; diagnosis_document.py and plausibility.py are the largest files left that are not tables, not looked at for a split.
+
+2026-12-19 15:10 CET: six more files split: capability_test/plausibility.py, diagnosis_document.py, generate_firmware_support.py, probe.py, sungrow_diagnosis.py and tests/test_capability_test.py (206 tests before and after). Syntax trees equal but for the intended renames; the four simulator diagnoses (SH, SG, iHomeManager, Logger) match the committed scripts' documents but for read_at. The diagnosis scripts now import library modules the pinned wheel lacks, so they need the next release. Left whole: diagnosis.py, coordinator.py, ledger.py.
 <!-- SECTION:NOTES:END -->

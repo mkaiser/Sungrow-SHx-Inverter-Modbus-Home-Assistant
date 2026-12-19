@@ -24,22 +24,19 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from ..capability_test.plausibility import (
+from ..capability_test.plausibility import SCHEMA, Plausibility, revision_of
+from ..capability_test.plausibility_checks import (
     MAX_GAP_S,
     MAX_RATIOS,
-    SCHEMA,
     Check,
     CounterCheck,
     EventCheck,
-    Plausibility,
     RatioCheck,
     Values,
-    _counter,
-    _get,
-    _power,
     judge_ratios,
-    revision_of,
+    reading,
 )
+from ..capability_test.plausibility_relations import counter_rate, power_rate
 from ..capability_test.verdicts import INCONCLUSIVE, OFF_BY
 from .registers import PILOT_CHARGING, PILOT_CONNECTED, PILOT_FREE
 
@@ -93,13 +90,13 @@ def values(
 
 def _vi(values: Values) -> tuple[float, float] | None:
     """Return (power, sum of voltage times current) over the three phases."""
-    power = _get(values, "charging_power")
+    power = reading(values, "charging_power")
     if power is None:
         return None
     total = 0.0
     for phase in "abc":
-        voltage = _get(values, f"phase_{phase}_voltage")
-        current = _get(values, f"phase_{phase}_current")
+        voltage = reading(values, f"phase_{phase}_voltage")
+        current = reading(values, f"phase_{phase}_current")
         if voltage is None or current is None:
             return None
         total += voltage * current
@@ -112,10 +109,10 @@ def _no_fall(
     """Judge that a counter does not fall while the status stays charging."""
     if previous.get("charging_status_raw") != CHARGING:
         return None
-    if _get(current, "charging_status_raw") != CHARGING:
+    if reading(current, "charging_status_raw") != CHARGING:
         return None
     for name in ("session_energy", "lifetime_energy"):
-        was, now = _get(previous, name), _get(current, name)
+        was, now = reading(previous, name), reading(current, name)
         if was is None or now is None:
             continue
         if now < was:
@@ -125,8 +122,8 @@ def _no_fall(
 
 def _pilot(previous: Values, current: Values, _at: datetime) -> tuple[bool, str] | None:
     """Judge the pilot against the status: 6 V charging, 9 V connected, 12 V free."""
-    status = _get(current, "charging_status_raw")
-    pilot = _get(current, "control_pilot_voltage")
+    status = reading(current, "charging_status_raw")
+    pilot = reading(current, "control_pilot_voltage")
     if status is None or pilot is None:
         return None
     status_int = int(status)
@@ -159,7 +156,7 @@ class LoadFollows(Check):
 
     def observe(self, values: Values, at: datetime) -> None:
         """Keep the load's step over the power's, when the power steps."""
-        power, load = _get(values, "charging_power"), _get(values, "load_power")
+        power, load = reading(values, "charging_power"), reading(values, "load_power")
         now = at.timestamp()
         previous, self._previous = (
             self._previous,
@@ -212,7 +209,7 @@ def checks() -> list[Check]:
             minimum=3,
             fields=("session_energy_kwh", "charging_power"),
             counter="session_energy_kwh",
-            rate=_power("charging_power"),
+            rate=power_rate("charging_power"),
             step=0.5,
             tolerance=0.1,
         ),
@@ -222,7 +219,7 @@ def checks() -> list[Check]:
             minimum=3,
             fields=("session_energy_kwh", "lifetime_energy_kwh"),
             counter="session_energy_kwh",
-            rate=_counter("lifetime_energy_kwh"),
+            rate=counter_rate("lifetime_energy_kwh"),
             integrate=False,
             step=0.5,
             tolerance=0.1,
@@ -268,12 +265,12 @@ class WallboxPlausibility(Plausibility):
         """Feed the checks and the 21313 log."""
         super().observe(values, at)
         now = at.timestamp()
-        status = _get(values, "charging_status_raw")
+        status = reading(values, "charging_status_raw")
         if status == CHARGING and self._session_start is None:
             self._session_start = now
         elif status != CHARGING:
             self._session_start = None
-        word = _get(values, "unnamed_register_21313")
+        word = reading(values, "unnamed_register_21313")
         if word is None or word == self._last_21313:
             return
         self._last_21313 = word
@@ -288,8 +285,8 @@ class WallboxPlausibility(Plausibility):
                 "value": word,
                 "status": status,
                 "session_minutes": minutes,
-                "session_wh": _get(values, "session_energy"),
-                "setting_a": _get(values, "output_current_setting"),
+                "session_wh": reading(values, "session_energy"),
+                "setting_a": reading(values, "output_current_setting"),
             }
         )
         del self.log[:-MAX_LOG]

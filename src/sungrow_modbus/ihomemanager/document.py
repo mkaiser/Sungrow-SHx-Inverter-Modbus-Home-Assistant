@@ -96,7 +96,7 @@ def masked_text(
     """
     # Imported here: `diagnosis_document` reads the battery package, whose
     # addresses load every device's registers.
-    from ..diagnosis_document import stand_in
+    from ..document_privacy import stand_in
 
     declared = _declared(components)
     out: dict[str, Any] = {

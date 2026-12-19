@@ -56,6 +56,7 @@ from typing import Any
 from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe
+import probe_link
 
 from sungrow_modbus import SungrowInverter, battery
 from sungrow_modbus.capability_test import (
@@ -68,11 +69,8 @@ from sungrow_modbus.capability_test import (
     document,
     ledger,
 )
-from sungrow_modbus.diagnosis_document import (
-    attach_features,
-    capability_test_block,
-    stand_in,
-)
+from sungrow_modbus.diagnosis_document import attach_features, capability_test_block
+from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.dump import CONTENTION_BACKOFF
 from sungrow_modbus.hybrid_inverter import export_scale
 
@@ -422,7 +420,7 @@ class _Terminal:
 
 async def _connect(host: str, port: int, unit_id: int, timeout: float) -> Any:
     """Open one connection and return it with its unit handle."""
-    connection = ModbusConnection(probe.link_params(host, port), timeout=timeout)
+    connection = ModbusConnection(probe_link.link_params(host, port), timeout=timeout)
     return connection, connection.for_unit(unit_id)
 
 
@@ -939,9 +937,9 @@ def _merge(
     return target
 
 
-def _say_drops(drops: probe.LinkDrops) -> None:
+def _say_drops(drops: probe_link.LinkDrops) -> None:
     """One line about the dropped connections, if there were any."""
-    sentence = probe.link_drops_sentence(drops.count, "run")
+    sentence = probe_link.link_drops_sentence(drops.count, "run")
     if sentence:
         print("\n" + sentence, file=sys.stderr)
 
@@ -1092,7 +1090,7 @@ def _resolve_paths(args: argparse.Namespace) -> bool:
     return True
 
 
-async def async_main(args: argparse.Namespace, drops: probe.LinkDrops) -> int:
+async def async_main(args: argparse.Namespace, drops: probe_link.LinkDrops) -> int:
     """Run with parsed arguments inside a running loop, and return the exit code.
 
     The diagnosis's way in: it already has a loop and its own count of dropped
@@ -1150,7 +1148,7 @@ def main(argv: list[str] | None = None) -> int:
     if not _resolve_paths(args):
         return 2
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
-    drops = probe.count_link_drops()
+    drops = probe_link.count_link_drops()
     try:
         return probe.run(async_main(args, drops))
     except KeyboardInterrupt:

@@ -124,7 +124,7 @@ def mask(dump: Mapping[str, Any]) -> dict[str, Any]:
 
 def device_block(dump: Mapping[str, Any], serial: str | None) -> dict[str, Any]:
     """Return what the inverter is: code, model, phases, stand-in serial."""
-    from ..diagnosis_document import stand_in
+    from ..document_privacy import stand_in
 
     values = dump.get("input") if isinstance(dump.get("input"), Mapping) else {}
     code = values.get(str(DEVICE_TYPE_CODE)) if isinstance(values, Mapping) else None

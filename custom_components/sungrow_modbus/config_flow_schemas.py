@@ -35,11 +35,8 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
 )
-from sungrow_modbus.diagnosis_document import (
-    OTHER_INVERTER_CLAIMS,
-    PROXY_CLAIMS,
-    TRANSPORT_CLAIMS,
-)
+from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
+from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 
 from .const import (
     CLUSTER_MASTER,

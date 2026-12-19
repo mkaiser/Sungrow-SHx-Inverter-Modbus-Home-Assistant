@@ -3,7 +3,7 @@
 A Sungrow pack answers at unit 200 on the inverter's own port and at unit 2
 through a WiNet-S, and a Home Assistant document reads it in its
 `battery_pack` section. The filename names the pack from that evidence
-(`diagnosis_document._battery_word`), so the *Sungrow battery* column takes
+(`document_label.battery_word`), so the *Sungrow battery* column takes
 the same evidence, not the unit 200 probe alone.
 """
 

@@ -221,3 +221,18 @@ def _no_network_names(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(network_records, "async_hostname", no_answer)
     monkeypatch.setattr(network_records, "async_mac_prefix", no_answer)
     monkeypatch.setattr(network_records, "on_device_segment", nowhere)
+
+
+@pytest.fixture
+def full_unit(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
+    """Return an inverter that states its own limits, so every bound resolves.
+
+    The shared fixture leaves registers 5622, 5623 and 5628 unseeded, which is a
+    faithful picture of a device that does not answer them -- and a run against
+    it is worth having, because it exercises the path where the procedure
+    declines to guess. This one is the other case.
+    """
+    sungrow_unit.input[5621] = 0  # export limit minimum, 10 W per count
+    sungrow_unit.input[5622] = 1000  # export limit maximum: 10 kW
+    sungrow_unit.input[5627] = 50  # BDC rated power, 100 W per count: 5 kW
+    return sungrow_unit

@@ -60,6 +60,10 @@ from sungrow_modbus import (
     block_test,
     diagnosis as diagnosis_api,
     diagnosis_document as diagnosis,
+    document_privacy,
+    document_probes,
+    document_sections,
+    document_transport,
     dump as register_dump,
     string_inverter,
     wallbox as wallbox_reader,
@@ -125,7 +129,7 @@ def planned_steps(
     read of its own (`device_diagnosis.wallbox_builder`). An EnergyBridge's
     window is read whether or not the dump is on (`_async_meter`).
     """
-    total = len(diagnosis.PROBES) + 1 + block_reads
+    total = len(document_probes.PROBES) + 1 + block_reads
     if energybridge:
         total += register_dump.block_count(register_dump.METER_BANDS)
     if dumping:
@@ -327,7 +331,7 @@ async def _async_build_string_inverter(
         command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnostics",
         read_at=recording.utc_stamp(),
         user_inputs=_testimony(options),
-        address_tail=diagnosis.address_tail(
+        address_tail=document_privacy.address_tail(
             entry.data.get(CONF_HOST, ""),
             bool(options.get(CONF_PUBLISH_ADDRESS, False)),
         ),
@@ -389,7 +393,9 @@ class _EntrySource:
         self.step = step
 
     async def identity(self) -> tuple[str | None, dict[str, str | None]]:
-        return self.device.serial_number, diagnosis.firmware_section(self.device)
+        return self.device.serial_number, document_sections.firmware_section(
+            self.device
+        )
 
     async def readings(self) -> dict[str, Any]:
         return _readings(self.runtime, self.device)
@@ -399,10 +405,10 @@ class _EntrySource:
 
     async def connection(self, collected: Any) -> dict[str, Any]:
         answered_6100 = collected.probe_states.get(
-            diagnosis.DIRECT_ONLY_LABEL, diagnosis.State.NO_ANSWER
+            document_probes.DIRECT_ONLY_LABEL, document_probes.State.NO_ANSWER
         )
         module = collected.firmware.get("communication_module")
-        return diagnosis.connection_block(str(answered_6100), module)
+        return document_transport.connection_block(str(answered_6100), module)
 
     async def register_dump(self) -> dict[str, Any] | None:
         return await _async_dump(self.device, self.step) if self.dumping else None
@@ -509,7 +515,7 @@ def _contention(runtime: Any, *, block_test_run: bool = False) -> dict[str, Any]
 
 def _readings(runtime: Any, device: Any) -> dict[str, Any]:
     """Every decoded value, and what did not read, in the diagnosis's shape."""
-    return diagnosis.readings_section(
+    return document_sections.readings_section(
         device,
         (
             component
@@ -535,7 +541,7 @@ async def _async_battery_pack(runtime: Any) -> dict[str, Any] | None:
         f"{BATTERY_NAMES[attribute]} ({type(error).__name__})"
         for attribute, error in report.failed.items()
     ]
-    return diagnosis.battery_pack_section(
+    return document_sections.battery_pack_section(
         device,
         device.unit_id,
         failed,
@@ -554,7 +560,7 @@ async def _async_wallbox(
     when the owner's dump option is on. Without it, one read per component
     -- the spans the poll already covers, which no serial is in.
 
-    Masking and the stand-in are the package's, in `diagnosis_document.wallbox_section`
+    Masking and the stand-in are the package's, in `document_sections.wallbox_section`
     and `wallbox_from_dump`, so they cannot drift from the terminal diagnosis's.
     """
     coordinator = runtime.wallbox
@@ -569,7 +575,7 @@ async def _async_wallbox(
         )
         if not found:
             return None
-        return diagnosis.wallbox_section(
+        return document_sections.wallbox_section(
             device.unit_id,
             readings=found,
             serial_stand_in=await wallbox_reader.async_serial_stand_in(
@@ -586,7 +592,7 @@ async def _async_wallbox(
         on_progress=on_block,
         bands=register_dump.WALLBOX_BANDS,
     )
-    return diagnosis.wallbox_from_dump(device.unit_id, raw, path=path)
+    return document_sections.wallbox_from_dump(device.unit_id, raw, path=path)
 
 
 async def _async_meter(runtime: Any, step: Step) -> dict[str, Any] | None:
@@ -610,4 +616,4 @@ async def _async_meter(runtime: Any, step: Step) -> dict[str, Any] | None:
         on_progress=on_block,
         bands=register_dump.METER_BANDS,
     )
-    return diagnosis.meter_from_dump(device.unit_id, raw)
+    return document_sections.meter_from_dump(device.unit_id, raw)

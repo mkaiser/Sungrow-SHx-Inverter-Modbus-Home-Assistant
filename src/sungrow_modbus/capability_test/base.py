@@ -315,7 +315,7 @@ class CapabilityTestBase:
     and both worked; this is the larger of the two with room for a dongle."""
 
     #: What tells a cable from a dongle: see `addresses.DIRECT_ONLY_PROBE`.
-    #: `diagnosis_document.PROBES` reads the same register for the diagnosis.
+    #: `document_probes.PROBES` reads the same register for the diagnosis.
     DIRECT_ONLY = DIRECT_ONLY_PROBE
 
     #: Three attempts, a second apart, for the same reason `SNAPSHOT_PAUSE`

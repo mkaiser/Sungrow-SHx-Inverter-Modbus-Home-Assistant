@@ -23,7 +23,7 @@ from custom_components.sungrow_modbus.download import URL, async_download_url
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from sungrow_modbus.diagnosis_document import label_for
+from sungrow_modbus.document_label import label_for
 
 from .conftest import SERIAL
 from .corpus import INVERTER_DOCUMENTS

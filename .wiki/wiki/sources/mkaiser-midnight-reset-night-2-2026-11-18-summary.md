@@ -19,7 +19,7 @@ tags: [capability-test, plausibility, energy-history, clock, sh10rt, sapphire-h-
 | The inverter reset its daily counters again, to a clean `0` | `daily_pv_generation fell from 1.6 to 0 at 23:03` beside the previous night's `4.4 to 0 at 23:04` | measured, two nights |
 | Both resets fell within four minutes of the **inverter's own midnight** | 23:04 and 23:03 UTC are 00:04 and 00:03 CET; the inverter keeps German local time | derived |
 | The false failure recurs every night, not once | two nights, two sentences, different daily totals | measured |
-| A failed check keeps judging, and accumulates distinct failures | `EventCheck.observe` appends each new sentence and keeps the last five (`src/sungrow_modbus/capability_test/plausibility.py`) | the code |
+| A failed check keeps judging, and accumulates distinct failures | `EventCheck.observe` appends each new sentence and keeps the last five (`src/sungrow_modbus/capability_test/plausibility_checks.py`) | the code |
 | The verdict cannot recover once a failure is recorded | `verdict()` returns the failure whenever `failures` is non-empty, whatever `passes` reaches | the code |
 | One midnight was always enough to decide it | the check's `minimum` is 1 | the code |
 

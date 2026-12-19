@@ -20,7 +20,12 @@ from typing import Any
 
 import pytest
 
-from sungrow_modbus.capability_test import ledger, plausibility
+from sungrow_modbus.capability_test import (
+    ledger,
+    plausibility,
+    plausibility_checks,
+    plausibility_relations,
+)
 from sungrow_modbus.capability_test.plausibility import Plausibility
 from sungrow_modbus.capability_test.verdicts import (
     INCONCLUSIVE,
@@ -43,13 +48,13 @@ def _house(
 ) -> list[tuple[datetime, Values]]:
     """Return a poll a minute: two summer days, starting just after midnight."""
     polls = []
-    daily = dict.fromkeys(plausibility.DAILY, 0.0)
-    totals = dict.fromkeys(plausibility.TOTALS, 1000.0)
+    daily = dict.fromkeys(plausibility_relations.DAILY, 0.0)
+    totals = dict.fromkeys(plausibility_relations.TOTALS, 1000.0)
     soc = 50.0
     for minute in range(minutes):
         at = start + timedelta(minutes=minute)
         if minute and at.hour == 0 and at.minute == 0:
-            daily = dict.fromkeys(plausibility.DAILY, 0.0)
+            daily = dict.fromkeys(plausibility_relations.DAILY, 0.0)
         hour = at.hour + at.minute / 60
         pv = (
             max(0.0, 6000.0 * math.sin(math.pi * (hour - 6) / 14))
@@ -74,7 +79,7 @@ def _house(
             "daily_direct_energy_consumption": min(pv, load),
         }
         for (name, watts), total in zip(
-            flows.items(), plausibility.TOTALS, strict=True
+            flows.items(), plausibility_relations.TOTALS, strict=True
         ):
             daily[name] += watts * hours / 1000
             totals[total] += watts * hours / 1000
@@ -270,7 +275,7 @@ def test_a_midnight_reset_records_every_counter_that_fell() -> None:
     assert row["verdict"] == MATCH
     detail = row["detail"]
     assert "the rest at zero" in detail
-    for name in plausibility.DAILY:
+    for name in plausibility_relations.DAILY:
         assert name.removeprefix("daily_") in detail, detail
 
 
@@ -632,7 +637,7 @@ def _with_clock(values: Values, at: datetime, ahead: timedelta) -> None:
     """Put an inverter clock `ahead` of Home Assistant's into the readings."""
     clock = at.replace(tzinfo=None) + ahead
     parts = (clock.year, clock.month, clock.day, clock.hour, clock.minute, clock.second)
-    for name, part in zip(plausibility.CLOCK_FIELDS, parts, strict=True):
+    for name, part in zip(plausibility_relations.CLOCK_FIELDS, parts, strict=True):
         values[name] = float(part)
 
 
@@ -649,7 +654,7 @@ def test_a_reset_on_the_inverters_midnight_passes() -> None:
         _with_clock(values, at, timedelta(hours=1))
         # The inverter's day ends an hour before Home Assistant's.
         if at.hour == 23:
-            for name in plausibility.DAILY:
+            for name in plausibility_relations.DAILY:
                 values[name] = 0.0
 
     row = _run(german)[MIDNIGHT]
@@ -715,7 +720,7 @@ def test_a_clock_that_makes_no_date_falls_back() -> None:
     """0xFFFF in every clock register decodes to numbers that are not a date."""
 
     def impossible(_at: datetime, values: Values) -> None:
-        for name in plausibility.CLOCK_FIELDS:
+        for name in plausibility_relations.CLOCK_FIELDS:
             values[name] = 99.0
 
     row = _run(impossible)[MIDNIGHT]
@@ -752,7 +757,7 @@ def _stored(revision: int | None) -> dict[str, Any]:
     }
 
 
-def _loaded(state: dict[str, Any]) -> dict[str, plausibility.Check]:
+def _loaded(state: dict[str, Any]) -> dict[str, plausibility_checks.Check]:
     return {check.name: check for check in Plausibility.from_dict(state).checks}
 
 
@@ -811,14 +816,14 @@ def test_what_came_since_midnight_is_still_a_reset() -> None:
     before = {"daily_imported_energy": 90.8}
     at = datetime(2026, 12, 9, 0, 8, tzinfo=UTC)
 
-    judged = plausibility._daily_resets(
+    judged = plausibility_relations.daily_resets(
         before, {"daily_imported_energy": 0.7}, at, None
     )
     assert judged is not None
     assert judged[0], judged[1]
 
     # More than any house moves in eight minutes is a counter that did not reset.
-    judged = plausibility._daily_resets(
+    judged = plausibility_relations.daily_resets(
         before, {"daily_imported_energy": 45.0}, at, None
     )
     assert judged is not None
@@ -826,7 +831,7 @@ def test_what_came_since_midnight_is_still_a_reset() -> None:
     assert "not to zero" in judged[1]
 
     # Nor has anything flowed before midnight by a clock that runs behind.
-    judged = plausibility._daily_resets(
+    judged = plausibility_relations.daily_resets(
         before, {"daily_imported_energy": 0.7}, at - timedelta(minutes=10), None
     )
     assert judged is not None

@@ -22,8 +22,8 @@ DIAGNOSIS = (
 )
 sys.path.insert(0, str(DIAGNOSIS))
 
-import probe  # noqa: E402
-import sungrow_diagnosis  # noqa: E402
+import diagnosis_finding  # noqa: E402
+import probe_link  # noqa: E402
 import wallbox_direct  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "data" / "wallbox_ac22e01_completed_session.json"
@@ -135,9 +135,9 @@ async def test_a_wallbox_address_given_by_hand_is_not_asked_as_an_inverter() -> 
 
     with (
         patch.object(wallbox_direct, "async_identify", identify),
-        patch.object(probe, "_tcp_open", closed),
+        patch.object(probe_link, "_tcp_open", closed),
     ):
-        inverters = await sungrow_diagnosis._find(args, lambda *_a: None)
+        inverters = await diagnosis_finding._find(args, lambda *_a: None)
 
     assert inverters == []
-    assert [found] == sungrow_diagnosis._WALLBOXES
+    assert [found] == diagnosis_finding._WALLBOXES

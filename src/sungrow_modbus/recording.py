@@ -33,7 +33,7 @@ from enum import Enum
 import math
 from typing import Any
 
-from .diagnosis_document import publishable
+from .document_privacy import publishable
 
 #: The recording's own schema, inside the diagnosis document's.
 SCHEMA = 1

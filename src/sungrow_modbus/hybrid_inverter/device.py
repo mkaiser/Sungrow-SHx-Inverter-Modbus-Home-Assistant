@@ -193,7 +193,7 @@ class SungrowInverter(RefusalMemory):
         """Read raw words at one address, for a diagnosis probe.
 
         The seam a capability diagnosis needs and the components cannot give it:
-        `diagnosis_document.PROBES` asks about addresses chosen to answer a
+        `document_probes.PROBES` asks about addresses chosen to answer a
         *question* -- is there a third tracker, does this path forward the
         6100 block -- and several of them are not in any component this
         library maps. Raises, because only the caller can tell a refusal from

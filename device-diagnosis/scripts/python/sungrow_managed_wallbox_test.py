@@ -63,6 +63,7 @@ from typing import Any
 from modbus_connection import ModbusError
 from modbus_connection.tmodbus import ModbusConnection
 import probe
+import probe_link
 import wallbox_direct
 
 from sungrow_modbus.wallbox import (
@@ -112,7 +113,7 @@ class InverterPort:
     def __init__(self, host: str, port: int, timeout: float, unit: int = 1) -> None:
         """Remember where to connect; nothing is opened yet."""
         self.connection = ModbusConnection(
-            probe.link_params(host, port), timeout=timeout
+            probe_link.link_params(host, port), timeout=timeout
         )
         self.unit = self.connection.for_unit(unit)
 

@@ -35,7 +35,7 @@ from homeassistant.components.http import (
 )
 from homeassistant.components.http.auth import STORAGE_KEY, async_sign_path
 from homeassistant.core import HomeAssistant, callback
-from sungrow_modbus.diagnosis_document import label_for
+from sungrow_modbus.document_label import label_for
 
 if TYPE_CHECKING:
     from .coordinator import SungrowConfigEntry

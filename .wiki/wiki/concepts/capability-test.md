@@ -312,7 +312,8 @@ refuse is never waited for.
 
 Two kinds of check settle what a scale readback and a watched effect cannot
 (`src/sungrow_modbus/capability_test/writepath.py`,
-`src/sungrow_modbus/capability_test/plausibility.py`;
+`src/sungrow_modbus/capability_test/plausibility.py`, over the kinds of check in
+`plausibility_checks.py` and the relations in `plausibility_relations.py`;
 `doc/capability_tests.md` lists them):
 
 - **Write paths**, inside a run: backup mode, load control and the weekend
@@ -398,7 +399,7 @@ history* (`async_clear_ledger` removes the plausibility store with the ledger), 
 
 **A check can measure while it judges.** A judgement that passes may leave a *note*, kept beside
 the failures and reported behind the verdict whichever way the verdict goes
-(`EventCheck.notes`, `_detail`, `src/sungrow_modbus/capability_test/plausibility.py`). The
+(`EventCheck.notes`, `_detail`, `src/sungrow_modbus/capability_test/plausibility_checks.py`). The
 midnight check uses it: its sentence names **every** daily counter that fell in that one poll,
 with before and after, and every counter still standing. It arrives whichever way the verdict
 goes, which is what it is for -- and at a house whose clocks differ it also names both

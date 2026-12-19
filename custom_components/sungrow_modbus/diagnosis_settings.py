@@ -13,11 +13,8 @@ from typing import Any, TypedDict
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from sungrow_modbus.diagnosis_document import (
-    OTHER_INVERTER_CLAIMS,
-    PROXY_CLAIMS,
-    TRANSPORT_CLAIMS,
-)
+from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
+from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 
 from . import testimony
 from .const import (

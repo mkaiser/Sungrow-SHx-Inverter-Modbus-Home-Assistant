@@ -62,7 +62,13 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from sungrow_modbus import diagnosis_document as diagnosis
+from sungrow_modbus import (
+    diagnosis_document as diagnosis,
+    document_privacy,
+    document_probes,
+    document_sections,
+    document_transport,
+)
 
 from .conftest import SERIAL
 
@@ -73,7 +79,7 @@ ENTRY_DATA = {CONF_HOST: HOST, CONF_PORT: 502, CONF_UNIT_ID: 1}
 async def _async_probes(device: Any) -> dict[str, dict[str, Any]]:
     """Read every curated probe once, in the published shape."""
     raw, states = await _async_probe_words(device)
-    return diagnosis.capability_registers(states, raw)
+    return document_sections.capability_registers(states, raw)
 
 
 async def _setup(
@@ -183,8 +189,8 @@ async def test_the_serial_is_a_stand_in_and_the_real_one_is_nowhere(
 
     assert SERIAL not in text
     stand_in = document["device"]["serial_anonymized_hashed"]
-    assert stand_in == diagnosis.stand_in(SERIAL)
-    assert stand_in.startswith(diagnosis.STAND_IN_PREFIX)
+    assert stand_in == document_privacy.stand_in(SERIAL)
+    assert stand_in.startswith(document_privacy.STAND_IN_PREFIX)
     # `anon-` cannot occur in a Sungrow serial, which is what makes the value
     # self-describing wherever somebody copies it to.
     assert not re.search(r"\bA[0-9A-Z]{10}\b", text)
@@ -252,7 +258,7 @@ async def test_readings_mean_what_they_mean_in_a_terminal_diagnosis(
     assert set(readings) == {"values", "components_that_did_not_answer"}
     device = next(iter(entry.runtime_data.coordinators.values())).device
     assert set(readings["values"]) == {
-        name for name in device.field_names if diagnosis.publishable(name)
+        name for name in device.field_names if document_privacy.publishable(name)
     }
 
 
@@ -269,7 +275,7 @@ async def test_a_probe_that_names_a_serial_publishes_no_words(
     device = next(iter(entry.runtime_data.coordinators.values())).device
 
     with patch.object(
-        diagnosis,
+        document_probes,
         "PROBES",
         (("wallbox serial", "input", 4989, 2, "model"),),
     ):
@@ -303,7 +309,7 @@ async def test_a_refusal_and_a_timeout_are_recorded_differently() -> None:
             raise ModbusTimeoutError("Response timeout after 10.0 seconds")
 
     with patch.object(
-        diagnosis,
+        document_probes,
         "PROBES",
         (
             ("device type code (5000)", "input", 4999, 1, "model"),
@@ -328,7 +334,7 @@ async def test_the_unavailable_sentinel_is_not_a_reading(
             return [0xFFFF] * count
 
     with patch.object(
-        diagnosis, "PROBES", (("MPPT4 voltage", "input", 5114, 1, "mppt"),)
+        document_probes, "PROBES", (("MPPT4 voltage", "input", 5114, 1, "mppt"),)
     ):
         probes = await _async_probes(Device())
 
@@ -348,8 +354,8 @@ async def test_every_curated_probe_is_attempted(
     document = await async_build(hass, entry)
 
     probes = document["capability_probes"]
-    assert set(probes) == {label for label, *_ in diagnosis.PROBES}
-    known = {state.value for state in diagnosis.State}
+    assert set(probes) == {label for label, *_ in document_probes.PROBES}
+    known = {state.value for state in document_probes.State}
     assert all(entry["state"] in known for entry in probes.values())
 
 
@@ -368,10 +374,13 @@ async def test_the_transport_verdict_follows_the_6100_probe(
         "state"
     ]
     module = document["connection"]["communication_module_firmware"]
-    assert document["connection"]["verdict"] == diagnosis.transport_verdict(
+    assert document["connection"]["verdict"] == document_transport.transport_verdict(
         answered_6100=answered == "present", module_named=bool(module)
     )
-    assert document["connection"]["wifi_or_ethernet"] == diagnosis.WIFI_OR_ETHERNET
+    assert (
+        document["connection"]["wifi_or_ethernet"]
+        == document_transport.WIFI_OR_ETHERNET
+    )
     assert "latency_ms" not in document["connection"]
 
 
@@ -470,8 +479,8 @@ async def test_the_testimony_is_published_when_it_is_given(
         "other_inverter": "",
         "other_inverter_detail": "",
     }
-    assert document["user_inputs"]["transport"] in diagnosis.TRANSPORT_CLAIMS
-    assert document["user_inputs"]["modbus_proxy"] in diagnosis.PROXY_CLAIMS
+    assert document["user_inputs"]["transport"] in document_transport.TRANSPORT_CLAIMS
+    assert document["user_inputs"]["modbus_proxy"] in document_transport.PROXY_CLAIMS
 
 
 async def test_the_firmware_block_carries_all_five_names(
@@ -482,7 +491,7 @@ async def test_the_firmware_block_carries_all_five_names(
     document = await async_build(hass, entry)
 
     assert set(document["firmware"]) == {
-        name for name, *_ in diagnosis.FIRMWARE_STRINGS
+        name for name, *_ in document_probes.FIRMWARE_STRINGS
     }
 
 

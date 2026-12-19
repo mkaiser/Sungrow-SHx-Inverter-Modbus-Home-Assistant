@@ -19,7 +19,7 @@ ingest workflow); this is the order to apply them in.
    `data.diagnosis` (`data.survey` from 0.1.0a28 and before;
    `custom_components/sungrow_modbus/diagnostics.py`), with no
    register dump or block read test. Commit that section, unchanged, under
-   `sungrow_modbus.diagnosis_document.label_for(section)`; say so on the source page.
+   `sungrow_modbus.document_label.label_for(section)`; say so on the source page.
 3. **Is it new?** `cmp` it against `device-diagnosis/results/`: a contributor
    re-attaching a committed file adds nothing.
 4. **Commit it raw**, into the folder its `document` key names (none is

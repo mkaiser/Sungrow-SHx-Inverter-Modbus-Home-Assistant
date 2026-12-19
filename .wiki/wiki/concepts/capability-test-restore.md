@@ -73,7 +73,7 @@ exist so that a house is never left changed without anyone knowing.
   and the [next cable snapshot](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3-summary.md).
   There an accepted write is the evidence, and 13074 goes out at its measured
   factor alone (`src/sungrow_modbus/capability_test/restore.py`,
-  `tests/test_capability_test.py`).
+  `tests/test_capability_test_restore.py`).
 - **Through a dongle it puts back only what the run touched.** The snapshot
   there is the same cache, and the dongle snapshot of 2026-11-01 held a window
   the cable had already put back, so writing every snapshot word would put an
@@ -125,7 +125,7 @@ exist so that a house is never left changed without anyone knowing.
   is taken as nothing stopped: through a WiNet-S a 0x04 settles nothing
   ([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md); gerd's
   dongle refused a stop it had carried out two days before), so there the start
-  goes out as well (`tests/test_capability_test.py`,
+  goes out as well (`tests/test_capability_test_restart.py`,
   `test_a_stop_a_dongle_refused_still_gets_its_start`).
 - **The restart is not blamed for a failed restore.** Whether the settings
   survived the restart is judged only on the fields the restore put back: one it

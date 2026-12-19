@@ -16,7 +16,7 @@ tags:
 
 Read 2026-11-17 at 22:30 UTC by integration 0.1.0a43 (schema 28) and posted to issue #786 on 2026-11-29 as a Home
 Assistant **diagnostics download**: the committed file is its `data.diagnosis` section, unchanged, named by
-`sungrow_modbus.diagnosis_document.label_for`. A download carries no register dump and no block read test. Source:
+`sungrow_modbus.document_label.label_for`. A download carries no register dump and no block read test. Source:
 `device-diagnosis/results/inverter/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan.json`.
 
 | | |

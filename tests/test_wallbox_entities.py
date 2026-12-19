@@ -26,7 +26,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from sungrow_modbus.diagnosis_document import stand_in
+from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.wallbox.registers import COMPONENTS
 
 from .conftest import SERIAL
@@ -347,7 +347,7 @@ async def test_the_wallbox_shows_its_own_serial_and_publishes_only_its_hash(
     )
 
     from custom_components.sungrow_modbus.diagnosis_document import async_build
-    from sungrow_modbus.diagnosis_document import stand_in
+    from sungrow_modbus.document_privacy import stand_in
 
     serial_words = [0x4139, 0x3837, 0x3635, 0x3433, 0x3231, 0x0000]
     words = {

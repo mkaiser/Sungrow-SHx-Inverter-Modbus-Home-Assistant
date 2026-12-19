@@ -31,7 +31,7 @@ from sungrow_modbus.diagnosis import (
     next_steps,
     summarise,
 )
-from sungrow_modbus.diagnosis_document import publishable
+from sungrow_modbus.document_privacy import publishable
 
 
 def test_next_steps_are_structured_and_document_derived() -> None:
@@ -545,7 +545,7 @@ def test_a_meter_dump_is_masked_at_the_meters_serial() -> None:
     have carried the serial's first two characters into `capability_probes`.
     """
     from sungrow_modbus import meter_from_dump
-    from sungrow_modbus.diagnosis_document import stand_in
+    from sungrow_modbus.document_privacy import stand_in
 
     serial = "B123456789C123456789"  # invented
     words = [int.from_bytes(serial[i : i + 2].encode(), "big") for i in range(0, 20, 2)]
@@ -602,7 +602,7 @@ def test_a_published_document_carries_the_meter_masked() -> None:
 @pytest.mark.asyncio
 async def test_unread_firmware_is_absent_and_empty_firmware_is_none() -> None:
     from sungrow_modbus.diagnosis import async_read_firmware
-    from sungrow_modbus.diagnosis_document import FIRMWARE_STRINGS
+    from sungrow_modbus.document_probes import FIRMWARE_STRINGS
 
     addresses = {name: address for name, _space, address, _count in FIRMWARE_STRINGS}
     text = [int.from_bytes(b"SA", "big"), int.from_bytes(b"P_", "big")]

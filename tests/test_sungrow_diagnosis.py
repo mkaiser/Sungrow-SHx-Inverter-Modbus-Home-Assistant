@@ -29,7 +29,11 @@ SCAN = REPO / "device-diagnosis" / "scripts" / "python"
 sys.path.insert(0, str(SCAN))
 
 import blocks  # noqa: E402
+import diagnosis_finding  # noqa: E402
+import diagnosis_replay  # noqa: E402
+import diagnosis_summary  # noqa: E402
 import probe  # noqa: E402
+import probe_asking  # noqa: E402
 import sungrow_diagnosis  # noqa: E402
 
 from .corpus import INVERTER_DOCUMENTS  # noqa: E402
@@ -110,8 +114,8 @@ def test_the_wizard_answers_everything_the_reading_asks_for() -> None:
 
 def test_every_exit_code_has_a_sentence() -> None:
     """The last line prints the code *and* what it means: `$?` is lost in a paste."""
-    assert set(sungrow_diagnosis.CODES) == set(sungrow_diagnosis.SEVERITY)
-    for code, sentence in sungrow_diagnosis.CODES.items():
+    assert set(diagnosis_summary.CODES) == set(diagnosis_summary.SEVERITY)
+    for code, sentence in diagnosis_summary.CODES.items():
         assert sentence and not sentence.endswith("."), code
 
 
@@ -133,7 +137,7 @@ def test_several_devices_exit_the_worst_severity_not_the_highest_number(
     codes, expected
 ) -> None:
     """`max()` on the codes would call 4 worse than 2, and 2 is worse."""
-    assert sungrow_diagnosis._worst(codes) == expected
+    assert diagnosis_summary._worst(codes) == expected
 
 
 @pytest.mark.parametrize(
@@ -168,7 +172,7 @@ def test_a_run_writes_beside_the_script_from_any_directory(
             "elsewhere": tmp_path,
         }[start]
     )
-    assert sungrow_diagnosis._workspace() == (here, here)
+    assert diagnosis_replay._workspace() == (here, here)
     assert here == probe.HERE
 
 
@@ -200,14 +204,14 @@ DOCUMENT = {
 def _rendered(control_code: int | None = None) -> str:
     """Render the summary for one made-up device and return what it printed."""
     written = [Path("device-diagnosis/sh80rt-v112-3p-someone-aa2678.json")]
-    result = sungrow_diagnosis.Outcome(
-        found=sungrow_diagnosis.Found(
+    result = diagnosis_summary.Outcome(
+        found=diagnosis_finding.Found(
             HOST, 502, 1, probe.Identity(SERIAL, 0x0E0E, "SH8.0RT")
         ),
         unit=1,
         document=DOCUMENT,
         written=written,
-        transport=sungrow_diagnosis.Transport(
+        transport=diagnosis_summary.Transport(
             True, None, "direct to the inverter's LAN port", False
         ),
         reported_transport="direct_lan",
@@ -216,7 +220,7 @@ def _rendered(control_code: int | None = None) -> str:
         control_code=control_code,
     )
     buffer = io.StringIO()
-    sungrow_diagnosis._summary([result], buffer.write)
+    diagnosis_summary._summary([result], buffer.write)
     return buffer.getvalue()
 
 
@@ -294,20 +298,20 @@ def test_a_refusal_is_advised_on_differently_per_transport(verdict, expected) ->
         "refused with an exception",
         "3/3",
     )
-    result = sungrow_diagnosis.Outcome(
-        found=sungrow_diagnosis.Found(
+    result = diagnosis_summary.Outcome(
+        found=diagnosis_finding.Found(
             HOST, 502, 1, probe.Identity(SERIAL, 0x0E0E, "SH8.0RT")
         ),
         unit=1,
         document=DOCUMENT,
         written=[Path("x.json")],
-        transport=sungrow_diagnosis.Transport(False, "WINET-SV200", verdict, True),
+        transport=diagnosis_summary.Transport(False, "WINET-SV200", verdict, True),
         reported_transport="winet_wlan",
         block_outcome=_outcome(culprit),
         code=0,
     )
     lines: list[str] = []
-    sungrow_diagnosis._summary_actions(result, lines.append)
+    diagnosis_summary._summary_actions(result, lines.append)
     text = " ".join(lines)
     assert expected in text
     # The evidence travels with the advice, either way.
@@ -323,14 +327,14 @@ def _with_blocks(outcome: block_test.Outcome) -> str:
     inside it, which failed two assertions in this file against text that was
     perfectly correct.
     """
-    result = sungrow_diagnosis.Outcome(
-        found=sungrow_diagnosis.Found(
+    result = diagnosis_summary.Outcome(
+        found=diagnosis_finding.Found(
             HOST, 502, 1, probe.Identity(SERIAL, 0x0E0E, "SH8.0RT")
         ),
         unit=1,
         document=DOCUMENT,
         written=[Path("device-diagnosis/sh80rt-v112-3p-someone-aa2678.json")],
-        transport=sungrow_diagnosis.Transport(
+        transport=diagnosis_summary.Transport(
             True, None, "direct to the inverter's LAN port", False
         ),
         reported_transport="direct_lan",
@@ -338,7 +342,7 @@ def _with_blocks(outcome: block_test.Outcome) -> str:
         code=0,
     )
     buffer = io.StringIO()
-    sungrow_diagnosis._summary([result], buffer.write)
+    diagnosis_summary._summary([result], buffer.write)
     return " ".join(buffer.getvalue().split())
 
 
@@ -464,11 +468,11 @@ def test_the_sweep_looks_at_the_ihomemanager_ports() -> None:
     any network this project has diagnosed. 516 is the one added last, from
     other people's work rather than from a reading.
     """
-    ports = {port for port, _means, _readable in sungrow_diagnosis.SWEEP_PORTS}
+    ports = {port for port, _means, _readable in diagnosis_finding.SWEEP_PORTS}
     assert ports == {502, 503, 516}
 
     readable = {
-        port for port, _means, readable in sungrow_diagnosis.SWEEP_PORTS if readable
+        port for port, _means, readable in diagnosis_finding.SWEEP_PORTS if readable
     }
     assert readable == {502, 503}, (
         "516 carries Modbus over TLS and is asked for a wallbox and a Logger "
@@ -476,21 +480,21 @@ def test_the_sweep_looks_at_the_ihomemanager_ports() -> None:
     )
     # Each port says what it means, because a list of numbers explains
     # nothing to somebody deciding whether to wait for three sweeps.
-    for port, means, _readable in sungrow_diagnosis.SWEEP_PORTS:
+    for port, means, _readable in diagnosis_finding.SWEEP_PORTS:
         assert means.strip(), port
         assert not means.startswith(str(port)), "the number is printed already"
 
 
 def test_a_516_nothing_answered_through_is_reported_rather_than_dropped() -> None:
     """A user told there is nothing on 516 would be told something false."""
-    sungrow_diagnosis._UNREADABLE.clear()
-    sungrow_diagnosis._UNREADABLE.append(("192.0.2.7", 516))
+    diagnosis_finding._UNREADABLE.clear()
+    diagnosis_finding._UNREADABLE.append(("192.0.2.7", 516))
     try:
         buffer = io.StringIO()
-        sungrow_diagnosis._summary_unreadable(buffer.write)
+        diagnosis_summary._summary_unreadable(buffer.write)
         text = " ".join(buffer.getvalue().split())
     finally:
-        sungrow_diagnosis._UNREADABLE.clear()
+        diagnosis_finding._UNREADABLE.clear()
 
     assert "192.0.2.7" not in text, "the summary is pasted; it says the tail"
     assert "tail 002.007, port 516" in text
@@ -504,9 +508,9 @@ def test_nothing_is_said_when_every_port_could_be_read() -> None:
     A section about an unread port on every scan
     that found nothing of the kind would train people to skip it.
     """
-    sungrow_diagnosis._UNREADABLE.clear()
+    diagnosis_finding._UNREADABLE.clear()
     buffer = io.StringIO()
-    sungrow_diagnosis._summary_unreadable(buffer.write)
+    diagnosis_summary._summary_unreadable(buffer.write)
     assert buffer.getvalue() == ""
 
 
@@ -613,10 +617,10 @@ def test_the_block_document_carries_no_address_and_no_serial() -> None:
 
 
 def _answering(monkeypatch: pytest.MonkeyPatch, *answers: str) -> list[str]:
-    """Feed `probe._ask` the given answers in turn; return what was echoed."""
+    """Feed `probe_asking._ask` the given answers in turn; return what was echoed."""
     queue = list(answers)
     monkeypatch.setattr(
-        probe, "_ask", lambda question, default="": queue.pop(0) or default
+        probe_asking, "_ask", lambda question, default="": queue.pop(0) or default
     )
     monkeypatch.setattr(probe, "_default_network", lambda: "192.168.178.0/24")
     return []
@@ -627,7 +631,7 @@ def test_a_network_that_cannot_be_swept_is_asked_again(
     monkeypatch: pytest.MonkeyPatch, typo: str
 ) -> None:
     echoed = _answering(monkeypatch, typo, "192.168.178.3/24")
-    assert sungrow_diagnosis._ask_network(echoed.append) == "192.168.178.3/24"
+    assert diagnosis_finding._ask_network(echoed.append) == "192.168.178.3/24"
     assert any("is not a network" in line for line in echoed)
 
 
@@ -635,7 +639,7 @@ def test_a_network_too_large_to_sweep_is_asked_again(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     echoed = _answering(monkeypatch, "10.0.0.0/8", "")
-    assert sungrow_diagnosis._ask_network(echoed.append) == "192.168.178.0/24"
+    assert diagnosis_finding._ask_network(echoed.append) == "192.168.178.0/24"
     assert any("over the limit" in line for line in echoed)
 
 
@@ -644,7 +648,7 @@ def test_an_address_with_a_part_missing_is_asked_again(
 ) -> None:
     # The resolver would read 192.168.3 as 192.168.0.3 and connect there.
     echoed = _answering(monkeypatch, "192.168.3", "192.168.178.3")
-    assert sungrow_diagnosis._ask_host(echoed.append) == "192.168.178.3"
+    assert diagnosis_finding._ask_host(echoed.append) == "192.168.178.3"
     assert any("not a whole address" in line for line in echoed)
 
 
@@ -653,7 +657,7 @@ def test_a_hostname_or_a_whole_address_or_nothing_is_taken_as_typed(
     monkeypatch: pytest.MonkeyPatch, typed: str
 ) -> None:
     _answering(monkeypatch, typed)
-    assert sungrow_diagnosis._ask_host(lambda line: None) == typed
+    assert diagnosis_finding._ask_host(lambda line: None) == typed
 
 
 def test_a_run_that_read_nothing_exits_1_not_3() -> None:
@@ -672,7 +676,7 @@ def test_a_run_that_read_nothing_exits_1_not_3() -> None:
     reading = probe.Reading({}, {}, empty, [], ["device_type_code"])
     answers = SimpleNamespace(transport="direct_lan")
 
-    assert sungrow_diagnosis._code_for(reading, None, answers) == 1
+    assert diagnosis_summary._code_for(reading, None, answers) == 1
 
 
 @pytest.mark.parametrize(
@@ -717,10 +721,10 @@ def test_a_6100_nobody_answered_decides_no_route() -> None:
     dongle, and the diagnosis offered the owner of a cable to change a correct
     answer to match it.
     """
-    from sungrow_modbus.diagnosis_document import TRANSPORT_NOT_DETERMINED
+    from sungrow_modbus.document_transport import TRANSPORT_NOT_DETERMINED
 
     verdict = TRANSPORT_NOT_DETERMINED
-    from sungrow_modbus.diagnosis_document import claim_of
+    from sungrow_modbus.document_transport import claim_of
 
     assert claim_of(verdict) is None
     document = {
@@ -728,7 +732,7 @@ def test_a_6100_nobody_answered_decides_no_route() -> None:
         "connection": {"verdict": verdict},
         "user_inputs": {},
     }
-    from sungrow_modbus.diagnosis_document import label_for
+    from sungrow_modbus.document_label import label_for
 
     assert not label_for(document).endswith(("winet", "logger"))
 
@@ -795,7 +799,7 @@ def test_a_host_given_outright_wins_over_the_address_tail(
 
     monkeypatch.setattr(sys, "argv", ["sungrow_diagnosis.py", *argv])
     monkeypatch.setattr(sungrow_diagnosis, "run", fake_run)
-    monkeypatch.setattr(probe, "local_ipv4_for", lambda target: "10.1.2.3")
+    monkeypatch.setattr(probe_asking, "local_ipv4_for", lambda target: "10.1.2.3")
 
     code = sungrow_diagnosis.main()
 
@@ -860,18 +864,18 @@ def diagnosed(monkeypatch, tmp_path):
         return {}
 
     # A reverse-DNS lookup and an ARP read are the network: not in a test.
-    monkeypatch.setattr(sungrow_diagnosis, "_network_names", no_network_names)
+    monkeypatch.setattr(diagnosis_finding, "_network_names", no_network_names)
     monkeypatch.setattr(sungrow_diagnosis.probe, "capabilities", capabilities)
     monkeypatch.setattr(
         sungrow_diagnosis.sungrow_capability_test, "async_main", control
     )
     monkeypatch.setattr(sungrow_diagnosis.asyncio, "sleep", no_sleep)
-    monkeypatch.setattr(sungrow_diagnosis, "_workspace", lambda: (tmp_path, tmp_path))
+    monkeypatch.setattr(diagnosis_replay, "_workspace", lambda: (tmp_path, tmp_path))
 
     async def run(*flags: str, code: int = 0):
         result["code"] = code
         args = sungrow_diagnosis._parser().parse_args([HOST, *flags])
-        entry = sungrow_diagnosis.Found(HOST, 502, 1, None)
+        entry = diagnosis_finding.Found(HOST, 502, 1, None)
         return await sungrow_diagnosis._diagnosis(entry, args, lambda *_: None)
 
     return run, calls, document
@@ -909,7 +913,7 @@ async def test_a_house_left_changed_is_the_diagnoses_exit_code(diagnosed) -> Non
     outcome = await run("--capability-test", "yes", code=5)
 
     assert outcome.code == 5
-    assert sungrow_diagnosis._worst([0, 4, 5, 1]) == 5
+    assert diagnosis_summary._worst([0, 4, 5, 1]) == 5
 
 
 async def test_a_simulator_gets_no_restart(diagnosed) -> None:
@@ -976,7 +980,7 @@ async def test_every_document_of_a_run_reads_the_one_browse(monkeypatch) -> None
     )
 
     async def browse(*_args, **_kwargs):
-        return sungrow_diagnosis.network_names.BrowseResult(adverts=(heard,), heard=7)
+        return diagnosis_finding.network_names.BrowseResult(adverts=(heard,), heard=7)
 
     async def no_name(_host):
         return None
@@ -984,14 +988,14 @@ async def test_every_document_of_a_run_reads_the_one_browse(monkeypatch) -> None
     async def no_prefix(_host):
         return None
 
-    monkeypatch.setattr(sungrow_diagnosis.network_names, "async_browse_result", browse)
+    monkeypatch.setattr(diagnosis_finding.network_names, "async_browse_result", browse)
     monkeypatch.setattr(
-        sungrow_diagnosis.network_names, "on_device_segment", lambda _host: None
+        diagnosis_finding.network_names, "on_device_segment", lambda _host: None
     )
-    monkeypatch.setattr(sungrow_diagnosis, "async_hostname", no_name)
-    monkeypatch.setattr(sungrow_diagnosis.network_names, "async_mac_prefix", no_prefix)
-    await sungrow_diagnosis._browse(lambda *_: None)
-    section = await sungrow_diagnosis._network_names("192.0.2.10", [None])
+    monkeypatch.setattr(diagnosis_finding, "async_hostname", no_name)
+    monkeypatch.setattr(diagnosis_finding.network_names, "async_mac_prefix", no_prefix)
+    await diagnosis_finding._browse(lambda *_: None)
+    section = await diagnosis_finding._network_names("192.0.2.10", [None])
     assert section["mdns"]["state"] == "answered"
     assert section["mdns"]["services"][0]["this_device"] is True
     # Every record heard, not only the Sungrow one: it is what says whether
@@ -1002,7 +1006,7 @@ async def test_every_document_of_a_run_reads_the_one_browse(monkeypatch) -> None
     async def refused(*_args, **_kwargs):
         raise RuntimeError("zeroconf missing")
 
-    monkeypatch.setattr(sungrow_diagnosis.network_names, "async_browse_result", refused)
-    await sungrow_diagnosis._browse(lambda *_: None)
-    section = await sungrow_diagnosis._network_names("192.0.2.10", [])
+    monkeypatch.setattr(diagnosis_finding.network_names, "async_browse_result", refused)
+    await diagnosis_finding._browse(lambda *_: None)
+    section = await diagnosis_finding._network_names("192.0.2.10", [])
     assert section["mdns"]["state"] == "not_browsed"

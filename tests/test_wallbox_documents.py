@@ -16,7 +16,7 @@ import sys
 
 import pytest
 
-from sungrow_modbus.diagnosis_document import STAND_IN_PREFIX
+from sungrow_modbus.document_privacy import STAND_IN_PREFIX
 from sungrow_modbus.dump import WALLBOX_MASKED
 
 DIAGNOSIS = (

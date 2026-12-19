@@ -19,7 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from sungrow_modbus.diagnosis_document import stand_in, wallbox_from_dump
+from sungrow_modbus.document_privacy import stand_in
+from sungrow_modbus.document_sections import wallbox_from_dump
 from sungrow_modbus.dump import WALLBOX_MASKED, masked
 from sungrow_modbus.wallbox import block_stand_ins, readings as decode, serial_stand_in
 from sungrow_modbus.wallbox.registers import CODES, COMPONENTS, CONFIDENCE
