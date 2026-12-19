@@ -51,11 +51,12 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
 
 - The battery's state-of-charge limits and charge and discharge power, the
   export power limit, the EMS mode, forced charge or discharge, load
-  adjustment, backup mode, and the forced-charging schedule (two windows,
-  each with a target SoC).
-- Offered only on firmware where a write has been watched: the grid import
-  limit, the PV cut, the discharge windows, low-SoC standby and the EV
-  charger an inverter manages.
+  adjustment and backup mode.
+- Offered only on firmware where a write has been watched
+  ([which](doc/firmware_support.md#settings)): the forced-charging schedule
+  (two windows, each with a target SoC), the discharge windows, the grid
+  import limit, the PV cut, low-SoC standby, the External EMS heartbeat, the
+  EV charger an inverter manages and an SG's power limit.
 - **Start and stop as actions**, with who may call them yours to choose
   (administrators by default).
 
@@ -99,9 +100,8 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   ([device-diagnosis/README.md](device-diagnosis/README.md)).
 
 **Not yet:** the Logger's readings (never measured; see
-[devices-wanted.md](device-diagnosis/devices-wanted.md)), writing to the
-wallbox's own settings, and an EnergyBridge confirmed by a diagnosis (its
-map is from its point table).
+[devices-wanted.md](device-diagnosis/devices-wanted.md)) and writing to the
+wallbox's own settings.
 
 ## Installing
 

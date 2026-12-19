@@ -6,8 +6,9 @@ These are the mechanical checks, fast and with no network: a repository path
 a document names exists, a `make` target it names is in the `Makefile`,
 `doc/development.md`'s *Every script* and `scripts/` list the same files,
 every action is in `doc/integration_help.md` and every option the options
-flow shows is in `doc/integration_options.md`. Whether a count or a sentence
-about behaviour is still true is for a reader, not for this file.
+flow shows is in `doc/integration_options.md`, and no page lists by hand the
+firmware a control was watched on. Whether a count or a sentence about
+behaviour is still true is for a reader, not for this file.
 """
 
 from __future__ import annotations
@@ -20,6 +21,9 @@ import subprocess
 
 import pytest
 import yaml
+
+from sungrow_modbus import Capability
+from sungrow_modbus.hybrid_inverter.capabilities import CONFIRMED_ON_FIRMWARE
 
 REPO = Path(__file__).resolve().parent.parent
 DOC = REPO / "doc"
@@ -196,3 +200,67 @@ def test_every_option_is_documented() -> None:
     text = (DOC / "integration_options.md").read_text(encoding="utf-8")
     missing = sorted(label for label in _option_labels() if label not in text)
     assert not missing, f"doc/integration_options.md lacks the options {missing}"
+
+
+#: A firmware's patch, as a page shortens it: `P022`.
+PATCH = re.compile(r"\bP\d{3}\b")
+#: What people read to learn what their inverter can do. A list of firmware in
+#: one goes stale at the next watched write; *Settings* in
+#: `doc/firmware_support.md` is generated from the code.
+USER_PAGES = (
+    REPO / "README.md",
+    REPO / "device-diagnosis" / "README.md",
+    DOC / "capability_tests.md",
+    DOC / "integration_help.md",
+    DOC / "integration_options.md",
+    DOC / "installing_a_preview.md",
+)
+#: "watched (so far P020", in whatever words: the claim the code decides.
+CLAIM = re.compile(r"so far|none yet|watched|read back|confirmed", re.IGNORECASE)
+
+
+@pytest.mark.parametrize("document", USER_PAGES, ids=_rel)
+def test_no_user_page_lists_the_confirmed_firmware(document: Path) -> None:
+    """A page says where a control was watched by linking to *Settings*."""
+    listed = [
+        paragraph
+        for paragraph in document.read_text(encoding="utf-8").split("\n\n")
+        if len(set(PATCH.findall(paragraph))) > 1 and CLAIM.search(paragraph)
+    ]
+    assert not listed, f"{_rel(document)} lists firmware by hand: {listed}"
+
+
+#: The wanted list's items that ask for a control on firmware nobody watched it
+#: on, and the platform an item is limited to.
+WANTED_CONTROLS = {
+    8: (Capability.PV_GENERATION_CUT_CONTROL, "SUNSTONE-H"),
+    11: (Capability.FORCED_STARTUP_CONTROL, ""),
+    13: (Capability.SITE_IMPORT_LIMIT_CONTROL, ""),
+    16: (Capability.EMS_HEARTBEAT_CONTROL, ""),
+}
+
+
+@pytest.mark.parametrize("item", WANTED_CONTROLS)
+def test_the_wanted_list_names_every_confirmed_firmware(item: int) -> None:
+    """An item names each firmware its control is confirmed on, and asks for none."""
+    text = (REPO / "device-diagnosis" / "devices-wanted.md").read_text(encoding="utf-8")
+    capability, platform = WANTED_CONTROLS[item]
+    confirmed = {
+        firmware[-4:]
+        for firmware in CONFIRMED_ON_FIRMWARE[capability]
+        if firmware.startswith(platform)
+    }
+    heading, _, body = text.split(f"\n### {item}. ", 1)[1].partition("\n")
+    body = body.split("\n## ", 1)[0].split("\n### ", 1)[0]
+    missing = confirmed - set(PATCH.findall(body))
+    assert not missing, f"item {item} does not say it was watched on {missing}"
+    asked = confirmed & set(PATCH.findall(heading))
+    assert not asked, f"item {item} still asks for {asked}"
+
+
+def test_the_wanted_list_explains_every_item() -> None:
+    """Each row of *Most wanted* has its section, in the same order."""
+    text = (REPO / "device-diagnosis" / "devices-wanted.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| (\d+) \|", text, re.MULTILINE)
+    sections = re.findall(r"^### (\d+)\. ", text, re.MULTILINE)
+    assert rows == sections

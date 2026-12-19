@@ -356,7 +356,9 @@ capability_test:
   from_a_diagnosis: >-
     make scan HOST=192.168.x.y asks, as its last question, whether the capability
     test may run, and one yes runs it into the diagnosis's own document with
-    --restart --enable-export-limit --allow-dark --yes. That is how a
+    every check's leave given (--restart, --enable-export-limit, --cut-pv,
+    --charge-window, --discharge-window, --import-limit, --ems-heartbeat) and
+    --allow-dark --yes. That is how a
     contributor runs it; this section is the same test on its own.
 
   if_it_dies_halfway: >-
@@ -373,8 +375,8 @@ capability_test:
     --allow-dark; somebody on Home Assistant OS has no terminal, so a run
     refused for want of sun is a run they can never make. The behavioural half
     still self-skips and says why. The restart, export limit, PV cut, charge
-    and discharge windows and import limit are the owner's permissions, in
-    the entry's options: each is granted until switched off
+    and discharge windows, import limit and EMS heartbeat are the owner's
+    permissions, in the entry's options: each is granted until switched off
     (CAPABILITY_TEST_PERMISSION_DEFAULT), and pressing Diagnosis: start in
     an extended mode is the leave.
 
@@ -581,12 +583,16 @@ generated_files:
       writes: doc/firmware_support.md
     - script: scripts/generate/generate_devices_wanted.py
       writes: device-diagnosis/devices-wanted.md   # the coverage table between its markers only
+    - script: scripts/generate/generate_contributors.py
+      writes: README.md                               # the contributors between its markers only
     - script: scripts/generate/generate_simulator_registers.py
       writes: scripts/dev/simulator_registers.json   # also on every simulate.sh
     - script: scripts/helpers/review_names.py --markdown
       writes: doc/entity_names.md                     # --check is in gen-check
     - script: scripts/helpers/review_names.py --texts
       writes: doc/text_translation_review.md          # --check is in gen-check
+    - script: scripts/helpers/review_names.py --ids
+      writes: doc/entity_ids.md                       # --check is in gen-check
   check_all: make gen-check
   # The list lives in the Makefile, next to the one in
   # .github/workflows/validate.yml it has to match; tests/test_makefile.py

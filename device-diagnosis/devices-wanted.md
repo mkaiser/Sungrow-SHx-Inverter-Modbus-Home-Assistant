@@ -28,7 +28,7 @@ details are under [Why each one](#why-each-one).
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01; or a second AC22E-01 read at its own address on 0.1.67 or later | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely; a second AC22E-01 read at its own address on 0.1.67 says whether two masked blocks identify the unit |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
-| 8 | **An SH-RS on `SUNSTONE-H` P057, P059 or P068**, with the capability test, in daylight | Whether the PV cut (register 31211) works there: it answers on all three, and has been watched cutting on P065, P066 and P067 only |
+| 8 | **An SH-RS on `SUNSTONE-H` P057, P059, P068 or P073**, with the capability test, in daylight | Whether the PV cut (register 31211) works there: it answers on all four, and has been watched cutting on P065, P066 and P067 only |
 | 9 | **Any SG string inverter**, above all one **over its own LAN port or a WiNet-S** (not a WiNet-S2): a **recording** of 24 hours or longer across a sunny day, and the extended test on auto repeat | Its tracker and phase count, which decide its entities: the source's table is unverified for most models, and an SG answers 0 for hardware it lacks. Measured in daylight on the SG15RT and one SG15RT-P2. The extended test has watched the documented power limitation once, on the SG15RT through a WiNet-S (627 W cut to 295 W); through a WiNet-S2 the SG15RT-P2 refused its registers |
 | 10 | **Any inverter on a three-wire grid (3P3L, no neutral)**: the diagnosis shows the output type it reads from register 5002 | On 3P3L, registers 5019-5021 carry line voltages, and the integration creates no phase voltages or phase powers there. One reading shows what to create instead |
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022, P023 and one SH-T firmware (P038) only, so the switch is created there only: an SH-T on other firmware above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
@@ -185,9 +185,9 @@ without the scale): `diagnosis.sh tests <host>
 --export-scale` asks with one write that changes nothing. That the factor is ten
 watts, and not a share of the rated power, was settled on a 6 kW inverter.
 
-### 8. An SH-RS on P057, P059 or P068
+### 8. An SH-RS on P057, P059, P068 or P073
 
-Register 31211, the PV cut, answers on all three, and has been watched cutting
+Register 31211, the PV cut, answers on all four, and has been watched cutting
 on P065, P066 and P067, so the integration offers the switch on those
 ([register 31211](../.wiki/wiki/entities/register-31211.md)). A capability test
 in daylight, with the PV cut allowed, watches it on one more. P066 was settled
@@ -231,24 +231,20 @@ PV, watches it on one more firmware.
 but never while the wallbox is disabled (*Ladegerät aktivieren* off, status 8). Two read-only runs, with a car
 plugged in and without, say whether it can be trusted then.
 
-## Also worth sending
-
-- **Both transports of one machine**, minutes apart: every such pair so far
-  produced a rule.
-- **The same machine after a firmware update**: updates arrive silently.
-
-## Not wanted
-
-- Readings from an installation whose owner has not agreed. A stand-in serial
-  is not consent.
-- A reading taken while something else polled the inverter.
-
 ### 13. A hybrid whose grid import limit nobody has watched
 
 Register 32998 held on P020, P022, P023, the SH-RS's P066 and the SH-T's P038 and P067
 ([register 32998](../.wiki/wiki/entities/register-32998.md)). It did not at three
 clusters, each with backup mode on. The `--import-limit` check
 measures it and puts everything back; it writes only with your leave.
+
+### 14. An SH-T read over RS485
+
+Every SH-T so far was read through a WiNet-S or a Logger, whose readbacks and
+refusals settle nothing about the inverter. The T series has no LAN port of
+its own, so a Modbus RTU adapter on its RS485 is the only direct route. With
+the capability test allowed, in daylight, it says which writes the inverter
+itself takes.
 
 ### 15. An SG with an export limit set
 
@@ -269,3 +265,15 @@ energy manager started ends even when the energy manager is gone. That was watch
 ([register 13080](../.wiki/wiki/entities/register-13080.md)), so the setting is offered there only. The
 `--ems-heartbeat` check charges the battery for about 40 seconds and watches the inverter end the charge by itself; it
 writes only with your leave and puts everything back.
+
+## Also worth sending
+
+- **Both transports of one machine**, minutes apart: every such pair so far
+  produced a rule.
+- **The same machine after a firmware update**: updates arrive silently.
+
+## Not wanted
+
+- Readings from an installation whose owner has not agreed. A stand-in serial
+  is not consent.
+- A reading taken while something else polled the inverter.

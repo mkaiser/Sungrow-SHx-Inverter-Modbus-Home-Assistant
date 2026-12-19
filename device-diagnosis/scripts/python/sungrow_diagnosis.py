@@ -29,9 +29,11 @@ the wrong client.
 
 **The diagnosis reads, and writes only when it is told it may.** Its last
 question asks whether the capability test may run after the reading: a short
-forced charge and discharge, feed-in limitation lifted for seconds, PV cut for
-about a minute, a stop and start of the inverter -- each put back and read
-back. Answered no, or not answered at all, nothing is written.
+forced charge and discharge, feed-in limitation switched on briefly, PV cut
+for half a minute, the timed charge and discharge windows, the grid import
+limit, a charge its heartbeat ends, a stop and start of the inverter -- each
+put back and read back. Answered no, or not answered at all, nothing is
+written.
 `./diagnosis.sh tests ...` hands everything after `tests` to
 `sungrow_capability_test.py`, for its modes the diagnosis never needs: a dry run, a
 restore, a start.

@@ -298,8 +298,8 @@ whole. `WALLBOX_TLS_BANDS` is the direct path's: twelve reads, each starting
 on a valid start, 299 addresses. The diagnosis dumps a wallbox whenever one
 answers — independently of the inverter's own dump question, because the
 dump is a fraction of the inverter's cost and a wallbox is the rarest thing
-this project sees. `WALLBOX_MASKED` masks the serial (input 21201-21206) and
-the short code at 21211-21214, and the document carries a hashed stand-in
+this project sees. `WALLBOX_MASKED` masks the serial (input 21201-21206), the
+short code at 21211-21214 and the twenty digits at holding 21250-21259, and the document carries a hashed stand-in
 for the serial, as it does for the inverter's.
 
 ## What a diagnosis carries
@@ -328,12 +328,12 @@ section is the same either way:
 }
 ```
 
-Thirty-two named readings, each carrying **the register it came from** and
+Up to thirty-five named readings, each carrying **the register it came from** and
 **how many independent sources hold it** — so a reader of one diagnosis does
 not have to come and find this document to know how much to trust a line. The
 words stay beside them, for anybody who disagrees with an interpretation here.
 
-Two properties worth stating, because both are the sort of thing that is
+Three properties worth stating, because each is the sort of thing that is
 easier to get right once than to notice later:
 
 - The decode runs on the **masked** dump, not the raw one, so a reading can

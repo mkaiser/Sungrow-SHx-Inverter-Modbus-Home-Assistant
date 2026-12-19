@@ -14,17 +14,17 @@ first. The code is the source of truth; a doc is fixed to it, never the other wa
 
 | Unit | Docs | Last executed |
 |---|---|---|
-| Install and use | `README.md`, `doc/installing_a_preview.md`, `doc/integration_help.md`, `doc/integration_options.md` | 2026-11-30 |
+| Install and use | `README.md`, `doc/installing_a_preview.md`, `doc/integration_help.md`, `doc/integration_options.md` | 2026-12-19 |
 | Migration | `doc/integration_migration.md`, `doc/influx_migration_llm_guide.md` | 2026-12-06 |
 | Dashboards and automations | `doc/dashboard.md`, `doc/dashboard_diagnosis.md`, `doc/energy_dashboard.md`, `doc/scenes.md`, `doc/evcc.md` | 2026-12-12 |
-| Capability test and wallbox | `doc/capability_tests.md`, `doc/wallbox_registers.md` | never |
+| Capability test and wallbox | `doc/capability_tests.md`, `doc/wallbox_registers.md` | 2026-12-19 |
 | Design | `doc/architecture.md`, `doc/attribution.md` | never |
-| Development | `doc/development.md`, `doc/development.yaml`, `doc/maintainer_setup.md`, `doc/preview-mirror/` | never |
-| Diagnosis | `device-diagnosis/README.md`, `device-diagnosis/reference.md`, the hand-written parts of `device-diagnosis/devices-wanted.md` | never |
+| Development | `doc/development.md`, `doc/development.yaml`, `doc/maintainer_setup.md`, `doc/preview-mirror/` | 2026-12-19 |
+| Diagnosis | `device-diagnosis/README.md`, `device-diagnosis/reference.md`, the hand-written parts of `device-diagnosis/devices-wanted.md` | 2026-12-19 |
 
 Not reviewed by hand, because a generator writes them (AGENTS.md, *Do not hand-edit*):
 `doc/compatibility.md`, `doc/firmware_support.md`, `doc/entity_names.md`,
-`doc/text_translation_review.md`, the coverage table in `devices-wanted.md`.
+`doc/entity_ids.md`, `doc/text_translation_review.md`, the coverage table in `devices-wanted.md`.
 
 ## Rules
 

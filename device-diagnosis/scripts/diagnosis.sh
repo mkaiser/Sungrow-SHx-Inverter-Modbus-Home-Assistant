@@ -12,7 +12,7 @@
 # The diagnosis reads, and writes only if its last question is answered yes:
 # then it runs the capability test after the reading. `tests` as the first
 # argument hands the rest to the capability test itself (--dry-run, --restore
-# <snapshot>, --start-only).
+# <snapshot>, --start-only; `tests --help` lists them all).
 #
 # Every argument is handed to the diagnosis, and so is its exit code: 0 to 5
 # each mean something -- 5 that the house was left changed -- and this

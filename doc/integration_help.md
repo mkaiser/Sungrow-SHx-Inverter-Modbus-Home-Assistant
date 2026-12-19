@@ -137,8 +137,7 @@ your power from the first second.
 *External EMS* starts the inverter's heartbeat (register 13080) at 20 s, and
 when it runs out the inverter goes back to self-consumption and ends the
 charge by itself, whether Home Assistant runs or not. On firmware where
-writing it was watched (so far `SAPPHIRE-H_B001.V000.P020`,
-`SAPPHIRE-H_B001.V000.P022` and `SAPPHIRE-H_B001.V000.P023`) *External EMS
+writing it was watched ([which](firmware_support.md#settings)) *External EMS
 heartbeat* is a number you can set, from 1 to 1000 s: set the power and
 *Forced charge*, then *EMS mode* to *External EMS*, then at once the
 heartbeat, and write the heartbeat again before it runs out for as long as
@@ -158,7 +157,7 @@ refuses it there. On other firmware it is a read-only sensor: do not use
 *External EMS* for a charge there, because it ends after 20 s.
 
 **In the inverter's own window, on an SH-RT.** On firmware where it was
-watched (P020, P022, P023) the integration has the inverter's forced-charging
+watched ([which](firmware_support.md#settings)) the integration has the inverter's forced-charging
 schedule: *Forced charging start 1* and *end 1*, *Forced charging target SoC
 1*, *Forced charging days* and the *Forced charging schedule* switch. Here the
 inverter starts and ends the charge itself, whether Home Assistant runs or
@@ -221,8 +220,8 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   iSolarCloud) is controlled through the inverter: its entry offers *Wallbox
   charge*, *Wallbox charge mode*, *Wallbox user-defined current* (taken only
   in user-defined mode) and *Wallbox grid purchase* (the app's *Netzbezug*),
-  on inverter firmware where these writes were watched, so far
-  `SAPPHIRE-H_B001.V000.P022`. The phases are the inverter's to choose: it
+  on inverter firmware where these writes were watched
+  ([which](firmware_support.md#settings)). The phases are the inverter's to choose: it
   switches to one phase by itself in PV surplus with grid purchase off, and
   nothing sets them by hand.
 - **User-defined mode has a daily window**, set in the app with the mode:
@@ -231,8 +230,8 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   shows it (*window start*, *window end*); a whole day reads 00:00 to 24:00.
   *Wallbox window start* and *Wallbox window end* set it, taken only in
   user-defined mode, in the app's steps (10 minutes, an hour or more, 00:00
-  as the end for midnight), on inverter firmware where Home Assistant's own
-  write was read back; none yet.
+  as the end for midnight), on inverter firmware where that write was read
+  back ([which](firmware_support.md#settings)).
 - **Plugging in can start a charge whatever *Wallbox charge* says**: with the
   app's *Plug&Play* on (*Start charging on plug-in*), the inverter switches
   charging on by itself a few seconds after the car is plugged in, in the mode

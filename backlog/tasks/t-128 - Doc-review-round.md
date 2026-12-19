@@ -4,7 +4,9 @@ title: Doc review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-12T18:51:05Z'
+updated_date: '2026-12-19T10:55:57Z'
+field_updated_at:
+  content: '2026-12-19T10:55:57.219Z'
 due_date: '2026-12-26'
 labels:
   - docs
@@ -29,4 +31,8 @@ Review the doc unit with the oldest Last executed in `backlog/recurring/review-d
 2026-12-06 02:01 CET, unit Migration: integration_migration.md and influx_migration_llm_guide.md checked against the code (setup and options texts in strings.json, the archive suffix, the energy-sum repair, the million-kWh ceiling, the 600 s consumed-energy hold, the lock's 1.5 s, the legacy rows). Fixed: the Influx guide's one unit-change example was wrong (a filter sensor takes its source's kWh), so no adopted entity changes measurement; its delete commands lacked the time range the text promised and influx delete's required --start/--stop; integration_migration called !include_dir_named deprecated, which only the YAML package's own install instructions did. Code: influx_migration.py's 1.x sed needed a comma after the entity_id tag, which on Home Assistant's own tags alone is last and ends in a space, so it rewrote nothing; now either, with a test running the printed sed (fails without the fix). No task filed. Next unit: Dashboards and automations.
 
 2026-12-12 20:00 CET: unit Dashboards and automations reviewed (dashboard.md, dashboard_diagnosis.md, energy_dashboard.md, scenes.md, evcc.md) against entity_ids.md, strings.json and the dashboard frontend. Fixed: scenes.md said three ids are renamed under the newer ids, its table lists four. Every entity id, option, view, card name, Site sensor and anchor the five name exists. No task filed. Next round: Capability test and wallbox.
+
+2026-12-19 11:55 CET: on the maintainer's go four units in one go, against the code: Diagnosis, Capability test and wallbox, Development, Install and use. Fixed: the help said no firmware has the wallbox charging window (P022 has), the README listed the forced-charging schedule as offered everywhere and missed the heartbeat, reference.md said no device maps the EnergyBridge and that nothing writes to an SG, devices-wanted.md lacked P073 in item 8 and a section for item 14. Hand-kept firmware lists are links to firmware_support.md now, held by tests/test_docs.py. Left: Design (never).
+
+2026-12-19 11:55 CET (save): uncommitted, waits for the gate and commit named in T-127 (Code review round). Next unit: Design.
 <!-- SECTION:NOTES:END -->

@@ -138,7 +138,7 @@ readings only.
 An SG has its own test of the controls Sungrow's SG protocol documents, run by
 **Diagnosis: start** in *Extended test (single run)* or *Extended test (auto
 repeat)*, which runs whenever the inverter feeds in enough to answer a check
-still open. The same section shows its two switches instead of the six above:
+still open. The same section shows its two switches instead of the seven above:
 
 | Option | Default | What it does |
 | --- | --- | --- |

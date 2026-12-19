@@ -474,8 +474,8 @@ attached, so it never says more than they do:
 | --- | --- |
 | `confirmed` | a readback that matched **over a cable**, or a behavioural check the inverter obeyed |
 | `wrong scale` | a readback off by a decade or of the wrong slope, or an effect on a decade-wrong value or in the wrong direction |
-| `write refused` | the device answered a write with an exception, through any link |
-| `inconclusive` | tested, settled nothing, including any readback through a WiNet-S |
+| `write refused` | the device answered a write with an exception, or refused what a check asked of it over a cable |
+| `inconclusive` | tested, settled nothing, including through a WiNet-S any readback, a write refused with 0x04 and a check refused |
 | `readable` | a decoded reading or the raw dump answered for its registers; nothing wrote to them |
 | `not available` | the capability test's preflight did not grant the set's capability |
 | `not read` | nothing in the document speaks for it |
@@ -515,9 +515,10 @@ From schema 33 the diagnosis asks unit 3 for a Sungrow meter's device code
 input 4096-4300, is read raw (`dump.METER_BANDS`: the three blocks the
 inverter itself polls first, each whole, then the gaps) into `meter`: its
 `unit`, `serial_anonymized_hashed` and `register_dump`, the serial masked.
-An EB80S EnergyBridge answers there (#806). No device maps these registers
-yet; a document with this section is what the map is built from. Home
-Assistant's documents run no sibling probes and carry none.
+An EB80S EnergyBridge answers there (#806). Its map,
+`src/sungrow_modbus/energybridge/registers.py`, is from the dongle's point
+table, and this section is what confirms it. Home Assistant's document
+carries the same section where the entry reads an EnergyBridge.
 
 ### Wallbox documents
 
@@ -549,14 +550,16 @@ Its `device` carries the type code, the model, the output type and the
 stand-in; `firmware` the ARM and DSP versions only. Everything else is under
 `string_inverter`: the unit, the map's source, the decoded readings and the
 raw dump of `dump.SG_BANDS`, with the serial's ten words (input 4990-4999)
-blanked as on a hybrid. The map is unmeasured, so the dump is the evidence.
-Its name is `<model>-<1p|3p>-<reporter>-<stand-in>`. Nothing writes to an SG:
-no capability test, no block read test, no capability probes.
+blanked as on a hybrid. Few models have been read, so the dump is the evidence.
+Its name is `<model>-<1p|3p>-<reporter>-<stand-in>`. The terminal diagnosis
+writes nothing to an SG and runs no block read test and no capability probes
+there; an SG's own capability test runs from Home Assistant
+([its switches](../doc/integration_options.md#an-sg-string-inverters-entry)).
 
 ### iHomeManager and Logger documents
 
-Both answer at unit 247, over Modbus TCP on ports 502 to 504 or inside TLS on
-516, and `sungrow_diagnosis.py` reads them with `ihomemanager_direct.py`. An
+Both answer at unit 247, over Modbus TCP (an iHomeManager on ports 502 to 504,
+a Logger on 502 to 505) or inside TLS on 516, and `sungrow_diagnosis.py` reads them with `ihomemanager_direct.py`. An
 iHomeManager's document says `"document": "ihomemanager"`, a Logger's
 `"document": "logger"`, and everything is under the key of that name: the
 unit, the port, every documented field decoded, and the raw words, the gaps
