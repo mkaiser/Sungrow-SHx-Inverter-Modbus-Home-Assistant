@@ -5,10 +5,10 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-19T11:12:10Z'
+updated_date: '2026-12-19T14:13:48Z'
 field_updated_at:
-  content: '2026-12-19T11:02:27.591Z'
   assignee: '2026-12-19T11:12:10.023Z'
+  content: '2026-12-19T14:13:48.336Z'
 labels:
   - integration
   - person
@@ -58,4 +58,10 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-19 CET: P022 committed with this note after a green full gate (12503 passed), not pushed. Open: the number set from Home Assistant on P020.
 
 2026-12-19 12:30 CET: on the maintainer's go the number was set from a development Home Assistant at mkaiser's SH10RT (P020), over the cable: refused in self-consumption, 60 held a 1500 W charge under External EMS, 40 then let the inverter end it by itself after 41 s; 487 holding words compared, back (.wiki/raw/mkaiser-ems-heartbeat-number-2026-12-19.md). Open only: the guard in device-diagnosis/scripts/python/sungrow_capability_test.py for a published wheel without the check goes with the first release after 0.1.75, and this task is archived in that commit.
+
+2026-12-19 12:34 CET (save): committed as 79a4ce5 with T-211 (Window sensors behind dongle), the full gate green (12545 passed), not pushed. Nothing runs: tunnel down, development instances and the worktree gone; the log is .testdata/t200-ha/heartbeat.log. Asked the maintainer, no answer yet: the push of the nine local commits efb2f7a to 79a4ce5 (0a160ba, 2e0eede and f55a68b are another session's), a release (both changes reach users only with one), and the diagnosis's transport choices as 'WiNet-S or WiNet-S2'. Next: on a go, push; after the release remove the REMOVE-WHEN guard and archive. Uncommitted: this note.
+
+2026-12-19 (save, after the 12:34 note): on the maintainer's go the diagnosis's transport answers name 'WiNet-S or WiNet-S2' (127f231, full gate 12567 passed) and Most wanted has entry 17, a WiNet-S2 beside the inverter's own LAN port (f87918a, doc, wiki and privacy tests passed). Neither is pushed; nothing runs, no worktree or tunnel of this session is left. Asked the maintainer, no answer yet: the push of the twelve local commits efb2f7a to f87918a (0a160ba, 2e0eede, f55a68b and 1d98a1a are another session's; it also updates the text of #786), and a release. Next as in the 12:34 note. Uncommitted: these two notes.
+
+2026-12-19 15:14 CET (close): the session is closed. Open: the maintainer's go for the push and for a release; after the release the REMOVE-WHEN guard in sungrow_capability_test.py goes and this task is archived.
 <!-- SECTION:NOTES:END -->
