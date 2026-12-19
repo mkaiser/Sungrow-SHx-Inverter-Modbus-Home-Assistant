@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: one house without a meter"
+priority: low
 ordinal: 1000
 ---
 

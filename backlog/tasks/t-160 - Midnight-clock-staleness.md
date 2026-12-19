@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 46000
 requires:
   - "event: a midnight on hardware on the next release, with no clock offset reported"

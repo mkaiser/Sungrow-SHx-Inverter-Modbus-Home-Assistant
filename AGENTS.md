@@ -18,7 +18,7 @@ it.
 | Dev loop, every script, environment pitfalls | `doc/development.md` (`doc/development.yaml` is the copy-paste runbook) |
 | Releasing, hassfest, the Marketplace and the preview channel | `doc/maintainer_setup.md` |
 | Running the diagnosis / its document, scripts and pinned library | `device-diagnosis/README.md` / `device-diagnosis/reference.md` |
-| What is next, open decisions, what waits on hardware | the backlog (Backlog.md): `python3 backlog/tools/next.py`, `backlog task list --plain`, the board `backlog browser` |
+| What is next, open decisions, what waits on hardware | the backlog (Backlog.md): `python3 backlog/tools/next.py`, `backlog task list --plain --max-count 500`, the board `backlog browser` |
 | How work is written down: tasks, their plans and status logs, `T-###` numbers, drafts, milestones, labels | `backlog/AGENTS.md` |
 | How agents share one tree: commits, pushes, shared files | `AGENTS.workflow.md`, *Git* |
 | Recurring procedures (ingest new diagnoses, release, run a diagnosis for a contributor, close a session, the recurring reviews) | `.agents/skills/`, with stubs for Claude Code in `.claude/skills/`; any agent can follow them. Each recurring one has a task in milestone Recurring holding its trigger, and its project data (units, checklists) in `backlog/recurring/` |
@@ -54,8 +54,8 @@ lists every shortcut, and `doc/development.md` says what each script behind
 them does.
 
 Node.js comes from `.devcontainer/devcontainer.json`; the rest of the agent
-tooling (Backlog.md, copier, llmwiki, uv, gh, Claude Code) is installed at its
-newest release by `.agents/tools/setup.sh`, which `scripts/dev/setup.sh` and
+tooling (Backlog.md, copier, llmwiki, uv, gh, the PDF tools, Claude Code,
+OpenCode, Kilo) is installed at its newest release by `.agents/tools/setup.sh`, which `scripts/dev/setup.sh` and
 every container start call; it also enables the hook (`core.hooksPath
 .githooks`). MCP servers are listed in `.agents/mcp.json` and rendered by
 `.agents/tools/mcp.py` into `.mcp.json` and `.claude/settings.json`'s
@@ -179,3 +179,8 @@ integration, diagnosis, capability-test, migration, release, docs, tooling),
 one actor (`agent`; `agent-live` for an agent on real hardware or a real Home
 Assistant; `person` for hands, daylight, a contributor or the maintainer),
 then any of upstream, updates, privacy, legacy-ids, firmware.
+
+<!-- BACKLOG.MD GUIDELINES START -->
+<!-- backlog.md-instructions-version: 2.0.0 -->
+The rules are `backlog/AGENTS.md`; this section is kept for the Backlog.md CLI.
+<!-- BACKLOG.MD GUIDELINES END -->

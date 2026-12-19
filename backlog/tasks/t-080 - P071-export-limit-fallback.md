@@ -11,6 +11,7 @@ labels:
 milestone: m-4
 dependencies:
   - T-026
+priority: medium
 ordinal: 4000
 ---
 

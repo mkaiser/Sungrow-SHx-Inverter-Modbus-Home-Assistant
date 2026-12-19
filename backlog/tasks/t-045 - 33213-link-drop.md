@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value"
+priority: medium
 ordinal: 32000
 ---
 

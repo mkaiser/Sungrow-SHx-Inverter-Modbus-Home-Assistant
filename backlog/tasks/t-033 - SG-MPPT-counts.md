@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: low
 ordinal: 11000
 requires:
   - "hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9)"

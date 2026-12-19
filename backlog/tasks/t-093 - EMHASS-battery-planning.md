@@ -12,6 +12,7 @@ dependencies:
   - T-060
 requires:
   - "on-demand: a house with a dynamic tariff whose owner wants it"
+priority: low
 ordinal: 9000
 ---
 

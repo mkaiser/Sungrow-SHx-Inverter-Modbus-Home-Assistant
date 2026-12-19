@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: a diagnosis (schema 29 or later) from a house whose inverter port takes its address by DHCP"
+priority: low
 ordinal: 30000
 ---
 

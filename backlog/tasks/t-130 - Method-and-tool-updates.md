@@ -4,7 +4,9 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-18T21:49:46Z'
+updated_date: '2026-12-19T09:12:19Z'
+field_updated_at:
+  content: '2026-12-19T09:12:19.610Z'
 due_date: '2027-01-29'
 labels:
   - tooling
@@ -62,4 +64,14 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-18 22:28 CET (save): the backlog audit's dependency search and full scope prepared for the template, not pushed: commit 3ca97ec on a clone of v0.29.6, template tests green; patch in tmp/0001-Backlog-audit-search-the-dependencies-over-all-open-.patch (untracked). Next: push and release as v0.29.7 on the maintainer's go, then copier update here. Uncommitted: this note.
 
 2026-12-18 22:49 CET (save): copier-agent-workflow v0.29.7 (the backlog audit searches the dependencies) is pushed and released, its CI green; not yet taken into this project (skill copier-agent-workflow-update).
+
+2026-12-19 09:14 CET: template v0.29.6 -> v0.29.8 (released today on the maintainer's go: closing a session turns the keep-alive off; v0.29.7: the backlog audit searches the dependencies). No conflicts, questions or manual steps; setup.sh not run, so the tools' versions are unchanged.
+
+2026-12-19 09:17 CET: the template's CI is red for v0.29.8 for a reason outside it: Backlog.md 2.0.0 (npm, 2026-12-19 07:45 CET) writes a workflow_history list of maps into a task's frontmatter, and backlog/tools refuses it ('unparsed frontmatter line'). Reproduced with 2.0.0 in an empty folder; v0.29.7's CI ran 1.57.4 and passed. This container still has 1.57.4, but setup.sh takes the newest release at every container start, and then the first task an agent edits fails the pre-commit hook. Next: the parser in the template reads the block (or setup.sh holds 1.x), a v0.29.9, then the update here; until then no setup.sh run and no rebuild.
+
+2026-12-19 09:28 CET (save): copier-agent-workflow v0.29.9 is pushed and released on the maintainer's go: its tools read what Backlog.md 2.0 writes (workflow_history, field_updated_at), and check.py refuses Done as the last status and task files in backlog/completed/. Its test passed here with 1.57.4 and 2.0.0; its CI is running (gh run list -R mkaiser/copier-agent-workflow). Running: make check on the update of this project, uncommitted in the worktree /tmp/tmp.ajxCLpVcAJ (path also in /tmp/upd.path), log /tmp/upd.gate.log, with 2.0.0 from a trial folder on PATH. Next, when green: commit there (.copier-answers.yml, AGENTS.md with the section 2.0 writes, backlog/AGENTS.md, backlog/tools/backlog_files.py, check.py), git merge --ff-only here, only then npm i -g backlog.md@2.0.0, the backlog check, commit this note, remove the worktree. This container is still on 1.57.4: no setup.sh run and no rebuild before the merge. Measured with 2.0.0: its first command moves 47 archived tasks to completed/ if Done is the last status, none with Recurring last. Trial clones to delete: /tmp/bl2.oaFv, /tmp/tpl.* (path in /tmp/tpl.path). Groma (groma.md, optional architecture map) was only read about, not tried.
+
+2026-12-19 09:37 CET: done. Template v0.29.8 -> v0.29.9 (62a7392; make check green with 2.0.0, 12,424 passed; the template's CI green) and Backlog.md 1.57.4 -> 2.0.0 installed here; its first command changed no file. setup.sh not run: the other tools' versions are unchanged. A rebuild or setup.sh run is fine again. Not tried: the VS Code extension and the new web board on this backlog.
+
+2026-12-19 10:12 CET: template v0.29.9 -> v0.29.10 (released on the maintainer's go): Backlog.md 2.0's lists stop after 50 entries (--max-count 500 for all), and its section in AGENTS.md is one line pointing to backlog/AGENTS.md (after a Backlog.md update: check whether the CLI expanded it, shorten it again). Groma tried and not taken: T-209 (Groma retest). On the maintainer's go, the workflow commits since the last push become one commit on top, so hashes noted above for them no longer exist.
 <!-- SECTION:NOTES:END -->

@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: high
 ordinal: 45000
 requires:
   - "event: a day of polling through a shared WiNet-S on the next release, with no entity lost to a single 0x04"

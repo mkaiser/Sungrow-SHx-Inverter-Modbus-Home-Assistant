@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 79000
 requires:
   - "hands: an SG owner's export limit setting beside a reading (devices-wanted row 15)"

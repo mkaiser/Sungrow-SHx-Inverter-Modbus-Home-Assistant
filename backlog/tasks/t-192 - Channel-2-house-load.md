@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 74000
 requires:
   - "hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load"

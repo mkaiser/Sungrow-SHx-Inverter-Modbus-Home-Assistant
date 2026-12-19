@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 57000
 requires:
   - "event: Omar points the wallbox entry at its LAN address on the next release"

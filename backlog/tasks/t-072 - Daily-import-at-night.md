@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)"
+priority: low
 ordinal: 1000
 ---
 

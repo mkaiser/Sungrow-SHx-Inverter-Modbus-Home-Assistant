@@ -5,4 +5,4 @@ title: "Future"
 
 ## Description
 
-Wanted, not scheduled: each waits on what its `requires:` names; nothing is built on it meanwhile.
+Wanted, not scheduled: whatever a task waits on, its status names (Go, Dependency, Upstream-release, Event, Hands, On-demand); nothing is built on it meanwhile.

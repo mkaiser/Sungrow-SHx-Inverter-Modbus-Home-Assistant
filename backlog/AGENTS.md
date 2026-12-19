@@ -12,7 +12,9 @@ Part of copier-agent-workflow (using backlog/ without it: its README). Tool: [Ba
 - `docs/`: reusable prompts and multi-file plans (id frontmatter, `doc-###`).
 - `recurring/`: the project data of the recurring skills, under the names the skills use
   (`review-code.md`, `review-docs.md`: units, checklist, *Last executed*).
-- `SUMMARY.md`: GENERATED index (`tools/summary.py`); never edit it.
+- `SUMMARY.md`: GENERATED index (`tools/summary.py`); never edit it. It opens with *Start
+  now*: the Ready agent tasks and the maintainer's queue (Decision, Go, Hands, a person's
+  tasks), by priority.
 - `tools/`: the validator and helpers (*Skills and tools*).
 
 ## Tasks
@@ -26,7 +28,8 @@ Part of copier-agent-workflow (using backlog/ without it: its README). Tool: [Ba
 - Body: edit freely, keep the `<!-- SECTION:… -->` markers. Description first line: one
   sentence, what is to be done (it is the index's *What*).
 - Title = the brief, 1–4 words. Refer to a task as `T-### (brief)` everywhere: commits,
-  docs, code, chat. Never link a task file by path (it follows the title).
+  docs, code, chat; after a retitle check.py names the references that carry the old brief.
+  Never link a task file by path (it follows the title).
 - Fields:
   - `status`: waiting | Ready → WIP → Verify (in the repo, awaiting live verification) → Done.
     A Verify task names the run that proves it: `requires: "event: <the run>"` (`hands:` where
@@ -44,7 +47,11 @@ Part of copier-agent-workflow (using backlog/ without it: its README). Tool: [Ba
     A task with several takes the first in this order (what may cancel it, then what must
     come first; hands last). Recurring (derived too): the tasks of milestone Recurring, in a
     column of their own.
-  - `milestone`: the section; Next is in priority order (`ordinal`).
+  - `milestone`: the section, on every task (check.py); Next is in priority order (`ordinal`).
+  - `priority`: high | medium | low, on every open task outside Recurring (check.py): value
+    and urgency together (a security hole, a task that unblocks others: high). It orders
+    SUMMARY.md's *Start now* (what an agent can start, what waits on the maintainer), so set
+    it on creation (`--priority`) and change it when the stakes change.
   - `labels`: exactly one topic label (`topic_labels` in `config.yml`) first, then exactly
     one actor label (`actor_labels`), then any cross-cutting label (the rest of `labels`).
   - Actor = who can do the work once unblocked, in `actor_labels` order: an agent alone
@@ -59,13 +66,14 @@ Part of copier-agent-workflow (using backlog/ without it: its README). Tool: [Ba
 - Status log in Implementation Notes (`--append-notes`), newest last, after every subtask:
   done, running (command + log path), next step, resume command, uncommitted files.
 - Lookups: `backlog task list --plain [-m <milestone>] [-l <label>]`,
-  `backlog task <id> --plain`, `backlog search <text> --plain`. Never load SUMMARY.md to find
+  `backlog task <id> --plain`, `backlog search <text> --plain`. Lists and searches stop after 50
+  entries (last line: `Showing 1-50 of N`): `--max-count 500` for all. Never load SUMMARY.md to find
   one task.
 - Before a new task or plan: search for its area; fold related tasks in or say why not.
 - Done: what survives goes where it is read (how it works → docs; a runnable check →
   tests; an untested path → a new task), then `backlog task archive <id>`. A dependency on an
   archived task is removed in the same commit.
-- `REMOVE-WHEN(T-###)` marks code to remove when that task closes (correct only while it is open);
+- `REMOVE-WHEN(T-###)` (or `REMOVE-WHEN(T-### (brief))`, on one line) marks code to remove when that task closes (correct only while it is open);
   check.py fails while the marker outlives the task, and on a form it does not know
   (`remove_when_forms` in config.yml: the project's own, which a project check enforces).
 - Super tasks, two kinds:
@@ -81,7 +89,8 @@ Part of copier-agent-workflow (using backlog/ without it: its README). Tool: [Ba
   only this project's trigger: `due_date` (time) or `requires:` (`event:`), plus the skill's
   name; derive.py gives it the status Recurring and the label `recurring`. It is never
   Ready, WIP or Done: a run claims it by `assignee` only, appends a status-log note and moves
-  `due_date` on; the task stays open. Due runs: `next.py`. The skill's project data: `recurring/`.
+  `due_date` on; the task stays open. Due runs, and the event-triggered ones with their event:
+  `next.py`. The skill's project data: `recurring/`.
 - After creating a task or changing a dependency, `requires:` or milestone:
   `python3 backlog/tools/derive.py` (derived status, label order).
 - What to start: `python3 backlog/tools/next.py [--actor <actor label>] [--all]`;
@@ -104,6 +113,10 @@ Tools (`backlog/tools/`; each runs in its own copy's root, from any directory):
 - `check.py [--staged]`: the validator (gate and precommit).
 - `stubs.py`: the Claude Code entries in `.claude/skills/` and the stubs of `skill_dirs`.
 - CLI and board: `backlog task …`, `backlog browser`, `backlog board`, the VS Code extension.
+  The CLI writes a marked section (`BACKLOG.MD GUIDELINES`) into the root AGENTS.md, again when
+  it is removed; its guide contradicts this file (task bodies, docs, decisions). Between the
+  markers, below the version line, keep one line that points here: the CLI leaves it until a
+  version of its own rewrites it. Shorten it again then; this file holds. An empty value clears nothing: `--clear-assignees`, not `-a ""`.
 
 ## Drafts (incoming)
 - Only the maintainer creates drafts. An agent's note to a later session is a task or a

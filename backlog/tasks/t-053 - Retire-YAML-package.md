@@ -14,6 +14,7 @@ dependencies:
   - T-048
 requires:
   - "event: parity with the YAML package"
+priority: high
 ordinal: 9000
 ---
 

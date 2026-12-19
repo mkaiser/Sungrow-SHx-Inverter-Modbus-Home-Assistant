@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 58000
 requires:
   - "event: somebody adds an iHomeManager or a Logger by its address alone on the next release"

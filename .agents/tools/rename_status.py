@@ -26,11 +26,20 @@ QUOTED = r"""(?:"{0}"|'{0}'|{0})"""
 
 
 def rename_statuses(text, old, new):
-    """the config text with <old> renamed to <new> in `statuses` (flow or block list)"""
-    o, n = re.escape(old), re.escape(new)
+    """the config text with <old> renamed to <new> in `statuses` (flow or block list) and in
+    `default_status`"""
+    o = re.escape(old)
+    text = re.sub(rf"(?m)^(default_status:[ \t]*[\"']?){o}([\"']?[ \t]*\r?)$", lambda m: m.group(1) + new + m.group(2), text)
+    return rename_in_list(text, "statuses", old, new)
+
+
+def rename_in_list(text, key, old, new):
+    """the YAML text with <old> renamed to <new> in the top-level list <key> (flow or block list);
+    <old> is dropped where <new> is listed already (rename_label.py uses it too)"""
+    o = re.escape(old)
     lines = text.splitlines(keepends=True)
     for i, line in enumerate(lines):
-        m = re.match(r"^statuses:[ \t]*(.*?)(\r?\n)?$", line)
+        m = re.match(rf"^{re.escape(key)}:[ \t]*(.*?)(\r?\n)?$", line)
         if not m:
             continue
         value, eol = m.group(1), m.group(2) or ""
@@ -45,15 +54,15 @@ def rename_statuses(text, old, new):
             else:
                 items = [re.sub(QUOTED.format(o), lambda mm: mm.group(0).replace(old, new), x)
                          if b == old else x for x, b in zip(items, bare)]
-            lines[i] = f"statuses: [{', '.join(items)}]{eol}"
+            lines[i] = f"{key}: [{', '.join(items)}]{eol}"
             return "".join(lines)
         # block list: `  - item` lines below
         j = i + 1
         block = []
-        while j < len(lines) and re.match(r"^\s+-\s", lines[j]):
+        while j < len(lines) and re.match(r"^[ \t]*-\s", lines[j]):  # items at column 0 too
             block.append(j)
             j += 1
-        bare = {k: re.sub(r"^\s+-\s+", "", lines[k]).strip().strip("\"'") for k in block}
+        bare = {k: re.sub(r"^[ \t]*-\s+", "", lines[k]).strip().strip("\"'") for k in block}
         if old not in bare.values():
             return text
         has_new = new in bare.values()
@@ -109,10 +118,15 @@ def main(argv):
     print(f"[rename_status] {old} -> {new}: {len(changed)} file(s)" + "".join(f"\n  {p}" for p in changed))
     if not changed:
         return 0
+    nxt = ("python3 backlog/tools/check.py next (inside copier update: the gate after setup.sh, which brings the"
+           " skill entries in sync first)")
     if os.path.isfile("backlog/tools/summary.py"):
-        subprocess.run([sys.executable, "backlog/tools/summary.py"], stdout=subprocess.DEVNULL, check=False)
-    print("[rename_status] SUMMARY.md rendered; python3 backlog/tools/check.py next (inside copier update: the"
-          " gate after setup.sh, which brings the skill entries in sync first)")
+        r = subprocess.run([sys.executable, "backlog/tools/summary.py"], stdout=subprocess.DEVNULL, check=False)
+        if r.returncode != 0:
+            print(f"[rename_status] the files are renamed, but SUMMARY.md did NOT render (summary.py exit"
+                  f" {r.returncode}, its error above): {nxt}", file=sys.stderr)
+            return 1
+    print(f"[rename_status] SUMMARY.md rendered; {nxt}")
     return 0
 
 

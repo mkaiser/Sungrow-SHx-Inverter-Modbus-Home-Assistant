@@ -10,7 +10,7 @@ grep -v '^[[:space:]]*//' .devcontainer/devcontainer.json \
     | grep -o "$prefix/[^,\"]*" \
     | sed "s|^$prefix||" \
     | while IFS= read -r d; do
-        [ -d "$home$d" ] && continue
+        [ -e "$home$d" ] && continue   # a folder, or a file a file mount names: never mkdir over it
         mkdir -p "$home$d"
         echo "init-host: created $home$d"
     done

@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "upstream-release: the SBH register document"
+priority: low
 ordinal: 15000
 ---
 

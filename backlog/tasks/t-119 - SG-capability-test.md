@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 10000
 requires:
   - "hands: an SG owner's daylight run with start/stop allowed, or the extended test on another SG firmware (devices-wanted row 9)"

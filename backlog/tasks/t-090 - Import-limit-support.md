@@ -11,6 +11,7 @@ labels:
   - firmware
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 2000
 requires:
   - "hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware"

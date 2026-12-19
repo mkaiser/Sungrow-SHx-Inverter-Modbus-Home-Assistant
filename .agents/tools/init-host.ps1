@@ -17,7 +17,7 @@ foreach ($line in Get-Content -LiteralPath '.devcontainer/devcontainer.json') {
     }
     foreach ($m in [regex]::Matches($line, $re)) {
         $dir = $userHome + $m.Groups[1].Value
-        if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
+        if (-not (Test-Path -LiteralPath $dir)) {   # a folder, or a file a file mount names: never mkdir over it
             [void][System.IO.Directory]::CreateDirectory($dir)
             Write-Output "init-host: created $dir"
         }

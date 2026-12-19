@@ -27,16 +27,23 @@ that list names none (--listing: a saved stream-json init line instead of the ru
 import argparse, glob, json, os, re, subprocess, sys
 
 
+def config_dir():
+    """Claude Code's user folder: CLAUDE_CONFIG_DIR (the devcontainer sets it), else ~/.claude"""
+    return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+
+
 def project_dir(cwd):
-    return os.path.expanduser("~/.claude/projects/" + re.sub(r"[^A-Za-z0-9]", "-", cwd))
+    return os.path.join(config_dir(), "projects", re.sub(r"[^A-Za-z0-9]", "-", cwd))
 
 
 def entries(path):
     for line in open(path):
         try:
-            yield json.loads(line)
+            d = json.loads(line)
         except ValueError:
             continue
+        if isinstance(d, dict):  # a line that is JSON but no entry (a bare list or string) is skipped
+            yield d
 
 
 def first_call(path):
@@ -47,7 +54,7 @@ def first_call(path):
             ts = ts or d.get("timestamp")
             if "<command-name>/clear" in json.dumps(d.get("message", {}).get("content", "")):
                 kind = "clear"
-        if d.get("type") == "attachment" and d["attachment"].get("type") == "hook_success":
+        if d.get("type") == "attachment" and (d.get("attachment") or {}).get("type") == "hook_success":
             m = re.search(r"SessionStart:(\w+)", json.dumps(d["attachment"]))
             if m:
                 kind = m.group(1)
@@ -82,12 +89,12 @@ def section_sizes(text):
 
 def breakdown(args):
     es = list(entries(args.session))
-    shapes = [d for d in es if d["type"] == "api-request-shape"]
-    reqs = [d for d in es if d["type"] == "api-request"]
+    shapes = [d for d in es if d.get("type") == "api-request-shape"]
+    reqs = [d for d in es if d.get("type") == "api-request"]
     if not shapes or not reqs:
         sys.exit("no recorded request in this transcript")
     shape, req = shapes[0]["shape"], reqs[0]
-    blobs = {d["hash"]: d["message"] for d in es if d["type"] == "api-request-blob"}
+    blobs = {d["hash"]: d["message"] for d in es if d.get("type") == "api-request-blob"}
     usage = first_call(args.session)[2]
     prefix_chars = len(json.dumps(shape.get("tools", []))) + sum(len(b.get("text", "")) for b in shape["system"])
     msg_chars = sum(len(c.get("text", "")) for h in req["tail"] for c in blobs[h]["content"])
@@ -146,7 +153,7 @@ def overrides(args):
     keys = {}
     for f in (os.path.join(args.project, ".claude/settings.json"),
               os.path.join(args.project, ".claude/settings.local.json"),
-              os.path.expanduser("~/.claude/settings.json")):
+              os.path.join(config_dir(), "settings.json")):
         try:
             for k in json.load(open(f)).get("skillOverrides", {}):
                 keys.setdefault(k, f)
@@ -159,19 +166,22 @@ def overrides(args):
         lines = open(args.listing).read().splitlines()
     else:
         env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
-        run = subprocess.run(
-            ["claude", "-p", "ok", "--max-turns", "1", "--model", "haiku", "--output-format", "stream-json",
-             "--verbose", "--no-session-persistence",
-             "--settings", json.dumps({"skillOverrides": {k: "on" for k in keys}})],
-            cwd=args.project, env=env, capture_output=True, text=True, timeout=300)
-        lines = run.stdout.splitlines()
+        try:
+            run = subprocess.run(
+                ["claude", "-p", "ok", "--max-turns", "1", "--model", "haiku", "--output-format", "stream-json",
+                 "--verbose", "--no-session-persistence",
+                 "--settings", json.dumps({"skillOverrides": {k: "on" for k in keys}})],
+                cwd=args.project, env=env, capture_output=True, text=True, timeout=300)
+            lines = run.stdout.splitlines()
+        except (OSError, subprocess.TimeoutExpired):
+            lines = []  # no claude on PATH: the message below
     init = None
     for line in lines:
         try:
             d = json.loads(line)
         except ValueError:
             continue
-        if d.get("type") == "system" and d.get("subtype") == "init":
+        if isinstance(d, dict) and d.get("type") == "system" and d.get("subtype") == "init":
             init = d
             break
     if init is None:

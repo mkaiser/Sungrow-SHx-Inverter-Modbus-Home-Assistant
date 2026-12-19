@@ -12,6 +12,7 @@ dependencies: []
 requires:
   - "event: a reading during a real grid or battery fault"
   - "hands: the battery words through a dongle"
+priority: low
 ordinal: 6000
 ---
 

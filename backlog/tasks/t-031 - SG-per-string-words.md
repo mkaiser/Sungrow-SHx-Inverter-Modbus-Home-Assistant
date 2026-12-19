@@ -35,5 +35,5 @@ Left: which string each per-string word (7013, 7015, 7016) is, and its scale. Fu
 
 2026-12-18 23:34 CET: the maintainer chose the control now, on the watched firmware alone. Built: the number Power limit (string_inverter/firmware.py, number.py), writing the switch on and then the setting, reading back twice for a dongle's cache, refusing while a test runs. No switch: writing the limitation off has never been watched. Not released yet; nicklas-la's SG15RT is the one to try it.
 
-2026-12-18 23:43 CET (close): committed as 2f12677, not pushed. Next: the release after 0.1.75, then nicklas-la sets a limit in daylight and watches the output. Their old sensor Power limit is no longer provided there; the number replaces it.
+2026-12-18 23:43 CET (close): committed as f694180, not pushed. Next: the release after 0.1.75, then nicklas-la sets a limit in daylight and watches the output. Their old sensor Power limit is no longer provided there; the number replaces it.
 <!-- SECTION:NOTES:END -->

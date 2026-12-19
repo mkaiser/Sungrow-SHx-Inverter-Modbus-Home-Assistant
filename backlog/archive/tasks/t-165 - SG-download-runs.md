@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 50000
 requires:
   - "event: nicklas-la's first diagnostics download from the next release, with the kept runs in it"

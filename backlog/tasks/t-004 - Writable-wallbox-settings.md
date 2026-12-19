@@ -10,6 +10,7 @@ labels:
 milestone: m-4
 dependencies:
   - T-003
+priority: medium
 ordinal: 23000
 ---
 

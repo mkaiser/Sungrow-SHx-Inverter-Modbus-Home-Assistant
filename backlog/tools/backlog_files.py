@@ -1,14 +1,20 @@
 """Read Backlog.md task, draft and milestone files from the worktree or the git index.
+Subversion has no index: there `--staged` reads the working copy (staged_mode), which is what
+`svn commit` sends.
 
 Stdlib only. The frontmatter subset Backlog.md writes: `key: value`, `key: []`,
 `key: [a, b]`, and block lists (`key:` followed by `  - item` lines); values plain,
 'single' or "double" quoted.
 """
+import datetime
 import json
 import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vcs  # noqa: E402
 
 BACKLOG = "backlog"
 # The repository (or nested copy) this backlog belongs to: backlog/tools/.. /.. . Every tool
@@ -19,6 +25,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 def chdir_root():
     os.chdir(ROOT)
+
+
+def staged_mode(argv):
+    """--staged asks for the git index; in an svn working copy the tools read the worktree"""
+    return "--staged" in argv and vcs.kind() == "git"
 
 
 def git_prefix():
@@ -44,14 +55,18 @@ def _flow_list(v):
     return [_scalar(x) for x in re.findall(r'"(?:[^"\\]|\\.)*"|\'(?:[^\']|\'\')*\'|[^,]+', inner)]
 
 
+# maps Backlog.md (2.0 on) keeps for itself, the only nested values it writes: no tool here reads them
+CLI_MAPS = ("workflow_history", "field_updated_at")
+
+
 def parse(text):
     """-> (frontmatter dict, body str). Raises ValueError on a missing frontmatter."""
-    m = re.match(r"\ufeff?---\n(.*?)\n---\n?(.*)", text, re.S)
+    m = re.match(r"\ufeff?---\n(.*?)\n---\n?(.*)", text.replace("\r\n", "\n"), re.S)
     if not m:
         raise ValueError("no frontmatter")
     fm, key = {}, None
     for line in m.group(1).split("\n"):
-        if not line.strip():
+        if not line.strip() or (key in CLI_MAPS and line[0] in " -"):
             continue
         item = re.match(r"^\s*-\s*(.*)$", line)
         if item and key is not None:
@@ -82,11 +97,22 @@ def _git(*args):
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
 
+_STAGED = {}
+
+
 def staged_entries(*pathspecs):
     """{path: (mode, text)} of every staged file under the pathspecs, in two git calls (one
     per file is far too slow on WSL). NUL-separated, so non-ASCII paths come through unquoted;
     gitlinks (submodules, mode 160000) have no blob and are skipped; a symlink's (120000) text
-    is its target."""
+    is its target. Read once per process and pathspecs: the index does not change during a
+    check, and check.py asks for the task files several times."""
+    key = (os.environ.get("GIT_INDEX_FILE"), pathspecs)
+    if key not in _STAGED:
+        _STAGED[key] = _staged_entries(pathspecs)
+    return dict(_STAGED[key])
+
+
+def _staged_entries(pathspecs):
     entries = []
     for rec in _git("ls-files", "-s", "-z", "--", *pathspecs).split("\0"):
         if not rec:
@@ -128,7 +154,7 @@ def read_files(subdir, staged=False):
         if os.path.isdir(d):
             for f in sorted(os.listdir(d)):
                 if f.endswith(".md"):
-                    with open(os.path.join(d, f), encoding="utf-8") as fh:
+                    with open(os.path.join(d, f), encoding="utf-8", errors="replace") as fh:
                         out[os.path.join(d, f)] = fh.read()
     return out
 
@@ -164,12 +190,18 @@ def as_list(v):
 def config(staged=False):
     path = f"{BACKLOG}/config.yml"
     text = _git("show", f":./{path}") if staged else open(path, encoding="utf-8").read()
-    cfg = {}
+    cfg, key = {}, None
     for line in text.splitlines():
         kv = re.match(r"^([a-z_]+):\s*(.*)$", line)
+        item = re.match(r"^\s+-\s+(.*)$", line)
         if kv:
             v = kv.group(2)
+            key = kv.group(1) if v == "" else None       # a key with nothing after it may open a block list
             cfg[kv.group(1)] = _flow_list(v) if v.startswith("[") else _scalar(v)
+        elif item and key:                                # block list: '  - item' lines under 'key:'
+            cfg[key] = (cfg[key] if isinstance(cfg[key], list) else []) + [_scalar(item.group(1))]
+        elif line.strip() and not line.lstrip().startswith("#"):
+            key = None
     return cfg
 
 
@@ -182,20 +214,45 @@ def nested_copies(cfg=None):
 
 
 # Files the template ships executable. core.fileMode=false (Windows checkouts) drops the bit on
-# `git add`, and git then skips .githooks/pre-commit without an error.
+# `git add`, and git then skips .githooks/pre-commit without an error; a file added to svn on
+# Windows lacks svn:executable, and a Linux checkout then cannot run it.
 EXECUTABLE = (".githooks/pre-commit", ".githooks/pre-push", ".agents/tools/setup.sh", ".agents/tools/mcp.py",
               ".agents/tools/devcontainer.py", ".agents/tools/guard.py", ".agents/tools/prepush.sh",
               ".agents/tools/init-host.sh", ".clinerules/hooks/PreToolUse")
 
 
 def unexecutable():
-    """the EXECUTABLE files git records without the executable bit (mode 100644)"""
-    out = []
-    for line in _git("ls-files", "-s", "--", *EXECUTABLE).splitlines():
-        meta, path = line.split("\t", 1)
-        if meta.split()[0] == "100644":
-            out.append(path)
-    return out
+    """the EXECUTABLE files recorded without the executable flag (git mode 100644, svn without
+    svn:executable)"""
+    return vcs.unexecutable(EXECUTABLE)
+
+
+# Where the method keeps what a project commits (its tools, skills, settings, agent configs), and
+# the folders whose new files are its skill entries (stubs.py). A project .gitignore rule that
+# matches here (`.claude/`: Claude Code's local state lives there too) keeps the method's next
+# file out of every commit while the ones tracked before stay, so nothing shows it.
+METHOD_PATHS = (".agents", ".claude", ".githooks", ".wiki", BACKLOG, ".devcontainer", ".codex", ".cursor",
+                ".kilo", ".opencode", ".clinerules", "opencode.json", "AGENTS.md", "AGENTS.workflow.md",
+                ".copier-answers.yml")
+METHOD_NEW = (".agents/skills", ".claude/skills")
+
+
+def ignored_method_files():
+    """the method's files an ignore rule matches: tracked ones under METHOD_PATHS, untracked
+    skill entries under METHOD_NEW"""
+    return vcs.ignored(METHOD_PATHS, METHOD_NEW)
+
+
+def ignored_new_method_files():
+    """the untracked skill entries under METHOD_NEW an ignore rule matches"""
+    return vcs.ignored((), METHOD_NEW)
+
+
+def staged_paths():
+    """the paths the commit changes (added, modified, deleted); git only, [] elsewhere"""
+    if vcs.kind() != "git":
+        return []
+    return [p for p in _git("-c", "core.quotePath=false", "diff", "--cached", "--name-only", "-z").split("\0") if p]
 
 
 STUB_BODY = re.compile(r"\A---\n.*?\n---\n\s*(?:Claude Code stub|Stub): follow `[^`]+`[^\n]*\s*\Z", re.S)
@@ -246,6 +303,17 @@ def task_num(task_id):
     return int(m.group(1)) if m else None
 
 
+def due(fm):
+    """a task's due_date as YYYY-MM-DD; '' when it has none, None when it is no ISO date"""
+    raw = str(fm.get("due_date") or "")
+    if not raw:
+        return ""
+    try:
+        return datetime.date.fromisoformat(raw[:10]).isoformat()
+    except ValueError:
+        return None
+
+
 DECISION = "Decision"              # the milestone of open questions for the maintainer
 RECURRING = "Recurring"            # the milestone of recurring work (skill + trigger)
 RECURRING_LABEL = "recurring"      # set by derive.py on exactly its tasks
@@ -267,6 +335,24 @@ DEPENDENCY = "Dependency"          # an open task in `dependencies`
 WAITING = ("Decision", "On-demand", "Go", "Dependency", "Upstream-release", "Event", "Hands")
 DERIVED = WAITING + ("Ready",)     # the statuses derive.py sets from the task's state
 NEED = re.compile(r"^([a-z-]+):\s*(\S.*)$", re.S)
+# The maintainer's queue: what waits on their answer, OK, time slot or hands (a waiting
+# status), and the open tasks whose `requires:` still names one (a WIP or Verify task).
+MAINTAINER_WAITING = ("Decision", "Go", "Hands")
+MAINTAINER_KINDS = ("go", "hands")
+# Backlog.md's `priority` field, highest first: the rating every open task outside milestone
+# Recurring carries (check.py); it orders SUMMARY.md's *Start now*.
+PRIORITIES = ("high", "medium", "low")
+
+
+def priority(fm):
+    """The task's priority, lower-cased; "" when unset."""
+    return str(fm.get("priority", "") or "").strip().lower()
+
+
+def priority_rank(fm):
+    """Sort key: high 0, medium 1, low 2, unset or unknown last."""
+    p = priority(fm)
+    return PRIORITIES.index(p) if p in PRIORITIES else len(PRIORITIES)
 
 
 def need_kind(entry):

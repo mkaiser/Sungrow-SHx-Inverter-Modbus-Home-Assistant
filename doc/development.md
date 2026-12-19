@@ -124,7 +124,7 @@ The preview mirror's sync, for one, is then
 | `ruff check . && ruff format .` | Lint and format |
 | `mypy` | `--strict` over the library and the integration |
 | `make quick` | `make check` without the test suite, in about ten seconds |
-| `make hooks` | Run the method's checks and `make quick` before every commit (`.githooks/pre-commit`; `setup.sh` enables it too); `git commit --no-verify` skips it once |
+| `make hooks` | Run the method's checks and `make quick` before every commit side by side (`.githooks/pre-commit`; `setup.sh` enables it too) |
 
 Add the integration from *Settings → Devices & Services → Add Integration →
 Sungrow Modbus*. It offers a network search or an address typed by hand; for

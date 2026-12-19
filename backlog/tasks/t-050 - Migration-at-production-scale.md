@@ -12,6 +12,7 @@ milestone: m-3
 dependencies: []
 requires:
   - "hands: a copy of the maintainer's instance files, or an IPv4 route to it"
+priority: high
 ordinal: 6000
 ---
 

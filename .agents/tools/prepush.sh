@@ -16,8 +16,17 @@ if ! python3 -c '' >/dev/null 2>&1; then
     exit 0
 fi
 rc=0
+seen=" "
 while read -r lref lsha _rref _rsha; do
     [[ -n ${lsha:-} && ! $lsha =~ ^0+$ ]] || continue   # a deleted ref
+    [[ $seen != *" $lsha "* ]] || continue               # the same commit under a second ref (a tag on the tip)
+    seen+="$lsha "
+    # A tip the remote already has (an old tag in `git push --tags`, a branch started from a pushed
+    # commit) brings no new commit: nothing to check, and a failure there could be fixed by no new commit.
+    if [[ -z $(git rev-list -n1 "$lsha" --not --remotes="${1:-}" 2>/dev/null || echo unknown) ]]; then
+        echo "prepush: $lref (${lsha:0:7}) is on ${1:-the remote} already - nothing new to check"
+        continue
+    fi
     if ! git cat-file -e "$lsha:.agents/tools/precommit.sh" 2>/dev/null; then
         echo "prepush: $lref holds no .agents/tools/precommit.sh - nothing to check"
         continue

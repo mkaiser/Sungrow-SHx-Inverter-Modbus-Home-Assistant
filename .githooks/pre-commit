@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # pre-commit: the working method's checks (.agents/tools/precommit.sh, upstream: renders
-# backlog/SUMMARY.md into the commit, checks the staged backlog, wiki and MCP files), then
-# `make quick`, everything `make check` runs except the test suite. Enabled by
-# .agents/tools/setup.sh or `make hooks` (core.hooksPath .githooks); skip once with
-# `git commit --no-verify`.
+# backlog/SUMMARY.md into the commit, checks the staged backlog, wiki and MCP files), beside
+# `make quick`, everything `make check` runs except the test suite; it only reads, so the two
+# run side by side and the hook costs the slower one. Enabled by .agents/tools/setup.sh or
+# `make hooks` (core.hooksPath .githooks).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-bash .agents/tools/precommit.sh
-exec make --no-print-directory quick
+bash .agents/tools/precommit.sh &
+method=$!
+out=$(mktemp)
+trap 'rm -f "$out"' EXIT
+rc=0
+make --no-print-directory quick >"$out" 2>&1 || rc=$?
+wait "$method" || rc=$?
+cat "$out" >&2   # after the method's output, not interleaved with it
+exit "$rc"

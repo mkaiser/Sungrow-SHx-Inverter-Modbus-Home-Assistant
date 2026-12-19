@@ -13,6 +13,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: KuzonCode's EnergyBridge on a released version: the currents and reactive power beside the inverter's readings"
+priority: medium
 ordinal: 73000
 ---
 

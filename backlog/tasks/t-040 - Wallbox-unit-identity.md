@@ -11,6 +11,7 @@ labels:
   - privacy
 milestone: m-4
 dependencies: []
+priority: low
 ordinal: 22000
 requires:
   - "hands: a second wallbox read at its own address on schema 32 (after the release that carries it)"

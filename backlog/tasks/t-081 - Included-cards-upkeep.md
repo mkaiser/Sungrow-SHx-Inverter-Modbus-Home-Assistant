@@ -12,6 +12,7 @@ labels:
   - updates
 milestone: m-3
 dependencies: []
+priority: medium
 ordinal: 6000
 requires:
   - "event: Renovate's first pull request, due Monday 2026-12-28 (power-flow-card-plus v0.6.2, energy-flow-card-plus v0.5.2)"
@@ -138,5 +139,5 @@ In the README without the versions, so that a bump has one place to edit.
 
 2026-12-18 22:49 CET (save): built: the credit-link button under Info (layout revision 15, module 9), the release note's standing line (release skill, maintainer_setup), and the note to the author drafted in tmp/replies.md for the maintainer to post. Renovate opened nothing on 2026-12-14; v0.6.2 and v0.5.2 came out 2026-12-18, so its first pull request is due 2026-12-28.
 
-2026-12-18 23:18 CET (save): committed as 09e3d88, gate green, not pushed; the worktree named above is gone. Next: the maintainer posts the note to the author (tmp/replies.md); Renovate's first pull request, due 2026-12-28.
+2026-12-18 23:18 CET (save): committed as 37108cb, gate green, not pushed; the worktree named above is gone. Next: the maintainer posts the note to the author (tmp/replies.md); Renovate's first pull request, due 2026-12-28.
 <!-- SECTION:NOTES:END -->

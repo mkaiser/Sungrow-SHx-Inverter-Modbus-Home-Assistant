@@ -118,5 +118,5 @@ No cycles. New work not in the backlog: pull request #807 (burakkavak) gives the
 
 2026-12-18 CET (audit): applied: all rows but those on T-196 (Ingest the manuals folder), T-200 (Writable EMS heartbeat) and T-201 (Diagnosis over TLS 516). T-030 (T-series energy counters) and T-112 (Unit 2 lost answer) were settled by the work and archived; T-120 (iHomeManager capability test) and T-081 (Included cards upkeep) wait on an owner and on Renovate. Next audit 2027-01-18.
 
-2026-12-18 23:18 CET (save): the audit is committed as f828950, not pushed. Open with the maintainer: T-031 (SG per-string words), whether the SG15RT's power limitation becomes a control on its watched firmware. Uncommitted: this note and those of T-081 (Included cards upkeep) and T-120 (iHomeManager capability test).
+2026-12-18 23:18 CET (save): the audit is committed as ddbd17c, not pushed. Open with the maintainer: T-031 (SG per-string words), whether the SG15RT's power limitation becomes a control on its watched firmware. Uncommitted: this note and those of T-081 (Included cards upkeep) and T-120 (iHomeManager capability test).
 <!-- SECTION:NOTES:END -->

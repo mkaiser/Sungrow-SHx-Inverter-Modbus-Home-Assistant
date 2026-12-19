@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 55000
 requires:
   - "event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port"

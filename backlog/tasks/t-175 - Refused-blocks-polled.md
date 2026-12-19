@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 59000
 requires:
   - "event: a release that carries it runs behind a WiNet-S without the start-up warnings"

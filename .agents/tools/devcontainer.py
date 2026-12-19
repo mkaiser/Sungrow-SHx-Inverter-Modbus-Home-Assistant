@@ -94,12 +94,15 @@ def merge(into, add, where, path=""):
         elif kind(into[k]) != kind(v):
             raise LayerError(f"{where}: {key} is a {kind(v)}, the layers before made it a {kind(into[k])}"
                              " (\"replace\" sets it outright)")
+        elif k in COMMANDS and not path:  # before the list branch: an argv is no list of entries
+            raise LayerError(f"{where}: {key}: only a string command can be chained (\"replace\" sets it outright)")
         elif isinstance(v, dict):
             merge(into[k], v, where, key + ".")
         elif isinstance(v, list):
-            into[k].extend(x for x in v if x not in into[k])
-        elif k in COMMANDS and not path:
-            raise LayerError(f"{where}: {key}: only a string command can be chained (\"replace\" sets it outright)")
+            # an entry an earlier file already has is skipped; one a file repeats itself stays, and
+            # runArgs is an argv (`--cap-add A --cap-add B`): nothing of it is dropped
+            have = list(into[k])
+            into[k].extend(x for x in v if k == "runArgs" or x not in have)
         else:
             into[k] = v
 
@@ -156,6 +159,9 @@ def main(argv):
         return 2
     base = os.path.join(ROOT, BASE)
     if project is not None:
+        if not os.path.isdir(project):
+            print(f"devcontainer.py: --project {project}: no such folder", file=sys.stderr)
+            return 1
         os.chdir(project)
         if not os.path.isdir(DIR):
             print(f"devcontainer.py: {project} has no {DIR}/", file=sys.stderr)

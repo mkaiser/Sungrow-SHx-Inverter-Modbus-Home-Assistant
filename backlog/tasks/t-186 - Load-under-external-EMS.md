@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 68000
 requires:
   - "hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters"

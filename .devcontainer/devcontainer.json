@@ -61,7 +61,15 @@
   // Sungrow's forbid redistribution, so they are never committed, and one
   // folder serves the host's sessions and the container's alike.
   "mounts": [
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/home/vscode/.claude,type=bind"
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/home/vscode/.claude,type=bind",
+    // OpenCode and Kilo: their data (sessions, logins) and config, in the
+    // host's ~/.opencode-devcontainer/ and ~/.kilo-devcontainer/, not the
+    // host's own folders: the session database must not be shared
+    // (copier-agent-workflow's base layer, carried by hand: devcontainer: false).
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.opencode-devcontainer/data,target=/home/vscode/.local/share/opencode,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.opencode-devcontainer/config,target=/home/vscode/.config/opencode,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.kilo-devcontainer/data,target=/home/vscode/.local/share/kilo,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.kilo-devcontainer/config,target=/home/vscode/.config/kilo,type=bind"
   ],
 
   // VS Code copies the host ~/.gitconfig in when it attaches, after
@@ -123,6 +131,7 @@
     "vscode": {
       "extensions": [
         "anthropic.claude-code",
+        "kilocode.kilo-code",
         "charliermarsh.ruff",
         "ms-python.python",
         "ms-python.vscode-pylance",

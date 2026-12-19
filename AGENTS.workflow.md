@@ -3,8 +3,8 @@
 Portable, copied verbatim between projects by copier-agent-workflow (version:
 `.copier-answers.yml`), like backlog/AGENTS.md, backlog/tools/, .agents/tools/, .wiki/tools/
 and the copier-agent-workflow-* skills. Never edited in a project (copier update would undo
-it): tell the maintainer the change you propose; it arrives through the skill
-copier-agent-workflow-update. The project's AGENTS.md outranks this file.
+it): tell the maintainer the change you propose; the skill copier-agent-workflow-upload
+carries it into the template, copier-agent-workflow-update brings it back. The project's AGENTS.md outranks this file.
 
 ## Style
 - Terse; no filler. Say so when the maintainer is wrong. Tools first, results, stop.
@@ -28,23 +28,22 @@ copier-agent-workflow-update. The project's AGENTS.md outranks this file.
 ## Git
 - No `Co-Authored-By:` lines (`attribution` in `.claude/settings.json`). Push only when asked.
 - Commit each finished item with only its files; the message carries the why.
-- Shared worktree: commit through a temp index, never `-a` or a plain `git commit`; the
-  message in a file of its own (`MSG=$(mktemp)`: git reads it only after the hook, so a shared
-  file name commits another session's message):
-  `export GIT_INDEX_FILE=$(mktemp -u); git read-tree HEAD; git add <paths>; git commit -F "$MSG"; unset GIT_INDEX_FILE`,
-  then `git show --stat HEAD` and `git reset -q -- <paths>`.
-- A file with another session's uncommitted edits: stage HEAD's copy plus your edit
-  (`git show HEAD:f > t`, edit t and f, `git update-index --cacheinfo
-  "$(git ls-files -s f | cut -c1-6),$(git hash-object -w t),f"`: the mode stays), right before
-  committing.
-- A failed hook leaves no commit: check `git log --oneline -1`. `cannot lock ref 'HEAD'`:
-  another session committed while the hook ran; rebuild the temp index from the new HEAD and
-  retry until it lands (parallel sessions and a long hook lose several times in a row). Never
-  commit around the hook (`commit-tree`, `update-ref`, `--no-verify`): the content that lands
-  is unchecked, and the shared index keeps the old blobs a later commit would revert to. The
-  agent guard (`.agents/tools/guard.py`, rules in `.agents/guards/`) blocks these commands; an
-  editor's commit button that skips hooks (VS Code's Agents window) is no way to commit either.
-  The pre-push hook checks each pushed tip.
+- Shared worktree: commit with `python3 .agents/tools/commit.py -m "<message>" -- <paths>`
+  (`-F <file>` for a long message), never `-a`, a plain `git commit` or a hand-built temp
+  index. It waits for the repository's commit lock, so parallel sessions commit in turn instead
+  of racing; then builds a temp index from HEAD holding only `<paths>`, commits through the
+  hooks, resets `<paths>` in the shared index and shows the commit. While it waits, it prints
+  the lock's holder.
+- A file with another session's uncommitted edits: commit HEAD's copy plus your edit
+  (`git show HEAD:f > t`, edit t and f) with `--blob f t`; an append-only file several sessions
+  write (a log): `--append <path> "<line>"` (onto HEAD's copy; the worktree's after the commit).
+- A failed hook commits nothing (commit.py exits 1 with its output): fix what it names and run
+  it again; a commit made outside the lock that moved HEAD meanwhile is retried by commit.py.
+  Never commit around the hook (`commit-tree`, `update-ref`, `--no-verify`): the content that
+  lands is unchecked, and the shared index keeps the old blobs a later commit would revert to.
+  The agent guard (`.agents/tools/guard.py`, rules in `.agents/guards/`) blocks these commands;
+  an editor's commit button that skips hooks (VS Code's Agents window) is no way to commit
+  either. The pre-push hook checks each pushed tip.
 - A guard blocked a call: do what its reason says; never work around a guard.
 - Before a push: `git log --oneline @{u}..HEAD`; others' commits wait for them.
 - Shared files: re-read right before editing, targeted edits only; others' changes stay out

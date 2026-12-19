@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: a dongle-only run at gerd's with the battery above 30 %, and a cable read after it"
+priority: high
 ordinal: 31000
 ---
 

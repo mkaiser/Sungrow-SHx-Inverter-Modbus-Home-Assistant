@@ -3,11 +3,14 @@
 where the Backlog.md CLI is not installed, as in CI, or does not run on the host).
 
   check.py            check the worktree
-  check.py --staged   check what the commit carries (the git index; honours GIT_INDEX_FILE)
+  check.py --staged   check what the commit carries (the git index; honours GIT_INDEX_FILE);
+                      Subversion has no index: the same as without it
 
 Fails on:
   - a task file that does not parse, or whose id does not match its filename; an id two open
-    tasks share or an archived task holds (`backlog doctor` finds them only where the CLI runs);
+    tasks share or an archived task holds, an archived task file that does not parse or
+    shares its id, a task in its own dependency chain (`backlog doctor` finds these only
+    where the CLI runs, and never in the pre-commit run);
   - a title over 4 words (the title is the task's brief, written `T-### (brief)`);
   - a status or milestone the config does not list; labels that are not exactly one topic
     label (`topic_labels`) first, plus any of the other configured `labels`; not exactly one
@@ -16,7 +19,9 @@ Fails on:
   - a derived status (Ready or what the task waits on: Decision, On-demand, Go, Dependency,
     Upstream-release, Event, Hands) that disagrees with the task's state (milestone Decision,
     an open task dependency, the kinds of its `requires:` needs): run backlog/tools/derive.py;
-  - config.yml `statuses` lacking one of them;
+  - config.yml `statuses` lacking one of them, or ending in Done: Backlog.md 2.0 takes the last
+    status for the finished one and moves such tasks from archive/tasks/ to completed/ on its
+    first run; a task file in backlog/completed/, which no tool here reads;
   - a dependency on an archived task (remove it) or on an unknown id;
   - `requires:` that is not a list of strings, or an entry that does not start with its kind
     (`go:`, `upstream-release:`, `event:`, `hands:`, `on-demand:`);
@@ -25,10 +30,14 @@ Fails on:
     of all labels) does not contain;
   - the label `recurring` or the status Recurring not on exactly the tasks of milestone
     Recurring (derive.py), or missing from config.yml `labels` / `statuses`;
+  - a `due_date` that is no ISO date (YYYY-MM-DD);
+  - an open task outside milestone Recurring without a `priority` of high, medium or low (the
+    rating that orders SUMMARY.md's *Start now*);
   - a task in milestone Recurring with neither a `due_date` (time-based) nor a `requires:`
     trigger (event-based);
   - a Verify task that names no run to prove it: no `event:` or `hands:` entry in
     `requires:` and no open task in `dependencies` (an event task);
+  - a reference whose brief is not the task's title (a retitled task), outside the archive;
   - a reference to an open or archived task without its brief (`T-182` instead of
     `T-182 (brief)`), or in the old `T182` form, in the markdown of backlog/, the docs
     (`docs_dir`), AGENTS.md and the project's skills (.agents/skills; a vendored layer's
@@ -40,7 +49,7 @@ Fails on:
     the repo (`REMOVE-WHEN(<what ends it>, <owner>/<repo>#<n>)`: watched by the file's owner),
     nor one of the project's own (`remove_when_forms` in config.yml: prefixes of the marker's
     content, such as `k3s>`, that a project check enforces); a folder with a backlog of its own
-    (a nested copy, a vendored layer such as a subtree: `*/backlog/config.yml` in git) is left
+    (a nested copy, a vendored layer such as a subtree: `*/backlog/config.yml` tracked) is left
     out: its markers name its own tasks and forms, checked by its own check.py;
   - backlog/SUMMARY.md that differs from its render;
   - a skill entry missing or out of sync: every skill in .agents/skills/<name> needs a Claude
@@ -53,10 +62,14 @@ Fails on:
     `.agents/tools/devcontainer.py --check`: devcontainer.json out of date with its layers;
     `.agents/tools/guard.py --check` / `--selftest`: the agent guard not registered, a guard module
     failing its CASES.
-  - a file the template ships executable (`.githooks/*`, `.agents/tools/*.sh`, `mcp.py`,
-    `devcontainer.py`, `guard.py`)
-    recorded in git without the executable bit (core.fileMode=false drops it on `git add`; git
-    then skips the hook silently): `bash .agents/tools/setup.sh` stages the bit;
+  - a file the template ships executable (`EXECUTABLE` in backlog_files.py: the git hooks, setup.sh,
+    prepush.sh, init-host.sh, mcp.py, devcontainer.py, guard.py, Cline's hook; precommit.sh is run
+    by `bash` and ships 100644) recorded in git without the executable bit (core.fileMode=false drops it on `git add`; git
+    then skips the hook silently), or in svn without svn:executable (a file added on Windows):
+    `bash .agents/tools/setup.sh` stages the bit / sets the property;
+  - (git) a file of the method an ignore rule matches (`ignored_method_files` in backlog_files.py:
+    tracked under its folders, or a new skill entry): `git add` skips the method's next file there;
+    narrow the rule (`.claude/*` with `!.claude/settings.json` and `!.claude/skills/`);
   - a `nested_copies` entry (config.yml) that holds no copy of the method; (worktree mode) a
     finding of a nested copy's own check.py.
 Runs in its own copy's root (backlog/tools/../..), from any directory; exits non-zero on any
@@ -72,13 +85,48 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import backlog_files as bf  # noqa: E402
 import summary  # noqa: E402
+import vcs  # noqa: E402
 
 
-# A reference: T-### followed by " (" is fine; a bare T-### or an old T### is not. Ranges
-# written "T-077–T-086" need each end briefed too.
-BARE_REF = re.compile(r"(?<![\w/-])(T-\d{3})(?!\d)(?! \()|(?<![\w/-])(T\d{3})(?![\d\w])")
-FENCE = re.compile(r"```.*?```", re.S)
-CODE = re.compile(r"`[^`\n]*`")
+# A reference: T-### followed by " (" is fine; a bare T-### or an old T### is not, when that id
+# exists (others are product names, part numbers). Ranges written "T-077–T-086" need each end
+# briefed too.
+BARE_REF = re.compile(r"(?<![\w/-])(T-\d{3,})(?!\d)(?! \()|(?<![\w/-])(T\d{3,})(?![\d\w])")
+FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1", re.S | re.M)
+CODE = re.compile(r"``.+?``|`[^`\n]*`")
+SECTION_BEGIN = re.compile(r"<!-- SECTION:(\w+):BEGIN -->")
+SECTION_END = re.compile(r"<!-- SECTION:(\w+):END -->")
+# a markdown link to a task file: the file name follows the title, the link breaks on a retitle
+TASK_LINK = re.compile(r"\]\(((?:[^)\n]*/)?tasks/t-\d+[^)\n]*)\)")
+LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
+
+
+def blank_indented_code(body):
+    """body with its indented code blocks (4 spaces or a tab, after a blank line, outside a list)
+    blanked; a nested list item or a list item's continuation is indented the same way and stays"""
+    out, in_list, in_code, prev_blank = [], False, False, True
+    for line in body.split("\n"):
+        indented = line.startswith(("    ", "\t"))
+        if not line.strip():
+            prev_blank = True
+            out.append(line)
+            continue
+        if in_code and indented:
+            out.append("")
+            continue
+        in_code = indented and prev_blank and not in_list
+        if in_code:
+            out.append("")
+        else:
+            if LIST_ITEM.match(line):
+                in_list = True
+            elif not indented:
+                in_list = False
+            out.append(line)
+        prev_blank = False
+    return "\n".join(out)
+# A reference with a brief: the brief is the task's title (a retitled task leaves the old one behind)
+BRIEFED_REF = re.compile(r"(?<![\w/-])(T-\d{3,}) \(([^()\n]*)\)")
 
 
 def staged_text(path):
@@ -100,12 +148,19 @@ def check_tasks(staged, errs):
         dup = [p for p, fm, _ in mlist if fm["id"] == mid]
         if len(dup) > 1:
             errs.append(f"backlog/milestones: {mid} defined twice ({', '.join(dup)}): keep one")
-    archived = set()
+    archived_titles = {}
+    archived = {}  # id: path; an archived id stays reserved, so its file must parse and be the only one
     for path, text in bf.read_files("archive/tasks", staged).items():
         try:
-            archived.add(bf.parse(text)[0].get("id"))
-        except ValueError:
-            pass
+            afm = bf.parse(text)[0]
+            aid = afm.get("id")
+            archived_titles.setdefault(aid, str(afm.get("title", "")))
+        except ValueError as e:
+            errs.append(f"{path}: {e} (an archived task: its id stays reserved)")
+            continue
+        if aid in archived:
+            errs.append(f"{path}: id {aid!r} is also {archived[aid]}: ids are never reused")
+        archived.setdefault(aid, path)
     titles = {fm["id"]: fm.get("title", "") for _, fm, _ in mlist}
     if bf.RECURRING_LABEL not in labels:
         errs.append(f"backlog/config.yml: `labels` lacks {bf.RECURRING_LABEL!r} (set by derive.py on recurring tasks)")
@@ -114,14 +169,23 @@ def check_tasks(staged, errs):
     for s in bf.DERIVED:
         if s not in statuses:
             errs.append(f"backlog/config.yml: `statuses` lacks {s!r} (set by derive.py)")
+    if cfg.get("statuses", [])[-1:] == ["Done"]:
+        errs.append("backlog/config.yml: `statuses` ends in 'Done': put 'Recurring' last, or Backlog.md moves"
+                    " the archived tasks to backlog/completed/")
+    for path in bf.read_files("completed", staged):
+        errs.append(f"{path}: finished tasks belong in backlog/archive/tasks/ (their ids stay reserved there): move it")
     tasks = {}
     for path, text in bf.read_files("tasks", staged).items():
         try:
-            fm, _ = bf.parse(text)
+            fm, body = bf.parse(text)
         except ValueError as e:
             errs.append(f"{path}: {e}")
             continue
         tid = fm.get("id", "")
+        begins, ends = SECTION_BEGIN.findall(body), SECTION_END.findall(body)
+        if "DESCRIPTION" not in begins or sorted(begins) != sorted(ends):
+            errs.append(f"{path}: the <!-- SECTION:… --> markers are broken (a BEGIN without its END, or no"
+                        " DESCRIPTION section): restore them, the backlog CLI reads its sections by them")
         num = bf.task_num(tid)
         fnum = re.match(r"t-(\d+) - ", os.path.basename(path))
         if re.fullmatch(r"T-\d+\.\d+", str(tid)):
@@ -134,7 +198,18 @@ def check_tasks(staged, errs):
         elif tid in archived:
             errs.append(f"{path}: id {tid!r} belongs to an archived task: ids are never reused")
         tasks[tid] = (path, fm)
+    edges = {t: [d for d in fm.get("dependencies", []) or [] if d in tasks] for t, (_, fm) in tasks.items()}
     for tid, (path, fm) in tasks.items():
+        seen, todo = set(), list(edges[tid])
+        while todo:
+            n = todo.pop()
+            if n == tid:
+                errs.append(f"{path}: {tid} waits on itself (a dependency cycle through"
+                            f" {', '.join(sorted(seen)) or 'its own dependencies'}): remove one dependency")
+                break
+            if n not in seen:
+                seen.add(n)
+                todo.extend(edges[n])
         title = str(fm.get("title", ""))
         if not title or len(title.split()) > 4:
             errs.append(f"{path}: title {title!r} must be a brief of 1-4 words")
@@ -172,8 +247,17 @@ def check_tasks(staged, errs):
         if recurring != (fm.get("status") == bf.RECURRING_STATUS):
             errs.append(f"{path}: status {bf.RECURRING_STATUS} goes on exactly the tasks of milestone"
                         f" {bf.RECURRING}: run backlog/tools/derive.py")
+        if bf.due(fm) is None:
+            errs.append(f"{path}: due_date {fm.get('due_date')!r} is no date: write YYYY-MM-DD"
+                        " (next.py compares it with today)")
+        if not recurring and bf.priority(fm) not in bf.PRIORITIES:
+            errs.append(f"{path}: priority {fm.get('priority')!r}: set one of {', '.join(bf.PRIORITIES)}"
+                        f" (`backlog task edit {fm.get('id')} --priority <p>`; it orders SUMMARY.md's Start now)")
         if recurring and not (fm.get("due_date") or fm.get("requires")):
             errs.append(f"{path}: a Recurring task needs a due_date or a requires: trigger")
+        for r in bf.as_list(fm.get("requires")) if recurring else ():
+            if bf.need_kind(r) not in (None, bf.NEED_KINDS["event"]):
+                errs.append(f"{path}: requires: {r!r}: a Recurring task's trigger is a due_date or an `event:`")
         if fm.get("status") == bf.VERIFY and not (
                 any(bf.need_kind(r) in [bf.NEED_KINDS[k] for k in bf.VERIFY_KINDS]
                     for r in bf.as_list(fm.get("requires")))
@@ -185,14 +269,15 @@ def check_tasks(staged, errs):
             errs.append(f"{path}: parent {parent} " + ("is archived but this subtask is open"
                         if parent in archived else "does not exist"))
         req = fm.get("requires", [])
+        req = [req] if isinstance(req, str) and req else req  # one need written as a scalar (derive.py reads it too)
         if not isinstance(req, list) or not all(isinstance(r, str) and r for r in req):
-            errs.append(f"{path}: requires: must be a list of non-empty strings")
+            errs.append(f"{path}: requires: must be a list of non-empty strings (or one string)")
         else:
             for r in req:
                 if bf.need_kind(r) is None:
                     errs.append(f"{path}: requires: {r!r} needs a kind: "
                                 + ", ".join(f"{k}:" for k in bf.NEED_KINDS))
-    return set(tasks) | archived
+    return {**archived_titles, **{t: str(fm.get("title", "")) for t, (_, fm) in tasks.items()}}
 
 
 def check_refs(staged, errs, known):
@@ -205,34 +290,46 @@ def check_refs(staged, errs, known):
         paths = [os.path.join(r, f) for d in REF_DIRS for r, _, fs in os.walk(d) for f in sorted(fs)
                  if f.endswith(".md")]
         for p in paths + (["AGENTS.md"] if os.path.isfile("AGENTS.md") else []):
-            with open(p, encoding="utf-8") as fh:
+            with open(p, encoding="utf-8", errors="replace") as fh:
                 files[p] = fh.read()
     for path, text in files.items():
         if text is None or path == summary.OUT:
             continue
         body = re.sub(r"\A---\n.*?\n---\n", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
         body = FENCE.sub(lambda m: "\n" * m.group(0).count("\n"), body)
-        body = CODE.sub("", body)
+        body = CODE.sub("", blank_indented_code(body))
         for n, line in enumerate(body.split("\n"), 1):
+            for m in TASK_LINK.finditer(line):
+                errs.append(f"{path}:{n}: link to a task file ({m.group(1)}): its name follows the title;"
+                            " write `T-### (brief)` instead")
             for m in BARE_REF.finditer(line):
-                if m.group(1) and m.group(1) not in known:
+                # only an id that exists: T-5000 or T5000 can be a product name (a Jetson module)
+                if (m.group(1) or f"T-{m.group(2)[1:]}") not in known:
                     continue
                 errs.append(f"{path}:{n}: task reference {m.group(0)!r} needs the form `T-### (brief)`")
+            # archived task files are history: a later retitle does not reach into them
+            for m in BRIEFED_REF.finditer(line) if not path.startswith(f"{bf.BACKLOG}/archive/") else ():
+                title, brief = known.get(m.group(1)), m.group(2).strip()
+                # the title, or the title and a note after it (`T-061 (Rule classes, maintainer)`)
+                if title and not (brief == title or (brief.startswith(title) and not brief[len(title)].isalnum())):
+                    errs.append(f"{path}:{n}: {m.group(1)} ({m.group(2)}): the task's brief is {title!r}"
+                                " (its title; retitled since?)")
 
 
 MARKER = "REMOVE-WHEN("
-REMOVE_WHEN = re.compile(r"REMOVE-WHEN\(([^()\n]*)\)")
-TASK_TRIGGER = re.compile(r"T-\d{3}")
-UPSTREAM_TRIGGER = re.compile(r"[^()\n]+, [\w.-]+/[\w.-]+#\d+")
+# any spelling (case, a space before the bracket), so a marker check.py would not read is named
+ANY_MARKER = re.compile(r"remove-when ?\(", re.I)
+# what ends it: text with at most one level of brackets inside (`T-012 (Guard quoting)`, `k3s (the distro) > 1.30`)
+REMOVE_WHEN = re.compile(r"REMOVE-WHEN\(((?:[^()\n]|\([^()\n]*\))*)\)")
+TASK_TRIGGER = re.compile(r"(T-\d{3,})(?: \([^()\n]*\))?")
+UPSTREAM_TRIGGER = re.compile(r"(?:[^()\n]|\([^()\n]*\))+, [\w.-]+/[\w.-]+#\d+")
 
 
 def own_backlogs():
-    """Folders below this copy's root with a backlog of their own (`*/backlog/config.yml` in git):
-    nested copies and vendored layers. Read from git, not from `nested_copies`: a vendored layer
-    is listed nowhere else."""
-    r = subprocess.run(["git", "ls-files", "-z", "--", "*/backlog/config.yml"],
-                       capture_output=True, text=True)
-    return sorted({p[:-len("/backlog/config.yml")] for p in r.stdout.split("\0") if p})
+    """Folders below this copy's root with a backlog of their own (a tracked `*/backlog/config.yml`):
+    nested copies and vendored layers. Read from the version control, not from `nested_copies`: a
+    vendored layer is listed nowhere else."""
+    return sorted({p[:-len("/backlog/config.yml")] for p in vcs.tracked() if p.endswith("/backlog/config.yml")})
 
 
 def check_remove_when(staged, errs):
@@ -242,28 +339,30 @@ def check_remove_when(staged, errs):
     # Markdown is prose about the forms, check.py (any copy) spells them out; a folder with a
     # backlog of its own names its own tasks and forms. A submodule is a repo with its own checks:
     # never searched, also under submodule.recurse=true (ls-files above lists it only as a gitlink).
-    skip = [":!*.md", ":(exclude,glob)**/backlog/tools/check.py",
-            *(f":(exclude){d}/" for d in own_backlogs())]
-    r = subprocess.run(["git", "-c", "submodule.recurse=false", "grep", "-z", "-n", "-I", "-F", *(["--cached"] if staged else []),
-                        MARKER, "--", ".", *skip], capture_output=True, text=True)
-    if r.returncode > 1:
-        errs.append(f"REMOVE-WHEN check: git grep failed: {r.stderr.strip()}")
+    skip = ["*.md", "*backlog/tools/check.py", *(f"{d}/" for d in own_backlogs())]
+    try:
+        hits = vcs.grep("remove-when ?\\(", skip, staged)
+    except OSError as e:
+        errs.append(f"REMOVE-WHEN check: {e}")
         return
-    for rec in r.stdout.splitlines():
-        path, n, line = rec.split("\0", 2)
-        pos = line.find(MARKER)
-        while pos >= 0:
+    for path, n, line in hits:
+        for hit in ANY_MARKER.finditer(line):
+            pos = hit.start()
+            if hit.group(0) != MARKER:
+                errs.append(f"{path}:{n}: {hit.group(0)!r}: write the marker as REMOVE-WHEN(...), or check.py"
+                            " does not read it")
+                continue
             m = REMOVE_WHEN.match(line, pos)
             what = m.group(1) if m else None
-            if what is not None and TASK_TRIGGER.fullmatch(what):
-                if what not in open_ids:
-                    errs.append(f"{path}:{n}: REMOVE-WHEN({what}): {what} is not an open task;"
+            task = TASK_TRIGGER.fullmatch(what) if what is not None else None
+            if task:
+                if task.group(1) not in open_ids:
+                    errs.append(f"{path}:{n}: REMOVE-WHEN({what}): {task.group(1)} is not an open task;"
                                 " the marked code goes in the commit that archives it")
             elif what is None or not (UPSTREAM_TRIGGER.fullmatch(what) or (own and what.startswith(own))):
                 errs.append(f"{path}:{n}: unknown REMOVE-WHEN form {line[pos:pos + 50]!r}: use"
                             " REMOVE-WHEN(T-###), REMOVE-WHEN(<what ends it>, <owner>/<repo>#<n>)"
                             " or a form of `remove_when_forms` (backlog/config.yml)")
-            pos = line.find(MARKER, pos + len(MARKER))
 
 
 def check_summary(staged, errs):
@@ -349,14 +448,30 @@ def check_conflicts(staged, errs):
                 with open(p, encoding="utf-8", errors="replace") as fh:
                     files[p] = fh.read()
     for path, text in files.items():
-        if re.search(r"^(<{7}|>{7}) ", text, re.M) or re.search(r"^={7}$", text, re.M):
+        if re.search(r"^(<{7}|>{7}) ", text, re.M):
             errs.append(f"{path}: conflict marker")
 
 
 def check_modes(errs):
     for p in bf.unexecutable():
-        errs.append(f"{p}: not executable in git (core.fileMode=false drops the bit on git add; git"
-                    f" skips a hook without it): bash .agents/tools/setup.sh stages the bit")
+        if vcs.kind() == "svn":
+            errs.append(f"{p}: no svn:executable (added on Windows?): bash .agents/tools/setup.sh sets it")
+        else:
+            errs.append(f"{p}: not executable in git (core.fileMode=false drops the bit on git add; git"
+                        f" skips a hook without it): bash .agents/tools/setup.sh stages the bit")
+
+
+def check_ignored(staged, errs):
+    # A commit can make a tracked method file ignored only by staging an ignore rule; the full
+    # check (every tracked method file against every .gitignore: seconds on a slow file system,
+    # a 9p or network mount) runs then and under the gate. The new skill entries always.
+    full = not staged or any(p == ".gitignore" or p.endswith("/.gitignore") for p in bf.staged_paths())
+    hits = bf.ignored_method_files() if full else bf.ignored_new_method_files()
+    if hits:
+        errs.append(f"{', '.join(hits[:5])}{' …' if len(hits) > 5 else ''}: matched by an ignore rule"
+                    " (`git check-ignore -v --no-index <path>` names it): `git add` skips the method's"
+                    " next file there; narrow the rule (e.g. `.claude/*`, `!.claude/settings.json`,"
+                    " `!.claude/skills/`)")
 
 
 def check_nested(staged, errs):
@@ -372,7 +487,7 @@ def check_nested(staged, errs):
 
 def main(argv):
     bf.chdir_root()
-    staged = "--staged" in argv
+    staged = bf.staged_mode(argv)
     errs = []
     runs = None if staged or shutil.which("backlog") is None else \
         subprocess.run(["backlog", "--version"], capture_output=True, text=True)
@@ -407,6 +522,7 @@ def main(argv):
     check_stubs(staged, errs)
     check_conflicts(staged, errs)
     check_modes(errs)
+    check_ignored(staged, errs)
     check_nested(staged, errs)
     for e in errs:
         print(e, file=sys.stderr)

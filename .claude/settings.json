@@ -32,6 +32,10 @@
       "mcp__llmwiki__wiki_list_sources",
       "mcp__llmwiki__wiki_read_page",
       "mcp__llmwiki__wiki_read_index"
+    ],
+    "ask": [
+      "Bash(bash .agents/tools/setup.sh:*)",
+      "Bash(bash ./.agents/tools/setup.sh:*)"
     ]
   },
   "hooks": {
@@ -41,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "g=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}/.agents/tools/guard.py\"; [ -f \"$g\" ] || { echo \"agent guard missing: $g\" >&2; exit 2; }; python3 \"$g\"; rc=$?; [ $rc -ne 127 ] || { echo \"agent guard: no python3 here\" >&2; exit 2; }; exit $rc"
+            "command": "g=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}/.agents/tools/guard.py\"; [ -f \"$g\" ] || { echo \"agent guard missing: $g\" >&2; exit 2; }; python3 \"$g\"; rc=$?; [ $rc -ne 127 ] || { echo \"agent guard: no python3 here\" >&2; exit 2; }; [ $rc -eq 0 ] || [ $rc -eq 2 ] || echo \"agent guard failed (exit $rc)\" >&2; [ $rc -eq 0 ] || exit 2"
           }
         ]
       }

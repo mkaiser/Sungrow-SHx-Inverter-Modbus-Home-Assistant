@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.workflow.md"
+  ],
+  "mcp": {
+    "llmwiki": {
+      "type": "local",
+      "command": [
+        "llmwiki-mcp",
+        ".wiki"
+      ]
+    }
+  }
+}

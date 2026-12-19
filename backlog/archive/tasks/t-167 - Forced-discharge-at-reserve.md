@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 52000
 requires:
   - "event: a forced discharge check with the battery at its reserve on the next release (Mike Grant or firetribe)"

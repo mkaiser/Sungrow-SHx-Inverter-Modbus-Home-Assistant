@@ -11,9 +11,11 @@ Guard modules: `.agents/guards/*.py` of this copy (upstream's and the project's 
 top-level folder that carries one (`<layer>/.agents/guards/`: a vendored layer adds its rules there);
 a file name already seen wins (this copy's first). A module defines `check(call)` returning a reason
 (blocks) or None, and may define `CASES = [(tool, arguments, blocked), ...]` for --selftest.
-`call` carries: agent (claude | cline | cursor), tool (the agent's tool name), args (its arguments),
-shell (a shell tool), commands() (the shell text), paths() (path arguments and patch headers),
-strings() (every string). A module that raises blocks the call.
+`call` carries: agent (claude | cline | cursor | opencode | kilo), tool (the agent's tool name), args
+(its arguments), shell (a tool that runs commands: a known shell, any tool with a command argument, an MCP
+tool with a script / code argument), mcp (an MCP call), commands() (the shell text), segments() (its commands,
+each a list of words, quotes resolved; name(word): a command word without its folder), paths() (path arguments
+and patch headers; every string of an MCP call), strings() (every string). A module that raises blocks the call.
 
 Payloads (the agent is told by the payload's shape):
   Claude Code; Copilot (VS Code, CLI: PascalCase PreToolUse, Claude tool names); VS Code's Claude
@@ -24,6 +26,11 @@ Payloads (the agent is told by the payload's shape):
   Cursor: hook_event_name beforeShellExecution (command), beforeReadFile (file_path),
   beforeMCPExecution / preToolUse (tool_name, tool_input). Answer: {"permission": "allow"|"deny"};
   a deny also exits 2.
+  OpenCode (its plugin): {"opencode": {"action", "resources", "metadata"}}, a permission check (shell:
+  the command; read, edit, glob, grep, list, external_directory: paths; an MCP tool: action
+  <server>_<tool>, its arguments in metadata.input). Kilo (its plugin): {"kilo": {"tool", "args",
+  "mcp"}} (mcp: the tool is one of a running MCP server's, <server>_<tool>). Block: exit 2, the
+  reason on stderr (the plugin denies with it).
 Registrations (--write; only the guard's own entry changes, the rest of each file stays):
   claude-code  .claude/settings.json hooks.PreToolUse, matcher "*" (Copilot and VS Code's
                Claude harness read this file too)
@@ -32,6 +39,11 @@ Registrations (--write; only the guard's own entry changes, the rest of each fil
                failClosed
   cline        .clinerules/hooks/PreToolUse, a script calling this one (executable); Cline runs
                it only while its setting "Enable Hooks" is on (cline.py turns it back on)
+  opencode     .opencode/plugins/agent-guard.ts: OpenCode 2's permission `evaluate` hook, which
+               every permission check passes (subagents' too), denies what this script blocks
+  kilo         .kilo/plugins/agent-guard.ts: Kilo (OpenCode 1's plugin API) `tool.execute.before`,
+               which throws what this script blocks
+               (both: a re-export of .agents/tools/guardPlugin.mjs, which runs this script)
 The registered command finds this script without CLAUDE_PROJECT_DIR and blocks (exit 2) when the
 script or python3 is missing: a guard that cannot run lets nothing through.
 Runs in its own copy's root (.agents/tools/../..), from any directory. Upstream-owned.
@@ -49,15 +61,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MARK = ".agents/tools/guard.py"
 COMMAND = ('g="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}/' + MARK + '"; '
            '[ -f "$g" ] || { echo "agent guard missing: $g" >&2; exit 2; }; python3 "$g"; rc=$?; '
-           '[ $rc -ne 127 ] || { echo "agent guard: no python3 here" >&2; exit 2; }; exit $rc')
+           '[ $rc -ne 127 ] || { echo "agent guard: no python3 here" >&2; exit 2; }; '
+           # any other exit (a crash, Windows' python3 alias: 49) blocks too: Claude Code runs the tool on 1
+           '[ $rc -eq 0 ] || [ $rc -eq 2 ] || echo "agent guard failed (exit $rc)" >&2; [ $rc -eq 0 ] || exit 2')
 
 # Tool classes across agents (runtime names; Copilot reports Claude names with PascalCase PreToolUse)
 SHELL_TOOLS = {"Bash", "bash", "powershell", "Shell", "shell", "run_commands", "execute_command", "run_in_terminal",
-               "exec_command", "local_shell"}
+               "exec_command", "local_shell", "Monitor"}
+# any other tool with one of these arguments runs commands too (PowerShell, a CLI's new shell tool): its text goes
+# through the shell checks; an MCP tool also with a script / code argument (a script runner). Patch tools carry their
+# patch in `command` and are no shell; a non-MCP `script` (Claude's Workflow: JavaScript with prompts) is none either
+COMMAND_KEYS = ("command", "commands", "cmd")
+MCP_COMMAND_KEYS = COMMAND_KEYS + ("script", "code")
+PATCH_TOOLS = {"apply_patch"}
+SHELL_LOWER = {t.lower() for t in SHELL_TOOLS}
+# MCP calls: every string argument counts as a path (an MCP server may act where no other guard reaches, e.g. a
+# host-side app opening a document by name); Cline wraps them in these tools
+MCP_TOOLS = {"use_mcp_tool", "access_mcp_resource"}
 # keys whose values are paths (or path patterns, URLs); content keys (content, new_string, file_text,
 # diff) stay out, so writing prose about a rule stays possible
 PATH_KEYS = {"file_path", "filePath", "path", "paths", "files", "file_paths", "notebook_path", "pattern", "glob",
              "url", "uri", "dir", "directory", "target_file", "absolute_path", "relative_path", "include"}
+# OpenCode 2 permission actions whose resources are paths (or path patterns)
+OPENCODE_PATH_ACTIONS = {"read", "edit", "glob", "grep", "list", "external_directory"}
 PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$"
                         r"|^(?:---|\+\+\+) (?:[ab]/)?(\S+)", re.MULTILINE)
 
@@ -105,7 +131,7 @@ def _commands(v):
         return [c for x in v for c in _commands(x)]
     if isinstance(v, dict):
         out = []
-        for k in ("command", "commands", "cmd", "script"):
+        for k in MCP_COMMAND_KEYS:
             if k in v:
                 out += _commands(v[k])
         args = dejson(v.get("args"))
@@ -115,19 +141,116 @@ def _commands(v):
     return []
 
 
+# --- shell text as commands (for guard modules: call.segments()) ---
+# a heredoc's body goes, the rest of its opening line stays (`cat <<EOF > f; git commit -n`)
+HEREDOC = re.compile(r"(?ms)<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?^[ \t]*\2[ \t]*$")
+# commands whose arguments are text: `echo git commit-tree is blocked`, `grep -v git commit -n`
+TEXT_COMMANDS = {"echo", "printf", "grep", "egrep", "fgrep", "rg"}
+SEPARATORS = set(";|&\n()`")
+
+
+def _segments(cmd):
+    """the commands of a shell text, each a list of words with the quotes removed: split at an
+    unquoted ; | & newline ( ) or backtick; a backslash-newline joins lines; # starts a comment"""
+    segments, words, cur, quote, word = [], [], [], None, False
+    i, n = 0, len(cmd)
+
+    def end_word():
+        nonlocal cur, word
+        if word:
+            words.append("".join(cur))
+        cur, word = [], False
+
+    while i < n:
+        c = cmd[i]
+        if quote == "'":
+            if c == "'":
+                quote = None
+            else:
+                cur.append(c)
+        elif quote == '"':
+            if c == '"':
+                quote = None
+            elif c == "\\" and cmd[i + 1:i + 2] in ('"', "\\", "$", "`", "\n"):
+                i += 1
+                if cmd[i] != "\n":
+                    cur.append(cmd[i])
+            else:
+                cur.append(c)
+        elif c in "'\"":
+            quote, word = c, True
+        elif c == "\\" and i + 1 < n:
+            i += 1
+            if cmd[i] != "\n":
+                cur.append(cmd[i])
+                word = True
+        elif c in " \t\r":
+            end_word()
+        elif c == "#" and not word:
+            while i + 1 < n and cmd[i + 1] != "\n":
+                i += 1
+        elif c in SEPARATORS:
+            end_word()
+            segments.append(words)
+            words = []
+        else:
+            cur.append(c)
+            word = True
+        i += 1
+    end_word()
+    segments.append(words)
+    return [s for s in segments if s]
+
+
+def _name(token):
+    return re.split(r"[/\\]", token)[-1].lower()
+
+
+def shell_segments(cmd):
+    """the commands inside a shell text, each a list of words: split where the shell splits it, quotes
+    respected (a quoted argument, a commit message and a heredoc's body are text; a subshell, a command
+    substitution outside double quotes and a continued line are commands). A text command (echo, grep)
+    is left out; a command handed to another shell (`bash -c "..."`, `eval "..."`) is opened too."""
+    for tokens in _segments(HEREDOC.sub(r"\3", cmd)):
+        if _name(tokens[0]) in TEXT_COMMANDS:
+            continue
+        yield tokens
+        for k, t in enumerate(tokens[:-1]):
+            name = _name(t)
+            if (name in ("bash", "sh", "zsh", "dash") and re.fullmatch(r"-\w*c\w*", tokens[k + 1]) and k + 2 < len(tokens)) \
+                    or name == "eval":
+                yield from shell_segments(tokens[k + 2] if name != "eval" else " ".join(tokens[k + 1:]))
+
+
 class Call:
     """one tool call, whatever agent made it"""
 
-    def __init__(self, agent, tool, args):
+    def __init__(self, agent, tool, args, mcp=False):
         self.agent, self.tool, self.args = agent, tool or "", dejson(args) if args is not None else {}
-        self.shell = self.tool in SHELL_TOOLS
+        self.mcp = mcp or self.tool.startswith("mcp__") or self.tool in MCP_TOOLS
+        self.shell = (self.tool in SHELL_TOOLS or self.tool.lower() in SHELL_LOWER
+                      or (self.tool not in PATCH_TOOLS and isinstance(self.args, dict)
+                          and any(k in self.args for k in (MCP_COMMAND_KEYS if self.mcp else COMMAND_KEYS))))
 
     def commands(self):
         """the shell text of a shell tool (command / commands / cmd / script, + args); [] otherwise"""
         return _commands(self.args) if self.shell else []
 
+    def segments(self):
+        """every command of the shell text, as a list of words (shell_segments)"""
+        for cmd in self.commands():
+            yield from shell_segments(cmd)
+
+    @staticmethod
+    def name(token):
+        """a command word without its folder, lower case (`/usr/bin/Git` -> git)"""
+        return _name(token)
+
     def paths(self):
-        """path arguments (any depth) and the file names in patch headers (apply_patch)"""
+        """path arguments (any depth) and the file names in patch headers (apply_patch); of an MCP call every
+        string"""
+        if self.mcp:
+            return self.strings()
         out = list(_path_values(self.args))
         for t in strings_of(self.args):
             if "*** Begin Patch" in t or "\n+++ " in t:
@@ -152,7 +275,24 @@ def parse(data):
             return Call("cursor", "Shell", {"command": data.get("command", "")})
         if event == "beforeReadFile":
             return Call("cursor", "Read", {"file_path": data.get("file_path", "")})
-        return Call("cursor", data.get("tool_name"), data.get("tool_input"))
+        return Call("cursor", data.get("tool_name"), data.get("tool_input"), mcp=event == "beforeMCPExecution")
+    if isinstance(data.get("opencode"), dict):  # OpenCode 2 plugin: a permission check
+        c = data["opencode"]
+        res = [r for r in c.get("resources") or [] if isinstance(r, str)]
+        action = c.get("action") or ""
+        mcp_input = (c.get("metadata") or {}).get("input") if isinstance(c.get("metadata"), dict) else None
+        if isinstance(mcp_input, dict):  # an MCP tool's check: action <server>_<tool>, its arguments
+            return Call("opencode", action, mcp_input, mcp=True)
+        if action == "shell":
+            args = {"commands": res}
+        elif action in OPENCODE_PATH_ACTIONS:
+            args = {"paths": res}
+        else:
+            args = {"resources": res}
+        return Call("opencode", action, args)
+    if isinstance(data.get("kilo"), dict):  # Kilo plugin: tool.execute.before
+        c = data["kilo"]
+        return Call("kilo", c.get("tool"), c.get("args"), mcp=c.get("mcp") is True)
     if "toolName" in data:  # Copilot, camelCase preToolUse
         return Call("claude", data.get("toolName"), data.get("toolArgs"))
     return Call("claude", data.get("tool_name"), data.get("tool_input"))
@@ -224,14 +364,19 @@ class _Broken:
 
 
 def run_hook():
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
+    raw = sys.stdin.buffer.read()  # bytes: a Windows python decodes stdin as cp1252 and fails on UTF-8
+    if not raw.strip():
         return 0  # not a hook call: nothing to guard
-    if not isinstance(data, dict):
-        return 0
-    call = parse(data)
-    out, err, rc = answer(call.agent, verdict(call, modules()))
+    try:
+        data = json.loads(raw.decode("utf-8", "replace"))
+        if not isinstance(data, dict):
+            raise ValueError("no JSON object")
+        call = parse(data)
+        out, err, rc = answer(call.agent, verdict(call, modules()))
+    except Exception as e:  # a call the guard cannot read lets nothing through
+        why = f"agent guard could not read the call ({type(e).__name__}: {e}) - report it"
+        cline = b'"preToolUse"' in raw or b'"tool_call"' in raw
+        out, err, rc = answer("cline" if cline else "claude", why)
     if out:
         print(out)
     if err:
@@ -287,6 +432,14 @@ exec python3 "$guard"
 """
 EXECUTABLE = {CLINE_HOOK}
 
+# OpenCode and Kilo load plugins, not hook commands: one re-export of guardPlugin.mjs each, top-level
+# lines only, so a formatter of any indent width leaves the file as written
+PLUGIN_NOTE = f"// The agent guard (written by {MARK} --write; never edit): .agents/tools/guardPlugin.mjs\n"
+OPENCODE_PLUGIN = ".opencode/plugins/agent-guard.ts"
+OPENCODE_SCRIPT = PLUGIN_NOTE + 'export { opencodeGuard as default } from "../../.agents/tools/guardPlugin.mjs";\n'
+KILO_PLUGIN = ".kilo/plugins/agent-guard.ts"
+KILO_SCRIPT = PLUGIN_NOTE + 'export { AgentGuard } from "../../.agents/tools/guardPlugin.mjs";\n'
+
 
 def renders():
     m = _mcp()
@@ -299,6 +452,10 @@ def renders():
         out[".cursor/hooks.json"] = cursor_shape(m.read(".cursor/hooks.json"))
     if "cline" in chosen:
         out[CLINE_HOOK] = CLINE_SCRIPT
+    if "opencode" in chosen:
+        out[OPENCODE_PLUGIN] = OPENCODE_SCRIPT
+    if "kilo" in chosen:
+        out[KILO_PLUGIN] = KILO_SCRIPT
     return out
 
 
@@ -320,7 +477,8 @@ def register(check):
             os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
-        if path in EXECUTABLE:
+        if path in EXECUTABLE and not os.access(path, os.X_OK):
+            # only when needed: on a Windows bind mount the file is root's and 777, and chmod is refused
             os.chmod(path, 0o755)
         print(f"guard.py: wrote {path}")
     if stale:
@@ -345,6 +503,29 @@ PAYLOADS = [  # (payload, agent, tool, a shell call, paths)
     ({"tool_call": {"name": "read_files", "input": {"files": [{"path": "d/y"}]}}}, "cline", "read_files", False, ["d/y"]),
     ({"hook_event_name": "beforeReadFile", "cursor_version": "2", "file_path": "/w/a"}, "cursor", "Read", False, ["/w/a"]),
     ({"hook_event_name": "beforeShellExecution", "cursor_version": "2", "command": "make"}, "cursor", "Shell", True, []),
+    ({"opencode": {"action": "shell", "resources": ["git status"]}}, "opencode", "shell", True, []),
+    ({"opencode": {"action": "read", "resources": ["d/x.md"]}}, "opencode", "read", False, ["d/x.md"]),
+    ({"opencode": {"action": "subagent", "resources": ["general"]}}, "opencode", "subagent", False, []),
+    ({"opencode": {"action": "srv_open", "resources": ["*"], "metadata": {"input": {"name": "d/x"}}}}, "opencode",
+     "srv_open", False, ["d/x"]),
+    ({"opencode": {"action": "srv_run", "resources": ["*"], "metadata": {"input": {"script": "x"}}}}, "opencode",
+     "srv_run", True, ["x"]),
+    ({"kilo": {"tool": "bash", "args": {"command": "make", "description": "build"}}}, "kilo", "bash", True, []),
+    ({"kilo": {"tool": "edit", "args": {"filePath": "/w/a.md", "oldString": "x", "newString": "y"}}}, "kilo", "edit",
+     False, ["/w/a.md"]),
+    ({"kilo": {"tool": "srv_open", "args": {"name": "d/x"}, "mcp": True}}, "kilo", "srv_open", False, ["d/x"]),
+    ({"tool_name": "Monitor", "tool_input": {"command": "tail -f x.log", "description": "x"}}, "claude", "Monitor",
+     True, []),
+    ({"tool_name": "PowerShell", "tool_input": {"command": "Get-ChildItem"}}, "claude", "PowerShell", True, []),
+    ({"tool_name": "Workflow", "tool_input": {"script": "agent('x')"}}, "claude", "Workflow", False, []),
+    ({"tool_name": "mcp__srv__run", "tool_input": {"script": "x", "timeout": 5}}, "claude", "mcp__srv__run", True,
+     ["x"]),
+    ({"tool_name": "mcp__srv__open_document", "tool_input": {"name": "d/x.SchDoc"}}, "claude",
+     "mcp__srv__open_document", False, ["d/x.SchDoc"]),
+    ({"preToolUse": {"toolName": "use_mcp_tool", "parameters": {"server_name": "srv", "tool_name": "open",
+      "arguments": "{\"name\": \"d/x\"}"}}}, "cline", "use_mcp_tool", False, ["srv", "open", "d/x"]),
+    ({"hook_event_name": "beforeMCPExecution", "cursor_version": "2", "tool_name": "open",
+      "tool_input": {"name": "d/x"}}, "cursor", "open", False, ["d/x"]),
 ]
 
 
@@ -356,7 +537,7 @@ def selftest():
         if (c.agent, c.tool, c.shell, c.paths()) != (agent, tool, shell, paths):
             bad += 1
             print(f"FAIL parse {data} -> {c.agent}, {c.tool}, {c.shell}, {c.paths()}")
-    for agent in ("claude", "cline", "cursor"):
+    for agent in ("claude", "cline", "cursor", "opencode", "kilo"):
         n += 1
         out, _, rc = answer(agent, "x")
         blocked = json.loads(out)["cancel"] if agent == "cline" else rc == 2

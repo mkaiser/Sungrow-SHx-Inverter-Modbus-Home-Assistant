@@ -11,6 +11,7 @@ labels:
   - agent
 milestone: m-3
 dependencies: []
+priority: medium
 ordinal: 49000
 requires:
   - "event: the next release, whose notes name the changed state values"

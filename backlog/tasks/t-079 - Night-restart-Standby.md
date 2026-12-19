@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 2000
 requires:
   - "event: a night capability test with an almost empty battery on the next release (peter-sm)"

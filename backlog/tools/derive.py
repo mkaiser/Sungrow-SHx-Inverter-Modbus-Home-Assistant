@@ -48,14 +48,19 @@ def main():
             status = bf.wait_status(why)
         if labels == old_labels and status == fm.get("status"):
             continue
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        with open(path, encoding="utf-8", newline="") as f:  # newline="": a CRLF file stays CRLF
+            raw = f.read()
+        text = raw.replace("\r\n", "\n")
         end = text.index("\n---\n", 4)
-        head = re.sub(r"^labels:.*(\n  - .*)*$", "labels:" + "".join(f"\n  - {x}" for x in labels),
-                      text[:end], count=1, flags=re.M)
+        block = "labels:" + "".join(f"\n  - {x}" for x in labels)
+        # the list below the key at any indent (`- x` at column 0 is YAML too), or a flow list on its line
+        head, n = re.subn(r"^labels:.*(\n[ \t]*- .*)*$", block, text[:end], count=1, flags=re.M)
+        if not n and labels:
+            head += "\n" + block  # no labels key yet
         head = re.sub(r"^status: .*$", f"status: {status}", head, count=1, flags=re.M)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(head + text[end:])
+        out = head + text[end:]
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(out.replace("\n", "\r\n") if "\r\n" in raw else out)
         print(f"{fm['id']}: {fm.get('status')} -> {status}" + ("" if labels == old_labels else
               f"; labels {', '.join(labels)}"))
     return rc

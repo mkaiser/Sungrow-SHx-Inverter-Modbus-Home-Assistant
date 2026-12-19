@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 54000
 requires:
   - "event: the next midnights at Mike Grant's on the next release"

@@ -23,18 +23,19 @@ step:
 2. **Tools**: `.agents/tools/setup.sh` (upstream-owned) installs uv, gh, copier, Backlog.md,
    llmwiki (built, `llmwiki-mcp` on PATH) and the CLIs of the chosen `agents`, each at its
    newest release on every run; it sets `core.hooksPath .githooks`, writes the skill entries
-   (`stubs.py`) and the agents' MCP files (`mcp.py`). Call it from the project's install
+   (`stubs.py`), the agents' MCP files (`mcp.py`) and their pre-tool hook (`guard.py --write`). Call it from the project's install
    script, or from the devcontainer (`devcontainer` answer: its base layer calls it post-create
    and post-start); never copy its functions. Needs Linux or WSL, bash, Node.js 22+, Python 3, git, curl; a global
    npm install falls back to sudo. The VS Code extension `ysamlan.vscode-backlog-md` shows
    the board (recommended by `.vscode/extensions.json`, or the devcontainer's extensions).
    MCP servers: one list, `.agents/mcp.json` (project-owned; `readOnlyTools` per server are
    allowed without asking, `agents` limits a server); `python3 .agents/tools/mcp.py` renders
-   `.mcp.json` (+ Claude's `permissions.allow`), `.cursor/mcp.json` and the marked block of
-   `.codex/config.toml`. Move servers from an existing
-   `.mcp.json` into the source first. Commit the rendered files (`.mcp.json`,
-   `.claude/settings.json`, `.cursor/mcp.json`, `.codex/config.toml`): the pre-commit hook
-   compares them with the source. Then restart the agent session (approve the project's MCP
+   the MCP file of each chosen agent (`.mcp.json` and Claude's `permissions.allow`,
+   `.cursor/mcp.json`, the marked block of `.codex/config.toml`, `opencode.json`,
+   `.opencode/opencode.json`, `.kilo/kilo.json`). Move servers from an existing
+   `.mcp.json` into the source first. Commit the rendered files and the guard's
+   (`.claude/settings.json`, the hook files and plugins `guard.py --write` names): the
+   pre-commit hook compares them with the source. Then restart the agent session (approve the project's MCP
    servers, trust the project in Codex): step 5 needs the llmwiki tools.
    Project skills that live only in `.claude/skills/` move to `.agents/skills/` (`git mv`);
    skills of a vendored layer (subtree, submodule) stay there: list their folder in
@@ -58,9 +59,11 @@ step:
    the wiki check, `mcp.py --check`, then each nested copy's precommit). The hook runs only
    when git records it executable: with `core.fileMode=false` (Windows checkouts) `git add`
    drops the bit and git skips the hook silently; `setup.sh` sets it again and check.py fails
-   on it. A project with a hook of its own calls
+   on it. Subversion (`vcs: svn`) has no hook: `bash .agents/tools/precommit.sh` is the step
+   before every `svn commit` (AGENTS.workflow.md, Subversion), and it refuses a working copy
+   that is behind the repository. A project with a hook of its own calls
    `.agents/tools/precommit.sh` from it, never copies its lines. Exclude
-   `backlog/tools/`, `.wiki/tools/` and `.agents/tools/` from
+   `backlog/tools/`, `.wiki/tools/`, `.agents/tools/` and `.agents/guards/git_bypass.py` from
    the project's linters and formatters: they are fixed upstream, and a local reformat
    conflicts on every update.
 4. **Existing backlog**: every item of the old todo list/issue list becomes a task with its

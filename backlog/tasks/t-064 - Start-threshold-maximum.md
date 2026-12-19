@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "hands: a watched hour at a house setting a threshold above the battery's maximum charging power"
+priority: low
 ordinal: 16000
 ---
 

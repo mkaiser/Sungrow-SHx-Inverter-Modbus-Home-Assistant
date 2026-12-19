@@ -43,6 +43,22 @@ def read_json(path):
     return data if isinstance(data, dict) else None
 
 
+def invalid(path):
+    """why a file that is there holds no JSON object (a hand edit gone wrong), else None: such a
+    file is left alone and named, never taken for a missing one and written over"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return None
+    if not text.strip():
+        return None
+    try:
+        return None if isinstance(json.loads(text), dict) else "no JSON object"
+    except ValueError as e:
+        return str(e)
+
+
 def write_private(path, data):
     """JSON readable by the user only, replaced in one step (other containers read the same file)"""
     tmp = f"{path}.tmp.{os.getpid()}"
@@ -84,6 +100,9 @@ def seed_local(data, local=LOCAL, state=STATE):
     stem = MODEL_KEYS.get(name)
     if not (stem and model):
         return out + [f"[cline] provider {name or '-'}: choose the model once in Cline (no globalState seed for it)"]
+    bad = invalid(state)
+    if bad:
+        return out + [f"[cline] WARNING: {state} is not valid JSON ({bad}) - left as it is; choose the model in Cline"]
     st = read_json(state) or {}
     if st.get(f"actMode{stem}ModelId"):
         return out
@@ -103,6 +122,10 @@ def provider_shared(shared=None, local=LOCAL):
     if not os.path.isdir(d):
         return [f"[cline] WARNING: {d} missing - the host mount (~/.cline/devcontainer/shared) is not there"]
     out = [] if mounted(d) else [f"[cline] WARNING: {d} is no host mount - the API provider is per container"]
+    bad = invalid(shared)
+    if bad:
+        return out + [f"[cline] WARNING: {shared} is not valid JSON ({bad}) - left as it is; fix it on the host"
+                      " (~/.cline/devcontainer/shared/providers.json), then reload the window"]
     data = read_json(shared)
     seeded = False
     if data is None:

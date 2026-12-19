@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-4
 dependencies: []
+priority: medium
 ordinal: 28000
 requires:
   - "hands: an iHomeManager owner's run on the first release after 0.1.75, the forced charge switched on (devices-wanted, row 2)"
@@ -90,5 +91,5 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 
 2026-12-18 22:49 CET (save): 8025/8026 stood at stop and 0 for six hours in kev-wegn's recording, so the forced charge and discharge are in TABLE behind a consent that is off by default (capability_test_ihm_forced), with auto repeat's needs, texts, docs and the device-ihomemanager wiki page. Last full run of its test file: 33 passed, 1 failed on the test's own assertion, since fixed, not yet rerun on its own. Left after it: an owner's run, and start/stop for a unit reading 0xCF.
 
-2026-12-18 23:18 CET (save): committed as 64192d3, gate green (12327 passed), not pushed; the worktree named above is gone. Next: the release after 0.1.75, then an owner's run with the forced charge switched on.
+2026-12-18 23:18 CET (save): committed as e5f0d1f, gate green (12327 passed), not pushed; the worktree named above is gone. Next: the release after 0.1.75, then an owner's run with the forced charge switched on.
 <!-- SECTION:NOTES:END -->

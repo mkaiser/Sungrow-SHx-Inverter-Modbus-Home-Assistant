@@ -10,6 +10,7 @@ labels:
   - agent
 milestone: m-0
 dependencies: []
+priority: medium
 ordinal: 51000
 requires:
   - "event: kev-wegn's SG15RT-P2 set up on the next release, and its diagnosis"

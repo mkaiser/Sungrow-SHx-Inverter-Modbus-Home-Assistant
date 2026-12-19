@@ -12,6 +12,7 @@ labels:
   - legacy-ids
 milestone: m-4
 dependencies: []
+priority: high
 ordinal: 3000
 requires:
   - "event: the next release on the maintainer's Home Assistant raises the repair for its fresh entry"

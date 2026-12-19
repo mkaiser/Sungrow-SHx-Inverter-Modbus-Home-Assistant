@@ -10,6 +10,7 @@ labels:
 milestone: m-3
 dependencies:
   - T-047
+priority: low
 ordinal: 3000
 ---
 

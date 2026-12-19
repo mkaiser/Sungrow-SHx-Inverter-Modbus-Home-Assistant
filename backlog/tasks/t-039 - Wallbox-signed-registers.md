@@ -11,6 +11,7 @@ milestone: m-4
 dependencies: []
 requires:
   - "on-demand: a wallbox seen charging negative or past 32.7 kW"
+priority: low
 ordinal: 21000
 ---
 
