@@ -4,8 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-14T07:26:38Z'
-due_date: '2026-12-19'
+updated_date: '2026-12-19T09:39:37Z'
+field_updated_at:
+  content: '2026-12-19T09:39:37.816Z'
+due_date: '2026-12-20'
 labels:
   - diagnosis
   - agent
@@ -30,12 +32,12 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-18T13:20:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-18T13:20:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-19T09:39:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-19T09:39:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-18 13:20 UTC**: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
+Last checked **2026-12-19 09:39 UTC**: nothing new on the issues. Before, 2026-12-18 13:20: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
 capability test, and nicklas-la's SG15RT download from 0.1.75 with its 13 kept runs, ingested from #786. At ulfben's the
 site import limit and the export limit did nothing, forced charge and discharge obeyed: three cluster masters fail,
 all with backup mode on; filed T-199 (Export limit at clusters). The SG15RT's power limitation obeyed on 2026-12-04
@@ -79,4 +81,6 @@ nicklas-la, ulfben, code-imstillalive and fortem-advisory (drafted for the maint
 2026-12-13 22:43 CET: checked #786 and new issues since 20:04 UTC; nothing new. Release 0.1.74 follows.
 
 2026-12-14 CET: KuzonCode's EnergyBridge diagnosis ingested; T-191 (EnergyBridge currents) and T-192 (Channel 2 house load) filed.
+
+2026-12-19 09:39 UTC: checked issues and comments since 2026-12-18 13:20 UTC; nothing posted (#786 changed only by the push that rewrote its body), nothing ingested. Discussion #809 (Firetribe, a second inverter on the meter's channel 2) is a question, answered as a draft for the maintainer.
 <!-- SECTION:NOTES:END -->
