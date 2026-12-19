@@ -543,10 +543,10 @@ def _described(
     or a container bridge there is **no answer**, which says nothing rather
     than accusing a device.
 
-    A merely foreign prefix is a note and not a ranking, deliberately.
-    Sungrow could register a second prefix tomorrow, and a communication
-    dongle carries its own maker's prefix anyway (a Sungrow WiFi dongle is
-    built on a RAKwireless module and reads `AC:1F:09`), so the cost of being
+    A merely foreign prefix is a note and not a ranking, and only on a direct
+    path: a communication dongle carries its network chip's prefix (RAKwireless
+    and Espressif, measured), and refuses the register a proxy forwards.
+    Sungrow could register a second prefix tomorrow, so the cost of being
     wrong that way is telling somebody
     their inverter is a proxy; the cost of a missing note is only that two
     cards read alike, which is where this started.
@@ -596,7 +596,9 @@ def _described(
             elif prefix and is_locally_administered(prefix):
                 entry["proxy"] = True
                 notes.append(texts("row_proxy_locally_administered", prefix=prefix))
-            elif prefix and not is_sungrow_mac(prefix):
+            # Only where 6100 answered: a dongle refuses it, a proxy forwards
+            # it, and a dongle carries its own network chip's prefix.
+            elif prefix and direct is True and not is_sungrow_mac(prefix):
                 notes.append(texts("row_foreign_prefix", prefix=prefix))
             if serial in roles:
                 entry["role"], entry["role_note"] = roles[serial]

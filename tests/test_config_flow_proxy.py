@@ -265,6 +265,21 @@ def test_the_u_l_bit_tells_an_issued_port_from_an_invented_one(
     assert is_locally_administered(prefix) is invented
 
 
+@pytest.mark.parametrize("direct", [False, None])
+def test_a_dongles_own_network_chip_is_not_called_a_relay(direct: bool | None) -> None:
+    """A WiNet-S on WiFi answers from an Espressif prefix, and relays nothing.
+
+    Only register 6100 tells a proxy from a dongle, so where it was refused or
+    did not answer the prefix says nothing.
+    """
+    described = _described(
+        {DONGLE: identified_address(DONGLE, direct=direct, mac="B0:B2:1C")}
+    )
+
+    assert "B0:B2:1C" not in described[DONGLE]["label"]
+    assert "proxy" not in described[DONGLE]
+
+
 def test_an_invented_mac_is_decided_and_not_merely_noted() -> None:
     """The one prefix test strong enough to rank a card.
 

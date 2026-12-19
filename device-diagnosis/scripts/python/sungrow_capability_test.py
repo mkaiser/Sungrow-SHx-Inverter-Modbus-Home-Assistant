@@ -726,18 +726,8 @@ async def _run(args: argparse.Namespace) -> int:
                 json.dumps(snapshot.to_dict(), indent=2),
             )
 
-        # The launchers run on the published wheel, which lags this tree between
-        # releases. REMOVE-WHEN(T-200 (Writable EMS heartbeat))
-        heartbeat = getattr(args, "ems_heartbeat", False)
-        known = "ems_heartbeat" in Options.__dataclass_fields__
-        if heartbeat and not known:
-            print(
-                "This sungrow-modbus release has no EMS heartbeat check yet; "
-                "the run goes on without it.",
-                file=sys.stderr,
-            )
         options = Options(
-            **({"ems_heartbeat": heartbeat} if known else {}),
+            ems_heartbeat=getattr(args, "ems_heartbeat", False),
             allow_dark=args.allow_dark,
             enable_export_limit=args.enable_export_limit,
             cut_pv=args.cut_pv,

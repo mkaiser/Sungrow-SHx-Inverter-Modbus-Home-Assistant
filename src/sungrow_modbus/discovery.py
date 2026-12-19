@@ -43,13 +43,14 @@ from .model import words_text
 #: a mistyped prefix rather than an intent. A /24 is 254 hosts.
 MAX_HOSTS = 1024
 
-#: Open sockets at a time. High enough that a /24 finishes in about a second,
+#: Open sockets at a time. High enough that a quiet /24 takes two rounds,
 #: low enough not to exhaust file descriptors on a small system.
-CONCURRENCY = 64
+CONCURRENCY = 128
 
 #: Per-address connect timeout. A device on the same segment answers in
-#: milliseconds; this only has to outlast a slow switch.
-TIMEOUT = 1.0
+#: milliseconds, but TCP sends a lost first packet again only after a second:
+#: at 1 s a sweep over WiFi lost devices that were there, whole runs of them.
+TIMEOUT = 2.5
 
 DEFAULT_PORT = 502
 

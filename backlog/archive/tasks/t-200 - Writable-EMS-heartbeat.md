@@ -1,14 +1,15 @@
 ---
 id: T-200
 title: Writable EMS heartbeat
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-19T15:28:15Z'
+updated_date: '2026-12-19T17:04:19Z'
 field_updated_at:
+  status: '2026-12-19T16:49:49.918Z'
   assignee: '2026-12-19T11:12:10.023Z'
-  content: '2026-12-19T15:28:15.277Z'
+  content: '2026-12-19T17:04:19.440Z'
 labels:
   - integration
   - person
@@ -16,6 +17,10 @@ milestone: m-1
 dependencies: []
 priority: low
 ordinal: 81000
+workflow_history:
+  - at: '2026-12-19T16:49:49Z'
+    from: Verify
+    status: Done
 requires:
   - "event: the first release after 0.1.75; then the launchers' pin has the check, and the REMOVE-WHEN(T-200) guard in sungrow_capability_test.py goes"
 ---
@@ -70,4 +75,14 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-19 (save, after the 15:27 note): the maintainer decided the push and release 0.1.76 wait for T-044 (Restore through WiNet-S) at bar12; then ask again for the go. Release notes drafted in .testdata/release-0.1.76.txt.
 
 2026-12-19 16:40 CET: T-044 (Restore through WiNet-S) passed at bar12, so only the maintainer's go for the push and release 0.1.76 is missing; notes drafted in .testdata/release-0.1.76.txt.
+
+2026-12-19 (save, after the 16:40 note): the maintainer gave the go for the push and release 0.1.76, then a test at bar12. Dependencies updated, version set to 0.1.76 (uncommitted: pyproject.toml, manifest.json, the four script headers); make ci and hassfest run since 16:46 (logs .testdata/gate76.log, hassfest76.log). On green: commit those files as Release 0.1.76, git tag -a v0.1.76 -F .testdata/release-0.1.76.txt, git push --follow-tags origin proper-ha-integration, watch release.yml, make pin-check, gh workflow run sync.yml for the preview. Then at bar12, read only: a diagnosis on the published 0.1.76, and .testdata/t044/links.py 192.168.22.34 (how many connections the WiNet-S serves on 502, 516 and both), its result to the wiki. Last: remove the guard in sungrow_capability_test.py and archive this task, in a commit whose push needs a go of its own.
+
+2026-12-19 17:22 CET: 0.1.76 tagged and pushed (59e95f0) on the maintainer's go after a green make ci (12623 passed); release.yml runs, then make pin-check and the preview sync. The guard in sungrow_capability_test.py is removed in the worktree. The connections test at bar12 is done: the WiNet-S served three at once, 502 and 516 together (.wiki/raw/bar12-winet-connections-2026-12-19.md). Next: a read-only diagnosis at bar12 on the published 0.1.76, the full gate, the commit with this task archived; its push needs a go of its own.
+
+2026-12-19 17:55 CET: 0.1.76 is on PyPI, GitHub and the preview repository; pin-check green. At bar12 the published diagnosis read all 25 register groups over the LAN port and 20 of 25 through the WiNet-S, both cut off by a 280 s limit of mine before the report. The REMOVE-WHEN guard is gone. Done and archived.
+
+2026-12-19 17:55 CET (save): not archived yet: the full gate runs since 17:50 (log .testdata/gate77.log) on the guard's removal and two fixes the maintainer asked for at bar12: the network search waits 2.5 s with 128 sockets (discovery.py, probe.py), and the device list calls a foreign prefix a relay only where register 6100 answered (config_flow_schemas.py). On green: backlog task archive 200 and commit it with those files, config_flow_search.py, sungrow_capability_test.py and the three tests (flow_helpers, test_config_flow_proxy, test_discovery). The wiki pages are committed as ce005a1, not pushed. Then ask the maintainer for the push and release 0.1.77.
+
+2026-12-19 18:06 CET: the full gate passed (12642); archived with the fixes, and the maintainer gave the go for the push and release 0.1.77.
 <!-- SECTION:NOTES:END -->

@@ -158,7 +158,7 @@ CABLE = "192.168.60.26"
 
 
 def identified_address(
-    host: str, *, direct: bool, mac: str | None = "AC:19:9F"
+    host: str, *, direct: bool | None, mac: str | None = "AC:19:9F"
 ) -> dict:
     """One identified address, as `_async_identify` builds it."""
     return {

@@ -131,7 +131,7 @@ async def cmd_sweep(args: argparse.Namespace) -> int:
     if len(hosts) > args.max_hosts:
         print(
             f"{net} holds {len(hosts)} addresses, over the --max-hosts limit of "
-            f"{args.max_hosts}. A /24 sweeps in about a second; a /16 takes "
+            f"{args.max_hosts}. A /24 sweeps in a few seconds; a /16 takes "
             f"minutes and floods the segment with ARP. Narrow it, or raise the "
             f"limit deliberately.",
             file=sys.stderr,
@@ -161,7 +161,7 @@ async def cmd_sweep(args: argparse.Namespace) -> int:
 
     print(f"Sweeping {len(hosts)} addresses in {net} on port {args.port}...")
     print(
-        f"{args.concurrency} at a time, {args.timeout:.0f}s timeout. Over a VPN, "
+        f"{args.concurrency} at a time, {args.timeout:g}s timeout. Over a VPN, "
         f"lower the concurrency and raise the timeout: 512 connections at once "
         f"through a tunnel queue behind each other, and a host that answers in "
         f"200ms gets reported closed.",
@@ -908,7 +908,8 @@ def main() -> int:
         help="the network to sweep, in CIDR form",
     )
     p_sweep.add_argument("--port", type=int, default=502)
-    p_sweep.add_argument("--timeout", type=float, default=1.0)
+    # Past one second, when TCP sends a lost first packet again.
+    p_sweep.add_argument("--timeout", type=float, default=2.5)
     p_sweep.add_argument("--concurrency", type=int, default=512)
     p_sweep.add_argument("--max-hosts", type=int, default=4096)
     p_sweep.set_defaults(func=cmd_sweep)

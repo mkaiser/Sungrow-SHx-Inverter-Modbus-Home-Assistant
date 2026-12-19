@@ -75,6 +75,33 @@ async def test_an_open_port_is_found_and_the_sweep_finds_it(
         await server.wait_closed()
 
 
+async def test_a_connect_that_needed_its_packet_sent_twice_is_found() -> None:
+    """A lost first packet is sent again after one second, so 1 s missed it.
+
+    Measured over WiFi at a house with both devices up: 1017 ms for one connect
+    where the others took 7, and whole sweeps that found nothing.
+    """
+    asked: list[float] = []
+
+    class Writer:
+        def close(self) -> None:
+            pass
+
+        async def wait_closed(self) -> None:
+            pass
+
+    async def resent(connect: object, timeout: float) -> tuple[None, Writer]:
+        connect.close()
+        asked.append(timeout)
+        if timeout < 1.1:
+            raise TimeoutError
+        return None, Writer()
+
+    with patch("sungrow_modbus.discovery.asyncio.wait_for", resent):
+        assert await async_sweep("192.0.2.1/32") == ["192.0.2.1"]
+    assert asked
+
+
 async def test_the_sweep_refuses_a_range_it_should_not_probe() -> None:
     with pytest.raises(NetworkTooLarge):
         await async_sweep("10.0.0.0/8")

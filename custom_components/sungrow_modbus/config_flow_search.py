@@ -220,8 +220,8 @@ class SungrowSearchSteps(SungrowEntrySteps):
         #
         # Weighted rather than counted, because the two phases are not the
         # same size and the number of candidates is unknown until the first
-        # one ends. A connect timeout is 1 second and concurrent; a refused
-        # identification is five sequential reads.
+        # one ends. Connects are concurrent; a refused identification is five
+        # sequential reads.
         sweeping = 0.7
 
         def _sweep_progress(done: int, _of: int) -> None:
@@ -259,8 +259,8 @@ class SungrowSearchSteps(SungrowEntrySteps):
         #
         # `async_port_open` gives each address one connect and `wait_for`
         # measures wall clock, so an address is ruled out on a stopwatch
-        # rather than on an answer. With 64 sockets in flight and a one
-        # second budget, anything that slows the event loop takes the budget
+        # rather than on an answer. With many sockets in flight and a
+        # short budget, anything that slows the event loop takes the budget
         # away from connects that would have completed in six milliseconds.
         # Measured here: under an asyncio debug-mode loop -- which is exactly
         # what `hass --debug` runs -- a sweep of a /24 holding two live
