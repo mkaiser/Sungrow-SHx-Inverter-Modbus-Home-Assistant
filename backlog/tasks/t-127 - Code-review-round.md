@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T14:04:14Z'
+updated_date: '2026-12-19T14:26:50Z'
 field_updated_at:
-  content: '2026-12-19T14:04:14.805Z'
+  content: '2026-12-19T14:26:50.025Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -83,4 +83,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 12:53 CET (save): all five splits are committed, not pushed: 2e0eede (effects.py, config_flow.py), 1d98a1a (procedure.py, __init__.py, options_flow.py); the docs round of T-128 (Doc review round) is f55a68b. Nothing runs, nothing of this session is uncommitted but this note. Next: the maintainer's word on a push; diagnosis_document.py and plausibility.py are the largest files left that are not tables, not looked at for a split.
 
 2026-12-19 15:10 CET: six more files split: capability_test/plausibility.py, diagnosis_document.py, generate_firmware_support.py, probe.py, sungrow_diagnosis.py and tests/test_capability_test.py (206 tests before and after). Syntax trees equal but for the intended renames; the four simulator diagnoses (SH, SG, iHomeManager, Logger) match the committed scripts' documents but for read_at. The diagnosis scripts now import library modules the pinned wheel lacks, so they need the next release. Left whole: diagnosis.py, coordinator.py, ledger.py.
+
+2026-12-19 15:27 CET (save): the six splits are committed as d350da5, gate green (12567 passed), not pushed. Nothing is open here.
 <!-- SECTION:NOTES:END -->

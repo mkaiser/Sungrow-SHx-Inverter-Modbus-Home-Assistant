@@ -90,6 +90,9 @@ exist so that a house is never left changed without anyone knowing.
   59 %; the charge window check wrote them, the restore wrote 0, and the report said every setting was back. The same
   dongle gave the real words to a read starting below 33208
   ([the run](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md)).
+- **Seen whole on hardware**: at bar12, with that comparison in place, a run through the WiNet-S alone wrote 26 settings
+  back and left 20 alone, and over the cable all 487 holding words were as before but the clock
+  ([the run](../sources/bar12-restore-through-dongle-2026-12-19-summary.md)). Not seen: a WiNet-S2.
 - **Through a dongle it leaves alone what was only ever sent its own word.** A refusal there proves nothing,
   but a register given back the word the snapshot found is unchanged whether the write landed or not. The
   snapshot records, before each write, every field sent any other word (`Snapshot.moved`); an unknown word and

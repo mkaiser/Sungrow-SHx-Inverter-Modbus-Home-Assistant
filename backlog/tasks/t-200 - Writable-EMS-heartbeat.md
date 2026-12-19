@@ -5,10 +5,10 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-19T14:13:48Z'
+updated_date: '2026-12-19T15:28:15Z'
 field_updated_at:
   assignee: '2026-12-19T11:12:10.023Z'
-  content: '2026-12-19T14:13:48.336Z'
+  content: '2026-12-19T15:28:15.277Z'
 labels:
   - integration
   - person
@@ -64,4 +64,10 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-19 (save, after the 12:34 note): on the maintainer's go the diagnosis's transport answers name 'WiNet-S or WiNet-S2' (127f231, full gate 12567 passed) and Most wanted has entry 17, a WiNet-S2 beside the inverter's own LAN port (f87918a, doc, wiki and privacy tests passed). Neither is pushed; nothing runs, no worktree or tunnel of this session is left. Asked the maintainer, no answer yet: the push of the twelve local commits efb2f7a to f87918a (0a160ba, 2e0eede, f55a68b and 1d98a1a are another session's; it also updates the text of #786), and a release. Next as in the 12:34 note. Uncommitted: these two notes.
 
 2026-12-19 15:14 CET (close): the session is closed. Open: the maintainer's go for the push and for a release; after the release the REMOVE-WHEN guard in sungrow_capability_test.py goes and this task is archived.
+
+2026-12-19 15:27 CET (save): waits only on the maintainer's go, asked again: push the local commits (up to d350da5, the splits of T-127 (Code review round)) and release 0.1.76 by the release skill. Gate green at 15:21 (12567 passed), hassfest exit 0. The release also carries the library modules the split diagnosis scripts import. After it: remove the REMOVE-WHEN guard in sungrow_capability_test.py and archive.
+
+2026-12-19 (save, after the 15:27 note): the maintainer decided the push and release 0.1.76 wait for T-044 (Restore through WiNet-S) at bar12; then ask again for the go. Release notes drafted in .testdata/release-0.1.76.txt.
+
+2026-12-19 16:40 CET: T-044 (Restore through WiNet-S) passed at bar12, so only the maintainer's go for the push and release 0.1.76 is missing; notes drafted in .testdata/release-0.1.76.txt.
 <!-- SECTION:NOTES:END -->

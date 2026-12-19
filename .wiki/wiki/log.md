@@ -3307,3 +3307,9 @@ Pages: [the capability test](concepts/capability-test.md), [the restore](concept
 [a failed read is not a refusal](concepts/failed-read-is-not-refusal.md),
 [transport detection](concepts/transport-detection.md), [wallbox](entities/device-wallbox.md),
 [WiNet-S](entities/device-winet-s.md), [EnergyBridge](entities/device-energybridge.md).
+
+## [2026-12-19] ingested | The restore through a WiNet-S, checked over the cable at bar12 (T-044)
+
+The capability test ran through the dongle alone with the battery at 35 %: 26 settings written back, 20 left alone, and
+all 487 holding words as before but the clock. Pages: [the source](sources/bar12-restore-through-dongle-2026-12-19-summary.md),
+[the restore](concepts/capability-test-restore.md), [bar12](entities/installation-bar12.md).

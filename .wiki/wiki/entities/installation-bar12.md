@@ -30,3 +30,4 @@ Standby; [register 13017](register-13017.md) and a forced charge each wake it, a
 - [The inverter over TLS 516 and over 502](../sources/bar12-tls-516-inverter-2026-12-18-summary.md), 2026-12-18, the same answers
 - [The poll's blocks through the dongle](../sources/dongle-window-poll-2026-12-19-summary.md), 2026-12-19, the charge window right from 33207
 - [The full capability test over TLS 516](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md), 2026-12-19, every check that could run did as told; the restore zeroed a switched-off charge window the dongle had hidden
+- [The restore through the dongle](../sources/bar12-restore-through-dongle-2026-12-19-summary.md), 2026-12-19, the test at 35 % battery, every holding word back over the cable
