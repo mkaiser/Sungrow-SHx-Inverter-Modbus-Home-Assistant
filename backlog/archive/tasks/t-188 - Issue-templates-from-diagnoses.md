@@ -1,10 +1,15 @@
 ---
 id: T-188
 title: Issue templates from diagnoses
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-13T11:41:02Z'
-updated_date: '2026-12-18T22:16:58Z'
+updated_date: '2026-12-19T10:11:33Z'
+field_updated_at:
+  status: '2026-12-19T10:11:33.713Z'
+  assignee: '2026-12-19T09:49:39.602Z'
+  content: '2026-12-19T10:11:33.713Z'
 labels:
   - release
   - agent
@@ -12,6 +17,15 @@ milestone: m-3
 dependencies: []
 priority: high
 ordinal: 70000
+workflow_history:
+  - at: '2026-12-19T09:49:39Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-19T09:52:32Z'
+    checked: {ac: [1, 2, 3]}
+  - at: '2026-12-19T10:11:33Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -31,13 +45,19 @@ Scope:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No issue template asks for a firmware version, model or connection type in a form field
-- [ ] #2 integration_bug.yml requires a diagnosis or the diagnostics download
-- [ ] #3 No template refers to modbus_sungrow.yaml on this branch
+- [x] #1 No issue template asks for a firmware version, model or connection type in a form field
+- [x] #2 integration_bug.yml requires a diagnosis or the diagnostics download
+- [x] #3 No template refers to modbus_sungrow.yaml on this branch
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-13: filed from the README review session; T-047 (Merge into main) now depends on it, because GitHub reads issue templates from the default branch. Nothing started. Next: rewrite integration_bug.yml and compatibility_report.yml around a required diagnosis, retire bug_report.md with the YAML package. Uncommitted: none.
+
+2026-12-19 CET: built. integration_bug.yml is the one bug form and requires the diagnostics download (the standalone diagnosis's file where setup fails); feature_request.yml replaces the Markdown one; bug_report.md and compatibility_report.yml are gone, config.yml sends diagnoses to #786 and switches blank issues off. README.md, doc/integration_help.md and device-diagnosis/README.md say the same; tests/test_issue_templates.py holds it. Targeted tests green (102). The bug form links to proper-ha-integration, which T-047 (Merge into main) moves with the other links. Next: make check once the bar12 run of T-201 (Diagnosis over TLS 516) is over, then commit and archive. Uncommitted: all of it.
+
+2026-12-19 CET: the maintainer wants users to be able to file a custom issue: blank issues stay on (config.yml, and the test holds it).
+
+2026-12-19 CET: done; archived with the gate's result in the commit.
 <!-- SECTION:NOTES:END -->

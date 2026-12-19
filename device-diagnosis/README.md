@@ -10,7 +10,8 @@ devices are missing and what each would settle.
 
 Any model is welcome, an RS, MG, T-series, wallbox, SBR or Logger above all.
 Send the result to
-[the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
+[the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786);
+only where the integration gets something wrong, attach it to a bug report instead.
 Three ways to run it:
 
 ### 1. In Home Assistant, with the preview integration

@@ -330,4 +330,7 @@ answers.
 **Anything else:** open an
 [issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues)
 with **Download diagnostics** from the device page attached (serial and
-address removed) and the version the Marketplace shows.
+address removed). Model, firmware and connection are read from that file; where
+the integration will not set up, attach
+[the standalone diagnosis](../device-diagnosis/README.md#contributing-your-device-diagnosis)'s
+file instead.

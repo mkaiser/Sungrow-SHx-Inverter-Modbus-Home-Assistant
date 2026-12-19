@@ -218,8 +218,9 @@ from in detail, and under which licence, is in
 
 - [GitHub discussions](../../discussions) for questions, or
   [Discord](https://discord.gg/ZvYBejFkm2).
-- [GitHub issues](../../issues) for bugs; attach a **diagnostics download**,
-  which carries no serial and no address.
+- [GitHub issues](../../issues) for bugs and feature requests. A bug report needs
+  a **diagnostics download**, which carries no serial and no address: your model,
+  firmware and connection are read from it, so you do not type them in.
 - **A diagnosis of your installation** is the most useful contribution, one that
   says everything works included: send it to
   [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).

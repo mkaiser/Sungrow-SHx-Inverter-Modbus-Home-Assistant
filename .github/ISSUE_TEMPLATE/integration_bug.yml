@@ -1,32 +1,36 @@
-name: Bug report (integration)
-description: Something is wrong with the sungrow_modbus integration.
-title: "[Integration] "
-labels: ["bug", "integration"]
+name: Bug report
+description: Something is wrong with the Sungrow Modbus integration.
+title: "[Bug] "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        This is for the **integration** on the `proper-ha-integration` branch.
-        For the YAML package — `modbus_sungrow.yaml`, which is what almost
-        everyone runs — use the plain *Bug report* instead.
+        Your model, firmware, connection and attached devices are read from the
+        file below, so there is nothing to type in about them.
 
-        The integration is experimental and unreleased. Registers and entity
-        IDs can still change.
+        Update the integration first if an update is offered. Nothing broken,
+        only a diagnosis to share? Attach it to
+        [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786)
+        instead.
 
   - type: textarea
     id: diagnostics
     attributes:
       label: Diagnostics file
       description: |
-        **Settings → Devices & Services → Sungrow Modbus → the three-dot menu →
-        Download diagnostics**, then drag the file into this box.
+        **Settings → Devices & services → Sungrow Modbus → the three-dot menu →
+        Download diagnostics**, then drag the `.json` file into this box.
 
-        It answers most of the first round of questions on its own: the model,
-        which capabilities the inverter confirmed, which registers reported
-        themselves unavailable, how each poll group is doing, and why any
-        entity was not created. It carries **no serial number, no host address
-        and no timestamp**.
-      placeholder: Drag the .json file here, or paste its contents.
+        It will not set up, so there is nothing to download? Run
+        [the standalone diagnosis](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/device-diagnosis/README.md#contributing-your-device-diagnosis)
+        and attach the `.json` file it writes. If that finds no device either,
+        paste its last lines.
+
+        Neither file holds a serial number, and an address only as far as you
+        allowed it in the standalone diagnosis. Both carry your current power
+        and energy readings.
+      placeholder: Drag the .json file here.
     validations:
       required: true
 
@@ -34,7 +38,10 @@ body:
     id: what_happened
     attributes:
       label: What happened
-      description: What you did, what you expected, and what you got instead.
+      description: |
+        What you did, what you expected, and what you got instead. For a wrong
+        value, name the entity and say what the app or the device's display
+        shows at the same moment.
     validations:
       required: true
 
@@ -52,12 +59,15 @@ body:
             custom_components.sungrow_modbus: debug
             sungrow_modbus: debug
         ```
+
+        A debug log can hold addresses: look it over before you paste it.
       render: text
 
   - type: input
     id: ha_version
     attributes:
       label: Home Assistant version
+      description: Settings → About.
       placeholder: "2026.11.0"
     validations:
       required: true
@@ -70,4 +80,4 @@ body:
         A Sungrow inverter accepts very few Modbus connections at once, and
         most reported dropouts are two clients competing for one.
       options:
-        - label: Nothing else is polling this inverter — not the YAML package, not another Home Assistant, not EVCC or a logger.
+        - label: Nothing else is polling this inverter — not the YAML package, not another Home Assistant, not evcc or a logger.

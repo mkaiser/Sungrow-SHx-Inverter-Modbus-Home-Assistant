@@ -11,7 +11,6 @@ labels:
   - upstream
 milestone: m-3
 dependencies:
-  - T-188
   - T-050
 priority: high
 ordinal: 1000

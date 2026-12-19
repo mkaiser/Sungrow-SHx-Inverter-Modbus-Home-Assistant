@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest something the Sungrow Modbus integration should do.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you want to do
+      description: The goal, and what stops you today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What it could look like
+      description: An entity, an action, an option. If you know the register, name it.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you use instead today
+      description: An automation, the app, another tool.
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics file
+      description: |
+        If the request is about a particular device: **Settings → Devices &
+        services → Sungrow Modbus → the three-dot menu → Download
+        diagnostics**, then drag the `.json` file here. It says what your
+        device supports, so there is no need to describe it. Serial numbers
+        and addresses are removed.
+      placeholder: Drag the .json file here.
