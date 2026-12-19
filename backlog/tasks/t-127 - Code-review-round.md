@@ -4,10 +4,10 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T17:31:18Z'
+updated_date: '2026-12-19T17:39:54Z'
 field_updated_at:
-  content: '2026-12-19T17:31:18.851Z'
-due_date: '2026-12-26'
+  content: '2026-12-19T17:39:54.223Z'
+due_date: '2027-01-02'
 labels:
   - tooling
   - agent
@@ -89,4 +89,6 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 (save, evening): the six splits are released with 0.1.76 (d350da5, 543d70c). 0.1.77 is out as well: the network search waits 2.5 s, a dongle is no longer called a proxy; the maintainer confirmed both at bar12. Nothing runs. Uncommitted: this note and the wiki pages of that confirmation (bar12-search-0-1-77-2026-12-19: raw, source, index, log, installation-bar12, why-did-the-search-miss-mkaisers-inverter).
 
 2026-12-19 18:35 CET (close): 0.1.76 and 0.1.77 are released, the preview repository has 0.1.77, and the wiki pages of the search at bar12 are committed with this note. Nothing of this session runs. Open, asked and not answered: a read-only look at bar12's Home Assistant (which entities have no value, whether the entry uses the LAN port, the integration's log); read access was tested and works. Next round due 2026-12-26.
+
+2026-12-19 CET, unit Capability test: running it (with the effects that write, and the maintainer's go): snapshot and restore reviewed in full. Fixed, each with a test that failed before: a control left out of the snapshot was still written by a helper (13087, 13050); a lost read counted as held; 13074 written back without a known factor through a dongle, 500 W to 5000 W unseen (the factor is in the snapshot now, and without one 13074 is not written off a cable, but for a held 0 W); one field's exception ended the restore; the component's own value was not compared. Filed T-212 (Unchecked dongle snapshot). Unit list: documented_runs.py and energybridge/ added, a unit for tests/. Next unit: the oldest, Integration: setup and flows.
 <!-- SECTION:NOTES:END -->

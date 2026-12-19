@@ -88,6 +88,16 @@ UNDETERMINED_SCALE = (
     f"tell, {UNCURABLE}"
 )
 
+#: Why 13074 is not written through a link not known to be a cable while its
+#: write scale is not determined: the snapshot's word handed to a firmware that
+#: multiplies stores ten times the owner's limit, the write is taken, and no
+#: readback there can show it. The probe declines at ordinary limits too, 500 W
+#: of 10 kW among them (`export_scale.choose`).
+SCALE_UNKNOWN = (
+    "not written: without the export limit's write scale a restore through a "
+    "WiNet-S could store ten times the owner's limit unseen"
+)
+
 #: Which side a finding implicates, when it can be told.
 LIBRARY = "library"
 DEVICE = "device"

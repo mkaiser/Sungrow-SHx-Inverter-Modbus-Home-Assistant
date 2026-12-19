@@ -8,7 +8,15 @@ import math
 from ..hybrid_inverter.capabilities import Capability
 from .choosing import export_cap
 from .effects_bracket import BracketSteps
-from .probes import EXPORT_MODE, FORCE_CHARGE, FORCE_DISCHARGE, IMPORT_LIMIT, MODE_ON
+from .probes import (
+    EMS_MODE,
+    EXPORT_MODE,
+    FORCE_CHARGE,
+    FORCE_DISCHARGE,
+    FORCED_CMD,
+    IMPORT_LIMIT,
+    MODE_ON,
+)
 from .records import EffectResult, Sample
 from .thresholds import (
     DISCHARGE_SOC_FLOOR,
@@ -224,6 +232,13 @@ class GridSteps(BracketSteps):
             )
             return None
 
+        if not self._snapshotted((EMS_MODE, FORCED_CMD)):
+            self._note(
+                "could not make the house export: the EMS mode or the forced "
+                "command could not be read before the run"
+            )
+            return None
+
         soc = self.conditions.get("soc_percent")
         floor = self._discharge_floor()
         if soc is None or float(soc) <= max(floor + SOC_MARGIN, DISCHARGE_SOC_FLOOR):
@@ -329,6 +344,15 @@ class GridSteps(BracketSteps):
         if probe is None:
             return []
         mode = self.snapshot.values.get(EXPORT_MODE.field)
+        if mode is None:
+            self._note(
+                "no export limit check: feed-in limitation could not be read "
+                "before the run"
+            )
+            return []
+        if (unsafe := self._export_limit_unsafe()) is not None:
+            self._note(f"no export limit check: {unsafe}")
+            return []
         if mode != MODE_ON and not self.options.enable_export_limit:
             self._note(
                 "no export limit check: feed-in limitation is switched off on this "
@@ -402,7 +426,7 @@ class GridSteps(BracketSteps):
             original = self.snapshot.values.get(probe.field)
             if original is not None:
                 await self._write(probe, float(original))
-            if mode is not None and mode != MODE_ON:
+            if mode != MODE_ON:
                 await self._write(EXPORT_MODE, float(mode))
 
         try:

@@ -603,11 +603,17 @@ async def _restore_mode(
         )
         return 5
     if not args.dry_run:
-        # Everything is back and read back, so the snapshot has done its job;
+        # Everything is back, so the snapshot has done its job;
         # left behind it would turn the next look into a false alarm.
         Path(args.restore).unlink(missing_ok=True)
     print(
-        f"\nPut {len(results)} register(s) back, and read each one to check it took.",
+        f"\nPut {len(results)} register(s) back"
+        + (
+            ", and read each one to check it took."
+            if run.direct is True
+            else ". This link is not known to be the inverter's own port, so "
+            "nothing could be read back to check it."
+        ),
         file=sys.stderr,
     )
     return RESTORED

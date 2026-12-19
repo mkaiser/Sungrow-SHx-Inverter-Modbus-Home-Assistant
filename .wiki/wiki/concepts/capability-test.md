@@ -45,7 +45,8 @@ house measures them again).
 
 **13074's leg B needs its write scale.** Where the scale probe cannot answer
 (the house holds a limit that leaves it no word to ask with, such as 0 W),
-the run writes a tenth of the watts as a guess, and a readback a decade off is
+the run writes a tenth of the watts as a guess (off a cable only where the house
+holds 0 W, [the restore](capability-test-restore.md)), and a readback a decade off is
 that guess coming back: *could not tell* (`UNDETERMINED_SCALE` in
 `src/sungrow_modbus/capability_test/verdicts.py`), not a finding. The fold
 reads kept runs the same way, and a run's outcome 4 stands only while one of

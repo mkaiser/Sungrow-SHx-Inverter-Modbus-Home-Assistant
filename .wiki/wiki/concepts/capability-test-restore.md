@@ -36,6 +36,13 @@ exist so that a house is never left changed without anyone knowing.
   Writing the *value* back goes through the scale under test, which can leave
   a register a decade off. The scaled write is only the fallback, for
   firmware that multiplies the raw word too ([register 13074](../entities/register-13074.md)).
+- **No check writes what the snapshot does not hold.** A control left out of it, because its reads did not agree or
+  it did not answer, is written by nothing: `_write` and `_write_word` refuse it, and a check that needs it as a
+  helper (EMS mode and the command for a forced charge, 13087 for the export limit) is left out with a note. Only the
+  start word and the heartbeat 13080 are exempt (`NEVER_SNAPSHOTTED` in `capability_test/probes.py`). The restore itself
+  is never held off (`_withheld` in `capability_test/base.py`, `tests/test_capability_test_snapshot.py`).
+- **One field's error does not end the restore.** An exception nobody expected is logged with its traceback, that field
+  is reported as not restored, and the rest still go back (`_restore_field` in `capability_test/restore.py`).
 - **One word goes back as its equivalent.** [Register 13017](../entities/register-13017.md)
   holds 0 from the factory on every SH-RT, refuses 0 with exception 0x04, and treats 0 as off;
   the restore writes `0x55` (off), checks it by raw read, and says so in its row. The pair is
@@ -64,7 +71,8 @@ exist so that a house is never left changed without anyone knowing.
 - **A restore is a statement about where the register is**, not about
   whether a write succeeded. **Over a confirmed cable** it reads before it
   writes, so a register that held its value throughout is never reported
-  unrestored.
+  unrestored. Only a read that answered counts: after a lost one the component still holds an older value, which says
+  nothing about the register.
 - **Through a dongle it always writes**, because the read is the
   [WiNet-S](../entities/device-winet-s.md)'s stale cache: a write that had
   landed read as "already holding its original value" and was never undone.
@@ -73,7 +81,11 @@ exist so that a house is never left changed without anyone knowing.
   and the [next cable snapshot](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-3-summary.md).
   There an accepted write is the evidence, and 13074 goes out at its measured
   factor alone (`src/sungrow_modbus/capability_test/restore.py`,
-  `tests/test_capability_test_restore.py`).
+  `tests/test_capability_test_restore.py`). The same holds where the transport is unknown: that is not a cable.
+- **13074's factor is saved in the snapshot** (`Snapshot.export_write_scale`) before the first limit goes out at it, so
+  a repair or `--restore` knows it. **Where no factor is known, off a cable, 13074 is not written at all**: 500 W written
+  back on a multiplying firmware stores 5000 W without an exception, and the dongle's readback cannot show it. A held
+  limit of 0 W is the exception, 0 at any factor (`_export_limit_unsafe` in `capability_test/readback.py`).
 - **Through a dongle it puts back only what the run touched.** The snapshot
   there is the same cache, and the dongle snapshot of 2026-11-01 held a window
   the cable had already put back, so writing every snapshot word would put an
@@ -82,10 +94,12 @@ exist so that a house is never left changed without anyone knowing.
   (`Snapshot.touched`). A register the run did write goes back to the word the
   dongle reported, which is wrong only if it was changed over another path
   since the dongle last read it.
-- **Through a dongle a control is snapshotted only where two reads agree**: the register alone, and inside the dump's
-  block, which held the cable's word everywhere at two houses ([the comparison](../sources/dongle-read-framing-2026-12-19-summary.md)). One that differs
-  is left out and named (`_block_word` in `src/sungrow_modbus/capability_test/preflight.py`); where the block is refused
-  or lost there is nothing to compare, and the single read stands. Before that, at
+- **Through a dongle a control is snapshotted only where its reads agree**: the register alone, inside the dump's
+  block, and inside the control's own component, each starting on another register. The block held the cable's word
+  everywhere at two houses ([the comparison](../sources/dongle-read-framing-2026-12-19-summary.md)). One that differs
+  is left out and named (`_answers_agree` in `src/sungrow_modbus/capability_test/preflight.py`). A block lost or busy is
+  asked again; where it never answers, the other two reads stand and the control is listed in the document's
+  `conditions.snapshot_unchecked`. Before that, at
   [bar12](../entities/installation-bar12.md) the snapshot read 33210-33214 as 0 while the cable held 13:25-13:50,
   59 %; the charge window check wrote them, the restore wrote 0, and the report said every setting was back. The same
   dongle gave the real words to a read starting below 33208

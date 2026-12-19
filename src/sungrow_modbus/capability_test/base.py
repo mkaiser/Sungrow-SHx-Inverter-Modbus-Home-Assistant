@@ -15,7 +15,7 @@ from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.capabilities import Capability
 from ..hybrid_inverter.device import SungrowInverter
 from ..model import SETTLES_NOTHING
-from .probes import Probe
+from .probes import NEVER_SNAPSHOTTED, Probe
 from .records import (
     SAMPLE_COMPONENTS,
     Clock,
@@ -39,7 +39,7 @@ from .thresholds import (
     WAIT_TICK,
     WINDOW_BUDGET,
 )
-from .verdicts import DROPPED, REFUSED, SEVERITY
+from .verdicts import DROPPED, NO_SNAPSHOT, REFUSED, SEVERITY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -110,8 +110,8 @@ class CapabilityTestBase:
         """The exception the last failed `_write_word` came back with."""
         self.unrestorable: dict[str, str] = {}
         """Field name to why it is never written: its own value would not go
-        back (`verdicts.UNRESTORABLE`). `_write` and `_write_word` refuse
-        these without touching the register, whoever asks."""
+        back (`verdicts.UNRESTORABLE`). No check writes these, whoever asks
+        (`_withheld`)."""
         #: True while `async_restore` runs: a failed snapshot save is then
         #: logged, not raised (`_touch`).
         self._restoring = False
@@ -250,18 +250,23 @@ class CapabilityTestBase:
 
     # -- reading -------------------------------------------------------------
 
-    async def _refresh(self, *names: str) -> None:
+    async def _refresh(self, *names: str) -> bool:
         """Re-read some components, tolerating a component that will not answer.
 
         Tolerated rather than raised: a poll losing one block is normal on this
         hardware, and a run that aborts on the first missing optional component
-        would never complete on an inverter without a battery.
+        would never complete on an inverter without a battery. Returns whether
+        every one answered: one that did not keeps its last values, which are
+        no reading of now.
         """
+        answered = True
         for name in names:
             try:
                 await self.inverter.component(name).async_update()
             except (ModbusError, TimeoutError, OSError) as err:
                 _LOGGER.debug("capability test: %s did not answer: %s", name, err)
+                answered = False
+        return answered
 
     def _value(self, name: str) -> Any:
         """Return a decoded field, or None where the device has no such field."""
@@ -442,6 +447,21 @@ class CapabilityTestBase:
             return None
         return words[0] if len(words) == 1 else None
 
+    def _withheld(self, probe: Probe) -> str | None:
+        """Say why a check may not write `probe`, or None where it may.
+
+        Never write what cannot be put back: a control with no word in the
+        snapshot would be left changed, and no row of the restore would say so.
+        The restore itself is never held off; it writes the owner's values.
+        """
+        if self._restoring or probe.field in NEVER_SNAPSHOTTED:
+            return None
+        if probe.field in self.unrestorable:
+            return REFUSED
+        if probe.field not in self.snapshot.values:
+            return NO_SNAPSHOT
+        return None
+
     async def _write(self, probe: Probe, value: float) -> str | None:
         """Write one control. Returns a verdict word on failure, None on success.
 
@@ -455,8 +475,8 @@ class CapabilityTestBase:
         """
         if self.options.dry_run:
             return None
-        if probe.field in self.unrestorable:
-            return REFUSED
+        if (withheld := self._withheld(probe)) is not None:
+            return withheld
         await self._touch(
             probe.field,
             round(value / probe.spec_units_per_count)
@@ -517,8 +537,8 @@ class CapabilityTestBase:
         """
         if self.options.dry_run:
             return None
-        if probe.field in self.unrestorable:
-            return REFUSED
+        if (withheld := self._withheld(probe)) is not None:
+            return withheld
         await self._touch(probe.field, word)
         component = self.inverter.component(probe.component)
         resolved = component.resolved_fields.get(probe.field)

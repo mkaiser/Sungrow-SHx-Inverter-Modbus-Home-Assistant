@@ -46,7 +46,7 @@ on P022 reads 600 for the same word too ([readback](../sources/sh80rt-v112-b001v
 mode, asked no scale and divided by ten: its export check wrote 125 for 1250 W, and that verdict says
 nothing about the register. The test now lifts the mode for the probe alone ([host](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md)), and asks the scale whenever the readback did not, left out as established or as futile alike (`capability_test/readback.py`, `_readback`).
 No house has run that yet. Through a WiNet-S the probe may still read 13087 as off from the dongle's cache
-after the lift and decline, which leaves the division by ten; unmeasured, and the ordinary readback shares it.
+after the lift and decline, and then the limit is not written there at all; unmeasured.
 
 **Three cluster masters do not hold the limit under a manufactured discharge**:
 [fwitten](installation-fwitten.md) on P023, swo14 here, and [ulfben](installation-ulfben.md) on P023, a 1250 W cap
@@ -128,6 +128,9 @@ limit above now agrees with, though a dongle may equally report the word it forw
   and back to the snapshot's word the moment the register is restored.
   It does so only with `--enable-export-limit`, because it curtails a real
   house.
+- **Off a cable the capability test writes 13074 only at a measured factor**, or where the house holds 0 W
+  ([the restore](../concepts/capability-test-restore.md)). A house whose limit leaves the probe no safe word, such as
+  500 W of 10 kW, gets no readback and no export check through a dongle; over the cable both run, divided by ten.
 - The export limit's behavioural check can only catch a decade that is too
   small. A cap ten times too large leaves the export where it was, so leg B
   is the only way to catch that direction.

@@ -353,6 +353,11 @@ class Snapshot:
     whose firmware may multiply even its own word. `None` is a snapshot saved
     before this was kept, and then every touched field counts as moved."""
 
+    export_write_scale: int | None = None
+    """How this firmware writes 13074, once the run measured it. Saved with the
+    words, because a restore on its own -- a repair, `--restore` -- measures
+    nothing, and through a WiNet-S a word at the wrong factor goes unseen."""
+
     def narrowed(self) -> Snapshot:
         """Return a copy holding only what this run may still have changed.
 
@@ -390,6 +395,7 @@ class Snapshot:
             "stopped_at": self.stopped_at,
             "touched": None if self.touched is None else list(self.touched),
             "moved": None if self.moved is None else list(self.moved),
+            "export_write_scale": self.export_write_scale,
         }
 
     @classmethod
@@ -408,6 +414,7 @@ class Snapshot:
             stopped_at=data.get("stopped_at"),
             touched=None if data.get("touched") is None else list(data["touched"]),
             moved=None if data.get("moved") is None else list(data["moved"]),
+            export_write_scale=data.get("export_write_scale"),
         )
 
 

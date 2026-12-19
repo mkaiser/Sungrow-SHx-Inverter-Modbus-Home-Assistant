@@ -168,96 +168,104 @@ class RestoreSteps(CapabilityTestBase):
             order = [name for name in order if name not in pair]
             order.extend(pair)
 
+        if self.export_write_scale is None:
+            self.export_write_scale = snapshot.export_write_scale
         results: list[RestoreResult] = []
         for name in order:
-            probe = self._probe_for(name)
-            original = snapshot.values.get(name)
-            if probe is None or original is None:
-                continue
-            if (
-                self.direct is not True
-                and snapshot.touched is not None
-                and name not in snapshot.touched
-            ):
-                results.append(
-                    RestoreResult(
-                        field=name,
-                        original=float(original),
-                        readback=self._value(name),
-                        restored=True,
-                        attempts=0,
-                        detail=(
-                            "never written by this run, so left alone: through "
-                            "a WiNet-S the snapshot is the dongle's cache"
-                        ),
-                    )
+            try:
+                result = await self._restore_field(snapshot, name)
+            except Exception as err:
+                # Whatever it is, the fields after this one still go back.
+                _LOGGER.exception("capability test: restoring %s failed", name)
+                result = RestoreResult(
+                    field=name,
+                    original=snapshot.values.get(name),
+                    readback=None,
+                    restored=False,
+                    attempts=0,
+                    detail=f"the restore itself failed: {type(err).__name__}: {err}",
                 )
-                continue
-            word = snapshot.raw.get(name)
-            if (
-                self.direct is not True
-                and snapshot.moved is not None
-                and name not in snapshot.moved
-            ):
-                # Touched, but only ever sent the word the snapshot found, so
-                # nothing this run wrote can have moved it, landed or not. A
-                # cable reads first and needs no such argument.
-                results.append(
-                    RestoreResult(
-                        field=name,
-                        original=float(original),
-                        readback=self._value(name),
-                        restored=True,
-                        attempts=0,
-                        detail=(
-                            "this run sent it only its own word"
-                            + ("" if word is None else f" {word}")
-                            + ", which cannot have changed it, so left alone"
-                        ),
-                    )
-                )
-                continue
-            equivalent = (
-                None if word is None else RESTORE_EQUIVALENT.get(name, {}).get(word)
-            )
-            if equivalent is not None:
-                await self._refresh(probe.component)
-                if self.direct is True and await self._holds(
-                    probe, float(original), word
-                ):
-                    # Never changed, so nothing to put back: writing the
-                    # equivalent would be a write this run did not need.
-                    results.append(
-                        RestoreResult(
-                            field=name,
-                            original=float(original),
-                            readback=self._value(name),
-                            restored=True,
-                            attempts=0,
-                            detail="already holding its original value",
-                        )
-                    )
-                    continue
-                # The register refuses the word the snapshot found; put back
-                # the one that behaves the same, and say so in the row.
-                result = await self._restore_one(probe, float(equivalent), equivalent)
-                results.append(
-                    result._replace(
-                        original=float(original),
-                        detail=(
-                            f"the snapshot's word 0x{word:04X} is refused by the "
-                            f"register, so 0x{equivalent:04X}, which behaves the "
-                            "same, was put back"
-                            + (f"; {result.detail}" if result.detail else "")
-                        ),
-                    )
-                )
-                continue
-            results.append(await self._restore_one(probe, float(original), word))
+            if result is not None:
+                results.append(result)
         if any(not row.restored for row in results):
             self._worst(5)
         self.last_restores = results
         return results
+
+    async def _restore_field(
+        self, snapshot: Snapshot, name: str
+    ) -> RestoreResult | None:
+        """Put one field of `snapshot` back where it may have changed."""
+        probe = self._probe_for(name)
+        original = snapshot.values.get(name)
+        if probe is None or original is None:
+            return None
+        if (
+            self.direct is not True
+            and snapshot.touched is not None
+            and name not in snapshot.touched
+        ):
+            return RestoreResult(
+                field=name,
+                original=float(original),
+                readback=self._value(name),
+                restored=True,
+                attempts=0,
+                detail=(
+                    "never written by this run, so left alone: through "
+                    "a WiNet-S the snapshot is the dongle's cache"
+                ),
+            )
+        word = snapshot.raw.get(name)
+        if (
+            self.direct is not True
+            and snapshot.moved is not None
+            and name not in snapshot.moved
+        ):
+            # Touched, but only ever sent the word the snapshot found, so
+            # nothing this run wrote can have moved it, landed or not. A
+            # cable reads first and needs no such argument.
+            return RestoreResult(
+                field=name,
+                original=float(original),
+                readback=self._value(name),
+                restored=True,
+                attempts=0,
+                detail=(
+                    "this run sent it only its own word"
+                    + ("" if word is None else f" {word}")
+                    + ", which cannot have changed it, so left alone"
+                ),
+            )
+        equivalent = (
+            None if word is None else RESTORE_EQUIVALENT.get(name, {}).get(word)
+        )
+        if equivalent is not None:
+            await self._refresh(probe.component)
+            if self.direct is True and await self._holds(probe, float(original), word):
+                # Never changed, so nothing to put back: writing the
+                # equivalent would be a write this run did not need.
+                return RestoreResult(
+                    field=name,
+                    original=float(original),
+                    readback=self._value(name),
+                    restored=True,
+                    attempts=0,
+                    detail="already holding its original value",
+                )
+            # The register refuses the word the snapshot found; put back
+            # the one that behaves the same, and say so in the row.
+            result = await self._restore_one(probe, float(equivalent), equivalent)
+            return result._replace(
+                original=float(original),
+                detail=(
+                    f"the snapshot's word 0x{word:04X} is refused by the "
+                    f"register, so 0x{equivalent:04X}, which behaves the "
+                    "same, was put back"
+                    + (f"; {result.detail}" if result.detail else "")
+                ),
+            )
+        return await self._restore_one(probe, float(original), word)
 
     async def _restore_one(
         self, probe: Probe, original: float, word: int | None = None
@@ -342,12 +350,14 @@ class RestoreSteps(CapabilityTestBase):
 
         By its own word where the snapshot has one, because the decoded value
         goes through the scale this whole procedure exists to doubt. The
-        decoded comparison is the fallback, for a snapshot saved without words.
+        decoded comparison is for a snapshot saved without words. Either way
+        only a read that answered counts: after a lost one the component still
+        holds what it read before the write.
         """
         if word is not None:
-            raw = await self._raw(probe)
-            if raw is not None:
-                return raw == word
+            return await self._raw(probe) == word
+        if not await self._refresh(probe.component):
+            return False
         current = self._value(probe.field)
         return current is not None and math.isclose(
             float(current), original, rel_tol=1e-6, abs_tol=1e-6
@@ -376,16 +386,16 @@ class RestoreSteps(CapabilityTestBase):
         word, accepted, is a restore. A refused word still falls through to
         the scaled write, and two refusals are a register not put back. With
         nothing read back, a raw word a multiplying firmware takes would land
-        ten times off unseen, so 13074 goes out at its measured factor alone.
-        Unmeasured through a dongle means feed-in limitation is off, and then
-        13074 ignores every write.
+        ten times off unseen, so anywhere but on a cable 13074 goes out at its
+        measured factor alone, and a run that has none does not write it
+        (`SCALE_UNKNOWN`). A snapshot saved without one gets its word.
         """
         detail: str | None = None
         writes: list[Callable[[], Awaitable[str | None]]] = []
         measured = (
             probe.field == "export_power_limit" and self.export_write_scale is not None
         )
-        if word is not None and not (self.direct is False and measured):
+        if word is not None and not (self.direct is not True and measured):
             writes.append(lambda: self._write_word(probe, word))
         writes.append(lambda: self._write(probe, original))
         for write in writes:
@@ -400,7 +410,10 @@ class RestoreSteps(CapabilityTestBase):
                 await self._refresh(probe.component)
                 if await self._holds(probe, original, word):
                     return True, None
-                detail = f"wrote it back but read {self._value(probe.field)!r}"
+                detail = (
+                    "wrote it back but did not read it there; the last value read "
+                    f"is {self._value(probe.field)!r}"
+                )
             else:
                 detail = f"the write {failure}"
         return False, detail
@@ -622,7 +635,7 @@ class RestoreSteps(CapabilityTestBase):
         generating, more_refused = await self._await_generation()
         # Every component the snapshot covers: one left unread would compare
         # its pre-stop cache with the snapshot and call that surviving.
-        await self._refresh(
+        answered = await self._refresh(
             *sorted(
                 {
                     probe.component
@@ -635,7 +648,7 @@ class RestoreSteps(CapabilityTestBase):
         # registers legitimately hold zero, and `value or default` treats a
         # restored 0 % as a missing reading -- which reported a perfectly
         # preserved set of settings as lost.
-        survived = True
+        survived: bool | None = True if answered else None
         for name, value in before.items():
             now = self._value(name)
             if now is None:

@@ -23,12 +23,14 @@ from .verdicts import (
     OFF_BY,
     OUT_OF_TIME,
     REFUSED,
+    SCALE_UNKNOWN,
     SCALED,
     SKIPPED,
     SLOPE_WRONG,
     STALE_READBACK,
     STOPPED,
     UNCHANGED,
+    UNCURABLE,
     UNDETERMINED_SCALE,
     UNSAFE_STATE,
     classify_ratio,
@@ -225,6 +227,12 @@ class ReadbackSteps(PreflightSteps):
             lifted = await self._lift_export_mode(probe)
             if probe.field == "export_power_limit":
                 await self._measure_export_scale()
+                if (unsafe := self._export_limit_unsafe()) is not None:
+                    results.append(self._skipped(probe, unsafe))
+                    self._worst(3)
+                    if lifted:
+                        await self._lower_export_mode()
+                    continue
             first = await self._probe_once(probe, value, bounds)
             if seen == DECADE_OUT_OF_RANGE:
                 self._note(
@@ -358,7 +366,8 @@ class ReadbackSteps(PreflightSteps):
         """
         if probe.field != "export_power_limit" or not self.options.enable_export_limit:
             return False
-        if self.snapshot.values.get(EXPORT_MODE.field) == MODE_ON:
+        if self.snapshot.values.get(EXPORT_MODE.field) in (None, MODE_ON):
+            # On already, or with no word to switch it back to.
             return False
         await self._write(EXPORT_MODE, MODE_ON)
         return True
@@ -403,22 +412,24 @@ class ReadbackSteps(PreflightSteps):
                 "was written 1:1 rather than asked"
             )
             return
+        moved_before = "export_power_limit" in (self.snapshot.moved or [])
         if not self.options.dry_run:
-            # The probe writes 13074, and may lift 13087, past `_write`: both
-            # count as touched and moved before it does, so neither a dongle
-            # restore nor a repair can leave them out (`Snapshot.moved`).
-            for name in ("export_power_limit", "export_power_limit_mode_raw"):
-                if name in self.snapshot.values:
-                    await self._touch(name)
+            # The probe writes 13074 past `_write`, so it counts as touched and
+            # moved before it does: neither a dongle restore nor a repair can
+            # leave it out (`Snapshot.moved`). It is not given leave to lift
+            # 13087, so that one it only reads.
+            await self._touch("export_power_limit")
         try:
             result = await export_scale.async_probe(
                 self.inverter, dry_run=self.options.dry_run
             )
         except (ModbusError, TimeoutError, OSError) as err:
+            # Raised by the reads before its write, so nothing went out.
             self.conditions["export_write_scale"] = None
+            await self._export_limit_unmoved(moved_before)
             self._note(
-                "the export limit's write scale could not be asked, so it was "
-                f"written divided by ten: {type(err).__name__}: {err}"
+                "the export limit's write scale could not be asked"
+                f"{self._guessed()}: {type(err).__name__}: {err}"
             )
             return
         self.conditions["export_write_scale"] = export_scale.document(result)
@@ -426,10 +437,56 @@ class ReadbackSteps(PreflightSteps):
             self._worst(5)
         self.export_write_scale = result.write_units_per_count
         if result.write_units_per_count is None:
+            if not result.left_changed:
+                await self._export_limit_unmoved(moved_before)
             self._note(
-                "the export limit's write scale was not determined, so it was "
-                f"written divided by ten: {result.reason}"
+                "the export limit's write scale was not determined"
+                f"{self._guessed()}: {result.reason}"
             )
+            return
+        self.snapshot.export_write_scale = result.write_units_per_count
+        if self._on_snapshot is not None and not self.options.dry_run:
+            # Before the first limit goes out at this factor: a repair after a
+            # run that died has no other way to know it.
+            await self._on_snapshot(self.snapshot)
+
+    def _guessed(self) -> str:
+        """Say what an undetermined scale leads to on this link."""
+        if self._export_limit_unsafe() is None:
+            return ", so it was written divided by ten"
+        return ", so the limit was not written"
+
+    async def _export_limit_unmoved(self, moved_before: bool) -> None:
+        """Take 13074 off the change log again where the scale probe moved nothing.
+
+        Left on it, a restore through a WiNet-S would write the snapshot's word
+        with no factor known, and a multiplying firmware stores ten times it.
+        """
+        moved = self.snapshot.moved
+        if moved_before or moved is None or "export_power_limit" not in moved:
+            return
+        moved.remove("export_power_limit")
+        if self._on_snapshot is not None:
+            await self._on_snapshot(self.snapshot)
+
+    def _export_limit_unsafe(self) -> str | None:
+        """Say why 13074 may not be written here, or None (`SCALE_UNKNOWN`).
+
+        A limit of 0 W goes back as 0 at any factor, so a house holding it is
+        tested without one.
+        """
+        if (
+            self.direct is True
+            or self.options.dry_run
+            or self.export_write_scale is not None
+            or self.snapshot.raw.get("export_power_limit") == 0
+        ):
+            return None
+        asked = self.conditions.get("export_write_scale")
+        if asked is not None and asked["wrote"] is None:
+            # Declined for what the house holds, not for a lost or busy link.
+            return f"{SCALE_UNKNOWN}, {UNCURABLE}"
+        return SCALE_UNKNOWN
 
     async def _put_back(self, probe: Probe) -> None:
         """Restore one control immediately after its own check.

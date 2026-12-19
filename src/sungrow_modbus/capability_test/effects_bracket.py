@@ -559,6 +559,12 @@ class BracketSteps(ReadbackSteps):
         )
         if probe is None:
             return None
+        if not self._snapshotted((EMS_MODE, FORCED_CMD)):
+            self._note(
+                "the EMS mode or the forced command could not be read before the "
+                "run, so no power was commanded"
+            )
+            return None
         low, high = self.snapshot.bounds[probe.field]
         if high <= 0 or high < low:
             return None

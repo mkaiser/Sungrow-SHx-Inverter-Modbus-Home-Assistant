@@ -639,3 +639,9 @@ START_WORD_PROBE = Probe(
     unit="",
     exact=(STOP_WORD, START_WORD),
 )
+
+#: What a run writes with no word in its snapshot, and why that is safe: the
+#: start goes out until the inverter is seen running (`Snapshot.stopped_at`),
+#: and leaving External EMS clears the heartbeat (`EMS_HEARTBEAT`). Any other
+#: control without one is never written (`base._withheld`).
+NEVER_SNAPSHOTTED = frozenset({START_WORD_PROBE.field, EMS_HEARTBEAT.field})

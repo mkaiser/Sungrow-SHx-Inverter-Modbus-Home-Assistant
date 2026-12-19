@@ -15,6 +15,7 @@ from ..hybrid_inverter.capabilities import (
     with_sungrow_battery,
 )
 from ..hybrid_inverter.derived import RUNNING_STATES
+from ..model import SETTLES_NOTHING
 from .base import refused
 from .probes import ENUMERATIONS, FORCED_STARTUP, PROBES, Probe
 from .records import SAMPLE_COMPONENTS, STATE_COMPONENTS, Guard, Snapshot
@@ -274,6 +275,9 @@ class PreflightSteps(RestoreSteps):
         to the inverter. At bar12 and gerd (2026-12-19) the dump's blocks held
         the cable's word at all 487 holding addresses, where reads of one
         register were wrong at 18 and 8 of them.
+
+        A busy dongle's 0x04 is asked again like a lost read. None where the
+        block never answered: there is then nothing to compare.
         """
         resolved = self.inverter.component(probe.component).resolved_fields.get(
             probe.field
@@ -290,13 +294,42 @@ class PreflightSteps(RestoreSteps):
                 try:
                     words = await self.inverter.async_read_words("holding", first, size)
                 except (ModbusError, TimeoutError, OSError) as err:
-                    if refused(err):
+                    if refused(err) and not isinstance(err, SETTLES_NOTHING):
                         return None
                     if attempt < 3:
                         await self.clock.sleep(SNAPSHOT_PAUSE)
                     continue
                 return words[address - first]
         return None
+
+    async def _answers_agree(self, probe: Probe, value: float, raw: int) -> bool:
+        """Whether a dongle's three reads of one control say the same.
+
+        The word alone, the word inside the dump's block, and the value from
+        the component's own block, each starting on another register. The
+        restore writes the word and falls back on the value, and a word the
+        dongle made up would stay in the house. A block that never answered is
+        named in `conditions.snapshot_unchecked`, and the other two stand.
+        """
+        seen = [f"{raw} read alone"]
+        resolved = self.inverter.component(probe.component).resolved_fields[probe.field]
+        agree = resolved.field.decode([raw]) == value
+        if not agree:
+            seen.append(f"{value:g} {probe.unit}".strip() + " with its neighbours")
+        block = await self._block_word(probe)
+        if block is None:
+            self.conditions.setdefault("snapshot_unchecked", []).append(probe.field)
+        elif block != raw:
+            agree = False
+            seen.append(f"{block} in a block")
+        if not agree:
+            self.snapshot.unreadable[probe.field] = TWO_ANSWERS
+            self._note(
+                f"{probe.field}: {TWO_ANSWERS} ({', '.join(seen)}), so it was "
+                "never written"
+            )
+            self._worst(3)
+        return agree
 
     def _safe_soc_probe(self, probe: Probe, value: float) -> bool:
         """Whether a state-of-charge probe stays below where the battery sits.
@@ -335,11 +368,10 @@ class PreflightSteps(RestoreSteps):
                 "describes what the dongle reported, not what the register "
                 "holds. Waiting does not help: polled every 5 s for two "
                 "minutes one never reported a value the cable had confirmed. "
-                "The behavioural checks are unaffected. The before-state is "
-                "read through the same cache, so the restore puts back only "
-                "what this run wrote, and puts it back to the word the dongle "
-                "reported: a register changed over another path since the "
-                "dongle last read it would go back to the dongle's figure"
+                "The behavioural checks are unaffected. A control is written "
+                "only where separate reads of it agreed before the run, and the "
+                "restore puts back only what this run wrote, which nothing here "
+                "can read back"
             )
         elif self.direct is None:
             self._note(
@@ -388,18 +420,10 @@ class PreflightSteps(RestoreSteps):
                 self._note(f"{probe.field}: {NO_SNAPSHOT}, so it was never written")
                 self._worst(3)
                 continue
-            if self.direct is not True:
-                # The restore writes this word back and cannot read it back,
-                # so one the dongle made up would stay in the house.
-                block = await self._block_word(probe)
-                if block is not None and block != raw:
-                    snapshot.unreadable[probe.field] = TWO_ANSWERS
-                    self._note(
-                        f"{probe.field}: {TWO_ANSWERS} ({raw} read alone, {block} "
-                        "in a block), so it was never written"
-                    )
-                    self._worst(3)
-                    continue
+            if self.direct is not True and not await self._answers_agree(
+                probe, value, raw
+            ):
+                continue
             snapshot.values[probe.field] = value
             snapshot.raw[probe.field] = raw
             if probe in ENUMERATIONS:
