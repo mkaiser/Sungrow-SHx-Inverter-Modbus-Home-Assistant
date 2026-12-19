@@ -84,7 +84,8 @@ async def setup_wallbox_entry(hass: HomeAssistant) -> MockConfigEntry:
     entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id=WALLBOX_SERIAL)
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=tls_wallbox()
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=tls_wallbox(),
     ) as get_unit:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

@@ -57,7 +57,9 @@ async def _setup(
         title="SH10RT",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -81,7 +83,9 @@ async def _submit(
     battery: dict[str, Any],
 ) -> dict[str, Any]:
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
             {

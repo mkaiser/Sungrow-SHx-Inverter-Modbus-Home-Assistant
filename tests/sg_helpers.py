@@ -99,7 +99,9 @@ async def setup_sg(
     )
     entry.add_to_hass(hass)
     unit = sg_unit(words)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry

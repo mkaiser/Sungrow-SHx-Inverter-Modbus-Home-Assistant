@@ -58,14 +58,12 @@ from generate_firmware_support import (
 
 from sungrow_modbus import Capability
 from sungrow_modbus.capability_test import coverage
-from sungrow_modbus.capability_test.procedure import (
-    CONFIRMED,
-    INCONCLUSIVE,
+from sungrow_modbus.capability_test.probes import (
     NOT_PROBED,
-    REFUSED,
     bound_check,
     bounded_probes,
 )
+from sungrow_modbus.capability_test.verdicts import CONFIRMED, INCONCLUSIVE, REFUSED
 from sungrow_modbus.hybrid_inverter import capabilities
 
 

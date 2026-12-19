@@ -332,7 +332,9 @@ async def _setup(
         title="SH10RT",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -373,7 +375,8 @@ async def test_a_firmware_update_reloads_the_entry(
 
     sungrow_unit.input[VERSION_ADDRESS] = encode_string("SAPPHIRE-H_01011.95.14", 11)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=601))
         await hass.async_block_till_done()
@@ -392,7 +395,8 @@ async def test_a_string_that_did_not_answer_at_setup_does_not_reload(
 
     sungrow_unit.input[VERSION_ADDRESS] = encode_string("SAPPHIRE-H_01011.95.12", 11)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=601))
         await hass.async_block_till_done()

@@ -28,4 +28,4 @@ writing, because the house moved 1004 W on its own; run 16 waited for two minute
 within 300 W. The ledger then took run 16's verdicts over the old ones, not as disputed.
 
 Changed in the code because of it: a check asks a pack to discharge only above `DISCHARGE_SOC_FLOOR` (15 %) as
-well as above `battery_min_soc` + 5 % (`src/sungrow_modbus/capability_test/procedure.py`).
+well as above `battery_min_soc` + 5 % (`src/sungrow_modbus/capability_test/thresholds.py`).

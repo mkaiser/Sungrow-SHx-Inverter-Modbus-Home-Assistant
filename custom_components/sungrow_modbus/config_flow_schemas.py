@@ -292,7 +292,7 @@ def _testimony_schema(
             # and two dongles otherwise produce four documents that look
             # alike. The box is on the screen and can be cleared before
             # submitting -- its section never starts folded
-            # (`options_flow.DIAGNOSIS_SECTION`) -- which is what makes it
+            # (`options_flow_page.DIAGNOSIS_SECTION`) -- which is what makes it
             # permission rather than an assumption; a document from somebody
             # who cleared it reads `xxx.xxx` and is complete rather than
             # damaged.

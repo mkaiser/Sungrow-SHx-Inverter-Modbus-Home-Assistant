@@ -40,7 +40,7 @@ from typing import Any
 
 from ..hybrid_inverter.derived import RUNNING_STATES
 from ..hybrid_inverter.registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
-from .procedure import (
+from .verdicts import (
     DECADES,
     INCONCLUSIVE,
     MATCH,

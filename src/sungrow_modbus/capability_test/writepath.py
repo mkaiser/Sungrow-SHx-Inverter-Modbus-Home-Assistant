@@ -32,28 +32,30 @@ every word back again, checked.
 from __future__ import annotations
 
 from .effects import EffectSteps
-from .procedure import (
+from .probes import (
     BACKUP_MODE,
-    CLAMPED,
-    CONFIRMED,
-    DONGLE_REFUSAL,
-    DROPPED,
     EMS_MODE,
     EMS_OPTIONS,
-    INCONCLUSIVE,
     LOAD_ENABLE,
     LOAD_MODE,
-    NO_EFFECT,
-    REFUSED,
-    UNCURABLE,
     WEEKEND_DISCHARGE,
     WINDOW_2,
     WINDOW_2_ENABLE,
     WINDOW_OFF,
-    EffectResult,
     Probe,
     bound_check,
     bounded_probes,
+)
+from .records import EffectResult
+from .verdicts import (
+    CLAMPED,
+    CONFIRMED,
+    DONGLE_REFUSAL,
+    DROPPED,
+    INCONCLUSIVE,
+    NO_EFFECT,
+    REFUSED,
+    UNCURABLE,
 )
 
 #: The no-op checks: a name, and the registers it writes back to themselves.

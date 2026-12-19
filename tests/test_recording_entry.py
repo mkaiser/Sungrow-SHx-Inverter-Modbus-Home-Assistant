@@ -106,7 +106,8 @@ async def test_a_recording_resumes_after_a_restart(hass: HomeAssistant) -> None:
     # Set up again on the same file: the samples before carry on, and a new
     # start record marks the gap; nothing unchanged is written twice.
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sg_unit()
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sg_unit(),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

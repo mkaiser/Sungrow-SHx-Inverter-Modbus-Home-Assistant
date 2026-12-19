@@ -61,7 +61,7 @@ from sungrow_modbus import Capability  # noqa: E402
 from sungrow_modbus.battery import registers as battery_registers  # noqa: E402
 from sungrow_modbus.battery.device import PUBLISHED_NAMES  # noqa: E402
 from sungrow_modbus.battery.power import model_for_capacity  # noqa: E402
-from sungrow_modbus.capability_test import coverage, procedure  # noqa: E402
+from sungrow_modbus.capability_test import coverage, probes, verdicts  # noqa: E402
 from sungrow_modbus.diagnosis_document import (  # noqa: E402
     OUTPUT_TYPES,
     REPORTED_TRANSPORTS,
@@ -405,11 +405,11 @@ def _watched(document: dict, dongle: bool) -> frozenset[str]:
     conditions = test.get("conditions") or {}
     if conditions.get("simulated") or conditions.get("dry_run"):
         return frozenset()
-    bounds = {procedure.bound_check(p.field) for p in procedure.bounded_probes()}
+    bounds = {probes.bound_check(p.field) for p in probes.bounded_probes()}
     return frozenset(
         field
         for effect in test.get("effects") or []
-        if effect.get("verdict") == procedure.CONFIRMED
+        if effect.get("verdict") == verdicts.CONFIRMED
         and (check := str(effect.get("check"))) not in bounds
         and not (dongle and check in coverage.WRITE_PATH_CHECKS)
         for field in coverage.EFFECT_FIELDS.get(check, ())
@@ -1123,14 +1123,14 @@ TIMES_TEN = "\N{MULTIPLICATION SIGN}10"
 
 #: An effect verdict's mark in the measurements table, in the order shown.
 EFFECT_MARKS = {
-    procedure.CONFIRMED: "✓",
-    procedure.EFFECT_SCALED: TIMES_TEN,
-    procedure.SIGN_INVERTED: "±",
-    procedure.NO_EFFECT: "✗",
-    procedure.REFUSED: "refused",
-    procedure.CLAMPED: "clamped",
-    procedure.INCONCLUSIVE: "?",
-    procedure.DROPPED: "?",
+    verdicts.CONFIRMED: "✓",
+    verdicts.EFFECT_SCALED: TIMES_TEN,
+    verdicts.SIGN_INVERTED: "±",
+    verdicts.NO_EFFECT: "✗",
+    verdicts.REFUSED: "refused",
+    verdicts.CLAMPED: "clamped",
+    verdicts.INCONCLUSIVE: "?",
+    verdicts.DROPPED: "?",
 }
 
 
@@ -1141,8 +1141,8 @@ def _effect_verdict(reading: Reading, effect: dict[str, Any]) -> str:
     the checks knew recorded that as the inverter's refusal.
     """
     verdict = str(effect.get("verdict"))
-    if verdict == procedure.REFUSED and reading.dongle:
-        return procedure.INCONCLUSIVE
+    if verdict == verdicts.REFUSED and reading.dongle:
+        return verdicts.INCONCLUSIVE
     return verdict
 
 
@@ -1189,7 +1189,7 @@ def _cable_readback(reading: Reading) -> list[dict[str, Any]]:
     return [
         row
         for row in reading.capability_test.get("readback") or []
-        if row.get("verdict") not in (None, procedure.SKIPPED)
+        if row.get("verdict") not in (None, verdicts.SKIPPED)
     ]
 
 
@@ -1217,7 +1217,7 @@ def _measured(columns: dict[Column, list[Reading]]) -> list[str]:
     cells = []
     for members in columns.values():
         rows_read = [row for r in members for row in _cable_readback(r)]
-        matched = sum(row.get("verdict") == procedure.MATCH for row in rows_read)
+        matched = sum(row.get("verdict") == verdicts.MATCH for row in rows_read)
         cells.append(f"{matched}/{len(rows_read)}" if rows_read else "")
     rows.append(("Settings read back as written, over a cable", cells))
     cells = []
@@ -1226,7 +1226,7 @@ def _measured(columns: dict[Column, list[Reading]]) -> list[str]:
             float(restart["running_after"])
             for r in members
             if (restart := r.capability_test.get("restart") or {}).get("verdict")
-            == procedure.CONFIRMED
+            == verdicts.CONFIRMED
             and isinstance(restart.get("running_after"), int | float)
         ]
         if not seconds:
@@ -1259,7 +1259,7 @@ def _measured(columns: dict[Column, list[Reading]]) -> list[str]:
             for index, members in enumerate(columns.values(), 1)
             for r in members
             for row in _cable_readback(r)
-            if row.get("verdict") != procedure.MATCH
+            if row.get("verdict") != verdicts.MATCH
         }
     )
     lines = [

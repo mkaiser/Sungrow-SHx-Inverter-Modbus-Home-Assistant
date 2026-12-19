@@ -15,13 +15,13 @@ import pytest
 from sungrow_modbus.capability_test import labels, ledger, plausibility, results
 from sungrow_modbus.capability_test.coverage import CHECK_REVISIONS, EFFECT_FIELDS
 from sungrow_modbus.capability_test.labels import OUTCOMES, STEPS, label
-from sungrow_modbus.capability_test.procedure import (
+from sungrow_modbus.capability_test.probes import PROBES
+from sungrow_modbus.capability_test.verdicts import (
     CLAMPED,
     CODES,
     CONFIRMED,
     INCONCLUSIVE,
     NO_EFFECT,
-    PROBES,
 )
 from sungrow_modbus.ihomemanager import capability_test as ihm
 from sungrow_modbus.string_inverter import capability_test as sg

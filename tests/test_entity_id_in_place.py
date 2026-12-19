@@ -74,7 +74,8 @@ async def test_a_rename_keeps_the_energy_total_running(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

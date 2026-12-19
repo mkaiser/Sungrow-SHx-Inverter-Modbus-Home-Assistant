@@ -1,7 +1,7 @@
 """The YAML package's entity-id question, as the setup and options flows put it.
 
 Asked at setup (`config_flow_entry.async_step_entity_ids`) and when a diagnostics
-entry is promoted (`options_flow.async_step_promote`), and the same both times:
+entry is promoted (`options_flow_ids.async_step_promote`), and the same both times:
 it decides which entity ids years of recorder history attach to
 (`doc/integration_migration.md`). The callers settle what differs -- an SG
 has no history in the package, and a slot that cannot be determined gets its

@@ -2,7 +2,7 @@
 
 The same options **Configure** holds, under the same keys, so there is one
 answer to each question. Saving one never reloads the entry: each is read when
-a run starts, and a reload would end a collection (`_built_from` leaves
+a run starts, and a reload would end a collection (`build_inputs` leaves
 `RUN_OPTIONS` out).
 """
 

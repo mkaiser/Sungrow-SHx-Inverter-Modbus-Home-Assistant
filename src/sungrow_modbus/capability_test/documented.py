@@ -50,7 +50,15 @@ from typing import Any, Literal, NamedTuple, Protocol
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
 from ..shield import shielded
-from .procedure import (
+from .records import Clock, RealClock
+from .thresholds import (
+    RESTART_DWELL,
+    RESTART_POLL,
+    RESTART_RESEND_AFTER,
+    RESTART_RUNNING_DEADLINE,
+    RESTART_STOP_DEADLINE,
+)
+from .verdicts import (
     CONFIRMED,
     DROPPED,
     INCONCLUSIVE,
@@ -58,15 +66,8 @@ from .procedure import (
     NO_EFFECT,
     OFF_BY,
     REFUSED,
-    RESTART_DWELL,
-    RESTART_POLL,
-    RESTART_RESEND_AFTER,
-    RESTART_RUNNING_DEADLINE,
-    RESTART_STOP_DEADLINE,
     SEVERITY,
     SKIPPED,
-    Clock,
-    RealClock,
 )
 
 _LOGGER = logging.getLogger(__name__)

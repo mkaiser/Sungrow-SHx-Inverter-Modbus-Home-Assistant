@@ -21,7 +21,7 @@ from sungrow_modbus.capability_test import (
     Options,
     ledger,
 )
-from sungrow_modbus.capability_test.procedure import Sample
+from sungrow_modbus.capability_test.records import Sample
 
 from .conftest import FakeClock
 

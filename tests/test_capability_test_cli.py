@@ -705,7 +705,7 @@ def test_the_report_claims_a_readback_only_over_a_cable(
     cli, conditions: dict[str, bool | None], says: str
 ) -> None:
     """At bar12 it said "read back" of five words the restore had zeroed."""
-    from sungrow_modbus.capability_test.procedure import Outcome
+    from sungrow_modbus.capability_test.records import Outcome
 
     outcome = Outcome(0, (), (), (), None, conditions, ())
     text = cli.report(outcome, title="t")

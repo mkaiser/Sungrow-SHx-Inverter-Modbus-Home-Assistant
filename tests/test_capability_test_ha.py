@@ -316,7 +316,8 @@ async def test_an_unfinished_run_becomes_a_repair_rather_than_a_log_line(
         }
     )
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=ready_unit,
     ):
         await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
@@ -532,7 +533,8 @@ async def test_the_button_runs_after_dark_where_the_cli_would_refuse(
     entry = await setup_capability_entry(hass, ready_unit)
     # An entry whose options were never saved: what a new install runs with.
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=ready_unit,
     ):
         hass.config_entries.async_update_entry(entry, options={})
         await hass.async_block_till_done()
@@ -642,7 +644,8 @@ async def test_runs_are_kept_folded_and_survive_a_reload(
     assert f"{DOMAIN}_capability_ledger_{entry.entry_id}" not in notifications
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=ready_unit,
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
@@ -755,7 +758,8 @@ async def test_the_clear_button_forgets_every_run(
     assert hass.states.get(STATUS).state.startswith("no capability test run yet")
     assert hass.states.get("sensor.sh10rt_diagnosis_test_runs").state == "0"
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=ready_unit,
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
@@ -936,7 +940,8 @@ async def test_auto_repeat_is_off_after_a_reload(
     await _auto_repeat(hass, True)
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=ready_unit,
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
@@ -1249,7 +1254,8 @@ async def test_skipping_established_checks_survives_a_reload(
     )
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=ready_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=ready_unit,
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()

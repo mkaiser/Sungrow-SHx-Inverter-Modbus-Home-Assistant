@@ -15,31 +15,31 @@ from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.capabilities import Capability
 from ..hybrid_inverter.device import SungrowInverter
 from ..model import SETTLES_NOTHING
-from .procedure import (
-    DROPPED,
-    EFFECT_BUDGET,
-    EMS_HEARTBEAT_BUDGET,
-    IMPORT_LIMIT_BUDGET,
-    PREFLIGHT_BUDGET,
-    PV_CUT_BUDGET,
-    READBACK_BUDGET,
-    REFUSED,
-    RESTART_BUDGET,
-    RUN_BUDGET,
+from .probes import Probe
+from .records import (
     SAMPLE_COMPONENTS,
-    SEVERITY,
-    VERIFY_BUDGET,
-    WAIT_TICK,
-    WINDOW_BUDGET,
     Clock,
     Options,
-    Probe,
     Progress,
     RealClock,
     RestoreResult,
     Sample,
     Snapshot,
 )
+from .thresholds import (
+    EFFECT_BUDGET,
+    EMS_HEARTBEAT_BUDGET,
+    IMPORT_LIMIT_BUDGET,
+    PREFLIGHT_BUDGET,
+    PV_CUT_BUDGET,
+    READBACK_BUDGET,
+    RESTART_BUDGET,
+    RUN_BUDGET,
+    VERIFY_BUDGET,
+    WAIT_TICK,
+    WINDOW_BUDGET,
+)
+from .verdicts import DROPPED, REFUSED, SEVERITY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -110,7 +110,7 @@ class CapabilityTestBase:
         """The exception the last failed `_write_word` came back with."""
         self.unrestorable: dict[str, str] = {}
         """Field name to why it is never written: its own value would not go
-        back (`procedure.UNRESTORABLE`). `_write` and `_write_word` refuse
+        back (`verdicts.UNRESTORABLE`). `_write` and `_write_word` refuse
         these without touching the register, whoever asks."""
         #: True while `async_restore` runs: a failed snapshot save is then
         #: logged, not raised (`_touch`).

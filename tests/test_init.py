@@ -35,7 +35,7 @@ async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit",
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
         return_value=unit,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -183,7 +183,8 @@ async def test_a_dropped_connection_names_its_usual_cause(
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            return_value=sungrow_unit,
         ),
         patch.object(
             type(sungrow_unit),
@@ -222,7 +223,8 @@ async def test_setup_refuses_a_different_device_at_the_address(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -265,7 +267,8 @@ async def test_a_capability_that_appears_later_reloads_the_entry(
     sungrow_unit.input[5015] = 50
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         freezer_target = dt_util.utcnow() + timedelta(seconds=30)
         async_fire_time_changed(hass, freezer_target)
@@ -294,7 +297,8 @@ async def test_a_device_without_a_serial_fails_permanently_not_on_a_retry_loop(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -410,7 +414,7 @@ async def test_a_preview_release_says_so_where_a_tester_will_look(
     Not fixable, because there is nothing to fix -- it is a statement, and it
     is deleted when the preview ends.
     """
-    from custom_components.sungrow_modbus import PREVIEW_ISSUE
+    from custom_components.sungrow_modbus.entry_setup import PREVIEW_ISSUE
     from homeassistant.helpers import issue_registry as ir
 
     await _setup(hass, sungrow_unit)
@@ -461,7 +465,8 @@ async def test_a_chosen_name_becomes_the_device_name_and_the_ids(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -530,7 +535,8 @@ async def test_the_running_state_is_a_key_only_on_modern_ids(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

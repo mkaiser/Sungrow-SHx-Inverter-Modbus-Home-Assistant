@@ -28,7 +28,7 @@ from .documented import (
     Outcome,
     Sample,
 )
-from .procedure import CODES, DRY_RUN_MEANS
+from .verdicts import CODES, DRY_RUN_MEANS
 
 #: The block's own schema, inside the diagnosis document's.
 SCHEMA = 1

@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
-from ..capability_test import ledger as inverter_ledger, procedure as inverter
+from ..capability_test import ledger as inverter_ledger, verdicts as inverter
 from . import capability_test as wct, managed_test as mt
 
 #: Bumped when the shape of a folded ledger changes.

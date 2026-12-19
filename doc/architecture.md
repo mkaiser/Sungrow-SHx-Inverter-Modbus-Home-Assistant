@@ -35,7 +35,7 @@ flowchart TD
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight, procedure,<br/>readback, effects, restore, ledger, plausibility, coverage<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -73,8 +73,11 @@ the prose Home Assistant renders above them. The setup flow's steps decide which
 of those to show: `config_flow.py` is every way in (the user, what Home
 Assistant discovered, *Reconfigure*), `config_flow_search.py` finds the device,
 `config_flow_entry.py` makes an entry of it, and `config_flow_probes.py` is what
-they ask an address. `options_flow.py` holds the options flow's steps, and
-`flow_entity_ids.py` the YAML id question both put. The split keeps the flow
+they ask an address. The options flow is cut the same way:
+`options_flow.py` decides what saving the page does, `options_flow_page.py`
+builds its sections and the evidence in them, `options_flow_devices.py` is the
+page of an entry that is no inverter, and `options_flow_ids.py` the questions
+with a page of their own. `flow_entity_ids.py` is the YAML id question both put. The split keeps the flow
 readable as flow logic. The same instinct puts the `*_descriptions.py` files beside the
 platforms that consume them.
 
@@ -127,26 +130,29 @@ lost (a timeout, a lost connection) counts as the owner's too, because it may
 have landed; a refusal (an exception response) does not. The owner still sees
 the error.
 
-**And `async_setup_entry` reads as a list of steps.** Connect and identify
+**And `async_setup_entry` reads as a list of steps.** `__init__.py` is a
+hybrid's; what it finds behind one is `entry_subdevices.py`, every other kind's
+setup `entry_kinds.py`, and what they all take (the link, the identity, the
+tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and identify
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
 (`_async_tier_coordinators`); resolve capabilities from that first poll; probe
-for a pack (`_async_battery`) and a wallbox (`_async_wallbox`); register the
+for a pack (`async_battery`) and a wallbox (`async_wallbox`); register the
 inverter's device so a sub-device can hang off it
-(`_async_register_inverter`); assemble the runtime data and the diagnosis runner;
+(`async_register_inverter`); assemble the runtime data and the diagnosis runner;
 drop correction entities the options no longer ask for; claim the legacy ids
 (`_async_take_over_legacy_ids`); raise a repair if a capability test left
 registers changed (`_async_check_capability_test`, and for a wallbox entry
 `_async_check_wallbox_capability_test`); and forward the platforms --
 all seven for an ordinary entry (`PLATFORMS`); button, select, sensor and
 switch for a diagnostics-only one. An SG, wallbox, iHomeManager or Logger
-entry takes a setup of its own and forwards its own list (`_platforms`).
+entry takes a setup of its own and forwards its own list (`entry_setup.platforms`).
 Each step is a named function that can be read on its own, which is the only
 way a setup path stays reviewable as it grows.
 
 Every option is read during setup, so the update listener reloads the entry on
 any change -- except what setup never reads: the export limit's measured write
 scale, which the entity stores in `data` mid-write; and the diagnosis's run
-options (`diagnosis_settings.RUN_OPTIONS`), read when a run starts. `_built_from`
+options (`diagnosis_settings.RUN_OPTIONS`), read when a run starts. `entry_setup.build_inputs`
 is what tells them apart.
 
 ## Three devices, and why the unit ids are not settings
@@ -188,7 +194,7 @@ its two, and that must not undo the owner's choice.
 **This is the preferred way to a wallbox** (decided 2026-11-12). An inverter
 entry that finds the same wallbox at unit 3 (the same own serial, input
 21201-21206) leaves it out, removes the sub-device an earlier setup made
-(`_async_wallbox` in `__init__.py`) and remembers its serial
+(`entry_subdevices.async_wallbox`) and remembers its serial
 (`SungrowRuntimeData.wallbox_elsewhere`); setting up the wallbox entry reloads
 such an inverter entry, and removing it hands the wallbox back. Only the
 wallbox entry's leave lets a test write (`wallbox_capability_test.consented`),
@@ -626,7 +632,7 @@ an action of the integration.
     the layout says *reload* instead of failing (`module` against `BUILDS`).
   - **The diagnosis's settings are the entry's options**
     (`diagnosis_settings.py`), saved over the websocket by administrators.
-    Saving does not reload (`_built_from` leaves `RUN_OPTIONS` out), since a
+    Saving does not reload (`entry_setup.build_inputs` leaves `RUN_OPTIONS` out), since a
     reload would end a collection, and the server refuses a save during a run.
     The same view carries where each device answers (`addresses()`): the
     owner needs it, and it is admin-only. The results card takes the host

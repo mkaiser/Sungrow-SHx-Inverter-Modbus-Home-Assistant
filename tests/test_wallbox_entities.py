@@ -74,7 +74,9 @@ async def _setup(
             return wallbox_unit(unit_id, words)
         return empty
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -396,7 +398,9 @@ async def test_a_wallbox_back_from_an_outage_is_available_on_its_next_poll(
     def units(_hass, _entry, _params, unit_id):
         return {1: sungrow_unit, 3: wallbox}.get(unit_id, empty)
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 

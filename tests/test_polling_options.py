@@ -74,7 +74,9 @@ async def _setup(
         title="SH10RT",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -190,7 +192,8 @@ async def test_setting_an_interval_through_the_flow_takes_effect(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
@@ -282,7 +285,8 @@ async def test_the_permissions_step_saves_the_audience(
     assert schema[SECTION_PERMISSIONS][PERMISSION_START_STOP] == AUDIENCE_ADMINS
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
@@ -317,7 +321,8 @@ async def test_the_permissions_step_leaves_the_other_options_alone(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         # Only the permissions section is given; everything else takes the
         # defaults the form was built with.

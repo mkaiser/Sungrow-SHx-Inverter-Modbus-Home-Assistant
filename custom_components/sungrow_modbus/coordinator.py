@@ -173,7 +173,7 @@ class TransitionLog:
                 ):
                     # The device says the block is not there, from the start:
                     # what a WiNet-S says of several on every setup. Not asked
-                    # again until the entry reloads (`_polled` in __init__).
+                    # again until the entry reloads (`entry_setup.polled`).
                     self.logger.debug(
                         "%s: %s is not there (%s); not asked again until reload",
                         self.name,

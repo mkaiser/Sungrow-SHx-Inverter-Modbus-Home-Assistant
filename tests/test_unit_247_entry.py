@@ -177,7 +177,10 @@ async def test_a_device_that_no_longer_answers_waits(hass: HomeAssistant) -> Non
         unique_id=f"logger-{HOST}-502",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=silent):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=silent,
+    ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.SETUP_RETRY

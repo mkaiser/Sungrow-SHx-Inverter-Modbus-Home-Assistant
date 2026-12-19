@@ -5,7 +5,7 @@ The restore is never budgeted, never deadlined and never skipped.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 import logging
 import math
 
@@ -13,13 +13,28 @@ from modbus_connection import ModbusError
 
 from ..hybrid_inverter.derived import RUNNING_STATES
 from .base import CapabilityTestBase
-from .procedure import (
-    CONFIRMED,
-    DROPPED,
+from .probes import (
+    CHARGE_ENABLE,
+    EMS_MODE,
     ENUMERATIONS,
-    INCONCLUSIVE,
+    EXPORT_MODE,
+    FORCED_CMD,
     PROBES,
-    REFUSED,
+    PV_CUT,
+    RESTORE_EQUIVALENT,
+    START_WORD_PROBE,
+    Probe,
+)
+from .records import RestartResult, RestoreResult, Snapshot
+from .states import (
+    RUNNING_STATES_STOPPED,
+    START_WORD,
+    STOP_WORD,
+    is_running,
+    is_standby,
+    is_starting,
+)
+from .thresholds import (
     RESTART_DWELL,
     RESTART_GENERATING_DEADLINE,
     RESTART_POLL,
@@ -27,25 +42,67 @@ from .procedure import (
     RESTART_RUNNING_DEADLINE,
     RESTART_STOP_DEADLINE,
     RESTORE_ATTEMPTS,
-    RESTORE_EQUIVALENT,
     RESTORE_PAUSE,
-    RUNNING_STATES_STOPPED,
-    SKIPPED,
-    START_WORD,
-    START_WORD_PROBE,
-    STOP_WORD,
-    Probe,
-    RestartResult,
-    RestoreResult,
-    Snapshot,
-    is_running,
-    is_standby,
-    is_starting,
-    restore_order,
-    soc_pair_order,
 )
+from .verdicts import CONFIRMED, DROPPED, INCONCLUSIVE, REFUSED, SKIPPED
 
 _LOGGER = logging.getLogger(__name__)
+
+#: What the restore walks, and in this order. Reverse of the order things are
+#: written, with one rule that outranks the reversal: the forced-charge command
+#: goes back to Stop **first**, before anything else, because it is the only
+#: register in the set that makes the inverter do something rather than merely
+#: describe a limit. Putting a power back while the inverter is still forcing a
+#: charge at the old one is a worse intermediate state than any other. PV cut
+#: comes straight after: it acts too, but by stopping, which costs only energy.
+#: The forced-charging enable goes back with them, before its window, so a
+#: half-restored schedule is one that is off.
+RESTORE_FIRST = (FORCED_CMD.field, EMS_MODE.field, PV_CUT.field, CHARGE_ENABLE.field)
+#: What goes back after the export power limit (13074): feed-in limitation
+#: (13087), because on B001 firmware 13074 ignores every write while 13087 is
+#: off -- no exception, no change. A run that lifted the mode to probe the limit
+#: has to put the limit back while the mode is still on, or the limit's restore
+#: lands nowhere and the house keeps the probe's value. Placed after every other
+#: field `restore_order` orders; the state-of-charge pair the restore appends
+#: after it touches neither register.
+RESTORE_AFTER_EXPORT_LIMIT = (EXPORT_MODE.field,)
+
+
+def restore_order(fields: Iterable[str]) -> tuple[str, ...]:
+    """Return the fields to restore, `RESTORE_FIRST` first.
+
+    `RESTORE_AFTER_EXPORT_LIMIT` goes after every other field here, which puts
+    it after the export power limit.
+
+    The state-of-charge pair is not ordered here: which half moves first
+    depends on the values, so the restore puts it after these in the order
+    `soc_pair_order` computes.
+    """
+    remaining = list(fields)
+    first = [name for name in RESTORE_FIRST if name in remaining]
+    last = [name for name in RESTORE_AFTER_EXPORT_LIMIT if name in remaining]
+    middle = [name for name in remaining if name not in first and name not in last]
+    return (*first, *middle, *last)
+
+
+def soc_pair_order(
+    current_min: float | None,
+    current_max: float | None,
+    target_min: float | None,
+    target_max: float | None,
+) -> tuple[str, ...]:
+    """Return the two state-of-charge fields in an order that never crosses.
+
+    Moving the minimum up past a maximum that has not moved yet is refused, and
+    so is moving the maximum down past a minimum that has not moved yet. Raising
+    the ceiling first, or lowering the floor first, is always safe.
+    """
+    low, high = "battery_min_soc", "battery_max_soc"
+    if None in (current_min, current_max, target_min, target_max):
+        return (low, high)
+    if target_min > current_min:  # type: ignore[operator]
+        return (high, low)
+    return (low, high)
 
 
 class RestoreSteps(CapabilityTestBase):

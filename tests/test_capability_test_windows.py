@@ -19,17 +19,14 @@ import pytest
 
 from sungrow_modbus import SungrowInverter
 from sungrow_modbus.capability_test import CONFIRMED, CapabilityTest, Options
-from sungrow_modbus.capability_test.procedure import (
-    CHARGE_WINDOW,
-    DISCHARGE_WINDOW,
-    NO_EFFECT,
-    TWO_ANSWERS,
-    EffectResult,
-    Sample,
+from sungrow_modbus.capability_test.choosing import (
     inverter_clock,
     window_around,
     window_away,
 )
+from sungrow_modbus.capability_test.probes import CHARGE_WINDOW, DISCHARGE_WINDOW
+from sungrow_modbus.capability_test.records import EffectResult, Sample
+from sungrow_modbus.capability_test.verdicts import NO_EFFECT, TWO_ANSWERS
 
 from .conftest import FakeClock
 

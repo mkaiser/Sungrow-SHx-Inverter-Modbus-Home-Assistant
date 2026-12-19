@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .addresses import field_address
-from .capability_test import procedure
+from .capability_test import probes, verdicts
 from .diagnosis_document import capability_test_block
 from .hybrid_inverter.capabilities import Capability
 from .model import SETTLES_NOTHING
@@ -58,17 +58,17 @@ STATES: tuple[str, ...] = (
 )
 
 #: Readback verdicts that are a finding about the scale.
-_SCALE_FINDINGS = frozenset({procedure.SCALED, procedure.SLOPE_WRONG, procedure.OFF_BY})
+_SCALE_FINDINGS = frozenset({verdicts.SCALED, verdicts.SLOPE_WRONG, verdicts.OFF_BY})
 #: Effect verdicts that are a finding about the scale or the direction.
-_EFFECT_FINDINGS = frozenset({procedure.EFFECT_SCALED, procedure.SIGN_INVERTED})
+_EFFECT_FINDINGS = frozenset({verdicts.EFFECT_SCALED, verdicts.SIGN_INVERTED})
 #: Verdicts that say a test ran and settled nothing.
 _UNSETTLED = frozenset(
     {
-        procedure.UNCHANGED,
-        procedure.CLAMPED,
-        procedure.DROPPED,
-        procedure.NO_EFFECT,
-        procedure.INCONCLUSIVE,
+        verdicts.UNCHANGED,
+        verdicts.CLAMPED,
+        verdicts.DROPPED,
+        verdicts.NO_EFFECT,
+        verdicts.INCONCLUSIVE,
     }
 )
 
@@ -115,7 +115,7 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
             "forced charge",
             "forced discharge",
             "EMS mode options",
-            procedure.bound_check("battery_forced_charge_discharge_power"),
+            probes.bound_check("battery_forced_charge_discharge_power"),
         ),
     ),
     FeatureSet(
@@ -125,8 +125,8 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         Capability.BATTERY,
         (
             "charge ceiling",
-            procedure.bound_check("battery_min_soc"),
-            procedure.bound_check("battery_max_soc"),
+            probes.bound_check("battery_min_soc"),
+            probes.bound_check("battery_max_soc"),
         ),
     ),
     FeatureSet(
@@ -135,8 +135,8 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         ("battery_max_charge_power", "battery_max_discharge_power"),
         Capability.BATTERY,
         (
-            procedure.bound_check("battery_max_charge_power"),
-            procedure.bound_check("battery_max_discharge_power"),
+            probes.bound_check("battery_max_charge_power"),
+            probes.bound_check("battery_max_discharge_power"),
         ),
     ),
     FeatureSet(
@@ -147,8 +147,8 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         (
             "charging start threshold",
             "discharging start threshold",
-            procedure.bound_check("battery_charging_start_power"),
-            procedure.bound_check("battery_discharging_start_power"),
+            probes.bound_check("battery_charging_start_power"),
+            probes.bound_check("battery_discharging_start_power"),
         ),
     ),
     FeatureSet(
@@ -182,8 +182,8 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         "discharge_schedule",
         "Discharge schedules",
         (
-            *(probe.field for probe in procedure.DISCHARGE_WINDOW),
-            procedure.WEEKEND_DISCHARGE.field,
+            *(probe.field for probe in probes.DISCHARGE_WINDOW),
+            probes.WEEKEND_DISCHARGE.field,
         ),
         Capability.DISCHARGE_SCHEDULE,
         ("discharge windows away from now", "weekend discharge enable write path"),
@@ -191,21 +191,21 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
     FeatureSet(
         "site_import_limit",
         "Site import limit",
-        (procedure.IMPORT_LIMIT.field,),
+        (probes.IMPORT_LIMIT.field,),
         Capability.BATTERY,
         ("site import limit",),
     ),
     FeatureSet(
         "ems_heartbeat",
         "External EMS heartbeat",
-        (procedure.EMS_HEARTBEAT.field,),
+        (probes.EMS_HEARTBEAT.field,),
         Capability.BATTERY,
         ("EMS heartbeat",),
     ),
     FeatureSet(
         "forced_startup",
         "Low-SoC standby",
-        (procedure.FORCED_STARTUP.field,),
+        (probes.FORCED_STARTUP.field,),
         Capability.FORCED_STARTUP,
         ("forced startup under low SoC",),
     ),
@@ -226,7 +226,7 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
     FeatureSet(
         "start_stop",
         "Stop and start",
-        (procedure.START_WORD_PROBE.field,),
+        (probes.START_WORD_PROBE.field,),
         restart=True,
     ),
 )
@@ -288,10 +288,10 @@ def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, st
     for row in block.get("readback") or []:
         field = row.get("field")
         verdict = row.get("verdict")
-        if field not in feature.fields or verdict in (None, procedure.SKIPPED):
+        if field not in feature.fields or verdict in (None, verdicts.SKIPPED):
             continue
         if (
-            verdict == procedure.REFUSED
+            verdict == verdicts.REFUSED
             and not direct
             and _settles_nothing(row.get("detail"))
         ):
@@ -299,13 +299,13 @@ def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, st
             # registers took in other runs, and took their restores minutes
             # later (#786): through a dongle, 0x04 may be the dongle.
             found.append((INCONCLUSIVE, f"{field}: {verdict} through a dongle"))
-        elif verdict == procedure.REFUSED:
+        elif verdict == verdicts.REFUSED:
             found.append((REFUSED, f"{field}: {verdict}"))
         elif not direct:
             # A WiNet-S answers a written register stale: no readback through
             # one confirms or refutes anything.
             found.append((INCONCLUSIVE, f"{field}: read back through a dongle"))
-        elif verdict == procedure.MATCH:
+        elif verdict == verdicts.MATCH:
             found.append((CONFIRMED, f"{field}: read back as written"))
         elif verdict in _SCALE_FINDINGS:
             found.append((WRONG_SCALE, f"{field}: {verdict}"))
@@ -316,21 +316,21 @@ def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, st
         verdict = effect.get("verdict")
         if check not in feature.checks:
             continue
-        if verdict == procedure.CONFIRMED:
+        if verdict == verdicts.CONFIRMED:
             found.append((CONFIRMED, f"{check}: {verdict}"))
         elif verdict in _EFFECT_FINDINGS:
             found.append((WRONG_SCALE, f"{check}: {verdict}"))
-        elif verdict == procedure.REFUSED and direct and check not in _PARTIAL:
+        elif verdict == verdicts.REFUSED and direct and check not in _PARTIAL:
             found.append((REFUSED, f"{check}: {verdict}"))
-        elif verdict == procedure.REFUSED:
+        elif verdict == verdicts.REFUSED:
             # Through a dongle the refusal may be the dongle's own.
             found.append((INCONCLUSIVE, f"{check}: {verdict}"))
         elif verdict in _UNSETTLED:
             found.append((INCONCLUSIVE, f"{check}: {verdict}"))
     restart = block.get("restart") or {}
-    if feature.restart and restart.get("verdict") not in (None, procedure.SKIPPED):
+    if feature.restart and restart.get("verdict") not in (None, verdicts.SKIPPED):
         verdict = restart["verdict"]
-        state = CONFIRMED if verdict == procedure.CONFIRMED else INCONCLUSIVE
+        state = CONFIRMED if verdict == verdicts.CONFIRMED else INCONCLUSIVE
         found.append((state, f"restart: {verdict}"))
     return found
 

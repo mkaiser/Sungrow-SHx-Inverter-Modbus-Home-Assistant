@@ -65,7 +65,10 @@ def _units(sungrow_unit: MockModbusUnit):
             return wallbox
         return inverters[entry.unique_id]
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=unit_for):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        side_effect=unit_for,
+    ):
         yield
 
 

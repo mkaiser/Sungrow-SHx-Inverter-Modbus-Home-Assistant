@@ -192,7 +192,8 @@ def house(hass: HomeAssistant):
     """Return the two-inverter house, its connections patched."""
     made = House(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", side_effect=made._answer
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        side_effect=made._answer,
     ):
         yield made
 

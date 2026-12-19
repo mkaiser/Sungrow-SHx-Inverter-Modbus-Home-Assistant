@@ -79,7 +79,8 @@ async def recorder(hass: HomeAssistant, recorder_mock: Recorder) -> None:
 def _unit(sungrow_unit: MockModbusUnit):
     """Every reload in these tests reaches the same mock inverter."""
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         yield
 
@@ -232,7 +233,7 @@ async def test_an_undetermined_slot_is_said_and_promotes_on_new_ids(
     entry = await _diagnostics_entry(hass)
 
     with patch(
-        "custom_components.sungrow_modbus.options_flow.async_resolve_legacy_slot",
+        "custom_components.sungrow_modbus.options_flow_ids.async_resolve_legacy_slot",
         return_value=None,
     ):
         result = await _promote(hass, entry)

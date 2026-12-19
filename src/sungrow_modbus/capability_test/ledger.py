@@ -42,16 +42,26 @@ from .coverage import (
     RESTART,
     WRITE_PATH_CHECKS,
 )
-from .procedure import (
+from .probes import bound_check
+from .thresholds import (
+    EFFECT_FLOOR_W,
+    MIN_PV_W,
+    PV_CUT_MIN_W,
+    SOC_CEILING_FLOOR,
+    SOC_CHARGE_CEILING,
+    SOC_MARGIN,
+    STOP_BRACKET_W,
+    STOPPED_W,
+    WINDOW_START_W,
+)
+from .verdicts import (
     CLAMPED,
     CODES,
     CONFIRMED,
     DROPPED,
-    EFFECT_FLOOR_W,
     EFFECT_SCALED,
     INCONCLUSIVE,
     MATCH,
-    MIN_PV_W,
     NO_BOUNDS,
     NO_EFFECT,
     NO_SNAPSHOT,
@@ -59,28 +69,20 @@ from .procedure import (
     NOT_CAPABLE,
     OFF_BY,
     OUT_OF_TIME,
-    PV_CUT_MIN_W,
     REFUSED,
     SCALED,
     SEVERITY,
     SIGN_INVERTED,
     SKIPPED,
     SLOPE_WRONG,
-    SOC_CEILING_FLOOR,
-    SOC_CHARGE_CEILING,
-    SOC_MARGIN,
     STALE_READBACK,
-    STOP_BRACKET_W,
     STOPPED,
-    STOPPED_W,
     TWO_ANSWERS,
     UNCHANGED,
     UNCURABLE,
     UNDETERMINED_SCALE,
     UNSAFE_STATE,
     USER_DECLINED,
-    WINDOW_START_W,
-    bound_check,
 )
 
 #: A check that ran this many times and settled nothing is no longer waited

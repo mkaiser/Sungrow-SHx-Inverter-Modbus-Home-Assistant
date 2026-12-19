@@ -21,7 +21,8 @@ from sungrow_modbus.capability_test.coverage import (
     EFFECT_FIELDS,
     WRITE_PATH_CHECKS,
 )
-from sungrow_modbus.capability_test.procedure import (
+from sungrow_modbus.capability_test.probes import bound_check, bounded_probes
+from sungrow_modbus.capability_test.verdicts import (
     CLAMPED,
     CONFIRMED,
     DONGLE_REFUSAL,
@@ -29,8 +30,6 @@ from sungrow_modbus.capability_test.procedure import (
     NO_EFFECT,
     REFUSED,
     UNCURABLE,
-    bound_check,
-    bounded_probes,
 )
 from sungrow_modbus.capability_test.writepath import EMS_CHECK, WINDOW_2_CHECK
 

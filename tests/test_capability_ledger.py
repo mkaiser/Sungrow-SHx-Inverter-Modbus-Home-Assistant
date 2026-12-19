@@ -15,7 +15,8 @@ from sungrow_modbus.capability_test.coverage import (
     EFFECT_FIELDS,
     READBACK,
 )
-from sungrow_modbus.capability_test.procedure import (
+from sungrow_modbus.capability_test.probes import bound_check
+from sungrow_modbus.capability_test.verdicts import (
     CLAMPED,
     CODES,
     CONFIRMED,
@@ -31,7 +32,6 @@ from sungrow_modbus.capability_test.procedure import (
     UNCHANGED,
     UNCURABLE,
     UNDETERMINED_SCALE,
-    bound_check,
 )
 
 EFFECTS = sorted(Path(ledger.__file__).parent.glob("effects*.py"))

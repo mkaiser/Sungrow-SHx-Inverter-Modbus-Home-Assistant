@@ -40,14 +40,14 @@ anything there**: a busy WiNet-S answers 0x04 to writes it would take
 ([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md)), so a write refused through a link not
 known to be a cable is *could not tell* in the readback, the write paths, the upper bounds and the EMS
 options, as in the behavioural checks, and a refused stop still gets its start
-(`DONGLE_REFUSAL` in `src/sungrow_modbus/capability_test/procedure.py`; revisions raised, so every
+(`DONGLE_REFUSAL` in `src/sungrow_modbus/capability_test/verdicts.py`; revisions raised, so every
 house measures them again).
 
 **13074's leg B needs its write scale.** Where the scale probe cannot answer
 (the house holds a limit that leaves it no word to ask with, such as 0 W),
 the run writes a tenth of the watts as a guess, and a readback a decade off is
 that guess coming back: *could not tell* (`UNDETERMINED_SCALE` in
-`src/sungrow_modbus/capability_test/procedure.py`), not a finding. The fold
+`src/sungrow_modbus/capability_test/verdicts.py`), not a finding. The fold
 reads kept runs the same way, and a run's outcome 4 stands only while one of
 its findings, measured with current logic, still does
 (`src/sungrow_modbus/capability_test/ledger.py`); at
@@ -112,7 +112,7 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
 - **The backup reserve is a floor too.** With backup mode on, a forced discharge at the reserve reads
   0 W on two inverters that gave 1250 W above it ([register 13100](../entities/register-13100.md)), so a
   check asks for one only 5 % above the higher of the minimum and the reserve (`discharge_floor`,
-  `src/sungrow_modbus/capability_test/procedure.py`), and auto repeat waits for that too (`Live.floor`).
+  `src/sungrow_modbus/capability_test/choosing.py`), and auto repeat waits for that too (`Live.floor`).
 - **The charge-ceiling check is the only safe behavioural test of a
   state-of-charge limit.** Lowering `max_soc` under a charging battery
   **stops** a charge. Raising `min_soc` above the battery would buy
@@ -241,7 +241,7 @@ EMS too, or the pack's own limit ended the charge. Lost reads across 28 s settle
 
 The charge is stopped and the EMS mode put back whatever happened. **13080 is neither snapshotted nor restored**:
 outside External EMS and VPP it holds nothing, and what writing its 0 does is not measured
-(`EMS_HEARTBEAT` in `src/sungrow_modbus/capability_test/procedure.py`). It skips itself in External EMS or VPP, where
+(`EMS_HEARTBEAT` in `src/sungrow_modbus/capability_test/probes.py`). It skips itself in External EMS or VPP, where
 another controller runs the inverter, and when the battery is full or charging already.
 
 **It passed on P020 and P023**, over the cable on 2026-12-18: the charge ended by itself 40 to 42 s after the write on

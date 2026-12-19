@@ -195,7 +195,7 @@ async def test_reconfigure_moves_the_port_and_keeps_every_entity(
     with (
         _network({504: KIND_IHOMEMANAGER}),
         patch(
-            "custom_components.sungrow_modbus.async_get_unit",
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
             return_value=unit_247(KIND_IHOMEMANAGER),
         ),
     ):

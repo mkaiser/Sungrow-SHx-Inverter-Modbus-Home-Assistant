@@ -556,7 +556,10 @@ async def test_an_extended_run_writes_the_table_and_puts_it_back(
     entry.add_to_hass(hass)
     before = dict(unit.holding)
     with (
-        patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
+        patch(
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            return_value=unit,
+        ),
         patch("sungrow_modbus.capability_test.documented.RealClock", FakeClock),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -594,7 +597,9 @@ async def test_an_extended_run_writes_the_table_and_puts_it_back(
     key = dct.IHOMEMANAGER.document_key
     report = await async_get_config_entry_diagnostics(hass, entry)
     assert report["diagnosis"][key]["runs"] == section["runs"]
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
         report = await async_get_config_entry_diagnostics(hass, entry)

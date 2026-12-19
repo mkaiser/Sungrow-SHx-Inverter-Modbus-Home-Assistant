@@ -3276,6 +3276,17 @@ number. Every setting was back. Pages: [the source](sources/gerd-ems-heartbeat-2
 [register 13080](entities/register-13080.md), [P022](entities/firmware-sapphire-h-b001-v000-p022.md),
 [the capability test](concepts/capability-test.md), [gerd](entities/installation-gerd.md).
 
+## [2026-12-19] updated | Three more large modules cut up; the pages name the new files
+
+The capability test's data is no longer one `procedure.py`: `probes.py` (the registers), `thresholds.py` (budgets and
+limits), `states.py` (register 13000's words), `verdicts.py`, `choosing.py` (what to write) and `records.py` (what a run
+takes and returns), with the restore's order in `restore.py`. An entry's setup is `__init__.py` with `entry_setup.py`,
+`entry_kinds.py` and `entry_subdevices.py`; the options flow is `options_flow.py` with `options_flow_page.py`,
+`options_flow_devices.py` and `options_flow_ids.py`. No behaviour changed.
+Pages: [the capability test](concepts/capability-test.md), [the restore](concepts/capability-test-restore.md),
+[register 13100](entities/register-13100.md), [wallbox](entities/device-wallbox.md),
+[serial anonymization](concepts/serial-anonymization.md), [register 13074](entities/register-13074.md).
+
 ## [2026-12-19] ingested | The forced-charging window behind a WiNet-S, and the heartbeat number (T-211, T-200)
 
 The poll reads the forced-charging block from 33207, where bar12's dongle passes the inverter's words on; from 33208 it

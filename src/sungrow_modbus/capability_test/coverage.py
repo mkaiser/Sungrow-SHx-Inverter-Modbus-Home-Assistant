@@ -9,7 +9,7 @@ procedure covers cannot drift from what it does.
 
 from __future__ import annotations
 
-from .procedure import (
+from .probes import (
     BACKUP_MODE,
     CHARGE_WINDOW,
     DISCHARGE_WINDOW,

@@ -115,7 +115,9 @@ async def entry(hass: HomeAssistant, sungrow_unit: MockModbusUnit) -> MockConfig
             return sungrow_unit
         return wallbox_unit(unit_id) if unit_id == 3 else empty
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry

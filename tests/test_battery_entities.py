@@ -122,7 +122,9 @@ async def _setup(
             return pack
         return _pack({})
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -397,7 +399,9 @@ async def test_an_enabled_module_entity_is_polled_and_reads(
     def units(_hass, _entry, _params, unit_id):
         return sungrow_unit if unit_id == 1 else pack
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
 
@@ -528,7 +532,7 @@ async def test_a_pack_that_is_gone_can_be_deleted_and_one_that_answers_cannot(
         del entry.runtime_data
     assert not await async_remove_config_entry_device(hass, entry, pack)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit",
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
         side_effect=lambda _h, _e, _p, unit_id: (
             sungrow_unit if unit_id == 1 else _pack({})
         ),

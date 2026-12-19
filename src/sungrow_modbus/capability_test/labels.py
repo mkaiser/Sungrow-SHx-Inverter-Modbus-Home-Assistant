@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from .procedure import (
+from .verdicts import (
     CLAMPED,
     CONFIRMED,
     DROPPED,
@@ -233,7 +233,7 @@ CHECKS: dict[str, Label] = {
     ),
 }
 
-#: What a run came to, by its outcome code (`procedure.CODES`).
+#: What a run came to, by its outcome code (`verdicts.CODES`).
 OUTCOMES: dict[int, Label] = {
     0: _label("Every planned check ran", "Alle geplanten Prüfungen liefen"),
     1: _label("Nothing ran", "Nichts lief"),

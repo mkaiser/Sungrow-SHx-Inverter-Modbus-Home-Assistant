@@ -216,7 +216,8 @@ async def test_another_wallbox_at_the_address_is_not_adopted(
     entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id="W000000001")
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=tls_wallbox()
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=tls_wallbox(),
     ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -235,7 +236,9 @@ async def test_a_wallbox_with_no_readable_serial_is_not_ready(
     unit.holding = dict(WORDS["holding"])
     entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id=WALLBOX_SERIAL)
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
@@ -259,7 +262,10 @@ async def _set_up_losing(
     entry.add_to_hass(hass)
     with (
         patch.object(unit, "read_input_registers", read),
-        patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
+        patch(
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            return_value=unit,
+        ),
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -411,7 +417,9 @@ async def _setup_with(
         domain=DOMAIN, data=DATA, options=options, unique_id=WALLBOX_SERIAL
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -514,7 +522,9 @@ async def test_the_kept_runs_survive_a_reload(
         **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
     )
     await _extended(hass, entry)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
 

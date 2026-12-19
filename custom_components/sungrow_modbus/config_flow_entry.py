@@ -236,7 +236,7 @@ class SungrowEntrySteps(ConfigFlow):
         wallbox: the entry follows it. This is the path preferred for a
         wallbox with an address of its own: an inverter entry that read the
         same wallbox through its dongle gives it up when this entry is set up
-        (`_async_wallbox` in `__init__.py`).
+        (`entry_subdevices.async_wallbox`).
         """
         wallbox = self._wallboxes[host]
         await self._async_take_unique_id(wallbox["serial"])

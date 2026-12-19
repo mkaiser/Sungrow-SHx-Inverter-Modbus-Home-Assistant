@@ -20,7 +20,7 @@ from modbus_connection.mock import MockModbusUnit
 
 from sungrow_modbus import SungrowInverter
 from sungrow_modbus.capability_test import CONFIRMED, NO_EFFECT, CapabilityTest, Options
-from sungrow_modbus.capability_test.procedure import IMPORT_LIMIT
+from sungrow_modbus.capability_test.probes import IMPORT_LIMIT
 
 from .conftest import FakeClock
 

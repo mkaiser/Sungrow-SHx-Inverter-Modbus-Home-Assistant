@@ -9,12 +9,9 @@ from modbus_connection import ModbusError
 
 from ..shield import shielded
 from .coverage import CHECK_REVISIONS
-from .procedure import (
+from .probes import PROBES, bounded_probes
+from .records import (
     BLOCK_SCHEMA,
-    CODES,
-    DRY_RUN_MEANS,
-    PROBES,
-    USER_DECLINED,
     EffectResult,
     Guard,
     Options,
@@ -22,8 +19,8 @@ from .procedure import (
     ProbeResult,
     RestartResult,
     RestoreResult,
-    bounded_probes,
 )
+from .verdicts import CODES, DRY_RUN_MEANS, USER_DECLINED
 from .writepath import WRITE_PATHS, WritePathSteps
 
 _LOGGER = logging.getLogger(__name__)

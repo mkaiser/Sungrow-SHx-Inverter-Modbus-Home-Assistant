@@ -50,7 +50,7 @@ from typing import Any, NamedTuple, Protocol
 
 from modbus_connection import ModbusError, ModbusExceptionError
 
-from ..capability_test.procedure import Clock, RealClock
+from ..capability_test.records import Clock, RealClock
 from ..hybrid_inverter import ev_charger as ev
 from ..model import SETTLES_NOTHING
 from ..shield import shielded

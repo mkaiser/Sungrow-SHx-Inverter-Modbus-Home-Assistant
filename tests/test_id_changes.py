@@ -80,7 +80,8 @@ async def recorder(hass: HomeAssistant, recorder_mock: Recorder) -> None:
 @pytest.fixture(autouse=True)
 def _unit(sungrow_unit: MockModbusUnit):
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         yield
 

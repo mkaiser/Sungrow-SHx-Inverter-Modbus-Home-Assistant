@@ -84,7 +84,9 @@ def wallbox_entry(hass: HomeAssistant) -> MockConfigEntry:
 
 
 async def set_up_entries(hass: HomeAssistant, units: Units, *entries: MockConfigEntry):
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         for entry in entries:
             # The first setup loads the integration, which sets up every
             # entry already added; only the ones still waiting are asked.

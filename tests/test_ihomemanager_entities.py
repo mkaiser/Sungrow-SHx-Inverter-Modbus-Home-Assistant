@@ -167,7 +167,8 @@ async def _setup(hass: HomeAssistant) -> MockConfigEntry:
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=_measured()
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=_measured(),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -238,7 +239,9 @@ async def test_a_field_that_reads_nothing_gets_no_entity(
         unique_id=f"{KIND_IHOMEMANAGER}-{HOST}-503",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 

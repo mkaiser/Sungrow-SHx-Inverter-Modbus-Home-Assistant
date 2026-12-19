@@ -16,12 +16,14 @@ import pytest
 from sungrow_modbus import SungrowInverter
 from sungrow_modbus.addresses import field_address
 from sungrow_modbus.capability_test import CapabilityTest, Options
-from sungrow_modbus.capability_test.procedure import (
-    CONFIRMED,
+from sungrow_modbus.capability_test.probes import (
     FORCED_STARTUP,
     FORCED_STARTUP_OFF,
     FORCED_STARTUP_ON,
     FORCED_STARTUP_WAKE,
+)
+from sungrow_modbus.capability_test.verdicts import (
+    CONFIRMED,
     INCONCLUSIVE,
     NO_EFFECT,
     REFUSED,

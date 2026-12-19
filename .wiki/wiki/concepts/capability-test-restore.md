@@ -39,7 +39,7 @@ exist so that a house is never left changed without anyone knowing.
 - **One word goes back as its equivalent.** [Register 13017](../entities/register-13017.md)
   holds 0 from the factory on every SH-RT, refuses 0 with exception 0x04, and treats 0 as off;
   the restore writes `0x55` (off), checks it by raw read, and says so in its row. The pair is
-  `RESTORE_EQUIVALENT` in `capability_test/procedure.py`, and nothing else is restored as
+  `RESTORE_EQUIVALENT` in `capability_test/probes.py`, and nothing else is restored as
   anything but the snapshot's word.
 - **A control the owner sets after a run replaces that register's entry in the
   leftover snapshot.** The owner's value is the one the house should keep, so
@@ -144,7 +144,7 @@ exist so that a house is never left changed without anyone knowing.
 - **13087 goes back after 13074.** On B001 firmware 13074 ignores every write
   while feed-in limitation is off ([register 13074](../entities/register-13074.md)),
   so a run that lifted the mode puts the limit back while the mode is still on
-  (`RESTORE_AFTER_EXPORT_LIMIT` in `capability_test/procedure.py`). The order
+  (`RESTORE_AFTER_EXPORT_LIMIT` in `capability_test/restore.py`). The order
   is the forced-charge command, EMS mode, PV cut and the forced-charging enable
   first, then the rest, then 13087, then the state-of-charge pair in whichever
   order never crosses (`capability_test/restore.py`).

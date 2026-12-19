@@ -40,7 +40,7 @@ from ..capability_test.plausibility import (
     judge_ratios,
     revision_of,
 )
-from ..capability_test.procedure import INCONCLUSIVE, OFF_BY
+from ..capability_test.verdicts import INCONCLUSIVE, OFF_BY
 from .registers import PILOT_CHARGING, PILOT_CONNECTED, PILOT_FREE
 
 #: The wallbox's own fields the checks read, as the device names them, and

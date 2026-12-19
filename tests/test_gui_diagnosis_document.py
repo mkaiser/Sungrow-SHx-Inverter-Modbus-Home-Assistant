@@ -90,7 +90,9 @@ async def _setup(
         title="SH10RT",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -633,7 +635,8 @@ async def test_the_options_page_records_the_testimony(
     assert result["step_id"] == "init"
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"], _options(diagnosis=ANSWERS)
@@ -659,7 +662,7 @@ async def test_saving_the_page_does_not_read_the_inverter(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     with (
         patch(
-            "custom_components.sungrow_modbus.async_get_unit",
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
             return_value=sungrow_unit,
         ),
         patch(
@@ -794,7 +797,8 @@ async def test_a_diagnostics_entry_is_offered_a_way_to_become_a_full_one(
     assert CONF_ADD_DEVICES in str(result["data_schema"].schema)
 
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.options.async_configure(
             result["flow_id"], _options(**{CONF_ADD_DEVICES: True})
@@ -830,7 +834,8 @@ async def test_promotion_with_an_undetermined_slot_explains_and_claims_nothing(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         result = await hass.config_entries.options.async_configure(
             result["flow_id"], _options(**{CONF_ADD_DEVICES: True})
@@ -859,7 +864,8 @@ async def test_promotion_keeps_what_was_typed_beside_the_checkbox(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.options.async_configure(
             result["flow_id"],

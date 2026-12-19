@@ -265,7 +265,7 @@ async def test_no_wallbox_no_attribute(
     entry.add_to_hass(hass)
     empty = MockModbusUnit
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit",
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
         side_effect=lambda _h, _e, _p, unit_id: (
             sungrow_unit if unit_id == 1 else _nothing(empty)
         ),

@@ -103,7 +103,9 @@ async def test_deleting_the_wallbox_entry_hands_it_back_to_the_dongle(
     await set_up_entries(hass, units, wallbox, inverter)
     assert inverter.runtime_data.wallbox is None
 
-    with patch("custom_components.sungrow_modbus.async_get_unit", side_effect=units):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
         assert await hass.config_entries.async_remove(wallbox.entry_id)
         await hass.async_block_till_done()
 

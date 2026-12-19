@@ -23,12 +23,9 @@ from sungrow_modbus.capability_test import (
     CapabilityTest,
     Options,
 )
-from sungrow_modbus.capability_test.procedure import (
-    EMS_HEARTBEAT,
-    INCONCLUSIVE,
-    SKIPPED,
-    Sample,
-)
+from sungrow_modbus.capability_test.probes import EMS_HEARTBEAT
+from sungrow_modbus.capability_test.records import Sample
+from sungrow_modbus.capability_test.verdicts import INCONCLUSIVE, SKIPPED
 
 from .conftest import FakeClock
 

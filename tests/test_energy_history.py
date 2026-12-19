@@ -31,7 +31,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.capability_test.plausibility import checks
-from sungrow_modbus.capability_test.procedure import MATCH
+from sungrow_modbus.capability_test.verdicts import MATCH
 from sungrow_modbus.hybrid_inverter.capabilities import (
     PROBES,
     ZERO_MEANS_ABSENT,
@@ -174,7 +174,9 @@ async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
         title="SH10RT",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry

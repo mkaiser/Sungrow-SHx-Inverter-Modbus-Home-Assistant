@@ -76,13 +76,13 @@ from sungrow_modbus.capability_test import (
     soc_pair_order,
     visibility,
 )
-from sungrow_modbus.capability_test.procedure import (
+from sungrow_modbus.capability_test.choosing import _admissible
+from sungrow_modbus.capability_test.verdicts import (
     STALE_READBACK,
     UNCHANGED,
     UNCURABLE,
     UNDETERMINED_SCALE,
     UNRESTORABLE,
-    _admissible,
 )
 
 sys.path.insert(

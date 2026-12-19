@@ -89,7 +89,8 @@ async def entry(hass: HomeAssistant, sungrow_unit: MockModbusUnit) -> MockConfig
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -114,7 +115,9 @@ async def _open_entry(
         options={CONF_PERMISSIONS: {PERMISSION_START_STOP: audience}},
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -334,7 +337,8 @@ async def test_the_option_is_per_entry_not_per_integration(
     other_unit.input = {**SH10RT_INPUT_REGISTERS, 4989: encode_string(f"{SERIAL}2", 10)}
     other_unit.holding = dict(SH10RT_HOLDING_REGISTERS)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=other_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=other_unit,
     ):
         assert await hass.config_entries.async_setup(second.entry_id)
         await hass.async_block_till_done()
@@ -402,7 +406,9 @@ async def _diagnostics_entry(
         ),
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry

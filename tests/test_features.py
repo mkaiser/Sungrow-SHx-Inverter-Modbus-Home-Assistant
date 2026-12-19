@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from sungrow_modbus import features
-from sungrow_modbus.capability_test import procedure
+from sungrow_modbus.capability_test import verdicts
 from sungrow_modbus.capability_test.coverage import EFFECT_FIELDS, WATCHED, WRITTEN
 from sungrow_modbus.diagnosis_document import SCHEMA, attach_capability_test
 
@@ -47,7 +47,7 @@ def test_every_check_and_every_written_field_belongs_to_a_feature_set() -> None:
 
 
 def test_a_cable_readback_confirms_and_a_dongle_readback_does_not() -> None:
-    row = {"field": "battery_min_soc", "verdict": procedure.MATCH}
+    row = {"field": "battery_min_soc", "verdict": verdicts.MATCH}
     cable = _document(readback=[row])
     dongle = _document(readback=[row], conditions={"direct_connection": False})
 
@@ -58,8 +58,8 @@ def test_a_cable_readback_confirms_and_a_dongle_readback_does_not() -> None:
 def test_a_finding_outranks_a_match() -> None:
     document = _document(
         readback=[
-            {"field": "battery_min_soc", "verdict": procedure.MATCH},
-            {"field": "battery_max_soc", "verdict": procedure.SCALED},
+            {"field": "battery_min_soc", "verdict": verdicts.MATCH},
+            {"field": "battery_max_soc", "verdict": verdicts.SCALED},
         ]
     )
     assert _state(document, "battery_soc_limits") == features.WRONG_SCALE
@@ -69,7 +69,7 @@ def test_a_refusal_holds_through_a_dongle() -> None:
     """An exception the dongle does not make up is the device answering."""
     row = {
         "field": "export_power_limit",
-        "verdict": procedure.REFUSED,
+        "verdict": verdicts.REFUSED,
         "detail": "IllegalDataValueError: write_register(13073, 60): "
         "Modbus Exception 0x03",
     }
@@ -84,7 +84,7 @@ def test_0x04_refuses_over_a_cable_and_settles_nothing_through_a_dongle(
     """Mike Grant's WiNet-S2 refused with 0x04 writes it took in other runs (#786)."""
     row = {
         "field": "export_power_limit",
-        "verdict": procedure.REFUSED,
+        "verdict": verdicts.REFUSED,
         "detail": "ServerDeviceFailureError: write_register(13073, 60): "
         "Modbus Exception 0x04 for function code 0x06",
     }
@@ -105,7 +105,7 @@ def test_0x04_refuses_over_a_cable_and_settles_nothing_through_a_dongle(
 def test_a_refused_check_is_reported(check: str, direct: bool, expected: str) -> None:
     """An SH6.0RS refused its second window over RS485, and no row said so."""
     document = _document(
-        effects=[{"check": check, "verdict": procedure.REFUSED}],
+        effects=[{"check": check, "verdict": verdicts.REFUSED}],
         conditions={"direct_connection": direct},
     )
     feature = next(f for f in features.FEATURE_SETS if check in f.checks)
@@ -114,7 +114,7 @@ def test_a_refused_check_is_reported(check: str, direct: bool, expected: str) ->
 
 def test_a_watched_effect_confirms_through_a_dongle() -> None:
     document = _document(
-        effects=[{"check": "PV generation cut", "verdict": procedure.CONFIRMED}],
+        effects=[{"check": "PV generation cut", "verdict": verdicts.CONFIRMED}],
         conditions={"direct_connection": False},
     )
     assert _state(document, "pv_cut") == features.CONFIRMED
@@ -122,7 +122,7 @@ def test_a_watched_effect_confirms_through_a_dongle() -> None:
 
 def test_a_simulated_run_settles_nothing() -> None:
     document = _document(
-        readback=[{"field": "battery_min_soc", "verdict": procedure.MATCH}],
+        readback=[{"field": "battery_min_soc", "verdict": verdicts.MATCH}],
         conditions={"simulated": True},
         values={"battery_min_soc": 10.0},
     )
@@ -147,7 +147,7 @@ def test_attaching_a_block_recomputes_the_report() -> None:
     document: dict[str, Any] = {"schema": SCHEMA, "readings": {"values": {}}}
     block = {
         "conditions": {"direct_connection": True},
-        "restart": {"verdict": procedure.CONFIRMED},
+        "restart": {"verdict": verdicts.CONFIRMED},
     }
     attach_capability_test(document, block, serial="A123456789")
 
@@ -164,7 +164,7 @@ def test_every_committed_document_gets_a_report(path: Path) -> None:
     assert [row["feature"] for row in rows] == [f.key for f in features.FEATURE_SETS]
     assert all(row["state"] in features.STATES for row in rows)
     restart = (document.get("control_test") or {}).get("restart") or {}
-    if restart.get("verdict") == procedure.CONFIRMED:
+    if restart.get("verdict") == verdicts.CONFIRMED:
         assert {r["feature"]: r for r in rows}["start_stop"]["state"] == (
             features.CONFIRMED
         )

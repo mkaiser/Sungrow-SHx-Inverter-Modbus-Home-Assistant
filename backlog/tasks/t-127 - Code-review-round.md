@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T11:13:11Z'
+updated_date: '2026-12-19T11:51:14Z'
 field_updated_at:
-  content: '2026-12-19T11:13:11.828Z'
+  content: '2026-12-19T11:51:14.912Z'
 due_date: '2026-12-26'
 labels:
   - tooling
@@ -75,4 +75,8 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 11:55 CET (save): 0a160ba holds the firmware page, not pushed. Uncommitted: the splits of effects.py and config_flow.py, and the docs round of T-128 (Doc review round). make check runs on both since 11:54 (log .testdata/gate-split.log, its last line is the exit code); a red in tests/test_one_rule_one_home.py can be this note: run that file again. On exit 0 run bash .testdata/commit-both.sh from the root: two commits, messages .testdata/msg-split.txt and msg-docs.txt. No push without the maintainer. Other sessions' dirty files: T-130 (Method and tool updates), T-200 (Writable EMS heartbeat).
 
 2026-12-19 12:15 CET: the gate on both batches: 12505 passed, one red, of the split itself: tests/test_firmware_support.py read effects.py alone. It globs effects*.py now, and tests/test_strings_complete.py, which the split had silently narrowed, every config_flow*.py; both files pass. Committed with this note, not pushed. Next, the maintainer's word: procedure.py, __init__.py and options_flow.py.
+
+2026-12-19 12:40 CET: on the maintainer's word the other three too. procedure.py is gone: probes.py, thresholds.py, states.py, verdicts.py, choosing.py, records.py, and the restore's order in restore.py. __init__.py keeps a hybrid's setup; entry_setup.py, entry_kinds.py, entry_subdevices.py take the rest, every unit opened through entry_setup.async_open_unit. options_flow.py with options_flow_page.py, options_flow_devices.py, options_flow_ids.py. Functions compared by AST: unchanged but for names and async_open_unit. make check runs on it (log .testdata/gate-split3.log, message .testdata/msg-split3.txt); on exit 0 commit, no push. T-130 (Method and tool updates) and T-200 (Writable EMS heartbeat) in the tree are another session's.
+
+2026-12-19 12:53 CET: make check: exit 0, 12543 passed, 3 skipped. Committed with this note, not pushed.
 <!-- SECTION:NOTES:END -->

@@ -168,7 +168,7 @@ The network search looks on port 516 and offers a wallbox that answers there
 over TLS as **an entry of its own**, identified by its own serial. An inverter
 entry that finds the same wallbox at unit 3 leaves it to that entry and
 removes its own sub-device, so one wallbox is one device; only the entry of
-its own writes to it (`custom_components/sungrow_modbus/__init__.py`,
+its own writes to it (`custom_components/sungrow_modbus/entry_kinds.py`,
 `wallbox_capability_test.py`). That entry has a *Diagnosis: start*
 whose read-only mode writes the same wallbox document as `wallbox_direct.py`
 (`custom_components/sungrow_modbus/device_diagnosis.py`), and a capability

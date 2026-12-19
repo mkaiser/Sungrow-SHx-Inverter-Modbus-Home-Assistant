@@ -68,7 +68,10 @@ async def _set_up(hass: HomeAssistant, unit: MockModbusUnit) -> dict:
         result["flow_id"], {"next_step_id": "manual"}
     )
     with (
-        patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit),
+        patch(
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            return_value=unit,
+        ),
         patch(
             "custom_components.sungrow_modbus.config_flow_probes.async_get_temporary_unit",
             return_value=_TemporaryUnit(unit),
@@ -225,7 +228,8 @@ async def test_a_diagnostics_entry_still_loads(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

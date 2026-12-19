@@ -129,7 +129,9 @@ async def _setup(
         title="SH10RT",
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.sungrow_modbus.async_get_unit", return_value=unit):
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
+    ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     return entry
@@ -654,7 +656,8 @@ async def test_setup_points_at_the_questions_it_no_longer_asks(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -683,7 +686,8 @@ async def test_the_answers_reach_the_document(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -717,7 +721,8 @@ async def test_the_retired_diagnosis_controls_are_removed(
             domain, DOMAIN, f"{SERIAL}_{key}", config_entry=entry
         )
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -745,7 +750,7 @@ async def test_choosing_an_extended_mode_says_the_questions_are_unanswered(
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.sungrow_modbus.async_get_unit",
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
             return_value=sungrow_unit,
         ),
         patch(
@@ -782,7 +787,8 @@ async def test_an_extended_run_is_refused_until_they_are_answered(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -807,7 +813,8 @@ async def test_an_extended_run_is_refused_until_they_are_answered(
     # Read-only is never refused: it writes nothing, and a reading with no
     # testimony is still a reading worth having.
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit", return_value=sungrow_unit
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
     ):
         await _choose(hass, DIAGNOSIS_MODE_READ_ONLY)
         await hass.services.async_call(
@@ -840,7 +847,7 @@ async def test_an_entry_that_answered_them_gets_no_warning(
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.sungrow_modbus.async_get_unit",
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
             return_value=sungrow_unit,
         ),
         patch(

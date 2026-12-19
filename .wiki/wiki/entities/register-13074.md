@@ -122,7 +122,7 @@ limit above now agrees with, though a dongle may equally report the word it forw
   carries as its `export_scale` block. An unanswered probe falls back to ten
   and is not stored. The
   update listener skips the reload when that key is all that changed
-  (`_built_from`).
+  (`entry_setup.build_inputs`).
 - In the [capability test](../concepts/capability-test.md), leg B on 13074 needs
   the mode lifted. `_lift_export_mode` switches it on for that probe alone,
   and back to the snapshot's word the moment the register is restored.

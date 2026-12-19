@@ -15,7 +15,6 @@ from unittest.mock import patch
 from modbus_connection import ModbusConnectionError, ModbusTcpParams, ModbusTlsParams
 import pytest
 
-from custom_components.sungrow_modbus import _link_params
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
     CONF_TLS,
@@ -25,6 +24,7 @@ from custom_components.sungrow_modbus.const import (
     KIND_LOGGER,
     KIND_WALLBOX,
 )
+from custom_components.sungrow_modbus.entry_setup import link_params_of
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -232,7 +232,7 @@ async def test_an_inverter_on_502_is_not_marked_tls(hass: HomeAssistant) -> None
 def test_an_inverter_entry_is_reached_the_way_it_was_found(
     data: dict, link: type
 ) -> None:
-    params = _link_params(SimpleNamespace(data=data))
+    params = link_params_of(SimpleNamespace(data=data))
 
     assert type(params) is link
     assert (params.host, params.port) == (HOST, data[CONF_PORT])

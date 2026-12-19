@@ -64,7 +64,7 @@ from typing import Any, NamedTuple, Protocol
 
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
-from ..capability_test.procedure import Clock, RealClock
+from ..capability_test.records import Clock, RealClock
 from ..shield import shielded
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
 from .registers import CHARGING_STATUS, WallboxLive, WallboxRatings, WallboxSettings

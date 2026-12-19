@@ -45,7 +45,7 @@ async def _reload_with(hass: HomeAssistant, entry: Any, data: dict[str, Any]) ->
     """Leave a snapshot behind, as a run cut off by a restart does."""
     await wbt.snapshot_store(hass, entry).async_save(data)
     with patch(
-        "custom_components.sungrow_modbus.async_get_unit",
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
         return_value=entry.runtime_data.wallbox.device._unit,
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)

@@ -22,7 +22,7 @@ import pytest
 
 from sungrow_modbus.capability_test import ledger, plausibility
 from sungrow_modbus.capability_test.plausibility import Plausibility
-from sungrow_modbus.capability_test.procedure import (
+from sungrow_modbus.capability_test.verdicts import (
     INCONCLUSIVE,
     MATCH,
     NO_EFFECT,
