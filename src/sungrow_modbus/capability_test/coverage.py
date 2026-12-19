@@ -120,7 +120,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # 2 since 2026-12-01: a 0xAA write that was lost, or a wake watched
     # through lost reads, read `NO_EFFECT` -- established, so never asked
     # again. Now `INCONCLUSIVE`.
-    "forced startup under low SoC": 2,
+    # 3 since 2026-12-19: the wake was watched for 600 s, and an inverter that
+    # took 664 s to leave standby read `NO_EFFECT`. Now 1200 s.
+    "forced startup under low SoC": 3,
     "charging start threshold": 1,
     "discharging start threshold": 2,
     # 2 since 2026-12-13, as `READBACK`: a refusal through a dongle read as

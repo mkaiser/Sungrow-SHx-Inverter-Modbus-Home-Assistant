@@ -4,7 +4,7 @@ title: Writable EMS heartbeat
 status: Verify
 assignee: []
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-18T23:19:30Z'
+updated_date: '2026-12-19T07:48:13Z'
 labels:
   - integration
   - person
@@ -40,4 +40,8 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-18 23:53 CET (save): the affected tests (4331) pass; the full gate runs since 23:53 (log .testdata/gate-p023.log) and nothing commits by itself. On exit 0 commit with .agents/tools/commit.py: capabilities.py, writes.py, tests/test_ems_heartbeat_control.py, doc/firmware_support.md, doc/integration_help.md, devices-wanted.md, the two raw notes and two source pages named *ems-heartbeat*2026-12-18*, the wiki pages capability-test, installation-bar12, firmware P023, register-13017, register-13080 and log.md, this task and SUMMARY.md; index.md also holds another session's line (the SH-RT datasheets), so commit it with --blob. Asked the maintainer, no answer yet: raise FORCED_STARTUP_WAKE to 20 minutes and the check's revision, so older results are measured again.
 
 2026-12-19 00:19 CET: the full gate passed (12399); P023 committed with this note, not pushed. Open: P022 (gerd), the number set from Home Assistant, and the maintainer's answer on the forced startup check's wait.
+
+2026-12-19 08:34 CET: on the maintainer's go the forced startup check waits 1200 s (FORCED_STARTUP_WAKE) and is at revision 3, so kept runs are measured again; a test replays the 664 s wake. 1991 related tests pass, the full gate runs (log .testdata/gate-wake.log), then commit. Open: P022 (gerd), the number set from Home Assistant.
+
+2026-12-19 08:48 CET: the full gate passed (12424); the startup wait is committed with this note, not pushed. Waiting on the maintainer: push and release of the keep-alive change to copier-agent-workflow (commit 62acd28 in a temporary clone, /tmp/caw.GN5P, its tests pass), then the update here.
 <!-- SECTION:NOTES:END -->

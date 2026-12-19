@@ -914,7 +914,7 @@ class EffectSteps(ReadbackSteps):
         self._step("forced startup under low SoC")
         before = await self._running_word()
         if self.options.dry_run:
-            # Nothing is written, so there is no wake to wait ten minutes for.
+            # Nothing is written, so there is no wake to wait 20 minutes for.
             return [
                 self._state_result(
                     before, None, None, None, SKIPPED, "dry run: nothing was written"

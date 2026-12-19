@@ -54,7 +54,11 @@ def asleep(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
 
 
 async def _run(
-    unit: MockModbusUnit, *, wakes: bool = True, dry_run: bool = False
+    unit: MockModbusUnit,
+    *,
+    wakes: bool = True,
+    dry_run: bool = False,
+    starting_after: float = 0.0,
 ) -> tuple[Any, Any]:
     inverter = SungrowInverter(unit)
     await inverter.async_update()
@@ -65,9 +69,13 @@ async def _run(
     )
     address = field_address(FORCED_STARTUP.field).address
     polls = {"awake": 0}
+    written: list[float] = []
 
     async def running_word() -> int:
         if wakes and unit.holding.get(address) == FORCED_STARTUP_ON:
+            written.append(run.clock.monotonic())
+            if written[-1] - written[0] < starting_after:
+                return STANDBY
             polls["awake"] += 1
             return STARTING if polls["awake"] < 3 else RUNNING
         polls["awake"] = 0
@@ -108,6 +116,15 @@ async def test_a_word_the_register_takes_is_put_back_as_found(
     (restored,) = _run_result[1].restores
     assert restored.restored
     assert "refused by the register" not in str(restored.detail)
+
+
+async def test_a_wake_of_eleven_minutes_is_waited_for(asleep: MockModbusUnit) -> None:
+    """The maintainer's SH10RT left standby 664 s after 0xAA, 2026-12-18."""
+    _run_obj, outcome = await _run(asleep, starting_after=664.0)
+
+    (effect,) = outcome.effects
+    assert effect.verdict == CONFIRMED, effect.detail
+    assert "left standby after 664 s" in str(effect.detail)
 
 
 async def test_an_inverter_that_never_wakes_is_reported_as_no_effect(

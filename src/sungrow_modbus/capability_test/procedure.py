@@ -659,9 +659,11 @@ FORCED_STARTUP = Probe(
 FORCED_STARTUP_ON = 0xAA
 FORCED_STARTUP_OFF = 0x55
 
-#: How long a woken inverter may take to report Running: Starting after
-#: 2.5-4 min and Running after ~5 min at bar12, so twice the slower.
-FORCED_STARTUP_WAKE = 600.0
+#: How long a woken inverter may take to report Running. Most take 3.5 to
+#: 5.5 min, but mkaiser's SH10RT (P020, 2026-12-18) sat in Standby for 664 s
+#: with 0xAA held and ran after 749 s, so well past that: a wait that ends too
+#: early reads a slow wake as `NO_EFFECT`, which is never asked again.
+FORCED_STARTUP_WAKE = 1200.0
 #: How long it may take to go back to standby once 0x55 is written: ~20 s.
 FORCED_STARTUP_SLEEP = 120.0
 

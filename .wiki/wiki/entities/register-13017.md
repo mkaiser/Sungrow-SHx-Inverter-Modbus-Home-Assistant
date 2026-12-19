@@ -50,8 +50,8 @@ refused ([the run](../sources/mkaiser-forced-startup-2026-11-08-summary.md)):
   keeps the inverter running: 23 minutes later it was still `0xAA` and Running.
 - **It can take 11 minutes**: at mkaiser on 2026-12-18, with `0xAA` held throughout, Starting came after 664 s and
   Running after 749 s ([the run](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)), against 121-123 s on three
-  earlier nights; why is not known. The capability test's forced startup check waits 10 minutes, so it would have
-  called this one no effect.
+  earlier nights; why is not known. The capability test's forced startup check therefore waits 20 minutes; at the
+  10 it waited before, it would have called this one no effect.
 - **`0x55` is off**: a running inverter at low SoC returns to Standby within ~20 s.
 - **Only `0xAA` and `0x55` are taken**: 0, 0x01 and 0xFF are refused with exception 0x04. So the
   factory 0 cannot be written back; a restore writes `0x55`.
@@ -84,7 +84,7 @@ explain #444: other firmware, or iSolarCloud rewriting the register at a house c
 
 `diagnosis.sh tests <host> --forced-startup` is a mode of its own, because it needs the one state
 every other check refuses: low-SoC standby, the battery within 5 % of its minimum and no PV. It
-writes `0xAA`, waits up to 10 minutes for Running, writes `0x55`, waits up to 2 minutes for
+writes `0xAA`, waits up to 20 minutes for Running, writes `0x55`, waits up to 2 minutes for
 Standby, and restores the register, the factory 0 as `0x55`
 ([the restore](../concepts/capability-test-restore.md)). Its row is the check *forced startup
 under low SoC*, judged by the running state alone. In Home Assistant it is the

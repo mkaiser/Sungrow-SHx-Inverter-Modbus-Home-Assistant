@@ -3214,6 +3214,11 @@ voltage ranges; five SH-RT in parallel. Pages: [the datasheets](sources/sh-rt-v1
 [SH-RT](entities/device-sh-rt.md), [SH-RS](entities/device-sh-rs.md),
 [registers 33047 and 33048](entities/register-33047-and-33048.md).
 
+## [2026-12-19] change | The forced startup check waits 20 minutes (T-200)
+
+mkaiser's inverter took 664 s to leave standby, past the 600 s the check watched. The check's revision is 3, so kept runs
+are measured again. Page: [register 13017](entities/register-13017.md).
+
 ## [2026-12-19] ingested | The SH-RT, SH-T, SH8.0/10RS, Logger1000 and iHomeManager user manuals
 
 No registers in any. New: the SH-RT LAN port off by default from 95.05; an emergency charge ignores discharge commands;
