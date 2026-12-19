@@ -4,9 +4,9 @@ title: Doc review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T17:39:55Z'
+updated_date: '2026-12-19T18:49:48Z'
 field_updated_at:
-  content: '2026-12-19T17:39:55.199Z'
+  content: '2026-12-19T18:49:48.722Z'
 due_date: '2027-01-02'
 labels:
   - docs
@@ -37,4 +37,8 @@ Review the doc unit with the oldest Last executed in `backlog/recurring/review-d
 2026-12-19 11:55 CET (save): uncommitted, waits for the gate and commit named in T-127 (Code review round). Next unit: Design.
 
 2026-12-19 CET, unit Design: architecture.md and attribution.md against the code. Fixed: the EnergyBridge and the iHomeManager's and SG's own tests were missing, two functions had moved, the hybrid map's document is V1.1.17, the one-second claim for the library's tests is gone, decision dates outside Decisions are gone. tests/test_attribution.py covers the EnergyBridge, history and Site files too. No task filed. Every unit has a date now; next unit: Migration.
+
+2026-12-19 18:50 CET (save): the unit Design is committed as 8bb6646, not pushed, asked. Nothing runs.
+
+2026-12-19 19:52 CET (close): committed with this note, not pushed. Nothing of this session runs or is uncommitted.
 <!-- SECTION:NOTES:END -->
