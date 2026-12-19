@@ -291,6 +291,26 @@ def test_a_note_that_stops_every_behavioural_check_marks_them_all() -> None:
     assert missing == set(EFFECT_FIELDS) - ledger.MODES
 
 
+def test_a_note_about_the_battery_leaves_the_other_checks_alone() -> None:
+    """A PV cut this model lacks was waited for, and started runs for ever."""
+    note = "no behavioural check of the battery: its forced charge power could not"
+    folded = ledger.fold([_run("t1", _block(outcome=3, notes=[note]))])
+    assert {item["name"] for item in folded["still_missing"]} == {
+        "forced charge",
+        "forced discharge",
+    }
+
+
+def test_an_inverter_without_a_battery_is_never_due_for_one() -> None:
+    """A cluster slave answers 0 %, which reads as a battery with room."""
+    note = f"no battery check: this inverter has none, {UNCURABLE}"
+    folded = ledger.fold([_run("t1", _block(outcome=3, notes=[note]))])
+    slave = ledger.Live(pv=0.0, battery=0.0, export=-400.0, soc=0.0)
+    assert folded["still_missing"]
+    assert ledger.awaited(folded) == []
+    assert ledger.due(folded, slave) == []
+
+
 @pytest.mark.parametrize("verdict", sorted(ledger.RANK))
 def test_every_verdict_lands_in_the_bucket_its_rank_says(verdict: str) -> None:
     """A new verdict is counted by its rank, never left out of every count."""
@@ -361,7 +381,10 @@ def test_every_skip_note_names_a_check_the_fold_knows() -> None:
     prefixes = set(re.findall(r'"(no [A-Za-z{}\- ]+? checks?)[: ]', source))
     assert prefixes, "found no skip notes in effects*.py"
     for prefix in prefixes:
-        if prefix.startswith("no behavioural check"):
+        if prefix.startswith("no behavioural check") or prefix == "no battery check":
+            assert ledger.note_checks(
+                "no behavioural check of the battery" if "behav" in prefix else prefix
+            )
             continue
         if "{direction}" in prefix:
             for direction in ("charge", "discharge"):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 
+from ..hybrid_inverter.capabilities import Capability
 from .effects_grid import GridSteps
 from .effects_modes import ModeSteps
 from .effects_schedules import ScheduleSteps
@@ -22,6 +23,7 @@ from .thresholds import (
     SOC_MARGIN,
     STOPPED_W,
 )
+from .verdicts import UNCURABLE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +47,30 @@ class EffectSteps(ScheduleSteps, GridSteps, ModeSteps):
                 "so there was nothing for a setting to have an effect on"
             )
             return results
+        if Capability.BATTERY in self.capabilities:
+            results.extend(await self._forced_effects())
+            results.extend(await self._soc_ceiling_effect())
+        else:
+            # A cluster slave without one answers 0 % for its level, which
+            # reads as room to charge: a window written there starts nothing,
+            # and "no effect" would be held against the firmware.
+            self._note(f"no battery check: this inverter has none, {UNCURABLE}")
+        results.extend(await self._export_effect())
+        results.extend(await self._pv_cut_effect())
+        if Capability.BATTERY in self.capabilities:
+            results.extend(await self._charge_window_effect())
+            results.extend(await self._discharge_window_effect())
+            results.extend(await self._start_power_effects())
+            results.extend(await self._import_limit_effect())
+            results.extend(await self._ems_heartbeat_effect())
+        if self._expired("effect"):
+            self._worst(3)
+            self._note("the behavioural phase ran out of time before every check ran")
+        return results
+
+    async def _forced_effects(self) -> list[EffectResult]:
+        """Command a charge and a discharge, where the battery has room for them."""
+        results: list[EffectResult] = []
         soc = self.conditions.get("soc_percent")
         power = self._forced_power()
 
@@ -116,18 +142,6 @@ class EffectSteps(ScheduleSteps, GridSteps, ModeSteps):
                     f"{DISCHARGE_SOC_FLOOR:g} % where a pack keeps its own, so "
                     "there is nothing to discharge"
                 )
-
-        results.extend(await self._soc_ceiling_effect())
-        results.extend(await self._export_effect())
-        results.extend(await self._pv_cut_effect())
-        results.extend(await self._charge_window_effect())
-        results.extend(await self._discharge_window_effect())
-        results.extend(await self._start_power_effects())
-        results.extend(await self._import_limit_effect())
-        results.extend(await self._ems_heartbeat_effect())
-        if self._expired("effect"):
-            self._worst(3)
-            self._note("the behavioural phase ran out of time before every check ran")
         return results
 
     async def _soc_ceiling_effect(self) -> list[EffectResult]:

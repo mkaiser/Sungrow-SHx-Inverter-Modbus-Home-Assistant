@@ -134,6 +134,22 @@ def charges(house: MockModbusUnit) -> MockModbusUnit:
     return house
 
 
+async def test_an_inverter_without_a_battery_gets_no_charge_window(
+    house: MockModbusUnit,
+) -> None:
+    """A slave's schedule answers and its level reads 0: nothing to charge."""
+    house.input[SOC] = 0
+    house.input[13019] = 0  # input 13020, the battery's voltage
+    writes: list[int] = []
+    house.on_write(lambda event: writes.append(event.address))
+    run = await _run(house, charge_window=True, allow_dark=True)
+    writes.clear()
+
+    assert await run._effects() == []
+    assert not set(writes) & set(CHARGE_BLOCK)
+    assert any(note.startswith("no battery check") for note in run.unestablished)
+
+
 async def test_a_charge_window_around_now_starts_a_charge_and_goes_back(
     charges: MockModbusUnit,
 ) -> None:

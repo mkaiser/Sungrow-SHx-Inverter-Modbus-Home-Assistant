@@ -167,8 +167,27 @@ NOTE_PREFIXES: tuple[tuple[str, str], ...] = (
     *((name, name) for name in sorted(WRITE_PATH_CHECKS)),
 )
 
-#: A note that stops every behavioural check at once.
-_ALL_EFFECTS = ("no behavioural check",)
+#: A note about several behavioural checks at once, and which.
+#:
+#: The battery's two name no other check: one that does not apply to a model
+#: (a PV cut without register 31211) leaves no note, and named here it would
+#: be waited for, and a run started for it, for as long as auto repeat is on.
+NOTE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("no behavioural checks", tuple(EFFECT_FIELDS)),
+    ("no behavioural check of the battery", ("forced charge", "forced discharge")),
+    (
+        "no battery check",
+        (
+            "forced charge",
+            "forced discharge",
+            "charge ceiling",
+            "forced-charging window",
+            "discharge windows away from now",
+            "site import limit",
+            "EMS heartbeat",
+        ),
+    ),
+)
 
 #: Checks that are a mode of their own rather than part of an ordinary run.
 #: Forced startup needs standby at minimum SoC, which every other check
@@ -197,6 +216,16 @@ def note_check(note: str) -> str | None:
         if note.startswith(prefix):
             return check
     return None
+
+
+def note_checks(note: str) -> tuple[str, ...]:
+    """Return every behavioural check a note is about, none for a general one."""
+    if (check := note_check(note)) is not None:
+        return (check,)
+    for prefix, checks in NOTE_GROUPS:
+        if note.startswith(prefix):
+            return checks
+    return ()
 
 
 def fold_key(block: Mapping[str, Any]) -> tuple[bool | None, bool, bool]:
@@ -371,13 +400,10 @@ def fold(
             else:
                 restored.append({**row, "run": index})
         for note in block.get("not_established") or []:
-            check = note_check(note)
-            if check is not None:
+            about = note_checks(note)
+            for check in about:
                 notes[check] = (index, note)
-            elif note.startswith(_ALL_EFFECTS):
-                for name in EFFECT_FIELDS:
-                    notes[name] = (index, note)
-            elif index == len(runs) - 1:
+            if not about and index == len(runs) - 1:
                 general.append(note)
         entry: dict[str, Any] = {"read_at": run.get("read_at"), **block}
         if readings is not None and run.get("readings") is not None:

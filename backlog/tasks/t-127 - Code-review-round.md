@@ -113,4 +113,7 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19, unit Hybrid inverter map: the sentinels nobody documented (13089/13090, 5741-5746, 5723-5725) read as
 "no reading"; before, about 18 diagnosed inverters showed an active power limit of 6553.5 % and those without a
 meter -0.1 V and 327.67 A. The export scale question says when the feed-in limitation mode could not be put back.
+
+2026-12-19, unit Capability test: judging it: without a battery the battery checks are skipped, and a note about the
+battery no longer marks every check as missing, which had auto repeat start runs without end on an inverter with no battery.
 <!-- SECTION:NOTES:END -->
