@@ -19,7 +19,7 @@ is never a verdict.
 | the address is Home Assistant's own | a proxy runs here | certain, but only where the searching Home Assistant *is* the host |
 | the MAC prefix is locally administered | software invented this port, so a host is relaying | certain, and from any machine on the segment |
 | the MAC prefix is a known hypervisor's | the same, said positively | certain for the hypervisors on the list |
-| the MAC prefix is registered but not `AC:19:9F` | something is relaying | a note only |
+| the MAC prefix is registered but not `AC:19:9F`, and 6100 answered | something is relaying | a note only |
 
 ## The U/L bit is the one that decides
 
@@ -61,7 +61,8 @@ it: they are locally administered and caught a step earlier.
 ## A registered foreign prefix needs the route
 
 A communication module has a maker too, so a foreign prefix alone cannot tell
-a dongle from a proxy. [Register 6100](../entities/register-6100.md) can: a
+a dongle from a proxy: a WiNet-S on WiFi answers from Espressif's `B0:B2:1C`
+([bar12's](../sources/bar12-search-misses-2026-12-19-summary.md)). [Register 6100](../entities/register-6100.md) can: a
 dongle refuses it, a proxy forwards it.
 
 | | 6100 answers | 6100 refused |

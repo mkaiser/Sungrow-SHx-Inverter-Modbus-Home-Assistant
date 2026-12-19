@@ -23,6 +23,9 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   pointed at the same host and port. Two writes issued at once queue, and the
   second one's timeout starts while it is still waiting. So
   `PARALLEL_UPDATES` is 1 on the write platforms.
+- **A WiNet-S served three connections at once, 502 and 516 together**: at [bar12](../entities/installation-bar12.md) the
+  fourth was refused at once on either port, and the three went on answering
+  ([the count](../sources/bar12-winet-connections-2026-12-19-summary.md)). The inverter's own LAN port is not counted.
 - **A WiNet-S port 516 exhausts under rapid reconnects** just as 502 does
   ([WiNet-S](../entities/device-winet-s.md)).
 - **A Modbus proxy in front of the inverter's port shares it cleanly.** An anonymous SH10RT-V112

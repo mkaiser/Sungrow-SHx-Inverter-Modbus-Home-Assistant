@@ -3313,3 +3313,15 @@ Pages: [the capability test](concepts/capability-test.md), [the restore](concept
 The capability test ran through the dongle alone with the battery at 35 %: 26 settings written back, 20 left alone, and
 all 487 holding words as before but the clock. Pages: [the source](sources/bar12-restore-through-dongle-2026-12-19-summary.md),
 [the restore](concepts/capability-test-restore.md), [bar12](entities/installation-bar12.md).
+
+## [2026-12-19] ingested | How many connections a WiNet-S serves at once (bar12)
+
+Three, shared by 502 and 516; a fourth is refused at once. Pages: [the source](sources/bar12-winet-connections-2026-12-19-summary.md),
+[contention](concepts/contention.md), [WiNet-S](entities/device-winet-s.md), [bar12](entities/installation-bar12.md).
+
+## [2026-12-19] ingested | A search over WiFi that missed devices, and a dongle called a proxy (bar12)
+
+A lost first packet is sent again after one second, when the sweep gave up; it waits 2.5 s now. A foreign prefix is called
+a relay only where register 6100 answered. Pages: [the source](sources/bar12-search-misses-2026-12-19-summary.md),
+[the search's miss](queries/why-did-the-search-miss-mkaisers-inverter.md),
+[telling a proxy from the inverter](concepts/telling-a-proxy-from-the-inverter.md), [bar12](entities/installation-bar12.md).

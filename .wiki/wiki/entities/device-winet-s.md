@@ -60,7 +60,8 @@ anywhere, unlike a [wallbox](device-wallbox.md)'s own 516
 ran at bar12 and at [gerd](installation-gerd.md) (P022), the battery at unit 2 and the wallbox at unit 3 included, and
 [register 13017](register-13017.md) was written and restored there, the cable confirming it
 ([bar12](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md), [gerd](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-4-summary.md)). It
-exhausts under rapid reconnects the same way. The full capability test, its restart included, ran inside it
+exhausts under rapid reconnects the same way, and shares 502's limit of three connections at once
+([the count](../sources/bar12-winet-connections-2026-12-19-summary.md)). The full capability test, its restart included, ran inside it
 ([the run](../sources/bar12-tls-516-capability-test-2026-12-19-summary.md)). The certificate is
 Sungrow-signed (issuer `OT.SUNGROW`, CN `sun`, serial number 1, RSA-2048, valid
 2024-10-24 to 2054-10-17) and byte-identical to the wallbox's at the same house,

@@ -9,7 +9,9 @@ results_count: 4
 
 # Why did the search miss the maintainer's inverter?
 
-**Answered: it does not reproduce.** Two sweeps from the production Home Assistant on 0.1.0a40 found port 502 open only on
+**Answered, as far as it can be: a lost packet and a limit of one second.**
+
+Two sweeps from the production Home Assistant on 0.1.0a40 found port 502 open only on
 the [RAK WiFi module](../entities/device-rak-wifi-module.md), never on the
 [mkaiser](../entities/installation-mkaiser.md) SH10RT, which the YAML package was polling through
 the same Home Assistant; the dev container's connects to the inverter all completed in under
@@ -46,5 +48,11 @@ the proxy running** and the YAML package polling through it, found the inverter'
 proxy, called the proxy a proxy, and counted both as one inverter by serial
 ([the sweep](../sources/mkaiser-production-sweep-2026-11-20-summary.md)). Neither a session held from
 the sweeping address nor a proxy beside the sweep explains the 2026-11-15 miss, and the same code on
-the same host now finds it. What went wrong that day is not recoverable from the one reading, and
-nothing in the search changes for it; a second miss anywhere reopens this.
+the same host now finds it. What went wrong that day is not recoverable from the one reading.
+
+**A second miss, at [bar12](../entities/installation-bar12.md) on 2026-12-19, has a likely cause.** Sweeps of the /24 over
+WiFi found neither of two live addresses in 3 of 42 runs, and one connect took 1017 ms where the others took 7: TCP sends
+a lost first packet again after one second, and the sweep gave up at exactly 1.0 s
+([the runs](../sources/bar12-search-misses-2026-12-19-summary.md)). The sweep now waits 2.5 s (`TIMEOUT` in `src/sungrow_modbus/discovery.py`),
+128 addresses at a time, so a /24 takes about 5 s a port. Two losses in a row still hide a device. It fits the miss here
+and does not prove it: no log of either search was kept.

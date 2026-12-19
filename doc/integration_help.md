@@ -171,7 +171,8 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
 - **Few connections.** A Sungrow accepts very few Modbus sessions at once and
   needs about 90 seconds of quiet to recover from too many. The integration
   shares one connection between everything it reads and writes; a second
-  client is what breaks it.
+  client is what breaks it. The one WiNet-S measured served three at once,
+  ports 502 and 516 together, so TLS gives no further ones.
 - **Through a WiNet-S dongle**, some registers are not forwarded:
   - the daily, monthly and yearly history registers (6100 and up), which
     Sungrow documents as cable-only, so the energy sensors of each month and year, and *this
