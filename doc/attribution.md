@@ -55,8 +55,7 @@ lift a snippet, not a repository.
 ## What is not ours
 
 The same courtesy, in the other direction. This project rests on other
-people's work, and two documents say so register by register rather than in
-the abstract:
+people's work:
 
 - [`architecture.md`'s *Register sources*](architecture.md#register-sources) —
   which map each device's registers come from and under which licence,
@@ -69,7 +68,7 @@ the abstract:
   never a source.
 - **Power Flow Card Plus** and **Energy Flow Card Plus** by flixlix
   ([MIT](https://github.com/flixlix/power-flow-card-plus/blob/main/LICENSE)),
-  which draw the dashboard's power flow and the day's energy flow. Its code is not in this repository:
+  which draw the dashboard's power flow and the day's energy flow. Their code is not in this repository:
   the release fetches a pinned version of each into the library's wheel, with its
   licence beside it, under a name of its own
   (`scripts/release/fetch_cards.py`).

@@ -1,7 +1,7 @@
 # How the pieces fit together
 
-Six layers, and the interesting thing about them is where the boundaries are
-rather than what is in each one. Two of the boundaries are load-bearing:
+For people working on the integration or the library. What matters most is
+where the boundaries between the pieces are. Two of the boundaries are load-bearing:
 
 - **The library owns register knowledge and nothing else.** It never imports
   Home Assistant and is testable without it. It opens connections of its own
@@ -23,19 +23,19 @@ flowchart TD
         direction TB
         flow["config_flow<br/>probe, identify, scan the LAN,<br/>ask about entity ids<br/><br/>config_flow_search, _entry, _probes: its steps<br/>config_flow_schemas: the forms it shows,<br/>separated from the decisions about showing them"]
         diagnosis["diagnosis &mdash; both parts, one progress bar<br/><br/>part A: probe every capability,<br/>publish a document that carries a<br/>stand-in serial and at most two octets<br/><br/>part B capability_test (in the library): write each<br/>control, check the raw word against a hand-typed<br/>scale, watch what the inverter does, put it back<br/><br/>repairs: a run that did not finish restoring<br/>becomes a fix flow somebody can click<br/>download: a signed, short-lived link"]
-        coord["coordinator<br/>four for the inverter, one per tier:<br/>realtime 5s, fast 10s, medium 60s, slowest 600s<br/><br/>one more per extra device that answered:<br/>the SBR pack on medium, the wallbox on fast<br/>with its slow blocks every 30th poll<br/><br/>an SG string inverter: the same four tiers,<br/>its own coordinator class<br/><br/>an iHomeManager entry: one per tier,<br/>read only"]
-        ent["entity<br/>sensor, binary_sensor, button,<br/>number, switch, select, time<br/>an SG entry: sensor and binary_sensor, number for<br/>its power limit on a watched firmware,<br/>button and select for the diagnosis only<br/><br/>diagnosis_entities: on every entry,<br/>the diagnosis's buttons and progress sensors,<br/>and where the entry has those platforms<br/>its mode select and skip switch"]
+        coord["coordinator<br/>four for the inverter, one per tier:<br/>realtime 5s, fast 10s, medium 60s, slowest 600s<br/><br/>one more per extra device that answered:<br/>the SBR pack on medium, the wallbox on fast<br/>and an EnergyBridge on fast,<br/>with their slow blocks every 30th poll<br/><br/>an SG string inverter: the same four tiers,<br/>its own coordinator class<br/><br/>an iHomeManager entry: one per tier"]
+        ent["entity<br/>sensor, binary_sensor, button,<br/>number, switch, select, time<br/>an SG entry: sensor and binary_sensor, number for<br/>its power limit on a watched firmware,<br/>button, select and switch for the diagnosis only<br/><br/>diagnosis_entities: on every entry,<br/>the diagnosis's buttons and progress sensors,<br/>and where the entry has those platforms<br/>its mode select and skip switch"]
         mig["migration<br/>claim the YAML entity_id,<br/>or take a modern id then rename"]
         svc["services<br/>start_inverter, stop_inverter,<br/>run_capability_test: audience set per entry,<br/>admins only by default<br/>run_diagnosis: anyone;<br/>both on any device"]
         diag["diagnostics<br/>the downloadable report"]
         gen["sensor_descriptions.py, history_descriptions.py:<br/>source, edited by hand<br/>derived/number/switch/select/time/button: generated from<br/>the library's derived module and scripts/generate/tables"]
-        hand["battery_descriptions.py, wallbox_descriptions.py,<br/>string_inverter_descriptions.py, external_descriptions.py,<br/>ihomemanager_descriptions.py, site_descriptions.py<br/>source: none of them is in the legacy record"]
+        hand["battery_descriptions.py, wallbox_descriptions.py,<br/>string_inverter_descriptions.py, external_descriptions.py,<br/>ihomemanager_descriptions.py, energybridge_descriptions.py,<br/>site_descriptions.py<br/>source: none of them is in the legacy record"]
         ext["external<br/>add back a generator the Sungrow cannot see,<br/>from entities another integration owns"]
         site["cluster, site<br/>which inverters the owner named master and slaves,<br/>and the house added up from their entries"]
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -88,13 +88,13 @@ the Home Assistant half of it is only a snapshot store, a shutdown hook, a
 progress callback and the options that say what a run may do.
 
 **One thing is polled by one coordinator, and coordinators that differ only in
-a noun share a base.** `SungrowSubDeviceCoordinator` holds what the SBR pack
-and the wallbox have in common -- reached through the inverter's connection,
-hung off it with `via_device`, identified by *its* serial because neither
+a noun share a base.** `SungrowSubDeviceCoordinator` holds what the SBR pack,
+the wallbox and the EnergyBridge have in common -- reached through the inverter's connection,
+hung off it with `via_device`, identified by *its* serial because none
 reports a usable one, and turning a `ModbusError` into an `UpdateFailed` that
 names which device failed. An SBR reports no serial at all; a wallbox's own
 (input 21201-21206) is shown as its `serial_number` but never used as the
-identifier, and published only as a stand-in. The two subclasses are left
+identifier, and published only as a stand-in. The subclasses are left
 holding only what genuinely differs: how a model name is found, and how often
 each block is worth reading.
 
@@ -123,8 +123,8 @@ refuse rather than go unavailable, because Home Assistant drops
 a call to an unavailable entity silently; *Diagnosis: controls held by test*
 shows the hold. The other way round, auto repeat waits after an owner's write
 (`OWNER_QUIET`, `OWNER_QUIET_EV`, ten minutes each: an hour outlasted a charging session, and a passed check is
-not run again -- decided 2026-11-24), and an owner's write replaces its register's
-entry in a leftover snapshot (decided 2026-11-15): the inverter's drops the
+not run again), and an owner's write replaces its register's
+entry in a leftover snapshot: the inverter's drops the
 field, a managed wallbox's takes the owner's word. A write whose answer was
 lost (a timeout, a lost connection) counts as the owner's too, because it may
 have landed; a refusal (an exception response) does not. The owner still sees
@@ -136,7 +136,8 @@ setup `entry_kinds.py`, and what they all take (the link, the identity, the
 tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and identify
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
 (`_async_tier_coordinators`); resolve capabilities from that first poll; probe
-for a pack (`async_battery`) and a wallbox (`async_wallbox`); register the
+for a pack (`async_battery`), a wallbox (`async_wallbox`) and, where none
+answered at unit 3, an EnergyBridge (`async_energybridge`); register the
 inverter's device so a sub-device can hang off it
 (`async_register_inverter`); assemble the runtime data and the diagnosis runner;
 drop correction entities the options no longer ask for; claim the legacy ids
@@ -144,8 +145,8 @@ drop correction entities the options no longer ask for; claim the legacy ids
 registers changed (`_async_check_capability_test`, and for a wallbox entry
 `_async_check_wallbox_capability_test`); and forward the platforms --
 all seven for an ordinary entry (`PLATFORMS`); button, select, sensor and
-switch for a diagnostics-only one. An SG, wallbox, iHomeManager or Logger
-entry takes a setup of its own and forwards its own list (`entry_setup.platforms`).
+switch for a diagnostics-only one. An SG, wallbox, iHomeManager, Logger or
+Site entry takes a setup of its own and forwards its own list (`entry_setup.platforms`).
 Each step is a named function that can be read on its own, which is the only
 way a setup path stays reviewable as it grows.
 
@@ -155,9 +156,9 @@ scale, which the entity stores in `data` mid-write; and the diagnosis's run
 options (`diagnosis_settings.RUN_OPTIONS`), read when a run starts. `entry_setup.build_inputs`
 is what tells them apart.
 
-## Three devices, and why the unit ids are not settings
+## Several devices, and why the unit ids are not settings
 
-One entry can hold three kinds of device, and **which unit id each answers
+One entry can hold four kinds of device, and **which unit id each answers
 on moves with the transport**, so none of them is asked for:
 
 | Device | Unit | Found by |
@@ -165,8 +166,9 @@ on moves with the transport**, so none of them is asked for:
 | Inverter | **1**, or **2** for a cluster slave on its own LAN port | `identify()` sweeping 1 to 5. A dongle presents whatever is behind it as unit 1 regardless, so the address is only the role on a direct path |
 | SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
+| EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3 (below) |
 
-**The SBR pack and the wallbox are looked for at setup only.** Nothing probes
+**The sub-devices are looked for at setup only.** Nothing probes
 for them while the entry runs, because each look costs sessions on an
 inverter that grants very few (wiki: contention). One fitted later is found
 on request: *Look for new devices* (`button.LookForNewDevicesButton`, refused
@@ -181,7 +183,7 @@ shown on its device page but published only as a stand-in.
 A wallbox never answers through the inverter's own LAN port, and its own
 address speaks Modbus only inside TLS on 516, with no port 502. The config
 flow's sweep therefore also looks on 516 and asks what answers there over TLS
-at unit 248 (`_async_probe_wallbox`: a model name, then its own serial). A
+at unit 248 (`config_flow_probes.async_probe_wallbox`: a model name, then its own serial). A
 wallbox found that way is an **entry of its own** (`CONF_KIND` is
 `KIND_WALLBOX`): one coordinator, its readings on the sensor and binary sensor
 platforms, no inverter. Its options are only the wallbox capability test's leave
@@ -191,7 +193,7 @@ follows it, unless the owner typed the address (*Add integration* or
 *Reconfigure*, `CONF_HOST_TYPED`): a wallbox on LAN and WLAN announces one of
 its two, and that must not undo the owner's choice.
 
-**This is the preferred way to a wallbox** (decided 2026-11-12). An inverter
+**This is the preferred way to a wallbox.** An inverter
 entry that finds the same wallbox at unit 3 (the same own serial, input
 21201-21206) leaves it out, removes the sub-device an earlier setup made
 (`entry_subdevices.async_wallbox`) and remembers its serial
@@ -243,14 +245,17 @@ and with `--port 516`; in its scripts the port alone decides the link
 The sweep also asks **unit 247** on every open port 502-505, and over TLS on
 516 where no wallbox answered there: an iHomeManager (type code 0x072A) or a
 Sungrow Logger (`logger.MODELS`) is offered as an entry of kind `ihomemanager`
-or `logger`: the *Diagnosis: start/stop* buttons and three sensors, and the
+or `logger`: the diagnosis's own entities, and the
 library's document for it. An iHomeManager's entry also polls the device
 (`sungrow_modbus.ihomemanager.SungrowIHomeManager`, one coordinator per tier,
 `custom_components/sungrow_modbus/ihomemanager.py`) and shows its readings,
 read only (`ihomemanager_descriptions.py` says which, and which not); its
 port takes one connection, held while the entry is loaded. A Logger's is
-only its diagnosis. Neither documents a serial, so the entry's unique id is
-kind, host and port. `DeviceDiagnosisRunner` is the read-only runner
+only its diagnosis. An iHomeManager also has a capability test, as an SG does:
+a table of writes in the library (`ihomemanager.capability_test`,
+`string_inverter.capability_test`) on one shared engine
+(`capability_test.documented`), driven from `documented_capability_test.py`. Neither documents a serial, so the entry's unique id is
+kind, host and port. `DeviceDiagnosisRunner` is the runner
 these two kinds of entry share; the inverter's `DiagnosisRunner` is not used
 for them. Sub-devices are probed
 again whenever the entry's endpoint changes, so a move from a dongle to a
@@ -289,7 +294,7 @@ Reconfigure, or Add integration finding the same serial at another address,
 moves the entry there (`async_step_move`) with every entity id and its history
 intact, and refuses an endpoint that answers with a different serial. Setup
 refuses one too, for an inverter's and a wallbox's entry
-(`_refuse_another_device`): a house whose DHCP swaps two inverters' addresses
+(`entry_setup.refuse_another_device`): a house whose DHCP swaps two inverters' addresses
 would otherwise have each entry create the other's unique ids. It is
 `ConfigEntryNotReady`, naming both devices by stand-in, so nothing is created
 and the entry loads once its own device answers there again or the entry has
@@ -379,8 +384,7 @@ it is right.
 
 It is a plain Python package on `modbus-connection`, so the register map, the
 capability probing, the derived arithmetic and the smoothing all test without
-Home Assistant and without an inverter — which is most of the test suite, and
-runs in about a second. Core's `sofar` integration is the reference
+Home Assistant and without an inverter. Core's `sofar` integration is the reference
 implementation for this shape.
 
 Inside it, **one subpackage per kind of device** -- `hybrid_inverter/`,
@@ -575,8 +579,8 @@ an action of the integration.
   (admins only by default); the capability test has an audience of its own, and
   its permissions -- the restart, the export limit, the PV cut, the charge and
   discharge windows, the import limit and the EMS heartbeat -- are each granted until the owner
-  switches them off (`CAPABILITY_TEST_PERMISSION_DEFAULT`); the wallbox's is
-  off until switched on. The YAML's danger-mode toggle and automations are not
+  switches them off (`CAPABILITY_TEST_PERMISSION_DEFAULT`); the wallbox's,
+  an SG's stop and start and an iHomeManager's forced power are off until switched on. The YAML's danger-mode toggle and automations are not
   ported; the dashboard's lock replaces the toggle (below).
 - **The dashboard is a strategy the integration serves**
   (`dashboard.py`, `frontend/`): built in the browser from the entities a
@@ -746,7 +750,7 @@ an action of the integration.
 
 | Device | Map from | Licence |
 | --- | --- | --- |
-| Inverter | the YAML package's `modbus_sungrow.yaml` (`archive/2026-legacy`) plus Sungrow's *Communication Protocol of Residential and Small Industrial Hybrid Inverter* **V1.1.16** | MIT, this repo |
+| Inverter | the YAML package's `modbus_sungrow.yaml` (`archive/2026-legacy`) plus Sungrow's *Communication Protocol of Residential and Small Industrial Hybrid Inverter* **V1.1.16**, checked against **V1.1.17** | MIT, this repo |
 | SG string inverters | [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s `sungrow_sg_dynamic.yaml` (commit `4a1e662`), built from Sungrow's *Communication Protocol of PV Grid-Connected String Inverters* **V1.1.53**, checked against **V1.1.58** and the Chinese **V1.1.85** (2026-03-27), which add type codes, fault codes, and the meter block and export limit for the RS and RT; their appendices give every type code the YAML lacks; `src/sungrow_modbus/string_inverter/registers.py` | MIT (ha-modbus-manager) |
 | SBR battery | the YAML package's `additional_sensors/modbus_sungrow_SBR_battery.yaml`, input 10740-10788 | MIT, this repo |
 | SBH battery | nothing yet | — |
@@ -755,7 +759,8 @@ an action of the integration.
 | EnergyBridge (EB80S) | the WiNet-S2's point table for the bridge, as its owner quoted it with readings in #806 (the meter block from 4096 at forwarding unit 3); `src/sungrow_modbus/energybridge/registers.py`, every field confirmed by one EB80S's diagnosis, which also decoded the currents and reactive power the table leaves unscaled (`document_sections.meter_from_dump` reads its whole window) | facts from Sungrow's table, cited |
 | Logger1000/3000/4000 | Sungrow's *Logger Communication Protocol* AW0 **1.0.2.9** (marked public), with 1.0.2.5 beside it; `src/sungrow_modbus/logger/registers.py`, never measured. Where each document was found: `.wiki/wiki/queries/where-are-sungrows-documents.md` | Sungrow's document, kept local and cited, never committed |
 
-The inverter map is audited against V1.1.16: every addition since V1.1.2 is
+The inverter map is audited against V1.1.17, whose registers are V1.1.16's
+and V1.1.11's unchanged: every addition since V1.1.2 is
 read, gated by a capability where the remarks column limits it, and marked
 `layer: "specification"` in `scripts/generate/tables/legacy_entities.py`
 because it has no legacy id.

@@ -76,6 +76,7 @@ MAPS = [
             "wallbox",
             "ihomemanager",
             "logger",
+            "energybridge",
         )
     ),
     *(
@@ -87,6 +88,9 @@ MAPS = [
             "external",
             "ihomemanager",
             "string_inverter",
+            "energybridge",
+            "history",
+            "site",
         )
     ),
 ]

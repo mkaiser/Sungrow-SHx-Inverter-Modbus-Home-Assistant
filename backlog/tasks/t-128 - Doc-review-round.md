@@ -4,10 +4,10 @@ title: Doc review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T10:55:57Z'
+updated_date: '2026-12-19T17:39:55Z'
 field_updated_at:
-  content: '2026-12-19T10:55:57.219Z'
-due_date: '2026-12-26'
+  content: '2026-12-19T17:39:55.199Z'
+due_date: '2027-01-02'
 labels:
   - docs
   - agent
@@ -35,4 +35,6 @@ Review the doc unit with the oldest Last executed in `backlog/recurring/review-d
 2026-12-19 11:55 CET: on the maintainer's go four units in one go, against the code: Diagnosis, Capability test and wallbox, Development, Install and use. Fixed: the help said no firmware has the wallbox charging window (P022 has), the README listed the forced-charging schedule as offered everywhere and missed the heartbeat, reference.md said no device maps the EnergyBridge and that nothing writes to an SG, devices-wanted.md lacked P073 in item 8 and a section for item 14. Hand-kept firmware lists are links to firmware_support.md now, held by tests/test_docs.py. Left: Design (never).
 
 2026-12-19 11:55 CET (save): uncommitted, waits for the gate and commit named in T-127 (Code review round). Next unit: Design.
+
+2026-12-19 CET, unit Design: architecture.md and attribution.md against the code. Fixed: the EnergyBridge and the iHomeManager's and SG's own tests were missing, two functions had moved, the hybrid map's document is V1.1.17, the one-second claim for the library's tests is gone, decision dates outside Decisions are gone. tests/test_attribution.py covers the EnergyBridge, history and Site files too. No task filed. Every unit has a date now; next unit: Migration.
 <!-- SECTION:NOTES:END -->
