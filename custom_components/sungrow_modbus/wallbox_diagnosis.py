@@ -166,13 +166,6 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         )
         return block
 
-    @callback
-    def async_observe(self, now: Any) -> None:
-        """Feed the wallbox's polled readings to its plausibility checks."""
-        if self.state.running:
-            return
-        self._async_observe_wallbox(now)
-
     async def _async_run(self, capability_test: bool = False) -> None:
         """Read the wallbox, then, with leave, run its checks; end in a state."""
         self._no_leave = capability_test and not consented(self.entry)

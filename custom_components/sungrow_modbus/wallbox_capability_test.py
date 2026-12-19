@@ -195,14 +195,16 @@ def check_options(
 ) -> dict[str, bool]:
     """Return the checks the entry's leave allows, by who drives the wallbox.
 
-    A wallbox declared standalone gets its own registers' checks; one an
-    inverter entry here manages gets the inverter's (`managed`) and start/stop;
-    any other gets none, so auto repeat waits for nothing it cannot do. The cap
-    decides the checks that go beyond the default (`cap_explicit`).
+    One an inverter entry here manages gets the inverter's checks (`managed`)
+    and start/stop, whatever its owner declared: it answered on that inverter's
+    bus, and a run goes there (`WallboxTestRunner.async_run`). One declared
+    standalone gets its own registers' checks; any other gets none, so auto
+    repeat waits for nothing it cannot do. The cap decides the checks that go
+    beyond the default (`cap_explicit`).
     """
     on = consented(entry)
-    alone = on and declared_standalone(entry)
-    managed = on and not alone and managing_entry(hass, entry) is not None
+    managed = on and managing_entry(hass, entry) is not None
+    alone = on and not managed and declared_standalone(entry)
     return {
         "standalone": alone,
         "follow": alone,
@@ -609,8 +611,9 @@ class WallboxTestRunner:
             )
             try:
                 outcome = await self._test.async_run()
-            except asyncio.CancelledError:
-                # The owner stopped it: the library finished its restore first.
+            except (asyncio.CancelledError, Exception):
+                # The owner stopped it, or it failed on a fault of its own:
+                # the library finished its restore first.
                 # What it could not put back is a repair now, not at the next
                 # restart: the car may not charge tonight.
                 if _all_put_back(self._test):
@@ -687,7 +690,7 @@ class WallboxTestRunner:
             )
             try:
                 outcome = await test.async_run()
-            except asyncio.CancelledError:
+            except (asyncio.CancelledError, Exception):
                 # As for the wallbox's own test: nothing written, or all back;
                 # otherwise the repair now.
                 if not test.touched or test.put_back:

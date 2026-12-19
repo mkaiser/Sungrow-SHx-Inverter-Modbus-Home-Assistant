@@ -22,10 +22,12 @@ from custom_components.sungrow_modbus import wallbox_capability_test as wbt
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_WALLBOX,
     CONF_WALLBOX_MAX_AMPS,
+    CONF_WALLBOX_STANDALONE,
     DOMAIN,
 )
 from custom_components.sungrow_modbus.entry_migration import MINOR_VERSION
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct, managed_test as mt
 
@@ -249,3 +251,34 @@ async def test_a_managed_leftover_is_put_back_through_the_inverter_first(
 
     assert writes[:2] == [(ev.USER_CURRENT, 160), (ev.MODE, ev.FAST)]
     assert [units.inverter.holding[ev.CHARGING + i] for i in range(11)] == BLOCK
+
+
+async def test_a_managed_wallbox_declared_standalone_still_counts_as_managed(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Its run goes to the inverter, so auto repeat must wait for those checks."""
+    _units, wallbox, _inverter = await _both(
+        hass,
+        sungrow_unit,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_STANDALONE: True},
+    )
+
+    options = wbt.check_options(wallbox, hass)
+    assert options["managed"] and not options["standalone"]
+    names = {name for name, _need in wallbox.runtime_data.diagnosis.wallbox_awaited()}
+    assert names == {"user current", "floor", "start/stop"}
+
+
+async def test_a_wallbox_that_does_not_answer_is_not_observed(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """It keeps its last values, and they are no new poll."""
+    _units, wallbox, _inverter = await _both(hass, sungrow_unit)
+    runner = wallbox.runtime_data.diagnosis
+    runner._async_observe_tick(dt_util.utcnow())
+    observed = runner.wallbox_plausibility.observations
+    assert observed
+
+    wallbox.runtime_data.wallbox.last_update_success = False
+    runner._async_observe_tick(dt_util.utcnow())
+    assert runner.wallbox_plausibility.observations == observed

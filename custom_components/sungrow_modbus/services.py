@@ -64,7 +64,12 @@ from .const import (
     PERMISSION_START_STOP,
 )
 from .coordinator import SungrowConfigEntry
-from .write_owner import refuse_while_cluster_tested, refuse_while_test_writes
+from .write_owner import (
+    async_owner_wrote,
+    refuse_while_cluster_tested,
+    refuse_while_test_writes,
+    written,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -289,6 +294,7 @@ async def _async_write(call: ServiceCall, value: int, what: str) -> None:
     # A run that holds the controls may itself have stopped the inverter, and
     # its restore starts it again.
     refuse_while_test_writes(entry.runtime_data, entry.title)
+    refuse_while_cluster_tested(call.hass, entry, entry.title)
     runtime = entry.runtime_data
 
     # Logged at warning, not debug. Somebody working out why their inverter
@@ -301,16 +307,19 @@ async def _async_write(call: ServiceCall, value: int, what: str) -> None:
         what,
         call.context.user_id or "an automation or script",
     )
+    component = runtime.inverter_coordinator.device.component(COMPONENT)
     try:
-        await runtime.inverter_coordinator.device.component(COMPONENT).write(
-            FIELD, value
-        )
+        await component.write(FIELD, value)
     except ModbusError as err:
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="start_failed" if what == "start" else "stop_failed",
             translation_placeholders={"device": entry.title, "error": str(err)},
         ) from err
+    # As for the buttons: auto repeat waits a while after it.
+    await async_owner_wrote(
+        call.hass, entry, COMPONENT, written(component, [(FIELD, value)])
+    )
     # Only where the realtime tier is polled: an owner may set it to never.
     if (state := runtime.coordinators.get(STATE_COMPONENT)) is not None:
         await state.async_refresh()

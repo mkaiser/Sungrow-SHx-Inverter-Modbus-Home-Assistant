@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 from aiohttp import web
 
 from homeassistant.components.http import (
+    KEY_HASS,
     KEY_HASS_REFRESH_TOKEN_ID,
     KEY_HASS_USER,
     HomeAssistantView,
@@ -75,7 +76,7 @@ class DiagnosisDownloadView(HomeAssistantView):
 
     async def get(self, request: web.Request, entry_id: str) -> web.Response:
         """Return the document, or say why there is none."""
-        hass: HomeAssistant = request.app["hass"]
+        hass: HomeAssistant = request.app[KEY_HASS]
         if not _allowed(hass, request):
             return web.Response(status=HTTPStatus.UNAUTHORIZED)
         entry = hass.config_entries.async_get_entry(entry_id)
@@ -94,12 +95,11 @@ class DiagnosisDownloadView(HomeAssistantView):
             )
 
         filename = _filename(document)
-        body = json.dumps(document, indent=2, sort_keys=False).encode()
-        if len(body) > GZIP_ABOVE:
-            # A recording of days. GitHub takes a .gz attachment, and the
-            # words of a dump compress tenfold.
+        # Off the event loop: days of a recording take seconds to write out.
+        body, zipped = await hass.async_add_executor_job(_body, document)
+        if zipped:
             return web.Response(
-                body=gzip.compress(body),
+                body=body,
                 content_type="application/gzip",
                 headers={
                     "Content-Disposition": f'attachment; filename="{filename}.gz"'
@@ -110,6 +110,18 @@ class DiagnosisDownloadView(HomeAssistantView):
             content_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+
+
+def _body(document: dict[str, Any]) -> tuple[bytes, bool]:
+    """Return the document as JSON, and whether it is gzipped.
+
+    A recording of days is: GitHub takes a .gz attachment, and the words of a
+    dump compress tenfold.
+    """
+    body = json.dumps(document, indent=2, sort_keys=False).encode()
+    if len(body) > GZIP_ABOVE:
+        return gzip.compress(body), True
+    return body, False
 
 
 def _allowed(hass: HomeAssistant, request: web.Request) -> bool:

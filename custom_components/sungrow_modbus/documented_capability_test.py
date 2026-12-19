@@ -485,10 +485,11 @@ async def async_run(
         )
         try:
             outcome = await test.async_run()
-        except asyncio.CancelledError:
-            # The engine finished its restore before this arrives. What it
-            # could not put back is a repair now, listing only that: the
-            # store still holds the touched list from before the restore.
+        except (asyncio.CancelledError, Exception):
+            # Stopped, or a fault of the engine's own: it finished its restore
+            # before this arrives. What it could not put back is a repair now,
+            # listing only that: the store still holds the touched list from
+            # before the restore.
             if _all_back(test):
                 await store.async_remove()
             else:

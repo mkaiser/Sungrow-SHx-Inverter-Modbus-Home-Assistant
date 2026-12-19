@@ -240,7 +240,9 @@ async def _async_take_over_legacy_ids(
             entry.title,
         )
         return
-    with_history = keys_for(await async_legacy_ids_with_history(hass, slot), slot)
+    with_history = keys_for(
+        await async_legacy_ids_with_history(hass, slot) or set(), slot
+    )
     claimed = async_claim_legacy_ids(hass, entry, serial, capabilities, with_history)
     _LOGGER.info(
         "%s took over %d entity ids from the YAML package",

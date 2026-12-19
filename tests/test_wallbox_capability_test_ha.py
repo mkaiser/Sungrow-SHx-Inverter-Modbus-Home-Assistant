@@ -470,3 +470,35 @@ def test_a_dongle_gets_no_fresh_session() -> None:
         "dongle",
         False,
     )
+
+
+@pytest.mark.usefixtures("standalone")
+async def test_a_wallbox_run_that_fails_on_a_fault_leaves_nothing_behind(
+    hass: HomeAssistant,
+) -> None:
+    """The library put everything back first, so no snapshot refuses the next run."""
+    box = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(
+        hass,
+        box,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
+    )
+    original = dict(box.holding)
+    runner = entry.runtime_data.diagnosis
+    real_write = box.write_register
+    faults = [KeyError("a fault")]
+
+    async def lands_then_faults(address: int, value: int) -> Any:
+        await real_write(address, value)
+        if faults:
+            raise faults.pop()
+
+    with patch.object(box, "write_register", lands_then_faults):
+        assert runner.async_start_wallbox()
+        await runner._task
+    await hass.async_block_till_done()
+
+    assert "a fault" in runner.state.error
+    assert box.holding == original
+    assert await wbt.async_leftover(hass, entry) is None
+    assert await wbt.snapshot_store(hass, entry).async_load() is None

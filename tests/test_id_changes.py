@@ -219,3 +219,20 @@ def test_the_influx_helper_reads_the_download(tmp_path: Path) -> None:
     assert pairs_from_download(download) == [
         (WHY_FRESH, "total_pv_generation", "sh10rt_total_pv_generation")
     ]
+
+
+async def test_a_recorder_without_an_answer_is_asked_again(
+    hass: HomeAssistant, recorder: None
+) -> None:
+    """Looked for once, but only an answer counts as having looked."""
+    await _yaml_history(hass)
+    with patch(
+        "custom_components.sungrow_modbus.id_changes.async_legacy_ids_with_history",
+        return_value=None,
+    ):
+        entry = await _setup(hass, ENTITY_IDS_NEW)
+    assert _issue(hass, entry) is None
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _issue(hass, entry) is not None

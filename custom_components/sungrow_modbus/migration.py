@@ -411,7 +411,7 @@ def keys_for(entity_ids: set[str], suffix: str = "") -> frozenset[tuple[str, str
 
 async def async_legacy_ids_with_history(
     hass: HomeAssistant, suffix: str = ""
-) -> set[str]:
+) -> set[str] | None:
     """Return legacy ids the recorder still holds rows for.
 
     The registry lookup is the good path, but it is not the only evidence that
@@ -430,9 +430,10 @@ async def async_legacy_ids_with_history(
     thread themselves.
 
     Returns nothing when the recorder is not set up, which is legitimate: no
-    recorder means no history to preserve.
+    recorder means no history to preserve. `None` where the recorder gave no
+    answer.
     """
-    return await async_ids_with_history(hass, legacy_entity_ids(suffix))
+    return await _async_query_history(hass, legacy_entity_ids(suffix))
 
 
 async def async_ids_with_history(

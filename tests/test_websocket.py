@@ -19,6 +19,7 @@ from custom_components.sungrow_modbus.const import (
     DOMAIN,
     KIND_WALLBOX,
 )
+from custom_components.sungrow_modbus.websocket import _without
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -273,4 +274,12 @@ async def test_settings_name_the_wallbox_this_inverter_manages(
         "port": 516,
         "unit_id": 248,
         "tls": True,
+    }
+
+
+def test_a_host_named_like_a_key_leaves_the_keys_alone() -> None:
+    view = {"inverter": ["no inverter:502", {"why": "lost inverter"}], "runs": 1}
+    assert _without(view, "inverter") == {
+        "inverter": ["no the device:502", {"why": "lost the device"}],
+        "runs": 1,
     }

@@ -163,3 +163,20 @@ async def test_a_logger_records_its_readings_from_its_dump(
     document = recording.document(records)
     assert document["samples"] == 1 and document["dumps"] == 1
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_an_inverter_that_does_not_answer_is_not_sampled(
+    hass: HomeAssistant,
+) -> None:
+    """It keeps its last values, and they are no new reading."""
+    entry = await setup_sg(hass)
+    runner = entry.runtime_data.recording
+    await _press(hass, "turn_on", SG_SWITCH)
+    samples = runner.attributes()["samples"]
+    assert samples
+
+    for coordinator in entry.runtime_data.string_inverter.values():
+        coordinator.last_update_success = False
+    await runner._async_sample_tick()
+    assert runner.attributes()["samples"] == samples
+    assert await hass.config_entries.async_unload(entry.entry_id)

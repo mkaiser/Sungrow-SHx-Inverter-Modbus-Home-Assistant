@@ -13,6 +13,7 @@ there.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from modbus_connection import IllegalDataValueError
@@ -21,6 +22,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.write_owner import WriteOwner
 from homeassistant.const import ATTR_DEVICE_ID, CONF_HOST, CONF_PORT
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import (
@@ -29,6 +31,7 @@ from homeassistant.exceptions import (
     Unauthorized,
 )
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 
 from .conftest import SERIAL
 
@@ -281,3 +284,45 @@ def test_every_action_has_a_name_and_a_description_in_both_files():
         fields = set((action or {}).get("fields", {}) or {})
         described = set(strings[name].get("fields", {}) or {})
         assert fields == described, f"{name}: fields {fields} but strings {described}"
+
+
+async def test_the_action_counts_as_the_owners_write(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """Auto repeat waits a while after it, as after any control."""
+    assert not entry.runtime_data.owner_writes
+    await hass.services.async_call(
+        DOMAIN,
+        "start_inverter",
+        {ATTR_DEVICE_ID: _device_id(hass, entry)},
+        blocking=True,
+    )
+    assert list(entry.runtime_data.owner_writes) == ["control"]
+
+
+async def test_the_action_refuses_while_the_cluster_is_tested(
+    hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
+) -> None:
+    """As every control does: the other member's run reads what it changes."""
+    before = sungrow_unit.holding.get(ADDRESS)
+    with (
+        patch(
+            "custom_components.sungrow_modbus.write_owner.cluster_busy",
+            return_value=_busy_member(),
+        ),
+        pytest.raises(ServiceValidationError),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "stop_inverter",
+            {ATTR_DEVICE_ID: _device_id(hass, entry)},
+            blocking=True,
+        )
+    assert sungrow_unit.holding.get(ADDRESS) == before
+
+
+def _busy_member() -> SimpleNamespace:
+    owner = WriteOwner(by="the other inverter", since=dt_util.utcnow())
+    return SimpleNamespace(
+        title="the other inverter", runtime_data=SimpleNamespace(write_owners=[owner])
+    )

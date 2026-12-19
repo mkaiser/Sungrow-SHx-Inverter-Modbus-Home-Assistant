@@ -32,8 +32,8 @@ export class SungrowModbusSettingsCard extends HTMLElement {
     const seen = `${language(hass)} ${(this._config.watch ?? []).map((id) => hass.states[id]?.state).join()}`;
     if (seen === this._seen) return;
     this._seen = seen;
-    // Typing is not interrupted; leaving the field fetches.
-    if (!this._root?.activeElement) this._fetch();
+    if (this._root?.activeElement) this._stale = true;
+    else this._fetch();
   }
 
   connectedCallback() {
@@ -92,7 +92,11 @@ export class SungrowModbusSettingsCard extends HTMLElement {
         type: `${DOMAIN}/diagnosis/settings/save`, device_id: this._config.device_id,
         part: this._config.part, values: { [key]: value },
       });
-      this._render(this._view);
+      // The next field may be in use already, and drawing it anew would lose
+      // what was typed there.
+      const active = this._root.activeElement;
+      if (active && active.id !== key) this._stale = true;
+      else this._render(this._view);
       this._note.textContent = say("settings_saved", this._lang);
     } catch (err) {
       console.warn("sungrow-modbus: not saved", err);
@@ -149,7 +153,14 @@ export class SungrowModbusSettingsCard extends HTMLElement {
   }
 
   _render(view) {
-    this._root ??= this.attachShadow({ mode: "open" });
+    if (!this._root) {
+      this._root = this.attachShadow({ mode: "open" });
+      // Typing is not interrupted; leaving the fields draws what came meanwhile.
+      this._root.addEventListener("focusout", (event) => {
+        if (this._stale && !this._root.contains(event.relatedTarget)) this._fetch();
+      });
+    }
+    this._stale = false;
     this._view = view;
     const focus = this._root.activeElement?.id;
     const style = el("style");

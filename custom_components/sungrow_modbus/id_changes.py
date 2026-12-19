@@ -163,6 +163,9 @@ async def async_check_fresh(
     pairs: dict[str, str] = {}
     if slot is not None:
         with_history = await async_legacy_ids_with_history(hass, slot)
+        if with_history is None:
+            # No answer from the recorder: the next setup asks again.
+            return
         registry = er.async_get(hass)
         for platform, description in DESCRIPTIONS:
             old = legacy_entity_id(platform, description, slot)

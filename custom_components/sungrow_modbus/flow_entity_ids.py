@@ -45,8 +45,10 @@ async def async_legacy_ids(hass: HomeAssistant, slot: str) -> set[str]:
     handed new ids and a stranded history without ever being offered the
     choice.
     """
-    return async_legacy_ids_known(hass, slot) or await async_legacy_ids_with_history(
-        hass, slot
+    return (
+        async_legacy_ids_known(hass, slot)
+        or await async_legacy_ids_with_history(hass, slot)
+        or set()
     )
 
 

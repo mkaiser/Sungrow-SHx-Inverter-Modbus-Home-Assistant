@@ -9,7 +9,6 @@ and a device's registry entry has no room for it.
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 import probatio
@@ -44,6 +43,20 @@ def _entry_of(hass: HomeAssistant, device_id: str) -> SungrowConfigEntry | None:
     return entry
 
 
+def _without(value: Any, host: str) -> Any:
+    """Return a view with the host taken out of its texts, the keys untouched.
+
+    A host may be a name such as `inverter`, which is also a word of a key.
+    """
+    if isinstance(value, str):
+        return value.replace(host, "the device")
+    if isinstance(value, dict):
+        return {key: _without(one, host) for key, one in value.items()}
+    if isinstance(value, list | tuple):
+        return [_without(one, host) for one in value]
+    return value
+
+
 @websocket_api.websocket_command(
     {
         probatio.Required("type"): "sungrow_modbus/diagnosis/results",
@@ -72,7 +85,7 @@ def ws_results(
     runner = entry.runtime_data.diagnosis
     view: dict[str, Any] = results.view(runner.tests)
     if host := entry.data.get(CONF_HOST):
-        view = json.loads(json.dumps(view).replace(str(host), "the device"))
+        view = _without(view, str(host))
     view["document_url"] = (
         async_download_url(hass, entry) if runner.state.document is not None else None
     )

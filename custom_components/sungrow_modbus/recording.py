@@ -28,7 +28,7 @@ of words that spells a serial (`recording.mask_serial_words`).
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import json
@@ -96,6 +96,8 @@ class Source:
     )
     #: Readings decoded from a masked dump, where there is no coordinator.
     readings_of_dump: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+    #: The coordinators that poll the devices sampled.
+    polled_by: Callable[[], Iterable[Any]] = tuple
 
 
 def _flat(decoded: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
@@ -136,6 +138,7 @@ def source_for(entry: Any, unit: Any = None) -> Source:
         return Source(
             kind="ihomemanager" if is_ihm else "logger",
             devices=devices_247,
+            polled_by=lambda: runtime.ihomemanager.values(),
             read=word_reader(unit) if unit is not None else None,
             bands=package.BANDS,
             mask=lambda raw: package.section(raw, port=port)["register_dump"],
@@ -148,6 +151,7 @@ def source_for(entry: Any, unit: Any = None) -> Source:
         return Source(
             kind="wallbox",
             devices=lambda: {"wallbox": wallbox.device},
+            polled_by=lambda: (wallbox,),
             read=wallbox.device.async_read_words,
             bands=register_dump.WALLBOX_TLS_BANDS,
             mask=lambda raw: register_dump.masked(raw, register_dump.WALLBOX_MASKED),
@@ -168,6 +172,7 @@ def source_for(entry: Any, unit: Any = None) -> Source:
         return Source(
             kind="string_inverter",
             devices=devices,
+            polled_by=lambda: runtime.string_inverter.values(),
             read=inverter.async_read_words,
             bands=string_inverter.BANDS,
             mask=string_inverter.mask,
@@ -175,6 +180,7 @@ def source_for(entry: Any, unit: Any = None) -> Source:
     return Source(
         kind="hybrid",
         devices=devices,
+        polled_by=lambda: runtime.coordinators.values(),
         read=inverter.async_read_words,
         bands=register_dump.DUMP_BANDS,
     )
@@ -407,6 +413,9 @@ class RecordingRunner:
 
     async def _async_sample_tick(self, _now_: datetime | None = None) -> None:
         if not self.active or self._busy() or self.source.readings_of_dump is not None:
+            return
+        if not any(one.last_update_success for one in self.source.polled_by()):
+            # The device keeps its last values, and they are no new reading.
             return
         await self._async_write(self._recording.sample(utc_stamp(), self._values()))
 
