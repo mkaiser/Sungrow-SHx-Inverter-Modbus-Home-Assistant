@@ -3341,3 +3341,8 @@ compared. Pages: [the restore](concepts/capability-test-restore.md), [the test](
 
 The maintainer's answer to T-212 (Unchecked dongle snapshot): where the dump's block never answers, the control is left out instead of
 restored on the two reads left. Page: [the restore](concepts/capability-test-restore.md).
+
+## [2026-12-19] review | Sentinels nobody documented
+
+The hybrid map's 13089/13090, 5741-5746 and 5723-5725 hold all ones or the largest positive value where there is nothing
+to read. Page: [zero means absent](concepts/zero-means-absent.md).

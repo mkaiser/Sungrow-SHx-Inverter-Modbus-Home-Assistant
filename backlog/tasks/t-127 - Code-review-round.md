@@ -109,4 +109,8 @@ Review the code unit with the oldest Last executed in `backlog/recurring/review-
 2026-12-19 23:55 CET: unit Generators and helpers reviewed. Fixed: the InfluxDB helper left out numbers, switches, selects and the history, mixed up two entities that share an id across domains, and followed only one step of a chain of renames; the review sheets of names and ids lacked the EnergyBridge and the two wallbox window times (17 entities); a contributor's free text could break the compatibility table; an iHomeManager document without its version ended the wanted list's generator. The helper has not run against a real InfluxDB: T-177 (Influx guide tested). make check: exit 0. Not pushed.
 
 2026-12-19 23:56 CET: unit Library core reviewed, one fault: the block read test called a block refused once and timed out once "2/2 refused", which counts as evidence for layout.py; the weaker outcome decides now. Next: Hybrid inverter map and Capability test: judging it, both read, their fixes in the gate.
+
+2026-12-19, unit Hybrid inverter map: the sentinels nobody documented (13089/13090, 5741-5746, 5723-5725) read as
+"no reading"; before, about 18 diagnosed inverters showed an active power limit of 6553.5 % and those without a
+meter -0.1 V and 327.67 A. The export scale question says when the feed-in limitation mode could not be put back.
 <!-- SECTION:NOTES:END -->

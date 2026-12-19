@@ -439,6 +439,31 @@ async def test_a_lifted_mode_that_will_not_go_back_is_reported() -> None:
     assert inverter.mode == MODE_ON
 
 
+class MovesAndStaysLifted(ModeWritesFail):
+    """Stores a limit as three times the word, and refuses 13087's restore."""
+
+    async def async_write_word(self, address: int, word: int) -> None:
+        """Scale a limit by three; leave the mode to `ModeWritesFail`."""
+        if address == LIMIT.address:
+            self.writes.append((address, word))
+            self.held = word * 3
+            return
+        await super().async_write_word(address, word)
+
+
+async def test_a_mode_left_on_is_reported_though_the_limit_went_back() -> None:
+    """Two registers may be left changed, and one going back hides neither."""
+    inverter = MovesAndStaysLifted(False, 9990, 0, 9990, OFF, failures=2)
+
+    result = await async_probe(inverter, lift_mode=True)
+
+    assert inverter.held == 9990
+    assert inverter.mode == MODE_ON
+    assert result.left_changed
+    assert "it was put back" in result.reason
+    assert "could not be put back to 0x55" in result.reason
+
+
 class LiftAnswerLost(Inverter):
     """Takes the lift of 13087, and its answer never arrives."""
 

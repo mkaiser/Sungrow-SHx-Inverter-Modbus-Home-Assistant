@@ -715,6 +715,15 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # BiergitKraft's SH10T through a WiNet-S2, 2026-12-02: 549.5 W, 0 W,
     # 628 W; the behaviour is the evidence, as at Mike Grant's.
     #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
+        {
+            "PEARL-H_B000.V000.P067",
+            "PEARL-H_B001.V001.P038",
+            "SAPPHIRE-H_B001.V000.P020",
+            "SAPPHIRE-H_B001.V000.P022",
+            "SAPPHIRE-H_B001.V000.P023",
+        }
+    ),
     # The forced-charging window, watched by opening one around now and seeing
     # the battery charge (wiki: the capability test, "the charge window works
     # on P020, P022 and P023"); every SH-T and SH-RS firmware tried refused it.
@@ -728,15 +737,6 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     #   sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2.json  # noqa: E501
     Capability.FORCED_CHARGING_CONTROL: frozenset(
         {
-            "SAPPHIRE-H_B001.V000.P020",
-            "SAPPHIRE-H_B001.V000.P022",
-            "SAPPHIRE-H_B001.V000.P023",
-        }
-    ),
-    Capability.DISCHARGE_SCHEDULE_CONTROL: frozenset(
-        {
-            "PEARL-H_B000.V000.P067",
-            "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -920,6 +920,14 @@ ZERO_MEANS_ABSENT: frozenset[Capability] = frozenset(
 )
 
 
+#: A signed register of all ones, which is absence for the same capabilities.
+#: An SH6.0RS answers 0xFFFFFFFF at all four registers of the second meter
+#: channel it does not have (icefest's, P066), not the S32 sentinel
+#: 0x7FFFFFFF. It is not declared a sentinel, because -1 W is a reading; a
+#: channel that is there reads something else on the next poll.
+ALL_ONES = -1
+
+
 def probe(read: Callable[[str], object]) -> frozenset[Capability]:
     """Return the capabilities whose registers actually answered.
 
@@ -941,7 +949,7 @@ def probe(read: Callable[[str], object]) -> frozenset[Capability]:
             continue
         if not values or any(v is None for v in values):
             continue
-        if capability in ZERO_MEANS_ABSENT and all(v == 0 for v in values):
+        if capability in ZERO_MEANS_ABSENT and all(v in (0, ALL_ONES) for v in values):
             continue
         codes = GRANTED_ONLY_BY.get(capability)
         if codes is not None and not all(v in codes for v in values):

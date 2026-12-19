@@ -298,6 +298,14 @@ async def async_probe(
     finally:
         mode_back = not lift or await _restore_mode(device, mode)
 
+    stuck = (
+        ""
+        if mode_back
+        else (
+            "; feed-in limitation was switched on for the probe and could not be "
+            f"put back to 0x{mode:02X}"
+        )
+    )
     try:
         after = await _word(device, LIMIT)
     except LOST as err:
@@ -305,7 +313,7 @@ async def async_probe(
             None,
             f"the write was answered with {response}, and the read after it "
             f"failed ({type(err).__name__}: {err}), so what the register "
-            f"holds now is not known; it held {held} W",
+            f"holds now is not known; it held {held} W" + stuck,
             held=held,
             wrote=plan.word,
             response=response,
@@ -318,12 +326,14 @@ async def async_probe(
             put_back = await _put_back(device, held, after, plan.word)
         except LOST:
             put_back = False
-        left_changed = not put_back
+        # Either of the two registers left as it was not found is a change.
+        left_changed = not put_back or not mode_back
         answer = None
         reason = (
             f"the register moved from {held} to {after}, which the construction "
             "says cannot happen, so this firmware is neither of the two known; "
-            + ("it could not be put back" if left_changed else "it was put back")
+            + ("it was put back" if put_back else "it could not be put back")
+            + stuck
         )
     elif not mode_back:
         answer = None

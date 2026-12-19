@@ -197,6 +197,45 @@ def test_a_cluster_slave_reporting_all_zeros_has_no_battery() -> None:
     assert Capability.BATTERY not in probed
 
 
+def test_a_second_meter_channel_of_all_ones_is_not_there() -> None:
+    # icefest's SH6.0RS on P066: 0xFFFFFFFF, -1 W, at 13200-13207.
+    field = registers.InverterMeterChannel2.meter_channel_2_total_active_power
+    value = field.decode([0xFFFF, 0xFFFF])
+    name = "meter_channel_2_total_active_power"
+    assert Capability.METER_CHANNEL_2 not in probe(_reads({name: value}))
+    assert Capability.METER_CHANNEL_2 in probe(_reads({name: -2}))
+
+
+def test_an_active_power_limit_that_is_not_there_grants_nothing() -> None:
+    # Every SH-RS diagnosed answers 0xFFFF at 13089 and 13090: a limit of
+    # 6553.5 % before the sentinel was declared.
+    block = registers.InverterFastHolding
+    mode = block.active_power_limitation_raw.decode([0xFFFF])
+    assert block.active_power_limitation_ratio_raw.decode([0xFFFF]) is None
+    probed = probe(_reads({"active_power_limitation_raw": mode}))
+    assert Capability.ACTIVE_POWER_LIMIT not in probed
+
+
+def test_an_inverter_without_a_meter_has_no_meter_phases() -> None:
+    # Measured at four houses: 0xFFFF for the voltages, 0x7FFF for the
+    # currents, read as -0.1 V and 327.67 A before both were declared.
+    block = registers.InverterFastInput
+    for phase in "abc":
+        fields = block.declared_fields
+        assert fields[f"meter_phase_{phase}_voltage"].decode([0xFFFF]) is None
+        assert fields[f"meter_phase_{phase}_current"].decode([0x7FFF]) is None
+    voltage = block.meter_phase_a_voltage
+    probed = probe(_reads({"meter_phase_a_voltage": voltage.decode([0xFFFF])}))
+    assert Capability.METER_PHASE_MEASUREMENTS not in probed
+
+
+def test_a_single_phase_inverter_has_no_backup_power_on_phase_b() -> None:
+    # icefest's SH6.0RS answers 0x7FFF for phases B and C, shown as 32767 W.
+    fields = registers.InverterFastInput.declared_fields
+    assert fields["backup_phase_b_power"].decode([0x7FFF]) is None
+    assert fields["backup_phase_b_power"].decode([0xFFFF]) == -1
+
+
 def test_a_flat_battery_is_still_a_battery() -> None:
     # Level 0 is a reading, not an absence: a pack discharged to its floor
     # still reports its voltage. Only the whole block being zero is absence,

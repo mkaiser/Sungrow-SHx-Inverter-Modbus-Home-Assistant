@@ -71,10 +71,28 @@ from . import ev_charger
 #: registers agree about absence and only this one said so.
 #:   sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan.json
 #: No real reading reaches it: the largest in the corpus is five figures.
+#:
+#: `active_power_limitation_raw` and its ratio: every SH-RS diagnosed, and the
+#: SH-RT on 01011.95.03, answer 0xFFFF at 13089 and 13090 alike. Undeclared,
+#: that granted ACTIVE_POWER_LIMIT and showed a limit of 6553.5 %.
+#:
+#: The meter's phase voltages and currents (undocumented): without a meter
+#: the inverter answers 0xFFFF for the voltages and 0x7FFF for the currents,
+#: the other way round than the YAML's two types have it. Undeclared, that was
+#: -0.1 V, which granted METER_PHASE_MEASUREMENTS, and 327.67 A. Both words
+#: are declared for both: no grid reads -0.1 V, no house 327.67 A.
+#:
+#: The backup phases' power: an SH-RS answers 0x7FFF for phases B and C
+#: (icefest's SH6.0RS), shown as 32767 W.
 NAN_BEYOND_YAML: dict[str, int | tuple[int, ...]] = {
     "battery_level": 65535,
     "battery_capacity_high_precision": (0, 65535),
     "battery_power": 2147483647,
+    "active_power_limitation_raw": 65535,
+    "active_power_limitation_ratio_raw": 65535,
+    "meter_phase_voltage": (32767, 65535),
+    "meter_phase_current": (32767, 65535),
+    "backup_phase_power": 32767,
 }
 
 
@@ -219,11 +237,17 @@ class InverterFastInput(Component):
     """Backup phase B current."""
     backup_phase_c_current = gauge(reg(5722), 0.1, signed=True, nan=32767, unit="A")
     """Backup phase C current."""
-    backup_phase_a_power = integer(reg(5723), signed=True, unit="W")
+    backup_phase_a_power = integer(
+        reg(5723), signed=True, nan=NAN_BEYOND_YAML["backup_phase_power"], unit="W"
+    )
     """Backup phase A power."""
-    backup_phase_b_power = integer(reg(5724), signed=True, unit="W")
+    backup_phase_b_power = integer(
+        reg(5724), signed=True, nan=NAN_BEYOND_YAML["backup_phase_power"], unit="W"
+    )
     """Backup phase B power."""
-    backup_phase_c_power = integer(reg(5725), signed=True, unit="W")
+    backup_phase_c_power = integer(
+        reg(5725), signed=True, nan=NAN_BEYOND_YAML["backup_phase_power"], unit="W"
+    )
     """Backup phase C power."""
     total_backup_power = int32(reg(5726), word_order="little", unit="W")
     """Total backup power."""
@@ -235,7 +259,13 @@ class InverterFastInput(Component):
     """Backup phase C voltage."""
     backup_frequency = gauge(reg(5734), 0.01, signed=False, nan=65535, unit="Hz")
     """Backup frequency."""
-    meter_phase_a_voltage = gauge(reg(5741), 0.1, signed=True, nan=32767, unit="V")
+    meter_phase_a_voltage = gauge(
+        reg(5741),
+        0.1,
+        signed=True,
+        nan=NAN_BEYOND_YAML["meter_phase_voltage"],
+        unit="V",
+    )
     """Meter phase A voltage.
 
     YAML package: refused on every poll for many users (#655, #660, #678,
@@ -244,7 +274,13 @@ class InverterFastInput(Component):
     included; through every WiNet-S it is refused alone and answers zero in a
     block. Gated by METER_PHASE_MEASUREMENTS.
     """
-    meter_phase_b_voltage = gauge(reg(5742), 0.1, signed=True, nan=32767, unit="V")
+    meter_phase_b_voltage = gauge(
+        reg(5742),
+        0.1,
+        signed=True,
+        nan=NAN_BEYOND_YAML["meter_phase_voltage"],
+        unit="V",
+    )
     """Meter phase B voltage.
 
     YAML package: refused on every poll for many users (#655, #660, #678,
@@ -253,7 +289,13 @@ class InverterFastInput(Component):
     included; through every WiNet-S it is refused alone and answers zero in a
     block. Gated by METER_PHASE_MEASUREMENTS.
     """
-    meter_phase_c_voltage = gauge(reg(5743), 0.1, signed=True, nan=32767, unit="V")
+    meter_phase_c_voltage = gauge(
+        reg(5743),
+        0.1,
+        signed=True,
+        nan=NAN_BEYOND_YAML["meter_phase_voltage"],
+        unit="V",
+    )
     """Meter phase C voltage.
 
     YAML package: refused on every poll for many users (#655, #660, #678,
@@ -262,7 +304,13 @@ class InverterFastInput(Component):
     included; through every WiNet-S it is refused alone and answers zero in a
     block. Gated by METER_PHASE_MEASUREMENTS.
     """
-    meter_phase_a_current = gauge(reg(5744), 0.01, signed=False, nan=65535, unit="A")
+    meter_phase_a_current = gauge(
+        reg(5744),
+        0.01,
+        signed=False,
+        nan=NAN_BEYOND_YAML["meter_phase_current"],
+        unit="A",
+    )
     """Meter phase A current.
 
     YAML package: refused on every poll for many users (#655, #660, #678,
@@ -271,7 +319,13 @@ class InverterFastInput(Component):
     included; through every WiNet-S it is refused alone and answers zero in a
     block. Gated by METER_PHASE_MEASUREMENTS.
     """
-    meter_phase_b_current = gauge(reg(5745), 0.01, signed=False, nan=65535, unit="A")
+    meter_phase_b_current = gauge(
+        reg(5745),
+        0.01,
+        signed=False,
+        nan=NAN_BEYOND_YAML["meter_phase_current"],
+        unit="A",
+    )
     """Meter phase B current.
 
     YAML package: refused on every poll for many users (#655, #660, #678,
@@ -280,7 +334,13 @@ class InverterFastInput(Component):
     included; through every WiNet-S it is refused alone and answers zero in a
     block. Gated by METER_PHASE_MEASUREMENTS.
     """
-    meter_phase_c_current = gauge(reg(5746), 0.01, signed=False, nan=65535, unit="A")
+    meter_phase_c_current = gauge(
+        reg(5746),
+        0.01,
+        signed=False,
+        nan=NAN_BEYOND_YAML["meter_phase_current"],
+        unit="A",
+    )
     """Meter phase C current.
 
     YAML package: refused on every poll for many users (#655, #660, #678,
@@ -407,7 +467,7 @@ class InverterFaults(Component):
 
 
 class InverterFastHolding(Component):
-    """20 holding fields, polled every 10s."""
+    """21 holding fields, polled every 10s."""
 
     register_space = "holding"
 
@@ -485,9 +545,17 @@ class InverterFastHolding(Component):
     installer may have set it (60 % seen), which makes a limit in watts look
     like it does nothing (#763, #768).
     """
-    active_power_limitation_raw = integer(reg(13089), signed=False)
+    active_power_limitation_raw = integer(
+        reg(13089), signed=False, nan=NAN_BEYOND_YAML["active_power_limitation_raw"]
+    )
     """Active power limitation raw."""
-    active_power_limitation_ratio_raw = gauge(reg(13090), 0.1, signed=False, unit="%")
+    active_power_limitation_ratio_raw = gauge(
+        reg(13090),
+        0.1,
+        signed=False,
+        nan=NAN_BEYOND_YAML["active_power_limitation_ratio_raw"],
+        unit="%",
+    )
     """Active power limitation ratio raw."""
     battery_reserved_soc_for_backup = integer(
         reg(13100), signed=False, unit="%", writable=True

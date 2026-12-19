@@ -36,6 +36,14 @@ created: '2026-10-29'
 - **Sentinels.** An SH10RT returns 0xFFFF for MPPT3/4, and battery blocks are
   absent without storage. A poll losing one block is normal; that is what
   `UpdateReport` is for.
+- **Sentinels nobody documented.** Models answer "not available" in registers
+  the document gives no such value for: 13089 and 13090 (active power limit)
+  read 0xFFFF on every SH-RS, the meter's phase voltages and currents
+  (5741-5746) 0xFFFF or 0x7FFF on an inverter without a meter, and 5723-5725
+  (backup power) 0x7FFF for the phases a single-phase inverter lacks.
+  `NAN_BEYOND_YAML` in `src/sungrow_modbus/hybrid_inverter/registers.py`
+  declares them. An SH6.0RS answers its second meter channel with all ones, -1 W,
+  so for `ZERO_MEANS_ABSENT` a -1 is as little evidence as a 0.
 
 Capabilities are re-probed every poll, and the entry reloads when they
 **grow**, since nothing ever removes an entity.
