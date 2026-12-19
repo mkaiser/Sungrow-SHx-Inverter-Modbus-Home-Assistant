@@ -8,6 +8,7 @@ serials, and getting it wrong hands one inverter another's years of history
 
 from __future__ import annotations
 
+import logging
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
@@ -18,6 +19,7 @@ from pytest_homeassistant.components.recorder.common import (
     async_wait_recording_done,
 )
 from pytest_homeassistant.typing import RecorderInstanceContextManager
+from sqlalchemy.exc import SQLAlchemyError
 
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
@@ -138,6 +140,42 @@ async def test_a_removed_package_is_found_in_the_recorder(
 
     for suffix, serial in layout.items():
         assert await async_resolve_legacy_slot(hass, serial) == suffix
+
+
+async def test_a_recorder_that_does_not_answer_proves_no_slot(
+    hass: HomeAssistant, recorder: None
+) -> None:
+    """Not read is not "no numbered slot ever ran", which would prove the plain one."""
+    assert await async_resolve_legacy_slot(hass, SERIAL) == ""
+
+    with patch(
+        "homeassistant.components.recorder.util.session_scope",
+        side_effect=SQLAlchemyError("the database is locked"),
+    ):
+        assert await async_resolve_legacy_slot(hass, SERIAL) is None
+
+
+async def test_no_serial_reaches_the_log(
+    hass: HomeAssistant,
+    recorder: None,
+    entity_registry: er.EntityRegistry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A debug log is what an owner attaches to an issue."""
+    ids = _register_slots(hass, entity_registry, LAYOUTS["1 and 2"])
+    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
+    logger = "custom_components.sungrow_modbus.migration"
+    caplog.clear()
+    with caplog.at_level(logging.DEBUG, logger=logger):
+        assert await async_resolve_legacy_slot(hass, SERIAL) == "_inv_1"
+        for entity_id in ids.values():
+            hass.states.async_remove(entity_id)
+        assert await async_resolve_legacy_slot(hass, SERIAL) == "_inv_1"
+
+    said = [r.getMessage() for r in caplog.records if r.name == logger]
+    assert len(said) == 2
+    assert not any(SERIAL in line for line in said)
 
 
 async def test_a_serial_recorded_under_two_slots_belongs_to_neither(

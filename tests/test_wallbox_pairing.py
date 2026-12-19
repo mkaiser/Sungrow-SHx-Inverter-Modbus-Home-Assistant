@@ -30,7 +30,7 @@ from custom_components.sungrow_modbus.const import (
     ENTITY_IDS_NEW,
     WALLBOX_TLS_PORT,
 )
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import SOURCE_IGNORE, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -125,10 +125,13 @@ async def test_the_question_offers_the_inverter_entries_and_nothing_else(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     _, wallbox_entry = await _set_up(hass, SERIAL, OTHER_SERIAL)
+    MockConfigEntry(
+        domain=DOMAIN, source=SOURCE_IGNORE, unique_id="dhcp-ignored", data={}
+    ).add_to_hass(hass)
 
     result = await hass.config_entries.options.async_init(wallbox_entry.entry_id)
 
-    # Both inverters; never the wallbox itself.
+    # Both inverters; never the wallbox itself, nor a card somebody ignored.
     assert sorted(_offered(result)) == sorted([SERIAL, OTHER_SERIAL])
 
 

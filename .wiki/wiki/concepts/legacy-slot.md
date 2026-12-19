@@ -18,7 +18,8 @@ inverter was `inv 2` is something only the house knows, so the integration
 
 `migration.async_resolve_legacy_slot` matches them: the live state first,
 then the states the recorder kept. It returns `""` only when no numbered
-slot (`_inv_<n>`) ever existed in the registry or the recorder.
+slot (`_inv_<n>`) ever existed in the registry or the recorder, and only when
+the recorder answered: a query that failed proves nothing, and is `None`.
 
 Each of these rules, if broken, loses somebody's history:
 

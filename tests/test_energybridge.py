@@ -339,3 +339,20 @@ async def test_a_bridge_dead_in_an_outage_is_unavailable_not_zero(
     state = hass.states.get(entity_id)
     assert state is not None
     assert float(state.state) == 9047
+
+
+async def test_a_bridge_in_use_cannot_be_deleted_and_one_that_is_gone_can(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """The next poll would make it again; only a bridge this setup missed goes."""
+    from custom_components.sungrow_modbus import async_remove_config_entry_device
+
+    entry = await _setup(hass, sungrow_unit, bridge_unit())
+    bridge = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, f"{SERIAL}-energybridge"), entry.entry_id
+    )
+    assert bridge is not None
+    assert not await async_remove_config_entry_device(hass, entry, bridge)
+
+    entry.runtime_data.energybridge = None
+    assert await async_remove_config_entry_device(hass, entry, bridge)

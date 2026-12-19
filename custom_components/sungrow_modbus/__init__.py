@@ -572,12 +572,12 @@ def _async_drop_unused_corrections(
 async def async_remove_config_entry_device(
     hass: HomeAssistant, entry: SungrowConfigEntry, device_entry: dr.DeviceEntry
 ) -> bool:
-    """Let an owner delete a battery or wallbox this entry no longer finds.
+    """Let an owner delete a sub-device this entry no longer finds.
 
-    Never removed automatically: a pack or wallbox that did not answer at this
-    setup may answer at the next, and its device carries the history. Only
-    the owner knows it is gone for good. The inverter and every device this
-    setup found refuse, because the next poll would recreate them.
+    Never removed automatically: a pack, wallbox or EnergyBridge that did not
+    answer at this setup may answer at the next, and its device carries the
+    history. Only the owner knows it is gone for good. The inverter and every
+    device this setup found refuse, because the next poll would recreate them.
     """
     runtime = getattr(entry, "runtime_data", None)
     if runtime is None:
@@ -592,7 +592,9 @@ async def async_remove_config_entry_device(
         [] if runtime.is_wallbox_only else [runtime.inverter_coordinator.device_info]
     )
     infos += [
-        c.device_info for c in (runtime.battery, runtime.wallbox) if c is not None
+        c.device_info
+        for c in (runtime.battery, runtime.wallbox, runtime.energybridge)
+        if c is not None
     ]
     in_use = set().union(*(_identifiers(info) for info in infos))
     return not device_entry.identifiers & in_use

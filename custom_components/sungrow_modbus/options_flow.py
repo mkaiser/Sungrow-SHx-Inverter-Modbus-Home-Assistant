@@ -23,6 +23,8 @@ from .const import (
     CONF_BATTERY_CAPACITY,
     CONF_DIAGNOSIS_OTHER_INVERTER,
     CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
+    CONF_DIAGNOSIS_PROXY,
+    CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
     CONF_INTERVALS,
     CONF_KIND,
@@ -44,6 +46,14 @@ from .const import (
 )
 from .flow_entity_ids import flow_texts
 from .options_flow_devices import SungrowDevicePages
+
+#: The diagnosis section's choices that can be left empty. The form then leaves
+#: the key out, where an emptied text field sends "".
+CLEARABLE_ANSWERS = (
+    CONF_DIAGNOSIS_TRANSPORT,
+    CONF_DIAGNOSIS_PROXY,
+    CONF_DIAGNOSIS_OTHER_INVERTER,
+)
 
 
 class SungrowOptionsFlow(SungrowDevicePages):
@@ -128,6 +138,13 @@ class SungrowOptionsFlow(SungrowDevicePages):
                     # Emptied: the stored override goes, and the register is
                     # used again.
                     options.pop(CONF_BATTERY_CAPACITY, None)
+                for answer in CLEARABLE_ANSWERS:
+                    if answer not in user_input[SECTION_DIAGNOSIS]:
+                        # Cleared: the answer is taken back, not kept unseen
+                        # and published.
+                        options.pop(answer, None)
+                if options.get(CONF_DIAGNOSIS_OTHER_INVERTER) != OTHER_INVERTER_YES:
+                    options.pop(CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL, None)
                 if (
                     user_input.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
                     and user_input[CONF_ENTITY_IDS] != self._entity_id_style()
@@ -173,7 +190,10 @@ class SungrowOptionsFlow(SungrowDevicePages):
         texts = await flow_texts(self)
         return self.async_show_form(
             step_id="init",
-            data_schema=self._async_options_schema(),
+            # Refused, the page keeps what was typed on it.
+            data_schema=self.add_suggested_values_to_schema(
+                self._async_options_schema(), user_input
+            ),
             errors=errors,
             # Every section's own evidence, in one place. A form has one set
             # of placeholders and the sections share them, so each of these

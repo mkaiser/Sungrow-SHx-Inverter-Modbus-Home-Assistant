@@ -6,7 +6,7 @@ from typing import Any
 
 import probatio
 
-from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.config_entries import SOURCE_IGNORE, ConfigFlowResult
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -272,8 +272,8 @@ class SungrowDevicePages(SungrowOptionsPage):
 
         Every entry of this integration that is an inverter -- not a wallbox,
         not an iHomeManager, Logger or other unit-247 device, not a Site --
-        with a serial
-        to be named by. Which one manages the wallbox is the owner's to say:
+        with a serial to be named by. A discovery card somebody ignored is an
+        entry too, and no inverter. Which one manages the wallbox is the owner's to say:
         an inverter's EV charger block reads its factory state on houses with
         no wallbox at all, so nothing read here could choose for them.
         """
@@ -281,6 +281,7 @@ class SungrowDevicePages(SungrowOptionsPage):
             (str(other.unique_id), other.title)
             for other in self.hass.config_entries.async_entries(DOMAIN)
             if other.entry_id != self.config_entry.entry_id
+            and other.source != SOURCE_IGNORE
             and other.unique_id
             and other.data.get(CONF_KIND) != KIND_WALLBOX
             and other.data.get(CONF_KIND) not in UNIT_247_KINDS

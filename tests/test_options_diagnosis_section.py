@@ -16,8 +16,13 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
+    CONF_DIAGNOSIS_OTHER_INVERTER,
+    CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
+    CONF_DIAGNOSIS_PROXY,
+    CONF_DIAGNOSIS_TRANSPORT,
     CONF_KIND,
     CONF_PUBLISH_ADDRESS,
+    CONF_REPORTER,
     CONF_UNIT_ID,
     DOMAIN,
     KIND_IHOMEMANAGER,
@@ -33,6 +38,8 @@ from custom_components.sungrow_modbus.const import (
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
+from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 
 from .conftest import SERIAL
 
@@ -97,3 +104,68 @@ async def test_an_sg_page_describes_an_sg(hass: HomeAssistant) -> None:
     )
     assert done["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["intervals"]["fast"] == 10
+
+
+def _page(diagnosis: dict[str, Any], polling: dict[str, int]) -> dict[str, Any]:
+    return {
+        SECTION_POLLING: polling,
+        SECTION_PERMISSIONS: {},
+        SECTION_EXTERNAL: {},
+        SECTION_ADVANCED: {},
+        SECTION_DIAGNOSIS: diagnosis,
+        SECTION_CAPABILITY_TEST: {},
+    }
+
+
+POLLING = {"realtime": 5, "fast": 10, "medium": 60, "slowest": 600}
+
+
+async def test_a_cleared_answer_is_taken_back(hass: HomeAssistant) -> None:
+    """The form leaves a cleared choice out; kept, it would go on being published."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: "192.0.2.9", CONF_PORT: 502, CONF_UNIT_ID: 1},
+        options={
+            CONF_DIAGNOSIS_TRANSPORT: TRANSPORT_CLAIMS[0],
+            CONF_DIAGNOSIS_PROXY: PROXY_CLAIMS[0],
+            CONF_DIAGNOSIS_OTHER_INVERTER: OTHER_INVERTER_YES,
+            CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL: "5 kW on the south roof",
+        },
+        unique_id=SERIAL,
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    done = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        _page({CONF_DIAGNOSIS_PROXY: PROXY_CLAIMS[-1]}, POLLING),
+    )
+
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_DIAGNOSIS_PROXY] == PROXY_CLAIMS[-1]
+    assert CONF_DIAGNOSIS_TRANSPORT not in entry.options
+    assert CONF_DIAGNOSIS_OTHER_INVERTER not in entry.options
+    assert CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL not in entry.options
+
+
+async def test_a_refused_page_keeps_what_was_typed(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: "192.0.2.9", CONF_PORT: 502, CONF_UNIT_ID: 1},
+        unique_id=SERIAL,
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    refused = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        _page({CONF_REPORTER: "a nickname"}, dict.fromkeys(POLLING, 0)),
+    )
+
+    assert refused["errors"] == {"base": "nothing_left_to_poll"}
+    schema = {str(key): value for key, value in refused["data_schema"].schema.items()}
+    suggested = {
+        str(key): (key.description or {}).get("suggested_value")
+        for key in schema[SECTION_DIAGNOSIS].schema.schema
+    }
+    assert suggested[CONF_REPORTER] == "a nickname"
