@@ -5,7 +5,9 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-14T07:26:25Z'
-updated_date: '2026-12-14T09:07:54Z'
+updated_date: '2026-12-19T22:16:20Z'
+field_updated_at:
+  content: '2026-12-19T22:16:20.200Z'
 labels:
   - integration
   - agent
@@ -29,4 +31,6 @@ At KuzonCode's (#786; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-2
 2026-12-14 CET: the maintainer chose: a Configure question 'What is on the meter's channel 2?' shown only where channel 2 answered with power: another inverter (production = -channel 2, feeding Corrected load power and Total site PV power), a load in the house (no correction), not set (default). Load power (13008) untouched. One question, on the inverter; the EnergyBridge's channel 2 follows it.
 
 2026-12-14 CET: built: CONF_METER_CHANNEL_2 (not_set / generator / load), asked in Configure's 'Another inverter on the same supply' where channel 2 reads 20 W or more or was answered; generator adds -channel 2 to Corrected load power and Total site PV power (sensor.py SungrowExternalSensor._external, source named 'meter_channel_2'); an answer keeps Capability.METER_CHANNEL_2 at 0 W (_with_owned_channel_2), so a restart at night drops nothing. Not on cluster members (the Site asks there): a limit. The EnergyBridge's channel 2 entities are unchanged by the answer. Tests: test_external_generation.py. Verify: KuzonCode sets it after a release; asking what the app shows as house load is still worth it.
+
+2026-12-19 CET: discussion #809 read (Firetribe; no code or docs changed): an SH5.0RT without battery retrofitted beside the SH6.0RT, its output on channel 2 of a DTSU666-20 that only the SH6.0RT reads, channel 2 set to another inverter. With inverter 2 also picked as a power sensor, Load power and Load power (corrected) read the same and wrong. Hypothesis, unproven: the clamp is reversed, so channel 2 reads positive while producing and cancels the picked sensor (sensor.py _external subtracts it); or both read 0 in the dark. Check: the sign of Meter channel 2 total active power in daylight. Firetribe's house could verify this task too. Gaps found: a reversed clamp is neither detected nor corrected; no corrected consumption in kWh outside a Site; integration_options.md says 'non-Sungrow' and no guide covers a Sungrow hybrid retrofitted without its own meter (docs owed). The gaps are planned in T-213 (Site beyond clusters). Next: the maintainer decides on a reply draft for #809, which is offered and not written.
 <!-- SECTION:NOTES:END -->
