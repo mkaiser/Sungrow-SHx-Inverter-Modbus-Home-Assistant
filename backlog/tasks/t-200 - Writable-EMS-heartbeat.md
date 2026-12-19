@@ -2,11 +2,13 @@
 id: T-200
 title: Writable EMS heartbeat
 status: Verify
-assignee: []
+assignee:
+  - '@claude'
 created_date: '2026-12-18T13:25:58Z'
-updated_date: '2026-12-19T11:02:27Z'
+updated_date: '2026-12-19T11:12:10Z'
 field_updated_at:
   content: '2026-12-19T11:02:27.591Z'
+  assignee: '2026-12-19T11:12:10.023Z'
 labels:
   - integration
   - person
@@ -15,7 +17,7 @@ dependencies: []
 priority: low
 ordinal: 81000
 requires:
-  - "hands: the number set from Home Assistant on P020, and a watched write on P023 (the asker's firmware in #808) and others"
+  - "event: the first release after 0.1.75; then the launchers' pin has the check, and the REMOVE-WHEN(T-200) guard in sungrow_capability_test.py goes"
 ---
 
 ## Description
@@ -54,4 +56,6 @@ Register 13080 (External EMS heartbeat) is a writable number, as fortem-advisory
 2026-12-19 (save, after the 11:58 note): the first gate stopped at lint (a comment over 88 characters in scripts/generate/tables/writes.py), fixed; the full gate runs again in /tmp/t210-wt (log /tmp/gate-p022.log). The change is kept as .testdata/t200-gerd/p022.patch (against 0a160ba), its log.md entry beside it. Committed, not pushed: efb2f7a, c6fe8c5 T-188 (Issue templates from diagnoses), 1123294 T-201 (Diagnosis over TLS 516), 21710f0 T-210 (Stale dongle snapshot). Asked the maintainer, no answer yet: the diagnosis's transport choices as 'WiNet-S or WiNet-S2' (en, de; the module's firmware is measured, so no new question), the push, a release (the dongle snapshot fix reaches users only with one). Next: green, commit P022, remove the worktree. Uncommitted: this note.
 
 2026-12-19 CET: P022 committed with this note after a green full gate (12503 passed), not pushed. Open: the number set from Home Assistant on P020.
+
+2026-12-19 12:30 CET: on the maintainer's go the number was set from a development Home Assistant at mkaiser's SH10RT (P020), over the cable: refused in self-consumption, 60 held a 1500 W charge under External EMS, 40 then let the inverter end it by itself after 41 s; 487 holding words compared, back (.wiki/raw/mkaiser-ems-heartbeat-number-2026-12-19.md). Open only: the guard in device-diagnosis/scripts/python/sungrow_capability_test.py for a published wheel without the check goes with the first release after 0.1.75, and this task is archived in that commit.
 <!-- SECTION:NOTES:END -->

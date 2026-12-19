@@ -607,7 +607,7 @@ class InverterClusterMode(Component):
 
 
 class InverterForcedCharging(Component):
-    """12 holding fields, polled every 60s.
+    """13 holding fields, polled every 60s.
 
     The forced-charging schedule, registers 33208-33219 in V1.1.16: on or off,
     weekdays or every day, and two windows of a start and an end time with a
@@ -619,10 +619,18 @@ class InverterForcedCharging(Component):
     integration shows each pair as one `time` entity. V1.1.16's appendix
     table shifts these names against their registers by one; the main table,
     used here, is the one that agrees with what an SH10RT answers (#785).
+
+    Read from 33207, one register early: a WiNet-S answers a read by its
+    first register, and one starting at 33208 or later got the dongle's own
+    stale copy at bar12, zeros for a window the inverter held (wiki:
+    dongle-read-framing-2026-12-19). Every diagnosis that answers 33208
+    answers 33207.
     """
 
     register_space = "holding"
 
+    forced_charging_block_start = integer(reg(33207), signed=False, nan=65535)
+    """Undocumented, 65535 wherever read; here only to start the read early."""
     forced_charging_raw = integer(reg(33208), signed=False, nan=65535, writable=True)
     """Forced charging raw: 0xAA enabled, 0x55 disabled."""
     forced_charging_days_raw = integer(

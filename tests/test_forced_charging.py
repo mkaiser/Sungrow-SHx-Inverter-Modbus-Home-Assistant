@@ -116,6 +116,49 @@ async def test_the_schedule_reads_as_times_a_switch_a_select_and_targets(
     assert float(hass.states.get(target).state) == 80
 
 
+async def test_the_schedule_is_the_inverters_behind_a_dongle(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A WiNet-S answers a read starting on 33208 or later with its own copy.
+
+    At bar12 the cable held 13:25-13:50, 59 %, and the dongle showed zeros.
+    """
+    sungrow_unit.holding.update(
+        SCHEDULE
+        | dict(
+            zip(range(START_1_HOUR, TARGET_1 + 1), (13, 25, 13, 50, 59), strict=True)
+        )
+    )
+    through = sungrow_unit.read_holding_registers
+
+    async def by_first_register(address: int, count: int) -> list[int]:
+        words = list(await through(address, count))
+        if address not in SCHEDULE:
+            return words
+        # The switch and the days came back right; the windows did not.
+        return [
+            word if address + offset < START_1_HOUR else 0
+            for offset, word in enumerate(words)
+        ]
+
+    monkeypatch.setattr(sungrow_unit, "read_holding_registers", by_first_register)
+    await _setup(hass, sungrow_unit)
+
+    shown = {
+        key: hass.states.get(_entity(hass, domain, key) or "").state
+        for domain, key in (
+            ("time", "forced_charging_start_1"),
+            ("time", "forced_charging_end_1"),
+            ("number", "forced_charging_target_soc_1"),
+        )
+    }
+    assert shown == {
+        "forced_charging_start_1": "13:25:00",
+        "forced_charging_end_1": "13:50:00",
+        "forced_charging_target_soc_1": "59.0",
+    }
+
+
 async def test_setting_a_time_writes_its_hour_and_its_minute(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

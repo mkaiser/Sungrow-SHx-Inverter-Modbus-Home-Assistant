@@ -33,6 +33,8 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
   ([the check](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as on P020 the same night
   ([the check](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)).
 - **So does P022**: at gerd the same charge was over 38 to 40 s after the write ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
+- **Set from Home Assistant it does the same**: 40 written by the number on P020 ended a 1500 W charge after 41 s
+  ([the number](../sources/mkaiser-ems-heartbeat-number-2026-12-19-summary.md)).
 - **A charge command runs under it and ends with it**: 13052 = 1000 W, 13051 = 0xAA and 13050 = 3 charged the pack
   at 1000 W, and at 0 the inverter cleared 13051 to 0xCC and 13052 to 0 as well as 13050
   ([the charge](../sources/mkaiser-ems-charge-2026-12-14-summary.md)).

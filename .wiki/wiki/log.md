@@ -3275,3 +3275,11 @@ Pages: [the capability test](concepts/capability-test.md), [register 33209](enti
 number. Every setting was back. Pages: [the source](sources/gerd-ems-heartbeat-2026-12-19-summary.md),
 [register 13080](entities/register-13080.md), [P022](entities/firmware-sapphire-h-b001-v000-p022.md),
 [the capability test](concepts/capability-test.md), [gerd](entities/installation-gerd.md).
+
+## [2026-12-19] ingested | The forced-charging window behind a WiNet-S, and the heartbeat number (T-211, T-200)
+
+The poll reads the forced-charging block from 33207, where bar12's dongle passes the inverter's words on; from 33208 it
+showed the window as zeros. The number External EMS heartbeat, set from Home Assistant at mkaiser's, let the inverter
+end a charge after 41 s. Pages: [the poll's blocks](sources/dongle-window-poll-2026-12-19-summary.md),
+[the number](sources/mkaiser-ems-heartbeat-number-2026-12-19-summary.md), [WiNet-S](entities/device-winet-s.md),
+[register 13080](entities/register-13080.md).
