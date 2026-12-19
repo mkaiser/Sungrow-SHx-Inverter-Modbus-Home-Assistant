@@ -43,16 +43,16 @@ deleted as a duplicate.
 | Document | Where | What it adds |
 | --- | --- | --- |
 | Logger1000A/B user manual Ver129-202609 | info-support.sungrowpower.com, `/cms/af994f1d-bb0d-408a-b310-6ad732402c99/GUID-9D5C6FC1-0355-457F-9EAC-6CBF3B2E17A4_1_en-US_PDF ..._1790746643614_compressed.pdf` (full address in `README.md`) | port 516 with TLS by default, forwarding addresses, 10 s cadence, the client white list: [summary](../sources/logger1000-user-manual-ver129-summary.md) |
-| Logger3000 user manual Ver20-202002 | ManualsLib, manual 1904222 | forwarding addresses |
+| Logger3000 user manual Ver20-202002 | ManualsLib, manual 1904222 | forwarding addresses, commands only in *Remote power control*: [summary](../sources/wallbox-logger-and-integrator-guides-summary.md) |
 | Logger1000 quick guides TD_202002 V1.2 and TD_202006 V1.4 | service.sungrowpower.com.au, `files/Web_Files/FAQ/` | commissioning only |
 | Third-party meter via Logger1000, TI_20201127 | sungrowpowerservice.com, `Files/KnowledgeBase/Monitoring/TechDoc/` | meter point tables |
 | COM100D/E user manual Ver11 | info-support.sungrowpower.com, linked from discussion #262 | **no registers**: a cabinet around a Logger |
 | iHomeManager user manual Ver14-202501 (German) | ger.sungrowpower.com | port 516 towards the WiNet-S2, the modes, the 1.38-4.14 kW one-phase rule; no registers: [summary](../sources/ihomemanager-user-manual-ver14-summary.md) |
 | AC22E-01 user manual Ver18-202509, datasheet V6 | info-support.sungrowpower.com, `/product-materials/77d88c6d-f17c-427f-a94e-8a63b4041eef.pdf` and `/application/pdf/2025/08/04/DS_20250722_AC22E-01_Datasheet_V6_EN.pdf` | automatic phase switching, no phase setting; EMS mode needs the inverter's RS485 or an iHomeManager: [phase sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md) |
 | SH5.0-10RT user manual Ver24-202503 | info-support.sungrowpower.com, `/application/pdf/2025/07/17/SHRT User Manual.pdf` | the network port off by default from 95.05, emergency charge, minimum firmware; no registers: [summary](../sources/sh-rt-sh-t-sh-rs-user-manuals-summary.md) |
-| iSolarCloud user manual V146 Ver28-202610 | info-support.sungrowpower.com (`/cms/...` path) | the charger's modes and settings; no phase setting |
-| Sungrow EV Power Guide (2023) | a dealer's site, cleanpowersweden.com | the AC011E-01's modes, 4.14 kW minimum |
-| iHomeManager user manual (English) | ManualsLib, manual 3715764 | **not read**: a bot check; said to hold the 1.38-4.14 kW one-phase rule |
+| iSolarCloud user manual V146 Ver28-202610 | info-support.sungrowpower.com (`/cms/...` path) | what the cloud sets on a hybrid, iHomeManager and charger; no phase setting, no registers: [summary](../sources/isolarcloud-user-manual-v146-summary.md) |
+| Sungrow EV Power Guide (2023) | a dealer's site, cleanpowersweden.com | the AC011E-01's modes, 4.14 kW minimum: [summary](../sources/wallbox-logger-and-integrator-guides-summary.md) |
+| iHomeManager user manual (English) | ManualsLib, manual 3715764 | **not read**: a bot check; the German one above holds the same rule |
 | iHomeManager datasheet, Version 5 (2025) | info-support.sungrowpower.com, `/datasheet-materials/6bc4d1f2-ac9c-4295-8678-edc1ca5357e9.pdf` | supported protocols Modbus TCP, Modbus RTU and SunSpec; at most five inverters, one charger, one heat pump |
 | WiNet-S/S2 *User Safety Operation Manual* UEN-Ver11-202506 | info-support.sungrowpower.com, `/application/pdf/2025/06/09/WiNet-SS2...-UEN-Ver11-202505...en-US.pdf` | the port matrix, 502 off and 516 on with TLS by default, and the replaceable certificates: [WiNet-S](../entities/device-winet-s.md) |
 | WiNet-S/S2 user manual Ver12-202512 | info-support.sungrowpower.com, `/product-materials/ef25502d-fc34-4349-a794-12d16a19accf.pdf` | which module fits which inverter, the button, the cloud switches; no registers, no ports: [summary](../sources/winet-s-s2-user-manual-ver12-summary.md) |

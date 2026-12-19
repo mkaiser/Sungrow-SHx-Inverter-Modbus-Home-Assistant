@@ -32,8 +32,8 @@ documents, not measurements.
 | Whether a write to the wallbox's 21xxx collides with the inverter's management is open there too | the same |
 | A phase change at 22 kW tripped a breaker; the 11/22 kW rating is an installer setting in iEnergyCharge | forum post 4901435 |
 
-Not read: the iHomeManager's manual (ManualsLib answered with a bot check), so its 1.38-4.14 kW
-rule is still second hand.
+The iHomeManager's 1.38-4.14 kW rule, second hand in this source, stands in
+[its German manual](ihomemanager-user-manual-ver14-summary.md).
 
 What it changes: [a managed wallbox's phases](../concepts/managed-wallbox-phases.md), and the
 open question of [an inverter-side phase word](../queries/can-a-managed-wallbox-be-set-to-one-phase.md).

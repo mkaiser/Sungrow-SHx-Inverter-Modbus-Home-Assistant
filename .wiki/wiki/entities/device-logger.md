@@ -40,6 +40,9 @@ inverters have been read *through* one ([code-imstillalive](installation-code-im
   everyone else out, and *communication interruption protection* sets the inverters to a set output percentage when a
   named client goes silent: two things to ask about where a Logger refuses or an inverter is curtailed. Its energy
   management, for hybrids behind it, works only with remote power control off.
+- **A power command over Modbus needs the Logger's *active control mode* on *Remote power control*** (its web page, Power
+  control), by the Logger3000 and Logger1000 manuals ([summary](../sources/wallbox-logger-and-integrator-guides-summary.md)), not measured. Energy management on a Logger1000
+  needs the same mode off, so a Logger does one or the other.
 - **In Home Assistant:** the network search asks unit 247 on every open
   port 502-505, and over TLS on 516 where no wallbox answered there, and
   offers a Logger as an entry of its own that only runs its diagnosis

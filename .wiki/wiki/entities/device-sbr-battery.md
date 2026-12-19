@@ -154,6 +154,8 @@ From the user manual Ver22 ([summary](../sources/sbr064-256-user-manual-ver22-su
   goes down to 0 (`scripts/generate/tables/writes.py`).
 - Its fault text allows 2 to 6 modules on a single-phase inverter and its list leaves out the SH8.0/10RS, yet SH10RS
   houses here run an SBR224 of seven ([brendan](installation-brendan.md), [bigz2012](installation-bigz2012.md)).
+- The app can heat the battery in winter, from the grid too where purchase is allowed ([iSolarCloud manual](../sources/isolarcloud-user-manual-v146-summary.md)): grid
+  import without a charge in the cold can be this.
 - *Battery augmentation* in the app charges or discharges the pack by itself to match new modules: a forced charge
   nobody's automation started.
 - The app's numeric fault codes are in the raw note. They are iSolarCloud's, not the bits of the inverter's fault words

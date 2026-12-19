@@ -124,6 +124,8 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
 - **An iHomeManager switches it too**: on PV surplus, to one phase between 1.38 and 4.14 kW and back above, with a
   moment at 0 W ([the iHomeManager manual](../sources/ihomemanager-user-manual-ver14-summary.md)); behind a [Logger](device-logger.md) the AC22E-01 needs EMS
   mode switched on first ([the Logger manual](../sources/logger1000-user-manual-ver129-summary.md)).
+- **What stops an AC22E-01**, by its manual ([guides](../sources/wallbox-logger-and-integrator-guides-summary.md)): 276 V (back under 264 V), 184 V (back over 195 V), 63 and
+  47 Hz, 35 A; above 40 C it derates. Its modes work directly on an SH-RT only; an SH-T needs an iHomeManager.
 - **The phases are the inverter's too**: it switches a managed wallbox to one phase by itself,
   by owners' reports in PV surplus with grid purchase off, and nothing documented chooses them;
   the wallbox's own 21204 did not ([a managed wallbox's phases](../concepts/managed-wallbox-phases.md)).

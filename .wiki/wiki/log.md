@@ -3228,3 +3228,13 @@ iHomeManager one-phase rule, 1.38 to 4.14 kW. Pages: [the inverter manuals](sour
 [SH-RT](entities/device-sh-rt.md), [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md),
 [Logger](entities/device-logger.md), [iHomeManager](entities/device-ihomemanager.md), [wallbox](entities/device-wallbox.md),
 [registers 33047 and 33048](entities/register-33047-and-33048.md).
+
+## [2026-12-19] ingested | The iSolarCloud manual and the smaller wallbox, Logger, iHomeManager and integrator documents
+
+No registers in any. New: a Logger takes Modbus power commands only with its active control mode on Remote power control;
+EnWG 14a caps the battery at 4.2 kW from the grid under an iHomeManager; the app heats the battery in winter, from the
+grid too; what stops an AC22E-01. Pages: [iSolarCloud manual](sources/isolarcloud-user-manual-v146-summary.md),
+[the guides](sources/wallbox-logger-and-integrator-guides-summary.md), [Logger](entities/device-logger.md),
+[what a Logger answers](queries/what-does-a-logger-answer.md), [iHomeManager](entities/device-ihomemanager.md),
+[SBR](entities/device-sbr-battery.md), [wallbox](entities/device-wallbox.md),
+[managed wallbox phases](concepts/managed-wallbox-phases.md).

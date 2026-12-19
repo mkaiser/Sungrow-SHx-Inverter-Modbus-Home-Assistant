@@ -22,8 +22,8 @@ lets an owner, an installer or a Modbus client choose it.
   scheduled charging. With energy purchase on, in fast charge and in user-defined charge the
   charge stays three phase, at no less than 4.14 kW (6 A on each phase). Some SH-RT owners never
   see it switch, and one firmware is reported to have lost it
-  ([the sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md)). The
-  iHomeManager's manual is said to switch at 1.38-4.14 kW, not read here.
+  ([the sources](../sources/wallbox-phase-switching-sources-2026-11-14-summary.md)). An
+  iHomeManager switches to one phase between 1.38 and 4.14 kW, by [its manual](../sources/ihomemanager-user-manual-ver14-summary.md).
 - **The inverter has done it at gerd's**: one phase on 2026-09-08, with the wallbox's own setpoint
   (holding 21204), phases in use (input 21225) and actual mode (input 21270) all reading 1
   ([wallbox registers](../sources/wallbox-registers-summary.md)), and on 2026-10-30, when the

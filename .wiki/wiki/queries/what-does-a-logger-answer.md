@@ -40,7 +40,8 @@ Reports, none measured here:
 
 - **A Homey forum thread** (community.homey.app, topic 126405) reports unit
   247, the document's numbers one above the protocol address, and writes to
-  the Logger failing.
+  the Logger failing. The manuals give one possible reason: commands act only with the active control
+  mode on *Remote power control* ([summary](../sources/wallbox-logger-and-integrator-guides-summary.md)). Ask for that setting first.
 - **A traffic capture** of a plant with six inverters behind a Logger
   (hjsmoostrong-beep/sungrow-modbus-analysis) shows a monitoring system
   polling unit 247's 8061-8085.

@@ -133,3 +133,7 @@ From the German manual Ver14 of 2025-01 ([summary](../sources/ihomemanager-user-
 - Self-consumption has a purchase and a feed-in threshold, and in a time plan the battery does not discharge outside its
   windows. A battery idle beside an import can be either of these, not a fault.
 - Storm protection charges to the upper SoC limit whatever else is set.
+- **EnWG 14a** (from P008, digital input DI4, [iSolarCloud manual](../sources/isolarcloud-user-manual-v146-summary.md)): while it acts the battery takes at most 4.2 kW
+  from the grid, an emergency charge included, and the charger and heat pump strategies are off.
+- From P021 a custom mode charges and discharges in windows at 25, 50 or 100 % of the maximum power (the same manual).
+- It also forwards Modbus on RS485, and takes up to 50 kW of inverters ([guides](../sources/wallbox-logger-and-integrator-guides-summary.md)).

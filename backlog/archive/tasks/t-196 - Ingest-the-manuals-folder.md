@@ -1,17 +1,24 @@
 ---
 id: T-196
 title: Ingest the manuals folder
-status: WIP
+status: Done
 assignee:
   - '@claude-manuals'
 created_date: '2026-12-14T09:54:53Z'
-updated_date: '2026-12-19T07:41:28Z'
+updated_date: '2026-12-19T09:01:41Z'
+field_updated_at:
+  status: '2026-12-19T09:01:41.727Z'
+  content: '2026-12-19T09:01:41.727Z'
 labels:
   - docs
   - agent
 milestone: m-0
 dependencies: []
 ordinal: 78000
+workflow_history:
+  - at: '2026-12-19T09:01:41Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -44,4 +51,6 @@ Per document: what it adds, cited by its title and version (the PDF is never com
 2026-12-19 08:34 CET: the SH-RT Ver24, SH-T Ver17, SH8.0/10RS Ver14, Logger1000 Ver129 and German iHomeManager Ver14 manuals read and ingested (three raw notes, three source pages; SH-RT, SH-T, SH-RS, Logger, iHomeManager, wallbox, registers 33047 and 33048, where-are-sungrows-documents). No registers, no difference from the code. Help page: the SH-RT LAN port off by default from 95.05, and no discharge during an emergency charge. Skimmed only: mounting, wiring, safety, and the Logger's cloud and grid-code chapters.
 
 2026-12-19 08:41 CET: state: the five manuals are committed (70fbdd2, not pushed); nothing running. Left to read: the AC22E-01, Logger3000, COM100D/E and iSolarCloud manuals, the smaller datasheets, quick guides and integrator guides. Waiting on the maintainer: the go for those, T-203 (SBR064 current on SH-RT; recommended 2160 W), T-208 (Battery power above 5628; recommended keep the cap).
+
+2026-12-19 10:01 CET: the rest read and ingested: iSolarCloud manual V146 (hybrid, iHomeManager and charger settings; plant, report and commercial storage chapters not read) and one note for the AC22E-01, EV Power Guide, Logger3000, Logger1000 guides, COM100, iHomeManager datasheet and transfer guide, integrator guide and meter wiring. No registers, no difference from the code. New lead: a Logger takes Modbus power commands only in Remote power control. The protocol documents in the folder were covered before. Done.
 <!-- SECTION:NOTES:END -->
