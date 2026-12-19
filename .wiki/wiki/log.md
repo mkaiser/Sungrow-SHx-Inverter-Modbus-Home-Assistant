@@ -3351,3 +3351,8 @@ to read. Page: [zero means absent](concepts/zero-means-absent.md).
 
 The maps declare 8052 = 0x7FFF as no reading, and the iHomeManager's feed-in check judges the export in its own direction with
 a return after the release. No run had confirmed it, so no evidence changes.
+
+## [2026-12-20] review | A cached second point, and ids nobody registered
+
+No hardware run: found reading the code and proven with synthetic tests. Pages: [the capability test](concepts/capability-test.md)
+(a clamp needs a cable) and [adopting the legacy entity ids](concepts/legacy-id-adoption.md) (`created_at`, unregistered ids).

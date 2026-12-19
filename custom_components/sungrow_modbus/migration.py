@@ -639,7 +639,16 @@ def _async_release(
     """
     existing = registry.async_get(legacy_id)
     if existing is None:
-        return True
+        if not _async_provided(hass, legacy_id):
+            return True
+        # An entity without a unique id, a template sensor in YAML for one: the
+        # registry knows nothing of it, and it holds the id all the same.
+        _LOGGER.warning(
+            "%s is provided by an entity that is not in the entity registry; "
+            "it keeps the id",
+            legacy_id,
+        )
+        return False
     if existing.platform == DOMAIN:
         # Ours already, from a previous setup of this entry.
         return True
@@ -763,6 +772,9 @@ async def async_plan_id_switch(
                 continue
             occupant = registry.async_get(legacy_id)
             if occupant is not None and occupant.platform == DOMAIN:
+                continue
+            if occupant is None and _async_provided(hass, legacy_id):
+                # Held by an entity the registry does not know.
                 continue
             targets[entity_id] = legacy_id
         else:

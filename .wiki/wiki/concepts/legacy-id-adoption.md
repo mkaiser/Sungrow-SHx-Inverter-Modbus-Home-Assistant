@@ -79,5 +79,12 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   restart in each adopted counter's first new hour and raises a Repairs issue whose confirm makes
   that adjustment; it writes nothing before the confirm (`custom_components/sungrow_modbus/energy_sums.py`,
   `tests/test_energy_sums.py`, synthetic statistics only).
+- **A registry entry's `created_at` is not when it took its id.** The registry hands a removed entry's
+  creation time back when the same unique id is created again, so after a later switch to legacy ids, or a
+  deleted and added config entry, the first new hour is counted from the switch or the config entry instead
+  (`custom_components/sungrow_modbus/energy_sums.py`).
+- **An id can be held without a registry entry**: a YAML entity without a unique id, a template sensor for
+  one. The registry calls the id unregistered, a rename into it raises, and a claim gets `_2`; so such an id is
+  left to its holder (`custom_components/sungrow_modbus/migration.py`, `tests/test_entity_id_switch.py`).
 
 A house with more than one inverter: see [the legacy slot](legacy-slot.md).

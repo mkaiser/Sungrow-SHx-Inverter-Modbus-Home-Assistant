@@ -16,11 +16,11 @@ hand-edit*).
 | Unit | Paths | Last executed |
 |---|---|---|
 | Hybrid inverter map | `src/sungrow_modbus/hybrid_inverter/` | 2026-12-19 |
-| Capability test: running it | `src/sungrow_modbus/capability_test/` `probes.py`, `thresholds.py`, `states.py`, `verdicts.py`, `choosing.py`, `records.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | 2026-12-19 |
+| Capability test: running it | `src/sungrow_modbus/capability_test/` `probes.py`, `thresholds.py`, `states.py`, `verdicts.py`, `choosing.py`, `records.py`, `engine.py`, `base.py`, `preflight.py`, `restore.py`, `writepath.py`, `readback.py`, `__init__.py` | 2026-12-20 |
 | Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects*.py`, `plausibility*.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-19 |
 | Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `energybridge/`, `cards/` | 2026-12-20 |
 | Library core | `src/sungrow_modbus/*.py` | 2026-12-19 |
-| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `entry_*.py`, `coordinator.py`, `config_flow*.py`, `options_flow*.py`, `migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `mac.py` | 2026-12-19 |
+| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `entry_*.py`, `coordinator.py`, `config_flow*.py`, `options_flow*.py`, `migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `mac.py` | 2026-12-20 |
 | Integration: entities | `custom_components/sungrow_modbus/` `entity.py`, the platforms (`sensor.py`, `number.py`, `switch.py`, `select.py`, `time.py`, `button.py`, `binary_sensor.py`), `write_owner.py`, `continuous.py`, `external.py`, `cluster.py`, `site.py`, `energy_sums.py`, the hand-written `*_descriptions.py` | 2026-12-19 |
 | Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `documented_runs.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py`, `site_diagnosis.py`, `id_changes.py`, `frontend/*.js` | 2026-12-19 |
 | Diagnosis scripts | `device-diagnosis/scripts/` | 2026-12-20 |

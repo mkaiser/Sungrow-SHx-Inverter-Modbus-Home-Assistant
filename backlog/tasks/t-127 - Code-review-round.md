@@ -125,4 +125,10 @@ Filed: T-214 (Missed sub-device at setup).
 2026-12-20, unit Diagnosis scripts: a typo at the unit id question ended the run; a device that failed is in the exit code;
 zeros from a WiNet-S no longer count as a Sungrow pack; a restore has no dry run (through a dongle it claimed everything back);
 the wallbox tests name their snapshot when interrupted and keep their result when the document cannot take it.
+
+2026-12-20, second pass over Capability test: running it and Integration: setup and flows, read in full again. Fixed, each
+with a test that fails on the old code: a WiNet-S answering the second probe value with the first one's word was a scale
+error, a clamp and exit 4; a repair stayed up with an empty list after the owner set the last changed control; a move to
+the YAML package's ids broke off where an entity without a unique id holds one; a sum restarted by a later switch to those
+ids, or by an entry deleted and added, was not reported. Not seen on hardware or a real installation.
 <!-- SECTION:NOTES:END -->

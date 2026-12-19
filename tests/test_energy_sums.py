@@ -30,6 +30,7 @@ from custom_components.sungrow_modbus.energy_sums import (
     async_setup as async_watch,
     issue_id,
 )
+from custom_components.sungrow_modbus.id_changes import WHY_TO_LEGACY, async_record
 from custom_components.sungrow_modbus.repairs import async_create_fix_flow
 from homeassistant.components.recorder import Recorder
 from homeassistant.components.recorder.models import (
@@ -99,13 +100,16 @@ async def _import(hass: HomeAssistant, rows: list[StatisticData]) -> None:
 
 
 async def _adopted(
-    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    entry: MockConfigEntry | None = None,
 ) -> MockConfigEntry:
     """Return an entry whose counter took its legacy id at the first start."""
     assert KEY in COUNTER_KEYS
-    entry = MockConfigEntry(domain=DOMAIN, unique_id=SERIAL, title="SH10RT")
-    entry.add_to_hass(hass)
     freezer.move_to(FIRST_START)
+    if entry is None:
+        entry = MockConfigEntry(domain=DOMAIN, unique_id=SERIAL, title="SH10RT")
+        entry.add_to_hass(hass)
     registered = er.async_get(hass).async_get_or_create(
         "sensor",
         DOMAIN,
@@ -201,6 +205,51 @@ async def test_confirming_continues_the_series_and_takes_the_issue_down(
     assert await async_find_jumps(hass, entry, SERIAL) == ([], False)
     await async_check(hass, entry, SERIAL)
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is None
+
+
+@pytest.mark.parametrize("how", ["switched", "added again"])
+async def test_a_sum_restarted_long_after_the_first_setup_is_found(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, how: str
+) -> None:
+    """The id was taken later than the registry entry says it was created.
+
+    A switch to legacy ids removes the entry and creates it again, and so does
+    deleting the config entry and adding it: both times the registry hands the
+    first creation back, and the window looked for the jump weeks too early.
+    """
+    freezer.move_to(FIRST_START - timedelta(days=30))
+    first = MockConfigEntry(domain=DOMAIN, unique_id=SERIAL, title="SH10RT")
+    first.add_to_hass(hass)
+    registry = er.async_get(hass)
+    modern = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{SERIAL}_{KEY}",
+        suggested_object_id=f"sh10rt_{KEY}",
+        config_entry=first,
+    )
+    registry.async_remove(modern.entity_id)
+    if how == "switched":
+        # The old id is taken, so the created entry gets the one it asks for.
+        hass.states.async_set(modern.entity_id, "1")
+        entry = await _adopted(hass, freezer, first)
+        await async_record(hass, entry, {modern.entity_id: ENTITY_ID}, WHY_TO_LEGACY)
+    else:
+        hass.states.async_set(modern.entity_id, "1")
+        entry = await _adopted(hass, freezer)
+    adopted = registry.async_get(ENTITY_ID)
+    assert adopted is not None
+    assert adopted.created_at < FIRST_HOUR - timedelta(days=20)
+    await _old_series(hass)
+    await _import(hass, _rows(FIRST_HOUR, [0.5, 1.5]))
+    freezer.move_to(FIRST_HOUR + timedelta(hours=2, minutes=12))
+
+    jumps, pending = await async_find_jumps(hass, entry, SERIAL)
+
+    assert [(jump.statistic_id, jump.start) for jump in jumps] == [
+        (ENTITY_ID, FIRST_HOUR)
+    ]
+    assert not pending
 
 
 async def test_a_continuous_series_raises_nothing(

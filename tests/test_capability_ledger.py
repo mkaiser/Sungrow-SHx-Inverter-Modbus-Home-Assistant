@@ -724,6 +724,22 @@ def test_a_kept_dongle_readback_of_the_old_value_settles_nothing(
         assert folded["runs"][0]["readback"][0]["verdict"] == UNCHANGED
 
 
+@pytest.mark.parametrize("direct", [True, False, None])
+@pytest.mark.parametrize(("ratio", "shown"), [(1.0, MATCH), (10.0, SCALED)])
+def test_a_kept_dongle_clamp_leaves_what_its_first_point_showed(
+    direct: bool | None, ratio: float, shown: str
+) -> None:
+    """Two points with one answer are a clamp over a cable, a cache otherwise."""
+    probe = _probe("battery_max_charge_power", CLAMPED) | {"slope": 0.0, "ratio": ratio}
+
+    folded = ledger.fold(
+        [_run("2026-11-10T09:54:00+01:00", _block(readback=[probe], direct=direct))]
+    )
+
+    verdict = folded["summary"]["battery_max_charge_power"]["verdict"]
+    assert verdict == (CLAMPED if direct else shown)
+
+
 def test_with_no_run_the_status_says_so_and_shows_the_readings() -> None:
     """A fresh entry: no test waiting to run, the readings' checks collecting."""
     folded = {

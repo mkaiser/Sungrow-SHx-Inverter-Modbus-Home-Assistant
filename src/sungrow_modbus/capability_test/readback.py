@@ -86,9 +86,17 @@ class ReadbackSteps(PreflightSteps):
         return DEVICE
 
     async def _probe_once(
-        self, probe: Probe, value: float, bounds: tuple[float, float]
+        self,
+        probe: Probe,
+        value: float,
+        bounds: tuple[float, float],
+        held: int | None = None,
     ) -> ProbeResult:
-        """Write one value and read it back on both legs."""
+        """Write one value and read it back on both legs.
+
+        `held` is the word the register held before this write, where that is
+        not the snapshot's: a register answering it has not shown this write.
+        """
         original = self.snapshot.values.get(probe.field)
         expected = self._expected_raw(probe, value)
         blank = ProbeResult(
@@ -132,7 +140,8 @@ class ReadbackSteps(PreflightSteps):
             self._worst(3)
             return blank._replace(library_read=library_read, verdict=DROPPED)
 
-        held = self.snapshot.raw.get(probe.field)
+        if held is None:
+            held = self.snapshot.raw.get(probe.field)
         if raw == held and expected != held:
             if self.direct is not True:
                 # A WiNet-S answers with the word it held before it forwarded
@@ -304,11 +313,15 @@ class ReadbackSteps(PreflightSteps):
             )
         taken.append(second_value)
         self._step(f"{probe.field}, second point {second_value:g} {probe.unit}".strip())
-        second = await self._probe_once(probe, second_value, bounds)
+        second = await self._probe_once(probe, second_value, bounds, first.raw_word)
         if second.raw_word is None or first.raw_word is None:
             return first._replace(
                 detail=f"one point only: the second point came back {second.verdict!r}"
             )
+        if second.detail == STALE_READBACK:
+            # The first point's word again, through a dongle: its cache, and no
+            # clamp.
+            return first._replace(detail=f"one point only: {STALE_READBACK}")
         span = first.written - second_value  # type: ignore[operator]
         if span == 0:
             return first

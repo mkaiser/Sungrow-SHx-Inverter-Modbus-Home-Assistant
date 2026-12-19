@@ -81,6 +81,9 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   accepts a clamp within `CLAMP_TOLERANCE`. Decade verdicts are classified
   **first** and excluded, so the tolerance can never absorb the error the
   procedure exists to find.
+- **A clamp seen by two points needs a cable.** Both points answering one word is the device holding a
+  maximum only where the readback is the register; through a WiNet-S the second answer can be the first one out
+  of its cache, so the run keeps what the first point showed (`tests/test_capability_test_judging.py`).
 - **Leg B on 13074 needs the mode lifted**: see
   [register 13074](../entities/register-13074.md).
 - **The button and the diagnosis always run `allow_dark`; the capability test on

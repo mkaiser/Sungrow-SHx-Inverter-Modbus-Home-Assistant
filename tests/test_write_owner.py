@@ -477,6 +477,32 @@ async def test_a_leftover_with_nothing_left_is_forgotten(
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is None
 
 
+async def test_a_leftover_whose_rest_never_moved_is_forgotten(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    """The owner set the one control the run moved: nothing is left to put back.
+
+    The snapshot keeps every control the run found, moved or not, so the repair
+    stayed up with an empty list of registers.
+    """
+    from custom_components.sungrow_modbus.capability_test import _store, async_leftover
+    from custom_components.sungrow_modbus.repairs import async_raise, issue_id
+
+    await _leave_snapshot(
+        hass, entry, {"battery_min_soc": 5.0, "battery_max_soc": 95.0}
+    )
+    saved = await _store(hass, entry).async_load()
+    await _store(hass, entry).async_save({**saved, "moved": ["battery_min_soc"]})
+    snapshot = await async_leftover(hass, entry)
+    assert snapshot is not None
+    async_raise(hass, entry, snapshot)
+
+    await _set(hass, MIN_SOC, 20)
+
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry)) is None
+    assert await async_leftover(hass, entry) is None
+
+
 async def test_an_untouched_field_stays_in_the_leftover(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> None:

@@ -360,7 +360,7 @@ async def _async_amend_inverter_leftover(
         entry.title,
         ", ".join(dropped),
     )
-    if not snapshot.values and snapshot.stopped_at is None:
+    if not snapshot.narrowed().values and snapshot.stopped_at is None:
         await async_forget(hass, entry)
         async_clear(hass, entry)
         return

@@ -468,6 +468,33 @@ async def test_a_running_yaml_package_refuses_the_move_to_legacy(
     assert _where(entity_registry) == MODERN_ID
 
 
+@pytest.mark.parametrize("recorded", [False, True])
+async def test_an_id_somebody_elses_entity_holds_is_left_to_it(
+    recorder: None,
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+    recorded: bool,
+) -> None:
+    """A template sensor without a unique id holds a legacy id unregistered.
+
+    The registry knows nothing of it, so the id looked free: the rename into it
+    raised in the middle of the switch, and where it had history the entity
+    landed on the id with `_2`.
+    """
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
+    hass.states.async_set(LEGACY_ID, "1234")
+    if recorded:
+        await async_wait_recording_done(hass)
+
+    result = await _switch(hass, entry, sungrow_unit, ENTITY_IDS_MIGRATE)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert _where(entity_registry) == MODERN_ID
+    assert hass.states.get(LEGACY_ID).state == "1234"
+    assert entity_registry.async_is_registered("sensor.load_power")
+
+
 async def test_a_disabled_entity_lands_on_the_target_too(
     hass: HomeAssistant,
     recorder: None,

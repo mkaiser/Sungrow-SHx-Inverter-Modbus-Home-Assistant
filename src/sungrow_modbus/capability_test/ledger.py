@@ -298,6 +298,15 @@ def _through_dongle(row: Mapping[str, Any]) -> Mapping[str, Any]:
     run kept before the probe recorded it so is read the way the probe now
     records it.
     """
+    if row.get("verdict") == CLAMPED and row.get("slope") == 0:
+        # Two points, one answer: the first point's word out of the cache.
+        # What that first point showed stands.
+        return {
+            **row,
+            "verdict": MATCH if row.get("ratio") == 1 else SCALED,
+            "slope": None,
+            "detail": f"one point only: {STALE_READBACK}",
+        }
     if row.get("verdict") != UNCHANGED:
         return row
     return {**row, "verdict": INCONCLUSIVE, "detail": STALE_READBACK}

@@ -112,6 +112,36 @@ async def test_a_clamped_register_is_not_reported_as_a_match(
     withslope = await run._slope(probe, first, (10.0, 10000.0), [700.0])
     assert withslope.verdict == CLAMPED
     assert withslope.slope == pytest.approx(0.0)
+    assert run.code == 3, "a clamp is no scale error"
+
+
+@pytest.mark.parametrize("direct", [False, None])
+async def test_a_second_point_answered_from_the_cache_is_no_clamp(
+    sungrow_unit: MockModbusUnit, direct: bool | None
+) -> None:
+    """A WiNet-S that still answers the first point's word has shown one point.
+
+    Ten times the word the second point wrote, it read as a factor-10 scale
+    error and then as a clamp, and the run ended with exit 4.
+    """
+
+    def stale(event: Any) -> None:
+        if event.address == CHARGE_ADDRESS:
+            sungrow_unit.holding[event.address] = 70
+
+    sungrow_unit.on_write(stale)
+    run = runner(sungrow_unit)
+    run.direct = direct
+    probe = charge_probe()
+
+    first = await run._probe_once(probe, 700.0, (10.0, 10000.0))
+    withslope = await run._slope(probe, first, (10.0, 10000.0), [700.0])
+
+    assert withslope.verdict == MATCH
+    assert withslope.slope is None
+    assert withslope.detail is not None
+    assert STALE_READBACK in withslope.detail
+    assert run.code == 0
 
 
 @pytest.mark.parametrize(

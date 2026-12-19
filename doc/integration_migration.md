@@ -173,8 +173,9 @@ short-term statistics, which it keeps for ten days; after a longer gap there
 is nothing to continue from, so the sum starts again at 0. Home Assistant's
 own statistics check does not notice.
 
-**The integration does.** After its first hour on the YAML package's IDs it
-looks at each adopted energy counter, and where a sum started again it raises
+**The integration does.** After its first hour on the YAML package's IDs --
+from the first setup, a later switch under **Configure**, or an entry deleted
+and added again -- it looks at each adopted energy counter, and where a sum started again it raises
 *The Energy dashboard shows a negative hour* under Settings → System →
 Repairs, listing each counter, the size of its jump and the hour. Submitting
 the repair shifts each of those series from that hour on, with the same

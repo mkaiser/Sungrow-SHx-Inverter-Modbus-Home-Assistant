@@ -45,16 +45,17 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .id_changes import WHY_TO_LEGACY, async_load as async_load_id_changes
 from .migration import DESCRIPTIONS
 
 _LOGGER = logging.getLogger(__name__)
 
 ISSUE_PREFIX = "energy_sum_restart"
 
-#: How long after an entity's registry entry was created its first compiled
-#: hour is looked for. The first start compiles its first hour within the
-#: hour; a week leaves room for an installation that was set up and then
-#: stopped, without reading a counter's whole history on every start.
+#: How long after an entity took its id its first compiled hour is looked for.
+#: The first start compiles its first hour within the hour; a week leaves room
+#: for an installation that was set up and then stopped, without reading a
+#: counter's whole history on every start.
 WINDOW = timedelta(days=7)
 
 #: When, past each hour, to look again while a counter has no compiled hour
@@ -100,16 +101,23 @@ def issue_id(entry: ConfigEntry) -> str:
     return f"{ISSUE_PREFIX}_{entry.entry_id}"
 
 
-@callback
-def _counters(
+async def _async_counters(
     hass: HomeAssistant, entry: ConfigEntry, serial: str
 ) -> dict[str, datetime]:
-    """Return each counter's entity id, with the hour its registry entry began.
+    """Return each counter's entity id, with the hour it took that id.
 
     The registry entry is created when the id is claimed, at the first start
-    after the migration, so its hour is where the new series begins.
+    after the migration, so its hour is where the new series begins. Not its
+    `created_at` alone: the registry gives a removed entry's back when the same
+    unique id comes again, which is how a later switch to legacy ids joins the
+    YAML package's series, and what a deleted and added config entry gets.
     """
     registry = er.async_get(hass)
+    joined = {
+        change["new"]: dt_util.parse_datetime(change["at"], raise_on_error=True)
+        for change in (await async_load_id_changes(hass, entry))["changes"]
+        if change["why"] == WHY_TO_LEGACY
+    }
     found: dict[str, datetime] = {}
     for key in COUNTER_KEYS:
         entity_id = registry.async_get_entity_id(
@@ -120,7 +128,12 @@ def _counters(
         entity = registry.async_get(entity_id)
         if entity is None or entity.config_entry_id != entry.entry_id:
             continue
-        found[entity_id] = entity.created_at.replace(minute=0, second=0, microsecond=0)
+        began = max(
+            entity.created_at,
+            entry.created_at,
+            joined.get(entity_id, entity.created_at),
+        )
+        found[entity_id] = began.replace(minute=0, second=0, microsecond=0)
     return found
 
 
@@ -135,7 +148,7 @@ async def async_find_jumps(
     """
     if RECORDER_DOMAIN not in hass.config.components:
         return [], False
-    counters = _counters(hass, entry, serial)
+    counters = await _async_counters(hass, entry, serial)
     if not counters:
         return [], False
 
