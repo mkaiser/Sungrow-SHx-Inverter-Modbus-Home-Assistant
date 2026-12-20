@@ -12,14 +12,13 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Dependency 16, Upstr
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (2)
+### Agent (1)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-217 (Silent unit in scripts)](tasks/t-217%20-%20Silent-unit-in-scripts.md) | low | agent | Next |  | Make the diagnosis scripts wait for the inverter after a unit nobody answers on, as the integration's setup does. |
 
 ### Maintainer (30)
 
@@ -70,7 +69,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-214 (Missed sub-device at setup)](tasks/t-214%20-%20Missed-sub-device-at-setup.md) | Done |  |  | @claude | 2026-12-20 | integration, agent | Look again for a battery pack, wallbox or EnergyBridge that did not answer when the entry was set up. |  |  |
 | [T-216 (Silent unit at setup)](tasks/t-216%20-%20Silent-unit-at-setup.md) | Done |  |  | @claude | 2026-12-20 | integration, agent | Keep a unit nobody answers on from costing setup the devices that do answer. |  |  |
-| [T-217 (Silent unit in scripts)](tasks/t-217%20-%20Silent-unit-in-scripts.md) | Ready |  |  |  | 2026-12-20 | diagnosis, agent | Make the diagnosis scripts wait for the inverter after a unit nobody answers on, as the integration's setup does. |  |  |
+| [T-217 (Silent unit in scripts)](tasks/t-217%20-%20Silent-unit-in-scripts.md) | Done |  |  | @claude | 2026-12-20 | diagnosis, agent | Make the diagnosis scripts wait for the inverter after a unit nobody answers on, as the integration's setup does. |  |  |
 
 ## Decision
 
@@ -216,7 +215,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-20 |  |  |  | 2026-12-19 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-20 |  |  |  | 2026-12-20 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 

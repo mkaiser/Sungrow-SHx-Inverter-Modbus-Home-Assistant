@@ -26,6 +26,6 @@ Over VPN, reads only, at [bar12](../entities/installation-bar12.md) (no proxy) a
 ## What it means
 
 - The setup reads 6100 first, asks for the pack at unit 2 first behind a module, and waits for the inverter after a lost
-  read (`custom_components/sungrow_modbus/subdevice_probe.py`).
+  read (`src/sungrow_modbus/prober.py`).
 - It answers [why one entry never read 6100 through a proxy](../queries/does-a-modbus-proxy-carry-6100.md).
 - The price: behind a proxy each unit that is not there costs about 20 s of the setup.

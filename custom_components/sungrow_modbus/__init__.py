@@ -27,6 +27,7 @@ from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import TIER_COMPONENTS, Capability, SungrowInverter
 from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
+from sungrow_modbus.prober import Prober
 
 from . import cluster, recording, subdevice_retry
 from .const import (
@@ -93,7 +94,6 @@ from .migration import (
     stored_legacy_slot,
 )
 from .services import async_setup_services
-from .subdevice_probe import Prober
 from .texts import async_texts
 from .websocket import async_register as async_register_websocket
 

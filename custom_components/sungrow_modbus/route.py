@@ -19,6 +19,7 @@ from modbus_connection import (
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.exceptions import HomeAssistantError
+from sungrow_modbus.battery import PACK_UNITS
 
 from .coordinator import SungrowConfigEntry
 from .texts import Texts
@@ -81,6 +82,17 @@ def route_key(direct: bool | None, module: str | None) -> str | None:
             return ROUTE_WINET
         return ROUTE_MODULE
     return None
+
+
+def pack_units(route: str | None) -> tuple[int, ...]:
+    """Return the units to look for a battery pack on, the likely one first.
+
+    Through a module the pack is at unit 2 and 200 stays silent, at every house
+    read; anywhere else 200 first, because only a pack answers there.
+    """
+    if route in (ROUTE_WINET, ROUTE_MODULE):
+        return tuple(sorted(PACK_UNITS))
+    return PACK_UNITS
 
 
 def address(entry: SungrowConfigEntry) -> str:

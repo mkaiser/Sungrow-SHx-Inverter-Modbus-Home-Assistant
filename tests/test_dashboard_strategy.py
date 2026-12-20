@@ -178,7 +178,12 @@ def test_the_site_s_diagnosis_starts_its_own_and_lists_each_inverter() -> None:
     views = _views(
         {
             "s": (*INVERTER, "sensor.diagnosis_step"),
-            "m": (*INVERTER, *BATTERY, "sensor.diagnosis_step"),
+            "m": (
+                *INVERTER,
+                *BATTERY,
+                "sensor.diagnosis_step",
+                "sensor.diagnosis_finished",
+            ),
             "site": SITE + SITE_DIAGNOSIS,
         },
         CLUSTER,
@@ -187,16 +192,23 @@ def test_the_site_s_diagnosis_starts_its_own_and_lists_each_inverter() -> None:
     assert "button.site_diagnosis_start" in page
     assert "button.site_diagnosis_stop" in page
     assert "button.m_diagnosis_stop" not in page
-    rows = {
-        row["entity"]: row.get("tap_action", {}).get("navigation_path")
+    # Tiles, not rows: a long state squeezes a row's name, the inverter's, out.
+    tiles = {
+        card["entity"]: (
+            card["name"],
+            card.get("tap_action", {}).get("navigation_path"),
+        )
         for section in views["site-diagnosis"]["sections"]
         for card in section["cards"]
-        for row in card.get("entities", [])
-        if isinstance(row, dict)
+        if card["type"] == "tile"
     }
-    assert rows["sensor.m_diagnosis_step"] == "/sungrow/device-1#diagnosis"
-    assert rows["sensor.s_diagnosis_step"] == "/sungrow/device-2#diagnosis"
-    assert rows["sensor.s_capability_test_status"] == "/sungrow/device-2#diagnosis"
+    master, slave = "/sungrow/device-1#diagnosis", "/sungrow/device-2#diagnosis"
+    assert tiles["sensor.m_diagnosis_step"] == ("Now: Master", master)
+    assert tiles["sensor.s_diagnosis_step"] == ("Now: Slave", slave)
+    assert tiles["sensor.s_capability_test_status"] == ("Result: Slave", slave)
+    # The slave has no such sensor here, and borrows nobody's.
+    assert tiles["sensor.m_diagnosis_finished"] == ("Last finished: Master", master)
+    assert sum(name.startswith("Last") for name, _path in tiles.values()) == 1
     assert "sensor.site_diagnosis_step" in page
     # An inverter's own view keeps its own run, and none of the Site's.
     own = json.dumps(views["device-1-diagnosis"])

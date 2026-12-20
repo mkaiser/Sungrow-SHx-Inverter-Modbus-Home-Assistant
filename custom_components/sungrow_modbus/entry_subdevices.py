@@ -21,6 +21,7 @@ from sungrow_modbus.energybridge import (
     SungrowEnergyBridge,
     async_probe as energybridge_probe,
 )
+from sungrow_modbus.prober import Prober
 from sungrow_modbus.wallbox import (
     UNITS as WALLBOX_UNITS,
     probe_units as wallbox_probe_units,
@@ -36,7 +37,7 @@ from .coordinator import (
     SungrowWallboxCoordinator,
 )
 from .entry_setup import polled, unit_factory
-from .subdevice_probe import Prober, pack_units
+from .route import pack_units
 
 _LOGGER = logging.getLogger(__name__)
 

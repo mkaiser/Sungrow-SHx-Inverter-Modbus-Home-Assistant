@@ -463,6 +463,34 @@ def test_a_battery_read_that_timed_out_is_not_no_battery(monkeypatch) -> None:
     assert answer == "some brand, 10 kWh"
 
 
+def test_a_pack_past_a_silent_unit_is_found(monkeypatch) -> None:
+    """Behind a proxy that holds the link after unit 200, the pack is at unit 2."""
+    import probe_asking
+    import probe_link
+
+    from .test_prober import INVERTER, PACK, Held
+
+    link = Held({1: {**INVERTER, 5638: 960, 13019: 2000}, 2: PACK})
+
+    class Connection(_QuietConnection):
+        def for_unit(self, unit_id):
+            unit = link(unit_id)
+            unit.read_holding_registers = unit.read_input_registers
+            return unit
+
+    async def once(read, address, count, _attempts=1):
+        return list(await read(address, count))
+
+    monkeypatch.setattr(
+        probe_asking, "ModbusConnection", lambda *_a, **_k: Connection()
+    )
+    monkeypatch.setattr(probe_link, "_async_read_retrying", once)
+    monkeypatch.setattr(probe_asking, "_ask", lambda *_a, **_k: "asked")
+
+    assert asyncio.run(probe_asking._ask_battery("inverter.invalid", 502, 1)) == ""
+    assert link.asked[-2:] == [2, 2]
+
+
 class _ZerosForAPack(_QuietConnection):
     """A third-party battery behind a WiNet-S: zeros for the pack's unit."""
 

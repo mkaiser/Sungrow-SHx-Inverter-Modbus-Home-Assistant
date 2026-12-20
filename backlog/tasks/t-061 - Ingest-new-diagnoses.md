@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-19T09:39:37Z'
+updated_date: '2026-12-20T10:02:12Z'
 field_updated_at:
-  content: '2026-12-19T09:39:37.816Z'
+  content: '2026-12-20T10:02:12.653Z'
 due_date: '2026-12-20'
 labels:
   - diagnosis
@@ -83,4 +83,6 @@ nicklas-la, ulfben, code-imstillalive and fortem-advisory (drafted for the maint
 2026-12-14 CET: KuzonCode's EnergyBridge diagnosis ingested; T-191 (EnergyBridge currents) and T-192 (Channel 2 house load) filed.
 
 2026-12-19 09:39 UTC: checked issues and comments since 2026-12-18 13:20 UTC; nothing posted (#786 changed only by the push that rewrote its body), nothing ingested. Discussion #809 (Firetribe, a second inverter on the meter's channel 2) is a question, answered as a draft for the maintainer.
+
+2026-12-20 11:05 CET: checked #786 and new issues since 2026-12-19 09:39 UTC; no download, nothing to ingest. Firetribe and gert19590310 reported the Site picture's grid arrow pointing the wrong way, and Firetribe that the Site's Diagnosis does not name its inverters: both fixed in the dashboard, with the battery's arrows, which had the same fault. Reply drafted for the maintainer (tmp/replies.md).
 <!-- SECTION:NOTES:END -->

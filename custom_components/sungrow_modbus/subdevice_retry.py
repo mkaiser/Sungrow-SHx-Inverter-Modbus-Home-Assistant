@@ -31,6 +31,7 @@ from sungrow_modbus.energybridge import (
     SungrowEnergyBridge,
     async_probe as energybridge_probe,
 )
+from sungrow_modbus.prober import Prober
 from sungrow_modbus.wallbox import (
     UNITS as WALLBOX_UNITS,
     probe_units as wallbox_probe_units,
@@ -45,7 +46,7 @@ from .coordinator import (
     SungrowWallboxCoordinator,
 )
 from .entry_setup import unit_factory
-from .subdevice_probe import Prober, pack_units
+from .route import pack_units
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -196,7 +197,7 @@ class _Retry:
         """Ask for each missing device, one at a time; reload on the first."""
         if not (kinds := missing(self.hass, self.entry)):
             return
-        # A silent unit can cost the questions after it (`subdevice_probe`),
+        # A silent unit can cost the questions after it (`sungrow_modbus.prober`),
         # so each look starts with another kind as well.
         first = self._looks.get(self.entry.entry_id, 0) % len(kinds)
         prober = Prober(self._unit, self.entry.data[CONF_UNIT_ID])

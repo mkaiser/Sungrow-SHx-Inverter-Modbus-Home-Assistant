@@ -4,7 +4,8 @@ A unit nobody answers on costs its own timeout, and behind some endpoints more:
 the Modbus proxy in front of gerd's WiNet-S held the link for about 20 s after
 one, and every question in that time was lost, of units that do answer too
 (`.wiki/wiki/concepts/contention.md`). So a probe that got no answer waits for
-the inverter to answer again before the next one is sent.
+the inverter to answer again before the next one is sent. The integration's
+setup and the diagnosis scripts probe through it.
 """
 
 from __future__ import annotations
@@ -15,9 +16,7 @@ from typing import Any
 
 from modbus_connection import ModbusError, ModbusExceptionError, ModbusUnit
 
-from sungrow_modbus.battery import INVERTER_TYPE, PACK_UNITS
-
-from .route import ROUTE_MODULE, ROUTE_WINET
+from .battery import INVERTER_TYPE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,17 +24,6 @@ _LOGGER = logging.getLogger(__name__)
 #: nothing waits out the link's own timeout (10 s), so this outlasts the 20 s
 #: measured.
 LINK_BACK_ASKS = 3
-
-
-def pack_units(route: str | None) -> tuple[int, ...]:
-    """Return the units to look for a battery pack on, the likely one first.
-
-    Through a module the pack is at unit 2 and 200 stays silent, at every house
-    read; anywhere else 200 first, because only a pack answers there.
-    """
-    if route in (ROUTE_WINET, ROUTE_MODULE):
-        return tuple(sorted(PACK_UNITS))
-    return PACK_UNITS
 
 
 class Prober:

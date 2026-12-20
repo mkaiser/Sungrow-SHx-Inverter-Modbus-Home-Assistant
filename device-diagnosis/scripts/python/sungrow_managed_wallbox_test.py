@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "sungrow-modbus==0.1.78",
+#     "sungrow-modbus==0.1.79",
 #     "modbus-connection[tmodbus]==4.12.7",
 # ]
 # ///
@@ -65,6 +65,7 @@ import probe
 import probe_link
 import wallbox_direct
 
+from sungrow_modbus.prober import Prober
 from sungrow_modbus.wallbox import (
     UNITS as WALLBOX_UNITS,
     managed_test as mt,
@@ -219,7 +220,7 @@ async def _run(
         else:
             assert isinstance(inverter, InverterPort)
             if wallbox_unit is None:
-                wallbox_unit = await _find_wallbox_unit(inverter.connection)
+                wallbox_unit = await _find_wallbox_unit(inverter.connection, args.unit)
             if wallbox_unit is None:
                 for closer in closers:
                     await closer.close()
@@ -282,10 +283,14 @@ async def _run(
     return outcome.code
 
 
-async def _find_wallbox_unit(connection: ModbusConnection) -> int | None:
+async def _find_wallbox_unit(
+    connection: ModbusConnection, inverter_unit: int
+) -> int | None:
     """Return the first unit behind the inverter's path a wallbox names itself at."""
     try:
-        unit = await probe_units(connection.for_unit, THROUGH_INVERTER_UNITS)
+        unit = await probe_units(
+            Prober(connection.for_unit, inverter_unit), THROUGH_INVERTER_UNITS
+        )
     except (ModbusError, TimeoutError, OSError):
         logging.getLogger(__name__).exception("lost the path looking for a wallbox")
         return None

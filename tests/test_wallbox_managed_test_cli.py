@@ -18,6 +18,7 @@ import pytest
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 
 from .conftest import FakeClock
+from .test_prober import INVERTER, Held
 from .wallbox_fakes import FakeHouse, WallboxSide
 
 SCRIPT = (
@@ -155,12 +156,23 @@ class _Path:
 async def test_a_wallbox_is_found_at_unit_3_2_or_4(cli, unit) -> None:
     path = _Path(unit)
 
-    assert await cli._find_wallbox_unit(path) == unit
+    assert await cli._find_wallbox_unit(path, 1) == unit
     assert 248 not in path.asked
 
 
 async def test_no_wallbox_behind_the_path_is_none(cli) -> None:
-    assert await cli._find_wallbox_unit(_Path(99)) is None
+    assert await cli._find_wallbox_unit(_Path(99), 1) is None
+
+
+async def test_the_search_leaves_a_link_that_answers(cli) -> None:
+    """A proxy holds the link after a silent unit; the inverter is asked next."""
+    link = Held({1: INVERTER})
+
+    class Path:
+        for_unit = staticmethod(link)
+
+    assert await cli._find_wallbox_unit(Path(), 1) is None
+    assert await link(1).read_input_registers(4999, 1) == [INVERTER[4999]]
 
 
 def test_the_inverter_unit_is_1_unless_given(cli) -> None:
@@ -199,7 +211,7 @@ async def test_a_restore_that_finds_no_wallbox_is_not_nothing_ran(
 ):
     """The house may still carry the test's values, so it is exit 5."""
 
-    async def nothing(_connection):
+    async def nothing(_connection, _inverter_unit):
         return None
 
     monkeypatch.setattr(cli, "_find_wallbox_unit", nothing)

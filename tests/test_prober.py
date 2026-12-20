@@ -23,15 +23,12 @@ from custom_components.sungrow_modbus.route import (
     ROUTE_DIRECT,
     ROUTE_MODULE,
     ROUTE_WINET,
-)
-from custom_components.sungrow_modbus.subdevice_probe import (
-    LINK_BACK_ASKS,
-    Prober,
     pack_units,
 )
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 from sungrow_modbus.battery import PACK_VOLTAGE, probe_units
+from sungrow_modbus.prober import LINK_BACK_ASKS, Prober
 from sungrow_modbus.wallbox import probe_units as wallbox_probe_units
 
 from .conftest import SERIAL

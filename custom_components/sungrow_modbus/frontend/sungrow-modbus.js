@@ -40,7 +40,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 9;
+const BUILDS = 10;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -295,6 +295,12 @@ const buildCard = (card, ctx) => {
         bars: bars.map(({ item, found }) => ({ entity: found.entity, label: item.label, name: text(item.name, lang), color: item.color })),
       },
     }];
+  }
+  if (card.entity && card.each && ctx.members) {
+    // One card for each inverter that has the sensor, opening its own view.
+    return ctx.members.flatMap((member, index) => buildCard({
+      ...card, each: false, name: `${text(card.name, lang)} ${member.name}`, color: index ? EACH_COLORS[(index - 1) % EACH_COLORS.length] : card.color,
+    }, { ...ctx, family: member.family, paths: member.paths ?? ctx.paths }).filter(({ anchor }) => anchor));
   }
   if (card.entity) {
     const found = resolve(card.entity, family, everywhere);

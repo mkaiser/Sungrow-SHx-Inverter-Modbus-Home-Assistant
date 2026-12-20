@@ -16,6 +16,7 @@ from sungrow_modbus.document_transport import (
     REPORTED_TRANSPORTS as DOCUMENT_TRANSPORTS,
     TRANSPORT_CLAIMS,
 )
+from sungrow_modbus.prober import Prober
 
 #: Whether a Modbus proxy is in the path, as the contributor understands it.
 #: `unknown` is a real answer and the default: somebody who does not know what
@@ -380,7 +381,9 @@ async def _ask_battery(host: str, port: int, unit_id: int) -> str:
         # The library's question, not "did anything answer": a WiNet-S answers
         # zeros for a pack that is not there, and a cluster's second inverter
         # is at unit 2 as well. A lost answer leaves the brand asked.
-        sungrow_pack = await battery.probe_units(connection.for_unit) is not None
+        sungrow_pack = (
+            await battery.probe_units(Prober(connection.for_unit, unit_id)) is not None
+        )
     finally:
         await connection.close()
 

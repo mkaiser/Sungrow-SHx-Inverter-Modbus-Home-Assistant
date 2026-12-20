@@ -51,7 +51,7 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   ([the reads](../sources/gerd-silent-unit-2026-12-20-summary.md)). [bar12](../entities/installation-bar12.md)'s WiNet-S
   and LAN port, with no proxy, answered the next read at once
   ([the comparison](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). So a probe that got no answer waits
-  for the inverter before the next one (`custom_components/sungrow_modbus/subdevice_probe.py`).
+  for the inverter before the next one (`src/sungrow_modbus/prober.py`).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is

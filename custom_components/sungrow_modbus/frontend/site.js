@@ -200,7 +200,8 @@ export class SungrowModbusSiteCard extends HTMLElement {
       });
       this._node({
         x: INVERTER, y: batteryY, icon: "mdi:battery-high", color: COLORS.discharge, label: `${say("battery", lang)} ${one.name}`,
-        values: [[level], [charge, "↓ ", COLORS.charge], [discharge, "↑ ", COLORS.discharge]],
+        // It is above its inverter: what charges it goes up.
+        values: [[level], [charge, "↑ ", COLORS.charge], [discharge, "↓ ", COLORS.discharge]],
       });
     }
     this._line(`M${INVERTER + BOX},${y} H${BUS}`, () => {
@@ -254,9 +255,10 @@ export class SungrowModbusSiteCard extends HTMLElement {
       const net = entities.grid ? -this._amount(entities.grid) : this._amount(entities.export) - this._amount(entities.import);
       return { amount: net, color: net < 0 ? COLORS.import : COLORS.export };
     });
+    // The grid is on the right: what is imported goes left, towards the house.
     this._node({
       x: RIGHT, y: place.grid, icon: "mdi:transmission-tower", color: COLORS.import, label: say("grid", lang),
-      values: entities.grid ? [[entities.grid]] : [[entities.import, "→ ", COLORS.import], [entities.export, "← ", COLORS.export]],
+      values: entities.grid ? [[entities.grid]] : [[entities.import, "← ", COLORS.import], [entities.export, "→ ", COLORS.export]],
     });
     this._line(`M${BUS},${place.home} H${edge}`, this._flow(entities.home, COLORS.home));
     this._node({ x: RIGHT, y: place.home, icon: "mdi:home", color: COLORS.home, label: say("home", lang), values: [[entities.home]] });

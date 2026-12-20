@@ -170,7 +170,7 @@ on moves with the transport**, so none of them is asked for:
 | EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3 (below) |
 
 **A probe that got no answer waits for the inverter to answer again** before the
-next unit is asked (`subdevice_probe.Prober`), because a Modbus proxy can hold the
+next unit is asked (`sungrow_modbus.prober.Prober`), because a Modbus proxy can hold the
 link for about 20 s after a unit nobody answers on (wiki: contention). Behind a
 module the pack is asked for at unit 2 first, elsewhere at 200.
 

@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
-#     "sungrow-modbus==0.1.78",
+#     "sungrow-modbus==0.1.79",
 #     "modbus-connection[tmodbus]==4.12.7",
 # ]
 # ///
@@ -73,6 +73,7 @@ from sungrow_modbus.diagnosis_document import attach_features, capability_test_b
 from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.dump import CONTENTION_BACKOFF
 from sungrow_modbus.hybrid_inverter import export_scale
+from sungrow_modbus.prober import Prober
 
 _LOGGER = logging.getLogger("capability_test")
 
@@ -753,7 +754,7 @@ async def _run(args: argparse.Namespace) -> int:
         # A pack on its own unit is what the inverter's registers cannot show,
         # and with an SBR's capacity it sets the battery's write bounds from
         # the datasheet, as the integration does.
-        pack_unit = await battery.probe_units(connection.for_unit)
+        pack_unit = await battery.probe_units(Prober(connection.for_unit, args.unit))
         run = CapabilityTest(
             inverter,
             options=options,
