@@ -4,13 +4,13 @@ title: "Where are Sungrow's documents?"
 tags: [specification, logger, ihomemanager, wallbox, answered]
 created: '2026-11-06'
 query: "Where can each Sungrow protocol document and community register map be read, and which searches came up empty?"
-results_count: 43
+results_count: 45
 ---
 
 # Where are Sungrow's documents?
 
 **Answered for every device this project reads, as searched on 2026-11-05,
-2026-11-06 and 2026-12-14.** Look here before searching again. Copies are kept in the
+2026-11-06, 2026-12-14 and, for the microinverters, 2026-12-20.** Look here before searching again. Copies are kept in the
 maintainer's `~/.claude/sungrow/manuals/` (the host's `~/.claude`, bound into
 the container by `.devcontainer/devcontainer.json`), outside the repository and
 never committed: the iHomeManager protocol forbids redistribution, and the rest
@@ -56,6 +56,8 @@ deleted as a duplicate.
 | iHomeManager datasheet, Version 5 (2025) | info-support.sungrowpower.com, `/datasheet-materials/6bc4d1f2-ac9c-4295-8678-edc1ca5357e9.pdf` | supported protocols Modbus TCP, Modbus RTU and SunSpec; at most five inverters, one charger, one heat pump |
 | WiNet-S/S2 *User Safety Operation Manual* UEN-Ver11-202506 | info-support.sungrowpower.com, `/application/pdf/2025/06/09/WiNet-SS2...-UEN-Ver11-202505...en-US.pdf` | the port matrix, 502 off and 516 on with TLS by default, and the replaceable certificates: [WiNet-S](../entities/device-winet-s.md) |
 | WiNet-S/S2 user manual Ver12-202512 | info-support.sungrowpower.com, `/product-materials/ef25502d-fc34-4349-a794-12d16a19accf.pdf` | which module fits which inverter, the button, the cloud switches; no registers, no ports: [summary](../sources/winet-s-s2-user-manual-ver12-summary.md) |
+| S450S/S800S/S1000S/S1600S datasheet, Version 10 (2025, EUR) | info-support.sungrowpower.com, `/application/pdf/2025/04/21/DS_20250414_S450S_S800S_S1000S_S1600S_Datasheet_V10_EN（EUR）.pdf` | MPP inputs and ratings; no registers: [summary](../sources/s1600s-datasheet-v10-and-user-manual-ver15-summary.md) |
+| S450S/S800S/S1000S/S1600S user manual UEN-Ver15-202511 | info-support.sungrowpower.com, `/product-materials/55f2b241-73c9-41d3-8928-1ba517b54c97.pdf` | port 502 for Modbus TCP, off by default; no registers: [summary](../sources/s1600s-datasheet-v10-and-user-manual-ver15-summary.md) |
 | EnergyBridge EB80S/EB80T datasheet, Version 1 (2026) | info-support.sungrowpower.com, `/datasheet-material/817a8895-fd07-493f-9997-3928a593a519.pdf` | the two models, 80 A, backup switch within 10 ms; no registers: [summary](../sources/energybridge-datasheet-and-guide-ver13-summary.md) |
 | EnergyBridge quick installation guide EB80S/EB80T-QIEN-Ver13-202606 | info-support.sungrowpower.com, `/product-material/22fc35b0-a398-45da-8aae-b7bc2aaec411.pdf` | wiring to the inverter's Meter, DO and RSD ports, minimum firmware, no EV charger beside it; no registers: [summary](../sources/energybridge-datasheet-and-guide-ver13-summary.md) |
 | AC011E-01 user manual Ver16-202509 | info-support.sungrowpower.com, `/product-materials/af59f3db-48e1-4275-bdbb-3ccfeb15a76a.pdf` | the inverter's version and the standalone L1, fault thresholds, light codes; no registers: [summary](../sources/ac011e-01-user-manual-ver16-summary.md) |

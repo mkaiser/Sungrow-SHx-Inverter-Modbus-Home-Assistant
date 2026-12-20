@@ -51,15 +51,19 @@ Done when:
   frequency 5242 (0.01 Hz), internal temperature 5245, insulation 5246, AC voltage 5247, AC current 5250, PV1-PV4 voltage and current
   5333-5340, power per MPPT 5644-5650 (U32), yield per MPPT 6008-6014 (U32, 0.01 kWh), limitation status 5506 and value 5509 (W),
   serial 5378, model 2516, firmware 2582 and 2597, rated power 5623 (0.01 kW).
+- Sungrow's manual (Ver15-202511, 3.6) documents Modbus TCP on port 502 for third-party systems, **disabled by default**, without saying
+  where it is enabled, and calls it normal that the unit is offline at night. Datasheet V10: one MPP input on the S450S, two on the S800S
+  and S1000S, four on the S1600S. Wiki: device-s1600s.
 - Nothing here was read by us. The SG map (5003-5148) is a different one; 5242, 2582 and 2597 mean the same as on the SH.
 
 ## Open questions
 
 1. How it is recognised: whether 5000 (type code) and 4990 (serial) answer, or only 2516 and 5378.
-2. How many connections it takes, what it does at night without PV, and whether it announces itself on the network.
+2. How port 502 is enabled, how many connections it takes, and whether it announces itself on the network. Offline every night, it must not
+   read as a fault, and setup has to say "try in daylight".
 3. The codes of 5221 and 5506.
 4. Whether the power limitation can be written: which holding registers, scale, range, and what they do after a restart.
-5. Whether the S450S, S800S and other models use the same map.
+5. Whether the S450S, S800S and S1000S use the same map.
 
 ## Steps
 
