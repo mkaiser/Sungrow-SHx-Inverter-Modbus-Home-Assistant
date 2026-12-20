@@ -69,8 +69,8 @@ The production Home Assistant polls it **through a modbus-proxy on its own machi
 house answers as one inverter at two addresses, one serial and one route note at both; the
 search from the dev container found both and could name neither as the proxy
 ([the proxy reading](../sources/mkaiser-modbus-proxy-2026-11-16-summary.md)), and an entry
-pointed at the proxy cannot measure its route
-([open](../queries/does-a-modbus-proxy-carry-6100.md)). Since 2026-11-21 the production instance
+pointed at the proxy did not measure its route while setup asked for it after the silent units
+([why](../queries/does-a-modbus-proxy-carry-6100.md)). Since 2026-11-21 the production instance
 runs the integration (0.1.0a46, new ids) **beside the YAML package, both through that proxy**, with
 neither losing reads; its extended test passed 21 checks with every readback matched, and the import
 limit held with PV above the load ([the production install](../sources/mkaiser-production-install-2026-11-21-summary.md)).

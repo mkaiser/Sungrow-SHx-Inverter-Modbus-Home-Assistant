@@ -28,5 +28,5 @@ car. For T-214 (Missed sub-device at setup). Source: `raw/gerd-silent-unit-2026-
 - The order pack, wallbox, EnergyBridge is also the order of a setup, and the pack's probe asks 200 before 2
   (`battery.probe_units`): behind such a link one setup can miss both. T-216 (Silent unit at setup) is about that.
 - A look again starts with another device each time (`custom_components/sungrow_modbus/subdevice_retry.py`).
-- **Not told apart**: the proxy and the dongle. Other houses' packs were found through a WiNet-S with no proxy, so
-  it is not every dongle.
+- It is the proxy that holds the link, not the dongle
+  ([the comparison](silent-unit-proxy-and-dongle-2026-12-20-summary.md)).

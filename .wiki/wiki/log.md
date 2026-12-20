@@ -3404,3 +3404,11 @@ Read at gerd's, over VPN, read only. Source: [the reads](sources/gerd-silent-uni
 ## [2026-12-20] review | The car after a standalone wallbox's test
 
 No hardware run: proven with synthetic tests. Page: [the capability test's restore](concepts/capability-test-restore.md).
+
+## [2026-12-20] ingested | A silent unit with and without a Modbus proxy
+
+Read at bar12 and at gerd's, over VPN, read only. Source:
+[the comparison](sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md). It overturns the open question in the
+morning's note: the proxy holds the link, not the dongle. Pages: [contention](concepts/contention.md), and
+[does a Modbus proxy carry 6100](queries/does-a-modbus-proxy-carry-6100.md), answered; register 6100, transport detection
+and the three installations follow it.

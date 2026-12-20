@@ -45,10 +45,13 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   while the YAML package and evcc both polled through it, answered 37 of 37 blocks in both rounds
   with no reconnect and no link drop
   ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan-summary.md)).
-- **A unit nobody answers on can cost the questions after it.** Through the proxy in front of
-  [gerd](../entities/installation-gerd.md)'s WiNet-S, one read of unit 200 held the link for about 20 s: with a shorter
-  timeout the reads of units that do answer timed out as well, then the connection dropped
-  ([the reads](../sources/gerd-silent-unit-2026-12-20-summary.md)). Whether the proxy or the dongle holds it is not known.
+- **Behind a Modbus proxy, a unit nobody answers on costs the questions after it.** The proxy at
+  [gerd](../entities/installation-gerd.md)'s held the link for about 20 s after one: with a shorter timeout the reads of
+  units that do answer timed out as well, then the connection dropped
+  ([the reads](../sources/gerd-silent-unit-2026-12-20-summary.md)). [bar12](../entities/installation-bar12.md)'s WiNet-S
+  and LAN port, with no proxy, answered the next read at once
+  ([the comparison](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). So a probe that got no answer waits
+  for the inverter before the next one (`custom_components/sungrow_modbus/subdevice_probe.py`).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is

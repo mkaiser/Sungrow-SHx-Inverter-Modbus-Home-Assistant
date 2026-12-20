@@ -1,9 +1,15 @@
 ---
 id: T-216
 title: Silent unit at setup
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-20T08:33:46Z'
+updated_date: '2026-12-20T09:55:17Z'
+field_updated_at:
+  status: '2026-12-20T09:55:17.290Z'
+  assignee: '2026-12-20T09:34:18.244Z'
+  content: '2026-12-20T09:55:17.290Z'
 labels:
   - integration
   - agent
@@ -14,6 +20,12 @@ ordinal: 92000
 workflow_history:
   - at: '2026-12-20T08:33:46Z'
     status: Ready
+  - at: '2026-12-20T09:34:18Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-20T09:55:17Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -29,3 +41,10 @@ Plan:
 3. A probe lost right after a silent unit is asked once more, after the link is back.
 4. Tests with a link that stays silent for 20 s after unit 200.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-20 10:55 CET: built, gate (make check), hassfest and pin-check green. The comparison (.wiki/wiki/sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md): the Modbus proxy holds the link, not the dongle. Setup reads 6100 first, asks for the pack at unit 2 first behind a module, and waits for the inverter after a lost read (subdevice_probe.Prober). Tried at gerd's with the new probe code, read only: pack and wallbox found through the WiNet-S's proxy, both missed before.
+Not seen: a setup in a real Home Assistant behind a proxy, with the Connection sensor known. The price: behind a proxy on the cable, a house without a wallbox waits about 40 s for the look for one, about 20 s longer than before. The diagnosis scripts are T-217 (Silent unit in scripts).
+<!-- SECTION:NOTES:END -->

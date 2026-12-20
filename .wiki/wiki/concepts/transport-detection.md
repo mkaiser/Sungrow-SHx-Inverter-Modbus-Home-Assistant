@@ -25,10 +25,10 @@ capability varies by transport as well as by model.
   schema 30 named it `winet`).
 - **A Modbus proxy forwards 6100**, so what the probe reports is the path
   *behind* the proxy, not the hop to it: a proxy in front of a cable reads
-  as a cable. It does not answer for every session, though -- an entry's
-  probe of one got nothing three running
-  ([open](../queries/does-a-modbus-proxy-carry-6100.md),
-  [the reading](../sources/mkaiser-modbus-proxy-2026-11-16-summary.md)). What
+  as a cable. Ask it before any unit that may stay silent: right after
+  one, the proxy loses the answer
+  ([why](../queries/does-a-modbus-proxy-carry-6100.md),
+  [the reading](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). What
   tells a proxy from the inverter is its MAC, not a register:
   [telling a proxy from the inverter](telling-a-proxy-from-the-inverter.md).
 - **Not with 13265**, which names the fitted module, not the one in the path.

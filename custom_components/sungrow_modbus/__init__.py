@@ -77,6 +77,7 @@ from .entry_setup import (
     platforms,
     polled,
     refuse_nothing_to_poll,
+    unit_factory,
 )
 from .entry_subdevices import (
     async_battery,
@@ -92,6 +93,7 @@ from .migration import (
     stored_legacy_slot,
 )
 from .services import async_setup_services
+from .subdevice_probe import Prober
 from .texts import async_texts
 from .websocket import async_register as async_register_websocket
 
@@ -311,8 +313,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         entry.title,
         ", ".join(sorted(c.value for c in capabilities)) or "none",
     )
+    # Before any unit that may stay silent is asked: behind a proxy one such
+    # question loses the next, and this one would then read as unknown.
+    route = await async_route(inverter)
+    prober = Prober(unit_factory(hass, entry), entry.data[CONF_UNIT_ID])
     battery, battery_has_cells, battery_modules = await async_battery(
-        hass, entry, inverter, intervals
+        hass, entry, inverter, intervals, prober, route
     )
     # Only now: the pack is on a unit of its own, which the inverter's
     # registers cannot see, and a Sungrow pack is what lets a battery's write bounds
@@ -323,15 +329,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         capacity_kwh=_capacity(inverter),
         battery_firmware=inverter.field("battery_firmware_version"),
     )
-    wallbox, wallbox_elsewhere = await async_wallbox(hass, entry, inverter, intervals)
+    wallbox, wallbox_elsewhere = await async_wallbox(
+        hass, entry, inverter, intervals, prober
+    )
     energybridge = (
-        await async_energybridge(hass, entry, inverter, intervals)
+        await async_energybridge(hass, entry, inverter, intervals, prober)
         if wallbox is None or wallbox.device.unit_id != ENERGYBRIDGE_UNIT
         else None
     )
-    inverter_device_id = async_register_inverter(
-        hass, entry, coordinators, await async_route(inverter)
-    )
+    inverter_device_id = async_register_inverter(hass, entry, coordinators, route)
 
     clock_year = inverter.field("system_clock_year")
     legacy_ids = entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
@@ -419,7 +425,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         return True
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    subdevice_retry.async_setup(hass, entry)
+    subdevice_retry.async_setup(hass, entry, route)
     _async_tell_managed_wallbox(hass, entry)
     await _async_check_id_changes(hass, entry, serial, legacy_ids)
     return True

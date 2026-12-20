@@ -325,8 +325,8 @@ async def async_route(inverter: Any) -> str | None:
     not carried in: it was taken by another session, and an entry that prints
     a path it never read is stating as fact what it could not confirm. Where
     6100 says nothing the sensor says unknown, which is true, and nothing is
-    gated on it. Measured, not retried: three attempts through one proxy in an
-    evening got nothing where the cable answered at once
+    gated on it. Asked before any unit that may stay silent: behind a Modbus
+    proxy the question right after one is lost
     (`.wiki/wiki/queries/does-a-modbus-proxy-carry-6100.md`).
     """
     direct = await async_direct(inverter.async_read(DIRECT_ONLY_PROBE))

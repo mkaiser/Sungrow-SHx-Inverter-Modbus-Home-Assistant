@@ -136,7 +136,8 @@ setup `entry_kinds.py`, and what they all take (the link, the identity, the
 tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and identify
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
 (`_async_tier_coordinators`); resolve capabilities from that first poll; probe
-for a pack (`async_battery`), a wallbox (`async_wallbox`) and, where none
+for the path (`async_route`, first, because behind a Modbus proxy the question
+right after a silent unit is lost), a pack (`async_battery`), a wallbox (`async_wallbox`) and, where none
 answered at unit 3, an EnergyBridge (`async_energybridge`); register the
 inverter's device so a sub-device can hang off it
 (`async_register_inverter`); assemble the runtime data and the diagnosis runner;
@@ -167,6 +168,11 @@ on moves with the transport**, so none of them is asked for:
 | SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
 | EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3 (below) |
+
+**A probe that got no answer waits for the inverter to answer again** before the
+next unit is asked (`subdevice_probe.Prober`), because a Modbus proxy can hold the
+link for about 20 s after a unit nobody answers on (wiki: contention). Behind a
+module the pack is asked for at unit 2 first, elsewhere at 200.
 
 **The sub-devices are looked for at setup**, and only one the entry has had
 before is looked for again while it runs, because each look costs sessions on an

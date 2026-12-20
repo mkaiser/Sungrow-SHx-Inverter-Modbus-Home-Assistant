@@ -34,3 +34,4 @@ Standby; [register 13017](register-13017.md) and a forced charge each wake it, a
 - [Connections at once](../sources/bar12-winet-connections-2026-12-19-summary.md), 2026-12-19, the WiNet-S served three, 502 and 516 together
 - [A search that missed the LAN port](../sources/bar12-search-misses-2026-12-19-summary.md), 2026-12-19, and the WiNet-S's Espressif prefix
 - [The search of 0.1.77](../sources/bar12-search-0-1-77-2026-12-19-summary.md), 2026-12-19, LAN port and WiNet-S both listed
+- [A silent unit with and without a proxy](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md), 2026-12-20, read only: neither path loses the question after one

@@ -36,6 +36,7 @@ from .coordinator import (
     SungrowWallboxCoordinator,
 )
 from .entry_setup import polled, unit_factory
+from .subdevice_probe import Prober, pack_units
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +46,8 @@ async def async_battery(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
+    prober: Prober,
+    route: str | None = None,
 ) -> tuple[SungrowBatteryCoordinator | None, bool, tuple[int, ...]]:
     """Find a Sungrow pack on this endpoint and start polling it, or not.
 
@@ -62,7 +65,7 @@ async def async_battery(
     registers on a different unit.
     """
     try:
-        pack_unit = await probe_units(unit_factory(hass, entry))
+        pack_unit = await probe_units(prober, pack_units(route))
     except (ModbusConnectionError, ModbusError) as err:
         # Not fatal, and not even worth a warning. The inverter is already
         # set up and working; this is an optional device that did not answer.
@@ -135,6 +138,7 @@ async def async_wallbox(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
+    prober: Prober,
 ) -> tuple[SungrowWallboxCoordinator | None, str | None]:
     """Find the wallbox behind this inverter's dongle and poll it, or not.
 
@@ -163,7 +167,7 @@ async def async_wallbox(
     paired = _wallbox_managed_by(hass, entry)
     unit_for = unit_factory(hass, entry)
     try:
-        wallbox_unit = await wallbox_probe_units(unit_for, WALLBOX_UNITS)
+        wallbox_unit = await wallbox_probe_units(prober, WALLBOX_UNITS)
     except (ModbusConnectionError, ModbusError) as err:
         _LOGGER.debug("%s: could not probe for a wallbox: %s", entry.title, err)
         return None, paired
@@ -261,6 +265,7 @@ async def async_energybridge(
     entry: SungrowConfigEntry,
     inverter: SungrowInverter,
     intervals: dict[str, int],
+    prober: Prober,
 ) -> SungrowEnergyBridgeCoordinator | None:
     """Find an EnergyBridge at unit 3 behind this inverter's dongle and poll it.
 
@@ -272,7 +277,7 @@ async def async_energybridge(
     """
     unit = unit_factory(hass, entry)(ENERGYBRIDGE_UNIT)
     try:
-        found = await energybridge_probe(unit)
+        found = await energybridge_probe(prober(ENERGYBRIDGE_UNIT))
     except (ModbusError, TimeoutError, OSError) as err:
         _LOGGER.debug("%s: could not probe for an EnergyBridge: %s", entry.title, err)
         return None

@@ -196,7 +196,7 @@ async def test_a_run_that_begins_during_the_look_is_not_ended_by_a_reload(
     entry = await _entry(hass, "battery")
     runtime = entry.runtime_data
 
-    async def answers(_kind, _unit_for) -> bool:
+    async def answers(_kind, *_rest) -> bool:
         runtime.polling_paused = True
         return True
 
@@ -257,7 +257,7 @@ async def test_each_look_starts_with_another_kind(
     )
     asked: list[str] = []
 
-    async def answers(kind, _unit_for) -> bool:
+    async def answers(kind, *_rest) -> bool:
         asked.append(kind)
         return False
 

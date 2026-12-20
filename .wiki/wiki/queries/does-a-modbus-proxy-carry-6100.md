@@ -1,16 +1,22 @@
 ---
 type: query
 title: "Does a Modbus proxy carry register 6100?"
-tags: [proxy, transport, register-6100, mkaiser, open]
+tags: [proxy, transport, register-6100, mkaiser]
 created: '2026-11-16'
 query: "Through a modbus-proxy, does input 6100 answer for every session, or only for a short one of the reader's own?"
-results_count: 7
+results_count: 8
 ---
 
 # Does a Modbus proxy carry register 6100?
 
-**Open, and narrowed: it is the address, not proxies.** Three houses' proxies carry 6100 for every
-reader; one address at a fourth carries it for a short probe and not for a config entry.
+**Yes. What lost the answer was the question before it.** A Modbus proxy can hold the link for about 20 s after a unit
+nobody answers on, and the setup asked units 200, 3 and 248 right before 6100. At
+[gerd](../entities/installation-gerd.md)'s proxy 6100 answers when asked first and gets nothing right after a silent unit,
+on both of its ports ([the comparison](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). The setup reads 6100
+first now (`async_setup_entry` in `custom_components/sungrow_modbus/__init__.py`). Not yet seen: the *Connection* sensor
+at [mkaiser](../entities/installation-mkaiser.md)'s own proxy with that order.
+
+The evidence from before, which this fits: a short probe of its own got the answer, and a config entry did not.
 
 **For it.** An anonymous SH10RT-V112 read through a modbus-proxy add-on
 answered [register 6100](../entities/register-6100.md), so transport
@@ -42,24 +48,9 @@ still polling through it, read 6100 as answered in its diagnosis (`winet_restric
 and the capability probe present) -- yet its *Connection* sensor stayed unknown
 ([the production install](../sources/mkaiser-production-install-2026-11-21-summary.md)).
 So the proxy does carry the block to an entry's connection, with another poller busy;
-what does not get an answer is the entry's route probe. That weakens *the turn* below and
-points at when and how the route probe reads.
+what did not get an answer is the entry's route probe, which came after the silent units.
 
-So the address answers 6100 for one reader and not for another in the same
-hour, while another house's proxy answers it for every reader. Two
-explanations, neither measured:
-
-- **The session.** The flow opens a short connection of its own; the entry
-  reads through Home Assistant's shared `modbus` connection, which is also
-  polling everything else. The proxy may carry 6100 on a fresh connection and
-  not on a busy one.
-- **The turn.** The production Home Assistant polls the inverter through the
-  same proxy throughout, so the entry's probe may simply have lost its turn
-  ([contention](../concepts/contention.md)). A failed read is not a refusal,
-  and this is what that rule is for
-  ([a failed read is not a refusal](../concepts/failed-read-is-not-refusal.md)).
-
-## What the integration does meanwhile
+## What the integration does where 6100 says nothing
 
 **It keeps the entry's own answer, and shows unknown.** Decided 2026-11-16,
 against two alternatives:
@@ -69,22 +60,9 @@ against two alternatives:
   measurement, so it is not a guess -- but it is one taken by another session,
   and storing it makes the entry state as fact what it could not confirm. The
   same objection as reading a capability off a datasheet instead of the wire.
-- **Retrying the probe** would be the usual answer to a read that said
-  nothing, and the evidence is against it here: three attempts, in three
-  sessions over one evening, each got nothing from the proxy, and the same
-  build read `direct` at the inverter's own LAN port in one. More reads of a
-  register that did not answer three times buy a little load and no
-  information.
+- **Retrying the probe** would cost reads for a line of description; asked first, it is not needed.
 
-Nothing is gated on the route: it names the path on the device page and feeds
-the *Connection* sensor (`custom_components/sungrow_modbus/route.py`,
+The route gates nothing: it says which unit to ask for the pack first, names the path on the device page and feeds the *Connection* sensor (`custom_components/sungrow_modbus/route.py`,
 `custom_components/sungrow_modbus/sensor.py`). So unknown costs a line of
 description, not a capability, and it is the true answer: this entry asked and
 was not told.
-
-What answers it: at the same house, with the production Home Assistant's
-polling stopped, set an entry up through the proxy and read its *Connection*.
-Direct there, with nothing else polling, is the turn; unknown is the session.
-Then the same with the proxy in front of a dongle, where 6100 should be
-refused rather than silent, which separates "the proxy does not carry the
-block" from "the read did not get through".

@@ -12,12 +12,11 @@ it the question that decides transport, and every diagnosis's
 `connection.winet_restricted_block_6100` records the answer.
 
 A **Modbus proxy forwards it**, so through one the answer describes the
-inverter's own path rather than the hop to the proxy. Not for every
-session: a config entry's probe of a proxy read it as neither answered nor
-refused three times, where the same entry read it as answered at the
-inverter's own LAN port
-([open](../queries/does-a-modbus-proxy-carry-6100.md),
-[the reading](../sources/mkaiser-modbus-proxy-2026-11-16-summary.md)).
+inverter's own path rather than the hop to the proxy. Asked
+right after a unit nobody answers on it gets nothing, because the proxy still
+holds the link, so it is asked first
+([why](../queries/does-a-modbus-proxy-carry-6100.md),
+[the reading](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)).
 
 Register 13265 is not a substitute. It names the module that is *fitted*,
 not the one in the path, and through a dongle it can answer empty, so it is

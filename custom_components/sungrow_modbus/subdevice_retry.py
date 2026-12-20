@@ -37,7 +37,7 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from .const import DOMAIN
+from .const import CONF_UNIT_ID, DOMAIN
 from .coordinator import (
     SungrowBatteryCoordinator,
     SungrowConfigEntry,
@@ -45,6 +45,7 @@ from .coordinator import (
     SungrowWallboxCoordinator,
 )
 from .entry_setup import unit_factory
+from .subdevice_probe import Prober, pack_units
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,12 +60,14 @@ _LOOKS: HassKey[dict[str, int]] = HassKey(f"{DOMAIN}_subdevice_looks")
 
 
 @callback
-def async_setup(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+def async_setup(
+    hass: HomeAssistant, entry: SungrowConfigEntry, route: str | None = None
+) -> None:
     """Look again later where this setup missed a device the entry has had."""
     if not missing(hass, entry):
         hass.data.setdefault(_LOOKS, {}).pop(entry.entry_id, None)
         return
-    retry = _Retry(hass, entry)
+    retry = _Retry(hass, entry, route)
     entry.async_on_unload(retry.async_cancel)
     retry.async_schedule()
 
@@ -98,7 +101,12 @@ def missing(hass: HomeAssistant, entry: SungrowConfigEntry) -> tuple[str, ...]:
     return tuple(known)
 
 
-async def async_answers(kind: str, unit_for: Callable[[int], ModbusUnit]) -> bool:
+async def async_answers(
+    kind: str,
+    unit_for: Callable[[int], ModbusUnit],
+    prober: Prober,
+    route: str | None = None,
+) -> bool:
     """Whether the device is there and reads, not only its probe.
 
     Setup skips one that answers its probe and then fails a read, so a probe
@@ -107,18 +115,18 @@ async def async_answers(kind: str, unit_for: Callable[[int], ModbusUnit]) -> boo
     report: UpdateReport
     try:
         if kind == SungrowBatteryCoordinator.kind:
-            if (unit := await battery_probe_units(unit_for)) is None:
+            if (unit := await battery_probe_units(prober, pack_units(route))) is None:
                 return False
             report = await SungrowBattery(unit_for(unit), unit).async_update()
         elif kind == SungrowWallboxCoordinator.kind:
-            if (unit := await wallbox_probe_units(unit_for, WALLBOX_UNITS)) is None:
+            if (unit := await wallbox_probe_units(prober, WALLBOX_UNITS)) is None:
                 return False
             report = await SungrowWallbox(unit_for(unit), unit).async_update(
                 only=SungrowWallboxCoordinator.fast
             )
         else:
             bridge = unit_for(ENERGYBRIDGE_UNIT)
-            if not await energybridge_probe(bridge):
+            if not await energybridge_probe(prober(ENERGYBRIDGE_UNIT)):
                 return False
             report = await SungrowEnergyBridge(bridge, ENERGYBRIDGE_UNIT).async_update(
                 only=SungrowEnergyBridgeCoordinator.fast
@@ -132,10 +140,13 @@ async def async_answers(kind: str, unit_for: Callable[[int], ModbusUnit]) -> boo
 class _Retry:
     """One entry's next look, until it finds one of them or the entry unloads."""
 
-    def __init__(self, hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    def __init__(
+        self, hass: HomeAssistant, entry: SungrowConfigEntry, route: str | None
+    ) -> None:
         """Hold the entry; nothing is asked before `async_schedule`'s time."""
         self.hass = hass
         self.entry = entry
+        self._route = route
         self._cancel: CALLBACK_TYPE | None = None
         self._units: dict[int, ModbusUnit] = {}
 
@@ -185,16 +196,16 @@ class _Retry:
         """Ask for each missing device, one at a time; reload on the first."""
         if not (kinds := missing(self.hass, self.entry)):
             return
-        # A silent unit can cost the link the questions after it, so each look
-        # starts with another kind: behind gerd's WiNet-S a wallbox that answers
-        # in 0.1 s was missed right after unit 200 had timed out.
+        # A silent unit can cost the questions after it (`subdevice_probe`),
+        # so each look starts with another kind as well.
         first = self._looks.get(self.entry.entry_id, 0) % len(kinds)
+        prober = Prober(self._unit, self.entry.data[CONF_UNIT_ID])
         for kind in (*kinds[first:], *kinds[:first]):
             if self._link_is_taken():
                 # No look, so the next one is not put off further.
                 self.async_schedule()
                 return
-            if not await async_answers(kind, self._unit):
+            if not await async_answers(kind, self._unit, prober, self._route):
                 continue
             if self._link_is_taken():
                 # A run began meanwhile: a reload would end it.
