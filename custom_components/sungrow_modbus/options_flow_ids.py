@@ -73,6 +73,12 @@ def _switch_placeholders(
         )
     if plan.dropped:
         lines.append("- " + texts("switch_dropped", count=len(plan.dropped)))
+    if plan.kept:
+        lines.append(
+            "- "
+            + texts("switch_kept", count=len(plan.kept))
+            + "".join(f"\n  - `{entity_id}`" for entity_id in sorted(plan.kept))
+        )
     if not lines:
         lines.append("- " + texts("switch_nothing"))
     return {

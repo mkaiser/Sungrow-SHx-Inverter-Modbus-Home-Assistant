@@ -1,6 +1,6 @@
 # The texts, for review
 
-**606 texts**: everything in `strings.json` that is not an entity name, by its
+**607 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1284,7 +1284,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (164)
+## Selector options (165)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1698,11 +1698,17 @@ and bold are kept.
 
 > **DE** **{count}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.
 
+### `selector.flow_text.options.switch_kept`
+
+> **EN** **{count}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:
+
+> **DE** **{count}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:
+
 ### `selector.flow_text.options.switch_nothing`
 
-> **EN** Nothing to move: every entity is already there, or has an id you chose yourself, which is left alone.
+> **EN** Nothing to move: every entity is already there.
 
-> **DE** Nichts umzuziehen: Jede Entität ist schon dort oder hat eine selbst gewählte ID, die unangetastet bleibt.
+> **DE** Nichts umzuziehen: Jede Entität ist schon dort.
 
 ### `selector.flow_text.options.endpoint`
 

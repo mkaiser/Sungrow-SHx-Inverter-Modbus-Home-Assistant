@@ -3438,3 +3438,8 @@ T-050 (Migration at production scale), on local copies of two production databas
 T-199 (Export limit at clusters): the claim that three cluster masters ignore 13074 was too strong. swo14's held PV export,
 fwitten's fell short of the cap and ulfben's did nothing, both under a forced discharge. On PV export only three houses are
 on record. Page: [register 13074](entities/register-13074.md).
+
+## [2026-12-20] updated | The switch from every release
+
+T-221 (Switch from every release): an id made from an earlier name is not the owner's choice. Page:
+[adopting the legacy entity ids](concepts/legacy-id-adoption.md).

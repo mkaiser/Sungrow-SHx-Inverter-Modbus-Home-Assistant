@@ -102,6 +102,8 @@ jobs:
         run: python scripts/generate/descriptions.py strings --check
       - name: The German translation matches the German tables
         run: python scripts/generate/descriptions.py german --check
+      - name: Every name an entity with a YAML id has had is recorded
+        run: python scripts/generate/descriptions.py shipped --check
       - name: The compatibility page matches the diagnoses
         run: python scripts/generate/generate_compatibility.py --check
       - name: The firmware support table matches the diagnoses

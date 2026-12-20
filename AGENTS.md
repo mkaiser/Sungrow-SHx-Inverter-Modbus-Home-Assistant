@@ -124,7 +124,7 @@ failing test.
 Edit the source, not the output (`AGENTS.workflow.md`). Here that means:
 
 - `custom_components/sungrow_modbus/{derived,number,switch,select,time,button}_descriptions.py`,
-  `strings.json`, `translations/{en,de}.json` -- `scripts/generate/descriptions.py`,
+  `shipped_names.py`, `strings.json`, `translations/{en,de}.json` -- `scripts/generate/descriptions.py`,
   from `sungrow_modbus.hybrid_inverter.derived` and `scripts/generate/tables/`;
 - `doc/compatibility.md` and `doc/firmware_support.md` --
   `generate_compatibility.py` and `generate_firmware_support.py`, from the diagnoses;

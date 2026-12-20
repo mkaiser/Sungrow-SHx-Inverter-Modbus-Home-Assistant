@@ -37,6 +37,18 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
 - **A device in an area gets the area in front of a device-scoped id**
   (`sensor.<area>_<device>_<entity>`) when its ids are recreated; the switch to
   legacy ids in the options still moves those (`tests/test_entity_id_switch.py`).
+- **An id is built once, and an update leaves it.** A release that renames an entity, a device renamed or moved
+  to another area: the id keeps what it was made from. So whether the owner chose an id is not asked of the id
+  Home Assistant would give today, but of every name shipped so far (`custom_components/sungrow_modbus/shipped_names.py`)
+  behind any prefix the device and the areas give, or that most of the entry's ids share. 36 of the entities with a
+  YAML id have had more than one name. `tests/test_entity_id_releases.py` loads what each of the 80 releases up to
+  0.1.80 left behind, recorded by running that release, and moves it to the YAML package's ids and back.
+- **What the switch leaves is named on its page**: an id the owner typed, or a target another entity holds.
+- **An orphan of the YAML package belongs to no config entry.** A registry entry that does is another
+  integration's, also while it is disabled and has no state, so it is never removed to free an id
+  (`custom_components/sungrow_modbus/migration.py`).
+- **An entity disabled by the integration's default is enabled when it takes over one the YAML package had on**;
+  one its owner disabled stays so (`tests/test_entity_id_releases.py`).
 - **Both directions are reversible.** A rename moves the row, so the round
   trip returns history to the legacy id. Where that id is still occupied,
   archive the occupant under another name first. Nothing is copied and
