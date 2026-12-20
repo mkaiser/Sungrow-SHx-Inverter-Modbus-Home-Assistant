@@ -43,10 +43,8 @@ from homeassistant.helpers.dispatcher import (
 )
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .cluster import hybrid_entries
+from .cluster import hybrid_entries, ordered_members
 from .const import (
-    CLUSTER_MASTER,
-    CLUSTER_SLAVES,
     CONF_CLUSTER,
     DIAGNOSIS_MODE_AUTO_REPEAT,
     DIAGNOSIS_MODE_EXTENDED,
@@ -115,8 +113,7 @@ class SiteDiagnosis:
 
     def serials(self) -> tuple[str, ...]:
         """Every member's serial, the master's first."""
-        answer = self.entry.options[CONF_CLUSTER]
-        return (answer[CLUSTER_MASTER], *answer[CLUSTER_SLAVES])
+        return ordered_members(self.entry.options[CONF_CLUSTER])
 
     def members(self) -> list[tuple[str, ConfigEntry, DiagnosisRunner | None]]:
         """Each member's serial, entry and runner; no runner while not loaded."""

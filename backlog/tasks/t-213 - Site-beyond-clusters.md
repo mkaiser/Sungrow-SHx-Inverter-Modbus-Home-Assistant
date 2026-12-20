@@ -1,24 +1,33 @@
 ---
 id: T-213
 title: Site beyond clusters
-status: Go
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-19T22:36:58Z'
-updated_date: '2026-12-19T22:41:57Z'
+updated_date: '2026-12-20T00:18:46Z'
 field_updated_at:
-  content: '2026-12-19T22:41:57.309Z'
+  status: '2026-12-20T00:18:46.797Z'
+  assignee: '2026-12-19T23:48:09.291Z'
+  content: '2026-12-20T00:18:46.798Z'
 labels:
   - integration
   - agent
 milestone: m-4
 dependencies: []
+requires:
+  - "hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2"
 priority: medium
 ordinal: 89000
 workflow_history:
   - at: '2026-12-19T22:36:59Z'
     status: Ready
-requires:
-  - "go: the maintainer's answers to the plan's four open decisions"
+  - at: '2026-12-19T23:48:09Z'
+    from: Go
+    status: WIP
+  - at: '2026-12-20T00:18:46Z'
+    from: WIP
+    status: Verify
 ---
 
 ## Description
@@ -26,7 +35,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Make the Site one grid meter and every generator behind it, not only a master and its slaves: a retrofitted Sungrow without a meter of its own and another make's inverter get the same sums, kWh and power flow.
 
-Asked for by the maintainer on 2026-12-19, after https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/discussions/809 (Firetribe: an SH5.0RT without battery retrofitted beside an SH6.0RT, its output on channel 2 of a DTSU666-20 only the SH6.0RT reads). Today such a house gets two corrected power sensors on one inverter and no corrected consumption in kWh. Nothing is built before the maintainer's answers to the plan's open decisions.
+Asked for by the maintainer on 2026-12-19, after https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/discussions/809 (Firetribe: an SH5.0RT without battery retrofitted beside an SH6.0RT, its output on channel 2 of a DTSU666-20 only the SH6.0RT reads).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -73,7 +82,7 @@ A Site exists only with a meter owner and at least one of the rest.
    P020, P022 and P023 firmwares read; a refusal or a 0 is no answer and must not read as "not a cluster"
    (.wiki/wiki/entities/register-33500.md).
 
-### Open decisions (the maintainer)
+### Decisions (the maintainer, 2026-12-20: all four as recommended)
 
 1. **When a Site is made.** Recommended: at setup where an independent inverter is named; for one hybrid with another make,
    only when its owner asks for it in *Another inverter on the same supply*. No automatic move of existing houses.
@@ -154,4 +163,12 @@ there is fixed first. T-199 (Export limit at clusters) concerns cluster members 
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-19 CET: investigated and planned, nothing built. Next: the maintainer answers the four open decisions, and the readings asked for under 'What is not known' come from #809 (no reply is drafted or posted yet).
+
+2026-12-20 CET: the maintainer took all four recommendations; work started in the plan's step order.
+
+2026-12-20 01:18 CET: steps 1 to 6 and 8 are built. A Site counts a hybrid on its own (no tick in Slaves, one in *Other Sungrow hybrids on their own*), a lone hybrid gets one on request, and the two corrected sensors move to it and back with entity id and history. Departure from step 3: channel 2 is one question on the Site (not set, an inverter picked above, another inverter, a load), not a field of each other inverter; so OTHER_POWER stayed required, and a member on the clamp is never counted twice.
+
+Verified on two simulated inverters in a real Home Assistant, set up in #809's order (corrected sensors first, then the retrofit): load 800 W and PV 5000 W before and after under the same entity ids, again after deleting the Site, and again with only the clamp and the opt-in; drawing and options page looked at in a browser. The move with recorded history and statistics is tests/test_site_history.py, the retrofit tests/test_site_retrofit.py.
+
+Not built: step 7 (reversed clamp), which needs real readings. Open until a real house answers: whether an SH-RT's 13008 leaves the retrofit out, and what 33500 reads at such a pair.
 <!-- SECTION:NOTES:END -->

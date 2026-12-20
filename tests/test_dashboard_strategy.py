@@ -294,6 +294,39 @@ def test_three_slaves_are_one_site_and_told_apart() -> None:
     ]  # fmt: skip
 
 
+def test_a_retrofitted_inverter_goes_by_its_name() -> None:
+    """It is nobody's slave, and the one with the meter nobody's master."""
+    devices = {"m": INVERTER + BATTERY, "r": INVERTER, "site": SITE}
+    answer = {"master": "m", "slaves": [], "independent": ["r"], "site": "site"}
+    views = _views(devices, {"clusters": [answer]})
+    assert list(_tabs(views)) == ["Site", "Name m", "Name r"]
+    (card,) = _site_card(views)
+    assert [(one["name"], one["role"]) for one in card["members"]] == [
+        ("Name m", None),
+        ("Name r", None),
+    ]
+
+
+def test_one_inverter_beside_the_meter_s_clamp_is_a_site() -> None:
+    """What the clamp reads is negative while it makes, and drawn as made."""
+    clamp = "sensor.m_meter_channel_2_total_active_power"
+    answer = {"master": "m", "slaves": [], "site": "site", "channel_2": clamp}
+    devices = {"m": INVERTER + BATTERY, "site": SITE}
+    views = _views(devices, {"clusters": [answer]})
+    assert list(_tabs(views)) == ["Site", "Name m"]
+    (card,) = _site_card(views)
+    assert card["others"] == [
+        {
+            "name": "Meter channel 2",
+            "entities": {"solar": clamp, "output": clamp},
+            "negated": True,
+        }
+    ]
+    # Nothing beside it: the inverter's own views, as before there was a Site.
+    alone = _views(devices, {"clusters": [answer | {"channel_2": None}]})
+    assert not _site_card(alone)
+
+
 def _site_card(
     views: dict[str, dict[str, Any]], kind: str = "power"
 ) -> list[dict[str, Any]]:
@@ -335,6 +368,7 @@ def test_the_site_s_flow_has_every_inverter() -> None:
     assert card["members"] == [
         {
             "name": "Name m",
+            "role": "Master",
             "device_id": "m",
             "entities": {
                 "solar": "sensor.m_total_dc_power",
@@ -344,7 +378,7 @@ def test_the_site_s_flow_has_every_inverter() -> None:
                 "level": "sensor.m_battery_level",
             },
         },
-        {"name": "Name s", "device_id": "s", "entities": slave},
+        {"name": "Name s", "role": "Slave", "device_id": "s", "entities": slave},
     ]
     assert card["others"] == [
         {

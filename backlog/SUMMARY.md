@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 73. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Go 1, Dependency 16, Upstream-release 1, Event 2, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Dependency 16, Upstream-release 1, Event 2, Hands 24.
 
 ## Start now
 
@@ -49,7 +49,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | medium | Verify | Future |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Go | Future |  | go: the maintainer's answers to the plan's four open decisions |
+| [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | low | Hands | Future |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
@@ -175,7 +175,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | Verify |  |  | @claude | 2026-12-19 | integration, agent | At KuzonCode's (#786; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) a SolaX is AC-coupled on the meter's channel 2 (an EnergyBridge's second CT). |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | Hands |  | 2 |  | 2026-12-18 | integration, person | A look at a real master-and-slave cluster in daylight on a released version. |  | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
-| [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | Go |  |  |  | 2026-12-19 | integration, agent | Make the Site one grid meter and every generator behind it, not only a master and its slaves: a retrofitted Sungrow without a meter of its own and another make's inverter get the same sums, kWh and power flow. |  | go: the maintainer's answers to the plan's four open decisions |
+| [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | Verify |  |  | @claude | 2026-12-20 | integration, agent | Make the Site one grid meter and every generator behind it, not only a master and its slaves: a retrofitted Sungrow without a meter of its own and another make's inverter get the same sums, kWh and power flow. |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 
 ### diagnosis
 
@@ -242,10 +242,6 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 ### On-demand (1)
 
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
-
-### Go (1)
-
-- [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md), Future: go: the maintainer's answers to the plan's four open decisions
 
 ### Dependency (16)
 

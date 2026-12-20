@@ -104,8 +104,11 @@ def options_cluster(page: Page, url: str) -> Path:
     entry.get_by_role("button", name="Configure").click()
     page.locator("ha-dialog ha-form").first.wait_for()
     page.wait_for_timeout(1_000)
-    section = page.locator("ha-expansion-panel").filter(
-        has_text="Master and slave inverters"
+    # The first: the section on other makes names this one in its help.
+    section = (
+        page.locator("ha-expansion-panel")
+        .filter(has_text="Inverters that belong together")
+        .first
     )
     target = IMAGES / "HA-settings-configure-cluster.png"
     section.screenshot(path=str(target))
@@ -134,7 +137,7 @@ def setup_cluster(page: Page, url: str) -> Path:
     for index, value in enumerate(("127.0.0.1", "5031", "2")):
         fields.nth(index).fill(value)
     page.get_by_role("button", name="Submit").last.click()
-    heading = page.get_by_text("Do these inverters work together?").last
+    heading = page.get_by_text("Do these inverters belong together?").last
     heading.wait_for()
     page.wait_for_timeout(1_000)
     box = dialog_surface(page.get_by_text("Every inverter that follows").last)
@@ -313,6 +316,34 @@ def dashboard_site(page: Page, url: str) -> Path:
     open_dashboard(page, url, "site")
     target = IMAGES / "HA-dashboard-site.png"
     page.locator("sungrow-modbus-site-card").first.screenshot(path=str(target))
+    return target
+
+
+def dashboard_site_retrofit(page: Page, url: str) -> Path:
+    """Shoot the power flow of two hybrids that work without Sungrow's cable.
+
+    Needs a Site with the second inverter under *Other Sungrow hybrids on their
+    own*, and channel 2 of the meter set to an inverter picked above.
+    """
+    open_dashboard(page, url, "site")
+    target = IMAGES / "HA-dashboard-site-retrofit.png"
+    page.locator("sungrow-modbus-site-card").first.screenshot(path=str(target))
+    return target
+
+
+def options_site_retrofit(page: Page, url: str) -> Path:
+    """Shoot that Site's options (`dashboard_site_retrofit` says what it needs)."""
+    page.set_viewport_size({"width": 1280, "height": 2000})
+    settle(page)
+    page.goto(f"{url}/config/integrations/integration/sungrow_modbus")
+    page.wait_for_load_state("networkidle")
+    entry = page.locator("ha-config-entry-row").filter(has_text="Site").first
+    entry.get_by_role("button", name="Configure").click()
+    page.locator("ha-dialog ha-form").first.wait_for()
+    page.wait_for_timeout(1_000)
+    target = IMAGES / "HA-settings-configure-site-retrofit.png"
+    label = page.get_by_text("Other Sungrow hybrids on their own").last
+    page.screenshot(path=str(target), clip=dialog_surface(label))
     return target
 
 
@@ -527,6 +558,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "dashboard-cluster": dashboard_cluster,
     "dashboard-site": dashboard_site,
     "dashboard-site-diagnosis": dashboard_site_diagnosis,
+    "dashboard-site-retrofit": dashboard_site_retrofit,
     "dashboard-controls": dashboard_controls,
     "dashboard-create": dashboard_create,
     "dashboard-home": dashboard_home,
@@ -540,6 +572,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "device-diagnosis": device_diagnosis,
     "options-capability-test": options_capability_test,
     "options-cluster": options_cluster,
+    "options-site-retrofit": options_site_retrofit,
 }
 
 

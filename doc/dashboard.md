@@ -49,9 +49,9 @@ The 30-day bars come from Home Assistant's long-term statistics, which start
 an hour after the integration is added; until then they say *No statistics
 found*.
 
-### A master and its slaves
+### A Site
 
-Once the integration [knows which inverter is which](master_slave.md), the
+Once the integration [knows which inverters belong together](master_slave.md), the
 tabs have two rows: on top the *Site*, which is the whole house, and each
 inverter; below, what there is of the one you chose.
 
@@ -59,7 +59,7 @@ inverter; below, what there is of the one you chose.
 
 | On top | Below |
 | --- | --- |
-| **Site** | **Home**, **Energy** and **Diagnosis** of the whole house, from the *Site* sensors, with the grid of the master's meter; PV is split by inverter in the charts, and a badge shows each inverter's state. Its Diagnosis [starts every inverter's at once](dashboard_diagnosis.md#a-master-and-its-slaves) |
+| **Site** | **Home**, **Energy** and **Diagnosis** of the whole house, from the *Site* sensors, with the grid of the house's one meter; PV is split by inverter in the charts, and a badge shows each inverter's state. Its Diagnosis [starts every inverter's at once](dashboard_diagnosis.md#a-master-and-its-slaves) |
 | **Each inverter**, the master first | **Inverter**, **Energy**, **History**, **Battery**, **Wallbox**, **Controls** and **Diagnosis**, as far as it has them. Its Energy has its own power over 24 hours and its own energy over 30 days; what is the house's is on the Site. Unlocking one inverter's controls leaves the other's locked |
 | **A wallbox** with an entry of its own | **Wallbox** and **Diagnosis**: its own readings, and its own test and download. The Site's *Start all* does not start it. Its charging power is the car in the Site's flow |
 | **An iHomeManager** with an entry of its own | **Energy manager** and **Diagnosis**. Where it holds the meter, its grid and house are the Site's (see [The power flow](#the-power-flow)) |
@@ -68,14 +68,15 @@ inverter; below, what there is of the one you chose.
 
 The Site's flow has a row for every inverter, with its PV on the left and its
 battery above it, and the grid, the house and the car on the other side of the
-line they all feed. Each box is headed *Master* or *Slave*, with the model
-below it, and shows the inverter's own name when you point at it. An inverter
-of another make has one sensor, its power, which stands for its PV too. A box
+line they all feed. A master's and a slave's box is headed *Master* or *Slave*,
+with the model below it, and shows the inverter's own name when you point at
+it; a hybrid on its own is headed with its name. An inverter of another make,
+and what the meter's channel 2 measures, has one sensor, its power, which stands for its PV too. A box
 is grey while its inverter does not answer; a tap opens its device page, or
 the sensor behind a number. Under **Today** the same drawing shows the day's
 energy. Which inverters are in it is what you say under **Configure** of the
 *Site*, where
-[an inverter that is neither master nor slave](master_slave.md#an-inverter-that-is-neither-master-nor-slave) is added too.
+[one of another make](master_slave.md#another-make-or-an-sg) is added too.
 
 If two inverters look like such a pair and you were never asked, Home says so
 and leads to the question.

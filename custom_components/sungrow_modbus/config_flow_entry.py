@@ -31,6 +31,7 @@ from . import cluster, config_flow_probes as probes
 from .config_flow_schemas import cluster_fields
 from .const import (
     CLUSTER_ASKED,
+    CLUSTER_INDEPENDENT,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
     CONF_CLUSTER,
@@ -350,7 +351,7 @@ class SungrowEntrySteps(ConfigFlow):
     async def async_step_cluster(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask which inverters are a cluster's master and slaves.
+        """Ask which inverters belong together, and how.
 
         Asked because only the owner knows it for certain: a WiNet-S hides the
         device address that tells a slave, and no register names the cluster.
@@ -373,17 +374,19 @@ class SungrowEntrySteps(ConfigFlow):
 
         errors: dict[str, str] = {}
         master, slaves = cluster.suggestion(units)
+        alone: list[str] = []
         if user_input is not None:
             master = user_input.get(CLUSTER_MASTER)
             slaves = user_input.get(CLUSTER_SLAVES, [])
-            if (problem := cluster.problem(master, slaves)) is None:
-                self._cluster = cluster.record(master, slaves, labels)
+            alone = user_input.get(CLUSTER_INDEPENDENT, [])
+            if (problem := cluster.problem(master, slaves, alone)) is None:
+                self._cluster = cluster.record(master, slaves, labels, alone)
                 self._role_from_cluster()
                 return await self.async_step_name()
             errors["base"] = problem
         return self.async_show_form(
             step_id="cluster",
-            data_schema=probatio.Schema(cluster_fields(labels, master, slaves)),
+            data_schema=probatio.Schema(cluster_fields(labels, master, slaves, alone)),
             errors=errors,
             description_placeholders={"count": str(len(labels))},
             last_step=False,
@@ -440,7 +443,10 @@ class SungrowEntrySteps(ConfigFlow):
     def _role_from_cluster(self) -> None:
         """Take the role the suggested name carries from the owner's answer."""
         assert self._cluster is not None
-        if self.unique_id == self._cluster[CLUSTER_MASTER]:
+        if not self._cluster[CLUSTER_SLAVES]:
+            # A meter's inverter that nothing follows is nobody's master.
+            self._role = None
+        elif self.unique_id == self._cluster[CLUSTER_MASTER]:
             self._role = ROLE_MASTER
         elif self.unique_id in self._cluster[CLUSTER_SLAVES]:
             self._role = ROLE_SLAVE

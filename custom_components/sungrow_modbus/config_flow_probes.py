@@ -50,6 +50,9 @@ from .texts import Texts
 
 _LOGGER = logging.getLogger(__name__)
 
+#: What 33500 reads on an inverter that is in no master/slave cluster.
+NO_CLUSTER = 0x55
+
 
 async def async_local_addresses(hass: HomeAssistant) -> frozenset[str]:
     """Return every IPv4 address this Home Assistant answers on.
@@ -84,7 +87,9 @@ async def async_probe(
     Returns the inverter, whether it answered the direct-only register, and
     whether it reports a battery capacity, so the picker can say how each
     address reaches the machine and, in a house of two, which one is which.
-    Two extra reads per inverter found, which is worth it: a house with a
+    The battery is only a hint at who is master and who is slave, so it is
+    None for an inverter that says it is in no cluster.
+    Three extra reads per inverter found, which is worth it: a house with a
     cable *and* a dongle offers two addresses for one inverter, and they do
     not answer the same registers -- a dongle forwards 1020 of 1510 dumped
     addresses where a cable forwards 1461, and answers 0 where the inverter
@@ -110,9 +115,24 @@ async def async_probe(
             await _async_has_battery(unit)
             if inverter.serial_number
             and inverter_kind(inverter.device_type_code) != STRING_INVERTER
+            and not await _async_in_no_cluster(unit)
             else None
         )
     return inverter, direct, battery
+
+
+async def _async_in_no_cluster(unit: Any) -> bool:
+    """Return whether the inverter says that it works on its own.
+
+    33500 reads 0x55 on a lone inverter and 0xAA on a cluster's member, over a
+    WiNet-S too (wiki: register-33500). Only on the firmwares read so far, so
+    anything else, a refusal and a 0 included, says nothing.
+    """
+    try:
+        (word,) = await read(unit, field_address("cluster_mode_raw"))
+    except (ModbusError, HomeAssistantError):
+        return False
+    return word == NO_CLUSTER
 
 
 def model_of(inverter: Any) -> str | None:

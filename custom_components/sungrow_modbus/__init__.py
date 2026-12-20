@@ -259,6 +259,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: SungrowConfigEntry) ->
 
 
 def _with_owned_channel_2(
+    hass: HomeAssistant,
     entry: SungrowConfigEntry,
     inverter: Any,
     capabilities: frozenset[Capability],
@@ -271,7 +272,11 @@ def _with_owned_channel_2(
     clamp is there, so any reading, 0 W included, keeps it; a channel that
     does not answer at all is still absent.
     """
-    if entry.options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET) == CHANNEL_2_NOT_SET:
+    options = entry.options
+    if entry.unique_id and (site := cluster.site_of(hass, entry.unique_id)) is not None:
+        # The Site has the answer, where there is one.
+        options = site.options
+    if options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET) == CHANNEL_2_NOT_SET:
         return capabilities
     try:
         reading = inverter.field("meter_channel_2_total_active_power")
@@ -299,7 +304,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     # Probed after the first poll, not before: every optional block looks
     # absent until something has actually been read.
-    capabilities = _with_owned_channel_2(entry, inverter, inverter.capabilities())
+    capabilities = _with_owned_channel_2(hass, entry, inverter, inverter.capabilities())
     _LOGGER.debug(
         "%s reports capabilities: %s",
         entry.title,

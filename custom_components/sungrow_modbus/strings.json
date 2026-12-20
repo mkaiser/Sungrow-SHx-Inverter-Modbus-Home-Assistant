@@ -19,9 +19,9 @@
       "legacy_package_still_loaded": "The legacy YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then restart Home Assistant and try again. Or choose Start fresh.",
       "network_too_large": "That range holds {hosts} addresses, more than the limit of {limit}. Sweeping it would take minutes and flood the network. Narrow it to the subnet the inverter is on, usually a /24.",
       "invalid_network": "Not a network range: {error}",
-      "cluster_no_master": "Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.",
-      "cluster_no_slave": "A master is picked but no slave. Pick every inverter that follows it, or empty both fields.",
-      "cluster_master_is_slave": "One inverter is picked as master and as slave. It can only be one of them.",
+      "cluster_no_master": "Other inverters are picked, but not the one with the grid meter. Pick it, or empty all fields.",
+      "cluster_no_slave": "Only the inverter with the grid meter is picked. Pick at least one more, or empty all fields.",
+      "cluster_master_is_slave": "One inverter is picked in more than one field. It can only be in one of them.",
       "unit_247_not_there": "No device of this entry's kind answered there, so nothing was changed. An iHomeManager takes one connection per port: if another program holds this one, try another of its ports (502, 503 or 504).",
       "wallbox_not_there": "No wallbox answered there, so nothing was changed. A wallbox takes very few connections: if another program reads it, stop that and try again in two minutes."
     },
@@ -63,15 +63,17 @@
         }
       },
       "cluster": {
-        "title": "Do these inverters work together?",
-        "description": "{count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and a *Site* appears beside them that adds them up: PV, house load and consumption of the whole house. On its own, the master's house load leaves out what the slaves make.\n\nAn inverter in neither field stands alone. Leave both empty if none of them work together.\n\nWhat is filled in was measured: a slave's device address is not 1. A WiNet-S hides that address, so there may be nothing filled in. You are asked once; **Configure** on the *Site* changes it later.",
+        "title": "Do these inverters belong together?",
+        "description": "{count} inverters are known here. Those that feed the same house behind one grid meter can be added up: name them, and a *Site* appears beside them with the PV, house load and consumption of the whole house. On its own, the inverter with the grid meter leaves out of its house load what the others make.\n\n- Joined by Sungrow's own communication cable, they are a **master**, which has the grid meter, and its **slaves**.\n- Without that cable, name the one with the grid meter, and the others as **on their own**.\n\nLeave everything empty if each has a grid meter of its own. What is filled in was measured: a slave's device address is not 1. A WiNet-S hides that address, so there may be nothing filled in. You are asked once; **Configure** on the *Site* changes it later.",
         "data": {
-          "master": "Master",
-          "slaves": "Slaves"
+          "master": "Inverter with the grid meter (master)",
+          "slaves": "Slaves",
+          "independent": "Other Sungrow hybrids on their own"
         },
         "data_description": {
-          "master": "The inverter the grid meter is wired to.",
-          "slaves": "Every inverter that follows this master."
+          "master": "The inverter the grid meter is wired to. With slaves, that is the master.",
+          "slaves": "Every inverter that follows this master over Sungrow's own communication cable.",
+          "independent": "Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own."
         }
       },
       "name": {
@@ -1998,7 +2000,8 @@
       "options": {
         "not_set": "Not set",
         "generator": "Another inverter",
-        "load": "A load in the house"
+        "load": "A load in the house",
+        "member": "An inverter picked above"
       }
     },
     "entity_ids": {
@@ -2367,27 +2370,31 @@
             }
           },
           "cluster": {
-            "name": "Master and slave inverters",
-            "description": "Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Name them, and a Site appears beside them that adds them up: PV, house load and consumption of the whole house. Configure on the Site changes the answer afterwards. Leave both fields empty if this inverter stands alone.",
+            "name": "Inverters that belong together",
+            "description": "Inverters that feed the same house behind one grid meter can be added up. Name them, and a Site appears beside them with the PV, house load and consumption of the whole house. A master and its slaves are joined by Sungrow's own communication cable; a hybrid behind the same meter without that cable works on its own. Configure on the Site changes the answer afterwards. Leave all fields empty if this inverter stands alone.",
             "data": {
-              "master": "Master",
-              "slaves": "Slaves"
+              "master": "Inverter with the grid meter (master)",
+              "slaves": "Slaves",
+              "independent": "Other Sungrow hybrids on their own"
             },
             "data_description": {
-              "master": "The inverter the grid meter is wired to.",
-              "slaves": "Every inverter that follows this master."
+              "master": "The inverter the grid meter is wired to. With slaves, that is the master.",
+              "slaves": "Every inverter that follows this master over Sungrow's own communication cable.",
+              "independent": "Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own."
             }
           },
           "external": {
             "name": "Another inverter on the same supply",
-            "description": "This inverter works out your house load from its own production and its grid meter, so a second, non-Sungrow inverter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.",
+            "description": "This inverter works out your house load from its own production and its grid meter, so a second inverter behind that meter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard, or have a Site made below. A second Sungrow hybrid that is set up here belongs under \"Inverters that belong together\" instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.",
             "data": {
               "external_sources": "Power sensors for the other generation",
-              "meter_channel_2": "What is on the meter's channel 2?"
+              "meter_channel_2": "What is on the meter's channel 2?",
+              "make_site": "Show the whole house on a Site"
             },
             "data_description": {
               "external_sources": "Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off.",
-              "meter_channel_2": "Your meter's second channel measures power, and nothing the inverter reports says what it is on. Another inverter: an array whose output runs through that clamp, such as an AC-coupled one; its output is added to the two corrected sensors, as the power sensors above are, without an integration for it. A load in the house: nothing to correct, as the house load already holds it. Not set: nothing changes."
+              "meter_channel_2": "Your meter's second channel measures power, and nothing the inverter reports says what it is on. Another inverter: an array whose output runs through that clamp, such as an AC-coupled one; its output is added to the two corrected sensors, as the power sensors above are, without an integration for it. A load in the house: nothing to correct, as the house load already holds it. Not set: nothing changes.",
+              "make_site": "Adds a Site beside this inverter, with the PV, house load and consumption of the whole house, in kWh too. What you name here moves to it, and so do the two corrected sensors with their history; under Configure on the Site you then add the other inverter's energy sensors. Deleting the Site brings it all back here."
             }
           },
           "advanced": {
@@ -2561,15 +2568,19 @@
       },
       "site": {
         "title": "Site",
-        "description": "This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.\n\n**Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Add only those behind the master's grid meter: one with a grid meter of its own would make it read too high. Set a Sungrow up as a device of its own first.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
+        "description": "This *Site* adds up every inverter behind one grid meter. If the meter moves to another inverter, or one joins or leaves, change it here: the sensors and their history stay.\n\n**Other inverters in this house** are those this integration does not read as a Sungrow hybrid: one of another make, or a Sungrow string inverter (SG). Without them here the house load reads too low. Add only those behind the same grid meter: one with a grid meter of its own would make it read too high. Give each its energy sensors too, or the sums in kWh leave it out.\n\nTo stop adding them up, delete the *Site*. The inverters and their own entities are not affected.",
         "data": {
-          "master": "Master",
+          "master": "Inverter with the grid meter (master)",
           "slaves": "Slaves",
-          "other_inverters": "Other inverters in this house"
+          "other_inverters": "Other inverters in this house",
+          "independent": "Other Sungrow hybrids on their own",
+          "meter_channel_2": "What is on the meter's channel 2?"
         },
         "data_description": {
-          "master": "The inverter the grid meter is wired to.",
-          "slaves": "Every inverter that follows this master."
+          "master": "The inverter the grid meter is wired to. With slaves, that is the master.",
+          "slaves": "Every inverter that follows this master over Sungrow's own communication cable.",
+          "independent": "Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own.",
+          "meter_channel_2": "The meter's second clamp measures power, and nothing the inverter reports says what it is on. An inverter picked above: it is counted from its own readings, so the clamp adds nothing. Another inverter: one that is named nowhere on this page; what the clamp reads is added to the PV power and the house load, but not to the sums in kWh. A load in the house: the house load already holds it."
         }
       }
     },
@@ -2578,9 +2589,10 @@
       "legacy_package_still_loaded": "The YAML package is still running, so its entities still hold their IDs. Remove `modbus_sungrow.yaml` from your configuration, restart Home Assistant and try again.",
       "legacy_slot_unknown": "Home Assistant cannot tell that the old IDs were this inverter's: another inverter here has them already, the YAML package ran for more than one, or this one is a slave and they were its master's. Put the YAML package back for one restart, so this inverter's serial is recorded, then remove it, restart again and come back here.",
       "wallbox_standalone_and_managed": "This wallbox is declared as one no inverter manages, and an inverter is named as managing it. Answer one of the two.",
-      "cluster_no_master": "Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.",
-      "cluster_no_slave": "A master is picked but no slave. Pick every inverter that follows it. If none does, there is nothing to add up.",
-      "cluster_master_is_slave": "One inverter is picked as master and as slave. It can only be one of them."
+      "cluster_no_master": "Other inverters are picked, but not the one with the grid meter. Pick it.",
+      "cluster_no_slave": "Only the inverter with the grid meter is picked. Pick at least one more; with it alone there is nothing to add up.",
+      "cluster_master_is_slave": "One inverter is picked in more than one field. It can only be in one of them.",
+      "site_needs_generator": "A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2."
     },
     "progress": {
       "running_diagnosis": "Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute."

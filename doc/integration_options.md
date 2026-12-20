@@ -40,37 +40,42 @@ hold its own registers.
 | *Start and stop the inverter* | administrators | Who may call the start and stop actions |
 | *Run the capability test* | administrators | Who may start an extended test with **Diagnosis: start** |
 
-## Master and slave inverters
+## Inverters that belong together
 
 Where two or more hybrid inverters are set up and this one is on no *Site*
 yet. Setup asks the same ([step by step](master_slave.md)).
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Master* | what was measured, or none | The inverter the grid meter is wired to |
-| *Slaves* | what was measured, or none | Every inverter that follows this master. An inverter in neither field stands alone |
+| *Inverter with the grid meter (master)* | what was measured, or none | The one the grid meter is wired to, with slaves or without |
+| *Slaves* | what was measured, or none | Every inverter joined to this master by Sungrow's own communication cable |
+| *Other Sungrow hybrids on their own* | none | Every other hybrid behind the same grid meter, without that cable: one [added later](master_slave.md#example-a-second-hybrid-added-later), say. An inverter in no field stands alone |
 
 A *Site* then appears beside the inverters and adds them up: PV, house load and
-consumption ([what each sensor is](energy_dashboard.md#a-masterslave-pair)).
-From then on the two fields are under **Configure** of the *Site*, and this
+consumption ([what each sensor is](energy_dashboard.md#a-site)).
+From then on the fields are under **Configure** of the *Site*, and this
 section is gone from its inverters. Deleting the *Site* ends it. The *Site* has
-one more field:
+two more:
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Other inverters in this house* | none | A list of inverters that are neither master nor slave, each with a name and its sensors ([step by step](master_slave.md#an-inverter-that-is-neither-master-nor-slave)) |
+| *Other inverters in this house* | none | A list of inverters of another make and SGs, each with a name and its sensors ([step by step](master_slave.md#another-make-or-an-sg)) |
+| *What is on the meter's channel 2?* | Not set | As below, and *An inverter picked above*: the clamp is on an inverter the *Site* counts already, so it adds nothing ([which to choose](master_slave.md#the-meters-channel-2)) |
 
 ## Another inverter on the same supply
 
-With a master and slaves this is on the *Site* instead, with energy sensors
-too: [an inverter that is neither](master_slave.md#an-inverter-that-is-neither-master-nor-slave).
+With a *Site* this is there instead, with energy sensors too:
+[another make, or an SG](master_slave.md#another-make-or-an-sg). A second Sungrow hybrid
+that is set up here is not named here but under
+[Inverters that belong together](#inverters-that-belong-together).
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| *Power sensors for the other generation* | none | Power sensors of a non-Sungrow inverter behind the same grid meter. The Sungrow cannot see it, so its house load reads low by what that inverter makes; these correct it. Empty switches the correction off |
-| *What is on the meter's channel 2?* | Not set | Asked only where your meter's second channel measures power, as a dual-channel meter or an EnergyBridge can. *Another inverter*: an array whose output runs through that clamp, such as an AC-coupled one; the inverter reads it but leaves it out of the house load, so it is added to the corrected sensors like a power sensor above, with no integration for it needed. *A load in the house*: nothing to correct. Not on a cluster's members yet |
+| *Power sensors for the other generation* | none | Power sensors of another inverter behind the same grid meter: another make's, or an SG's. The Sungrow cannot see it, so its house load reads low by what that inverter makes; these correct it. Empty switches the correction off |
+| *What is on the meter's channel 2?* | Not set | Asked only where your meter's second channel measures power, as a dual-channel meter or an EnergyBridge can. *Another inverter*: an array whose output runs through that clamp, such as an AC-coupled one; the inverter reads it but leaves it out of the house load, so it is added to the corrected sensors like a power sensor above, with no integration for it needed. *A load in the house*: nothing to correct |
+| *Show the whole house on a Site* | off | Adds a *Site* with the PV, house load and consumption of the whole house, in kWh too. What is named above moves to it, and so do the two corrected sensors, with their ids and history. Deleting the *Site* brings them back |
 
-Both make two sensors, *Load power (corrected)* and *Total site PV power*; the
+The first two make two sensors, *Load power (corrected)* and *Total site PV power*; the
 dashboard's power flow takes them where they exist.
 
 ## Battery

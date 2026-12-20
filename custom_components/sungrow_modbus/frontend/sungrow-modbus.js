@@ -94,7 +94,7 @@ const indexHouse = (hass) => {
   return { families, everywhere, roots, rootOf, deviceName };
 };
 
-// Which inverters are a master and its slaves, as the owner said (`cluster.py`),
+// Which inverters each Site adds up, as the owner said (`cluster.py`),
 // and the devices of a pair that looks like one and was not asked about. A
 // server that does not know the command yet (an update without a restart) has
 // no clusters, and the inverters then stand alone as before.
@@ -107,16 +107,19 @@ const askClusters = async (hass) => {
   }
 };
 
-// The inverters of a cluster, master first, and the family its house views are
-// built from: the master's, which has the meter, with the site device's sums,
-// and a slave's battery where the master has none.
-const buildCluster = ({ master, slaves, site, others = [] }, house, lang) => {
-  const roots = [master, ...slaves].filter((root) => house.families.has(root));
-  const members = roots.map((root, index) => ({
+// The inverters of a Site, the one with the grid meter first, and the family its
+// house views are built from: that one's, with the site device's sums, and
+// another's battery where it has none. Master and slaves go by their role; one
+// that works on its own, and the meter's where nothing follows it, by its name.
+const buildCluster = ({ master, slaves, independent = [], site, others = [], channel_2 }, house, lang) => {
+  const roles = new Map(slaves.map((root, index) => [root, `${say("slave", lang)}${slaves.length > 1 ? ` ${index + 1}` : ""}`]));
+  if (slaves.length) roles.set(master, say("master", lang));
+  const members = [master, ...slaves, ...independent].filter((root) => house.families.has(root)).map((root) => ({
     root,
     family: house.families.get(root),
     paths: {},
-    name: index === 0 ? say("master", lang) : `${say("slave", lang)}${slaves.length > 1 ? ` ${index}` : ""}`,
+    role: roles.get(root) ?? null,
+    name: roles.get(root) ?? house.deviceName(root),
   }));
   const whole = new Map(house.families.get(master));
   for (const [ref, ids] of house.families.get(site) ?? []) whole.set(ref, ids);
@@ -124,7 +127,9 @@ const buildCluster = ({ master, slaves, site, others = [] }, house, lang) => {
     const owner = members.find(({ family }) => family.has("sensor.battery_level"));
     for (const [ref, ids] of owner?.family ?? []) if (ref.includes("battery") && !whole.has(ref)) whole.set(ref, ids);
   }
-  return { members, whole, others };
+  // The meter's second clamp reads what a generator makes as negative.
+  const clamp = channel_2 ? [{ name: say("channel_2", lang), power: channel_2, negated: true }] : [];
+  return { members, whole, others: [...others, ...clamp] };
 };
 
 // `a|b` takes the first that exists; `~a` may come from anywhere in the
@@ -257,11 +262,11 @@ const buildCard = (card, ctx) => {
       anchor: true,
       config: {
         type: `custom:${SITE_CARD}`, kind: card.kind, entities: of(card.roles, family),
-        members: ctx.members.map((member) => ({ name: ctx.deviceName(member.root), device_id: member.root, entities: of(card.each, member.family) })),
-        others: ctx.others.map(({ name, power, daily_energy, device }) => {
+        members: ctx.members.map((member) => ({ name: ctx.deviceName(member.root), role: member.role, device_id: member.root, entities: of(card.each, member.family) })),
+        others: ctx.others.map(({ name, power, daily_energy, device, negated }) => {
           // Its one sensor is what it makes of its panels, as the Site counts it.
           const entities = card.kind === "power" ? { solar: power, output: power } : daily_energy ? { solar: daily_energy } : {};
-          return { name, device_id: device ?? undefined, entities };
+          return { name, device_id: device ?? undefined, entities, ...(negated ? { negated } : {}) };
         }),
         grid_options: { columns: "full" },
       },
@@ -647,7 +652,7 @@ class SungrowModbusDashboardStrategy extends HTMLElement {
     for (const answer of pinned ? [] : answered) {
       if (!house.families.has(answer.master)) continue;
       const cluster = buildCluster(answer, house, lang);
-      if (cluster.members.length < 2) continue;
+      if (cluster.members.length + cluster.others.length < 2) continue;
       clusters.set(answer.master, cluster);
       for (const { root } of cluster.members.slice(1)) within.add(root);
     }

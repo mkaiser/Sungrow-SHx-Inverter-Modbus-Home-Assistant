@@ -45,6 +45,7 @@ export class SungrowModbusSiteCard extends HTMLElement {
   setConfig(config) {
     if (!Array.isArray(config?.members) || !config.entities) throw new Error("`members` and `entities` are required");
     this._config = { kind: "power", others: [], ...config };
+    this._negated = new Set(this._config.others.filter((one) => one.negated).flatMap((one) => Object.values(one.entities)));
     this._built = undefined;
   }
 
@@ -72,17 +73,19 @@ export class SungrowModbusSiteCard extends HTMLElement {
     return { columns: "full", rows: "auto" };
   }
 
-  // The reading as Home Assistant writes it, or null where there is none.
+  // The reading as Home Assistant writes it, or null where there is none. Of a
+  // meter's clamp, which counts what is made as negative, with its sign turned.
   _reading(entity) {
     const state = this._hass.states[entity];
-    return state && !GONE.includes(state.state) ? this._hass.formatEntityState(state) : null;
+    if (!state || GONE.includes(state.state)) return null;
+    return this._hass.formatEntityState(this._negated.has(entity) && Number(state.state) ? { ...state, state: String(-Number(state.state)) } : state);
   }
 
   // In W or Wh, for telling flows apart; 0 where there is no reading.
   _amount(entity) {
     const state = this._hass.states[entity];
     const factor = { k: 1000, M: 1000000 }[state?.attributes.unit_of_measurement?.[0]] ?? 1;
-    return (Number(state?.state) || 0) * factor;
+    return (Number(state?.state) || 0) * factor * (this._negated.has(entity) ? -1 : 1);
   }
 
   _open({ device, entity }) {
@@ -219,7 +222,8 @@ export class SungrowModbusSiteCard extends HTMLElement {
     this._watched = [];
     this._seen = undefined;
     const behind = [
-      ...members.map((one, index) => [one, index ? `${say("slave", lang)}${members.length > 2 ? ` ${index}` : ""}` : say("master", lang)]),
+      // A dashboard taken over before inverters had a role of their own has none.
+      ...members.map((one, index) => [one, "role" in one ? one.role ?? undefined : index ? `${say("slave", lang)}${members.length > 2 ? ` ${index}` : ""}` : say("master", lang)]),
       ...others.map((one) => [one]),
     ];
     const right = ["grid", "home", ...(entities.car ? ["car"] : [])];

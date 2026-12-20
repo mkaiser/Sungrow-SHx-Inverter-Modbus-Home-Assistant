@@ -348,6 +348,7 @@ async def async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> bo
             cluster.async_check_members(hass, entry)
             cluster.async_adopt_external(hass, entry)
 
+    await cluster.async_take_over_corrected(hass, entry)
     cluster.async_check_members(hass, entry)
     cluster.async_adopt_external(hass, entry)
     entry.async_on_unload(

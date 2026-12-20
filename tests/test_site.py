@@ -665,6 +665,34 @@ def test_an_answer_that_is_no_cluster_is_refused(
     assert cluster.problem(master, slaves) == expected
 
 
+@pytest.mark.parametrize(
+    ("master", "slaves", "alone", "elsewhere", "expected"),
+    [
+        (MASTER, [], [SLAVE], False, None),
+        (MASTER, [], [], True, None),
+        (None, [], [SLAVE], False, "cluster_no_master"),
+        (MASTER, [], [MASTER], False, "cluster_master_is_slave"),
+        (MASTER, [SLAVE], [SLAVE], False, "cluster_master_is_slave"),
+    ],
+)
+def test_a_site_needs_the_meter_s_inverter_and_one_generator_more(
+    master: str | None,
+    slaves: list[str],
+    alone: list[str],
+    elsewhere: bool,
+    expected: str | None,
+) -> None:
+    assert cluster.problem(master, slaves, alone, elsewhere=elsewhere) == expected
+
+
+def test_only_a_master_and_its_slaves_are_a_cluster() -> None:
+    """The capability test's hold goes by this, and not by who is on the Site."""
+    answer = cluster.record(MASTER, [SLAVE], [], ["C"])
+    assert cluster.members(answer) == {MASTER, SLAVE, "C"}
+    assert cluster.cluster_members(answer) == {MASTER, SLAVE}
+    assert not cluster.cluster_members(cluster.record(MASTER, [], [], [SLAVE]))
+
+
 def test_only_a_measured_slave_is_suggested() -> None:
     assert cluster.suggestion({MASTER: 1, SLAVE: 2}) == (MASTER, [SLAVE])
     # Two dongles: both read as 1, so nothing is known.
@@ -728,7 +756,14 @@ async def test_the_dashboard_is_told_the_devices(hass: HomeAssistant) -> None:
     )
     assert cluster.devices(hass) == {
         "clusters": [
-            {"master": master, "slaves": [slave], "site": site.id, "others": []}
+            {
+                "master": master,
+                "slaves": [slave],
+                "independent": [],
+                "site": site.id,
+                "channel_2": None,
+                "others": [],
+            }
         ],
         "unanswered": False,
     }
@@ -802,7 +837,11 @@ async def test_the_question_is_asked_once_for_both(
 ) -> None:
     result = await _search_and_pick(hass, "192.0.2.1")
     assert result["step_id"] == "cluster"
-    assert _prefilled(result) == {"master": MASTER, "slaves": [SLAVE]}
+    assert _prefilled(result) == {
+        "master": MASTER,
+        "slaves": [SLAVE],
+        "independent": [],
+    }
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"slaves": [SLAVE]}
@@ -901,7 +940,11 @@ async def test_an_address_typed_in_is_asked_for_a_name_beside_another(
             {CONF_HOST: "192.0.2.2", CONF_PORT: 502, CONF_UNIT_ID: 2},
         )
     assert result["step_id"] == "cluster"
-    assert _prefilled(result) == {"master": MASTER, "slaves": [SLAVE]}
+    assert _prefilled(result) == {
+        "master": MASTER,
+        "slaves": [SLAVE],
+        "independent": [],
+    }
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"master": MASTER, "slaves": [SLAVE]}
     )
@@ -936,7 +979,11 @@ async def test_a_third_inverter_joins_the_site_there_is(
             {CONF_HOST: "192.0.2.3", CONF_PORT: 502, CONF_UNIT_ID: 3},
         )
     assert result["step_id"] == "cluster"
-    everybody = {"master": MASTER, "slaves": sorted([SLAVE, third])}
+    everybody = {
+        "master": MASTER,
+        "slaves": sorted([SLAVE, third]),
+        "independent": [],
+    }
     assert _prefilled(result) == everybody
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], everybody
@@ -973,7 +1020,11 @@ async def test_the_options_page_answers_for_both_entries(house: House) -> None:
     section = schema[SECTION_CLUSTER]
     assert section.options["collapsed"] is False
     shown = {"data_schema": section.schema}
-    assert _prefilled(shown) == {"master": MASTER, "slaves": [SLAVE]}
+    assert _prefilled(shown) == {
+        "master": MASTER,
+        "slaves": [SLAVE],
+        "independent": [],
+    }
 
     sections = {
         key: value.schema({}) if key != SECTION_CLUSTER else {}

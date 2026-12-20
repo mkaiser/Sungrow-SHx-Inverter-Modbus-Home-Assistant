@@ -140,7 +140,7 @@ has every step, with screenshots.
   [the Energy dashboard](doc/energy_dashboard.md) ·
   [evcc](doc/evcc.md) ·
   [EMHASS](doc/emhass.md)
-- **Several inverters:** [master, slaves and the Site](doc/master_slave.md)
+- **Several inverters:** [master and slaves, one added later, or another make: the Site](doc/master_slave.md)
 - **What your hardware supports:** [diagnosed setups](doc/compatibility.md) ·
   [entities by firmware](doc/firmware_support.md) ·
   [what the capability test checks](doc/capability_tests.md) ·

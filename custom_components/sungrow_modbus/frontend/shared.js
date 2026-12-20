@@ -7,10 +7,10 @@
 const TEXT = {
   en: {
     empty: "No Sungrow Modbus device found. Add the integration under Settings → Devices & services.",
-    site: "Site", master: "Master", slave: "Slave",
+    site: "Site", master: "Master", slave: "Slave", channel_2: "Meter channel 2",
     not_answering: "not answering",
     site_note: "Drawn from what you said in the Site's Configure, which changes it.",
-    cluster_question: "**These inverters look like a master and its slave.** Say so under [Configure → Master and slave inverters]({link}), and this dashboard shows the whole house instead of each inverter on its own.",
+    cluster_question: "**These inverters look like a master and its slave.** Say so under [Configure → Inverters that belong together]({link}), and this dashboard shows the whole house instead of each inverter on its own.",
     device_page: "Device page",
     flow_credit: "Power flow cards by flixlix",
     integration_page: "Integration",
@@ -83,10 +83,10 @@ const TEXT = {
   },
   de: {
     empty: "Kein Sungrow-Modbus-Gerät gefunden. Die Integration wird unter Einstellungen → Geräte & Dienste hinzugefügt.",
-    site: "Anlage", master: "Master", slave: "Slave",
+    site: "Anlage", master: "Master", slave: "Slave", channel_2: "Zählerkanal 2",
     not_answering: "antwortet nicht",
     site_note: "Gezeichnet nach deinen Angaben unter Konfigurieren der Anlage. Dort änderst du sie.",
-    cluster_question: "**Diese Wechselrichter sehen nach Master und Slave aus.** Gib es unter [Konfigurieren → Master- und Slave-Wechselrichter]({link}) an, dann zeigt dieses Dashboard das ganze Haus statt jeden Wechselrichter für sich.",
+    cluster_question: "**Diese Wechselrichter sehen nach Master und Slave aus.** Gib es unter [Konfigurieren → Zusammengehörige Wechselrichter]({link}) an, dann zeigt dieses Dashboard das ganze Haus statt jeden Wechselrichter für sich.",
     device_page: "Geräteseite",
     flow_credit: "Leistungsflusskarten von flixlix",
     integration_page: "Integration",

@@ -23,12 +23,15 @@ ROLE_MASTER = "master"
 
 CONF_UNIT_ID = "unit_id"
 
-#: A Site entry's option: which inverters form the master/slave cluster it adds
-#: up (`cluster.py`), and the keys of its record. The section an inverter's
-#: options page asks in goes by the same name.
+#: A Site entry's option: which inverters it adds up (`cluster.py`), and the
+#: keys of its record. The section an inverter's options page asks in goes by
+#: the same name. `master` is the one the grid meter is wired to, with or
+#: without slaves; `independent` are hybrids behind that meter which are in no
+#: cluster with it, such as a retrofitted one.
 CONF_CLUSTER = "cluster"
 CLUSTER_MASTER = "master"
 CLUSTER_SLAVES = "slaves"
+CLUSTER_INDEPENDENT = "independent"
 CLUSTER_ASKED = "asked"
 SECTION_CLUSTER = "cluster"
 
@@ -361,11 +364,24 @@ CHANNEL_2_NOT_SET = "not_set"
 CHANNEL_2_GENERATOR = "generator"
 CHANNEL_2_LOAD = "load"
 CHANNEL_2_CHOICES = (CHANNEL_2_NOT_SET, CHANNEL_2_GENERATOR, CHANNEL_2_LOAD)
+#: On a Site only: the clamp is on one of the inverters the Site reads itself,
+#: so channel 2 must not be added on top of that inverter's own output.
+CHANNEL_2_MEMBER = "member"
+SITE_CHANNEL_2_CHOICES = (
+    CHANNEL_2_NOT_SET,
+    CHANNEL_2_MEMBER,
+    CHANNEL_2_GENERATOR,
+    CHANNEL_2_LOAD,
+)
 #: Watts a channel with nothing on it reads as noise: -1 W at an SH6.0RS's.
 CHANNEL_2_NOISE = 20
 
-#: A Site's inverters that are neither master nor slave: a list of records,
-#: one per inverter, with the fields below.
+#: The tick that puts another inverter's correction on a Site, for a house with
+#: one hybrid. Never stored: the Site is the answer.
+CONF_MAKE_SITE = "make_site"
+
+#: A Site's inverters that it does not read itself: a list of records, one per
+#: inverter, with the fields below.
 CONF_OTHERS = "other_inverters"
 OTHER_NAME = "name"
 OTHER_POWER = "power"

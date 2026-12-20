@@ -25,6 +25,8 @@ From [fwitten and mkaiser](../sources/fwitten-cluster-mirror-2026-11-24-summary.
 
 - **33500 tells a cluster member from a lone inverter**; 33501 and 33502 alone do not, since a lone
   inverter reads the master's values.
+- The integration's setup calls no inverter "probably master" or "probably slave" by its battery where
+  33500 reads 0x55 (`config_flow_probes._async_in_no_cluster`).
 - **They are read whole in one request**, over the cable and a WiNet-S ([the reads](../sources/cluster-mode-33500-two-words-2026-11-24-summary.md)).
 - **33501 gives the role** once 33500 is 0xAA.
 

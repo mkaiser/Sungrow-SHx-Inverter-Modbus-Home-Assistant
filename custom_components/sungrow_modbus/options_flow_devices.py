@@ -22,15 +22,18 @@ from homeassistant.helpers.selector import (
 )
 
 from . import cluster
-from .config_flow_schemas import cluster_fields, others_field
+from .config_flow_schemas import channel_2_field, cluster_fields, others_field
 from .const import (
+    CHANNEL_2_GENERATOR,
     CLUSTER_ASKED,
+    CLUSTER_INDEPENDENT,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
     CONF_CAPABILITY_TEST_WALLBOX,
     CONF_CLUSTER,
     CONF_DIAGNOSIS_COMMENT,
     CONF_KIND,
+    CONF_METER_CHANNEL_2,
     CONF_OTHERS,
     CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
@@ -44,9 +47,10 @@ from .const import (
     KIND_WALLBOX,
     SECTION_CAPABILITY_TEST,
     SECTION_DIAGNOSIS,
+    SITE_CHANNEL_2_CHOICES,
     UNIT_247_KINDS,
 )
-from .options_flow_page import DIAGNOSIS_SECTION, SungrowOptionsPage
+from .options_flow_page import DIAGNOSIS_SECTION, SungrowOptionsPage, carries_channel_2
 
 
 class SungrowDevicePages(SungrowOptionsPage):
@@ -57,15 +61,32 @@ class SungrowDevicePages(SungrowOptionsPage):
     ) -> ConfigFlowResult:
         """Change which inverters a Site adds up, and what else makes power.
 
-        The one place that says so once there is a Site. Master and slaves
-        must be filled: deleting the entry is how a cluster ends.
+        The one place that says so once there is a Site. It needs the meter's
+        inverter and one generator more: deleting the entry is how it ends.
         """
-        answer = self.config_entry.options[CONF_CLUSTER]
+        options = self.config_entry.options
+        answer = options[CONF_CLUSTER]
         master, slaves = answer[CLUSTER_MASTER], answer[CLUSTER_SLAVES]
+        alone = answer.get(CLUSTER_INDEPENDENT, [])
+        others = options.get(CONF_OTHERS, [])
+        channel_2 = options.get(CONF_METER_CHANNEL_2)
+        asked = cluster.hybrid_entries(self.hass).get(master)
+        ask_channel_2 = channel_2 is not None or (
+            asked is not None and carries_channel_2(asked)
+        )
         errors: dict[str, str] = {}
         if user_input is not None:
             master, slaves = user_input[CLUSTER_MASTER], user_input[CLUSTER_SLAVES]
-            if (problem := cluster.problem(master, slaves)) is None:
+            alone = user_input.get(CLUSTER_INDEPENDENT, [])
+            others = user_input.get(CONF_OTHERS, [])
+            channel_2 = user_input.get(CONF_METER_CHANNEL_2)
+            problem = cluster.problem(
+                master,
+                slaves,
+                alone,
+                elsewhere=bool(others) or channel_2 == CHANNEL_2_GENERATOR,
+            )
+            if problem is None:
                 changed = cluster.record(
                     master,
                     slaves,
@@ -73,12 +94,14 @@ class SungrowDevicePages(SungrowOptionsPage):
                         *answer[CLUSTER_ASKED],
                         *cluster.hybrid_entries(self.hass),
                     },
+                    alone,
                 )
                 cluster.async_replace_others(self.hass, changed, self.config_entry)
                 return self.async_create_entry(
                     data={
                         CONF_CLUSTER: changed,
-                        CONF_OTHERS: user_input.get(CONF_OTHERS, []),
+                        CONF_OTHERS: others,
+                        **({CONF_METER_CHANNEL_2: channel_2} if channel_2 else {}),
                     }
                 )
             errors["base"] = problem
@@ -90,8 +113,13 @@ class SungrowDevicePages(SungrowOptionsPage):
             step_id="site",
             data_schema=probatio.Schema(
                 {
-                    **cluster_fields(labels, master, slaves, required=True),
-                    **others_field(self.config_entry.options.get(CONF_OTHERS, [])),
+                    **cluster_fields(labels, master, slaves, alone, required=True),
+                    **others_field(others),
+                    **(
+                        channel_2_field(SITE_CHANNEL_2_CHOICES, channel_2)
+                        if ask_channel_2
+                        else {}
+                    ),
                 }
             ),
             errors=errors,

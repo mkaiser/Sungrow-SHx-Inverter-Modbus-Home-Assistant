@@ -13,6 +13,13 @@ An [SH6.0RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.
 WARP3 wallbox and a second Home Assistant poll the WiNet-S, and this Home Assistant the
 inverter's own port, a month later through a Modbus proxy.
 
+Since December 2026 an SH5.0RT without a battery feeds the same house, retrofitted: no cluster cable,
+its output on channel 2 of the DTSU666-20 only the SH6.0RT reads (discussion #809). **Not read yet**: what
+33500 says at such a pair, and whether 13008 leaves a retrofitted *Sungrow* out as it leaves out
+[KuzonCode](installation-kuzoncode.md)'s SolaX. The owner saw the load and the corrected load agree, both
+wrong, with channel 2 and the inverter's own sensor both named; a clamp fitted the wrong way round would do
+that, and so would both reading 0. No diagnosis covers the pair.
+
 ## Diagnoses
 
 - [SH6.0RT-V112, B001.V000.P023, firetribe, the inverter's own LAN port](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-summary.md)

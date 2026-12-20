@@ -10,7 +10,7 @@ The split is along that line rather than along size -- anything that asks
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from ipaddress import ip_address, ip_network
 from typing import Any
 
@@ -39,6 +39,8 @@ from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
 from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 
 from .const import (
+    CHANNEL_2_NOT_SET,
+    CLUSTER_INDEPENDENT,
     CLUSTER_MASTER,
     CLUSTER_SLAVES,
     CONF_BATTERY_CAPACITY_REPORTED,
@@ -51,6 +53,7 @@ from .const import (
     CONF_DIAGNOSIS_PROXY,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
+    CONF_METER_CHANNEL_2,
     CONF_NETWORK,
     CONF_OTHERS,
     CONF_PUBLISH_ADDRESS,
@@ -340,7 +343,9 @@ def _roles(
       at a measured cluster the master reads its pack's capacity and the
       slave reads 0. It says what a machine has, not what it is, and a
       cluster with the pack on the slave would defeat it -- so it is offered
-      as a probability, never stated.
+      as a probability, never stated. Never for an inverter whose own register
+      says that it is in no cluster (`config_flow_probes.async_probe`): a
+      retrofitted one has no battery either.
 
     One inverter on its own gets no note: "the only inverter found" is all
     there is to say, and the search may have missed another.
@@ -403,16 +408,17 @@ def cluster_fields(
     labels: dict[str, str],
     master: str | None,
     slaves: list[str],
+    independent: list[str] | None = None,
     *,
     required: bool = False,
 ) -> dict[Any, Any]:
-    """Return the two questions about a cluster, over these inverters.
+    """Return the questions about a Site, over these inverters.
 
-    `required` where the cluster exists and its Site is being changed: a Site
-    with no master or no slave is deleted, not emptied.
+    `required` where the Site exists and is being changed: one with no
+    inverter on the grid meter is deleted, not emptied.
 
     One answer for all of them rather than a role per inverter: the form's
-    fields are fixed, and what is in neither list stands alone.
+    fields are fixed, and what is in no list stands alone.
     """
     options = [
         SelectOptionDict(value=serial, label=label) for serial, label in labels.items()
@@ -423,16 +429,37 @@ def cluster_fields(
         ): SelectSelector(
             SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
         ),
-        probatio.Optional(CLUSTER_SLAVES, default=slaves): SelectSelector(
-            SelectSelectorConfig(
-                options=options, mode=SelectSelectorMode.LIST, multiple=True
+        **{
+            probatio.Optional(role, default=chosen): SelectSelector(
+                SelectSelectorConfig(
+                    options=options, mode=SelectSelectorMode.LIST, multiple=True
+                )
             )
-        ),
+            for role, chosen in (
+                (CLUSTER_SLAVES, slaves),
+                (CLUSTER_INDEPENDENT, independent or []),
+            )
+        },
+    }
+
+
+def channel_2_field(choices: Iterable[str], answer: str | None) -> dict[Any, Any]:
+    """Return the question what the meter's channel 2 is on."""
+    return {
+        probatio.Required(
+            CONF_METER_CHANNEL_2, default=answer or CHANNEL_2_NOT_SET
+        ): SelectSelector(
+            SelectSelectorConfig(
+                mode=SelectSelectorMode.LIST,
+                translation_key=CONF_METER_CHANNEL_2,
+                options=list(choices),
+            )
+        )
     }
 
 
 def others_field(others: list[dict[str, Any]]) -> dict[Any, Any]:
-    """Return a Site's list of inverters that are neither master nor slave.
+    """Return a Site's list of inverters that it does not read itself.
 
     One record each, because where an inverter is wired is its own answer and
     the dashboard draws it there.

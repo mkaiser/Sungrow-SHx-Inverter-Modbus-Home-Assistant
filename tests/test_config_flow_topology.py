@@ -16,6 +16,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
+import pytest
 
 from custom_components.sungrow_modbus.const import (
     CLUSTER_MASTER,
@@ -230,6 +231,29 @@ async def test_through_dongles_the_battery_suggests_the_roles(
     result = await _answer_cluster(hass, result, SERIAL_A, [SERIAL_B])
     assert result["step_id"] == "name"
     assert result["description_placeholders"]["suggestion"] == "SH10RT slave"
+
+
+@pytest.mark.parametrize(
+    ("cluster_mode", "guessed"), [(0xAA, True), (0, True), (0x55, False)]
+)
+async def test_a_retrofitted_pair_is_not_called_master_and_slave(
+    hass: HomeAssistant, cluster_mode: int, guessed: bool
+) -> None:
+    """One with a battery and one without, and both say they work alone.
+
+    Only 0x55 is that answer: a 0 is what a dongle makes of anything.
+    """
+    pair = {"192.168.60.20": {1: SERIAL_A}, "192.168.60.24": {1: SERIAL_B}}
+    result = await _pick_with_routes(
+        hass,
+        pair,
+        direct=set(pair),
+        capacity={SERIAL_A: 960, SERIAL_B: 0},
+        cluster_mode=cluster_mode,
+    )
+    labels = _labels(result)
+    assert ("probably master" in labels["192.168.60.20"]) is guessed
+    assert ("probably slave" in labels["192.168.60.24"]) is guessed
 
 
 async def test_a_device_that_answers_without_naming_itself_stops_the_sweep(
@@ -467,7 +491,12 @@ async def test_a_dongle_only_pair_is_asked_but_offered_no_role(
     assert "slave" not in result["description_placeholders"]["suggestion"]
 
 
-def _house_with_routes(topology, direct: set[str], capacity: dict | None = None):
+def _house_with_routes(
+    topology,
+    direct: set[str],
+    capacity: dict | None = None,
+    cluster_mode: int | None = None,
+):
     """Patch the probe so `direct` hosts answer the direct-only register.
 
     Register 6100 is the signal: Sungrow documents 6100-6195 as not forwarded
@@ -511,6 +540,9 @@ def _house_with_routes(topology, direct: set[str], capacity: dict | None = None)
         if capacity is not None:
             # Input 5639, battery capacity: the master's pack, the slave's 0.
             unit.input[5638] = capacity[serial]
+        if cluster_mode is not None:
+            # Holding 33500: 0xAA in a cluster, 0x55 on a lone inverter.
+            unit.holding[33499] = cluster_mode
         return _Unit(unit, params.host in direct)
 
     return patch(
@@ -519,7 +551,7 @@ def _house_with_routes(topology, direct: set[str], capacity: dict | None = None)
     )
 
 
-async def _pick_with_routes(hass, topology, direct, capacity=None):
+async def _pick_with_routes(hass, topology, direct, capacity=None, cluster_mode=None):
     """Search, and return the picker's result."""
     with (
         patch(
@@ -530,7 +562,7 @@ async def _pick_with_routes(hass, topology, direct, capacity=None):
             "custom_components.sungrow_modbus.config_flow_probes.async_hostname",
             return_value=None,
         ),
-        _house_with_routes(topology, direct, capacity),
+        _house_with_routes(topology, direct, capacity, cluster_mode),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_USER}

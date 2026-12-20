@@ -1,6 +1,6 @@
 # The texts, for review
 
-**594 texts**: everything in `strings.json` that is not an entity name, by its
+**606 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (89)
+## Setup flow (91)
 
 ### `config.flow_title`
 
@@ -111,21 +111,21 @@ and bold are kept.
 
 ### `config.error.cluster_no_master`
 
-> **EN** Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.
+> **EN** Other inverters are picked, but not the one with the grid meter. Pick it, or empty all fields.
 
-> **DE** Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.
+> **DE** Es sind andere Wechselrichter ausgewählt, aber nicht der mit dem Netzzähler. Wähle ihn aus oder leere alle Felder.
 
 ### `config.error.cluster_no_slave`
 
-> **EN** A master is picked but no slave. Pick every inverter that follows it, or empty both fields.
+> **EN** Only the inverter with the grid meter is picked. Pick at least one more, or empty all fields.
 
-> **DE** Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt, oder leere beide Felder.
+> **DE** Es ist nur der Wechselrichter mit dem Netzzähler ausgewählt. Wähle mindestens einen weiteren oder leere alle Felder.
 
 ### `config.error.cluster_master_is_slave`
 
-> **EN** One inverter is picked as master and as slave. It can only be one of them.
+> **EN** One inverter is picked in more than one field. It can only be in one of them.
 
-> **DE** Ein Wechselrichter ist als Master und als Slave ausgewählt. Er kann nur eines davon sein.
+> **DE** Ein Wechselrichter ist in mehreren Feldern ausgewählt. Er kann nur in einem davon stehen.
 
 ### `config.error.unit_247_not_there`
 
@@ -285,29 +285,31 @@ and bold are kept.
 
 ### `config.step.cluster.title`
 
-> **EN** Do these inverters work together?
+> **EN** Do these inverters belong together?
 
-> **DE** Arbeiten diese Wechselrichter zusammen?
+> **DE** Gehören diese Wechselrichter zusammen?
 
 ### `config.step.cluster.description`
 
-> **EN** {count} inverters are known here. Inverters joined by Sungrow's own communication cable work as one system: the **master** has the grid meter, and the **slaves** follow it. Name them, and a *Site* appears beside them that adds them up: PV, house load and consumption of the whole house. On its own, the master's house load leaves out what the slaves make.
+> **EN** {count} inverters are known here. Those that feed the same house behind one grid meter can be added up: name them, and a *Site* appears beside them with the PV, house load and consumption of the whole house. On its own, the inverter with the grid meter leaves out of its house load what the others make.
 >
-> An inverter in neither field stands alone. Leave both empty if none of them work together.
+> - Joined by Sungrow's own communication cable, they are a **master**, which has the grid meter, and its **slaves**.
+> - Without that cable, name the one with the grid meter, and the others as **on their own**.
 >
-> What is filled in was measured: a slave's device address is not 1. A WiNet-S hides that address, so there may be nothing filled in. You are asked once; **Configure** on the *Site* changes it later.
+> Leave everything empty if each has a grid meter of its own. What is filled in was measured: a slave's device address is not 1. A WiNet-S hides that address, so there may be nothing filled in. You are asked once; **Configure** on the *Site* changes it later.
 
-> **DE** {count} Wechselrichter sind hier bekannt. Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am **Master** hängt der Netzzähler, und die **Slaves** folgen ihm. Gib sie an, dann erscheint neben ihnen eine *Anlage*, die sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. In der Hauslast des Masters allein fehlt, was die Slaves erzeugen.
+> **DE** {count} Wechselrichter sind hier bekannt. Speisen sie hinter einem gemeinsamen Netzzähler dasselbe Haus, lassen sie sich zusammenzählen: Gib sie an, dann erscheint neben ihnen eine *Anlage* mit PV, Hauslast und Verbrauch des ganzen Hauses. In der Hauslast des Wechselrichters mit dem Netzzähler allein fehlt, was die anderen erzeugen.
 >
-> Ein Wechselrichter in keinem der beiden Felder steht für sich. Lass beide leer, wenn keine zusammenarbeiten.
+> - Über Sungrows eigene Kommunikationsleitung verbunden, sind es ein **Master**, an dem der Netzzähler hängt, und seine **Slaves**.
+> - Ohne diese Leitung gibst du den mit dem Netzzähler an und die anderen als **für sich arbeitend**.
 >
-> Was ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Ein WiNet-S verbirgt diese Adresse, dann ist womöglich nichts ausgefüllt. Du wirst einmal gefragt; später ändert es **Konfigurieren** an der *Anlage*.
+> Lass alles leer, wenn jeder einen eigenen Netzzähler hat. Was ausgefüllt ist, wurde gemessen: Die Geräteadresse eines Slaves ist nicht 1. Ein WiNet-S verbirgt diese Adresse, dann ist womöglich nichts ausgefüllt. Du wirst einmal gefragt; später ändert es **Konfigurieren** an der *Anlage*.
 
 ### `config.step.cluster.data.master`
 
-> **EN** Master
+> **EN** Inverter with the grid meter (master)
 
-> **DE** Master
+> **DE** Wechselrichter mit dem Netzzähler (Master)
 
 ### `config.step.cluster.data.slaves`
 
@@ -315,17 +317,29 @@ and bold are kept.
 
 > **DE** Slaves
 
+### `config.step.cluster.data.independent`
+
+> **EN** Other Sungrow hybrids on their own
+
+> **DE** Weitere Sungrow-Hybride, die für sich arbeiten
+
 ### `config.step.cluster.data_description.master`
 
-> **EN** The inverter the grid meter is wired to.
+> **EN** The inverter the grid meter is wired to. With slaves, that is the master.
 
-> **DE** Der Wechselrichter, an dem der Netzzähler hängt.
+> **DE** Der Wechselrichter, an dem der Netzzähler hängt. Mit Slaves ist das der Master.
 
 ### `config.step.cluster.data_description.slaves`
 
-> **EN** Every inverter that follows this master.
+> **EN** Every inverter that follows this master over Sungrow's own communication cable.
 
-> **DE** Jeder Wechselrichter, der diesem Master folgt.
+> **DE** Jeder Wechselrichter, der diesem Master über Sungrows eigene Kommunikationsleitung folgt.
+
+### `config.step.cluster.data_description.independent`
+
+> **EN** Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own.
+
+> **DE** Jeder weitere Sungrow-Hybrid hinter demselben Netzzähler, der ohne diese Leitung arbeitet, etwa ein später ergänzter. Keiner mit eigenem Netzzähler.
 
 ### `config.step.name.title`
 
@@ -1270,7 +1284,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (163)
+## Selector options (164)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1289,6 +1303,12 @@ and bold are kept.
 > **EN** A load in the house
 
 > **DE** Ein Verbraucher im Haus
+
+### `selector.meter_channel_2.options.member`
+
+> **EN** An inverter picked above
+
+> **DE** Ein oben ausgewählter Wechselrichter
 
 ### `selector.entity_ids.options.new`
 
@@ -2652,7 +2672,7 @@ and bold are kept.
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
 
-## Options flow (151)
+## Options flow (160)
 
 ### `options.step.init.title`
 
@@ -2792,21 +2812,21 @@ and bold are kept.
 
 ### `options.step.init.sections.cluster.name`
 
-> **EN** Master and slave inverters
+> **EN** Inverters that belong together
 
-> **DE** Master- und Slave-Wechselrichter
+> **DE** Zusammengehörige Wechselrichter
 
 ### `options.step.init.sections.cluster.description`
 
-> **EN** Inverters joined by Sungrow's own communication cable work as one system: the master has the grid meter, and the slaves follow it. Name them, and a Site appears beside them that adds them up: PV, house load and consumption of the whole house. Configure on the Site changes the answer afterwards. Leave both fields empty if this inverter stands alone.
+> **EN** Inverters that feed the same house behind one grid meter can be added up. Name them, and a Site appears beside them with the PV, house load and consumption of the whole house. A master and its slaves are joined by Sungrow's own communication cable; a hybrid behind the same meter without that cable works on its own. Configure on the Site changes the answer afterwards. Leave all fields empty if this inverter stands alone.
 
-> **DE** Wechselrichter, die über Sungrows eigene Kommunikationsleitung verbunden sind, arbeiten als eine Anlage: Am Master hängt der Netzzähler, und die Slaves folgen ihm. Gib sie an, dann erscheint neben ihnen eine „Anlage“, die sie zusammenzählt: PV, Hauslast und Verbrauch des ganzen Hauses. Danach ändert „Konfigurieren“ an der Anlage die Antwort. Lass beide Felder leer, wenn dieser Wechselrichter für sich steht.
+> **DE** Wechselrichter, die hinter einem gemeinsamen Netzzähler dasselbe Haus speisen, lassen sich zusammenzählen. Gib sie an, dann erscheint neben ihnen eine „Anlage“ mit PV, Hauslast und Verbrauch des ganzen Hauses. Ein Master und seine Slaves sind über Sungrows eigene Kommunikationsleitung verbunden; ein Hybrid hinter demselben Zähler ohne diese Leitung arbeitet für sich. Danach ändert „Konfigurieren“ an der Anlage die Antwort. Lass alle Felder leer, wenn dieser Wechselrichter für sich steht.
 
 ### `options.step.init.sections.cluster.data.master`
 
-> **EN** Master
+> **EN** Inverter with the grid meter (master)
 
-> **DE** Master
+> **DE** Wechselrichter mit dem Netzzähler (Master)
 
 ### `options.step.init.sections.cluster.data.slaves`
 
@@ -2814,17 +2834,29 @@ and bold are kept.
 
 > **DE** Slaves
 
+### `options.step.init.sections.cluster.data.independent`
+
+> **EN** Other Sungrow hybrids on their own
+
+> **DE** Weitere Sungrow-Hybride, die für sich arbeiten
+
 ### `options.step.init.sections.cluster.data_description.master`
 
-> **EN** The inverter the grid meter is wired to.
+> **EN** The inverter the grid meter is wired to. With slaves, that is the master.
 
-> **DE** Der Wechselrichter, an dem der Netzzähler hängt.
+> **DE** Der Wechselrichter, an dem der Netzzähler hängt. Mit Slaves ist das der Master.
 
 ### `options.step.init.sections.cluster.data_description.slaves`
 
-> **EN** Every inverter that follows this master.
+> **EN** Every inverter that follows this master over Sungrow's own communication cable.
 
-> **DE** Jeder Wechselrichter, der diesem Master folgt.
+> **DE** Jeder Wechselrichter, der diesem Master über Sungrows eigene Kommunikationsleitung folgt.
+
+### `options.step.init.sections.cluster.data_description.independent`
+
+> **EN** Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own.
+
+> **DE** Jeder weitere Sungrow-Hybrid hinter demselben Netzzähler, der ohne diese Leitung arbeitet, etwa ein später ergänzter. Keiner mit eigenem Netzzähler.
 
 ### `options.step.init.sections.external.name`
 
@@ -2834,9 +2866,9 @@ and bold are kept.
 
 ### `options.step.init.sections.external.description`
 
-> **EN** This inverter works out your house load from its own production and its grid meter, so a second, non-Sungrow inverter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.
+> **EN** This inverter works out your house load from its own production and its grid meter, so a second inverter behind that meter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard, or have a Site made below. A second Sungrow hybrid that is set up here belongs under "Inverters that belong together" instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.
 
-> **DE** Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter, der kein Sungrow ist, lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn stattdessen als Solarquelle im Energie-Dashboard hinzu. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.
+> **DE** Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter hinter diesem Zähler lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn als Solarquelle im Energie-Dashboard hinzu oder lass unten eine Anlage anlegen. Ein zweiter Sungrow-Hybrid, der hier eingerichtet ist, gehört stattdessen unter „Zusammengehörige Wechselrichter“. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.
 
 ### `options.step.init.sections.external.data.external_sources`
 
@@ -2850,6 +2882,12 @@ and bold are kept.
 
 > **DE** Was hängt an Kanal 2 des Zählers?
 
+### `options.step.init.sections.external.data.make_site`
+
+> **EN** Show the whole house on a Site
+
+> **DE** Das ganze Haus als Anlage zeigen
+
 ### `options.step.init.sections.external.data_description.external_sources`
 
 > **EN** Only power sensors are listed. Pick every one that reports generation this Sungrow cannot see, of inverters behind the same grid meter only: one with a grid meter of its own would make the load read too high. Leave empty to switch the correction off.
@@ -2861,6 +2899,12 @@ and bold are kept.
 > **EN** Your meter's second channel measures power, and nothing the inverter reports says what it is on. Another inverter: an array whose output runs through that clamp, such as an AC-coupled one; its output is added to the two corrected sensors, as the power sensors above are, without an integration for it. A load in the house: nothing to correct, as the house load already holds it. Not set: nothing changes.
 
 > **DE** Der zweite Kanal deines Zählers misst Leistung, und nichts, was der Wechselrichter meldet, sagt, woran er hängt. Ein anderer Wechselrichter: eine Anlage, deren Leistung durch diese Messzange läuft, etwa eine AC-gekoppelte; ihre Leistung wird zu den beiden korrigierten Sensoren addiert wie die Leistungssensoren oben, ohne eine Integration dafür. Ein Verbraucher im Haus: nichts zu korrigieren, die Hauslast enthält ihn schon. Nicht festgelegt: nichts ändert sich.
+
+### `options.step.init.sections.external.data_description.make_site`
+
+> **EN** Adds a Site beside this inverter, with the PV, house load and consumption of the whole house, in kWh too. What you name here moves to it, and so do the two corrected sensors with their history; under Configure on the Site you then add the other inverter's energy sensors. Deleting the Site brings it all back here.
+
+> **DE** Fügt neben diesem Wechselrichter eine „Anlage“ hinzu, mit PV, Hauslast und Verbrauch des ganzen Hauses, auch in kWh. Was du hier angibst, zieht dorthin um, ebenso die beiden korrigierten Sensoren mit ihrem Verlauf; unter „Konfigurieren“ an der Anlage gibst du dann die Energiesensoren des anderen Wechselrichters an. Löschst du die Anlage, kommt alles hierher zurück.
 
 ### `options.step.init.sections.advanced.name`
 
@@ -3548,23 +3592,23 @@ and bold are kept.
 
 ### `options.step.site.description`
 
-> **EN** This *Site* adds up the inverters named here. If another inverter takes over as master, or one joins or leaves, change it here: the sensors and their history stay.
+> **EN** This *Site* adds up every inverter behind one grid meter. If the meter moves to another inverter, or one joins or leaves, change it here: the sensors and their history stay.
 >
-> **Other inverters in this house** are neither master nor slave: one of another make, a Sungrow string inverter (SG), or a Sungrow hybrid that works on its own. The master cannot see them, so without them here the house load reads too low. Add only those behind the master's grid meter: one with a grid meter of its own would make it read too high. Set a Sungrow up as a device of its own first.
+> **Other inverters in this house** are those this integration does not read as a Sungrow hybrid: one of another make, or a Sungrow string inverter (SG). Without them here the house load reads too low. Add only those behind the same grid meter: one with a grid meter of its own would make it read too high. Give each its energy sensors too, or the sums in kWh leave it out.
 >
 > To stop adding them up, delete the *Site*. The inverters and their own entities are not affected.
 
-> **DE** Diese *Anlage* zählt die hier genannten Wechselrichter zusammen. Wird ein anderer Wechselrichter der Master, kommt einer dazu oder fällt einer weg, ändere es hier: Die Sensoren und ihr Verlauf bleiben.
+> **DE** Diese *Anlage* zählt alle Wechselrichter hinter einem Netzzähler zusammen. Wandert der Zähler an einen anderen Wechselrichter, kommt einer dazu oder fällt einer weg, ändere es hier: Die Sensoren und ihr Verlauf bleiben.
 >
-> **Andere Wechselrichter in diesem Haus** sind weder Master noch Slave: einer von einem anderen Hersteller, ein Sungrow-String-Wechselrichter (SG) oder ein Sungrow-Hybrid, der für sich arbeitet. Der Master sieht sie nicht, deshalb ist die Hauslast ohne sie zu niedrig. Füge nur solche hinter dem Netzzähler des Masters hinzu: Einer mit eigenem Netzzähler würde sie zu hoch erscheinen lassen. Einen Sungrow richtest du vorher als eigenes Gerät ein.
+> **Andere Wechselrichter in diesem Haus** sind solche, die diese Integration nicht als Sungrow-Hybrid ausliest: einer von einem anderen Hersteller oder ein Sungrow-String-Wechselrichter (SG). Ohne sie ist die Hauslast zu niedrig. Füge nur solche hinter demselben Netzzähler hinzu: Einer mit eigenem Netzzähler würde sie zu hoch erscheinen lassen. Gib jedem auch seine Energiesensoren, sonst fehlt er in den Summen in kWh.
 >
 > Sollen sie nicht mehr zusammengezählt werden, lösche die *Anlage*. Die Wechselrichter und ihre eigenen Entitäten betrifft das nicht.
 
 ### `options.step.site.data.master`
 
-> **EN** Master
+> **EN** Inverter with the grid meter (master)
 
-> **DE** Master
+> **DE** Wechselrichter mit dem Netzzähler (Master)
 
 ### `options.step.site.data.slaves`
 
@@ -3578,17 +3622,41 @@ and bold are kept.
 
 > **DE** Andere Wechselrichter in diesem Haus
 
+### `options.step.site.data.independent`
+
+> **EN** Other Sungrow hybrids on their own
+
+> **DE** Weitere Sungrow-Hybride, die für sich arbeiten
+
+### `options.step.site.data.meter_channel_2`
+
+> **EN** What is on the meter's channel 2?
+
+> **DE** Was hängt an Kanal 2 des Zählers?
+
 ### `options.step.site.data_description.master`
 
-> **EN** The inverter the grid meter is wired to.
+> **EN** The inverter the grid meter is wired to. With slaves, that is the master.
 
-> **DE** Der Wechselrichter, an dem der Netzzähler hängt.
+> **DE** Der Wechselrichter, an dem der Netzzähler hängt. Mit Slaves ist das der Master.
 
 ### `options.step.site.data_description.slaves`
 
-> **EN** Every inverter that follows this master.
+> **EN** Every inverter that follows this master over Sungrow's own communication cable.
 
-> **DE** Jeder Wechselrichter, der diesem Master folgt.
+> **DE** Jeder Wechselrichter, der diesem Master über Sungrows eigene Kommunikationsleitung folgt.
+
+### `options.step.site.data_description.independent`
+
+> **EN** Every other Sungrow hybrid behind the same grid meter that works without that cable, such as one added later. Not one with a grid meter of its own.
+
+> **DE** Jeder weitere Sungrow-Hybrid hinter demselben Netzzähler, der ohne diese Leitung arbeitet, etwa ein später ergänzter. Keiner mit eigenem Netzzähler.
+
+### `options.step.site.data_description.meter_channel_2`
+
+> **EN** The meter's second clamp measures power, and nothing the inverter reports says what it is on. An inverter picked above: it is counted from its own readings, so the clamp adds nothing. Another inverter: one that is named nowhere on this page; what the clamp reads is added to the PV power and the house load, but not to the sums in kWh. A load in the house: the house load already holds it.
+
+> **DE** Die zweite Messzange des Zählers misst Leistung, und nichts, was der Wechselrichter meldet, sagt, woran sie hängt. Ein oben ausgewählter Wechselrichter: Er zählt mit seinen eigenen Werten, die Messzange fügt nichts hinzu. Ein anderer Wechselrichter: einer, der auf dieser Seite nirgends genannt ist; was die Messzange misst, kommt zur PV-Leistung und zur Hauslast, aber nicht zu den Summen in kWh. Ein Verbraucher im Haus: Die Hauslast enthält ihn schon.
 
 ### `options.error.nothing_left_to_poll`
 
@@ -3616,21 +3684,27 @@ and bold are kept.
 
 ### `options.error.cluster_no_master`
 
-> **EN** Slaves are picked but no master. Pick the inverter the grid meter is wired to, or empty both fields.
+> **EN** Other inverters are picked, but not the one with the grid meter. Pick it.
 
-> **DE** Es sind Slaves ausgewählt, aber kein Master. Wähle den Wechselrichter, an dem der Netzzähler hängt, oder leere beide Felder.
+> **DE** Es sind andere Wechselrichter ausgewählt, aber nicht der mit dem Netzzähler. Wähle ihn aus.
 
 ### `options.error.cluster_no_slave`
 
-> **EN** A master is picked but no slave. Pick every inverter that follows it. If none does, there is nothing to add up.
+> **EN** Only the inverter with the grid meter is picked. Pick at least one more; with it alone there is nothing to add up.
 
-> **DE** Es ist ein Master ausgewählt, aber kein Slave. Wähle jeden Wechselrichter, der ihm folgt. Folgt ihm keiner, gibt es nichts zusammenzuzählen.
+> **DE** Es ist nur der Wechselrichter mit dem Netzzähler ausgewählt. Wähle mindestens einen weiteren; mit ihm allein gibt es nichts zusammenzuzählen.
 
 ### `options.error.cluster_master_is_slave`
 
-> **EN** One inverter is picked as master and as slave. It can only be one of them.
+> **EN** One inverter is picked in more than one field. It can only be in one of them.
 
-> **DE** Ein Wechselrichter ist als Master und als Slave ausgewählt. Er kann nur eines davon sein.
+> **DE** Ein Wechselrichter ist in mehreren Feldern ausgewählt. Er kann nur in einem davon stehen.
+
+### `options.error.site_needs_generator`
+
+> **EN** A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2.
+
+> **DE** Eine Anlage braucht einen weiteren Wechselrichter zum Zusammenzählen. Gib seinen Leistungssensor an oder sage, dass er an Kanal 2 des Zählers hängt.
 
 ### `options.progress.running_diagnosis`
 

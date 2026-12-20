@@ -31,7 +31,7 @@ flowchart TD
         gen["sensor_descriptions.py, history_descriptions.py:<br/>source, edited by hand<br/>derived/number/switch/select/time/button: generated from<br/>the library's derived module and scripts/generate/tables"]
         hand["battery_descriptions.py, wallbox_descriptions.py,<br/>string_inverter_descriptions.py, external_descriptions.py,<br/>ihomemanager_descriptions.py, energybridge_descriptions.py,<br/>site_descriptions.py<br/>source: none of them is in the legacy record"]
         ext["external<br/>add back a generator the Sungrow cannot see,<br/>from entities another integration owns"]
-        site["cluster, site<br/>which inverters the owner named master and slaves,<br/>and the house added up from their entries"]
+        site["cluster, site<br/>which inverters the owner put behind one grid meter,<br/>and the house added up from their entries"]
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
@@ -286,8 +286,8 @@ serialized connection, which is the only grouping that makes the contention
 manageable, and it is why the config flow probes and identifies devices by
 what answers rather than by unit id.
 
-The exception is a **Site**, which has no endpoint: a master and its slaves
-added up from their own entries ([below](#decisions)).
+The exception is a **Site**, which has no endpoint: the inverters behind one
+grid meter added up from their own entries ([below](#decisions)).
 
 The unique id is the inverter's serial; the endpoint is the owner's choice.
 Reconfigure, or Add integration finding the same serial at another address,
@@ -504,29 +504,53 @@ an action of the integration.
 - **The config flow says each inverter's role and how it is known.** A
   device address other than 1 is a measured slave; its partner at address 1
   is the inferred master; through dongles only battery ownership survives,
-  so a role built on it is "probably" and says so.
-- **Which inverters form a cluster is the owner's answer** (`cluster.py`),
-  asked in setup and in the options, because no register names the cluster and
-  a dongle hides the slave's address. Only a measured address preselects
+  so a role built on it is "probably" and says so, and an inverter whose 33500
+  reads 0x55 (in no cluster) gets none: a retrofitted one has no battery either.
+- **A Site is one grid meter and every generator behind it**, never a free set
+  of inverters: the load and the consumption are worked out from one meter.
+  The inverter the meter is wired to comes first (the record's `master`, with
+  slaves or without); beside it are its slaves, hybrids on their own behind the
+  same meter (`independent`: retrofitted, without the cluster cable), which are
+  read and summed exactly as slaves are, and inverters of another make.
+- **On one Site is not in one cluster.** `cluster.cluster_members` is the
+  master and its slaves, and only they hold each other's capability tests off;
+  `cluster.members` is everyone the Site reads.
+- **Who belongs together is the owner's answer** (`cluster.py`), asked in setup
+  and in the options, because no register names the cluster or the meter and a
+  dongle hides the slave's address. Only a measured address preselects
   anything. One record, by serial, so an inverter named and not set up yet is
   a member that is not answering, and the next one set up finds the answer
-  and is not asked. One cluster per answer, and a second one leaves the first
+  and is not asked. One Site per answer, and a second one leaves the first
   alone.
-- **A cluster is a config entry of its own, the *Site***, beside its
-  inverters' (`KIND_SITE`): neither inverter owns the house. It holds the
-  record, its *Configure* is the one place that changes it, and deleting it
-  ends the cluster. An internal flow makes it out of the answer
-  (`cluster.async_store`); the answer "none of them" is remembered on the
-  inverters instead (`CONF_CLUSTER_ASKED`). Its device and unique ids carry
-  its entry id, not the master's serial, so naming another master keeps the
-  sensors. A removed inverter leaves it standing, with a repair that names
-  who is missing, and is counted again once it returns; the last one takes
-  it along.
+- **A Site is a config entry of its own**, beside its inverters' (`KIND_SITE`):
+  no inverter owns the house. It holds the record, its *Configure* is the one
+  place that changes it, and deleting it ends it. An internal flow makes it out
+  of the answer (`cluster.async_store`); the answer "none of them" is
+  remembered on the inverters instead (`CONF_CLUSTER_ASKED`). Its device and
+  unique ids carry its entry id, not the master's serial, so naming another
+  master keeps the sensors. A removed inverter leaves it standing, with a
+  repair that names who is missing, and is counted again once it returns; the
+  last one takes it along.
+- **One hybrid gets a Site only on request** (`CONF_MAKE_SITE`, a tick beside
+  the other inverter's sensors): a house with a Sungrow and another make has
+  the two corrected sensors without one, and a second device with a second load
+  figure is the owner's choice.
+- **The corrected sensors become the Site's, and come back**
+  (`cluster.async_take_over_corrected`): the registry rows change their entry
+  and unique id and keep their entity id, so history and dashboards go on. The
+  inverter is unloaded first, since a live entity holds its id against the new
+  one. Not where the Site has slaves: the corrected load left those out, so it
+  is not the same figure.
+- **The meter's channel 2 is one question on the Site**, with an answer an
+  inverter's own page has not: *an inverter picked above*, which adds nothing,
+  as that inverter is read itself. Which way round the clamp was fitted then
+  does not matter. Elsewhere a clamp fitted the wrong way is neither noticed
+  nor corrected: a load reads the same.
 - **The Site polls nothing** (`site.py`, `site_descriptions.py`). It follows its
   members' entries as they load and unload and writes on the master's polls,
   so the order entries load in does not matter. Each inverter's own load and
   consumption are wrong for the house, so
-  neither is summed: the load is the master's plus the slaves' AC output, the
+  neither is summed: the load is the master's plus the others' AC output, the
   consumption one balance over every counter. No partial sum: a member not
   answering makes the value unavailable. The daily sums carry no state class,
   because two inverters reset at midnight by their own clocks. The ids are
@@ -540,9 +564,8 @@ an action of the integration.
   member is checked before the first starts (its questions, and the presser's
   `capability_test` permission for a writing mode), so a refusal never leaves
   the cluster half started.
-- **An inverter outside the cluster is named on the Site**, by its sensors:
-  another make's, an SG, or a hybrid that works alone. One mechanism for all
-  three, because a Sungrow's own sensors are sensors like any other. One record
+- **An inverter the Site does not read is named on it**, by its sensors:
+  another make's, or an SG, whose own sensors are sensors like any other. One record
   per inverter. Only one behind the same grid meter belongs there, and on an
   inverter's own page: one with a grid meter of its own is not supported, since
   it never reaches the house load, and a switch for it asked every owner about

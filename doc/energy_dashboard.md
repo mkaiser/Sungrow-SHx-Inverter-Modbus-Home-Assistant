@@ -106,31 +106,34 @@ through the inverter's controls
 
 Add **each** inverter as its own **Solar panels** source; the dashboard adds
 them up, and one inverter being unreachable then leaves a gap in its own source
-only. The grid's two sensors come from the inverter the meter is wired to, the
-**master** of a master/slave pair, and the battery's from the inverter that has
+only. The grid's two sensors come from the inverter the meter is wired to (in a
+master/slave pair the **master**), and the battery's from the inverter that has
 it.
 
-### A master/slave pair
+### A Site
 
-**Do not take the master's *Load power* or *consumed energy* for the house.**
-The master works them out from its own output and its meter, so they leave out
-what the slaves make: at noon its load reads too low, or negative, and its
-*Total consumed energy* can stay at 0. The slave has no meter and shows no
-load at all.
+**Do not take an inverter's *Load power* or *consumed energy* for the house.**
+The inverter with the grid meter works them out from its own output and that
+meter, so they leave out what the others make: at noon its load reads too low,
+or negative, and its *Total consumed energy* can stay at 0. An inverter without
+a meter knows no house load at all.
 
-[Tell the integration which inverter is which](master_slave.md), in setup or
-under **Configure**, and it adds them up on a **Site** beside the inverters:
+[Tell the integration which inverters belong together](master_slave.md), in
+setup or under **Configure**, and it adds them up on a **Site** beside them: a
+master and its slaves, a hybrid [added later](master_slave.md#example-a-second-hybrid-added-later),
+or one of another make.
 
 | On the *Site* | What it is |
 | --- | --- |
 | *PV power*, *AC output power*, *Battery power* | every inverter's, added up |
-| *Load power* | the master's, plus what the slaves put out |
+| *Load power* | the one of the inverter with the meter, plus what the others put out |
 | *Daily PV generation*, *Total PV generation* | every inverter's, added up |
-| *Daily consumed energy*, *Total consumed energy* | one balance over every inverter's PV and battery and the master's meter |
+| *Daily consumed energy*, *Total consumed energy* | one balance over every inverter's PV and battery and the grid meter |
 | *Self-consumption of today* | the share of today's PV that stayed in the house |
 | *Inverters counted* | how many are answering |
 
-The grid is not there: it is the master's *Import power* and *Export power*.
+The grid is not there: it is *Import power* and *Export power* of the inverter
+with the meter.
 While one inverter does not answer, the sums are unavailable rather than too
 low; *Inverters counted* names it.
 
@@ -144,11 +147,9 @@ Two inverters each with a meter of their own are two houses to the integration,
 and it does not add them up. For one total on a card, make a **Sum** helper
 (**Settings → Devices & services → Helpers → Create helper → Combine the state
 of several sensors → Sum**) over each one's *Total PV input power*. Never sum a
-*Battery level*, a setting or a state. An inverter of another make beside a
-Sungrow is
-[an option of its own](integration_options.md#another-inverter-on-the-same-supply),
-and beside a master and its slaves, as any inverter that is neither, it is
-[named on the *Site*](master_slave.md#an-inverter-that-is-neither-master-nor-slave).
+*Battery level*, a setting or a state. Two
+inverters behind **one** meter are another case, whatever their make:
+[a Site adds them up](master_slave.md).
 
 ## What is not yet checked
 

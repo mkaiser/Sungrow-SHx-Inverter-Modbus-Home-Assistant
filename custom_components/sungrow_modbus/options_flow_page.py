@@ -10,6 +10,7 @@ from typing import Any
 import probatio
 
 from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import SectionConfig, section
 from homeassistant.helpers.selector import (
@@ -41,6 +42,7 @@ from . import cluster
 from .config_flow_schemas import (
     _entity_id_style_selector,
     _testimony_schema,
+    channel_2_field,
     cluster_fields,
 )
 from .const import (
@@ -59,6 +61,7 @@ from .const import (
     CONF_EXTERNAL_SOURCES,
     CONF_INTERVALS,
     CONF_KIND,
+    CONF_MAKE_SITE,
     CONF_METER_CHANNEL_2,
     CONF_MODE,
     CONF_PERMISSIONS,
@@ -103,6 +106,18 @@ SG_TIER_SENTENCES = {
     "medium": "tier_medium_sg",
     "slowest": "tier_slowest_sg",
 }
+
+
+def carries_channel_2(entry: ConfigEntry) -> bool:
+    """Whether this inverter's meter measures power on its channel 2 now."""
+    runtime = getattr(entry, "runtime_data", None)
+    if runtime is None or Capability.METER_CHANNEL_2 not in runtime.capabilities:
+        return False
+    try:
+        power = runtime.inverter_coordinator.device.field(cluster.CHANNEL_2_POWER)
+    except (AttributeError, KeyError):
+        return False
+    return isinstance(power, (int, float)) and abs(power) >= CHANNEL_2_NOISE
 
 
 class SungrowOptionsPage(SungrowIdSteps):
@@ -250,18 +265,11 @@ class SungrowOptionsPage(SungrowIdSteps):
             ),
         }
         if self._channel_2_asked():
-            fields[
-                probatio.Required(
-                    CONF_METER_CHANNEL_2,
-                    default=options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET),
-                )
-            ] = SelectSelector(
-                SelectSelectorConfig(
-                    mode=SelectSelectorMode.LIST,
-                    translation_key=CONF_METER_CHANNEL_2,
-                    options=list(CHANNEL_2_CHOICES),
-                )
+            fields |= channel_2_field(
+                CHANNEL_2_CHOICES, options.get(CONF_METER_CHANNEL_2)
             )
+        if self.config_entry.unique_id is not None:
+            fields[probatio.Required(CONF_MAKE_SITE, default=False)] = BooleanSelector()
         return section(probatio.Schema(fields), {"collapsed": True})
 
     def _channel_2_asked(self) -> bool:
@@ -275,16 +283,7 @@ class SungrowOptionsPage(SungrowIdSteps):
         options = self.config_entry.options
         if options.get(CONF_METER_CHANNEL_2, CHANNEL_2_NOT_SET) != CHANNEL_2_NOT_SET:
             return True
-        runtime = getattr(self.config_entry, "runtime_data", None)
-        if runtime is None or Capability.METER_CHANNEL_2 not in runtime.capabilities:
-            return False
-        try:
-            power = runtime.inverter_coordinator.device.field(
-                "meter_channel_2_total_active_power"
-            )
-        except (AttributeError, KeyError):
-            return False
-        return isinstance(power, (int, float)) and abs(power) >= CHANNEL_2_NOISE
+        return carries_channel_2(self.config_entry)
 
     def _advanced_section(self) -> Any:
         """Return what the integration cannot learn from the pack: ceiling, capacity.
