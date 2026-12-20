@@ -297,8 +297,10 @@ def dashboard_home(page: Page, url: str) -> Path:
 def dashboard_cluster(page: Page, url: str) -> Path:
     """Shoot the Site of a master and its slave: both rows of tabs, and Home.
 
-    Needs both set up and the question answered (`setup_cluster`).
+    Needs both set up and the question answered (`setup_cluster`). A little
+    wider than the others, so that its three sections are beside each other.
     """
+    page.set_viewport_size({"width": 1380, "height": 2000})
     open_dashboard(page, url, "site")
     target = IMAGES / "HA-dashboard-home-cluster.png"
     box = sections_box(page, 3)

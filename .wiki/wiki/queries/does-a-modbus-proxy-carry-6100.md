@@ -4,7 +4,7 @@ title: "Does a Modbus proxy carry register 6100?"
 tags: [proxy, transport, register-6100, mkaiser]
 created: '2026-11-16'
 query: "Through a modbus-proxy, does input 6100 answer for every session, or only for a short one of the reader's own?"
-results_count: 8
+results_count: 9
 ---
 
 # Does a Modbus proxy carry register 6100?
@@ -13,8 +13,9 @@ results_count: 8
 nobody answers on, and the setup asked units 200, 3 and 248 right before 6100. At
 [gerd](../entities/installation-gerd.md)'s proxy 6100 answers when asked first and gets nothing right after a silent unit,
 on both of its ports ([the comparison](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). The setup reads 6100
-first now (`async_setup_entry` in `custom_components/sungrow_modbus/__init__.py`). Not yet seen: the *Connection* sensor
-at [mkaiser](../entities/installation-mkaiser.md)'s own proxy with that order.
+first now (`async_setup_entry` in `custom_components/sungrow_modbus/__init__.py`). With that
+order an entry on [mkaiser](../entities/installation-mkaiser.md)'s own proxy, where the question came up, reads *Connection*
+direct ([the setup](../sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md)).
 
 The evidence from before, which this fits: a short probe of its own got the answer, and a config entry did not.
 

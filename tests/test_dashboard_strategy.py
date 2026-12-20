@@ -210,6 +210,14 @@ def test_the_site_s_diagnosis_starts_its_own_and_lists_each_inverter() -> None:
     assert tiles["sensor.m_diagnosis_finished"] == ("Last finished: Master", master)
     assert sum(name.startswith("Last") for name, _path in tiles.values()) == 1
     assert "sensor.site_diagnosis_step" in page
+    # The text has a row of its own, so that the inverters pair up below it.
+    (hint,) = (
+        card
+        for section in views["site-diagnosis"]["sections"]
+        for card in section["cards"]
+        if card["type"] == "markdown" and "A tap on an inverter" in card["content"]
+    )
+    assert hint["grid_options"] == {"columns": "full"}
     # An inverter's own view keeps its own run, and none of the Site's.
     own = json.dumps(views["device-1-diagnosis"])
     assert "site_diagnosis" not in own

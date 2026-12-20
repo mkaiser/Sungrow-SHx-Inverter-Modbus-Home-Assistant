@@ -3416,3 +3416,9 @@ and the three installations follow it.
 ## [2026-12-20] updated | Firetribe runs a Site
 
 The owner's picture on #786: [firetribe](entities/installation-firetribe.md). No reading taken from it.
+
+## [2026-12-20] ingested | An entry of 0.1.79 through the maintainer's proxy
+
+[The setup](sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md): *Connection* reads direct, and the look for devices
+that are not there takes 101 s. Pages: [contention](concepts/contention.md),
+[does a Modbus proxy carry 6100](queries/does-a-modbus-proxy-carry-6100.md), [mkaiser](entities/installation-mkaiser.md).

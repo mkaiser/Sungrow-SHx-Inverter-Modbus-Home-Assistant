@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 72. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Dependency 16, Upstream-release 1, Event 2, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 2, On-demand 1, Dependency 16, Upstream-release 1, Event 2, Hands 24.
 
 ## Start now
 
@@ -20,7 +20,7 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 
-### Maintainer (30)
+### Maintainer (31)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -48,6 +48,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
+| [T-219 (Slow setup behind proxy)](tasks/t-219%20-%20Slow-setup-behind-proxy.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | low | Hands | Future |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
@@ -67,7 +68,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  | event: the next midnights at Mike Grant's on the next release |
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
-| [T-218 (Setup behind proxy)](tasks/t-218%20-%20Setup-behind-proxy.md) | Verify |  |  |  | 2026-12-20 | integration, agent | See in a real Home Assistant what 0.1.79 changed and only tests and a probe at gerd's have shown. 1. |  | event: 0.1.79 or later runs behind a Modbus proxy in a real Home Assistant, and Firetribe answers on #786 |
 
 ## Decision
 
@@ -76,6 +76,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | Decision |  |  |  | 2026-12-18 | integration, person, legacy-ids | Decide whether a cluster member keeps the export limit (13074) as a control, now that three cluster masters ignored it under a manufactured discharge (fwitten and ulfben on P023, swo14 on .95.03) while every single inverter held it; swo14's master did hold PV export in its first run. |  |  |
+| [T-219 (Slow setup behind proxy)](tasks/t-219%20-%20Slow-setup-behind-proxy.md) | Decision |  |  |  | 2026-12-20 | integration, agent | Decide how to shorten the look for devices that are not there behind a Modbus proxy: 101 s at a house without a Sungrow pack, wallbox or EnergyBridge. |  |  |
 
 ## Release
 

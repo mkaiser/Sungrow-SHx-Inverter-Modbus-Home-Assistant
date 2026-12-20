@@ -195,7 +195,7 @@ const belongs = (item, ctx) => !item.in || item.in.includes(ctx.members ? "site"
 const buildCard = (card, ctx) => {
   const { family, everywhere, lang, root } = ctx;
   if (card.type === "energy") return energyCards(card, ctx);
-  if (card.type === "markdown") return [{ anchor: false, config: { type: "markdown", content: text(card.content, lang) } }];
+  if (card.type === "markdown") return [{ anchor: false, config: { type: "markdown", content: text(card.content, lang), ...(card.columns ? { grid_options: { columns: card.columns } } : {}) } }];
   if (card.type === "device-link") {
     return [{ anchor: false, config: linkButton(say("device_page", lang), "mdi:chip", `/config/devices/device/${root}`) }];
   }
