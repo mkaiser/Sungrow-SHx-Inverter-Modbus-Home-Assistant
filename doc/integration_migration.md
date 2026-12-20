@@ -206,7 +206,8 @@ adjustment was not tried here.
 
 The integration refuses a lifetime energy counter above a million kWh: no
 house reaches one, so a reading past it is a broken register word and the
-sensor reads unknown instead of publishing it.
+sensor reads unknown instead of publishing it. A string inverter's counters
+may go to a hundred million, because a large SG does pass one.
 
 It is needed because of a firmware fault. All three SH-RS measured on
 `SUNSTONE-H_B000.V002.P067` have a wrong high word in *Total battery charge*

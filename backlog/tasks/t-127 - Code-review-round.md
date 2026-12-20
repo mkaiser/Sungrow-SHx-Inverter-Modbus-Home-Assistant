@@ -190,4 +190,11 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
   `shield.py`, `raw_client.py`, the Logger package, the cards' other files, the description modules, dev, release and
   generate scripts. Then this task's `due_date`, the report, and the scratch worktrees
   (`/home/vscode/review-wt`, `/home/vscode/review-wt2`, `/home/vscode/mut`) removed.
+
+- 2026-12-20: the million kWh ceiling on the energy counters was a house's, and also held the SG's (to the SG350HX) and the
+  Logger's, whose lifetime yield passes it and would have read unavailable for good. Own ceilings now; two new tests
+  (wiki: a-million-kwh-is-not-a-reading). No reading past a million was ever seen; it follows from the ratings.
+- Read again without a finding: `raw_client.py`, `shield.py`, `identity.py`, `documented.py`, the Logger's map and
+  document, the hybrid's, battery's and wallbox's register maps, the cards' `tests.js`, `run.js`, `settings.js`, `tabs.js`,
+  `history.js`, `update.js`, `energy-setup.js`, `shared.js`, `sync_version.py`, `fetch_cards.py`.
 <!-- SECTION:NOTES:END -->

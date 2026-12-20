@@ -22,12 +22,16 @@ long-term statistics, where it stays until somebody deletes it by hand
 
 So the library refuses a reading for its **size**:
 
-- **A lifetime energy counter above 1,000,000 kWh decodes as None.**
+- **A house's lifetime energy counter above 1,000,000 kWh decodes as None.**
   `CeilingField` and `energy_counter()` in `src/sungrow_modbus/model.py`, used
   by all 74 energy registers wider than one word, across every device map:
   the inverter's, the SG's, the SBR's, the iHomeManager's, the wallbox's and
   the Logger's. `tests/test_energy_ceiling.py` holds the maps to it, so a
   counter added later cannot go back to publishing a broken word.
+- **A string inverter's ceiling is 100 million kWh and a Logger's ten thousand million**
+  (`STRING_INVERTER_CEILING_KWH`, `PLANT_CEILING_KWH`): the SG map runs to the SG350HX, which passes a million in two to
+  three years by its rating, and a Logger sums a plant. A broken high word still reads 429 million or more on an SG. No
+  reading past a million has been seen; this follows from the ratings.
 - **The ceiling is a property of the field, not a rule in the sensor
   platform.** Everything that reads these maps has to agree about it: Home
   Assistant's sensors, the readings a diagnosis publishes, the plausibility

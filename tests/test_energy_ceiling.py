@@ -83,9 +83,11 @@ def test_every_multi_word_energy_counter_has_a_ceiling(name: str) -> None:
     """
     field = ENERGY_FIELDS[name]
     assert isinstance(field, model.CeilingField), name
-    expected = (
-        model.ENERGY_CEILING_KWH if field.unit == "kWh" else model.ENERGY_CEILING_WH
-    )
+    house = model.ENERGY_CEILING_KWH if field.unit == "kWh" else model.ENERGY_CEILING_WH
+    expected = {
+        "string_inverter": model.STRING_INVERTER_CEILING_KWH,
+        "logger": model.PLANT_CEILING_KWH,
+    }.get(name.split(".")[0], house)
     assert field.ceiling == expected, name
 
 
@@ -106,6 +108,24 @@ def test_the_same_low_word_under_a_sound_high_word_reads() -> None:
     field = inverter_registers.InverterSlowestInput.__dict__["total_battery_charge"]
     assert field.decode([0x9F6D, 0x0001]) == pytest.approx(10634.9)
     assert field.decode([0x9F6D, 0x0000]) == pytest.approx(4081.3)
+
+
+def test_a_large_inverters_lifetime_yield_reads() -> None:
+    """An SG250HX passes a million kWh in three years, and is no broken word."""
+    whole = ENERGY_FIELDS["string_inverter.total_pv_generation"]
+    tenths = ENERGY_FIELDS["string_inverter.total_pv_generation_precise"]
+    assert whole.decode([0x4240, 0x000F]) == 1_000_000
+    assert whole.decode([0x4241, 0x000F]) == 1_000_001
+    assert tenths.decode([0xE100, 0x05F5]) == pytest.approx(10_000_000.0)
+    for field in (whole, tenths):
+        assert field.decode([0x9F6D, 0xFFFF]) is None
+
+
+def test_a_plants_lifetime_yield_reads() -> None:
+    """A Logger sums many inverters; its 64-bit counter is high word first."""
+    field = ENERGY_FIELDS["logger.total_yield"]
+    assert field.decode([0, 0, 0x3B9A, 0xCA00]) == pytest.approx(100_000_000.0)
+    assert field.decode([0xFFFF, 0, 0x3B9A, 0xCA00]) is None
 
 
 def test_a_refused_reading_is_logged_once_per_value(
@@ -129,11 +149,13 @@ def test_an_energy_counter_refuses_a_unit_it_has_no_ceiling_for() -> None:
 
 #: Every energy field's ceiling, by the name a document publishes it under.
 #: Two maps may hold a name (`total_pv_generation` is the hybrid's and the
-#: SG's); they agree on the unit, and the assertion below checks that they do.
+#: SG's): the lower ceiling, a house's, is the one the corpus is held to.
 CEILING_BY_NAME: dict[str, float] = {}
 for _key, _field in ENERGY_FIELDS.items():
     _name = _key.split(".", 1)[1]
-    assert CEILING_BY_NAME.setdefault(_name, _field.ceiling) == _field.ceiling, _name
+    CEILING_BY_NAME[_name] = min(
+        CEILING_BY_NAME.get(_name, _field.ceiling), _field.ceiling
+    )
 
 
 def _values(document: dict[str, Any]) -> dict[str, Any]:

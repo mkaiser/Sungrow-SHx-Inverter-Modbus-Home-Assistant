@@ -3389,3 +3389,8 @@ with synthetic readings. Page: [energy history](concepts/energy-history.md).
 
 No hardware run: found reading the scripts and proven with synthetic tests. Page:
 [the capability test's restore](concepts/capability-test-restore.md).
+
+## [2026-12-20] review | The energy ceiling of a large string inverter
+
+No hardware run: the ceiling was a house's, and the SG and Logger maps hold devices that pass it by their rating. Page:
+[a million kWh is not a reading](concepts/a-million-kwh-is-not-a-reading.md).

@@ -143,7 +143,17 @@ class TextField(StringField):
 #: measurement, what else was weighed, and what the ceiling cannot see.
 ENERGY_CEILING_KWH = 1_000_000.0
 
-#: The same ceiling for a counter that holds watt-hours (the wallbox's).
+#: The ceiling for a string inverter's counters, in kWh. The SG map runs to the
+#: SG350HX, which generates a million kWh in two to three years and some twenty
+#: million in its life. A broken high word still reads 429 million or more, so
+#: this catches what `ENERGY_CEILING_KWH` was made for.
+STRING_INVERTER_CEILING_KWH = 100_000_000.0
+
+#: The ceiling for a Logger's counters, in kWh: a plant of many inverters. Its
+#: lifetime yield is a 64-bit value, whose broken high word reads far above.
+PLANT_CEILING_KWH = 10_000_000_000.0
+
+#: The house's ceiling for a counter that holds watt-hours (the wallbox's).
 ENERGY_CEILING_WH = ENERGY_CEILING_KWH * 1000
 
 
@@ -209,6 +219,7 @@ def energy_counter(
     nan: int | Iterable[int] | None = None,
     unit: str = "kWh",
     count: int = 2,
+    ceiling: float | None = None,
 ) -> CeilingField:
     """Declare a multi-word energy value, refused above its ceiling.
 
@@ -229,6 +240,9 @@ def energy_counter(
     map's tests exist to catch; and a ceiling in the wrong unit would be a
     thousand times too low, which on a wallbox's watt-hours would refuse any
     car that has ever charged a megawatt-hour.
+
+    `ceiling` is for a device that is no house's, in the field's own unit
+    (`STRING_INVERTER_CEILING_KWH`, `PLANT_CEILING_KWH`).
     """
     ceilings = {"kWh": ENERGY_CEILING_KWH, "Wh": ENERGY_CEILING_WH}
     if unit not in ceilings:
@@ -241,7 +255,7 @@ def energy_counter(
         word_order=word_order,
         nan=nan,
         unit=unit,
-        ceiling=ceilings[unit],
+        ceiling=ceilings[unit] if ceiling is None else ceiling,
     )
 
 

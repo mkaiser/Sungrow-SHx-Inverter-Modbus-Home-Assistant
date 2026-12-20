@@ -37,7 +37,7 @@ from __future__ import annotations
 from modbus_connection.model import Component, gauge, int32, integer, uint32
 
 from ..addresses import reg
-from ..model import RegisterValue, energy_counter
+from ..model import STRING_INVERTER_CEILING_KWH, RegisterValue, energy_counter
 
 #: The protocol's "unavailable" for an unsigned double word.
 _U32 = 0xFFFFFFFF
@@ -537,7 +537,11 @@ class SgRealtime(Component):
     """Energy generated today."""
 
     total_pv_generation = energy_counter(
-        reg(5004), scale=1, word_order="little", unit="kWh"
+        reg(5004),
+        scale=1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Energy generated, lifetime, in whole kWh."""
 
@@ -646,27 +650,51 @@ class SgMeter(Component):
     """What the house draws. KTL only, by the source."""
 
     daily_exported_energy = energy_counter(
-        reg(5093), scale=0.1, word_order="little", unit="kWh"
+        reg(5093),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Exported today. KTL only, by the source."""
     total_exported_energy = energy_counter(
-        reg(5095), scale=0.1, word_order="little", unit="kWh"
+        reg(5095),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Exported, lifetime. KTL and RS, by the source."""
     daily_imported_energy = energy_counter(
-        reg(5097), scale=0.1, word_order="little", unit="kWh"
+        reg(5097),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Imported today. KTL only, by the source."""
     total_imported_energy = energy_counter(
-        reg(5099), scale=0.1, word_order="little", unit="kWh"
+        reg(5099),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Imported, lifetime. KTL and RS, by the source."""
     daily_direct_energy_consumption = energy_counter(
-        reg(5101), scale=0.1, word_order="little", unit="kWh"
+        reg(5101),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """PV used directly today. KTL only, by the source."""
     total_direct_energy_consumption = energy_counter(
-        reg(5103), scale=1, word_order="little", unit="kWh"
+        reg(5103),
+        scale=1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """PV used directly, lifetime, in whole kWh. KTL only, by the source."""
 
@@ -711,7 +739,11 @@ class SgTrackers(Component):
     mppt8_power = _tracker_power(8)
 
     monthly_pv_generation = energy_counter(
-        reg(5128), scale=0.1, word_order="little", unit="kWh"
+        reg(5128),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Energy generated this month."""
 
@@ -744,7 +776,11 @@ class SgPrecision(Component):
     register_space = "input"
 
     total_pv_generation_precise = energy_counter(
-        reg(5144), scale=0.1, word_order="little", unit="kWh"
+        reg(5144),
+        scale=0.1,
+        word_order="little",
+        unit="kWh",
+        ceiling=STRING_INVERTER_CEILING_KWH,
     )
     """Energy generated, lifetime, in tenths of a kWh: `total_pv_generation`
     finer, which is the one to feed the Energy dashboard where it answers."""
