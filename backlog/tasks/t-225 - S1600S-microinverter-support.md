@@ -58,17 +58,20 @@ Done when:
 
 ## Open questions
 
-1. How it is recognised: whether 5000 (type code) and 4990 (serial) answer, or only 2516 and 5378.
-2. How port 502 is enabled, how many connections it takes, and whether it announces itself on the network. Offline every night, it must not
+1. How it is recognised: whether 5000 (type code) and 4990 (serial) answer, or only 2516 and 5378. The search asks for 4990 and 5000 alone.
+2. How many connections it takes, and its MAC prefix, host name and mDNS record (for Home Assistant's discovery). Port 502 is a switch in the
+   app's local access, by owners' posts; units in the mesh may not answer Modbus. Offline every night, it must not
    read as a fault, and setup has to say "try in daylight".
 3. The codes of 5221 and 5506.
 4. Whether the power limitation can be written: which holding registers, scale, range, and what they do after a restart.
-5. Whether the S450S, S800S and S1000S use the same map.
+5. Whether the S450S, S800S and S1000S use the same map: S800S owners read the same 5333-5336, 5644 and 5646.
+6. What else the holding registers hold: 32214 (AC power, probably apparent), 32230 (temperature), 32223 (insulation, disputed) on the S800S.
 
 ## Steps
 
-1. **Diagnosis first**, read-only: the prober recognises the unit, a document of its own (`src/sungrow_modbus/micro_inverter/`, built like
-   `string_inverter/document.py`) with the raw sweep of 2500-2650, 5000-5900 and 6000-6050 as input and holding registers, the serial
+1. **Diagnosis first**, read-only: search and prober recognise the unit (where 4990 gives nothing: model text 2516 and serial 5378 at unit 1,
+   named only for a microinverter's model text), a document of its own (`src/sungrow_modbus/micro_inverter/`, built like
+   `string_inverter/document.py`) with the raw sweep of 2500-2650, 5000-5900 and 6000-6050 as input and holding registers, 32200-32250 as holding, the serial
    shielded (5378 and every repeat of it, 2505 until it is known not to be one), and the recording. In Home Assistant as a diagnostics-only
    entry, and in the scripts. It goes out alone, so an owner's document can answer the questions above.
 2. **The map** from the owner's list, with their leave and their name beside it (`doc/attribution.md`), each register confirmed by that

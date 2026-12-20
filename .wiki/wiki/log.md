@@ -3469,3 +3469,9 @@ For T-225 (S1600S microinverter support). Pages: [S1600S microinverter](entities
 Port 502 is documented, and off by default. Pages: [S1600S microinverter](entities/device-s1600s.md),
 [the documents](sources/s1600s-datasheet-v10-and-user-manual-ver15-summary.md),
 [where Sungrow's documents are](queries/where-are-sungrows-documents.md).
+
+## [2026-12-20] ingested | Microinverter registers from a forum thread and openWB
+
+S800S owners read the S1600S list's PV registers, and holding 32214. What finding one takes is on the device page. Pages:
+[S1600S microinverter](entities/device-s1600s.md), [the posts](sources/microinverter-registers-forum-and-openwb-2026-12-20-summary.md),
+[where Sungrow's documents are](queries/where-are-sungrows-documents.md).

@@ -4,7 +4,7 @@ title: "Where are Sungrow's documents?"
 tags: [specification, logger, ihomemanager, wallbox, answered]
 created: '2026-11-06'
 query: "Where can each Sungrow protocol document and community register map be read, and which searches came up empty?"
-results_count: 45
+results_count: 47
 ---
 
 # Where are Sungrow's documents?
@@ -84,6 +84,8 @@ deleted as a duplicate.
 | Jam3s97/sungrow_ihomemanager | GPL-3.0 | read for what exists |
 | KRoperUK/sungrow-hass (its modbus_registers.py) | MIT | **not read**: a cloud-first integration with a local Modbus mode; its AC22E-01 issue asks for a verified map |
 | hjsmoostrong-beep/sungrow-modbus-analysis | MIT | a traffic capture of a plant behind a Logger; it calls unit 247 a weather station, but polls the Logger's own 8061-8085 |
+| photovoltaikforum.com thread 236114 (S450S/S800S/S1600S) | forum posts | read, all 25 pages: [microinverters](../sources/microinverter-registers-forum-and-openwb-2026-12-20-summary.md) |
+| openWB's `sungrow_micro` | GPL-3.0 | read for what exists, one register: the same page |
 
 ## Searches that found nothing
 
@@ -102,3 +104,5 @@ deleted as a duplicate.
   maintainer, it is V1.1.17, byte for byte the copy held. "Ver11" is the
   portal's own revision, not the protocol's; the portal's file name carries
   no version, so a download is named after its cover.
+- 2026-12-20: no register document for the microinverters, in German, English or Chinese; the Chinese SG V1.1.85 names none of
+  them. Sungrow's product team said in the forum on 2025-11-10 that it had asked its headquarters; no answer followed there.
