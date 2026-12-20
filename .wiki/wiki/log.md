@@ -3412,3 +3412,7 @@ Read at bar12 and at gerd's, over VPN, read only. Source:
 morning's note: the proxy holds the link, not the dongle. Pages: [contention](concepts/contention.md), and
 [does a Modbus proxy carry 6100](queries/does-a-modbus-proxy-carry-6100.md), answered; register 6100, transport detection
 and the three installations follow it.
+
+## [2026-12-20] updated | Firetribe runs a Site
+
+The owner's picture on #786: [firetribe](entities/installation-firetribe.md). No reading taken from it.

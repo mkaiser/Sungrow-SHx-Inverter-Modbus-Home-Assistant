@@ -14,7 +14,9 @@ WARP3 wallbox and a second Home Assistant poll the WiNet-S, and this Home Assist
 inverter's own port, a month later through a Modbus proxy.
 
 Since December 2026 an SH5.0RT without a battery feeds the same house, retrofitted: no cluster cable,
-its output on channel 2 of the DTSU666-20 only the SH6.0RT reads (discussion #809). **Not read yet**: what
+its output on channel 2 of the DTSU666-20 only the SH6.0RT reads (discussion #809). The house runs the
+integration's Site with both inverters on it; the owner's picture of it (#786) was taken with 79 W of PV, so it says
+nothing about the sums. **Not read yet**: what
 33500 says at such a pair, and whether 13008 leaves a retrofitted *Sungrow* out as it leaves out
 [KuzonCode](installation-kuzoncode.md)'s SolaX. The owner saw the load and the corrected load agree, both
 wrong, with channel 2 and the inverter's own sensor both named; a clamp fitted the wrong way round would do

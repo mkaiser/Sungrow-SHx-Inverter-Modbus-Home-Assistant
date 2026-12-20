@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-19T22:36:58Z'
-updated_date: '2026-12-20T07:38:19Z'
+updated_date: '2026-12-20T10:57:10Z'
 field_updated_at:
   status: '2026-12-20T00:18:46.797Z'
   assignee: '2026-12-19T23:48:09.291Z'
-  content: '2026-12-20T07:38:19.991Z'
+  content: '2026-12-20T10:57:10.715Z'
 labels:
   - integration
   - agent
@@ -179,4 +179,6 @@ Not built: step 7 (reversed clamp), which needs real readings. Open until a real
 2026-12-20 08:16 CET: the #809 reply draft is in tmp/replies.md (git-ignored), with its link; not posted, the maintainer posts it. Uncommitted: this task's notes since eb7a090.
 
 2026-12-20 08:38 CET: session closed. 0.1.78 with this is published; the #809 draft in tmp/replies.md names it and links the guide's example, and is not posted yet. Next: the maintainer posts it; the answers decide step 7 and Done.
+
+2026-12-20 11:58 CET: Firetribe runs 0.1.78's Site with both inverters (picture on #786), with almost no sun. Fixed since, in 0.1.79: the grid's and the battery's arrows, and the inverters' names on the Site's Diagnosis. The #809 reply is not posted and no longer among the drafts. Next: the maintainer says whether to ask there for one sunny minute's readings (listed in the note of 01:58, plus the Site's house load); the answers decide step 7 and Done.
 <!-- SECTION:NOTES:END -->
