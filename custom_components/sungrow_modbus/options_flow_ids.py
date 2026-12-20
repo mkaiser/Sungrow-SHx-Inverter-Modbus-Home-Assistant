@@ -107,7 +107,9 @@ class SungrowIdSteps(OptionsFlow):
 
     def _entity_id_style(self) -> str:
         """Return which ids this entry's entities are on now."""
-        return str(self.config_entry.data.get(CONF_ENTITY_IDS, ENTITY_IDS_NEW))
+        if self.config_entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE:
+            return ENTITY_IDS_MIGRATE
+        return ENTITY_IDS_NEW
 
     async def _async_slot(self) -> str | None:
         """Return the entry's YAML slot, measuring again where none is known.

@@ -9,12 +9,12 @@ its name in *Add integration*, and by a notice under **Settings → Repairs**.
 
 **A preview sets your inverter up properly**: sensors, controls, and the
 diagnosis and capability test on the same device page. Setup asks one real
-question — whether to take over `modbus_sungrow.yaml`'s entity ids, which
-decides where years of history attach — and only where you have ids to take
+question — what happens to `modbus_sungrow.yaml`'s sensors, which decides
+where years of history attach — and only where you have ids to take
 over. If you would rather not decide yet, answer *Start fresh*: your YAML
 package keeps its ids and its history, and the options page can switch this
 entry onto them later. [Moving from the YAML package to the
-integration](integration_migration.md) describes both answers and the way
+integration](integration_migration.md) describes the answers and the way
 back.
 
 It needs **Home Assistant 2026.11 or later**, and installs through

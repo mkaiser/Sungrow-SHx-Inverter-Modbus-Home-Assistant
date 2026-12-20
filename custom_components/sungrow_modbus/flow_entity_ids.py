@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import slugify
 
 from .config_flow_schemas import _entity_ids_schema
-from .const import CONF_ENTITY_IDS, ENTITY_IDS_MIGRATE, ENTITY_IDS_NEW
+from .const import CONF_ENTITY_IDS, ENTITY_IDS_NEW
 from .migration import (
     async_legacy_ids_known,
     async_legacy_ids_live,
@@ -93,9 +93,9 @@ async def async_ask_entity_ids(
     adoption needs the id free in the state machine as well as in the
     registry, or the registry silently hands out `sensor.total_dc_power_2`
     and the history is orphaned. Checked before the question is asked, so the
-    page says what is true on this instance now, and the default is the one
-    answer that always works. `sure` False says that the ids may be another
-    inverter's.
+    page says what is true on this instance now. Moving to device-scoped ids
+    with the history adopts them first, so it is refused alike. `sure` False
+    says that the ids may be another inverter's.
     """
     known = await async_legacy_ids(flow.hass, slot)
     if not known:
@@ -104,13 +104,13 @@ async def async_ask_entity_ids(
     errors: dict[str, str] = {}
     if user_input is not None:
         choice = str(user_input[CONF_ENTITY_IDS])
-        if choice == ENTITY_IDS_MIGRATE and live:
+        if choice != ENTITY_IDS_NEW and live:
             errors["base"] = "legacy_package_still_loaded"
         else:
             return choice
     return flow.async_show_form(
         step_id=step_id,
-        data_schema=_entity_ids_schema(),
+        data_schema=_entity_ids_schema(sure),
         errors=errors,
         description_placeholders=entity_ids_placeholders(
             known, live, name, sure, await flow_texts(flow)

@@ -58,7 +58,13 @@ from homeassistant.util import slugify
 from sungrow_modbus import Capability
 from sungrow_modbus.document_privacy import stand_in
 
-from .const import CONF_ENTITY_IDS, CONF_LEGACY_SLOT, DOMAIN, ENTITY_IDS_MIGRATE
+from .const import (
+    CONF_ENTITY_IDS,
+    CONF_LEGACY_SLOT,
+    DOMAIN,
+    ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_MOVE,
+)
 from .derived_descriptions import DERIVED_BINARY_SENSORS, DERIVED_SENSORS
 from .entity import SungrowEntityDescription
 from .former_yaml import FORMER_YAML, YamlEntity
@@ -197,7 +203,7 @@ def async_plain_slot_taken(hass: HomeAssistant, but: str | None = None) -> bool:
     """Whether an entry other than `but` has the unsuffixed slot's ids already."""
     return any(
         entry.entry_id != but
-        and entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
+        and entry.data.get(CONF_ENTITY_IDS) in (ENTITY_IDS_MIGRATE, ENTITY_IDS_MOVE)
         and stored_legacy_slot(entry) == ""
         for entry in hass.config_entries.async_entries(DOMAIN)
     )
@@ -828,6 +834,7 @@ async def async_plan_id_switch(
     *,
     to_legacy: bool,
     suffix: str | None = None,
+    only: Collection[str] | None = None,
 ) -> IdSwitch:
     """Work out what switching this entry's entity ids would do.
 
@@ -848,7 +855,7 @@ async def async_plan_id_switch(
     into an id it knows and says so only in the log.
 
     `suffix` is the YAML slot, when the caller has just settled it; otherwise
-    the one stored with the entry.
+    the one stored with the entry. `only` narrows it to these entity ids.
     """
     plan = IdSwitch(to_legacy=to_legacy)
     registry = er.async_get(hass)
@@ -870,7 +877,7 @@ async def async_plan_id_switch(
         entity_id = registry.async_get_entity_id(
             platform, DOMAIN, f"{serial}_{description.key}"
         )
-        if entity_id is None:
+        if entity_id is None or (only is not None and entity_id not in only):
             continue
         registry_entry = registry.async_get(entity_id)
         if registry_entry is None:
@@ -920,6 +927,11 @@ async def async_plan_id_switch(
             if not on_legacy:
                 if legacy_id is not None and not given:
                     plan.kept.append(entity_id)
+                continue
+            if only is not None and registry_entry.object_id_base is None:
+                # Just claimed, and not added by its platform yet: without a name
+                # and a device its id would be made of the serial number. The
+                # options switch moves such a one: an early release left it.
                 continue
             modern = _automatic_id(registry, registry_entry, reserved)
             reserved.add(modern)

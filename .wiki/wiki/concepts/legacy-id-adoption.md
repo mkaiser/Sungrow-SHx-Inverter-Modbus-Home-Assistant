@@ -26,6 +26,11 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   afterwards.
 - **Adoption needs the legacy id free** in the registry *and* in the state
   machine, or the registry silently appends `_2`.
+- **Setup's filled-in answer does both in one go**: each entity is claimed on its old id before the platforms load and
+  renamed to its device-scoped one once they have, when the entity has the name the id is built from. What was claimed
+  is stored first, so a setup cut short is finished by the next, an entity that first appears later still brings its
+  history, and an id its owner puts back stays. The YAML package's raw sensors have no device-scoped counterpart and
+  stay behind (`custom_components/sungrow_modbus/id_changes.py`, `tests/test_move_with_history.py`).
 - **A deleted entry's ids come back ahead of the claim.** Deleting a config
   entry keeps its entities in the registry's deleted entities, and
   `async_get_or_create` for the same unique id restores the old entity id

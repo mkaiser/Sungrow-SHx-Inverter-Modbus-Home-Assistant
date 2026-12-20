@@ -9,19 +9,19 @@
 The integration is meant to replace `modbus_sungrow.yaml`. Your recorder
 history, your long-term statistics and every dashboard card are stored against
 **entity IDs**, so the only thing that decides whether they survive the switch
-is which IDs the new entities claim.
+is which IDs the new entities continue.
 
-You are asked once, during setup. *Start fresh* is what the page recommends and
-has filled in, so **to keep your history and dashboards, choose *Migrate my
-existing entities***. You can also do it later, under **Configure**:
+You are asked once, during setup. *Move to new IDs, with their history* is what
+the page recommends and has filled in. You can also change it later, under
+**Configure**:
 
-| | Migrate my existing entities | Start fresh |
-| --- | --- | --- |
-| Entity IDs | `sensor.total_dc_power` | `sensor.sh10rt_total_pv_input_power` |
-| Recorder history | continues, uninterrupted | old history stays under the old IDs |
-| Energy dashboard | keeps its statistics | needs the new sensors selected ([which](energy_dashboard.md)) |
-| Your dashboards | keep working unchanged | need updating |
-| Multiple inverters | each takes its own `inv <n>` IDs -- see below | works for any number |
+| | Move to new IDs (recommended) | Keep the old IDs | Start fresh |
+| --- | --- | --- | --- |
+| Entity IDs | `sensor.sh10rt_total_pv_input_power` | `sensor.total_dc_power` | `sensor.sh10rt_total_pv_input_power` |
+| Recorder history | moves to the new IDs | continues, uninterrupted | old history stays under the old IDs |
+| Energy dashboard | needs the new sensors selected ([which](energy_dashboard.md)); they bring the old statistics | keeps its statistics | needs the new sensors selected, which start empty |
+| Your dashboards | need updating | keep working unchanged | need updating |
+| Multiple inverters | each moves its own `inv <n>` IDs -- see below | each takes its own `inv <n>` IDs | works for any number |
 
 [migration.md](migration.md) has a table for each version you can come from: the
 2025 YAML file, the current one, and a pre-release of the integration.
@@ -32,7 +32,8 @@ there is nothing to migrate, and you get new entities.
 **Nothing is copied and nothing is deleted, in either direction.** The
 integration registers its entities on the IDs the YAML package used; Home
 Assistant's recorder then simply carries on writing to the rows that are
-already there.
+already there. A move renames them right after, and the recorder renames the
+history with them.
 
 ## Before you start
 
@@ -57,7 +58,7 @@ already there.
    older installation instructions used picks up anything ending in
    `.yaml`), then restart Home Assistant.
 
-   This step is not optional for migrating. Home Assistant hands out an entity
+   This step is not optional if you want the history. Home Assistant hands out an entity
    ID only if nothing else is using it, so while the YAML package is still
    loaded its entities still hold the IDs, and the integration would silently
    get `sensor.total_dc_power_2` instead.
@@ -66,7 +67,7 @@ already there.
    checks the running instance and tells you: either "The legacy YAML package
    is not running, so its entity IDs are free to take over", or "The legacy YAML
    package is still running", with how many of its entities are holding IDs. If it is
-   still running, migrating is refused if you pick it.
+   still running, both answers that bring the history are refused.
 4. **The old entities can stay in the registry, or not — either works.**
    After the restart they show as unavailable, and
    [cleanup_entities.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/archive/2026-legacy/doc/cleanup_entities.md) tells you to delete
@@ -112,19 +113,14 @@ If you ran the plain `modbus_sungrow.yaml` beside two inverters, its IDs belonge
 to one of them. They are offered to the master, or to the inverter you add first,
 and not to its slave or to the next one.
 
-The comparison works best with the YAML package **running**, and migrating
-needs it **removed**, so with more than one inverter the order is:
+Once the YAML package is removed, the serial is found in the recorder's
+history, which keeps it for ten days unless you changed that. So:
 
-1. With the YAML package still running, add each inverter and choose
-   **Start fresh**. Each entry finds and remembers its slot.
-2. Remove the YAML package and restart.
-3. On each entry, open the options and set **Entity IDs** to the YAML
-   package's IDs (see [Changing your mind](#changing-your-mind)). Each
-   inverter takes its own slot's IDs and continues its own history.
+1. Remove the YAML package and restart.
+2. Within those ten days, add each inverter and give the same answer for each.
+   Each one takes its own slot's history.
 
-With the package already gone, the serial is still found in the recorder's
-history, which keeps it for ten days unless you changed that. Where it is not
-found either, setup says so and gives the inverter its own IDs, rather than
+Where the serial is not found, setup says so and gives the inverter its own IDs, rather than
 guessing and handing it another inverter's history. To fix that, put the YAML
 package back for one restart, so the serial is recorded, remove it again,
 restart, and switch **Entity IDs** in the options. A house that only ever
@@ -148,14 +144,14 @@ Things that do **not** follow the entity IDs automatically:
   step-by-step guide you can follow yourself or give to an AI assistant.
   [entity_ids.md](entity_ids.md) lists every new id beside the YAML
   package's. When the integration changes an entity's ID -- you switch
-  between the YAML package's IDs and new ones under **Configure**, or set it
+  between the YAML package's IDs and new ones under **Configure**, move to new ones in setup, or set it
   up fresh while the YAML package's history is still recorded -- a repair
   under **Settings → Repairs** names each one, and the entry's **Download
   diagnostics** holds the full list (`id_changes`), which
   `influx_migration.py --pairs <download>` turns into the commands for your
   InfluxDB.
 - **Hand-built Lovelace cards that hard-code an entity ID**, if you chose
-  device-scoped IDs.
+  device-scoped IDs, moved or fresh.
 - **The label on a card that sets no name of its own.** Home Assistant
   shows a device's entity as the device name followed by the entity name:
   the YAML package's *Battery level* reads *SH10RT Battery level*. Give the

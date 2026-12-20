@@ -1,6 +1,6 @@
 # The texts, for review
 
-**607 texts**: everything in `strings.json` that is not an entity name, by its
+**608 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -151,11 +151,13 @@ and bold are kept.
 >
 > {status}
 >
-> **Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
+> **Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.
 >
-> **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
+> **Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.
 >
-> Either way the entities are identical in every other respect.
+> **Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.
+>
+> Nothing is copied and nothing is deleted, and the entities are identical in every other respect.
 >
 > Before the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.
 
@@ -163,11 +165,13 @@ and bold are kept.
 >
 > {status}
 >
-> **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
+> **Auf neue IDs umziehen, mit Verlauf** gibt den Entitäten eigene IDs dieses Wechselrichters, zum Beispiel `{new_example}`, und nimmt Verlauf und Statistiken mit. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dashboards, Automationen und das Energie-Dashboard behalten die alten IDs, bis du sie dort änderst; eine Reparatur listet jede alte ID neben ihrer neuen.
 >
-> **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
+> **Die alten IDs behalten** übernimmt diese IDs. Verlauf und Statistiken laufen weiter und deine Dashboards funktionieren unverändert.
 >
-> In jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.
+> **Neu beginnen** gibt diesem Wechselrichter neue IDs ohne Verlauf. Der alte Verlauf bleibt unter den alten IDs, und deine Dashboards zeigen weiterhin darauf.
+>
+> Es wird nichts kopiert und nichts gelöscht, und in jeder anderen Hinsicht sind die Entitäten identisch.
 >
 > Vor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.
 
@@ -1284,7 +1288,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (165)
+## Selector options (166)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1310,17 +1314,23 @@ and bold are kept.
 
 > **DE** Ein oben ausgewählter Wechselrichter
 
-### `selector.entity_ids.options.new`
+### `selector.entity_ids.options.move`
 
-> **EN** Start fresh (recommended)
+> **EN** Move to new IDs, with their history (recommended)
 
-> **DE** Neu beginnen (empfohlen)
+> **DE** Auf neue IDs umziehen, mit Verlauf (empfohlen)
 
 ### `selector.entity_ids.options.migrate`
 
-> **EN** Migrate my existing entities — keep their history
+> **EN** Keep the old IDs, with their history
 
-> **DE** Bestehende Entitäten übernehmen — Verlauf behalten
+> **DE** Die alten IDs behalten, mit Verlauf
+
+### `selector.entity_ids.options.new`
+
+> **EN** Start fresh, leaving the old history behind
+
+> **DE** Neu beginnen, ohne den alten Verlauf
 
 ### `selector.audience.options.admins`
 
@@ -3248,21 +3258,25 @@ and bold are kept.
 >
 > {status}
 >
-> **Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.
+> **Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.
 >
-> **Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.
+> **Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.
 >
-> Either way the entities are identical in every other respect.
+> **Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.
+>
+> Nothing is copied and nothing is deleted, and the entities are identical in every other respect.
 
 > **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
 >
 > {status}
 >
-> **Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.
+> **Auf neue IDs umziehen, mit Verlauf** gibt den Entitäten eigene IDs dieses Wechselrichters, zum Beispiel `{new_example}`, und nimmt Verlauf und Statistiken mit. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dashboards, Automationen und das Energie-Dashboard behalten die alten IDs, bis du sie dort änderst; eine Reparatur listet jede alte ID neben ihrer neuen.
 >
-> **Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.
+> **Die alten IDs behalten** übernimmt diese IDs. Verlauf und Statistiken laufen weiter und deine Dashboards funktionieren unverändert.
 >
-> In jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.
+> **Neu beginnen** gibt diesem Wechselrichter neue IDs ohne Verlauf. Der alte Verlauf bleibt unter den alten IDs, und deine Dashboards zeigen weiterhin darauf.
+>
+> Es wird nichts kopiert und nichts gelöscht, und in jeder anderen Hinsicht sind die Entitäten identisch.
 
 ### `options.step.promote.data.entity_ids`
 

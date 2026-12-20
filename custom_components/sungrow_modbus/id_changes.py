@@ -8,10 +8,13 @@ says so, in a repair naming the entities, and it keeps the list of old and new
 ids for the entry's diagnostics download, which
 `scripts/helpers/influx_migration.py --pairs` reads.
 
-Ids change on two paths:
+Ids change on three paths:
 
 * the options flow's switch between the YAML package's ids and modern ones
   (`migration.async_switch_entity_ids`), recorded as it is carried out;
+* setup **moving** the YAML package's entities to device-scoped ids: each is
+  claimed on its old id before the platforms, which continues its history, and
+  renamed once they are up (`async_finish_move`);
 * setup **starting fresh** beside YAML ids that still have recorded history:
   the new entities do not continue those series. Looked for once per entry,
   after its platforms are up, so each pair is the id the entity really got.
@@ -33,7 +36,13 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOCS_URL, DOMAIN
-from .migration import IdSwitch, async_legacy_ids_with_history, keys_for
+from .migration import (
+    IdSwitch,
+    async_legacy_ids_with_history,
+    async_plan_id_switch,
+    async_switch_entity_ids,
+    keys_for,
+)
 
 ISSUE_PREFIX = "ids_changed"
 STORAGE_VERSION = 1
@@ -42,6 +51,7 @@ STORAGE_VERSION = 1
 WHY_TO_LEGACY = "switched_to_legacy"
 WHY_TO_MODERN = "switched_to_modern"
 WHY_FRESH = "fresh_beside_yaml"
+WHY_MOVED = "moved_from_yaml"
 
 #: Pairs shown in the repair itself; the rest are in the download.
 SHOWN = 10
@@ -119,6 +129,43 @@ def _placeholders(entry: ConfigEntry, data: dict[str, Any]) -> dict[str, str]:
         "guide": GUIDE_URL,
         "table": IDS_URL,
     }
+
+
+async def async_note_moving(
+    hass: HomeAssistant, entry: ConfigEntry, claimed: list[str]
+) -> None:
+    """Remember the YAML ids just claimed, until they have been moved.
+
+    On disk before the platforms start, so a setup that stops in between is
+    finished by the next one, and only these move: an entity its owner later
+    renamed to an old id stays there.
+    """
+    if not claimed:
+        return
+    data = await async_load(hass, entry)
+    data["moving"] = sorted({*data.get("moving", ()), *claimed})
+    await _store(hass, entry).async_save(data)
+
+
+async def async_finish_move(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Rename what was claimed to device-scoped ids, its history with it."""
+    moving = (await async_load(hass, entry)).get("moving")
+    if not moving:
+        return
+    plan = await async_plan_id_switch(hass, entry, to_legacy=False, only=moving)
+    async_switch_entity_ids(hass, entry, plan)
+    await async_record(hass, entry, plan.renames, WHY_MOVED)
+    # What its platform has not added yet has no name to make an id from.
+    registry = er.async_get(hass)
+    data = await async_load(hass, entry)
+    data["moving"] = [
+        entity_id
+        for entity_id in moving
+        if (held := registry.async_get(entity_id)) is not None
+        and held.config_entry_id == entry.entry_id
+        and held.object_id_base is None
+    ]
+    await _store(hass, entry).async_save(data)
 
 
 def async_raise(hass: HomeAssistant, entry: ConfigEntry, data: dict[str, Any]) -> None:

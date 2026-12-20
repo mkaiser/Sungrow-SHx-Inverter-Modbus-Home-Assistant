@@ -65,6 +65,7 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_UNIT_ID,
     ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_MOVE,
     ENTITY_IDS_NEW,
     OTHER_DAILY_ENERGY,
     OTHER_NAME,
@@ -165,13 +166,18 @@ def _is_container_bridge(address: str) -> bool:
 NOT_LISTED = "__not_listed__"
 
 
-def _entity_ids_schema() -> probatio.Schema:
-    """Return the start-fresh-or-migrate choice, starting fresh unless changed."""
+def _entity_ids_schema(sure: bool) -> probatio.Schema:
+    """Return the choice of ids, filled in with the history coming along.
+
+    Starting fresh is filled in where the ids may be another inverter's:
+    taking those is a decision, not one to click past.
+    """
+    default = ENTITY_IDS_MOVE if sure else ENTITY_IDS_NEW
     return probatio.Schema(
         {
-            probatio.Required(CONF_ENTITY_IDS, default=ENTITY_IDS_NEW): SelectSelector(
+            probatio.Required(CONF_ENTITY_IDS, default=default): SelectSelector(
                 SelectSelectorConfig(
-                    options=[ENTITY_IDS_NEW, ENTITY_IDS_MIGRATE],
+                    options=[ENTITY_IDS_MOVE, ENTITY_IDS_MIGRATE, ENTITY_IDS_NEW],
                     mode=SelectSelectorMode.LIST,
                     translation_key=CONF_ENTITY_IDS,
                 )

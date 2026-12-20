@@ -42,6 +42,7 @@ from .const import (
     CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_MOVE,
     KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
@@ -208,9 +209,12 @@ async def _async_take_over_legacy_ids(
     entry: SungrowConfigEntry,
     serial: str,
     capabilities: frozenset[Capability],
-    legacy_ids: bool,
+    style: str,
 ) -> None:
     """Claim the YAML package's entity ids, where the owner asked for that.
+
+    To keep them, or to move their history on to device-scoped ids once the
+    platforms are up (`id_changes.async_finish_move`).
 
     Called **before the platforms**, and that ordering is the whole mechanism:
     an entity registered on the YAML package's id continues its history,
@@ -219,11 +223,13 @@ async def _async_take_over_legacy_ids(
 
     Never for a diagnostics entry. Claiming an id is a change to somebody's
     registry made on behalf of entities that are not going to exist.
-    `_async_create` stores `ENTITY_IDS_NEW` for those, so `legacy_ids` is
-    already false -- the mode is checked as well because the two must not be
-    able to disagree.
+    `_async_create` stores `ENTITY_IDS_NEW` for those; the mode is checked as
+    well, because the two must not be able to disagree.
     """
-    if not legacy_ids or entry.data.get(CONF_MODE, MODE_DEVICES) != MODE_DEVICES:
+    if (
+        style not in (ENTITY_IDS_MIGRATE, ENTITY_IDS_MOVE)
+        or entry.data.get(CONF_MODE, MODE_DEVICES) != MODE_DEVICES
+    ):
         return
     # Entities whose registry entry is gone but whose recorder rows are not;
     # claiming falls back to the un-renamed id for those.
@@ -252,6 +258,10 @@ async def _async_take_over_legacy_ids(
         entry.title,
         len(claimed),
     )
+    if style == ENTITY_IDS_MOVE:
+        from . import id_changes
+
+        await id_changes.async_note_moving(hass, entry, claimed)
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
@@ -345,7 +355,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     inverter_device_id = async_register_inverter(hass, entry, coordinators, route)
 
     clock_year = inverter.field("system_clock_year")
-    legacy_ids = entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
+    style = str(entry.data.get(CONF_ENTITY_IDS))
     entry.runtime_data = SungrowRuntimeData(
         coordinators,
         capabilities,
@@ -362,7 +372,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         and channel_2_counted(energybridge),
         battery_has_cells=battery_has_cells,
         battery_modules=battery_modules,
-        legacy_ids=legacy_ids,
+        legacy_ids=style == ENTITY_IDS_MIGRATE,
         # Options rather than probed facts, and the only entities in this
         # integration whose existence an owner decides. Read here so a
         # platform sees a tuple and never the raw options dict; the entry
@@ -388,13 +398,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     _async_drop_unused_corrections(hass, entry, serial)
     _async_remove_retired_controls(hass, serial)
 
-    await _async_take_over_legacy_ids(hass, entry, serial, capabilities, legacy_ids)
-    if legacy_ids and entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DEVICES:
-        # A long gap before the first start restarts each adopted counter's
-        # sum. Looked for and offered as a repair; never written by itself.
-        from .energy_sums import async_setup as async_watch_energy_sums
-
-        async_watch_energy_sums(hass, entry, serial)
+    await _async_take_over_legacy_ids(hass, entry, serial, capabilities, style)
 
     async_preview_notice(hass)
 
@@ -432,24 +436,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     subdevice_retry.async_setup(hass, entry, route)
     _async_tell_managed_wallbox(hass, entry)
-    await _async_check_id_changes(hass, entry, serial, legacy_ids)
+    await _async_settle_ids(hass, entry, serial, style)
     return True
 
 
-async def _async_check_id_changes(
-    hass: HomeAssistant, entry: SungrowConfigEntry, serial: str, legacy_ids: bool
+async def _async_settle_ids(
+    hass: HomeAssistant, entry: SungrowConfigEntry, serial: str, style: str
 ) -> None:
-    """Raise the repair for ids that changed, after the platforms are up.
+    """Finish a move to device-scoped ids, and raise the repair for changed ids.
 
-    After, because a fresh setup's pairs are the ids its entities really got.
+    After the platforms are up: an entity's new id is made from the name and
+    the device its platform gave it, and a fresh setup's pairs are the ids its
+    entities really got.
     """
     from . import id_changes
 
+    if style == ENTITY_IDS_MOVE:
+        await id_changes.async_finish_move(hass, entry)
     await id_changes.async_check(hass, entry)
-    if not legacy_ids:
+    if style not in (ENTITY_IDS_MIGRATE, ENTITY_IDS_MOVE):
         await id_changes.async_check_fresh(
             hass, entry, serial, stored_legacy_slot(entry)
         )
+        return
+    # A long gap before the first start restarts each adopted counter's sum.
+    # Looked for and offered as a repair; never written by itself.
+    from .energy_sums import async_setup as async_watch_energy_sums
+
+    async_watch_energy_sums(hass, entry, serial)
 
 
 @callback

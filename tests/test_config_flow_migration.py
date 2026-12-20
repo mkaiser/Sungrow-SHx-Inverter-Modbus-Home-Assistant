@@ -24,6 +24,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_MOVE,
     ENTITY_IDS_NEW,
 )
 from homeassistant.components.recorder import Recorder
@@ -234,10 +235,14 @@ async def test_the_dialog_says_whether_the_package_is_still_running(
 
     result = await _connect(hass)
     assert "not running" in result["description_placeholders"]["status"]
-    # Taking the old ids over is a choice to make, not one to click past.
-    assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_NEW
+    # Filled in with the answer that leaves no history behind.
+    assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_MOVE
     (selector,) = result["data_schema"].schema.values()
-    assert selector.config["options"] == [ENTITY_IDS_NEW, ENTITY_IDS_MIGRATE]
+    assert selector.config["options"] == [
+        ENTITY_IDS_MOVE,
+        ENTITY_IDS_MIGRATE,
+        ENTITY_IDS_NEW,
+    ]
 
 
 async def test_a_running_package_is_reported_before_the_choice_is_made(
@@ -253,12 +258,17 @@ async def test_a_running_package_is_reported_before_the_choice_is_made(
     # How many are holding ids, so it is a fact about this instance rather
     # than a general caution.
     assert "1 of its entities" in status
-    # Migrating cannot work now, and is not what the form offers by default.
-    assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_NEW
+    # Still filled in: submitting it says what to do first, where starting
+    # fresh would leave the history behind at a click.
+    assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_MOVE
 
 
+@pytest.mark.parametrize("choice", [ENTITY_IDS_MOVE, ENTITY_IDS_MIGRATE])
 async def test_migrating_is_refused_while_the_yaml_package_is_loaded(
-    hass: HomeAssistant, probe: None, entity_registry: er.EntityRegistry
+    hass: HomeAssistant,
+    probe: None,
+    entity_registry: er.EntityRegistry,
+    choice: str,
 ) -> None:
     """The `_2` trap, turned into something the user can act on.
 
@@ -271,7 +281,7 @@ async def test_migrating_is_refused_while_the_yaml_package_is_loaded(
 
     result = await _connect(hass)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}
+        result["flow_id"], {CONF_ENTITY_IDS: choice}
     )
 
     assert result["type"] is FlowResultType.FORM

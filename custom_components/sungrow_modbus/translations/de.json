@@ -28,7 +28,7 @@
     "step": {
       "entity_ids": {
         "title": "Bestehende Entitäten gefunden",
-        "description": "Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.\n\nVor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.",
+        "description": "Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Auf neue IDs umziehen, mit Verlauf** gibt den Entitäten eigene IDs dieses Wechselrichters, zum Beispiel `{new_example}`, und nimmt Verlauf und Statistiken mit. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dashboards, Automationen und das Energie-Dashboard behalten die alten IDs, bis du sie dort änderst; eine Reparatur listet jede alte ID neben ihrer neuen.\n\n**Die alten IDs behalten** übernimmt diese IDs. Verlauf und Statistiken laufen weiter und deine Dashboards funktionieren unverändert.\n\n**Neu beginnen** gibt diesem Wechselrichter neue IDs ohne Verlauf. Der alte Verlauf bleibt unter den alten IDs, und deine Dashboards zeigen weiterhin darauf.\n\nEs wird nichts kopiert und nichts gelöscht, und in jeder anderen Hinsicht sind die Entitäten identisch.\n\nVor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.",
         "data": {
           "entity_ids": "Entitäts-IDs"
         },
@@ -2006,8 +2006,9 @@
     },
     "entity_ids": {
       "options": {
-        "new": "Neu beginnen (empfohlen)",
-        "migrate": "Bestehende Entitäten übernehmen — Verlauf behalten"
+        "move": "Auf neue IDs umziehen, mit Verlauf (empfohlen)",
+        "migrate": "Die alten IDs behalten, mit Verlauf",
+        "new": "Neu beginnen, ohne den alten Verlauf"
       }
     },
     "audience": {
@@ -2470,7 +2471,7 @@
       },
       "promote": {
         "title": "Die Geräte einrichten",
-        "description": "Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Neu beginnen** gibt diesem Wechselrichter eigene IDs, zum Beispiel `{new_example}`. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dein alter Verlauf bleibt unter den alten IDs, wo er ist, und deine Dashboards zeigen weiterhin darauf.\n\n**Bestehende Entitäten übernehmen** übernimmt diese IDs. Verlauf und Statistiken laufen ohne Unterbrechung weiter und deine Dashboards funktionieren unverändert. Es wird nichts kopiert und nichts gelöscht.\n\nIn jeder anderen Hinsicht sind die Entitäten in beiden Fällen identisch.",
+        "description": "Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.\n\n{status}\n\n**Auf neue IDs umziehen, mit Verlauf** gibt den Entitäten eigene IDs dieses Wechselrichters, zum Beispiel `{new_example}`, und nimmt Verlauf und Statistiken mit. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dashboards, Automationen und das Energie-Dashboard behalten die alten IDs, bis du sie dort änderst; eine Reparatur listet jede alte ID neben ihrer neuen.\n\n**Die alten IDs behalten** übernimmt diese IDs. Verlauf und Statistiken laufen weiter und deine Dashboards funktionieren unverändert.\n\n**Neu beginnen** gibt diesem Wechselrichter neue IDs ohne Verlauf. Der alte Verlauf bleibt unter den alten IDs, und deine Dashboards zeigen weiterhin darauf.\n\nEs wird nichts kopiert und nichts gelöscht, und in jeder anderen Hinsicht sind die Entitäten identisch.",
         "data": {
           "entity_ids": "Entitäts-IDs"
         },

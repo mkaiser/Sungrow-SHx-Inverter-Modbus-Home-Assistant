@@ -3448,3 +3448,8 @@ T-221 (Switch from every release): an id made from an earlier name is not the ow
 
 T-222 (Migrate from 2025 file): what that file called its sensors, and its second inverter's `_2`. Pages:
 [adopting the legacy entity ids](concepts/legacy-id-adoption.md), [the legacy slot](concepts/legacy-slot.md).
+
+## [2026-12-20] updated | The old sensors move to device-scoped ids in one step
+
+T-223 (Move with history): claim, then rename, in one setup. Pages:
+[adopting the legacy entity ids](concepts/legacy-id-adoption.md).

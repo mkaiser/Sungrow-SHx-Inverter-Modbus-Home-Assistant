@@ -33,6 +33,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
+    ENTITY_IDS_MOVE,
     ENTITY_IDS_NEW,
     MODE_DEVICES,
     MODE_DIAGNOSTICS,
@@ -181,8 +182,9 @@ async def test_add_devices_is_kept_through_the_other_inverter_question(
     assert entry.options[CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL] == "Fronius Symo 8.2"
 
 
+@pytest.mark.parametrize("choice", [ENTITY_IDS_MOVE, ENTITY_IDS_MIGRATE])
 async def test_the_yaml_package_s_ids_are_offered_and_taken_over(
-    hass: HomeAssistant,
+    hass: HomeAssistant, choice: str
 ) -> None:
     _yaml_package_was_here(hass)
     entry = await _diagnostics_entry(hass)
@@ -193,12 +195,12 @@ async def test_the_yaml_package_s_ids_are_offered_and_taken_over(
     assert result["description_placeholders"]["example"] == LEGACY_ID
 
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}
+        result["flow_id"], {CONF_ENTITY_IDS: choice}
     )
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    _assert_promoted(entry, ENTITY_IDS_MIGRATE)
+    _assert_promoted(entry, choice)
 
 
 async def test_taking_over_is_refused_while_the_yaml_package_runs(

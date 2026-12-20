@@ -45,7 +45,7 @@ from homeassistant.helpers.event import async_track_utc_time_change
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .id_changes import WHY_TO_LEGACY, async_load as async_load_id_changes
+from .id_changes import WHY_MOVED, WHY_TO_LEGACY, async_load as async_load_id_changes
 from .migration import DESCRIPTIONS
 
 _LOGGER = logging.getLogger(__name__)
@@ -116,7 +116,7 @@ async def _async_counters(
     joined = {
         change["new"]: dt_util.parse_datetime(change["at"], raise_on_error=True)
         for change in (await async_load_id_changes(hass, entry))["changes"]
-        if change["why"] == WHY_TO_LEGACY
+        if change["why"] in (WHY_TO_LEGACY, WHY_MOVED)
     }
     found: dict[str, datetime] = {}
     for key in COUNTER_KEYS:

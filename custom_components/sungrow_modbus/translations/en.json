@@ -28,7 +28,7 @@
     "step": {
       "entity_ids": {
         "title": "Existing entities found",
-        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.\n\n**Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.\n\nEither way the entities are identical in every other respect.\n\nBefore the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.",
+        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.\n\nBefore the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.",
         "data": {
           "entity_ids": "Entity IDs"
         },
@@ -2006,8 +2006,9 @@
     },
     "entity_ids": {
       "options": {
-        "new": "Start fresh (recommended)",
-        "migrate": "Migrate my existing entities — keep their history"
+        "move": "Move to new IDs, with their history (recommended)",
+        "migrate": "Keep the old IDs, with their history",
+        "new": "Start fresh, leaving the old history behind"
       }
     },
     "audience": {
@@ -2470,7 +2471,7 @@
       },
       "promote": {
         "title": "Set up the devices",
-        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Start fresh** gives this inverter its own IDs, such as `{new_example}`. Where the inverter has an area, Home Assistant puts the area's name in front. Your old history stays where it is, under the old IDs, and your dashboards keep pointing at it.\n\n**Migrate my existing entities** takes those IDs over. History and statistics carry on uninterrupted and your dashboards keep working unchanged. Nothing is copied and nothing is deleted.\n\nEither way the entities are identical in every other respect.",
+        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.",
         "data": {
           "entity_ids": "Entity IDs"
         },

@@ -52,6 +52,13 @@ CONF_ENTITY_IDS = "entity_ids"
 ENTITY_IDS_MIGRATE = "migrate"
 """Take over the ids modbus_sungrow.yaml used, so history carries on."""
 
+ENTITY_IDS_MOVE = "move"
+"""Create device-scoped ids, and bring the YAML package's history to them.
+
+Kept as the entry's style, not only for its first setup: an entity that first
+appears later, a battery that was asleep, brings its history along too.
+"""
+
 ENTITY_IDS_NEW = "new"
 """Create device-scoped ids, leaving the YAML package's history where it is."""
 
