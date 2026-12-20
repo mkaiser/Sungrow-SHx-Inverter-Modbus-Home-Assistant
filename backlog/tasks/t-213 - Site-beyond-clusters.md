@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-19T22:36:58Z'
-updated_date: '2026-12-20T06:52:48Z'
+updated_date: '2026-12-20T07:38:19Z'
 field_updated_at:
   status: '2026-12-20T00:18:46.797Z'
   assignee: '2026-12-19T23:48:09.291Z'
-  content: '2026-12-20T06:52:48.608Z'
+  content: '2026-12-20T07:38:19.991Z'
 labels:
   - integration
   - agent
@@ -175,4 +175,8 @@ Not built: step 7 (reversed clamp), which needs real readings. Open until a real
 2026-12-20 01:58 CET: committed as eb7a090 (gate green, not pushed); nothing of this task runs or is uncommitted but this note. A reply for #809 is drafted in the session's report, for the maintainer to post: it asks for both inverters' Total active power, the SH6.0RT's Load power, Meter active power and Meter channel 2 total active power with its sign, all in one sunny minute, the house's rough use, and a diagnosis of the SH5.0RT. It also asks whether 'load and corrected load read the same' (inverter 2 picked as power sensor) was seen while the SH5.0RT was producing: not explained yet. Next: the push and a release on the maintainer's word, then the answers decide step 7 and Done.
 
 2026-12-20 07:52 CET: goes out with 0.1.78 on the maintainer's word. Next: the maintainer posts the reply for #809; the answers decide step 7 and Done.
+
+2026-12-20 08:16 CET: the #809 reply draft is in tmp/replies.md (git-ignored), with its link; not posted, the maintainer posts it. Uncommitted: this task's notes since eb7a090.
+
+2026-12-20 08:38 CET: session closed. 0.1.78 with this is published; the #809 draft in tmp/replies.md names it and links the guide's example, and is not posted yet. Next: the maintainer posts it; the answers decide step 7 and Done.
 <!-- SECTION:NOTES:END -->
