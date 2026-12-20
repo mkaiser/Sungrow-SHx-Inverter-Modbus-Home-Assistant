@@ -4,7 +4,9 @@ title: Import limit support
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T22:16:54Z'
+updated_date: '2026-12-20T15:58:28Z'
+field_updated_at:
+  content: '2026-12-20T15:58:28.589Z'
 labels:
   - inverter
   - agent
@@ -110,4 +112,6 @@ the meter's place in a cluster; a site-level controller taking over the limit.
 2026-12-18 CET: ulfben's cluster master SH10RT-V112 on P023 (#786) ignored a 1330 W cap under the test's own forced charge (~1960 W import), over the cable with nothing else polling: the third cluster master where 32998 fails, all three with backup mode on; every single inverter tried obeys. Open: a cluster with backup mode off (devices-wanted row 13).
 
 2026-12-18 CET (audit): fwitten's daylight cap dropped from what this waits on: a weak test since firetribe held the cap with backup mode on.
+
+2026-12-20 16:58 CET: in the capability test a 'nothing happened' for the site import limit counts as settled (ledger.RANK, NO_EFFECT), so auto repeat does not measure it again at a cluster whose owner switches backup mode off, the case this task waits for: the owner clears the test history first, or the run is asked for with the run_capability_test action. Not changed; the check itself needs no split like the export limit's (T-199 (Export limit at clusters)), as it caps the forced charge the limit is for. benji-beit's cluster (#786) is still the next step.
 <!-- SECTION:NOTES:END -->
