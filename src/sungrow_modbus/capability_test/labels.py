@@ -78,7 +78,12 @@ CHECKS: dict[str, Label] = {
     "forced discharge": _label("Forced discharge", "Zwangsentladung"),
     "charge ceiling": _label("Charging stops at max SoC", "Laden endet bei max. SoC"),
     "export power limit": _label(
-        "The export limit holds", "Die Einspeisegrenze wird eingehalten"
+        "The export limit holds on PV export",
+        "Die Einspeisegrenze hält bei PV-Einspeisung",
+    ),
+    "export power limit under a discharge": _label(
+        "The export limit holds while the battery discharges",
+        "Die Einspeisegrenze hält beim Entladen der Batterie",
     ),
     "PV generation cut": _label("PV can be stopped", "PV lässt sich abschalten"),
     "forced-charging window": _label(
@@ -269,8 +274,9 @@ _BOUND_FOUND: dict[str, tuple[str, str]] = {
 #: that fits; a step of none of these (the restore, the setup) marks nothing.
 #: A check whose step is its own name needs no row.
 STEPS: tuple[tuple[str, str], ...] = (
-    ("export limit at", "export power limit"),
-    ("discharging ", "export power limit"),
+    ("export limit on PV at", "export power limit"),
+    ("export limit under a discharge at", "export power limit under a discharge"),
+    ("discharging ", "export power limit under a discharge"),
     ("discharge windows", "discharge windows away from now"),
     ("offer under the pilot minimum", "wallbox below minimum"),
     ("offer above the rating", "wallbox above rating"),
@@ -346,8 +352,9 @@ NEEDS_DE: dict[str, str] = {
     "dark (PV under 200 W), the battery under 85 %": (
         "Dunkelheit (PV unter 200 W), Batterie unter 85 %"
     ),
-    "export, or a battery to discharge into the grid": (
-        "Einspeisung oder eine Batterie, die ins Netz entladen kann"
+    "PV export over 1812 W": "PV-Einspeisung über 1812 W",
+    "a battery to discharge into the grid, and under 1812 W of PV export": (
+        "eine Batterie, die ins Netz entladen kann, und unter 1812 W PV-Einspeisung"
     ),
     "low-SoC standby, the battery at its minimum and no PV": (
         "Standby bei niedrigem Ladestand, Batterie am Minimum und keine PV"

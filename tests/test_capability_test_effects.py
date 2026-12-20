@@ -26,6 +26,12 @@ from sungrow_modbus.capability_test import (
     Options,
     Sample,
 )
+from sungrow_modbus.capability_test.coverage import (
+    EXPORT_DISCHARGE,
+    EXPORT_PV,
+    NO_DISCHARGE_CHECK,
+    NO_PV_CHECK,
+)
 from sungrow_modbus.capability_test.probes import FORCE_STOP
 
 from .capability_run_helpers import (
@@ -629,6 +635,68 @@ async def test_an_export_made_by_discharging_is_capped_and_released(
         at: word for at, word in run.held.items() if at != 13050
     }
     assert full_unit.holding[13050] == FORCE_STOP
+
+
+async def _exporting_from_pv(
+    full_unit: MockModbusUnit, export: float, battery: float = 0.0, **options: Any
+) -> CapabilityTest:
+    """Return a run in a house that exports `export` W, `battery` W of it stored."""
+    full_unit.input[13022] = 800
+    full_unit.holding[EXPORT_MODE_ADDRESS] = MODE_ON
+    full_unit.holding[EXPORT_LIMIT_ADDRESS] = 10000
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit, enable_export_limit=True, **options)
+    await run._preflight()
+
+    async def sample() -> Sample:
+        held = min(export, full_unit.holding[EXPORT_LIMIT_ADDRESS] * 1.0)
+        return Sample(run.clock.monotonic(), 6000.0, battery, held, 400.0, 80.0)
+
+    run._sample = sample  # type: ignore[method-assign]
+    return run
+
+
+async def test_pv_export_and_a_discharge_are_two_checks(
+    full_unit: MockModbusUnit,
+) -> None:
+    """One run answers one of them, and says what the other waits for."""
+    run = await _exporting_from_pv(full_unit, 5000.0)
+
+    (result,) = await run._export_effect()
+
+    assert (result.check, result.verdict) == (EXPORT_PV, CONFIRMED)
+    assert "discharging" not in str(result.detail)
+    assert full_unit.holding.get(13050) != FORCE_DISCHARGE
+    assert any(note.startswith(NO_DISCHARGE_CHECK) for note in run.unestablished)
+
+    run = await _exporting_by_discharge(full_unit)
+    (result,) = await run._export_effect()
+
+    assert (result.check, result.verdict) == (EXPORT_DISCHARGE, CONFIRMED)
+    assert any(note.startswith(NO_PV_CHECK) for note in run.unestablished)
+
+
+async def test_an_export_the_battery_gives_is_not_pv_export(
+    full_unit: MockModbusUnit,
+) -> None:
+    run = await _exporting_from_pv(full_unit, 5000.0, battery=4500.0)
+
+    (result,) = await run._export_effect()
+
+    assert result.check == EXPORT_DISCHARGE
+
+
+async def test_a_settled_discharge_check_discharges_nothing(
+    full_unit: MockModbusUnit,
+) -> None:
+    """What is left is the one on PV, and it waits for a sunny hour."""
+    run = await _exporting_from_pv(full_unit, 300.0, skip=frozenset({EXPORT_DISCHARGE}))
+    writes: list[int] = []
+    full_unit.on_write(lambda event: writes.append(event.address))
+
+    assert await run._export_effect() == []
+    assert not writes
+    assert [n for n in run.unestablished if n.startswith(NO_PV_CHECK)]
 
 
 async def test_the_discharge_is_released_even_when_the_check_fails(

@@ -3432,3 +3432,9 @@ T-220 (Purged history ids): an id whose states are purged still has its statisti
 
 T-050 (Migration at production scale), on local copies of two production databases. Page:
 [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-20] updated | The export limit on PV and under a discharge
+
+T-199 (Export limit at clusters): the claim that three cluster masters ignore 13074 was too strong. swo14's held PV export,
+fwitten's fell short of the cap and ulfben's did nothing, both under a forced discharge. On PV export only three houses are
+on record. Page: [register 13074](entities/register-13074.md).

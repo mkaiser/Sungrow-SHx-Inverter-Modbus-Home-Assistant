@@ -38,6 +38,7 @@ details are under [Why each one](#why-each-one).
 | 15 | **An SG string inverter with an export (feed-in) limit set**, its value as the app or the inverter's web page shows it written in the diagnosis's comment, and read by the standalone diagnosis (its register dump) | What unit holding 5011, the export limit's value, has: Sungrow's documents disagree (0.01 kW, or none printed), and the one SG read with a limit set (an SG10RT: 5011 = 866, 5015 = 69.9 %) fits neither reading. See [item 15](#15-an-sg-with-an-export-limit-set) |
 | 16 | **Any hybrid with a battery on other firmware than P020, P022 and P023**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
 | 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
+| 18 | **An SH-RT exporting more than 2 kW from PV**, above all **in a master/slave cluster**, in daylight, with the capability test and feed-in limitation allowed | Whether the export limit (register 13074) holds back PV. On the SH-RT's current firmware (P020, P022, P023) it was only ever watched against an export made by discharging the battery: single inverters held that, two cluster masters did not. Until a cluster is watched holding PV export, the limit is a reading there, not a control. See [item 18](#18-an-export-limit-watched-on-pv) |
 
 ## Not needed any more
 
@@ -277,6 +278,14 @@ beside it, and only the cable shows what the inverter holds. The register
 sweep is part of the diagnosis unless you switch it off. An SH-T has no LAN
 port of its own, so this is mainly one for an SH-RS. It reads only; the
 capability test is not needed.
+
+### 18. An export limit watched on PV
+
+The capability test measures the export limit twice, as two checks: against PV export where the house has more
+than about 1.8 kW of it, and otherwise against an export it makes by discharging the battery. One does not answer
+for the other. At the clusters tried, the second failed on P023, and the first has been watched once, on older firmware
+([register 13074](../.wiki/wiki/entities/register-13074.md)). In Home Assistant, auto repeat picks the sunny hour
+by itself; a single run needs one, with the battery full or not taking the whole surplus.
 
 ## Also worth sending
 

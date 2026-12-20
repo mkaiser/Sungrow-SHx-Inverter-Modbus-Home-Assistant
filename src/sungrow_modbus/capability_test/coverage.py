@@ -9,6 +9,9 @@ procedure covers cannot drift from what it does.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import Any
+
 from .probes import (
     BACKUP_MODE,
     CHARGE_WINDOW,
@@ -37,12 +40,41 @@ _FORCED = (
     "battery_forced_charge_discharge_power",
 )
 
+#: The export limit watched on PV export, and on an export a battery discharge
+#: makes: two checks, because an inverter can hold one and not the other (at
+#: cluster masters, wiki: register-13074).
+EXPORT_PV = "export power limit"
+EXPORT_DISCHARGE = "export power limit under a discharge"
+
+#: How a skip note of each opens, for `ledger.NOTE_PREFIXES`; a reason that
+#: holds for both opens "no export limit check".
+NO_PV_CHECK = "no export limit check on PV"
+NO_DISCHARGE_CHECK = "no export limit check under a discharge"
+
+#: What a run from before the second check was split off put in the detail of
+#: an export it had made by discharging.
+MADE_BY_DISCHARGING = "export was made by discharging"
+
+
+def effect_check(row: Mapping[str, Any]) -> str:
+    """Return the check an effect row answers, under the name it has now.
+
+    A row from before the export limit had two checks says in its detail that
+    its export came from the battery, and is evidence for that one alone.
+    """
+    name = str(row.get("check"))
+    if name == EXPORT_PV and MADE_BY_DISCHARGING in str(row.get("detail")):
+        return EXPORT_DISCHARGE
+    return name
+
+
 #: Behavioural check name (`EffectResult.check`) to the fields it writes.
 EFFECT_FIELDS: dict[str, tuple[str, ...]] = {
     "forced charge": _FORCED,
     "forced discharge": _FORCED,
     "charge ceiling": (*_FORCED, "battery_max_soc"),
-    "export power limit": (EXPORT_MODE.field, "export_power_limit"),
+    EXPORT_PV: (EXPORT_MODE.field, "export_power_limit"),
+    EXPORT_DISCHARGE: (*_FORCED, EXPORT_MODE.field, "export_power_limit"),
     "PV generation cut": (PV_CUT.field,),
     "forced-charging window": tuple(probe.field for probe in CHARGE_WINDOW),
     "discharge windows away from now": tuple(probe.field for probe in DISCHARGE_WINDOW),
@@ -111,7 +143,9 @@ CHECK_REVISIONS: dict[str, int] = {
     # write scale unasked with feed-in limitation off, so the check divided by
     # ten on a firmware that stores the word as handed, and judged a cap a
     # tenth of the one it meant (125 W for 1250 W, measured).
-    "export power limit": 2,
+    EXPORT_PV: 2,
+    # Split off `EXPORT_PV`, with its number (`ledger.run_revision`).
+    EXPORT_DISCHARGE: 2,
     "PV generation cut": 1,
     "forced-charging window": 2,
     "discharge windows away from now": 2,

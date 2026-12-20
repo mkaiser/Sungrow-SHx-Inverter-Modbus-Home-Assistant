@@ -1164,7 +1164,15 @@ class SungrowRuntimeData:
         should not have to know either: is the component it reads being
         polled, and does this entity exist in this *mode* at all.
         """
-        if getattr(description, "legacy_only", False) and not self.legacy_ids:
+        shown_under = getattr(description, "shown_under", None)
+        if (
+            getattr(description, "legacy_only", False)
+            and not self.legacy_ids
+            and (shown_under is None or shown_under not in self.capabilities)
+        ):
+            return False
+        withheld_by = getattr(description, "withheld_by", None)
+        if withheld_by is not None and withheld_by in self.capabilities:
             return False
         required = getattr(description, "requires", None)
         if required is not None and required not in self.capabilities:

@@ -508,11 +508,13 @@ def _entities(hass: HomeAssistant, runtime: Any) -> dict[str, Any]:
 
     for platform, description in DESCRIPTIONS:
         if not runtime.serves(description):
-            reason = (
-                f"requires {description.requires.value}"
-                if description.requires is not None
-                else "component not polled"
-            )
+            withheld_by = description.withheld_by
+            if withheld_by is not None and withheld_by in runtime.capabilities:
+                reason = f"withheld by {withheld_by.value}"
+            elif description.requires is not None:
+                reason = f"requires {description.requires.value}"
+            else:
+                reason = "component not polled"
             skipped.setdefault(reason, []).append(description.key)
             continue
         entity_id = registry.async_get_entity_id(

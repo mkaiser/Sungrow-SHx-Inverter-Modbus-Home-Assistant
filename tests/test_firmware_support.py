@@ -397,8 +397,16 @@ def test_every_behavioural_check_named_is_one_the_procedure_runs() -> None:
     )
     # The bounds are named by `bound_check`, one per probed number.
     bounds = {bound_check(probe.field) for probe in bounded_probes()}
+    # Named by their constants, as the ledger sorts older rows between them.
+    constants = {
+        coverage.EXPORT_PV: "check = EXPORT_PV",
+        coverage.EXPORT_DISCHARGE: "check = EXPORT_DISCHARGE",
+    }
     for check in coverage.EFFECT_FIELDS:
         if check in bounds:
+            continue
+        if check in constants:
+            assert constants[check] in source, check
             continue
         assert f'"{check}"' in source, check
 

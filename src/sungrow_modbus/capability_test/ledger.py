@@ -35,16 +35,23 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
+from .choosing import pv_export
 from .coverage import (
     CHECK_REVISIONS,
     EFFECT_FIELDS,
+    EXPORT_DISCHARGE,
+    EXPORT_PV,
+    NO_DISCHARGE_CHECK,
+    NO_PV_CHECK,
     READBACK,
     RESTART,
     WRITE_PATH_CHECKS,
+    effect_check,
 )
 from .probes import bound_check
 from .thresholds import (
     EFFECT_FLOOR_W,
+    MIN_EXPORT_W,
     MIN_PV_W,
     PV_CUT_MIN_W,
     SOC_CEILING_FLOOR,
@@ -153,8 +160,9 @@ NOTE_PREFIXES: tuple[tuple[str, str], ...] = (
     ("no forced charge check", "forced charge"),
     ("no forced discharge check", "forced discharge"),
     ("no charge-ceiling check", "charge ceiling"),
-    ("no export limit check", "export power limit"),
-    ("could not make the house export", "export power limit"),
+    (NO_PV_CHECK, EXPORT_PV),
+    (NO_DISCHARGE_CHECK, EXPORT_DISCHARGE),
+    ("could not make the house export", EXPORT_DISCHARGE),
     ("no PV cut check", "PV generation cut"),
     ("PV generation cut", "PV generation cut"),
     ("no charge window check", "forced-charging window"),
@@ -174,6 +182,7 @@ NOTE_PREFIXES: tuple[tuple[str, str], ...] = (
 #: be waited for, and a run started for it, for as long as auto repeat is on.
 NOTE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("no behavioural checks", tuple(EFFECT_FIELDS)),
+    ("no export limit check", (EXPORT_PV, EXPORT_DISCHARGE)),
     ("no behavioural check of the battery", ("forced charge", "forced discharge")),
     (
         "no battery check",
@@ -185,6 +194,7 @@ NOTE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "discharge windows away from now",
             "site import limit",
             "EMS heartbeat",
+            EXPORT_DISCHARGE,
         ),
     ),
 )
@@ -274,9 +284,13 @@ def run_revision(block: Mapping[str, Any], name: str) -> int:
     """Return the revision of check `name` a run's block was measured with.
 
     `name` is a behavioural check, `READBACK` for every readback row, or
-    `RESTART`. A block from before `CHECK_REVISIONS` ran revision 1.
+    `RESTART`. A block from before `CHECK_REVISIONS` ran revision 1, and one
+    from before `EXPORT_DISCHARGE` was a check of its own ran `EXPORT_PV`'s.
     """
-    return int((block.get("revisions") or {}).get(name, 1))
+    revisions = block.get("revisions") or {}
+    if name == EXPORT_DISCHARGE and name not in revisions:
+        name = EXPORT_PV
+    return int(revisions.get(name, 1))
 
 
 def _current(block: Mapping[str, Any], name: str) -> bool:
@@ -394,10 +408,9 @@ def fold(
             readback.setdefault(str(row.get("field")), []).append((index, row))
             finding = finding or (_rank(row) == FINDING and _current(block, READBACK))
         for row in block.get("effects") or []:
-            effects.setdefault(str(row.get("check")), []).append((index, row))
-            finding = finding or (
-                _rank(row) == FINDING and _current(block, str(row.get("check")))
-            )
+            check = effect_check(row)
+            effects.setdefault(check, []).append((index, {**row, "check": check}))
+            finding = finding or (_rank(row) == FINDING and _current(block, check))
         found.append(finding)
         for row in block.get("restored") or []:
             # A register the restore found holding its original word needed
@@ -579,7 +592,7 @@ def unfold(
 #: may not at night, where PV no longer covers the house around it. Never
 #: more than the two moments, so a collection still ends.
 TWO_MOMENTS = frozenset(
-    {"forced charge", "forced discharge", "charge ceiling", "export power limit"}
+    {"forced charge", "forced discharge", "charge ceiling", EXPORT_DISCHARGE}
 )
 
 
@@ -746,7 +759,7 @@ def run_lines(folded: Mapping[str, Any]) -> list[str]:
         lines.append(f"{when} run {index + 1}: {run.get('outcome_means')}")
         for row in run.get("effects") or []:
             lines.append(
-                f"{when} run {index + 1}: {row.get('check')}: {row.get('verdict')}"
+                f"{when} run {index + 1}: {effect_check(row)}: {row.get('verdict')}"
             )
         for row in run.get("readback") or []:
             verdict = row.get("verdict")
@@ -927,9 +940,17 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
             and _below(live.soc, SOC_CHARGE_CEILING)
         ),
     ),
-    "export power limit": (
-        "export, or a battery to discharge into the grid",
-        lambda live: _above(live.export, EFFECT_FLOOR_W) or _dischargeable(live),
+    EXPORT_PV: (
+        f"PV export over {MIN_EXPORT_W:.0f} W",
+        lambda live: _above(pv_export(live.export, live.battery), MIN_EXPORT_W),
+    ),
+    EXPORT_DISCHARGE: (
+        f"a battery to discharge into the grid, and under {MIN_EXPORT_W:.0f} W "
+        "of PV export",
+        lambda live: (
+            _dischargeable(live)
+            and not _above(pv_export(live.export, live.battery), MIN_EXPORT_W)
+        ),
     ),
     "PV generation cut": (
         f"PV above {PV_CUT_MIN_W + EFFECT_FLOOR_W:.0f} W",

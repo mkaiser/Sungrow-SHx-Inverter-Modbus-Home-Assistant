@@ -123,6 +123,7 @@ NUMBER_DESCRIPTIONS: tuple[SungrowNumberDescription, ...] = (
         legacy_name="Export power limit",
         legacy_unique_id="uid_export_power_limit",
         legacy_platform="template",
+        withheld_by=Capability.CLUSTER_MEMBER,
         native_min_value=0,
         native_max_value=0,
         native_step=100,

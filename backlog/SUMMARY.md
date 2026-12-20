@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 70. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Dependency 15, Upstream-release 1, Event 2, Hands 23.
+Waiting (see [Waiting](#waiting)): On-demand 1, Dependency 15, Upstream-release 1, Event 3, Hands 23.
 
 ## Start now
 
@@ -20,7 +20,7 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 
-### Maintainer (30)
+### Maintainer (29)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -46,7 +46,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-189 (Inverter over TLS 516)](tasks/t-189%20-%20Inverter-over-TLS-516.md) | medium | Verify | Future |  | hands: a house whose WiNet-S has 502 off sets the integration up over 516 |
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | medium | Verify | Future |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
-| [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | low | Hands | Future |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
@@ -67,14 +66,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-169 (Midnight import threshold)](tasks/t-169%20-%20Midnight-import-threshold.md) | Verify |  |  |  | 2026-12-10 | capability-test, agent | Let a counter that reset at midnight read more than 0.5 kWh at the first poll after it. |  | event: the next midnights at Mike Grant's on the next release |
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
-
-## Decision
-
-### integration
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | Decision |  |  |  | 2026-12-18 | integration, person, legacy-ids | Decide whether a cluster member keeps the export limit (13074) as a control, now that three cluster masters ignored it under a manufactured discharge (fwitten and ulfben on P023, swo14 on .95.03) while every single inverter held it; swo14's master did hold PV export in its first run. |  |  |
 
 ## Release
 
@@ -164,6 +155,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | #806 (KuzonCode): an EB80S EnergyBridge (whole-home backup, SH10RS + SBH300, WiNet-S2) answers at forwarding unit 3 as the standard Sungrow meter block from 4096 (device code 4212, firmware B2F100E_74013.S2.11), dead while the house islands. |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-192 (Channel 2 house load)](tasks/t-192%20-%20Channel-2-house-load.md) | Verify |  |  | @claude | 2026-12-19 | integration, agent | At KuzonCode's (#786; .wiki/wiki/sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) a SolaX is AC-coupled on the meter's channel 2 (an EnergyBridge's second CT). |  | hands: KuzonCode on a released version: channel 2 set to another inverter, Load power (corrected) against the house's real load |
+| [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md) | Event |  |  |  | 2026-12-20 | integration, person, legacy-ids | Give a cluster member the export limit (13074) back as a control once clusters are watched holding it on PV export. |  | event: the capability test caps PV export at clusters, P023 above all (devices-wanted row 18) |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | Hands |  | 2 |  | 2026-12-18 | integration, person | A look at a real master-and-slave cluster in daylight on a released version. |  | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | Verify |  |  | @claude | 2026-12-20 | integration, agent | Make the Site one grid meter and every generator behind it, not only a master and its slaves: a retrofitted Sungrow without a meter of its own and another make's inverter get the same sums, kWh and power flow. |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 
@@ -255,9 +247,10 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 - [T-038 (SBH module arrays)](tasks/t-038%20-%20SBH-module-arrays.md), Future: upstream-release: the SBH register document
 
-### Event (2)
+### Event (3)
 
 - [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md), Future: event: a reading during a real grid or battery fault; hands: the battery words through a dongle
+- [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md), Future: event: the capability test caps PV export at clusters, P023 above all (devices-wanted row 18)
 - [T-209 (Groma retest)](tasks/t-209%20-%20Groma-retest.md), Future: event: the retest date, Saturday 2027-01-02
 
 ### Hands (23)

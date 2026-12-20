@@ -724,6 +724,8 @@ def render_numbers() -> str:
         # gates (their comment in `writes.py`).
         if capability := row.get("requires"):
             lines.append(f"        requires=Capability.{capability},")
+        if capability := row.get("withheld_by"):
+            lines.append(f"        withheld_by=Capability.{capability},")
         lines.append(f"        native_min_value={row['minimum']},")
         lines.append(f"        native_max_value={row['maximum']},")
         lines.append(f"        native_step={row['step']},")

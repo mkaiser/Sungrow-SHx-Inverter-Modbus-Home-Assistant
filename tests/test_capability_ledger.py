@@ -13,6 +13,10 @@ from sungrow_modbus.capability_test import ledger
 from sungrow_modbus.capability_test.coverage import (
     CHECK_REVISIONS,
     EFFECT_FIELDS,
+    EXPORT_DISCHARGE,
+    EXPORT_PV,
+    NO_DISCHARGE_CHECK,
+    NO_PV_CHECK,
     READBACK,
 )
 from sungrow_modbus.capability_test.probes import bound_check
@@ -23,6 +27,7 @@ from sungrow_modbus.capability_test.verdicts import (
     EFFECT_SCALED,
     INCONCLUSIVE,
     MATCH,
+    NO_EFFECT,
     OUT_OF_TIME,
     REFUSED,
     SCALED,
@@ -201,7 +206,8 @@ def test_biergitkrafts_outcome_four_was_the_runs_own_guess() -> None:
     assert {
         name: row["verdict"]
         for name, row in folded["summary"].items()
-        if name != "export_power_limit"
+        # Split off since: its run never came to either export limit check.
+        if name not in ("export_power_limit", EXPORT_DISCHARGE)
     } == {
         name: row["verdict"]
         for name, row in block["summary"].items()
@@ -761,5 +767,47 @@ def test_a_run_for_a_discharge_waits_until_the_battery_is_above_its_floor() -> N
 
     assert discharge(NIGHT)
     assert not discharge(at_reserve)
-    assert not ledger.NEEDS["export power limit"][1](at_reserve)
+    assert not ledger.NEEDS[EXPORT_DISCHARGE][1](at_reserve)
     assert discharge(at_reserve._replace(soc=70.0))
+
+
+def _by_discharge(verdict: str) -> dict[str, Any]:
+    """Return an export limit row as runs wrote it before the check was split."""
+    detail = "nothing moved; export was made by discharging 3320 W"
+    return {"check": EXPORT_PV, "verdict": verdict, "detail": detail}
+
+
+def test_an_older_result_made_by_discharging_settles_only_that_check() -> None:
+    """Measured at ulfben's cluster: nothing happened, and no PV was exported."""
+    block = _block(effects=[_by_discharge(NO_EFFECT)])
+    # A run from before the split names one revision for both.
+    del block["revisions"][EXPORT_DISCHARGE]
+    note = "could not make the house export: the battery is at 12%"
+    folded = ledger.fold([_run("t1", block), _run("t2", _block(notes=[note]))])
+
+    assert folded["summary"][EXPORT_DISCHARGE]["established"]
+    assert EXPORT_PV not in folded["summary"]
+    assert [row["check"] for row in folded["effects"]] == [EXPORT_DISCHARGE]
+    # The run itself is kept as it was written.
+    assert folded["runs"][0]["effects"][0]["check"] == EXPORT_PV
+
+
+def test_the_export_limit_on_pv_waits_for_pv_export() -> None:
+    note = f"{NO_PV_CHECK}: PV was exporting 0 W"
+    folded = ledger.fold(
+        [_run("t1", _block(effects=[_by_discharge(CONFIRMED)], notes=[note]))]
+    )
+    assert [name for name, _need in ledger.awaited(folded)] == [EXPORT_PV]
+
+    sunny = NOON._replace(export=2500.0)
+    assert ledger.due(folded, sunny) == [EXPORT_PV]
+    assert ledger.due(folded, NIGHT) == []
+    # The battery feeding the grid is not PV export.
+    assert ledger.due(folded, sunny._replace(battery=2400.0)) == []
+
+
+def test_each_export_limit_note_is_about_its_own_check() -> None:
+    assert ledger.note_checks(f"{NO_PV_CHECK}: x") == (EXPORT_PV,)
+    assert ledger.note_checks(f"{NO_DISCHARGE_CHECK}: x") == (EXPORT_DISCHARGE,)
+    both = "no export limit check: feed-in limitation is switched off"
+    assert ledger.note_checks(both) == (EXPORT_PV, EXPORT_DISCHARGE)

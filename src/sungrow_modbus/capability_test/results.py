@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from . import ledger
+from .coverage import effect_check
 from .labels import OUTCOMES, STEPS, Label, label, need, verdict_label
 
 #: What of an effect's or a readback's row is evidence, in this order.
@@ -38,7 +39,7 @@ def _notes(run: Mapping[str, Any]) -> list[str]:
     """Return what a run did and left out: `ledger.run_lines`, for one run."""
     return [
         *(
-            f"{row.get('check')}: {row.get('verdict')}"
+            f"{effect_check(row)}: {row.get('verdict')}"
             for row in run.get("effects") or []
         ),
         *(

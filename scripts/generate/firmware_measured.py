@@ -137,7 +137,7 @@ def measured_table(columns: dict[Column, list[Reading]]) -> list[str]:
                             effect_verdict(r, effect)
                             for r in members
                             for effect in r.capability_test.get("effects") or []
-                            if effect.get("check") == check
+                            if coverage.effect_check(effect) == check
                         ]
                     )
                     for members in columns.values()

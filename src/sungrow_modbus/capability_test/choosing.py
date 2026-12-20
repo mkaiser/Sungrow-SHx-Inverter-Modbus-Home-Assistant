@@ -205,3 +205,13 @@ def export_cap() -> float:
     commit time.
     """
     return FORCED_EFFECT_W
+
+
+def pv_export(export: float | None, battery: float | None) -> float | None:
+    """Return the export PV alone makes: all of it but what the battery gives.
+
+    `battery` is positive while discharging. None where the export is unread.
+    """
+    if export is None:
+        return None
+    return float(export) - max(0.0, float(battery or 0.0))

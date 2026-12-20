@@ -611,6 +611,8 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         legacy_unique_id="sg_export_power_limit",
         legacy_platform="modbus",
         legacy_only=True,
+        # A cluster member is not offered the number (`writes.py`).
+        shown_under=Capability.CLUSTER_MEMBER,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="W",

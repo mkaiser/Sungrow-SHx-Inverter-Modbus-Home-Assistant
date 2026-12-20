@@ -33,6 +33,7 @@ from typing import Any
 
 from .addresses import field_address
 from .capability_test import probes, verdicts
+from .capability_test.coverage import effect_check
 from .diagnosis_document import capability_test_block
 from .hybrid_inverter.capabilities import Capability
 from .model import SETTLES_NOTHING
@@ -156,7 +157,7 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         "Feed-in limit",
         ("export_power_limit_mode_raw", "export_power_limit"),
         None,
-        ("export power limit",),
+        ("export power limit", "export power limit under a discharge"),
     ),
     FeatureSet(
         "pv_cut",
@@ -312,7 +313,7 @@ def _states(feature: FeatureSet, block: Mapping[str, Any]) -> list[tuple[str, st
         else:
             found.append((INCONCLUSIVE, f"{field}: {verdict}"))
     for effect in block.get("effects") or []:
-        check = effect.get("check")
+        check = effect_check(effect)
         verdict = effect.get("verdict")
         if check not in feature.checks:
             continue

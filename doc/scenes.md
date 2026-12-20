@@ -190,6 +190,9 @@ Worth knowing before you press one.
 - **Forced mode** hands the battery over to you: it charges, discharges or
   stops because you said so, not because of what the house is using. The
   battery stays that way until something changes it back.
+- **The two export scenes do not work on inverters in a master/slave
+  cluster.** *Feed-in limit* is a reading there, not a control, because tests
+  at clusters did not show the limit being held.
 - **Zero export** stops the inverter feeding the grid. If your contract or
   your grid operator requires a specific limit, set that number instead of
   0 — this scene is not a substitute for a configured feed-in limit.

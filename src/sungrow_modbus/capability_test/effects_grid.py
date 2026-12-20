@@ -6,7 +6,14 @@ import logging
 import math
 
 from ..hybrid_inverter.capabilities import Capability
-from .choosing import export_cap
+from .choosing import export_cap, pv_export
+from .coverage import (
+    EXPORT_DISCHARGE,
+    EXPORT_PV,
+    MADE_BY_DISCHARGING,
+    NO_DISCHARGE_CHECK,
+    NO_PV_CHECK,
+)
 from .effects_bracket import BracketSteps
 from .probes import (
     EMS_MODE,
@@ -298,13 +305,14 @@ class GridSteps(BracketSteps):
         return self.accepted_forced_w if self.accepted_forced_w is not None else want
 
     def _cap_can_bind(
-        self, target: float, exporting: float, *, made: bool = False
+        self, target: float, exporting: float, says: str, *, made: bool = False
     ) -> bool:
         """Whether a cap of `target` lands measurably below `exporting`.
 
         `EFFECT_FLOOR_W` below it, the same floor a verdict needs, or the check
         could only ever report that nothing happened. Notes why not.
-        `made` says the export would be manufactured by discharging.
+        `says` opens the note; `made` says the export would be manufactured by
+        discharging.
         """
         if exporting - target >= EFFECT_FLOOR_W:
             return True
@@ -314,7 +322,7 @@ class GridSteps(BracketSteps):
             else f"the house was exporting {exporting:.0f} W"
         )
         self._note(
-            f"no export limit check: the lowest export limit this inverter "
+            f"{says}: the lowest export limit this inverter "
             f"accepts gives a cap of {target:.0f} W, and {source}, so the cap "
             f"could not come {EFFECT_FLOOR_W:.0f} W below it"
         )
@@ -327,7 +335,12 @@ class GridSteps(BracketSteps):
         return None if value is None else float(value)
 
     async def _export_effect(self) -> list[EffectResult]:
-        """Limit the export, if the house is exporting and limiting is allowed.
+        """Limit the export, if there is one and limiting is allowed.
+
+        Two checks, one per run: the cap against PV export where the house has
+        enough of it, and otherwise against an export the battery is discharged
+        for. An inverter can hold one and not the other, so neither answers for
+        the other.
 
         Worth being plain about what this can and cannot show. A cap is only
         observable while the uncapped quantity exceeds it, so a limit read ten
@@ -336,26 +349,35 @@ class GridSteps(BracketSteps):
         and from a cloud. This check can catch a limit applied a decade too
         *small*; the decade too large is leg B's to find, and only leg B's.
         """
-        if self._skips("export power limit"):
+        on_pv = not self._skips(EXPORT_PV)
+        # Without a battery there is no such check, so nothing to note either.
+        by_discharge = Capability.BATTERY in self.capabilities and not self._skips(
+            EXPORT_DISCHARGE
+        )
+        if not on_pv and not by_discharge:
             return []
         probe = next(
             (row for row in self.plan if row.field == "export_power_limit"), None
         )
         if probe is None:
             return []
+        neither = "no export limit check"
+        if not by_discharge:
+            neither = NO_PV_CHECK
+        elif not on_pv:
+            neither = NO_DISCHARGE_CHECK
         mode = self.snapshot.values.get(EXPORT_MODE.field)
         if mode is None:
             self._note(
-                "no export limit check: feed-in limitation could not be read "
-                "before the run"
+                f"{neither}: feed-in limitation could not be read before the run"
             )
             return []
         if (unsafe := self._export_limit_unsafe()) is not None:
-            self._note(f"no export limit check: {unsafe}")
+            self._note(f"{neither}: {unsafe}")
             return []
         if mode != MODE_ON and not self.options.enable_export_limit:
             self._note(
-                "no export limit check: feed-in limitation is switched off on this "
+                f"{neither}: feed-in limitation is switched off on this "
                 "inverter, and this run was not given leave to switch it on"
             )
             return []
@@ -370,8 +392,29 @@ class GridSteps(BracketSteps):
         target = min(max(target, low), high)
         sample = await self._sample()
         exporting = self._exporting(sample) or 0.0
+        from_pv = pv_export(exporting, sample.battery) or 0.0
+        if from_pv >= MIN_EXPORT_W:
+            check = EXPORT_PV
+            if by_discharge:
+                self._note(
+                    f"{NO_DISCHARGE_CHECK}: PV alone was exporting {from_pv:.0f} W, "
+                    "so the cap would not be measured on the battery; an hour "
+                    "without that surplus can"
+                )
+            if not on_pv:
+                return []
+        else:
+            check = EXPORT_DISCHARGE
+            if on_pv:
+                self._note(
+                    f"{NO_PV_CHECK}: PV was exporting {max(0.0, from_pv):.0f} W, "
+                    f"under the {MIN_EXPORT_W:.0f} W a cap needs to bind "
+                    "against; a sunny hour can measure it"
+                )
+            if not by_discharge:
+                return []
         if exporting < MIN_EXPORT_W and not self._cap_can_bind(
-            target, MIN_EXPORT_W * FORCE_EXPORT_MARGIN, made=True
+            target, MIN_EXPORT_W * FORCE_EXPORT_MARGIN, NO_DISCHARGE_CHECK, made=True
         ):
             return []
 
@@ -389,17 +432,21 @@ class GridSteps(BracketSteps):
             if exporting < MIN_EXPORT_W:
                 await self._unforce()
                 self._note(
-                    f"no export limit check: discharging {discharging:.0f} W still "
+                    f"{NO_DISCHARGE_CHECK}: discharging {discharging:.0f} W still "
                     f"only produced {exporting:.0f} W of export, under the "
                     f"{MIN_EXPORT_W:.0f} W a cap needs to bind against"
                 )
                 return []
 
-        if self._expired("effect") or not self._cap_can_bind(target, exporting):
+        says = NO_PV_CHECK if check == EXPORT_PV else NO_DISCHARGE_CHECK
+        if self._expired("effect") or not self._cap_can_bind(target, exporting, says):
             if discharging is not None:
                 await self._unforce()
             return []
-        self._step(f"export limit at {target:g} W")
+        if check == EXPORT_PV:
+            self._step(f"export limit on PV at {target:g} W")
+        else:
+            self._step(f"export limit under a discharge at {target:g} W")
 
         ratio_before = await self._feed_in_ratio()
 
@@ -431,7 +478,7 @@ class GridSteps(BracketSteps):
 
         try:
             result = await self._bracket(
-                "export power limit",
+                check,
                 self._exporting,
                 "export power",
                 target,
@@ -443,7 +490,7 @@ class GridSteps(BracketSteps):
             if discharging is not None:
                 await self._unforce()
         if discharging is not None:
-            note = f"export was made by discharging {discharging:.0f} W"
+            note = f"{MADE_BY_DISCHARGING} {discharging:.0f} W"
             result = result._replace(
                 detail=f"{result.detail}; {note}" if result.detail else note
             )

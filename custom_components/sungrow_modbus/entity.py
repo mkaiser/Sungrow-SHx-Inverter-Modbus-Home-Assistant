@@ -99,6 +99,21 @@ class SungrowEntityDescription(EntityDescription):
     is the rule outside the YAML package's own duplicates (`legacy_only`).
     """
 
+    withheld_by: Capability | None = None
+    """A capability under which this control is not offered, or None.
+
+    For a control every device has, so there is no confirmed write to withhold
+    in the library (`capabilities.WITHHELD_FROM`). The sensor that shows the
+    value there instead names the same capability in `shown_under`.
+    """
+
+    shown_under: Capability | None = None
+    """A capability that creates this `legacy_only` sensor without legacy ids.
+
+    The counterpart of `withheld_by`: where the control is not offered, the
+    sensor of its register is the only place the value shows.
+    """
+
     depends_on: tuple[str, ...] = ()
     """Register fields a derived value reads.
 

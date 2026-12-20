@@ -9,6 +9,7 @@ from modbus_connection import ModbusError
 
 from ..hybrid_inverter import export_scale
 from .choosing import DECADE_OUT_OF_RANGE, _admissible, choose_probe, visibility
+from .coverage import EXPORT_DISCHARGE, EXPORT_PV
 from .preflight import PreflightSteps
 from .probes import EXPORT_MODE, MODE_ON, Probe
 from .records import ProbeResult
@@ -266,7 +267,7 @@ class ReadbackSteps(PreflightSteps):
         left_out = self.options.skip | self.options.futile
         if (
             "export_write_scale" not in self.conditions
-            and "export power limit" not in left_out
+            and not {EXPORT_PV, EXPORT_DISCHARGE} <= left_out
             and export is not None
             and not self.stopped
         ):

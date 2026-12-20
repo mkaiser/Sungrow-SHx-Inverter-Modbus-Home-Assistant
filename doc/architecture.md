@@ -764,6 +764,11 @@ an action of the integration.
   fwitten's cluster stored 32998 and limited nothing, and lone inverters obey. Only a read 33500 = 0xAA
   withholds the number (`capabilities.WITHHELD_FROM`); the read-only sensor stays, and 0x55, a refusal or a
   missed read changes nothing. A number already created there is left in the registry for its owner to delete.
+- **Nor is it offered *Feed-in limit* (13074)**, until a cluster has been watched holding it on PV export
+  (T-199 (Export limit at clusters)): under a forced discharge, masters did not hold it. The number names the
+  capability that takes it away (`withheld_by`), and its sensor, otherwise for the YAML package's ids only, names
+  the same one in `shown_under`. The capability test still measures the limit there, and *Feed-in limit mode*
+  (13087) stays a switch, so a limit that is on can be switched off.
 - **One capability test at a time in a cluster.** A slave's 13050 follows the master's, so a second run on the
   cluster is refused before it writes, and auto repeat waits (`write_owner.cluster_busy`). Members are known by
   33500 = 0xAA, and which cluster by the owner's answer: where a Site names the inverter, only its own

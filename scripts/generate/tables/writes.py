@@ -59,6 +59,9 @@ class Number(TypedDict, total=False):
     there.
     """
 
+    withheld_by: str
+    """The `Capability` under which this control is not offered, if any."""
+
     key: str
     """The entity key, where the field's own is not the name it should have."""
 
@@ -146,8 +149,15 @@ NUMBERS += (
     # Spec reg 13074, U16, 1 W, Read-Write. The YAML read its bounds from
     # registers 5622 and 5623 rather than hardcoding them, which is right:
     # the inverter states what it will accept.
+    #
+    # Not offered to a cluster member: at two masters on P023 it did not hold an
+    # export made by a forced discharge, and no cluster there has been watched
+    # exporting from PV (wiki: register-13074). The sensor shows the value.
+    # REMOVE-WHEN(T-199 (Export limit at clusters)): with the sensor's
+    # `shown_under`, if a cluster holds the limit on PV export.
     {
         "field": "export_power_limit",
+        "withheld_by": "CLUSTER_MEMBER",
         "legacy_unique_id": "uid_export_power_limit",
         "minimum": 0,
         "maximum": 0,

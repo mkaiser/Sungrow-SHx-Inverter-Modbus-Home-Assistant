@@ -273,7 +273,7 @@ def watched(document: dict, dongle: bool) -> frozenset[str]:
         field
         for effect in test.get("effects") or []
         if effect.get("verdict") == verdicts.CONFIRMED
-        and (check := str(effect.get("check"))) not in bounds
+        and (check := coverage.effect_check(effect)) not in bounds
         and not (dongle and check in coverage.WRITE_PATH_CHECKS)
         for field in coverage.EFFECT_FIELDS.get(check, ())
     )

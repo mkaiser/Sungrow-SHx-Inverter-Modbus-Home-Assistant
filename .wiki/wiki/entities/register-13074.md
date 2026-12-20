@@ -48,13 +48,23 @@ nothing about the register. The test now lifts the mode for the probe alone ([ho
 No house has run that yet. Through a WiNet-S the probe may still read 13087 as off from the dongle's cache
 after the lift and decline, and then the limit is not written there at all; unmeasured.
 
-**Three cluster masters do not hold the limit under a manufactured discharge**:
-[fwitten](installation-fwitten.md) on P023, swo14 here, and [ulfben](installation-ulfben.md) on P023, a 1250 W cap
-against 2539.5 W of export from a 3320 W discharge leaving 2540.5 W, feed-in limitation on and the write scale probed
-×10 ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)),
-where the single inverters did
-([bar12](installation-bar12.md), [peter-sm](installation-peter-sm.md)). Whether the cluster is why is not measured;
-swo14's PV export was held in the first run.
+**At a cluster master the limit is not shown to work under a manufactured discharge, and held the one PV export it
+was tried on.** Export before, during and after, in W:
+
+| Master | Firmware | Export made by | Cap | Export |
+| --- | --- | --- | --- | --- |
+| [swo14](installation-swo14.md) ([first run](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-3-summary.md)) | 01011.95.03 | PV | 1250 | 7641.5 / **1162** / 6117: held, though the verdict is "could not tell" for the drift after |
+| swo14 ([second](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md)) | 01011.95.03 | discharge | 125, by the run's own division | 3748 / 3496.5 / 3703: not held |
+| [fwitten](installation-fwitten.md) ([the run](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-2-summary.md)) | P023 | discharge | 1250 | 5533.5 / 4281.5 / 5813: fell, not to the cap |
+| [ulfben](installation-ulfben.md) ([the run](../sources/sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan-summary.md)) | P023 | discharge | 1250 | 2539.5 / 2540.5 / 2531.5: nothing |
+
+**On PV export it has been watched at three houses in all**, none an SH-RT on B001: swo14 above, and the SH-Ts of
+[Mike Grant](installation-mike-grant.md) (1225 W for 1250 W) and [GalKar](installation-galkar.md) (106.5 W for a word of
+125). Every other run discharged the battery for its export.
+
+Single inverters held it under a manufactured discharge ([bar12](installation-bar12.md),
+[peter-sm](installation-peter-sm.md)). Whether the cluster is why is not measured, nor is a P023 cluster exporting
+from PV, nor any slave's effect. Until one is, a cluster member gets the reading and no control (below).
 
 **Only while feed-in limitation (13087) is on.** With it off, the register
 ignores writes on B001: no exception, no change. That is most houses.
@@ -113,6 +123,12 @@ limit above now agrees with, though a dongle may equally report the word it forw
   asks it and does nothing else. With `--merge-into <document>` it adds the
   `export_scale` block to a diagnosis, and a full capability test run then
   writes 13074 at the factor the probe answered.
+- A cluster member ([register 33500](register-33500.md) = 0xAA) gets the sensor *Feed-in limit* in place of the number:
+  `withheld_by` on the number, `shown_under` on the sensor (`custom_components/sungrow_modbus/entity.py`,
+  `tests/test_export_limit_at_clusters.py`). The capability test measures the limit there all the same, as two checks
+  (`coverage.EXPORT_PV`, `coverage.EXPORT_DISCHARGE`): a cap on PV export, and a cap on an export the battery is
+  discharged for. Neither settles the other, so a cluster that failed under a discharge is still measured on a sunny
+  day; a result from before the split counts for the check it measured.
 - `number.SungrowExportLimitNumber` probes on the first write. It stores the
   factor in entry data (`CONF_EXPORT_WRITE_SCALE`) together with both firmware
   strings it was measured on, 2582 and 13250 (`CONF_EXPORT_WRITE_SCALE_FIRMWARE`),
