@@ -1,0 +1,80 @@
+---
+id: T-225
+title: S1600S microinverter support
+status: Event
+assignee: []
+created_date: '2026-12-20T19:21:34Z'
+labels:
+  - integration
+  - agent
+milestone: m-4
+dependencies: []
+priority: medium
+ordinal: 90000
+workflow_history:
+  - at: '2026-12-20T19:21:34Z'
+    status: Ready
+requires:
+  - "event: the owner's answer in discussion #773, with leave to use their register list"
+  - "hands: an S1600S owner's diagnosis, then an extended test in daylight"
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Support Sungrow's S1600S microinverter as a device of its own: sensors, the diagnosis and the extended test, as for the other devices.
+
+Asked for in discussion #773 by an owner of two, who published a register list found by scanning. Sungrow documents none.
+
+Done when:
+1. an S1600S is found by the search and by its address, and set up as an entry of its own;
+2. the diagnosis runs on it, read-only, from Home Assistant and from the scripts, with no real serial in the document;
+3. its sensors exist, each register confirmed by a diagnosis;
+4. the extended test writes the power limitation with leave, judges its effect and puts it back, or the wiki says why it cannot be written;
+5. an owner has run both, and the wiki has a page for the device that names the source of the map.
+
+*Unblocked by*: the owner's leave to use their list (the question is in the maintainer's reply to #773), and their diagnosis.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+**The S1600S, a device kind of its own: entities, diagnosis, extended test**
+
+## What is known
+
+- Sungrow has no public register document for it: none of the protocol documents at hand names it, nor did a web search on 2026-12-20.
+- One owner with two units published the registers they found by scanning and by comparing with iSolarCloud:
+  https://github.com/Elric4773/SunGrow-Steuerung/issues/3#issuecomment-6386052363 (2026-10-24, no licence stated). 38 input registers over
+  Modbus TCP, port 502, unit 1; numbers here are register numbers, the file's addresses are one lower:
+  total yield 5228 (U32, 0.1 kWh), status 5221, AC power 5232, reactive 5234, DC power 5236, apparent 5238, power factor 5241,
+  frequency 5242 (0.01 Hz), internal temperature 5245, insulation 5246, AC voltage 5247, AC current 5250, PV1-PV4 voltage and current
+  5333-5340, power per MPPT 5644-5650 (U32), yield per MPPT 6008-6014 (U32, 0.01 kWh), limitation status 5506 and value 5509 (W),
+  serial 5378, model 2516, firmware 2582 and 2597, rated power 5623 (0.01 kW).
+- Nothing here was read by us. The SG map (5003-5148) is a different one; 5242, 2582 and 2597 mean the same as on the SH.
+
+## Open questions
+
+1. How it is recognised: whether 5000 (type code) and 4990 (serial) answer, or only 2516 and 5378.
+2. How many connections it takes, what it does at night without PV, and whether it announces itself on the network.
+3. The codes of 5221 and 5506.
+4. Whether the power limitation can be written: which holding registers, scale, range, and what they do after a restart.
+5. Whether the S450S, S800S and other models use the same map.
+
+## Steps
+
+1. **Diagnosis first**, read-only: the prober recognises the unit, a document of its own (`src/sungrow_modbus/micro_inverter/`, built like
+   `string_inverter/document.py`) with the raw sweep of 2500-2650, 5000-5900 and 6000-6050 as input and holding registers, the serial
+   shielded (5378 and every repeat of it, 2505 until it is known not to be one), and the recording. In Home Assistant as a diagnostics-only
+   entry, and in the scripts. It goes out alone, so an owner's document can answer the questions above.
+2. **The map** from the owner's list, with their leave and their name beside it (`doc/attribution.md`), each register confirmed by that
+   document; then sensors, device page and dashboard, counted in a Site's PV power once.
+3. **The extended test**, on the engine the SG's test uses (`string_inverter/capability_test.py`), with leave, restore first: the power
+   limitation's readback, and its effect on the output in daylight (at about half, only above a minimum output). It is built only once the
+   holding registers are known from a document or step 1; none is written to find out. A number for the limit only after a watched write.
+4. Auto repeat, options page, texts in English and German, simulator, compatibility table, a row in devices-wanted.
+
+## Not in this task
+
+The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
+<!-- SECTION:PLAN:END -->

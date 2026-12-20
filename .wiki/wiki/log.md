@@ -3458,3 +3458,8 @@ T-223 (Move with history): claim, then rename, in one setup. Pages:
 
 T-224 (Replaced twin cleanup): an "unknown" heartbeat was the sensor the number had replaced, still in the registry. Page:
 [register 13080](entities/register-13080.md).
+
+## [2026-12-20] ingested | An owner's S1600S register list
+
+For T-225 (S1600S microinverter support). Pages: [S1600S microinverter](entities/device-s1600s.md),
+[the list](sources/s1600s-registers-pvsonnenfreund-2026-10-24-summary.md).

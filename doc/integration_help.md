@@ -183,6 +183,10 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   A dongle also answers *0* for hardware the inverter does not have, and
   reads back a written setting from a stale cache, so the capability test
   through a dongle can only judge what the inverter visibly does.
+- **Sungrow's S1600S microinverter is not supported yet.** The search does not
+  find it and it has no entities here. If you read it another way, through
+  Home Assistant's own Modbus integration for example, its power can be counted
+  in the house load: [another make, or an SG](master_slave.md#another-make-or-an-sg).
 - **WiFi or Ethernet** on a dongle cannot be told apart over Modbus; the
   diagnosis asks you.
 - **A *Battery min SoC* above the battery's charge buys electricity.** The
