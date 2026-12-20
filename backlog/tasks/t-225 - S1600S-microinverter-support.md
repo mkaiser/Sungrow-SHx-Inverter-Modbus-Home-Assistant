@@ -4,9 +4,9 @@ title: S1600S microinverter support
 status: Event
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
-updated_date: '2026-12-20T20:46:21Z'
+updated_date: '2026-12-20T21:16:21Z'
 field_updated_at:
-  content: '2026-12-20T20:46:21.373Z'
+  content: '2026-12-20T21:16:21.854Z'
 labels:
   - integration
   - agent
@@ -99,4 +99,6 @@ The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 2026-12-20 21:22 CET: search fallback and diagnosis built, docs and wiki updated, uncommitted; make check running, then release 0.1.82 (note drafted in tmp/release-0.1.82.txt).
 
 2026-12-20 21:46 CET: first gate had 3 failures (tests pinning the unit order; the micro question on unit 1 adds a step), expectations updated; second gate running, then release 0.1.82.
+
+2026-12-20 22:16 CET: released in 0.1.82 (gate 13218 passed, release workflow, PyPI pin and preview mirror verified). Waits for an owner's diagnosis; the #773 draft should now ask for one on 0.1.82.
 <!-- SECTION:NOTES:END -->
