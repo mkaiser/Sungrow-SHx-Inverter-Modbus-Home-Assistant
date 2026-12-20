@@ -23,6 +23,9 @@ existing entities***. You can also do it later, under **Configure**:
 | Your dashboards | keep working unchanged | need updating |
 | Multiple inverters | each takes its own `inv <n>` IDs -- see below | works for any number |
 
+[migration.md](migration.md) has a table for each version you can come from: the
+2025 YAML file, the current one, and a pre-release of the integration.
+
 If you have never used the YAML package, the question is not asked at all —
 there is nothing to migrate, and you get new entities.
 
@@ -101,7 +104,9 @@ the question above and tells you how many.
 integration works out which slot each inverter was by **comparing serial
 numbers**: each slot's `Sungrow inverter serial` sensor holds its inverter's
 serial as its state, and the integration knows which serial it is talking to.
-You are never asked which inverter was `inv 2`.
+You are never asked which inverter was `inv 2`. The 2025 version's file for a
+second inverter ends its names in ` 2` and its IDs in `_2`, and is told apart the
+same way.
 
 If you ran the plain `modbus_sungrow.yaml` beside two inverters, its IDs belonged
 to one of them. They are offered to the master, or to the inverter you add first,

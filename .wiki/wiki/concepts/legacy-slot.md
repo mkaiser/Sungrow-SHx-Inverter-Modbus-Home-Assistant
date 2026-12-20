@@ -16,6 +16,10 @@ inverter was `inv 2` is something only the house knows, so the integration
 `sensor.sungrow_inverter_serial_inv_<n>` holds its inverter's serial as its
 *state*, and an entry already knows the serial it is talking to.
 
+The package's 2025 version (branch `archive/2025-legacy`) had one generated file for a second inverter
+(its "second inverter experimental"), which appends ` 2` to the names and `_2` to the unique ids:
+the slot `_2`.
+
 `migration.async_resolve_legacy_slot` matches them: the live state first,
 then the states the recorder kept. It returns `""` only when no numbered
 slot (`_inv_<n>`) ever existed in the registry or the recorder, and only when
@@ -44,6 +48,11 @@ Each of these rules, if broken, loses somebody's history:
   cluster it read the master. Setup and the options flow both refuse it to a
   slave unless a recorded serial says otherwise, whether or not the master has
   taken the ids (`tests/test_entity_id_switch.py`).
+- **An id that ends in `_2` is no evidence of the slot `_2`.** The registry numbers an id the same way when two
+  versions of the package give one name, in a house with one inverter. The unique ids (`sg_..._2`) are evidence. With
+  the registry entries deleted it is how many: the file gave every id its twin, the registry a few, so the slot counts as
+  having existed when more than half of the plain ids on record have one
+  (`custom_components/sungrow_modbus/migration.py`, `tests/test_yaml_2025.py`).
 - **The suffix goes on the name, not the id.** The YAML names the entity
   `Total DC power inv 2`, and Home Assistant slugifies that. Appending
   `_inv_2` to the finished id agrees today, and stops agreeing the first time
@@ -53,6 +62,6 @@ Each of these rules, if broken, loses somebody's history:
   costs nothing visible: it simply never matches, and a two-inverter house
   migrates as though it had one.
 
-Held by `tests/test_legacy_slots.py`: three layouts (plain and 2; 1 and 2; 1, 2 and 3), live, recorded and claimed.
+Held by `tests/test_legacy_slots.py`: four layouts (plain and 2; 1 and 2; 1, 2 and 3; the 2025 files), live, recorded and claimed.
 
 See [adopting the legacy entity ids](legacy-id-adoption.md).

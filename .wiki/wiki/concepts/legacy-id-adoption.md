@@ -43,6 +43,11 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   behind any prefix the device and the areas give, or that most of the entry's ids share. 36 of the entities with a
   YAML id have had more than one name. `tests/test_entity_id_releases.py` loads what each of the 80 releases up to
   0.1.80 left behind, recorded by running that release, and moves it to the YAML package's ids and back.
+- **The package's 2025 file moves too.** 110 of its 126 sensors have a counterpart, and twelve of those had another id
+  or unique id then (`custom_components/sungrow_modbus/former_yaml.py`), matched by register, scale, unit and state
+  class: its `system_state` is register 13000 and its `running_state` is register 13001, the power flow status. Where a
+  house ran both files, the current one's id is taken. What stays behind, with the reason: `doc/migration.md`
+  (`tests/test_yaml_2025.py`).
 - **What the switch leaves is named on its page**: an id the owner typed, or a target another entity holds.
 - **An orphan of the YAML package belongs to no config entry.** A registry entry that does is another
   integration's, also while it is disabled and has no state, so it is never removed to free an id

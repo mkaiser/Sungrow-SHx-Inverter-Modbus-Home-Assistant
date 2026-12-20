@@ -46,11 +46,12 @@ from .conftest import SERIAL
 SECOND = "second-inverter"
 THIRD = "third-inverter"
 
-#: The two layouts in the wild: the plain file plus `_inv_2`, or `_inv_1` plus
-#: `_inv_2`; and a third inverter.
+#: The layouts in the wild: the plain file plus `_inv_2`, or `_inv_1` plus
+#: `_inv_2`; the 2025 version's two files; and a third inverter.
 LAYOUTS: dict[str, dict[str, str]] = {
     "plain and 2": {"": SERIAL, "_inv_2": SECOND},
     "1 and 2": {"_inv_1": SERIAL, "_inv_2": SECOND},
+    "the 2025 files": {"": SERIAL, "_2": SECOND},
     "1, 2 and 3": {"_inv_1": SERIAL, "_inv_2": SECOND, "_inv_3": THIRD},
 }
 

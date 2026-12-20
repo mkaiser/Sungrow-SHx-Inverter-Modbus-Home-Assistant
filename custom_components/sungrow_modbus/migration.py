@@ -37,9 +37,10 @@ error, and each asserted in `tests/test_migration.py`:
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 import logging
+from types import MappingProxyType
 
 import attr
 from sqlalchemy.exc import SQLAlchemyError
@@ -60,6 +61,7 @@ from sungrow_modbus.document_privacy import stand_in
 from .const import CONF_ENTITY_IDS, CONF_LEGACY_SLOT, DOMAIN, ENTITY_IDS_MIGRATE
 from .derived_descriptions import DERIVED_BINARY_SENSORS, DERIVED_SENSORS
 from .entity import SungrowEntityDescription
+from .former_yaml import FORMER_YAML, YamlEntity
 from .history_descriptions import HISTORY_DESCRIPTIONS
 from .number_descriptions import NUMBER_DESCRIPTIONS
 from .select_descriptions import SELECT_DESCRIPTIONS
@@ -120,7 +122,16 @@ _SERIAL_DESCRIPTION = next(
 #: first inverter: the generator makes an `_inv_1` file, so a two-inverter
 #: house may be running either the plain file plus `_inv_2`, or `_inv_1` plus
 #: `_inv_2`. Which is why this is a search rather than arithmetic on an index.
-LEGACY_SUFFIXES: tuple[str, ...] = ("", "_inv_1", "_inv_2", "_inv_3")
+#: `modbus_sungrow_second_inverter_experimental.yaml`, which went with the
+#: package's 2025 version, appends ` 2` and `_2` instead.
+SECOND_INVERTER_FILE = "_2"
+LEGACY_SUFFIXES: tuple[str, ...] = (
+    "",
+    "_inv_1",
+    "_inv_2",
+    "_inv_3",
+    SECOND_INVERTER_FILE,
+)
 
 
 @callback
@@ -167,8 +178,8 @@ def async_legacy_suffix(hass: HomeAssistant, serial: str | None) -> str | None:
     return None
 
 
-#: The slots only `modbus_sungrow_multiple_inverters_<n>.yaml` creates. One of
-#: them ever existing here is what makes the unsuffixed slot a guess.
+#: The slots only a file for more than one inverter creates. One of them ever
+#: existing here is what makes the unsuffixed slot a guess.
 NUMBERED_SUFFIXES: tuple[str, ...] = tuple(s for s in LEGACY_SUFFIXES if s)
 
 
@@ -233,20 +244,29 @@ def stored_legacy_slot(entry: ConfigEntry) -> str | None:
     return slot
 
 
-def _serial_ids(hass: HomeAssistant, suffix: str) -> set[str]:
-    """Return the ids one slot's serial sensor has, or had, in the recorder.
+def _serial_slots(hass: HomeAssistant, suffixes: Collection[str]) -> dict[str, str]:
+    """Return `{id: slot}` for the ids each slot's serial sensor has, or had.
 
-    The registry's id follows a rename; the slugified YAML name covers an
-    orphan somebody deleted, whose rows the recorder kept.
+    The slugified YAML name covers an orphan somebody deleted, whose rows the
+    recorder kept. The registry's id follows a rename and comes second, so it
+    wins: one inverter's serial sensor that the registry numbered `_2` is not
+    the second inverter's.
     """
-    ids = {legacy_entity_id(Platform.SENSOR.value, _SERIAL_DESCRIPTION, suffix)}
-    current = er.async_get(hass).async_get_entity_id(
-        LEGACY_SERIAL_DOMAIN,
-        LEGACY_SERIAL_PLATFORM,
-        f"{LEGACY_SERIAL_UNIQUE_ID}{suffix}",
-    )
-    ids.add(current)
-    return {entity_id for entity_id in ids if entity_id is not None}
+    slots: dict[str, str] = {}
+    for suffix in suffixes:
+        named = legacy_entity_id(Platform.SENSOR.value, _SERIAL_DESCRIPTION, suffix)
+        if named is not None:
+            slots[named] = suffix
+    registry = er.async_get(hass)
+    for suffix in suffixes:
+        current = registry.async_get_entity_id(
+            LEGACY_SERIAL_DOMAIN,
+            LEGACY_SERIAL_PLATFORM,
+            f"{LEGACY_SERIAL_UNIQUE_ID}{suffix}",
+        )
+        if current is not None:
+            slots[current] = suffix
+    return slots
 
 
 async def _async_recorded_suffix(hass: HomeAssistant, serial: str) -> str | None:
@@ -257,11 +277,15 @@ async def _async_recorded_suffix(hass: HomeAssistant, serial: str) -> str | None
     """
     if RECORDER_DOMAIN not in hass.config.components:
         return None
-    by_id = {
-        entity_id: suffix
-        for suffix in LEGACY_SUFFIXES
-        for entity_id in _serial_ids(hass, suffix)
-    }
+    second = await _async_second_inverter_file_ran(hass)
+    by_id = _serial_slots(
+        hass,
+        [
+            suffix
+            for suffix in LEGACY_SUFFIXES
+            if suffix != SECOND_INVERTER_FILE or second
+        ],
+    )
 
     from sqlalchemy import select
 
@@ -305,9 +329,30 @@ async def _async_numbered_slots_seen(hass: HomeAssistant) -> bool:
     """
     if any(async_legacy_entities(hass, suffix) for suffix in NUMBERED_SUFFIXES):
         return True
-    wanted = set().union(*(legacy_entity_ids(s) for s in NUMBERED_SUFFIXES))
+    wanted = set().union(
+        *(legacy_entity_ids(s) for s in NUMBERED_SUFFIXES if s != SECOND_INVERTER_FILE)
+    )
     found = await _async_query_history(hass, wanted)
-    return found is None or bool(found)
+    if found is None or found:
+        return True
+    return await _async_second_inverter_file_ran(hass) is not False
+
+
+async def _async_second_inverter_file_ran(hass: HomeAssistant) -> bool | None:
+    """Whether the 2025 file for a second inverter ran, `None` for no answer.
+
+    Its ids end in `_2`, and so does any id the registry numbered because two
+    versions of the package gave one name: an id alone proves nothing. The
+    unique ids do, as long as the registry has them. With those deleted it is
+    how many: that file gave every id its twin, the registry a few.
+    """
+    if async_legacy_entities(hass, SECOND_INVERTER_FILE):
+        return True
+    plain = await _async_query_history(hass, legacy_entity_ids())
+    twins = await _async_query_history(hass, legacy_entity_ids(SECOND_INVERTER_FILE))
+    if plain is None or twins is None:
+        return None
+    return bool(twins) and len(twins) * 2 > len(plain)
 
 
 def legacy_entity_id(
@@ -327,15 +372,24 @@ def legacy_entity_id(
     """
     if description.legacy_name is None:
         return None
-    name = description.legacy_name
-    if suffix:
-        name = f"{name} inv {suffix.removeprefix('_inv_')}"
-    return f"{platform}.{slugify(name)}"
+    return _slot_id(platform, description.legacy_name, suffix)
 
 
-def legacy_unique_id(description: SungrowEntityDescription, suffix: str = "") -> str:
-    """Return the YAML unique_id for one description in one inverter slot."""
-    return f"{description.legacy_unique_id}{suffix}"
+def _slot_id(platform: str, name: str, suffix: str) -> str:
+    """Return the id a YAML name had in one slot: `_inv_2` was ` inv 2` in it."""
+    return f"{platform}.{slugify(name + suffix.replace('_', ' '))}"
+
+
+def all_legacy_ids(
+    platform: str, description: SungrowEntityDescription, suffix: str = ""
+) -> tuple[str, ...]:
+    """Return every id the package gave this entity, today's first."""
+    former = FORMER_YAML.get((platform, description.key))
+    ids = (
+        legacy_entity_id(platform, description, suffix),
+        _slot_id(platform, former.name, suffix) if former else None,
+    )
+    return tuple(dict.fromkeys(i for i in ids if i is not None))
 
 
 def legacy_entity_ids(suffix: str = "") -> frozenset[str]:
@@ -347,7 +401,7 @@ def legacy_entity_ids(suffix: str = "") -> frozenset[str]:
     return frozenset(
         entity_id
         for platform, description in DESCRIPTIONS
-        if (entity_id := legacy_entity_id(platform, description, suffix)) is not None
+        for entity_id in all_legacy_ids(platform, description, suffix)
     )
 
 
@@ -377,19 +431,36 @@ def async_legacy_entities(
     what registered the entity finds where the history actually is, where
     slugifying the YAML's old name would claim an id nothing has written to
     for years.
+
+    Where the package's current entity is not there, its 2025 one is looked for
+    (`FORMER_YAML`). A house that ran both has both, and the current one is
+    where the newer history is.
     """
     registry = er.async_get(hass)
     found: dict[tuple[str, str], str] = {}
     for platform, description in DESCRIPTIONS:
-        if not (description.legacy_unique_id and description.legacy_platform):
-            continue
-        entity_id = registry.async_get_entity_id(
-            platform,
-            description.legacy_platform,
-            legacy_unique_id(description, suffix),
-        )
-        if entity_id is not None:
-            found[platform, description.key] = entity_id
+        known: list[YamlEntity] = []
+        if (
+            description.legacy_name
+            and description.legacy_unique_id
+            and description.legacy_platform
+        ):
+            known.append(
+                YamlEntity(
+                    description.legacy_platform,
+                    description.legacy_unique_id,
+                    description.legacy_name,
+                )
+            )
+        if (former := FORMER_YAML.get((platform, description.key))) is not None:
+            known.append(former)
+        for yaml in known:
+            entity_id = registry.async_get_entity_id(
+                platform, yaml.platform, f"{yaml.unique_id}{suffix}"
+            )
+            if entity_id is not None:
+                found[platform, description.key] = entity_id
+                break
     return found
 
 
@@ -406,13 +477,17 @@ def async_legacy_ids_known(hass: HomeAssistant, suffix: str = "") -> set[str]:
 
 
 @callback
-def keys_for(entity_ids: set[str], suffix: str = "") -> frozenset[tuple[str, str]]:
-    """Return the (platform, key) pairs whose un-renamed legacy id is here."""
-    return frozenset(
-        (platform, description.key)
+def keys_for(entity_ids: set[str], suffix: str = "") -> dict[tuple[str, str], str]:
+    """Return `{(platform, key): id}` for the un-renamed legacy ids given.
+
+    The package's current id where both it and the 2025 one are here.
+    """
+    return {
+        (platform, description.key): entity_id
         for platform, description in DESCRIPTIONS
-        if legacy_entity_id(platform, description, suffix) in entity_ids
-    )
+        for entity_id in reversed(all_legacy_ids(platform, description, suffix))
+        if entity_id in entity_ids
+    }
 
 
 async def async_legacy_ids_with_history(
@@ -531,7 +606,7 @@ def async_claim_legacy_ids(
     entry: ConfigEntry,
     serial: str,
     capabilities: frozenset[Capability],
-    with_history: frozenset[tuple[str, str]] = frozenset(),
+    with_history: Mapping[tuple[str, str], str] = MappingProxyType({}),
 ) -> list[str]:
     """Register this integration's entities on the YAML package's ids.
 
@@ -560,10 +635,10 @@ def async_claim_legacy_ids(
     legacy = async_legacy_entities(hass, suffix)
 
     for platform, description in DESCRIPTIONS:
-        legacy_id = legacy.get((platform, description.key))
-        if legacy_id is None and (platform, description.key) in with_history:
-            # No registry entry left, but the recorder still has the rows.
-            legacy_id = legacy_entity_id(platform, description, suffix)
+        # Without a registry entry left, where the recorder still has the rows.
+        legacy_id = legacy.get((platform, description.key)) or with_history.get(
+            (platform, description.key)
+        )
         if legacy_id is None and getattr(description, "legacy_only", False):
             # It is created for the YAML package's id alone, so without a trace
             # of the package left it still takes that one, if nobody has it.
@@ -784,7 +859,8 @@ async def async_plan_id_switch(
         # entities count as on a legacy id, and an undetermined entry claimed
         # none.
         suffix = stored_legacy_slot(entry) or ""
-    legacy = async_legacy_entities(hass, suffix)
+    recorded = await async_legacy_ids_with_history(hass, suffix) if to_legacy else None
+    legacy = keys_for(recorded or set(), suffix) | async_legacy_entities(hass, suffix)
     every_legacy_id = legacy_entity_ids(suffix)
     reserved: set[str] = set()
     targets: dict[str, str] = {}
@@ -803,7 +879,11 @@ async def async_plan_id_switch(
             platform, description, suffix
         )
         claimed = f"{platform}.{registry_entry.suggested_object_id}"
-        on_legacy = entity_id in (legacy_id, claimed) or (
+        on_legacy = entity_id in (
+            legacy_id,
+            claimed,
+            *all_legacy_ids(platform, description, suffix),
+        ) or (
             legacy_id is not None
             and entity_id not in every_legacy_id
             and _numbered(entity_id, legacy_id)

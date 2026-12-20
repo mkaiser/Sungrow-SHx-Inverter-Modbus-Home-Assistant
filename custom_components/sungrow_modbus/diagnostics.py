@@ -73,7 +73,7 @@ from .const import (
 )
 from .coordinator import COMPONENT_TIERS, SungrowConfigEntry
 from .diagnosis_document import async_build
-from .migration import DESCRIPTIONS, legacy_entity_id
+from .migration import DESCRIPTIONS, all_legacy_ids
 from .site import NotReporting, Site
 from .site_descriptions import SITE_SENSORS, SungrowSiteSensorDescription
 
@@ -523,7 +523,7 @@ def _entities(hass: HomeAssistant, runtime: Any) -> dict[str, Any]:
         if entity_id is None:
             continue
         created.append(entity_id)
-        if entity_id == legacy_entity_id(platform, description):
+        if entity_id in all_legacy_ids(platform, description):
             legacy_ids += 1
 
     return {

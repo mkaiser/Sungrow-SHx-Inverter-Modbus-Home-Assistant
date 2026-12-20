@@ -38,6 +38,7 @@ from custom_components.sungrow_modbus.const import (
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
 )
+from custom_components.sungrow_modbus.former_yaml import FORMER_YAML
 from custom_components.sungrow_modbus.migration import (
     async_legacy_ids_known,
     async_legacy_ids_live,
@@ -59,7 +60,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 
 from .conftest import SERIAL
 
@@ -399,7 +400,8 @@ async def test_every_legacy_id_matches_the_generated_map() -> None:
     from legacy_entities import ENTITIES
 
     mapped = {entity["entity_id"] for entity in ENTITIES}
-    assert legacy_entity_ids() <= mapped
+    former = {f"{p}.{slugify(yaml.name)}" for (p, _), yaml in FORMER_YAML.items()}
+    assert legacy_entity_ids() - former <= mapped
 
 
 # -- the claim that matters: history really continues ----------------------

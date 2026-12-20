@@ -33,12 +33,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOCS_URL, DOMAIN
-from .migration import (
-    DESCRIPTIONS,
-    IdSwitch,
-    async_legacy_ids_with_history,
-    legacy_entity_id,
-)
+from .migration import IdSwitch, async_legacy_ids_with_history, keys_for
 
 ISSUE_PREFIX = "ids_changed"
 STORAGE_VERSION = 1
@@ -167,13 +162,8 @@ async def async_check_fresh(
             # No answer from the recorder: the next setup asks again.
             return
         registry = er.async_get(hass)
-        for platform, description in DESCRIPTIONS:
-            old = legacy_entity_id(platform, description, slot)
-            if old is None or old not in with_history:
-                continue
-            new = registry.async_get_entity_id(
-                platform, DOMAIN, f"{serial}_{description.key}"
-            )
+        for (platform, key), old in keys_for(with_history, slot).items():
+            new = registry.async_get_entity_id(platform, DOMAIN, f"{serial}_{key}")
             if new is not None and new != old:
                 pairs[old] = new
     data["fresh_checked"] = True

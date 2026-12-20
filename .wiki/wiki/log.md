@@ -3443,3 +3443,8 @@ on record. Page: [register 13074](entities/register-13074.md).
 
 T-221 (Switch from every release): an id made from an earlier name is not the owner's choice. Page:
 [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-20] updated | Moving from the 2025 YAML file
+
+T-222 (Migrate from 2025 file): what that file called its sensors, and its second inverter's `_2`. Pages:
+[adopting the legacy entity ids](concepts/legacy-id-adoption.md), [the legacy slot](concepts/legacy-slot.md).

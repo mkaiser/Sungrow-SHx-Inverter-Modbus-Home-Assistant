@@ -122,6 +122,8 @@ has every step, with screenshots.
 1. **Read [doc/integration_migration.md](doc/integration_migration.md)
    first.** On the YAML package's entity ids, history, statistics and
    dashboards carry on; *Configure* moves an entry onto them later too.
+   [doc/migration.md](doc/migration.md) says what moves from the 2025 YAML
+   file, the current one and a pre-release of the integration.
 2. Check **Settings → Repairs** afterwards: an energy sum that restarted
    at 0 is continued there, and ids that changed are listed.
 3. Look up any id in [doc/entity_ids.md](doc/entity_ids.md), the new id

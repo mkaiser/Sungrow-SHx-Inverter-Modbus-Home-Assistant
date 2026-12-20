@@ -301,10 +301,11 @@ CONF_WALLBOX_MANAGED_BY = "wallbox_managed_by"
 #: Which slot of a multi-inverter YAML install this entry's device was.
 #:
 #: `""` for a single-inverter package, `"_inv_2"` for the second inverter of a
-#: multi-inverter one. Entry **data** rather than an option: it is a fact about
-#: which history belongs to this device, settled once when the entry was made
-#: and never a preference to revise. Changing it later would point an entry at
-#: another inverter's years of readings.
+#: multi-inverter one, `"_2"` for the one the package's 2025 version had.
+#: Entry **data** rather than an option: it is a fact about which history
+#: belongs to this device, settled once when the entry was made and never a
+#: preference to revise. Changing it later would point an entry at another
+#: inverter's years of readings.
 #:
 #: Written at setup because that is the only moment it can be: working it out
 #: means reading the YAML package's own serial sensors, and the migration tells
