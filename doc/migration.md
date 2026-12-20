@@ -3,7 +3,7 @@
 What moves to the integration, from each version you can come from. The steps
 themselves, and the way back, are in [integration_migration.md](integration_migration.md).
 
-![Upgrade paths: a pre-release is updated and keeps its IDs. From either YAML file you remove the file, restart and add the integration, then choose Move to new IDs, Keep the old IDs or Start fresh. The standard path, highlighted, goes from the current YAML file through Move to new IDs, with their history, to device-scoped IDs. Configure, Entity IDs moves between the two later; on the way to the YAML package's IDs, old history there continues and the newer stays behind, and where there is none the newer moves along.](images/migration_paths.drawio.svg)
+![Upgrade paths: a pre-release is updated and keeps its IDs. From either YAML file you remove the file, restart and add the integration, then choose Move to new IDs, Keep the old IDs or Start fresh. The standard path, highlighted, goes from the current YAML file through Move to new IDs, with their history, to device-scoped IDs, which are recommended; the YAML package's IDs are marked legacy. Configure, Entity IDs moves between the two later; on the way to the YAML package's IDs, old history there continues and the newer stays behind, and where there is none the newer moves along.](images/migration_paths.drawio.svg)
 
 Where a YAML package was here, setup asks what to do with its sensors:
 
