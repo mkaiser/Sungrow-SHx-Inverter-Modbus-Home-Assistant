@@ -43,6 +43,7 @@ from .const import (
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_MOVE,
+    KIND_MICRO_INVERTER,
     KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
@@ -59,6 +60,7 @@ from .dashboard import async_register as async_register_dashboard
 from .diagnosis import DiagnosisRunner
 from .download import async_register as async_register_download
 from .entry_kinds import (
+    async_setup_micro_inverter,
     async_setup_site,
     async_setup_string_inverter,
     async_setup_unit_247,
@@ -312,6 +314,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         return await async_setup_wallbox(hass, entry)
     if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
         return await async_setup_unit_247(hass, entry)
+    if entry.data.get(CONF_KIND) == KIND_MICRO_INVERTER:
+        return await async_setup_micro_inverter(hass, entry)
     _unit, inverter, serial = await _async_connect(hass, entry)
     firmware = await _async_read_firmware(entry, inverter)
 
@@ -650,7 +654,8 @@ async def async_remove_config_entry_device(
         # setup has not said what it found; refuse rather than guess.
         return False
     if runtime.is_device_only:
-        # An iHomeManager or Logger entry has its own device, and nothing else.
+        # An iHomeManager, Logger or microinverter entry has its own device,
+        # and nothing else.
         _prefix, info = runtime.device
         return not device_entry.identifiers & _identifiers(info)
     infos = (

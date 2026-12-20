@@ -62,6 +62,7 @@ DUMP_EVERY: dict[str, timedelta] = {
     "wallbox": timedelta(minutes=15),
     "ihomemanager": timedelta(minutes=15),
     "logger": timedelta(minutes=5),
+    "micro_inverter": timedelta(minutes=15),
 }
 
 #: The first dump waits this long after a start, so setup's own reads finish.
@@ -112,15 +113,31 @@ def _flat(decoded: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
 def source_for(entry: Any, unit: Any = None) -> Source:
     """Return what this entry is recorded from, whatever its kind.
 
-    `unit` is the Modbus unit of an iHomeManager or Logger entry, which holds
+    `unit` is the Modbus unit of an iHomeManager, Logger or microinverter
+    entry, which holds
     no device a dump could read through otherwise.
     """
     from homeassistant.const import CONF_PORT
 
-    from .const import CONF_KIND, KIND_IHOMEMANAGER
+    from .const import CONF_KIND, KIND_IHOMEMANAGER, KIND_MICRO_INVERTER
 
     runtime = entry.runtime_data
 
+    if runtime.is_device_only and entry.data.get(CONF_KIND) == KIND_MICRO_INVERTER:
+        from sungrow_modbus import micro_inverter
+        from sungrow_modbus.diagnosis import word_reader
+
+        micro_port = entry.data.get(CONF_PORT) or 0
+        return Source(
+            kind="micro_inverter",
+            devices=dict,
+            read=word_reader(unit) if unit is not None else None,
+            bands=micro_inverter.BANDS,
+            mask=lambda raw: micro_inverter.section(raw, port=micro_port)[
+                "register_dump"
+            ],
+            readings_of_dump=lambda masked: _flat(micro_inverter.readings(masked)),
+        )
     if runtime.is_device_only:
         from sungrow_modbus import ihomemanager, logger
         from sungrow_modbus.diagnosis import word_reader

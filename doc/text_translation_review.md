@@ -1,6 +1,6 @@
 # The texts, for review
 
-**608 texts**: everything in `strings.json` that is not an entity name, by its
+**609 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -392,6 +392,7 @@ and bold are kept.
 > If the range is right:
 > - something else may be holding the inverter's Modbus connection. It accepts very few at once: stop the YAML package, another integration or a second Home Assistant that polls it, and search again;
 > - the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.
+> - a Sungrow microinverter (S450S to S1600S) answers only in daylight, and only once Modbus TCP is switched on in the iSolarCloud app's local access.
 
 > **DE** Durchsucht: **{scanned}**. {answered}
 >
@@ -400,6 +401,7 @@ and bold are kept.
 > Stimmt der Bereich:
 > - Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.
 > - Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.
+> - Ein Sungrow-Mikrowechselrichter (S450S bis S1600S) antwortet nur bei Tageslicht, und erst, wenn Modbus TCP im lokalen Zugriff der iSolarCloud-App eingeschaltet ist.
 
 ### `config.step.nothing_found.menu_options.search`
 
@@ -2688,7 +2690,7 @@ and bold are kept.
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
 
-## Options flow (160)
+## Options flow (161)
 
 ### `options.step.init.title`
 
@@ -3731,6 +3733,12 @@ and bold are kept.
 > **EN** Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute.
 
 > **DE** Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern.
+
+### `options.abort.micro_inverter_entry`
+
+> **EN** This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.
+
+> **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Seine Registerbelegung ist noch nicht veröffentlicht: Erst seine Diagnose macht Sensoren möglich. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 ### `options.abort.unit_247_entry`
 

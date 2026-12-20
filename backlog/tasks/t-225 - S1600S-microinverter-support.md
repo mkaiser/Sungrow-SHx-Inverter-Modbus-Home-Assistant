@@ -4,6 +4,9 @@ title: S1600S microinverter support
 status: Event
 assignee: []
 created_date: '2026-12-20T19:21:34Z'
+updated_date: '2026-12-20T20:46:21Z'
+field_updated_at:
+  content: '2026-12-20T20:46:21.373Z'
 labels:
   - integration
   - agent
@@ -85,3 +88,15 @@ Done when:
 
 The owner's SG8.0RT: supported already, a diagnosis of it is wanted.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-20 20:44 CET: register search finished. No official list; S800S owners' posts and openWB are in the wiki (device-s1600s, where-are-sungrows-documents). Three commits are local, the push is not approved yet. The #773 reply draft (tmp/replies.md) now asks what 4990 and 5000 answer. Next: the maintainer posts it, then the owner's answer.
+
+2026-12-20 21:20 CET: built step 1 without the owner's answer: the search recognises a micro by model text 2516 (exact S450S/S800S/S1000S/S1600S) and serial 5378 where 4990 names nothing (discovery.async_identify_micro_on, config_flow_probes.async_probe); entry kind micro_inverter, diagnosis only, raw bands dump.MICRO_INVERTER_BANDS, serial masked plus the text guard; scripts read it through ihomemanager_direct. Tests: tests/test_micro_inverter.py. Unconfirmed on hardware: needs an owner's diagnosis. Release 0.1.82 asked by the maintainer.
+
+2026-12-20 21:22 CET: search fallback and diagnosis built, docs and wiki updated, uncommitted; make check running, then release 0.1.82 (note drafted in tmp/release-0.1.82.txt).
+
+2026-12-20 21:46 CET: first gate had 3 failures (tests pinning the unit order; the micro question on unit 1 adds a step), expectations updated; second gate running, then release 0.1.82.
+<!-- SECTION:NOTES:END -->

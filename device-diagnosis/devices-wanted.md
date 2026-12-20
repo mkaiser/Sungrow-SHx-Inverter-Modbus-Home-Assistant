@@ -39,6 +39,7 @@ details are under [Why each one](#why-each-one).
 | 16 | **Any hybrid with a battery on other firmware than P020, P022 and P023**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
 | 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
 | 18 | **An SH-RT exporting more than 2 kW from PV**, above all **in a master/slave cluster**, in daylight, with the capability test and feed-in limitation allowed | Whether the export limit (register 13074) holds back PV. On the SH-RT's current firmware (P020, P022, P023) it was only ever watched against an export made by discharging the battery: single inverters held that, two cluster masters did not. Until a cluster is watched holding PV export, the limit is a reading there, not a control. See [item 18](#18-an-export-limit-watched-on-pv) |
+| 19 | **A Sungrow microinverter** (S450S, S800S, S1000S, S1600S) with Modbus TCP switched on in the app's local access, **in daylight** | Nothing of its map is published or read here: one document is what sensors would be built from, and says whether it answers an inverter's identity block at all. See [item 19](#19-a-microinverter) |
 
 ## Not needed any more
 
@@ -286,6 +287,13 @@ than about 1.8 kW of it, and otherwise against an export it makes by discharging
 for the other. At the clusters tried, the second failed on P023, and the first has been watched once, on older firmware
 ([register 13074](../.wiki/wiki/entities/register-13074.md)). In Home Assistant, auto repeat picks the sunny hour
 by itself; a single run needs one, with the battery full or not taking the whole surplus.
+
+### 19. A microinverter
+
+Sungrow publishes no register list for its microinverters, and owners have found some values by trying
+([S1600S](../.wiki/wiki/entities/device-s1600s.md)). The search recognises one by its model text and sets it up for
+its diagnosis only, which reads its ranges raw. It answers only in daylight, and only once Modbus TCP is switched on in
+the iSolarCloud app's local access; a unit that joined the others' mesh instead of the WLAN may not answer at all.
 
 ## Also worth sending
 

@@ -35,7 +35,7 @@ flowchart TD
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>micro_inverter/: the S450S-S1600S, diagnosed only &mdash;<br/>registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -146,8 +146,8 @@ drop correction entities the options no longer ask for; claim the legacy ids
 registers changed (`_async_check_capability_test`, and for a wallbox entry
 `_async_check_wallbox_capability_test`); and forward the platforms --
 all seven for an ordinary entry (`PLATFORMS`); button, select, sensor and
-switch for a diagnostics-only one. An SG, wallbox, iHomeManager, Logger or
-Site entry takes a setup of its own and forwards its own list (`entry_setup.platforms`).
+switch for a diagnostics-only one. An SG, wallbox, iHomeManager, Logger,
+microinverter or Site entry takes a setup of its own and forwards its own list (`entry_setup.platforms`).
 Each step is a named function that can be read on its own, which is the only
 way a setup path stays reviewable as it grows.
 
@@ -270,7 +270,18 @@ library's document for it. An iHomeManager's entry also polls the device
 `custom_components/sungrow_modbus/ihomemanager.py`) and shows its readings,
 read only (`ihomemanager_descriptions.py` says which, and which not); its
 port takes one connection, held while the entry is loaded. A Logger's is
-only its diagnosis. An iHomeManager also has a capability test, as an SG does:
+only its diagnosis.
+
+A **microinverter** (S450S, S800S, S1000S, S1600S) answers no type code that
+anyone has reported, so where unit 1 refuses 4990 or names no serial there,
+the search asks it once more by its own identity: a model text at input 2516
+that is one of `micro_inverter.MODELS`, and its serial at 5378, which names
+the entry (`discovery.async_identify_micro_on`, `config_flow_probes.async_probe`).
+The exact model text keeps a hybrid or an SG from ever being taken for one. Its
+entry, of kind `micro_inverter`, is a diagnosis and nothing else, read raw
+(`dump.MICRO_INVERTER_BANDS`), its serial masked and any other text guarded
+as an iHomeManager's is; it waits through the night, when the unit is
+offline. An iHomeManager also has a capability test, as an SG does:
 a table of writes in the library (`ihomemanager.capability_test`,
 `string_inverter.capability_test`) on one shared engine
 (`capability_test.documented`), driven from `documented_capability_test.py`. Neither documents a serial, so the entry's unique id is
@@ -799,7 +810,7 @@ an action of the integration.
 | --- | --- | --- |
 | Inverter | the YAML package's `modbus_sungrow.yaml` (`archive/2026-legacy`) plus Sungrow's *Communication Protocol of Residential and Small Industrial Hybrid Inverter* **V1.1.16**, checked against **V1.1.17** | MIT, this repo |
 | SG string inverters | [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s `sungrow_sg_dynamic.yaml` (commit `4a1e662`), built from Sungrow's *Communication Protocol of PV Grid-Connected String Inverters* **V1.1.53**, checked against **V1.1.58** and the Chinese **V1.1.85** (2026-03-27), which add type codes, fault codes, and the meter block and export limit for the RS and RT; their appendices give every type code the YAML lacks; `src/sungrow_modbus/string_inverter/registers.py` | MIT (ha-modbus-manager) |
-| S1600S microinverter | nothing yet: Sungrow documents the port, not the registers. An owner of two published [a list found by scanning](https://github.com/Elric4773/SunGrow-Steuerung/issues/3#issuecomment-6386052363), described in `.wiki/wiki/entities/device-s1600s.md` | none stated: ask its author before a map is built from it |
+| S450S-S1600S microinverters | no map yet: Sungrow documents the port, not the registers. An owner of two S1600S published [a list found by scanning](https://github.com/Elric4773/SunGrow-Steuerung/issues/3#issuecomment-6386052363), described in `.wiki/wiki/entities/device-s1600s.md`; only its model text (2516) and serial (5378) are used, to recognise a unit, in `src/sungrow_modbus/micro_inverter/registers.py`, and the diagnosis reads the rest raw | none stated: ask its author before a map is built from it |
 | SBR battery | the YAML package's `additional_sensors/modbus_sungrow_SBR_battery.yaml`, input 10740-10788 | MIT, this repo |
 | SBH battery | nothing yet | — |
 | iHomeManager | Sungrow's *Communication Protocol of iHomeManager* V1.0.1/V1.0.2, [ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager)'s 53-register map, and what evcc's users read off theirs (`.wiki/raw/cross-reference-evcc.md`) | MIT (ha-modbus-manager, evcc's templates) |

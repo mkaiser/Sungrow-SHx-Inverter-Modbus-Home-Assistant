@@ -75,7 +75,7 @@ async def test_identify_finds_ihomemanager_after_inverter_candidates() -> None:
     assert identity.unit == 247
     assert identity.device_type_code == 0x072A
     assert identity.model == "iHomeManager (protocol AW0)"
-    assert connection.asked == [1, 2, 3, 4, 5, 247]
+    assert connection.asked == [1, 2, 3, 4, 5, 1, 247]
 
 
 @pytest.mark.asyncio

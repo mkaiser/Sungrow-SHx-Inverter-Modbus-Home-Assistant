@@ -869,7 +869,7 @@ class SungrowSearchSteps(SungrowEntrySteps):
         typed = {**typed, **probes.endpoint(typed)}
         if (claimed := await self._async_claim(serial, typed, direct)) is not None:
             return claimed
-        self._data = {**typed, **probes.kind_data(inverter.device_type_code)}
+        self._data = {**typed, **probes.kind_data(inverter)}
         self._title = probes.model_of(inverter) or DEFAULT_NAME
         # `_found` is what the later steps read about this address, so a typed
         # one carries the probe's findings as a searched one does.

@@ -2,9 +2,10 @@
 
 The inverter's `DiagnosisRunner` is built around the inverter: the block read
 test, the capability test, auto repeat, a ledger. A wallbox at its own
-address, an iHomeManager or a Logger has none of that. Their diagnosis only
-reads: it dumps the device's bands, builds the library's document for it --
-the same document the terminal scripts write -- and offers it for download.
+address, an iHomeManager, a Logger or a microinverter has none of that.
+Their diagnosis only reads: it dumps the device's bands, builds the library's
+document for it -- the same document the terminal scripts write -- and offers
+it for download.
 
 The runner keeps the inverter runner's surface where the diagnosis entities
 read it (`state`, `signal`, `mode`, `continuous`, `async_start`, `async_stop`,
@@ -368,7 +369,7 @@ class DeviceDiagnosisRunner(DocumentedRuns):
 
 def _fields(document: dict[str, Any]) -> int:
     """Count the decoded readings in whichever section the document carries."""
-    for key in ("wallbox", "ihomemanager", "logger"):
+    for key in ("wallbox", "ihomemanager", "logger", "micro_inverter"):
         section = document.get(key)
         if isinstance(section, dict):
             return len(section.get("readings") or {})
@@ -443,10 +444,11 @@ def wallbox_summary(document: dict[str, Any]) -> str:
 
 
 def unit_247_builder(entry: SungrowConfigEntry, unit: Any, package: Any) -> Builder:
-    """Return the read of an iHomeManager or Logger at unit 247.
+    """Return the read of an iHomeManager or Logger at unit 247, or a microinverter.
 
-    `package` is the library's `ihomemanager` or `logger`: its `BANDS`,
-    `section` and `document` are what `ihomemanager_direct.py` writes, so a
+    `package` is the library's `ihomemanager`, `logger` or `micro_inverter`:
+    its `BANDS`, `section` and `document` are what `ihomemanager_direct.py`
+    writes, so a
     document from here and one from the terminal cannot differ. Any text in a
     register no field reads is masked there, in case it is a serial.
     """
@@ -485,6 +487,22 @@ def unit_247_builder(entry: SungrowConfigEntry, unit: Any, package: Any) -> Buil
         return document
 
     return build
+
+
+def micro_inverter_summary(document: dict[str, Any]) -> str:
+    """Say what a microinverter document holds."""
+    section = document.get("micro_inverter") or {}
+    readings = section.get("readings") or {}
+    model = (readings.get("model") or {}).get("value") or "Microinverter"
+    stand_in = section.get("serial_anonymized_hashed") or "anon-…"
+    answered = register_dump.answered(section.get("register_dump") or {})
+    return (
+        f"- **{model}**, read raw at unit {section.get('unit')}: "
+        f"{answered} registers answered.\n"
+        f"- Published as `{stand_in}` — a stand-in, not its serial number.\n"
+        f"- {len(section.get('masked_text') or [])} other text field(s) masked, "
+        "in case one is a serial number."
+    )
 
 
 def unit_247_summary(document: dict[str, Any]) -> str:

@@ -1,5 +1,8 @@
 """A Sungrow iHomeManager or Logger at unit 247: read it, write its document.
 
+A microinverter, read raw at unit 1 into a document of its own, goes the same
+way: its package (`sungrow_modbus.micro_inverter`) has the same shape.
+
 Both answer at unit 247 in the same protocol family, so one reader serves
 both, handed the device's package (`sungrow_modbus.ihomemanager` by default,
 or `sungrow_modbus.logger`): its bands, its section and its document.
@@ -35,7 +38,7 @@ from modbus_connection import ModbusTcpParams, ModbusTlsParams
 from modbus_connection.tmodbus import ModbusConnection
 from probe_asking import ADDRESS_HIDDEN
 
-from sungrow_modbus import dump as register_dump, ihomemanager, logger
+from sungrow_modbus import dump as register_dump, ihomemanager, logger, micro_inverter
 from sungrow_modbus.diagnosis import word_reader
 from sungrow_modbus.discovery import async_identify_unit_247
 
@@ -54,7 +57,11 @@ class Found(NamedTuple):
 
 
 #: The library package for each kind `Found` can carry.
-PACKAGES: dict[str, Any] = {"ihomemanager": ihomemanager, "logger": logger}
+PACKAGES: dict[str, Any] = {
+    "ihomemanager": ihomemanager,
+    "logger": logger,
+    "micro_inverter": micro_inverter,
+}
 
 
 def params(host: str, port: int, *, tls: bool) -> ModbusTcpParams | ModbusTlsParams:

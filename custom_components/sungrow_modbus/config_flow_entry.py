@@ -50,6 +50,7 @@ from .const import (
     DOMAIN,
     ENERGY_DASHBOARD_GUIDE_URL,
     ENTITY_IDS_NEW,
+    KIND_MICRO_INVERTER,
     KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
@@ -292,8 +293,9 @@ class SungrowEntrySteps(ConfigFlow):
         make, so they are not shown a question about a package they have never
         heard of — the entry is created with device-scoped ids directly.
         """
-        # The YAML package reads only hybrids, so an SG has no history there.
-        if self._data.get(CONF_KIND) == KIND_STRING_INVERTER:
+        # The YAML package reads only hybrids, so an SG or a microinverter has
+        # no history there.
+        if self._data.get(CONF_KIND) in (KIND_STRING_INVERTER, KIND_MICRO_INVERTER):
             return self._async_create(ENTITY_IDS_NEW)
 
         # Which of the YAML package's inverter slots this device was, decided

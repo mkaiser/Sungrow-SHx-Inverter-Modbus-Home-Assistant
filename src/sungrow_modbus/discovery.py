@@ -34,7 +34,7 @@ from modbus_connection import ModbusError, ModbusTcpParams
 from modbus_connection.tmodbus import ModbusConnection
 
 from .addresses import IHOMEMANAGER_PROTOCOL, IHOMEMANAGER_TYPE, field_address
-from .identity import STRING_INVERTER, inverter_kind, inverter_model
+from .identity import MICRO_INVERTER, STRING_INVERTER, inverter_kind, inverter_model
 from .ihomemanager.registers import TYPE_CODE as IHOMEMANAGER_TYPE_CODE
 from .logger.registers import MODELS as LOGGER_MODELS
 from .model import words_text
@@ -69,6 +69,9 @@ DEFAULT_PORT = 502
 #: diagnosis's `identify()` both sweep this list.
 IDENTIFY_UNITS: tuple[int, ...] = (1, 2, 3, 4, 5)
 IHOMEMANAGER_UNIT = 247
+
+#: Where a microinverter answers: unit 1 (`micro_inverter.UNIT`).
+MICRO_UNIT = 1
 
 #: The kind of an endpoint that answers a type code at input 8000 on unit
 #: 247 that is neither the iHomeManager's 0x072A nor a Logger's documented
@@ -224,6 +227,10 @@ async def async_identify(
                 continue
             serial = words_text(values).strip()
             if not serial:
+                if unit_id == MICRO_UNIT and (
+                    micro := await async_identify_micro_on(unit)
+                ):
+                    return micro
                 return Identity(
                     None,
                     None,
@@ -241,6 +248,11 @@ async def async_identify(
             kind = STRING_INVERTER if inverter_kind(code) == STRING_INVERTER else None
             return Identity(serial, code, inverter_model(code), None, unit_id, kind)
 
+        # A microinverter refuses or ignores 4990 (nobody has reported it
+        # there): asked by its own identity before unit 247.
+        micro = await async_identify_micro_on(connection.for_unit(MICRO_UNIT))
+        if micro is not None:
+            return micro
         manager = await _identify_ihomemanager(connection)
         if manager is not None:
             return manager
@@ -248,6 +260,43 @@ async def async_identify(
         return Identity(None, None, None, f"no serial at unit {tried} ({first_error})")
     finally:
         await connection.close()
+
+
+async def async_identify_micro_on(unit: Any) -> Identity | None:
+    """Ask a unit whether it is a Sungrow microinverter, or None.
+
+    Its model text at input 2516 has to be one in `micro_inverter.MODELS`,
+    so no other device is taken for one; then its serial at 5378, which names
+    the entry. A model with no serial comes back with the error the hybrid's
+    empty serial gives. A failed read is no answer: None, never a refusal.
+    """
+    from .micro_inverter.registers import (
+        MODEL_ADDRESS,
+        MODEL_COUNT,
+        SERIAL_ADDRESS,
+        SERIAL_COUNT,
+        model_of,
+    )
+
+    try:
+        words = await _read_words(unit, ("input", MODEL_ADDRESS, MODEL_COUNT))
+    except (ModbusError, TimeoutError, OSError):
+        return None
+    if (model := model_of(words_text(words))) is None:
+        return None
+    try:
+        serial_words = await _read_words(unit, ("input", SERIAL_ADDRESS, SERIAL_COUNT))
+    except (ModbusError, TimeoutError, OSError):
+        return None
+    serial = words_text(serial_words).strip() or None
+    return Identity(
+        serial,
+        None,
+        model,
+        None if serial else "answered, but reported no serial",
+        MICRO_UNIT,
+        MICRO_INVERTER,
+    )
 
 
 async def async_identify_unit_247(

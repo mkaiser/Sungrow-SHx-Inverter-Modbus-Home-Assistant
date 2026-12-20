@@ -3475,3 +3475,8 @@ Port 502 is documented, and off by default. Pages: [S1600S microinverter](entiti
 S800S owners read the S1600S list's PV registers, and holding 32214. What finding one takes is on the device page. Pages:
 [S1600S microinverter](entities/device-s1600s.md), [the posts](sources/microinverter-registers-forum-and-openwb-2026-12-20-summary.md),
 [where Sungrow's documents are](queries/where-are-sungrows-documents.md).
+
+## [2026-12-20] update | The search finds a microinverter, for its diagnosis
+
+By its model text at 2516 and serial at 5378, where 4990 names nothing; an entry of its own, read raw. Page:
+[S1600S microinverter](entities/device-s1600s.md).

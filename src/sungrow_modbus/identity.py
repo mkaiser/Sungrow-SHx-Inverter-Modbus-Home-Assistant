@@ -24,6 +24,10 @@ from .model import string
 HYBRID = "hybrid"
 STRING_INVERTER = "string_inverter"
 
+#: A Sungrow microinverter, as `discovery.Identity` names it: recognised by
+#: its model text, never by a type code (`micro_inverter.registers`).
+MICRO_INVERTER = "micro_inverter"
+
 InverterKind = Literal["hybrid", "string_inverter"]
 
 

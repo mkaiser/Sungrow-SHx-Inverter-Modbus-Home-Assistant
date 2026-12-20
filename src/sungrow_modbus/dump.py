@@ -244,6 +244,33 @@ SG_BANDS: tuple[tuple[str, int, int, str], ...] = (
     ("holding", reg(5000), 50, "clock, start/stop, power limitation, reactive power"),
 )
 
+#: A Sungrow microinverter's space, unit 1. Nothing is published or measured,
+#: so where owners report values comes first (`.wiki/wiki/entities/device-s1600s.md`),
+#: then whether it answers an inverter's identity block, then the ranges around
+#: them, holding included (function code 3, never written). Its serial at 5378
+#: and any copy at 4990 are masked by `micro_inverter.document`, and any other
+#: text no field reads by its text guard.
+MICRO_INVERTER_BANDS: tuple[tuple[str, int, int, str], ...] = (
+    ("input", reg(2500), 150, "texts: device, model, firmware"),
+    ("input", reg(5200), 60, "yield, power, grid, temperature"),
+    ("input", reg(5320), 70, "the PV inputs, the serial"),
+    ("input", reg(5500), 20, "the power limitation"),
+    ("input", reg(5600), 60, "rating, power per MPPT"),
+    ("input", reg(5790), 40, "product and firmware texts"),
+    ("input", reg(6000), 20, "yield per MPPT"),
+    ("holding", reg(32200), 50, "power, insulation, temperature, by owners"),
+    ("input", reg(4950), 60, "an inverter's identity block, if it answers one"),
+    ("input", reg(5010), 190, "undocumented, below the yield"),
+    ("input", reg(5390), 110, "undocumented, above the PV inputs"),
+    ("input", reg(5520), 80, "undocumented, above the limitation"),
+    ("input", reg(5660), 130, "undocumented, above the MPPT power"),
+    ("input", reg(5830), 170, "undocumented, above the texts"),
+    ("input", reg(6020), 30, "undocumented, above the MPPT yields"),
+    ("holding", reg(5000), 160, "undocumented: an SG's control block"),
+    ("holding", reg(32100), 100, "undocumented, below the owners' values"),
+    ("holding", reg(32250), 50, "undocumented, above the owners' values"),
+)
+
 #: Reads per request. Small, because the point is coverage: a band that fails
 #: as a whole tells nobody anything, where a band with eight addresses missing
 #: from the middle is a map of what this firmware answers.

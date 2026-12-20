@@ -10,6 +10,7 @@ replaces one in one place.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 import logging
 from typing import Any
 
@@ -25,7 +26,9 @@ from sungrow_modbus import SungrowInverter, async_hostname, inverter_kind
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE, field_address, read
 from sungrow_modbus.discovery import (
     IHOMEMANAGER_UNIT,
+    MICRO_UNIT,
     Identity,
+    async_identify_micro_on,
     async_identify_unit_247_on,
 )
 from sungrow_modbus.identity import STRING_INVERTER
@@ -39,6 +42,7 @@ from .const import (
     CONF_TLS,
     CONF_UNIT_ID,
     KIND_IHOMEMANAGER,
+    KIND_MICRO_INVERTER,
     KIND_STRING_INVERTER,
     UNIT_247_KINDS,
     WALLBOX_TLS_PORT,
@@ -79,9 +83,22 @@ async def async_local_addresses(hass: HomeAssistant) -> frozenset[str]:
     )
 
 
+@dataclass(frozen=True)
+class FoundMicroInverter:
+    """A microinverter, in the shape the flow reads an inverter's identity in.
+
+    It answers no type code and nothing a route or battery probe reads, so
+    those are None; its model comes from its text (`async_identify_micro_on`).
+    """
+
+    serial_number: str | None
+    model: str | None
+    device_type_code: None = None
+
+
 async def async_probe(
     hass: HomeAssistant, host: str, port: int, unit_id: int, *, tls: bool = False
-) -> tuple[SungrowInverter, bool | None, bool | None]:
+) -> tuple[SungrowInverter | FoundMicroInverter, bool | None, bool | None]:
     """Read the identity, the route and whether a battery is attached, or raise.
 
     Returns the inverter, whether it answered the direct-only register, and
@@ -101,11 +118,23 @@ async def async_probe(
 
     `tls` for port 516, where a WiNet-S serves the same Modbus inside TLS
     and may be the only port open (`links.link_params`).
+
+    On unit 1, an identity that fails or names no serial is asked once more,
+    as a microinverter: nobody has reported one answering 4990.
     """
     params = link_params(host, port, tls=tls)
     async with async_get_temporary_unit(hass, params, unit_id) as unit:
         inverter = SungrowInverter(unit)
-        await inverter.async_update_identity()
+        try:
+            await inverter.async_update_identity()
+        except (ModbusError, HomeAssistantError):
+            if (micro := await _async_micro(unit, unit_id)) is None:
+                raise
+            return micro, None, None
+        if inverter.serial_number is None and (
+            micro := await _async_micro(unit, unit_id)
+        ):
+            return micro, None, None
         # No retry here, deliberately: this runs once per candidate address
         # in a /24 sweep, so a retry multiplies the search rather than the
         # certainty. `None` is the honest answer and the prose says so.
@@ -119,6 +148,19 @@ async def async_probe(
             else None
         )
     return inverter, direct, battery
+
+
+async def _async_micro(unit: Any, unit_id: int) -> FoundMicroInverter | None:
+    """Return the microinverter answering on this unit, or None."""
+    if unit_id != MICRO_UNIT:
+        return None
+    try:
+        who = await async_identify_micro_on(unit)
+    except HomeAssistantError:
+        return None
+    if who is None:
+        return None
+    return FoundMicroInverter(who.serial, who.model)
 
 
 async def _async_in_no_cluster(unit: Any) -> bool:
@@ -140,19 +182,22 @@ def model_of(inverter: Any) -> str | None:
     return inverter.model or string_inverter_model_for(inverter.device_type_code)
 
 
-def kind_data(device_type_code: int | None) -> dict[str, str]:
+def kind_data(inverter: Any) -> dict[str, str]:
     """Return what the entry records about the inverter's kind.
 
     Nothing for a hybrid, so every entry made before SGs existed already
-    reads as one; `CONF_KIND` for an SG, which setup reads to pick its map.
+    reads as one; `CONF_KIND` for an SG, which setup reads to pick its map,
+    and for a microinverter.
     """
-    if inverter_kind(device_type_code) == STRING_INVERTER:
+    if isinstance(inverter, FoundMicroInverter):
+        return {CONF_KIND: KIND_MICRO_INVERTER}
+    if inverter_kind(inverter.device_type_code) == STRING_INVERTER:
         return {CONF_KIND: KIND_STRING_INVERTER}
     return {}
 
 
 async def async_inverter_row(
-    inverter: SungrowInverter,
+    inverter: SungrowInverter | FoundMicroInverter,
     host: str,
     port: int,
     unit_id: int,
@@ -167,7 +212,7 @@ async def async_inverter_row(
         CONF_UNIT_ID: unit_id,
         "serial": inverter.serial_number,
         "model": model_of(inverter),
-        "kind": kind_data(inverter.device_type_code),
+        "kind": kind_data(inverter),
         "hostname": await async_hostname(host),
         # Asked after the identity read, never before: an ARP entry exists
         # only once this machine has talked to the address.

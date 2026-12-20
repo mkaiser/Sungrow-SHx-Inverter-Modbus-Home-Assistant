@@ -1,0 +1,77 @@
+"""What is known of a Sungrow microinverter's registers: how to recognise one.
+
+The S450S, S800S, S1000S and S1600S answer Modbus TCP on port 502 at unit 1,
+off by default, and offline at night (Sungrow's manual Ver15-202511). Sungrow
+publishes no register list for them, and none has been read here yet. So this
+declares only what recognising one takes, and the diagnosis reads the rest raw
+(`BANDS`):
+
+* input 2516, three words: the model as text. Only a model in `MODELS`
+  makes a microinverter, so nothing else is taken for one.
+* input 5378, six words: the serial, the entry's unique id. Never published:
+  `document` masks it and keeps a stand-in.
+* input 2582, ten words: a firmware text, as on a hybrid. Declared so the text
+  guard leaves it in the document.
+
+2516 and 5378 are from an owner's list found by scanning
+(`.wiki/wiki/entities/device-s1600s.md`); nothing else of that list is used
+until its author agrees. The first diagnosis of a unit is what confirms them.
+
+From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
+where `doc/architecture.md` records which document or measurement each
+register comes from. Keep this line with any copy -- `doc/attribution.md`.
+"""
+
+from __future__ import annotations
+
+from modbus_connection.model import Component
+
+from ..addresses import reg
+from ..model import string
+
+#: Where a microinverter answers.
+UNIT = 1
+
+#: The models Sungrow's datasheet V10 names, as their text at input 2516 is
+#: expected to read: one MPP input on the S450S, two on the S800S and S1000S,
+#: four on the S1600S.
+MODELS: tuple[str, ...] = ("S450S", "S800S", "S1000S", "S1600S")
+
+#: The model text: protocol address and words.
+MODEL_ADDRESS, MODEL_COUNT = reg(2516), 3
+
+#: The serial: protocol address and words.
+SERIAL_ADDRESS, SERIAL_COUNT = reg(5378), 6
+
+
+class MicroInverterIdentity(Component):
+    """What it is, as text. The serial is read apart and never declared here."""
+
+    register_space = "input"
+
+    model = string(MODEL_ADDRESS, MODEL_COUNT)
+    """S450S, S800S, S1000S or S1600S."""
+
+    firmware = string(reg(2582), 10)
+    """A firmware text, at the hybrid's address; its meaning here is unmeasured."""
+
+
+#: The components, by the name a document groups them under.
+COMPONENTS: dict[str, type[Component]] = {"identity": MicroInverterIdentity}
+
+#: Which source each published field rests on.
+CONFIDENCE: dict[str, str] = {
+    "model": "an owner's scan, unconfirmed",
+    "firmware": "the hybrid's address, unconfirmed",
+}
+
+
+def model_of(text: str) -> str | None:
+    """Return the model a text at input 2516 names, or None if it is no micro's.
+
+    Exact, after the NUL padding and spaces: a hybrid's or an SG's text there
+    is something else, and a guess would hand somebody a diagnosis-only entry
+    for an inverter the integration can read.
+    """
+    word = text.replace("\x00", " ").strip().upper()
+    return word if word in MODELS else None

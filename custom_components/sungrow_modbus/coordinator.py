@@ -986,7 +986,10 @@ class SungrowRuntimeData:
 
     @property
     def is_device_only(self) -> bool:
-        """Whether this entry is a diagnosis of a device at unit 247, nothing else."""
+        """Whether this entry is a device's diagnosis and nothing else.
+
+        An iHomeManager's or Logger's at unit 247, or a microinverter's.
+        """
         return self.device is not None
 
     @property

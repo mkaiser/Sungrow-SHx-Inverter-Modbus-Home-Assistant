@@ -42,6 +42,7 @@ from .const import (
     CONF_MODE,
     CONF_SILENT_UNITS,
     CONF_TLS,
+    DIAGNOSIS_ONLY_KINDS,
     DOCS_URL,
     DOMAIN,
     INTERVAL_NEVER,
@@ -51,7 +52,6 @@ from .const import (
     KIND_WALLBOX,
     MODE_DEVICES,
     MODE_DIAGNOSTICS,
-    UNIT_247_KINDS,
 )
 from .coordinator import InverterCoordinator, SungrowConfigEntry
 from .diagnosis_settings import RUN_OPTIONS
@@ -110,7 +110,7 @@ STRING_INVERTER_PLATFORMS: list[Platform] = [
     Platform.SWITCH,
 ]
 
-#: What an iHomeManager or Logger entry sets up: its diagnosis's buttons,
+#: What an iHomeManager, Logger or microinverter entry sets up: its diagnosis's buttons,
 #: sensors and recording switch, which are also what gives it a device page.
 UNIT_247_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
@@ -139,7 +139,7 @@ def platforms(entry: SungrowConfigEntry) -> list[Platform]:
         return SITE_PLATFORMS
     if entry.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
         return IHOMEMANAGER_PLATFORMS
-    if entry.data.get(CONF_KIND) in UNIT_247_KINDS:
+    if entry.data.get(CONF_KIND) in DIAGNOSIS_ONLY_KINDS:
         return UNIT_247_PLATFORMS
     if (
         entry.data.get(CONF_KIND) != KIND_WALLBOX

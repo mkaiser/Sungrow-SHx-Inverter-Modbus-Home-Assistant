@@ -1,6 +1,7 @@
 """Setting up an entry that is no hybrid inverter.
 
-An SG, a wallbox at its own address, an iHomeManager or Logger, and a Site.
+An SG, a wallbox at its own address, an iHomeManager or Logger, a
+microinverter, and a Site.
 """
 
 from __future__ import annotations
@@ -293,6 +294,58 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
     from .documented_capability_test import async_check_leftover
 
     await async_check_leftover(hass, entry)
+    async_preview_notice(hass)
+    await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
+    return True
+
+
+async def async_setup_micro_inverter(
+    hass: HomeAssistant, entry: SungrowConfigEntry
+) -> bool:
+    """Set up a microinverter: its diagnosis, and nothing measured yet.
+
+    Asked what it is once here, by its model text and serial, so an entry
+    whose unit is offline -- every night, by Sungrow's manual -- waits and is
+    retried rather than offering a diagnosis of nothing. Another serial at the
+    address is another unit, and waits too.
+    """
+    from sungrow_modbus import MANUFACTURER, micro_inverter
+    from sungrow_modbus.discovery import async_identify_micro_on
+
+    from .device_diagnosis import (
+        DeviceDiagnosisRunner,
+        micro_inverter_summary,
+        unit_247_builder,
+    )
+
+    unit = async_open_unit(hass, entry, entry.data[CONF_UNIT_ID])
+    identity = await async_identify_micro_on(unit)
+    if identity is None or identity.serial != entry.unique_id:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="setup_unreachable",
+            translation_placeholders={
+                "title": entry.title,
+                "error": "the microinverter did not answer; it is offline at night",
+            },
+        )
+    assert entry.unique_id is not None
+    info = dr.DeviceInfo(
+        identifiers={(DOMAIN, entry.unique_id)},
+        manufacturer=MANUFACTURER,
+        model=identity.model,
+        name=entry.title,
+    )
+    entry.runtime_data = SungrowRuntimeData({}, device=(entry.unique_id, info))
+    runner = DeviceDiagnosisRunner(
+        hass,
+        entry,
+        unit_247_builder(entry, unit, micro_inverter),
+        micro_inverter_summary,
+    )
+    entry.runtime_data.diagnosis = runner
+    entry.async_on_unload(runner.async_shutdown)
+    recording.async_setup(hass, entry, unit)
     async_preview_notice(hass)
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     return True

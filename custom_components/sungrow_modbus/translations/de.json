@@ -88,7 +88,7 @@
       },
       "nothing_found": {
         "title": "Kein Sungrow-Gerät gefunden",
-        "description": "Durchsucht: **{scanned}**. {answered}\n\n**Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.\n\nStimmt der Bereich:\n- Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.\n- Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.",
+        "description": "Durchsucht: **{scanned}**. {answered}\n\n**Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.\n\nStimmt der Bereich:\n- Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.\n- Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.\n- Ein Sungrow-Mikrowechselrichter (S450S bis S1600S) antwortet nur bei Tageslicht, und erst, wenn Modbus TCP im lokalen Zugriff der iSolarCloud-App eingeschaltet ist.",
         "menu_options": {
           "search": "Anderen Bereich durchsuchen",
           "manual": "Adresse selbst eingeben",
@@ -2600,6 +2600,7 @@
       "running_diagnosis": "Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern."
     },
     "abort": {
+      "micro_inverter_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Seine Registerbelegung ist noch nicht veröffentlicht: Erst seine Diagnose macht Sensoren möglich. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.",
       "unit_247_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus."
     }
   },

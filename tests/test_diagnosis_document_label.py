@@ -1510,8 +1510,9 @@ async def test_a_modbus_device_that_is_not_a_sungrow_is_not_claimed_as_one(
     # The exception type is in the message, because "refused" and "timed out"
     # lead to different next steps -- see src/sungrow_modbus/hybrid_inverter/layout.py.
     assert "ModbusExceptionError" in who.error
-    assert connection.asked == [1, 2, 3, 4, 5, 247], (
-        "every inverter candidate, then one look for an iHomeManager"
+    assert connection.asked == [1, 2, 3, 4, 5, 1, 247], (
+        "every inverter candidate, a microinverter at unit 1, then one look "
+        "for an iHomeManager"
     )
 
 
@@ -1541,7 +1542,7 @@ async def test_an_ihomemanager_is_found_where_no_inverter_answers(
     # none, and this repository does not go hunting for one.
     assert who.serial is None
     assert "iHomeManager" in probe.described(who)
-    assert connection.asked == [1, 2, 3, 4, 5, 247]
+    assert connection.asked == [1, 2, 3, 4, 5, 1, 247]
 
 
 async def test_an_ihomemanager_probe_costs_nothing_when_an_inverter_answers(

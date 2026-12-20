@@ -304,6 +304,20 @@ async def _find(args, echo) -> list[Found]:
                     )
                 )
             continue
+        if who.kind == "micro_inverter":
+            # Recognised by its model text, its map unpublished: read raw by
+            # its own package, never by the hybrid's, and never written to.
+            if not any(manager.host == host for manager in managers):
+                managers.append(
+                    ihomemanager_direct.Found(
+                        host,
+                        port,
+                        who.model or "microinverter",
+                        "micro_inverter",
+                        tls=port == probe_link.TLS_PORT,
+                    )
+                )
+            continue
         if who.kind == "string_inverter":
             # An SG: the hybrid map past 5035 means nothing on it, and its
             # holding registers mean other things, so it never reaches
@@ -333,7 +347,9 @@ async def _find(args, echo) -> list[Found]:
         echo("  tracker as it is.")
     if managers:
         echo("")
-        echo("  An iHomeManager or Logger answered. It is read after the")
+        echo(
+            "  An iHomeManager, Logger or microinverter answered. It is read after the"
+        )
         echo("  inverters, into a document of its own.")
         if not found and any(manager.kind == "logger" for manager in managers):
             echo("")

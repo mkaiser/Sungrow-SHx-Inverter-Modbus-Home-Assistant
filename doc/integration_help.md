@@ -183,8 +183,10 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   A dongle also answers *0* for hardware the inverter does not have, and
   reads back a written setting from a stale cache, so the capability test
   through a dongle can only judge what the inverter visibly does.
-- **Sungrow's S1600S microinverter is not supported yet.** The search does not
-  find it and it has no entities here. Its Modbus port 502 is off by default
+- **Sungrow's microinverters (S450S, S800S, S1000S, S1600S) have no sensors
+  yet.** The search finds one and sets it up for its diagnosis only, which is
+  what will make sensors possible: please run it and send the result. Its
+  Modbus port 502 is off by default
   (owners switch it on in the iSolarCloud app, under *Local access*),
   and it is offline at night. If you read it another way, through
   Home Assistant's own Modbus integration for example, its power can be counted

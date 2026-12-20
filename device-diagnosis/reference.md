@@ -18,6 +18,7 @@ same whichever of the two wrote it.
 | Sections: readings, battery pack, wallbox, meter, firmware, connection | `document_sections.readings_section`, `battery_pack_section`, `wallbox_section` / `wallbox_from_dump`, `meter_from_dump`, `firmware_section`, `connection_block` |
 | A wallbox read at its own address, and its filename | `diagnosis_document.wallbox_document`, `wallbox_label_for` |
 | An SG string inverter's document, its masks and its filename | `string_inverter.document`, `section`, `mask`, `label_for` |
+| A microinverter's document, its masks and its filename | `micro_inverter.document`, `section`, `label_for` |
 | Capability probes, retries, refusal versus no answer | `diagnosis.async_probe_words`, `async_read_retrying`, `failure_state` |
 | Every decoded register, with multi-pass reads and field-by-field salvage | `diagnosis.async_decoded_readings` |
 | Firmware strings read raw; the battery, slave, wallbox and meter units behind the endpoint | `diagnosis.async_read_firmware`, `async_probe_siblings`; `document_probes.battery_pack_unit`, `wallbox_unit`, `meter_unit` |
@@ -569,6 +570,18 @@ was, how long, and a stand-in (`masked_text`). The names are
 `ihomemanager-<software>-<reporter>-port<n>` and
 `<model>-<reporter>-port<n>`; an iHomeManager's is committed to
 `device-diagnosis/results/ihomemanager/`.
+
+### Microinverter documents
+
+An S450S, S800S, S1000S or S1600S answers at unit 1 on 502, recognised by its
+model text at input 2516 where 4990 names no serial, and `ihomemanager_direct.py`
+reads it by its own package (`micro_inverter`). Its document says
+`"document": "micro_inverter"`: the unit, the port, the model and firmware
+texts decoded, and every word of `dump.MICRO_INVERTER_BANDS` raw, holding
+included. Nothing of its map is published, so the raw words are the finding.
+Its serial at 5378 (and at 4990, should it answer there) is masked, published
+only as `serial_anonymized_hashed`, and any other text as on an iHomeManager
+(`masked_text`). The name is `<model>-<reporter>-<stand-in>`.
 
 ## The filename
 

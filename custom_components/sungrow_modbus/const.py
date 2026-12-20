@@ -493,12 +493,19 @@ KIND_IHOMEMANAGER = "ihomemanager"
 KIND_LOGGER = "logger"
 """A Sungrow Logger at unit 247: a diagnosis and nothing measured."""
 
+KIND_MICRO_INVERTER = "micro_inverter"
+"""A Sungrow microinverter (S450S-S1600S): a diagnosis, its map unpublished."""
+
 KIND_SITE = "site"
 """A master and its slaves added up (`site.py`): no device and no connection
 of its own, only the other entries' readings."""
 
 #: Every kind whose entry is only a diagnosis, found at unit 247.
 UNIT_247_KINDS = (KIND_IHOMEMANAGER, KIND_LOGGER)
+
+#: Every kind whose entry is only a diagnosis, its own device and nothing else:
+#: what a Logger is at unit 247, a microinverter is at unit 1.
+DIAGNOSIS_ONLY_KINDS = (*UNIT_247_KINDS, KIND_MICRO_INVERTER)
 
 #: Entry data: the endpoint speaks Modbus inside TLS (port 516: a Logger, or
 #: an inverter behind a WiNet-S with 502 off).

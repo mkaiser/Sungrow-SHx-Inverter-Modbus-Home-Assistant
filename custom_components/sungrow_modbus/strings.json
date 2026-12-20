@@ -88,7 +88,7 @@
       },
       "nothing_found": {
         "title": "No Sungrow device found",
-        "description": "Searched: **{scanned}**. {answered}\n\n**Is your inverter in that range?** Its address is in your router's list of devices or in the iSolarCloud app. If it starts with other numbers, search that range.\n\nIf the range is right:\n- something else may be holding the inverter's Modbus connection. It accepts very few at once: stop the YAML package, another integration or a second Home Assistant that polls it, and search again;\n- the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.",
+        "description": "Searched: **{scanned}**. {answered}\n\n**Is your inverter in that range?** Its address is in your router's list of devices or in the iSolarCloud app. If it starts with other numbers, search that range.\n\nIf the range is right:\n- something else may be holding the inverter's Modbus connection. It accepts very few at once: stop the YAML package, another integration or a second Home Assistant that polls it, and search again;\n- the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.\n- a Sungrow microinverter (S450S to S1600S) answers only in daylight, and only once Modbus TCP is switched on in the iSolarCloud app's local access.",
         "menu_options": {
           "search": "Search a different range",
           "manual": "Enter the address myself",
@@ -2600,6 +2600,7 @@
       "running_diagnosis": "Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute."
     },
     "abort": {
+      "micro_inverter_entry": "This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.",
       "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there."
     }
   },

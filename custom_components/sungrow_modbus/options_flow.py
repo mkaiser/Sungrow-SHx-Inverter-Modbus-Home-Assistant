@@ -38,6 +38,7 @@ from .const import (
     ENTITY_IDS_MIGRATE,
     INTERVAL_NEVER,
     KIND_IHOMEMANAGER,
+    KIND_MICRO_INVERTER,
     KIND_SITE,
     KIND_WALLBOX,
     SECTION_ADVANCED,
@@ -93,6 +94,8 @@ class SungrowOptionsFlow(SungrowDevicePages):
             return await self.async_step_ihomemanager()
         if self.config_entry.data.get(CONF_KIND) in UNIT_247_KINDS:
             return self.async_abort(reason="unit_247_entry")
+        if self.config_entry.data.get(CONF_KIND) == KIND_MICRO_INVERTER:
+            return self.async_abort(reason="micro_inverter_entry")
         if self.config_entry.data.get(CONF_KIND) == KIND_SITE:
             return await self.async_step_site()
         errors: dict[str, str] = {}

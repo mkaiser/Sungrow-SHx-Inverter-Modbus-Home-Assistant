@@ -756,6 +756,13 @@ def described(who: Identity) -> str:
         return f"{model} -- on unit {who.unit}, port answered as an energy manager"
     if who.kind == "logger":
         return f"{who.model} -- on unit {who.unit}, a Sungrow Logger"
+    if who.kind == "micro_inverter":
+        return (
+            f"{who.model}, serial {who.serial}, anonymized to {stand_in(who.serial)}"
+            " -- a microinverter, read raw by its own package"
+            if who.serial
+            else f"{who.model} -- a microinverter that reported no serial"
+        )
     if who.kind == "unit247":
         # Neither the iHomeManager's type code nor a known Logger's.
         return f"{who.model} -- neither an iHomeManager nor a known Logger"

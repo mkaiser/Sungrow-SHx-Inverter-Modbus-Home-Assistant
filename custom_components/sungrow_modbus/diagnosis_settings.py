@@ -48,6 +48,7 @@ from .const import (
     DEFAULT_DIAGNOSIS_DUMP,
     DEFAULT_PORT,
     DEFAULT_WALLBOX_STANDALONE,
+    DIAGNOSIS_ONLY_KINDS,
     DOMAIN,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
@@ -133,7 +134,7 @@ MAX_TEXT = 2000
 def parts(entry: SungrowConfigEntry) -> dict[str, dict[str, Field]]:
     """Return the fields this entry has, by part; none where nothing is asked."""
     kind = entry.data.get(CONF_KIND)
-    if kind in UNIT_247_KINDS:
+    if kind in DIAGNOSIS_ONLY_KINDS:
         return {ANSWERS: {}, TESTS: {}}
     if kind == KIND_WALLBOX:
         return {ANSWERS: _WALLBOX_SAID, TESTS: _WALLBOX_ALLOWED}
@@ -169,6 +170,8 @@ def addresses(hass: HomeAssistant, entry: SungrowConfigEntry) -> list[dict[str, 
         return [_row("wallbox", host, WALLBOX_TLS_PORT, WALLBOX_TLS_UNIT, tls=True)]
     if kind in UNIT_247_KINDS:
         return [_row(kind, host, port, _UNIT_247, tls=tls)]
+    if kind in DIAGNOSIS_ONLY_KINDS:
+        return [_row(kind, host, port, entry.data.get(CONF_UNIT_ID), tls=tls)]
     rows = [_row("inverter", host, port, entry.data.get(CONF_UNIT_ID), tls=tls)]
     runtime = getattr(entry, "runtime_data", None)
     for device in ("wallbox", "energybridge"):

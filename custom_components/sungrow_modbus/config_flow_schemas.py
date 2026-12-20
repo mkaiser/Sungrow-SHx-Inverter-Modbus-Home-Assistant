@@ -53,6 +53,7 @@ from .const import (
     CONF_DIAGNOSIS_PROXY,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_ENTITY_IDS,
+    CONF_KIND,
     CONF_METER_CHANNEL_2,
     CONF_NETWORK,
     CONF_OTHERS,
@@ -67,6 +68,7 @@ from .const import (
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_MOVE,
     ENTITY_IDS_NEW,
+    KIND_MICRO_INVERTER,
     OTHER_DAILY_ENERGY,
     OTHER_NAME,
     OTHER_POWER,
@@ -604,15 +606,19 @@ def _described(
             # How this address reaches the machine, which is measurable and
             # matters: the two routes do not answer the same registers.
             direct = entry.get("direct")
-            notes.append(
-                texts(
-                    "row_route_direct"
-                    if direct is True
-                    else "row_route_dongle"
-                    if direct is False
-                    else "row_route_unknown"
+            if (entry.get("kind") or {}).get(CONF_KIND) == KIND_MICRO_INVERTER:
+                # No route to measure, and an entry that is only a diagnosis.
+                notes.append(texts("row_diagnosis_only"))
+            else:
+                notes.append(
+                    texts(
+                        "row_route_direct"
+                        if direct is True
+                        else "row_route_dongle"
+                        if direct is False
+                        else "row_route_unknown"
+                    )
                 )
-            )
             # Said straight after the route, because it qualifies it: a proxy
             # forwards 6100, so the line above describes what is *behind*
             # this address rather than this address itself.

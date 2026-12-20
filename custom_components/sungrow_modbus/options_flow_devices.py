@@ -42,13 +42,13 @@ from .const import (
     CONF_WALLBOX_STANDALONE,
     DEFAULT_CAPABILITY_TEST_WALLBOX,
     DEFAULT_WALLBOX_STANDALONE,
+    DIAGNOSIS_ONLY_KINDS,
     DOMAIN,
     IHM_CAPABILITY_TEST_OPTIONS,
     KIND_WALLBOX,
     SECTION_CAPABILITY_TEST,
     SECTION_DIAGNOSIS,
     SITE_CHANNEL_2_CHOICES,
-    UNIT_247_KINDS,
 )
 from .options_flow_page import DIAGNOSIS_SECTION, SungrowOptionsPage, carries_channel_2
 
@@ -299,7 +299,8 @@ class SungrowDevicePages(SungrowOptionsPage):
         """Return (serial, title) of every inverter entry that could manage a wallbox.
 
         Every entry of this integration that is an inverter -- not a wallbox,
-        not an iHomeManager, Logger or other unit-247 device, not a Site --
+        not an iHomeManager, Logger, other unit-247 device or microinverter,
+        not a Site --
         with a serial to be named by. A discovery card somebody ignored is an
         entry too, and no inverter. Which one manages the wallbox is the owner's to say:
         an inverter's EV charger block reads its factory state on houses with
@@ -312,5 +313,5 @@ class SungrowDevicePages(SungrowOptionsPage):
             and other.source != SOURCE_IGNORE
             and other.unique_id
             and other.data.get(CONF_KIND) != KIND_WALLBOX
-            and other.data.get(CONF_KIND) not in UNIT_247_KINDS
+            and other.data.get(CONF_KIND) not in DIAGNOSIS_ONLY_KINDS
         ]

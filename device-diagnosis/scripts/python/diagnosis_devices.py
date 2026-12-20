@@ -131,10 +131,13 @@ async def _find_loggers_behind(results: list[diagnosis_summary.Outcome], echo) -
 
 
 async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) -> int:
-    """Ask the three questions (`_ask_consent`), read the iHomeManager or Logger."""
+    """Ask the three questions (`_ask_consent`), read the device at its unit."""
     echo("-" * 72)
-    title = "Logger" if found.kind == "logger" else "iHomeManager"
-    echo(f"{title} at {found.host}:{found.port}, unit 247, {found.model}")
+    title = {"logger": "Logger", "micro_inverter": "Microinverter"}.get(
+        found.kind, "iHomeManager"
+    )
+    unit = ihomemanager_direct.PACKAGES[found.kind].UNIT
+    echo(f"{title} at {found.host}:{found.port}, unit {unit}, {found.model}")
     echo("-" * 72)
     consent, reporter, comment = _ask_consent(found.host, args)
     tail = address_tail(found.host, consent == "two_octets")
@@ -159,6 +162,9 @@ async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) 
     directory, _private = diagnosis_replay._workspace()
     if found.kind == "logger":
         echo("  reading its identity, then the rest of its 8000 block raw;")
+    elif found.kind == "micro_inverter":
+        echo("  reading where owners found values, then the ranges around them, raw;")
+        echo("  its serial is masked, and any other text that could be one")
     else:
         echo("  reading every documented register, then the gaps between them;")
     echo("  this port takes one connection, so nothing else can use it meanwhile")
