@@ -53,7 +53,8 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   ([the comparison](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). So a probe that got no answer waits
   for the inverter before the next one (`src/sungrow_modbus/prober.py`). Each unit that is not there costs 20 s so, for
   every reader of the proxy: 101 s at a house with none of the devices looked for
-  ([the setup](../sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md)).
+  ([the setup](../sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md)). So the integration asks a silent unit once and
+  keeps that (`custom_components/sungrow_modbus/silent_units.py`).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is

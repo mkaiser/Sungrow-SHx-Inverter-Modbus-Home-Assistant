@@ -25,10 +25,11 @@ The same runs are reachable as the `run_diagnosis` and `run_capability_test`
 actions, which is what a script or an automation can call.
 
 **Look for new devices** is on every hybrid inverter entry that shows its
-devices: setup looks for a battery and a wallbox, and nothing looks again
-while the entry runs, because each look costs sessions on an inverter that
-grants very few. A battery or wallbox fitted later is found on request --
-this button, or a reload, which is all it does.
+devices: setup looks for a battery and a wallbox, leaves out the units that
+stayed silent before (`silent_units.py`), and nothing looks again while the
+entry runs, because each look costs sessions on an inverter that grants very
+few. A battery or wallbox fitted later is found on request: this button
+forgets the silent units and reloads the entry.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import silent_units
 from .button_descriptions import BUTTON_DESCRIPTIONS
 from .const import CONF_KIND, CONF_MODE, KIND_SITE, MODE_DEVICES, MODE_DIAGNOSTICS
 from .coordinator import SungrowConfigEntry
@@ -138,7 +140,7 @@ class SungrowButton(SungrowEntity, ButtonEntity):
 
 
 class LookForNewDevicesButton(EnglishEntityId, ButtonEntity):
-    """Reload the entry, so setup looks for a battery and a wallbox again.
+    """Reload the entry, and have setup ask every unit for a device again.
 
     Never in the background: a look costs sessions on an inverter that grants
     very few. Refused while a capability test holds the controls, because a
@@ -162,6 +164,7 @@ class LookForNewDevicesButton(EnglishEntityId, ButtonEntity):
     async def async_press(self) -> None:
         """Schedule the reload, unless a test run holds the controls."""
         refuse_while_test_writes(self._entry.runtime_data, self.entity_id)
+        silent_units.async_forget(self.hass, self._entry)
         self.hass.config_entries.async_schedule_reload(self._entry.entry_id)
 
 

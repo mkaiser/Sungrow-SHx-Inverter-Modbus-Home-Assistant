@@ -20,7 +20,6 @@ import logging
 from modbus_connection import ModbusError, ModbusUnit
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util.hass_dict import HassKey
 from sungrow_modbus import UpdateReport
@@ -47,6 +46,7 @@ from .coordinator import (
 )
 from .entry_setup import unit_factory
 from .route import pack_units
+from .silent_units import known
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -90,16 +90,8 @@ def missing(hass: HomeAssistant, entry: SungrowConfigEntry) -> tuple[str, ...]:
         runtime.wallbox is None or runtime.wallbox.device.unit_id != ENERGYBRIDGE_UNIT
     ):
         kinds.append(SungrowEnergyBridgeCoordinator.kind)
-    registry = dr.async_get(hass)
-    serial = runtime.inverter_coordinator.device.serial_number
-    known = []
-    for kind in kinds:
-        device = registry.async_get_device_by_identifier(
-            (DOMAIN, f"{serial}-{kind}"), entry.entry_id
-        )
-        if device is not None and device.disabled_by is None:
-            known.append(kind)
-    return tuple(known)
+    had = known(hass, entry, str(runtime.inverter_coordinator.device.serial_number))
+    return tuple(kind for kind in kinds if kind in had)
 
 
 async def async_answers(

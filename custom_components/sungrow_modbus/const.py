@@ -440,6 +440,10 @@ CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL = "diagnosis_other_inverter_detail"
 #: cleared it reads `xxx.xxx` and is complete rather than damaged.
 CONF_PUBLISH_ADDRESS = "publish_address"
 
+#: The units behind this endpoint that did not answer (`silent_units.py`), kept in
+#: the entry's data so that the next setup does not ask them again.
+CONF_SILENT_UNITS = "silent_units"
+
 #: Whether a diagnosis also sweeps the raw address bands (`dump.DUMP_BANDS`).
 #:
 #: On by default, and the only answer in this section that is not testimony:

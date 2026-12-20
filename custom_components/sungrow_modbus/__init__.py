@@ -29,7 +29,7 @@ from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
 from sungrow_modbus.prober import Prober
 
-from . import cluster, recording, subdevice_retry
+from . import cluster, recording, silent_units, subdevice_retry
 from .const import (
     CHANNEL_2_GENERATOR,
     CHANNEL_2_NOT_SET,
@@ -316,7 +316,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     # Before any unit that may stay silent is asked: behind a proxy one such
     # question loses the next, and this one would then read as unknown.
     route = await async_route(inverter)
-    prober = Prober(unit_factory(hass, entry), entry.data[CONF_UNIT_ID])
+    prober = Prober(
+        unit_factory(hass, entry),
+        entry.data[CONF_UNIT_ID],
+        silent_units.skipped(hass, entry, serial, route),
+    )
     battery, battery_has_cells, battery_modules = await async_battery(
         hass, entry, inverter, intervals, prober, route
     )
@@ -337,6 +341,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         if wallbox is None or wallbox.device.unit_id != ENERGYBRIDGE_UNIT
         else None
     )
+    silent_units.async_keep(hass, entry, prober.silent, route)
     inverter_device_id = async_register_inverter(hass, entry, coordinators, route)
 
     clock_year = inverter.field("system_clock_year")

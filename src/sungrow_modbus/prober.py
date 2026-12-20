@@ -14,7 +14,12 @@ from collections.abc import Callable
 import logging
 from typing import Any
 
-from modbus_connection import ModbusError, ModbusExceptionError, ModbusUnit
+from modbus_connection import (
+    ModbusError,
+    ModbusExceptionError,
+    ModbusTimeoutError,
+    ModbusUnit,
+)
 
 from .battery import INVERTER_TYPE
 
@@ -30,51 +35,89 @@ class Prober:
     """Hand out an endpoint's units for probing; a lost read awaits the link."""
 
     def __init__(
-        self, unit_for: Callable[[int], ModbusUnit], inverter_unit: int
+        self,
+        unit_for: Callable[[int], ModbusUnit],
+        inverter_unit: int,
+        skip: frozenset[int] = frozenset(),
     ) -> None:
-        """Hold the endpoint and the unit that is known to answer."""
+        """Hold the endpoint and the unit that is known to answer.
+
+        A unit in `skip` is not asked: it reads as silent at once.
+        """
         self._unit_for = unit_for
         self._inverter_unit = inverter_unit
+        self._skip = skip
+        self._answered: set[int] = set()
+        self._lost: set[int] = set()
         self._dead = False
+
+    @property
+    def silent(self) -> frozenset[int]:
+        """The units that never answered while the inverter did, skipped ones too."""
+        return frozenset(self._skip | self._lost) - self._answered
 
     def __call__(self, unit_id: int) -> Any:
         """Return a unit that can be read as the library's probes read one."""
-        return _ProbedUnit(self._unit_for(unit_id), self)
+        if unit_id in self._skip:
+            return _SkippedUnit()
+        return _ProbedUnit(self._unit_for(unit_id), unit_id, self)
 
-    async def async_link_back(self) -> None:
-        """Wait until the inverter answers; give up for good after a few asks.
+    def answered(self, unit_id: int) -> None:
+        """Note that this unit is there: it gave words, or a refusal."""
+        self._answered.add(unit_id)
+
+    async def async_lost(self, unit_id: int) -> None:
+        """Wait for the link; the unit was silent only if the inverter is not."""
+        if await self.async_link_back():
+            self._lost.add(unit_id)
+
+    async def async_link_back(self) -> bool:
+        """Wait until the inverter answers, or give up for good after a few asks.
 
         For good, so an endpoint that went away costs this once and not after
         every unit.
         """
         if self._dead:
-            return
+            return False
         unit = self._unit_for(self._inverter_unit)
         for _ask in range(LINK_BACK_ASKS):
             try:
                 await unit.read_input_registers(INVERTER_TYPE.address, 1)
             except ModbusExceptionError:
-                return  # A refusal is an answer.
+                return True  # A refusal is an answer.
             except (ModbusError, TimeoutError, OSError) as err:
                 _LOGGER.debug("The link is not back after a silent unit: %s", err)
                 continue
-            return
+            return True
         self._dead = True
+        return False
 
 
 class _ProbedUnit:
     """One unit whose lost reads wait for the link before they are reported."""
 
-    def __init__(self, unit: ModbusUnit, prober: Prober) -> None:
+    def __init__(self, unit: ModbusUnit, unit_id: int, prober: Prober) -> None:
         self._unit = unit
+        self._unit_id = unit_id
         self._prober = prober
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         """Read, as the unit does; raise what it raises."""
         try:
-            return list(await self._unit.read_input_registers(address, count))
+            words = list(await self._unit.read_input_registers(address, count))
         except ModbusExceptionError:
+            self._prober.answered(self._unit_id)
             raise
         except (ModbusError, TimeoutError, OSError):
-            await self._prober.async_link_back()
+            await self._prober.async_lost(self._unit_id)
             raise
+        self._prober.answered(self._unit_id)
+        return words
+
+
+class _SkippedUnit:
+    """A unit that stayed silent before, and is taken to be silent still."""
+
+    async def read_input_registers(self, _address: int, _count: int) -> list[int]:
+        """Raise what a silent unit ends in, without asking it."""
+        raise ModbusTimeoutError("silent before, so not asked")

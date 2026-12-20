@@ -2,8 +2,9 @@
 
 Setup looks for both; nothing looks again in the background, because each
 look costs sessions on an inverter that grants very few. The button reloads
-the entry, which is the look -- and refuses while a capability test holds the
-controls, which a reload would end in the middle of its writes.
+the entry, which is the look (`test_silent_units.py` has what it forgets), and
+refuses while a capability test holds the controls, which a reload would end in
+the middle of its writes.
 """
 
 from __future__ import annotations

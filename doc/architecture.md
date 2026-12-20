@@ -174,17 +174,25 @@ next unit is asked (`sungrow_modbus.prober.Prober`), because a Modbus proxy can 
 link for about 20 s after a unit nobody answers on (wiki: contention). Behind a
 module the pack is asked for at unit 2 first, elsewhere at 200.
 
-**The sub-devices are looked for at setup**, and only one the entry has had
-before is looked for again while it runs, because each look costs sessions on an
+**A device that setup missed** is looked for again while the entry runs only if
+the entry has had it before, because each look costs sessions on an
 inverter that grants very few (wiki: contention). Where the device registry has
 a pack, wallbox or EnergyBridge this setup did not find, `subdevice_retry.py`
 asks for it after 10 minutes, then after twice as long each time up to 6 hours,
 over the entry's own link and never while a run holds it. The entry reloads once
 the device answers a full read, not only its probe. One its owner deleted or
-disabled, or a wallbox read by its own entry, is not looked for. One fitted later is found
-on request: *Look for new devices* (`button.LookForNewDevicesButton`, refused
-while a capability test holds the controls) reloads the entry, as a reload
-does.
+disabled, or a wallbox read by its own entry, is not looked for.
+
+**A unit that stayed silent is asked once, not at every start** (`silent_units.py`).
+Setup keeps them in the entry's data with the address and the path, and the next
+one leaves them out: behind a proxy they cost every reader of it 20 s each. Only
+silence is kept, and only where the inverter itself still answered; a refusal
+costs nothing. Asked again are the units of a device the registry has, always, and
+all of them at another address, over another path, or after *Look for new devices*
+(`button.LookForNewDevicesButton`, refused while a capability test holds the
+controls), which forgets them and reloads the entry. That button is how one
+fitted later is found. A diagnostics-only entry has no such button, so it always
+asks.
 
 Each extra device gets its **own device registry entry**, hung off the
 inverter with `via_device`, identified by the *inverter's* serial plus a

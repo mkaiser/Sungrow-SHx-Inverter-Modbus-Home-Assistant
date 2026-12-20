@@ -40,6 +40,7 @@ from .const import (
     CONF_INTERVALS,
     CONF_KIND,
     CONF_MODE,
+    CONF_SILENT_UNITS,
     CONF_TLS,
     DOCS_URL,
     DOMAIN,
@@ -412,6 +413,7 @@ def build_inputs(entry: SungrowConfigEntry) -> tuple[dict[str, Any], dict[str, A
         CONF_EXPORT_WRITE_SCALE,
         CONF_EXPORT_WRITE_SCALE_FIRMWARE,
         CONF_EXPORT_WRITE_SCALE_PROBE,
+        CONF_SILENT_UNITS,
     }
     data = {k: v for k, v in entry.data.items() if k not in measured}
     # And the diagnosis's options, read when a run starts: a reload would end

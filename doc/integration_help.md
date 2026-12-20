@@ -315,10 +315,11 @@ its entities hold the ids while it runs.
 [integration_migration.md](integration_migration.md) has the whole move.
 
 **A battery or wallbox fitted later** is not found by itself: the
-integration looks for them when the entry starts, never in the background,
-because every look costs one of the inverter's few Modbus connections. Press
-**Look for new devices** on the inverter's device page (or reload the entry),
-and it looks again.
+integration looks for them once, when you add the inverter, because every look
+costs one of the inverter's few Modbus connections and can take minutes behind
+a Modbus proxy. Press **Look for new devices** on the inverter's device page,
+and it looks again. Reloading the entry or restarting Home Assistant is not
+enough. After a change of the inverter's address it looks by itself.
 
 **A battery or wallbox that is gone** stays as a device, because one that
 misses a single start-up usually answers at the next. Delete it from its
