@@ -3384,3 +3384,8 @@ in a test. Page: [serial anonymization](concepts/serial-anonymization.md).
 
 No hardware run: what happens when the year turns, read in the code and tested
 with synthetic readings. Page: [energy history](concepts/energy-history.md).
+
+## [2026-12-20] review | A snapshot is replaced whole
+
+No hardware run: found reading the scripts and proven with synthetic tests. Page:
+[the capability test's restore](concepts/capability-test-restore.md).

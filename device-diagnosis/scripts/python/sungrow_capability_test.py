@@ -515,12 +515,7 @@ def interrupted_command(snapshot: Path) -> str:
 
 def _save(directory: Path, stamp: str, name: str, text: str) -> Path:
     """Write one of this run's files, flushed to the disk before returning."""
-    path = directory / f"{stamp}-{name}"
-    with path.open("w", encoding="utf-8") as handle:
-        handle.write(text)
-        handle.flush()
-        os.fsync(handle.fileno())
-    return path
+    return probe.save_file(directory / f"{stamp}-{name}", text)
 
 
 async def _restore_run(args: argparse.Namespace) -> int:
@@ -643,19 +638,23 @@ async def _export_scale_mode(
         )
     print(f"  because  {result.reason}", file=sys.stderr)
     if args.merge_into and not args.dry_run:
-        path = _merge(
-            Path(args.merge_into),
-            "export_scale",
-            # The date, as the document's own `read_on` gives it: the block is
-            # usually merged into a reading taken on another day.
-            {
-                **export_scale.document(result),
-                "read_on": datetime.now().astimezone().date().isoformat(),
-            },
-            serial,
-            args.host,
-        )
-        print(f"\nWrote:\n  {path}  (send this)", file=sys.stderr)
+        try:
+            path = _merge(
+                Path(args.merge_into),
+                "export_scale",
+                # The date, as the document's own `read_on` gives it: the block
+                # is usually merged into a reading taken on another day.
+                {
+                    **export_scale.document(result),
+                    "read_on": datetime.now().astimezone().date().isoformat(),
+                },
+                serial,
+                args.host,
+            )
+        except (OSError, ValueError) as err:
+            print(f"\nNOT merged into {args.merge_into}: {err}", file=sys.stderr)
+        else:
+            print(f"\nWrote:\n  {path}  (send this)", file=sys.stderr)
     if result.left_changed:
         return 5
     return 0 if result.write_units_per_count is not None else 3
@@ -892,12 +891,15 @@ def _merge(
     miss. This checks anyway, and **refuses to write** rather than publishing on
     the assumption: a refusal costs somebody a minute, and the alternative costs
     somebody else their serial number in a public repository forever.
+
+    A refusal is a ValueError, which the caller reports beside the outcome: a
+    run that left something changed still has to end in 5 and say so.
     """
     text = json.dumps(block)
     if serial and serial in text:
-        raise SystemExit(f"refusing to merge: the block contains the serial ({target})")
-    if host in text:
-        raise SystemExit(
+        raise ValueError(f"refusing to merge: the block contains the serial ({target})")
+    if probe.names_address(text, host):
+        raise ValueError(
             f"refusing to merge: the block contains the address ({target})"
         )
 
@@ -912,7 +914,7 @@ def _merge(
         # diagnosed again instead. Never a number past the block's own: that
         # would claim what this merge did not record.
         if schema < admitted - 1:
-            raise SystemExit(
+            raise ValueError(
                 f"refusing to merge: {target} is at schema "
                 f"{document_data.get('schema')}, too old to be stamped {admitted}"
             )
@@ -926,8 +928,7 @@ def _merge(
     if document_data.get("schema", 0) >= FEATURES_SCHEMA:
         # The report summarises the blocks, so a new block means a new report.
         attach_features(document_data)
-    target.write_text(json.dumps(document_data, indent=2) + "\n")
-    return target
+    return probe.save_file(target, json.dumps(document_data, indent=2) + "\n")
 
 
 def _say_drops(drops: probe_link.LinkDrops) -> None:

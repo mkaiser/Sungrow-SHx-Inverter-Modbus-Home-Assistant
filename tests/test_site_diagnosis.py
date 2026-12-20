@@ -184,6 +184,29 @@ async def test_extended_runs_one_after_another_master_first(
     assert not site.running
 
 
+async def test_a_member_reloaded_before_its_turn_runs_on_its_new_runner(
+    hass: HomeAssistant,
+    site: SiteDiagnosis,
+    runners: dict[str, FakeRunner],
+    log: list[str],
+) -> None:
+    """The old runner's run wrote to the inverter where no Stop reached it."""
+    site.mode = DIAGNOSIS_MODE_EXTENDED
+    await site.async_start(None)
+    await hass.async_block_till_done(wait_background_tasks=False)
+    first = runners[MASTER]
+    runners[SLAVE] = FakeRunner("slave reloaded", log)
+
+    first.done.set()
+    for _ in range(3):
+        await asyncio.sleep(0)
+
+    assert "start slave reloaded B" in log
+    assert "start slave B" not in log
+    site.async_stop()
+    assert "stop slave reloaded" in log
+
+
 async def test_stop_ends_the_sequence_before_the_next_member(
     site: SiteDiagnosis, log: list[str]
 ) -> None:

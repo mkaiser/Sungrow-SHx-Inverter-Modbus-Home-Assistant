@@ -129,6 +129,26 @@ async def test_a_wake_of_eleven_minutes_is_waited_for(asleep: MockModbusUnit) ->
     assert "left standby after 664 s" in str(effect.detail)
 
 
+async def test_a_refused_sleep_still_counts_the_whole_wake(
+    asleep: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The seconds it took to leave standby were left out of the figure."""
+    write = CapabilityTest._write
+
+    async def refuse_off(self: Any, probe: Any, value: Any) -> str | None:
+        if value == FORCED_STARTUP_OFF:
+            return REFUSED
+        return await write(self, probe, value)
+
+    monkeypatch.setattr(CapabilityTest, "_write", refuse_off)
+    _run_obj, outcome = await _run(asleep, starting_after=664.0)
+
+    (effect,) = outcome.effects
+    assert effect.verdict == INCONCLUSIVE
+    assert effect.delta is not None
+    assert effect.delta > 664
+
+
 async def test_an_inverter_that_never_wakes_is_reported_as_no_effect(
     asleep: MockModbusUnit,
 ) -> None:

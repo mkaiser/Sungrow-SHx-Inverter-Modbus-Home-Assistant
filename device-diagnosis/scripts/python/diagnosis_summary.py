@@ -14,7 +14,7 @@ import sungrow_capability_test
 
 from sungrow_modbus import block_test, features, model_for
 from sungrow_modbus.diagnosis import next_steps
-from sungrow_modbus.diagnosis_document import collected_nothing
+from sungrow_modbus.diagnosis_document import capability_test_block, collected_nothing
 from sungrow_modbus.document_transport import claim_of, transport_contradiction
 
 #: Exit codes, and the sentence each one means. Printed as the last line,
@@ -204,12 +204,24 @@ def _summary_features(result: Outcome, echo) -> None:
     echo("")
 
 
+def _holds_capability_test(path: Path) -> bool:
+    """Whether the written document took the run: a merge can be refused."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return capability_test_block(document) is not None
+
+
 def _summary_control(result: Outcome, path: Path, echo) -> None:
     """Say what the capability test did, or how to run it later."""
     if result.control_code is not None:
         means = sungrow_capability_test.CODES[result.control_code]
         echo(f"  The capability test: {means} (exit {result.control_code}).")
-        echo("  Its result is in the document above.")
+        if _holds_capability_test(path):
+            echo("  Its result is in the document above.")
+        else:
+            echo("  The document above does not hold a result of it.")
         return
     # The address is a placeholder, as in every published command line: this
     # summary is pasted into issues, and the run's own screen named the host.

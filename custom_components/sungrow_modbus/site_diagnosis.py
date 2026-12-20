@@ -207,18 +207,24 @@ class SiteDiagnosis:
         else:
             self._task = self.entry.async_create_background_task(
                 self.hass,
-                self._async_one_after_another([r for _, r in runners], mode),
+                self._async_one_after_another(mode),
                 name=f"sungrow site diagnosis {self.entry.entry_id}",
             )
         self.async_notify()
 
-    async def _async_one_after_another(
-        self, runners: list[DiagnosisRunner], mode: str
-    ) -> None:
-        """Run each member's extended test, the next once the last has ended."""
+    async def _async_one_after_another(self, mode: str) -> None:
+        """Run each member's extended test, the next once the last has ended.
+
+        Each runner is looked up on its turn, many minutes after Start: an entry
+        reloaded meanwhile has another one, and a run on the old one would write
+        where no Stop reaches it.
+        """
         try:
-            for runner in runners:
-                if runner.async_start(capability_test=True):
+            for turn in self.serials():
+                runner = next(
+                    (one for serial, _, one in self.members() if serial == turn), None
+                )
+                if runner is not None and runner.async_start(capability_test=True):
                     runner.async_announce_start(mode)
                     self.async_notify()
                     await runner.async_wait()

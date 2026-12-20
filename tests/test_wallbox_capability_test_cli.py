@@ -134,6 +134,30 @@ async def test_a_run_that_cannot_restore_keeps_its_snapshot_and_exits_5(cli, tmp
     assert list(tmp_path.glob("*-wallbox-snapshot.json"))
 
 
+async def test_a_result_that_cannot_be_written_keeps_the_outcome(
+    cli, tmp_path, monkeypatch, capsys
+):
+    """It ended in a traceback, before the line that names the before-state."""
+    save = cli.probe.save_file
+
+    def full(path, text):
+        if path.name.endswith("-test.json"):
+            raise OSError("no space left on device")
+        return save(path, text)
+
+    monkeypatch.setattr(cli.probe, "save_file", full)
+    code = await cli._run(
+        _args(cli, "--leave", "--standalone", "--yes"),
+        FakeWallbox(restore_fails=True),
+        FakeClock(),
+    )
+
+    assert code == 5
+    said = capsys.readouterr().err
+    assert "NOT WRITTEN" in said
+    assert "--restore takes it" in said
+
+
 async def test_restore_mode_puts_a_saved_snapshot_back(cli, tmp_path):
     box = FakeWallbox()
     box.holding[wct.OUTPUT_CURRENT] = 100  # left behind by a run that died

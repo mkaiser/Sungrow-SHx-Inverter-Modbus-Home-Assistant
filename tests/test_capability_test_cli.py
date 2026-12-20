@@ -93,7 +93,7 @@ def test_a_document_too_old_for_the_number_is_refused(cli, tmp_path):
     path = _document(tmp_path, cli.EXPORT_SCALE_SCHEMA - 2)
     before = path.read_text()
 
-    with pytest.raises(SystemExit, match="too old"):
+    with pytest.raises(ValueError, match="too old"):
         cli._merge(path, "export_scale", _block(), "A123456789", "192.0.2.10")
 
     assert path.read_text() == before
@@ -113,7 +113,7 @@ def test_a_block_carrying_the_serial_is_never_written(cli, tmp_path):
     path = _document(tmp_path, SCHEMA - 1)
     block = {**_block(), "reason": "read A123456789"}
 
-    with pytest.raises(SystemExit, match="serial"):
+    with pytest.raises(ValueError, match="serial"):
         cli._merge(path, "export_scale", block, "A123456789", "192.0.2.10")
 
     assert "A123456789" not in path.read_text()
@@ -376,6 +376,67 @@ async def test_the_snapshot_reaches_the_disk_before_the_first_write(
     await cli._run(_args())
 
     assert any(name.endswith("-snapshot.json") for name in synced), synced
+
+
+def test_a_snapshot_that_cannot_be_saved_again_keeps_the_one_before(
+    cli, tmp_path, monkeypatch
+) -> None:
+    """Written in place, a full disk left an empty file and no way back."""
+    saved = cli._save(tmp_path, "x", "snapshot.json", '{"raw": {"a": 1}}')
+
+    def full(fd: int) -> None:
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(cli.os, "fsync", full)
+    with pytest.raises(OSError, match="no space"):
+        cli._save(tmp_path, "x", "snapshot.json", '{"raw": {"a": 2}}')
+
+    assert json.loads(saved.read_text()) == {"raw": {"a": 1}}
+    assert [path.name for path in tmp_path.iterdir()] == [saved.name]
+
+
+def test_a_bare_host_name_is_no_address(cli, tmp_path) -> None:
+    """Every block says "inverter", so a host of that name refused every merge."""
+    path = _document(tmp_path, SCHEMA - 1)
+
+    cli._merge(path, "capability_test", _run_block(), "A123456789", "inverter")
+
+    assert "capability_test" in json.loads(path.read_text())
+
+
+@pytest.mark.parametrize("host", ["192.0.2.10", "wr.example.org", "fe80::1"])
+def test_an_address_in_the_block_is_never_merged(cli, tmp_path, host) -> None:
+    path = _document(tmp_path, SCHEMA - 1)
+    before = path.read_text()
+
+    with pytest.raises(ValueError, match="address"):
+        cli._merge(path, "export_scale", {"reason": f"lost {host}"}, None, host)
+
+    assert path.read_text() == before
+
+
+async def test_a_refused_merge_does_not_hide_what_was_left_changed(
+    cli, wired, tmp_path, monkeypatch, capsys
+) -> None:
+    """The refusal ended the process: exit 1, and no restore command."""
+    target = _document(tmp_path, SCHEMA - 1)
+    original = cli.CapabilityTest
+
+    class Stubborn(original):
+        async def async_run(self):
+            outcome = await super().async_run()
+            stuck = outcome.restores[0]._replace(restored=False)
+            return outcome._replace(code=5, restores=(stuck, *outcome.restores[1:]))
+
+    monkeypatch.setattr(cli, "CapabilityTest", Stubborn)
+    monkeypatch.setattr(cli.probe, "names_address", lambda text, host: True)
+
+    code = await cli._run(_args(merge_into=str(target)))
+
+    assert code == 5
+    said = capsys.readouterr().err
+    assert "refusing to merge" in said
+    assert "--restore " in said
 
 
 async def test_a_run_that_left_something_keeps_its_snapshot(

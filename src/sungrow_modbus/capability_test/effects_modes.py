@@ -111,13 +111,14 @@ class ModeSteps(BracketSteps):
                     before, during, None, starting, verdict, "; ".join(detail)
                 )
             ]
-        detail.append(f"running after {(starting or 0.0) + running:.0f} s")
+        awake = (starting or 0.0) + running
+        detail.append(f"running after {awake:.0f} s")
         failure = await self._write(FORCED_STARTUP, FORCED_STARTUP_OFF)
         if failure is not None:
             detail.append(f"0x55 was {failure}")
             return [
                 self._state_result(
-                    before, during, None, running, INCONCLUSIVE, "; ".join(detail)
+                    before, during, None, awake, INCONCLUSIVE, "; ".join(detail)
                 )
             ]
         asleep, after, _ = await self._await_state(
@@ -134,7 +135,7 @@ class ModeSteps(BracketSteps):
                 before,
                 during,
                 after,
-                (starting or 0.0) + running,
+                awake,
                 verdict,
                 "; ".join(detail),
             )

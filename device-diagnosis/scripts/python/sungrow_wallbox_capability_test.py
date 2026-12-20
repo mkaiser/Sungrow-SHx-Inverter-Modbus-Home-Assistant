@@ -71,7 +71,6 @@ import asyncio
 from datetime import UTC, datetime
 import json
 import logging
-import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -129,15 +128,6 @@ def _workspace() -> Path:
     the snapshot holds register values. `.gitignore` covers both by name.
     """
     return Path(__file__).resolve().parents[2]
-
-
-def _save(path: Path, text: str) -> Path:
-    """Write a file and flush it to the disk before returning."""
-    with path.open("w", encoding="utf-8") as handle:
-        handle.write(text)
-        handle.flush()
-        os.fsync(handle.fileno())
-    return path
 
 
 class TlsPort:
@@ -321,7 +311,7 @@ async def _run(
             return CANCELLED
 
         async def keep(snapshot: dict[str, Any]) -> None:
-            _save(snapshot_path, json.dumps(snapshot, indent=2))
+            probe.save_file(snapshot_path, json.dumps(snapshot, indent=2))
 
         options = wct.Options(
             leave=args.leave,
@@ -352,11 +342,16 @@ async def _run(
 
     print(report(outcome, leave=args.leave), file=sys.stderr)
     if outcome.conditions.get("model"):
-        out = _save(
-            directory / f"{stamp}-wallbox-capability-test.json",
-            json.dumps(document(outcome, args), indent=2),
-        )
-        print(f"\n  {out}", file=sys.stderr)
+        # Never in the way of the before-state's line and the exit code below.
+        try:
+            out = probe.save_file(
+                directory / f"{stamp}-wallbox-capability-test.json",
+                json.dumps(document(outcome, args), indent=2),
+            )
+        except OSError as err:
+            print(f"\n  NOT WRITTEN: the result: {err}", file=sys.stderr)
+        else:
+            print(f"\n  {out}", file=sys.stderr)
     if outcome.not_restored or outcome.code == 5:
         print(
             f"\n  The before-state: {snapshot_path}\n  --restore takes it.",
@@ -381,8 +376,8 @@ def _merge(target: Path, block: dict[str, Any], host: str) -> Path:
     Refuses to write if the block holds the address: a refusal costs a minute,
     and an address in a public document is out for good.
     """
-    if host in json.dumps(block):
-        raise SystemExit(
+    if probe.names_address(json.dumps(block), host):
+        raise ValueError(
             f"refusing to merge: the block contains the address ({target})"
         )
     data = json.loads(target.read_text(encoding="utf-8"))
@@ -399,8 +394,7 @@ def _merge(target: Path, block: dict[str, Any], host: str) -> Path:
         **ledger.document(folded, options),
         "run_blocks": kept,
     }
-    target.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return target
+    return probe.save_file(target, json.dumps(data, indent=2) + "\n")
 
 
 class _CapChosen(argparse.Action):

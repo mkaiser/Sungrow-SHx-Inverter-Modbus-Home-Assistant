@@ -175,4 +175,19 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
   failure for good. All three fixed and tested; when an inverter clears its months is unmeasured
   (wiki: energy-history). Read again without a finding: the readings checks
   (`plausibility*.py`), the wallbox's too.
+
+- 2026-12-20, the diagnosis scripts and the Site's sequence: the scripts' snapshot and results are replaced whole, where a
+  full disk or a power cut in the middle of a rewrite lost the only record of the house's settings; a refused merge into a
+  diagnosis no longer ends the process with exit 1 over an exit 5, nor the diagnosis before its other devices; the summary
+  says whether the document holds the test; a Site's sequence asks for each member's runner on its turn; the wake time is
+  kept when the start's write fails. Gate: 12926 passed, 1 skipped (wiki: capability-test-restore).
+- Read again without a finding: the Site (`cluster.py`, `site.py`, its options and card), `effects*.py`, `records.py`,
+  `features.py`, `faults.py`, `verdicts.py`, `results.py`, `websocket.py`, `route.py`, `config_flow.py`, all
+  `device-diagnosis/scripts/`, library `device.py`, `model.py`, `addresses.py`, `battery/power.py`,
+  `battery/discovery.py`, the wallbox's `discovery.py`, `device.py`, `management.py`, `plausibility.py`,
+  `ev_charger.py`, `document_label.py`, `document_sections.py`, `document_transport.py`.
+- Left of the second pass, until 06:00 CET: the registers maps, `documented.py`, `labels.py`, `identity.py`,
+  `shield.py`, `raw_client.py`, the Logger package, the cards' other files, the description modules, dev, release and
+  generate scripts. Then this task's `due_date`, the report, and the scratch worktrees
+  (`/home/vscode/review-wt`, `/home/vscode/review-wt2`, `/home/vscode/mut`) removed.
 <!-- SECTION:NOTES:END -->

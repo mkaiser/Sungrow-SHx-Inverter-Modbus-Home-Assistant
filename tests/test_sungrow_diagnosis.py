@@ -268,6 +268,16 @@ def test_a_summary_after_the_capability_test_says_what_it_found() -> None:
     text = _rendered(control_code=4)
     assert CODES[4] in text
     assert "./diagnosis.sh tests" not in text
+    # Nothing was merged: the file is not there to hold it.
+    assert "does not hold a result" in text
+
+
+def test_a_merged_capability_test_is_said_to_be_in_the_document(tmp_path) -> None:
+    path = tmp_path / "document.json"
+    path.write_text(json.dumps({"schema": 25, "capability_test": {"outcome": 4}}))
+    assert diagnosis_summary._holds_capability_test(path)
+    path.write_text(json.dumps({"schema": 25}))
+    assert not diagnosis_summary._holds_capability_test(path)
 
 
 @pytest.mark.parametrize(

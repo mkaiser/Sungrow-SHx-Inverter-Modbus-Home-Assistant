@@ -32,6 +32,11 @@ exist so that a house is never left changed without anyone knowing.
   writes none, and `--restore` removes the file it restored. A leftover
   snapshot on the next setup becomes a repair. **No snapshot file for a day
   means no writes that day.**
+- **The scripts replace a snapshot whole, never rewrite it in place** (`save_file` in
+  `device-diagnosis/scripts/python/probe.py`): it is saved again before each write, and a full disk or a power cut in the
+  middle of a rewrite would lose the only record of the house's settings (`tests/test_capability_test_cli.py`).
+- **A result that cannot be merged into a diagnosis never hides exit 5**: the run says it was not merged, and the restore
+  command and the exit code stand.
 - **A save that fails stops the write, and takes its mark back.** The register or the stop it was to precede is not
   sent, so it is not listed as changed and no stopped device is reported (`_touch` in `capability_test/base.py` and
   `documented.py`, `_write` in `wallbox/managed_test.py`; `tests/test_documented_capability_test.py`).

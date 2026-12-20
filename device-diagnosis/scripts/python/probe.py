@@ -32,6 +32,7 @@ from datetime import UTC, datetime
 import ipaddress
 import json
 import logging
+import os
 from pathlib import Path
 import shlex
 import sys
@@ -91,6 +92,43 @@ IDENTITY_PROBES = [
     (*field_address("model_name", "wallbox"), "wallbox model name"),
     (*PACK_VOLTAGE, "SBR battery voltage"),
 ]
+
+
+def save_file(path: Path, text: str) -> Path:
+    """Write a file whole or not at all, on the disk before returning.
+
+    A capability test saves its snapshot again before each write to the house.
+    Written in place, a full disk or a power cut would leave an empty file where
+    the only record of the house's own settings had been.
+    """
+    path = path.resolve()
+    # The same ending, so the name `.gitignore` covers covers this one too.
+    fresh = path.with_name(f".{path.name}")
+    try:
+        with fresh.open("w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        fresh.replace(path)
+    finally:
+        fresh.unlink(missing_ok=True)
+    # The new name is on the disk once its folder is. Windows opens no folder.
+    with contextlib.suppress(OSError):
+        folder = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(folder)
+        finally:
+            os.close(folder)
+    return path
+
+
+def names_address(text: str, host: str) -> bool:
+    """Whether a text to publish holds the address a device was reached at.
+
+    Not a bare name such as `inverter`, which is a word every block uses and
+    places no house.
+    """
+    return ("." in host or ":" in host) and host in text
 
 
 async def cmd_mdns(args: argparse.Namespace) -> int:

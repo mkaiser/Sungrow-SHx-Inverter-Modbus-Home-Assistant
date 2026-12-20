@@ -55,7 +55,6 @@ import asyncio
 from datetime import UTC, datetime
 import json
 import logging
-import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -100,15 +99,6 @@ def _stamp() -> str:
 def _workspace() -> Path:
     """Return `device-diagnosis/`, where the run's files belong (gitignored by name)."""
     return Path(__file__).resolve().parents[2]
-
-
-def _save(path: Path, text: str) -> Path:
-    """Write a file and flush it to the disk before returning."""
-    with path.open("w", encoding="utf-8") as handle:
-        handle.write(text)
-        handle.flush()
-        os.fsync(handle.fileno())
-    return path
 
 
 class InverterPort:
@@ -253,7 +243,7 @@ async def _run(
             return CANCELLED
 
         async def keep(snapshot: dict[str, Any]) -> None:
-            _save(snapshot_path, json.dumps(snapshot, indent=2))
+            probe.save_file(snapshot_path, json.dumps(snapshot, indent=2))
 
         runner = mt.ManagedWallboxTest(
             inverter,
@@ -281,8 +271,12 @@ async def _run(
     for address in filter(None, (args.host, args.wallbox)):
         # A lost connection's own text names where it went.
         text = text.replace(address, "the device")
-    path = _save(directory / f"{_stamp()}-managed-wallbox-capability-test.json", text)
-    print(f"\n  {path}", file=sys.stderr)
+    path = directory / f"{_stamp()}-managed-wallbox-capability-test.json"
+    try:
+        print(f"\n  {probe.save_file(path, text)}", file=sys.stderr)
+    except OSError as err:
+        # The run's outcome stands, and its exit code with it.
+        print(f"\n  NOT WRITTEN: the result: {err}", file=sys.stderr)
     if outcome.restored and snapshot_path.exists():
         snapshot_path.unlink()
     return outcome.code
