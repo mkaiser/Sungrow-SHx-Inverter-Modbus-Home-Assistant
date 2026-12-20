@@ -17,6 +17,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
+from ..document_privacy import without_targets
 from .documented import (
     CONFIRMED,
     INCONCLUSIVE,
@@ -57,46 +58,50 @@ def block(
 ) -> dict[str, Any]:
     """Return one run as the ledger keeps it and the document publishes it.
 
-    Anonymous by construction: check names, verdicts, words written and read.
+    Anonymous by construction: check names, verdicts, words written and read,
+    and an error's text without its host.
     """
-    return {
-        "schema": SCHEMA,
-        "device": device,
-        "firmware": firmware,
-        "read_at": read_at,
-        "leave": options.leave,
-        "consented": sorted(options.checks),
-        "code": outcome.code,
-        "outcome_means": DRY_RUN_MEANS
-        if not options.leave and outcome.code == 0
-        else CODES.get(outcome.code, str(outcome.code)),
-        "not_restored": [row.control for row in outcome.not_restored],
-        "unverified": [row.control for row in outcome.unverified],
-        "steps": [
-            {
-                "check": step.name,
-                "verdict": step.verdict,
-                "detail": step.detail,
-                "tried": step.tried,
-            }
-            for step in outcome.steps
-        ],
-        "restores": [
-            {
-                "control": row.control,
-                "original": row.original,
-                "restored": row.restored,
-                "attempts": row.attempts,
-                "detail": row.detail,
-            }
-            for row in outcome.restores
-        ],
-        "conditions": {
-            key: value
-            for key, value in outcome.conditions.items()
-            if isinstance(value, str | int | float | bool | dict | list | None)
-        },
-    }
+    built: dict[str, Any] = without_targets(
+        {
+            "schema": SCHEMA,
+            "device": device,
+            "firmware": firmware,
+            "read_at": read_at,
+            "leave": options.leave,
+            "consented": sorted(options.checks),
+            "code": outcome.code,
+            "outcome_means": DRY_RUN_MEANS
+            if not options.leave and outcome.code == 0
+            else CODES.get(outcome.code, str(outcome.code)),
+            "not_restored": [row.control for row in outcome.not_restored],
+            "unverified": [row.control for row in outcome.unverified],
+            "steps": [
+                {
+                    "check": step.name,
+                    "verdict": step.verdict,
+                    "detail": step.detail,
+                    "tried": step.tried,
+                }
+                for step in outcome.steps
+            ],
+            "restores": [
+                {
+                    "control": row.control,
+                    "original": row.original,
+                    "restored": row.restored,
+                    "attempts": row.attempts,
+                    "detail": row.detail,
+                }
+                for row in outcome.restores
+            ],
+            "conditions": {
+                key: value
+                for key, value in outcome.conditions.items()
+                if isinstance(value, str | int | float | bool | dict | list | None)
+            },
+        }
+    )
+    return built
 
 
 def checks(runs: Iterable[Mapping[str, Any]]) -> dict[str, dict[str, Any]]:

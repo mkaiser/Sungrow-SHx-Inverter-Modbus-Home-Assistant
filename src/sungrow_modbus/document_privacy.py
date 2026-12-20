@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import re
+from typing import Any
 
 #: Words that may never appear in a published key or label. Values *or* names.
 #:
@@ -89,3 +91,34 @@ def address_tail(host: str, permitted: bool) -> str:
     if not permitted:
         return "xxx.xxx"
     return last_two_octets(host) or "xxx.xxx"
+
+
+#: Where a failed connection names its target: the Modbus library's text, the
+#: one pymodbus adds to its own errors, and the operating system's refusal.
+_TARGETS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (
+        re.compile(r"(could not (?:connect to|open serial port)) [^\s'\",;)]+"),
+        r"\1 the device",
+    ),
+    (re.compile(r"\[(Async\w+) [^\]]*\]"), r"[\1]"),
+    (re.compile(r"(Connect call failed) \([^)]*\)"), r"\1"),
+)
+
+
+def without_targets(value: Any) -> Any:
+    """Return `value` with the address taken out of every error text in it.
+
+    A run records why a step failed in the error's own words, and those name
+    the host the link could not be reopened to. Applied where a document or a
+    run's block is built, and again where Home Assistant hands a file out,
+    because runs kept from before this carry the text.
+    """
+    if isinstance(value, str):
+        for pattern, replacement in _TARGETS:
+            value = pattern.sub(replacement, value)
+        return value
+    if isinstance(value, dict):
+        return {key: without_targets(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [without_targets(item) for item in value]
+    return value

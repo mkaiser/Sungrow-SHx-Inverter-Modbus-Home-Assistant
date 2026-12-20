@@ -157,6 +157,15 @@ class TransitionLog:
         """Whether the entities reading this component are available."""
         return component in self._answered and component not in self._failing
 
+    def _keeps_values(self, report: UpdateReport) -> bool:
+        """Whether a block that failed this poll keeps its entities all the same.
+
+        A tier may hold one block only (`realtime_input`): its busy answers
+        are `UNSETTLED_POLLS`' to count, so one does not take the tier away.
+        Asked after `_log_transitions`.
+        """
+        return any(self.answering(name) for name in report.failed)
+
     def _log_transitions(self, report: UpdateReport) -> None:
         """Fold this poll's report in, logging each component lost or found."""
         for name in report.updated:
@@ -311,10 +320,7 @@ class InverterCoordinator[DeviceT: Inverter](
             ) from err
 
         self._log_transitions(report)
-        # A tier may hold one block only (`realtime_input`): its busy answers
-        # are `UNSETTLED_POLLS`' to count, so one does not take the tier away.
-        kept = any(self.answering(name) for name in report.failed)
-        if self._nothing_answered(report) and not kept:
+        if self._nothing_answered(report) and not self._keeps_values(report):
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="no_block_answered",

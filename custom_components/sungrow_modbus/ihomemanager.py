@@ -92,7 +92,7 @@ class SungrowIHomeManagerCoordinator(
                 translation_placeholders={"error": str(err)},
             ) from err
         self._log_transitions(report)
-        if nothing_answered(report):
+        if nothing_answered(report) and not self._keeps_values(report):
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="no_block_answered",

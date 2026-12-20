@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
 from ..capability_test import ledger as inverter_ledger, verdicts as inverter
+from ..document_privacy import without_targets
 from . import capability_test as wct, managed_test as mt
 
 #: Bumped when the shape of a folded ledger changes.
@@ -145,36 +146,41 @@ def block(
     firmware: str | None = None,
 ) -> dict[str, Any]:
     """Return one run as a document block. No serial and no address."""
-    return {
-        "document": DOCUMENT,
-        "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "leave": options.leave,
-        "transport": transport,
-        "fresh_session": fresh,
-        "firmware": firmware,
-        "options": {
-            "max_amps": options.max_amps,
-            "cap_explicit": options.cap_explicit,
-            "current": options.current,
-            "start_stop": options.start_stop,
-            "enable": options.enable,
-            "phase": options.phase,
-            "follow": options.follow,
-            "below_minimum": options.below_minimum,
-            "above_rating": options.above_rating,
-            "phase_charging": options.phase_charging,
-            "fallback": options.fallback,
-            "standalone": getattr(options, "standalone", False),
-        },
-        "code": outcome.code,
-        "conditions": {k: v for k, v in outcome.conditions.items() if k != "refusals"},
-        "refusals": {
-            str(k): v for k, v in outcome.conditions.get("refusals", {}).items()
-        },
-        "steps": [step._asdict() for step in outcome.steps],
-        "restores": [row._asdict() for row in outcome.restores],
-        "unestablished": list(outcome.unestablished),
-    }
+    built: dict[str, Any] = without_targets(
+        {
+            "document": DOCUMENT,
+            "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "leave": options.leave,
+            "transport": transport,
+            "fresh_session": fresh,
+            "firmware": firmware,
+            "options": {
+                "max_amps": options.max_amps,
+                "cap_explicit": options.cap_explicit,
+                "current": options.current,
+                "start_stop": options.start_stop,
+                "enable": options.enable,
+                "phase": options.phase,
+                "follow": options.follow,
+                "below_minimum": options.below_minimum,
+                "above_rating": options.above_rating,
+                "phase_charging": options.phase_charging,
+                "fallback": options.fallback,
+                "standalone": getattr(options, "standalone", False),
+            },
+            "code": outcome.code,
+            "conditions": {
+                k: v for k, v in outcome.conditions.items() if k != "refusals"
+            },
+            "refusals": {
+                str(k): v for k, v in outcome.conditions.get("refusals", {}).items()
+            },
+            "steps": [step._asdict() for step in outcome.steps],
+            "restores": [row._asdict() for row in outcome.restores],
+            "unestablished": list(outcome.unestablished),
+        }
+    )
+    return built
 
 
 def managed_block(
@@ -188,35 +194,38 @@ def managed_block(
     Its path is the inverter's (`transport` "inverter"); the restore is of the
     house, one row. No serial and no address.
     """
-    return {
-        "document": DOCUMENT,
-        "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "leave": options.leave,
-        "transport": "inverter",
-        "fresh_session": False,
-        "firmware": firmware,
-        "options": {
-            "max_amps": options.max_amps,
-            "managed": True,
-            "current": options.current,
-            "floor": options.floor,
-            "start_stop": options.start_stop,
-        },
-        "code": outcome.code,
-        "conditions": dict(outcome.conditions),
-        "refusals": {},
-        "steps": [step._asdict() for step in outcome.steps],
-        "restores": [
-            {
-                "address": "house",
-                "original": outcome.conditions.get("charging_word"),
-                "restored": outcome.restored,
-                "attempts": 0,
-                "detail": "" if outcome.restored else mt.ON_SITE,
-            }
-        ],
-        "unestablished": [],
-    }
+    built: dict[str, Any] = without_targets(
+        {
+            "document": DOCUMENT,
+            "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "leave": options.leave,
+            "transport": "inverter",
+            "fresh_session": False,
+            "firmware": firmware,
+            "options": {
+                "max_amps": options.max_amps,
+                "managed": True,
+                "current": options.current,
+                "floor": options.floor,
+                "start_stop": options.start_stop,
+            },
+            "code": outcome.code,
+            "conditions": dict(outcome.conditions),
+            "refusals": {},
+            "steps": [step._asdict() for step in outcome.steps],
+            "restores": [
+                {
+                    "address": "house",
+                    "original": outcome.conditions.get("charging_word"),
+                    "restored": outcome.restored,
+                    "attempts": 0,
+                    "detail": "" if outcome.restored else mt.ON_SITE,
+                }
+            ],
+            "unestablished": [],
+        }
+    )
+    return built
 
 
 def fold_key(run: Mapping[str, Any]) -> tuple[str, bool]:

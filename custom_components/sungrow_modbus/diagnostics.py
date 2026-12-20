@@ -56,6 +56,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntry
 from sungrow_modbus import Capability
 from sungrow_modbus.addresses import field_address
+from sungrow_modbus.document_privacy import without_targets
 from sungrow_modbus.hybrid_inverter.capabilities import OUTPUT_TYPES, known_absent
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
@@ -107,7 +108,8 @@ async def async_get_config_entry_diagnostics(
     """Return everything worth knowing about this entry, its recording included."""
     if entry.data.get(CONF_KIND) == KIND_SITE:
         return _site(hass, entry)
-    report = await _async_report(hass, entry)
+    # Before the recording, which is days of words and holds no error text.
+    report: dict[str, Any] = without_targets(await _async_report(hass, entry))
     await recording.async_attach(report, entry)
     from .id_changes import async_load as async_id_changes
 

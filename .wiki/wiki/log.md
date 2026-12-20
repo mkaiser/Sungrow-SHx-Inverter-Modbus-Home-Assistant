@@ -3374,3 +3374,8 @@ dongle's answers now, as `doc/architecture.md` says of every coordinator.
 
 No hardware run: found reading the code and proven with synthetic tests. Page:
 [the capability test's restore](concepts/capability-test-restore.md).
+
+## [2026-12-20] review | An error's text names the host
+
+No hardware run: the Modbus library's own wording, checked against the library
+in a test. Page: [serial anonymization](concepts/serial-anonymization.md).

@@ -37,6 +37,7 @@ from homeassistant.components.http import (
 from homeassistant.components.http.auth import STORAGE_KEY, async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from sungrow_modbus.document_label import label_for
+from sungrow_modbus.document_privacy import without_targets
 
 if TYPE_CHECKING:
     from .coordinator import SungrowConfigEntry
@@ -118,7 +119,7 @@ def _body(document: dict[str, Any]) -> tuple[bytes, bool]:
     A recording of days is: GitHub takes a .gz attachment, and the words of a
     dump compress tenfold.
     """
-    body = json.dumps(document, indent=2, sort_keys=False).encode()
+    body = json.dumps(without_targets(document), indent=2, sort_keys=False).encode()
     if len(body) > GZIP_ABOVE:
         return gzip.compress(body), True
     return body, False

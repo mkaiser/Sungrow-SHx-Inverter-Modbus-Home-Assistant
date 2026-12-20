@@ -277,10 +277,11 @@ async def _run(
         for closer in closers:
             await closer.close()
     print(report(outcome, leave=args.leave), file=sys.stderr)
-    path = _save(
-        directory / f"{_stamp()}-managed-wallbox-capability-test.json",
-        json.dumps(document(outcome, args, wallbox_unit), indent=2, default=str),
-    )
+    text = json.dumps(document(outcome, args, wallbox_unit), indent=2, default=str)
+    for address in filter(None, (args.host, args.wallbox)):
+        # A lost connection's own text names where it went.
+        text = text.replace(address, "the device")
+    path = _save(directory / f"{_stamp()}-managed-wallbox-capability-test.json", text)
     print(f"\n  {path}", file=sys.stderr)
     if outcome.restored and snapshot_path.exists():
         snapshot_path.unlink()

@@ -21,6 +21,7 @@ from homeassistant.helpers import (
     config_validation as cv,
     device_registry as dr,
     entity_registry as er,
+    issue_registry as ir,
 )
 from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import TIER_COMPONENTS, Capability, SungrowInverter
@@ -635,6 +636,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     if entry.data.get(CONF_KIND) == KIND_SITE:
         cluster.async_site_removed(hass, entry)
         return
+    _async_drop_issues(hass, entry)
     # Imported here rather than at module level, matching
     # `_async_check_capability_test` above: `check_pinned_library.py` reads this
     # module's `sungrow_modbus` imports, and `capability_test` pulls in the
@@ -669,6 +671,18 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
             runtime = getattr(other, "runtime_data", None)
             if getattr(runtime, "wallbox_elsewhere", None) == entry.unique_id:
                 hass.config_entries.async_schedule_reload(other.entry_id)
+
+
+@callback
+def _async_drop_issues(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """Take the entry's repairs down with it: every issue id ends in its id.
+
+    Left up, one stands until Home Assistant restarts, offering to write to a
+    device that is no longer there.
+    """
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.endswith(f"_{entry.entry_id}"):
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:

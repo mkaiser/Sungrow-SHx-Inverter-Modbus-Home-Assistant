@@ -21,7 +21,7 @@ from datetime import datetime
 import json
 from typing import Any, cast
 
-from .document_privacy import address_tail
+from .document_privacy import address_tail, without_targets
 from .document_sections import (
     capability_registers,
     device_block,
@@ -342,7 +342,7 @@ def assemble_document(
     # fail on; the transcript, which also has it, is the file a contributor
     # keeps because it holds their real address.
     if block_read_test:
-        document["block_read_test"] = block_read_test
+        document["block_read_test"] = without_targets(block_read_test)
     if battery_pack and (battery_pack.get("readings") or {}).get("values"):
         document["battery_pack"] = dict(battery_pack)
     # A finished section from `network_section`, which owns its stand-ins;
@@ -388,7 +388,7 @@ def attach_capability_test(
         raise ValueError(
             "refusing to publish the capability test block: it carries the serial"
         )
-    document[CAPABILITY_TEST_KEY] = dict(block)
+    document[CAPABILITY_TEST_KEY] = without_targets(dict(block))
     attach_features(document)
 
 

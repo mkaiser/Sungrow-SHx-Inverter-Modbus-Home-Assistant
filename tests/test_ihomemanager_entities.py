@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
+from modbus_connection import ModbusConnectionError, ServerDeviceBusyError
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -25,12 +25,13 @@ from custom_components.sungrow_modbus.const import (
     DOMAIN,
     KIND_IHOMEMANAGER,
 )
+from custom_components.sungrow_modbus.coordinator import UNSETTLED_POLLS
 from custom_components.sungrow_modbus.ihomemanager_descriptions import (
     IHOMEMANAGER_DESCRIPTIONS,
     PREFIX,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -279,6 +280,35 @@ async def test_a_component_going_quiet_is_logged_once_and_its_return_too(
     again = [r for r in caplog.records if "answering again" in r.getMessage()]
     assert len(quiet) == 1 and component in quiet[0].getMessage()
     assert len(again) == 1 and component in again[0].getMessage()
+
+
+async def test_a_busy_tier_keeps_its_values_for_a_few_polls(
+    hass: HomeAssistant,
+) -> None:
+    """Every block busy is still "ask again", not a tier gone."""
+    from sungrow_modbus.model import UpdateReport
+
+    entry = await _setup(hass)
+    entity_id = _keys(hass, entry)[f"{PREFIX}battery_level"]
+    coordinator = entry.runtime_data.ihomemanager["meters"]
+    assert coordinator.tier == "fast"
+
+    async def reply(tier: str) -> UpdateReport:
+        return UpdateReport(
+            failed={c: ServerDeviceBusyError("busy") for c in TIER_COMPONENTS[tier]}
+        )
+
+    def state() -> str:
+        found = hass.states.get(entity_id)
+        assert found is not None
+        return found.state
+
+    with patch.object(coordinator.device, "async_update_tier", reply):
+        for _ in range(UNSETTLED_POLLS - 1):
+            await coordinator.async_refresh()
+            assert float(state()) == 85.0
+        await coordinator.async_refresh()
+        assert state() == STATE_UNAVAILABLE
 
 
 async def _results(

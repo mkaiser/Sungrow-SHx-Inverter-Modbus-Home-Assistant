@@ -487,6 +487,39 @@ async def test_removing_the_entry_takes_the_snapshot_with_it(
     assert await _store(hass, entry).async_load() is None
 
 
+async def test_removing_the_entry_takes_its_repairs_with_it(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """A repair left up offers to write to a device that is no longer there."""
+    from custom_components.sungrow_modbus import energy_sums, id_changes, repairs
+
+    entry = await setup_capability_entry(hass, ready_unit)
+    ids = [
+        repairs.issue_id(entry),
+        repairs.wallbox_issue_id(entry),
+        repairs.documented_issue_id(entry),
+        energy_sums.issue_id(entry),
+        id_changes.issue_id(entry),
+    ]
+    for issue_id in (*ids, "somebody_else_s_0123"):
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="capability_test_unfinished",
+            translation_placeholders={"name": "x", "settings": "y"},
+        )
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = ir.async_get(hass)
+    assert [i for i in ids if registry.async_get_issue(DOMAIN, i)] == []
+    assert registry.async_get_issue(DOMAIN, "somebody_else_s_0123") is not None
+
+
 async def test_removing_the_entry_takes_the_kept_runs_and_checks_with_it(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:

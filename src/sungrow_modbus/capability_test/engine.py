@@ -7,6 +7,7 @@ from typing import Any
 
 from modbus_connection import ModbusError
 
+from ..document_privacy import without_targets
 from ..shield import shielded
 from .coverage import CHECK_REVISIONS
 from .probes import PROBES, bounded_probes
@@ -172,27 +173,30 @@ def document(outcome: Outcome) -> dict[str, Any]:
     Anonymous by construction rather than by redaction, which is the shape
     `sungrow_diagnosis._block_document` established: what goes in is register numbers,
     the values this run chose, the words that came back and the words that were
-    expected. None of that identifies an installation, so there is nothing here
-    for a filter to miss.
+    expected. None of that identifies an installation. The one text not chosen
+    here is an error's, which can name the host (`without_targets`).
 
     The conditions are the exception worth naming: they carry a state of charge
     and a PV reading, which is a household's afternoon. They are already what a
     diagnosis publishes in its readings block, knowingly and with the address
     already gone, and a behavioural verdict cannot be read without them.
     """
-    return {
-        "schema": BLOCK_SCHEMA,
-        "outcome": outcome.code,
-        "outcome_means": (
-            DRY_RUN_MEANS
-            if outcome.conditions.get("dry_run") and outcome.code == 0
-            else CODES[outcome.code]
-        ),
-        "conditions": outcome.conditions,
-        "readback": [row._asdict() for row in outcome.probes],
-        "effects": [row._asdict() for row in outcome.effects],
-        "restored": [row._asdict() for row in outcome.restores],
-        "restart": outcome.restart._asdict() if outcome.restart else None,
-        "not_established": list(outcome.unestablished),
-        "revisions": dict(CHECK_REVISIONS),
-    }
+    built: dict[str, Any] = without_targets(
+        {
+            "schema": BLOCK_SCHEMA,
+            "outcome": outcome.code,
+            "outcome_means": (
+                DRY_RUN_MEANS
+                if outcome.conditions.get("dry_run") and outcome.code == 0
+                else CODES[outcome.code]
+            ),
+            "conditions": outcome.conditions,
+            "readback": [row._asdict() for row in outcome.probes],
+            "effects": [row._asdict() for row in outcome.effects],
+            "restored": [row._asdict() for row in outcome.restores],
+            "restart": outcome.restart._asdict() if outcome.restart else None,
+            "not_established": list(outcome.unestablished),
+            "revisions": dict(CHECK_REVISIONS),
+        }
+    )
+    return built

@@ -73,6 +73,13 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   part that gets pasted into issues, names `<host>` in its run-later command
   and an unreadable port by its last two octets, which the maintainer
   accepts as publishable (2026-11-28).
+- **An error's text names the host.** The Modbus library says "could not connect
+  to" with host and port, pymodbus and the operating system word it their own
+  way, and a run keeps that text as the reason a step failed.
+  `document_privacy.without_targets` takes the target out where a run's block or
+  a document is built, and again in both Home Assistant downloads, because runs
+  kept earlier still carry it (`tests/test_document_targets.py`). No committed
+  document held one (2026-12-20).
 
 In tests, use an obviously fake serial: `A123456789`, or `A987654321` where
 two must differ, and an address from `192.0.2.0/24`. A document carries

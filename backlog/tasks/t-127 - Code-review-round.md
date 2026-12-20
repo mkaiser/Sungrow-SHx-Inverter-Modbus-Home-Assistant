@@ -156,4 +156,17 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
   switch went back to on after 20 s until the next poll; a window end went out with the other end as polled, undoing the
   app's. The block is read right before such a write now, and a held off counts as off. Six new tests fail on the old code.
 - Read again without a finding: `number.py` (the rest), `switch.py`, `select.py`, `time.py`, `entity.py`.
+
+- 2026-12-20, second pass: an error's text named the host in both downloads and in
+  kept runs (`without_targets`, `tests/test_document_targets.py`); one busy answer took an
+  iHomeManager's whole poll group away; deleting an entry left its repairs up until a
+  restart. Mutation run over `capability_test/base.py`: 20 of 111 survive, all time
+  budgets, duplicates or defensive checks. Read again without a finding: `sensor.py`,
+  `button.py`, `energy_integral.py`, `daily_cycle.py`, `smoothing.py`, HA's
+  `wallbox_capability_test.py`, `export_scale.py`, `derived.py`, `model.py`,
+  `entry_subdevices.py`, `entry_setup.py`, `device.py`, `services.py`, `external.py`,
+  `binary_sensor.py`, `capabilities.py`, `diagnosis_entities.py`, `config_flow_search.py`,
+  `probes.py`, library `diagnosis.py`, `dump.py`, `block_test.py`, `discovery.py`,
+  `network_names.py`, `wallbox_diagnosis.py`, HA's `diagnosis_document.py`, the SG's and the
+  iHomeManager's maps and documents.
 <!-- SECTION:NOTES:END -->
