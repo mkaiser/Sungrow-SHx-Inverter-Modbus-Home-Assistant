@@ -2111,7 +2111,7 @@
         "wallbox_left_mode_user_defined": "Wallbox charge mode: user defined (the inverter's 33541). In the app: the charging mode",
         "wallbox_left_user_current": "Wallbox user-defined current: {amps} A (the inverter's 33545). In the app: the user-defined charging current",
         "wallbox_left_register": "Register {register}: {word}",
-        "wallbox_restore_by_hand": "A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should.",
+        "wallbox_restore_by_hand": "A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.",
         "pick_none": "None of these — let me choose",
         "row_serial": "serial {serial}",
         "row_wallbox_at": "{model} (wallbox) at {host}",
@@ -2249,7 +2249,7 @@
         "step": {
           "confirm": {
             "title": "Put the wallbox's settings back",
-            "description": "A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox (and, for a wallbox the inverter manages, the charge) again:\n\n{settings}\n\nIf the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed."
+            "description": "A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox again, and that a car that was charging charges again, which can take four minutes:\n\n{settings}\n\nIf the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed."
           }
         },
         "abort": {

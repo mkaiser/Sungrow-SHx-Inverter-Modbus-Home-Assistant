@@ -168,8 +168,10 @@ async def async_raise_wallbox(
     """
     raw: dict[int, int] = leftover["raw"]  # type: ignore[assignment]
     touched: list[int] = leftover["touched"]  # type: ignore[assignment]
-    serious = bool(leftover.get("managed")) or (
-        wct.ENABLED in touched and raw.get(wct.ENABLED) == 1
+    serious = (
+        bool(leftover.get("managed"))
+        or (wct.ENABLED in touched and raw.get(wct.ENABLED) == 1)
+        or (bool(leftover.get("charging_at_start")) and wct.START_STOP in touched)
     )
     ir.async_create_issue(
         hass,

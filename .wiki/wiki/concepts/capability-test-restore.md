@@ -42,6 +42,11 @@ exist so that a house is never left changed without anyone knowing.
   `documented.py`, `_write` in `wallbox/managed_test.py`; `tests/test_documented_capability_test.py`).
 - **A lost answer to a wallbox's stop, or to an offer over its rating, is undone at once**, not at the end of the run:
   it may have landed, and a car left stopped falls asleep (`wallbox/capability_test.py`).
+- **Where a wallbox's charge was stopped, the register back is not the house back.** Both wallbox tests then watch the car
+  that was charging: charging again within a minute and for a minute more, the start written once more if not
+  (`async_charge_is_back` in `wallbox/capability_test.py`). A car that stays off is exit 5 and the repair, with the snapshot
+  kept; one unplugged meanwhile, by the control pilot, is no alarm. Seen on hardware for the managed test only
+  ([gerd](../entities/installation-gerd.md)); the standalone one is proven with synthetic tests.
 - **A restore writes the snapshot's raw word, and checks it by raw read.**
   Writing the *value* back goes through the scale under test, which can leave
   a register a decade off. The scaled write is only the fallback, for

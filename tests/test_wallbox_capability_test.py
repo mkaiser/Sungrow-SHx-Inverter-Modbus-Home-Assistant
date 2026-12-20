@@ -1392,3 +1392,120 @@ async def test_an_offer_over_the_rating_never_outlives_its_check() -> None:
     over = box.writes.index((wct.OUTPUT_CURRENT, 330))
     assert box.writes[over + 1] == (wct.OUTPUT_CURRENT, 160)
     assert box.holding == box.original
+
+
+# -- the car that was charging ----------------------------------------------------
+
+
+async def _stop_and_start(box: FakeWallbox, clock: FakeClock) -> wct.Outcome:
+    """Run the start/stop check alone, on the clock the car sleeps by."""
+    saved: list[dict[str, Any]] = []
+
+    async def keep(data: dict[str, Any]) -> None:
+        saved.append(dict(data))
+
+    outcome = await wct.WallboxCapabilityTest(
+        box,
+        wct.Options(leave=True, standalone=True, current=False, start_stop=True),
+        clock=clock,
+        on_snapshot=keep,
+    ).async_run()
+    # A later restore, from the file, has to know it too.
+    assert all(data["charging_at_start"] is True for data in saved)
+    return outcome
+
+
+async def test_a_car_that_resumes_late_is_back() -> None:
+    """Later than the check itself waits, within the restore's own time."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, resumes_after_s=50.0)
+    outcome = await _stop_and_start(box, clock)
+
+    assert outcome.code == 0
+    assert outcome.conditions["charge_after"] == wct.CHARGING_AGAIN
+    assert not outcome.not_restored
+
+
+async def test_a_car_that_never_resumes_leaves_the_house_changed() -> None:
+    """The register is back and the car is not: exit 5, and what to do on site."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, resumes_after_starts=99)
+    outcome = await _stop_and_start(box, clock)
+
+    assert box.holding == box.original
+    assert outcome.code == 5
+    (row,) = outcome.not_restored
+    assert row.address == wct.START_STOP
+    assert row.detail == wct.ON_SITE
+    assert outcome.conditions["charge_after"] == wct.NOT_CHARGING
+
+
+async def test_a_car_back_after_one_more_start_is_no_alarm() -> None:
+    """The run's start and the restore's are slept through, the third is not."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, resumes_after_starts=2)
+    outcome = await _stop_and_start(box, clock)
+
+    starts = [w for w in box.writes if w == (wct.START_STOP, wct.START_WORD)]
+    assert len(starts) == 3
+    assert not outcome.not_restored
+    assert outcome.code == 3  # The check itself did not see it resume.
+
+
+async def test_a_car_unplugged_meanwhile_is_no_alarm() -> None:
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, unplugs_on_stop=True)
+    outcome = await _stop_and_start(box, clock)
+
+    assert not outcome.not_restored
+    assert outcome.conditions["charge_after"] == wct.UNPLUGGED
+
+
+async def test_a_charge_that_ends_again_within_the_minute_is_not_back() -> None:
+    """At gerd's a restored session ended 28 s after it was read back."""
+    clock = FakeClock()
+    status = {"n": 0}
+
+    async def sample() -> wct.Sample:
+        status["n"] += 1
+        # Charging at the first look of each attempt, and not at the next.
+        charging = status["n"] % 2 == 1
+        return wct.Sample(3 if charging else 5, (0.0, 0.0, 0.0), 0, None)
+
+    async def pilot() -> int:
+        return 897
+
+    started: list[int] = []
+
+    async def start() -> None:
+        started.append(1)
+
+    found = await wct.async_charge_is_back(sample, pilot, start, clock, 5.0)
+    assert found == wct.NOT_CHARGING
+    assert started == [1]
+
+
+async def test_a_run_that_stopped_nothing_does_not_wait_for_the_car() -> None:
+    box = FakeWallbox()
+    outcome, _ = await _run(box)
+
+    assert "charge_after" not in outcome.conditions
+
+
+async def test_a_link_lost_while_watching_the_car_is_asked_again_then_exit_5() -> None:
+    """Not seen charging is not back: the car was stopped by this run."""
+    clock = FakeClock()
+
+    class Deaf(FakeWallbox):
+        async def read(self, space: str, address: int, count: int) -> list[int]:
+            stopped = (wct.START_STOP, wct.STOP_WORD) in self.writes
+            starts = self.writes.count((wct.START_STOP, wct.START_WORD))
+            if space == "input" and stopped and starts >= 2:
+                raise TimeoutError("no answer")
+            return await super().read(space, address, count)
+
+    outcome = await _stop_and_start(Deaf(clock=clock), clock)
+
+    assert outcome.code == 5
+    (row,) = outcome.not_restored
+    assert "no answer" in row.detail

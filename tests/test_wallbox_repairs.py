@@ -159,3 +159,27 @@ async def test_a_managed_leftover_names_the_inverters_settings(
     assert "charge on" in lines
     assert "fast charge" in lines
     assert "10 A" in lines
+
+
+async def test_a_car_left_stopped_is_an_error_until_it_charges_or_is_unplugged(
+    hass: HomeAssistant,
+) -> None:
+    """The register reads start again; the car is what the repair waits for."""
+    wallbox = charging_wallbox(charging=True)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
+    wallbox.input[wct.CHARGING_STATUS_ADDRESS] = 5
+    wallbox.input[wct.PILOT] = 897
+    data = _leftover(START_STOP=wct.START_WORD) | {"charging_at_start": True}
+    await _reload_with(hass, entry, data)
+
+    issue = _issue(hass, entry)
+    assert issue is not None
+    assert issue.severity == ir.IssueSeverity.ERROR
+    assert "Start" in issue.translation_placeholders["settings"]
+
+    assert not await wbt.async_restore_leftover(hass, entry)
+    assert _issue(hass, entry) is not None
+
+    wallbox.input[wct.PILOT] = 1190
+    assert await wbt.async_restore_leftover(hass, entry)
+    assert _issue(hass, entry) is None

@@ -27,7 +27,7 @@ from modbus_connection import (
 import pytest
 
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
-from sungrow_modbus.wallbox import managed_test as mt
+from sungrow_modbus.wallbox import capability_test as wct, managed_test as mt
 
 from .conftest import FakeClock
 from .wallbox_fakes import FakeHouse, WallboxSide
@@ -472,7 +472,7 @@ async def test_a_car_unplugged_during_the_run_is_no_house_left_changed() -> None
 
     class Side(WallboxSide):
         async def read(self, space: str, address: int, count: int) -> list[int]:
-            if address == mt.PILOT:
+            if address == wct.PILOT:
                 return [1190 if getattr(self.house, "unplugged", False) else 594]
             return await super().read(space, address, count)
 

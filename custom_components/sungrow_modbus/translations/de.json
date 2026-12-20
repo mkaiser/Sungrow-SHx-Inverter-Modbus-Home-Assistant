@@ -2111,7 +2111,7 @@
         "wallbox_left_mode_user_defined": "Wallbox-Lademodus: benutzerdefiniert (33541 des Wechselrichters). In der App: der Lademodus",
         "wallbox_left_user_current": "Wallbox benutzerdefinierter Ladestrom: {amps} A (33545 des Wechselrichters). In der App: der benutzerdefinierte Ladestrom",
         "wallbox_left_register": "Register {register}: {word}",
-        "wallbox_restore_by_hand": "Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet.",
+        "wallbox_restore_by_hand": "Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.",
         "pick_none": "Keins davon — ich wähle selbst",
         "row_serial": "Seriennummer {serial}",
         "row_wallbox_at": "{model} (Wallbox) unter {host}",
@@ -2249,7 +2249,7 @@
         "step": {
           "confirm": {
             "title": "Die Einstellungen der Wallbox zurücksetzen",
-            "description": "Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox (und bei einer vom Wechselrichter verwalteten Wallbox den Ladevorgang) erneut:\n\n{settings}\n\nWurde die Wallbox deaktiviert zurückgelassen, nimmt sie keinen Schreibbefehl an: dann zuerst *Ladegerät aktivieren* in der App einschalten. Du kannst sie auch in der App wie aufgeführt einstellen."
+            "description": "Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox erneut und ob ein Auto, das geladen hat, wieder lädt; das kann vier Minuten dauern:\n\n{settings}\n\nWurde die Wallbox deaktiviert zurückgelassen, nimmt sie keinen Schreibbefehl an: dann zuerst *Ladegerät aktivieren* in der App einschalten. Du kannst sie auch in der App wie aufgeführt einstellen."
           }
         },
         "abort": {

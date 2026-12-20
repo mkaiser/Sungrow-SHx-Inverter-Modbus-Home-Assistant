@@ -1802,9 +1802,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.wallbox_restore_by_hand`
 
-> **EN** A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should.
+> **EN** A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.
 
-> **DE** Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet.
+> **DE** Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.
 
 ### `selector.flow_text.options.pick_none`
 
@@ -2437,13 +2437,13 @@ and bold are kept.
 
 ### `issues.wallbox_capability_test_unfinished.fix_flow.step.confirm.description`
 
-> **EN** A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox (and, for a wallbox the inverter manages, the charge) again:
+> **EN** A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox again, and that a car that was charging charges again, which can take four minutes:
 >
 > {settings}
 >
 > If the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed.
 
-> **DE** Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox (und bei einer vom Wechselrichter verwalteten Wallbox den Ladevorgang) erneut:
+> **DE** Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox erneut und ob ein Auto, das geladen hat, wieder lädt; das kann vier Minuten dauern:
 >
 > {settings}
 >

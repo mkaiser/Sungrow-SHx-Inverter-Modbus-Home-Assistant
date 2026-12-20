@@ -1,12 +1,16 @@
 ---
 id: T-215
 title: Car back at standalone
-status: Ready
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-20T00:31:29Z'
-updated_date: '2026-12-20T00:45:12Z'
+updated_date: '2026-12-20T08:33:48Z'
 field_updated_at:
+  status: '2026-12-20T08:33:48.598Z'
+  assignee: '2026-12-20T08:24:14.064Z'
   labels: '2026-12-20T00:45:12.150Z'
+  content: '2026-12-20T08:33:47.714Z'
 labels:
   - wallbox
   - agent
@@ -17,6 +21,12 @@ ordinal: 91000
 workflow_history:
   - at: '2026-12-20T00:31:30Z'
     status: Ready
+  - at: '2026-12-20T08:24:14Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-20T08:33:48Z'
+    from: WIP
+    status: Done
 ---
 
 ## Description
@@ -37,3 +47,9 @@ Plan:
 4. Tests with `FakeWallbox`: a car that resumes late, never, after the second start, and one unplugged meanwhile. Then
    T-204 (Standalone wallbox) confirms it on hardware.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-20 09:33 CET: built. `async_charge_is_back` in wallbox/capability_test.py, used by both wallbox tests; a car not back makes the start/stop row not restored, so exit 5, the kept snapshot and the repair (now an error) follow; --restore and the repair check it too. Tests: a car late, never, after one more start, unplugged, a lost link. Not seen on hardware: T-204 (Standalone wallbox) confirms it.
+<!-- SECTION:NOTES:END -->

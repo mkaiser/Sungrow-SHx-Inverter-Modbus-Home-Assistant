@@ -275,7 +275,11 @@ async def _restore_mode(port: wct.WallboxPort, path: Path) -> int:
     raw = {int(address): int(word) for address, word in data["raw"].items()}
     touched = [int(address) for address in data.get("touched") or raw]
     runner = wct.WallboxCapabilityTest(port, wct.Options())
-    runner.snapshot = {"raw": raw, "touched": touched}
+    runner.snapshot = {
+        "raw": raw,
+        "touched": touched,
+        "charging_at_start": bool(data.get("charging_at_start")),
+    }
     await runner.async_restore()
     bad = [row for row in runner.restores if not row.restored]
     for row in runner.restores:

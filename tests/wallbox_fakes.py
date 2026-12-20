@@ -52,12 +52,18 @@ class FakeWallbox:
         stop_status: int = 4,
         car_stops_at_a: float | None = None,
         car_stop_status: int = 6,
+        resumes_after_starts: int = 0,
+        unplugs_on_stop: bool = False,
+        clock: FakeClock | None = None,
+        resumes_after_s: float = 0.0,
     ) -> None:
         """Set the wallbox up; every argument is a way for it to be different.
 
         `stop_status` is what an offer under the pilot minimum leaves the
         wallbox in; `car_stops_at_a` is an offer, once something was written,
         at which the car ends its own session, leaving `car_stop_status`.
+        `resumes_after_starts` is how many starts after a stop the car sleeps
+        through, `resumes_after_s` how long it takes after the one it follows.
         """
         self.scale = scale
         self.stop_status = stop_status
@@ -91,6 +97,13 @@ class FakeWallbox:
         self.original = dict(self.holding)
         self.writes: list[tuple[int, int]] = []
         self._just_wrote = False
+        self.resumes_after_starts = resumes_after_starts
+        self.unplugs_on_stop = unplugs_on_stop
+        self.clock = clock
+        self.resumes_after_s = resumes_after_s
+        self._sleeps_through = 0
+        self._awake_at = 0.0
+        self.plugged = True
 
     # -- the car -----------------------------------------------------------
 
@@ -103,6 +116,10 @@ class FakeWallbox:
         if (
             self.holding[wct.START_STOP] == wct.STOP_WORD
             and not self.ignores_start_stop
+        ):
+            return 5, 0.0
+        if self._sleeps_through > 0 or (
+            self.clock is not None and self.clock.now < self._awake_at
         ):
             return 5, 0.0
         scale = self.scale
@@ -164,6 +181,7 @@ class FakeWallbox:
             wct.CHARGING_POWER + 1: round(amps * 230 * 3) >> 16,
             wct.CHARGING_STATUS_ADDRESS: status,
             wct.AVAILABLE_CURRENT: available,
+            wct.PILOT: 594 if self.plugged else 1190,
         }
         return [table.get(address + i, 0) for i in range(count)]
 
@@ -186,6 +204,19 @@ class FakeWallbox:
         self.writes.append((address, word))
         self.holding[address] = word
         self._just_wrote = True
+        if address == wct.START_STOP and not self.ignores_start_stop:
+            self._start_or_stop(word)
+
+    def _start_or_stop(self, word: int) -> None:
+        """Let the car sleep, resume or leave, as it was set up to."""
+        if word == wct.STOP_WORD:
+            self._sleeps_through = self.resumes_after_starts + 1
+            if self.unplugs_on_stop:
+                self.plugged = self.charging = False
+            return
+        self._sleeps_through = max(0, self._sleeps_through - 1)
+        if self.clock is not None:
+            self._awake_at = self.clock.now + self.resumes_after_s
 
 
 class FakeHouse:

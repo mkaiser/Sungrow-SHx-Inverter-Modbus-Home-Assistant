@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Dependency 16, Upstr
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,7 +20,6 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-214 (Missed sub-device at setup)](tasks/t-214%20-%20Missed-sub-device-at-setup.md) | medium | agent | Next |  | Look again for a battery pack, wallbox or EnergyBridge that did not answer when the entry was set up. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-215 (Car back at standalone)](tasks/t-215%20-%20Car-back-at-standalone.md) | medium | agent | Future |  | After the test of a standalone wallbox, check that the car it found charging charges again. |
 
 ### Maintainer (30)
 
@@ -146,7 +145,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md) | Dependency | 3 |  |  | 2026-11-30 | wallbox, agent | Decide whether the wallbox's settings (21298, 21299, 21313) may be written as entities. | T-003 (Finish wallbox control) |  |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | Hands |  | 3 |  | 2026-12-18 | wallbox, person | A Sungrow wallbox no inverter manages is tested: its current, start/stop and phases at its own registers, with a car charging (devices-wanted, row 6). |  | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
 | [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | Hands |  | 4 |  | 2026-12-18 | wallbox, person | A session at gerd's with a car that charges and somebody beside it, in daylight with over 3 kW of surplus and the battery nearly full where possible. |  | hands: a car at gerd's and somebody beside it |
-| [T-215 (Car back at standalone)](tasks/t-215%20-%20Car-back-at-standalone.md) | Ready |  |  |  | 2026-12-20 | wallbox, agent | After the test of a standalone wallbox, check that the car it found charging charges again. |  |  |
+| [T-215 (Car back at standalone)](tasks/t-215%20-%20Car-back-at-standalone.md) | Done |  |  | @claude | 2026-12-20 | wallbox, agent | After the test of a standalone wallbox, check that the car it found charging charges again. |  |  |
 
 ### logger
 

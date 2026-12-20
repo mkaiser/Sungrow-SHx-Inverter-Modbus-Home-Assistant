@@ -12,6 +12,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from unittest.mock import patch
 
 import pytest
 
@@ -175,6 +176,25 @@ async def test_restore_mode_puts_a_saved_snapshot_back(cli, tmp_path):
 
     assert code == 0
     assert box.holding[wct.OUTPUT_CURRENT] == 160
+
+
+async def test_restore_mode_exits_5_while_the_car_does_not_charge(cli, tmp_path):
+    """The file says a car was charging; the register alone would read as back."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, resumes_after_starts=99)
+    await box.write(wct.START_STOP, wct.STOP_WORD)
+    saved = tmp_path / "snapshot.json"
+    data = {
+        "raw": {str(wct.START_STOP): wct.START_WORD},
+        "touched": [wct.START_STOP],
+        "charging_at_start": True,
+    }
+    saved.write_text(json.dumps(data))
+
+    with patch.object(wct, "RealClock", lambda: clock):
+        assert await cli._run(_args(cli, "--restore", str(saved)), box, clock) == 5
+
+    assert box.holding[wct.START_STOP] == wct.START_WORD
 
 
 def test_the_address_is_required(cli):

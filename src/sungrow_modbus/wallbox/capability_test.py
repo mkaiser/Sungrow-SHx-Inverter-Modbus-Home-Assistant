@@ -72,7 +72,13 @@ from modbus_connection import (
 from ..capability_test.records import Clock, RealClock
 from ..shield import shielded
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
-from .registers import CHARGING_STATUS, WallboxLive, WallboxRatings, WallboxSettings
+from .registers import (
+    CHARGING_STATUS,
+    PILOT_FREE,
+    WallboxLive,
+    WallboxRatings,
+    WallboxSettings,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -110,6 +116,21 @@ SETTLE_SECONDS = 25.0
 SAMPLE_INTERVAL = 5.0
 SAMPLES = 3
 STATE_TIMEOUT = 60.0
+
+#: How long a car that resumed must go on charging to count as back: a restored
+#: session ended 28 s after the restore read it back (gerd's, 2026-11-16).
+HOLD_SECONDS = 60.0
+
+#: What `async_charge_is_back` found.
+CHARGING_AGAIN = "charging again"
+UNPLUGGED = "unplugged meanwhile"
+NOT_CHARGING = "not charging again"
+
+#: What the owner of a wallbox no inverter manages does about a car left so.
+ON_SITE = (
+    "the register is back, but the car does not charge: press Start in "
+    "iSolarCloud, and replug the car if it does not resume"
+)
 
 #: How many times a write refused with 0x04 is asked before the refusal is
 #: believed, and the pause between asks: as `hybrid_inverter.export_scale.ASKS`.
@@ -239,6 +260,9 @@ PHASE_A_CURRENT = _address(WallboxLive, "phase_a_current")
 PHASE_B_CURRENT = _address(WallboxLive, "phase_b_current")
 PHASE_C_CURRENT = _address(WallboxLive, "phase_c_current")
 CHARGING_POWER = _address(WallboxLive, "charging_power")
+#: The control pilot, input 21312: 12 V with nothing plugged in.
+PILOT = _address(WallboxLive, "control_pilot_voltage")
+PILOT_V_PER_COUNT = 0.01
 CHARGING_STATUS_ADDRESS = _address(WallboxLive, "charging_status_raw")
 AVAILABLE_CURRENT = _address(WallboxLive, "available_current")
 
@@ -374,6 +398,51 @@ class Sample(NamedTuple):
     def draw_a(self) -> float:
         """The highest phase current: what a single- or three-phase car draws."""
         return max(self.currents_a)
+
+
+async def async_charge_is_back(
+    sample: Callable[[], Awaitable[Sample]],
+    pilot_word: Callable[[], Awaitable[int]],
+    start: Callable[[], Awaitable[None]],
+    clock: Clock,
+    interval: float,
+) -> str:
+    """Return whether a car that was charging charges, and keeps charging.
+
+    The start is written once more if it does not: a session that ended after
+    the restore read the registers is started again. A car unplugged meanwhile
+    has nothing to come back to: the house is as it was, and no alarm is due.
+    Unplugged by the control pilot, not the status, which can read idle with a
+    car connected (`registers.WallboxLive.vehicle_connected`).
+
+    Raises what its reads and the write raise: a lost link settles nothing.
+    """
+
+    async def charging(within: float) -> bool:
+        begun = clock.monotonic()
+        while (await sample()).status != CHARGING:
+            if clock.monotonic() - begun >= within:
+                return False
+            await clock.sleep(interval)
+        return True
+
+    async def holds(seconds: float) -> bool:
+        begun = clock.monotonic()
+        while clock.monotonic() - begun < seconds:
+            await clock.sleep(interval)
+            if (await sample()).status != CHARGING:
+                return False
+        return True
+
+    for attempt in range(2):
+        if attempt:
+            await start()
+        if await charging(STATE_TIMEOUT) and await holds(HOLD_SECONDS):
+            return CHARGING_AGAIN
+        volts = await pilot_word() * PILOT_V_PER_COUNT
+        if PILOT_FREE[0] < volts <= PILOT_FREE[1]:
+            return UNPLUGGED
+    return NOT_CHARGING
 
 
 # -- the run --------------------------------------------------------------------
@@ -628,6 +697,8 @@ class WallboxCapabilityTest:
             available_a=sample.available_a,
         )
         self._charging_at_start = sample.status == CHARGING
+        # Kept with the snapshot: a later restore has to know it too.
+        self.snapshot["charging_at_start"] = self._charging_at_start
 
         # Something else writing the setting -- an inverter's energy management
         # ramps it every few seconds while a car charges -- shows as a second
@@ -1298,6 +1369,9 @@ class WallboxCapabilityTest:
         under load, so where the phase and the start word were both written,
         the charge is stopped before the phase goes back and the start word is
         restored last.
+
+        A register back is not the house back where the charge was stopped: the
+        car that was charging is watched until it charges again.
         """
         raw: dict[int, int] = self.snapshot["raw"]
         order = list(reversed(self.snapshot["touched"]))
@@ -1307,9 +1381,51 @@ class WallboxCapabilityTest:
             if await self._held(PHASE_SETPOINT) != raw[PHASE_SETPOINT]:
                 await self._stop_for_phase()
         for address in order:
-            self.restores.append(await self._restore_one(address, raw[address]))
+            row = await self._restore_one(address, raw[address])
+            if address == START_STOP and row.restored:
+                row = await self._with_the_car_back(row)
+            self.restores.append(row)
         if self.restores and any(not row.restored for row in self.restores):
             self._worst(5)
+
+    async def _with_the_car_back(self, row: RestoreResult) -> RestoreResult:
+        """Return the start/stop row, not restored while the car is not back.
+
+        The one restore whose register says nothing about the house: a car left
+        stopped can fall asleep, and its owner would learn of it the next
+        morning. A link lost here leaves it open, so it is asked again and then
+        counts as not back.
+        """
+        if not self.snapshot.get("charging_at_start"):
+            return row
+
+        async def start() -> None:
+            await self.port.write(START_STOP, row.original)
+
+        self._step("see the car charge again")
+        found = NOT_CHARGING
+        detail = ON_SITE
+        for _attempt in range(RESTORE_ATTEMPTS):
+            try:
+                found = await async_charge_is_back(
+                    self._sample,
+                    lambda: self._read_one("input", PILOT),
+                    start,
+                    self.clock,
+                    SAMPLE_INTERVAL,
+                )
+                detail = ON_SITE
+                break
+            except _LOST as err:
+                detail = f"{ON_SITE} ({type(err).__name__}: {err})"
+                _LOGGER.warning(
+                    "wallbox capability test: could not see the car (%s)", err
+                )
+                await self.clock.sleep(RESTORE_PAUSE)
+        self.conditions["charge_after"] = found
+        if found == NOT_CHARGING:
+            return row._replace(restored=False, detail=detail)
+        return row
 
     async def _stop_for_phase(self) -> None:
         """Stop the charge and wait to see it, before the phase is put back."""

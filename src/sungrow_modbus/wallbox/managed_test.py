@@ -56,7 +56,7 @@ from ..model import SETTLES_NOTHING
 from ..shield import shielded
 from . import capability_test as wct
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
-from .registers import CHARGING_STATUS, PILOT_FREE, WallboxLive
+from .registers import CHARGING_STATUS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -99,10 +99,6 @@ PAUSE_SECONDS = 15.0
 #: mode change before it reads the word.
 MODE_SETTLE = 20.0
 
-#: Once the car charges again, the restore watches it this long: a restored
-#: session ended 28 s after the restore read it back (gerd's, 2026-11-16).
-HOLD_SECONDS = 60.0
-
 #: The restore keeps trying; between attempts it waits this long.
 RESTORE_PAUSE = 5.0
 RESTORE_ROUNDS = 6
@@ -126,9 +122,6 @@ CODES = {
 SEVERITY = (0, 3, 1, 2, 5)
 DRY_RUN_MEANS = wct.DRY_RUN_MEANS
 
-#: The control pilot, input 21312: 12 V with nothing plugged in.
-PILOT = wct._address(WallboxLive, "control_pilot_voltage")
-PILOT_V_PER_COUNT = 0.01
 
 #: What to do on site when the restore could not bring the charge back.
 ON_SITE = (
@@ -594,44 +587,19 @@ class ManagedWallboxTest:
         return now == raw
 
     async def _charge_is_back(self) -> bool:
-        """Return whether a car that was charging charges, and keeps charging.
-
-        Charging on is written once more if it does not: a session the
-        inverter ended after the restore read it is started again. A car that
-        was unplugged meanwhile has nothing to come back to: the house is as
-        it was, and no alarm is due.
-        """
+        """Return whether the car that was charging is (`wct.async_charge_is_back`)."""
         if not self.snapshot.get("charging_at_start"):
             return True
-        for attempt in range(2):
-            if attempt:
-                await self.inverter.write(ev.CHARGING, ev.ON)
-            seconds, _ = await self._until(
-                lambda s: s.status == CHARGING, START_TIMEOUT
-            )
-            if seconds is not None and await self._holds(
-                lambda s: s.status == CHARGING, HOLD_SECONDS
-            ):
-                return True
-            if await self._unplugged():
-                self.conditions["car_unplugged"] = True
-                return True
-        return False
 
-    async def _unplugged(self) -> bool:
-        """Whether the control pilot says nothing is plugged in (12 V).
+        async def pilot_word() -> int:
+            return (await self.wallbox.read("input", wct.PILOT, 1))[0]
 
-        Not the status, which can read idle with a car connected
-        (`registers.WallboxLive.vehicle_connected`).
-        """
-        word = (await self.wallbox.read("input", PILOT, 1))[0]
-        return PILOT_FREE[0] < word * PILOT_V_PER_COUNT <= PILOT_FREE[1]
+        async def start() -> None:
+            await self.inverter.write(ev.CHARGING, ev.ON)
 
-    async def _holds(self, test: Callable[[wct.Sample], bool], seconds: float) -> bool:
-        """Sample for `seconds`; return whether `test` held in every sample."""
-        start = self.clock.monotonic()
-        while self.clock.monotonic() - start < seconds:
-            await self.clock.sleep(SAMPLE_INTERVAL)
-            if not test(await self._sample()):
-                return False
-        return True
+        found = await wct.async_charge_is_back(
+            self._sample, pilot_word, start, self.clock, SAMPLE_INTERVAL
+        )
+        if found == wct.UNPLUGGED:
+            self.conditions["car_unplugged"] = True
+        return found != wct.NOT_CHARGING
