@@ -193,8 +193,10 @@ ensure_agent_kilo() {   # the Kilo CLI; the VS Code extension (kilocode.kilo-cod
 # pdftoppm) from the distribution through apt, only when pdftotext is missing (no apt-get on every
 # start); PyMuPDF (`import pymupdf`) with pip into the user site, moved to its newest release on
 # every run. PyMuPDF is AGPL-3.0: fine as an agent's tool, a project importing it in its own code
-# takes on the licence. pip refusing (an externally managed system Python, PEP 668) or offline:
-# an installed copy stays, only a missing one counts as MISSING.
+# takes on the licence. An externally managed system Python (PEP 668: Debian, Ubuntu) refuses even
+# `pip install --user`; there pip gets --break-system-packages, which only lets it write the user
+# site: PyMuPDF's wheel has no dependencies, so it shadows no distribution package. pip failing
+# anyway (offline): an installed copy stays, only a missing one counts as MISSING.
 ensure_pdf_tools() {
     if command -v pdftotext >/dev/null 2>&1; then echo "[poppler] installed"
     elif ! command -v apt-get >/dev/null 2>&1; then failed poppler pdftotext "no apt-get: install poppler-utils yourself"
@@ -205,13 +207,16 @@ ensure_pdf_tools() {
             apt-get install -y -qq --no-install-recommends poppler-utils >/dev/null \
             && echo "[poppler] Installed" || failed poppler pdftotext "apt-get install failed (network?)"
     fi
-    local have
-    if python3 -m pip install --user --upgrade --no-cache-dir -q --disable-pip-version-check pymupdf; then
+    local have pep668=()
+    if python3 -c 'import os, sys, sysconfig; sys.exit(not os.path.isfile(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")))' 2>/dev/null; then
+        pep668=(--break-system-packages)
+    fi
+    if python3 -m pip install --user "${pep668[@]}" --upgrade --no-cache-dir -q --disable-pip-version-check pymupdf; then
         echo "[pymupdf] $(python3 -c 'import pymupdf; print(pymupdf.VersionBind)')"
     elif have=$(python3 -c 'import pymupdf; print(pymupdf.VersionBind)' 2>/dev/null); then
-        echo "[pymupdf] WARNING: update failed (network? externally managed Python?), $have stays - $RERUN" >&2
+        echo "[pymupdf] WARNING: update failed (network?), $have stays - $RERUN" >&2
     else
-        echo "[pymupdf] WARNING: pip install failed (network? externally managed Python?) - $RERUN" >&2; MISSING+=(pymupdf)
+        echo "[pymupdf] WARNING: pip install failed (network? no pip?) - $RERUN" >&2; MISSING+=(pymupdf)
     fi
 }
 
@@ -314,8 +319,32 @@ ensure_git_trust() {
     fi
 }
 
+# The host folders mounted below $HOME (the agents' homes, a project's own) lie outside the
+# workspace, so the editor's file tree does not show them: one symlink each in .host-mounts/, named
+# by the path below $HOME. Read from the mounts, never a list kept here. Containers and git only;
+# the folder ignores itself, as what is behind the links holds logins. Only links are ever removed.
+ensure_host_links() {   # ensure_host_links [mountinfo]
+    local info=${1:-/proc/self/mountinfo} dir=.host-mounts raw m name n=0
+    in_container && [[ -r $info ]] || return 0
+    git rev-parse --git-dir >/dev/null 2>&1 && [[ -z "$(git rev-parse --show-prefix)" ]] || return 0
+    if [[ -L $dir || ( -e $dir && ! -d $dir ) ]]; then
+        echo "[mounts] WARNING: $dir is not a folder: the host's mounts are not linked" >&2; return 0
+    fi
+    [[ ! -d $dir ]] || find "$dir" -maxdepth 1 -type l -delete
+    while read -r raw; do
+        m=$(printf '%b' "$raw")   # mountinfo writes a space as \040
+        [[ "$PWD/" != "$m"/* && "$m" != "$PWD"/* ]] || continue   # the workspace, or a mount in it
+        name=${m#"$HOME"/}; name=${name#.}
+        mkdir -p "$dir" && echo '*' > "$dir/.gitignore"
+        if ln -sT "$m" "$dir/${name//\//-}"; then n=$((n + 1)); fi
+    done < <(awk -v h="${HOME// /\\\\040}/" 'index($5, h) == 1 {print $5}' "$info" | sort -u)
+    if (( n )); then echo "[mounts] $dir/: $n host folders linked"; fi
+    return 0
+}
+
 fix_mount_parents
 ensure_git_trust
+ensure_host_links
 ensure_uv
 ensure_gh
 ensure_copier

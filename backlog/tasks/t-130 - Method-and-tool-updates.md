@@ -4,9 +4,9 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T09:28:01Z'
+updated_date: '2026-12-20T14:41:15Z'
 field_updated_at:
-  content: '2026-12-19T09:28:01.660Z'
+  content: '2026-12-20T14:41:15.154Z'
 due_date: '2027-01-29'
 labels:
   - tooling
@@ -76,4 +76,12 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-19 10:12 CET: template v0.29.9 -> v0.29.10 (released on the maintainer's go): Backlog.md 2.0's lists stop after 50 entries (--max-count 500 for all), and its section in AGENTS.md is one line pointing to backlog/AGENTS.md (after a Backlog.md update: check whether the CLI expanded it, shorten it again). Groma tried and not taken: T-209 (Groma retest). On the maintainer's go, the workflow commits since the last push become one commit on top, so hashes noted above for them no longer exist.
 
 2026-12-19 10:28 CET (save): v0.29.10 and the squashed workflow commit are pushed on the maintainer's go (d2a310e, 35 commits of other tasks below it; make check green, 12,454 passed). CI of d2a310e at this time: Validate integration in_progress ;Diagnosis issue completed success. Nothing else running; uncommitted: this note. Temporary folders to delete: /tmp/bl2.oaFv, /tmp/groma.ulgk, the folders named in /tmp/tpl.path and /tmp/sq.path.
+
+2026-12-20 13:10 CET (save): the host's mounted folders in VS Code's file tree, as links in .host-mounts/, prepared for the template, not pushed: commit fad6349 on a clone of v0.29.11 (/tmp/caw-host-mounts.C9Yp/repo), template tests green; patch in tmp/0001-setup.sh-link-the-host-s-mounted-folders-into-.host-.patch (untracked). setup.sh makes the links at every container start; the folder ignores itself in git. Not seen: a real rebuild, VS Code's search and watcher settings. The maintainer tests the local version first and asked for no commit here before that. Uncommitted here: scripts/dev/link_host_folders.sh (new), scripts/dev/setup.sh, .gitignore, .devcontainer/devcontainer.json, doc/development.md, this note; make check not run on them. Next, on the maintainer's go: push and release as v0.30.0, copier update here (takes v0.29.11 too), then drop link_host_folders.sh, its call in scripts/dev/setup.sh and the .gitignore entry, keep the two VS Code settings, name .agents/tools/setup.sh in doc/development.md instead, make check, commit on the maintainer's go.
+
+2026-12-20 13:40 CET (save): supersedes the note of 13:10. copier-agent-workflow v0.30.0 (65c6b3e: setup.sh links the host's mounted folders into .host-mounts/) is pushed and released on the maintainer's go, its CI green. Template v0.29.10 -> v0.30.0 applied here, no conflicts, no new questions; the manual step (two VS Code settings) done; link_host_folders.sh and its entries are gone again. make check green in a worktree (13,019 passed, 1 skipped). Uncommitted in the shared tree, identical to what the gate tested: .agents/tools/setup.sh, .copier-answers.yml, .devcontainer/devcontainer.json, doc/development.md; also this note. The maintainer tests first; commit only on their go, no push: python3 .agents/tools/commit.py -m "Method v0.29.10 -> v0.30.0: the host's mounted folders in the file tree" -- <the four files>. Not seen: a rebuild (links at start, the VS Code settings). setup.sh not run as a whole, so the tools' versions are unchanged. To delete afterwards: git worktree remove --force /tmp/upd030.NJZf; /tmp/caw-host-mounts.C9Yp; tmp/0001-setup.sh-link-the-host-s-mounted-folders-into-.host-.patch.
+
+2026-12-20 15:40 CET (save): the container was rebuilt on v0.30.0 (started 14:54): setup.sh made the five links in .host-mounts/ unattended, VS Code's machine settings hold both exclusions. Tools after it: Claude Code 2.1.353, OpenCode 2.6.6, Backlog.md 2.0.0, uv 0.14.0, gh 2.108.0, copier 9.19.1, Kilo 7.10.0 (changelogs not read). The temporary clone and worktree are gone. Still uncommitted, waiting for the maintainer's go: the four files and the commit command of the 13:40 note, plus this log. Left to delete: tmp/0001-setup.sh-link-the-host-s-mounted-folders-into-.host-.patch.
+
+2026-12-20 15:41 CET: template v0.29.10 -> v0.30.0 committed on the maintainer's go, not pushed. Next: due date.
 <!-- SECTION:NOTES:END -->

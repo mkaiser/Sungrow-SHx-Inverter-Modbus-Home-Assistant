@@ -60,6 +60,9 @@
   // manuals, datasheets) the wiki cites, in ~/.claude/sungrow/manuals/:
   // Sungrow's forbid redistribution, so they are never committed, and one
   // folder serves the host's sessions and the container's alike.
+  //
+  // .agents/tools/setup.sh links every mount below the home folder
+  // into .host-mounts/, so the editor's file tree shows them.
   "mounts": [
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/home/vscode/.claude,type=bind",
     // OpenCode and Kilo: their data (sessions, logins) and config, in the
@@ -146,6 +149,9 @@
         "editor.tabSize": 4,
         "editor.formatOnSave": true,
         "files.trimTrailingWhitespace": true,
+        // Links to the host's folders: logins, transcripts, databases.
+        "files.watcherExclude": { "**/.host-mounts/**": true },
+        "search.exclude": { "**/.host-mounts/**": true },
         "python.analysis.typeCheckingMode": "basic",
         "python.analysis.autoImportCompletions": true,
         "python.testing.pytestEnabled": true,

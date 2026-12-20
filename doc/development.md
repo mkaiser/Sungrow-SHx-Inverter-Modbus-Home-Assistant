@@ -53,6 +53,14 @@ elsewhere), because a missing mount source stops the container from starting.
 (onboarding, project trust, MCP approvals), which otherwise sits beside
 `~/.claude` and goes with a rebuild, is kept as well.
 
+VS Code's file tree shows this folder and the container's other host mounts
+(OpenCode's and Kilo's data and config) under `.host-mounts/`, one symlink each, e.g.
+`.host-mounts/claude`. `.agents/tools/setup.sh` makes them at every container
+start; run it again if they are missing. The folder ignores itself in git.
+What is behind a link is the host's own folder, logins included: deleting the
+link is harmless, deleting a file inside it deletes it on the host. The links
+resolve only inside the container.
+
 One thing does *not* follow automatically: Claude Code keys project memory by
 workspace path, and the workspace is `C:\...` on the host but
 `/workspaces/...` in the container, so the two resolve to different project
