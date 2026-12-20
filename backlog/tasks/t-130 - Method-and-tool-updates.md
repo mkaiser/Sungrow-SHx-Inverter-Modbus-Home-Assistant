@@ -4,9 +4,9 @@ title: Method and tool updates
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T09:12:19Z'
+updated_date: '2026-12-19T09:28:01Z'
 field_updated_at:
-  content: '2026-12-19T09:12:19.610Z'
+  content: '2026-12-19T09:28:01.660Z'
 due_date: '2027-01-29'
 labels:
   - tooling
@@ -74,4 +74,6 @@ Bring the method (a newer copier-agent-workflow tag) and the agent tooling (Back
 2026-12-19 09:37 CET: done. Template v0.29.8 -> v0.29.9 (62a7392; make check green with 2.0.0, 12,424 passed; the template's CI green) and Backlog.md 1.57.4 -> 2.0.0 installed here; its first command changed no file. setup.sh not run: the other tools' versions are unchanged. A rebuild or setup.sh run is fine again. Not tried: the VS Code extension and the new web board on this backlog.
 
 2026-12-19 10:12 CET: template v0.29.9 -> v0.29.10 (released on the maintainer's go): Backlog.md 2.0's lists stop after 50 entries (--max-count 500 for all), and its section in AGENTS.md is one line pointing to backlog/AGENTS.md (after a Backlog.md update: check whether the CLI expanded it, shorten it again). Groma tried and not taken: T-209 (Groma retest). On the maintainer's go, the workflow commits since the last push become one commit on top, so hashes noted above for them no longer exist.
+
+2026-12-19 10:28 CET (save): v0.29.10 and the squashed workflow commit are pushed on the maintainer's go (d2a310e, 35 commits of other tasks below it; make check green, 12,454 passed). CI of d2a310e at this time: Validate integration in_progress ;Diagnosis issue completed success. Nothing else running; uncommitted: this note. Temporary folders to delete: /tmp/bl2.oaFv, /tmp/groma.ulgk, the folders named in /tmp/tpl.path and /tmp/sq.path.
 <!-- SECTION:NOTES:END -->

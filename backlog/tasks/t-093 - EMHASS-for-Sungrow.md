@@ -4,12 +4,12 @@ title: EMHASS for Sungrow
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-19T18:52:01Z'
+updated_date: '2026-12-20T06:52:48Z'
 field_updated_at:
   status: '2026-12-19T18:52:01.441Z'
   assignee: '2026-12-19T18:52:01.441Z'
   labels: '2026-12-19T17:09:55.226Z'
-  content: '2026-12-19T18:16:23.597Z'
+  content: '2026-12-20T06:52:48.137Z'
 labels:
   - integration
   - agent-live
@@ -174,4 +174,6 @@ Sources: emhass.readthedocs.io/en/latest/cookbook/heatpump_preheat_house.html,
   Checked against EMHASS 0.20.0's source. Not tried: the skills with an owner or an agent, the templates against a running EMHASS
   or either service, a real inverter. The public address works once this is pushed. Waiting on the maintainer: a read of both
   skills, the tariff (fixed or hourly), the heat pump's model and its controls.
+
+2026-12-20 07:52 CET: session closed; both skills are committed and go out with the push of 0.1.78. Still waiting on the maintainer: a read of both skills, the tariff, the heat pump.
 <!-- SECTION:NOTES:END -->

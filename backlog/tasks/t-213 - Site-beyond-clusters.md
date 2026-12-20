@@ -5,18 +5,16 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-19T22:36:58Z'
-updated_date: '2026-12-20T00:18:46Z'
+updated_date: '2026-12-20T06:52:48Z'
 field_updated_at:
   status: '2026-12-20T00:18:46.797Z'
   assignee: '2026-12-19T23:48:09.291Z'
-  content: '2026-12-20T00:18:46.798Z'
+  content: '2026-12-20T06:52:48.608Z'
 labels:
   - integration
   - agent
 milestone: m-4
 dependencies: []
-requires:
-  - "hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2"
 priority: medium
 ordinal: 89000
 workflow_history:
@@ -28,6 +26,8 @@ workflow_history:
   - at: '2026-12-20T00:18:46Z'
     from: WIP
     status: Verify
+requires:
+  - "hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2"
 ---
 
 ## Description
@@ -171,4 +171,8 @@ there is fixed first. T-199 (Export limit at clusters) concerns cluster members 
 Verified on two simulated inverters in a real Home Assistant, set up in #809's order (corrected sensors first, then the retrofit): load 800 W and PV 5000 W before and after under the same entity ids, again after deleting the Site, and again with only the clamp and the opt-in; drawing and options page looked at in a browser. The move with recorded history and statistics is tests/test_site_history.py, the retrofit tests/test_site_retrofit.py.
 
 Not built: step 7 (reversed clamp), which needs real readings. Open until a real house answers: whether an SH-RT's 13008 leaves the retrofit out, and what 33500 reads at such a pair.
+
+2026-12-20 01:58 CET: committed as eb7a090 (gate green, not pushed); nothing of this task runs or is uncommitted but this note. A reply for #809 is drafted in the session's report, for the maintainer to post: it asks for both inverters' Total active power, the SH6.0RT's Load power, Meter active power and Meter channel 2 total active power with its sign, all in one sunny minute, the house's rough use, and a diagnosis of the SH5.0RT. It also asks whether 'load and corrected load read the same' (inverter 2 picked as power sensor) was seen while the SH5.0RT was producing: not explained yet. Next: the push and a release on the maintainer's word, then the answers decide step 7 and Done.
+
+2026-12-20 07:52 CET: goes out with 0.1.78 on the maintainer's word. Next: the maintainer posts the reply for #809; the answers decide step 7 and Done.
 <!-- SECTION:NOTES:END -->

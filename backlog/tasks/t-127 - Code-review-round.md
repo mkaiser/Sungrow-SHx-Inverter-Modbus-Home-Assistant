@@ -4,9 +4,9 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T22:14:14Z'
+updated_date: '2026-12-20T06:52:47Z'
 field_updated_at:
-  content: '2026-12-19T22:14:14.340Z'
+  content: '2026-12-20T06:52:47.682Z'
 due_date: '2027-01-03'
 labels:
   - tooling
@@ -202,4 +202,6 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
   hand-written description modules. Once only: the rest of `scripts/dev/` and `scripts/helpers/`,
   `check_pinned_library.py`, `generate/descriptions.py`, `generate_compatibility.py`.
 - Larger ones filed: T-214 (Missed sub-device at setup), T-215 (Car back at standalone).
+
+2026-12-20 07:52 CET: session closed on the maintainer's word; the review's fixes go out with 0.1.78. Nothing uncommitted. Not seen on hardware.
 <!-- SECTION:NOTES:END -->
