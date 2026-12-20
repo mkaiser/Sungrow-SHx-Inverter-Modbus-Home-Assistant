@@ -137,6 +137,33 @@ async def test_a_control_keeps_its_value_through_a_busy_dongle(
     assert hass.states.get(EMS).state == "self_consumption"
 
 
+async def test_a_tier_of_one_block_keeps_its_values_through_a_busy_dongle(
+    hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
+) -> None:
+    """The realtime tier polls one block: its busy answer is the whole poll."""
+    coordinator = entry.runtime_data.coordinator_for("realtime_input")
+    power = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{SERIAL}_load_power"
+    )
+    assert power is not None
+    before = hass.states.get(power).state
+    assert before != STATE_UNAVAILABLE
+    address = (
+        coordinator.device.component("realtime_input")
+        .resolved_fields["load_power"]
+        .address
+    )
+
+    sungrow_unit.fail_read(address, ServerDeviceFailureError(4), register_type="input")
+    for _ in range(UNSETTLED_POLLS - 1):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert hass.states.get(power).state == before
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(power).state == STATE_UNAVAILABLE
+
+
 async def test_a_control_whose_block_is_refused_goes_at_once(
     hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
 ) -> None:

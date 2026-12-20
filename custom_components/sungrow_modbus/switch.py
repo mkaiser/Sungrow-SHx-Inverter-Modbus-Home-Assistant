@@ -129,8 +129,9 @@ class SungrowSwitch(SungrowEntity, SwitchEntity):
         if description.hold_off_seconds > 0:
             self._end_hold()
             self._release_hold = async_call_later(
-                self.hass, description.hold_off_seconds, self._hold_expired
+                self.hass, description.hold_off_seconds, self._async_hold_expired
             )
+            self._runtime_data.held_off.add(description.field)
         try:
             await self._async_write(
                 *self._writes(description.off_value, description.off_minute)
@@ -161,16 +162,21 @@ class SungrowSwitch(SungrowEntity, SwitchEntity):
         self._end_hold()
         await super().async_will_remove_from_hass()
 
-    @callback
-    def _hold_expired(self, _now: datetime) -> None:
-        """Show what the register reads once the hold is over."""
+    async def _async_hold_expired(self, _now: datetime) -> None:
+        """Read the register once the hold is over, and show that.
+
+        The last read may be the one right after the write, which still said
+        on, and the next poll is up to a minute away.
+        """
         self._release_hold = None
-        self.async_write_ha_state()
+        self._runtime_data.held_off.discard(self.entity_description.field)
+        await self.coordinator.async_refresh()
 
     def _end_hold(self) -> None:
         if self._release_hold is not None:
             self._release_hold()
             self._release_hold = None
+            self._runtime_data.held_off.discard(self.entity_description.field)
 
     def _writes(self, hour: int, minute: int) -> tuple[tuple[str, float], ...]:
         """Return the register writes for one side of this switch.

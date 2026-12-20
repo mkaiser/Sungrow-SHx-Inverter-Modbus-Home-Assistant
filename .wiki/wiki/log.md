@@ -3356,3 +3356,9 @@ a return after the release. No run had confirmed it, so no evidence changes.
 
 No hardware run: found reading the code and proven with synthetic tests. Pages: [the capability test](concepts/capability-test.md)
 (a clamp needs a cable) and [adopting the legacy entity ids](concepts/legacy-id-adoption.md) (`created_at`, unregistered ids).
+
+## [2026-12-20] review | A stopped car stays stopped through a mode change
+
+No hardware run: the word that reads on after an off (2026-11-20) was kept until the next poll and written back by a mode
+change. Page: [the wallbox](entities/device-wallbox.md). A poll group of one block also keeps its last values through a busy
+dongle's answers now, as `doc/architecture.md` says of every coordinator.

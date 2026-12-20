@@ -64,6 +64,9 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   session at its target. A car stopped for 15 minutes starts again on charging on over Modbus, no replug.
   **A charging off reads back on for about 10 s** before it reads off, and a stop reaches the car 10-18 s
   before the inverter's word reads off. With one client per path a mode change ended no session.
+  The integration holds its own off for 20 s, then reads the word again, and a mode change in that time writes no charging
+  on (`held_off` in `custom_components/sungrow_modbus/coordinator.py`); mode, current and window read the block right
+  before they write, since the app may have changed it after the last poll (`_async_read_before_write` in `entity.py`).
   **33546-33549 are the user-defined mode's daily window** (start and end, local time as if UTC; midnight to
   midnight is a whole day): its end ends the session and moves the window to the next day, its start did not
   hold back a charge the save switched on ([the evening](../sources/gerd-wallbox-2026-11-20-user-window-summary.md)).

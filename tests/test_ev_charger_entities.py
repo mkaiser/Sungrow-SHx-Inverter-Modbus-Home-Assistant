@@ -577,3 +577,73 @@ async def test_the_rating_is_reached_in_a_wallbox_entry_of_its_own(
     with pytest.raises(ServiceValidationError):
         await _set_current(hass, 20)
     assert sungrow_unit.holding[ev.USER_CURRENT] == 160
+
+
+@pytest.mark.parametrize("wait", [0, 25])
+async def test_a_mode_change_after_a_stop_does_not_start_the_car_again(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    freezer: FrozenDateTimeFactory,
+    wait: int,
+) -> None:
+    """The word read right after the off still says on, and is kept for a minute."""
+    await _setup(hass, sungrow_unit, mode=ev.FAST)
+    entity_id = _entity_id(hass, "switch", "ev_charger_charging")
+    assert entity_id is not None
+    with patch.object(
+        sungrow_unit, "write_register", _reads_on_after_off(sungrow_unit)
+    ):
+        await _switch_charging(hass, SERVICE_TURN_OFF, entity_id)
+    if wait:
+        # The word has caught up, and no poll has read it yet.
+        sungrow_unit.holding[ev.CHARGING] = ev.OFF
+        freezer.tick(timedelta(seconds=wait))
+
+    writes: list[tuple[int, int]] = []
+    sungrow_unit.on_write(lambda event: writes.append((event.address, event.values[0])))
+    await _select(hass, "pv_surplus")
+
+    assert writes == [(ev.MODE, ev.PV_SURPLUS)]
+
+
+async def test_the_switch_stays_off_when_the_hold_ends_before_the_next_poll(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, freezer: FrozenDateTimeFactory
+) -> None:
+    """The only read so far is the one right after the off, which said on."""
+    await _setup(hass, sungrow_unit)
+    entity_id = _entity_id(hass, "switch", "ev_charger_charging")
+    assert entity_id is not None
+    with patch.object(
+        sungrow_unit, "write_register", _reads_on_after_off(sungrow_unit)
+    ):
+        await _switch_charging(hass, SERVICE_TURN_OFF, entity_id)
+    sungrow_unit.holding[ev.CHARGING] = ev.OFF
+
+    freezer.tick(timedelta(seconds=21))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(entity_id).state == "off"
+
+
+async def test_a_session_the_app_started_survives_a_mode_change(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Polled off, started in the app since: to user defined must not stop it."""
+    await _setup(hass, sungrow_unit, mode=ev.FAST, charging=ev.OFF)
+    sungrow_unit.holding[ev.CHARGING] = ev.ON
+
+    await _select(hass, "user_defined")
+
+    assert sungrow_unit.holding[ev.CHARGING] == ev.ON
+
+
+async def test_a_mode_the_app_just_set_is_seen_before_a_current_is_refused(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    await _setup(hass, sungrow_unit, mode=ev.FAST)
+    sungrow_unit.holding[ev.MODE] = ev.USER_DEFINED
+
+    await _set_current(hass, 10)
+
+    assert sungrow_unit.holding[ev.USER_CURRENT] == 100

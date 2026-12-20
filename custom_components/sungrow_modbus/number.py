@@ -516,6 +516,8 @@ class EvChargerUserCurrentNumber(SungrowNumber):
 
     async def async_set_native_value(self, value: float) -> None:
         """Write the current, or refuse while the mode is not user defined."""
+        # The app may have changed the mode since the last poll.
+        await self._async_read_before_write()
         block = self.coordinator.device.component(self.entity_description.component)
         if getattr(block, "ev_charger_mode_raw", None) != ev_charger.USER_DEFINED:
             raise ServiceValidationError(

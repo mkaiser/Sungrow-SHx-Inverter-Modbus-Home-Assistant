@@ -311,7 +311,10 @@ class InverterCoordinator[DeviceT: Inverter](
             ) from err
 
         self._log_transitions(report)
-        if self._nothing_answered(report):
+        # A tier may hold one block only (`realtime_input`): its busy answers
+        # are `UNSETTLED_POLLS`' to count, so one does not take the tier away.
+        kept = any(self.answering(name) for name in report.failed)
+        if self._nothing_answered(report) and not kept:
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="no_block_answered",
@@ -1050,6 +1053,13 @@ class SungrowRuntimeData:
 
     After `diagnosis`, for the reason it gives. Auto repeat waits a while after
     one (`write_owner.owner_quiet_until`).
+    """
+
+    held_off: set[str] = field(default_factory=set)
+    """The fields a switch wrote off and holds so while the register catches up.
+
+    After `diagnosis`, for the reason it gives. For a control that decides on
+    such a field: its register still reads on (`switch.SungrowSwitch`).
     """
 
     recording: Any = None

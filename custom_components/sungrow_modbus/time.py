@@ -29,11 +29,7 @@ from .coordinator import SungrowConfigEntry
 from .entity import SungrowEntity, SungrowTimeDescription, write_failed
 from .number import ev_charger_mode_entity_id
 from .time_descriptions import TIME_DESCRIPTIONS
-from .write_owner import (
-    async_owner_wrote,
-    refuse_while_cluster_tested,
-    refuse_while_test_writes,
-)
+from .write_owner import async_owner_wrote
 
 # One write at a time: see `number.py`. A time is two writes, and two of them
 # interleaved would leave each window half moved.
@@ -159,6 +155,8 @@ class EvChargerWindowTime(SungrowEntity, TimeEntity):
 
     async def async_set_value(self, value: time) -> None:
         """Write the window with this end moved, then read the block back."""
+        # The other end goes out with this one, and the app may have moved it.
+        await self._async_read_before_write()
         block = self.coordinator.device.component(self.entity_description.component)
         if getattr(block, "ev_charger_mode_raw", None) != ev_charger.USER_DEFINED:
             raise ServiceValidationError(
@@ -186,9 +184,7 @@ class EvChargerWindowTime(SungrowEntity, TimeEntity):
                 },
             )
         words = ev_charger.window_words(start, end, dt_util.now())
-        refuse_while_test_writes(self._runtime_data, self.entity_id)
         entry = self.coordinator.config_entry
-        refuse_while_cluster_tested(self.hass, entry, self.entity_id)
         written = list(
             zip(range(ev_charger.WINDOW, ev_charger.WINDOW + 4), words, strict=True)
         )

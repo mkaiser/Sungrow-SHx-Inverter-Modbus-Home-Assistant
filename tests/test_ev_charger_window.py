@@ -167,3 +167,19 @@ async def test_a_window_the_app_cannot_set_is_refused(
 
     assert raised.value.translation_key == "ev_charger_window_invalid"
     assert writes == []
+
+
+async def test_the_other_end_goes_out_as_the_app_last_set_it(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, granted: None
+) -> None:
+    """Both ends are one write, so a stale one would undo the app's."""
+    _hold(sungrow_unit, "16:30", "17:30")
+    await _setup(hass, sungrow_unit, mode=ev.USER_DEFINED)
+    _hold(sungrow_unit, "14:00", "17:30")
+    writes: list[WriteEvent] = []
+    sungrow_unit.on_write(writes.append)
+
+    await _set(hass, "ev_charger_window_end", "20:00:00")
+
+    (write,) = writes
+    assert _decoded(write.values) == ("14:00", "20:00")

@@ -133,8 +133,13 @@ class EvChargerModeSelect(SungrowSelect):
     async def async_select_option(self, option: str) -> None:
         """Write the mode, then charging as it was, then read the block back."""
         description = self.entity_description
+        await self._async_read_before_write()
         block = self.coordinator.device.component(description.component)
         charging = getattr(block, "ev_charger_charging", None)
+        if CHARGING in self._runtime_data.held_off:
+            # Just switched off: the word reads on for some seconds more, and
+            # written back it would start the car again.
+            charging = False
         mode = description.values[option]
         writes = ev_charger.mode_writes(mode, charge=bool(charging))
         if charging is None:
