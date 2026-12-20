@@ -3422,3 +3422,13 @@ The owner's picture on #786: [firetribe](entities/installation-firetribe.md). No
 [The setup](sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md): *Connection* reads direct, and the look for devices
 that are not there takes 101 s. Pages: [contention](concepts/contention.md),
 [does a Modbus proxy carry 6100](queries/does-a-modbus-proxy-carry-6100.md), [mkaiser](entities/installation-mkaiser.md).
+
+## [2026-12-20] updated | History that is statistics alone
+
+T-220 (Purged history ids): an id whose states are purged still has its statistics, and the migration now sees it. Page:
+[adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-20] updated | The migration at production scale
+
+T-050 (Migration at production scale), on local copies of two production databases. Page:
+[adopting the legacy entity ids](concepts/legacy-id-adoption.md).

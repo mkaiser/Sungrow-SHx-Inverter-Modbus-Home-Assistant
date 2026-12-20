@@ -453,6 +453,12 @@ async def _async_query_history(
 ) -> set[str] | None:
     """Return which of `wanted` the recorder holds rows for, `None` for no answer.
 
+    States or long-term statistics, because either outlives the other: the
+    recorder forgets an id in `states_meta` once its last state is purged, ten
+    days after the YAML package stopped unless the owner changed that, and keeps
+    its statistics for good. A rename into an id that has only those is refused
+    all the same.
+
     Without a recorder the answer is known, and is none of them.
     """
     if RECORDER_DOMAIN not in hass.config.components or not wanted:
@@ -461,17 +467,19 @@ async def _async_query_history(
     from sqlalchemy import select
 
     from homeassistant.components.recorder import get_instance
-    from homeassistant.components.recorder.db_schema import StatesMeta
+    from homeassistant.components.recorder.db_schema import StatesMeta, StatisticsMeta
     from homeassistant.components.recorder.util import session_scope
 
     def _query() -> set[str]:
         with session_scope(hass=hass, read_only=True) as session:
-            rows = session.execute(
-                select(StatesMeta.entity_id).where(
-                    StatesMeta.entity_id.in_(list(wanted))
+            return {
+                entity_id
+                for column in (StatesMeta.entity_id, StatisticsMeta.statistic_id)
+                for (entity_id,) in session.execute(
+                    select(column).where(column.in_(list(wanted)))
                 )
-            )
-            return {entity_id for (entity_id,) in rows if entity_id is not None}
+                if entity_id is not None
+            }
 
     try:
         return await get_instance(hass).async_add_executor_job(_query)

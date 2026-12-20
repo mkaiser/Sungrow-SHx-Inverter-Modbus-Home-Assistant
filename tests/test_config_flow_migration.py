@@ -13,6 +13,10 @@ from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
 import pytest
+from pytest_homeassistant.components.recorder.common import (
+    async_recorder_block_till_done,
+)
+from pytest_homeassistant.typing import RecorderInstanceContextManager
 
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
@@ -22,17 +26,33 @@ from custom_components.sungrow_modbus.const import (
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
 )
+from homeassistant.components.recorder import Recorder
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 
 from .conftest import SERIAL
+from .test_entity_id_switch import _only_statistics
 
 USER_INPUT = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 LEGACY_ID = "sensor.total_pv_generation"
+
+
+@pytest.fixture
+async def mock_recorder_before_hass(
+    async_test_recorder: RecorderInstanceContextManager,
+) -> None:
+    """Start the recorder before hass, as recorder tests must."""
+
+
+@pytest.fixture
+async def recorder(hass: HomeAssistant, recorder_mock: Recorder) -> None:
+    await async_setup_component(hass, "sensor", {})
+    await async_recorder_block_till_done(hass)
 
 
 @pytest.fixture
@@ -151,6 +171,38 @@ async def test_an_existing_user_is_asked(
     assert result["data"][CONF_ENTITY_IDS] == ENTITY_IDS_MIGRATE
     assert result["data"][CONF_HOST] == USER_INPUT[CONF_HOST]
     assert result["context"]["unique_id"] == SERIAL
+
+
+async def test_statistics_alone_are_history_to_migrate(
+    hass: HomeAssistant,
+    recorder: None,
+    probe: None,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The package long gone and its registry entries deleted, as its guide said.
+
+    Its states are purged by then and its years of statistics are not, so they
+    are the only thing left that says it was here.
+    """
+    await _only_statistics(hass, LEGACY_ID, 1000.0)
+
+    result = await _connect(hass)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "entity_ids"
+    assert result["description_placeholders"]["example"] == LEGACY_ID
+
+
+async def test_statistics_of_a_numbered_slot_leave_the_plain_one_unproven(
+    hass: HomeAssistant, recorder: None, probe: None
+) -> None:
+    """A second inverter's statistics say that the unsuffixed ids may be its twin's."""
+    await _only_statistics(hass, LEGACY_ID, 1000.0)
+    await _only_statistics(hass, f"{LEGACY_ID}_inv_2", 2000.0)
+
+    result = await _connect(hass)
+
+    assert result["step_id"] == "slot_unknown"
 
 
 async def test_choosing_new_entities_is_offered_the_same_way(

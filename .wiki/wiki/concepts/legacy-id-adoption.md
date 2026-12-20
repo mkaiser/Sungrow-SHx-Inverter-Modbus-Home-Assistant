@@ -78,7 +78,14 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   (`doc/integration_migration.md`, the section on the Energy dashboard). The integration finds the
   restart in each adopted counter's first new hour and raises a Repairs issue whose confirm makes
   that adjustment; it writes nothing before the confirm (`custom_components/sungrow_modbus/energy_sums.py`,
-  `tests/test_energy_sums.py`, synthetic statistics only).
+  `tests/test_energy_sums.py`). On a copy of a production database after such a gap it named every
+  restarted counter, and the confirm made each continuous (T-050 (Migration at production scale)).
+- **The recorder can know an id by its statistics alone.** It drops an id from `states_meta` once the id's last
+  state is purged (`purge_keep_days`, ten days by default) and keeps its long-term statistics for good, and it refuses
+  a statistics rename into such an id like any other. So whether an id has history is asked of both tables: setup then
+  offers a package that is long gone, with its registry entries deleted, and the switch continues or archives such a
+  series instead of renaming into it (`custom_components/sungrow_modbus/migration.py`,
+  `tests/test_entity_id_switch.py`, `tests/test_config_flow_migration.py`).
 - **A registry entry's `created_at` is not when it took its id.** The registry hands a removed entry's
   creation time back when the same unique id is created again, so after a later switch to legacy ids, or a
   deleted and added config entry, the first new hour is counted from the switch or the config entry instead
@@ -86,5 +93,10 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
 - **An id can be held without a registry entry**: a YAML entity without a unique id, a template sensor for
   one. The registry calls the id unregistered, a rename into it raises, and a claim gets `_2`; so such an id is
   left to its holder (`custom_components/sungrow_modbus/migration.py`, `tests/test_entity_id_switch.py`).
+
+- **It holds at the size of real houses.** On local copies of two production databases, the simulator as the inverter:
+  a first setup after a long gap, and the switch to the YAML package's ids and back, each took about a second, left
+  every older statistics row as it was, and carried the lifetime sums on where there was no long gap
+  (T-050 (Migration at production scale)).
 
 A house with more than one inverter: see [the legacy slot](legacy-slot.md).

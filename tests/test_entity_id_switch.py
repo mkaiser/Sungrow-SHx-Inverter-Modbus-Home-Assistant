@@ -49,6 +49,11 @@ from custom_components.sungrow_modbus.migration import _numbered
 from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
 from homeassistant.components.recorder import Recorder, history
 from homeassistant.components.recorder.db_schema import StatesMeta
+from homeassistant.components.recorder.models import StatisticMeanType
+from homeassistant.components.recorder.statistics import (
+    async_import_statistics,
+    statistics_during_period,
+)
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -166,6 +171,49 @@ def _states(hass: HomeAssistant, start, entity_id: str) -> list[str]:
     ]
 
 
+async def _import_statistics(
+    hass: HomeAssistant, statistic_id: str, total: float
+) -> None:
+    """Give an id one hour of long-term statistics, twenty days ago."""
+    start = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    async_import_statistics(
+        hass,
+        {
+            "source": "recorder",
+            "statistic_id": statistic_id,
+            "name": None,
+            "unit_of_measurement": "kWh",
+            "unit_class": "energy",
+            "has_sum": True,
+            "mean_type": StatisticMeanType.NONE,
+        },
+        [{"start": start - timedelta(days=20), "state": total, "sum": total}],
+    )
+    await async_wait_recording_done(hass)
+
+
+async def _only_statistics(
+    hass: HomeAssistant, statistic_id: str, total: float
+) -> None:
+    """Leave what outlives the purge: a long-term series, and no state."""
+    await _import_statistics(hass, statistic_id, total)
+    assert statistic_id not in _meta(hass)
+
+
+def _sums(hass: HomeAssistant, statistic_id: str) -> list[float | None]:
+    """Return a series' hourly sums."""
+    rows = statistics_during_period(
+        hass,
+        dt_util.utcnow() - timedelta(days=30),
+        None,
+        {statistic_id},
+        "hour",
+        None,
+        {"sum"},
+    )
+    return [row["sum"] for row in rows.get(statistic_id, [])]
+
+
 def _where(registry: er.EntityRegistry) -> str | None:
     return registry.async_get_entity_id("sensor", DOMAIN, UNIQUE_ID)
 
@@ -259,6 +307,33 @@ async def test_modern_to_legacy_continues_the_yaml_history(
     assert _states(hass, start, LEGACY_ID)[:2] == ["1000.0", "1002.0"]
     assert _states(hass, start, LEGACY_ID)[-1] == "1003.0"
     assert MODERN_ID in _meta(hass)
+
+
+async def test_modern_to_legacy_continues_statistics_whose_states_are_purged(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """The YAML package gone longer than the recorder keeps states.
+
+    Its statistics are history to continue. Planned as a rename, the page
+    would promise to move the newer series and the recorder would refuse.
+    """
+    await _only_statistics(hass, LEGACY_ID, 1000.0)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
+    await async_wait_recording_done(hass)
+
+    confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
+    assert "YAML package's history" in confirm["description_placeholders"]["changes"]
+    await _switch(hass, entry, sungrow_unit, ENTITY_IDS_MIGRATE)
+
+    assert _where(entity_registry) == LEGACY_ID
+    assert _sums(hass, LEGACY_ID) == [1000.0]
+    # The newer series stays where it was recorded, as any join leaves it.
+    assert MODERN_ID in _meta(hass)
+    assert "Cannot rename statistic_id" not in caplog.text
 
 
 async def test_modern_to_legacy_from_ids_with_an_area_in_them(
@@ -363,6 +438,29 @@ async def test_an_occupied_modern_id_is_archived_not_merged(
     assert _states(hass, start, f"{MODERN_ID}_archive")[0] == "7.0"
     assert "7.0" not in _states(hass, start, MODERN_ID)
     assert LEGACY_ID not in _meta(hass)
+
+
+async def test_statistics_alone_on_a_modern_id_are_archived_too(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Their states purged, they still stand in the way of the long series."""
+    _yaml_package_was_here(entity_registry)
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_MIGRATE)
+    await async_wait_recording_done(hass)
+    await _import_statistics(hass, LEGACY_ID, 1000.0)
+    await _only_statistics(hass, MODERN_ID, 7.0)
+
+    await _switch(hass, entry, sungrow_unit, ENTITY_IDS_NEW)
+
+    assert _where(entity_registry) == MODERN_ID
+    assert _sums(hass, MODERN_ID) == [1000.0]
+    assert _sums(hass, f"{MODERN_ID}_archive") == [7.0]
+    assert _sums(hass, LEGACY_ID) == []
+    assert "Cannot rename statistic_id" not in caplog.text
 
 
 async def test_a_round_trip_returns_everything(

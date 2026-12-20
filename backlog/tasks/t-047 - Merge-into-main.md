@@ -1,7 +1,7 @@
 ---
 id: T-047
 title: Merge into main
-status: Dependency
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-18T22:16:49Z'
@@ -10,8 +10,7 @@ labels:
   - person
   - upstream
 milestone: m-3
-dependencies:
-  - T-050
+dependencies: []
 priority: high
 ordinal: 1000
 ---

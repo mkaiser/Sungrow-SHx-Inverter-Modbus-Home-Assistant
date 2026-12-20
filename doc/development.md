@@ -276,6 +276,10 @@ tree.
 
 ## Pitfalls
 
+- **"Cannot find integration" can mean recovery mode.** A Home Assistant that cannot set up the frontend, for one because
+  `--skip-pip` left `home-assistant-frontend` uninstalled, starts in recovery mode, which loads no custom integration. The
+  log says *recovery mode* once, far above the error. Install what the configured components require, or boot without
+  `--skip-pip`.
 - **A button press on an entity that does not exist reports success.** `button.press` through the API returns `success: true`
   and only logs a warning, so a script that guessed the entity id (it differs by house: *Diagnosis: tests, clear history* is
   `..._clear_capability_test_history` at an entry made before the rename) did nothing and said so nowhere. Resolve ids from
