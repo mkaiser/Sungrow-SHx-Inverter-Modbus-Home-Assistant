@@ -94,6 +94,8 @@ from .migration import (
     keys_for,
     stored_legacy_slot,
 )
+from .number_descriptions import NUMBER_DESCRIPTIONS
+from .sensor_descriptions import SENSOR_DESCRIPTIONS
 from .services import async_setup_services
 from .texts import async_texts
 from .websocket import async_register as async_register_websocket
@@ -397,6 +399,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     _async_drop_unused_corrections(hass, entry, serial)
     _async_remove_retired_controls(hass, serial)
+    _async_remove_replaced_twins(hass, serial, capabilities)
 
     await _async_take_over_legacy_ids(hass, entry, serial, capabilities, style)
 
@@ -501,6 +504,32 @@ def _async_remove_retired_controls(hass: HomeAssistant, serial: str) -> None:
             _LOGGER.warning(
                 "%s was replaced by the switch Low-SoC standby, which is on "
                 "where it was off; change what uses it",
+                entity_id,
+            )
+            registry.async_remove(entity_id)
+
+
+@callback
+def _async_remove_replaced_twins(
+    hass: HomeAssistant, serial: str, capabilities: frozenset[Capability]
+) -> None:
+    """Drop the sensor or number whose twin shows the register now.
+
+    An update, a firmware or a cluster turns the one into the other, and what
+    it was would stay on the device page, unavailable and under the same name.
+    Only on a capability that is there: one a lost read left out drops nothing.
+    """
+    registry = er.async_get(hass)
+    twins = [("sensor", d.key, d.replaced_by) for d in SENSOR_DESCRIPTIONS]
+    twins += [("number", d.key, d.withheld_by) for d in NUMBER_DESCRIPTIONS]
+    for domain, key, twin in twins:
+        if twin is None or twin not in capabilities:
+            continue
+        entity_id = registry.async_get_entity_id(domain, DOMAIN, f"{serial}_{key}")
+        if entity_id is not None:
+            _LOGGER.info(
+                "%s is gone: another entity of this device shows its value now. "
+                "Its history stays; change what uses it",
                 entity_id,
             )
             registry.async_remove(entity_id)

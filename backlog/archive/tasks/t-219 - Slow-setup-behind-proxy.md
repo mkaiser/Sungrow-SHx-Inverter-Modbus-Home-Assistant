@@ -43,4 +43,5 @@ Alternatives:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-20 CET: the maintainer took the recommendation. Built: silent_units.py keeps the units that stayed silent in the entry's data; setup leaves them out; a device the registry has is always asked; Look for new devices, another address or another path asks all again. A diagnostics-only entry always asks. Needs the library's Prober(skip), so it goes out with the next release of both. Tests: tests/test_silent_units.py. Not seen at a real proxy: the first start after the update still takes the whole look, the next ones none of it.
+2026-12-20 CET: 0.1.80 installed on the maintainer's Home Assistant with their go, restarted twice. Verified at a real proxy: the first start took the whole look and kept the silent units, the second left them out and was up in seconds. Open, not looked into: External EMS heartbeat reads unknown there since the update. Uncommitted: this note and T-050 (Migration at production scale)'s.
 <!-- SECTION:NOTES:END -->

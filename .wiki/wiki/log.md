@@ -3453,3 +3453,8 @@ T-222 (Migrate from 2025 file): what that file called its sensors, and its secon
 
 T-223 (Move with history): claim, then rename, in one setup. Pages:
 [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-20] updated | The heartbeat's old sensor goes when the number comes
+
+T-224 (Replaced twin cleanup): an "unknown" heartbeat was the sensor the number had replaced, still in the registry. Page:
+[register 13080](entities/register-13080.md).

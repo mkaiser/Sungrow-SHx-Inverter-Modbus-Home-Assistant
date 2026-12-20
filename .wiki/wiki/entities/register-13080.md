@@ -12,7 +12,9 @@ Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1
 watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
 `EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
-([firmware gating](../concepts/firmware-gating.md)). What writing 0 does is not measured, so the number does not offer it.
+([firmware gating](../concepts/firmware-gating.md)). An entry from before the number
+existed kept that sensor, unavailable beside the working number; setup removes it once the number is there
+(`_async_remove_replaced_twins` in `custom_components/sungrow_modbus/__init__.py`). What writing 0 does is not measured, so the number does not offer it.
 
 The capability test's [EMS heartbeat check](../concepts/capability-test.md) is the watched write another firmware
 needs: a charge under External EMS that only 13080 ends.

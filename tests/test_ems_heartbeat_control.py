@@ -30,12 +30,7 @@ UNWATCHED = "PEARL-H_B000.V000.P071"
 SELF_CONSUMPTION, FORCED, EXTERNAL_EMS, VPP = 0, 2, 3, 4
 
 
-async def _setup(
-    hass: HomeAssistant, unit: MockModbusUnit, mode: int, firmware: str = WATCHED
-) -> None:
-    unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(firmware, 15)
-    unit.holding[EMS_MODE_ADDRESS] = mode
-    unit.holding[HEARTBEAT_ADDRESS] = 17
+def _entry(hass: HomeAssistant) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
         data={CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1},
@@ -43,11 +38,30 @@ async def _setup(
         title="SH10RT",
     )
     entry.add_to_hass(hass)
+    return entry
+
+
+async def _load(
+    hass: HomeAssistant,
+    unit: MockModbusUnit,
+    entry: MockConfigEntry,
+    mode: int,
+    firmware: str,
+) -> None:
+    unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(firmware, 15)
+    unit.holding[EMS_MODE_ADDRESS] = mode
+    unit.holding[HEARTBEAT_ADDRESS] = 17
     with patch(
         "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
+
+
+async def _setup(
+    hass: HomeAssistant, unit: MockModbusUnit, mode: int, firmware: str = WATCHED
+) -> None:
+    await _load(hass, unit, _entry(hass), mode, firmware)
 
 
 def _entity_id(
@@ -82,6 +96,23 @@ async def test_watched_firmware_gets_the_number_and_no_sensor(
     assert float(state.state) == 17
     assert state.attributes["unit_of_measurement"] == "s"
     assert (state.attributes["min"], state.attributes["max"]) == (1, 1000)
+
+
+@pytest.mark.parametrize("firmware", [WATCHED, UNWATCHED])
+async def test_the_sensor_of_an_earlier_release_goes_once_the_number_is_there(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, firmware: str
+) -> None:
+    """It stayed on the device page, unavailable, beside the number's name."""
+    entry = _entry(hass)
+    left = er.async_get(hass).async_get_or_create(
+        "sensor", DOMAIN, f"{SERIAL}_ems_heartbeat", config_entry=entry
+    )
+    await _load(hass, sungrow_unit, entry, EXTERNAL_EMS, firmware)
+
+    # Where nobody watched a write the sensor is still the one to show it.
+    expected = None if firmware == WATCHED else left.entity_id
+    assert _entity_id(hass, "sensor") == expected
+    assert (_entity_id(hass, "number") is None) == (firmware != WATCHED)
 
 
 async def test_other_firmware_keeps_the_read_only_sensor(

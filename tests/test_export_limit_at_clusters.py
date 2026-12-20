@@ -96,6 +96,27 @@ async def test_a_late_33500_reloads_so_the_number_goes(
     reload.assert_called_once_with(entry.entry_id)
 
 
+@pytest.mark.parametrize("word", [0xAA, 0xFFFF])
+async def test_the_number_of_an_earlier_setup_goes_at_a_cluster_only(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, word: int
+) -> None:
+    """An update or a new cluster; an unread 33500 takes no control away."""
+    sungrow_unit.holding[CLUSTER_MODE_ADDRESS] = 0x55
+    entry = await _setup(hass, sungrow_unit)
+    number_id = _entity_id(hass, "number")
+    assert number_id is not None
+
+    sungrow_unit.holding[CLUSTER_MODE_ADDRESS] = word
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert _entity_id(hass, "number") == (None if word == 0xAA else number_id)
+
+
 async def test_the_diagnostics_say_why_the_number_is_missing(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
