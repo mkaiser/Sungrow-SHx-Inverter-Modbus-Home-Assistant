@@ -169,4 +169,10 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
   `probes.py`, library `diagnosis.py`, `dump.py`, `block_test.py`, `discovery.py`,
   `network_names.py`, `wallbox_diagnosis.py`, HA's `diagnosis_document.py`, the SG's and the
   iHomeManager's maps and documents.
+
+- 2026-12-20: New Year, before it comes: the yearly energy sensors were only created at a
+  reload, "this month" could show last January's total, and the year check could keep a false
+  failure for good. All three fixed and tested; when an inverter clears its months is unmeasured
+  (wiki: energy-history). Read again without a finding: the readings checks
+  (`plausibility*.py`), the wallbox's too.
 <!-- SECTION:NOTES:END -->

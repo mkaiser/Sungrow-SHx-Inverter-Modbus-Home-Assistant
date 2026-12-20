@@ -3379,3 +3379,8 @@ No hardware run: found reading the code and proven with synthetic tests. Page:
 
 No hardware run: the Modbus library's own wording, checked against the library
 in a test. Page: [serial anonymization](concepts/serial-anonymization.md).
+
+## [2026-12-20] review | The energy history at New Year
+
+No hardware run: what happens when the year turns, read in the code and tested
+with synthetic readings. Page: [energy history](concepts/energy-history.md).

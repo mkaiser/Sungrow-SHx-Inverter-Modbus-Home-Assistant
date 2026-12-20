@@ -30,6 +30,14 @@ and the readings checks compare this month with the daily counter and the year w
   the later slots read 0), so the integration's month and year sensors each show the inverter's
   own register, and no sum is ever computed from the other.
 
+## At New Year
+
+No diagnosis has been read over a New Year, so when the inverter clears last year's months is
+unknown. Until it does, or where the block misses the first poll of the year, January's register
+still holds last January. So the integration shows no January above its year, the readings check
+judges nothing on 1 January, and the entry reloads once when the inverter's clock moves on a year,
+which is what creates that year's sensors (`tests/test_energy_history.py`).
+
 ## Cable only
 
 Every WiNet-S refuses the block, as it refuses 6100. A dongle that answers part of it with 0

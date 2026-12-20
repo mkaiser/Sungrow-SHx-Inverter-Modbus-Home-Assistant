@@ -177,8 +177,14 @@ def year_contains_month(
     """Judge that this year's PV total is no less than this month's.
 
     Not that it is the sum of its months: at gerd's it stands 1610 kWh above
-    them, unexplained (wiki: energy-history).
+    them, unexplained (wiki: energy-history). Not on 1 January, when the month
+    may still be last January's beside a year of 0: one failure is for good.
     """
+    if (
+        reading(current, "system_clock_month") == 1
+        and reading(current, "system_clock_day") == 1
+    ):
+        return None
     year = reading(current, "system_clock_year")
     month = this_month("pv_generation")(current)
     if year is None or month is None:

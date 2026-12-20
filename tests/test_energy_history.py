@@ -32,6 +32,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.capability_test.plausibility import checks
 from sungrow_modbus.capability_test.verdicts import MATCH
+from sungrow_modbus.hybrid_inverter import SungrowInverter
 from sungrow_modbus.hybrid_inverter.capabilities import (
     PROBES,
     ZERO_MEANS_ABSENT,
@@ -263,6 +264,31 @@ async def test_the_current_year_is_a_sensor_from_its_first_day(
     assert _entity(hass, "pv_generation_year_2027") is not None
 
 
+@pytest.mark.parametrize(
+    ("clock", "reloads"),
+    [((2027, 1, 1, 0, 5, 0), True), ((2099, 1, 1, 0, 5, 0), False)],
+)
+async def test_new_year_reloads_for_the_years_sensors(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    clock: tuple[int, ...],
+    reloads: bool,
+) -> None:
+    """A Home Assistant that runs through New Year gets them too."""
+    _seed(sungrow_unit, clock=(2026, 12, 31, 23, 55, 0))
+    entry = await _setup(hass, sungrow_unit)
+    assert _entity(hass, "pv_generation_year_2027") is None
+
+    _seed(sungrow_unit, clock=clock)
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
+    ):
+        await entry.runtime_data.coordinators["clock"].async_refresh()
+        await hass.async_block_till_done()
+    assert (_entity(hass, "pv_generation_year_2027") is not None) is reloads
+
+
 async def test_a_house_without_the_block_gets_no_month_or_year(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -332,3 +358,40 @@ def test_a_year_contains_its_month(total: float, verdict: str | None) -> None:
         )
     found = check.verdict()[0]
     assert found == verdict if verdict else found not in (None, MATCH)
+
+
+def test_new_years_day_judges_no_year() -> None:
+    """The clock turned, and the month is still last January's."""
+    check = _check("history year contains its month")
+    start = datetime(2027, 1, 1, 0, 1, tzinfo=UTC)
+    values = {
+        "system_clock_year": 2027.0,
+        "system_clock_month": 1.0,
+        "system_clock_day": 1.0,
+        "pv_generation_month_01": 95.0,
+        "pv_generation_year_2027": 0.0,
+    }
+    for minute in range(3):
+        check.observe(values, start + timedelta(minutes=minute))
+    assert check.verdict()[0] is None
+    for minute in range(3, 6):
+        check.observe(
+            {**values, "system_clock_day": 2.0}, start + timedelta(minutes=minute)
+        )
+    assert check.verdict()[0] not in (None, MATCH)
+
+
+@pytest.mark.parametrize(
+    ("clock", "shown"),
+    [((2027, 1, 1, 0, 1, 0), 0.0), ((2026, 3, 1, 0, 1, 0), 653.6)],
+)
+async def test_last_januarys_month_is_not_this_one(
+    sungrow_unit: MockModbusUnit, clock: tuple[int, ...], shown: float
+) -> None:
+    """In January the year holds all of the month, so it caps what is left over."""
+    _seed(sungrow_unit, clock=clock)
+    inverter = SungrowInverter(sungrow_unit)
+    await inverter.async_update()
+    if clock[1] == 1:
+        assert inverter.field("pv_generation_month_01") > 0
+    assert inverter.derived.pv_generation_this_month == shown

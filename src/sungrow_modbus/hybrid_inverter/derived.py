@@ -359,7 +359,14 @@ class Derived:
         if now is None:
             return None
         value = self._value(f"{quantity}_month_{now[1]:02d}")
-        return None if value is None else float(value)
+        if value is None:
+            return None
+        if now[1] == 1 and (year := self._this_year(quantity)) is not None:
+            # January is the whole year so far. A month above it is last
+            # January's, not cleared or not read again yet, and the statistics
+            # would count it as energy made this month.
+            return min(float(value), year)
+        return float(value)
 
     def _this_year(self, quantity: str) -> float | None:
         """Return this year's total so far, or None past the fifteenth year."""

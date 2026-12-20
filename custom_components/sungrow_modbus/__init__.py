@@ -333,12 +333,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         hass, entry, coordinators, await async_route(inverter)
     )
 
+    clock_year = inverter.field("system_clock_year")
     legacy_ids = entry.data.get(CONF_ENTITY_IDS) == ENTITY_IDS_MIGRATE
     entry.runtime_data = SungrowRuntimeData(
         coordinators,
         capabilities,
         intervals,
         firmware=firmware,
+        clock_year=clock_year if isinstance(clock_year, int) else None,
         output_type=inverter.output_type,
         inverter_device_id=inverter_device_id,
         battery=battery,

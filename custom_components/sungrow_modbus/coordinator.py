@@ -41,6 +41,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
     LINE_VOLTAGE_OUTPUT_TYPE,
     WITHHELD_FROM,
 )
+from sungrow_modbus.hybrid_inverter.registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
 from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.wallbox.device import FAST as WALLBOX_FAST, SLOW as WALLBOX_SLOW
 
@@ -380,6 +381,15 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
             )
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
             return
+        if self._new_year(runtime):
+            self._reload_scheduled = True
+            _LOGGER.info(
+                "%s: the inverter's clock is in a new year; reloading, so the "
+                "year's energy sensors are created",
+                self.name,
+            )
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            return
         gained = self.device.capabilities() - runtime.capabilities
         # A control setup withheld comes back only because the read that
         # withheld it was missed this time, so it is not growth.
@@ -398,6 +408,21 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
             ", ".join(sorted(c.value for c in gained)),
         )
         self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+
+    def _new_year(self, runtime: SungrowRuntimeData) -> bool:
+        """Whether the inverter's clock went on by one year since setup.
+
+        By exactly one: any other step is a clock being set or a misread. Only
+        where the inverter keeps its energy by the year.
+        """
+        year = self.device.field("system_clock_year")
+        return (
+            Capability.ENERGY_HISTORY in runtime.capabilities
+            and runtime.clock_year is not None
+            and isinstance(year, int)
+            and year == runtime.clock_year + 1
+            and year < HISTORY_FIRST_YEAR + HISTORY_YEARS
+        )
 
     def _firmware_changed(self, at_setup: tuple[str | None, str | None]) -> str | None:
         """Name the firmware string that differs from setup's, or None.
@@ -821,6 +846,12 @@ class SungrowRuntimeData:
 
     What every firmware-keyed decision of this entry was made from, so a
     poll that reads different ones knows the entry is out of date.
+    """
+
+    clock_year: int | None = None
+    """The year on the inverter's clock at setup, or None where it did not read.
+
+    Which yearly sensors exist was decided from it (`sensor._year_holds_something`).
     """
 
     output_type: int | None = None
