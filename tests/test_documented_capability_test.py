@@ -567,3 +567,51 @@ async def test_a_setting_put_back_by_its_switch_counts_as_back(device, clock) ->
     assert outcome.code == 0
     rows = {r.control: r for r in outcome.restores}
     assert rows["limit_setting"].restored
+
+
+@pytest.mark.parametrize("working_saves", [1, 2])
+async def test_a_stop_that_was_never_sent_leaves_no_alarm(
+    device, clock, working_saves
+) -> None:
+    """The store fails right before the stop: nothing sent, nothing to undo."""
+    saves = 0
+
+    async def fails_later(_snapshot) -> None:
+        nonlocal saves
+        saves += 1
+        if saves > working_saves:
+            raise OSError("disk full")
+
+    run = DocumentedCapabilityTest(
+        device,
+        TABLE,
+        Options(leave=True, checks=frozenset({"start_stop"})),
+        clock=clock,
+        on_snapshot=fails_later,
+    )
+    outcome = await run.async_run()
+    assert saves > working_saves
+    assert device.writes == []
+    assert outcome.code == 2
+    assert outcome.not_restored == ()
+
+
+async def test_a_write_that_was_never_sent_is_not_put_back(device, clock) -> None:
+    saves = 0
+
+    async def fails_second(_snapshot) -> None:
+        nonlocal saves
+        saves += 1
+        if saves > 1:
+            raise OSError("disk full")
+
+    run = DocumentedCapabilityTest(
+        device,
+        TABLE,
+        Options(leave=True, checks=frozenset({"limit_readback"})),
+        clock=clock,
+        on_snapshot=fails_second,
+    )
+    outcome = await run.async_run()
+    assert device.writes == []
+    assert outcome.code == 2

@@ -22,6 +22,7 @@ from sungrow_modbus.capability_test import (
     STOPPED,
     CapabilityTest,
     Options,
+    Snapshot,
 )
 
 from .capability_run_helpers import CHARGE_ADDRESS, CHARGE_POWER, charge_probe, runner
@@ -66,6 +67,40 @@ async def test_a_restart_is_measured_and_the_inverter_comes_back(
     assert outcome.restart.settings_survived is True
     assert restartable.input[12999] == 0x0000
     assert run.snapshot.stopped_at is None
+
+
+async def test_the_stop_is_saved_before_it_is_sent(
+    restartable: MockModbusUnit,
+) -> None:
+    """A run that dies after the stop is known by the snapshot saved before it.
+
+    Home Assistant's shutdown guard is armed by this save as well, so without
+    it a restart of Home Assistant leaves the inverter off.
+    """
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    saved: list[float | None] = []
+    at_the_stop: list[float | None] = []
+
+    async def keep(snapshot: Snapshot) -> None:
+        saved.append(snapshot.stopped_at)
+
+    def note(event: Any) -> None:
+        if event.address == 12999 and event.values[0] == 0xCE:
+            at_the_stop.append(saved[-1])
+
+    restartable.on_write(note)
+    run = CapabilityTest(
+        inverter,
+        options=Options(restart=True),
+        clock=FakeClock(),
+        on_snapshot=keep,
+    )
+
+    await run.async_run()
+
+    assert len(at_the_stop) == 1
+    assert at_the_stop[0] is not None
 
 
 async def test_a_stopped_run_records_the_rest_and_never_restarts(
@@ -451,6 +486,25 @@ async def test_a_start_that_is_still_stopped_a_minute_later_is_sent_again(
     assert sends.count(0xCF) == 2
 
 
+async def test_a_state_nobody_documented_is_not_sent_the_start_again(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Only a state that still reads a stop earns another start command."""
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, clock=FakeClock())
+    full_unit.input[12999] = 0x7777
+    starts: list[int] = []
+    full_unit.on_write(
+        lambda event: starts.append(event.values[0]) if event.address == 12999 else None
+    )
+
+    assert await run.async_ensure_running() is False
+
+    assert starts == [0xCF]
+    assert run.code == 5
+
+
 async def test_a_night_boot_waiting_in_standby_is_not_sent_the_start_again(
     full_unit: MockModbusUnit,
 ) -> None:
@@ -550,3 +604,34 @@ async def test_a_dry_run_restore_writes_nothing(full_unit: MockModbusUnit) -> No
 
     assert await run._write_word(charge_probe(), 500) is None
     assert writes == []
+
+
+async def test_a_stop_the_store_prevented_leaves_no_stopped_mark(
+    restartable: MockModbusUnit,
+) -> None:
+    """A failed save stops the stop, so nothing may say the inverter is off."""
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    words: list[int] = []
+
+    async def fails_at_the_stop(snapshot: Snapshot) -> None:
+        if snapshot.stopped_at is not None:
+            raise OSError("the store is full")
+
+    def note(event: Any) -> None:
+        if event.address == 12999:
+            words.append(event.values[0])
+
+    restartable.on_write(note)
+    run = CapabilityTest(
+        inverter,
+        options=Options(restart=True),
+        clock=FakeClock(),
+        on_snapshot=fails_at_the_stop,
+    )
+
+    with pytest.raises(OSError, match="store is full"):
+        await run.async_run()
+
+    assert 0xCE not in words
+    assert run.snapshot.stopped_at is None

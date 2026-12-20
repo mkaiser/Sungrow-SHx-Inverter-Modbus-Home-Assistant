@@ -140,4 +140,20 @@ for the pinned diagnosis issue #786; validate.yml does not run on a push of back
 2026-12-20, unit Tests, first review: six tests could not fail (a condition never true, an either/or, nothing written, the
 source text read instead of the behaviour); the forced discharge's release and the export made by discharging are now run.
 Method: a scan for such patterns, coverage of the tests' own lines, and mutants of document_privacy.py (7, all caught).
+
+2026-12-20 01:35 CET, second pass, the capability test engines:
+- A save that fails right before a write stopped the write but left its mark: the restore then wrote a register nobody had
+  changed, and a stop that was never sent was reported as "left stopped" (exit 5, or a repair). All four engines fixed.
+- Standalone wallbox: a stop or an offer over the rating whose answer was lost is undone at once, not at the end.
+- `readback.py`, `restore.py`: each line broken on purpose, and tests added where none noticed (a minimum state of charge
+  judged unsafe and written anyway was the worst). What still survives has no effect a run could show, or only its exit code.
+- Filed: T-215 (Car back at standalone).
+- `coordinator.py`: a group of one block (`realtime_input`) lost its entities at one busy answer (0x04, 0x06), where the rule
+  keeps the last value for three polls. Fixed; the new test fails on the old code.
+- `preflight.py`: every refusal before a run now has a test with the reading missing (`test_capability_test_guards.py`).
+- Read again without a finding: `ledger.py`, `effects_bracket.py`, `write_owner.py`, `managed_test.py`.
+- Managed wallbox controls: a mode change up to a minute after a stop wrote the stale "on" back and started the car again; the
+  switch went back to on after 20 s until the next poll; a window end went out with the other end as polled, undoing the
+  app's. The block is read right before such a write now, and a held off counts as off. Six new tests fail on the old code.
+- Read again without a finding: `number.py` (the rest), `switch.py`, `select.py`, `time.py`, `entity.py`.
 <!-- SECTION:NOTES:END -->

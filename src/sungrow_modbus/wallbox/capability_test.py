@@ -475,7 +475,12 @@ class WallboxCapabilityTest:
             return
         touched.append(address)
         if self._on_snapshot is not None:
-            await self._on_snapshot(self.snapshot)
+            try:
+                await self._on_snapshot(self.snapshot)
+            except Exception:
+                # The write is not sent, so there is nothing to put back.
+                touched.remove(address)
+                raise
 
     async def _write(self, address: int, word: int) -> str | None:
         """Write one word. Returns a verdict on failure, None on success.
@@ -817,6 +822,9 @@ class WallboxCapabilityTest:
             self.steps.append(
                 Step("stop", failure, self.conditions["refusals"][START_STOP])
             )
+            if failure != REFUSED:
+                # It may have landed, and a car left stopped falls asleep.
+                await self._write(START_STOP, START_WORD)
             self._worst(3)
             return
         stopped = await self._timed(lambda s: s.status != CHARGING, STATE_TIMEOUT)
@@ -1084,6 +1092,8 @@ class WallboxCapabilityTest:
         if failure is not None:
             refusal = self.conditions["refusals"][OUTPUT_CURRENT]
             self.steps.append(Step("above rating", failure, refusal))
+            # It may have landed: no later check runs on an offer over the rating.
+            await self._write(OUTPUT_CURRENT, original)
             self._worst(3)
             return
         samples = await self._wait(SETTLE_SECONDS)
@@ -1174,6 +1184,9 @@ class WallboxCapabilityTest:
         name = f"to {'single' if target == 1 else 'three'} phase"
         failure = await self._write(START_STOP, STOP_WORD)
         if failure is not None:
+            if failure != REFUSED:
+                # As in `_start_stop`: it may have landed.
+                await self._write(START_STOP, START_WORD)
             return failure, f"{name}: the stop was {failure}"
         stopped = await self._timed(
             lambda s: s.status != CHARGING and s.draw_a < STOPPED_DRAW_A,

@@ -492,3 +492,28 @@ async def test_a_car_unplugged_during_the_run_is_no_house_left_changed() -> None
     assert outcome.code != 5
     assert outcome.conditions["car_unplugged"] is True
     assert house.block == house.original
+
+
+async def test_a_write_the_store_stopped_is_not_put_back() -> None:
+    """The save before the first write fails: nothing sent, nothing to undo."""
+    house = FakeHouse()
+    saves = 0
+
+    async def fails_second(_data: dict[str, Any]) -> None:
+        nonlocal saves
+        saves += 1
+        if saves > 1:
+            raise OSError("disk full")
+
+    run = mt.ManagedWallboxTest(
+        house,
+        WallboxSide(house),
+        mt.Options(leave=True),
+        clock=house.clock,
+        on_snapshot=fails_second,
+    )
+    await run.async_run()
+
+    assert saves == 2
+    assert house.writes == []
+    assert not run.touched

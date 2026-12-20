@@ -574,7 +574,12 @@ class RestoreSteps(CapabilityTestBase):
         }
         self.snapshot.stopped_at = self.clock.monotonic()
         if self._on_snapshot is not None:
-            await self._on_snapshot(self.snapshot)
+            try:
+                await self._on_snapshot(self.snapshot)
+            except Exception:
+                # The stop is not sent: an inverter that runs on is no alarm.
+                self.snapshot.stopped_at = None
+                raise
 
         self._step("stopping the inverter; the restart may take some minutes")
         failure = await self._write(START_WORD_PROBE, STOP_WORD)

@@ -627,7 +627,12 @@ class DocumentedCapabilityTest:
         touched: list[str] = self._run.snapshot["touched"]
         if control.name not in touched:
             touched.append(control.name)
-            await self._flush()
+            try:
+                await self._flush()
+            except Guard:
+                # The write is not sent, so there is nothing to put back.
+                touched.remove(control.name)
+                raise
 
     async def _send(self, control: Control, value: int) -> str | None:
         """Write one value. Returns REFUSED or DROPPED on failure, None on success."""
@@ -709,7 +714,13 @@ class DocumentedCapabilityTest:
         # Kept before the stop goes out: a run that dies after it leaves a
         # snapshot that says the device may be stopped.
         self._run.snapshot["stopped_at"] = self.clock.monotonic()
-        await self._flush()
+        try:
+            await self._flush()
+            await self._touch(spec.control)
+        except Guard:
+            # The stop was not sent: a device that runs on is no alarm.
+            self._run.snapshot["stopped_at"] = None
+            raise
         stop_failed = await self._send(spec.control, spec.stop)
         if stop_failed == REFUSED:
             # Answered, and changed nothing: there is no stop to undo.

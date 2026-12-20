@@ -32,6 +32,11 @@ exist so that a house is never left changed without anyone knowing.
   writes none, and `--restore` removes the file it restored. A leftover
   snapshot on the next setup becomes a repair. **No snapshot file for a day
   means no writes that day.**
+- **A save that fails stops the write, and takes its mark back.** The register or the stop it was to precede is not
+  sent, so it is not listed as changed and no stopped device is reported (`_touch` in `capability_test/base.py` and
+  `documented.py`, `_write` in `wallbox/managed_test.py`; `tests/test_documented_capability_test.py`).
+- **A lost answer to a wallbox's stop, or to an offer over its rating, is undone at once**, not at the end of the run:
+  it may have landed, and a car left stopped falls asleep (`wallbox/capability_test.py`).
 - **A restore writes the snapshot's raw word, and checks it by raw read.**
   Writing the *value* back goes through the scale under test, which can leave
   a register a decade off. The scaled write is only the fallback, for

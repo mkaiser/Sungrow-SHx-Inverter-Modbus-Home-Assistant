@@ -1322,3 +1322,73 @@ def test_the_load_must_move_with_the_wallbox() -> None:
         )
     row = state.summary()["inverter load includes the wallbox"]
     assert row["verdict"] == "matched"
+
+
+async def test_a_write_the_store_stopped_is_not_put_back() -> None:
+    """The save before the first write fails: nothing sent, nothing to undo."""
+    box = FakeWallbox()
+    saves = 0
+
+    async def fails_second(_data: dict[str, Any]) -> None:
+        nonlocal saves
+        saves += 1
+        if saves > 1:
+            raise OSError("disk full")
+
+    run = wct.WallboxCapabilityTest(
+        box,
+        wct.Options(leave=True, standalone=True),
+        clock=FakeClock(),
+        on_snapshot=fails_second,
+    )
+    await run.async_run()
+
+    assert saves == 2
+    assert box.writes == []
+    assert run.snapshot["touched"] == []
+
+
+class _LosesOneAnswer(FakeWallbox):
+    """Takes every write, and loses the answer to the first `lost` one."""
+
+    def __init__(self, lost: tuple[int, int], **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.lost: tuple[int, int] | None = lost
+
+    async def write(self, address: int, word: int) -> None:
+        await super().write(address, word)
+        if (address, word) == self.lost:
+            self.lost = None
+            raise TimeoutError("the answer was lost")
+
+
+@pytest.mark.parametrize("check", ["start_stop", "phase_charging"])
+async def test_a_stop_whose_answer_was_lost_is_followed_by_the_start(
+    check: str,
+) -> None:
+    """The stop landed: the car must not wait for the end of the run."""
+    box = _LosesOneAnswer((wct.START_STOP, wct.STOP_WORD))
+    # The fallback check sits out 75 s of silence after it.
+    await _run(box, current=False, fallback=True, cap_explicit=True, **{check: True})
+
+    stop = box.writes.index((wct.START_STOP, wct.STOP_WORD))
+    assert box.writes[stop + 1] == (wct.START_STOP, wct.START_WORD)
+    assert len([w for w in box.writes if w == (wct.START_STOP, wct.START_WORD)]) == 2
+    assert box.holding == box.original
+
+
+async def test_an_offer_over_the_rating_never_outlives_its_check() -> None:
+    """Its answer was lost but it landed: the phase check must not run on it."""
+    box = _LosesOneAnswer((wct.OUTPUT_CURRENT, 330))
+    await _run(
+        box,
+        current=False,
+        above_rating=True,
+        start_stop=True,
+        max_amps=32.0,
+        cap_explicit=True,
+    )
+
+    over = box.writes.index((wct.OUTPUT_CURRENT, 330))
+    assert box.writes[over + 1] == (wct.OUTPUT_CURRENT, 160)
+    assert box.holding == box.original

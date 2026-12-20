@@ -11,10 +11,11 @@ from modbus_connection import (
     ModbusConnectionError,
     ServerDeviceFailureError,
 )
-from modbus_connection.mock import MockModbusUnit
+from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 
 from sungrow_modbus import SungrowInverter
+from sungrow_modbus.addresses import field_address
 from sungrow_modbus.capability_test import (
     INCONCLUSIVE,
     MATCH,
@@ -22,6 +23,11 @@ from sungrow_modbus.capability_test import (
     CapabilityTest,
     Options,
     Snapshot,
+)
+from sungrow_modbus.capability_test.probes import (
+    FORCED_STARTUP,
+    FORCED_STARTUP_OFF,
+    FORCED_STARTUP_ON,
 )
 from sungrow_modbus.capability_test.verdicts import UNDETERMINED_SCALE
 
@@ -35,7 +41,7 @@ from .capability_run_helpers import (
     preflighted,
     same,
 )
-from .conftest import FakeClock
+from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS, FakeClock
 
 # -- the restore is the part that is never optional --------------------------
 
@@ -97,7 +103,20 @@ async def test_one_register_that_will_not_go_back_does_not_take_the_rest_with_it
     assert run.code == 5
 
 
-async def test_the_restore_puts_back_the_word_where_writes_are_not_multiplied() -> None:
+@pytest.fixture
+def one_to_one() -> MockModbusUnit:
+    """Return an SH10RT whose 13074 stores the word it is handed."""
+    unit = MockModbusConnection().for_unit(1)
+    unit.input = dict(SH10RT_INPUT_REGISTERS)
+    unit.holding = dict(SH10RT_HOLDING_REGISTERS)
+    unit.input[5621] = 0  # export limit minimum
+    unit.input[5622] = 1188  # export limit maximum, 10 W per count: 11880 W
+    return unit
+
+
+async def test_the_restore_puts_back_the_word_where_writes_are_not_multiplied(
+    one_to_one: MockModbusUnit,
+) -> None:
     """At fwitten's SH10RT-V112 on 2026-09-25, 13074 stored the word it was handed.
 
     A restore that wrote the *value* back through the write scale would send
@@ -105,15 +124,7 @@ async def test_the_restore_puts_back_the_word_where_writes_are_not_multiplied() 
     The snapshot holds the word, which is correct whatever the firmware's
     scale is.
     """
-    from modbus_connection.mock import MockModbusConnection
-
-    from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS
-
-    unit = MockModbusConnection().for_unit(1)
-    unit.input = dict(SH10RT_INPUT_REGISTERS)
-    unit.holding = dict(SH10RT_HOLDING_REGISTERS)
-    unit.input[5621] = 0  # export limit minimum
-    unit.input[5622] = 1188  # export limit maximum, 10 W per count: 11880 W
+    unit = one_to_one
     unit.holding[13073] = 11880
     inverter = SungrowInverter(unit)
     await inverter.async_update()
@@ -577,6 +588,138 @@ async def test_a_restore_on_its_own_measures_the_transport_first(
     assert full_unit.holding[CHARGE_ADDRESS] == 40
 
 
+@pytest.mark.parametrize(
+    ("left", "owned"),
+    [((50, 500), (600, 1000)), ((600, 1000), (50, 500))],
+    ids=["up", "down"],
+)
+async def test_the_state_of_charge_pair_never_crosses_on_its_way_back(
+    full_unit: MockModbusUnit, left: tuple[int, int], owned: tuple[int, int]
+) -> None:
+    """Both limits moved past each other: the wrong one first is refused.
+
+    The inverter takes no minimum above its maximum, so the order the pair goes
+    back in decides whether it goes back at all.
+    """
+    low, high = (
+        next(row.spec_register - 1 for row in PROBES if row.field == name)
+        for name in ("battery_min_soc", "battery_max_soc")
+    )
+    full_unit.holding.update({low: owned[0], high: owned[1]})
+    run = await preflighted(full_unit)
+    full_unit.holding.update({low: left[0], high: left[1]})
+    await run._refresh("fast_holding")
+    plain = full_unit.write_register
+    refused: list[int] = []
+
+    async def write_register(address: int, value: int) -> None:
+        held = {**full_unit.holding, address: value}
+        if held[low] >= held[high]:
+            refused.append(address)
+            raise ServerDeviceFailureError("exception 0x04")
+        await plain(address, value)
+
+    full_unit.write_register = write_register  # type: ignore[method-assign]
+
+    restores = await run.async_restore()
+
+    assert all(row.restored for row in restores)
+    assert (full_unit.holding[low], full_unit.holding[high]) == owned
+    assert refused == []
+
+
+@pytest.mark.parametrize("missing", ["touched", "moved"])
+async def test_a_dongle_puts_back_everything_an_old_snapshot_names(
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch, missing: str
+) -> None:
+    """A snapshot saved before the change log was kept cannot leave a field out."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await preflighted(full_unit)
+    run.direct = False
+    run.snapshot.touched = [CHARGE_POWER]
+    run.snapshot.moved = []
+    setattr(run.snapshot, missing, None)
+    if missing == "touched":
+        run.snapshot.moved = None
+    full_unit.holding[CHARGE_ADDRESS] = 40
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == CHARGE_POWER)
+    assert row.restored
+    assert row.attempts == 1
+    assert full_unit.holding[CHARGE_ADDRESS] == 500
+
+
+async def test_a_dongle_s_cache_does_not_keep_forced_startup_on(
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """13017 holds 0 from the factory and goes back as off, never read as back.
+
+    The dongle still answers the 0 it held before the run wrote 0xAA; taken for
+    the register, it left the forced startup on.
+    """
+    where = field_address(FORCED_STARTUP.field).address
+    full_unit.holding[where] = 0
+    run = await preflighted(full_unit)
+    run.direct = False
+    run.snapshot.values[FORCED_STARTUP.field] = 0
+    run.snapshot.raw[FORCED_STARTUP.field] = 0
+    _stale(full_unit, monkeypatch)
+    await run._write_word(FORCED_STARTUP, FORCED_STARTUP_ON)
+    assert full_unit.holding[where] == FORCED_STARTUP_ON
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == FORCED_STARTUP.field)
+    assert row.restored
+    assert full_unit.holding[where] == FORCED_STARTUP_OFF
+
+
+async def test_an_export_limit_saved_without_its_factor_gets_its_word_back(
+    one_to_one: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Through a dongle, where the firmware stores the word it is handed.
+
+    Scaled, 5000 W would go out as 500 and cap the house at a tenth, unseen.
+    """
+    one_to_one.holding[EXPORT_LIMIT_ADDRESS] = 5000
+    run = await preflighted(one_to_one)
+    run.direct = False
+    run.export_write_scale = None
+    run.snapshot.touched = run.snapshot.moved = None
+    _stale(one_to_one, monkeypatch)
+    one_to_one.holding[EXPORT_LIMIT_ADDRESS] = 600
+
+    await run.async_restore()
+
+    assert one_to_one.holding[EXPORT_LIMIT_ADDRESS] == 5000
+
+
+@pytest.mark.parametrize(("lost", "restored"), [(False, True), (True, False)])
+async def test_a_snapshot_without_words_is_checked_by_its_value(
+    full_unit: MockModbusUnit, lost: bool, restored: bool
+) -> None:
+    """Only a read that answered says the value is back, and a wrong one does not."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await preflighted(full_unit)
+    run.snapshot.raw.clear()
+    run.snapshot.values = {CHARGE_POWER: 5000.0}
+    full_unit.holding[CHARGE_ADDRESS] = 40
+    if lost:
+        # Taken and not stored: the register keeps the test's value.
+        async def write_register(address: int, value: int) -> None:
+            return None
+
+        full_unit.write_register = write_register  # type: ignore[method-assign]
+
+    restores = await run.async_restore()
+
+    assert [row.restored for row in restores] == [restored]
+    assert full_unit.holding[CHARGE_ADDRESS] == (40 if lost else 500)
+    assert (run.code == 5) is lost
+
+
 def test_a_snapshot_keeps_what_was_touched_and_an_old_one_means_everything() -> None:
     """`None` is a snapshot saved before `touched` was kept: put everything back."""
     snapshot = Snapshot(taken_at=1.0, touched=[CHARGE_POWER])
@@ -662,3 +805,28 @@ async def test_the_restore_outlasts_any_number_of_cancellations(
     with pytest.raises(asyncio.CancelledError):
         await outer
     assert finished.is_set()
+
+
+async def test_a_write_the_store_stopped_marks_nothing_as_changed(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The write never goes out, so the restore owes that field nothing."""
+    failing = [False]
+
+    async def on_snapshot(_snapshot: Snapshot) -> None:
+        if failing[0]:
+            raise OSError("the store is full")
+
+    inverter = SungrowInverter(full_unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, clock=FakeClock(), on_snapshot=on_snapshot)
+    await run._preflight()
+    assert run.snapshot.touched is not None
+    assert run.snapshot.moved is not None
+    before = (list(run.snapshot.touched), list(run.snapshot.moved))
+    failing[0] = True
+
+    with pytest.raises(OSError, match="store is full"):
+        await run._touch("a_field", 1)
+
+    assert (run.snapshot.touched, run.snapshot.moved) == before

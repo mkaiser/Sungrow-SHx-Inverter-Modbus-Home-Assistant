@@ -392,11 +392,11 @@ class CapabilityTestBase:
         to 13074, whose firmware may multiply it -- marks the field as moved
         (`Snapshot.moved`).
         """
-        changed = False
+        added: list[list[str]] = []
         touched = self.snapshot.touched
         if touched is not None and field not in touched:
             touched.append(field)
-            changed = True
+            added.append(touched)
         moved = self.snapshot.moved
         if (
             moved is not None
@@ -408,12 +408,15 @@ class CapabilityTestBase:
             )
         ):
             moved.append(field)
-            changed = True
-        if changed and self._on_snapshot is not None:
+            added.append(moved)
+        if added and self._on_snapshot is not None:
             try:
                 await self._on_snapshot(self.snapshot)
             except Exception:
                 if not self._restoring:
+                    # The write is not sent, so there is nothing to put back.
+                    for names in added:
+                        names.remove(field)
                     raise
                 # In the restore, the write it precedes puts a word back: a
                 # store that fails must not leave the fields after it changed.

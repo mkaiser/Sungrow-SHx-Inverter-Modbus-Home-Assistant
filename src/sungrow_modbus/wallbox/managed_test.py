@@ -317,7 +317,12 @@ class ManagedWallboxTest:
         if address not in touched:
             touched.append(address)
             if self._on_snapshot is not None:
-                await self._on_snapshot(self.snapshot)
+                try:
+                    await self._on_snapshot(self.snapshot)
+                except Exception:
+                    # The write is not sent, so there is nothing to put back.
+                    touched.remove(address)
+                    raise
         await self.inverter.write(address, word)
         self.written.append((address, word))
 
