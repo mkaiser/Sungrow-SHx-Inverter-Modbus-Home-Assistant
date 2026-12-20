@@ -7,7 +7,7 @@ created_date: '2026-11-30T15:53:00Z'
 updated_date: '2026-12-19T22:14:14Z'
 field_updated_at:
   content: '2026-12-19T22:14:14.340Z'
-due_date: '2027-01-02'
+due_date: '2027-01-03'
 labels:
   - tooling
   - agent
@@ -186,10 +186,6 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
   `device-diagnosis/scripts/`, library `device.py`, `model.py`, `addresses.py`, `battery/power.py`,
   `battery/discovery.py`, the wallbox's `discovery.py`, `device.py`, `management.py`, `plausibility.py`,
   `ev_charger.py`, `document_label.py`, `document_sections.py`, `document_transport.py`.
-- Left of the second pass, until 06:00 CET: the registers maps, `documented.py`, `labels.py`, `identity.py`,
-  `shield.py`, `raw_client.py`, the Logger package, the cards' other files, the description modules, dev, release and
-  generate scripts. Then this task's `due_date`, the report, and the scratch worktrees
-  (`/home/vscode/review-wt`, `/home/vscode/review-wt2`, `/home/vscode/mut`) removed.
 
 - 2026-12-20: the million kWh ceiling on the energy counters was a house's, and also held the SG's (to the SG350HX) and the
   Logger's, whose lifetime yield passes it and would have read unavailable for good. Own ceilings now; two new tests
@@ -197,4 +193,13 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 - Read again without a finding: `raw_client.py`, `shield.py`, `identity.py`, `documented.py`, the Logger's map and
   document, the hybrid's, battery's and wallbox's register maps, the cards' `tests.js`, `run.js`, `settings.js`, `tabs.js`,
   `history.js`, `update.js`, `energy-setup.js`, `shared.js`, `sync_version.py`, `fetch_cards.py`.
+
+- 2026-12-20, 06:00 CET, the round's end. Every unit read once, and most files twice. The whole suite also passes with the
+  clock set to January 2027 (12928 passed, 1 skipped), so the year's turn breaks no test. Mutation run over
+  `write_owner.py`: 5 of 111 survive, all defensive. `effects_grid.py` and `preflight.py` had none.
+- Read again without a finding: `labels.py`, the generators of the firmware page, the wanted list, the contributors and the
+  simulator's registers, `simulator*.py`, `develop.sh`, `hacs_testbed.sh`, `managed_wallbox_field.py`, `ha_http_port.py`, the
+  hand-written description modules. Once only: the rest of `scripts/dev/` and `scripts/helpers/`,
+  `check_pinned_library.py`, `generate/descriptions.py`, `generate_compatibility.py`.
+- Larger ones filed: T-214 (Missed sub-device at setup), T-215 (Car back at standalone).
 <!-- SECTION:NOTES:END -->
