@@ -3394,3 +3394,13 @@ No hardware run: found reading the scripts and proven with synthetic tests. Page
 
 No hardware run: the ceiling was a house's, and the SG and Logger maps hold devices that pass it by their rating. Page:
 [a million kWh is not a reading](concepts/a-million-kwh-is-not-a-reading.md).
+
+## [2026-12-20] ingested | A silent unit costs the next question
+
+Read at gerd's, over VPN, read only. Source: [the reads](sources/gerd-silent-unit-2026-12-20-summary.md). Pages:
+[contention](concepts/contention.md), [gerd](entities/installation-gerd.md), and
+[identify by what answers](concepts/identify-by-what-answers.md), which now says a missed device is looked for again.
+
+## [2026-12-20] review | The car after a standalone wallbox's test
+
+No hardware run: proven with synthetic tests. Page: [the capability test's restore](concepts/capability-test-restore.md).

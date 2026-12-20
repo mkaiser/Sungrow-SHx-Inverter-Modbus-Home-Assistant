@@ -36,6 +36,10 @@ Sub-devices are found again whenever an entry's endpoint changes. So moving
 to a cable keeps the pack, and loses a wallbox the dongle was carrying; one
 with an address of its own is read there, as an entry of its own.
 
+One the entry has had before and that missed its setup is asked for again, less and less often, and the entry
+reloads when it answers (`custom_components/sungrow_modbus/subdevice_retry.py`). One never seen is not: each unit
+nobody answers on costs a timeout, and an inverter without an SBR drops the connection on one.
+
 ## One entry, one endpoint
 
 One config entry is **one inverter, reached through one Modbus endpoint**

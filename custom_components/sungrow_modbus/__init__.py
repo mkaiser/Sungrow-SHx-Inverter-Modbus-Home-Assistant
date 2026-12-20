@@ -28,7 +28,7 @@ from sungrow_modbus import TIER_COMPONENTS, Capability, SungrowInverter
 from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
 from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
 
-from . import cluster, recording
+from . import cluster, recording, subdevice_retry
 from .const import (
     CHANNEL_2_GENERATOR,
     CHANNEL_2_NOT_SET,
@@ -419,6 +419,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         return True
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    subdevice_retry.async_setup(hass, entry)
     _async_tell_managed_wallbox(hass, entry)
     await _async_check_id_changes(hass, entry, serial, legacy_ids)
     return True

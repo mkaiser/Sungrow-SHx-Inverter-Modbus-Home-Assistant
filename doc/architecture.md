@@ -131,7 +131,7 @@ have landed; a refusal (an exception response) does not. The owner still sees
 the error.
 
 **And `async_setup_entry` reads as a list of steps.** `__init__.py` is a
-hybrid's; what it finds behind one is `entry_subdevices.py`, every other kind's
+hybrid's; what it finds behind one is `entry_subdevices.py` (and later `subdevice_retry.py`), every other kind's
 setup `entry_kinds.py`, and what they all take (the link, the identity, the
 tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and identify
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
@@ -168,9 +168,14 @@ on moves with the transport**, so none of them is asked for:
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
 | EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3 (below) |
 
-**The sub-devices are looked for at setup only.** Nothing probes
-for them while the entry runs, because each look costs sessions on an
-inverter that grants very few (wiki: contention). One fitted later is found
+**The sub-devices are looked for at setup**, and only one the entry has had
+before is looked for again while it runs, because each look costs sessions on an
+inverter that grants very few (wiki: contention). Where the device registry has
+a pack, wallbox or EnergyBridge this setup did not find, `subdevice_retry.py`
+asks for it after 10 minutes, then after twice as long each time up to 6 hours,
+over the entry's own link and never while a run holds it. The entry reloads once
+the device answers a full read, not only its probe. One its owner deleted or
+disabled, or a wallbox read by its own entry, is not looked for. One fitted later is found
 on request: *Look for new devices* (`button.LookForNewDevicesButton`, refused
 while a capability test holds the controls) reloads the entry, as a reload
 does.
