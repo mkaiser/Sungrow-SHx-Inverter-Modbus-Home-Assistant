@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T15:56:54Z'
+updated_date: '2026-12-21T21:32:26Z'
 field_updated_at:
-  content: '2026-12-21T15:56:54.702Z'
+  content: '2026-12-21T21:32:26.080Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -132,4 +132,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 21:10 CET: both files ingested as -25 and -26, by the maintainer's go. No row of the wanted list is settled. Code: T-241 (Forced charge while starting) filed; the refusal in Standby and the 6100 probe without an answer (reported as not determined) are right as they are. For the owner, in the draft: a run in daylight, with the YAML package's Home Assistant stopped too (T-045 (33213 link drop)).
 
 2026-12-21 21:26 CET: the ingest of -25 and -26 is committed (gate green, 13717 passed), not pushed. The draft in tmp/replies.md is updated (stop the YAML package's Home Assistant for the next test; the forced charge after the update says nothing yet), not posted.
+
+2026-12-21 22:32 CET: #786 is read up to comment 7927008107 (21:22 UTC, the maintainer's answer to Korsberg: fixed in 0.1.87), #807 up to 7921076248. Ingested files' results are released with 0.1.87. Open: 95.15 has no valid forced charge; it needs peter-sm's extended test on 0.1.87 in daylight with some battery charge, automations paused and the YAML package's Home Assistant stopped (T-045 (33213 link drop)). A follow-up asking for it was proposed to the maintainer in chat, not posted. omarr1000 was not told of 0.1.86's wallbox notice, T-238 (Wallbox under iHomeManager).
 <!-- SECTION:NOTES:END -->

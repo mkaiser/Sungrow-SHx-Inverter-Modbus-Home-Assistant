@@ -4,10 +4,10 @@ title: Results kept across firmware
 status: Done
 assignee: []
 created_date: '2026-12-21T20:21:37Z'
-updated_date: '2026-12-21T21:24:57Z'
+updated_date: '2026-12-21T21:32:26Z'
 field_updated_at:
   status: '2026-12-21T20:32:27.481Z'
-  content: '2026-12-21T21:24:57.384Z'
+  content: '2026-12-21T21:32:26.900Z'
 labels:
   - capability-test
   - agent
@@ -49,4 +49,8 @@ Consequence for the maintainer to decide: every inverter's kept results start ag
 2026-12-21 22:01 CET: widened by the maintainer again: kept results start again whenever the diagnosis document's schema changes too, and one such change now, so that results from before a firmware update can not stay anywhere. Built: every store carries `schema` (`to_keep`, `kept_under` in kept_firmware.py), SCHEMA is 34. For the release text: every device's test results and reading checks start again once with this version, not only an SH's.
 
 2026-12-21 22:24 CET: released in 0.1.87 (schema 34), PyPI, GitHub release and the preview mirror carry it. The first Validate run failed on test_the_button_runs_the_block_read_test_first, whose listener ran in worker threads and so out of order; green on the rerun, and the listeners are callbacks since. The maintainer answered Korsberg in #786 (comment 7927008107); the request for a daylight run was not part of it.
+
+2026-12-21 22:26 CET: nothing running. Two commits after v0.1.87 are not pushed (the test listeners, a task note) and go out with the next push, which needs the maintainer's yes. Open: no valid forced charge on 95.15 yet; a follow-up asking Korsberg for a daylight run on 0.1.87 was proposed to the maintainer in chat, not posted. Owed to doc/development.md, Pitfalls: a test's bus listener without @callback runs in worker threads and records events out of order. Uncommitted: this note.
+
+2026-12-21 22:32 CET: closed; the listener trap is in doc/development.md, Pitfalls.
 <!-- SECTION:NOTES:END -->

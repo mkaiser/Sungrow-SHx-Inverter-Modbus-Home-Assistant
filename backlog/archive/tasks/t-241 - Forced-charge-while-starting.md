@@ -4,9 +4,10 @@ title: Forced charge while starting
 status: Done
 assignee: []
 created_date: '2026-12-21T20:02:33Z'
-updated_date: '2026-12-21T20:32:27Z'
+updated_date: '2026-12-21T21:32:26Z'
 field_updated_at:
   status: '2026-12-21T20:32:27.123Z'
+  content: '2026-12-21T21:32:26.537Z'
 labels:
   - capability-test
   - agent
@@ -38,4 +39,6 @@ Proposed: before a forced charge or discharge returns NO_EFFECT (src/sungrow_mod
 2026-12-21 21:20 CET: built, by the maintainer's go: `_bracket` (effects_bracket.py) reads 13000 at the end of a forced command's window; `NO_EFFECT` without a running state becomes `INCONCLUSIVE`. Revisions: forced charge 4, forced discharge 5. Tests in tests/test_capability_test_judging.py. Not released. What a running inverter that is still settling does is not covered: the state was Derating Running at that run's start.
 
 2026-12-21 21:26 CET: the fix, the Version 1 column in doc/firmware_support.md and the wiki pages on `.95.15` are uncommitted while `make test` runs (/tmp/i5.log); quick and backlog-check are green. Next: commit once it passes, no push.
+
+2026-12-21 22:32 CET: released in 0.1.87.
 <!-- SECTION:NOTES:END -->
