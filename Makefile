@@ -25,6 +25,12 @@ GENERATORS := generate/descriptions.py generate/generate_compatibility.py \
               generate/generate_contributors.py \
               generate/generate_simulator_registers.py
 
+GEN_CHECKS := $(GENERATORS:%=gen-check/%) names-check
+
+# `quick`'s checks, one job a CPU: every check runs even after one fails (-k),
+# and each prints its output in one piece. They only read, so they may.
+SIDE_BY_SIDE = $(MAKE) --no-print-directory -k -j$(shell nproc) --output-sync=target
+
 .DEFAULT_GOAL := help
 
 ##@ Develop
@@ -108,13 +114,14 @@ refs: ## Clone HA core and the Modbus libraries into .reference/
 
 ##@ Check
 
-check: version-check line-endings gen-check backlog-check lint typecheck test ## Everything CI gates on, fast
+check: quick backlog-check test ## Everything CI gates on, fast
 .PHONY: check
 
 ci: check build ## check, plus the package -- the full CI job
 .PHONY: ci
 
-quick: version-check line-endings gen-check lint typecheck ## `check` without the test suite, in seconds; the pre-commit hook
+quick: ## `check` without the test suite, side by side, in seconds; the pre-commit hook
+	@$(SIDE_BY_SIDE) version-check line-endings $(GEN_CHECKS) lint-check lint-format typecheck
 .PHONY: quick
 
 backlog-check: ## Validate backlog/ (tasks, references, SUMMARY.md, skill stubs, MCP files)
@@ -134,13 +141,19 @@ hooks: ## Run `make quick` before every commit, through a git pre-commit hook
 .PHONY: hooks
 
 test: ## Run the test suite, in parallel; with ARGS, those tests in one process
-	pytest -q $(if $(ARGS),$(ARGS),-n auto --dist loadfile)
+	pytest -q $(if $(ARGS),$(ARGS),-n logical --dist worksteal)
 .PHONY: test
 
-lint: ## ruff check and ruff format --check
-	ruff check .
-	ruff format --check .
+lint: lint-check lint-format ## ruff check and ruff format --check
 .PHONY: lint
+
+lint-check:
+	ruff check .
+.PHONY: lint-check
+
+lint-format:
+	ruff format --check .
+.PHONY: lint-format
 
 fmt: ## Reformat and autofix in place
 	ruff format .
@@ -163,13 +176,18 @@ gen: ## Rewrite every generated file
 .PHONY: gen
 
 gen-check: ## Verify every generated file is current
-	@for g in $(GENERATORS); do \
-	    $(PY) scripts/$$g --check || exit 1; \
-	done
-	@# Not a generator, so it is not in GENERATORS -- but it writes a
-	@# committed document, and only this compares that document to the code.
-	@$(PY) scripts/helpers/review_names.py --check
+	@$(SIDE_BY_SIDE) $(GEN_CHECKS)
 .PHONY: gen-check
+
+$(GENERATORS:%=gen-check/%): gen-check/%:
+	@$(PY) scripts/$* --check
+.PHONY: $(GENERATORS:%=gen-check/%)
+
+# Not a generator, so it is not in GENERATORS -- but it writes a
+# committed document, and only this compares that document to the code.
+names-check:
+	@$(PY) scripts/helpers/review_names.py --check
+.PHONY: names-check
 
 version-check: ## Verify pyproject.toml and manifest.json agree
 	$(PY) scripts/release/sync_version.py --check

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Generator
+import logging
 from typing import Any
 from unittest.mock import patch
 
@@ -11,6 +12,10 @@ from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 
 SERIAL = "A123456789"
+
+# Home Assistant's pytest plugin logs every SQL statement, a quarter of a
+# recorder test's time.
+logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 
 
 def english_texts():
@@ -182,11 +187,14 @@ def ready_unit(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(
-    enable_custom_integrations: None,
-) -> Generator[None]:
-    """Load custom_components/ in every Home Assistant test."""
-    yield
+def auto_enable_custom_integrations(request: pytest.FixtureRequest) -> None:
+    """Load custom_components/ in every test that uses Home Assistant.
+
+    `enable_custom_integrations` starts a `hass`, so asking for it in every
+    test would boot Home Assistant for thousands of pure text checks too.
+    """
+    if "hass" in request.fixturenames:
+        request.getfixturevalue("enable_custom_integrations")
 
 
 @pytest.fixture(autouse=True)

@@ -127,11 +127,11 @@ The preview mirror's sync, for one, is then
 | `scripts/dev/fetch_references.sh` (`make refs`) | Clone upstream sources into `.reference/` for reading, hassfest included |
 | `scripts/dev/hassfest.sh` (`make hassfest`) | Run hassfest on the integration in the 2026.11 venv, against the clone from `make refs` |
 | `scripts/dev/ha_watch.py` | The helper a one-off hardware watch presses through, so its restore does not depend on a token that expires; `--restore <note>` finishes a dead watch's |
-| `make test` | The whole suite in parallel, one worker a core, each test file whole on one worker: about 6 minutes on 8 cores, 25 in one process (`pytest -q`). Without coverage: the floor (`fail_under` in `pyproject.toml`) is enforced only by `validate.yml` and `release.yml`; `pytest -q -n auto --dist loadfile --cov` checks it locally |
+| `make test` | The whole suite in parallel, one worker a CPU thread, an idle worker taking tests over from a busy one: about 4.5 minutes on 4 cores with 8 threads and the container's own disk, about 14 on a bind-mounted Windows drive; `pytest -q` runs it in one process. Without coverage: the floor (`fail_under` in `pyproject.toml`) is enforced only by `validate.yml` and `release.yml`; `pytest -q -n logical --dist worksteal --cov` checks it locally |
 | `pytest` | Library and integration tests (no network needed) |
 | `ruff check . && ruff format .` | Lint and format |
 | `mypy` | `--strict` over the library and the integration |
-| `make quick` | `make check` without the test suite, in about ten seconds |
+| `make quick` | `make check` without the test suite, its checks side by side, in about 15 seconds; every check runs even after one fails |
 | `make hooks` | Run the method's checks and `make quick` before every commit side by side (`.githooks/pre-commit`; `setup.sh` enables it too) |
 
 Add the integration from *Settings → Devices & Services → Add Integration →
@@ -328,9 +328,9 @@ Each of these is verified in a container or against hardware.
   bridge, not the site.
 
 - **`All checks passed!` is *ruff's* line, not the gate's.** `make check`
-  runs ruff first, and ruff prints that on its own success while pytest, mypy
-  and `gen-check` are still to come -- so a scrollback ending in it says
-  nothing about whether the gate passed. Read the exit code and pytest's own
+  runs ruff beside mypy and `gen-check`, before pytest, and ruff prints that
+  on its own success whatever the others do -- so a scrollback ending in it
+  says nothing about whether the gate passed. Read the exit code and pytest's own
   summary instead.
 - **`ruff format` reformats Python inside Markdown.** A fenced ```python
   block in any tracked `.md` -- a wiki page, a note, a task -- is formatted
