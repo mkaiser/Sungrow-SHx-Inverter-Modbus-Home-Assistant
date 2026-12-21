@@ -611,12 +611,15 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # written under External EMS ended a 1250 W charge 40 to 42 s later
     # (wiki raw: bar12-ems-heartbeat-2026-12-18). gerd's SH8.0RT-V112,
     # 2026-12-19, the same check: over 38 to 40 s later
-    # (wiki raw: gerd-ems-heartbeat-2026-12-19).
+    # (wiki raw: gerd-ems-heartbeat-2026-12-19). adelin's SH6.0RS through a
+    # WiNet-S, 2026-12-21, the same check: over 40 to 42 s later.
+    #   sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
+            "SUNSTONE-H_B000.V001.P070",
         }
     ),
     # fwitten's SH10RT-V112 master over its own LAN port, 2026-10-29: DC power
@@ -685,6 +688,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # Mike Grant's SH15T through a WiNet-S2, 2026-12-09: a 12720 W cap took
     # import from 13339 W to 12132 W, 13366 W after.
     #   sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5.json  # noqa: E501
+    # adelin's SH6.0RS through a WiNet-S, 2026-12-21: a 720 W cap took import
+    # from 1347 W to 728 W, 1346 W after.
+    #   sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan.json
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
@@ -693,6 +699,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
             "SUNSTONE-H_B000.V001.P066",
+            "SUNSTONE-H_B000.V001.P070",
         }
     ),
     # The discharge windows, watched by moving every window away from now

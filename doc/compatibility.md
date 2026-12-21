@@ -117,6 +117,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan` | icefest | SH6.0RS (`0x0D10`) | direct LAN port | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | no | no | yes | yes | yes | yes | no |
 | `sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-winet-lan` | icefest | SH6.0RS (`0x0D10`) | WiNet-S, wired (reported) | SBR192 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | — |
 | `sh60rs-b000v001p068-1p-anonymous-anon-17579213881-battery-sbr192-winet` | anonymous | SH6.0RS (`0x0D10`) | WiNet-S (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan` | adelin | SH6.0RS (`0x0D10`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBS050 x3 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh60rt-20-b001v000p022-3p-anonymous-anon-45132049665-battery-sbr128-meter-direct-lan` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-2` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port (reported), **via a Modbus proxy** | SBR064 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan` | anonymous | SH6.0RT-20 (`0x0E11`) | direct LAN port (reported), **via a Modbus proxy** | SBR064 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
@@ -286,6 +287,18 @@ fitted (battery, meter, wallbox) is left out.
 same way on B000.V000.P067 and B000.V000.P071, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
+### SH6.0RS, winet_lan
+
+Same model, same transport, different firmware — so a difference
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
+
+**No capability differs.** Every curated probe answered the
+same way on B000.V001.P066 and B000.V001.P070, which is a result worth having: it says this firmware
+change moved nothing this project reads.
+
 ### SH8.0RT-V112, direct_lan
 
 Same model, same transport, different firmware — so a difference
@@ -344,6 +357,7 @@ that has only one would make the next pair.
 | SH6.0RS | direct_lan | B000.V001.P066 (1 reading) |
 | SH6.0RS | winet | B000.V001.P068 (1 reading) |
 | SH6.0RS | winet_lan | B000.V001.P066 (1 reading) |
+| SH6.0RS | winet_lan | B000.V001.P070 (1 reading) |
 | SH6.0RT-20 | direct (measured) | B001.V000.P022 (1 reading) |
 | SH6.0RT-20 | direct_lan | B001.V000.P023 (2 readings) |
 | SH6.0RT-V112 | direct_lan | B001.V000.P023 (3 readings) |

@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T07:26:18Z'
+updated_date: '2026-12-21T09:10:45Z'
 field_updated_at:
-  content: '2026-12-21T07:26:18.946Z'
+  content: '2026-12-21T09:10:45.572Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -93,4 +93,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 08:25 CET: checked #786 and #808 since 2026-12-20 10:56 UTC. Three downloads on #786: two of one anonymous SH20T on P073 (ingested, the second as -2) and Maximo101's AC22E-01, which holds no reading (a wiki note, not a result). Firetribe confirms the Site picture's arrows and its diagnosis; fortem-advisory (#808) reports the 13080 heartbeat ending a 1000 W charge on an SH10RT-20, P023, 0.1.80, as measured. Nothing in the wanted list's hand-written rows is settled.
 
 2026-12-21 08:45 CET: committed after a green gate (13285 passed), not pushed: the push rewrites the text of #786 (the coverage table changed). Open with the maintainer: script blueprints for the scenes in doc/scenes.md, and a scene for the import limit.
+
+2026-12-21 10:45 CET: checked #786 since 08:25 CET; one diagnosis, adelin's SH6.0RS on P070 with three SBS050 (ingested). The import limit and the EMS heartbeat were watched, so P070 joins CONFIRMED_ON_FIRMWARE for both; T-229 (SH-RS daily import) filed. The owner's entity ids went to device-scoped ones: the option Entity IDs is the way back, reply drafted (tmp/replies.md).
 <!-- SECTION:NOTES:END -->

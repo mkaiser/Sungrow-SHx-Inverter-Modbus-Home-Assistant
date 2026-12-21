@@ -26,6 +26,7 @@ entry.
 | 01011.95.07 (SH10RT) | stored as handed, **by the owner's report only**: the integration's probe accepted the held word and stored 1 (#802, a comment of 2026-12-06); no document | the [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) before P023 |
 | [SUNSTONE-H_B000.V002.P065](firmware-sunstone-h-b000-v002-p065.md) (SH-RS) | stored as handed | [Jam3s97](installation-jam3s97.md), through a WiNet-S: the probe's acceptance |
 | [SUNSTONE-H_B000.V002.P057](firmware-sunstone-h-b000-v002-p057.md) (SH-RS) | stored as handed | [bleughb](installation-bleughb.md), through a WiNet-S: the probe's acceptance |
+| [SUNSTONE-H_B000.V001.P070](firmware-sunstone-h-b000-v001-p070.md) (SH-RS) | stored as handed | [adelin](installation-adelin.md), through a WiNet-S: the probe's acceptance |
 | [SUNSTONE-H_B000.V001.P066](firmware-sunstone-h-b000-v001-p066.md) (SH-RS) | stored as handed | [icefest](installation-icefest.md), over RS485 and through a WiNet-S: the probe's acceptance |
 
 On the times-ten firmware, a plain write sets ten times what was asked, or

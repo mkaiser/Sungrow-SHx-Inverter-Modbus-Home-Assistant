@@ -10,8 +10,8 @@ created: '2026-10-31'
 Sungrow lists the WiNet-S2 alone for the SH8.0/10RS and the SH5.0/6.0RS-20, and either module for the SH3.0-6.0RS
 ([the manual](../sources/winet-s-s2-user-manual-ver12-summary.md)), so "WiNet-S" at an SH10RS below is the S2.
 
-The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Twelve diagnoses in
-the corpus, eight of them named for a [WiNet-S](device-winet-s.md), two more measured behind
+The single-phase hybrids, SH3.0RS to SH10RS, on firmware family `SUNSTONE-H`. Thirteen diagnoses in
+the corpus, nine of them named for a [WiNet-S](device-winet-s.md), two more measured behind
 one and two over RS485: an anonymous
 [SH10RS](../sources/sh10rs-b000v002p059-1p-anonymous-anon-27241675299-battery-sungrow-winet-lan-summary.md) on
 [`SUNSTONE-H_B000.V002.P059`](firmware-sunstone-h-b000-v002-p059.md) with an SBR, an
@@ -39,7 +39,9 @@ And [KuzonCode](installation-kuzoncode.md)'s
 [SH10RS](../sources/sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan-summary.md) on
 [`SUNSTONE-H_B000.V002.P073`](firmware-sunstone-h-b000-v002-p073.md) with an SBH300, its meter an
 [EnergyBridge](device-energybridge.md) with a SolaX AC-coupled on channel 2, where 13008, the load, leaves
-channel 2 out and reads negative while the SolaX charges the battery.
+channel 2 out and reads negative while the SolaX charges the battery. And
+[adelin](installation-adelin.md)'s [SH6.0RS](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md) on
+[`SUNSTONE-H_B000.V001.P070`](firmware-sunstone-h-b000-v001-p070.md) with three [SBS050](device-sbs-battery.md).
 
 ## What is established
 
@@ -62,7 +64,11 @@ channel 2 out and reads negative while the SolaX charges the battery.
   what #743 concluded and what the P067 capability test states outright.
 - [13074](register-13074.md) **stores a written word as handed** on P065, P057 and P066.
 - **The PV cut is watched on P065, P066 and P067**, and the site import limit (32998) on P066
-  ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)) -- the first SH-RS on which it was.
+  ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md))
+  and P070 ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)), whose heartbeat (13080) was watched too.
+- **The daily import counter (13036) may stand still.** On P070 it read 0 through a night in which the lifetime one rose
+  5 kWh ([the reading](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)). It reads 0 in every other SH-RS document as well except
+  icefest's on P066, where it counts; one reading each, so 0 proves nothing there.
 - **[Register 32998](register-32998.md) limits grid import**, at 0.01 kW, on Jam3s97's SH10RS by
   the owner's meter trace; the SH-RS diagnosed read 1300 (13.00 kW), but
   [icefest](installation-icefest.md)'s and [bigz2012](installation-bigz2012.md)'s read 1000 (10.00 kW).

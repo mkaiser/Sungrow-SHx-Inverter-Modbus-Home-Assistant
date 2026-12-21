@@ -97,6 +97,8 @@ in kW. The diagnosis's register dump reads it too.
   first SH-RS watched: at [icefest](installation-icefest.md)'s, over RS485, a 520 W cap took import from
   1040 W to 528 W, 1029 W after; the house's own setting is 10.0 kW (word 1000)
   ([the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md)).
+- **On an SH6.0RS on [P070](firmware-sunstone-h-b000-v001-p070.md) it holds**: at [adelin](installation-adelin.md)'s, through
+  a WiNet-S, a 720 W cap took import from 1347 W to 728 W, 1346 W after ([the diagnosis](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)).
 - **On an [SH10T](device-sh-t.md) on [P038](firmware-pearl-h-b001-v001-p038.md) it holds**, the first SH-T
   watched: at [BiergitKraft](installation-biergitkraft.md)'s, through a WiNet-S2, a 1190 W cap took import from
   1787 W to 1021 W, 1798 W after; the house's own setting is 43.47 kW ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)).
@@ -130,7 +132,7 @@ in kW. The diagnosis's register dump reads it too.
 | 2000 | 20.00 | every SH-RT dump on P020, P022 and P023 except the three below: [mkaiser](installation-mkaiser.md), [gerd](installation-gerd.md), [bar12](installation-bar12.md), [fwitten](installation-fwitten.md), [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md) and two published as `anonymous` |
 | 950, then 990 | 9.50, 9.90 | [peter-sm](installation-peter-sm.md), whose owner sets it |
 | 1000 | 10.00 | [an anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) and [ulfben](installation-ulfben.md)'s master; who set them is not on record |
-| 1300 | 13.00 | SH-RS: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md), [KuzonCode](installation-kuzoncode.md), [Maximo101](installation-maximo101.md) and two published as `anonymous` |
+| 1300 | 13.00 | SH-RS: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md), [KuzonCode](installation-kuzoncode.md), [Maximo101](installation-maximo101.md), [adelin](installation-adelin.md) and two published as `anonymous` |
 | 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) and [bigz2012](installation-bigz2012.md)'s SH10RS on P067 |
 | 4200 | 42.00 | [code-imstillalive](installation-code-imstillalive.md)'s SH15T and SH25T on P067, through a Logger |
 | 4347 | 43.47 | every other SH-T: [ra1k-0](installation-ra1k-0.md)'s and two anonymous [SH20Ts](device-sh-t.md) (P071, P073), [GalKar](installation-galkar.md)'s SH15T, [Omar](installation-omar.md)'s SH10T, [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) and [Mike Grant](installation-mike-grant.md)'s [SH15T](device-sh-t.md) |
@@ -147,11 +149,11 @@ the cable and a WiNet-S alike where a house has both.
 ## For the integration
 
 A control needs a write watched by this repository, per firmware
-([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 one (icefest), the SH-T's P038 and P067 one each (BiergitKraft, Mike Grant), P020 three, the last by the
+([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038 and P067 one each (BiergitKraft, Mike Grant), P020 three, the last by the
 [capability test](../concepts/capability-test.md)'s `--import-limit` check, which is how other
 firmware gets one.
 
-So on P020, P022, P023, the SH-RS's P066 and the SH-T's P038 and P067 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
+So on P020, P022, P023, the SH-RS's P066 and P070 and the SH-T's P038 and P067 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
 in `CONFIRMED_ON_FIRMWARE`), 10-50000 W in steps of 10 W, one count each: the words 1-5000 the
 SH10RT and the SH10RS accept. There the read-only sensor is not created. On P023 it fails at a cluster
 ([fwitten](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md), five caps) and holds at single inverters, so

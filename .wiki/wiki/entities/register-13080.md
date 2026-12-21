@@ -8,7 +8,7 @@ created: '2026-12-08'
 # Register 13080 (External EMS heartbeat)
 
 Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
-"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022 and P023, where a write was
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023 and the SH-RS's P070, where a write was
 watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
 `EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
@@ -35,6 +35,7 @@ maintainer's SH10RT on [P020](firmware-sapphire-h-b001-v000-p020.md)
   ([the check](../sources/bar12-ems-heartbeat-2026-12-18-summary.md)), as on P020 the same night
   ([the check](../sources/mkaiser-ems-heartbeat-check-2026-12-18-summary.md)).
 - **So does P022**: at gerd the same charge was over 38 to 40 s after the write ([the check](../sources/gerd-ems-heartbeat-2026-12-19-summary.md)).
+- **So does the SH-RS's [P070](firmware-sunstone-h-b000-v001-p070.md)**, through a WiNet-S: over 40 to 42 s after 40 was written ([the check](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)).
 - **Set from Home Assistant it does the same**: 40 written by the number on P020 ended a 1500 W charge after 41 s
   ([the number](../sources/mkaiser-ems-heartbeat-number-2026-12-19-summary.md)).
 - **A charge command runs under it and ends with it**: 13052 = 1000 W, 13051 = 0xAA and 13050 = 3 charged the pack
@@ -57,4 +58,4 @@ and the power (0.01 kW) meanwhile ([the rapid charge](../sources/mkaiser-rapid-c
 On an [SH-T on P073](firmware-pearl-h-b000-v000-p073.md) under an iHomeManager it read 850 and, about 14 s later, 839
 ([the second reading](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2-summary.md)): it counts down there too. What it does at 0 there is unwatched.
 
-Measured on P020, P022 and P023 only (VPP and the cloud's charge on P020 alone); the SH-T's, and the 330 and 599 in mode 0, are not.
+Measured on P020, P022, P023 and the SH-RS's P070 only (VPP and the cloud's charge on P020 alone); the SH-T's, and the 330 and 599 in mode 0, are not.

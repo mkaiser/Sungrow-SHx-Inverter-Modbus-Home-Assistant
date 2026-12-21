@@ -36,6 +36,8 @@ CONFIRMED = (
     "SAPPHIRE-H_B001.V000.P023",
     # The SH-RS's, watched in icefest's capability test (2026-11-20).
     "SUNSTONE-H_B000.V001.P066",
+    # And in adelin's (2026-12-21).
+    "SUNSTONE-H_B000.V001.P070",
     # The SH-T's, watched in BiergitKraft's capability test (2026-12-01).
     "PEARL-H_B001.V001.P038",
     # And in Mike Grant's (2026-12-09).

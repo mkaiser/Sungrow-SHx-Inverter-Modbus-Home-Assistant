@@ -3495,3 +3495,11 @@ T-226 (iHomeManager over mDNS), T-227 (Empty wallbox diagnosis). Pages:
 T-226 (iHomeManager over mDNS), T-227 (Empty wallbox diagnosis). Pages: [iHomeManager](entities/device-ihomemanager.md),
 [mDNS](queries/does-a-winet-s-advertise-over-mdns.md),
 [the empty download](sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md).
+
+## [2026-12-21] ingested | adelin's SH6.0RS on P070 with three SBS050
+
+From #786. The import limit and the External EMS heartbeat obeyed, so both are controls on P070; the first SBS battery; the
+daily import counter stands at 0 while the lifetime one rises. Pages: [P070](entities/firmware-sunstone-h-b000-v001-p070.md),
+[adelin](entities/installation-adelin.md), [SBS](entities/device-sbs-battery.md), [SH-RS](entities/device-sh-rs.md),
+[register 32998](entities/register-32998.md), [register 13080](entities/register-13080.md),
+[register 13074](entities/register-13074.md), [register 31211](entities/register-31211.md).
