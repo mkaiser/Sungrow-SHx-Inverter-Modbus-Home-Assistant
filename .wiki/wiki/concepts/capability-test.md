@@ -135,9 +135,9 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
 
 A Modbus stop is nearly instant, and the recovery is not. It takes about
 2 s to stop. The return to `0x0040 Running` takes 3 to 4 minutes in daylight
-and over six at night, then up to 20 s more to generate. Much of the wait is
+and over six at night, once 530 s in the dark on an empty pack ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)), then up to 20 s more to generate. Much of the wait is
 `0x0020 Starting` ([register 13000](../entities/register-13000.md)). The
-deadline is ten minutes, with five each for the stop and for generation. The
+deadline is fifteen minutes, with five each for the stop and for generation. The
 terminal prints a dot every `WAIT_TICK` (10 s) while it waits.
 
 **Only an inverter that still runs is stopped.** At

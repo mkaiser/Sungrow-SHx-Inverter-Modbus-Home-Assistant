@@ -9,8 +9,8 @@ created: '2026-10-29'
 
 An [SH10RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.md) with an
 [SBR160](device-sbr-battery.md), read on the inverter's own LAN port, with a WiNet-S fitted but not
-in the path. Twenty-five readings, all from Home Assistant, twenty-one with a capability test. The first was
-published as `anonymous`; the later twenty-four are signed `peter_sm`. All carry the stand-in
+in the path. Twenty-six readings, all from Home Assistant, twenty-two with a capability test. The first was
+published as `anonymous`; the later twenty-five are signed `peter_sm`. All carry the stand-in
 `anon-91477823483`, so they are one installation.
 
 - **[13074](register-13074.md) writes times ten.** The probe answered it by refusal in every
@@ -19,6 +19,7 @@ published as `anonymous`; the later twenty-four are signed `peter_sm`. All carry
   owner's account (#786). On 2026-12-21 they switched the charging schedule and the discharge limit on the hour and raised the charge limit by 200 W a
   minute. The inverter was in Stop from 07:00 to 12:50 local time, beginning with one of those changes; what stopped it is not known
   ([twenty-fourth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md) and [twenty-fifth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md) readings).
+- **The longest restart measured anywhere**: Running again after 530 s, in the dark at 0.1 % ([twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)).
 - **In Stop, its battery charged from the grid** at the charge limit, up to 2809 W ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
 - **[31211](register-31211.md) answers 0x55**; the PV cut has not been written here (no leave).
 - **[The site import limit holds](register-32998.md)**, three times, in the twenty-first,
@@ -113,3 +114,4 @@ published as `anonymous`; the later twenty-four are signed `peter_sm`. All carry
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fourth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)

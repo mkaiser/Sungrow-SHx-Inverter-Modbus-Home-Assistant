@@ -32,7 +32,7 @@ running and stopped sets are derived from its labels.
 - **But Standby can also be where it stays.** At [peter-sm](installation-peter-sm.md)'s SH10RT-V112
   on P023, a stop after dark with the pack at 1.0 % (under its 5 % minimum) read `0x0008` 2 ms
   later, too soon for a stop to show: the inverter was asleep before it, and after the start it
-  stayed in Standby past the ten-minute deadline. So the test no longer stops an inverter that is
+  stayed in Standby past the deadline, ten minutes then. So the test no longer stops an inverter that is
   not running ([the capability test](../concepts/capability-test.md))
   ([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).
 - **`0x8000` Stop does not mean the battery is idle.** At [peter-sm](installation-peter-sm.md) on P023, over the cable, the battery

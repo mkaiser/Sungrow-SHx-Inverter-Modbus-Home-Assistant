@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T14:56:56Z'
+updated_date: '2026-12-21T15:56:54Z'
 field_updated_at:
-  content: '2026-12-21T14:56:56.012Z'
+  content: '2026-12-21T15:56:54.702Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -32,12 +32,12 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-21T14:19:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T14:19:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-21T14:57:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T14:57:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-21 14:19 UTC**: peter-sm's SH10RT-V112, the twenty-fifth reading, ingested; filed T-236 (Settings changed mid-test)
+Last checked **2026-12-21 14:57 UTC**: peter-sm's SH10RT-V112, the twenty-fifth and twenty-sixth readings, ingested; filed T-236 (Settings changed mid-test)
 and T-237 (Repeated runs counted). Before, 11:55 UTC: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
 Before, 07:15 UTC: an anonymous SH20T on P073 under an
 iHomeManager (two readings) ingested, and Maximo101's AC22E-01 download, which read nothing; filed T-226 (iHomeManager over
@@ -119,4 +119,8 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 15:35 CET: checked #786 up to 14:18 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -23, the twenty-fifth reading): the changing settings are the owner's automations and the old YAML package polls the same port; the inverter runs again since 12:50 local; the battery charged at its limit while the state read Stop; no write lost the connection. Filed T-236 (Settings changed mid-test) and T-237 (Repeated runs counted). omarr1000: the wallbox looks fine on 0.1.85 so far, select.charger_mode is another integration's. Nothing in the wanted list's hand-written rows is settled. Reply drafted (tmp/replies.md).
 
 2026-12-21 15:56 CET: the ingest of peter-sm's twenty-fifth reading is committed (9b0c5eb, gate green, 13593 passed). Three commits wait unpushed (40a2b4b, d3d27da, 9b0c5eb); the maintainer has been asked about the push, no answer so far. The reply to Korsberg and omarr1000 in tmp/replies.md waits for the maintainer to post. Uncommitted: this note and that of T-236 (Settings changed mid-test). Resume: `git log --oneline @{u}..HEAD`.
+
+2026-12-21 CET: the three commits named above are now four with bbfadd2, unpushed. **Next, not ingested yet:** Korsberg's newer file, comment 7916269134 (2026-12-21 14:56 UTC, .json.gz; copy in /tmp/tmp.pw9cqgbHQJ/dl2/new.json), peter-sm's twenty-sixth reading, read 14:39 UTC: one more run (outcome 3, ended 14:53 UTC), no write lost, only the EMS mode restored, a restart without PV that took 530 s to Running, the longest here, and the import limit set to 10.03 kW at 14:13 UTC. It waits for the T-236 (Settings changed mid-test) decision, by the maintainer's order.
+
+2026-12-21 17:10 CET: checked #786 up to 14:56 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -24, the twenty-sixth reading): the ninth run repeated, the end hour left alone, a restart of 530 s (noted in T-079 (Night restart Standby)). Nothing in the wanted list's hand-written rows is settled. The reply in tmp/replies.md still fits both files.
 <!-- SECTION:NOTES:END -->

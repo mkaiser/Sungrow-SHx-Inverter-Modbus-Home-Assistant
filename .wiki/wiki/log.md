@@ -3576,3 +3576,14 @@ charged at its limit while the state read Stop; a run lost no write. Omar answer
 wallbox seems to stay available on 0.1.85. Pages: [the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md), [peter-sm](entities/installation-peter-sm.md),
 [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 13000](entities/register-13000.md), [33047 and 33048](entities/register-33047-and-33048.md),
 [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md), [Omar](entities/installation-omar.md).
+
+## [2026-12-21] ingested | peter-sm's SH10RT-V112, twenty-sixth reading
+
+From #786, posted by Korsberg: the run before repeated, the forced-charging end hour left alone, and a restart of 530 s, the longest measured. Pages:
+[the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md), [peter-sm](entities/installation-peter-sm.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md),
+[capability test](concepts/capability-test.md).
+
+## [2026-12-21] updated | the restore leaves alone what someone else changed
+
+Over a cable too, a setting the run never wrote is not written back, and is named in the report. Pages: [the restore](concepts/capability-test-restore.md),
+[peter-sm's twenty-fifth reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md).

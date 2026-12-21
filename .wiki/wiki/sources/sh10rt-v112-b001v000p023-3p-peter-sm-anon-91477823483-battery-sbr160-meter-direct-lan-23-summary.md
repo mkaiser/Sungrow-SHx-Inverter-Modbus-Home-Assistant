@@ -76,9 +76,8 @@ Over 16351 observations: the power balance (0.980), the phases, the meter, the d
 
 ## Evaluated against the code
 
-- **Restoring what the run did not write is by design over a cable**: `_restore_field` in `src/sungrow_modbus/capability_test/restore.py` leaves
-  untouched fields alone only through a dongle, so an automation's change during a run is undone and the report does not say so
-  (T-236 (Settings changed mid-test)).
+- **A setting someone else changes during a run now stays as it is and is named in the report**, over a cable as through a dongle
+  ([the restore](../concepts/capability-test-restore.md)). This run was made before that. The [next reading](sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md) has the same checks leaving the end hour alone.
 - **`0x8000` stays "Stop"** in `derived.RUNNING_STATES` (`src/sungrow_modbus/hybrid_inverter/derived.py`): the word is the manufacturer's, and
   battery power is a sensor of its own.
 - The first probe of MPPT1's voltage had no answer, where the reading before lost 5001 instead: single lost reads, with a second
