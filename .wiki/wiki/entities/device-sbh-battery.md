@@ -9,7 +9,7 @@ created: '2026-10-29'
 
 The high-voltage pack for the [SH-T](device-sh-t.md), and on an [SH-RS](device-sh-rs.md):
 SBH100, SBH150, SBH200, SBH300 and SBH400 in this corpus, all read through a [WiNet-S](device-winet-s.md)
-but one SBH150 read through an [iHomeManager](device-ihomemanager.md) ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). The
+but an SBH400 read over RS485 at [oliver-graf](installation-oliver-graf.md) and one SBH150 read through an [iHomeManager](device-ihomemanager.md) ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)). The
 diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its components carry
 `sbr_battery_*` names.
 
@@ -49,8 +49,9 @@ diagnosis reads it with the [SBR](device-sbr-battery.md)'s map, so its component
   ([registers 33047 and 33048](register-33047-and-33048.md)), so the capability test probes an SBH under
   that live limit, not under the datasheet (`_battery_ceiling`, `src/sungrow_modbus/capability_test/preflight.py`).
 
-Unmeasured: an SBH on an inverter's own LAN port, which is what would read
-its cell and module layout.
+- **Without a dongle it answers at unit 200, cells and modules included**: the SBH400 over RS485, eight modules, each with its
+  highest and lowest cell ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)). Its own energy counters are the
+  plausible ones where the inverter's disagree ([SH-T](device-sh-t.md)).
 
 ## What Sungrow's manual and datasheet add
 

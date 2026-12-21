@@ -7,7 +7,8 @@ created: '2026-10-29'
 
 # PEARL-H_B000.V000.P071
 
-[SH-T](device-sh-t.md) firmware. Only read through a [WiNet-S](device-winet-s.md).
+[SH-T](device-sh-t.md) firmware. Read through a [WiNet-S](device-winet-s.md), and once over RS485 without a module
+([oliver-graf](installation-oliver-graf.md)); every write so far went through a WiNet-S.
 
 - [Register 31211](register-31211.md) answers 0x55, and **the PV cut acts**: total DC power
   20421 W before, 28 W during, 20395 W after, at [ra1k-0](installation-ra1k-0.md), through a
@@ -24,14 +25,10 @@ created: '2026-10-29'
   too**: 2247 W, 7 W, 1623 W ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)).
 - Three restarts: at [GalKar](installation-galkar.md) stopped in 2 s, running again 145 s and 181 s after
   the start command ([second](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)); at [ra1k-0](installation-ra1k-0.md) 2 s and 147.5 s.
-- **33149/33150 (battery start power): contradicted, not settled.** The capability table marks
-  them absent on the SH-T and [ra1k-0](installation-ra1k-0.md)'s capability test found 33149 not
-  answering, but at [GalKar](installation-galkar.md) a read of 33149-33150 answered in one round of
-  the block read test and was refused in others, the pattern of a busy dongle. Both readings are
-  through a WiNet-S, which refuses registers that exist when busy and answers some that do not;
-  a cable reading decides. At [ra1k-0](installation-ra1k-0.md) on 2026-11-10, 33149 answered in
-  every round of the block read test, and the capability test's probe in the same reading found
-  it absent ([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
+- **33149/33150 (battery start power) are not there**: `0xFFFF` over RS485 at [oliver-graf](installation-oliver-graf.md)
+  ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)), as the capability table says, and in every register dump of an SH-T through a WiNet-S too. A block that
+  answered at [GalKar](installation-galkar.md) and [ra1k-0](installation-ra1k-0.md) answered with that word: an answer is not a value.
+- **No energy history**: 6100 and 6227-6637 answer `0xFFFF` over RS485 ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)).
 - **33048's upper bound is enforced**: at [ra1k-0](installation-ra1k-0.md), 26339 W was refused
   with 0x04 above the 26239 W maximum, and 13059 refused 51 %, 13058 101 %
   ([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
@@ -52,3 +49,4 @@ created: '2026-10-29'
 - [SH15T, B000.V000.P071, GalKar, a WiNet-S on Ethernet, with a capability test](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-summary.md)
 - [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, outcome 5](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)
 - [SH20T, B000.V000.P071, anonymous, an SBH100 through a WiNet-S2 on Ethernet](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)
+- [SH25T, B000.V000.P071, Oliver Graf, over RS485](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)

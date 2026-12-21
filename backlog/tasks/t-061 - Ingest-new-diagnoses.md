@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T10:21:01Z'
+updated_date: '2026-12-21T10:31:49Z'
 field_updated_at:
-  content: '2026-12-21T10:21:01.316Z'
+  content: '2026-12-21T10:31:49.955Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -33,7 +33,7 @@ below on.
 
 ```bash
 gh issue list -s all --search "updated:>=2026-12-21T07:15:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T09:15:00Z&per_page=100' \
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T10:21:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
@@ -97,4 +97,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 10:45 CET: checked #786 since 08:25 CET; one diagnosis, adelin's SH6.0RS on P070 with three SBS050 (ingested). The import limit and the EMS heartbeat were watched, so P070 joins CONFIRMED_ON_FIRMWARE for both; T-229 (SH-RS daily import) filed. The owner's entity ids went to device-scoped ones: the option Entity IDs is the way back, reply drafted (tmp/replies.md).
 
 2026-12-21 11:20 CET: checked #786 up to 09:15 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -22, the twenty-fourth reading). Found in Stop since 07:00 local with three settings changed in the same minute: an owner's automation or a person, not the capability test, so nothing to change in the code. The import limit held a third time; nothing in the wanted list's hand-written rows is settled. The owner asks to switch the dashboard's lock off: `controls: admin` does it. Reply drafted (tmp/replies.md).
+
+2026-12-21 11:40 CET: checked #786 up to 10:20 UTC; one diagnosis, oligraf's SH25T on P071 over RS485 (ingested as oliver-graf), the first SH-T without a module: no start thresholds, no energy history, 0x8100 its own word, SBH400 cells at unit 200, and the inverter's battery counters say 102 % came out. Wanted item 14 narrowed to the extended test. T-232 (Absent settings readable) filed. Reply drafted (tmp/replies.md).
 <!-- SECTION:NOTES:END -->

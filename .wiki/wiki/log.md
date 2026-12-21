@@ -3517,3 +3517,15 @@ capability test; the import limit held a third time; 33213 lost the connection a
 [the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md), [peter-sm](entities/installation-peter-sm.md),
 [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 32998](entities/register-32998.md),
 [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md).
+
+## [2026-12-21] ingested | the blueprint modes on hardware
+
+T-228 (Battery modes as blueprints): all six modes and bypass at mkaiser's SH10RT, each at the first press. Pages:
+[the run](sources/mkaiser-blueprint-modes-2026-12-21-summary.md), [mkaiser](entities/installation-mkaiser.md).
+
+## [2026-12-21] ingested | the first SH-T without a module, Oliver Graf's SH25T over RS485
+
+From #786, posted by oligraf. 33149/33150 and the energy history are not on the T; 0x8100 is its own word; the SBH400 reads its
+cells at unit 200; the inverter's battery counters say 102 % came out. Pages: [the source](sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md),
+[oliver-graf](entities/installation-oliver-graf.md), [P071](entities/firmware-pearl-h-b000-v000-p071.md),
+[SH-T](entities/device-sh-t.md), [SBH](entities/device-sbh-battery.md), [register 13000](entities/register-13000.md).

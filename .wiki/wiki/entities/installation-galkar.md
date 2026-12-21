@@ -23,7 +23,8 @@ readings, each with a capability test, sent as Home Assistant diagnostics downlo
 - **Outcome 5 on 33208**: the five restore writes of the 1 it held were refused with 0x04; the owner
   read 1 hours later, through the dongle ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)).
 - **33149-33150 answered once**, where the capability table and [ra1k-0](installation-ra1k-0.md)'s
-  run say the SH-T has no battery start power. Not settled through a dongle.
+  run say the SH-T has no battery start power. It has none: the word is `0xFFFF` on every SH-T dumped, one read
+  over RS485 included ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)).
 
 ## Diagnoses
 

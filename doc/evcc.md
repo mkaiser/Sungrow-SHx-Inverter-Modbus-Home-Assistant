@@ -1,6 +1,6 @@
 # evcc on top of the integration
 
-> **Experimental.** The battery modes have been run on the simulator, and their
+> **Experimental.** The battery modes have been run on an SH10RT, and their
 > settings are the ones evcc's own Sungrow template uses. Nobody has yet watched evcc drive a Sungrow through this
 > integration. Start with the meters, then the wallbox, then the battery.
 

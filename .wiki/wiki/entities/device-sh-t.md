@@ -18,14 +18,17 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
 
 ## What is established
 
-- **Only read through a module.** No T-series diagnosis was taken at an inverter's own LAN port:
-  every one went through a [WiNet-S](device-winet-s.md), except two through a Logger1000A at
-  [code-imstillalive](installation-code-imstillalive.md), which refused the same blocks a
-  WiNet-S does (6100, 2613, 2629, the history). Nothing here separates the machine from the
-  module, and there is no other way in: **the T series has no LAN port of its own**, only a WiNet-S2 (the one module
+- **Read once without a module, over RS485**: [oliver-graf](installation-oliver-graf.md)'s SH25T on P071
+  ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)). Every other reading went through a [WiNet-S](device-winet-s.md) or, two at
+  [code-imstillalive](installation-code-imstillalive.md), a Logger1000A, which refused the same blocks a WiNet-S does. There
+  is no third way in: **the T series has no LAN port of its own**, only a WiNet-S2 (the one module
   Sungrow lists for it, [the manual](../sources/winet-s-s2-user-manual-ver12-summary.md)) or an RS485
   adapter, by ra1k-0's owner (issue #772), s-hamann's and Gnarfoz citing Sungrow's SH5-25T manual
-  ([the posts](../sources/github-786-808-2026-12-14-to-16-summary.md)). A module-free reading needs RS485.
+  ([the posts](../sources/github-786-808-2026-12-14-to-16-summary.md)).
+- **What the T lacks, by that reading**: the battery start thresholds (33149, 33150) and the energy history (6100,
+  6227-6637) answer `0xFFFF`. Its running state `0x8100` is its own word, not a dongle's.
+- **The inverter's battery counters lean**: at two SH-Ts with an SBH400 they count less charged and more discharged than the
+  battery does, at oliver-graf to 102 % discharged of charged. The battery's own pair is the plausible one.
 - **31211 answers 0x55** on P071, P073, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on the first three (P038 below):
   20421 W, 28 W, 20395 W at [ra1k-0](installation-ra1k-0.md) on P071 and 1828 W, 2 W, 1762 W at
   [Mike Grant](installation-mike-grant.md) on P067, each through a WiNet-S; see
@@ -92,7 +95,7 @@ never compares the numeric tail across platforms.
 [jm493](installation-jm493.md), [Mike Grant](installation-mike-grant.md) and [ra1k-0](installation-ra1k-0.md), and
 [an anonymous SH20T](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md) and
 [another on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md), all through a WiNet-S;
-[code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
+[oliver-graf](installation-oliver-graf.md), an SH25T over RS485; [code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
 through an iHomeManager ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).
 
 ## What Sungrow's manual adds

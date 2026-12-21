@@ -24,8 +24,8 @@ and DSP `*_PEARL-H_V11_V01_A`. Two readings ([first](../sources/sh10t-b001v001p0
 - [Register 33209](register-33209.md) refused a write of 1 with 0x04 in all 27 attempts, as on
   every SH-T firmware tried; the forced-charging window stays read-only.
 - **33149-33150 (battery start power) answered** in every round of the block read test, through
-  the dongle. The capability table marks them absent on the SH-T; see the contradiction on
-  [P071](firmware-pearl-h-b000-v000-p071.md). A cable reading decides.
+  the dongle, but with `0xFFFF`, as on every SH-T, one without a dongle included: they are not there
+  ([P071](firmware-pearl-h-b000-v000-p071.md), [the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)).
 - [Register 13074](register-13074.md)'s write scale: **unmeasured**. The house holds 0 W, where the
   probe has no word to ask with; leg B's "wrong slope" is the run's own division by ten. The B001
   in the name is not evidence of the SH-RT's B001 behaviour; the T's numbering is its own.

@@ -5,9 +5,10 @@ grid. There is no YAML to copy: the integration brings these modes as
 [blueprints](https://www.home-assistant.io/docs/blueprint/), and its dashboard
 adds them for you. They replace the scenes of the YAML package.
 
-> **Run on the simulator so far**, not yet on an inverter in this form. The
-> scenes these modes come from set the same values, and those did run on an
-> SH10RT. Watch the first press of each.
+> **Tried on one inverter**: every mode below did what it says on an SH10RT over its
+> own LAN port. Through a WiNet-S, on other models, and *Grid import limit* and
+> *Negative export price* have only run on the simulator. Watch the first press of
+> each.
 
 ## Add them
 

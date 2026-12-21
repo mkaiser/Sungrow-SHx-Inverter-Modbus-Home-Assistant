@@ -34,7 +34,7 @@ details are under [Why each one](#why-each-one).
 | 11 | **Any hybrid in low-SoC standby**: the battery at its minimum, no PV, usually at night. Run `scripts/diagnosis.sh tests <host> --forced-startup`, or in Home Assistant the `run_capability_test` action with *Forced startup only* | Whether register 13017 (the *Low-SoC standby* switch) wakes this firmware and sends it back to sleep. Watched on P020, P022, P023 and one SH-T firmware (P038) only, so the switch is created there only: an SH-T on other firmware above all, and an SH-RT that has never run it, whose factory 0 the restore puts back as `0x55` |
 | 12 | **A Sungrow wallbox switched off (disabled) in the app**, once with a car plugged in and once without | What the control pilot (register 21312) reads then, which is what *Car connected* is made from: it has been read unplugged, connected and charging, but never while the wallbox is disabled |
 | 13 | **A hybrid whose grid import limit nobody has watched**: an SH-T on other firmware than P038 and P067, an SH-RS on other firmware than P066 and P070, a single SH-RT on version 1 `.95.03`, or, above all, **any master/slave cluster**; with `--import-limit` (in Home Assistant, the `run_capability_test` action), after dark | Which firmware and models obey the site import limit (register 32998), and whether a cluster is what stops it: it held at every single inverter tried and failed at all three clusters, each with backup mode on. A cluster with backup mode off tells the two apart |
-| 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), with the capability test allowed, in daylight | Every SH-T so far was read through a WiNet-S or a Logger, so what the capability test's checks do without a module in the path on the T series is unmeasured |
+| 14 | **An SH-T (SH10T, SH15T, SH20T, SH25T) read over RS485**, through a Modbus RTU adapter (the T series has no LAN port of its own), **with the extended test**, in daylight | One SH25T has been read this way, without the test. Every test of an SH-T went through a WiNet-S, whose readbacks do not count, so which writes the T series itself takes is unmeasured |
 | 15 | **An SG string inverter with an export (feed-in) limit set**, its value as the app or the inverter's web page shows it written in the diagnosis's comment, and read by the standalone diagnosis (its register dump) | What unit holding 5011, the export limit's value, has: Sungrow's documents disagree (0.01 kW, or none printed), and the one SG read with a limit set (an SG10RT: 5011 = 866, 5015 = 69.9 %) fits neither reading. See [item 15](#15-an-sg-with-an-export-limit-set) |
 | 16 | **Any hybrid with a battery on other firmware than P020, P022, P023 and the SH-RS's P070**, with the capability test's `--ems-heartbeat` (in Home Assistant, an extended test), the battery under 85 % and not charging | Whether the External EMS heartbeat (register 13080) ends a charge there, which is what makes it a setting on that firmware ([#808](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/808)). See [item 16](#16-a-heartbeat-watched-on-other-firmware) |
 | 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
@@ -68,7 +68,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-49 inverters, each counted once by its stand-in serial however many times it was read: 44 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
+50 inverters, each counted once by its stand-in serial however many times it was read: 45 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 3 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
@@ -81,8 +81,8 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Communication module | `WINET-SV200.001.00` P036, P038, P040, P043, P044, P045; `WINET-SV300.001.03` P021, P024, P030, P031, P032, P033, P035, P036 | any other |
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
 | Third-party battery (as reported) | 3 inverters | other packs |
-| Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 13 inverters through a Modbus proxy | any route not listed |
-| Capability test | 22 of 44 hybrid inverters | every other model and firmware |
+| Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 14 inverters through a Modbus proxy | any route not listed |
+| Capability test | 22 of 45 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |
@@ -125,14 +125,14 @@ inverter registers 5741-5746 (#647, #651). See
 
 ### 3. An SH10T through its WiNet-S, in daylight, with export
 
-Every T so far was read through a WiNet-S or a Logger, and the T seems to have no LAN
+Every T but one was read through a WiNet-S or a Logger, and the T seems to have no LAN
 port of its own (an SH20T owner says so; Sungrow's SH5T-SH25T manual lists a
 WiNet-S2 and a COM2 terminal). Run it with the capability test, feed-in
 limitation allowed, while the house exports, with every other poller stopped: through a dongle only
 what the inverter does counts. One SH15T held 106.5 W for a word of 125, which says P071 stores
 the word as handed, and a second, on P067, held 1225 W under a cap of 1250 W. An SH10T on
 P041 took its held 8200 W back, where ten times that would have been refused:
-the same answer, but by the probe alone, with no export to cap. An SBH pack's cell layout, which a dongle refuses, stays unread. See
+the same answer, but by the probe alone, with no export to cap. See
 [SH-T](../.wiki/wiki/entities/device-sh-t.md) and [register 13074](../.wiki/wiki/entities/register-13074.md).
 
 ### 4. A Sungrow Logger1000, 3000 or 4000
@@ -243,9 +243,10 @@ measures it and puts everything back; it writes only with your leave.
 
 ### 14. An SH-T read over RS485
 
-Every SH-T so far was read through a WiNet-S or a Logger, whose readbacks and
-refusals settle nothing about the inverter. The T series has no LAN port of
-its own, so a Modbus RTU adapter on its RS485 is the only direct route. With
+One SH25T has been read over RS485, without the test. Every test of an SH-T
+went through a WiNet-S, whose readbacks and refusals settle nothing about the
+inverter. The T series has no LAN port of its own, so a Modbus RTU adapter on
+its RS485 is the only direct route. With
 the capability test allowed, in daylight, it says which writes the inverter
 itself takes.
 
