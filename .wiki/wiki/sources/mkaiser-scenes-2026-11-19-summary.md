@@ -9,8 +9,8 @@ tags: [scenes, mkaiser, sh10rt, sapphire-h-b001-v000-p020, contention, forced-mo
 
 # All seven scenes on hardware, mkaiser's SH10RT, 2026-11-19
 
-`.wiki/raw/mkaiser-scenes-2026-11-19.md`: the remaining scenes of
-`doc/scenes.md` at [mkaiser](../entities/installation-mkaiser.md)'s
+`.wiki/raw/mkaiser-scenes-2026-11-19.md`: the remaining of the seven
+scenes `doc/scenes.md` carried before the blueprints, at [mkaiser](../entities/installation-mkaiser.md)'s
 [SH10RT](../entities/device-sh-rt.md) on
 [P020](../entities/firmware-sapphire-h-b001-v000-p020.md), from the
 development instance against the real inverter, 12:35-13:11 CET. The pack
@@ -61,15 +61,15 @@ this run. A scene writes its registers one after another and **abandons the
 rest when one raises**, so on a contended link a scene fails more readily
 than a single write does ([contention](../concepts/contention.md)).
 
-`doc/scenes.md` now says so where a reader meets it.
+The blueprints that replace the scenes (`custom_components/sungrow_modbus/blueprints/script/battery_mode.yaml`)
+therefore write a lost write again, up to three times, and say so when it still fails.
 
 ## An automation is half of two scenes
 
 *Max Export Power* changed nothing until its automation was installed: only
 one of the document's two automations was on this instance. With it, the
-limit is written from the number's own `max` attribute. The document now
-names the automation at the scene that needs it, rather than only in a
-section below.
+limit is written from the number's own `max` attribute, which the
+blueprints read themselves.
 
 ## What this house does at a low state of charge
 

@@ -1,0 +1,158 @@
+blueprint:
+  name: "Sungrow: feed-in limit"
+  author: mkaiser, https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT)
+  description: >-
+    Sets how much a Sungrow hybrid inverter may feed into the grid. It stays set
+    until something else changes it. A write that gets lost is written again, and a
+    notification says so if the inverter does not take it.
+
+
+    Not for inverters in a master/slave cluster: the limit is not a control there.
+    And if your contract or grid operator sets a limit, choose *A limit of* and
+    enter that one: neither *No feed-in* nor this script replaces it.
+  domain: script
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/script/feed_in_limit.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    inverter:
+      name: Inverter
+      selector:
+        device:
+          filter:
+            - integration: sungrow_modbus
+          entity:
+            - integration: sungrow_modbus
+              domain: number
+    limit:
+      name: Feed-in
+      selector:
+        select:
+          options:
+            - label: No feed-in
+              value: no_feed_in
+            - label: A limit of
+              value: power
+            - label: The inverter's maximum
+              value: maximum
+    power:
+      name: Limit
+      description: >-
+        For *A limit of*. More than the inverter's maximum is set to its maximum.
+      default: 5000
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 10
+          unit_of_measurement: W
+          mode: box
+    advanced:
+      name: "Advanced: entities you renamed"
+      description: >-
+        The entities are found by themselves. Choose one here only if you changed
+        its entity ID.
+      icon: mdi:tune
+      collapsed: true
+      input:
+        limit_entity:
+          name: Feed-in limit
+          default: []
+          selector:
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: number
+        switch_entity:
+          name: Feed-in limit mode
+          default: []
+          selector:
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: switch
+
+mode: restart
+icon: mdi:transmission-tower-export
+
+variables:
+  inverter: !input inverter
+  chosen_limit: !input limit
+  chosen_power: !input power
+  limit_input: !input limit_entity
+  switch_input: !input switch_entity
+  own: "{{ device_entities(inverter) }}"
+  # The device's name in front, the YAML package's ids, or a second inverter's.
+  limit_entity: >-
+    {{ limit_input or
+       own | select('match', '^number\.(.*_)?(feed_in|export_power)_limit(_\d+)?$')
+       | first | default('') }}
+  switch_entity: >-
+    {{ switch_input or
+       own | select('match', '^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_\d+)?$')
+       | first | default('') }}
+  notification: "sungrow_feed_in_limit_{{ inverter }}"
+
+sequence:
+  - if: "{{ limit_entity == '' or switch_entity == '' }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: feed-in limit not set"
+          message: >-
+            Nothing was changed. This device has no feed-in limit that can be set.
+            Inverters in a master/slave cluster have none. If you changed the
+            entity ID, choose the entity under *Advanced* in the script.
+      - stop: The feed-in limit was not found
+        error: true
+  - wait_template: >-
+      {{ not is_state(limit_entity, 'unavailable') and not is_state(switch_entity, 'unavailable') }}
+    timeout: "00:00:30"
+  - variables:
+      took: false
+      watts: 0
+  - repeat:
+      sequence:
+        - variables:
+            watts: >-
+              {% set least = state_attr(limit_entity, 'min') | float(0) %}
+              {% set most = state_attr(limit_entity, 'max') | float(chosen_power | float) %}
+              {{ {'no_feed_in': least, 'maximum': most}.get(
+                 chosen_limit, [[chosen_power | float, least] | max, most] | min) | round(0) }}
+        - if: "{{ repeat.index > 1 }}"
+          then:
+            - delay: "00:00:10"
+        # As one step, which a write the integration reports as lost or refused ends
+        # before `took`. Not by reading back: through a WiNet-S a setting that was
+        # taken may read as it was before.
+        - continue_on_error: true
+          sequence:
+            # The switch first: the inverter ignores a limit written while it is off.
+            - action: switch.turn_on
+              target:
+                entity_id: "{{ switch_entity }}"
+            - action: number.set_value
+              target:
+                entity_id: "{{ limit_entity }}"
+              data:
+                value: "{{ watts }}"
+            - variables:
+                took: true
+      until: "{{ took or repeat.index >= 3 }}"
+  - if: "{{ took }}"
+    then:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: "{{ notification }}"
+    else:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: feed-in limit not set"
+          message: >-
+            Asked for {{ watts }} W. The inverter reads {{ states(limit_entity) }} W,
+            with the limit {{ states(switch_entity) }}. The log says which write
+            failed.
+      - stop: The inverter did not take the feed-in limit
+        error: true

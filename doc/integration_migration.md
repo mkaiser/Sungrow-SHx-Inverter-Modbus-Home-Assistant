@@ -44,15 +44,14 @@ history with them.
    it and need their own backup.
 2. **Keep what you use from the package that is not an entity.** It carries
    seven scenes (`Zero Export Power`, `Battery Forced Charge`, ...) and three
-   automations, and they go when the file goes. Copy the ones you use into
-   your own configuration first.
+   automations, and they go when the file goes.
 
-   **The automations work unchanged; the scenes do not.** Five of the seven
-   set a dropdown, and the integration's dropdowns hold a short code where
-   the package's held its text, so those five are skipped on activation —
-   with a line in the log, and the rest of the scene applied around them.
-   [scenes.md](scenes.md) has all seven rewritten, and the two automations
-   that go with them.
+   **Do not copy the scenes.** Five of the seven set a dropdown, and the
+   integration's dropdowns hold a short code where the package's held its
+   text, so they no longer do what they say. The integration's dashboard adds
+   the same modes as buttons: [scenes.md](scenes.md). None of the
+   automations is needed: two serve two of the scenes, and the third resets the
+   package's danger-mode switch, which the dashboard's own lock replaces.
 3. **Remove the YAML package.** Delete or rename `modbus_sungrow.yaml` (rename
    the extension to `.yaml.bak` — the `!include_dir_named` directive that
    older installation instructions used picks up anything ending in
@@ -367,7 +366,7 @@ months included, because both wrote the same units to the same IDs.
   tools → Statistics lists them as no longer provided, with a button to
   remove each.
 
-Either way, the scenes, automations and danger-mode switch you copied out of
-the package come back with it, so remove your copies to avoid duplicates —
-including anything you took from [scenes.md](scenes.md). A
+Either way, the scenes, automations and danger-mode switch of the package come
+back with it, so remove what you copied out of it to avoid duplicates. The
+scripts from [scenes.md](scenes.md) need the integration: delete them too. A
 dashboard or automation you pointed at device-scoped IDs needs pointing back.

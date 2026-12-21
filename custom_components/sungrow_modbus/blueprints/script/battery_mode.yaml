@@ -1,0 +1,289 @@
+blueprint:
+  name: "Sungrow: battery mode"
+  author: mkaiser, https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT)
+  description: >-
+    Sets what the battery of a Sungrow hybrid inverter does. A write that gets lost
+    is written again, and a notification says so if the inverter does not take it.
+
+
+    **Self-consumption**: the normal mode, with the discharge limit at the
+    battery's maximum.
+
+    **Hold**: the battery does not discharge; the sun still charges it.
+
+    **Charge** and **Discharge**: at the power below, from or to the grid if need be.
+
+    **Bypass**: the battery neither charges nor discharges.
+
+
+    With a duration, the battery goes back to self-consumption afterwards, unless
+    you changed the mode meanwhile. **If Home Assistant restarts before the end,
+    the mode stays set**: choose self-consumption then.
+  domain: script
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/script/battery_mode.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    inverter:
+      name: Inverter
+      selector:
+        device:
+          filter:
+            - integration: sungrow_modbus
+          entity:
+            - integration: sungrow_modbus
+              domain: select
+    mode:
+      name: Mode
+      selector:
+        select:
+          options:
+            - label: Self-consumption
+              value: self_consumption
+            - label: Hold, do not discharge
+              value: hold
+            - label: Charge
+              value: charge
+            - label: Discharge
+              value: discharge
+            - label: Bypass, neither charge nor discharge
+              value: bypass
+    power:
+      name: Power
+      description: >-
+        For Charge and Discharge. More than the battery takes is set to what it
+        takes.
+      default: 2000
+      selector:
+        number:
+          min: 100
+          max: 50000
+          step: 100
+          unit_of_measurement: W
+          mode: box
+    duration:
+      name: Duration
+      description: Afterwards the battery goes back to self-consumption. 0 for no end.
+      default:
+        hours: 0
+        minutes: 0
+        seconds: 0
+      selector:
+        duration: {}
+    advanced:
+      name: "Advanced: entities you renamed"
+      description: >-
+        The entities are found by themselves. Choose one here only if you changed
+        its entity ID.
+      icon: mdi:tune
+      collapsed: true
+      input:
+        ems_mode_entity:
+          name: EMS mode
+          default: []
+          selector: &select
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: select
+        command_entity:
+          name: Battery forced charge/discharge
+          default: []
+          selector: *select
+        power_entity:
+          name: Battery forced charge/discharge power
+          default: []
+          selector: &number
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: number
+        discharge_limit_entity:
+          name: Battery max discharging power
+          default: []
+          selector: *number
+
+mode: restart
+icon: mdi:home-battery
+
+variables:
+  inverter: !input inverter
+  chosen_mode: !input mode
+  chosen_power: !input power
+  chosen_duration: !input duration
+  ems_mode_input: !input ems_mode_entity
+  command_input: !input command_entity
+  power_input: !input power_entity
+  discharge_limit_input: !input discharge_limit_entity
+  own: "{{ device_entities(inverter) }}"
+  # By the end of the id: with the device's name in front, as the YAML package
+  # had it, or as a second inverter has it (`_2`).
+  ems_entity: >-
+    {{ ems_mode_input or
+       own | select('match', '^select\.(.*_)?ems_mode(_\d+)?$') | first | default('') }}
+  command_entity: >-
+    {{ command_input or
+       own | select('match', '^select\.(.*_)?battery_forced_charge_discharge(_\d+)?$')
+       | first | default('') }}
+  power_entity: >-
+    {{ power_input or
+       own | select('match', '^number\.(.*_)?battery_forced_charge_discharge_power(_\d+)?$')
+       | first | default('') }}
+  limit_entity: >-
+    {{ discharge_limit_input or
+       own | select('match', '^number\.(.*_)?battery_max_discharg(e|ing)_power(_\d+)?$')
+       | first | default('') }}
+  seconds: >-
+    {{ timedelta(days=chosen_duration.days | default(0) | float,
+                 hours=chosen_duration.hours | default(0) | float,
+                 minutes=chosen_duration.minutes | default(0) | float,
+                 seconds=chosen_duration.seconds | default(0) | float).total_seconds() | int }}
+  notification: "sungrow_battery_mode_{{ inverter }}"
+
+sequence:
+  - variables:
+      failed: false
+      took: false
+      failed_step: ""
+      # Of the step being set; the loop fills them.
+      ems: ""
+      command: ""
+      uses_power: false
+      uses_limit: false
+      missing: >-
+        {{ [('EMS mode', ems_entity),
+            ('Battery forced charge/discharge', command_entity),
+            ('Battery forced charge/discharge power', power_entity),
+            ('Battery max discharging power', limit_entity)]
+           | selectattr(1, 'eq', '') | map(attribute=0) | list }}
+  - if: "{{ missing | count > 0 }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: battery mode not set"
+          message: >-
+            Nothing was changed. This device has no {{ missing | join(', ') }}.
+            Either it is not a hybrid inverter with a battery, or you changed the
+            entity ID: choose the entity under *Advanced* in the script.
+      - stop: A control of the battery was not found
+        error: true
+  - wait_template: >-
+      {{ [ems_entity, command_entity, power_entity, limit_entity]
+         | select('is_state', 'unavailable') | list | count == 0 }}
+    timeout: "00:00:30"
+  - repeat:
+      # The second step ends the mode: at the end of the duration, or at once
+      # where the mode could not be set, so that nothing stays half set.
+      for_each: >-
+        {{ ['self_consumption'] if chosen_mode == 'self_consumption'
+           else [chosen_mode, 'self_consumption'] }}
+      sequence:
+        - variables:
+            step: "{{ repeat.item }}"
+            ending: "{{ repeat.index == 2 }}"
+        - if: "{{ not ending or failed or seconds > 0 }}"
+          then:
+            - if: "{{ ending and not failed }}"
+              then:
+                # Whether the mode shows at all: through a WiNet-S a setting may
+                # read as it was before. Then only the time ends it.
+                - wait_template: "{{ is_state(ems_entity, ems) and is_state(command_entity, command) }}"
+                  timeout:
+                    seconds: "{{ [60, seconds] | min }}"
+                - if: "{{ not wait.completed }}"
+                  then:
+                    - delay:
+                        seconds: "{{ [seconds - 60, 0] | max }}"
+                  else:
+                    - wait_template: >-
+                        {{ states(ems_entity) not in [ems, 'unavailable', 'unknown']
+                           or states(command_entity) not in [command, 'unavailable', 'unknown'] }}
+                      timeout:
+                        seconds: "{{ seconds }}"
+                    - if: "{{ wait.completed }}"
+                      then:
+                        - delay: "00:00:30"
+                        # One odd reading ends the mode early, never not at all.
+                        - if: >-
+                            {{ not (is_state(ems_entity, ems) and is_state(command_entity, command)) }}
+                          then:
+                            - stop: The mode was changed meanwhile, so it is left as it is
+            - variables:
+                tries: "{{ 30 if ending and not failed else 3 }}"
+                ems: "{{ 'forced' if step in ['charge', 'discharge', 'bypass'] else 'self_consumption' }}"
+                command: "{{ step if step in ['charge', 'discharge'] else 'stop' }}"
+                uses_power: "{{ step in ['charge', 'discharge'] }}"
+                # Discharging too: a limit that Hold left would throttle it.
+                uses_limit: "{{ step in ['self_consumption', 'hold', 'discharge'] }}"
+            - variables:
+                took: false
+            - repeat:
+                sequence:
+                  - if: "{{ repeat.index > 1 }}"
+                    then:
+                      - delay: "00:00:10"
+                  # As one step, which a write the integration reports as lost or
+                  # refused ends before `took`. Not by reading back: through a
+                  # WiNet-S a setting that was taken may read as it was before.
+                  - continue_on_error: true
+                    sequence:
+                      - if: "{{ uses_limit }}"
+                        then:
+                          - action: number.set_value
+                            target:
+                              entity_id: "{{ limit_entity }}"
+                            data:
+                              value: >-
+                                {{ state_attr(limit_entity, 'min' if step == 'hold' else 'max')
+                                   | float(10) | round(0) }}
+                      - if: "{{ uses_power }}"
+                        then:
+                          - action: number.set_value
+                            target:
+                              entity_id: "{{ power_entity }}"
+                            data:
+                              # What the battery takes moves, so asked for each time.
+                              value: >-
+                                {{ [[chosen_power | float, state_attr(power_entity, 'min') | float(0)] | max,
+                                    state_attr(power_entity, 'max') | float(chosen_power | float)] | min | round(0) }}
+                      - action: select.select_option
+                        target:
+                          entity_id: "{{ command_entity }}"
+                        data:
+                          option: "{{ command }}"
+                      - action: select.select_option
+                        target:
+                          entity_id: "{{ ems_entity }}"
+                        data:
+                          option: "{{ ems }}"
+                      - variables:
+                          took: true
+                until: "{{ took or repeat.index >= tries }}"
+            - if: "{{ not took }}"
+              then:
+                - variables:
+                    failed: true
+                    failed_step: "{{ step }}"
+  - if: "{{ failed }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: battery mode not set"
+          message: >-
+            {% if chosen_mode != 'self_consumption' and failed_step == 'self_consumption' %}The
+            battery could not be set back to self-consumption after
+            {{ chosen_mode }}. **It may still be in that mode.**
+            {% elif chosen_mode == 'self_consumption' %}Self-consumption could not be set.
+            {% else %}{{ chosen_mode | capitalize }} could not be set, so the
+            battery was set back to self-consumption.{% endif %}
+            The inverter reads EMS mode {{ states(ems_entity) }}, command
+            {{ states(command_entity) }}, discharge limit
+            {{ states(limit_entity) }} W. The log says which write failed.
+      - stop: The inverter did not take the mode
+        error: true
+    else:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: "{{ notification }}"

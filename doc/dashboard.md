@@ -40,7 +40,7 @@ It is the energy side of your house in one place. Home Assistant's own
 | **Inverter** | State, alarms and faults, the MPPTs, the grid phases, backup output, the device and its firmware |
 | **Wallbox** | Whether a car is plugged in, status, power, this session, phases and settings; for administrators and behind the lock, start and stop charging, its mode and current, where the inverter manages the wallbox; and 24 hours beside PV, export and house load |
 | **Energy manager** | An iHomeManager's grid, house, inverters and battery, its import and export counters, and the grid's phases. Only where it has an entry of its own |
-| **Controls** | The settings the integration can write, by device. Administrators only, and locked, see below |
+| **Controls** | One button per battery and feed-in mode, once you add them, and the settings the integration can write, by device. Administrators only, and locked, see below |
 | **Diagnosis** | Start and stop a test, and read its results. Administrators only, see below |
 
 A tap on a tile or a heading with an arrow opens the view with the details.
@@ -135,6 +135,18 @@ wall tablet. It is a guard against a misclick, not an access control; who may
 change anything at all is still each account's administrator setting, and
 start, stop and the capability test stay under **Configure → Permissions**
 ([integration_options.md](integration_options.md)).
+
+## Modes
+
+The first section of **Controls** has buttons for what you do often: charge the
+battery for an hour, hold it, feed nothing in. Unlock the view and press **Add these
+for me**. A tap on a button then runs the mode, and holding it opens its settings.
+Below its name is when it last ran. What each mode does: [scenes.md](scenes.md).
+
+![The modes: self-consumption, hold, charge and discharge battery, no feed-in and maximum feed-in](images/HA-dashboard-modes.png)
+
+The section needs Home Assistant's scripts, which every installation with
+`default_config` has.
 
 ## Diagnosis
 

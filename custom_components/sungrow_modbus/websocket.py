@@ -19,7 +19,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from sungrow_modbus.capability_test import results
 
-from . import cluster, diagnosis_settings
+from . import cluster, diagnosis_settings, modes
 from .const import DOMAIN
 from .coordinator import SungrowConfigEntry
 from .download import async_download_url
@@ -28,7 +28,14 @@ from .download import async_download_url
 @callback
 def async_register(hass: HomeAssistant) -> None:
     """Register the commands. Called once, from `async_setup`."""
-    for command in (ws_results, ws_settings, ws_save_settings, ws_clusters):
+    for command in (
+        ws_results,
+        ws_settings,
+        ws_save_settings,
+        ws_clusters,
+        ws_modes,
+        ws_install_modes,
+    ):
         websocket_api.async_register_command(hass, command)
 
 
@@ -166,3 +173,49 @@ def ws_clusters(
     it too; device ids are all it says.
     """
     connection.send_result(msg["id"], cluster.devices(hass))
+
+
+def _modes_view(hass: HomeAssistant, device_id: str) -> dict[str, Any]:
+    return {
+        "available": modes.available(hass),
+        "scripts": modes.scripts(hass, device_id),
+    }
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "sungrow_modbus/modes",
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_modes(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Send this device's scripts made from the shipped blueprints."""
+    connection.send_result(msg["id"], _modes_view(hass, msg[ATTR_DEVICE_ID]))
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "sungrow_modbus/modes/install",
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_install_modes(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Copy the blueprints to where Home Assistant reads them.
+
+    The scripts are the browser's to create, through the address Home
+    Assistant's own script editor saves to.
+    """
+    await modes.async_install(hass)
+    connection.send_result(msg["id"], _modes_view(hass, msg[ATTR_DEVICE_ID]))

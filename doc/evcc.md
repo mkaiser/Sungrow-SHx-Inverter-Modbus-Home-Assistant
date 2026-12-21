@@ -1,8 +1,7 @@
 # evcc on top of the integration
 
-> **Experimental.** The three battery scripts have been run in Home Assistant's
-> test harness, and their settings are the ones [scenes.md](scenes.md) and evcc's own
-> Sungrow template use. Nobody has yet watched evcc drive a Sungrow through this
+> **Experimental.** The battery modes have been run on the simulator, and their
+> settings are the ones evcc's own Sungrow template uses. Nobody has yet watched evcc drive a Sungrow through this
 > integration. Start with the meters, then the wallbox, then the battery.
 
 [evcc](https://evcc.io) charges a car from solar surplus, to a target state of
@@ -59,9 +58,9 @@ meters:
     soc: sensor.<device>_battery_level
     minSocEntity: number.<device>_battery_min_soc
     maxSocEntity: number.<device>_battery_max_soc
-    # add these three once the scripts below exist
-    # modeNormal: script.evcc_battery_normal
-    # modeHold: script.evcc_battery_hold
+    # add these three once the scripts exist, see "The battery" below
+    # modeNormal: script.<device>_self_consumption
+    # modeHold: script.<device>_hold_battery
     # modeCharge: script.evcc_battery_charge
 
 site:
@@ -196,98 +195,25 @@ current session in kWh.
 ## The battery
 
 evcc can keep the battery from discharging into the car (*hold*) and charge it
-from the grid (*charge*). Each mode is a Home Assistant script. evcc starts a script
-and does not learn how it ended, and it does not repeat a mode it believes is set. So
-these check what the inverter reads, try three times, and leave a notification when the
-mode did not take.
+from the grid (*charge*). Each mode is a Home Assistant script:
 
-Put your own values in: the four entity ids, `charge_power`, and **5000, twice: your own
-maximum discharge power**. *Normal* and *charge* write that limit and *hold* lowers it
-to 10 W, the lowest the inverter takes, so whatever limit you set by hand is replaced.
+1. On the Sungrow dashboard, open **Controls** and add the modes
+   ([scenes.md](scenes.md)). *Self-consumption* and *Hold battery* are evcc's normal
+   and hold.
+2. For evcc's charge, make one more: **Settings → Automations & scenes → Blueprints →
+   Sungrow: battery mode → Create script**. Choose your inverter, *Charge*, the
+   power, and leave the duration at 0, because evcc ends the charge. Save it as
+   `evcc battery charge`. The dashboard's own *Charge battery* does not fit: it ends
+   after an hour, and evcc would not start it again.
+3. Check the three ids under **Developer tools → States** and enter them in evcc.
 
-```yaml
-script:
-  sungrow_battery_mode:
-    alias: Sungrow battery mode (called by the three below)
-    mode: restart
-    variables:
-      ems_entity: select.<device>_ems_mode
-      command_entity: select.<device>_battery_forced_charge_discharge
-      power_entity: number.<device>_battery_forced_charge_discharge_power
-      discharge_entity: number.<device>_battery_max_discharging_power
-      charge_power: 2000        # W, how hard "charge" charges from the grid
-    sequence:
-      - repeat:
-          while: >-
-            {{ repeat.index <= 3 and not (
-               is_state(ems_entity, ems) and is_state(command_entity, command)
-               and states(discharge_entity) | float(-1) == discharge | float
-               and (command != 'charge' or states(power_entity) | float(-1) == charge_power)) }}
-          sequence:
-            - if: "{{ command == 'charge' }}"
-              then:
-                - action: number.set_value
-                  continue_on_error: true
-                  target: {entity_id: "{{ power_entity }}"}
-                  data: {value: "{{ charge_power }}"}
-            - action: number.set_value
-              continue_on_error: true
-              target: {entity_id: "{{ discharge_entity }}"}
-              data: {value: "{{ discharge }}"}
-            - action: select.select_option
-              continue_on_error: true
-              target: {entity_id: "{{ command_entity }}"}
-              data: {option: "{{ command }}"}
-            - action: select.select_option
-              continue_on_error: true
-              target: {entity_id: "{{ ems_entity }}"}
-              data: {option: "{{ ems }}"}
-            - wait_template: >-
-                {{ is_state(ems_entity, ems) and is_state(command_entity, command)
-                   and states(discharge_entity) | float(-1) == discharge | float
-                   and (command != 'charge' or states(power_entity) | float(-1) == charge_power) }}
-              timeout: "00:00:20"
-      - if: >-
-          {{ is_state(ems_entity, ems) and is_state(command_entity, command)
-             and states(discharge_entity) | float(-1) == discharge | float
-             and (command != 'charge' or states(power_entity) | float(-1) == charge_power) }}
-        then:
-          - action: persistent_notification.dismiss
-            data: {notification_id: sungrow_battery_mode}
-        else:
-          - action: persistent_notification.create
-            data:
-              notification_id: sungrow_battery_mode
-              title: Battery mode not set
-              message: >-
-                evcc asked for {{ ems }} / {{ command }} / {{ discharge }} W.
-                The inverter reads {{ states(ems_entity) }} /
-                {{ states(command_entity) }} / {{ states(discharge_entity) }} W.
-
-  evcc_battery_normal:
-    alias: evcc battery normal
-    mode: restart
-    sequence:
-      - action: script.sungrow_battery_mode
-        data: {ems: self_consumption, command: stop, discharge: 5000}
-
-  evcc_battery_hold:
-    alias: evcc battery hold
-    mode: restart
-    sequence:
-      - action: script.sungrow_battery_mode
-        data: {ems: self_consumption, command: stop, discharge: 10}
-
-  evcc_battery_charge:
-    alias: evcc battery charge
-    mode: restart
-    sequence:
-      - action: script.sungrow_battery_mode
-        data: {ems: forced, command: charge, discharge: 5000}
-```
+evcc starts a script and does not learn how it ended, and it does not repeat a mode it
+believes is set. So the scripts try each write three times and leave a notification when
+the inverter did not take it. *Normal* and *hold* replace a discharge limit you set by
+hand.
 
 In *hold*, the battery can still charge from the sun. *Charge* takes from the grid at
-`charge_power`. evcc overwrites what you, a scene or another automation set, so use one of
+the power you chose. evcc overwrites what you, a scene or another automation set, so use one of
 them to steer the battery. A [capability test](capability_tests.md) running at the time refuses these writes;
 the notification says so.
 
@@ -331,7 +257,7 @@ automation:
               - condition: state
                 entity_id: binary_sensor.evcc_alive
                 state: "on"
-      - action: script.evcc_battery_normal
+      - action: script.<device>_self_consumption
 ```
 
 It is for a house where evcc alone steers the battery: it also ends a forced charge you

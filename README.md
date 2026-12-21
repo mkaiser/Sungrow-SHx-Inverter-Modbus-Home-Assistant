@@ -128,7 +128,7 @@ has every step, with screenshots.
    at 0 is continued there, and ids that changed are listed.
 3. Look up any id in [doc/entity_ids.md](doc/entity_ids.md), the new id
    beside the YAML package's.
-4. The YAML package's scenes, rewritten for the integration:
+4. The YAML package's scenes are now buttons the dashboard adds for you:
    [doc/scenes.md](doc/scenes.md).
 5. An InfluxDB keyed by the old ids:
    [doc/influx_migration_llm_guide.md](doc/influx_migration_llm_guide.md),

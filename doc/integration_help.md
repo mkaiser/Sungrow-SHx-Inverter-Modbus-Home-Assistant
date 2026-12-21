@@ -18,7 +18,8 @@ does not work.
   forced-charging schedule are entities an automation can set, for example to charge from the grid at a cheap tariff or to cap
   export where the grid operator requires it. How to charge the battery for a while:
   [below](#charging-the-battery-for-a-while).
-- **Stopping at a negative price**: the actions below.
+- **Stopping at a negative export price**, holding the battery, or feeding nothing
+  into the grid: the modes and blueprints in [scenes.md](scenes.md).
 - **Telling the project what your installation can do**: the diagnosis reads
   it and writes a document, so support for your model is measured rather
   than guessed.
@@ -49,89 +50,19 @@ of the diagnosis's questions under **Configure** are answered (see
 [the options](integration_options.md#contribute-a-capability-diagnosis)), and
 while another inverter of the same master/slave cluster is being tested.
 
-An automation that stops the inverter when the price of export goes negative,
-and starts it again when it recovers:
-
-```yaml
-automation:
-  - alias: Stop the inverter at a negative export price
-    triggers:
-      - trigger: numeric_state
-        entity_id: sensor.export_price
-        below: 0
-    actions:
-      - action: sungrow_modbus.stop_inverter
-        data:
-          device_id: YOUR_INVERTER_DEVICE_ID
-  - alias: Start it again
-    triggers:
-      - trigger: numeric_state
-        entity_id: sensor.export_price
-        above: 0
-    actions:
-      - action: sungrow_modbus.start_inverter
-        data:
-          device_id: YOUR_INVERTER_DEVICE_ID
-```
-
-`sensor.export_price` stands for whatever price sensor you have.
+To stop the inverter, or its feed-in, while your export price is negative, use the
+blueprint *Sungrow: negative export price* ([scenes.md](scenes.md#more-blueprints)).
 
 ## Charging the battery for a while
 
 A one-off charge -- say 1000 W for 15 minutes, or from the grid between 02:00
-and 04:00 -- has a start and an end, so it is a script or the inverter's own
-schedule, not an action of the integration. Two ways, with entities the
-integration already has. The ids below are for a device called "SH10RT"; use
-your own from **Developer tools → States**.
+and 04:00 -- has a start and an end. There are three ways.
 
-**At a power you choose, on any hybrid inverter.** A script puts the battery
-into forced charge, waits, and hands it back to self-consumption:
-
-```yaml
-script:
-  charge_battery_for_a_while:
-    fields:
-      power:
-        example: 1000
-      duration:
-        example: "00:15:00"
-    sequence:
-      - action: number.set_value
-        target:
-          entity_id: number.sh10rt_battery_forced_charge_discharge_power
-        data:
-          value: "{{ power }}"
-      - action: select.select_option
-        target:
-          entity_id: select.sh10rt_battery_forced_charge_discharge
-        data:
-          option: charge
-      - action: select.select_option
-        target:
-          entity_id: select.sh10rt_ems_mode
-        data:
-          option: forced
-      - delay: "{{ duration }}"
-      - action: select.select_option
-        target:
-          entity_id: select.sh10rt_ems_mode
-        data:
-          option: self_consumption
-      - action: select.select_option
-        target:
-          entity_id: select.sh10rt_battery_forced_charge_discharge
-        data:
-          option: stop
-    mode: restart
-```
-
-Call it as `script.charge_battery_for_a_while` with `power` and `duration`,
-from a dashboard button or an automation (a time trigger at 02:00 with
-`duration: "02:00:00"` is the window above). **Home Assistant ends this
-charge, not the inverter**: restart Home Assistant during the delay and the
-battery stays in forced charge until you set *EMS mode* back to
-*Self-consumption*. Power and command go first so the inverter charges at
-your power from the first second.
+**At a power you choose, on any hybrid inverter: the *Charge battery* mode.** Add it
+on the dashboard's **Controls**, and hold its button to set the power and the
+duration ([scenes.md](scenes.md)). For a fixed time, start its script from an
+automation. **Home Assistant ends this charge, not the inverter**: after a restart
+during the charge, press *Self-consumption*.
 
 **With External EMS, where the inverter ends the charge itself.** Choosing
 *External EMS* starts the inverter's heartbeat (register 13080) at 20 s, and
@@ -146,7 +77,7 @@ the charge should go on:
 ```yaml
 action: number.set_value
 target:
-  entity_id: number.sh10rt_external_ems_heartbeat
+  entity_id: number.sh10rt_external_ems_heartbeat   # your own id
 data:
   value: 600
 ```

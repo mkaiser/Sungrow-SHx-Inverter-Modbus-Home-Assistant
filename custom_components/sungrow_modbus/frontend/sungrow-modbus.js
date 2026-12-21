@@ -23,6 +23,7 @@ const RUN_CARD = "sungrow-modbus-run-card";
 const ENERGY_SETUP_CARD = "sungrow-modbus-energy-setup-card";
 const HISTORY_CARD = "sungrow-modbus-history-card";
 const SITE_CARD = "sungrow-modbus-site-card";
+const MODES_CARD = "sungrow-modbus-modes-card";
 const TABS_VIEW = "sungrow-modbus-tabs-view";
 const HERE = new URL(import.meta.url);
 // The views were named `overview` before; an option that still says so is read as `home`.
@@ -40,7 +41,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 10;
+const BUILDS = 11;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -251,6 +252,19 @@ const buildCard = (card, ctx) => {
       config: {
         type: `custom:${RUN_CARD}`, part: card.part, device_id: ctx.hass.entities[anchor.entity].device_id, entities,
         grid_options: { columns: "full" },
+      },
+    }];
+  }
+  if (card.type === "modes") {
+    const found = Object.entries(card.roles).map(([role, ref]) => [role, resolve(ref, family, everywhere)?.entity]).filter(([, entity]) => entity);
+    const entities = Object.fromEntries(found);
+    // The battery's, or the feed-in limit's: neither is no mode at all.
+    if (!["discharge_limit", "feed_in_limit"].some((role) => entities[role])) return [];
+    return [{
+      anchor: true,
+      config: {
+        type: `custom:${MODES_CARD}`, device_id: ctx.hass.entities[found[0][1]].device_id, entities,
+        several: Boolean(ctx.several || ctx.member), grid_options: { columns: "full" },
       },
     }];
   }
@@ -753,6 +767,7 @@ const SungrowModbusRunCard = await load("run.js", "SungrowModbusRunCard");
 const SungrowModbusEnergySetupCard = await load("energy-setup.js", "SungrowModbusEnergySetupCard");
 const SungrowModbusHistoryCard = await load("history.js", "SungrowModbusHistoryCard");
 const SungrowModbusSiteCard = await load("site.js", "SungrowModbusSiteCard");
+const SungrowModbusModesCard = await load("modes.js", "SungrowModbusModesCard");
 const SungrowModbusTabsView = await load("tabs.js", "SungrowModbusTabsView");
 const SungrowModbusSettingsCard = await load("settings.js", "SungrowModbusSettingsCard");
 
@@ -765,6 +780,7 @@ for (const [tag, element] of [
   [TESTS_CARD, SungrowModbusTestsCard], [UPDATE_CARD, SungrowModbusUpdateCard], [SETTINGS_CARD, SungrowModbusSettingsCard],
   [RUN_CARD, SungrowModbusRunCard], [ENERGY_SETUP_CARD, SungrowModbusEnergySetupCard],
   [HISTORY_CARD, SungrowModbusHistoryCard], [SITE_CARD, SungrowModbusSiteCard],
+  [MODES_CARD, SungrowModbusModesCard],
   [TABS_VIEW, SungrowModbusTabsView],
 ]) {
   if (element && !customElements.get(tag)) customElements.define(tag, element);

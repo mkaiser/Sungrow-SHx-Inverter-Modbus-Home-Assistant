@@ -105,7 +105,7 @@ file, so automations that set one need the new control.
 | `input_select.set_sg_global_mpp_scan_manual` | nothing: it never worked |
 
 A dropdown's values are short codes in the integration, not the texts of the
-helper: [scenes.md](scenes.md) shows them.
+helper: [scenes.md](scenes.md#if-you-kept-the-old-scenes) shows them.
 
 ## From the current YAML file
 
@@ -123,7 +123,7 @@ helper: [scenes.md](scenes.md) shows them.
 | --- | --- |
 | The buttons `button.start_inverter` and `button.stop_inverter` | the actions `sungrow_modbus.start_inverter` and `sungrow_modbus.stop_inverter` |
 | The switch `switch.sungrow_dashboard_enable_danger_mode` | [the dashboard's own lock](integration_migration.md) |
-| The scenes | [scenes.md](scenes.md) |
+| The scenes | the modes on the dashboard's **Controls**: [scenes.md](scenes.md) |
 | With *Move to new IDs* only: the raw register codes (`Running state raw` and friends) | the sensor without `raw`; the old history stays under the old ID |
 
 [entity_ids.md](entity_ids.md) has every entity with both IDs.

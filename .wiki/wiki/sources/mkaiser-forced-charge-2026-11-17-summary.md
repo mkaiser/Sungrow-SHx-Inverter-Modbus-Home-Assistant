@@ -12,7 +12,7 @@ tags: [battery, forced-charge, scenes, plausibility, sh10rt, sapphire-h-b001-v00
 `.wiki/raw/mkaiser-forced-charge-2026-11-17.md` records a 48-minute forced charge from the grid at
 [mkaiser](../entities/installation-mkaiser.md)'s [SH10RT](../entities/device-sh-rt.md) on
 [P020](../entities/firmware-sapphire-h-b001-v000-p020.md) over the cable, started from the
-*Battery Forced Charge* scene of `doc/scenes.md` and ended with the *Self-Consumption Mode*
+*Battery Forced Charge* scene `doc/scenes.md` then had, and ended with the *Self-Consumption Mode*
 scene, with the battery going from 0.0 % to 25.5 %.
 
 | Claim | Evidence | Status |

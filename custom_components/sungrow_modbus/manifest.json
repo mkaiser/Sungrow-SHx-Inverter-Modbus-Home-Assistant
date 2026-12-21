@@ -2,9 +2,12 @@
   "domain": "sungrow_modbus",
   "name": "Sungrow Modbus (preview)",
   "after_dependencies": [
+    "automation",
+    "blueprint",
     "dhcp",
     "frontend",
     "recorder",
+    "script",
     "zeroconf"
   ],
   "categories": [

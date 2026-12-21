@@ -3503,3 +3503,9 @@ daily import counter stands at 0 while the lifetime one rises. Pages: [P070](ent
 [adelin](entities/installation-adelin.md), [SBS](entities/device-sbs-battery.md), [SH-RS](entities/device-sh-rs.md),
 [register 32998](entities/register-32998.md), [register 13080](entities/register-13080.md),
 [register 13074](entities/register-13074.md), [register 31211](entities/register-31211.md).
+
+## [2026-12-21] updated | The seven scenes became blueprints
+
+T-228 (Battery modes as blueprints): `doc/scenes.md` no longer carries scenes, so the pages that measured them say
+which blueprint took over what they found. Pages: [the scenes](sources/mkaiser-scenes-2026-11-19-summary.md),
+[mkaiser](entities/installation-mkaiser.md), [the forced charge](sources/mkaiser-forced-charge-2026-11-17-summary.md).

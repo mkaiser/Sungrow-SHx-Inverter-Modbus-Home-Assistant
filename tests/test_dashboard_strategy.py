@@ -613,3 +613,103 @@ def test_the_energy_suggestions_take_the_manager_s_grid_where_unmeasured() -> No
 
 def test_a_measured_meter_keeps_the_inverter_s_suggestions() -> None:
     assert _managed({"sensor.meter": "-320"}) == SETUP
+
+
+MODES = (
+    "select.ems_mode", "select.battery_forced_charge_discharge",
+    "number.battery_forced_charge_discharge_power",
+    "number.battery_max_discharge_power", "number.export_power_limit",
+    "switch.export_power_limit_mode",
+)  # fmt: skip
+
+
+def _modes(view: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the config of a view's modes card, which the lock card wraps."""
+    locks = [
+        card["card"]["cards"]
+        for section in view["sections"]
+        for card in section["cards"]
+        if card["type"] == "custom:sungrow-modbus-lock-card"
+    ]
+    cards = [card for cards in locks for card in cards]
+    return next(
+        (c for c in cards if c["type"] == "custom:sungrow-modbus-modes-card"), None
+    )
+
+
+def test_the_modes_are_the_first_of_the_controls_and_locked() -> None:
+    view = _views({"m": (*INVERTER, *BATTERY, *MODES)})["controls"]
+    assert _headings(view)[0] == "Modes"
+    card = _modes(view)
+    assert card is not None
+    assert card["device_id"] == "m"
+    assert card["entities"]["feed_in_limit"] == "number.m_export_power_limit"
+    assert card["several"] is False
+
+
+def test_each_inverter_of_a_cluster_has_modes_of_its_own() -> None:
+    """One without a feed-in limit, as at a cluster, still has the battery's."""
+    battery = tuple(ref for ref in MODES if "export" not in ref)
+    views = _views(
+        {"m": (*INVERTER, *BATTERY, *battery), "s": INVERTER, "site": SITE}, CLUSTER
+    )
+    cards = [card for path, v in views.items() if "sections" in v
+             if (card := _modes(v))]  # fmt: skip
+    assert [card["device_id"] for card in cards] == ["m"]
+    assert cards[0]["several"] is True
+    assert "feed_in_limit" not in cards[0]["entities"]
+
+
+def test_an_inverter_that_takes_no_mode_has_no_modes() -> None:
+    assert "Modes" not in _headings(_views({"m": (*INVERTER, *BATTERY)})["controls"])
+
+
+def _in_node(script: str) -> Any:
+    """Run a script that imports from `modes.js`, and return what it prints."""
+    assert NODE is not None
+    done = subprocess.run(
+        [NODE, "--input-type=module", "-e",
+         "globalThis.HTMLElement = class {};"
+         f"const m = await import('file://{_FOLDER[-1]}/modes.js');" + script],
+        capture_output=True, text=True, check=False, timeout=60,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_a_mode_is_offered_only_where_its_entities_are() -> None:
+    battery = {"ems_mode": "a", "command": "b", "power": "c", "discharge_limit": "d"}
+    feed_in = {"feed_in_limit": "e", "feed_in_switch": "f"}
+    got = _in_node(
+        f"console.log(JSON.stringify([{json.dumps(battery)}, {json.dumps(feed_in)}]"
+        ".map((e) => m.modesFor(e).map((one) => one.id))));"
+    )
+    assert got == [
+        ["self_consumption", "hold_battery", "charge_battery", "discharge_battery"],
+        ["no_feed_in", "maximum_feed_in"],
+    ]
+
+
+def test_a_script_names_only_the_entities_that_were_renamed() -> None:
+    """A named one would not follow when the owner switches the entity ids."""
+    entities = {
+        "ems_mode": "select.cellar",
+        "command": "select.battery_forced_charge_discharge",
+        "power": "number.sh10rt_battery_forced_charge_discharge_power",
+        "discharge_limit": "number.battery_max_discharge_power_2",
+    }
+    got = _in_node(
+        "console.log(JSON.stringify(m.scriptConfig("
+        "m.MODES.find((one) => one.id === 'charge_battery'), 'dev',"
+        f"{json.dumps(entities)}, 'Charge')));"
+    )
+    assert got["use_blueprint"] == {
+        "path": "sungrow_modbus/battery_mode.yaml",
+        "input": {
+            "inverter": "dev",
+            "mode": "charge",
+            "power": 2000,
+            "duration": {"hours": 1, "minutes": 0, "seconds": 0},
+            "ems_mode_entity": "select.cellar",
+        },
+    }

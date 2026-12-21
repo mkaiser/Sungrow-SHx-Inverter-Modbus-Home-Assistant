@@ -486,7 +486,9 @@ exposes what the inverter offers over Modbus -- its readings and its controls,
 each as the device defines it -- and leaves sequences of writes, timers and
 schedules to the owner's automations. A one-off charge for a while is such a
 sequence (External EMS, a charge command, the heartbeat 13080), so it is not
-an action of the integration.
+an action of the integration. The integration ships such sequences as
+blueprints (`blueprints/`), which are templates: what runs is a script or an
+automation the owner made from one, can edit and can delete.
 
 ## Rules that do not move
 
@@ -786,6 +788,15 @@ an action of the integration.
   cluster's members hold a run off, so two clusters test at once; where none does, every member on the
   instance counts as one cluster. A restore is never refused. A run from a
   terminal, or from another Home Assistant, is not seen.
+- **Blueprints are copied only when an administrator asks** (`modes.py`), by the
+  dashboard's *Add these for me*: Home Assistant reads them from its configuration folder
+  alone, and an installation or an update writes nothing there of its own accord. An
+  update refreshes a copy the owner has not changed, told by a stored digest, and never
+  brings back a deleted one. The dashboard creates the scripts through the endpoint of
+  Home Assistant's own editor and never overwrites one.
+- **A blueprint judges a write by whether the integration accepted it**, not by reading it
+  back: through a WiNet-S a setting that was taken can read as it was before for minutes,
+  so a readback would write again, or undo, what is already set.
 - **Delivery is the Marketplace** (HACS as built into Home Assistant
   2026.11, the minimum), through the preview channel until the merge into
   `main` ([maintainer_setup.md](maintainer_setup.md)), then the catalog.

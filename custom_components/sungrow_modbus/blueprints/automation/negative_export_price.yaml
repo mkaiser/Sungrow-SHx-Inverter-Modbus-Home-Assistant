@@ -1,0 +1,223 @@
+blueprint:
+  name: "Sungrow: negative export price"
+  author: mkaiser, https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT)
+  description: >-
+    While exporting costs money, a Sungrow hybrid inverter feeds nothing into the
+    grid, or stops altogether. When the price is back above the threshold, it is
+    set back.
+
+
+    It acts when the price passes the threshold and when Home Assistant starts, so
+    what you set by hand in between stays.
+  domain: automation
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    inverter:
+      name: Inverter
+      selector:
+        device:
+          filter:
+            - integration: sungrow_modbus
+          entity:
+            - integration: sungrow_modbus
+              domain: number
+    price:
+      name: Export price
+      description: The sensor with what you are paid for a kWh now.
+      selector:
+        entity:
+          filter:
+            - domain:
+                - sensor
+                - input_number
+                - number
+    threshold:
+      name: Threshold
+      description: In the sensor's own unit. Below it, the inverter does not export.
+      default: 0
+      selector:
+        number:
+          min: -1000
+          max: 1000
+          step: any
+          mode: box
+    reaction:
+      name: Below the threshold
+      description: >-
+        *No feed-in* keeps the house on the sun and the battery; inverters in a
+        master/slave cluster do not have it. *Stop the inverter* leaves the house on
+        the grid alone.
+      default: no_feed_in
+      selector:
+        select:
+          options:
+            - label: No feed-in
+              value: no_feed_in
+            - label: Stop the inverter
+              value: stop
+    normal_limit:
+      name: Feed-in limit otherwise
+      description: >-
+        For *No feed-in*: the limit to go back to. Enter yours if your contract or
+        grid operator sets one. More than the inverter's maximum is set to its
+        maximum.
+      default: 100000
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 10
+          unit_of_measurement: W
+          mode: box
+    advanced:
+      name: "Advanced: entities you renamed"
+      description: >-
+        The entities are found by themselves. Choose one here only if you changed
+        its entity ID.
+      icon: mdi:tune
+      collapsed: true
+      input:
+        limit_entity:
+          name: Feed-in limit
+          default: []
+          selector:
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: number
+        switch_entity:
+          name: Feed-in limit mode
+          default: []
+          selector:
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: switch
+        state_entity:
+          name: Running state
+          default: []
+          selector:
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: sensor
+
+mode: restart
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input price
+    below: !input threshold
+  - trigger: numeric_state
+    entity_id: !input price
+    above: !input threshold
+  - trigger: homeassistant
+    event: start
+
+variables:
+  inverter: !input inverter
+  price_entity: !input price
+  threshold: !input threshold
+  reaction: !input reaction
+  normal_limit: !input normal_limit
+  limit_input: !input limit_entity
+  switch_input: !input switch_entity
+  state_input: !input state_entity
+  own: "{{ device_entities(inverter) }}"
+  # The device's name in front, the YAML package's ids, or a second inverter's.
+  limit_entity: >-
+    {{ limit_input or
+       own | select('match', '^number\.(.*_)?(feed_in|export_power)_limit(_\d+)?$')
+       | first | default('') }}
+  switch_entity: >-
+    {{ switch_input or
+       own | select('match', '^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_\d+)?$')
+       | first | default('') }}
+  state_entity: >-
+    {{ state_input or
+       own | select('match', '^sensor\.(.*_)?(running_state|sungrow_inverter_state)(_\d+)?$')
+       | first | default('') }}
+  needed: "{{ [state_entity] if reaction == 'stop' else [limit_entity, switch_entity] }}"
+  notification: "sungrow_negative_export_price_{{ inverter }}"
+
+actions:
+  - if: "{{ '' in needed }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: export price not acted on"
+          message: >-
+            Nothing was changed. This device has no
+            {{ 'running state' if reaction == 'stop' else 'feed-in limit that can be set' }}.
+            Inverters in a master/slave cluster have no feed-in limit. If you
+            changed the entity ID, choose the entity under *Advanced* in the
+            automation.
+      - stop: A control of the inverter was not found
+        error: true
+  # After a start of Home Assistant, the price and the inverter come later.
+  - wait_template: >-
+      {{ is_number(states(price_entity))
+         and needed | select('is_state', ['unavailable', 'unknown']) | list | count == 0 }}
+    timeout: "00:10:00"
+    continue_on_timeout: false
+  - condition: "{{ states(price_entity) | float != threshold | float }}"
+  - variables:
+      took: false
+      negative: "{{ states(price_entity) | float < threshold | float }}"
+      watts: >-
+        {% set least = state_attr(limit_entity, 'min') | float(0) %}
+        {{ least if negative else
+           [[normal_limit | float, least] | max,
+            state_attr(limit_entity, 'max') | float(normal_limit | float)] | min | round(0) }}
+  # At a start of Home Assistant a running inverter is not started again.
+  - condition: >-
+      {{ reaction != 'stop' or trigger.platform != 'homeassistant'
+         or is_state(state_entity, 'stop') != negative }}
+  - repeat:
+      sequence:
+        - if: "{{ repeat.index > 1 }}"
+          then:
+            - delay: "00:00:10"
+        # As one step, which a write the integration reports as lost or refused ends
+        # before `took`. Not by reading back: through a WiNet-S a setting that was
+        # taken may read as it was before.
+        - continue_on_error: true
+          sequence:
+            - if: "{{ reaction == 'stop' }}"
+              then:
+                - action: "sungrow_modbus.{{ 'stop' if negative else 'start' }}_inverter"
+                  data:
+                    device_id: "{{ inverter }}"
+              else:
+                # The switch first: the inverter ignores a limit written while it is off.
+                - action: switch.turn_on
+                  target:
+                    entity_id: "{{ switch_entity }}"
+                - action: number.set_value
+                  target:
+                    entity_id: "{{ limit_entity }}"
+                  data:
+                    value: "{{ watts }}"
+            - variables:
+                took: true
+      until: "{{ took or repeat.index >= 3 }}"
+  - if: "{{ took }}"
+    then:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: "{{ notification }}"
+    else:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: export price not acted on"
+          message: >-
+            {% if reaction == 'stop' %}The inverter should
+            {{ 'stop' if negative else 'start' }}; it reads {{ states(state_entity) }}.
+            {% else %}The feed-in limit should be {{ watts }} W; the inverter reads
+            {{ states(limit_entity) }} W.{% endif %} The log says which write failed.
+      - stop: The inverter did not take the change
+        error: true

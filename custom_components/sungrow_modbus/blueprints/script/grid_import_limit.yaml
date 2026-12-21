@@ -1,0 +1,124 @@
+blueprint:
+  name: "Sungrow: grid import limit"
+  author: mkaiser, https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT)
+  description: >-
+    Limits what a Sungrow hybrid inverter draws from the grid to charge the
+    battery. It stays set until something else changes it. A write that gets lost is
+    written again, and a notification says so if the inverter does not take it.
+
+
+    **It does not limit what your house uses**: with the battery idle, the house
+    draws from the grid as before.
+
+
+    Only some models and firmware have this control. Yours has it if the inverter's
+    device page has *Grid import limit* under its controls.
+  domain: script
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/script/grid_import_limit.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    inverter:
+      name: Inverter
+      selector:
+        device:
+          filter:
+            - integration: sungrow_modbus
+          entity:
+            - integration: sungrow_modbus
+              domain: number
+    power:
+      name: Limit
+      description: >-
+        What the control does not take is set to the nearest value it does.
+      default: 5000
+      selector:
+        number:
+          min: 10
+          max: 50000
+          step: 10
+          unit_of_measurement: W
+          mode: box
+    advanced:
+      name: "Advanced: entity you renamed"
+      description: >-
+        The entity is found by itself. Choose one here only if you changed its
+        entity ID.
+      icon: mdi:tune
+      collapsed: true
+      input:
+        limit_entity:
+          name: Grid import limit
+          default: []
+          selector:
+            entity:
+              filter:
+                - integration: sungrow_modbus
+                  domain: number
+
+mode: restart
+icon: mdi:transmission-tower-import
+
+variables:
+  inverter: !input inverter
+  chosen_power: !input power
+  limit_input: !input limit_entity
+  limit_entity: >-
+    {{ limit_input or
+       device_entities(inverter)
+       | select('match', '^number\.(.*_)?grid_import_limit(_\d+)?$') | first | default('') }}
+  notification: "sungrow_grid_import_limit_{{ inverter }}"
+
+sequence:
+  - if: "{{ limit_entity == '' }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: grid import limit not set"
+          message: >-
+            Nothing was changed. This device has no grid import limit that can be
+            set: only some models and firmware have it. If you changed the entity
+            ID, choose the entity under *Advanced* in the script.
+      - stop: The grid import limit was not found
+        error: true
+  - wait_template: "{{ not is_state(limit_entity, 'unavailable') }}"
+    timeout: "00:00:30"
+  - variables:
+      took: false
+      watts: >-
+        {{ [[chosen_power | float, state_attr(limit_entity, 'min') | float(10)] | max,
+            state_attr(limit_entity, 'max') | float(chosen_power | float)] | min | round(0) }}
+  - repeat:
+      sequence:
+        - if: "{{ repeat.index > 1 }}"
+          then:
+            - delay: "00:00:10"
+        # As one step, which a write the integration reports as lost or refused ends
+        # before `took`. Not by reading back: through a WiNet-S a setting that was
+        # taken may read as it was before.
+        - continue_on_error: true
+          sequence:
+            - action: number.set_value
+              target:
+                entity_id: "{{ limit_entity }}"
+              data:
+                value: "{{ watts }}"
+            - variables:
+                took: true
+      until: "{{ took or repeat.index >= 3 }}"
+  - if: "{{ took }}"
+    then:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: "{{ notification }}"
+    else:
+      - action: persistent_notification.create
+        data:
+          notification_id: "{{ notification }}"
+          title: "{{ device_attr(inverter, 'name') or 'Sungrow' }}: grid import limit not set"
+          message: >-
+            Asked for {{ watts }} W. The inverter reads {{ states(limit_entity) }} W.
+            The log says which write failed.
+      - stop: The inverter did not take the grid import limit
+        error: true

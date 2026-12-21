@@ -1,206 +1,104 @@
-# Scenes for the integration
+# Battery and feed-in modes
 
-The YAML package carried seven scenes — *Zero Export Power*, *Battery Forced
-Charge* and the rest — and they went when the package file went. This page
-has them again, written for the integration, plus the two automations two of
-them need.
+One press to charge the battery for an hour, hold it, or stop feeding into the
+grid. There is no YAML to copy: the integration brings these modes as
+[blueprints](https://www.home-assistant.io/docs/blueprint/), and its dashboard
+adds them for you. They replace the scenes of the YAML package.
 
-Copy what you want. Nothing here is installed for you: a scene that changes
-how your battery behaves should be something you chose, not something an
-update added.
+> **Run on the simulator so far**, not yet on an inverter in this form. The
+> scenes these modes come from set the same values, and those did run on an
+> SH10RT. Watch the first press of each.
 
-## Why the old ones cannot simply be pasted back
+## Add them
 
-They look like they should work. The entity IDs are the same, because the
-integration takes over the IDs the package used. But the *values* changed.
+1. Open **Controls** on the [Sungrow dashboard](dashboard.md), as an
+   administrator.
+2. Hold the lock for 1.5 seconds.
+3. Under **Modes**, press **Add these for me**.
 
-The package's dropdowns held their text: `Forced discharge`,
-`Self-consumption mode (default)`. The integration's hold a short code —
-`discharge`, `self_consumption` — and show you the text, translated into your
-language. A scene that asks for text no dropdown offers is skipped, with a
-line in the log and nothing on screen.
+Only the modes your inverter can do are offered. Each becomes a script with your
+inverter filled in, and a button on the dashboard:
 
-**And only that entity is skipped.** The rest of the scene still runs. So a
-pasted *Self-Consumption Mode (no battery discharge)* would set the discharge
-power to 10 W and leave the mode alone, and a pasted *Battery Forced Charge*
-would do nothing at all while looking like it worked. That is why these are
-rewritten rather than patched.
+| Button | What it does | In place of the YAML package's scene |
+| --- | --- | --- |
+| **Self-consumption** | The normal mode: your own production first, the battery for the rest. Ends a charge, a discharge or a hold | *Self-Consumption Mode (max battery discharge)* |
+| **Hold battery** | The battery does not discharge (10 W, the lowest the inverter takes). The sun still charges it | *Self-Consumption Mode (no battery discharge)* |
+| **Charge battery** | Charges at 2000 W for one hour, from the grid if need be, then *Self-consumption* | *Battery Forced Charge* |
+| **Discharge battery** | Discharges at 2000 W for one hour, into the grid if need be, then *Self-consumption* | *Battery Forced Discharge* |
+| **No feed-in** | Limits the feed-in to 0 W | *Zero Export Power* |
+| **Maximum feed-in** | Sets the limit to the inverter's own maximum | *Max Export Power* |
+| none, see [below](#more-blueprints) | The battery neither charges nor discharges | *Battery Bypass Mode* |
 
-## Check your entity IDs first
+**To change the power, the duration or the name, hold the button.** The script's
+settings open as a form. A duration of 0 means no end.
 
-The IDs below are the ones the YAML package used, which is what you have if
-you migrated and kept them.
+The scripts are yours. Use them in automations, on other dashboards or by voice,
+or delete them; **Add missing** brings a deleted one back. An update of the
+integration does not touch them.
 
-If you installed fresh, or chose the newer IDs during setup, yours are
-different — and **not simply the same name with your device in front of it**.
-Four of them are named differently as well, because the newer IDs follow the
-entity's name rather than the YAML package's variable:
+## Good to know
 
-| The ID below | Yours, if you have the newer IDs |
-| --- | --- |
-| `select.ems_mode` | `select.<device>_ems_mode` |
-| `select.battery_forced_charge_discharge` | `select.<device>_battery_forced_charge_discharge` |
-| `number.battery_forced_charge_discharge_power` | `number.<device>_battery_forced_charge_discharge_power` |
-| `number.battery_max_charge_power` | `number.<device>_battery_max_chargi**ng**_power` |
-| `number.battery_max_discharge_power` | `number.<device>_battery_max_dischargi**ng**_power` |
-| `number.export_power_limit` | `number.<device>_feed_in_limit` |
-| `switch.export_power_limit` | `switch.<device>_feed_in_limit_mode` |
+- **Home Assistant ends a timed charge or discharge, not the inverter.** If Home
+  Assistant restarts before the end, the battery stays in that mode: press
+  **Self-consumption**. If you change the mode yourself before the end, it stays as you
+  set it.
+- **A write that gets lost is written again**, three times in all. If the inverter
+  still does not take it, a notification says so, and a charge, a discharge or a
+  hold that was only half set goes back to *Self-consumption*.
+- ***No feed-in* does not replace a limit from your contract or grid operator**, and
+  *Maximum feed-in* goes past it. If you have one, make a script from *Feed-in limit*
+  with that number ([below](#more-blueprints)) and use it in place of *Maximum
+  feed-in*.
+- **Was your limit 0 W before you first used a mode?** Then check *Feed-in limit* after
+  *Maximum feed-in*. If it shows a tenth of the maximum, press the button again: some
+  firmware takes this number in other units, and the integration cannot tell while
+  the limit is 0.
+- **Inverters in a master/slave cluster have no feed-in modes.** The limit is a
+  reading there, because tests at clusters did not show it being held.
+- **There is no "do not import".** The house draws from the grid what the sun and the
+  battery do not cover. What some inverters can limit is what the *battery* charges
+  from the grid: that is *Grid import limit* below.
 
-`<device>` is your inverter's name, slugified — `sh10rt` for a device called
-"SH10RT". The surest way is **Developer tools → States**: type part of the
-name and use what you see.
+## More blueprints
 
-**Getting one wrong is silent.** Home Assistant applies the rest of a scene
-around an entity it cannot find, so a scene with a stale ID looks like it
-worked and does less than you asked.
+**Add these for me** also puts these under **Settings → Automations & scenes →
+Blueprints**. They need a number or a sensor from you, so you create the script or
+the automation there:
 
-## The scenes
+| Blueprint | Makes | For |
+| --- | --- | --- |
+| **Sungrow: battery mode** | a script | The four battery modes above with your own power and duration, and *Bypass* |
+| **Sungrow: feed-in limit** | a script | A feed-in limit in watts |
+| **Sungrow: grid import limit** | a script | How much is drawn from the grid to charge the battery. Only where your inverter has *Grid import limit* |
+| **Sungrow: negative export price** | an automation | Feeding nothing in, or stopping the inverter, while your export price is below a threshold |
 
-Put these in `scenes.yaml`, or under `scene:` in `configuration.yaml`, and
-reload scenes (**Developer tools → YAML → Scenes**).
+For a charge at a cheap tariff, make an automation that starts your *Charge battery*
+script at the time you want.
 
-```yaml
-- name: Self-Consumption Mode (max battery discharge)
-  entities:
-    select.ems_mode: self_consumption
-    select.battery_forced_charge_discharge: stop
-    # Your battery's maximum, in watts. Developer tools → States shows the
-    # highest it accepts, as the number's "max" attribute. Or leave this
-    # line out and use the *Max battery discharge* automation below, which
-    # reads it from the inverter. With neither, this scene sets the mode and
-    # leaves the limit where it was.
-    number.battery_max_discharge_power: "5000"
+## Without the Sungrow dashboard
 
-- name: Self-Consumption Mode (no battery discharge)
-  entities:
-    select.ems_mode: self_consumption
-    select.battery_forced_charge_discharge: stop
-    # 10 W is the lowest the inverter accepts, and is as close to "stop
-    # discharging" as this setting goes.
-    number.battery_max_discharge_power: "10"
+The same blueprints can be imported by link. You then choose the inverter yourself:
 
-- name: Zero Export Power
-  entities:
-    switch.export_power_limit: "on"
-    number.export_power_limit: "0"
+- [Battery mode](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Fbattery_mode.yaml)
+- [Feed-in limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Ffeed_in_limit.yaml)
+- [Grid import limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Fgrid_import_limit.yaml)
+- [Negative export price](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fautomation%2Fnegative_export_price.yaml)
 
-- name: Max Export Power
-  entities:
-    switch.export_power_limit: "on"
-    # Needs the *Max export power* automation below, which sets the limit
-    # itself: a scene cannot ask the inverter what its maximum is. Without
-    # it this scene turns the limit **on** and leaves whatever number was
-    # already there -- including the 0 that Zero Export Power left.
-
-- name: Battery Bypass Mode
-  entities:
-    select.ems_mode: forced
-    select.battery_forced_charge_discharge: stop
-
-- name: Battery Forced Discharge
-  entities:
-    select.ems_mode: forced
-    select.battery_forced_charge_discharge: discharge
-    # How hard to discharge, in watts. Without this the inverter reports
-    # forced mode and moves nothing, because the power is a separate setting
-    # and it is 0 from the factory. Set it to what you want; your battery's
-    # ceiling is the number's "max" attribute.
-    number.battery_forced_charge_discharge_power: "2000"
-
-- name: Battery Forced Charge
-  entities:
-    select.ems_mode: forced
-    select.battery_forced_charge_discharge: charge
-    # As above: without a power the scene looks like it worked and charges
-    # nothing.
-    number.battery_forced_charge_discharge_power: "2000"
-```
-
-**Forced mode does not end by itself.** The battery stays charging or
-discharging at that power until something sets it back -- use
-*Self-Consumption Mode* when you are done.
-
-**If a scene seems to do nothing, press it again and look at the log.** A
-scene writes its registers one after another, and a Sungrow accepts very few
-Modbus connections at once: where something else is polling the inverter --
-another Home Assistant, the YAML package, an energy manager -- a write can
-lose the connection, and **when one write fails the rest of the scene is
-abandoned**. Home Assistant logs it as `Could not write ...: Connection lost
-before response was received`, and a second press usually lands. Three of
-seven presses needed a second one on an inverter carrying two Home
-Assistants; on a quiet link this does not happen.
-
-## The two automations
-
-A scene stores fixed values, so it cannot ask the inverter what its own
-maximum is. These two do that when the matching scene is activated. They are
-the same trick the YAML package used, without its secrets file: the limit
-comes from the entity itself.
-
-```yaml
-- alias: Max export power scene sets the inverter's own limit
-  id: sungrow_max_export_scene
-  triggers:
-    - trigger: state
-      entity_id: scene.max_export_power
-  actions:
-    - action: number.set_value
-      target:
-        entity_id: number.export_power_limit
-      data:
-        value: "{{ state_attr('number.export_power_limit', 'max') | float }}"
-  mode: single
-
-- alias: Max battery discharge scene sets the battery's own limit
-  id: sungrow_max_battery_discharge_scene
-  triggers:
-    - trigger: state
-      entity_id: scene.self_consumption_mode_max_battery_discharge
-  actions:
-    - action: number.set_value
-      target:
-        entity_id: number.battery_max_discharge_power
-      data:
-        value: >
-          {{ state_attr('number.battery_max_discharge_power', 'max') | float }}
-  mode: single
-```
-
-If you used the second automation, drop the
-`number.battery_max_discharge_power` line from the first scene — otherwise
-the scene sets one value and the automation immediately sets another.
-
-**Why read the maximum instead of writing a number into the scene.** The
-battery's ceiling is not a constant: it is what the pack's BMS will take at
-that moment, so it moves with the battery's state. On an SH10RT with a
-third-party battery the same maximum read **7148 W with the pack empty,
-7420 W at about 25 %, and 7318 W a minute later**. A figure typed into a
-scene is right on the day you measure it and slowly wrong afterwards; the
-automation is right every time it runs. The same applies to the export
-limit, which is why both automations exist.
-
-Both have now run on hardware, and both do what they say.
-
-## What the scenes do to your inverter
-
-Worth knowing before you press one.
-
-- **Self-consumption** is the inverter's normal mode: it uses your own
-  production first and the battery to cover what is left.
-- **Forced mode** hands the battery over to you: it charges, discharges or
-  stops because you said so, not because of what the house is using. The
-  battery stays that way until something changes it back.
-- **The two export scenes do not work on inverters in a master/slave
-  cluster.** *Feed-in limit* is a reading there, not a control, because tests
-  at clusters did not show the limit being held.
-- **Zero export** stops the inverter feeding the grid. If your contract or
-  your grid operator requires a specific limit, set that number instead of
-  0 — this scene is not a substitute for a configured feed-in limit.
-- **Battery bypass** leaves the battery idle while the inverter carries on
-  with PV and the grid.
+They find the inverter's controls by themselves, with the integration's own ids or
+the YAML package's. If you gave a control an id of your own, choose it under
+*Advanced* in the form.
 
 ## If you kept the old scenes
 
-Delete them once these work, or you will have two scenes with the same name
-and no way to tell which one a dashboard button is pressing. Reinstalling the
-YAML package brings the originals back, so there is nothing to preserve.
+Delete them. They look as if they should still work, because the ids can be the
+same, but the values changed: the package's dropdowns held their text
+(`Forced discharge`), the integration's hold a short code (`discharge`). Home
+Assistant skips an entity whose value it does not know and applies the rest of the
+scene. So an old *Self-Consumption Mode (no battery discharge)* sets the discharge
+power to 10 W and leaves the mode alone, and an old *Battery Forced Charge* does
+nothing at all while it looks as if it had worked.
+
+In an automation or a scene of your own, use the codes: *EMS mode* takes
+`self_consumption`, `forced`, `external_ems` and `vpp`, and *Battery forced
+charge/discharge* takes `stop`, `charge` and `discharge`. **Developer tools →
+States** lists every one under `options`.

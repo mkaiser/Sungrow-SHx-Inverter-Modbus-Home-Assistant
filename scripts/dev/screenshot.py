@@ -249,9 +249,12 @@ def open_dashboard(page: Page, url: str, view: str) -> None:
     page.wait_for_timeout(5_000)
 
 
-def sections_box(page: Page, count: int) -> dict[str, float]:
-    """Return the box around a view's first `count` sections."""
-    boxes = [page.locator("hui-section").nth(i).bounding_box() for i in range(count)]
+def sections_box(page: Page, count: int, first: int = 0) -> dict[str, float]:
+    """Return the box around `count` of a view's sections, from `first` on."""
+    boxes = [
+        page.locator("hui-section").nth(i).bounding_box()
+        for i in range(first, first + count)
+    ]
     if any(box is None for box in boxes):
         raise RuntimeError("the view has fewer sections than the shot wants")
     left = min(b["x"] for b in boxes)
@@ -371,6 +374,14 @@ def dashboard_controls(page: Page, url: str) -> Path:
     """Shoot the dashboard's Controls, locked: the battery's section."""
     open_dashboard(page, url, "controls")
     target = IMAGES / "HA-dashboard-controls.png"
+    page.screenshot(path=str(target), clip=sections_box(page, 1, first=1))
+    return target
+
+
+def dashboard_modes(page: Page, url: str) -> Path:
+    """Shoot Controls' first section, the modes: needs them added before."""
+    open_dashboard(page, url, "controls")
+    target = IMAGES / "HA-dashboard-modes.png"
     page.screenshot(path=str(target), clip=sections_box(page, 1))
     return target
 
@@ -562,6 +573,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "dashboard-site-diagnosis": dashboard_site_diagnosis,
     "dashboard-site-retrofit": dashboard_site_retrofit,
     "dashboard-controls": dashboard_controls,
+    "dashboard-modes": dashboard_modes,
     "dashboard-create": dashboard_create,
     "dashboard-home": dashboard_home,
     "diagnosis-download": diagnosis_download,
