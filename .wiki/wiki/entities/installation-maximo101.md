@@ -7,6 +7,10 @@ created: '2026-11-18'
 
 # Installation Maximo101
 
+**The inverter was replaced by December 2026**: the owner reports (#786, 2026-12-21) an SH20T with two SBR224, connected to the
+iHomeManager, and the wallbox's network record names the same ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). What follows was read on the
+SH10RS before it.
+
 An [SH10RS](device-sh-rs.md) on [P067](firmware-sunstone-h-b000-v002-p067.md) with **two
 [SBR192](device-sbr-battery.md)** (38.6 kWh reported), an
 [iHomeManager](device-ihomemanager.md) and an **AC22E-01**
@@ -45,12 +49,12 @@ Stand-in `anon-09651441112`.
   whether the AC22E-01 here is driven by the inverter, by the
   [iHomeManager](device-ihomemanager.md) beside it, or by nobody
   ([the wallbox](device-wallbox.md)).
-- **The AC22E-01 beside this inverter is still unread.** Its 0.1.0a44 download asks for the
-  diagnosis and finds none: a wallbox entry's report serves the last run's document, which does
-  not survive the restart an upgrade brings. *Diagnosis: start* on the wallbox's own device page,
-  then the download in the same session, is what it needs.
+- **The AC22E-01 is still unread.** Its 0.1.75 download answered one word and then nothing, 45 s after a good poll of the entry
+  ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). *Diagnosis: start* on the wallbox's own device page holds the polling off meanwhile, which the
+  download does not.
 
 ## Diagnoses
 
 - [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, read only](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)
 - [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, second reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md)
+- [The AC22E-01's empty download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)

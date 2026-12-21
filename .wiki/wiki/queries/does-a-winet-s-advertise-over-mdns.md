@@ -63,9 +63,12 @@ its document, so nothing was known of the shape before. A matcher keyed on "sung
 would miss a WiNet-S2 entirely; the MAC prefix `AC:19:9F` is what the integration keys on, and it
 is what that dongle reports too.
 
+**An iHomeManager announces itself too**, as `iHomeManager-WebServer` on port 502, at three houses
+([iHomeManager](../entities/device-ihomemanager.md)), and a wallbox was heard by multicast at
+[Maximo101](../entities/installation-maximo101.md)'s ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). The matcher takes no iHomeManager.
+
 Still open:
 
-- **Other firmware, other houses.** Two dongles, one wallbox; a wallbox heard by multicast, none.
 - **A second house with no dongle.** One measured silence from an inverter's own LAN port is one
   house; what is known of the port is that it answers Modbus and is found by the sweep.
 - **Which records a firewall drops.** Answered, over two runs

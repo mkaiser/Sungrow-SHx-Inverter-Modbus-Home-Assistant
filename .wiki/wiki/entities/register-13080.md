@@ -54,4 +54,7 @@ at the asked power, under a heartbeat the cloud tops up to 600 every five minute
 600 s later the inverter clears mode, command and power itself. 33145-33148 copy the countdown, the mode, the command
 and the power (0.01 kW) meanwhile ([the rapid charge](../sources/mkaiser-rapid-charge-2026-12-14-summary.md)).
 
+On an [SH-T on P073](firmware-pearl-h-b000-v000-p073.md) under an iHomeManager it read 850 and, about 14 s later, 839
+([the second reading](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2-summary.md)): it counts down there too. What it does at 0 there is unwatched.
+
 Measured on P020, P022 and P023 only (VPP and the cloud's charge on P020 alone); the SH-T's, and the 330 and 599 in mode 0, are not.

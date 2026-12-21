@@ -187,7 +187,9 @@ Never reachable through the inverter's own LAN port
 and sweeping for one cannot find it. Where an iHomeManager is installed it
 drives the wallbox over 516 itself, so a wallbox entry may find the port taken
 (reported to evcc, not measured here:
-[evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
+[evcc cross-reference](../sources/cross-reference-evcc-summary.md)). At
+[Maximo101](installation-maximo101.md), a house with one, a download got one word and then no answer 45 s after a good poll; what
+took the link was not seen ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)).
 
 **Sixty seconds without Modbus traffic and the wallbox drops the
 connection** and applies its fallback current, by evcc's account; evcc reads

@@ -133,7 +133,7 @@ in kW. The diagnosis's register dump reads it too.
 | 1300 | 13.00 | SH-RS: [Jam3s97](installation-jam3s97.md), [brendan](installation-brendan.md), [KuzonCode](installation-kuzoncode.md), [Maximo101](installation-maximo101.md) and two published as `anonymous` |
 | 1000 | 10.00 | [icefest](installation-icefest.md)'s SH6.0RS on P066 (its readings; a download has no dump) and [bigz2012](installation-bigz2012.md)'s SH10RS on P067 |
 | 4200 | 42.00 | [code-imstillalive](installation-code-imstillalive.md)'s SH15T and SH25T on P067, through a Logger |
-| 4347 | 43.47 | every other SH-T: [ra1k-0](installation-ra1k-0.md)'s and an anonymous [SH20T](device-sh-t.md), [GalKar](installation-galkar.md)'s SH15T, [Omar](installation-omar.md)'s SH10T, [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) and [Mike Grant](installation-mike-grant.md)'s [SH15T](device-sh-t.md) |
+| 4347 | 43.47 | every other SH-T: [ra1k-0](installation-ra1k-0.md)'s and two anonymous [SH20Ts](device-sh-t.md) (P071, P073), [GalKar](installation-galkar.md)'s SH15T, [Omar](installation-omar.md)'s SH10T, [BiergitKraft](installation-biergitkraft.md)'s [SH10T](device-sh-t.md) and [Mike Grant](installation-mike-grant.md)'s [SH15T](device-sh-t.md) |
 
 On [swo14](installation-swo14.md)'s cluster both inverters read 2000 as well, the slave included
 -- but its capability test counts the register absent, because the snapshot gates it behind the

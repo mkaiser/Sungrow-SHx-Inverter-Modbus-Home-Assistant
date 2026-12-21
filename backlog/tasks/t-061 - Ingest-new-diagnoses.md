@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-20T10:57:11Z'
+updated_date: '2026-12-21T07:26:18Z'
 field_updated_at:
-  content: '2026-12-20T10:57:11.286Z'
-due_date: '2026-12-21'
+  content: '2026-12-21T07:26:18.946Z'
+due_date: '2026-12-22'
 labels:
   - diagnosis
   - agent
@@ -32,12 +32,14 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-20T10:56:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-20T10:56:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-21T07:15:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T07:15:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-20 10:56 UTC**: no diagnosis. Before, 2026-12-18 13:20: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
+Last checked **2026-12-21 07:15 UTC**: an anonymous SH20T on P073 under an
+iHomeManager (two readings) ingested, and Maximo101's AC22E-01 download, which read nothing; filed T-226 (iHomeManager over
+mDNS) and T-227 (Empty wallbox diagnosis). Before, 2026-12-18 13:20: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
 capability test, and nicklas-la's SG15RT download from 0.1.75 with its 13 kept runs, ingested from #786. At ulfben's the
 site import limit and the export limit did nothing, forced charge and discharge obeyed: three cluster masters fail,
 all with backup mode on; filed T-199 (Export limit at clusters). The SG15RT's power limitation obeyed on 2026-12-04
@@ -45,7 +47,7 @@ all with backup mode on; filed T-199 (Export limit at clusters). The SG15RT's po
 Also taken in: the SH-T has no LAN port (row 14 now asks for RS485), an SBR cell firmware claim, and #808's request
 for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: KuzonCode's EnergyBridge.
 Still open: Daniel J's extended test; a cable read of kev-wegn's SG15RT-P2 or a run while the house exports; what
-answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs a download on a current version; s-hamann's offer of a
+answers at Omar's wallbox's LAN address; Maximo101's AC22E-01 needs *Diagnosis: start* on the wallbox's page rather than a download; s-hamann's offer of a
 capability test on the SH20T (P071), not answered: whether the export limit is stored in watts there.
 <!-- SECTION:DESCRIPTION:END -->
 
@@ -87,4 +89,8 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-20 11:05 CET: checked #786 and new issues since 2026-12-19 09:39 UTC; no download, nothing to ingest. Firetribe and gert19590310 reported the Site picture's grid arrow pointing the wrong way, and Firetribe that the Site's Diagnosis does not name its inverters: both fixed in the dashboard, with the battery's arrows, which had the same fault. Reply drafted for the maintainer (tmp/replies.md).
 
 2026-12-20 10:56 UTC: checked again at the session's close; only the maintainer's posts on #786 and #808 are new.
+
+2026-12-21 08:25 CET: checked #786 and #808 since 2026-12-20 10:56 UTC. Three downloads on #786: two of one anonymous SH20T on P073 (ingested, the second as -2) and Maximo101's AC22E-01, which holds no reading (a wiki note, not a result). Firetribe confirms the Site picture's arrows and its diagnosis; fortem-advisory (#808) reports the 13080 heartbeat ending a 1000 W charge on an SH10RT-20, P023, 0.1.80, as measured. Nothing in the wanted list's hand-written rows is settled.
+
+2026-12-21 08:45 CET: committed after a green gate (13285 passed), not pushed: the push rewrites the text of #786 (the coverage table changed). Open with the maintainer: script blueprints for the scenes in doc/scenes.md, and a scene for the import limit.
 <!-- SECTION:NOTES:END -->

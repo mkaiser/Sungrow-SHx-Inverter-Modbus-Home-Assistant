@@ -82,9 +82,16 @@ and [Maximo101](installation-maximo101.md)'s two SBR192 read **38.6 kWh** agains
 ([the reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)).
 [bigz2012](installation-bigz2012.md)'s two SBR224 read 44.8 kWh as well, a third house and a
 second pair of SBR224.
+An [anonymous SH20T](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md)'s two SBR224 read 44.8 kWh too.
 The 0.2 kWh over is unexplained and small enough to be the pack's own accounting rather than the
 model's nameplate. This is what makes 5639 an unreliable way to name a model where two packs are
 fitted: the sum of two can land on another model's figure.
+
+## The lifetime totals come with the pack
+
+The inverter's total battery charge and discharge are not counted from its own first day: an
+[SH20T](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md) with 867.4 kWh of PV ever generated read 17637.0 kWh charged and 17065.8 discharged, while its
+*charge from PV* total, 181.7 kWh, was its own. So a replaced inverter with the old packs goes on from their totals.
 
 ## Its state of charge and the inverter's battery level
 

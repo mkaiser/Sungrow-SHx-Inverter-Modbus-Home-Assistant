@@ -5,7 +5,9 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:39Z'
-updated_date: '2026-12-13T22:04:57Z'
+updated_date: '2026-12-21T07:20:59Z'
+field_updated_at:
+  content: '2026-12-21T07:20:59.675Z'
 labels:
   - integration
   - agent
@@ -41,4 +43,6 @@ Next: a look at the dashboard in a real browser with an iHomeManager entry (kev-
 2026-12-13 CET: the rest built and looked at in a browser on the simulator (an SH10RT under External EMS and an iHomeManager entry): the flow's house is now the iHomeManager's Load power (override_state), not a balance of the one inverter's PV; the Energy view suggests its import/export counters and grid power while the inverter's grid reads unavailable (managedGrid in energy-setup.js; layout revision 14, module 8); the iHomeManager's results card no longer fails (DocumentedRuns.tests). Left as is: the Since installation tiles keep the inverter's held-still grid totals; the iHomeManager's are on its tab. Verify: a real iHomeManager house.
 
 2026-12-13 23:04 CET: released in 0.1.74 (PyPI, GitHub release, preview mirror). Verify: an iHomeManager house on 0.1.74, kev-wegn's the obvious one.
+
+2026-12-21 CET: an anonymous SH20T on P073 under an iHomeManager, on 0.1.75 (#786): 13050 = 3 and the load, meter and export all 0, so Derived.grid_unmeasured holds there; a download carries no entity states, so the look itself is still open.
 <!-- SECTION:NOTES:END -->

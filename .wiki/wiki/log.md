@@ -3480,3 +3480,12 @@ S800S owners read the S1600S list's PV registers, and holding 32214. What findin
 
 By its model text at 2516 and serial at 5378, where 4990 names nothing; an entry of its own, read raw. Page:
 [S1600S microinverter](entities/device-s1600s.md).
+
+## [2026-12-21] ingested | An SH20T on P073 under an iHomeManager, and an empty wallbox download
+
+From #786. The first P073 on an SH-T: 31211 answers, nothing watched, grid registers 0 under External EMS, the battery's
+lifetime totals older than the inverter. A wallbox download that read nothing passed as whole. To code:
+T-226 (iHomeManager over mDNS), T-227 (Empty wallbox diagnosis). Pages:
+[P073](entities/firmware-pearl-h-b000-v000-p073.md), [SH-T](entities/device-sh-t.md), [SBR](entities/device-sbr-battery.md),
+[register 13080](entities/register-13080.md), [iHomeManager](entities/device-ihomemanager.md), [wallbox](entities/device-wallbox.md),
+[Maximo101](entities/installation-maximo101.md).

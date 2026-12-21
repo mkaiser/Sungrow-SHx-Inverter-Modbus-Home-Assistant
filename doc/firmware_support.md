@@ -126,6 +126,8 @@ Left out, with neither a register dump nor a capability test, no firmware or no 
 - `sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet`
 - `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-7`
 - `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-8`
+- `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2`
+- `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module`
 - `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan-2`
 - `sh60rt-20-b001v000p023-3p-anonymous-anon-43053121526-battery-sbr064-meter-direct-lan`
 - `unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan`
@@ -625,7 +627,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | B8 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 |
 | B9 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 |
 | B10 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 40 |
-| B11 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192 | 13 |
+| B11 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192 | 15 |
 | B12 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 |
 
 Left out, with a battery firmware but no pack reading, or no battery firmware:
