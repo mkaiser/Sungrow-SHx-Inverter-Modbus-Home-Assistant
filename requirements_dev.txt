@@ -26,7 +26,9 @@ PyYAML>=6.0
 pytest>=8.0
 pytest-asyncio>=0.24
 pytest-cov  # CI runs the suite with --cov; pytest-homeassistant does not bring it
-pytest-homeassistant
+# Its fixtures patch habluetooth's insides, and only the extra pins the version
+# they fit; without it pip takes the newest, and every test errors at setup.
+pytest-homeassistant[bluetooth]
 pytest-xdist  # `make test` runs the suite in parallel
 
 # Tooling.
