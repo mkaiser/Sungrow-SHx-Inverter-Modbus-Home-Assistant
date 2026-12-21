@@ -417,7 +417,54 @@ async def test_a_forced_charge_that_stood_and_did_nothing_names_its_words(
     result = await _forced_charge(run)
 
     assert result.verdict == NO_EFFECT
-    assert "13050 read 2, 13051 read 170" in result.detail
+    assert "13050 read 2, 13051 read 170, 13000 read 0" in result.detail
+
+
+@pytest.mark.parametrize(
+    ("word", "said"),
+    [(0x0020, "was Starting"), (0x0008, "was Standby"), (None, "could not be read")],
+)
+async def test_a_forced_charge_on_an_inverter_not_running_is_asked_again(
+    full_unit: MockModbusUnit, word: int | None, said: str
+) -> None:
+    """The command stood, but the inverter had left running meanwhile (T-241).
+
+    An SH10RT-V112 tested minutes after a firmware update held 0 W and was in
+    Starting at the end, and that read as an answer, never asked again.
+    """
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit)
+    await run._preflight()
+    scripted(run, [0.0] * 80)
+
+    async def state() -> int | None:
+        return word
+
+    run._running_word = state  # type: ignore[method-assign]
+
+    result = await _forced_charge(run)
+
+    assert result.verdict == INCONCLUSIVE
+    assert said in result.detail
+
+
+async def test_a_forced_charge_that_worked_does_not_ask_for_the_state(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Power at the command is the answer, whatever 13000 says."""
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit)
+    await run._preflight()
+    scripted(run, [120.0] * 10, [-1250.0] * 11, [120.0] * 10)
+
+    async def state() -> int | None:
+        return None
+
+    run._running_word = state  # type: ignore[method-assign]
+
+    result = await _forced_charge(run)
+
+    assert result.verdict == CONFIRMED
 
 
 async def test_a_forced_charge_whose_command_was_lost_is_asked_again(

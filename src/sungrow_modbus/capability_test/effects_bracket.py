@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 import logging
 import math
 
+from ..hybrid_inverter.derived import RUNNING_STATES
 from .choosing import discharge_floor
 from .probes import (
     BACKUP_MODE,
@@ -18,6 +19,7 @@ from .probes import (
 )
 from .readback import ReadbackSteps
 from .records import EffectResult, Sample
+from .states import is_running
 from .thresholds import (
     CLAMP_TOLERANCE,
     DRIFT_ABS_W,
@@ -123,7 +125,8 @@ class BracketSteps(ReadbackSteps):
         `holds` are the words a forced command leaves in its registers. Given
         them, the battery has `FORCED_START_WAIT` to reach the command before
         the window opens, and "nothing happened" is only said of a command
-        that was still standing at the end of it.
+        that was still standing at the end of it, on an inverter that was
+        still running then.
         """
         blank = EffectResult(
             check=check,
@@ -204,6 +207,7 @@ class BracketSteps(ReadbackSteps):
                 await self._await_power(observable, commanded)
             during = await self._window(observable)
             held = [(probe, word, await self._raw(probe)) for probe, word in holds]
+            state = await self._running_word() if holds else None
         finally:
             await undo()
         await self.clock.sleep(recovery)
@@ -251,7 +255,21 @@ class BracketSteps(ReadbackSteps):
             return result._replace(
                 verdict=INCONCLUSIVE, detail=f"the command did not stand: {words}"
             )
-        return result._replace(detail=f"{result.detail}; at the end {words}")
+        # Nor does a command given to an inverter that was not running: one that
+        # had just been updated went from running back to starting mid-run.
+        if not is_running(state):
+            label = (
+                "could not be read"
+                if state is None
+                else f"was {RUNNING_STATES.get(state, hex(state))}"
+            )
+            return result._replace(
+                verdict=INCONCLUSIVE,
+                detail=f"the inverter was not seen running: its state {label}; {words}",
+            )
+        return result._replace(
+            detail=f"{result.detail}; at the end {words}, 13000 read {state}"
+        )
 
     async def _await_power(
         self, observable: Callable[[Sample], float | None], commanded: float

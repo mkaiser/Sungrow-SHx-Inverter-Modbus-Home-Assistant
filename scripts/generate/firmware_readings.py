@@ -6,7 +6,7 @@ reading belongs in.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field as dataclass_field
 import inspect
 from typing import Any
@@ -55,6 +55,8 @@ class Reading:
     #: they tell a run from its copy in a later document (`distinct_runs`).
     serial: str | None = None
     read_at: str | None = None
+    #: The build, from version 1 (2582): one firmware name can cover several.
+    build: str = ""
 
 
 @dataclass(frozen=True)
@@ -314,6 +316,12 @@ def printable(version: str) -> str:
     return version.replace("\x00", TRAILING)
 
 
+def _build(document: Mapping[str, Any]) -> str:
+    """Return version 1 without its platform, `01011.95.14`, or nothing."""
+    values = (document.get("readings") or {}).get("values") or {}
+    return printable(str(values.get("sungrow_version_1") or "")).rpartition("_")[2]
+
+
 def all_readings() -> tuple[list[Reading], list[str]]:
     """Return every diagnosis that can be placed, and the labels of the rest."""
     readings: list[Reading] = []
@@ -347,6 +355,7 @@ def all_readings() -> tuple[list[Reading], list[str]]:
                 logger=behind_logger(document),
                 serial=(document.get("device") or {}).get("serial_anonymized_hashed"),
                 read_at=document.get("read_at"),
+                build=_build(document),
             )
         )
     return readings, skipped

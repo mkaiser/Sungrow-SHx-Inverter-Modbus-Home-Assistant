@@ -53,6 +53,10 @@ Each diagnosis's raw register dump is replayed through the integration's
 own decoding and capability probe, so a cell is what the inverter
 answered for the registers that entity reads.
 
+**Version 1** (register 2582) names the builds a firmware was seen in: an
+update can change it and keep the firmware's name, and such builds share a
+column.
+
 ### What the diagnoses say so far
 
 **No cell is split.** Wherever two models on one firmware were both
@@ -84,31 +88,31 @@ What moves between firmware versions of one platform, over one kind of link:
 
 ### Columns
 
-| Column | Platform | Firmware | Link | Models | Diagnoses |
-| --- | --- | --- | --- | --- | --- |
-| 1 | PEARL-H | B000.V000.P067 | dongle | SH15T | 6 |
-| 2 | PEARL-H | B000.V000.P067 | Logger | SH15T, SH25T | 2 |
-| 3 | PEARL-H | B000.V000.P071 | direct | SH25T | 2 |
-| 4 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 9 |
-| 5 | PEARL-H | B001.V001.P038 | dongle | SH10T | 2 |
-| 6 | PEARL-H | B001.V001.P041 | dongle | SH10T | 3 |
-| 7 | SAPPHIRE-H | 01011.95.03 | direct | SH10RT-V112 | 2 |
-| 8 | SAPPHIRE-H | 01011.95.03 | dongle | SH10RT-V112 | 2 |
-| 9 | SAPPHIRE-H | B001.V000.P020 | direct | SH10RT, SH10RT-V112 | 9 |
-| 10 | SAPPHIRE-H | B001.V000.P020 | dongle | SH10RT-20 | 2 |
-| 11 | SAPPHIRE-H | B001.V000.P022 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
-| 12 | SAPPHIRE-H | B001.V000.P022 | dongle | SH8.0RT-V112 | 4 |
-| 13 | SAPPHIRE-H | B001.V000.P023 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 40 |
-| 14 | SAPPHIRE-H | B001.V000.P023 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
-| 15 | SUNSTONE-H | B000.V001.P066 | direct | SH6.0RS | 2 |
-| 16 | SUNSTONE-H | B000.V001.P066 | dongle | SH6.0RS | 1 |
-| 17 | SUNSTONE-H | B000.V001.P068 | dongle | SH6.0RS | 1 |
-| 18 | SUNSTONE-H | B000.V001.P070 | dongle | SH6.0RS | 1 |
-| 19 | SUNSTONE-H | B000.V002.P057 | dongle | SH10RS | 1 |
-| 20 | SUNSTONE-H | B000.V002.P059 | dongle | SH10RS | 1 |
-| 21 | SUNSTONE-H | B000.V002.P065 | dongle | SH10RS | 1 |
-| 22 | SUNSTONE-H | B000.V002.P067 | dongle | SH10RS | 2 |
-| 23 | SUNSTONE-H | B000.V002.P073 | dongle | SH10RS | 1 |
+| Column | Platform | Firmware | Version 1 | Link | Models | Diagnoses |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | PEARL-H | B000.V000.P067 | 01011.01.41 | dongle | SH15T | 6 |
+| 2 | PEARL-H | B000.V000.P067 | 01011.94.41, 01011.95.41 | Logger | SH15T, SH25T | 2 |
+| 3 | PEARL-H | B000.V000.P071 | 01011.01.45 | direct | SH25T | 2 |
+| 4 | PEARL-H | B000.V000.P071 | 01011.01.45 | dongle | SH15T, SH20T | 9 |
+| 5 | PEARL-H | B001.V001.P038 | 01011.01.42 | dongle | SH10T | 2 |
+| 6 | PEARL-H | B001.V001.P041 | 01011.01.45 | dongle | SH10T | 3 |
+| 7 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | direct | SH10RT-V112 | 2 |
+| 8 | SAPPHIRE-H | 01011.95.03 | 01011.95.03 | dongle | SH10RT-V112 | 2 |
+| 9 | SAPPHIRE-H | B001.V000.P020 | 01011.95.11, 01011.95.12 | direct | SH10RT, SH10RT-V112 | 9 |
+| 10 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |
+| 11 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
+| 12 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | dongle | SH8.0RT-V112 | 4 |
+| 13 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 40 |
+| 14 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
+| 15 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | direct | SH6.0RS | 2 |
+| 16 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | dongle | SH6.0RS | 1 |
+| 17 | SUNSTONE-H | B000.V001.P068 | 01011.03.68 | dongle | SH6.0RS | 1 |
+| 18 | SUNSTONE-H | B000.V001.P070 | 01011.03.70 | dongle | SH6.0RS | 1 |
+| 19 | SUNSTONE-H | B000.V002.P057 | 01011.02.57 | dongle | SH10RS | 1 |
+| 20 | SUNSTONE-H | B000.V002.P059 | 01011.02.61 | dongle | SH10RS | 1 |
+| 21 | SUNSTONE-H | B000.V002.P065 | 01011.02.65 | dongle | SH10RS | 1 |
+| 22 | SUNSTONE-H | B000.V002.P067 | 01011.02.67, 01011.02.69 | dongle | SH10RS | 2 |
+| 23 | SUNSTONE-H | B000.V002.P073 | 01011.02.73 | dongle | SH10RS | 1 |
 
 Left out, with neither a register dump nor a capability test, no firmware or no way to tell the link:
 

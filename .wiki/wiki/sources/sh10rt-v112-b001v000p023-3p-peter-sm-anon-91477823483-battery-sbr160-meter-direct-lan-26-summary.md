@@ -35,8 +35,13 @@ Read 2026-12-21 at 18:50 UTC by the integration, schema 33, with a capability te
 - **The version strings went from `.95.14` to `.95.15`; the package name stayed `B001.V000.P023`**, so P023 now names two builds. The first
   `.95.15` in the corpus. The owner lists 04011.01.01 and 22011.01.30 beside them, the second the battery's, unchanged.
 - **Holding 31248-31252 now answer: 1000, 750, 500, 250, 600.** They read 65535 before the update and on every other SH-RT dump that covers them. The
-  same five values stand in 31235-31239, before and after. No document we hold names them.
-- Every other holding word is as before but the clock and 5038. The dump covers the same registers.
+  same five values stand in 31235-31239, before and after. They look like half of a [second voltage curve](../entities/register-31230-to-31252.md),
+  which the SH-T has in full; its switch and voltages still read 65535.
+- Every other holding word is as before but the clock and 5038, and no input register began or stopped answering. So the registers show no new
+  function to use. Sungrow publishes no notes for this build that a web search on 2026-12-21 could find.
+- **The kept test runs did not start again**: the document still folds the runs from `.95.14`. The integration tells firmware apart by the ARM and
+  DSP strings (`firmware_of`, `custom_components/sungrow_modbus/capability_test.py`), which one family never changes
+  ([firmware gating](../concepts/firmware-gating.md)).
 
 ## The recording: the update
 

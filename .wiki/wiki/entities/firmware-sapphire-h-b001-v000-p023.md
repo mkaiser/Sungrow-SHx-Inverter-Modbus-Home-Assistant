@@ -9,7 +9,7 @@ created: '2026-10-29'
 
 SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)), version strings `SAPPHIRE-H_01011.95.14`
 and, at [peter-sm](installation-peter-sm.md) since an update, `.95.15` under the same package name. On `.95.15` holding 31248-31252 answer (1000, 750,
-500, 250, 600, the values 31235-31239 hold), 65535 before; nobody has named them, and 13074 still multiplies
+500, 250, 600), 65535 before: part of a [second voltage curve](register-31230-to-31252.md). Nothing else began to answer, and 13074 still multiplies
 ([twenty-eighth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)).
 The most-measured firmware in the corpus.
 
@@ -56,6 +56,9 @@ The most-measured firmware in the corpus.
   gave 600 W, where 0.1 % of 6000 W would give 360 ([second reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
 - On a 5 kW SH5.0RT-V112 with version 1 `.95.14` ([mahagon](installation-mahagon.md)) the probe of
   13074 was refused three times: it multiplies. A refusal cannot show the factor.
+
+- **What a watched write confirmed on `.95.14` is offered on `.95.15` too**, because the gates know both as P023
+  ([firmware gating](../concepts/firmware-gating.md)). On `.95.15` so far only register writes were seen taken, no effect on battery or PV.
 
 ## Diagnoses
 

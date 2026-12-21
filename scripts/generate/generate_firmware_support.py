@@ -485,18 +485,25 @@ def _column_key(
     links: dict[str, str],
     skipped: list[str],
     why: str,
+    *,
+    builds: bool = False,
 ) -> list[str]:
     """Return a part's column key, and the diagnoses it could not place."""
     lines = [
         "### Columns",
         "",
-        "| Column | Platform | Firmware | Link | Models | Diagnoses |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Column | Platform | Firmware | "
+        + ("Version 1 | " if builds else "")
+        + "Link | Models | Diagnoses |",
+        "| --- | --- | --- | --- | --- | --- |" + (" --- |" if builds else ""),
     ]
     for index, (column, members) in enumerate(columns.items(), 1):
         models = ", ".join(sorted({r.model for r in members}))
+        build = ""
+        if builds:
+            build = f"{', '.join(sorted({r.build for r in members if r.build}))} | "
         lines.append(
-            f"| {prefix}{index} | {column.platform} | {column.firmware} | "
+            f"| {prefix}{index} | {column.platform} | {column.firmware} | {build}"
             f"{links.get(column.link, column.link)} | {models} | {len(members)} |"
         )
     if skipped:
@@ -641,6 +648,10 @@ def render() -> str:
         "own decoding and capability probe, so a cell is what the inverter",
         "answered for the registers that entity reads.",
         "",
+        "**Version 1** (register 2582) names the builds a firmware was seen in: an",
+        "update can change it and keep the firmware's name, and such builds share a",
+        "column.",
+        "",
         *_summary(list(columns), matrix, "models"),
         "",
         *_column_key(
@@ -650,6 +661,7 @@ def render() -> str:
             skipped,
             "with neither a register dump nor a capability test, no firmware or no"
             " way to tell the link",
+            builds=True,
         ),
         *_tables(
             settings, len(columns), "", lambda topic, label: about[(topic, label)]

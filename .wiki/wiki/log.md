@@ -3626,3 +3626,9 @@ connection a fifteenth time. Pages: [the twenty-seventh](sources/sh10rt-v112-b00
 [the twenty-eighth](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md), [peter-sm](entities/installation-peter-sm.md),
 [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 13000](entities/register-13000.md),
 [the capability test](concepts/capability-test.md), [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md).
+
+## [2026-12-21] updated | what `.95.15` changed, and a forced charge judged only on a running inverter
+
+31248-31252 belong to a second voltage curve that the SH-T has in full. An SH's ARM and DSP strings do not change with an update, so the kept runs did
+not start again. Pages: [registers 31230-31252](entities/register-31230-to-31252.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md),
+[firmware gating](concepts/firmware-gating.md), [the capability test](concepts/capability-test.md).

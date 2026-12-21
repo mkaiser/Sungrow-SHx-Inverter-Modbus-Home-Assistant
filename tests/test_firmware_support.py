@@ -55,6 +55,7 @@ from generate_firmware_support import (
     WRITABLE,
     WRITTEN,
     _answer,
+    _column_key,
     _columns,
     _coverage,
     _firmware_differences,
@@ -572,3 +573,14 @@ def test_the_generated_pages_are_text() -> None:
     ):
         page = REPO / name
         assert "\x00" not in page.read_text(encoding="utf-8"), name
+
+
+def test_a_column_names_the_builds_behind_one_firmware() -> None:
+    """P023 is the name of two builds: an update kept it (peter-sm, 95.15)."""
+    readings, _skipped = all_readings()
+    columns = _columns(readings)
+    lines = _column_key(columns, "", {}, [], "", builds=True)
+
+    line = next(row for row in lines if "| B001.V000.P023 |" in row and "direct" in row)
+
+    assert "| 01011.95.14, 01011.95.15 |" in line

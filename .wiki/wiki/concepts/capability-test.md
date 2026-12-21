@@ -140,9 +140,10 @@ and over six at night, once 530 s in the dark on an empty pack ([peter-sm](../so
 deadline is fifteen minutes, with five each for the stop and for generation. The
 terminal prints a dot every `WAIT_TICK` (10 s) while it waits.
 
-**A run judges the battery even where the inverter stopped running meanwhile.** The state is checked before the run, not at each check: a run
+**A forced charge or discharge that did nothing counts only on an inverter still running.** The state is read before the run and again at the end
+of that check's window; without a running state the verdict is `INCONCLUSIVE`. Before, a run
 begun minutes after a firmware update recorded "nothing measurable happened" for a forced charge, and found the inverter in Starting at its end
-([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)). That verdict counts as an answer and is not asked again.
+([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)). That verdict counted as an answer, never asked again.
 
 **Only an inverter that still runs is stopped.** At
 [peter-sm](../entities/installation-peter-sm.md), a restart after dark with the pack at 1.0 %, under
@@ -382,7 +383,7 @@ no longer runs, while its neighbours keep days of ratios and trails. Nothing has
 afterwards, because ordinary polling fills a dropped row again.
 
 **An update voids no kept run by itself.** The integration's ledger starts again only on a new
-firmware, a cable run beside a dongle's or the reverse, a simulated run, or runs older than 30 days
+firmware (not yet on an SH, whose ARM and DSP strings an update leaves as they are: T-242 (Results kept across firmware)), a cable run beside a dongle's or the reverse, a simulated run, or runs older than 30 days
 (`custom_components/sungrow_modbus/capability_test.py`). A fix to a behavioural check's verdict
 reaches a house only through `CHECK_REVISIONS` in `coverage.py`: a raised number makes the check's
 kept rows stop counting as established, so it is measured again once, while every row stays in
@@ -397,7 +398,8 @@ measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W
 ([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
 A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that is the kept verdict
 ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
-The forced discharge went to 3 on 2026-12-10, for the backup reserve above. Since 2026-12-21 the charge is at 3 and the discharge at 4:
+The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
+and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051
 still hold the command, which its detail quotes. An SH25T stood at 0 W for the whole window, and nothing would have asked it again
 ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)). While no run has the
