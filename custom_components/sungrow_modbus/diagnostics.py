@@ -74,6 +74,7 @@ from .const import (
 from .coordinator import COMPONENT_TIERS, SungrowConfigEntry
 from .diagnosis_document import async_build
 from .migration import DESCRIPTIONS, all_legacy_ids
+from .network_records import async_network_names
 from .site import NotReporting, Site
 from .site_descriptions import SITE_SENSORS, SungrowSiteSensorDescription
 
@@ -366,9 +367,13 @@ async def _async_wallbox_diagnosis(runtime: Any) -> dict[str, Any] | None:
     take away the rest of the report. A run in flight is left alone -- it is
     writing to the wallbox and watching a car -- and the document it has
     already left stands in, which is also the fallback when the read fails.
+    With neither, the error comes with what needs no read: the kept checks and
+    what the network says, which may name the client that has the port.
     """
     runner = getattr(runtime, "diagnosis", None)
-    kept = getattr(getattr(runner, "state", None), "document", None)
+    kept: dict[str, Any] | None = getattr(
+        getattr(runner, "state", None), "document", None
+    )
     if runner is None or runner.state.running:
         return kept
     try:
@@ -378,7 +383,11 @@ async def _async_wallbox_diagnosis(runtime: Any) -> dict[str, Any] | None:
     # traceback rather than the summary a downloaded file carries.
     except Exception as err:
         _LOGGER.exception("Could not read the wallbox for %s", runner.entry.title)
-        return kept if kept else {"error": f"{type(err).__name__}: {err}"}
+        if kept:
+            return kept
+        document = {"error": f"{type(err).__name__}: {err}"}
+        runner.attach_kept(document)
+        document["network_names"] = await async_network_names(runner.hass, runner.entry)
     return document
 
 

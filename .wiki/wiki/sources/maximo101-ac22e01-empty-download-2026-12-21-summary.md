@@ -20,10 +20,10 @@ A wallbox entry's download on 0.1.75, at [Maximo101](../entities/installation-ma
 - **It answered one word and then nothing**: input 21201, the serial's first, which the document masks. Every other address got
   no answer, as against a refusal. The entry's own poll had read the wallbox 45 s before.
 - **Why is not known.** The house has an [iHomeManager](../entities/device-ihomemanager.md), which drives a wallbox over the same
-  port 516, and the download does not hold the entry's own polling off; neither was watched doing it.
-- **The code let it pass**: `dump.answered` counts words before the mask, so the one masked word kept `NoLink` from being raised
-  (`custom_components/sungrow_modbus/device_diagnosis.py`), and the owner got a file that looks whole:
-  T-227 (Empty wallbox diagnosis).
+  port 516, and in 0.1.75 the download did not hold the entry's own polling off; neither was watched doing it.
+- **0.1.75 let it pass**: it counted answered words before the mask, so the one masked word passed for a reading and the owner got
+  a file that looks whole. The count is taken after the mask now (`custom_components/sungrow_modbus/device_diagnosis.py`): such a
+  download carries the error, the kept checks and the network records, and its read holds the entry's polling off.
 - **Input 21313 read 98 with status 5** (suspended by the vehicle) and 0 with status 6 two minutes later: the fall
   [gerd](../entities/installation-gerd.md)'s showed at a session's end.
 - **mDNS names the iHomeManager twice**: `iHomeManager-WebServer` on port 502, and `PowerCore-instance` on port 80 with the same

@@ -51,7 +51,7 @@ Stand-in `anon-09651441112`.
   ([the wallbox](device-wallbox.md)).
 - **The AC22E-01 is still unread.** Its 0.1.75 download answered one word and then nothing, 45 s after a good poll of the entry
   ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). *Diagnosis: start* on the wallbox's own device page holds the polling off meanwhile, which the
-  download does not.
+  download on that version did not.
 
 ## Diagnoses
 

@@ -411,8 +411,15 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
         raw = await register_dump.async_dump(
             device.async_read_words, on_progress=on_block, bands=bands
         )
-        if not register_dump.answered(raw):
-            raise NoLink("the wallbox answered none of its registers")
+        section = document_sections.wallbox_from_dump(device.unit_id, raw, path="tls")
+        # Counted after the mask: a lone word of the serial is no reading, and
+        # the document would hold nothing (wiki: device-wallbox).
+        if not register_dump.answered(section["register_dump"]):  # type: ignore[arg-type]
+            raise NoLink(
+                "the wallbox gave no reading; another client, such as an "
+                "iHomeManager, may hold its port. Try Diagnosis: start again "
+                "in a few minutes"
+            )
         port = entry.data.get(CONF_PORT)
         said, tail = testimony(entry)
         return diagnosis.wallbox_document(
@@ -421,9 +428,7 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
             user_inputs=said,
             address_tail=tail,
             connection={"protocol": "Modbus TCP inside TLS", "port": port},
-            wallbox=document_sections.wallbox_from_dump(
-                device.unit_id, raw, path="tls"
-            ),
+            wallbox=section,
             network_names=await async_network_names(coordinator.hass, entry),
         )
 

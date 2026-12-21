@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 import json
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
+from modbus_connection import ModbusConnectionError
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -258,6 +259,39 @@ async def test_a_wallbox_entry_reads_its_diagnosis_for_the_download(
     assert report["diagnosis"]["wallbox"]["readings"]
     assert report["device"]["serial_number"] != WALLBOX_SERIAL
     assert WALLBOX_SERIAL not in json.dumps(report)
+
+
+async def test_a_wallbox_that_gives_only_its_serial_is_no_reading(
+    hass: HomeAssistant,
+) -> None:
+    """One masked word is not a document: the download says the read failed.
+
+    Seen once: a wallbox answered its serial's first word and then nothing,
+    and the download looked whole. What needs no read still comes along, and
+    the entry's own polling is held off while the read runs.
+    """
+    entry = await _setup_wallbox(hass)
+    runtime = entry.runtime_data
+    held: list[bool] = []
+
+    async def lost(space: str, address: int, count: int) -> list[int]:
+        held.append(runtime.polling_paused)
+        if (space, address, count) == ("input", 21200, 1):
+            return [0x4131]
+        raise ModbusConnectionError("the link was lost")
+
+    with (
+        patch.object(runtime.wallbox.device, "async_read_words", lost),
+        patch("sungrow_modbus.dump.asyncio.sleep", AsyncMock()),
+    ):
+        report = await async_get_config_entry_diagnostics(hass, entry)
+
+    document = report["diagnosis"]
+    assert document["error"].startswith("NoLink: the wallbox gave no reading")
+    assert "wallbox" not in document
+    assert document["network_names"]
+    assert held and all(held)
+    assert not runtime.polling_paused
 
 
 async def test_the_managing_inverters_serial_is_redacted(hass: HomeAssistant) -> None:

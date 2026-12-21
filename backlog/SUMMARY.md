@@ -12,14 +12,13 @@ Waiting (see [Waiting](#waiting)): On-demand 1, Dependency 15, Upstream-release 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (2)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-226 (iHomeManager over mDNS)](tasks/t-226%20-%20iHomeManager-over-mDNS.md) | medium | agent | Next |  | Offer an iHomeManager that announces itself over mDNS, as a WiNet-S and a wallbox are offered. |
-| [T-227 (Empty wallbox diagnosis)](tasks/t-227%20-%20Empty-wallbox-diagnosis.md) | medium | agent | Next |  | A wallbox diagnosis that read nothing says so instead of handing over an empty document. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 
 ### Maintainer (29)
@@ -69,7 +68,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-10 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-226 (iHomeManager over mDNS)](tasks/t-226%20-%20iHomeManager-over-mDNS.md) | Ready |  |  |  | 2026-12-21 | integration, agent | Offer an iHomeManager that announces itself over mDNS, as a WiNet-S and a wallbox are offered. |  |  |
-| [T-227 (Empty wallbox diagnosis)](tasks/t-227%20-%20Empty-wallbox-diagnosis.md) | Ready |  |  |  | 2026-12-21 | diagnosis, agent | A wallbox diagnosis that read nothing says so instead of handing over an empty document. |  |  |
+| [T-227 (Empty wallbox diagnosis)](tasks/t-227%20-%20Empty-wallbox-diagnosis.md) | Verify |  |  | @claude | 2026-12-21 | diagnosis, agent | A wallbox diagnosis that read nothing says so instead of handing over an empty document. |  | event: Maximo101, or another wallbox beside an iHomeManager, runs the diagnosis on a released version |
 
 ## Release
 

@@ -99,9 +99,12 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         run having happened in this session: `DiagnosisState.document` is held
         in memory and a restart empties it, and an upgrade is a restart. The
         inverter's download builds its document the same way
-        (`diagnosis_document.async_build`); this is the wallbox's.
+        (`diagnosis_document.async_build`); this is the wallbox's. Polling is
+        held off meanwhile, as a run holds it: the wallbox's TLS port is easily
+        lost.
         """
-        document = await self._build(lambda fraction, step: None)
+        async with self.entry.runtime_data.async_paused():
+            document = await self._build(lambda fraction, step: None)
         self.attach_kept(document)
         return document
 
