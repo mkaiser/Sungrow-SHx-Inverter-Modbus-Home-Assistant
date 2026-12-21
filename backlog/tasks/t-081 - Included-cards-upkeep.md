@@ -4,7 +4,9 @@ title: Included cards upkeep
 status: Verify
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T22:18:42Z'
+updated_date: '2026-12-21T14:14:26Z'
+field_updated_at:
+  content: '2026-12-21T14:14:26.852Z'
 labels:
   - docs
   - agent
@@ -140,4 +142,6 @@ In the README without the versions, so that a bump has one place to edit.
 2026-12-18 22:49 CET (save): built: the credit-link button under Info (layout revision 15, module 9), the release note's standing line (release skill, maintainer_setup), and the note to the author drafted in tmp/replies.md for the maintainer to post. Renovate opened nothing on 2026-12-14; v0.6.2 and v0.5.2 came out 2026-12-18, so its first pull request is due 2026-12-28.
 
 2026-12-18 23:18 CET (save): committed as 37108cb, gate green, not pushed; the worktree named above is gone. Next: the maintainer posts the note to the author (tmp/replies.md); Renovate's first pull request, due 2026-12-28.
+
+2026-12-21 15:14 CET (close): the note to the author is posted: https://github.com/flixlix/flixlix-cards/discussions/573.
 <!-- SECTION:NOTES:END -->

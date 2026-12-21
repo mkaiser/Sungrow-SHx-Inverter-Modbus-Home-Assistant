@@ -4,10 +4,10 @@ title: Slow forced charge
 status: Verify
 assignee: []
 created_date: '2026-12-21T12:56:18Z'
-updated_date: '2026-12-21T13:46:41Z'
+updated_date: '2026-12-21T14:14:26Z'
 field_updated_at:
   status: '2026-12-21T12:56:36.282Z'
-  content: '2026-12-21T13:46:41.493Z'
+  content: '2026-12-21T14:14:26.305Z'
 labels:
   - capability-test
   - agent
@@ -39,4 +39,6 @@ The capability test's forced charge and discharge wait for the battery and read 
 2026-12-21 14:21 CET: committed (0347438; also 192bc9d, bdebfa7 and a23e57f, all local). The maintainer gave the go to push and release 0.1.85 once the gate passes, with the fixes of T-230 (Export scale at zero) and T-232 (Absent settings readable), both archived. Uncommitted: those fixes, the version bump, wiki pages. Running: make ci in the fresh venv /tmp/civenv (/tmp/ci.log) and make hassfest (/tmp/hassfest.log). Next: commit the fixes, commit 'Release 0.1.85', tag v0.1.85 with /tmp/tag.txt, push with tags, watch release.yml, make pin-check, sync.yml of the preview mirror. The draft in tmp/replies.md already says 0.1.85.
 
 2026-12-21 CET: 0.1.85 is tagged and pushed (bac85db). Nothing is running or uncommitted but this note. Next: oligraf's run on 0.1.85, asked for in tmp/replies.md, which the maintainer posts.
+
+2026-12-21 15:14 CET (close): oligraf is asked for the run on #786; no answer yet.
 <!-- SECTION:NOTES:END -->

@@ -74,7 +74,10 @@ def _documents() -> list[str]:
     return sorted(
         name
         for name in out.split("\0")
-        if name and not name.startswith(EXCLUDED_PREFIXES)
+        if name
+        and not name.startswith(EXCLUDED_PREFIXES)
+        # A task archived but not committed is still in git's list.
+        and (ROOT / name).is_file()
     )
 
 

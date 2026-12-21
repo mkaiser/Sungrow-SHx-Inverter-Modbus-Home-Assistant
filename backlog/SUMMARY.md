@@ -32,7 +32,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 4 | hands: a car at gerd's and somebody beside it |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | medium | Hands | Future | 3 | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | medium | Hands | Future | 2 | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
-| [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | medium | Hands | Future | 1 | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786) |
+| [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | medium | Hands | Future | 1 | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
 | [T-041 (First Logger diagnosis)](tasks/t-041%20-%20First-Logger-diagnosis.md) | medium | Hands | Future | 1 | hands: a contributor with a Logger1000/3000/4000 |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | medium | Hands | Future |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | medium | Hands | Future |  | hands: a full backup at gerd's and his consent |
@@ -93,7 +93,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md) | Verify |  |  |  | 2026-12-18 | docs, agent, upstream, updates | Keep the included cards current by Renovate's weekly pull request, and credit their author. |  | event: Renovate's first pull request, due Monday 2026-12-28 (power-flow-card-plus v0.6.2, energy-flow-card-plus v0.5.2) |
+| [T-081 (Included cards upkeep)](tasks/t-081%20-%20Included-cards-upkeep.md) | Verify |  |  |  | 2026-12-21 | docs, agent, upstream, updates | Keep the included cards current by Renovate's weekly pull request, and credit their author. |  | event: Renovate's first pull request, due Monday 2026-12-28 (power-flow-card-plus v0.6.2, energy-flow-card-plus v0.5.2) |
 
 ## Future
 
@@ -103,7 +103,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | Hands |  |  |  | 2026-11-30 | inverter, agent | Find out why the daily import (13036) stays at 0 at night on an SH6.0RS. |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | Hands |  |  |  | 2026-12-20 | inverter, agent, firmware | Find which firmware and models support the site import limit. |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
-| [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | Hands |  | 1 |  | 2026-12-21 | inverter, agent, firmware | Confirm 13074's scale on P071 with a second watched run, and 13018 / 33149-33150 on a second SH-T. |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786) |
+| [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | Hands |  | 1 |  | 2026-12-21 | inverter, agent, firmware | Confirm 13074's scale on P071 with a second watched run, and 13018 / 33149-33150 on a second SH-T. |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
 | [T-080 (P071 export-limit fallback)](tasks/t-080%20-%20P071-export-limit-fallback.md) | Dependency | 1 |  |  | 2026-11-30 | inverter, agent, firmware | Give P071 the 1:1 export-limit fallback ([register 13074](../.wiki/wiki/entities/register-13074.md)). | T-026 (13074 scale on P071) |  |
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | Hands |  |  |  | 2026-11-30 | inverter, agent, firmware | Confirm forced startup (13017) on an SH-T firmware beyond P038 ([register 13017](../.wiki/wiki/entities/register-13017.md)). |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
 | [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md) | Event |  |  |  | 2026-11-30 | inverter, agent | See the fault words during a real fault. |  | event: a reading during a real grid or battery fault; hands: the battery words through a dongle |
@@ -267,7 +267,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
 - [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md), Future: hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware
-- [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md), Future: hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786)
+- [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md), Future: hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March)
 - [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md), Future: hands: a full backup at gerd's and his consent
 - [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md), Future: hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041
 - [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md), Future: hands: a diagnosis from an affected owner
