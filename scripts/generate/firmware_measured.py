@@ -7,7 +7,7 @@ from typing import Any
 
 from firmware_readings import Column, Reading
 
-from sungrow_modbus.capability_test import coverage, verdicts
+from sungrow_modbus.capability_test import coverage, ledger, verdicts
 
 #: A tenfold factor, as the measurements table writes it.
 TIMES_TEN = "\N{MULTIPLICATION SIGN}10"
@@ -72,21 +72,41 @@ def tally(verdicts: list[str]) -> str:
     return ", ".join(f"{mark} {n}" for mark, n in counts.items() if n)
 
 
-def _cable_readback(reading: Reading) -> list[dict[str, Any]]:
-    """Return the readback rows that are evidence: over a cable, on hardware."""
-    conditions = reading.capability_test.get("conditions") or {}
+def distinct_runs(members: list[Reading]) -> list[tuple[Reading, dict[str, Any]]]:
+    """Return every run of these diagnoses once, with a diagnosis that carries it.
+
+    A diagnosis carries the runs kept before it, so a run is in each later
+    document of its inverter too. An inverter runs one test at a time, so its
+    stand-in serial and the run's own time name the run. Runs with equal
+    results at two times are two runs.
+    """
+    found: dict[tuple[str, str | None], tuple[Reading, dict[str, Any]]] = {}
+    for reading in members:
+        if not reading.capability_test:
+            continue
+        for run in ledger.unfold(reading.capability_test, read_at=reading.read_at):
+            key = (reading.serial or reading.label, run["read_at"])
+            found.setdefault(key, (reading, run["block"]))
+    return list(found.values())
+
+
+def _cable_readback(reading: Reading, run: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return a run's readback rows that are evidence: over a cable, on hardware."""
+    conditions = run.get("conditions") or {}
     if reading.dongle or conditions.get("simulated") or conditions.get("dry_run"):
         return []
     return [
         row
-        for row in reading.capability_test.get("readback") or []
-        if row.get("verdict") not in (None, verdicts.SKIPPED)
+        for row in run.get("readback") or []
+        # A lost answer is none: it neither matched nor failed to.
+        if row.get("verdict") not in (None, verdicts.SKIPPED, verdicts.DROPPED)
     ]
 
 
 def measured_table(columns: dict[Column, list[Reading]]) -> list[str]:
     """Return the section of what the capability test measured, per column."""
     count = len(columns)
+    runs = [distinct_runs(members) for members in columns.values()]
     header = "| Measurement | " + " | ".join(str(i) for i in range(1, count + 1)) + " |"
     rows: list[tuple[str, list[str]]] = []
     marks = {10: TIMES_TEN, 1: "1:1"}
@@ -106,17 +126,17 @@ def measured_table(columns: dict[Column, list[Reading]]) -> list[str]:
         )
     )
     cells = []
-    for members in columns.values():
-        rows_read = [row for r in members for row in _cable_readback(r)]
+    for column in runs:
+        rows_read = [row for r, run in column for row in _cable_readback(r, run)]
         matched = sum(row.get("verdict") == verdicts.MATCH for row in rows_read)
         cells.append(f"{matched}/{len(rows_read)}" if rows_read else "")
     rows.append(("Settings read back as written, over a cable", cells))
     cells = []
-    for members in columns.values():
+    for column in runs:
         seconds = [
             float(restart["running_after"])
-            for r in members
-            if (restart := r.capability_test.get("restart") or {}).get("verdict")
+            for _, run in column
+            if (restart := run.get("restart") or {}).get("verdict")
             == verdicts.CONFIRMED
             and isinstance(restart.get("running_after"), int | float)
         ]
@@ -135,21 +155,21 @@ def measured_table(columns: dict[Column, list[Reading]]) -> list[str]:
                     tally(
                         [
                             effect_verdict(r, effect)
-                            for r in members
-                            for effect in r.capability_test.get("effects") or []
+                            for r, run in column
+                            for effect in run.get("effects") or []
                             if coverage.effect_check(effect) == check
                         ]
                     )
-                    for members in columns.values()
+                    for column in runs
                 ],
             )
         )
     findings = sorted(
         {
             (index, str(row.get("field")), str(row.get("verdict")))
-            for index, members in enumerate(columns.values(), 1)
-            for r in members
-            for row in _cable_readback(r)
+            for index, column in enumerate(runs, 1)
+            for r, run in column
+            for row in _cable_readback(r, run)
             if row.get("verdict") != verdicts.MATCH
         }
     )
@@ -161,7 +181,7 @@ def measured_table(columns: dict[Column, list[Reading]]) -> list[str]:
         "13074 write scale is asked by a write the device refuses or accepts,",
         "so it holds through a dongle too; a readback counts over a cable only,",
         "because a WiNet-S answers a written register stale. A behaviour cell",
-        "counts that check's runs:",
+        "counts that check's runs, each once however many diagnoses carry it:",
         "",
         "- ✓ the inverter did as it was told; in a *write path* row, the register"
         " took the write; in an *upper bound* row, it refused a value above the"

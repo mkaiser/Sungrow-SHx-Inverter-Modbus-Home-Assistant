@@ -18,8 +18,8 @@ Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
+| [T-238 (Wallbox under iHomeManager)](tasks/t-238%20-%20Wallbox-under-iHomeManager.md) | medium | agent | Next |  | Say that a wallbox is probably managed where an iHomeManager entry reports a charger, and warn before its extended test. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-237 (Repeated runs counted)](tasks/t-237%20-%20Repeated-runs-counted.md) | low | agent | Next |  | Count each capability test run once in doc/firmware_support.md, also when several committed diagnoses of one inverter carry it. |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
 | [T-229 (SH-RS daily import)](tasks/t-229%20-%20SH-RS-daily-import.md) | low | agent | Future |  | Find out whether the daily import counter (13036) counts on an SH-RS at all, and hide or replace the sensor where it does not. |
 
@@ -73,7 +73,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-228 (Battery modes as blueprints)](tasks/t-228%20-%20Battery-modes-as-blueprints.md) | WIP |  |  | @claude | 2026-12-21 | integration, agent | Replace the YAML users copy from scenes.md and integration_help.md by blueprints the integration carries, and offer the scripts made from them on the dashboard's Controls view. |  |  |
 | [T-234 (Wallbox address flipping)](tasks/t-234%20-%20Wallbox-address-flipping.md) | Verify |  |  |  | 2026-12-21 | wallbox, agent | A wallbox on LAN and WLAN announces two addresses for one serial. |  | event: Omar's wallbox entry, its address not typed, stays available on the release that carries this |
 | [T-235 (Slow forced charge)](tasks/t-235%20-%20Slow-forced-charge.md) | Verify |  |  |  | 2026-12-21 | capability-test, agent | The capability test's forced charge and discharge wait for the battery and read the command back before they say that nothing happened. |  | event: a forced charge from a discharging battery on an SH-T on P071, on the release that carries this |
-| [T-237 (Repeated runs counted)](tasks/t-237%20-%20Repeated-runs-counted.md) | Ready |  |  |  | 2026-12-21 | diagnosis, agent | Count each capability test run once in doc/firmware_support.md, also when several committed diagnoses of one inverter carry it. |  |  |
+| [T-238 (Wallbox under iHomeManager)](tasks/t-238%20-%20Wallbox-under-iHomeManager.md) | Ready |  |  |  | 2026-12-21 | wallbox, agent | Say that a wallbox is probably managed where an iHomeManager entry reports a charger, and warn before its extended test. |  |  |
 
 ## Release
 

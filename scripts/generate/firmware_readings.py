@@ -51,6 +51,10 @@ class Reading:
     lost: frozenset[tuple[str, int]] | None = None
     #: Whether the module in the path is a Logger (`behind_logger`).
     logger: bool = False
+    #: The inverter's stand-in serial, and when the document was read: together
+    #: they tell a run from its copy in a later document (`distinct_runs`).
+    serial: str | None = None
+    read_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -341,6 +345,8 @@ def all_readings() -> tuple[list[Reading], list[str]]:
                 export_scale=document.get("export_scale") or {},
                 lost=no_answer_addresses(dump),
                 logger=behind_logger(document),
+                serial=(document.get("device") or {}).get("serial_anonymized_hashed"),
+                read_at=document.get("read_at"),
             )
         )
     return readings, skipped

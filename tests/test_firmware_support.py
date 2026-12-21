@@ -29,7 +29,15 @@ from firmware_cells import (
     cell_of,
     shown_as,
 )
-from firmware_measured import TIMES_TEN, agreed, effect_verdict, export_factor, tally
+from firmware_measured import (
+    TIMES_TEN,
+    agreed,
+    distinct_runs,
+    effect_verdict,
+    export_factor,
+    measured_table,
+    tally,
+)
 from firmware_packs import PackReading, pack_answer, silent_components
 from firmware_readings import (
     FIELDS,
@@ -449,6 +457,69 @@ def test_a_behaviour_cell_counts_each_verdict() -> None:
     ]
     assert tally(verdicts) == "✓ 2, ? 1"
     assert tally([]) == ""
+
+
+def _run(read_at: str, verdict: str) -> dict:
+    """One kept run: a forced charge, one readback and a restart."""
+    return {
+        "read_at": read_at,
+        "conditions": {"direct_connection": True},
+        "effects": [{"check": "forced charge", "verdict": verdict}],
+        "readback": [{"field": "battery_max_soc", "verdict": "matched"}],
+        "restart": {
+            "verdict": "the inverter did as it was told",
+            "running_after": 200.0 if verdict == "could not tell" else 300.0,
+        },
+    }
+
+
+def test_a_run_counts_once_however_many_diagnoses_carry_it() -> None:
+    """Each diagnosis carries the runs kept before it, and folds its own.
+
+    peter-sm's twenty-fifth reading raised three counts of P023 without a new
+    check: its block repeated an earlier run. And a fold shows one row a check,
+    so two runs in one document counted as one.
+    """
+    told, unsure = "the inverter did as it was told", "could not tell"
+    first = _run("2026-11-01T10:00:00+00:00", told)
+    second = _run("2026-11-02T10:00:00+00:00", unsure)
+    # The same results at another time: auto repeat, and a run of its own.
+    third = _run("2026-11-03T10:00:00+00:00", unsure)
+
+    def reading(serial: str, *runs: dict) -> Reading:
+        block = {"schema": 3, "effects": runs[0]["effects"], "runs": list(runs)}
+        return replace(_reading({}), serial=serial, capability_test=block)
+
+    members = [
+        reading("anon-1", first, second),
+        reading("anon-1", first, second, third),
+        # Another inverter's run at the very same time.
+        reading("anon-2", first),
+    ]
+
+    assert len(distinct_runs(members)) == 4
+    page = measured_table({Column("SAPPHIRE-H", "B001.V000.P023", False): members})
+    assert "| Behaviour: forced charge | ✓ 2, ? 2 |" in page
+    assert "| Settings read back as written, over a cable | 4/4 |" in page
+    assert "| Restart: running again after | 200\u2013300 s |" in page
+
+    lost = _run("2026-11-04T10:00:00+00:00", told)
+    lost["readback"] = [{"field": "battery_min_soc", "verdict": "the link dropped"}]
+    columns = {Column("SAPPHIRE-H", "B001.V000.P023", False): [reading("anon-3", lost)]}
+    page = measured_table(columns)
+    assert "Readbacks over a cable that did not match:" not in page
+    assert "| Settings read back as written, over a cable |  |" in page
+
+
+def test_a_single_run_s_block_is_a_run_at_its_document_s_time() -> None:
+    """A block from before the runs were kept has no list of them."""
+    block = {"schema": 2, "effects": [{"check": "forced charge", "verdict": "x"}]}
+    members = [
+        replace(_reading({}), serial="anon-1", read_at=when, capability_test=block)
+        for when in ("2026-10-01", "2026-10-02", "2026-10-02")
+    ]
+    assert len(distinct_runs(members)) == 2
+    assert distinct_runs([_reading({})]) == []
 
 
 def test_13074_writes_x10_on_b001_and_as_handed_on_the_older_firmware() -> None:
