@@ -1,6 +1,6 @@
 # The texts, for review
 
-**610 texts**: everything in `strings.json` that is not an entity name, by its
+**615 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1296,7 +1296,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (166)
+## Selector options (169)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2250,6 +2250,24 @@ and bold are kept.
 
 > **DE** Alle Einstellungen sind schon zurückgesetzt.
 
+### `selector.flow_text.options.wallbox_manager_inverter`
+
+> **EN** **{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.
+
+> **DE** **{manager}** hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren.
+
+### `selector.flow_text.options.wallbox_manager_ihomemanager`
+
+> **EN** **{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.
+
+> **DE** **{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.
+
+### `selector.flow_text.options.wallbox_manager_detached`
+
+> **EN** **{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
+
+> **DE** **{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
+
 ### `selector.other_inverter.fields.name.name`
 
 > **EN** Name
@@ -2299,7 +2317,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (40)
+## Repairs (42)
 
 ### `issues.preview_release.title`
 
@@ -2461,13 +2479,13 @@ and bold are kept.
 
 ### `issues.wallbox_capability_test_unfinished.fix_flow.step.confirm.description`
 
-> **EN** A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox again, and that a car that was charging charges again, which can take four minutes:
+> **EN** A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox again, and that a car that was charging charges again, which can take a quarter of an hour:
 >
 > {settings}
 >
 > If the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed.
 
-> **DE** Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox erneut und ob ein Auto, das geladen hat, wieder lädt; das kann vier Minuten dauern:
+> **DE** Ein Funktionstest dieser Wallbox konnte diese Einstellungen nicht zurücksetzen, daher lädt dein Auto womöglich nicht wie eingestellt. „OK“ schreibt sie zurück und prüft dann die Wallbox erneut und ob ein Auto, das geladen hat, wieder lädt; das kann eine Viertelstunde dauern:
 >
 > {settings}
 >
@@ -2694,6 +2712,18 @@ and bold are kept.
 > Alle {count}, alte und neue ID, stehen in **Diagnosedaten herunterladen** dieses Eintrags (`id_changes`). Die [Anleitung für InfluxDB und Grafana]({guide}) beschreibt, wie man eine Reihe hinüberzieht, von Hand oder mit einem KI-Assistenten; [entity_ids.md]({table}) listet jede neue ID neben der des YAML-Pakets.
 >
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
+
+### `issues.wallbox_manager_contradicts.title`
+
+> **EN** Check what controls {name}
+
+> **DE** Prüfe, was {name} steuert
+
+### `issues.wallbox_manager_contradicts.description`
+
+> **EN** {what}
+
+> **DE** {what}
 
 
 ## Options flow (161)
@@ -3392,9 +3422,9 @@ and bold are kept.
 
 ### `options.step.wallbox.description`
 
-> **EN** A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.
+> **EN** A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.{warning}
 
-> **DE** Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
+> **DE** Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.{warning}
 
 ### `options.step.wallbox.sections.capability_test.name`
 
@@ -3440,9 +3470,9 @@ and bold are kept.
 
 ### `options.step.wallbox.sections.capability_test.data_description.wallbox_standalone`
 
-> **EN** Off until you switch it on, and your answer rather than a guess. Where an inverter manages the wallbox (its EV charger in iSolarCloud) it rewrites the wallbox's own output current within seconds, so writing those registers measures nothing -- the test writes that inverter's settings instead. Switch this on only for a wallbox nothing else drives, and the test may then write the wallbox's own registers: its charging current, its phases and a stop and start. What the integration itself makes of this is on the device page, as the `management` attribute of *Diagnosis: test summary*: "managed" means it saw the setting move while a car charged, "standalone" that it held still through a charge, and "unknown" that no car has charged since Home Assistant started.
+> **EN** Off until you switch it on, and your answer rather than a guess. Where an inverter manages the wallbox (its EV charger in iSolarCloud) it rewrites the wallbox's own output current within seconds, so writing those registers measures nothing -- the test writes that inverter's settings instead. Switch this on only for a wallbox nothing else drives, and the test may then write the wallbox's own registers: its charging current, its phases and a stop and start. What the integration itself makes of this is on the device page, as the `management` attribute of *Diagnosis: test summary*: "managed" means it saw the setting move while a car charged, "standalone" that it held still through a charge, and "unknown" that no car has charged since Home Assistant started. "probably managed" and "detached" come from the inverters and iHomeManagers set up here.
 
-> **DE** Aus, bis du es einschaltest, und deine Antwort statt einer Vermutung. Verwaltet ein Wechselrichter die Wallbox (sein E-Auto-Ladegerät in iSolarCloud), überschreibt er ihren eigenen Ladestrom innerhalb von Sekunden; diese Register zu schreiben misst dann nichts, und der Test schreibt stattdessen die Einstellungen dieses Wechselrichters. Schalte dies nur für eine Wallbox ein, die nichts anderes steuert -- dann darf der Test ihre eigenen Register schreiben: Ladestrom, Phasen sowie Stopp und Start. Was die Integration selbst erkennt, steht auf der Geräteseite im Attribut `management` von *Diagnose: Testübersicht*: "managed" heißt, die Einstellung hat sich während einer Ladung geändert, "standalone", dass sie eine Ladung lang unverändert blieb, und "unknown", dass seit dem Start von Home Assistant kein Auto geladen hat.
+> **DE** Aus, bis du es einschaltest, und deine Antwort statt einer Vermutung. Verwaltet ein Wechselrichter die Wallbox (sein E-Auto-Ladegerät in iSolarCloud), überschreibt er ihren eigenen Ladestrom innerhalb von Sekunden; diese Register zu schreiben misst dann nichts, und der Test schreibt stattdessen die Einstellungen dieses Wechselrichters. Schalte dies nur für eine Wallbox ein, die nichts anderes steuert -- dann darf der Test ihre eigenen Register schreiben: Ladestrom, Phasen sowie Stopp und Start. Was die Integration selbst erkennt, steht auf der Geräteseite im Attribut `management` von *Diagnose: Testübersicht*: "managed" heißt, die Einstellung hat sich während einer Ladung geändert, "standalone", dass sie eine Ladung lang unverändert blieb, und "unknown", dass seit dem Start von Home Assistant kein Auto geladen hat. "probably managed" und "detached" kommen von den hier eingerichteten Wechselrichtern und iHomeManagern.
 
 ### `options.step.wallbox.sections.capability_test.data_description.wallbox_managed_by`
 

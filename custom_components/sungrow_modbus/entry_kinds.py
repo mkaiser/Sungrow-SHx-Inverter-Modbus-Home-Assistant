@@ -27,7 +27,7 @@ from sungrow_modbus import SungrowStringInverter
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import cluster, recording, wallbox_address
+from . import cluster, recording, wallbox_address, wallbox_manager
 from .const import (
     CONF_KIND,
     CONF_UNIT_ID,
@@ -60,6 +60,7 @@ from .entry_setup import (
     refuse_nothing_to_poll,
 )
 from .links import wallbox_tls_params
+from .texts import async_texts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -172,6 +173,12 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     await runner.async_load_ledger()
     await _async_check_wallbox_capability_test(hass, entry)
     async_preview_notice(hass)
+    # What the other entries say about who controls it is read anew with every
+    # poll: they load, change and are detached while this one runs.
+    await async_texts(hass)
+    check_manager = partial(wallbox_manager.async_check, hass, entry)
+    check_manager()
+    entry.async_on_unload(coordinator.async_add_listener(check_manager))
     answered = {"named": entry.options.get(CONF_WALLBOX_MANAGED_BY)}
     entry.async_on_unload(
         entry.add_update_listener(partial(_async_wallbox_options_changed, answered))
@@ -223,6 +230,7 @@ async def _async_wallbox_options_changed(
     its other options as it goes, and an inverter holding the wallbox through
     its dongle is not set up anew for a change to the test's cap.
     """
+    wallbox_manager.async_check(hass, entry)
     before, named = answered["named"], entry.options.get(CONF_WALLBOX_MANAGED_BY)
     if before == named:
         return

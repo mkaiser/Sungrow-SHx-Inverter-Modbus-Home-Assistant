@@ -21,7 +21,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
 )
 
-from . import cluster
+from . import cluster, wallbox_manager
 from .config_flow_schemas import channel_2_field, cluster_fields, others_field
 from .const import (
     CHANNEL_2_GENERATOR,
@@ -51,6 +51,7 @@ from .const import (
     SITE_CHANNEL_2_CHOICES,
 )
 from .options_flow_page import DIAGNOSIS_SECTION, SungrowOptionsPage, carries_channel_2
+from .texts import async_texts
 
 
 class SungrowDevicePages(SungrowOptionsPage):
@@ -159,9 +160,14 @@ class SungrowDevicePages(SungrowOptionsPage):
             else:
                 return self.async_create_entry(data=options)
         current = self.config_entry.options
+        warned = wallbox_manager.warning(
+            await async_texts(self.hass),
+            wallbox_manager.finding(self.hass, self.config_entry),
+        )
         return self.async_show_form(
             step_id="wallbox",
             errors=errors,
+            description_placeholders={"warning": f"\n\n{warned}" if warned else ""},
             data_schema=probatio.Schema(
                 {
                     probatio.Required(SECTION_CAPABILITY_TEST): section(

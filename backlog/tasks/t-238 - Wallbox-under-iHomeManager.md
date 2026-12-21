@@ -1,9 +1,13 @@
 ---
 id: T-238
 title: Wallbox under iHomeManager
-status: Ready
+status: Verify
 assignee: []
 created_date: '2026-12-21T16:15:11Z'
+updated_date: '2026-12-21T19:15:53Z'
+field_updated_at:
+  content: '2026-12-21T19:11:10.903Z'
+  status: '2026-12-21T19:15:53.681Z'
 labels:
   - wallbox
   - agent
@@ -14,12 +18,17 @@ ordinal: 101000
 workflow_history:
   - at: '2026-12-21T16:15:12Z'
     status: Ready
+  - at: '2026-12-21T19:15:53Z'
+    from: Ready
+    status: Verify
+requires:
+  - "event: a release with it runs in a house with an iHomeManager and a wallbox entry"
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Say that a wallbox is probably managed where an iHomeManager entry reports a charger, and warn before its extended test.
+Say that a wallbox is probably managed where an iHomeManager entry reports a charger or an inverter entry has a port for one, and warn where the owner's answer says otherwise.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes
@@ -41,4 +50,6 @@ Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnos
 2026-12-21 17:28 CET: filed, no code changed. Next: step 1, in `DiagnosisRunner.wallbox_management_view`.
 
 2026-12-21 18:01 CET: proposed to the maintainer, not answered yet: widen this to inverters. A wallbox entry declared standalone while an inverter entry's 33539 reads a port, and not named as its manager, gets no warning today (an inverter on its LAN cable, as at gerd's, never sees the wallbox). Status *managed*, *detached* or *probably managed*, a Repairs notice when that contradicts the options, the same warning beside the option and before the extended test. No code changed.
+
+2026-12-21 20:16 CET: steps 1 and 2 built, widened to inverters (`custom_components/sungrow_modbus/wallbox_manager.py`, `tests/test_wallbox_manager.py`): *probably managed* and *detached* in the `management` attribute, a repair where the owner's answer contradicts it, the same sentence in Configure and in the notice at the start of an extended test. Checked against simulated devices only. Left: seen once in a house with an iHomeManager and a wallbox entry (omarr1000's would do), after a release. Step 3, the proof by power (8594 against the wallbox's own), is not built: it needs a reading of both during a charge.
 <!-- SECTION:NOTES:END -->

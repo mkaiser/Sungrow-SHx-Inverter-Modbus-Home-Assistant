@@ -2184,7 +2184,10 @@
         "connection_winet": "via WiNet-S",
         "connection_module": "via a communication module",
         "search_through_ihomemanager": "**An inverter at the iHomeManager's address is one it passes on**, and its readings there may be incomplete. Add the inverter at its own address instead, where it has one.",
-        "restore_all_back": "Every setting is back already."
+        "restore_all_back": "Every setting is back already.",
+        "wallbox_manager_inverter": "**{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
+        "wallbox_manager_ihomemanager": "**{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
+        "wallbox_manager_detached": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
       }
     },
     "other_inverter": {
@@ -2252,7 +2255,7 @@
         "step": {
           "confirm": {
             "title": "Put the wallbox's settings back",
-            "description": "A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox again, and that a car that was charging charges again, which can take four minutes:\n\n{settings}\n\nIf the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed."
+            "description": "A capability test of this wallbox could not put these settings back, so your car may not charge as you set it. Submitting writes them back, then checks the wallbox again, and that a car that was charging charges again, which can take a quarter of an hour:\n\n{settings}\n\nIf the wallbox was left disabled it answers no write: then switch *Ladegerät aktivieren* on in the app first. You can also set these in the app as listed."
           }
         },
         "abort": {
@@ -2328,6 +2331,10 @@
           }
         }
       }
+    },
+    "wallbox_manager_contradicts": {
+      "title": "Check what controls {name}",
+      "description": "{what}"
     }
   },
   "options": {
@@ -2501,7 +2508,7 @@
       },
       "wallbox": {
         "title": "Wallbox settings",
-        "description": "A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.",
+        "description": "A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.{warning}",
         "sections": {
           "capability_test": {
             "name": "What the wallbox capability test may do",
@@ -2514,7 +2521,7 @@
             },
             "data_description": {
               "capability_test_wallbox": "Off until you switch it on. A wallbox a hybrid inverter manages (its EV charger in iSolarCloud) ignores writes to its own settings, so where the inverter is set up here too, the test writes the **inverter's** EV charger settings instead: user-defined mode, a charging current of 6, 8 and 10 A (never above the highest charging current below), 5 A for the inverter to refuse, and a stop and start. It watches what the car draws and puts the inverter's settings back, the charge included. **A charge in progress changes current and is stopped for about 15 seconds.** A wallbox with no inverter set up here is not written. The checks wait for a car to charge, so a run is a few minutes of a charging session, repeated every 15 minutes in *Extended test (auto repeat)* until each question has an answer.",
-              "wallbox_standalone": "Off until you switch it on, and your answer rather than a guess. Where an inverter manages the wallbox (its EV charger in iSolarCloud) it rewrites the wallbox's own output current within seconds, so writing those registers measures nothing -- the test writes that inverter's settings instead. Switch this on only for a wallbox nothing else drives, and the test may then write the wallbox's own registers: its charging current, its phases and a stop and start. What the integration itself makes of this is on the device page, as the `management` attribute of *Diagnosis: test summary*: \"managed\" means it saw the setting move while a car charged, \"standalone\" that it held still through a charge, and \"unknown\" that no car has charged since Home Assistant started.",
+              "wallbox_standalone": "Off until you switch it on, and your answer rather than a guess. Where an inverter manages the wallbox (its EV charger in iSolarCloud) it rewrites the wallbox's own output current within seconds, so writing those registers measures nothing -- the test writes that inverter's settings instead. Switch this on only for a wallbox nothing else drives, and the test may then write the wallbox's own registers: its charging current, its phases and a stop and start. What the integration itself makes of this is on the device page, as the `management` attribute of *Diagnosis: test summary*: \"managed\" means it saw the setting move while a car charged, \"standalone\" that it held still through a charge, and \"unknown\" that no car has charged since Home Assistant started. \"probably managed\" and \"detached\" come from the inverters and iHomeManagers set up here.",
               "wallbox_managed_by": "The inverter whose EV charger this wallbox is in iSolarCloud. Needed only where that inverter is set up here over its own LAN cable: behind a WiNet-S the inverter finds the wallbox on its bus by itself, over the cable it never sees it. Named here, the inverter's EV charger controls appear on its device, and the wallbox test writes that inverter's settings rather than the wallbox's. Leave it empty for a wallbox no inverter manages.",
               "wallbox_max_amps": "The most current any wallbox test may offer a car, never more than the wallbox's own rating. Left empty it is 10 A, and the checks that go beyond that wait: an offer above the rating, and the silence test, which needs a cap no higher than the setting your wallbox had. Set it to what your installation and your car can take."
             }

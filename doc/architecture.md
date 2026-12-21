@@ -232,7 +232,13 @@ the wallbox entry's option `CONF_WALLBOX_MANAGED_BY` holds the managing
 inverter entry's serial, and that entry sets `wallbox_elsewhere` at setup as
 if it had found the wallbox behind a dongle (`_wallbox_managed_by`); changing
 the answer reloads both inverters. Nothing read decides it: the EV charger
-block reads its factory state where there is no wallbox at all. One
+block reads its factory state where there is no wallbox at all. What the other
+entries read is compared with the owner's answer, and **warns without
+refusing**, since a house can have two wallboxes (`wallbox_manager.py`): an
+inverter with a port at 33539 and no wallbox linked, or an iHomeManager that
+reports a charger, against *No inverter manages this wallbox*; a named inverter
+whose port reads Off. That is a repair, a sentence in **Configure** and one
+before an extended test. One
 read through a dongle stays read only, which also leaves the dongle's few
 sessions to the inverter. No history is carried between the two devices: the
 YAML package never had a wallbox. The wallbox entry has a

@@ -35,7 +35,7 @@ from sungrow_modbus.wallbox import (
 )
 from sungrow_modbus.wallbox.management import MANAGED
 
-from . import recording
+from . import recording, wallbox_manager
 from .const import (
     CONF_WALLBOX_MANAGED_BY,
     DIAGNOSIS_ISSUE_URL,
@@ -159,6 +159,12 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         if managing_entry(self.hass, self.entry) is not None:
             view["management"] = MANAGED
             view["management_detail"] = "an inverter entry here manages it"
+        found = wallbox_manager.finding(self.hass, self.entry)
+        if found is not None and (
+            found.state == wallbox_manager.DETACHED or view["management"] != MANAGED
+        ):
+            view["management"] = found.state
+            view["management_detail"] = found.detail
         return view
 
     async def _async_wallbox_test(self) -> dict[str, Any]:
@@ -289,6 +295,10 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
                 if consented(self.entry)
                 else f"{texts('notice_wallbox_nothing')} {refused}"
             )
+        if mode != DIAGNOSIS_MODE_READ_ONLY and consented(self.entry):
+            found = wallbox_manager.finding(self.hass, self.entry)
+            if warned := wallbox_manager.warning(texts, found):
+                what = f"{what}\n\n{warned}"
         persistent_notification.async_create(
             self.hass,
             f"{what}\n\n{texts('notice_wallbox_background')}",

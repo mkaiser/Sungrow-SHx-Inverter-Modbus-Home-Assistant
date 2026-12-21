@@ -50,4 +50,6 @@ It decides whether standalone controls (start/stop, current, phases) are built, 
 2026-12-21 18:26 CET: the start/stop change is committed (643af13), the full gate passed; nothing is running, only this note is uncommitted. Not pushed, not released. Offered to the maintainer, not answered yet: end the false exit 5 of the standalone runs (21203 slow to go back to the house's word; 21203 held at 0 once the car is unplugged), in `_restore` and `_restore_one` of `src/sungrow_modbus/wallbox/capability_test.py`.
 
 2026-12-21 19:48 CET: the false exit 5 is fixed: the restore waits up to ten minutes for 21203 to go back, and takes 0 as back once the car is unplugged. Tested against the fake wallbox only. The repair in Home Assistant uses the same restore, so it can take as long. Next: a release before the visit.
+
+2026-12-21 19:56 CET: the restore fix is committed (8b9d101), the full gate passed; nothing is running, only this note is uncommitted. Twelve commits are unpushed: the maintainer was asked for the push and has not answered. Proposed next, without a car: T-238 (Wallbox under iHomeManager), widened to inverters.
 <!-- SECTION:NOTES:END -->

@@ -3613,3 +3613,7 @@ A user saw 0x7FFFFFFF at 5214 on an SH10RT-20 with a battery while it restarted 
 ## [2026-12-21] updated | the standalone wallbox test waits for a current that goes back late
 
 And takes 0 as back once the car is unplugged. Page: [the restore](concepts/capability-test-restore.md).
+
+## [2026-12-21] updated | another entry's readings warn about who controls a wallbox
+
+Page: [the wallbox](entities/device-wallbox.md).

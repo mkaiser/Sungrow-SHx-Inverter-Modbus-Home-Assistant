@@ -99,7 +99,8 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   an hour of one suggests standalone (a managed one holds still too in user-defined mode, so an inverter entry that
   manages it says managed outright), and an idle wallbox says nothing
   (`src/sungrow_modbus/wallbox/management.py`, the `management` attribute of *Diagnosis: test
-  summary*).
+  summary*). An inverter's 33539 or an iHomeManager's 8552 and 8049, read by another entry, warn the owner whose answer
+  they contradict (`custom_components/sungrow_modbus/wallbox_manager.py`).
 - **On the inverter, 33541 doesn't tell it; 33539 does.** Holding 33541 reads **161**, a named
   mode (*PV surplus*), with the user current at 16.0 A and energy purchase on, at
   [mkaiser](installation-mkaiser.md)'s, [swo14](installation-swo14.md)'s and
