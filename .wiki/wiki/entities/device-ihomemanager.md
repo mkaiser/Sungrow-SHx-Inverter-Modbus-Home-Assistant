@@ -90,8 +90,9 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   not a reading to trust.
 - **It announces itself over mDNS**: `iHomeManager-WebServer`, `_http._tcp`, port 502, `board=SUNGROW;8;iHomeManager;<serial>;`, at
   [Omar](installation-omar.md)'s, at [kev-wegn](installation-kev-wegn.md)'s ([the SG's diagnosis](../sources/sg15rt-p2-3p-kev-wegn-anon-53567807193-summary.md))
-  and at [Maximo101](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)'s, where a second record, `PowerCore-instance` on port 80, carries the same serial. The integration
-  reads both as `unknown` and offers neither (`src/sungrow_modbus/network_names.py`, `custom_components/sungrow_modbus/manifest.json`).
+  and at [Maximo101](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)'s, where a second record, `PowerCore-instance` on port 80, carries the same serial. Home
+  Assistant offers it from the first record and adds it at the first of ports 502 to 505 where unit 247 answers, or says where to open one
+  (`_async_add_announced_ihomemanager` in `custom_components/sungrow_modbus/config_flow.py`); the second record is left alone.
 - **How it is noticed:** `identify()` probes input 8000 on unit 247, and
   calls it an iHomeManager **only for type code 0x072A**. A Sungrow Logger
   answers a type code there too, with its device counts at 8005-8006, by the

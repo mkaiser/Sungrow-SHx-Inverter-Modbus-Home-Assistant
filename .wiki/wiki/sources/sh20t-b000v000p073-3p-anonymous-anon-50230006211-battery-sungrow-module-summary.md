@@ -50,4 +50,4 @@ with [SBR](../entities/device-sbr-battery.md) packs.
   condition holds here, so the load and the grid read unavailable, not 0 W. The download does not carry entity states.
 - P073 is in no `CONFIRMED_ON_FIRMWARE` set, so the PV cut, the import limit, the discharge windows and forced startup are
   readings here. A capability test is what changes that; under an iHomeManager it competes with the manager's writes.
-- `src/sungrow_modbus/network_names.py` calls the iHomeManager's mDNS record `unknown`: T-226 (iHomeManager over mDNS).
+- The document calls the iHomeManager's mDNS record `unknown`; `src/sungrow_modbus/network_names.py` names it since.

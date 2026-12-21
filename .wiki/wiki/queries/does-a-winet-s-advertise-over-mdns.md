@@ -65,7 +65,7 @@ is what that dongle reports too.
 
 **An iHomeManager announces itself too**, as `iHomeManager-WebServer` on port 502, at three houses
 ([iHomeManager](../entities/device-ihomemanager.md)), and a wallbox was heard by multicast at
-[Maximo101](../entities/installation-maximo101.md)'s ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). The matcher takes no iHomeManager.
+[Maximo101](../entities/installation-maximo101.md)'s ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). It is offered as they are.
 
 Still open:
 
@@ -94,8 +94,8 @@ Still open:
   the wallbox's `info=16256` (0x3F80), and every `;1;`.
 
 What depends on it: the integration's manifest matches `_http._tcp` instances named
-`WiNet-WebServer*` and `SUNGROW*`, so Home Assistant offers a dongle naming an inverter, and a
-wallbox at its own address, with no search. The record decides only whether to offer; an entry is
+`WiNet-WebServer*`, `SUNGROW*` and `iHomeManager-WebServer*`, so Home Assistant offers a dongle naming an inverter, a
+wallbox at its own address and an iHomeManager, with no search. The record decides only whether to offer; an entry is
 made from [what answers](../concepts/identify-by-what-answers.md) over Modbus once the owner
 confirms. The TXT fields are read by the layout measured at gerd
 (`sungrow_modbus.network_names.LAYOUTS`), so a record laid out otherwise names fewer facts, never

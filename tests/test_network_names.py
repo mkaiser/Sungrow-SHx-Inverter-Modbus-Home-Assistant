@@ -80,6 +80,27 @@ def test_the_wallbox_record_is_a_wallbox() -> None:
     assert WALLBOX_ADVERT.inverter is None
 
 
+@pytest.mark.parametrize(
+    ("instance", "board", "kind"),
+    [
+        (
+            "iHomeManager-WebServer",
+            "SUNGROW;8;iHomeManager;M123456789;",
+            "ihomemanager",
+        ),
+        ("PowerCore-instance", "SUNGROW;2;PowerCore;M123456789;", "unknown"),
+    ],
+)
+def test_an_ihomemanager_is_known_by_its_own_record_only(
+    instance: str, board: str, kind: str
+) -> None:
+    advert = Advert(instance=instance, port=502, properties={"board": board})
+    assert advert.is_sungrow
+    assert advert.kind == kind
+    assert advert.board is not None
+    assert advert.board.serial == "M123456789"
+
+
 def test_a_field_laid_out_differently_yields_no_serial_rather_than_a_wrong_one() -> (
     None
 ):

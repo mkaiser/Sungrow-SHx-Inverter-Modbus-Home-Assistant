@@ -46,6 +46,10 @@
     {
       "type": "_http._tcp.local.",
       "name": "sungrow*"
+    },
+    {
+      "type": "_http._tcp.local.",
+      "name": "ihomemanager-webserver*"
     }
   ]
 }

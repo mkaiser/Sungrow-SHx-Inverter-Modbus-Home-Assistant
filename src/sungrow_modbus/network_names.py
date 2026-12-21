@@ -6,7 +6,8 @@ address:
 
 - **mDNS.** A WiNet-S and a wallbox at its own address advertise
   `_http._tcp` with a TXT record naming the device, its serial and its units;
-  the dongle's names the inverter and the battery behind it as well. Measured
+  the dongle's names the inverter and the battery behind it as well. An
+  iHomeManager advertises itself the same way. Measured
   at one house, by unicast questions (wiki: *Does a WiNet-S advertise over
   mDNS?*). The inverter's own LAN port advertised nothing there.
 - **The reverse-DNS name**, which on most home networks is the name the
@@ -51,7 +52,8 @@ BROWSE_SECONDS = 5.0
 #: to wrong ones, because a serial is kept only when it has a serial's shape.
 #:
 #: `board=SUNGROW;1;WiNet-S;<serial>;1;` and
-#: `board=SUNGROW;3;AC22E-01;<serial>;1;248;`
+#: `board=SUNGROW;3;AC22E-01;<serial>;1;248;` and, at three houses,
+#: `board=SUNGROW;8;iHomeManager;<serial>;`
 #: `inverter=1;3598;<serial>;1;516;SH8.0RT;1;4;`
 #: `battery1=2;200;8423;<serial>;1;516;SBR096;`
 LAYOUTS: dict[str, dict[str, int]] = {
@@ -134,7 +136,7 @@ class Advert:
 
     @property
     def kind(self) -> str:
-        """`dongle`, `wallbox` or `unknown`, from the board's model.
+        """`dongle`, `wallbox`, `ihomemanager` or `unknown`, from the board's model.
 
         A dongle by its model (`WiNet...`), a wallbox by an `AC`/`DC` model
         and its TLS port. Anything else is reported as it is.
@@ -145,6 +147,8 @@ class Advert:
             return "dongle"
         if model.upper().startswith(("AC", "DC")):
             return "wallbox"
+        if model.upper() == "IHOMEMANAGER":
+            return "ihomemanager"
         return "unknown"
 
     @property

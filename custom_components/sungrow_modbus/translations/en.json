@@ -6,6 +6,7 @@
       "already_in_progress": "This device is already being offered. Finish or close that dialog first.",
       "connection_moved": "“{title}” now uses the new connection. It has been reloaded; its entities, their history and its settings are unchanged.",
       "connection_unchanged": "That is the connection this entry already uses. Nothing was changed.",
+      "ihomemanager_not_reached": "The iHomeManager at {host} did not answer over Modbus on any of its ports (502 to 505). Its Modbus TCP is off until you open it in the iSolarCloud app: **iHomeManager settings → Forwarding channel settings**, port 502, 503 or 504, SSL off. Each port takes one connection, so if another integration uses one, open a second.",
       "not_identified": "The device at {host} did not answer as a Sungrow device over Modbus. A Sungrow accepts very few Modbus connections: if another integration, a second Home Assistant or the YAML package is still polling it, stop that and try again, or use **Add integration → Search my network**.",
       "not_supported": "This announcement does not name a Sungrow device that can be set up from it. A WiNet-S naming no inverter behind it has nothing to add.",
       "wrong_device": "That address answers as a different inverter ({model}), not the one behind “{title}”. Nothing was changed. Each inverter keeps its own entry; to add that one, use Add integration.",

@@ -3489,3 +3489,9 @@ T-226 (iHomeManager over mDNS), T-227 (Empty wallbox diagnosis). Pages:
 [P073](entities/firmware-pearl-h-b000-v000-p073.md), [SH-T](entities/device-sh-t.md), [SBR](entities/device-sbr-battery.md),
 [register 13080](entities/register-13080.md), [iHomeManager](entities/device-ihomemanager.md), [wallbox](entities/device-wallbox.md),
 [Maximo101](entities/installation-maximo101.md).
+
+## [2026-12-21] updated | An announced iHomeManager is offered, an empty wallbox read is an error
+
+T-226 (iHomeManager over mDNS), T-227 (Empty wallbox diagnosis). Pages: [iHomeManager](entities/device-ihomemanager.md),
+[mDNS](queries/does-a-winet-s-advertise-over-mdns.md),
+[the empty download](sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md).

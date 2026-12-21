@@ -1,6 +1,6 @@
 # The texts, for review
 
-**609 texts**: everything in `strings.json` that is not an entity name, by its
+**610 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (91)
+## Setup flow (92)
 
 ### `config.flow_title`
 
@@ -42,6 +42,12 @@ and bold are kept.
 > **EN** That is the connection this entry already uses. Nothing was changed.
 
 > **DE** Das ist bereits die Verbindung dieses Eintrags. Es wurde nichts geändert.
+
+### `config.abort.ihomemanager_not_reached`
+
+> **EN** The iHomeManager at {host} did not answer over Modbus on any of its ports (502 to 505). Its Modbus TCP is off until you open it in the iSolarCloud app: **iHomeManager settings → Forwarding channel settings**, port 502, 503 or 504, SSL off. Each port takes one connection, so if another integration uses one, open a second.
+
+> **DE** Der iHomeManager unter {host} hat auf keinem seiner Ports (502 bis 505) über Modbus geantwortet. Sein Modbus TCP ist aus, bis du es in der iSolarCloud-App öffnest: **iHomeManager settings → Forwarding channel settings**, Port 502, 503 oder 504, SSL aus. Jeder Port nimmt nur eine Verbindung an: Nutzt eine andere Integration einen davon, öffne einen zweiten.
 
 ### `config.abort.not_identified`
 

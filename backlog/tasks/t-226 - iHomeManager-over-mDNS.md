@@ -1,12 +1,15 @@
 ---
 id: T-226
 title: iHomeManager over mDNS
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-21T07:20:42Z'
-updated_date: '2026-12-21T07:20:57Z'
+updated_date: '2026-12-21T08:15:50Z'
 field_updated_at:
-  content: '2026-12-21T07:20:57.603Z'
+  status: '2026-12-21T08:15:50.462Z'
+  assignee: '2026-12-21T07:54:52.252Z'
+  content: '2026-12-21T08:15:50.462Z'
 labels:
   - integration
   - agent
@@ -17,6 +20,14 @@ ordinal: 91000
 workflow_history:
   - at: '2026-12-21T07:20:43Z'
     status: Ready
+  - at: '2026-12-21T07:54:52Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-21T08:15:50Z'
+    from: WIP
+    status: Verify
+requires:
+  - "event: Home Assistant offers a real iHomeManager by itself on a released version"
 ---
 
 ## Description
@@ -28,3 +39,9 @@ Evidence: `iHomeManager-WebServer`, _http._tcp, port 502, `board=SUNGROW;8;iHome
 
 Plan: a matcher ihomemanager-webserver*, kind ihomemanager from the board's model, and on confirm the unit 247 probe on 502-504 (_async_probe_unit_247). The unique id stays kind, host and port, so an entry already set up is matched by host. PowerCore-instance is the same box: never a second offer. Tests beside tests/test_config_flow_zeroconf.py and tests/test_network_names.py.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-21 09:17 CET: built. A record iHomeManager-WebServer is offered as a Discovered card; confirming asks unit 247 on 502 to 505 and adds the first iHomeManager that answers, else says where to open a port (ihomemanager_not_reached). PowerCore-instance, the same box, is left alone. Limit: an iHomeManager whose address changed is offered as a new one, since its entry holds no serial; Reconfigure moves the old entry. Tests: tests/test_config_flow_zeroconf.py, tests/test_network_names.py. Full gate green. Committed, not pushed.
+<!-- SECTION:NOTES:END -->

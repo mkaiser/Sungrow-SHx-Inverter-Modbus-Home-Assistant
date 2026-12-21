@@ -1,4 +1,4 @@
-"""A WiNet-S or a wallbox that announces itself over mDNS is offered by Home Assistant.
+"""A WiNet-S, a wallbox or an iHomeManager announced over mDNS is offered.
 
 The records are gerd's (wiki: *gerd's devices over mDNS*), with the test
 serials. What is held here: the announcement only decides whether to
@@ -14,13 +14,18 @@ import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+from modbus_connection import ModbusConnectionError
 from modbus_connection.mock import MockModbusUnit
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
+    CONF_TLS,
     CONF_UNIT_ID,
     DOMAIN,
+    KIND_IHOMEMANAGER,
+    KIND_LOGGER,
     KIND_WALLBOX,
     WALLBOX_TLS_PORT,
 )
@@ -32,6 +37,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .conftest import SERIAL
 from .flow_helpers import DONGLE_HOST, dongle_advert, patch_probe
+from .unit_247_helpers import temporary_unit, unit_247
 
 WALLBOX_HOST = "192.168.1.70"
 WALLBOX_SERIAL = "W123456789"
@@ -53,7 +59,7 @@ def _wallbox() -> ZeroconfServiceInfo:
     )
 
 
-def test_the_manifest_matches_both_announcements() -> None:
+def test_the_manifest_matches_the_announcements() -> None:
     manifest = json.loads(
         (
             Path(__file__).parent.parent
@@ -63,7 +69,7 @@ def test_the_manifest_matches_both_announcements() -> None:
         ).read_text()
     )
     names = {matcher["name"] for matcher in manifest["zeroconf"]}
-    assert names == {"winet-webserver*", "sungrow*"}
+    assert names == {"winet-webserver*", "sungrow*", "ihomemanager-webserver*"}
     assert "zeroconf" in manifest["after_dependencies"]
 
 
@@ -198,3 +204,93 @@ async def test_a_wallbox_that_does_not_answer_is_not_added(hass: HomeAssistant) 
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "not_identified"
+
+
+MANAGER_HOST = "192.168.1.80"
+
+
+def _ihomemanager(
+    instance: str = "iHomeManager-WebServer", model: str = "iHomeManager"
+) -> ZeroconfServiceInfo:
+    return ZeroconfServiceInfo(
+        ip_address=ip_address(MANAGER_HOST),
+        ip_addresses=[ip_address(MANAGER_HOST)],
+        port=502,
+        hostname="SUNGROWM123456789.local.",
+        type="_http._tcp.local.",
+        name=f"{instance}._http._tcp.local.",
+        properties={"board": f"SUNGROW;8;{model};M123456789;"},
+    )
+
+
+async def _confirm_manager(
+    hass: HomeAssistant, answers: dict[int, str]
+) -> tuple[dict, list[int]]:
+    """Discover it and confirm, with `answers` at unit 247; return the ports asked."""
+    result = await _discover(hass, _ihomemanager())
+    assert result["step_id"] == "discovery_confirm"
+    assert result["description_placeholders"]["model"] == "iHomeManager"
+    asked: list[int] = []
+
+    def temporary(hass, params, unit_id):
+        asked.append(params.port)
+        if params.port not in answers:
+            raise ModbusConnectionError("held by another client")
+        return temporary_unit(unit_247(answers[params.port]))
+
+    with (
+        patch(f"{FLOW}_probes.async_get_temporary_unit", side_effect=temporary),
+        patch(f"{FLOW}_probes.async_hostname", return_value=None),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    return result, asked
+
+
+async def test_an_ihomemanager_is_added_at_the_first_port_that_answers(
+    hass: HomeAssistant, no_setup: None
+) -> None:
+    result, asked = await _confirm_manager(hass, {503: KIND_IHOMEMANAGER})
+    assert asked == [502, 503]
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        CONF_HOST: MANAGER_HOST,
+        CONF_PORT: 503,
+        CONF_UNIT_ID: 247,
+        CONF_KIND: KIND_IHOMEMANAGER,
+        CONF_TLS: False,
+    }
+    assert result["context"]["unique_id"] == f"ihomemanager-{MANAGER_HOST}-503"
+
+
+@pytest.mark.parametrize("answers", [{}, {502: KIND_LOGGER}])
+async def test_an_ihomemanager_with_no_port_open_says_where_to_open_one(
+    hass: HomeAssistant, answers: dict[int, str]
+) -> None:
+    result, asked = await _confirm_manager(hass, answers)
+    assert asked == [502, 503, 504, 505]
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "ihomemanager_not_reached"
+
+
+async def test_an_ihomemanager_already_set_up_is_left_alone(
+    hass: HomeAssistant,
+) -> None:
+    MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=f"ihomemanager-{MANAGER_HOST}-504",
+        data={
+            CONF_HOST: MANAGER_HOST,
+            CONF_PORT: 504,
+            CONF_UNIT_ID: 247,
+            CONF_KIND: KIND_IHOMEMANAGER,
+        },
+    ).add_to_hass(hass)
+    result = await _discover(hass, _ihomemanager())
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
+async def test_its_second_record_is_not_a_second_offer(hass: HomeAssistant) -> None:
+    result = await _discover(hass, _ihomemanager("PowerCore-instance", "PowerCore"))
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "not_supported"
