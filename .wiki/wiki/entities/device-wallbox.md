@@ -209,7 +209,10 @@ so the defaults sit on that edge and a shorter fast tier would cross it.
 **An owner may type the address instead**, in *Add integration* or the entry's *Reconfigure*; the serial is checked
 there. A wallbox on LAN and WLAN has two addresses, and an announcement moves an entry that was found, but never one
 whose address was typed (`CONF_HOST_TYPED`, `custom_components/sungrow_modbus/config_flow.py`,
-`tests/test_wallbox_by_address.py`). A setup that cannot read the serial says what the link did, after one retry, and
+`tests/test_wallbox_by_address.py`). **A wallbox may announce both**, as two mDNS records whose `info` ends in `;1;` and `;2;`:
+an entry that was found then moves and reloads with every announcement. [Omar](installation-omar.md)'s could be read
+55 % of the time ([the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)); until T-234 (Wallbox address flipping) is
+done, typing the address in *Reconfigure* pins it. A setup that cannot read the serial says what the link did, after one retry, and
 asks for nothing else.
 
 ## Reading rules
@@ -278,6 +281,12 @@ A third AC22E-01 on `LE-01.1E1.001.901.25`, at [Omar](installation-omar.md), rea
 day of plausibility: control pilot against status matched in 553 events, 21313 read 0 throughout with status 1. It
 is cabled to the LAN but answers only over WLAN, by the owner's account, and nothing couples it to the SH10T beside
 it, whose [33539](register-33539.md) reads 0xFFFF ([the diagnosis](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md)).
+Three weeks later all five checks of the wallbox alone matched, and 21313 stood at 262-264 while the vehicle had suspended the session
+([the second reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
+
+**The short code at input 21211-21214 is not the unit's; the twenty digits at holding 21250-21259 may be.** Omar's and
+[gerd's](../sources/ac22e01-gerd-anon-41346964423-wallbox-tls-3-summary.md), on one firmware, share the first stand-in and differ in
+the second. Two units, so both blocks stay masked.
 
 The [capability test's dry run](../sources/gerd-wallbox-dry-run-2026-11-06-summary.md) on
 2026-11-06, with no car: the output current setting (holding 21203) read **0**, against 160

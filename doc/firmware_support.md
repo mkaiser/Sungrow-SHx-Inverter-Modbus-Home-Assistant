@@ -91,7 +91,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | 3 | PEARL-H | B000.V000.P071 | direct | SH25T | 1 |
 | 4 | PEARL-H | B000.V000.P071 | dongle | SH15T, SH20T | 9 |
 | 5 | PEARL-H | B001.V001.P038 | dongle | SH10T | 2 |
-| 6 | PEARL-H | B001.V001.P041 | dongle | SH10T | 2 |
+| 6 | PEARL-H | B001.V001.P041 | dongle | SH10T | 3 |
 | 7 | SAPPHIRE-H | 01011.95.03 | direct | SH10RT-V112 | 2 |
 | 8 | SAPPHIRE-H | 01011.95.03 | dongle | SH10RT-V112 | 2 |
 | 9 | SAPPHIRE-H | B001.V000.P020 | direct | SH10RT, SH10RT-V112 | 9 |
@@ -623,7 +623,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | B2 | SBHBCU-S | 22011.04.08+32 | unit 2 (dongle) | SBH300 | 1 |
 | B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 |
 | B4 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH400 | 1 |
-| B5 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | SBH100, SBH150, SBH200, SBH300, SBH400 | 11 |
+| B5 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | SBH100, SBH150, SBH200, SBH300, SBH400 | 12 |
 | B6 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 1 |
 | B7 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 |
 | B8 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 |

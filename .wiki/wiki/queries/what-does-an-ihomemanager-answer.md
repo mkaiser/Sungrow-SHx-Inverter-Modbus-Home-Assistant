@@ -4,7 +4,7 @@ title: "What does an iHomeManager answer?"
 tags: [ihomemanager, answered]
 created: '2026-10-29'
 query: "Which of the 53 mapped iHomeManager registers answer on a real unit, on which port?"
-results_count: 2
+results_count: 4
 ---
 
 # What does an iHomeManager answer?
@@ -13,7 +13,7 @@ results_count: 2
 ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)) and `P023` on
 2026-12-10 ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)). Both
 answered **all 56 fields of the map**, and the same registers beyond it: inputs 4357-4362 and
-8594-8774, undocumented, among 249, and holding 8024-8053. So the answer is the device's, not one
+8594-8774, undocumented, among 249, and holding 8024-8053, as did two more since, `P014` among them ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)). So the answer is the device's, not one
 firmware's. 4359 and 4361 read 0 between the phase voltages on both; a voltage never fills a
 second word, so whether 4358-4362 are U32 low word first or U16 with gaps cannot be read off a unit, and
 makes no difference to the value.

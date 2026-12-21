@@ -17,8 +17,10 @@ proxy, with evcc polling too; an [AC22E-01 wallbox](device-wallbox.md) read over
 - [SH10T, B001.V001.P041, Omar, through a WiNet-S2 behind a Modbus proxy](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)
 - [SH10T, B001.V001.P041, Omar, second reading, with three days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-summary.md)
 - [AC22E-01, Omar, over TLS on 516, unit 248](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-summary.md)
+- [SH10T, B001.V001.P041, Omar, third reading, with twelve days of readings checks](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)
+- [AC22E-01, Omar, second reading, with a week of checks](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)
 
-A third file, the iHomeManager entry's diagnostics download, carried `"diagnosis": null` (integration 0.1.59) and
+A third file of 2026-11-29, the iHomeManager entry's diagnostics download, carried `"diagnosis": null` (integration 0.1.59) and
 was not committed: there was nothing in it to ingest.
 
 ## What it shows
@@ -36,8 +38,15 @@ was not committed: there was nothing in it to ingest.
   it polling beside iHomeManager and evcc, holding blocks are refused with 0x04 now and then (the same reading).
 - Three days of readings checks matched every power and counter they could reach; the meter, import and export were
   never reached (the same reading).
+- **The wallbox could be read 55 % of the time** in the week to 2026-12-21, the inverter 99.8 %. It announces two addresses,
+  and the entry moves to each as it is announced ([the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
+- **The inverter measures no load, import or export**: the meter is the iHomeManager's, so *Total consumed energy* is
+  unavailable by design ([the reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)).
 
 ## What the owner reports
+
+- The wallbox is still unavailable at times, the LAN address turns up in the search now and then, *Total consumed energy* is empty, and a
+  `select.charger_mode` known from an older setup is missing (#786, 2026-12-21).
 
 - The *reset these settings* repair ("Diese Einstellungen zurücksetzen") never succeeds, however often it is pressed:
   "some registers did not accept the write". That is the restore's refusal above, offered again.

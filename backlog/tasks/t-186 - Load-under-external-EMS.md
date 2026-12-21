@@ -5,9 +5,9 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-13T07:23:39Z'
-updated_date: '2026-12-21T07:20:59Z'
+updated_date: '2026-12-21T11:12:55Z'
 field_updated_at:
-  content: '2026-12-21T07:20:59.675Z'
+  content: '2026-12-21T11:12:55.253Z'
 labels:
   - integration
   - agent
@@ -45,4 +45,6 @@ Next: a look at the dashboard in a real browser with an iHomeManager entry (kev-
 2026-12-13 23:04 CET: released in 0.1.74 (PyPI, GitHub release, preview mirror). Verify: an iHomeManager house on 0.1.74, kev-wegn's the obvious one.
 
 2026-12-21 CET: an anonymous SH20T on P073 under an iHomeManager, on 0.1.75 (#786): 13050 = 3 and the load, meter and export all 0, so Derived.grid_unmeasured holds there; a download carries no entity states, so the look itself is still open.
+
+2026-12-21 CET: Omar's SH10T under an iHomeManager: total_consumed_energy is unavailable as built, and the owner reads that as a fault. The reply explains it.
 <!-- SECTION:NOTES:END -->

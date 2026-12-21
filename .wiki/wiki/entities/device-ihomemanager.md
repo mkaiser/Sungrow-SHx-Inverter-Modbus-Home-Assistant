@@ -7,11 +7,12 @@ created: '2026-10-29'
 
 # iHomeManager
 
-Sungrow's energy manager. **Three measured here**, all from Home Assistant: firmware
+Sungrow's energy manager. **Four measured here**, all from Home Assistant: firmware
 `iHomeManager-SV930.001.00.P020` on port 503 ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)),
 `P023` on port 503 ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)) and
-`P023` on port 502, with six capability-test runs ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
-The same registers answered on all three, all 56 mapped fields among them. evcc's users have read a few
+`P023` on port 502, with six capability-test runs ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)), and the oldest firmware,
+`P014` on port 503 ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)).
+The same registers answered on all four, all 56 mapped fields among them. evcc's users have read a few
 registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
 
 - **The same on both units:** 8028 reads 0x55 for off; 8555-8557 are line to line and
@@ -24,8 +25,8 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
 - **8145, the total rated power, counts only the inverters awake**: 10.0 kW at dawn and 25.0 kW once the
   SG15RT-P2 beside the SH10RT-20 had woken, on the third unit
   ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
-- **8031 refused a write while 8028 was off**: 1000 (100.0 %) and its own 0, with 0x04, on six runs, direct on
-  port 502 ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)). With 8028
+- **8031 refused a write while 8028 was off**: 1000 (100.0 %) and its own 0, with 0x04, on six runs, and on P014 on one
+  ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)), direct on port 502 ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)). With 8028
   on it is unwritten.
 - **8157 is positive on import**, on the third unit too: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
   grid make the load's 0.86 kW, and the phase powers (8559-8564) carry the same sign
@@ -33,11 +34,12 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   of grid against 0.43 kW of load, and the import counter (8176) rose 1.4 kWh between the two
   ([its second reading](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-2-summary.md)). Export is unread, so negative
   there is the expectation, not a measurement.
-- **8153, the maximum discharge power, follows the battery**: 0.0 kW at 10 %, 20.0 kW at 85 %, one reading each
-  ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md), [first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)).
+- **8153, the maximum discharge power, follows the battery**: 0.0 kW at 10 % and at 0 %, 20.0 kW at 85 %, one reading each
+  ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md), [second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md), [first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)).
 - **With no Sungrow charger, the charger registers read 8552 = 0, 8048 = 0xA0 and 8049 = 0x55**, and its
   power 0 W: Daniel J's site has a Hager witty share and no Sungrow wallbox (the owner, #786, 2026-12-11), on both
   readings ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-2-summary.md)). 0 is no status V1.0.2 lists, so the sensor leaves it unnamed.
+  With an idle wallbox 8552 = 1 and 8049 = 0xAA; 8048 reads 0xA0 there too ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)).
 - **Where it answers:** slave 247, on port **502, 503 or 504**, and **each
   port takes one TCP connection**, so a port another client holds looks
   closed (Sungrow's V1.0.2 document, table 2, as
@@ -66,7 +68,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   capability test reads back the two limitations at 100 %, and caps export at about half for half a
   minute while the house exports, only from a documented state with the limitation off
   (`src/sungrow_modbus/ihomemanager/capability_test.py`); on every unit read here that leaves the
-  active limitation out, since 8051 reads 0 and 8052 0x7FFF, on all three. The document gives 8157 no sign: the
+  active limitation out, since 8051 reads 0 and 8052 0x7FFF, on all four. The document gives 8157 no sign: the
   cap is judged by its size, and each run records which sign export read. **A forced charge and discharge
   are in the same test, off until the owner switches them on**: in self-consumption 8025/8026 stood at stop and 0 for
   six hours on the [third unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md) while its
@@ -110,7 +112,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   connection. *Diagnosis: start* builds the
   same document as the terminal (`custom_components/sungrow_modbus/device_diagnosis.py`,
   from the library's `ihomemanager` package). Identified by kind, host and
-  port, since it documents no serial. Run on three real units; the capability test on one, six times.
+  port, since it documents no serial. Run on four real units; the capability test on two, seven runs.
 - **How it is read:** `sungrow_diagnosis.py` reads it with
   `device-diagnosis/scripts/python/ihomemanager_direct.py`, into a document of
   its own (`"document": "ihomemanager"`): every register the document defines,

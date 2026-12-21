@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T10:31:49Z'
+updated_date: '2026-12-21T11:19:41Z'
 field_updated_at:
-  content: '2026-12-21T10:31:49.955Z'
+  content: '2026-12-21T11:19:41.956Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -99,4 +99,10 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 11:20 CET: checked #786 up to 09:15 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -22, the twenty-fourth reading). Found in Stop since 07:00 local with three settings changed in the same minute: an owner's automation or a person, not the capability test, so nothing to change in the code. The import limit held a third time; nothing in the wanted list's hand-written rows is settled. The owner asks to switch the dashboard's lock off: `controls: admin` does it. Reply drafted (tmp/replies.md).
 
 2026-12-21 11:40 CET: checked #786 up to 10:20 UTC; one diagnosis, oligraf's SH25T on P071 over RS485 (ingested as oliver-graf), the first SH-T without a module: no start thresholds, no energy history, 0x8100 its own word, SBH400 cells at unit 200, and the inverter's battery counters say 102 % came out. Wanted item 14 narrowed to the extended test. T-232 (Absent settings readable) filed. Reply drafted (tmp/replies.md).
+
+2026-12-21 11:50 CET: the inverter's battery counters compared with the battery's own over 33 inverters (wiki: battery-energy-counters, committed df8bfd7): exact on the SH-RT, a few percent off on SH-T and SH-RS; the anonymous SH6.0RS on P068 is one wrap too high. The reply to oligraf in tmp/replies.md says so; the four replies wait for the maintainer to post. Open: brendan's and Maximo101's inverters count over three times the first of two batteries, unexplained.
+
+2026-12-21 12:16 CET: checked #786 up to 11:08 UTC; three documents by omarr1000 ingested: Omar's SH10T (third) and AC22E-01 (second), and an anonymous iHomeManager on P014 (the fourth). Found T-234 (Wallbox address flipping), answered T-040 (Wallbox unit identity); select.charger_mode is asked of the owner. Reply drafted (tmp/replies.md).
+
+2026-12-21 12:19 CET: the omarr1000 ingest is uncommitted while `make check` runs in the background (log /tmp/check-3.log, ends with 'exit N'); it commits by itself when green (message /tmp/msg3, paths /tmp/pg3). If red: fix, then commit those paths. Then ask the maintainer about the push. Resume: `tail -3 /tmp/check-3.log; git status --short; git log --oneline @{u}..HEAD`.
 <!-- SECTION:NOTES:END -->

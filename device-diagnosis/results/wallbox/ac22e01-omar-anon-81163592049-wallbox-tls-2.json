@@ -1,0 +1,1142 @@
+{
+  "schema": 33,
+  "document": "wallbox",
+  "command_line": "home assistant diagnosis",
+  "read_at": "2026-12-21T10:37:25Z",
+  "user_inputs": {
+    "reporter": "omar",
+    "comment": "Wallbox ist per LAN verbunden, es hat aber auch eine WLAN IP, wird hier nur \u00fcber die WLAN Verbindung gefunden, sporadisch taucht auch die LAN IP auf, aber beim Verbinden wird die Wallbox nicht separat ausgegeben wie bei der WLAN Verbindung. Die Entit\u00e4ten sind immer wieder \"unavailable\"."
+  },
+  "ip_address_last_two_octets": "188.067",
+  "connection": {
+    "protocol": "Modbus TCP inside TLS",
+    "port": 516
+  },
+  "wallbox": {
+    "unit": 248,
+    "path": "tls",
+    "serial_anonymized_hashed": "anon-81163592049",
+    "masked_stand_ins": {
+      "input": {
+        "21210": "anon-94432615"
+      },
+      "holding": {
+        "21249": "anon-47160500"
+      }
+    },
+    "readings": {
+      "model_name": {
+        "register": 21216,
+        "held": "two sources",
+        "value": "AC22E-01"
+      },
+      "device_type_code": {
+        "register": 21224,
+        "held": "two sources",
+        "value": "0x3F80",
+        "model": "AC22E-01"
+      },
+      "phase_count": {
+        "register": 21225,
+        "held": "two sources",
+        "value": 3
+      },
+      "version_string": {
+        "register": 21226,
+        "held": "measured here",
+        "value": "LE-01.1E1.001.901.25"
+      },
+      "nominal_voltage": {
+        "register": 21262,
+        "held": "three sources",
+        "value": 230,
+        "unit": "V"
+      },
+      "rated_current": {
+        "register": 21263,
+        "held": "measured here",
+        "value": 16.0,
+        "unit": "A"
+      },
+      "phase_mode": {
+        "register": 21270,
+        "held": "three sources",
+        "value": 0,
+        "means": "three phase"
+      },
+      "minimum_charging_power": {
+        "register": 21272,
+        "held": "named elsewhere",
+        "value": 4140,
+        "unit": "W"
+      },
+      "maximum_charging_power": {
+        "register": 21273,
+        "held": "two sources",
+        "value": 11040,
+        "unit": "W"
+      },
+      "lifetime_energy": {
+        "register": 21300,
+        "held": "measured here",
+        "value": 104275,
+        "unit": "Wh"
+      },
+      "phase_a_voltage": {
+        "register": 21302,
+        "held": "three sources",
+        "value": 0.0,
+        "unit": "V"
+      },
+      "phase_a_current": {
+        "register": 21303,
+        "held": "three sources",
+        "value": 0.0,
+        "unit": "A"
+      },
+      "phase_b_voltage": {
+        "register": 21304,
+        "held": "three sources",
+        "value": 0.0,
+        "unit": "V"
+      },
+      "phase_b_current": {
+        "register": 21305,
+        "held": "three sources",
+        "value": 0.0,
+        "unit": "A"
+      },
+      "phase_c_voltage": {
+        "register": 21306,
+        "held": "three sources",
+        "value": 0.0,
+        "unit": "V"
+      },
+      "phase_c_current": {
+        "register": 21307,
+        "held": "three sources",
+        "value": 0.0,
+        "unit": "A"
+      },
+      "charging_power": {
+        "register": 21308,
+        "held": "three sources",
+        "value": 0,
+        "unit": "W"
+      },
+      "session_energy": {
+        "register": 21310,
+        "held": "three sources",
+        "value": 0,
+        "unit": "Wh"
+      },
+      "control_pilot_voltage": {
+        "register": 21312,
+        "held": "two sources",
+        "value": 11.99,
+        "unit": "V"
+      },
+      "unnamed_register_21313": {
+        "register": 21313,
+        "held": "open",
+        "value": 0
+      },
+      "start_mode": {
+        "register": 21314,
+        "held": "two sources",
+        "value": 0,
+        "means": "stopped"
+      },
+      "power_request": {
+        "register": 21315,
+        "held": "named elsewhere",
+        "value": 0
+      },
+      "power_control_allowed": {
+        "register": 21316,
+        "held": "named elsewhere",
+        "value": 0
+      },
+      "charging_status": {
+        "register": 21317,
+        "held": "three sources",
+        "value": 1,
+        "means": "idle"
+      },
+      "charging_started": {
+        "register": 21318,
+        "held": "named elsewhere",
+        "value": 0,
+        "local_time": null,
+        "note": "epoch, but the value is the wallbox's local clock"
+      },
+      "charging_ended": {
+        "register": 21320,
+        "held": "named elsewhere",
+        "value": 0,
+        "local_time": null,
+        "note": "epoch, but the value is the wallbox's local clock"
+      },
+      "available_current": {
+        "register": 21322,
+        "held": "measured here",
+        "value": 16.1,
+        "unit": "A"
+      },
+      "output_current_setting": {
+        "register": 21203,
+        "held": "two sources",
+        "value": 0.0,
+        "unit": "A"
+      },
+      "phase_mode_setpoint": {
+        "register": 21204,
+        "held": "three sources",
+        "value": 0,
+        "means": "three phase"
+      },
+      "charger_enabled": {
+        "register": 21211,
+        "held": "two sources",
+        "value": 1,
+        "means": "enabled"
+      },
+      "start_stop": {
+        "register": 21212,
+        "held": "two sources",
+        "value": 1,
+        "means": "stop"
+      },
+      "mileage_per_kwh": {
+        "register": 21232,
+        "held": "named elsewhere",
+        "value": 11.0,
+        "unit": "km/kWh"
+      },
+      "plug_and_play": {
+        "register": 21298,
+        "held": "measured here",
+        "value": 0,
+        "means": "off"
+      },
+      "offline_current": {
+        "register": 21299,
+        "held": "measured here",
+        "value": 16.0,
+        "unit": "A"
+      },
+      "power_limit": {
+        "register": 21313,
+        "held": "measured here",
+        "value": 11.0,
+        "unit": "kW"
+      }
+    },
+    "register_dump": {
+      "input": {
+        "21200": null,
+        "21201": null,
+        "21202": null,
+        "21203": null,
+        "21204": null,
+        "21205": null,
+        "21206": 0,
+        "21207": 0,
+        "21208": 0,
+        "21209": 0,
+        "21210": null,
+        "21211": null,
+        "21212": null,
+        "21213": null,
+        "21214": 251,
+        "21215": 16707,
+        "21216": 12850,
+        "21217": 17709,
+        "21218": 12337,
+        "21219": 0,
+        "21220": 0,
+        "21221": 0,
+        "21222": 0,
+        "21223": 16256,
+        "21224": 3,
+        "21225": 19525,
+        "21226": 11568,
+        "21227": 12590,
+        "21228": 12613,
+        "21229": 12590,
+        "21230": 12336,
+        "21231": 12590,
+        "21232": 14640,
+        "21233": 12590,
+        "21234": 12853,
+        "21235": 0,
+        "21236": 0,
+        "21237": 0,
+        "21238": 0,
+        "21239": 0,
+        "21240": 22065,
+        "21241": 11824,
+        "21242": 12544,
+        "21243": 12590,
+        "21244": 12336,
+        "21245": 12334,
+        "21246": 12334,
+        "21247": 12334,
+        "21248": 12336,
+        "21249": 12288,
+        "21250": 0,
+        "21251": 0,
+        "21252": 0,
+        "21253": 0,
+        "21254": 0,
+        "21255": 0,
+        "21256": 0,
+        "21257": 0,
+        "21258": 12590,
+        "21259": 12334,
+        "21260": 12336,
+        "21261": 230,
+        "21262": 160,
+        "21263": 60,
+        "21264": 0,
+        "21265": 0,
+        "21266": 116,
+        "21267": 1,
+        "21268": 0,
+        "21269": 0,
+        "21270": 0,
+        "21271": 4140,
+        "21272": 11040,
+        "21273": 0,
+        "21274": 0,
+        "21275": 0,
+        "21276": 0,
+        "21277": 0,
+        "21278": 0,
+        "21279": 0,
+        "21280": 0,
+        "21281": 0,
+        "21282": 0,
+        "21283": 0,
+        "21284": 0,
+        "21285": 0,
+        "21286": 0,
+        "21287": 0,
+        "21288": 0,
+        "21289": 0,
+        "21290": 0,
+        "21291": 0,
+        "21292": 0,
+        "21293": 0,
+        "21294": 0,
+        "21295": 0,
+        "21296": 0,
+        "21297": 0,
+        "21298": 0,
+        "21299": 38739,
+        "21300": 1,
+        "21301": 0,
+        "21302": 0,
+        "21303": 0,
+        "21304": 0,
+        "21305": 0,
+        "21306": 0,
+        "21307": 0,
+        "21308": 0,
+        "21309": 0,
+        "21310": 0,
+        "21311": 1199,
+        "21312": 0,
+        "21313": 0,
+        "21314": 0,
+        "21315": 0,
+        "21316": 1,
+        "21317": 0,
+        "21318": 0,
+        "21319": 0,
+        "21320": 0,
+        "21321": 161,
+        "21322": 0,
+        "21323": 0,
+        "21324": 0,
+        "21325": 0,
+        "21326": 0,
+        "21327": 0,
+        "21328": 0,
+        "21329": 0,
+        "21330": 0,
+        "21331": 65535,
+        "21332": 65535,
+        "21333": 65535,
+        "21334": 65535,
+        "21335": 65535,
+        "21336": 0,
+        "21337": 0,
+        "21338": 0,
+        "21339": 0,
+        "21340": 0,
+        "21341": 0,
+        "21342": 0,
+        "21343": 0,
+        "21344": 0,
+        "21345": 0,
+        "21346": 0,
+        "21347": 0,
+        "21348": 0,
+        "21349": 0,
+        "21350": 0,
+        "21351": 0,
+        "21352": 0,
+        "21353": 0,
+        "21354": 1,
+        "21355": 0,
+        "21356": 0,
+        "21357": 0,
+        "21358": 0,
+        "21359": 2,
+        "21360": 0,
+        "21361": 0,
+        "21362": 160,
+        "21363": 0,
+        "21364": 0,
+        "21365": 0,
+        "21366": 0,
+        "21367": 0,
+        "21368": 0,
+        "21369": 0,
+        "21370": 0,
+        "21371": 0,
+        "21372": 0,
+        "21373": 0,
+        "21374": 65535,
+        "21375": 65535,
+        "21376": 65535,
+        "21377": 65535
+      },
+      "holding": {
+        "21200": 0,
+        "21201": 0,
+        "21202": 0,
+        "21203": 0,
+        "21204": 0,
+        "21205": 0,
+        "21206": 0,
+        "21207": 0,
+        "21208": 0,
+        "21209": 0,
+        "21210": 1,
+        "21211": 1,
+        "21212": 0,
+        "21213": 0,
+        "21214": 0,
+        "21215": 0,
+        "21216": 0,
+        "21217": 0,
+        "21218": 0,
+        "21219": 0,
+        "21220": 0,
+        "21221": 0,
+        "21222": 0,
+        "21223": 0,
+        "21224": 26,
+        "21225": 12,
+        "21226": 21,
+        "21227": 11,
+        "21228": 37,
+        "21229": 23,
+        "21230": 248,
+        "21231": 110,
+        "21232": 6,
+        "21233": 18517,
+        "21234": 17748,
+        "21235": 21573,
+        "21236": 11590,
+        "21237": 21065,
+        "21238": 21594,
+        "21239": 0,
+        "21240": 0,
+        "21241": 0,
+        "21242": 0,
+        "21243": 0,
+        "21244": 0,
+        "21245": 0,
+        "21246": 0,
+        "21247": 0,
+        "21248": 0,
+        "21249": null,
+        "21250": null,
+        "21251": null,
+        "21252": null,
+        "21253": null,
+        "21254": null,
+        "21255": null,
+        "21256": null,
+        "21257": null,
+        "21258": null,
+        "21259": 0,
+        "21260": 0,
+        "21261": 0,
+        "21262": 0,
+        "21263": 0,
+        "21264": 0,
+        "21265": 0,
+        "21266": 0,
+        "21267": 0,
+        "21268": 0,
+        "21269": 0,
+        "21270": 0,
+        "21271": 0,
+        "21272": 0,
+        "21273": 0,
+        "21274": 0,
+        "21275": 0,
+        "21276": 0,
+        "21277": 0,
+        "21278": 0,
+        "21279": 0,
+        "21280": 0,
+        "21281": 12848,
+        "21282": 12852,
+        "21283": 12337,
+        "21284": 12597,
+        "21285": 0,
+        "21286": 0,
+        "21287": 0,
+        "21288": 0,
+        "21289": 0,
+        "21290": 0,
+        "21291": 0,
+        "21292": 0,
+        "21293": 0,
+        "21294": 0,
+        "21295": 0,
+        "21296": 0,
+        "21297": 0,
+        "21298": 160,
+        "21299": 0,
+        "21300": 65535,
+        "21301": 65280,
+        "21302": 0,
+        "21303": 0,
+        "21304": 0,
+        "21305": 0,
+        "21306": 0,
+        "21307": 0,
+        "21308": 0,
+        "21309": 0,
+        "21310": 0,
+        "21311": 2,
+        "21312": 110,
+        "21313": 0,
+        "21314": 0,
+        "21315": 0,
+        "21316": 1,
+        "21317": 65535,
+        "21318": 768,
+        "21319": 0,
+        "21320": 16411
+      },
+      "no_answer": []
+    }
+  },
+  "network_names": {
+    "mdns": {
+      "state": "answered",
+      "browsed_seconds": 2.0,
+      "services_heard": 12,
+      "services": [
+        {
+          "this_device": false,
+          "kind": "wallbox",
+          "instance": "SUNGROW-anon-81163592049",
+          "type": "_http._tcp.local.",
+          "port": 516,
+          "server": "SUNGROW-anon-81163592049",
+          "properties": {
+            "board": "SUNGROW;3;AC22E-01;anon-81163592049;1;248;",
+            "info": "16256;516;2;"
+          }
+        },
+        {
+          "this_device": true,
+          "kind": "wallbox",
+          "instance": "SUNGROWanon-81163592049",
+          "type": "_http._tcp.local.",
+          "port": 516,
+          "server": "SUNGROWanon-81163592049",
+          "properties": {
+            "board": "SUNGROW;3;AC22E-01;anon-81163592049;1;248;",
+            "info": "16256;516;1;"
+          }
+        },
+        {
+          "this_device": false,
+          "kind": "dongle",
+          "instance": "WiNet-WebServer",
+          "type": "_http._tcp.local.",
+          "port": 80,
+          "server": "SUNGROWanon-19631365524",
+          "properties": {
+            "battery1": "2;200;8435;anon-05040508706;1;516;SBH100-V11;",
+            "board": "SUNGROW;1;WiNet-S2;anon-19631365524;1;",
+            "ethinfo": "<address>;",
+            "inverter": "1;3619;anon-60905054500;1;516;SH10T;1;4;"
+          }
+        },
+        {
+          "this_device": false,
+          "kind": "unknown",
+          "instance": "iHomeManager-WebServer",
+          "type": "_http._tcp.local.",
+          "port": 502,
+          "server": "anon-22469060129",
+          "properties": {
+            "board": "SUNGROW;8;iHomeManager;anon-22469060129;",
+            "path": "/"
+          }
+        }
+      ]
+    },
+    "reverse_dns_label": null,
+    "mac_vendor_prefix": "B4:BF:E9",
+    "on_device_segment": true,
+    "home_assistant": {
+      "set_up_by": [
+        "zeroconf"
+      ],
+      "dhcp_knows_address": true
+    }
+  },
+  "wallbox_plausibility": {
+    "schema": 1,
+    "observations": 5954,
+    "first": "2026-12-13T22:28:20.785222+01:00",
+    "last": "2026-12-21T11:37:14.512287+01:00",
+    "checks": {
+      "wallbox power times voltage and current": {
+        "verdict": "matched",
+        "detail": "median ratio 1.001 over 69 observations",
+        "needs": "a car drawing 500 W",
+        "established": true,
+        "read_at": "2026-12-21T11:37:14.512287+01:00"
+      },
+      "wallbox session energy against power": {
+        "verdict": "matched",
+        "detail": "median ratio 0.999 over 12 trails",
+        "needs": "a session that delivers 0.5 kWh",
+        "established": true,
+        "read_at": "2026-12-21T11:37:14.512287+01:00"
+      },
+      "wallbox lifetime energy against session": {
+        "verdict": "matched",
+        "detail": "median ratio 1.000 over 12 trails",
+        "needs": "a session that delivers 0.5 kWh",
+        "established": true,
+        "read_at": "2026-12-21T11:37:14.512287+01:00"
+      },
+      "wallbox energy counters never fall": {
+        "verdict": "matched",
+        "detail": "67 events, none against",
+        "needs": "a charging session",
+        "established": true,
+        "read_at": "2026-12-21T11:37:14.512287+01:00"
+      },
+      "wallbox control pilot against status": {
+        "verdict": "matched",
+        "detail": "5780 events, none against",
+        "needs": "a car plugged in, and one charging",
+        "established": true,
+        "read_at": "2026-12-21T11:37:14.512287+01:00"
+      },
+      "inverter load includes the wallbox": {
+        "verdict": null,
+        "detail": "0 of 3 power steps",
+        "needs": "the wallbox's power stepping by 1 kW",
+        "established": false,
+        "read_at": "2026-12-21T11:37:14.512287+01:00"
+      }
+    },
+    "register_21313": [
+      {
+        "at": "2026-12-15T10:02:08.234347+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:03:08.234865+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:04:08.235007+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:05:08.235398+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:06:08.235568+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:07:08.236235+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:09:08.238104+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:55:02.774167+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:56:02.775226+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:58:02.778090+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T10:59:02.779099+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:00:02.779916+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:01:02.780327+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:03:02.781218+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:04:02.781418+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:05:02.782343+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:09:02.784559+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:12:02.786772+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:13:02.787078+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:16:02.789320+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:17:02.789957+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:18:02.790143+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:19:02.790751+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:20:02.791494+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:22:02.793323+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:23:02.794321+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:26:02.795992+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:31:02.799470+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:32:02.799958+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:33:02.800113+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:34:02.800588+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:35:25.001893+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:36:25.002489+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:38:25.006060+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:39:25.008040+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:40:25.008808+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:41:25.009213+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:42:25.009753+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:43:25.011131+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:45:25.012540+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:48:25.014419+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:52:25.017425+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:53:25.017802+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:54:25.018342+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:56:25.019292+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:57:25.019735+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T11:58:25.020344+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:01:25.021880+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:03:25.022484+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:04:25.023361+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:05:25.024106+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:07:25.025581+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:08:25.025768+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:09:25.026509+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:10:25.026755+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:11:25.027652+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:14:25.028976+01:00",
+        "value": 263.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:16:25.030128+01:00",
+        "value": 264.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:17:25.030531+01:00",
+        "value": 262.0,
+        "status": 5.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 16.0
+      },
+      {
+        "at": "2026-12-15T12:59:38.662727+01:00",
+        "value": 0.0,
+        "status": 6.0,
+        "session_minutes": null,
+        "session_wh": 13363.0,
+        "setting_a": 0.0
+      }
+    ]
+  }
+}

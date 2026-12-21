@@ -3536,3 +3536,12 @@ Compared over 33 inverters: exact on the SH-RT, a few percent off on the SH-T an
 called honest, is one wrap too high. Pages: [the comparison](concepts/battery-energy-counters.md),
 [a million kWh](concepts/a-million-kwh-is-not-a-reading.md), [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md),
 [P068](entities/firmware-sunstone-h-b000-v001-p068.md).
+
+## [2026-12-21] ingested | Omar's SH10T and AC22E-01 again, and an anonymous iHomeManager on P014
+
+From #786. The wallbox announces two addresses and its entry follows both, readable 55 % of the time (T-234 (Wallbox address flipping)); its
+short masked code is gerd's too, its twenty digits are not. Consumption is unavailable by design where the iHomeManager
+holds the meter. The iHomeManager answers as the other three. Pages: [the wallbox](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md),
+[the inverter](sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md), [the iHomeManager](sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md),
+[Omar](entities/installation-omar.md), [wallbox](entities/device-wallbox.md), [iHomeManager](entities/device-ihomemanager.md),
+[P041](entities/firmware-pearl-h-b001-v001-p041.md), [13080](entities/register-13080.md).

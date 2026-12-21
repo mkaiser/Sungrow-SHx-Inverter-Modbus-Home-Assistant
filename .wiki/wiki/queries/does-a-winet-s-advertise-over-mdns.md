@@ -91,7 +91,9 @@ Still open:
   address; whether that dongle is wired is not recorded (its diagnosis's transport is the
   inverter's own LAN port).
 - **The fields nothing explains**: the battery's 8423 (0x20E7), the inverter's trailing `1;4`,
-  the wallbox's `info=16256` (0x3F80), and every `;1;`.
+  the wallbox's `info=16256` (0x3F80), and every `;1;`. One wallbox
+  announces a second record ending in `;2;`, at another address
+  ([Omar](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
 
 What depends on it: the integration's manifest matches `_http._tcp` instances named
 `WiNet-WebServer*`, `SUNGROW*` and `iHomeManager-WebServer*`, so Home Assistant offers a dongle naming an inverter, a

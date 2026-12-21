@@ -4,7 +4,9 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T22:18:41Z'
+updated_date: '2026-12-21T11:12:56Z'
+field_updated_at:
+  content: '2026-12-21T11:12:56.421Z'
 labels:
   - ihomemanager
   - agent
@@ -92,4 +94,6 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 2026-12-18 22:49 CET (save): 8025/8026 stood at stop and 0 for six hours in kev-wegn's recording, so the forced charge and discharge are in TABLE behind a consent that is off by default (capability_test_ihm_forced), with auto repeat's needs, texts, docs and the device-ihomemanager wiki page. Last full run of its test file: 33 passed, 1 failed on the test's own assertion, since fixed, not yet rerun on its own. Left after it: an owner's run, and start/stop for a unit reading 0xCF.
 
 2026-12-18 23:18 CET (save): committed as e5f0d1f, gate green (12327 passed), not pushed; the worktree named above is gone. Next: the release after 0.1.75, then an owner's run with the forced charge switched on.
+
+2026-12-21 CET: a P014 unit ran it once (2026-12-11, outcome 3): 8031 refused with 0x04 while 8028 off, as on P023; no export, and no documented state for 8051/8052.
 <!-- SECTION:NOTES:END -->

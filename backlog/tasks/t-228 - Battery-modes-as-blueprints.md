@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-21T08:45:54Z'
-updated_date: '2026-12-21T10:38:22Z'
+updated_date: '2026-12-21T10:50:58Z'
 field_updated_at:
   status: '2026-12-21T08:46:15.570Z'
   assignee: '2026-12-21T08:46:15.570Z'
-  content: '2026-12-21T10:38:22.752Z'
+  content: '2026-12-21T10:50:58.871Z'
 labels:
   - integration
   - agent
@@ -42,4 +42,6 @@ Left: each mode once on real hardware, ending in self-consumption; import one bl
 2026-12-21 11:35 CET: run on the maintainer's SH10RT (P020, own LAN port): all six modes and bypass at the first press, timed ends by themselves, every setting restored (.wiki/raw/mkaiser-blueprint-modes-2026-12-21.md). Left: import one blueprint by its link after the push. Untested on hardware: Grid import limit, Negative export price, a WiNet-S.
 
 2026-12-21 11:38 CET: the hardware run and the SH25T ingest of T-061 (Ingest new diagnoses) are one batch: `make check` runs in the background (log /tmp/check-mine.log, ends with 'exit N') and commits the batch itself when green (message /tmp/msgg, paths /tmp/pg2). Next: if red, fix and commit; then ask the maintainer about the push, which also carries commits of another session. The replies to Maximo101, adelinchristian, Korsberg and oligraf wait in tmp/replies.md for the maintainer to post. Resume: `tail -3 /tmp/check-mine.log; git status --short; git log --oneline @{u}..HEAD`.
+
+2026-12-21 11:50 CET: the batch is committed (92f204b, gate green, 13461 passed). Nothing pushed: 12 commits wait, up to df8bfd7, three of them from other sessions; the maintainer has been asked and has not answered. Next, after a yes: push proper-ha-integration, then import one blueprint by its link. Resume: `git log --oneline @{u}..HEAD`.
 <!-- SECTION:NOTES:END -->

@@ -13,7 +13,7 @@ Compared over the 33 inverters in `device-diagnosis/results/inverter/` whose doc
 | Series | Inverters | Inverter against battery |
 | --- | --- | --- |
 | [SH-RT](../entities/device-sh-rt.md) | 14, all with an [SBR](../entities/device-sbr-battery.md) | equal to within 1 kWh, up to 32,571 kWh |
-| [SH-T](../entities/device-sh-t.md) | 8 with an [SBH](../entities/device-sbh-battery.md) | charge -1.6 to +1.7 %, discharge -4.8 to +5.7 %, in both directions |
+| [SH-T](../entities/device-sh-t.md) | 8 with an [SBH](../entities/device-sbh-battery.md) | charge -1.6 to +1.7 %, discharge -6.1 to +5.7 %, in both directions |
 | [SH-RS](../entities/device-sh-rs.md) with one battery | 4 | charge -7.6 to +1.1 %, discharge 0 to -9.9 % |
 
 - **More out than in is possible in the inverter's pair**: 101.9 % at [oliver-graf](../entities/installation-oliver-graf.md)'s
