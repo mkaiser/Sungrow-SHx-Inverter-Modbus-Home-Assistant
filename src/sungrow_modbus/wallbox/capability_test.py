@@ -148,6 +148,21 @@ ASK_PAUSE = 1.5
 RESTORE_ATTEMPTS = 5
 RESTORE_PAUSE = 3.0
 
+#: How long the output current may take to read as put back, and how far apart
+#: it is looked at. A standalone wallbox took the house's 32 A back up to a few
+#: minutes after the write (gerd, 2026-11-29), and four runs that waited 15 s
+#: raised an alarm over it. Far apart, since a look can open a session and the
+#: TLS port refuses sessions opened in quick succession; within the sixty
+#: seconds after which the wallbox drops a quiet one.
+LATE_SECONDS = 600.0
+LATE_LOOK = 30.0
+
+#: Why an output current of 0 counts as put back once the car is gone.
+ZERO_UNPLUGGED = (
+    "the car is unplugged, and with no car the wallbox holds 0 by itself: the "
+    "next one to plug in is given a current again"
+)
+
 #: The start/stop register's words: 0 starts and 1 stops. Pressing Start in
 #: iSolarCloud took it from 1 to 0 (gerd, 2026-11-14). It holds the last
 #: command, not the state: a car that started by itself (Plug&Play) charges
@@ -1569,6 +1584,7 @@ class WallboxCapabilityTest:
         that already holds the original is restored, whatever the write said.
         """
         detail = ""
+        landed = False
         for attempt in range(1, RESTORE_ATTEMPTS + 1):
             try:
                 await self.port.write(address, original)
@@ -1580,9 +1596,56 @@ class WallboxCapabilityTest:
                     detail,
                     attempt,
                 )
+            else:
+                landed = True
             held = await self._held(address)
             if held == original:
                 return RestoreResult(address, original, True, attempt, detail)
             detail = detail or f"read {held}, wanted {original}"
             await self.clock.sleep(RESTORE_PAUSE)
-        return RestoreResult(address, original, False, RESTORE_ATTEMPTS, detail)
+        row = RestoreResult(address, original, False, RESTORE_ATTEMPTS, detail)
+        if address == OUTPUT_CURRENT and landed:
+            return await self._current_back_late(row)
+        return row
+
+    async def _current_back_late(self, row: RestoreResult) -> RestoreResult:
+        """Wait for a written output current that does not read back yet.
+
+        Back is the house's word on two looks in a row, because an earlier
+        offer may land late as well, or 0 with the car unplugged. The word is
+        written once more halfway, for an offer that landed after it.
+        """
+        self._step("wait for the output current to go back")
+        begun = self.clock.monotonic()
+        seen = 0
+        again = False
+        while (waited := self.clock.monotonic() - begun) < LATE_SECONDS:
+            held = await self._held(OUTPUT_CURRENT)
+            seen = seen + 1 if held == row.original else 0
+            if seen == 2:
+                self.conditions["current_back_after_s"] = round(waited)
+                return row._replace(
+                    restored=True, detail=f"back {waited:.0f} s after the last write"
+                )
+            if held == 0 and await self._unplugged():
+                return row._replace(restored=True, detail=ZERO_UNPLUGGED)
+            if not again and not seen and waited >= LATE_SECONDS / 2:
+                again = True
+                try:
+                    await self.port.write(OUTPUT_CURRENT, row.original)
+                except _LOST as err:
+                    _LOGGER.warning(
+                        "wallbox capability test: restore of %s failed (%s)",
+                        OUTPUT_CURRENT,
+                        err,
+                    )
+            await self.clock.sleep(LATE_LOOK)
+        return row
+
+    async def _unplugged(self) -> bool:
+        """Whether the control pilot says no car is connected; a lost read: no."""
+        try:
+            volts = await self._read_one("input", PILOT) * PILOT_V_PER_COUNT
+        except _LOST:
+            return False
+        return PILOT_FREE[0] < volts <= PILOT_FREE[1]

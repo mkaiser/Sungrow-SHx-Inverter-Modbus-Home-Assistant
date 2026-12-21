@@ -894,6 +894,102 @@ async def test_a_restore_whose_check_read_fails_is_tried_again_and_reported() ->
     assert outcome.not_restored[0].attempts == wct.RESTORE_ATTEMPTS
 
 
+# -- a current that goes back late ------------------------------------------------
+
+
+async def _currents(box: FakeWallbox, clock: FakeClock) -> wct.Outcome:
+    """Run the current steps alone, on the clock the wallbox is late by."""
+    return await wct.WallboxCapabilityTest(
+        box,
+        wct.Options(leave=True, standalone=True),
+        clock=clock,
+        on_snapshot=_noop_snapshot,
+    ).async_run()
+
+
+@pytest.mark.parametrize("fresh", [True, False])
+async def test_a_current_that_goes_back_late_is_no_alarm(fresh: bool) -> None:
+    """Up to a few minutes at gerd's, 2026-11-29: four false exit 5."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, setting=320, restore_lands_after_s=150, fresh=fresh)
+    outcome = await _currents(box, clock)
+
+    assert not outcome.not_restored
+    assert outcome.code != 5
+    assert 120 <= outcome.conditions["current_back_after_s"] <= 210
+    assert box.holding == box.original
+
+
+async def test_a_current_that_never_goes_back_is_still_exit_5() -> None:
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, setting=320, restore_lands_after_s=1e9)
+    outcome = await _currents(box, clock)
+
+    assert outcome.code == 5
+    (row,) = outcome.not_restored
+    assert row.address == wct.OUTPUT_CURRENT
+    assert row.detail == "read 100, wanted 320"
+    # The attempts, and once more halfway through the wait.
+    restores = [w for w in box.writes if w == (wct.OUTPUT_CURRENT, 320)]
+    assert len(restores) == wct.RESTORE_ATTEMPTS + 1
+
+
+async def test_one_look_at_the_house_word_is_not_back() -> None:
+    """An offer that lands late, after the restore's write, moves it again."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, setting=320, restore_lands_after_s=1e9)
+    looks: list[int] = []
+    real = box.read_fresh
+
+    async def read_fresh(space: str, address: int, count: int) -> list[int]:
+        if box.writes and box.writes[-1] == (wct.OUTPUT_CURRENT, 320):
+            looks.append(1)
+            if len(looks) == wct.RESTORE_ATTEMPTS + 1:
+                return [320]
+        return await real(space, address, count)
+
+    box.read_fresh = read_fresh  # type: ignore[method-assign]
+    outcome = await _currents(box, clock)
+
+    assert len(looks) > wct.RESTORE_ATTEMPTS + 1
+    assert outcome.code == 5
+
+
+@pytest.mark.parametrize("plugged", [False, True])
+async def test_a_current_held_at_0_is_back_only_once_the_car_is_gone(
+    plugged: bool,
+) -> None:
+    """With no car the wallbox holds 0, whatever is written (gerd, 2026-11-29)."""
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, setting=320, restore_lands_after_s=1e9)
+    real = box.write
+
+    async def write(address: int, word: int) -> None:
+        await real(address, word)
+        if (address, word) == (wct.OUTPUT_CURRENT, 320):
+            box.holding[wct.OUTPUT_CURRENT] = 0
+            box.plugged = box.charging = plugged
+
+    box.write = write  # type: ignore[method-assign]
+    run = wct.WallboxCapabilityTest(box, wct.Options(), clock=clock)
+    run.snapshot = {"raw": dict(box.original), "touched": [wct.OUTPUT_CURRENT]}
+    await run.async_restore()
+
+    (row,) = run.restores
+    assert row.restored is not plugged
+    assert (row.detail == wct.ZERO_UNPLUGGED) is not plugged
+    assert (run.code == 5) is plugged
+
+
+async def test_a_refused_restore_is_not_waited_for() -> None:
+    clock = FakeClock()
+    box = FakeWallbox(clock=clock, restore_fails=True)
+    outcome = await _currents(box, clock)
+
+    assert outcome.code == 5
+    assert clock.now < wct.LATE_SECONDS / 2
+
+
 # -- the checks a charging session can answer -----------------------------------
 
 

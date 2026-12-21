@@ -59,6 +59,7 @@ class FakeWallbox:
         started_by_itself: bool = False,
         stop_needs_a_change: bool = False,
         start_zeroes_current: bool = False,
+        restore_lands_after_s: float | None = None,
     ) -> None:
         """Set the wallbox up; every argument is a way for it to be different.
 
@@ -70,10 +71,14 @@ class FakeWallbox:
         `started_by_itself` is a car charging with the start/stop register at
         stop, which `stop_needs_a_change` then ignores a second stop on, and
         `start_zeroes_current` a wallbox whose start sets the current to 0.
+        `restore_lands_after_s` is how long after its first write the house's
+        own current reads back; until then the last offer does. Needs `clock`.
         """
         if started_by_itself:
             start_stop = wct.STOP_WORD
         self.running = started_by_itself
+        self.restore_lands_after_s = restore_lands_after_s
+        self._lands_at: float | None = None
         self.stop_needs_a_change = stop_needs_a_change
         self.start_zeroes_current = start_zeroes_current
         self.scale = scale
@@ -163,6 +168,12 @@ class FakeWallbox:
         return self._words(space, address, count)
 
     def _words(self, space: str, address: int, count: int) -> list[int]:
+        if (
+            self._lands_at is not None
+            and self.clock is not None
+            and self.clock.now >= self._lands_at
+        ):
+            self.holding[wct.OUTPUT_CURRENT] = self.original[wct.OUTPUT_CURRENT]
         if self.driven and space == "holding" and address == wct.OUTPUT_CURRENT:
             # An inverter's energy management ramps the setting while a car
             # charges, about 0.7 A at a time (gerd, 2026-11-14).
@@ -214,6 +225,15 @@ class FakeWallbox:
         if self.restore_fails and word == self.original[address]:
             raise TimeoutError("the link dropped")
         self.writes.append((address, word))
+        if (
+            self.restore_lands_after_s is not None
+            and self.clock is not None
+            and address == wct.OUTPUT_CURRENT
+            and word == self.original[address]
+        ):
+            if self._lands_at is None:
+                self._lands_at = self.clock.now + self.restore_lands_after_s
+            return
         changed = self.holding[address] != word
         self.holding[address] = word
         self._just_wrote = True

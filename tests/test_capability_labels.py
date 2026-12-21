@@ -93,6 +93,7 @@ def test_every_step_a_test_names_is_a_check_or_none() -> None:
         "identify the wallbox and the inverter's block",
         "switch to user-defined mode",
         "see the car charge again",
+        "wait for the output current to go back",
     }
     starts = [start for start, _check in STEPS]
     for step in steps:

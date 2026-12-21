@@ -42,6 +42,10 @@ exist so that a house is never left changed without anyone knowing.
   `documented.py`, `_write` in `wallbox/managed_test.py`; `tests/test_documented_capability_test.py`).
 - **A lost answer to a wallbox's stop, or to an offer over its rating, is undone at once**, not at the end of the run:
   it may have landed, and a car left stopped falls asleep (`wallbox/capability_test.py`).
+- **A standalone wallbox's output current (21203) can go back minutes after the write**, so a word written and not yet read
+  back is watched for up to ten minutes before it is exit 5, and is back once two looks in a row, 30 s apart, read it. With
+  the car unplugged the wallbox holds 0 whatever is written, and that counts as back (`_current_back_late` in
+  `wallbox/capability_test.py`; [the runs that raised the alarm](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)).
 - **A wallbox's start/stop register that read 1 (stop) while a car charged is left at 0 (start)**: it holds the last command,
   the car had started by itself, and the 1 written back would stop it. It goes back once the car is unplugged
   (`_restore_start_stop` in `wallbox/capability_test.py`; [21212 at 1 while charging](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)).

@@ -3609,3 +3609,7 @@ A user saw 0x7FFFFFFF at 5214 on an SH10RT-20 with a battery while it restarted 
 21212 at 1 while charging no longer skips start/stop or the phases, and the restore leaves the start. Pages:
 [the restore](concepts/capability-test-restore.md),
 [what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).
+
+## [2026-12-21] updated | the standalone wallbox test waits for a current that goes back late
+
+And takes 0 as back once the car is unplugged. Page: [the restore](concepts/capability-test-restore.md).

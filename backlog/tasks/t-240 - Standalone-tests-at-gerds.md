@@ -45,5 +45,9 @@ If the wallbox can be controlled, also build the switch that detaches and attach
 
 It decides whether standalone controls (start/stop, current, phases) are built, and with them T-004 (Writable wallbox settings).
 
-2026-12-21 18:17 CET: T-239 (Detach wallbox by click) is done. Start/stop for a car that started by itself is built in `src/sungrow_modbus/wallbox/capability_test.py` and tested against the fake wallbox only. The restore then leaves 21212 at 0 while the car charges: the 1 it read would stop it. The visit needs a release that has this: the terminal script and gerd's Home Assistant use the published library. Still open for the visit: every standalone run of 2026-11-29 ended in exit 5, because 21203 did not go back to 320 in time (the test waits 5 tries, 3 s apart; it took much longer), and because the wallbox holds 21203 at 0 once the car is gone.
+2026-12-21 18:17 CET: T-239 (Detach wallbox by click) is done. Start/stop for a car that started by itself is built in `src/sungrow_modbus/wallbox/capability_test.py` and tested against the fake wallbox only. The restore then leaves 21212 at 0 while the car charges: the 1 it read would stop it. The visit needs a release that has this: the terminal script and gerd's Home Assistant use the published library.
+
+2026-12-21 18:26 CET: the start/stop change is committed (643af13), the full gate passed; nothing is running, only this note is uncommitted. Not pushed, not released. Offered to the maintainer, not answered yet: end the false exit 5 of the standalone runs (21203 slow to go back to the house's word; 21203 held at 0 once the car is unplugged), in `_restore` and `_restore_one` of `src/sungrow_modbus/wallbox/capability_test.py`.
+
+2026-12-21 19:48 CET: the false exit 5 is fixed: the restore waits up to ten minutes for 21203 to go back, and takes 0 as back once the car is unplugged. Tested against the fake wallbox only. The repair in Home Assistant uses the same restore, so it can take as long. Next: a release before the visit.
 <!-- SECTION:NOTES:END -->
