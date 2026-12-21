@@ -85,7 +85,7 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   on with a car in starts a charge. An unplug switches the word off. User defined to fast ends a session from the app,
   not from Home Assistant, whose select writes charging on after the mode.
 - **What couples it is [register 33539](register-33539.md)**, the inverter's *Charger access port* (161 RS485-1,
-  162 RS485-2, 85 Off), changed so far only in the installer's iSolarCloud. At gerd's the wallbox has no RS485 link at all,
+  162 RS485-2, 85 Off), set in the installer's iSolarCloud or [over Modbus](../sources/gerd-wallbox-detach-2026-12-21-summary.md). At gerd's the wallbox has no RS485 link at all,
   only LAN: on RS485-1 the WiNet-S reaches it (unit 3) and the inverter manages it; on Off or RS485-2 neither
   ([2026-11-29](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)). Uncoupled, a plug-in charges at the
   offline current and the house battery discharges into the car; writes to 21203 over TLS didn't move the car

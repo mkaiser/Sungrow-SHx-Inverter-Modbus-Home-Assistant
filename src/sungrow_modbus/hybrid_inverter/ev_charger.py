@@ -24,8 +24,8 @@ medium tier. The four words are writable; the integration's write table
   RS485-2, 85 (0x55) Off. **It is what couples a wallbox to the inverter**,
   and the one word here that says a wallbox is there: 85 in every diagnosis
   of a house without one, 161 at gerd's while coupled, where a WiNet-S's
-  unit 3 answered only on RS485-1 (gerd's, 2026-11-29). It refuses a write
-  over Modbus (exception 0x04); only the installer's app changes it.
+  unit 3 answered only on RS485-1 (gerd's, 2026-11-29). It takes 85
+  and 161 over Modbus (gerd's, 2026-12-21); nothing here writes it.
 * 33540, charging on/off: 0xAA on, 0x55 off. Writing off stops a charge
   within a second; writing on starts one within about ten seconds, the car
   ramped up from 6 A as the inverter raises the wallbox's offer.

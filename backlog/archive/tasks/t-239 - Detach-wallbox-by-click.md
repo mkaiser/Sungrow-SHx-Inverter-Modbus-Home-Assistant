@@ -14,8 +14,6 @@ ordinal: 102000
 workflow_history:
   - at: '2026-12-21T16:48:19Z'
     status: Ready
-requires:
-  - "go: gerd's and the maintainer's OK for the write, with no car plugged in"
 ---
 
 ## Description
@@ -41,4 +39,6 @@ Can be done over the VPN, with no car and nobody on site. Steps:
 7. Findings to `.wiki/raw/` before anything else, then the register's page.
 
 If 85 and 161 are both refused: a click is not possible this way, and the integration can only explain the iSolarCloud path. If both are taken: a control behind a capability confirmed on that firmware, built only once T-240 (Standalone tests at gerd's) shows that a detached wallbox can be controlled.
+
+2026-12-21 18:00 CET: done at gerd's over the VPN, his OK given. 161, 85 and 161 were each taken over the cable; 85 detached the wallbox, 161 attached it again within 66 s, nothing else changed (`.wiki/raw/gerd-wallbox-detach-2026-12-21.md`). His entries are enabled again, the tunnel is down. The control itself waits for T-240 (Standalone tests at gerd's).
 <!-- SECTION:NOTES:END -->

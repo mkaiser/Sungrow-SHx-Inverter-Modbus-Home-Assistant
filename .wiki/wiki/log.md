@@ -3593,3 +3593,9 @@ Over a cable too, a setting the run never wrote is not written back, and is name
 The page said it refuses Modbus writes; only 160 was written, never 85, 161 or 162, so that is open. Pages:
 [register 33539](entities/register-33539.md), [the wallbox](entities/device-wallbox.md),
 [what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).
+
+## [2026-12-21] measured | gerd's wallbox detached and attached again over Modbus
+
+33539 takes 85 and 161 over the cable; nothing else changed. Pages: [the source](sources/gerd-wallbox-detach-2026-12-21-summary.md),
+[register 33539](entities/register-33539.md), [the wallbox](entities/device-wallbox.md), [gerd](entities/installation-gerd.md),
+[what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).

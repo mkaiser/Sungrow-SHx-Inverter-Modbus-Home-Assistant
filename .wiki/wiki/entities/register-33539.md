@@ -20,10 +20,10 @@ settings (*Device Parameters*, *Energy management parameters*), measured at [ger
 
 - **It couples the wallbox to the inverter's energy management**, even where the wallbox has only a LAN cable: with
   RS485-1 the WiNet-S reaches it and the app shows the charger online; with Off or RS485-2 the app shows it offline.
-- **Whether it takes a write over Modbus is open.** Only 160 was tried, over the cable: refused with exception 0x04, in
-  fast charge and in PV surplus alike ([2026-11-14](../sources/gerd-wallbox-inverter-control-2026-11-14-summary.md)). 160
-  is none of the values above, and this inverter answers 0x04 to a value out of range too (5 A at 33545, same session).
-  85, 161 and 162 were never written; so far it was changed only in the installer's iSolarCloud.
+- **It takes a write over Modbus**, 85 to detach and 161 to attach, over the cable on `SAPPHIRE-H_B001.V000.P022`, no car:
+  nothing else changed, and unit 3 answered again within 66 s ([2026-12-21](../sources/gerd-wallbox-detach-2026-12-21-summary.md)). 160, none of its values, is
+  refused with exception 0x04 ([2026-11-14](../sources/gerd-wallbox-inverter-control-2026-11-14-summary.md)). 162, a write
+  while a car charges and one through the WiNet-S are untried.
 - It held 161 through every charge and mode at gerd's until it was changed by hand
   ([2026-11-24](../sources/gerd-wallbox-2026-11-24-summary.md)).
 - **85 on every SH-RT and SH-RS that dumps it but gerd's** (`src/sungrow_modbus/dump.py`): [bigz2012](installation-bigz2012.md),

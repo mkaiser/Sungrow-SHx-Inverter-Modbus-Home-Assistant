@@ -88,6 +88,7 @@ exit 5. RS485-2 uncouples too. Left on RS485-1, as found
 - [The EV charger controls from Home Assistant, and the managed test again](../sources/gerd-wallbox-2026-11-17-afternoon-summary.md), 2026-11-17, a car charging, over VPN
 - [The wallbox entry paired with the inverter entry](../sources/gerd-wallbox-2026-11-20-pairing-summary.md), 2026-11-20 evening, no car, over VPN
 - [The user-defined window written by the integration](../sources/gerd-wallbox-window-2026-12-13-summary.md), 2026-12-13, no car, over VPN
+- [The wallbox detached and attached again over Modbus](../sources/gerd-wallbox-detach-2026-12-21-summary.md), 2026-12-21, no car, over VPN
 - [MPPT energy against Daily PV generation, six days](../sources/mppt-energy-days-2026-11-26-summary.md), 2026-11-21 to 11-26, over the cable: 0.985
 - [The heartbeat check on P022](../sources/gerd-ems-heartbeat-2026-12-19-summary.md), 2026-12-19, 13080 ended the charge
 - [What a silent unit costs the next question](../sources/gerd-silent-unit-2026-12-20-summary.md), 2026-12-20, read only, through the WiNet-S's proxy

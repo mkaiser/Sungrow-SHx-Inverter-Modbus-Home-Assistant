@@ -39,4 +39,6 @@ To build:
 Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnosis shows it.
 
 2026-12-21 17:28 CET: filed, no code changed. Next: step 1, in `DiagnosisRunner.wallbox_management_view`.
+
+2026-12-21 18:01 CET: proposed to the maintainer, not answered yet: widen this to inverters. A wallbox entry declared standalone while an inverter entry's 33539 reads a port, and not named as its manager, gets no warning today (an inverter on its LAN cable, as at gerd's, never sees the wallbox). Status *managed*, *detached* or *probably managed*, a Repairs notice when that contradicts the options, the same warning beside the option and before the extended test. No code changed.
 <!-- SECTION:NOTES:END -->
