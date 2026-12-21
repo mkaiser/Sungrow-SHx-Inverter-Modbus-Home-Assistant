@@ -127,7 +127,7 @@ The preview mirror's sync, for one, is then
 | `scripts/dev/fetch_references.sh` (`make refs`) | Clone upstream sources into `.reference/` for reading, hassfest included |
 | `scripts/dev/hassfest.sh` (`make hassfest`) | Run hassfest on the integration in the 2026.11 venv, against the clone from `make refs` |
 | `scripts/dev/ha_watch.py` | The helper a one-off hardware watch presses through, so its restore does not depend on a token that expires; `--restore <note>` finishes a dead watch's |
-| `make test` | The whole suite in parallel, one worker a CPU thread, an idle worker taking tests over from a busy one: about 4.5 minutes on 4 cores with 8 threads and the container's own disk, about 14 on a bind-mounted Windows drive; `pytest -q` runs it in one process. Without coverage: the floor (`fail_under` in `pyproject.toml`) is enforced only by `validate.yml` and `release.yml`; `pytest -q -n logical --dist worksteal --cov` checks it locally |
+| `make test` | The whole suite in parallel, one worker a CPU thread, an idle worker taking tests over from a busy one: about 4.5 minutes on 4 cores with 8 threads. On a bind-mounted Windows drive it syncs the working tree, uncommitted files included, to the container's disk and tests that copy (`scripts/dev/run_tests.py`); `pytest` called directly runs in the checkout, at less than half the speed there. `pytest -q` runs the suite in one process. Without coverage: the floor (`fail_under` in `pyproject.toml`) is enforced only by `validate.yml` and `release.yml`; `pytest -q -n logical --dist worksteal --cov` checks it locally |
 | `pytest` | Library and integration tests (no network needed) |
 | `ruff check . && ruff format .` | Lint and format |
 | `mypy` | `--strict` over the library and the integration |
@@ -229,6 +229,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | **`scripts/dev/`** | **The dev loop** |
 | `setup.sh` | Install HA, the device library (editable) and tooling, and a headless browser for screenshots in a venv of its own; first, repair CRLF line endings (`check_line_endings.py --fix`) |
 | `check_line_endings.py` | List tracked files checked out with CRLF where the repository has LF (`make line-endings`, part of `make quick`); `--fix` strips the CRs and refreshes their index entries, nothing staged. See Pitfalls |
+| `run_tests.py` | pytest for `make test`: on a bind-mounted Windows drive in a synced copy under `~/.cache/sungrow-modbus-tests` (one per parallel run, safe to delete), elsewhere in the checkout. Ignored files are not copied, and a test that writes into the repository writes into the copy |
 | `develop.sh` | Boot HA on <http://localhost:8123> against `config/` |
 | `ha_onboard.py` | Walk a fresh instance through onboarding over the API, so nobody types `dev`/`dev` into a wizard. Both boot scripts run it in the background; idempotent, and it refuses a non-loopback URL |
 | `hacs_testbed.sh` | Boot a **second** HA: with `--marketplace` (`make marketplace`) 2026.11 on :8126 against `config-marketplace/`, the install a user gets; without it, on :8124 against `config-hacs/` with HACS installed, the upgrade from HACS only; see [Testing the install a user actually gets](#testing-the-install-a-user-actually-gets) |

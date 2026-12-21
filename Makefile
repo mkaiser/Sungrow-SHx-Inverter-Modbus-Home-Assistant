@@ -141,7 +141,7 @@ hooks: ## Run `make quick` before every commit, through a git pre-commit hook
 .PHONY: hooks
 
 test: ## Run the test suite, in parallel; with ARGS, those tests in one process
-	pytest -q $(if $(ARGS),$(ARGS),-n logical --dist worksteal)
+	$(PY) scripts/dev/run_tests.py -q $(if $(ARGS),$(ARGS),-n logical --dist worksteal)
 .PHONY: test
 
 lint: lint-check lint-format ## ruff check and ruff format --check
