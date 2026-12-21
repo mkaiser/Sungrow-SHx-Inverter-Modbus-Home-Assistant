@@ -297,6 +297,9 @@ tree.
   `requirements_dev.txt` pins only a floor, so a Home Assistant release can turn CI red with
   nothing changed here: 2026.12.0's new type hints failed mypy and stopped the 0.1.64 release.
   Before a release, `pip install -U -r requirements_dev.txt` and run the gate on what CI will get.
+  That upgrades only what the file names, never what those packages bring: a new habluetooth broke
+  every test at setup in CI and passed here. Only a fresh venv shows it: create one, install the
+  same file there, and run `make ci` in it.
 
 Each of these is verified in a container or against hardware.
 
