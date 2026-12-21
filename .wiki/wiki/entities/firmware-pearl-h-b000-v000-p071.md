@@ -8,21 +8,21 @@ created: '2026-10-29'
 # PEARL-H_B000.V000.P071
 
 [SH-T](device-sh-t.md) firmware. Read through a [WiNet-S](device-winet-s.md), and once over RS485 without a module
-([oliver-graf](installation-oliver-graf.md)); every write so far went through a WiNet-S.
+([oliver-graf](installation-oliver-graf.md)), with a capability test ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)); every other write went through a WiNet-S.
 
 - [Register 31211](register-31211.md) answers 0x55, and **the PV cut acts**: total DC power
   20421 W before, 28 W during, 20395 W after, at [ra1k-0](installation-ra1k-0.md), through a
   WiNet-S, whose behavioural leg is evidence. P071 is in `CONFIRMED_ON_FIRMWARE`. The T also has
   13018, which was not written.
-- The write scale of [register 13074](register-13074.md): **stored as handed, by behaviour at one
-  house**. At [GalKar](installation-galkar.md), exporting 2.5 kW, a word of 125 held export at 106.5 W
-  ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)); not read back, and 13088 read 0.5 % where 125 W is 0.8 %. A second house would
-  confirm it. At [ra1k-0](installation-ra1k-0.md) the probe declined to ask (20000 W held, and ten times
+- The write scale of [register 13074](register-13074.md): **stored as handed, at two
+  houses**. Over RS485 a word of 600 read back 600 for 600 W, and the held 17900 written back was accepted ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)). At [GalKar](installation-galkar.md), exporting 2.5 kW, a word of 125 held export at 106.5 W
+  ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)); not read back, and 13088 read 0.5 % where 125 W is 0.8 %. At [ra1k-0](installation-ra1k-0.md) the probe declined to ask (20000 W held, and ten times
   that wraps into range), and with feed-in limitation off the dongle reported a written word
   back as handed, where B001 ignores the write. That fits too, through a WiNet-S.
 - The forced discharge acts: 1252 W for 1250 W commanded, at [ra1k-0](installation-ra1k-0.md); the
-  forced charge acts: 1248 W for 1250 W, at [GalKar](installation-galkar.md). **The PV cut acts there
-  too**: 2247 W, 7 W, 1623 W ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)).
+  forced charge acts: 1248 W for 1250 W, at [GalKar](installation-galkar.md), from a battery already charging. From one discharging 120 W it
+  stood at 0 W from 8 to 28 s after the command at [oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md); why is open. **The PV cut acts there
+  too**: 2247 W, 7 W, 1623 W, and at oliver-graf (2274 W, 0 W, 2396.5 W) ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)).
 - Three restarts: at [GalKar](installation-galkar.md) stopped in 2 s, running again 145 s and 181 s after
   the start command ([second](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)); at [ra1k-0](installation-ra1k-0.md) 2 s and 147.5 s.
 - **33149/33150 (battery start power) are not there**: `0xFFFF` over RS485 at [oliver-graf](installation-oliver-graf.md)
@@ -32,9 +32,12 @@ created: '2026-10-29'
 - **33048's upper bound is enforced**: at [ra1k-0](installation-ra1k-0.md), 26339 W was refused
   with 0x04 above the 26239 W maximum, and 13059 refused 51 %, 13058 101 %
   ([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
+- Over RS485 33048 refused 29130 W over 29030 W, while **33047 and 13052 stored 100 W over their
+  maximum** ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)).
 - **33208 refuses through a WiNet-S** at [GalKar](installation-galkar.md), the check's write and five of
   the restore, outcome 5; read back at its original by the owner ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)).
-- **The charge window's 33209 refuses through a WiNet-S** at [ra1k-0](installation-ra1k-0.md):
+- **The charge window's 33209 refuses, over RS485 too**: its own word by 0x06 and 0x10, and 33215-33219, all 0x04 at
+  [oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md). So it is the firmware, not the dongle. Through a WiNet-S at [ra1k-0](installation-ra1k-0.md):
   the check's write and the restore's five, all of the value it held, were refused with 0x04, so the
   run ended with outcome 5 ([the reading](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)).
 
@@ -50,3 +53,4 @@ created: '2026-10-29'
 - [SH20T, B000.V000.P071, ra1k_0, a WiNet-S on WiFi, outcome 5](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md)
 - [SH20T, B000.V000.P071, anonymous, an SBH100 through a WiNet-S2 on Ethernet](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)
 - [SH25T, B000.V000.P071, Oliver Graf, over RS485](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)
+- [SH25T, B000.V000.P071, Oliver Graf, over RS485, second reading: the extended test](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)

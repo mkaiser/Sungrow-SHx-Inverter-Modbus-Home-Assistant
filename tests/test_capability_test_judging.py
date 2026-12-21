@@ -6,6 +6,7 @@ sky that will not sit still.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from modbus_connection.mock import MockModbusUnit
@@ -24,6 +25,8 @@ from sungrow_modbus.capability_test import (
     SCALED,
     CapabilityTest,
 )
+from sungrow_modbus.capability_test.probes import FORCED_CMD, Probe
+from sungrow_modbus.capability_test.records import EffectResult
 from sungrow_modbus.capability_test.verdicts import STALE_READBACK, UNCHANGED, UNCURABLE
 
 from .capability_run_helpers import (
@@ -372,3 +375,67 @@ async def test_one_spike_does_not_move_the_verdict(
     result = await _bracket(run, 800.0, setpoint=True)
 
     assert result.verdict == CONFIRMED
+
+
+async def _forced_charge(run: CapabilityTest) -> EffectResult:
+    """Run the forced charge check alone, and return its row."""
+    run.conditions["soc_percent"] = 17.2
+    run.options = replace(run.options, skip=frozenset({"forced discharge"}))
+    results = await run._forced_effects()
+    assert [row.check for row in results] == ["forced charge"]
+    return results[0]
+
+
+async def test_a_battery_slow_to_turn_round_is_waited_for(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Discharging 120 W, then 0 W for half a minute, then the charge (T-235).
+
+    An SH25T stood at 0 W from 8 to 28 s after the command, and that window
+    read as nothing measurable, which is never asked again.
+    """
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit)
+    await run._preflight()
+    scripted(run, [120.0] * 10, [0.0] * 15, [-1250.0] * 11, [120.0] * 10)
+
+    result = await _forced_charge(run)
+
+    assert result.verdict == CONFIRMED
+    assert result.during == pytest.approx(1250.0)
+
+
+async def test_a_forced_charge_that_stood_and_did_nothing_names_its_words(
+    full_unit: MockModbusUnit,
+) -> None:
+    """The whole wait passes with the command in place: that is an answer."""
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit)
+    await run._preflight()
+    scripted(run, [0.0] * 80)
+
+    result = await _forced_charge(run)
+
+    assert result.verdict == NO_EFFECT
+    assert "13050 read 2, 13051 read 170" in result.detail
+
+
+async def test_a_forced_charge_whose_command_was_lost_is_asked_again(
+    full_unit: MockModbusUnit,
+) -> None:
+    """Forced mode with the command at stop holds a battery at 0 W as well."""
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit)
+    await run._preflight()
+    scripted(run, [120.0] * 10, [0.0] * 60, [120.0] * 10)
+    write = run._write
+
+    async def lossy(probe: Probe, value: float) -> str | None:
+        return None if probe is FORCED_CMD else await write(probe, value)
+
+    run._write = lossy  # type: ignore[method-assign]
+
+    result = await _forced_charge(run)
+
+    assert result.verdict == INCONCLUSIVE
+    assert "the command did not stand" in result.detail

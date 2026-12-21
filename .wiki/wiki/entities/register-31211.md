@@ -64,6 +64,9 @@ dongle again at [ra1k-0](installation-ra1k-0.md)'s SH20T (20421 W, 28 W, 20395 W
 [the diagnosis](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-2-summary.md)). And the SH-T's P067, through a
 WiNet-S2 at [Mike Grant](installation-mike-grant.md)'s SH15T (1828 W, 2 W, 1762 W; [the diagnosis](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)). And the SH-T's [P038](firmware-pearl-h-b001-v001-p038.md), through a WiNet-S2 at [BiergitKraft](installation-biergitkraft.md)'s SH10T (1344 W, 1 W, 1338 W; [the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)). The cut stops all PV, whatever the house draws. See [firmware gating](../concepts/firmware-gating.md).
 
+P071 again, without a module, on [oliver-graf](installation-oliver-graf.md)'s SH25T (2274 W, 0 W, 2396.5 W;
+[the diagnosis](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)).
+
 **The cut is a ramp.** After `0xAA`, DC power holds for about 6 s and reaches
 0 W about 20 s after the write. After `0x55` it returns about 8 s later and is
 full within about 20 s. `PV_CUT_SETTLE` (35 s) waits out the ramp.

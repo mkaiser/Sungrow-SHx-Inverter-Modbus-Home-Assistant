@@ -33,12 +33,15 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   20421 W, 28 W, 20395 W at [ra1k-0](installation-ra1k-0.md) on P071 and 1828 W, 2 W, 1762 W at
   [Mike Grant](installation-mike-grant.md) on P067, each through a WiNet-S; see
   [register 31211](register-31211.md). The T also has 13018, which is unwritten.
-- **Four capability tests**, two at [ra1k-0](installation-ra1k-0.md) and two at
-  [GalKar](installation-galkar.md), all through a WiNet-S, so only their behavioural legs are
+- **One capability test without a dongle**, at [oliver-graf](installation-oliver-graf.md) on P071 ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)): 13058, 13059, 13074,
+  13100, 13052, 33047 and 33048 stored what they were given, the PV cut acts, and [33209](register-33209.md) refuses. A forced charge did not start
+  within 28 s from a discharging battery ([13052](register-13052.md)).
+- **Four capability tests through a WiNet-S**, two at [ra1k-0](installation-ra1k-0.md) and two at
+  [GalKar](installation-galkar.md), so only their behavioural legs are
   evidence: the forced discharge did as it was told (1252 W and 1245.5 W for 1250 W), and so did
   the forced charge (1248 W for 1250 W) and the PV cut, at both. Three restarts: stopped in 2 s, running
   145 s and 181 s (GalKar) and 147.5 s (ra1k-0) after the start command. Its readbacks matched the specification except [13074](register-13074.md), which
-  P071 stores as handed, by one watched limit ([GalKar](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)). Everything else about writes on this family is
+  P071 stores as handed ([GalKar](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)). Everything else about writes on this family is
   carried over from SH-RT, not measured.
 - **The first SH10T capability test**, on [P041](firmware-pearl-h-b001-v001-p041.md) at
   [Omar](installation-omar.md), through a WiNet-S2 behind a proxy ([the diagnosis](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)): two runs at 5-14 %, both

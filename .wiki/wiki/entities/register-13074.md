@@ -18,7 +18,7 @@ entry.
 | --- | --- | --- |
 | every B001 measured: [P020](firmware-sapphire-h-b001-v000-p020.md), [P022](firmware-sapphire-h-b001-v000-p022.md), [P023](firmware-sapphire-h-b001-v000-p023.md) | **multiplied by ten** before the range check | [mkaiser](installation-mkaiser.md), [bar12](installation-bar12.md), [gerd](installation-gerd.md), [peter-sm](installation-peter-sm.md), [fwitten](installation-fwitten.md) since P023; [firetribe](installation-firetribe.md)'s **6 kW** SH6.0RT-V112 ([readback](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md), and a watched 1250 W cap: export 2328.5 → 1134.5 W, [third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)); [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) on P023 (probe refused held 10000 W, readback 600 W, watched 1250 W cap: export 2502.5 → 1243.5 W) |
 | [P023](firmware-sapphire-h-b001-v000-p023.md), a 5 kW SH5.0RT-V112 on `.95.14` | **multiplied** by an unknown factor: the probe's write was refused, which ten and 0.1 % of the 5000 W rating both give | [mahagon](installation-mahagon.md), cable |
-| [PEARL-H_B000.V000.P071](firmware-pearl-h-b000-v000-p071.md) (SH-T) | stored as handed, by the watched limit alone: word 125 held 106.5 W | [GalKar](installation-galkar.md), through a WiNet-S |
+| [PEARL-H_B000.V000.P071](firmware-pearl-h-b000-v000-p071.md) (SH-T) | stored as handed: word 600 read back as 600 over RS485, and a watched word of 125 held 106.5 W | [oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md), without a module; [GalKar](installation-galkar.md), through a WiNet-S |
 | [PEARL-H_B000.V000.P067](firmware-pearl-h-b000-v000-p067.md) (SH-T) | stored as handed, **watched**: a 1250 W cap held export at 1225 W by day and 1251 W in the evening, after the held 15000 W written back had been accepted where ten times it is above the maximum | [Mike Grant](installation-mike-grant.md), through a WiNet-S2 ([the probe](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), [the cap](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)) |
 | [PEARL-H_B001.V001.P041](firmware-pearl-h-b001-v001-p041.md) (SH10T) | stored as handed: the held 8200 W written back was accepted, ten times it is above the 10000 W maximum; the effect not watched (no export at 13.8 %) | [Omar](installation-omar.md), through a WiNet-S2: the probe's acceptance ([the diagnosis](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)) |
 | [PEARL-H_B001.V001.P038](firmware-pearl-h-b001-v001-p038.md) (SH10T) | **unmeasured**: the house holds 0 W, so the probe has no word to ask with, and leg B's "wrong slope" is the run's own division by ten read back through a WiNet-S2 | [BiergitKraft](installation-biergitkraft.md) ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)) |
@@ -82,12 +82,13 @@ echo therefore says nothing about P071, whose watched limit (below) does. On P06
 scale is **unmeasured**: the owner reports 1:1 in watts, which is a report, and a probe needs the
 mode on.
 
-**SH-T on [P071](firmware-pearl-h-b000-v000-p071.md): stored as handed, on one watched limit.** At
+**SH-T on [P071](firmware-pearl-h-b000-v000-p071.md): stored as handed.** Over RS485 at
+[oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md) the probe's 17900 was accepted, where ten times it is above the 29920 W maximum, and 600 read back as 600. At
 [GalKar](installation-galkar.md), exporting 2539 W, the run asked for 1250 W, could not ask the probe (the
 read of 13074 was refused), wrote word 125, and export held at 106.5 W (MAD 36.5) and came back to
 2528 W ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)). What the inverter did is the evidence a dongle cannot spoil. Not settled: the
 register was not read back, and 13088 read 0.5 % of 15000 W (75 W), where 125 W is 0.8 %; times ten would
-read 8.3 % and hold 1250 W. A second house would confirm it. **The consequence**: where the probe cannot
+read 8.3 % and hold 1250 W. **The consequence**: where the probe cannot
 answer, the integration divides by ten, so on an SH-T it sets **a tenth** of the limit asked; and at
 GalKar's, holding 0 W, the probe has no word to ask with. The fallback stays ten (the
 maintainer, 2026-11-24): a wrong one would set ten times the limit, a wrong ten only a tenth. P071 alone gets one

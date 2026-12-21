@@ -3556,3 +3556,11 @@ T-234 (Wallbox address flipping): an announcement is remembered, and followed on
 
 From the screenshot of #786: the entry was not loaded, rather than polls lost. Page:
 [the wallbox](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md).
+
+## [2026-12-21] ingested | the first capability test of an SH-T without a dongle
+
+oligraf's SH25T on P071 over RS485 (#786): [the reading](sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md). P071 stores 13074 as handed, 33209's refusal is the
+firmware's, and a forced charge stood at 0 W for its whole window. Pages: [oliver-graf](entities/installation-oliver-graf.md),
+[P071](entities/firmware-pearl-h-b000-v000-p071.md), [SH-T](entities/device-sh-t.md), [13074](entities/register-13074.md), [13052](entities/register-13052.md),
+[31211](entities/register-31211.md), [33209](entities/register-33209.md), [33047 and 33048](entities/register-33047-and-33048.md),
+[capability test](concepts/capability-test.md).

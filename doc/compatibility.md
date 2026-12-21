@@ -113,6 +113,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2` | anonymous | SH20T (`0x0E26`) | WiNet-S / Logger | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module` | anonymous | SH20T (`0x0E26`) | WiNet-S / Logger | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | — |
 | `sh25t-b000v000p067-3p-code-imstillalive-anon-92853701430-battery-unknown-meter-logger` | code-imstillalive | SH25T (`0x0E28`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | yes |
+| `sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2` | Oliver Graf | SH25T (`0x0E28`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH400 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
 | `sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan` | Oliver Graf | SH25T (`0x0E28`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH400 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-winet-wlan` | Mahagon | SH5.0RT-V112 (`0x0E0C`) | WiNet-S, WiFi (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
@@ -353,7 +354,7 @@ that has only one would make the next pair.
 | SH20T | module (measured) | B000.V000.P073 (2 readings) |
 | SH20T | winet_lan | B000.V000.P071 (1 reading) |
 | SH20T | winet_wlan | B000.V000.P071 (4 readings) |
-| SH25T | direct (measured) | B000.V000.P071 (1 reading) |
+| SH25T | direct (measured) | B000.V000.P071 (2 readings) |
 | SH25T | logger | B000.V000.P067 (1 reading) |
 | SH5.0RT-V112 | direct_lan | B001.V000.P023 (1 reading) |
 | SH5.0RT-V112 | winet_wlan | B001.V000.P023 (1 reading) |

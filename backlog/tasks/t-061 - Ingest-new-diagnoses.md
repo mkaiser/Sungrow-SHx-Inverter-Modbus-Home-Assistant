@@ -37,7 +37,8 @@ gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-21 07:15 UTC**: an anonymous SH20T on P073 under an
+Last checked **2026-12-21 11:55 UTC**: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
+Before, 07:15 UTC: an anonymous SH20T on P073 under an
 iHomeManager (two readings) ingested, and Maximo101's AC22E-01 download, which read nothing; filed T-226 (iHomeManager over
 mDNS) and T-227 (Empty wallbox diagnosis). Before, 2026-12-18 13:20: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
 capability test, and nicklas-la's SG15RT download from 0.1.75 with its 13 kept runs, ingested from #786. At ulfben's the

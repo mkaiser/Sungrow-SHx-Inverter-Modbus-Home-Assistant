@@ -40,6 +40,14 @@ WINDOW = 20.0
 SETTLE = 8.0
 """Seconds discarded after a write, before the window that measures it."""
 
+FORCED_START_WAIT = 60.0
+"""Longest wait, after `SETTLE`, for the battery to reach a forced power.
+
+An SH25T (B000.V000.P071, 2026-12-21) discharging 120 W stood at exactly 0 W
+from 8 to 28 s after a 1250 W forced charge, which read as nothing measurable;
+minutes later, already charging, it obeyed one. A battery that is there
+already costs one sample, so only a slow one waits."""
+
 PV_CUT_SETTLE = 35.0
 """Seconds discarded after `0xAA`, before the window that measures the cut.
 

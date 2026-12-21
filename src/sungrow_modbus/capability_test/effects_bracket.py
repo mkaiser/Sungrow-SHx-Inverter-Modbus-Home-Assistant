@@ -24,6 +24,7 @@ from .thresholds import (
     DRIFT_FRACTION,
     EFFECT_FLOOR_W,
     FORCED_EFFECT_W,
+    FORCED_START_WAIT,
     SAMPLE_INTERVAL,
     SETTLE,
     SIGNIFICANCE,
@@ -108,6 +109,7 @@ class BracketSteps(ReadbackSteps):
         commanded_unit: str = "W",
         settle: float | None = None,
         recovery: float = SETTLE,
+        holds: tuple[tuple[Probe, int], ...] = (),
     ) -> EffectResult:
         """Measure one setting's effect, bracketed by two readings of the same state.
 
@@ -117,6 +119,11 @@ class BracketSteps(ReadbackSteps):
         than of a model of it. When they disagree the run says so and claims
         nothing -- a cloud that arrived during the measurement is a reason to
         have no opinion, never a reason to fail the inverter.
+
+        `holds` are the words a forced command leaves in its registers. Given
+        them, the battery has `FORCED_START_WAIT` to reach the command before
+        the window opens, and "nothing happened" is only said of a command
+        that was still standing at the end of it.
         """
         blank = EffectResult(
             check=check,
@@ -193,7 +200,10 @@ class BracketSteps(ReadbackSteps):
             )
         try:
             await self.clock.sleep(SETTLE if settle is None else settle)
+            if holds and commanded:
+                await self._await_power(observable, commanded)
             during = await self._window(observable)
+            held = [(probe, word, await self._raw(probe)) for probe, word in holds]
         finally:
             await undo()
         await self.clock.sleep(recovery)
@@ -220,7 +230,7 @@ class BracketSteps(ReadbackSteps):
             drift=drift,
             delta=delta,
         )
-        return self._verdict(
+        result = self._verdict(
             measured,
             check,
             observable_label,
@@ -229,6 +239,32 @@ class BracketSteps(ReadbackSteps):
             expect_stop=expect_stop,
             expect_start=expect_start,
         )
+        if result.verdict != NO_EFFECT or not held:
+            return result
+        words = ", ".join(
+            f"{probe.spec_register} read {'nothing' if read is None else read}"
+            for probe, _word, read in held
+        )
+        if any(read is not None and read != word for _probe, word, read in held):
+            # `NO_EFFECT` is never asked again, and a command that did not
+            # stand says nothing about what the inverter does with one.
+            return result._replace(
+                verdict=INCONCLUSIVE, detail=f"the command did not stand: {words}"
+            )
+        return result._replace(detail=f"{result.detail}; at the end {words}")
+
+    async def _await_power(
+        self, observable: Callable[[Sample], float | None], commanded: float
+    ) -> None:
+        """Wait until the battery is at the commanded power, or the wait is over."""
+        deadline = self.clock.monotonic() + FORCED_START_WAIT
+        while self.clock.monotonic() < deadline:
+            value = observable(await self._sample())
+            if value is not None and math.isclose(
+                value, commanded, rel_tol=self.EFFECT_TOLERANCE
+            ):
+                return
+            await self.clock.sleep(SAMPLE_INTERVAL)
 
     def _verdict(
         self,

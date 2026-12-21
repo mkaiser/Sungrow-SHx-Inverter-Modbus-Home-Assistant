@@ -27,6 +27,9 @@ the [capability test](../concepts/capability-test.md) commands through.
   **On the SH15T's [P067](firmware-pearl-h-b000-v000-p067.md) it is not refused**: 2078-2113 W, 100 W over each run's
   maximum, taken in 24 runs through a WiNet-S2, whether stored unknown; the 1250 W forced charge obeyed by day and
   at night ([Mike Grant](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md)).
+  **On the SH25T's [P071](firmware-pearl-h-b000-v000-p071.md) it is not enforced**: 9970 W stored over 9870 W, over RS485 ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)).
+- **A forced charge may start late, or not at all, from a discharging battery** on P071: 0 W from 8 to 28 s after the command at
+  [oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md), where every other house whose run could tell was at its power within 8 s ([ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-3-summary.md) on P071 could not). Open; the capability test now waits 60 s longer.
 - **The forced charge obeys on SH6.0RT-V112 P023**: 1248 W for 1250 W at firetribe ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)).
 - **A house can hold a value the register would now refuse**: gerd's held 10000 W, written before the
   integration by some other path, so a run that wrote over it could not put it back (exit 5). Such a

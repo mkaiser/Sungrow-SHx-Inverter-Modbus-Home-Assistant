@@ -8,7 +8,15 @@ from ..hybrid_inverter.capabilities import Capability
 from .effects_grid import GridSteps
 from .effects_modes import ModeSteps
 from .effects_schedules import ScheduleSteps
-from .probes import FORCE_CHARGE, FORCE_DISCHARGE, PV_CUT, Probe
+from .probes import (
+    EMS_FORCED,
+    EMS_MODE,
+    FORCE_CHARGE,
+    FORCE_DISCHARGE,
+    FORCED_CMD,
+    PV_CUT,
+    Probe,
+)
 from .records import EffectResult
 from .thresholds import (
     DISCHARGE_SOC_FLOOR,
@@ -103,6 +111,7 @@ class EffectSteps(ScheduleSteps, GridSteps, ModeSteps):
                             lambda: self._forced(FORCE_CHARGE, charge),
                             self._unforce,
                             setpoint=True,
+                            holds=((EMS_MODE, EMS_FORCED), (FORCED_CMD, FORCE_CHARGE)),
                         )
                     )
             else:
@@ -132,6 +141,10 @@ class EffectSteps(ScheduleSteps, GridSteps, ModeSteps):
                             lambda: self._forced(FORCE_DISCHARGE, discharge),
                             self._unforce,
                             setpoint=True,
+                            holds=(
+                                (EMS_MODE, EMS_FORCED),
+                                (FORCED_CMD, FORCE_DISCHARGE),
+                            ),
                         )
                     )
             else:

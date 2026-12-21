@@ -393,7 +393,10 @@ measured rather than `NO_EFFECT`. At firetribe it charged 5244 W before a 1250 W
 ([the run](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
 A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that is the kept verdict
 ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)). Landing on the command still confirms, and a clear move to a decade is still the decade finding.
-The forced discharge is at 3 since 2026-12-10, for the backup reserve above. While no run has the
+The forced discharge went to 3 on 2026-12-10, for the backup reserve above. Since 2026-12-21 the charge is at 3 and the discharge at 4:
+the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051
+still hold the command, which its detail quotes. An SH25T stood at 0 W for the whole window, and nothing would have asked it again
+([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)). While no run has the
 current revision, only the newest older one speaks, so a raise does not bring back a verdict an
 earlier raise had retired (`fold`, `ledger.py`).
 
