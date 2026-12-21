@@ -121,6 +121,9 @@ async def async_wallbox_settings(
         word = raw.get(address)
         if word is None:
             continue
+        if address == wct.START_STOP and leftover.get("charging_at_start"):
+            # A car that started by itself charged with this at stop.
+            word = wct.START_WORD
         lines.append("- " + _wallbox_line(texts, address, word))
     return "\n".join(lines)
 

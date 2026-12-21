@@ -56,6 +56,9 @@ class FakeWallbox:
         unplugs_on_stop: bool = False,
         clock: FakeClock | None = None,
         resumes_after_s: float = 0.0,
+        started_by_itself: bool = False,
+        stop_needs_a_change: bool = False,
+        start_zeroes_current: bool = False,
     ) -> None:
         """Set the wallbox up; every argument is a way for it to be different.
 
@@ -64,7 +67,15 @@ class FakeWallbox:
         at which the car ends its own session, leaving `car_stop_status`.
         `resumes_after_starts` is how many starts after a stop the car sleeps
         through, `resumes_after_s` how long it takes after the one it follows.
+        `started_by_itself` is a car charging with the start/stop register at
+        stop, which `stop_needs_a_change` then ignores a second stop on, and
+        `start_zeroes_current` a wallbox whose start sets the current to 0.
         """
+        if started_by_itself:
+            start_stop = wct.STOP_WORD
+        self.running = started_by_itself
+        self.stop_needs_a_change = stop_needs_a_change
+        self.start_zeroes_current = start_zeroes_current
         self.scale = scale
         self.stop_status = stop_status
         self.car_stops_at_a = car_stops_at_a
@@ -116,6 +127,7 @@ class FakeWallbox:
         if (
             self.holding[wct.START_STOP] == wct.STOP_WORD
             and not self.ignores_start_stop
+            and not self.running
         ):
             return 5, 0.0
         if self._sleeps_through > 0 or (
@@ -202,13 +214,19 @@ class FakeWallbox:
         if self.restore_fails and word == self.original[address]:
             raise TimeoutError("the link dropped")
         self.writes.append((address, word))
+        changed = self.holding[address] != word
         self.holding[address] = word
         self._just_wrote = True
+        if address == wct.START_STOP and self.stop_needs_a_change and not changed:
+            return
         if address == wct.START_STOP and not self.ignores_start_stop:
             self._start_or_stop(word)
 
     def _start_or_stop(self, word: int) -> None:
         """Let the car sleep, resume or leave, as it was set up to."""
+        self.running = False
+        if word == wct.START_WORD and self.start_zeroes_current:
+            self.holding[wct.OUTPUT_CURRENT] = 0
         if word == wct.STOP_WORD:
             self._sleeps_through = self.resumes_after_starts + 1
             if self.unplugs_on_stop:

@@ -34,7 +34,9 @@ run like this has settled its scale.
 * *The restore is never budgeted, never deadlined and never skipped.* It
   writes the snapshot's raw word, checks it by a raw read on a fresh session
   where the port has one, tries again, and an unrestored register is code 5,
-  the one code that means a house is left changed.
+  the one code that means a house is left changed. What goes back for a car
+  that charged by itself, with the start/stop register at stop, is the charge:
+  that stop written back would end it (`_restore_start_stop`).
 * *The session is kept alive.* A wallbox drops a session after sixty seconds
   without Modbus traffic and applies its fallback current, so every wait here
   is a loop of reads.
@@ -132,6 +134,12 @@ ON_SITE = (
     "iSolarCloud, and replug the car if it does not resume"
 )
 
+#: Why the start/stop register is left at start where it read stop.
+LEFT_STARTED = (
+    "it read 1 (stop) while the car charged by itself; writing that back would "
+    "stop the car, so it is left at 0 (start)"
+)
+
 #: How many times a write refused with 0x04 is asked before the refusal is
 #: believed, and the pause between asks: as `hybrid_inverter.export_scale.ASKS`.
 ASKS = 3
@@ -140,9 +148,11 @@ ASK_PAUSE = 1.5
 RESTORE_ATTEMPTS = 5
 RESTORE_PAUSE = 3.0
 
-#: The start/stop register's words, by the library's reading: 0 starts and 1
-#: stops. Used only when the register reads 0 while a car is charging, which
-#: is the only reading that makes it a state.
+#: The start/stop register's words: 0 starts and 1 stops. Pressing Start in
+#: iSolarCloud took it from 1 to 0 (gerd, 2026-11-14). It holds the last
+#: command, not the state: a car that started by itself (Plug&Play) charges
+#: with it at 1. Writing that 1 back would stop the car, so there the restore
+#: leaves the start (`WallboxCapabilityTest._restore_start_stop`).
 START_WORD = 0
 STOP_WORD = 1
 
@@ -159,6 +169,13 @@ DISABLED_STATUS = 8
 #: load: idle, standby, completed and disabled. Never while charging.
 PHASE_WORDS = (0, 1)
 IDLE_STATUSES = (1, 2, 6, 8)
+
+#: The lowest word that offers a car anything, and which looks at a car that
+#: does not start check that the current is still at least that: soon, and once
+#: more later. Not every look, since each opens a session and the TLS port
+#: refuses sessions opened in quick succession.
+MIN_CURRENT_WORD = round(MIN_CURRENT_A / SCALE_THIS_PROJECT)
+OFFER_AGAIN_LOOKS = (1, 6)
 
 #: The full-range follow check steps by this much between 6 A and the cap.
 FOLLOW_STEP_A = 2.0
@@ -615,6 +632,13 @@ class WallboxCapabilityTest:
         try:
             await self._preflight()
             if self.options.leave:
+                first = self.options.start_stop and self._started_by_itself()
+                if first:
+                    # evcc starts a car before it offers it a current, and one
+                    # that started by itself followed none (gerd, 2026-11-29).
+                    await self._start_stop()
+                    if (await self._sample()).status != CHARGING:
+                        raise Guard(3, "the car did not charge again after the stop")
                 if self.options.current:
                     await self._current_steps()
                 if self.options.follow:
@@ -624,7 +648,7 @@ class WallboxCapabilityTest:
                 if self.options.above_rating:
                     await self._above_rating()
                 self._available_vs_setting()
-                if self.options.start_stop:
+                if self.options.start_stop and not first:
                     await self._start_stop()
                 if self.options.enable:
                     await self._enable()
@@ -868,45 +892,93 @@ class WallboxCapabilityTest:
 
     # -- start and stop ----------------------------------------------------
 
+    def _started_by_itself(self) -> bool:
+        """Whether the car charged with the start/stop register at stop."""
+        return bool(
+            self.snapshot.get("charging_at_start")
+            and self.snapshot["raw"].get(START_STOP) == STOP_WORD
+        )
+
+    async def _stop_charge(
+        self, stopped: Callable[[Sample], bool]
+    ) -> tuple[str | None, float | None]:
+        """Write the stop and time it. Returns (verdict on failure, seconds).
+
+        A register already at stop while the car charges may only act on a
+        change, so there a stop nobody saw is written again after a start.
+        """
+        for attempt in range(2):
+            if attempt:
+                failure, resumed = await self._start_charge()
+                if failure is not None or resumed is None:
+                    return failure, None
+            failure = await self._write(START_STOP, STOP_WORD)
+            if failure is not None:
+                if failure != REFUSED:
+                    # It may have landed, and a car left stopped falls asleep.
+                    await self._write(START_STOP, START_WORD)
+                return failure, None
+            seconds = await self._timed(stopped, STATE_TIMEOUT)
+            if seconds is not None:
+                if attempt:
+                    self.conditions["stop_needed_a_start_first"] = True
+                return None, seconds
+            if not self._started_by_itself():
+                break
+        return None, None
+
+    async def _start_charge(self) -> tuple[str | None, float | None]:
+        """Write the start and time it. Returns (verdict on failure, seconds).
+
+        By another project's report a start sets the output current to 0, and
+        the car stays suspended until a current is written after it
+        (KevinD987), so a car that does not come is offered one again.
+        """
+        failure = await self._write(START_STOP, START_WORD)
+        if failure is not None:
+            return failure, None
+        begun = self.clock.monotonic()
+        looks = 0
+        while (await self._sample()).status != CHARGING:
+            if self.clock.monotonic() - begun >= STATE_TIMEOUT:
+                return None, None
+            if looks in OFFER_AGAIN_LOOKS:
+                await self._offer_again()
+            looks += 1
+            await self.clock.sleep(SAMPLE_INTERVAL)
+        return None, self.clock.monotonic() - begun
+
+    async def _offer_again(self) -> None:
+        """Offer the house's current, within the cap, where a start took it away."""
+        house = self.snapshot["raw"][OUTPUT_CURRENT]
+        word = min(house, round(self.options.max_amps / SCALE_THIS_PROJECT))
+        held = await self._held(OUTPUT_CURRENT)
+        if held is None or held >= MIN_CURRENT_WORD or word < MIN_CURRENT_WORD:
+            return
+        self.conditions["start_left_current_word"] = held
+        await self._write(OUTPUT_CURRENT, word)
+
     async def _start_stop(self) -> None:
         self._step("stop and start the charge")
-        original = self.snapshot["raw"][START_STOP]
         if not self._charging_at_start:
             self.steps.append(Step("start/stop", SKIPPED, "no car is charging"))
             self._note("start and stop were not watched: no car was charging")
             self._worst(3)
             return
-        if original != START_WORD:
-            self.steps.append(
-                Step(
-                    "start/stop",
-                    SKIPPED,
-                    f"the register reads {original} while a car charges, so it is "
-                    "not a state and its polarity is unknown",
-                )
-            )
-            self._note("start/stop polarity could not be established safely")
-            self._worst(3)
-            return
-        failure = await self._write(START_STOP, STOP_WORD)
+        failure, stopped = await self._stop_charge(lambda s: s.status != CHARGING)
         if failure is not None:
             self.steps.append(
                 Step("stop", failure, self.conditions["refusals"][START_STOP])
             )
-            if failure != REFUSED:
-                # It may have landed, and a car left stopped falls asleep.
-                await self._write(START_STOP, START_WORD)
             self._worst(3)
             return
-        stopped = await self._timed(lambda s: s.status != CHARGING, STATE_TIMEOUT)
-        failure = await self._write(START_STOP, START_WORD)
+        failure, resumed = await self._start_charge()
         if failure is not None:
             self.steps.append(
                 Step("start", failure, self.conditions["refusals"][START_STOP])
             )
             self._worst(3)
             return
-        resumed = await self._timed(lambda s: s.status == CHARGING, STATE_TIMEOUT)
         self.conditions["start_stop_seconds"] = {"stop": stopped, "resume": resumed}
         if stopped is not None and resumed is not None:
             self.steps.append(
@@ -914,7 +986,12 @@ class WallboxCapabilityTest:
                     "start/stop",
                     CONFIRMED,
                     f"stopped on 1 after {stopped:.0f} s, resumed on 0 after "
-                    f"{resumed:.0f} s",
+                    f"{resumed:.0f} s"
+                    + (
+                        "; it read 1 while the car charged by itself"
+                        if self._started_by_itself()
+                        else ""
+                    ),
                 )
             )
         else:
@@ -1229,13 +1306,6 @@ class WallboxCapabilityTest:
                 f"the setting reads {original!r}, not one of {PHASE_WORDS}",
             )
             return
-        if self.snapshot["raw"].get(START_STOP) != START_WORD:
-            self._skip(
-                "phase while charging",
-                "the start/stop register does not read as running: the order "
-                "stop, switch, start cannot be kept",
-            )
-            return
         target = PHASE_WORDS[1 - PHASE_WORDS.index(original)]
         details: list[str] = []
         clean = True
@@ -1253,16 +1323,11 @@ class WallboxCapabilityTest:
     async def _switch_phase(self, target: int) -> tuple[str | None, str]:
         """Stop, see the stop, write the phase, start. Returns (problem, detail)."""
         name = f"to {'single' if target == 1 else 'three'} phase"
-        failure = await self._write(START_STOP, STOP_WORD)
-        if failure is not None:
-            if failure != REFUSED:
-                # As in `_start_stop`: it may have landed.
-                await self._write(START_STOP, START_WORD)
-            return failure, f"{name}: the stop was {failure}"
-        stopped = await self._timed(
-            lambda s: s.status != CHARGING and s.draw_a < STOPPED_DRAW_A,
-            STATE_TIMEOUT,
+        failure, stopped = await self._stop_charge(
+            lambda s: s.status != CHARGING and s.draw_a < STOPPED_DRAW_A
         )
+        if failure is not None:
+            return failure, f"{name}: the stop was {failure}"
         if stopped is None:
             await self._write(START_STOP, START_WORD)
             return (
@@ -1279,10 +1344,9 @@ class WallboxCapabilityTest:
             return await self._read_one("input", PHASE_ACTUAL) == target
 
         moved = await self._poll(followed, STATE_TIMEOUT)
-        failure = await self._write(START_STOP, START_WORD)
+        failure, resumed = await self._start_charge()
         if failure is not None:
             return failure, f"{name}: the start was {failure}"
-        resumed = await self._timed(lambda s: s.status == CHARGING, STATE_TIMEOUT)
         if resumed is None:
             return "no resume", f"{name}: the car did not resume"
         a, b, c = (await self._wait(SETTLE_SECONDS))[-1].currents_a
@@ -1380,13 +1444,47 @@ class WallboxCapabilityTest:
             order += [PHASE_SETPOINT, START_STOP]
             if await self._held(PHASE_SETPOINT) != raw[PHASE_SETPOINT]:
                 await self._stop_for_phase()
+        if START_STOP in order and OUTPUT_CURRENT in order:
+            # A start can set the current to 0 (`_start_charge`).
+            order = [a for a in order if a != OUTPUT_CURRENT] + [OUTPUT_CURRENT]
         for address in order:
-            row = await self._restore_one(address, raw[address])
-            if address == START_STOP and row.restored:
-                row = await self._with_the_car_back(row)
+            if address == START_STOP:
+                row = await self._restore_start_stop(raw[address])
+            else:
+                row = await self._restore_one(address, raw[address])
             self.restores.append(row)
         if self.restores and any(not row.restored for row in self.restores):
             self._worst(5)
+
+    async def _restore_start_stop(self, original: int) -> RestoreResult:
+        """Put the start/stop register back, and the car with it.
+
+        Where the car charged with the register at stop, the charge is what is
+        put back: writing that stop would end it. The register keeps the start
+        unless it still reads as found, and gets its stop back once the car is
+        unplugged, when it stops nothing.
+        """
+        if not self._started_by_itself():
+            row = await self._restore_one(START_STOP, original)
+            return await self._with_the_car_back(row) if row.restored else row
+        as_found = False
+        if await self._held(START_STOP) == original:
+            try:
+                as_found = (await self._sample()).status == CHARGING
+            except _LOST:
+                _LOGGER.warning("wallbox capability test: could not see the car")
+        if as_found:
+            row = RestoreResult(START_STOP, original, True, 0, "")
+        else:
+            row = await self._restore_one(START_STOP, START_WORD)
+        if not row.restored:
+            return row
+        row = await self._with_the_car_back(row)
+        if self.conditions.get("charge_after") == UNPLUGGED:
+            return await self._restore_one(START_STOP, original)
+        if row.restored and not as_found:
+            return row._replace(detail=LEFT_STARTED)
+        return row
 
     async def _with_the_car_back(self, row: RestoreResult) -> RestoreResult:
         """Return the start/stop row, not restored while the car is not back.
@@ -1399,14 +1497,24 @@ class WallboxCapabilityTest:
         if not self.snapshot.get("charging_at_start"):
             return row
 
+        async def offer() -> None:
+            # A start can leave the current at 0 (`_start_charge`).
+            house = self.snapshot["raw"].get(OUTPUT_CURRENT, 0)
+            held = await self._held(OUTPUT_CURRENT)
+            if held is not None and held < MIN_CURRENT_WORD <= house:
+                await self.port.write(OUTPUT_CURRENT, house)
+
         async def start() -> None:
-            await self.port.write(START_STOP, row.original)
+            await self.port.write(START_STOP, START_WORD)
+            await offer()
 
         self._step("see the car charge again")
         found = NOT_CHARGING
         detail = ON_SITE
         for _attempt in range(RESTORE_ATTEMPTS):
             try:
+                if (await self._sample()).status != CHARGING:
+                    await offer()
                 found = await async_charge_is_back(
                     self._sample,
                     lambda: self._read_one("input", PILOT),

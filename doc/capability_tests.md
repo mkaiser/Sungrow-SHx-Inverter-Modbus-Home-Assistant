@@ -92,6 +92,10 @@ of the wallbox's behaviour but never writes on its own reading
 (`src/sungrow_modbus/wallbox/management.py`, below). Its document is separate from the inverter's
 feature report.
 
+A car that started by itself (*Start charging on plug-in*) charges with the start/stop register at stop.
+There the test stops and starts it first and offers currents only after that, the order evcc uses, and
+leaves the register at start: its stop written back would end the charge.
+
 **Who drives a wallbox is inferred, and shown, but never acted on.** An inverter that manages a
 charge rewrites the wallbox's output current every few seconds, so a setting that moves during a
 charge with nothing here writing it says *managed*, and one that holds still through a charge

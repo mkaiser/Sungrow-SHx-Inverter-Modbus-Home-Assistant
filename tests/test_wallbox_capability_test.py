@@ -435,21 +435,146 @@ async def test_start_stop_is_not_run_by_default() -> None:
     assert all(a != wct.START_STOP for a, _w in box.writes)
 
 
-async def test_start_stop_is_skipped_when_the_register_is_not_a_state() -> None:
-    """Reading 1 ("stop") while a car charges means it is not a state.
+def _self_started(**changes: Any) -> tuple[FakeWallbox, FakeClock]:
+    """Return a wallbox whose car charges with 21212 at stop, as at gerd's."""
+    clock = FakeClock()
+    return FakeWallbox(started_by_itself=True, clock=clock, **changes), clock
 
-    Measured at gerd's: start/stop read 1 on a wallbox whose charge had
-    finished. A register that reads "stop" while the car charges cannot be
-    the start/stop state, so its polarity is unknown and it is not written.
+
+async def test_a_car_that_started_by_itself_is_stopped_and_started() -> None:
+    """21212 reads 1 while it charges (gerd, 2026-11-29): a command, not a state.
+
+    Afterwards the car charges, so the register keeps the start: the 1 it read
+    is a stop.
     """
-    box = FakeWallbox(start_stop=1, ignores_start_stop=True)
+    box, clock = _self_started()
+    outcome = await _stop_and_start(box, clock)
+
+    (step,) = outcome.steps
+    assert step.verdict == wct.CONFIRMED
+    assert "by itself" in step.detail
+    (row,) = outcome.restores
+    assert row.restored
+    assert row.detail == wct.LEFT_STARTED
+    assert box.writes[-1] == (wct.START_STOP, wct.START_WORD)
+    assert box._live()[0] == wct.CHARGING
+    assert outcome.code == 0
+
+
+async def test_a_stop_that_needs_a_change_is_written_after_a_start() -> None:
+    box, clock = _self_started(stop_needs_a_change=True)
+    outcome = await _stop_and_start(box, clock)
+
+    assert outcome.steps[0].verdict == wct.CONFIRMED
+    assert outcome.conditions["stop_needed_a_start_first"] is True
+    words = [w for a, w in box.writes if a == wct.START_STOP]
+    assert words[:4] == [1, 0, 1, 0]
+    assert box._live()[0] == wct.CHARGING
+
+
+async def test_a_start_that_clears_the_current_is_followed_by_an_offer() -> None:
+    """KevinD987's report: without one the car stays suspended."""
+    box, clock = _self_started(start_zeroes_current=True, setting=320)
+    outcome = await _stop_and_start(box, clock)
+
+    assert outcome.steps[0].verdict == wct.CONFIRMED
+    assert outcome.conditions["start_left_current_word"] == 0
+    # The run offers no more than the cap; the restore puts the house's back.
+    offered = [w for a, w in box.writes if a == wct.OUTPUT_CURRENT]
+    assert offered[0] == 100
+    assert box.holding[wct.OUTPUT_CURRENT] == 320
+    assert box._live()[0] == wct.CHARGING
+    assert not outcome.not_restored
+
+
+async def test_the_current_is_offered_only_after_the_start() -> None:
+    """Evcc's order; a car that started by itself followed no offer."""
+    box, _clock = _self_started()
     outcome, _ = await _run(box, start_stop=True)
 
-    assert all(a != wct.START_STOP for a, _w in box.writes)
-    step = next(s for s in outcome.steps if s.name == "start/stop")
-    assert step.verdict == wct.SKIPPED
-    assert "polarity" in step.detail
+    addresses = [a for a, _w in box.writes]
+    assert addresses.index(wct.START_STOP) < addresses.index(wct.OUTPUT_CURRENT)
+    assert [s.name for s in outcome.steps].count("start/stop") == 1
+    assert not outcome.not_restored
+
+
+async def test_a_self_started_car_that_stays_away_is_offered_nothing() -> None:
+    """No current step against a stopped car: it would read as a decade."""
+    clock = FakeClock()
+    box = FakeWallbox(started_by_itself=True, clock=clock, resumes_after_starts=99)
+
+    async def keep(_data: dict[str, Any]) -> None:
+        return None
+
+    outcome = await wct.WallboxCapabilityTest(
+        box,
+        wct.Options(leave=True, standalone=True, start_stop=True),
+        clock=clock,
+        on_snapshot=keep,
+    ).async_run()
+
+    assert all(a != wct.OUTPUT_CURRENT for a, _w in box.writes)
+    assert outcome.code == 5
+    (row,) = outcome.not_restored
+    assert row.address == wct.START_STOP
+    assert row.detail == wct.ON_SITE
+
+
+async def test_a_self_started_car_unplugged_meanwhile_gets_its_stop_back() -> None:
+    """With no car the 1 stops nothing, so the register goes back as found."""
+    box, clock = _self_started(unplugs_on_stop=True)
+    outcome = await _stop_and_start(box, clock)
+
+    assert box.holding == box.original
+    assert not outcome.not_restored
+    assert outcome.conditions["charge_after"] == wct.UNPLUGGED
+
+
+async def test_a_refused_stop_leaves_a_self_started_car_as_found() -> None:
+    """Nothing landed: the register still reads 1, the car charges, no alarm."""
+    box, clock = _self_started(refuse={wct.START_STOP})
+    outcome = await _stop_and_start(box, clock)
+
+    assert outcome.steps[0].verdict == wct.REFUSED
+    assert box.holding == box.original
+    assert not outcome.not_restored
     assert outcome.code == 3
+
+
+async def test_a_self_started_car_that_ignores_the_stop_is_inconclusive() -> None:
+    box, clock = _self_started(ignores_start_stop=True)
+    outcome = await _stop_and_start(box, clock)
+
+    assert outcome.steps[0].verdict == wct.INCONCLUSIVE
+    assert outcome.code == 3
+    assert box._live()[0] == wct.CHARGING
+
+
+async def test_the_phase_is_switched_on_a_self_started_car() -> None:
+    box, _clock = _self_started()
+    outcome, _ = await _run(box, current=False, phase_charging=True)
+
+    assert outcome.steps[-1].verdict == wct.CONFIRMED
+    assert box.holding[wct.PHASE_SETPOINT] == box.original[wct.PHASE_SETPOINT]
+    assert box._live()[0] == wct.CHARGING
+
+
+async def test_a_dead_run_that_stopped_a_self_started_car_starts_it_again() -> None:
+    """From the saved snapshot: never the 1 that would keep the car stopped."""
+    box, clock = _self_started()
+    await box.write(wct.START_STOP, wct.STOP_WORD)
+    box.writes.clear()
+    run = wct.WallboxCapabilityTest(box, wct.Options(leave=True), clock=clock)
+    run.snapshot = {
+        "raw": dict(box.original),
+        "touched": [wct.START_STOP],
+        "charging_at_start": True,
+    }
+    await run.async_restore()
+
+    assert box.writes == [(wct.START_STOP, wct.START_WORD)]
+    assert box._live()[0] == wct.CHARGING
+    assert all(row.restored for row in run.restores)
 
 
 def test_the_candidate_scales_are_typed_here_and_not_read_from_the_library() -> None:

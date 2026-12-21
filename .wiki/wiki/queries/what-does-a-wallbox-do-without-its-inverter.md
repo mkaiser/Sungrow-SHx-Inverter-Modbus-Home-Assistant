@@ -28,8 +28,9 @@ Still open:
   car's own 16 A, and the follow saw no change, so a lower-drawing car or a longer settle would tell.
 - **Why the restore doesn't hold**: does the wallbox apply a write late (as 21203 did in user-defined mode,
   4-5 minutes late), or clamp it to the available current (21322, 16.0-16.4 A)?
-- **The phases standalone**: switched while charging (stop, switch, start), which no run could do, since 21212 reads 1
-  while charging.
+- **The phases standalone**: switched while charging (stop, switch, start), which no run did: 21212 reads 1
+  while charging, and the test then skipped it. It no longer does: it stops and starts the car first, then offers currents
+  (`_stop_charge` in `src/sungrow_modbus/wallbox/capability_test.py`). Not yet run on a wallbox.
 - **What it does when its master goes quiet** (the fallback): never run, because the output current couldn't be put
   back first.
 - evcc drives standalone AC22E-01s with 21203 and 21204

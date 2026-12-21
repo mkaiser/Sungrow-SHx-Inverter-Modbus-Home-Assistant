@@ -39,11 +39,11 @@ Steps, somebody beside the car:
 6. 75 s of silence: does it fall back to the offline current (21299)?
 7. Put everything back, attach again, check that the inverter manages it.
 
-Before the visit, no car needed: the capability test skips start/stop when 21212 reads 1 while charging, and steps 2 to 4 need it to go on; decide there whether the test learns this or a field script does it.
+The standalone test does steps 2, 4 and 5 by itself: it stops and starts a car that started by itself (21212 at 1), offers currents only after that, writes the current again if the start left it at 0 (KevinD987's report), and switches the phases while charging. Run it with 5 minutes at one offer by hand beside it, for the late effect.
 
 If the wallbox can be controlled, also build the switch that detaches and attaches it. It must stay available while detached, when 33539 reads Off and unit 3 is silent. Before that: is a write with a car charging safe, and does 85 survive a restart of the inverter?
 
 It decides whether standalone controls (start/stop, current, phases) are built, and with them T-004 (Writable wallbox settings).
 
-2026-12-21 18:01 CET: T-239 (Detach wallbox by click) is done and archived: 33539 takes 85 and 161 over Modbus. Running: the full gate (`make test`, log /tmp/t.log; quick and backlog-check in /tmp/q.log and /tmp/b.log). Uncommitted until it passes: the raw note and wiki pages of `gerd-wallbox-detach-2026-12-21`, the comment in `src/sungrow_modbus/hybrid_inverter/ev_charger.py`, the archived T-239 (Detach wallbox by click), this file. Next: commit them with `.agents/tools/commit.py`; then, offered to the maintainer and not answered yet, start/stop in the standalone test while a car charges (`_start_stop` in `src/sungrow_modbus/wallbox/capability_test.py`).
+2026-12-21 18:17 CET: T-239 (Detach wallbox by click) is done. Start/stop for a car that started by itself is built in `src/sungrow_modbus/wallbox/capability_test.py` and tested against the fake wallbox only. The restore then leaves 21212 at 0 while the car charges: the 1 it read would stop it. The visit needs a release that has this: the terminal script and gerd's Home Assistant use the published library. Still open for the visit: every standalone run of 2026-11-29 ended in exit 5, because 21203 did not go back to 320 in time (the test waits 5 tries, 3 s apart; it took much longer), and because the wallbox holds 21203 at 0 once the car is gone.
 <!-- SECTION:NOTES:END -->

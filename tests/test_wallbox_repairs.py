@@ -161,6 +161,19 @@ async def test_a_managed_leftover_names_the_inverters_settings(
     assert "10 A" in lines
 
 
+async def test_a_car_that_started_by_itself_is_to_be_started_not_stopped(
+    hass: HomeAssistant,
+) -> None:
+    """Its register read stop while it charged: the owner is not told to stop it."""
+    leftover = {"raw": {wct.START_STOP: wct.STOP_WORD}, "touched": [wct.START_STOP]}
+    assert "*Stop*" in await repairs.async_wallbox_settings(hass, leftover)
+    lines = await repairs.async_wallbox_settings(
+        hass, leftover | {"charging_at_start": True}
+    )
+    assert "*Start*" in lines
+    assert "*Stop*" not in lines
+
+
 async def test_a_car_left_stopped_is_an_error_until_it_charges_or_is_unplugged(
     hass: HomeAssistant,
 ) -> None:
