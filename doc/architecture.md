@@ -110,7 +110,7 @@ the runner refuses a second time, so the limit costs it nothing.
 **A capability test and the owner's controls never write at once**
 (`write_owner.py`). The serialized connection keeps their requests from
 overlapping, but not from interleaving: an owner's write between a run's
-snapshot and its restore is undone by the restore, and read as the run's
+snapshot and its restore can be undone by the restore, and read as the run's
 effect. So a run holds its entry's controls from before the snapshot until
 the restore is checked (`async_test_owns_writes`, on both entries when a
 wallbox run writes an inverter's EV charger block), and `_async_write`, the
@@ -121,7 +121,9 @@ another member's run holds its own controls too, with the same message
 owner's write on one member changes what the other's run reads. They
 refuse rather than go unavailable, because Home Assistant drops
 a call to an unavailable entity silently; *Diagnosis: controls held by test*
-shows the hold. The other way round, auto repeat waits after an owner's write
+shows the hold. A write past the integration, from the app or another Modbus
+client, cannot be refused: the restore leaves a setting the run never wrote as
+it finds it and names it in the report. The other way round, auto repeat waits after an owner's write
 (`OWNER_QUIET`, `OWNER_QUIET_EV`, ten minutes each: an hour outlasted a charging session, and a passed check is
 not run again), and an owner's write replaces its register's
 entry in a leftover snapshot: the inverter's drops the

@@ -60,7 +60,11 @@ def _run(index: int, run: Mapping[str, Any]) -> dict[str, Any]:
         "outcome": outcome,
         "label": OUTCOMES.get(outcome) if isinstance(outcome, int) else None,
         "means": run.get("outcome_means"),
-        "restored": sum(1 for row in restored if row.get("restored")),
+        "restored": sum(
+            1
+            for row in restored
+            if row.get("restored") and not row.get("changed_elsewhere")
+        ),
         "not_restored": sorted(
             str(row.get("field")) for row in restored if not row.get("restored")
         ),

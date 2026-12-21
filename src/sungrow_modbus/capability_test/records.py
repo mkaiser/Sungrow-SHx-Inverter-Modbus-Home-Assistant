@@ -75,6 +75,9 @@ class RestoreResult(NamedTuple):
     restored: bool
     attempts: int
     detail: str | None
+    changed_elsewhere: bool = False
+    """It reads something other than the snapshot, and this run never wrote it:
+    left as it is, and named."""
 
 
 class RestartResult(NamedTuple):
@@ -336,10 +339,11 @@ class Snapshot:
     thing a recovery path must lead with."""
     touched: list[str] | None = None
     """Every field this run has sent a write to, refused writes included,
-    recorded and flushed **before** the write goes out. Through a WiNet-S the
-    snapshot is the dongle's cache and can be hours old, so a restore there
-    writes back only what this run touched: writing a cached word into a
-    register the run never changed could only do harm. `None` is a snapshot
+    recorded and flushed **before** the write goes out. A restore writes back
+    only these. Through a WiNet-S the snapshot is the dongle's cache and can
+    be hours old; over a cable a field that differs without a write of this
+    run was set by someone else meanwhile, an automation or the app, and
+    writing the snapshot's word would undo that. `None` is a snapshot
     saved before this was kept, and then every field is put back."""
     moved: list[str] | None = None
     """Every touched field this run sent a word other than the snapshot's own,

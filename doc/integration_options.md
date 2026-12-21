@@ -130,6 +130,10 @@ off, the test still forces the battery and checks every setting's scale. A wallb
 | *Limit grid import during a short forced charge* | on | Where the inverter answers register 32998 (the **Grid import limit** reading): force-charges the battery for about two minutes, sets the limit halfway between the import that causes and the import without it, checks grid import comes down to it, and puts your limit back. Then writes 0, 5001 and 5000 once each to record which the inverter refuses. Skips itself when PV covers most of the charge, or the battery is full |
 | *Charge under External EMS until its heartbeat runs out* | on | Charges the battery in External EMS mode with the heartbeat (register 13080) at 40 seconds, writes nothing more, and checks the inverter ends the charge by itself; your EMS mode is put back. A passed check is how your firmware gets the **External EMS heartbeat** as a setting. Skips itself when the battery is full or charging already, or the inverter is in External EMS or VPP |
 
+Pause automations that change the inverter while a test runs: a setting the
+test wrote goes back to what it was before the test, whoever changed it since.
+A setting the test did not write stays as it is, and the report names it.
+
 Anything the test could not put back becomes a repair under **Settings →
 Repairs** that restores it. The terminal diagnosis has no such switches: it
 asks before writing anything, and the default is no.

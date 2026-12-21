@@ -160,11 +160,12 @@ RESTART_DWELL = 10.0
 #: **Twice as long in the dark.** With no PV, fwitten's SH10RT-V112 took 381
 #: seconds and gerd's SH8.0RT-V112 369, against 197 and 180 in daylight;
 #: at gerd's most of it in Standby before Starting, and the same 369 s from a
-#: single start command as from five. Ten minutes is about one and
-#: a half times the slowest measured, because the cost of waiting too long is
+#: single start command as from five. **Once 530 s**, at peter-sm's
+#: SH10RT-V112 in the dark on an empty pack, the slowest of 42. Fifteen minutes
+#: is more than one and a half times that, because the cost of waiting too long is
 #: a slow diagnostic where the cost of waiting too little is telling somebody
 #: their inverter is dead while it boots.
-RESTART_RUNNING_DEADLINE = 600.0
+RESTART_RUNNING_DEADLINE = 900.0
 RESTART_GENERATING_DEADLINE = 300.0
 RESTART_POLL = 2.0
 

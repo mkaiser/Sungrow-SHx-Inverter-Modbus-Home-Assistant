@@ -135,13 +135,15 @@ class RestoreSteps(CapabilityTestBase):
         lost *during* a restore; the answer is not to try harder on that field
         but to make sure its failure cannot take the rest with it.
 
-        **Through a dongle, only what this run touched.** The snapshot there is
-        the dongle's cache, and a register the run never wrote cannot have
-        been changed by it; writing the cached word into it could only put an
-        older figure in place of the real one. A restore with no preflight
+        **Only what this run touched** (`Snapshot.touched`). Over a cable, a
+        register that differs without a write of this run was changed by
+        someone else meanwhile, an automation or the app: it is left as it is
+        and named (`_untouched`). Through a dongle the snapshot is the dongle's
+        cache, and writing the cached word into such a register could only put
+        an older figure in place of the real one. A restore with no preflight
         behind it measures the transport first, because it may be running
-        through a dongle that the snapshot's run was not. **And not what it
-        sent only its own word** (`Snapshot.moved`): a refusal through a dongle
+        through a dongle that the snapshot's run was not. **Through a dongle,
+        nor what it sent only its own word** (`Snapshot.moved`): a refusal there
         proves nothing, but a register given back what it held is unchanged
         either way.
         """
@@ -200,11 +202,10 @@ class RestoreSteps(CapabilityTestBase):
         original = snapshot.values.get(name)
         if probe is None or original is None:
             return None
-        if (
-            self.direct is not True
-            and snapshot.touched is not None
-            and name not in snapshot.touched
-        ):
+        word = snapshot.raw.get(name)
+        if snapshot.touched is not None and name not in snapshot.touched:
+            if self.direct is True:
+                return await self._untouched(probe, original, word)
             return RestoreResult(
                 field=name,
                 original=float(original),
@@ -216,7 +217,6 @@ class RestoreSteps(CapabilityTestBase):
                     "a WiNet-S the snapshot is the dongle's cache"
                 ),
             )
-        word = snapshot.raw.get(name)
         if (
             self.direct is not True
             and snapshot.moved is not None
@@ -266,6 +266,48 @@ class RestoreSteps(CapabilityTestBase):
                 ),
             )
         return await self._restore_one(probe, float(original), word)
+
+    async def _untouched(
+        self, probe: Probe, original: float | int, word: int | None
+    ) -> RestoreResult:
+        """Read a field this run never wrote, over a cable, and leave it alone.
+
+        One that no longer holds the snapshot's word is named in the report:
+        the registers do not say who changed it, and an inverter could have,
+        as a side effect of another write, though none is known to.
+        """
+        row = RestoreResult(
+            field=probe.field,
+            original=float(original),
+            readback=None,
+            restored=True,
+            attempts=0,
+            detail="never written by this run, and it could not be read afterwards",
+        )
+        for attempt in range(RESTORE_ATTEMPTS):
+            if attempt:
+                await self.clock.sleep(RESTORE_PAUSE)
+            answered = await self._refresh(probe.component)
+            now = self._value(probe.field) if answered else None
+            if now is None:
+                continue
+            if await self._holds(probe, float(original), word):
+                return row._replace(
+                    readback=now, detail="already holding its original value"
+                )
+            if word is not None:
+                # `_holds` reads the word on its own: a lost read there is no
+                # difference, so the word has to be seen to differ.
+                read = await self._raw(probe)
+                if read is None or read == word:
+                    continue
+            detail = (
+                f"changed from {float(original):g} to {float(now):g} during the "
+                "test, but not by a write of the test; left as it is"
+            )
+            self._note(f"{probe.field} {detail}")
+            return row._replace(readback=now, detail=detail, changed_elsewhere=True)
+        return row
 
     async def _restore_one(
         self, probe: Probe, original: float, word: int | None = None
@@ -564,9 +606,13 @@ class RestoreSteps(CapabilityTestBase):
                 "stop, so it had nothing to come back to"
             )
             return None
-        # What a failed restore left changed was changed before the stop, and
-        # the restart cannot be blamed for it.
-        changed = {row.field for row in self.last_restores or () if not row.restored}
+        # What a failed restore left changed, and what someone else changed,
+        # was changed before the stop: the restart cannot be blamed for it.
+        changed = {
+            row.field
+            for row in self.last_restores or ()
+            if not row.restored or row.changed_elsewhere
+        }
         before = {
             name: value
             for name, value in self.snapshot.values.items()

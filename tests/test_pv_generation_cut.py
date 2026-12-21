@@ -616,6 +616,7 @@ async def test_a_cut_register_is_restored_from_the_snapshot(
 ) -> None:
     """A run that died after the cut: the restore puts the snapshot's word back."""
     run = await _prepared(sungrow_unit, cut_pv=True)
+    await run._touch(PV_CUT.field)
     sungrow_unit.holding[PV_CUT_ADDRESS] = 0xAA
 
     results = await run.async_restore()

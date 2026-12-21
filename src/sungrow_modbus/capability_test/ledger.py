@@ -415,9 +415,14 @@ def fold(
         for row in block.get("restored") or []:
             # A register the restore found holding its original word needed
             # nothing, and on a whole run that is most of them: counted, so
-            # what was written back, or could not be, is what the list shows.
+            # what was written back, could not be, or was changed by someone
+            # else meanwhile, is what the list shows.
             # Each run in `runs` keeps every row.
-            if row.get("restored") and not row.get("attempts"):
+            if (
+                row.get("restored")
+                and not row.get("attempts")
+                and not row.get("changed_elsewhere")
+            ):
                 already_original += 1
             else:
                 restored.append({**row, "run": index})

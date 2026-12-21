@@ -676,7 +676,7 @@ def test_a_stopped_check_still_waits() -> None:
 
 
 def test_the_fold_lists_only_restores_that_did_something() -> None:
-    """Already original is a count; written back or not put back is a row.
+    """Already original is a count; anything else a restore did or found is a row.
 
     Every run in `runs` keeps every row, so `unfold` gives them back whole.
     """
@@ -685,12 +685,13 @@ def test_the_fold_lists_only_restores_that_did_something() -> None:
         {"field": "a", "restored": True, "attempts": 0, "detail": "already holding"},
         {"field": "b", "restored": True, "attempts": 1, "detail": None},
         {"field": "c", "restored": False, "attempts": 3, "detail": "refused"},
+        {"field": "d", "restored": True, "attempts": 0, "changed_elsewhere": True},
     ]
     folded = ledger.fold([_run("2026-11-08T10:00Z", block)])
 
-    assert [row["field"] for row in folded["restored"]] == ["b", "c"]
+    assert [row["field"] for row in folded["restored"]] == ["b", "c", "d"]
     assert folded["restored_already_original"] == 1
-    assert len(folded["runs"][0]["restored"]) == 3
+    assert len(folded["runs"][0]["restored"]) == 4
     assert (
         ledger.unfold(folded, read_at=None)[0]["block"]["restored"] == block["restored"]
     )

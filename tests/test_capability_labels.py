@@ -198,6 +198,12 @@ def test_a_view_says_what_was_measured_and_what_is_missing() -> None:
                     restored=[
                         {"field": "battery_max_soc", "restored": True, "attempts": 0},
                         {"field": "ems_mode", "restored": False, "attempts": 3},
+                        {
+                            "field": "backup_mode_raw",
+                            "restored": True,
+                            "attempts": 0,
+                            "changed_elsewhere": True,
+                        },
                     ],
                     not_established=["no forced discharge check: the battery is low"],
                 ),

@@ -23,6 +23,7 @@ from sungrow_modbus.capability_test import (
     CapabilityTest,
     Options,
     Snapshot,
+    ledger,
 )
 from sungrow_modbus.capability_test.probes import (
     FORCED_STARTUP,
@@ -88,6 +89,7 @@ async def test_one_register_that_will_not_go_back_does_not_take_the_rest_with_it
     # the write that would undo it. Both halves matter: a restore that finds the
     # original value already in place is finished without writing, so a test that
     # only failed the write would pass without exercising anything.
+    await run._touch("battery_reserved_soc_for_backup")
     full_unit.holding[13099] = 7
     full_unit.fail_write(13099, ModbusConnectionError("the link went away"))
 
@@ -130,6 +132,7 @@ async def test_the_restore_puts_back_the_word_where_writes_are_not_multiplied(
     await inverter.async_update()
     run = CapabilityTest(inverter, clock=FakeClock())
     await run._preflight()
+    await run._touch("export_power_limit")
     unit.holding[13073] = 60  # what a scaled write of 600 W left there
 
     restores = await run.async_restore()
@@ -270,6 +273,7 @@ async def test_the_restore_still_puts_back_the_word_on_a_firmware_that_multiplie
     await inverter.async_update()
     run = CapabilityTest(inverter, clock=FakeClock())
     await run._preflight()
+    await run._touch("export_power_limit")
     full_unit.holding[13073] = 600
 
     restores = await run.async_restore()
@@ -393,6 +397,74 @@ async def test_a_dongle_restore_leaves_alone_what_the_run_never_wrote(
     assert row.attempts == 0
     assert "never written" in (row.detail or "")
     assert full_unit.holding[CHARGE_ADDRESS] == 500
+
+
+async def test_a_cable_restore_leaves_alone_and_names_what_someone_else_changed(
+    full_unit: MockModbusUnit,
+) -> None:
+    """An automation's change during a run is not undone, and the report says so.
+
+    At peter-sm on 2026-12-21 a run that wrote no charging window put the
+    window's end hour back over what most likely was the owner's automation.
+    """
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await preflighted(full_unit)
+    run.direct = True
+    full_unit.holding[CHARGE_ADDRESS] = 40
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == CHARGE_POWER)
+    assert full_unit.holding[CHARGE_ADDRESS] == 40
+    assert row.changed_elsewhere
+    assert row.restored
+    assert (row.original, row.readback, row.attempts) == (5000, 400, 0)
+    said = [note for note in run.unestablished if note.startswith(CHARGE_POWER)]
+    assert len(said) == 1
+    assert "changed from 5000 to 400 during the test" in said[0]
+    # A remark on the run, not the reason a check is missing.
+    assert ledger.note_checks(said[0]) == ()
+    assert run.code != 5
+    assert [r.field for r in restores if r.changed_elsewhere] == [CHARGE_POWER]
+
+
+async def test_a_cable_restore_puts_back_what_the_run_wrote_whoever_changed_it_since(
+    full_unit: MockModbusUnit,
+) -> None:
+    """A field the run wrote goes back, whatever it reads by then."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await preflighted(full_unit)
+    run.direct = True
+    assert await run._write(charge_probe(), 4000.0) is None
+    full_unit.holding[CHARGE_ADDRESS] = 40
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == CHARGE_POWER)
+    assert row.restored
+    assert not row.changed_elsewhere
+    assert full_unit.holding[CHARGE_ADDRESS] == 500
+
+
+async def test_a_lost_read_is_not_somebody_else_s_change(
+    full_unit: MockModbusUnit,
+) -> None:
+    """A field the run never wrote and cannot read is neither named nor written."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await preflighted(full_unit)
+    run.direct = True
+    full_unit.fail_read(CHARGE_ADDRESS, ModbusConnectionError("Connection lost"))
+    written: list[int] = []
+    full_unit.on_write(lambda event: written.append(event.address))
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == CHARGE_POWER)
+    assert row.restored
+    assert not row.changed_elsewhere
+    assert row.readback is None
+    assert "could not be read" in (row.detail or "")
+    assert CHARGE_ADDRESS not in written
 
 
 async def test_a_dongle_restore_leaves_alone_what_was_only_sent_its_own_word(
@@ -526,9 +598,9 @@ async def test_a_store_that_fails_during_the_restore_does_not_stop_it(
 ) -> None:
     """Before the restore a failed save stops the write; in it, it must not.
 
-    Over a cable the restore writes back what it finds changed, and a field
-    the run never touched is saved as touched first. A store failing there
-    left every field after it changed.
+    A write to 13074 counts as moving it, its own word included, so a restore
+    of one that was touched and not moved saves that first. A store failing
+    there left every field after it changed.
     """
     failing = [False]
 
@@ -538,17 +610,29 @@ async def test_a_store_that_fails_during_the_restore_does_not_stop_it(
 
     full_unit.holding[CHARGE_ADDRESS] = 500
     full_unit.holding[33047] = 500
+    full_unit.holding[EXPORT_LIMIT_ADDRESS] = 5000
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     run = CapabilityTest(inverter, clock=FakeClock(), on_snapshot=on_snapshot)
     await run._preflight()
     run.direct = True
-    # Changed behind the run's back, so the restore has to write both.
+    # What the run's writes left, so the restore has to write all three.
+    run.snapshot.touched = [
+        "export_power_limit",
+        CHARGE_POWER,
+        "battery_max_discharge_power",
+    ]
+    run.snapshot.moved = []
     full_unit.holding[CHARGE_ADDRESS] = 400
     full_unit.holding[33047] = 400
+    full_unit.holding[EXPORT_LIMIT_ADDRESS] = 600
     failing[0] = True
 
     restores = await run.async_restore()
+
+    # The save was tried and failed: without it this proves nothing.
+    assert "export_power_limit" in run.snapshot.moved
+    assert full_unit.holding[EXPORT_LIMIT_ADDRESS] == 5000
 
     assert full_unit.holding[CHARGE_ADDRESS] == 500
     assert full_unit.holding[33047] == 500
@@ -607,6 +691,8 @@ async def test_the_state_of_charge_pair_never_crosses_on_its_way_back(
     )
     full_unit.holding.update({low: owned[0], high: owned[1]})
     run = await preflighted(full_unit)
+    await run._touch("battery_min_soc")
+    await run._touch("battery_max_soc")
     full_unit.holding.update({low: left[0], high: left[1]})
     await run._refresh("fast_holding")
     plain = full_unit.write_register
@@ -705,6 +791,7 @@ async def test_a_snapshot_without_words_is_checked_by_its_value(
     run = await preflighted(full_unit)
     run.snapshot.raw.clear()
     run.snapshot.values = {CHARGE_POWER: 5000.0}
+    await run._touch(CHARGE_POWER)
     full_unit.holding[CHARGE_ADDRESS] = 40
     if lost:
         # Taken and not stored: the register keeps the test's value.

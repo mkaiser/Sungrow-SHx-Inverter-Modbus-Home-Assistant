@@ -101,7 +101,13 @@ exist so that a house is never left changed without anyone knowing.
   a repair or `--restore` knows it. **Where no factor is known, off a cable, 13074 is not written at all**: 500 W written
   back on a multiplying firmware stores 5000 W without an exception, and the dongle's readback cannot show it. A held
   limit of 0 W is the exception, 0 at any factor (`_export_limit_unsafe` in `capability_test/readback.py`).
-- **Through a dongle it puts back only what the run touched.** The snapshot
+- **It puts back only what the run touched, and names what someone else changed.** Over a cable, a field the run never wrote
+  that reads something other than the snapshot is left as it is; its row carries `changed_elsewhere` and the report a note
+  (`_untouched` in `capability_test/restore.py`; the maintainer's decision of 2026-12-21). Before, an automation's change during a
+  run was undone and called restored, as most likely at peter-sm
+  ([the run](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)). The registers do not say who changed it: an inverter moving
+  one of these settings as a side effect of another write would be left changed and named too. None is known to.
+- **Through a dongle that rule keeps an old figure out as well.** The snapshot
   there is the same cache, and the dongle snapshot of 2026-11-01 held a window
   the cable had already put back, so writing every snapshot word would put an
   older figure over the real one. The snapshot records each field the run

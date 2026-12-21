@@ -419,16 +419,16 @@ def test_the_restart_waits_are_at_least_five_minutes() -> None:
 
 
 def test_the_running_deadline_outlasts_a_measured_boot() -> None:
-    """The slowest measured restart, with room: 381 s, at night.
+    """The slowest measured restart, with room: 530 s, in the dark.
 
     180 seconds was the guess that broke, against four minutes measured in
-    daylight; in the dark two inverters took over six. The cost of waiting
-    too long is a slow diagnostic. The cost of waiting too little is telling
-    somebody their inverter is dead while it boots.
+    daylight; in the dark two inverters took over six, a third nearly nine. The
+    cost of waiting too long is a slow diagnostic. The cost of waiting too
+    little is telling somebody their inverter is dead while it boots.
     """
     from sungrow_modbus.capability_test import RESTART_RUNNING_DEADLINE
 
-    slowest_measured = 381
+    slowest_measured = 530
     assert 1.5 * slowest_measured <= RESTART_RUNNING_DEADLINE
 
 
