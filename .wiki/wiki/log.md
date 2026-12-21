@@ -3529,3 +3529,10 @@ From #786, posted by oligraf. 33149/33150 and the energy history are not on the 
 cells at unit 200; the inverter's battery counters say 102 % came out. Pages: [the source](sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md),
 [oliver-graf](entities/installation-oliver-graf.md), [P071](entities/firmware-pearl-h-b000-v000-p071.md),
 [SH-T](entities/device-sh-t.md), [SBH](entities/device-sbh-battery.md), [register 13000](entities/register-13000.md).
+
+## [2026-12-21] updated | the inverter's battery counters against the battery's own
+
+Compared over 33 inverters: exact on the SH-RT, a few percent off on the SH-T and SH-RS. The anonymous SH6.0RS on P068, so far
+called honest, is one wrap too high. Pages: [the comparison](concepts/battery-energy-counters.md),
+[a million kWh](concepts/a-million-kwh-is-not-a-reading.md), [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md),
+[P068](entities/firmware-sunstone-h-b000-v001-p068.md).

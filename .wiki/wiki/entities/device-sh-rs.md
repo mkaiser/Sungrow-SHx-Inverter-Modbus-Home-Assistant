@@ -45,6 +45,8 @@ channel 2 out and reads negative while the SolaX charges the battery. And
 
 ## What is established
 
+- **The inverter's battery counters are off the battery's own**, by up to 10 % on discharge with one battery, and 13041 can
+  also be a wrap out ([the comparison](../concepts/battery-energy-counters.md)).
 - **Read on a direct link at one house**, icefest's over RS485: every component answered there, the
   battery firmware, sub-controller and history included, as on an SH-RT's cable.
 - [31211](register-31211.md) answers 0x55; the forced-charging schedule and the discharge

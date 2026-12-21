@@ -94,10 +94,17 @@ the fault this exists for.
 
 Maximo101's reading **passes** the containment, because 429 million kWh is
 larger than everything it is compared with: a containment sees a whole that
-has fallen below its part, and that machine's whole has gone up. No upper
-bound would help — [bleughb](../entities/installation-bleughb.md)'s honest
-machine reads 9,290 kWh charged against 0.0 from PV, and
-anonymous-17579213881's reads 5.6 times its own discharge.
+has fallen below its part, and that machine's whole has gone up. An upper
+bound against *charged from PV* would not help:
+[bleughb](../entities/installation-bleughb.md)'s honest machine reads 9,290 kWh
+charged against 0.0 from PV.
+
+**One wrap too many passes both.** anonymous-17579213881's SH6.0RS on
+[P068](../entities/firmware-sunstone-h-b000-v001-p068.md) reads 8,082.1 kWh
+charged, 5.6 times its discharge. Its battery's own counter says 1,528.6, which
+is 6,553.5 less: the high word is one too high. Its discharge agrees with the
+battery exactly. Only the [battery's own counter](battery-energy-counters.md)
+shows it.
 
 So: **the ceiling is the defence** and catches only the reading that is
 absurd; **the containment is the detector** and catches only the one that is

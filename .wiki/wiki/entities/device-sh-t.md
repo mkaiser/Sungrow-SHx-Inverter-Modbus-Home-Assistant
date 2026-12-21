@@ -27,8 +27,8 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   ([the posts](../sources/github-786-808-2026-12-14-to-16-summary.md)).
 - **What the T lacks, by that reading**: the battery start thresholds (33149, 33150) and the energy history (6100,
   6227-6637) answer `0xFFFF`. Its running state `0x8100` is its own word, not a dongle's.
-- **The inverter's battery counters lean**: at two SH-Ts with an SBH400 they count less charged and more discharged than the
-  battery does, at oliver-graf to 102 % discharged of charged. The battery's own pair is the plausible one.
+- **The inverter's battery counters are a few percent off the battery's own**, in both directions, at oliver-graf to 102 %
+  discharged of charged. The battery's pair is the plausible one ([the comparison](../concepts/battery-energy-counters.md)).
 - **31211 answers 0x55** on P071, P073, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on the first three (P038 below):
   20421 W, 28 W, 20395 W at [ra1k-0](installation-ra1k-0.md) on P071 and 1828 W, 2 W, 1762 W at
   [Mike Grant](installation-mike-grant.md) on P067, each through a WiNet-S; see
