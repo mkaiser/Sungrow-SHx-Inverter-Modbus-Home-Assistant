@@ -35,6 +35,9 @@ running and stopped sets are derived from its labels.
   stayed in Standby past the ten-minute deadline. So the test no longer stops an inverter that is
   not running ([the capability test](../concepts/capability-test.md))
   ([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).
+- **`0x8000` Stop does not mean the battery is idle.** At [peter-sm](installation-peter-sm.md) on P023, over the cable, the battery
+  charged from the grid at up to 2809 W, right at its charge limit, for a quarter of an hour in Stop
+  ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
 - **A day of polling produces very few codes.** Over 1470 one-minute polls
   spanning 30 hours at [mkaiser](installation-mkaiser.md) on P020, over the
   cable, only four appeared and every one was in the map: Standby 1013,

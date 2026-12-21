@@ -32,12 +32,13 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-21T07:15:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T10:21:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-21T14:19:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T14:19:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-21 11:55 UTC**: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
+Last checked **2026-12-21 14:19 UTC**: peter-sm's SH10RT-V112, the twenty-fifth reading, ingested; filed T-236 (Settings changed mid-test)
+and T-237 (Repeated runs counted). Before, 11:55 UTC: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
 Before, 07:15 UTC: an anonymous SH20T on P073 under an
 iHomeManager (two readings) ingested, and Maximo101's AC22E-01 download, which read nothing; filed T-226 (iHomeManager over
 mDNS) and T-227 (Empty wallbox diagnosis). Before, 2026-12-18 13:20: ulfben's SH10RT-V112 cluster master (P023, SBR256, over the cable) with a
@@ -114,4 +115,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 13:51 CET: 0.1.84 is out: PyPI (make pin-check green), the GitHub release, the preview mirror (manifest pins 0.1.84). Next: ingest oligraf's extended test; the maintainer posts tmp/replies.md.
 
 2026-12-21 15:14 CET (close): 0.1.85 is out, with oligraf's extended test ingested; its reply is posted (#786, 13:30 UTC). **Next, not ingested yet:** Korsberg's new file, comment 7914829809 (2026-12-21 14:11 UTC), a further reading of peter-sm's SH10RT-V112; the owner confirms an automation of their own controls the battery and that the old YAML package runs beside the integration on another machine.
+
+2026-12-21 15:35 CET: checked #786 up to 14:18 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -23, the twenty-fifth reading): the changing settings are the owner's automations and the old YAML package polls the same port; the inverter runs again since 12:50 local; the battery charged at its limit while the state read Stop; no write lost the connection. Filed T-236 (Settings changed mid-test) and T-237 (Repeated runs counted). omarr1000: the wallbox looks fine on 0.1.85 so far, select.charger_mode is another integration's. Nothing in the wanted list's hand-written rows is settled. Reply drafted (tmp/replies.md).
 <!-- SECTION:NOTES:END -->

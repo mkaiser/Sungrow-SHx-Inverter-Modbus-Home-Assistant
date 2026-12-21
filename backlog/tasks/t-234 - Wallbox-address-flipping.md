@@ -44,4 +44,6 @@ A wallbox on LAN and WLAN announces two addresses for one serial. Where its owne
 2026-12-21 13:44 CET: committed (90becbe), pushed, in 0.1.84. Omar's screenshot shows the entry unloaded for stretches of up to 42 minutes. The reply asks whether the wallbox stays available.
 
 2026-12-21 15:14 CET (close): the question to Omar is posted on #786; no answer yet.
+
+2026-12-21 15:35 CET: Omar on #786 (14:18 UTC): on 0.1.85 it looks like it is working, but only for a short time so far. Stays in Verify until it held for some days.
 <!-- SECTION:NOTES:END -->

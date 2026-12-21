@@ -45,8 +45,10 @@ was not committed: there was nothing in it to ingest.
 
 ## What the owner reports
 
-- The wallbox is still unavailable at times, the LAN address turns up in the search now and then, *Total consumed energy* is empty, and a
-  `select.charger_mode` known from an older setup is missing (#786, 2026-12-21).
+- On 0.1.85 the wallbox seems to stay available, by the owner's account shortly after the update (#786, 2026-12-21, 14:18 UTC); what follows is from before it.
+- The wallbox was unavailable at times, the LAN address turns up in the search now and then, *Total consumed energy* is empty, and a
+  `select.charger_mode` known from an older setup is missing (#786, 2026-12-21). That entity comes from another integration, the owner found:
+  https://github.com/Jam3s97/sungrow_ihomemanager/.
 
 - The *reset these settings* repair ("Diese Einstellungen zurücksetzen") never succeeds, however often it is pressed:
   "some registers did not accept the write". That is the restore's refusal above, offered again.

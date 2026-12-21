@@ -51,6 +51,6 @@ polls, `0x4001` (Emergency Charging Operation) in 9. MPPT3 and MPPT4 carry no st
   house's use. The iHomeManager's entry has the grid's counters, but no counter of the house's use.
 - **`select.charger_mode` is no entity of the YAML package or of this integration.** The inverter's own
   charger block ([33539](../entities/register-33539.md) on) reads 0xFFFF here, so *Wallbox charge mode* is not created; on an
-  [iHomeManager](../entities/device-ihomemanager.md) the mode is 8048, documented as writable and never written by us. Which
-  package the owner's entity comes from is a question for the owner.
+  [iHomeManager](../entities/device-ihomemanager.md) the mode is 8048, documented as writable and never written by us. It comes
+  from another integration, https://github.com/Jam3s97/sungrow_ihomemanager/, the owner answered (#786, 2026-12-21).
 - `battery_start_power` is listed as readable though 33149-33150 hold 0xFFFF: the integration of that day took any word for an answer (`src/sungrow_modbus/features.py`, `_dumped`).

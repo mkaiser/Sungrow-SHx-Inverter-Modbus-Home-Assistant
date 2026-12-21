@@ -67,6 +67,10 @@ the connection at other addresses too, so a link that drops on writes is in play
 has dropped in every run that wrote it, 13050 went through in two runs of four and 33047 in one, and only
 33213's loss is followed by a second one on the next check's write.
 
-What answers it: a third run at peter-sm with only the charge window check
+**The house has a second Modbus client on the same port**, the old YAML package on another Home Assistant, by the owner's account (#786,
+2026-12-21), which no document of theirs had named; holding this entry's polling off does not hold that one off. A run that day lost no write at
+all, 33213 not tried ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
+
+What answers it: with the YAML package's Home Assistant stopped, a run at peter-sm with only the charge window check
 (`--charge-window`), and one single write of 33213's own held value; a loss on that write alone
 is the register.

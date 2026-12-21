@@ -31,6 +31,11 @@ allowed 7 A of charge and 39 A of discharge, and the battery discharged **10687 
 15000 W there is above the 11 kW of the discharge ceiling, not six times it. [13052](register-13052.md) is one register for both
 directions: the integration bounds it by the discharge while the command says discharge, and by the charge otherwise.
 
+## The charge limit is obeyed within a minute
+
+At [peter-sm](installation-peter-sm.md) on P023 an automation raised 33047 by 200 W a minute while the battery charged, and each minute's
+charge was the limit less 1 or 2 W, from 410 to 2810 W ([the reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
+
 ## A held value a write cannot return
 
 The charge figures below are the inverter's rated battery charge power in Sungrow's manual: 15000 W for an SH10T,

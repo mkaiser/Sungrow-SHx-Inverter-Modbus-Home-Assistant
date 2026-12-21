@@ -3568,3 +3568,11 @@ firmware's, and a forced charge stood at 0 W for its whole window. Pages: [olive
 ## [2026-12-21] updated | the export limit's scale asked with the limit wanted
 
 From 0 W the first write of 13074 above a tenth of the maximum measures the write scale itself. Page: [13074](entities/register-13074.md).
+
+## [2026-12-21] ingested | peter-sm's SH10RT-V112, twenty-fifth reading
+
+From #786, posted by Korsberg: the changing settings are the owner's automations, and a YAML package polls the same port. The battery
+charged at its limit while the state read Stop; a run lost no write. Omar answered too: `select.charger_mode` is another integration's, and the
+wallbox seems to stay available on 0.1.85. Pages: [the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md), [peter-sm](entities/installation-peter-sm.md),
+[P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 13000](entities/register-13000.md), [33047 and 33048](entities/register-33047-and-33048.md),
+[the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md), [Omar](entities/installation-omar.md).
