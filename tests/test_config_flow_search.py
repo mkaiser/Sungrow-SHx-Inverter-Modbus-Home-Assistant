@@ -30,7 +30,7 @@ from custom_components.sungrow_modbus.const import (
 )
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, CONF_PORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.selector import TextSelector
 from sungrow_modbus import hosts_in
@@ -523,6 +523,7 @@ async def test_the_sweep_reports_progress_while_it_runs(
     """
     updates: list[float] = []
 
+    @callback
     def _record(event) -> None:
         updates.append(event.data["progress"])
 

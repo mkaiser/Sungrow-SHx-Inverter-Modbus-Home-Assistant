@@ -46,7 +46,7 @@ from custom_components.sungrow_modbus.diagnosis import DiagnosisRunner, Diagnosi
 from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
 from custom_components.sungrow_modbus.texts import async_cached_texts
 from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
@@ -304,6 +304,7 @@ async def test_the_button_runs_the_block_read_test_first(
     entry = await _setup(hass, sungrow_unit, mode=MODE_DIAGNOSTICS)
     seen: list[str] = []
 
+    @callback  # in order: without it each event runs in a worker thread
     def _watch(event) -> None:
         if event.data["entity_id"] == "sensor.sh10rt_diagnosis_current_step":
             new = event.data["new_state"]
@@ -346,6 +347,7 @@ async def test_the_step_sensor_records_what_is_being_read(
 
     seen: list[str] = []
 
+    @callback  # in order: without it each event runs in a worker thread
     def _watch(event) -> None:
         if event.data["entity_id"] == "sensor.sh10rt_diagnosis_current_step":
             new = event.data["new_state"]
