@@ -3599,3 +3599,13 @@ The page said it refuses Modbus writes; only 160 was written, never 85, 161 or 1
 33539 takes 85 and 161 over the cable; nothing else changed. Pages: [the source](sources/gerd-wallbox-detach-2026-12-21-summary.md),
 [register 33539](entities/register-33539.md), [the wallbox](entities/device-wallbox.md), [gerd](entities/installation-gerd.md),
 [what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).
+
+## [2026-12-21] reported | 5214 answers its unavailable value during a restart
+
+A user saw 0x7FFFFFFF at 5214 on an SH10RT-20 with a battery while it restarted (PR #807); four sibling registers are open. Page: [battery power by firmware](queries/is-battery-power-firmware-dependent.md).
+
+## [2026-12-21] updated | the standalone wallbox test stops and starts a car that started by itself
+
+21212 at 1 while charging no longer skips start/stop or the phases, and the restore leaves the start. Pages:
+[the restore](concepts/capability-test-restore.md),
+[what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).

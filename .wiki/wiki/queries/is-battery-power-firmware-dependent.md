@@ -48,6 +48,11 @@ over the cable, through a WiNet-S and through a Logger. In all but two, both
   time at swo14's slave. The map did not declare it, so it decoded to 2,147,483,647 W; declaring
   it is part of this ingest (`src/sungrow_modbus/hybrid_inverter/registers.py`). So the two
   registers agree about absence as well, each in its own width.
+- **While an inverter restarts, 5214 is reported to answer `0x7FFFFFFF` for a few seconds, with a
+  battery**: an SH10RT-20 over LAN, firmware not given, a user's report and not a diagnosis (PR #807). In the YAML
+  package that was recorded as 2,147,483,647 W and spoiled the hour's mean in the statistics. Whether 5017, 5033,
+  5726 and 13034 do the same is asked there and open: neither the YAML package nor the map
+  (`src/sungrow_modbus/hybrid_inverter/registers.py`) declares a sentinel for them.
 
 ## Whether 5214 answers: unknown for older firmware
 
