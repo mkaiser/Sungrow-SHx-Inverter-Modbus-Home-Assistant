@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T14:14:25Z'
+updated_date: '2026-12-21T14:56:56Z'
 field_updated_at:
-  content: '2026-12-21T14:14:25.236Z'
+  content: '2026-12-21T14:56:56.012Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -117,4 +117,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 15:14 CET (close): 0.1.85 is out, with oligraf's extended test ingested; its reply is posted (#786, 13:30 UTC). **Next, not ingested yet:** Korsberg's new file, comment 7914829809 (2026-12-21 14:11 UTC), a further reading of peter-sm's SH10RT-V112; the owner confirms an automation of their own controls the battery and that the old YAML package runs beside the integration on another machine.
 
 2026-12-21 15:35 CET: checked #786 up to 14:18 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -23, the twenty-fifth reading): the changing settings are the owner's automations and the old YAML package polls the same port; the inverter runs again since 12:50 local; the battery charged at its limit while the state read Stop; no write lost the connection. Filed T-236 (Settings changed mid-test) and T-237 (Repeated runs counted). omarr1000: the wallbox looks fine on 0.1.85 so far, select.charger_mode is another integration's. Nothing in the wanted list's hand-written rows is settled. Reply drafted (tmp/replies.md).
+
+2026-12-21 15:56 CET: the ingest of peter-sm's twenty-fifth reading is committed (9b0c5eb, gate green, 13593 passed). Three commits wait unpushed (40a2b4b, d3d27da, 9b0c5eb); the maintainer has been asked about the push, no answer so far. The reply to Korsberg and omarr1000 in tmp/replies.md waits for the maintainer to post. Uncommitted: this note and that of T-236 (Settings changed mid-test). Resume: `git log --oneline @{u}..HEAD`.
 <!-- SECTION:NOTES:END -->

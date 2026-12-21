@@ -16,7 +16,7 @@ tags:
 
 # SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fifth reading
 
-Read 2026-12-21 at 13:48 UTC by the integration, schema 33, with a capability test at 13:59 UTC, posted by Korsberg to issue #786 under
+Read 2026-12-21 at 13:48 UTC by the integration, schema 33, with a capability test that ended at 13:59 UTC, posted by Korsberg to issue #786 under
 the first reading's file name. Committed unchanged as `-23`. Source: `device-diagnosis/results/inverter/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23.json`.
 
 | | |
@@ -66,8 +66,8 @@ Eight runs are those of the [twenty-fourth reading](sh10rt-v112-b001v000p023-3p-
 - Nothing about the battery's or the PV's behaviour could be tested: both limits held at 10 W, SoC 0.1 %, PV 0 W.
 - **A restart without PV at 0.1 %**: stopped in 2.0 s, Running after 301 s, settings kept.
 - **The restore wrote back a setting the run had not written**: `forced_charging_end_1_hour`. No window check ran, and the two runs before it,
-  with the same EMS mode writes, found it unchanged. The run started two seconds before 15:00 in the house, and the owner's automations act on the
-  hour; that one of them wrote it during the run is likely, not measured.
+  with the same EMS mode writes, found it unchanged. The run lasted from about 13:49 to 13:59 UTC (its stamp is its end); that
+  one of the owner's automations wrote it meanwhile is likely, not measured.
 
 ## Plausibility
 
