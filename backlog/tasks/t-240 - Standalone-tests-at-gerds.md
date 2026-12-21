@@ -52,4 +52,6 @@ It decides whether standalone controls (start/stop, current, phases) are built, 
 2026-12-21 19:48 CET: the false exit 5 is fixed: the restore waits up to ten minutes for 21203 to go back, and takes 0 as back once the car is unplugged. Tested against the fake wallbox only. The repair in Home Assistant uses the same restore, so it can take as long. Next: a release before the visit.
 
 2026-12-21 19:56 CET: the restore fix is committed (8b9d101), the full gate passed; nothing is running, only this note is uncommitted. Twelve commits are unpushed: the maintainer was asked for the push and has not answered. Proposed next, without a car: T-238 (Wallbox under iHomeManager), widened to inverters.
+
+2026-12-21 20:30 CET: released in 0.1.86 (PyPI, GitHub release, preview mirror). Next: update gerd's Home Assistant before the visit; the rest waits for a car (T-205 (Car at gerd's)).
 <!-- SECTION:NOTES:END -->

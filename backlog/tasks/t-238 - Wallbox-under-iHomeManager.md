@@ -52,4 +52,6 @@ Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnos
 2026-12-21 18:01 CET: proposed to the maintainer, not answered yet: widen this to inverters. A wallbox entry declared standalone while an inverter entry's 33539 reads a port, and not named as its manager, gets no warning today (an inverter on its LAN cable, as at gerd's, never sees the wallbox). Status *managed*, *detached* or *probably managed*, a Repairs notice when that contradicts the options, the same warning beside the option and before the extended test. No code changed.
 
 2026-12-21 20:16 CET: steps 1 and 2 built, widened to inverters (`custom_components/sungrow_modbus/wallbox_manager.py`, `tests/test_wallbox_manager.py`): *probably managed* and *detached* in the `management` attribute, a repair where the owner's answer contradicts it, the same sentence in Configure and in the notice at the start of an extended test. Checked against simulated devices only. Left: seen once in a house with an iHomeManager and a wallbox entry (omarr1000's would do), after a release. Step 3, the proof by power (8594 against the wallbox's own), is not built: it needs a reading of both during a charge.
+
+2026-12-21 20:30 CET: released in 0.1.86 (PyPI, GitHub release, preview mirror). Next: seen in a house with an iHomeManager and a wallbox entry.
 <!-- SECTION:NOTES:END -->
