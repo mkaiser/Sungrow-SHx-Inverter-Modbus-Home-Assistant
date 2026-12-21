@@ -9,8 +9,8 @@ created: '2026-10-29'
 
 An [SH10RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.md) with an
 [SBR160](device-sbr-battery.md), read on the inverter's own LAN port, with a WiNet-S fitted but not
-in the path. Twenty-six readings, all from Home Assistant, twenty-two with a capability test. The first was
-published as `anonymous`; the later twenty-five are signed `peter_sm`. All carry the stand-in
+in the path. Twenty-eight readings, all from Home Assistant, twenty-three with a capability test that ran. The first was
+published as `anonymous`; the later twenty-seven are signed `peter_sm`. All carry the stand-in
 `anon-91477823483`, so they are one installation.
 
 - **[13074](register-13074.md) writes times ten.** The probe answered it by refusal in every
@@ -19,6 +19,9 @@ published as `anonymous`; the later twenty-five are signed `peter_sm`. All carry
   owner's account (#786). On 2026-12-21 they switched the charging schedule and the discharge limit on the hour and raised the charge limit by 200 W a
   minute. The inverter was in Stop from 07:00 to 12:50 local time, beginning with one of those changes; what stopped it is not known
   ([twenty-fourth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md) and [twenty-fifth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md) readings).
+- **Updated to version 1 `.95.15` on 2026-12-21** ([twenty-eighth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)): new are holding 31248-31252. A forced charge
+  minutes after the update did nothing, and the inverter was back in Starting at the run's end, so that is no finding about the firmware.
+- **With the pack empty and no sun it sleeps**: Standby within a minute of the charging schedule's end ([twenty-seventh reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md)).
 - **The longest restart measured anywhere**: Running again after 530 s, in the dark at 0.1 % ([twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)).
 - **In Stop, its battery charged from the grid** at the charge limit, up to 2809 W ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
 - **[31211](register-31211.md) answers 0x55**; the PV cut has not been written here (no leave).
@@ -36,7 +39,7 @@ published as `anonymous`; the later twenty-five are signed `peter_sm`. All carry
 - **The charge window's write of 33213 lost the connection every time it was tried**: in the
   sixth, seventh, tenth, twelfth, thirteenth, fifteenth, sixteenth, seventeenth, eighteenth,
   twentieth, twenty-first, twenty-second and twenty-third readings (2026-11-02 to 2026-11-18),
-  thirteen of thirteen, and a fourteenth time on 2026-11-24,
+  thirteen of thirteen, a fourteenth time on 2026-11-24 and a fifteenth on 2026-12-21, on `.95.15`,
   so the window was never measured here;
   [open](../queries/does-writing-33213-drop-the-link-at-peter-sm.md). From the sixteenth reading
   on, other writes lost it too: 13059 once, 13050 (EMS mode 3) four times, 33047 (a value above its
@@ -115,3 +118,5 @@ published as `anonymous`; the later twenty-five are signed `peter_sm`. All carry
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fourth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-seventh reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-eighth reading, after a firmware update](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)

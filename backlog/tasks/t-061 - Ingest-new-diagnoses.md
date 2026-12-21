@@ -33,11 +33,12 @@ below on.
 
 ```bash
 gh issue list -s all --search "updated:>=2026-12-21T14:57:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T14:57:00Z&per_page=100' \
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T19:01:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-21 14:57 UTC**: peter-sm's SH10RT-V112, the twenty-fifth and twenty-sixth readings, ingested; filed T-236 (Settings changed mid-test)
+Last checked **2026-12-21 19:01 UTC**: peter-sm's SH10RT-V112, the twenty-seventh and twenty-eighth readings (the first on `.95.15`), ingested;
+filed T-241 (Forced charge while starting). Before, 14:57 UTC: its twenty-fifth and twenty-sixth readings ingested; filed T-236 (Settings changed mid-test)
 and T-237 (Repeated runs counted). Before, 11:55 UTC: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
 Before, 07:15 UTC: an anonymous SH20T on P073 under an
 iHomeManager (two readings) ingested, and Maximo101's AC22E-01 download, which read nothing; filed T-226 (iHomeManager over
@@ -125,4 +126,8 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 17:10 CET: checked #786 up to 14:56 UTC; one diagnosis, Korsberg's, peter-sm's SH10RT-V112 (ingested as -24, the twenty-sixth reading): the ninth run repeated, the end hour left alone, a restart of 530 s (noted in T-079 (Night restart Standby)). Nothing in the wanted list's hand-written rows is settled. The reply in tmp/replies.md still fits both files.
 
 2026-12-21 17:28 CET: both peter-sm readings of today are committed (9b0c5eb, 0de205b). Seven commits wait unpushed, up to fb009b1; the maintainer has been asked about the push, no answer so far. The reply in tmp/replies.md waits for the maintainer to post; offered for it, not added: asking omarr1000 for a read-only diagnosis of the wallbox and of the iHomeManager while a car charges (T-238 (Wallbox under iHomeManager)). Uncommitted: this note and that of T-238 (Wallbox under iHomeManager). Resume: `git log --oneline @{u}..HEAD`.
+
+2026-12-21 20:56 CET: the earlier reply to Korsberg and omarr1000 is posted (#786, comment 7919920077, 17:59 CET). `tmp/replies.md` (gitignored) now holds the next one, shown to the maintainer, not posted: 0.1.86 is out, and omarr1000 is asked whether the notice of T-238 (Wallbox under iHomeManager) appears. #786 is read up to comment 7923231241 (19:00 UTC); two files of peter-sm's SH10RT-V112 are downloaded, not ingested: `.testdata/peter-27/c.json.gz` (17:04 UTC, automations paused; the test was refused, the inverter in Standby, battery empty) and `d.json.gz` (18:50 UTC, the first on firmware 01011.95.15; run 11 ran in the dark, all put back, many checks skipped, no restart since the inverter was in Starting). The 07:00 stop of that day has no known cause; the iSolarCloud event log is asked for. Unpushed: the status commit after the release.
+
+2026-12-21 21:10 CET: both files ingested as -25 and -26, by the maintainer's go. No row of the wanted list is settled. Code: T-241 (Forced charge while starting) filed; the refusal in Standby and the 6100 probe without an answer (reported as not determined) are right as they are. For the owner, in the draft: a run in daylight, with the YAML package's Home Assistant stopped too (T-045 (33213 link drop)).
 <!-- SECTION:NOTES:END -->

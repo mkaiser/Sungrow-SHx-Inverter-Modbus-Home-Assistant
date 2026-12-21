@@ -140,6 +140,10 @@ and over six at night, once 530 s in the dark on an empty pack ([peter-sm](../so
 deadline is fifteen minutes, with five each for the stop and for generation. The
 terminal prints a dot every `WAIT_TICK` (10 s) while it waits.
 
+**A run judges the battery even where the inverter stopped running meanwhile.** The state is checked before the run, not at each check: a run
+begun minutes after a firmware update recorded "nothing measurable happened" for a forced charge, and found the inverter in Starting at its end
+([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)). That verdict counts as an answer and is not asked again.
+
 **Only an inverter that still runs is stopped.** At
 [peter-sm](../entities/installation-peter-sm.md), a restart after dark with the pack at 1.0 %, under
 its 5 % minimum, read `0x0008 Standby` 2 ms after the stop went out, where every other restart read

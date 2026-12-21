@@ -3617,3 +3617,12 @@ And takes 0 as back once the car is unplugged. Page: [the restore](concepts/capa
 ## [2026-12-21] updated | another entry's readings warn about who controls a wallbox
 
 Page: [the wallbox](entities/device-wallbox.md).
+
+## [2026-12-21] ingested | peter-sm's SH10RT-V112, twenty-seventh and twenty-eighth readings (#786, Korsberg)
+
+The first `.95.15`, under the package name P023: holding 31248-31252 answer, unnamed. The test was refused in Standby once; the run minutes after the
+update saw no forced charge while the inverter was not settled, which the test records as an answer (T-241 (Forced charge while starting)). 33213 lost the
+connection a fifteenth time. Pages: [the twenty-seventh](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md),
+[the twenty-eighth](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md), [peter-sm](entities/installation-peter-sm.md),
+[P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 13000](entities/register-13000.md),
+[the capability test](concepts/capability-test.md), [the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md).

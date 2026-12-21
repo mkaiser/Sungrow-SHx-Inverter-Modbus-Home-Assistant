@@ -4,7 +4,7 @@ title: "Does writing 33213 drop the link at peter-sm?"
 tags: [contention, charge-window, peter-sm, sapphire-h-b001-v000-p023, open]
 created: '2026-11-02'
 query: "Is the connection lost on the charge window's write of 33213 at peter-sm the register's doing or the link's?"
-results_count: 15
+results_count: 16
 ---
 
 # Does writing 33213 drop the link at peter-sm?
@@ -40,7 +40,9 @@ same write and restored every word
 A fourteenth, on 2026-11-24 without PV (word 49), lost it again. In the run half an hour before, which did not
 write 33213, the discharge window's first write (33154) lost the connection all the same, so **33154's loss
 does not need 33213's before it** ([twenty-fourth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)).
-Fourteen of fourteen attempts, morning, afternoon, evening and night. A fourteenth-reading run did not try it:
+A fifteenth, on 2026-12-21 after dark, minutes after an update to `.95.15` (word 13), lost it too, with the owner's
+automation stopped ([twenty-eighth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)).
+Fifteen of fifteen attempts, morning, afternoon, evening and night. A fourteenth-reading run did not try it:
 the owner's own charge schedule was on.
 
 **Those three runs also lost the connection elsewhere**, where the earlier ones had not: the
@@ -61,7 +63,7 @@ that evening, among losses at three other addresses ([third reading](../sources/
 Against the register: the same window, 33213 included, was written over the cable on P023 at
 [fwitten](../entities/installation-fwitten.md), and the window did as it was told
 ([the diagnosis](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-2-summary.md)).
-For it: the same write fourteen times, on five days, where [contention](../concepts/contention.md) loses
+For it: the same write fifteen times, where [contention](../concepts/contention.md) loses
 the connection at a different address each time. Against it, since 0.1.0a33: this house now loses
 the connection at other addresses too, so a link that drops on writes is in play; but only 33213
 has dropped in every run that wrote it, 13050 went through in two runs of four and 33047 in one, and only
@@ -70,6 +72,8 @@ has dropped in every run that wrote it, 13050 went through in two runs of four a
 **The house has a second Modbus client on the same port**, the old YAML package on another Home Assistant, by the owner's account (#786,
 2026-12-21), which no document of theirs had named; holding this entry's polling off does not hold that one off. A run that day lost no write at
 all, 33213 not tried ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
+
+In the fifteenth run EMS mode 4's write of 13050 was lost as well. Whether the YAML package still polled then is not recorded.
 
 What answers it: with the YAML package's Home Assistant stopped, a run at peter-sm with only the charge window check
 (`--charge-window`), and one single write of 33213's own held value; a loss on that write alone

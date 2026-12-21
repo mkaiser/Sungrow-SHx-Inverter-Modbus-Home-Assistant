@@ -35,6 +35,9 @@ running and stopped sets are derived from its labels.
   stayed in Standby past the deadline, ten minutes then. So the test no longer stops an inverter that is
   not running ([the capability test](../concepts/capability-test.md))
   ([twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)).
+- **After a firmware update it went Key stop, Initial standby, Standby, Starting**, over about 11 minutes, at [peter-sm](installation-peter-sm.md) in the dark,
+  read Derating Running with no PV two minutes later, and Starting again within six
+  ([twenty-eighth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)).
 - **`0x8000` Stop does not mean the battery is idle.** At [peter-sm](installation-peter-sm.md) on P023, over the cable, the battery
   charged from the grid at up to 2809 W, right at its charge limit, for a quarter of an hour in Stop
   ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).

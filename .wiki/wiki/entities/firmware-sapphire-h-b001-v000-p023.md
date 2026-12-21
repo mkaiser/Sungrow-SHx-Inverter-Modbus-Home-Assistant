@@ -7,7 +7,10 @@ created: '2026-10-29'
 
 # SAPPHIRE-H_B001.V000.P023
 
-SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)), version strings `SAPPHIRE-H_01011.95.14`.
+SH-RT firmware in the B001 numbering ([SH-RT](device-sh-rt.md)), version strings `SAPPHIRE-H_01011.95.14`
+and, at [peter-sm](installation-peter-sm.md) since an update, `.95.15` under the same package name. On `.95.15` holding 31248-31252 answer (1000, 750,
+500, 250, 600, the values 31235-31239 hold), 65535 before; nobody has named them, and 13074 still multiplies
+([twenty-eighth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)).
 The most-measured firmware in the corpus.
 
 - [Register 13074](register-13074.md) writes **times ten**, on SH10RT, SH10RT-20 and SH10RT-V112, cable and dongle.
@@ -16,7 +19,7 @@ The most-measured firmware in the corpus.
 - [Register 31211](register-31211.md) answers 0x55, and the cut is **confirmed** by a capability test
   on [fwitten](installation-fwitten.md)'s master: P023 is in `CONFIRMED_ON_FIRMWARE`.
 - At [peter-sm](installation-peter-sm.md) the charge window's write of 33213 lost the connection
-  in all nine runs that wrote it, on five days, where fwitten's window did as it was told;
+  in all fifteen runs that wrote it, where fwitten's window did as it was told;
   [open](../queries/does-writing-33213-drop-the-link-at-peter-sm.md).
 - **Upper bounds, over the cable**: at [peter-sm](installation-peter-sm.md) (8100 W battery ceiling), 13059 refuses 51 % and
   13058 101 % with 0x04, while 33047, 33048 and 13052 store 8200 W and 33149 and 33150 store 1010 W
@@ -99,6 +102,8 @@ The most-measured firmware in the corpus.
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fourth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-seventh reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-eighth reading, after a firmware update](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, the inverter's own LAN port, second reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-meter-direct-lan-2-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, a WiNet-S on WiFi, second reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-2-summary.md)
 - [SH10RT-20, B001.V000.P023, bar12, a WiNet-S over TLS 516, third reading](../sources/sh10rt-20-b001v000p023-3p-bar12-anon-81257679535-battery-sbr096-winet-wlan-3-summary.md)
