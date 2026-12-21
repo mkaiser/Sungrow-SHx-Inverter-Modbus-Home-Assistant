@@ -183,6 +183,43 @@ async def test_the_first_write_measures_and_then_sets_what_was_asked(
     reload.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ("multiplies", "asked", "lands", "factor"),
+    [
+        # Above a tenth of the maximum the limit asked for is itself the probe.
+        (False, 15000, 15000, 1),
+        (False, 1510, 1510, 1),
+        (True, 15000, 15000, 10),
+        # At a tenth or less both firmwares take the word, so it divides.
+        (False, 1500, 150, None),
+        (True, 1500, 1500, None),
+    ],
+)
+async def test_a_limit_set_from_zero_is_asked_with_itself(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    multiplies: bool,
+    asked: int,
+    lands: int,
+    factor: int | None,
+) -> None:
+    """A house held at 0 W has no word that changes nothing (T-230)."""
+    entry = await _setup(hass, sungrow_unit, held=0, minimum=0, maximum=15000, mode=ON)
+    with (
+        patch.object(
+            type(sungrow_unit),
+            "write_register",
+            side_effect=_firmware(sungrow_unit, multiplies=multiplies),
+        ),
+        patch("sungrow_modbus.hybrid_inverter.export_scale.ASK_PAUSE", 0),
+    ):
+        await _set(hass, asked)
+        await hass.async_block_till_done()
+
+    assert sungrow_unit.holding[LIMIT] == lands
+    assert entry.data.get(CONF_EXPORT_WRITE_SCALE) == factor
+
+
 async def test_the_probe_lifts_the_mode_only_for_its_write_and_puts_it_back(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
@@ -265,10 +302,10 @@ async def test_an_unanswered_probe_falls_back_to_ten_and_asks_next_time(
         await firmware(address, value)
 
     with patch.object(type(sungrow_unit), "write_register", side_effect=recording):
-        await _set(hass, 5000)
+        await _set(hass, 1000)
 
-    assert writes == [(LIMIT, 500)]
-    assert sungrow_unit.holding[LIMIT] == 5000
+    assert writes == [(LIMIT, 100)]
+    assert sungrow_unit.holding[LIMIT] == 1000
     assert CONF_EXPORT_WRITE_SCALE not in entry.data
 
 

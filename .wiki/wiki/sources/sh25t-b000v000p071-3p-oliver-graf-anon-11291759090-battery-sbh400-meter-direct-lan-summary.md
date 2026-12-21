@@ -66,5 +66,5 @@ not tell" (0.886). Tracker 3 carries a string.
 
 ## In the code
 
-The diagnosis lists the battery start thresholds as *readable*, because its register dump holds a word for them and the
-word is `0xFFFF` (`src/sungrow_modbus/features.py`, `_dumped`): T-232 (Absent settings readable).
+The integration's own list in this document calls the battery start thresholds *readable*, because its register dump holds
+a word for them. That word is `0xFFFF`, which `src/sungrow_modbus/features.py` (`_dumped`) no longer takes for an answer.

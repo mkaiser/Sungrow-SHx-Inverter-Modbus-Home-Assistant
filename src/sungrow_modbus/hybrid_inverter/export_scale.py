@@ -28,13 +28,20 @@ under one reading and out of range under the other:
   chooses only when that is below the minimum, so it is refused.
   Accepted means times ten; refused means 1:1.
 
-At most one write is made. The answer comes from **whether the write was
+At most one word is written. The answer comes from **whether the write was
 refused**, not from a readback -- which matters, because a WiNet-S answers a
 readback from a stale cache, while the refusal is the inverter's own reply.
 Measured at bar12: a write the firmware multiplied out of range came back as
 exception 0x04 through the dongle.
 
-Where neither probe is safe, nothing is written and the answer is
+A caller about to set a new limit has a third word, and passes it as `target`:
+
+* **Probe C** writes the limit asked for, where ten times that is out of range
+  and feed-in limitation is on. Stored as handed it is the limit the caller
+  wanted; multiplied it is refused, and nothing moves. It is the one probe
+  that may move the register, and only to `target`.
+
+Where no probe is safe, nothing is written and the answer is
 `None`, with the reason. That is not rare. A zero-export house holds 0 with a
 minimum of 0, where no word is refused under either reading. And while feed-in
 limitation is **off** the register ignores every write without an exception,
@@ -166,6 +173,31 @@ def document(result: Result) -> dict[str, Any]:
     }
 
 
+def _refused_multiplied(watts: int, minimum: int, maximum: int) -> bool:
+    """Whether a multiplying firmware refuses this word, wrapped or not."""
+    multiplied = watts * MULTIPLIER
+    wrapped = multiplied % 0x10000
+    return not (minimum <= multiplied <= maximum or minimum <= wrapped <= maximum)
+
+
+def choose_target(target: int, minimum: int, maximum: int) -> Plan | None:
+    """Return the plan that asks with the limit wanted, or None if it cannot."""
+    if not minimum <= target <= maximum or not _refused_multiplied(
+        target, minimum, maximum
+    ):
+        return None
+    return Plan(
+        word=target,
+        if_accepted=1,
+        if_refused=MULTIPLIER,
+        why=(
+            f"writing the wanted {target} sets it if stored as handed, and is "
+            f"{target * MULTIPLIER} W -- above the {maximum} W maximum -- if "
+            "multiplied, which is refused"
+        ),
+    )
+
+
 def choose(held: int, minimum: int, maximum: int) -> Plan | str:
     """Return the word that asks safely, or why there is none.
 
@@ -179,8 +211,7 @@ def choose(held: int, minimum: int, maximum: int) -> Plan | str:
         )
 
     multiplied = held * MULTIPLIER
-    wrapped = multiplied % 0x10000
-    if not minimum <= multiplied <= maximum and not minimum <= wrapped <= maximum:
+    if _refused_multiplied(held, minimum, maximum):
         return Plan(
             word=held,
             if_accepted=1,
@@ -233,9 +264,17 @@ async def _word(device: Device, where: Address) -> int:
 
 
 async def async_probe(
-    device: Device, *, lift_mode: bool = False, dry_run: bool = False
+    device: Device,
+    *,
+    lift_mode: bool = False,
+    dry_run: bool = False,
+    target: int | None = None,
 ) -> Result:
     """Ask the inverter how it writes 13074, changing nothing.
+
+    `target` is the limit, in watts, the caller is about to set. Given one,
+    and only where no word leaves the register alone, it is asked with (probe
+    C): the register then holds `held` or `target`, never anything else.
 
     `lift_mode` permits switching feed-in limitation on for the one write, and
     only where the held limit is at least the maximum -- see the module
@@ -255,8 +294,16 @@ async def async_probe(
     maximum = await _word(device, MAXIMUM) * BOUNDS_UNITS_PER_COUNT
 
     plan = choose(held, minimum, maximum)
+    sets_target = False
     if isinstance(plan, str):
-        return Result(None, plan, held=held)
+        wanted = (
+            choose_target(target, minimum, maximum)
+            if target is not None and mode == MODE_ON and minimum <= held <= maximum
+            else None
+        )
+        if wanted is None:
+            return Result(None, plan, held=held)
+        plan, sets_target = wanted, True
 
     lift = False
     if mode != MODE_ON:
@@ -321,7 +368,7 @@ async def async_probe(
             left_changed=True,
         )
     left_changed = not mode_back
-    if after != held:
+    if after != held and not (sets_target and answer == 1 and after == target):
         try:
             put_back = await _put_back(device, held, after, plan.word)
         except LOST:

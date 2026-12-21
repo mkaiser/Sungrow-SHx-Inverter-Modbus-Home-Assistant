@@ -257,7 +257,7 @@ class SungrowExportLimitNumber(SungrowNumber):
     Assistant -- which sets a tenth of what was asked on the second kind.
 
     So this entity asks. The first write runs `export_scale.async_probe`,
-    whose one write changes nothing on either firmware, keeps the answer in
+    whose write sets nothing but the limit asked for, keeps the answer in
     the entry's data, and from then on writes the raw word itself.
     """
 
@@ -268,7 +268,7 @@ class SungrowExportLimitNumber(SungrowNumber):
         refuse_while_cluster_tested(
             self.hass, self.coordinator.config_entry, self.entity_id
         )
-        factor = await self._async_write_scale()
+        factor = await self._async_write_scale(value)
         word = export_scale.word_for(value, factor)
         try:
             await self.coordinator.device.async_write_word(
@@ -291,14 +291,17 @@ class SungrowExportLimitNumber(SungrowNumber):
             [(export_scale.LIMIT.address, word)],
         )
 
-    async def _async_write_scale(self) -> int:
+    async def _async_write_scale(self, value: float) -> int:
         """Return this inverter's write factor, measuring it if it is not known.
 
         A probe that cannot answer falls back to ten, the factor every B001
         firmware measured, and is **not** stored, so the next write asks
         again. It cannot answer while feed-in limitation is off and the held
         limit caps something -- and then the register ignores the write
-        anyway, so nothing is lost.
+        anyway, so nothing is lost. Nor from a low held limit, such as 0 W,
+        to a new one of a tenth of the maximum or less: that write lands at a
+        tenth on firmware that stores the word as handed. A higher `value` is
+        asked with itself (`export_scale`, probe C).
 
         While either firmware string (2582, 13250) is unread, the write is
         refused: a factor is kept with the firmware it was measured on, so
@@ -327,7 +330,9 @@ class SungrowExportLimitNumber(SungrowNumber):
             return stored
         try:
             result = await export_scale.async_probe(
-                self.coordinator.device, lift_mode=True
+                self.coordinator.device,
+                lift_mode=True,
+                target=export_scale.word_for(value, 1),
             )
         except ModbusError as err:
             # The probe failed before it could answer: guessing a factor here

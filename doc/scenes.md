@@ -50,10 +50,10 @@ integration does not touch them.
   *Maximum feed-in* goes past it. If you have one, make a script from *Feed-in limit*
   with that number ([below](#more-blueprints)) and use it in place of *Maximum
   feed-in*.
-- **Was your limit 0 W before you first used a mode?** Then check *Feed-in limit* after
-  *Maximum feed-in*. If it shows a tenth of the maximum, press the button again: some
-  firmware takes this number in other units, and the integration cannot tell while
-  the limit is 0.
+- **Is your limit 0 W, and you want a small one instead?** Check *Feed-in limit*
+  afterwards. If it shows a tenth of what you set, press *Maximum feed-in* once, then
+  set your limit again. Some firmware takes this number in other units, and the
+  integration can only tell with a limit above a tenth of the maximum.
 - **Inverters in a master/slave cluster have no feed-in modes.** The limit is a
   reading there, because tests at clusters did not show it being held.
 - **There is no "do not import".** The house draws from the grid what the sun and the

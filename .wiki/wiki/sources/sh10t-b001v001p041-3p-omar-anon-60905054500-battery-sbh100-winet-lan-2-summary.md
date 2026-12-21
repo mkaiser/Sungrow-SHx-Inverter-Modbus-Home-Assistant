@@ -53,4 +53,4 @@ polls, `0x4001` (Emergency Charging Operation) in 9. MPPT3 and MPPT4 carry no st
   charger block ([33539](../entities/register-33539.md) on) reads 0xFFFF here, so *Wallbox charge mode* is not created; on an
   [iHomeManager](../entities/device-ihomemanager.md) the mode is 8048, documented as writable and never written by us. Which
   package the owner's entity comes from is a question for the owner.
-- `battery_start_power` is listed as readable though 33149-33150 hold 0xFFFF: T-232 (Absent settings readable).
+- `battery_start_power` is listed as readable though 33149-33150 hold 0xFFFF: the integration of that day took any word for an answer (`src/sungrow_modbus/features.py`, `_dumped`).

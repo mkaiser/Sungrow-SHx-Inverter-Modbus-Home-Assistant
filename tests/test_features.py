@@ -143,6 +143,18 @@ def test_a_value_that_did_not_read_is_not_readable() -> None:
     assert _state(document, "backup_mode") == features.READABLE
 
 
+def test_a_register_of_all_ones_is_not_readable() -> None:
+    """0xFFFF is the inverter's word for not there: an SH25T's 33149 and 33150."""
+    document: dict[str, Any] = {
+        "schema": SCHEMA,
+        "readings": {"values": {"battery_charging_start_power": None}},
+        "register_dump": {"holding": {"33148": 0xFFFF, "33149": 0xFFFF}},
+    }
+    assert _state(document, "battery_start_power") == features.NOT_READ
+    document["register_dump"]["holding"]["33148"] = 0
+    assert _state(document, "battery_start_power") == features.READABLE
+
+
 def test_attaching_a_block_recomputes_the_report() -> None:
     document: dict[str, Any] = {"schema": SCHEMA, "readings": {"values": {}}}
     block = {

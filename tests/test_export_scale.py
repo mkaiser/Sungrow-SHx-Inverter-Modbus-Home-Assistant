@@ -223,6 +223,43 @@ async def test_it_never_changes_the_register_and_is_never_wrong(
         assert result.write_units_per_count in (None, expected), where
 
 
+@pytest.mark.parametrize("stale", [False, True])
+@pytest.mark.parametrize(
+    ("multiplies", "wraps"), [(True, False), (True, True), (False, False)]
+)
+async def test_a_wanted_limit_is_the_only_other_thing_it_ever_sets(
+    monkeypatch: pytest.MonkeyPatch, multiplies, wraps, stale
+) -> None:
+    """The same grid with a limit to set: never wrong, and never a third value."""
+    monkeypatch.setattr("sungrow_modbus.hybrid_inverter.export_scale.ASK_PAUSE", 0)
+    expected = MULTIPLIER if multiplies else 1
+    answered = 0
+    for held, target, (minimum, maximum) in itertools.product(HELD, HELD, BOUNDS):
+        if not minimum <= held <= maximum:
+            continue
+        inverter = Inverter(
+            multiplies, held, minimum, maximum, wraps=wraps, stale=stale
+        )
+        result = await async_probe(inverter, target=target)
+
+        where = (held, target, minimum, maximum)
+        assert inverter.held in (held, target), where
+        assert multiplies is False or inverter.unchanged, where
+        assert not result.left_changed, where
+        assert result.write_units_per_count in (None, expected), where
+        answered += held == 0 and result.write_units_per_count == expected
+    assert answered
+
+
+async def test_a_wanted_limit_is_not_written_with_limitation_off() -> None:
+    """The register ignores writes then, so an acceptance would mean nothing."""
+    inverter = Inverter(True, 0, 0, 10000, OFF)
+    result = await async_probe(inverter, lift_mode=True, target=9000)
+
+    assert result.write_units_per_count is None
+    assert not inverter.writes
+
+
 def test_it_asks_at_the_settings_most_houses_have() -> None:
     """A limit at the maximum -- "no limit" -- is the common case, and askable."""
     for maximum in (5000, 8000, 10000, 15000, 24990):

@@ -3564,3 +3564,7 @@ firmware's, and a forced charge stood at 0 W for its whole window. Pages: [olive
 [P071](entities/firmware-pearl-h-b000-v000-p071.md), [SH-T](entities/device-sh-t.md), [13074](entities/register-13074.md), [13052](entities/register-13052.md),
 [31211](entities/register-31211.md), [33209](entities/register-33209.md), [33047 and 33048](entities/register-33047-and-33048.md),
 [capability test](concepts/capability-test.md).
+
+## [2026-12-21] updated | the export limit's scale asked with the limit wanted
+
+From 0 W the first write of 13074 above a tenth of the maximum measures the write scale itself. Page: [13074](entities/register-13074.md).

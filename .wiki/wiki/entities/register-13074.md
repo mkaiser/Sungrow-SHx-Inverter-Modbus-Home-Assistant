@@ -117,7 +117,9 @@ limit above now agrees with, though a dongle may equally report the word it forw
   0x04 when busy ([measured](../queries/does-a-busy-winet-s-refuse-with-0x04.md)),
   so a refusal is believed only after three asks, each followed by a read
   that answers; an acceptance is believed at once. Where no such word
-  exists, it declines. With
+  exists, such as at 0 W, the number's own write asks with the limit wanted, if ten times that is out of range: stored
+  as handed it is set, multiplied it is refused (`choose_target`). For a new limit of a tenth of the maximum or less it
+  declines. With
   feed-in limitation off, it needs leave to lift the mode.
   `tests/test_export_scale.py` sweeps both firmwares and asserts that the
   register never moves. From a terminal,

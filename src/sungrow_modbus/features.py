@@ -249,14 +249,19 @@ def _evidence(block: Mapping[str, Any]) -> bool:
 
 
 def _dumped(dump: Mapping[str, Any], field: str) -> bool:
-    """Whether the raw dump holds an answer for every word of a field."""
+    """Whether the raw dump holds an answer for every word of a field.
+
+    All ones is the inverter's word for a register it does not have: an SH-T
+    answers 0xFFFF for the battery start power.
+    """
     try:
         where = field_address(field)
     except KeyError:
         return False
     band = dump.get(where.space) or {}
     keys = [str(where.address + offset) for offset in range(where.length)]
-    return all(band.get(key) is not None for key in keys)
+    words = [band.get(key) for key in keys]
+    return None not in words and any(word != 0xFFFF for word in words)
 
 
 def _readable(document: Mapping[str, Any], fields: Sequence[str]) -> bool:
