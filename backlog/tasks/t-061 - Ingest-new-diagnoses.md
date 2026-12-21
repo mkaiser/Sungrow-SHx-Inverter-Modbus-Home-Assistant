@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T11:49:39Z'
+updated_date: '2026-12-21T12:51:43Z'
 field_updated_at:
-  content: '2026-12-21T11:49:39.309Z'
+  content: '2026-12-21T12:51:43.142Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -107,4 +107,8 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 12:19 CET: the omarr1000 ingest is uncommitted while `make check` runs in the background (log /tmp/check-3.log, ends with 'exit N'); it commits by itself when green (message /tmp/msg3, paths /tmp/pg3). If red: fix, then commit those paths. Then ask the maintainer about the push. Resume: `tail -3 /tmp/check-3.log; git status --short; git log --oneline @{u}..HEAD`.
 
 2026-12-21 12:49 CET: the omarr1000 ingest is committed (1ee86fb, gate green, 13516 passed). 13 commits wait unpushed, three of them from other sessions; the maintainer has been asked whether to build T-234 (Wallbox address flipping) and then push, no answer so far. Uncommitted: only this note. Resume: `git log --oneline @{u}..HEAD`.
+
+2026-12-21 13:44 CET: 0.1.83 failed in CI (habluetooth 10 broke pytest-homeassistant's fixtures; requirements_dev.txt now takes its bluetooth extra); 0.1.84 is tagged and pushed (36c802e), its release run 50803405814 is under way. Next once green: make pin-check, sync.yml of the preview mirror, check the mirror's manifest pins 0.1.84. Not ingested yet: oligraf's extended test on #786 (comment 7910810321, 2026-12-21 11:39 UTC; copy in /tmp/ol/e.json): seven readbacks matched on a direct link, the PV cut worked, the forced charge did nothing (cause open), 33209 and the forced-charging window refused. tmp/replies.md holds one comment for omarr1000 and oligraf, to post once 0.1.84 is out. Owed: the habluetooth trap in doc/development.md, Pitfalls. Uncommitted: this note, those of T-228 (Battery modes as blueprints) and T-234 (Wallbox address flipping), the wiki note on Omar's wallbox. Resume: `gh run view 50803405814`.
+
+2026-12-21 13:51 CET: 0.1.84 is out: PyPI (make pin-check green), the GitHub release, the preview mirror (manifest pins 0.1.84). Next: ingest oligraf's extended test; the maintainer posts tmp/replies.md.
 <!-- SECTION:NOTES:END -->

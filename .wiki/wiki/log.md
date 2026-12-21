@@ -3551,3 +3551,8 @@ holds the meter. The iHomeManager answers as the other three. Pages: [the wallbo
 T-234 (Wallbox address flipping): an announcement is remembered, and followed only once the entry's own address is silent. Pages:
 [wallbox](entities/device-wallbox.md), [Omar's second AC22E-01 reading](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md),
 [Omar](entities/installation-omar.md).
+
+## [2026-12-21] updated | Omar's wallbox gone for stretches of up to 42 minutes
+
+From the screenshot of #786: the entry was not loaded, rather than polls lost. Page:
+[the wallbox](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md).

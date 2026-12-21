@@ -4,11 +4,11 @@ title: Wallbox address flipping
 status: Verify
 assignee: []
 created_date: '2026-12-21T11:12:28Z'
-updated_date: '2026-12-21T12:00:11Z'
+updated_date: '2026-12-21T12:44:46Z'
 field_updated_at:
-  labels: '2026-12-21T11:17:09.610Z'
-  content: '2026-12-21T12:00:11.095Z'
   status: '2026-12-21T12:00:11.095Z'
+  labels: '2026-12-21T11:17:09.610Z'
+  content: '2026-12-21T12:44:46.197Z'
 labels:
   - wallbox
   - agent
@@ -40,4 +40,6 @@ A wallbox on LAN and WLAN announces two addresses for one serial. Where its owne
 2026-12-21 12:19 CET: no code changed yet; the maintainer has been asked whether to build the fix before the push, no answer so far.
 
 2026-12-21 13:00 CET: built, the maintainer's go. wallbox_address.py remembers an announced address; the entry moves there after UNSETTLED_POLLS silent polls or a failed setup, and back the same way; a typed address never moves. Tests: tests/test_wallbox_two_addresses.py. Seen on mocks only. Verify: Omar's wallbox on the release that carries it, without a typed address, stays available. Not pushed, not released.
+
+2026-12-21 13:44 CET: committed (90becbe), pushed, in 0.1.84. Omar's screenshot shows the entry unloaded for stretches of up to 42 minutes. The reply asks whether the wallbox stays available.
 <!-- SECTION:NOTES:END -->

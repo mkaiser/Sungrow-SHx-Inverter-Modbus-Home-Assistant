@@ -47,6 +47,10 @@ The check looks once a minute and counts only while the wallbox answers
 [inverter's](sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md) in the same Home Assistant
 reached 99.8 %. That agrees with the owner's "unavailable" again and again.
 
+The owner's screenshot in the same post (24 hours to 2026-12-21 11:36 local time) shows the charging status available and unavailable in long
+stretches: gone at 09:08:59, back at 09:51:14, gone at 10:33:22, back at 10:48:45, gone at 11:30:01, with Home Assistant saying the entity is no
+longer provided by the integration. So the entry was not loaded, which a setup at an address that does not answer explains and a few lost polls do not.
+
 **It announces itself at two addresses**: two mDNS records, both port 516, differing in the last field of `info`
 (`16256;516;1;` and `16256;516;2;`). The address read here is the `1` one, which the owner calls the WLAN's; that `1` and
 `2` are the interfaces is inferred. Every other wallbox in the corpus announces only `1`.

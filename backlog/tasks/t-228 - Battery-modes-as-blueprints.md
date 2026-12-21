@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-21T08:45:54Z'
-updated_date: '2026-12-21T10:50:58Z'
+updated_date: '2026-12-21T12:44:45Z'
 field_updated_at:
   status: '2026-12-21T08:46:15.570Z'
   assignee: '2026-12-21T08:46:15.570Z'
-  content: '2026-12-21T10:50:58.871Z'
+  content: '2026-12-21T12:44:45.576Z'
 labels:
   - integration
   - agent
@@ -44,4 +44,6 @@ Left: each mode once on real hardware, ending in self-consumption; import one bl
 2026-12-21 11:38 CET: the hardware run and the SH25T ingest of T-061 (Ingest new diagnoses) are one batch: `make check` runs in the background (log /tmp/check-mine.log, ends with 'exit N') and commits the batch itself when green (message /tmp/msgg, paths /tmp/pg2). Next: if red, fix and commit; then ask the maintainer about the push, which also carries commits of another session. The replies to Maximo101, adelinchristian, Korsberg and oligraf wait in tmp/replies.md for the maintainer to post. Resume: `tail -3 /tmp/check-mine.log; git status --short; git log --oneline @{u}..HEAD`.
 
 2026-12-21 11:50 CET: the batch is committed (92f204b, gate green, 13461 passed). Nothing pushed: 12 commits wait, up to df8bfd7, three of them from other sessions; the maintainer has been asked and has not answered. Next, after a yes: push proper-ha-integration, then import one blueprint by its link. Resume: `git log --oneline @{u}..HEAD`.
+
+2026-12-21 13:44 CET: released with 0.1.84 (0.1.83 failed in CI, never published); all four blueprints import by their link from GitHub (Home Assistant's own importer). Left: hardware runs of Grid import limit and Negative export price, and any mode through a WiNet-S.
 <!-- SECTION:NOTES:END -->
