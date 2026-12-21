@@ -9,16 +9,19 @@ created: '2026-10-29'
 
 An [SH10RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.md) with an
 [SBR160](device-sbr-battery.md), read on the inverter's own LAN port, with a WiNet-S fitted but not
-in the path. Twenty-three readings, all from Home Assistant, nineteen with a capability test. The first was
-published as `anonymous`; the later twenty-two are signed `peter_sm`. All carry the stand-in
+in the path. Twenty-four readings, all from Home Assistant, twenty with a capability test. The first was
+published as `anonymous`; the later twenty-three are signed `peter_sm`. All carry the stand-in
 `anon-91477823483`, so they are one installation.
 
 - **[13074](register-13074.md) writes times ten.** The probe answered it by refusal in every
   reading that ran, and the readback through the cable matched with feed-in limitation on.
+- **Stopped since 07:00 local time on 2026-12-21**, when a minute's sample also changed the discharge limit and the charging
+  schedule: an automation or a person, not the capability test. The battery is at 0 % with its charge limit held at 10 W
+  ([twenty-fourth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)).
 - **[31211](register-31211.md) answers 0x55**; the PV cut has not been written here (no leave).
-- **[The site import limit holds](register-32998.md)**, twice, in the twenty-first and
-  twenty-second readings: under a forced charge over the cable, caps of 800 W and 1730 W brought
-  import from 1438 W to 768 W and from 2359 W to 1702 W, and it returned both times. This is the
+- **[The site import limit holds](register-32998.md)**, three times, in the twenty-first,
+  twenty-second and [twenty-fourth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md) (2968.5 W to 2297 W against 2340 W) readings: under a forced charge over the cable, caps of 800 W and 1730 W brought
+  import from 1438 W to 768 W and from 2359 W to 1702 W, and it returned each time. This is the
   first SH10RT-V112 to be watched obeying 32998, the model of the one owner report against it
   ([the query](../queries/does-the-import-limit-hold-during-a-forced-charge.md)). The range words:
   0 refused with 0x04, 5000 taken, and **5001 lost the connection** rather than being refused, as
@@ -30,7 +33,7 @@ published as `anonymous`; the later twenty-two are signed `peter_sm`. All carry 
 - **The charge window's write of 33213 lost the connection every time it was tried**: in the
   sixth, seventh, tenth, twelfth, thirteenth, fifteenth, sixteenth, seventeenth, eighteenth,
   twentieth, twenty-first, twenty-second and twenty-third readings (2026-11-02 to 2026-11-18),
-  thirteen of thirteen,
+  thirteen of thirteen, and a fourteenth time on 2026-11-24,
   so the window was never measured here;
   [open](../queries/does-writing-33213-drop-the-link-at-peter-sm.md). From the sixteenth reading
   on, other writes lost it too: 13059 once, 13050 (EMS mode 3) four times, 33047 (a value above its
@@ -106,3 +109,4 @@ published as `anonymous`; the later twenty-two are signed `peter_sm`. All carry 
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-first reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-19-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-second reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-20-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-third reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-21-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-fourth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)

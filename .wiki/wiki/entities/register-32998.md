@@ -66,12 +66,13 @@ in kW. The diagnosis's register dump reads it too.
   [gerd](installation-gerd.md) ([the run](../sources/gerd-import-limit-2026-11-08-summary.md)), and a
   scheduled charge through the dongle: 4399 W cut to 862 W, import 994 W
   ([the schedule run](../sources/gerd-import-limit-schedule-2026-11-08-summary.md)).
-- **On an SH10RT-V112 on [P023](firmware-sapphire-h-b001-v000-p023.md) it holds too**, twice, at
+- **On an SH10RT-V112 on [P023](firmware-sapphire-h-b001-v000-p023.md) it holds too**, three times, at
   [peter-sm](installation-peter-sm.md), over the cable, the charge commanded through 13050 and
-  13051: a 800 W cap took import from 1438 W to 768 W and a 1730 W cap took 2359 W to 1702 W, each
-  returning when the cap came off (the capability test's `--import-limit` check;
+  13051: a 800 W cap took import from 1438 W to 768 W, a 1730 W cap 2359 W to 1702 W and a 2340 W cap
+  2968.5 W to 2297 W, each returning when the cap came off (the capability test's `--import-limit` check;
   [the twenty-first](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-19-summary.md)
-  and [twenty-second readings](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-20-summary.md)).
+  [twenty-second](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-20-summary.md) and
+  [twenty-fourth readings](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md)).
   That is the model of the one report against it.
 - **On an SH6.0RT-V112 on P023 it holds**, at [firetribe](installation-firetribe.md)'s lone inverter **with backup mode
   on**: a 1600 W cap took import 2217.5 → 1677 → 2223.5 W ([the diagnosis](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).

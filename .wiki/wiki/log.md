@@ -3509,3 +3509,11 @@ daily import counter stands at 0 while the lifetime one rises. Pages: [P070](ent
 T-228 (Battery modes as blueprints): `doc/scenes.md` no longer carries scenes, so the pages that measured them say
 which blueprint took over what they found. Pages: [the scenes](sources/mkaiser-scenes-2026-11-19-summary.md),
 [mkaiser](entities/installation-mkaiser.md), [the forced charge](sources/mkaiser-forced-charge-2026-11-17-summary.md).
+
+## [2026-12-21] ingested | peter-sm's SH10RT-V112, twenty-fourth reading
+
+From #786, posted by Korsberg. The inverter was in Stop since 07:00 local, together with three settings changing, not by the
+capability test; the import limit held a third time; 33213 lost the connection again, and 33154 without it. Pages:
+[the source](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md), [peter-sm](entities/installation-peter-sm.md),
+[P023](entities/firmware-sapphire-h-b001-v000-p023.md), [register 32998](entities/register-32998.md),
+[the 33213 query](queries/does-writing-33213-drop-the-link-at-peter-sm.md).
