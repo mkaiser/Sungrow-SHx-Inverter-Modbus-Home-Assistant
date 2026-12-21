@@ -3587,3 +3587,9 @@ From #786, posted by Korsberg: the run before repeated, the forced-charging end 
 
 Over a cable too, a setting the run never wrote is not written back, and is named in the report. Pages: [the restore](concepts/capability-test-restore.md),
 [peter-sm's twenty-fifth reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md).
+
+## [2026-12-21] corrected | 33539 was only ever offered a value it does not know
+
+The page said it refuses Modbus writes; only 160 was written, never 85, 161 or 162, so that is open. Pages:
+[register 33539](entities/register-33539.md), [the wallbox](entities/device-wallbox.md),
+[what a wallbox does without its inverter](queries/what-does-a-wallbox-do-without-its-inverter.md).

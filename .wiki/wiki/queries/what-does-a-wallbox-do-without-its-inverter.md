@@ -14,7 +14,7 @@ created: '2026-11-29'
 
 What is known:
 
-- Uncoupling is [register 33539](../entities/register-33539.md) Off, from the installer's account; the wallbox's own
+- Uncoupling is [register 33539](../entities/register-33539.md) Off, so far done from the installer's account; the wallbox's own
   registers don't change with it.
 - A plug-in charges at the offline current (21299, 32 A there), Plug&Play on, and the house battery discharges into
   the car at its set maximum.

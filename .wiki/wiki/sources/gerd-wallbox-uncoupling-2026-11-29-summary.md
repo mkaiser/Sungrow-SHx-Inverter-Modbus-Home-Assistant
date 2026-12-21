@@ -40,6 +40,6 @@ house was left coupled, as found. Source: `raw/gerd-wallbox-uncoupling-2026-11-2
 - **33539 tells a coupled wallbox**, on the inverter alone: 85 at three houses with no wallbox (bigz2012, peter-sm,
   firetribe diagnoses), 161 at gerd's. So `has_wallbox` and the management inference can read it, and the
   behaviour-based inference is only needed where 33539 isn't read.
-- Uncoupling a LAN-only wallbox needs the installer's account and nothing else; coupling again is the same switch.
+- Uncoupling a LAN-only wallbox took the installer's account and nothing else; coupling again is the same switch.
 - Standalone, this wallbox is not driven by writes to 21203 at the rates tried, so the capability test learned nothing
   about its scale or phases; see [what a wallbox does without its inverter](../queries/what-does-a-wallbox-do-without-its-inverter.md).

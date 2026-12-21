@@ -37,4 +37,6 @@ To build:
 3. Proof, read only: the iHomeManager's charger power (8594) against the wallbox's own power while a car charges. A match makes *probably* into *managed*. evcc or another writer must be off for 21203's moves to count.
 
 Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnosis shows it.
+
+2026-12-21 17:28 CET: filed, no code changed. Next: step 1, in `DiagnosisRunner.wallbox_management_view`.
 <!-- SECTION:NOTES:END -->
