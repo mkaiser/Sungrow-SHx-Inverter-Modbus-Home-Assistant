@@ -48,5 +48,5 @@ Consequence for the maintainer to decide: every inverter's kept results start ag
 
 2026-12-21 22:01 CET: widened by the maintainer again: kept results start again whenever the diagnosis document's schema changes too, and one such change now, so that results from before a firmware update can not stay anywhere. Built: every store carries `schema` (`to_keep`, `kept_under` in kept_firmware.py), SCHEMA is 34. For the release text: every device's test results and reading checks start again once with this version, not only an SH's.
 
-2026-12-21 22:24 CET: released in 0.1.87 (schema 34), PyPI, GitHub release and the preview mirror carry it. The first Validate run failed on test_the_button_runs_the_block_read_test_first, whose listener ran in worker threads and so out of order; green on the rerun, and the listeners are callbacks since. The reply to Korsberg is a draft in tmp/replies.md; the maintainer posts it.
+2026-12-21 22:24 CET: released in 0.1.87 (schema 34), PyPI, GitHub release and the preview mirror carry it. The first Validate run failed on test_the_button_runs_the_block_read_test_first, whose listener ran in worker threads and so out of order; green on the rerun, and the listeners are callbacks since. The maintainer answered Korsberg in #786 (comment 7927008107); the request for a daylight run was not part of it.
 <!-- SECTION:NOTES:END -->
