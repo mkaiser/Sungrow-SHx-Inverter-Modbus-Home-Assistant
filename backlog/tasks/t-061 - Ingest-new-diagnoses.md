@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T11:19:41Z'
+updated_date: '2026-12-21T11:49:39Z'
 field_updated_at:
-  content: '2026-12-21T11:19:41.956Z'
+  content: '2026-12-21T11:49:39.309Z'
 due_date: '2026-12-22'
 labels:
   - diagnosis
@@ -105,4 +105,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 12:16 CET: checked #786 up to 11:08 UTC; three documents by omarr1000 ingested: Omar's SH10T (third) and AC22E-01 (second), and an anonymous iHomeManager on P014 (the fourth). Found T-234 (Wallbox address flipping), answered T-040 (Wallbox unit identity); select.charger_mode is asked of the owner. Reply drafted (tmp/replies.md).
 
 2026-12-21 12:19 CET: the omarr1000 ingest is uncommitted while `make check` runs in the background (log /tmp/check-3.log, ends with 'exit N'); it commits by itself when green (message /tmp/msg3, paths /tmp/pg3). If red: fix, then commit those paths. Then ask the maintainer about the push. Resume: `tail -3 /tmp/check-3.log; git status --short; git log --oneline @{u}..HEAD`.
+
+2026-12-21 12:49 CET: the omarr1000 ingest is committed (1ee86fb, gate green, 13516 passed). 13 commits wait unpushed, three of them from other sessions; the maintainer has been asked whether to build T-234 (Wallbox address flipping) and then push, no answer so far. Uncommitted: only this note. Resume: `git log --oneline @{u}..HEAD`.
 <!-- SECTION:NOTES:END -->

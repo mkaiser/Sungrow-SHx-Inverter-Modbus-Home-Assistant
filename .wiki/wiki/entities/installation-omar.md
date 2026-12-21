@@ -39,7 +39,7 @@ was not committed: there was nothing in it to ingest.
 - Three days of readings checks matched every power and counter they could reach; the meter, import and export were
   never reached (the same reading).
 - **The wallbox could be read 55 % of the time** in the week to 2026-12-21, the inverter 99.8 %. It announces two addresses,
-  and the entry moves to each as it is announced ([the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
+  and the entry moved to each as it was announced, which is changed ([the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)).
 - **The inverter measures no load, import or export**: the meter is the iHomeManager's, so *Total consumed energy* is
   unavailable by design ([the reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)).
 

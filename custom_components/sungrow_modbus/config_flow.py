@@ -25,7 +25,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from sungrow_modbus import network_names
 
-from . import config_flow_probes as probes, mac
+from . import config_flow_probes as probes, mac, wallbox_address
 from .config_flow_schemas import (
     STEP_USER_DATA_SCHEMA,
     UNIT_247_DATA_SCHEMA,
@@ -286,17 +286,16 @@ class SungrowConfigFlow(SungrowSearchSteps, domain=DOMAIN):
         self.context[CONTEXT_HOST] = host  # type: ignore[literal-required]
         if named.serial:
             await self.async_set_unique_id(named.serial)
-            # A wallbox's entry is its own address, so it follows a new one,
-            # unless its owner typed the address: one on LAN and WLAN may
-            # announce the other. An inverter's may be its LAN port while the
-            # dongle announces it: never moved from here, only left alone.
-            follows = advert.kind == "wallbox" and not any(
-                entry.unique_id == named.serial and entry.data.get(CONF_HOST_TYPED)
-                for entry in self._async_current_entries()
-            )
-            self._abort_if_unique_id_configured(
-                updates={CONF_HOST: host} if follows else None
-            )
+            # A wallbox's entry may be left without its address, so it is told
+            # of this one (`wallbox_address`). An inverter's may be its LAN
+            # port while the dongle announces it: never moved from here.
+            if advert.kind == "wallbox" and (
+                entry := self.hass.config_entries.async_entry_for_domain_unique_id(
+                    DOMAIN, named.serial
+                )
+            ):
+                wallbox_address.async_announced(self.hass, entry, host)
+            self._abort_if_unique_id_configured()
         model = named.model or (
             "Sungrow wallbox" if advert.kind == "wallbox" else DEFAULT_NAME
         )

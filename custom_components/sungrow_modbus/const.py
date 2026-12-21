@@ -512,8 +512,8 @@ DIAGNOSIS_ONLY_KINDS = (*UNIT_247_KINDS, KIND_MICRO_INVERTER)
 CONF_TLS = "tls"
 
 #: Entry data: the owner typed this wallbox's address. A wallbox on LAN and
-#: WLAN announces itself at one of its two addresses, so an announcement does
-#: not move an entry whose address was chosen by hand.
+#: WLAN announces two, so an entry whose address was chosen by hand is never
+#: moved to the other (`wallbox_address`).
 CONF_HOST_TYPED = "host_typed"
 
 #: Plain ports an iHomeManager or a Logger may serve unit 247 on: 502-504 by

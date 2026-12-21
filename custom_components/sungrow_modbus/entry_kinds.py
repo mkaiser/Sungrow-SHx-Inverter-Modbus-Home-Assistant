@@ -27,7 +27,7 @@ from sungrow_modbus import SungrowStringInverter
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import cluster, recording
+from . import cluster, recording, wallbox_address
 from .const import (
     CONF_KIND,
     CONF_UNIT_ID,
@@ -121,7 +121,19 @@ async def async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) ->
     here: no tiers, no capabilities, no YAML package ids. The
     device is identified by the wallbox's **own** serial, which is read before
     anything else and without which nothing can be named.
+
+    One that does not answer is tried at the other address it announced, if
+    any, on Home Assistant's next retry (`wallbox_address`).
     """
+    try:
+        return await _async_setup_wallbox(hass, entry)
+    except ConfigEntryNotReady:
+        wallbox_address.async_use_other(hass, entry)
+        raise
+
+
+async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
+    """Set the wallbox up at the address its entry has now."""
     host = entry.data[CONF_HOST]
     unit = async_open_unit(hass, entry, WALLBOX_TLS_UNIT, wallbox_tls_params(host))
     intervals = intervals_of(entry)
@@ -143,6 +155,7 @@ async def async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) ->
             },
         )
     refuse_another_device(entry, coordinator.own_serial)
+    coordinator.on_silent = partial(_async_wallbox_silent, hass, entry)
     entry.runtime_data = SungrowRuntimeData(
         {}, intervals=intervals, wallbox=coordinator
     )
@@ -165,6 +178,13 @@ async def async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) ->
     )
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     return True
+
+
+@callback
+def _async_wallbox_silent(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """Set the entry up at the wallbox's other address, where it has one."""
+    if wallbox_address.async_use_other(hass, entry):
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def _async_check_wallbox_capability_test(

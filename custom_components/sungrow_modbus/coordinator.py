@@ -733,6 +733,44 @@ class SungrowWallboxCoordinator(SungrowTieredCoordinator):
     fast = WALLBOX_FAST
     slow = WALLBOX_SLOW
 
+    #: Called after `UNSETTLED_POLLS` polls in a row without an answer. Set
+    #: where the wallbox is an entry of its own, which may have another
+    #: address to try (`wallbox_address`).
+    on_silent: Callable[[], None] | None = None
+    _silent_polls = 0
+
+    async def _async_update_data(self) -> UpdateReport:
+        """Poll as the tiers say, and count the polls nothing answered.
+
+        A lost link or a timeout may fail the poll or only name the block. A
+        refusal is an answer, and a firing paused for a diagnosis is no poll.
+        """
+        before = self._polls
+        try:
+            report: UpdateReport = await super()._async_update_data()
+        except UpdateFailed:
+            self._count_silence(True)
+            raise
+        if self._polls != before:
+            self._count_silence(
+                all(
+                    isinstance(
+                        report.failed.get(name),
+                        (ModbusConnectionError, ModbusTimeoutError),
+                    )
+                    for name in self.fast
+                )
+            )
+        return report
+
+    @callback
+    def _count_silence(self, silent: bool) -> None:
+        """Say so once the wallbox has been silent for long enough."""
+        self._silent_polls = self._silent_polls + 1 if silent else 0
+        if self._silent_polls >= UNSETTLED_POLLS and self.on_silent is not None:
+            self._silent_polls = 0
+            self.on_silent()
+
     async def _async_setup(self) -> None:
         """Read the wallbox's serial once, because it cannot change.
 

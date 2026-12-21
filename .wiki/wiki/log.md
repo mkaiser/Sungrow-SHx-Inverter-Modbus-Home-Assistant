@@ -3545,3 +3545,9 @@ holds the meter. The iHomeManager answers as the other three. Pages: [the wallbo
 [the inverter](sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md), [the iHomeManager](sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md),
 [Omar](entities/installation-omar.md), [wallbox](entities/device-wallbox.md), [iHomeManager](entities/device-ihomemanager.md),
 [P041](entities/firmware-pearl-h-b001-v001-p041.md), [13080](entities/register-13080.md).
+
+## [2026-12-21] updated | a wallbox's entry keeps the address that works
+
+T-234 (Wallbox address flipping): an announcement is remembered, and followed only once the entry's own address is silent. Pages:
+[wallbox](entities/device-wallbox.md), [Omar's second AC22E-01 reading](sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md),
+[Omar](entities/installation-omar.md).

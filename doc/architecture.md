@@ -207,10 +207,11 @@ wallbox found that way is an **entry of its own** (`CONF_KIND` is
 `KIND_WALLBOX`): one coordinator, its readings on the sensor and binary sensor
 platforms, no inverter. Its options are only the wallbox capability test's leave
 and cap and the diagnosis's testimony. Its device and unique ids are built from the
-wallbox's **own** serial, and found again at another address the entry
-follows it, unless the owner typed the address (*Add integration* or
-*Reconfigure*, `CONF_HOST_TYPED`): a wallbox on LAN and WLAN announces one of
-its two, and that must not undo the owner's choice.
+wallbox's **own** serial. A wallbox on LAN and WLAN announces two addresses, so
+an announcement is only remembered: the entry moves to the other address when
+its own stops answering (three polls in a row, or a failed setup), and back the
+same way (`wallbox_address.py`). One whose address the owner typed (*Add
+integration* or *Reconfigure*, `CONF_HOST_TYPED`) never moves.
 
 **This is the preferred way to a wallbox.** An inverter
 entry that finds the same wallbox at unit 3 (the same own serial, input

@@ -53,9 +53,9 @@ reached 99.8 %. That agrees with the owner's "unavailable" again and again.
 
 ## Evaluated against the code
 
-- **A code fault: the entry follows every announcement.** Where the owner did not type the address, `async_step_zeroconf`
-  (`custom_components/sungrow_modbus/config_flow.py`) moves a wallbox's entry to whichever address was announced last and
-  reloads it, even while it works. Reproduced with a loaded entry: three announcements in turn, three moves, three
-  reloads. How much of the 45 % is this and how much the WLAN is not known: the document holds no log.
-  T-234 (Wallbox address flipping).
-- **Typing the address in *Reconfigure* stops the moves** (`CONF_HOST_TYPED`), also where it is the present one.
+- **The entry followed every announcement**, in the version read here: it moved to whichever address was announced last and
+  reloaded, even while it worked. Reproduced with a loaded entry: three announcements in turn, three moves, three
+  reloads. Changed: it moves only when its own address stops answering
+  (`custom_components/sungrow_modbus/wallbox_address.py`). How much of the 45 % was this and how much the WLAN is not known:
+  the document holds no log. T-234 (Wallbox address flipping).
+- **Typing the address in *Reconfigure* rules out any move** (`CONF_HOST_TYPED`), also where it is the present one.

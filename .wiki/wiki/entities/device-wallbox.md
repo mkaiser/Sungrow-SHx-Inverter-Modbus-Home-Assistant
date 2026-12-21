@@ -207,12 +207,11 @@ not measured here. The fast tier's default is exactly 10 s
 so the defaults sit on that edge and a shorter fast tier would cross it.
 
 **An owner may type the address instead**, in *Add integration* or the entry's *Reconfigure*; the serial is checked
-there. A wallbox on LAN and WLAN has two addresses, and an announcement moves an entry that was found, but never one
-whose address was typed (`CONF_HOST_TYPED`, `custom_components/sungrow_modbus/config_flow.py`,
-`tests/test_wallbox_by_address.py`). **A wallbox may announce both**, as two mDNS records whose `info` ends in `;1;` and `;2;`:
-an entry that was found then moves and reloads with every announcement. [Omar](installation-omar.md)'s could be read
-55 % of the time ([the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)); until T-234 (Wallbox address flipping) is
-done, typing the address in *Reconfigure* pins it. A setup that cannot read the serial says what the link did, after one retry, and
+there. **A wallbox on LAN and WLAN may announce both addresses**, as two mDNS records whose `info` ends in `;1;` and `;2;`
+([Omar](installation-omar.md)'s, [the reading](../sources/ac22e01-omar-anon-81163592049-wallbox-tls-2-summary.md)). An announcement is only remembered: the entry
+moves to the other address when its own stays silent for three polls or a setup fails, and back the same way, so a wallbox that got
+a new address is still followed. One whose address was typed never moves (`CONF_HOST_TYPED`,
+`custom_components/sungrow_modbus/wallbox_address.py`, `tests/test_wallbox_two_addresses.py`). A setup that cannot read the serial says what the link did, after one retry, and
 asks for nothing else.
 
 ## Reading rules

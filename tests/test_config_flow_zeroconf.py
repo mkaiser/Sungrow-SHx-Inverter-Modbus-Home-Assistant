@@ -29,7 +29,7 @@ from custom_components.sungrow_modbus.const import (
     KIND_WALLBOX,
     WALLBOX_TLS_PORT,
 )
-from homeassistant.config_entries import SOURCE_ZEROCONF
+from homeassistant.config_entries import SOURCE_ZEROCONF, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -181,6 +181,7 @@ async def test_a_wallbox_gets_an_entry_of_its_own(
 
 
 async def test_a_wallbox_at_a_new_address_is_followed(hass: HomeAssistant) -> None:
+    """Its entry waits for it at the old one."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=WALLBOX_SERIAL,
@@ -192,10 +193,13 @@ async def test_a_wallbox_at_a_new_address_is_followed(hass: HomeAssistant) -> No
         },
     )
     entry.add_to_hass(hass)
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
     with patch("custom_components.sungrow_modbus.async_setup_entry", return_value=True):
         result = await _discover(hass, _wallbox())
+        await hass.async_block_till_done()
     assert result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == WALLBOX_HOST
+    assert entry.state is ConfigEntryState.LOADED
 
 
 async def test_a_wallbox_that_does_not_answer_is_not_added(hass: HomeAssistant) -> None:
