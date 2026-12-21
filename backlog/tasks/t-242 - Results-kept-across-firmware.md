@@ -4,10 +4,10 @@ title: Results kept across firmware
 status: Done
 assignee: []
 created_date: '2026-12-21T20:21:37Z'
-updated_date: '2026-12-21T20:32:27Z'
+updated_date: '2026-12-21T21:01:14Z'
 field_updated_at:
-  content: '2026-12-21T20:32:26.068Z'
   status: '2026-12-21T20:32:27.481Z'
+  content: '2026-12-21T21:01:14.979Z'
 labels:
   - capability-test
   - agent
@@ -43,4 +43,8 @@ Consequence for the maintainer to decide: every inverter's kept results start ag
 2026-12-21 21:32 CET: decided by the maintainer: build it, with the one-time reset. Built: `firmware_of` gives 2582 and 13250, `_kept_for` compares them; an unread string drops nothing and never replaces the kept one. Tests in tests/test_kept_evidence_firmware.py. Not released. For the release text: every SH inverter's test results and reading checks start again once with this version, and after each firmware update.
 
 2026-12-21 21:45 CET: widened by the maintainer to every device. The rule is one for all (`kept_for`, custom_components/sungrow_modbus/kept_firmware.py) and is applied at load and every minute while running: SH (2582, 13250, battery 13280, module 13265), wallbox (21226), iHomeManager (8318). An SG reports nothing known to change with an update; its diagnosis now asks for 2582 and 13250, and the follow-up is a task of its own. Loggers, microinverters and the EnergyBridge keep no test results.
+
+2026-12-21 21:56 CET: committed as b9ec784, the full suite, make quick and make backlog-check passed. Not pushed, not released: 745dabe, 3d3c97e, f0255b7 and b9ec784 wait for the maintainer, who has been asked whether to push them and release 0.1.87; no answer so far. Next: on a yes, the release skill; the release text names the one-time reset on every SH and that auto repeat ends when an SH reloads on new firmware, so its owner presses Diagnosis: start. Uncommitted: this note.
+
+2026-12-21 22:01 CET: widened by the maintainer again: kept results start again whenever the diagnosis document's schema changes too, and one such change now, so that results from before a firmware update can not stay anywhere. Built: every store carries `schema` (`to_keep`, `kept_under` in kept_firmware.py), SCHEMA is 34. For the release text: every device's test results and reading checks start again once with this version, not only an SH's.
 <!-- SECTION:NOTES:END -->

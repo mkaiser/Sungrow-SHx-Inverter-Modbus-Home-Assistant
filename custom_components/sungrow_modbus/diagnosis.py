@@ -77,7 +77,7 @@ from .const import (
 from .continuous import INTERVAL, ContinuousCapabilityTest
 from .diagnosis_settings import permissions
 from .documented_runs import DocumentedRuns
-from .kept_firmware import kept_for
+from .kept_firmware import kept_for, to_keep
 from .lazy_save import LazySave
 from .texts import Texts, async_cached_texts
 from .wallbox_capability_test import (
@@ -453,7 +453,7 @@ class DiagnosisRunner(DocumentedRuns):
         firmware = self._wallbox_firmware
         collection = self.wallbox_plausibility
         self._wallbox_plausibility_save.async_later(
-            lambda: {"firmware": firmware, "state": collection.as_dict()}
+            lambda: to_keep(firmware, state=collection.as_dict())
         )
 
     @callback
@@ -478,7 +478,7 @@ class DiagnosisRunner(DocumentedRuns):
         firmware = self._plausibility_firmware
         collection = self.plausibility
         self._plausibility_save.async_later(
-            lambda: {"firmware": firmware, "state": collection.as_dict()}
+            lambda: to_keep(firmware, state=collection.as_dict())
         )
 
     @property

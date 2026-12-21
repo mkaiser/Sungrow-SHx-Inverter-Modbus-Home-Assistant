@@ -56,7 +56,7 @@ from .const import (
     KIND_STRING_INVERTER,
 )
 from .coordinator import SungrowConfigEntry
-from .kept_firmware import kept_for
+from .kept_firmware import kept_under, to_keep
 from .write_owner import async_test_owns_writes
 
 _LOGGER = logging.getLogger(__name__)
@@ -379,7 +379,7 @@ async def async_ledger(
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return the firmware to keep runs under, and the runs kept for it."""
     data = await ledger_store(hass, entry).async_load()
-    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    keep_under = kept_under(data, firmware)
     if data is None or keep_under is None:
         return firmware, []
     cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
@@ -403,7 +403,7 @@ async def _async_ledger_add(
     if not block.get("leave"):
         return [*runs, block]
     runs = [*runs, block][-LEDGER_MAX_RUNS:]
-    await ledger_store(hass, entry).async_save({"firmware": keep_under, "runs": runs})
+    await ledger_store(hass, entry).async_save(to_keep(keep_under, runs=runs))
     return runs
 
 

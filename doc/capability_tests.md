@@ -156,6 +156,9 @@ A run and the owner's controls never write at the same time
   answer, or one that waiting cannot change (an upper bound a WiNet-S took, which its readback
   can never confirm), is left out of every later run, not only not waited for. The results list
   it as still missing; clearing the history, or new firmware, tries it again.
+- **An update of the integration can start every test result and reading check again**, on every
+  device. It does when the new version raises the number of the diagnosis format (`schema` in the
+  downloaded file), because the diagnosis then asks or judges differently; the release notes say so.
 - **A firmware update starts every test result and reading check again**, on every device with
   tests: an SH inverter (its battery's and communication module's firmware count too), a wallbox
   and an iHomeManager. It happens when the new version is read, without a restart of Home Assistant.

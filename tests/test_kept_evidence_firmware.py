@@ -22,9 +22,10 @@ from custom_components.sungrow_modbus import (
     wallbox_capability_test as wbt,
 )
 from custom_components.sungrow_modbus.const import CONF_KIND, DOMAIN, KIND_IHOMEMANAGER
-from custom_components.sungrow_modbus.kept_firmware import kept_for, key_of
+from custom_components.sungrow_modbus.kept_firmware import kept_for, key_of, to_keep
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
+from sungrow_modbus.diagnosis_document import SCHEMA
 from sungrow_modbus.dump import SG_BANDS
 
 from .capability_test_helpers import setup_capability_entry
@@ -104,9 +105,7 @@ async def test_kept_runs_and_readings_start_again_with_the_firmware(
         return len(await store.async_ledger_add(hass, entry, firmware, run))
 
     assert await add("one") == 1
-    await store.plausibility_store(hass, entry).async_save(
-        {"firmware": "one", "state": state}
-    )
+    await store.plausibility_store(hass, entry).async_save(to_keep("one", state=state))
 
     assert await add("") == 2
     assert await store.async_plausibility_load(hass, entry, "") == ("one", state)
@@ -130,6 +129,50 @@ async def test_a_devices_own_test_starts_again_with_the_firmware(
     assert await add("P014") == 1
     assert await add("unknown") == 2
     assert await add("P020") == 1
+
+
+@pytest.mark.parametrize("schema", [None, SCHEMA - 1])
+async def test_kept_results_start_again_with_the_diagnosis_schema(
+    hass: HomeAssistant, schema: int | None
+) -> None:
+    """On the same firmware too, and where the store predates the number."""
+    entry: Any = MockConfigEntry(
+        domain=DOMAIN, entry_id="ledger", data={CONF_KIND: KIND_IHOMEMANAGER}
+    )
+    read_at = dt_util.utcnow().isoformat()
+    runs = [{"read_at": read_at, "block": {}, "leave": True}]
+
+    async def kept() -> list[Any]:
+        return [
+            await cct.async_ledger_runs(hass, entry, "one"),
+            await wbt.async_ledger_runs(hass, entry, "one"),
+            await dct.async_ledger_runs(hass, entry, "one"),
+            (await cct.async_plausibility_load(hass, entry, "one"))[1],
+            (await wbt.async_plausibility_load(hass, entry, "one"))[1],
+        ]
+
+    async def store(as_kept: dict[str, Any]) -> None:
+        if schema is None:
+            del as_kept["schema"]
+        else:
+            as_kept["schema"] = schema
+        for ledger in (
+            cct._ledger_store(hass, entry),
+            wbt._ledger_store(hass, entry),
+            dct.ledger_store(hass, entry),
+        ):
+            await ledger.async_save({**as_kept, "runs": runs})
+        for checks in (cct, wbt):
+            await checks.plausibility_store(hass, entry).async_save(
+                {**as_kept, "state": {"observations": 5}}
+            )
+
+    await store(to_keep("one"))
+    assert await kept() == [[], [], [], None, None]
+
+    schema = SCHEMA
+    await store(to_keep("one"))
+    assert await kept() == [runs, runs, runs, *[{"observations": 5}] * 2]
 
 
 async def test_an_inverters_battery_update_starts_it_again_while_loaded(

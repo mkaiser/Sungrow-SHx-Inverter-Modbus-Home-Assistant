@@ -158,7 +158,19 @@ from .document_transport import measured_connection
 #: EB80S EnergyBridge's, raw with its serial masked and a stand-in in its
 #: place. Before 33 nothing asked unit 3 for a meter, so a document without
 #: the probe says nothing about one.
-SCHEMA = 33
+#:
+#: 34 says that **every kept result in the document is from 34 on**. Home
+#: Assistant keeps test runs and the readings' checks under this number
+#: (`kept_firmware.py`), so an update of the integration that raises it
+#: starts all of them again. Before 34 they were kept over a new schema, and
+#: an SH's over a firmware update too, so a run in an older document may be
+#: from an earlier firmware than the one it names. An SG's dump also asks for
+#: 2582 and 13250 (`dump.SG_BANDS`).
+#:
+#: Raising this therefore costs every house its kept results: do it where
+#: they should be measured again, or where a reader must tell the documents
+#: apart.
+SCHEMA = 34
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"

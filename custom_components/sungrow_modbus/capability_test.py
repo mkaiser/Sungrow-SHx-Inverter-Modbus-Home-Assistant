@@ -47,7 +47,7 @@ from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
 from .diagnosis_settings import permissions
-from .kept_firmware import kept_for, key_of
+from .kept_firmware import kept_under, key_of, to_keep
 from .write_owner import async_test_owns_writes, cluster_busy
 
 if TYPE_CHECKING:
@@ -267,7 +267,7 @@ async def _async_ledger(
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return the firmware to keep runs under, and the runs kept for it."""
     data = await _ledger_store(hass, entry).async_load()
-    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    keep_under = kept_under(data, firmware)
     if data is None or keep_under is None:
         return firmware, []
     cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
@@ -301,7 +301,7 @@ async def async_ledger_add(
     if runs and not can_fold(fold_key(kept["block"]) for kept in [*runs, run]):
         runs = []
     runs = [*runs, run][-LEDGER_MAX_RUNS:]
-    await _ledger_store(hass, entry).async_save({"firmware": keep_under, "runs": runs})
+    await _ledger_store(hass, entry).async_save(to_keep(keep_under, runs=runs))
     return runs
 
 
@@ -333,7 +333,7 @@ async def async_plausibility_load(
 ) -> tuple[str, dict[str, Any] | None]:
     """Return the firmware to keep the state under, and the state kept for it."""
     data = await plausibility_store(hass, entry).async_load()
-    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    keep_under = kept_under(data, firmware)
     if data is None or keep_under is None:
         return firmware, None
     return keep_under, data.get("state")

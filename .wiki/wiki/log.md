@@ -3636,3 +3636,7 @@ not start again. Pages: [registers 31230-31252](entities/register-31230-to-31252
 ## [2026-12-21] updated | a firmware update starts the kept test results again
 
 One rule for every device: an SH by 2582, 13250, 13280 and 13265, a wallbox by 21226, an iHomeManager by 8318. An SG reports nothing known to change. Pages: [the capability test](concepts/capability-test.md), [firmware gating](concepts/firmware-gating.md).
+
+## [2026-12-21] updated | a new diagnosis schema starts the kept test results again
+
+Schema 34 is the first: before it, a document's kept runs can be from an earlier schema or, on an SH, an earlier firmware. Page: [the capability test](concepts/capability-test.md).
