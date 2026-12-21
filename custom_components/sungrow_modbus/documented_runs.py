@@ -27,6 +27,8 @@ class DocumentedRuns:
     entry: SungrowConfigEntry
     #: Kept runs of its own test, for this firmware, oldest first.
     documented_runs: list[dict[str, Any]]
+    #: The firmware they are kept under; None until loaded.
+    _documented_firmware: str | None = None
     #: Leave out established checks in a single run; auto repeat always does.
     skip_established: bool
     continuous: ContinuousCapabilityTest
@@ -69,10 +71,11 @@ class DocumentedRuns:
         """
         from . import documented_capability_test as documented
 
-        self.documented_runs = await documented.async_ledger_runs(
-            self.hass,
-            self.entry,
-            documented.firmware_of(self.entry),
+        (
+            self._documented_firmware,
+            self.documented_runs,
+        ) = await documented.async_ledger(
+            self.hass, self.entry, documented.firmware_of(self.entry)
         )
 
     def documented_awaited(self) -> list[tuple[str, str]]:

@@ -20,6 +20,8 @@ The firmware decides what is read at all and what may be written, so it is
   ([the reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)), P067 of the SH-T and of the SH-RS several builds
   (`doc/firmware_support.md`, *Columns*). An entry under 13250's name covers every build of it.
 - **The ARM and DSP strings (4954, 4969) tell no SH firmware apart**: one pair per family over every committed diagnosis.
+  So the kept test runs and the readings' checks go by 2582 and 13250, and the battery's and module's strings beside them (`firmware_of`, `custom_components/sungrow_modbus/capability_test.py`).
+  An SG has only the ARM and DSP strings so far, so an update of one goes unnoticed; its diagnosis asks for 2582 and 13250 (`SG_BANDS`, `src/sungrow_modbus/dump.py`) to find out whether it has them.
 - `doc/firmware_support.md`, *Settings*, shows the result per firmware with each control's register: ✓ W where
   the write is confirmed, *read* where the gate keeps the control a reading.
 - A string that changes while polling reloads the entry. One that appears

@@ -312,9 +312,11 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         runs = await async_ledger_runs(self.hass, self.entry, firmware)
         self._wallbox_runs = runs
         self._wallbox_folded = wallbox_ledger.fold(runs) if runs else None
-        self._wallbox_firmware = firmware
+        self._wallbox_firmware, state = await async_plausibility_load(
+            self.hass, self.entry, firmware
+        )
         self.wallbox_plausibility = wallbox_plausibility.WallboxPlausibility.from_dict(
-            await async_plausibility_load(self.hass, self.entry, firmware)
+            state
         )
         await self._async_warn_wallbox_leftover()
         # The wallbox's readings are watched on the same always-on timer as an

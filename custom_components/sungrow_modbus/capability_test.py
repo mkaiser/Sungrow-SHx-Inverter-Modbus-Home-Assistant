@@ -47,6 +47,7 @@ from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
 from .diagnosis_settings import permissions
+from .kept_firmware import kept_for, key_of
 from .write_owner import async_test_owns_writes, cluster_busy
 
 if TYPE_CHECKING:
@@ -230,18 +231,45 @@ def _ledger_store(
 
 
 def firmware_of(device: Any) -> str:
-    """Return the firmware a ledger is kept for: evidence is per firmware."""
-    identity = device.identity
-    return f"{identity.arm_software or ''}|{identity.dsp_software or ''}"
+    """Return the firmware a ledger is kept for: evidence is per firmware.
+
+    2582 and 13250, because an update can change the first alone (95.14 and
+    95.15 are both P023), then the battery's (13280) and the communication
+    module's (13265): what a check watches is all of them at work. Not the ARM
+    and DSP strings of the identity block, which are one pair per inverter
+    family, on any firmware.
+    """
+
+    def version(name: str) -> object:
+        try:
+            return device.field(name)
+        except AttributeError:
+            return None
+
+    return key_of(
+        (
+            *device.firmware_strings,
+            version("battery_firmware_version"),
+            version("communication_module_firmware_version"),
+        )
+    )
 
 
 async def async_ledger_runs(
     hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
 ) -> list[dict[str, Any]]:
     """Return the runs kept for this firmware, oldest first, within the bounds."""
+    return (await _async_ledger(hass, entry, firmware))[1]
+
+
+async def _async_ledger(
+    hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
+) -> tuple[str, list[dict[str, Any]]]:
+    """Return the firmware to keep runs under, and the runs kept for it."""
     data = await _ledger_store(hass, entry).async_load()
-    if not data or data.get("firmware") != firmware:
-        return []
+    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    if data is None or keep_under is None:
+        return firmware, []
     cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
     runs = [
         run
@@ -249,7 +277,7 @@ async def async_ledger_runs(
         if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
         and when >= cutoff
     ]
-    return runs[-LEDGER_MAX_RUNS:]
+    return keep_under, runs[-LEDGER_MAX_RUNS:]
 
 
 async def async_ledger_add(
@@ -269,11 +297,11 @@ async def async_ledger_add(
     block = run["block"]
     if (block.get("conditions") or {}).get("dry_run"):
         return [run]
-    runs = await async_ledger_runs(hass, entry, firmware)
+    keep_under, runs = await _async_ledger(hass, entry, firmware)
     if runs and not can_fold(fold_key(kept["block"]) for kept in [*runs, run]):
         runs = []
     runs = [*runs, run][-LEDGER_MAX_RUNS:]
-    await _ledger_store(hass, entry).async_save({"firmware": firmware, "runs": runs})
+    await _ledger_store(hass, entry).async_save({"firmware": keep_under, "runs": runs})
     return runs
 
 
@@ -302,13 +330,13 @@ def plausibility_store(
 
 async def async_plausibility_load(
     hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
-) -> dict[str, Any] | None:
-    """Return the kept plausibility state for this firmware, or None."""
+) -> tuple[str, dict[str, Any] | None]:
+    """Return the firmware to keep the state under, and the state kept for it."""
     data = await plausibility_store(hass, entry).async_load()
-    if not data or data.get("firmware") != firmware:
-        return None
-    state: dict[str, Any] | None = data.get("state")
-    return state
+    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    if data is None or keep_under is None:
+        return firmware, None
+    return keep_under, data.get("state")
 
 
 class CapabilityTestRunner:

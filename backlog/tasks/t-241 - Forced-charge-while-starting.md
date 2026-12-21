@@ -1,9 +1,12 @@
 ---
 id: T-241
 title: Forced charge while starting
-status: Decision
+status: Done
 assignee: []
 created_date: '2026-12-21T20:02:33Z'
+updated_date: '2026-12-21T20:32:27Z'
+field_updated_at:
+  status: '2026-12-21T20:32:27.123Z'
 labels:
   - capability-test
   - agent
@@ -14,6 +17,9 @@ ordinal: 104000
 workflow_history:
   - at: '2026-12-21T20:02:33Z'
     status: Ready
+  - at: '2026-12-21T20:32:27Z'
+    from: Decision
+    status: Done
 ---
 
 ## Description

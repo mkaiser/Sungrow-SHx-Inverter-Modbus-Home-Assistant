@@ -56,6 +56,7 @@ from .const import (
     KIND_STRING_INVERTER,
 )
 from .coordinator import SungrowConfigEntry
+from .kept_firmware import kept_for
 from .write_owner import async_test_owns_writes
 
 _LOGGER = logging.getLogger(__name__)
@@ -370,9 +371,17 @@ async def async_ledger_runs(
     hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
 ) -> list[dict[str, Any]]:
     """Return the kept runs for this firmware, oldest first, within the bounds."""
+    return (await async_ledger(hass, entry, firmware))[1]
+
+
+async def async_ledger(
+    hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
+) -> tuple[str, list[dict[str, Any]]]:
+    """Return the firmware to keep runs under, and the runs kept for it."""
     data = await ledger_store(hass, entry).async_load()
-    if not data or data.get("firmware") != firmware:
-        return []
+    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    if data is None or keep_under is None:
+        return firmware, []
     cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
     runs = [
         run
@@ -380,7 +389,7 @@ async def async_ledger_runs(
         if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
         and when >= cutoff
     ]
-    return runs[-LEDGER_MAX_RUNS:]
+    return keep_under, runs[-LEDGER_MAX_RUNS:]
 
 
 async def _async_ledger_add(
@@ -390,11 +399,11 @@ async def _async_ledger_add(
     block: dict[str, Any],
 ) -> list[dict[str, Any]]:
     """Keep a run that wrote; a dry run is shown, never kept."""
-    runs = await async_ledger_runs(hass, entry, firmware)
+    keep_under, runs = await async_ledger(hass, entry, firmware)
     if not block.get("leave"):
         return [*runs, block]
     runs = [*runs, block][-LEDGER_MAX_RUNS:]
-    await ledger_store(hass, entry).async_save({"firmware": firmware, "runs": runs})
+    await ledger_store(hass, entry).async_save({"firmware": keep_under, "runs": runs})
     return runs
 
 
@@ -441,7 +450,7 @@ async def async_run(
 
     kind = _kind(entry)
     device = _device(entry)
-    kept_for = kind.firmware_key(device)
+    firmware = kind.firmware_key(device)
     port = DevicePort(device)
     store = snapshot_store(hass, entry)
     options = documented.Options(
@@ -470,7 +479,7 @@ async def async_run(
                     back.restores,
                     {"guard": "an earlier run's settings are not back"},
                 )
-                return await _async_finish(hass, entry, kept_for, outcome, options)
+                return await _async_finish(hass, entry, firmware, outcome, options)
             await store.async_remove()
             async_clear_documented(hass, entry)
         test = documented.DocumentedCapabilityTest(
@@ -512,13 +521,13 @@ async def async_run(
     else:
         await store.async_remove()
         async_clear_documented(hass, entry)
-    return await _async_finish(hass, entry, kept_for, outcome, options)
+    return await _async_finish(hass, entry, firmware, outcome, options)
 
 
 async def _async_finish(
     hass: HomeAssistant,
     entry: SungrowConfigEntry,
-    kept_for: str,
+    firmware: str,
     outcome: documented.Outcome,
     options: documented.Options,
 ) -> dict[str, Any]:
@@ -526,8 +535,8 @@ async def _async_finish(
         outcome,
         options,
         device=_kind(entry).table.device,
-        firmware=kept_for,
+        firmware=firmware,
         read_at=dt_util.utcnow().isoformat(timespec="seconds"),
     )
-    runs = await _async_ledger_add(hass, entry, kept_for, block)
+    runs = await _async_ledger_add(hass, entry, firmware, block)
     return ledger.document(runs)

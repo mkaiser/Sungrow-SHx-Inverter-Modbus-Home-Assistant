@@ -58,6 +58,7 @@ from .const import (
     DOMAIN,
     KIND_WALLBOX,
 )
+from .kept_firmware import kept_for, key_of
 from .repairs import async_clear_wallbox, async_raise_wallbox
 from .write_owner import async_test_owns_writes
 
@@ -112,7 +113,7 @@ def _ledger_store(
 def firmware_of(device: Any) -> str:
     """Return the firmware a wallbox's evidence is kept for (input 21226)."""
     try:
-        return str(device.field("version_string") or "")
+        return key_of([device.field("version_string")])
     except AttributeError:
         return ""
 
@@ -408,9 +409,17 @@ async def async_ledger_runs(
     hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
 ) -> list[dict[str, Any]]:
     """Return the kept runs for this firmware, oldest first, within the bounds."""
+    return (await _async_ledger(hass, entry, firmware))[1]
+
+
+async def _async_ledger(
+    hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
+) -> tuple[str, list[dict[str, Any]]]:
+    """Return the firmware to keep runs under, and the runs kept for it."""
     data = await _ledger_store(hass, entry).async_load()
-    if not data or data.get("firmware") != firmware:
-        return []
+    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    if data is None or keep_under is None:
+        return firmware, []
     cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
     runs = [
         run
@@ -418,7 +427,7 @@ async def async_ledger_runs(
         if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
         and when >= cutoff
     ]
-    return runs[-LEDGER_MAX_RUNS:]
+    return keep_under, runs[-LEDGER_MAX_RUNS:]
 
 
 async def async_ledger_add(
@@ -434,11 +443,11 @@ async def async_ledger_add(
     """
     if not block.get("leave"):
         return [block]
-    runs = await async_ledger_runs(hass, entry, firmware)
+    keep_under, runs = await _async_ledger(hass, entry, firmware)
     if runs and ledger.fold_key(runs[-1]) != ledger.fold_key(block):
         runs = []
     runs = [*runs, block][-LEDGER_MAX_RUNS:]
-    await _ledger_store(hass, entry).async_save({"firmware": firmware, "runs": runs})
+    await _ledger_store(hass, entry).async_save({"firmware": keep_under, "runs": runs})
     return runs
 
 
@@ -449,13 +458,13 @@ async def async_ledger_clear(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
 
 async def async_plausibility_load(
     hass: HomeAssistant, entry: SungrowConfigEntry, firmware: str
-) -> dict[str, Any] | None:
-    """Return the kept plausibility state for this firmware, or None."""
+) -> tuple[str, dict[str, Any] | None]:
+    """Return the firmware to keep the state under, and the state kept for it."""
     data = await plausibility_store(hass, entry).async_load()
-    if not data or data.get("firmware") != firmware:
-        return None
-    state: dict[str, Any] | None = data.get("state")
-    return state
+    keep_under = kept_for(data.get("firmware"), firmware) if data else None
+    if data is None or keep_under is None:
+        return firmware, None
+    return keep_under, data.get("state")
 
 
 def live_of(device: Any) -> ledger.Live:

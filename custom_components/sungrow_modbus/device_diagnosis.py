@@ -33,7 +33,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import (
     diagnosis_document as diagnosis,
@@ -54,6 +54,7 @@ from .const import (
 )
 from .coordinator import SungrowConfigEntry
 from .documented_runs import DocumentedRuns
+from .kept_firmware import FOLLOW_EVERY, kept_for
 from .network_records import async_network_names
 from .texts import async_cached_texts
 
@@ -156,6 +157,32 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         if not self._has_device():
             return
         await self.async_load_documented_runs()
+        self.entry.async_on_unload(
+            async_track_time_interval(
+                self.hass, self._async_follow_firmware, FOLLOW_EVERY
+            )
+        )
+
+    async def _async_follow_firmware(self, _now: datetime) -> None:
+        """Start the kept runs again once the device reports other firmware.
+
+        Setup compares too, but a device is updated while Home Assistant runs,
+        and until the next restart auto repeat would leave out every check the
+        old firmware settled.
+        """
+        from . import documented_capability_test as documented
+
+        if self.state.running or self._documented_firmware is None:
+            return
+        keep_under = kept_for(
+            self._documented_firmware, documented.firmware_of(self.entry)
+        )
+        if keep_under is not None:
+            self._documented_firmware = keep_under
+            return
+        _LOGGER.info("%s: new firmware, so its tests start again", self.entry.title)
+        await self.async_load_documented_runs()
+        self.async_notify()
 
     def _has_device(self) -> bool:
         from . import documented_capability_test as documented

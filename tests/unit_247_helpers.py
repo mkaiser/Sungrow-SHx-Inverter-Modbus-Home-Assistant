@@ -63,7 +63,10 @@ async def temporary_unit(unit: MockModbusUnit) -> AsyncIterator[MockModbusUnit]:
 
 
 async def setup_unit_247(
-    hass: HomeAssistant, kind: str, port: int = 502
+    hass: HomeAssistant,
+    kind: str,
+    port: int = 502,
+    unit: MockModbusUnit | None = None,
 ) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -80,7 +83,7 @@ async def setup_unit_247(
     entry.add_to_hass(hass)
     with patch(
         "custom_components.sungrow_modbus.entry_setup.async_get_unit",
-        return_value=unit_247(kind),
+        return_value=unit or unit_247(kind),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

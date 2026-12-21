@@ -35,6 +35,7 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.util import dt as dt_util
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .conftest import InstantClock
@@ -643,3 +644,41 @@ def test_an_inverter_entry_keeps_the_half_hour() -> None:
     from custom_components.sungrow_modbus.diagnosis import DiagnosisRunner
 
     assert DiagnosisRunner.wallbox_interval == continuous.INTERVAL
+
+
+async def test_a_wallbox_update_starts_its_tests_again_while_loaded(
+    hass: HomeAssistant, no_waiting: None
+) -> None:
+    """No restart of Home Assistant in between: the next tick notices it."""
+    unit = _testable(charging=True)
+    entry = await _setup_with(
+        hass,
+        unit,
+        **{CONF_CAPABILITY_TEST_WALLBOX: True, CONF_WALLBOX_MAX_AMPS: 10},
+    )
+    await _extended(hass, entry)
+    runner = entry.runtime_data.diagnosis
+    assert runner._wallbox_folded is not None
+
+    with patch(
+        "custom_components.sungrow_modbus.diagnosis.wallbox_firmware_of",
+        return_value="",
+    ):
+        runner._async_observe_tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+    assert runner._wallbox_folded is not None  # unread is no update
+
+    with (
+        patch(
+            "custom_components.sungrow_modbus.diagnosis.wallbox_firmware_of",
+            return_value="NEWER",
+        ),
+        patch(
+            "custom_components.sungrow_modbus.wallbox_diagnosis.firmware_of",
+            return_value="NEWER",
+        ),
+    ):
+        runner._async_observe_tick(dt_util.utcnow())
+        await hass.async_block_till_done()
+    assert runner._wallbox_folded is None
+    assert runner._wallbox_firmware == "NEWER"

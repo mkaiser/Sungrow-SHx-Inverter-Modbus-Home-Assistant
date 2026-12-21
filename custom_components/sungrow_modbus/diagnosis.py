@@ -77,6 +77,7 @@ from .const import (
 from .continuous import INTERVAL, ContinuousCapabilityTest
 from .diagnosis_settings import permissions
 from .documented_runs import DocumentedRuns
+from .kept_firmware import kept_for
 from .lazy_save import LazySave
 from .texts import Texts, async_cached_texts
 from .wallbox_capability_test import (
@@ -999,10 +1000,10 @@ class DiagnosisRunner(DocumentedRuns):
         firmware = firmware_of(self._device())
         runs = await async_ledger_runs(self.hass, self.entry, firmware)
         self._folded = self._fold(runs)
-        self._plausibility_firmware = firmware
-        self.plausibility = Plausibility.from_dict(
-            await async_plausibility_load(self.hass, self.entry, firmware)
+        self._plausibility_firmware, state = await async_plausibility_load(
+            self.hass, self.entry, firmware
         )
+        self.plausibility = Plausibility.from_dict(state)
         if self.wallbox_present:
             wallbox_firmware = wallbox_firmware_of(self._wallbox_device())
             wallbox_runs = await async_wallbox_ledger_runs(
@@ -1011,13 +1012,14 @@ class DiagnosisRunner(DocumentedRuns):
             self._wallbox_folded = (
                 wallbox_ledger.fold(wallbox_runs) if wallbox_runs else None
             )
-            self._wallbox_firmware = wallbox_firmware
+            (
+                self._wallbox_firmware,
+                state,
+            ) = await async_wallbox_plausibility_load(
+                self.hass, self.entry, wallbox_firmware
+            )
             self.wallbox_plausibility = (
-                wallbox_plausibility.WallboxPlausibility.from_dict(
-                    await async_wallbox_plausibility_load(
-                        self.hass, self.entry, wallbox_firmware
-                    )
-                )
+                wallbox_plausibility.WallboxPlausibility.from_dict(state)
             )
             await self._async_warn_wallbox_leftover()
         # Now that the kept readings are loaded -- starting any earlier is
@@ -1241,6 +1243,12 @@ class DiagnosisRunner(DocumentedRuns):
         """
         if self.state.running:
             return
+        if self._firmware_moved():
+            _LOGGER.info("%s: new firmware, so its tests start again", self.entry.title)
+            self.entry.async_create_task(
+                self.hass, self.async_load_ledger(), "sungrow_modbus new firmware"
+            )
+            return
         self.async_observe(now)
         # Tell the entities. The counters and the test summary are computed
         # from the collection, so without this they show whatever they showed
@@ -1248,6 +1256,35 @@ class DiagnosisRunner(DocumentedRuns):
         # has its own timer. Measured at the maintainer's on 2026-11-17: the
         # store held 811 observations while the summary still said 745.
         self.async_notify()
+
+    def _firmware_moved(self) -> bool:
+        """Whether a device here reports other firmware than its evidence is under.
+
+        Setup compares too, but a wallbox, a battery or a module is updated
+        while the entry stays loaded, and until the next restart auto repeat
+        would leave out every check the old firmware settled. A string read
+        for the first time joins the key (`kept_for`).
+        """
+        from .capability_test import firmware_of
+
+        moved = False
+        if self._plausibility_firmware is not None:
+            keep_under = kept_for(
+                self._plausibility_firmware, firmware_of(self._device())
+            )
+            if keep_under is None:
+                moved = True
+            else:
+                self._plausibility_firmware = keep_under
+        if self._wallbox_firmware is not None and self.wallbox_present:
+            keep_under = kept_for(
+                self._wallbox_firmware, wallbox_firmware_of(self._wallbox_device())
+            )
+            if keep_under is None:
+                moved = True
+            else:
+                self._wallbox_firmware = keep_under
+        return moved
 
     @callback
     def _async_cancel_lapse(self) -> None:

@@ -39,8 +39,8 @@ Read 2026-12-21 at 18:50 UTC by the integration, schema 33, with a capability te
   which the SH-T has in full; its switch and voltages still read 65535.
 - Every other holding word is as before but the clock and 5038, and no input register began or stopped answering. So the registers show no new
   function to use. Sungrow publishes no notes for this build that a web search on 2026-12-21 could find.
-- **The kept test runs did not start again**: the document still folds the runs from `.95.14`. The integration tells firmware apart by the ARM and
-  DSP strings (`firmware_of`, `custom_components/sungrow_modbus/capability_test.py`), which one family never changes
+- **The kept test runs did not start again**: the document still folds the runs from `.95.14`. The integration that wrote it told firmware apart by the ARM
+  and DSP strings, which one family never changes; it goes by 2582 and 13250 since
   ([firmware gating](../concepts/firmware-gating.md)).
 
 ## The recording: the update
