@@ -8,7 +8,10 @@ often know better, and this compares the two:
   wallbox. Over its own LAN cable it never sees which one (gerd's), so where no
   wallbox is linked to it, it *probably* manages this one;
 * an iHomeManager that reports a charger (8552 not 0, or 8049 on) drives one,
-  *probably* this one. It has one charger at most, and nothing names it;
+  *probably* this one. It has one charger at most, and nothing names it. Its
+  charger power (8594) against this wallbox's own (21308) while a car charges
+  settles it: the two agreeing is *managed*, the iHomeManager's near 0 while
+  this one delivers is another charger (`observe_power`);
 * an inverter named as this wallbox's manager whose port reads Off manages
   none: the wallbox was *detached* (wiki: register-33539).
 
@@ -28,6 +31,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 from sungrow_modbus.hybrid_inverter.ev_charger import wallbox_on_port
+from sungrow_modbus.wallbox.management import MANAGED
 
 from .const import (
     CONF_KIND,
@@ -48,6 +52,29 @@ DETACHED = "detached"
 _CHARGER_ON = 0xAA
 
 ISSUE_PREFIX = "wallbox_manager_contradicts"
+
+#: What the wallbox must deliver before the two powers are compared: a car at
+#: the 6 A minimum on one phase draws about 1.4 kW, and below this a ramp or a
+#: car topping up makes any comparison noise.
+CHARGING_W = 1000
+
+#: How far the iHomeManager's charger power may be from the wallbox's own and
+#: still be the same charger: a share, with a floor in watts. The two are read
+#: by different polls, seconds apart.
+MATCH_SHARE = 0.1
+MATCH_FLOOR_W = 300
+
+#: Under this, the iHomeManager's charger delivers nothing.
+IDLE_W = 100
+
+#: Polls in a row that must agree before a verdict is kept: one poll can catch
+#: a ramp on one side, and another wallbox could charge at the same power once.
+POLLS_FOR_VERDICT = 3
+
+#: The kept verdicts, by wallbox entry id.
+SAME_CHARGER = "same"
+OTHER_CHARGER = "other"
+_PROOFS = f"{DOMAIN}_wallbox_power_proof"
 
 
 class Finding(NamedTuple):
@@ -85,6 +112,85 @@ def _reports_a_charger(runtime: SungrowRuntimeData) -> bool:
     )
 
 
+class _Proof:
+    """Where the power comparison stands for one wallbox entry."""
+
+    def __init__(self) -> None:
+        self.verdict: str | None = None
+        self.detail = ""
+        self.candidate: str | None = None
+        self.polls = 0
+
+
+def _proof(hass: HomeAssistant, entry: SungrowConfigEntry) -> _Proof:
+    proofs: dict[str, _Proof] = hass.data.setdefault(_PROOFS, {})
+    return proofs.setdefault(entry.entry_id, _Proof())
+
+
+@callback
+def async_forget(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """Drop a wallbox entry's kept verdict when it unloads."""
+    hass.data.get(_PROOFS, {}).pop(entry.entry_id, None)
+
+
+def _charger_power(runtime: SungrowRuntimeData) -> int | None:
+    coordinator = next(iter(runtime.ihomemanager.values()), None)
+    if coordinator is None:
+        return None
+    value = coordinator.device.field("charger_power")
+    return None if value is None else int(value)
+
+
+def _own_power(entry: SungrowConfigEntry) -> int | None:
+    runtime: Any = getattr(entry, "runtime_data", None)
+    coordinator = getattr(runtime, "wallbox", None)
+    if coordinator is None:
+        return None
+    value = coordinator.device.field("charging_power")
+    return None if value is None else int(value)
+
+
+def compare(own: int | None, charger: int | None) -> str | None:
+    """Return what one pair of readings says, or None where it says nothing."""
+    if own is None or charger is None or own < CHARGING_W:
+        return None
+    if abs(charger - own) <= max(MATCH_SHARE * own, MATCH_FLOOR_W):
+        return SAME_CHARGER
+    if abs(charger) < IDLE_W:
+        return OTHER_CHARGER
+    return None
+
+
+@callback
+def observe_power(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """Compare this wallbox's power with a loaded iHomeManager's, once per poll.
+
+    A verdict is kept after `POLLS_FOR_VERDICT` polls in a row say the same,
+    until another is; a poll that says nothing breaks the row.
+    """
+    proof = _proof(hass, entry)
+    own = _own_power(entry)
+    for other in hass.config_entries.async_loaded_entries(DOMAIN):
+        runtime: Any = getattr(other, "runtime_data", None)
+        if runtime is None or other.data.get(CONF_KIND) != KIND_IHOMEMANAGER:
+            continue
+        charger = _charger_power(runtime)
+        said = compare(own, charger)
+        if said is None or said != proof.candidate:
+            proof.candidate, proof.polls = said, 0
+        if said is None:
+            return
+        proof.polls += 1
+        if proof.polls >= POLLS_FOR_VERDICT:
+            proof.verdict = said
+            proof.detail = (
+                f"while this wallbox delivered {own} W (register 21308), the "
+                f"iHomeManager's charger read {charger} W (register 8594)"
+            )
+        return
+    proof.candidate, proof.polls = None, 0
+
+
 def finding(hass: HomeAssistant, entry: SungrowConfigEntry) -> Finding | None:
     """Return what another entry says about who controls this wallbox, or None.
 
@@ -111,6 +217,16 @@ def finding(hass: HomeAssistant, entry: SungrowConfigEntry) -> Finding | None:
         ):
             continue
         if other.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
+            proof = hass.data.get(_PROOFS, {}).get(entry.entry_id)
+            if proof is not None and proof.verdict == SAME_CHARGER:
+                return Finding(
+                    MANAGED,
+                    other.title,
+                    "wallbox_manager_ihomemanager_proven",
+                    proof.detail,
+                )
+            if proof is not None and proof.verdict == OTHER_CHARGER:
+                continue
             if _reports_a_charger(runtime):
                 return Finding(
                     PROBABLY_MANAGED,
@@ -164,6 +280,13 @@ def _all_heard(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
         if other.source != "ignore" and other.state is not ConfigEntryState.LOADED:
             return False
     return True
+
+
+@callback
+def async_poll(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
+    """After each poll of the wallbox: compare the powers, then check."""
+    observe_power(hass, entry)
+    async_check(hass, entry)
 
 
 @callback

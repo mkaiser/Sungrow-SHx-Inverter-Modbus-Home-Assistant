@@ -101,7 +101,9 @@ charge rewrites the wallbox's output current every few seconds, so a setting tha
 charge with nothing here writing it says *managed*, and one that holds still through a charge
 suggests *standalone*; an idle wallbox says nothing, however long it is watched. Another entry here can say
 more: *probably managed* where an inverter has a port for a wallbox and none is linked to it, or an iHomeManager
-reports a charger; *detached* where the linked inverter's port is Off. The answer is the
+reports a charger; *managed* once that iHomeManager's charger power has matched the wallbox's own through a few
+polls of a charge, and nothing more from it once its charger read idle while this wallbox charged; *detached* where
+the linked inverter's port is Off. The answer is the
 `management` attribute of *Diagnosis: test summary* on the wallbox's device page, with the counts
 behind it. It decides what is shown and what the summary says it awaits -- **what may be written
 is the owner's answer alone**, because a wrong *standalone* writes registers an inverter

@@ -2187,6 +2187,7 @@
         "restore_all_back": "Every setting is back already.",
         "wallbox_manager_inverter": "**{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
         "wallbox_manager_ihomemanager": "**{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
+        "wallbox_manager_ihomemanager_proven": "**{manager}** controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.",
         "wallbox_manager_detached": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
       }
     },

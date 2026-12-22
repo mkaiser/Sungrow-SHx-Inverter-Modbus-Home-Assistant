@@ -51,10 +51,16 @@ NOTIFY = (
 STANDALONE = {CONF_WALLBOX_STANDALONE: True}
 
 
+@pytest.fixture
+def wallbox_unit() -> MockModbusUnit:
+    """Return the wallbox's unit, at its own address over TLS."""
+    return tls_wallbox()
+
+
 @pytest.fixture(autouse=True)
-def ihm(sungrow_unit: MockModbusUnit):
+def ihm(sungrow_unit: MockModbusUnit, wallbox_unit: MockModbusUnit):
     """Each entry its own device; yields the iHomeManager's unit."""
-    wallbox, manager = tls_wallbox(), unit_247(KIND_IHOMEMANAGER)
+    wallbox, manager = wallbox_unit, unit_247(KIND_IHOMEMANAGER)
 
     def unit_for(_hass, entry, params, _unit_id):
         if entry.data.get(CONF_KIND) == KIND_IHOMEMANAGER:
@@ -263,3 +269,109 @@ async def test_the_start_of_an_extended_test_says_it(
     read_only, extended = (call.args[1] for call in told.call_args_list)
     assert "The inverter" not in read_only
     assert "The inverter" in extended
+
+
+# -- the proof by power (8594 against 21308) ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("own", "charger", "said"),
+    [
+        (7200, 7100, wallbox_manager.SAME_CHARGER),
+        (1400, 1650, wallbox_manager.SAME_CHARGER),
+        (7200, 6000, None),
+        (7200, 0, wallbox_manager.OTHER_CHARGER),
+        (7200, -50, wallbox_manager.OTHER_CHARGER),
+        (500, 0, None),
+        (None, 7100, None),
+        (7200, None, None),
+    ],
+)
+def test_one_pair_of_readings(
+    own: int | None, charger: int | None, said: str | None
+) -> None:
+    """Below a charge, or far apart and both delivering, it says nothing."""
+    assert wallbox_manager.compare(own, charger) == said
+
+
+def _powers(
+    wallbox_unit: MockModbusUnit, ihm: MockModbusUnit, own: int, charger: int
+) -> None:
+    wallbox_unit.input[reg(21308)] = own & 0xFFFF
+    wallbox_unit.input[reg(21309)] = own >> 16
+    word = charger & 0xFFFFFFFF
+    ihm.input[reg(8594)] = word & 0xFFFF
+    ihm.input[reg(8595)] = word >> 16
+
+
+async def _polls(
+    hass: HomeAssistant, manager: MockConfigEntry, wallbox: MockConfigEntry, n: int
+) -> None:
+    for _ in range(n):
+        for coordinator in manager.runtime_data.ihomemanager.values():
+            await coordinator.async_refresh()
+        await _poll(wallbox)
+    await hass.async_block_till_done()
+
+
+async def test_the_same_power_during_a_charge_proves_the_ihomemanager_manages_it(
+    hass: HomeAssistant, ihm: MockModbusUnit, wallbox_unit: MockModbusUnit
+) -> None:
+    ihm.input[reg(8552)] = 1
+    manager = _ihomemanager(hass)
+    wallbox = await _load(hass, manager, **STANDALONE)
+    assert (
+        wallbox_manager.finding(hass, wallbox).state == wallbox_manager.PROBABLY_MANAGED
+    )
+
+    _powers(wallbox_unit, ihm, 7200, 7150)
+    await _polls(hass, manager, wallbox, wallbox_manager.POLLS_FOR_VERDICT - 1)
+    assert (
+        wallbox_manager.finding(hass, wallbox).state == wallbox_manager.PROBABLY_MANAGED
+    )
+    await _polls(hass, manager, wallbox, 1)
+
+    found = wallbox_manager.finding(hass, wallbox)
+    assert found.state == management.MANAGED
+    assert "7200 W" in found.detail and "7150 W" in found.detail
+    assert "matched" in _what(hass, wallbox)
+    view = wallbox.runtime_data.diagnosis.wallbox_management_view()
+    assert view["management"] == management.MANAGED
+
+    # The car done, the proof stands.
+    _powers(wallbox_unit, ihm, 0, 0)
+    await _polls(hass, manager, wallbox, wallbox_manager.POLLS_FOR_VERDICT)
+    assert wallbox_manager.finding(hass, wallbox).state == management.MANAGED
+
+
+async def test_an_idle_ihomemanager_charger_while_this_one_charges_is_another(
+    hass: HomeAssistant, ihm: MockModbusUnit, wallbox_unit: MockModbusUnit
+) -> None:
+    ihm.input[reg(8552)] = 1
+    manager = _ihomemanager(hass)
+    wallbox = await _load(hass, manager, **STANDALONE)
+    assert _issue(hass, wallbox) is not None
+
+    _powers(wallbox_unit, ihm, 7200, 0)
+    await _polls(hass, manager, wallbox, wallbox_manager.POLLS_FOR_VERDICT)
+
+    assert wallbox_manager.finding(hass, wallbox) is None
+    assert _issue(hass, wallbox) is None
+
+
+async def test_a_poll_that_says_nothing_breaks_the_row(
+    hass: HomeAssistant, ihm: MockModbusUnit, wallbox_unit: MockModbusUnit
+) -> None:
+    ihm.input[reg(8552)] = 1
+    manager = _ihomemanager(hass)
+    wallbox = await _load(hass, manager, **STANDALONE)
+
+    for _ in range(wallbox_manager.POLLS_FOR_VERDICT):
+        _powers(wallbox_unit, ihm, 7200, 7150)
+        await _polls(hass, manager, wallbox, wallbox_manager.POLLS_FOR_VERDICT - 1)
+        _powers(wallbox_unit, ihm, 7200, 4000)
+        await _polls(hass, manager, wallbox, 1)
+
+    assert (
+        wallbox_manager.finding(hass, wallbox).state == wallbox_manager.PROBABLY_MANAGED
+    )

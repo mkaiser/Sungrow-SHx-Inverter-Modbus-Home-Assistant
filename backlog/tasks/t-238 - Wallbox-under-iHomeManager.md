@@ -4,10 +4,10 @@ title: Wallbox under iHomeManager
 status: Verify
 assignee: []
 created_date: '2026-12-21T16:15:11Z'
-updated_date: '2026-12-22T14:53:09Z'
+updated_date: '2026-12-22T15:19:03Z'
 field_updated_at:
   status: '2026-12-21T19:15:53.681Z'
-  content: '2026-12-22T14:53:09.528Z'
+  content: '2026-12-22T15:19:03.622Z'
 labels:
   - wallbox
   - agent
@@ -58,4 +58,8 @@ Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnos
 2026-12-22 08:44 CET: Maximo101's downloads on 0.1.87 (#786, comment 7929371173): the iHomeManager reads 8552 = 6 (completed), 8049 = 0x55, 8048 = 0xA7, and the AC22E-01 status 6, its session ended at 22:39 UTC; the owner says the iHomeManager manages it. So 8049 is no sign of a charger (the P020 unit, also at 6, read 0xAA); step 1's test 'charger_status_raw truthy or 8049 on' (custom_components/sungrow_modbus/wallbox_manager.py) still catches this house through 8552. Not seen: the wallbox entry's management attribute or the repair there; asked of the owner in the draft reply.
 
 2026-12-22 16:20 CET: seen in a house: Maximo101 (#786, comment of 2026-12-22 09:27 UTC) shows the wallbox's device page saying probably managed by the iHomeManager, and the Repairs notice wallbox_manager_contradicts, because the option No inverter manages this wallbox was on; the owner confirms the iHomeManager manages the AC22E (Sungrow told him so). Steps 1 and 2 verified. Left: step 3 (the proof by power, 8594 against the wallbox's own during a charge), unbuilt. Reply drafted in tmp/replies.md: switch the option off.
+
+2026-12-22 16:07 CET: the verification note is committed in a95e100, not pushed; reply to Maximo101 drafted in tmp/replies.md. Open: step 3, and whether to archive this with step 3 as a task of its own (the maintainer's call).
+
+2026-12-22 16:19 CET: step 3 built, per the maintainer: wallbox_manager.observe_power (run on each wallbox poll through async_poll, custom_components/sungrow_modbus/entry_kinds.py) compares a loaded iHomeManager's charger_power (8594) with the wallbox's charging_power (21308) while it delivers >= 1000 W. Within 10 % (floor 300 W) for 3 polls in a row: state managed, sentence wallbox_manager_ihomemanager_proven (strings.json, german_texts.json), repair where the owner says standalone. iHomeManager under 100 W for 3 polls: its charger is another, no finding from it. A poll that says nothing breaks the row; the verdict is kept in memory until the wallbox entry unloads (async_forget), so a restart starts over. Tests: tests/test_wallbox_manager.py (24 pass). Docs: doc/capability_tests.md; wiki: device-wallbox. Verified on simulated devices only. Next: a house with an iHomeManager and a wallbox entry during a charge (Maximo101's, omarr1000's) after a release.
 <!-- SECTION:NOTES:END -->

@@ -100,7 +100,10 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
   manages it says managed outright), and an idle wallbox says nothing
   (`src/sungrow_modbus/wallbox/management.py`, the `management` attribute of *Diagnosis: test
   summary*). An inverter's 33539 or an iHomeManager's 8552 and 8049, read by another entry, warn the owner whose answer
-  they contradict (`custom_components/sungrow_modbus/wallbox_manager.py`).
+  they contradict (`custom_components/sungrow_modbus/wallbox_manager.py`). Beside an iHomeManager, the powers settle
+  it: its charger power (8594) within 10 % (at least 300 W) of the wallbox's own (21308) for three polls of a charge
+  over 1 kW says managed, and under 100 W for three while the wallbox delivers says its charger is another one. Not yet
+  seen on hardware: no reading has both during a charge (T-238 (Wallbox under iHomeManager)).
 - **On the inverter, 33541 doesn't tell it; 33539 does.** Holding 33541 reads **161**, a named
   mode (*PV surplus*), with the user current at 16.0 A and energy purchase on, at
   [mkaiser](installation-mkaiser.md)'s, [swo14](installation-swo14.md)'s and

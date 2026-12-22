@@ -173,9 +173,10 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     # What the other entries say about who controls it is read anew with every
     # poll: they load, change and are detached while this one runs.
     await async_texts(hass)
-    check_manager = partial(wallbox_manager.async_check, hass, entry)
+    check_manager = partial(wallbox_manager.async_poll, hass, entry)
     check_manager()
     entry.async_on_unload(coordinator.async_add_listener(check_manager))
+    entry.async_on_unload(partial(wallbox_manager.async_forget, hass, entry))
     answered = {"named": entry.options.get(CONF_WALLBOX_MANAGED_BY)}
     entry.async_on_unload(
         entry.add_update_listener(partial(_async_wallbox_options_changed, answered))

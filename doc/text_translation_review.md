@@ -1,6 +1,6 @@
 # The texts, for review
 
-**613 texts**: everything in `strings.json` that is not an entity name, by its
+**614 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1296,7 +1296,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (169)
+## Selector options (170)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2261,6 +2261,12 @@ and bold are kept.
 > **EN** **{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.
 
 > **DE** **{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.
+
+### `selector.flow_text.options.wallbox_manager_ihomemanager_proven`
+
+> **EN** **{manager}** controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.
+
+> **DE** **{manager}** steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.
 
 ### `selector.flow_text.options.wallbox_manager_detached`
 

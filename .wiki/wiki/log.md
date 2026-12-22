@@ -3678,3 +3678,7 @@ T-248 (Padded YAML serial): the two-inverter slot lookup cuts the YAML serial se
 ## [2026-12-22] ingest | adelin's second SH6.0RS reading: the PV cut on P070
 
 [The reading](sources/sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan-summary.md): the PV cut watched on P070 through a WiNet-S (976 W, 0 W, 819 W), so P070 is confirmed for it; every stand-in changed for the same device (T-249 (Stand-in drift)). Pages: [installation adelin](entities/installation-adelin.md), [P070](entities/firmware-sunstone-h-b000-v001-p070.md), [register 31211](entities/register-31211.md), [SH-RS](entities/device-sh-rs.md).
+
+## [2026-12-22] updated | the iHomeManager's charger power settles a wallbox's management
+
+T-238 (Wallbox under iHomeManager): 8594 against 21308 during a charge turns probably managed into managed, or rules the iHomeManager's charger out. Page: [wallbox](entities/device-wallbox.md).
