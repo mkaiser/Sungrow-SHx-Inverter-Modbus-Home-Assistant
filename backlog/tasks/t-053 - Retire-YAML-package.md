@@ -4,6 +4,9 @@ title: Retire YAML package
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-22T14:16:13Z'
+field_updated_at:
+  content: '2026-12-22T14:16:13.512Z'
 labels:
   - release
   - person
@@ -27,3 +30,9 @@ Rewritten 2026-12-22 with the maintainer. What retiring meant is done:
 
 The posts say: 1.0.0 is out, the YAML package is retired and stays available, how to switch (`doc/integration_migration.md`, history kept), and where to ask.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 15:20 CET: drafts for #786 and Discord in tmp/replies.md (gitignored); the maintainer posts them. Then archive this task.
+<!-- SECTION:NOTES:END -->

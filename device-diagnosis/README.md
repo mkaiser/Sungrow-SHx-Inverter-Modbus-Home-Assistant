@@ -25,7 +25,7 @@ Three ways to run it:
 2. *Settings → Devices & services → Add integration*, search for
    *Sungrow Modbus*.
 
-   <img src="../doc/images/HACS-add-integration-sungrow-modbus.png" width="400" alt="Add integration searching for Sungrow modbus, showing Sungrow Modbus (preview)">
+   <img src="../doc/images/HACS-add-integration-sungrow-modbus.png" width="400" alt="Add integration searching for Sungrow modbus, showing Sungrow Modbus">
 
 3. Choose **Search my network for it**, or **I know the address** (behind a
    WiNet-S, the dongle's).

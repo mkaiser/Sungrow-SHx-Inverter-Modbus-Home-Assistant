@@ -25,10 +25,9 @@ been told where your instance is, it asks once and remembers. By hand it is
 
 | Field | Value |
 | --- | --- |
-| Repository | `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant` |
-| Type | **Integration** |
+| GitHub link | `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant` |
 
-<img src="images/HA-marketplace-add-from-link.png" width="450" alt="The Add from a GitHub link dialog, with a repository's address typed in">
+<img src="images/HA-marketplace-add-from-link.png" width="450" alt="The Add from a GitHub link dialog, with this repository's address typed in">
 
 The dialog asks for the link first. Adding a repository from a link needs a
 read-only GitHub connection, which the Marketplace asks for when you select
@@ -57,7 +56,7 @@ The badge opens the setup in your own instance. By hand it is
 **Settings → Devices & services → Add integration →** search for
 **Sungrow Modbus**.
 
-![Add integration searching for Sungrow modbus, showing Sungrow Modbus (preview)](images/HACS-add-integration-sungrow-modbus.png)
+![Add integration searching for Sungrow modbus, showing Sungrow Modbus](images/HACS-add-integration-sungrow-modbus.png)
 
 The first screen asks *Where is the inverter?*. **Search my network for it**
 probes the range you confirm and identifies what answers; **I know the

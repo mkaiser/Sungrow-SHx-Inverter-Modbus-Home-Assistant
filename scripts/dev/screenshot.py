@@ -40,6 +40,8 @@ PORT = 8127
 #: stand-in, which `tests/test_screenshot.py` holds this to. An inverter that
 #: answers any other is a real one.
 SIMULATOR_SERIAL = "A123456789"
+#: This repository, as a person types it into the Marketplace's Add from link.
+REPOSITORY = "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
 
 
 def log_in(page: Page, url: str, username: str, password: str) -> None:
@@ -219,6 +221,74 @@ def setup_menu(page: Page, url: str) -> Path:
     page.wait_for_timeout(1_000)
     box = dialog_surface(item)
     target = IMAGES / "HA-settings-configure-integration.png"
+    page.screenshot(path=str(target), clip=box)
+    return target
+
+
+def add_integration(page: Page, url: str) -> Path:
+    """Shoot Add integration's search finding Sungrow Modbus, clipped to the dialog.
+
+    No entry is needed: it is Home Assistant's own dialog listing the
+    installed integration under the name `manifest.json` gives it.
+    """
+    settle(page)
+    page.goto(f"{url}/config/integrations/dashboard")
+    page.wait_for_load_state("networkidle")
+    page.get_by_role("button", name="Add integration").click()
+    page.wait_for_timeout(2_000)
+    page.keyboard.type("Sungrow modbus")
+    item = page.locator("dialog-add-integration").get_by_text("Sungrow Modbus").first
+    item.wait_for()
+    page.wait_for_timeout(1_000)
+    # From the dialog's top, title and search field included, to just below
+    # the one result: the rest of the surface is an empty list.
+    box = item.evaluate(
+        """item => {
+            let node = item;
+            while (node && node.tagName !== "DIALOG") {
+                node = node.nodeType === 11
+                    ? node.host
+                    : node.assignedSlot || node.parentNode;
+            }
+            const surface = node.getBoundingClientRect();
+            const row = item.getBoundingClientRect();
+            return {x: surface.x, y: surface.y, width: surface.width,
+                    height: row.bottom + 16 - surface.y};
+        }"""
+    )
+    target = IMAGES / "HACS-add-integration-sungrow-modbus.png"
+    page.screenshot(path=str(target), clip=box)
+    return target
+
+
+def marketplace_add_from_link(page: Page, url: str) -> Path:
+    """Shoot the Marketplace's Add from link with this repository typed in.
+
+    The Marketplace is built into Home Assistant from 2026.11, so this runs
+    on `make marketplace`'s instance (`--url http://127.0.0.1:8126`), not the
+    scratch one. Nothing is added: the dialog is shot before Add.
+    """
+    settle(page)
+    page.goto(f"{url}/marketplace")
+    page.wait_for_load_state("networkidle")
+    page.get_by_role("button", name="Add from link").click()
+    field = page.locator("input[name=repository]")
+    field.wait_for()
+    field.fill(REPOSITORY)
+    page.wait_for_timeout(1_000)
+    box = field.evaluate(
+        """item => {
+            let node = item;
+            while (node && node.tagName !== "DIALOG") {
+                node = node.nodeType === 11
+                    ? node.host
+                    : node.assignedSlot || node.parentNode;
+            }
+            const r = node.getBoundingClientRect();
+            return {x: r.x, y: r.y, width: r.width, height: r.height};
+        }"""
+    )
+    target = IMAGES / "HA-marketplace-add-from-link.png"
     page.screenshot(path=str(target), clip=box)
     return target
 
@@ -567,6 +637,7 @@ def diagnosis_download(page: Page, url: str) -> Path:
 
 
 SHOTS: dict[str, Callable[[Page, str], Path]] = {
+    "add-integration": add_integration,
     "dashboard-add": dashboard_add,
     "dashboard-cluster": dashboard_cluster,
     "dashboard-site": dashboard_site,
@@ -584,6 +655,7 @@ SHOTS: dict[str, Callable[[Page, str], Path]] = {
     "setup-cluster": setup_cluster,
     "setup-menu": setup_menu,
     "device-diagnosis": device_diagnosis,
+    "marketplace-add-from-link": marketplace_add_from_link,
     "options-capability-test": options_capability_test,
     "options-cluster": options_cluster,
     "options-site-retrofit": options_site_retrofit,

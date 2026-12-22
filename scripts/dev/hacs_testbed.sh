@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Boot a second Home Assistant that installs this integration the way a user
-# does: through HACS, from the preview channel.
+# does: through the Marketplace (or HACS), from this repository.
 #
 # ## Why this is not the dev instance
 #
@@ -12,7 +12,7 @@
 #   symlink it would write *into the repository*, over tracked files, and drop
 #   its own `hacs/` directory next to the integration where hassfest and the
 #   test suite would then find it.
-# - The preview channel ships the same domain, `sungrow_modbus`. Two copies at
+# - The downloaded copy ships the same domain, `sungrow_modbus`. Two copies at
 #   one path is the conflict `doc/installing.md` warns users about,
 #   not an upgrade.
 #
@@ -32,15 +32,15 @@
 # stops there. `--marketplace` boots that instead: Home Assistant 2026.11 from
 # a venv of its own (`.venv-marketplace/`, created on first use, so a
 # testbed's installs never reach the dev environment), against
-# `config-marketplace/` on :8126, with nothing downloaded. Add the preview
-# channel there with Add from link.
+# `config-marketplace/` on :8126, with nothing downloaded. Add this
+# repository there with Add from link.
 #
 #     scripts/dev/hacs_testbed.sh --marketplace              # 2026.11, fresh
 #     scripts/dev/hacs_testbed.sh --marketplace --adopt-hacs # from a copy of config-hacs/
 #     scripts/dev/hacs_testbed.sh --marketplace --reset      # delete config-marketplace/
 #
 # `--adopt-hacs` starts it from a copy of `config-hacs/`, HACS and its
-# installed preview included: the upgrade a HACS user makes. `config-hacs/`
+# installed integration included: the upgrade a HACS user makes. `config-hacs/`
 # itself is not touched.
 #
 # The parts that cannot be scripted are printed before it boots: Home
@@ -76,7 +76,9 @@ else
 fi
 CONFIG="${PWD}/${NAME}"
 HACS_URL="https://github.com/hacs/integration/releases/latest/download/hacs.zip"
-PREVIEW="https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview"
+REPOSITORY="https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
+# REMOVE-WHEN(T-052 (Preview users handover)): the handover check installs the preview first.
+PREVIEW="${REPOSITORY}-preview"
 
 # Is an instance already serving this directory?
 #
@@ -295,19 +297,17 @@ ${NAME}/                                  http://localhost:${PORT}
      keeping it up to date need it, browsing does not.
 
   2  Add from link:
-     ${PREVIEW}
-     type Integration. Then open it and Download, and restart.
+     ${REPOSITORY}
+     Then open it and Download, and restart.
 
   3  Settings -> Devices & services -> Add integration ->
-     Sungrow Modbus (preview).
+     Sungrow Modbus.
 
-  What is still to find out (the backlog, milestone Release), once main
-  carries the integration
-
-  - Do the five steps from the preview to the main repository keep the
-    entity ids and their history on a migrated install?
-  - Does a commit-tracked install switch to versions once the mirror
-    publishes a release?
+  The handover check (T-052 (Preview users handover)): add
+     ${PREVIEW}
+  instead, set up an entry, then follow doc/installing.md's five steps
+  ("Coming from the preview channel") and compare the entity ids and
+  their history before and after.
 
 ========================================================================
 
@@ -339,7 +339,7 @@ print(json.loads(pathlib.Path('${CONFIG}/custom_components/hacs/manifest.json').
      to this project, and it cannot be automated from here.
 
   2  HACS -> three dots -> Custom repositories. Add
-     ${PREVIEW}
+     ${REPOSITORY}
      with category Integration. Then open it and Download.
 
   3  Restart Home Assistant. The library comes from PyPI on the way up,
@@ -347,20 +347,19 @@ print(json.loads(pathlib.Path('${CONFIG}/custom_components/hacs/manifest.json').
      and it makes that one boot slower.
 
   4  Settings -> Devices & services -> Add integration ->
-     Sungrow Modbus (preview).
+     Sungrow Modbus.
 
   What to watch for, because this is the install a user gets
 
-  - The version HACS shows is a **commit hash**, not a release number. The preview
-    channel publishes no releases of its own, so that hash is what a bug
-    report should quote.
+  - The version HACS shows is the release tag (v1.0.0 and on), the one a
+    bug report should quote.
   - The library is pip-installed from PyPI against the pin in
     manifest.json. If that fails, setup fails with RequirementsNotFound
     and the integration never appears -- which is what
     scripts/release/check_pinned_library.py exists to catch before a user does.
   - Nothing in this directory is the working tree. A change you make in
-    the repository does **not** appear here until it reaches the preview
-    channel. Use \`make dev\` for the other thing.
+    the repository does **not** appear here until it is released.
+    Use \`make dev\` for the other thing.
 
   First boot downloads component requirements and logs setup errors while
   it does; the UI 404s until it settles. Not a bug.
