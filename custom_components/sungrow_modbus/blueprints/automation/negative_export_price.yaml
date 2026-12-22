@@ -8,7 +8,9 @@ blueprint:
 
 
     It acts when the price passes the threshold and when Home Assistant starts, so
-    what you set by hand in between stays.
+    what you set by hand in between stays. With the price above the threshold, a
+    feed-in limitation you switched off stays off, unless your limit is below the
+    inverter's maximum.
   domain: automation
   source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml
   homeassistant:
@@ -172,6 +174,12 @@ actions:
         {{ least if negative else
            [[normal_limit | float, least] | max,
             state_attr(limit_entity, 'max') | float(normal_limit | float)] | min | round(0) }}
+  # A feed-in limitation switched off already feeds in without a limit: switching
+  # it on at the maximum would change nothing but the owner's setting.
+  - condition: >-
+      {{ reaction == 'stop' or negative or not is_state(switch_entity, 'off')
+         or normal_limit | float
+            < state_attr(limit_entity, 'max') | float(normal_limit | float + 1) }}
   # At a start of Home Assistant a running inverter is not started again. A stop
   # command leaves an SH-RT in Key stop, not Stop.
   - condition: >-

@@ -30,7 +30,8 @@ state was not `stop` and the price was above the threshold, so an inverter left 
 price next crossed. The guard now takes `stop` and `key_stop` (`custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml`,
 `tests/test_blueprints.py`).
 
-**At a start with the price above the threshold, *no feed-in* switches feed-in limitation on** at its maximum where
-the owner had it off: no change in power, a changed setting.
+**At a start with the price above the threshold, *no feed-in* switched feed-in limitation on** at its maximum where
+the owner had it off: no change in power, a changed setting. The blueprint now leaves a switched-off limitation alone
+while the normal limit is at or above the inverter's maximum, and still writes a lower one (`tests/test_blueprints.py`).
 
 Not run: any of them through a WiNet-S.

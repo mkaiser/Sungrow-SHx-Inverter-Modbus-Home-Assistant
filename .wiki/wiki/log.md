@@ -3659,3 +3659,8 @@ T-228 (Battery modes as blueprints): at mkaiser's SH10RT the grid import limit s
 negative export price automation worked with both reactions. A stop reads Key stop, which the blueprint's start guard missed; fixed and
 run again through a start of Home Assistant. Pages: [the run](sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md),
 [mkaiser](entities/installation-mkaiser.md), [register 13000](entities/register-13000.md).
+
+## [2026-12-22] updated | the export price blueprint leaves a switched-off feed-in limitation alone
+
+T-228 (Battery modes as blueprints): above the threshold, *no feed-in* no longer switches the limitation on at the maximum. Page:
+[the run](sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md).

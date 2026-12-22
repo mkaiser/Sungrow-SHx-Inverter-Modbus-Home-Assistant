@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-21T08:45:54Z'
-updated_date: '2026-12-22T10:43:55Z'
+updated_date: '2026-12-22T10:56:06Z'
 field_updated_at:
   status: '2026-12-21T08:46:15.570Z'
   assignee: '2026-12-21T08:46:15.570Z'
-  content: '2026-12-22T10:43:55.916Z'
+  content: '2026-12-22T10:56:06.520Z'
 labels:
   - integration
   - agent
@@ -52,4 +52,6 @@ Left: each mode once on real hardware, ending in self-consumption; import one bl
 2026-12-22 11:05 CET: make check (log /tmp/t228/check.log): pytest, ruff, mypy, gen-check green; red only on backlog-check, which flags another session's uncommitted edit of t-047 (Merge into main), line 43 names a task without its brief. Next: commit the fix with python3 .agents/tools/commit.py -- custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml tests/test_blueprints.py .wiki/raw/mkaiser-blueprint-import-limit-export-price-2026-12-22.md .wiki/wiki/sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md .wiki/wiki/entities/installation-mkaiser.md .wiki/wiki/entities/register-13000.md .wiki/wiki/index.md .wiki/wiki/log.md 'backlog/tasks/t-228 - Battery-modes-as-blueprints.md'; then ask about the push and a release.
 
 2026-12-22 11:50 CET, session closed: committed the guard fix, its test and the wiki ingest. The WiNet-S runs moved to T-246 (WiNet-S blueprint runs). Left here only the maintainer's decision: should no feed-in, at a start of Home Assistant with the price above the threshold, leave a switched-off feed-in limitation alone instead of switching it on at the maximum? Then archive. Not pushed; the fix reaches users with the next release.
+
+2026-12-22 12:00 CET: decided with the maintainer: above the threshold, no feed-in leaves a switched-off feed-in limitation alone while the normal limit is at or above the inverter's maximum (blueprint, two tests, doc/scenes.md's hardware note brought up to date). Done; the WiNet-S runs are T-246 (WiNet-S blueprint runs).
 <!-- SECTION:NOTES:END -->

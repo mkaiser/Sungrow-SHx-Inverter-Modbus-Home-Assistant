@@ -465,6 +465,27 @@ async def test_nothing_is_fed_in_below_the_price_and_the_limit_comes_back(
     assert full_unit.holding[FEED_IN_LIMIT] == 6000
 
 
+async def test_a_start_leaves_a_switched_off_feed_in_limitation_off(
+    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+) -> None:
+    await _watch_the_price(hass)
+    writes = _writes(full_unit)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await _settle(hass)
+    assert writes == []
+    assert full_unit.holding[FEED_IN_SWITCH] == OFF
+
+
+async def test_a_start_sets_a_limit_below_the_maximum_though_it_was_off(
+    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+) -> None:
+    await _watch_the_price(hass, normal_limit=6000)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await _settle(hass)
+    assert full_unit.holding[FEED_IN_SWITCH] == ON
+    assert full_unit.holding[FEED_IN_LIMIT] == 6000
+
+
 async def test_the_inverter_stops_below_the_price_and_starts_above_it(
     hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
 ) -> None:
