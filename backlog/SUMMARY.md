@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 76. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 1, Go 1, Dependency 8, Upstream-release 1, Event 6, Hands 22.
+Waiting (see [Waiting](#waiting)): On-demand 1, Go 1, Dependency 8, Upstream-release 1, Event 7, Hands 22.
 
 ## Start now
 
@@ -24,7 +24,7 @@ Ready, and an agent can do it (actor label).
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | low | agent | Future |  | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |
 | [T-247 (Screenshots without preview)](tasks/t-247%20-%20Screenshots-without-preview.md) | low | agent | Release |  | Retake the screenshots that show the preview: the Add integration search (doc/images/HACS-add-integration-sungrow-modbus.png, shown in doc/installing.md and device-diagnosis/README.md) and Add from link (doc/images/HA-marketplace-add-from-link.png, the preview channel's address); then check every other image in doc/images/ for "(preview)" or the -preview repository, and update the alt texts. |
 
-### Maintainer (31)
+### Maintainer (30)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -38,7 +38,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-041 (First Logger diagnosis)](tasks/t-041%20-%20First-Logger-diagnosis.md) | medium | Hands | Future | 1 | hands: a contributor with a Logger1000/3000/4000 |
 | [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md) | medium | Ready | Next |  | a person does it: Run the shipped blueprints (battery modes, feed-in limit, grid import limit, negative export price) at an inverter behind a WiNet-S, where settings read back stale and 13000 is re-encoded. |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | medium | Hands | Future |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
-| [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | medium | Ready | Release |  | a person does it: Submit to the HACS catalog. |
 | [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | medium | Hands | Future |  | hands: a full backup at gerd's and his consent |
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | medium | Hands | Future |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
 | [T-031 (SG per-string words)](tasks/t-031%20-%20SG-per-string-words.md) | medium | Hands | Future |  | hands: an SG-RT owner's reading of each string's current beside a recording under load |
@@ -85,7 +84,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | Ready |  |  |  | 2026-12-22 | release, person, upstream | Submit to the HACS catalog. |  |  |
+| [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | Event |  |  |  | 2026-12-22 | release, person, upstream | Submit to the HACS catalog. |  | event: hacs/default#17012 merged |
 | [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | Go |  |  |  | 2026-12-22 | release, agent | Hand the preview channel's users over to the release, then archive the preview. |  | go: 2027-01-05, two weeks after the handover repair reached the mirror |
 | [T-053 (Retire YAML package)](tasks/t-053%20-%20Retire-YAML-package.md) | Ready |  |  |  | 2026-11-30 | release, person, legacy-ids | Announce the YAML package's retirement where its users are, outside this repository: the Discord server and the diagnosis issue #786. |  |  |
 
@@ -256,8 +255,9 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 - [T-038 (SBH module arrays)](tasks/t-038%20-%20SBH-module-arrays.md), Future: upstream-release: the SBH register document
 
-### Event (6)
+### Event (7)
 
+- [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md), Release: event: hacs/default#17012 merged
 - [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md), Future: event: a reading during a real grid or battery fault; hands: the battery words through a dongle
 - [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md), Future: event: the capability test caps PV export at clusters, P023 above all (devices-wanted row 18)
 - [T-209 (Groma retest)](tasks/t-209%20-%20Groma-retest.md), Future: event: the retest date, Saturday 2027-01-02

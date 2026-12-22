@@ -4,9 +4,9 @@ title: Preview users handover
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T13:43:48Z'
+updated_date: '2026-12-22T13:52:13Z'
 field_updated_at:
-  content: '2026-12-22T13:43:48.728Z'
+  content: '2026-12-22T13:52:13.106Z'
 labels:
   - release
   - agent
@@ -49,4 +49,6 @@ the mirror is going away.
 2026-12-22 14:10 CET (save): step 1 done: the handover repair (preview_handover) is on proper-ha-integration 002a2a5, synced to the mirror at 13:20 CET; v1.0.0 is out from main. Left: archive the mirror (proposed: after a few days, so preview users take the update first), then check on make marketplace that the five steps keep the ids and the history. Uncommitted: this note.
 
 2026-12-22 CET: scheduled with the maintainer for 2027-01-05. Why not sooner: the Marketplace stops checking an archived repository for updates (_raise_when_unusable() in repositories/base.py, common_update_data), so only users who updated before the archive get the repair; it checks a repository added from a link every 48 h. T-157 (Preview archive notice) is done: description, README with the five steps, sync disabled. Left: archive the preview repository, then check on make marketplace that the five steps keep the ids and the history.
+
+2026-12-22 14:52 CET (save): owed in doc/maintainer_setup.md section 5, beside the other Marketplace source reads: an archived repository is refused at refresh (_raise_when_unusable() in repositories/base.py), so it is offered no update after archiving. Uncommitted: this note, the notes of T-048 (HACS catalog submission).
 <!-- SECTION:NOTES:END -->
