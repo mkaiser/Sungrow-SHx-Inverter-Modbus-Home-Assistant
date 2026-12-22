@@ -24,7 +24,7 @@ published as `anonymous`; the later twenty-seven are signed `peter_sm`. All carr
 - **The battery power limits and the import limit moved by values that fit the panel's sliders**, writer not recorded: 33047 and 33048 from 10000 W to
   8100 W on 2026-12-21, 33047 to 7100 W and back to 8100 W within three minutes, the SBR160's ceiling in the integration, where the owner
   expected the inverter's 10000 W; 32998 from 10.03 kW to 11.74 kW, then to the slider's 50 kW
-  ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27-summary.md)).
+  ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md)).
 - **With the pack empty and no sun it sleeps**: Standby within a minute of the charging schedule's end ([twenty-seventh reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md)).
 - **The longest restart measured anywhere**: Running again after 530 s, in the dark at 0.1 % ([twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)).
 - **In Stop, its battery charged from the grid** at the charge limit, up to 2809 W ([twenty-fifth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md)).
@@ -124,4 +124,4 @@ published as `anonymous`; the later twenty-seven are signed `peter_sm`. All carr
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-sixth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-24-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-seventh reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-eighth reading, after a firmware update](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)
-- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27-summary.md)
+- [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md)

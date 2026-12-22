@@ -57,6 +57,10 @@ Consequences:
   ([the reads](../sources/mkaiser-pack-units-2026-12-01-summary.md)), and a lost read at unit 200
   looks the same; [peter-sm](../entities/installation-peter-sm.md)'s SBR160 was once named
   third-party from a document whose pack units were never asked. The make is the owner's answer.
+- **A meter probe without an answer names no missing meter.** Where 5741's probe got *no answer*,
+  the file name takes the poll's reading of the same register (`document_label._has_meter`); a
+  refusal, an unavailable word or a 0 still names none. peter-sm's meter timed out once while the
+  same document read 235.9 V ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md)).
 - **A dump keeps its lost reads apart.** From schema 31 `register_dump.no_answer`
   lists the addresses that got no answer (`dump.no_answer_addresses`); every
   other `null` was refused. `doc/firmware_support.md` marks a lost read `?`, and a

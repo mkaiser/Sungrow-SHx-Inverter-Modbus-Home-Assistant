@@ -1,7 +1,7 @@
 ---
 type: source
-title: sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27.json
-source_path: ../device-diagnosis/results/inverter/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27.json
+title: sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27.json
+source_path: ../device-diagnosis/results/inverter/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27.json
 ingested: '2026-12-22'
 created: '2026-12-22'
 tags:
@@ -17,9 +17,9 @@ tags:
 # SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-ninth reading
 
 Read 2026-12-22 at 07:04 UTC by the integration on 0.1.87, schema 33, posted by Korsberg to issue #786 (comment 7940986865)
-as a `.json.gz` with two screenshots of the integration's panel. Committed unpacked and unchanged as `-27`; its label lacks
-`meter`, see below. Source:
-`device-diagnosis/results/inverter/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27.json`.
+as a `.json.gz` with two screenshots of the integration's panel. Committed unpacked and unchanged as `-27`; posted without
+`meter` in its name, see below. Source:
+`device-diagnosis/results/inverter/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27.json`.
 
 | | |
 | --- | --- |
@@ -46,8 +46,9 @@ as a `.json.gz` with two screenshots of the integration's panel. Committed unpac
   50,000 W with the slider at its end: the slider's top, 5000, which the register takes. The recording stops at 07:03, so the
   document does not show that write.
 - **The meter probe (5741) got no answer this time**; the 25th and 26th answered 2319 and 2342, and the same document's readings
-  hold the meter at 235.9 V. One unanswered probe left `meter` out of the label, so the file name differs from the series
-  (`src/sungrow_modbus/document_label.py`, `label_for`). [A failed read is not a refusal](../concepts/failed-read-is-not-refusal.md).
+  hold the meter at 235.9 V. The label then left `meter` out, so the file came named without it. `label_for` now takes the poll's
+  reading where the probe got no answer (`src/sungrow_modbus/document_label.py`, `_has_meter`), and the file is committed under
+  the series' name. [A failed read is not a refusal](../concepts/failed-read-is-not-refusal.md).
 - The entry's capabilities include `forced_charging_control` (`capability_test.conditions`), so it has *Forced charging target SoC
   1* and *2*, registers 33214 and 33219, which the YAML package's `FC SOC1` and `FC SOC2` read at the protocol addresses 33213
   and 33218. The owner did not find them (#786).

@@ -58,6 +58,30 @@ def _answered(document: dict[str, Any], *names: str) -> bool:
     return any(_probe(document, name).get("state") == State.PRESENT for name in names)
 
 
+#: The probe that names a meter, and the reading of the same register.
+METER_PROBE = "meter phase A voltage (5741)"
+METER_READING = "meter_phase_a_voltage"
+
+
+def _has_meter(document: dict[str, Any]) -> bool:
+    """Whether a meter answers: its probe, or its reading where the probe got nothing.
+
+    A probe without an answer is no refusal: peter-sm's meter, answering in
+    every other reading, timed out once while the same document read 235.9 V
+    from it. So a probe left at *no answer* defers to the poll's reading of
+    the same register; a refusal or an unavailable word does not, and a 0 is
+    no meter (a dongle answers 0 for what is not there).
+    """
+    if _answered(document, METER_PROBE):
+        return True
+    if _probe(document, METER_PROBE).get("state") != State.NO_ANSWER:
+        return False
+    readings = document.get("readings")
+    values = readings.get("values") if isinstance(readings, dict) else None
+    value = values.get(METER_READING) if isinstance(values, dict) else None
+    return isinstance(value, int | float) and not isinstance(value, bool) and value > 0
+
+
 def battery_word(document: dict[str, Any]) -> str:
     """Return what can honestly be said about the battery, in one word.
 
@@ -196,7 +220,7 @@ def label_for(document: dict[str, Any]) -> str:
         parts.append(slug(stand_in))
 
     parts.append(battery_word(document))
-    if _answered(document, "meter phase A voltage (5741)"):
+    if _has_meter(document):
         parts.append("meter")
     if _answered(document, *WALLBOX_PROBES.values()):
         parts.append("wallbox")

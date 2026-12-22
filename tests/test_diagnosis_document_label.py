@@ -1743,3 +1743,35 @@ def test_the_probe_addresses_are_protocol_addresses() -> None:
         assert address == int(match.group(1)) - 1, label
         checked += 1
     assert checked >= 5, "the self-describing labels should be the majority"
+
+
+#: peter-sm's reading whose meter probe timed out while its poll read the meter.
+METER_TIMED_OUT = next(
+    path
+    for path in INVERTER_DOCUMENTS
+    if path.name.endswith("-91477823483-battery-sbr160-meter-direct-lan-27.json")
+)
+METER_PROBE = "meter phase A voltage (5741)"
+
+
+def _meter_case(state: str, reading: object) -> bool:
+    document = json.loads(METER_TIMED_OUT.read_text(encoding="utf-8"))
+    document["capability_probes"][METER_PROBE] = {"state": state}
+    document["readings"]["values"]["meter_phase_a_voltage"] = reading
+    return "-meter-" in label_for(document)
+
+
+@pytest.mark.parametrize(
+    ("state", "reading", "named"),
+    [
+        ("no answer", 235.9, True),  # the probe timed out, the poll read it
+        ("no answer", 0, False),  # a dongle's 0 is no meter
+        ("no answer", None, False),
+        ("refused", 235.9, False),  # a refusal is an answer, and wins
+        ("unavailable", 235.9, False),
+    ],
+)
+def test_a_meter_probe_without_an_answer_defers_to_the_reading(
+    state: str, reading: object, named: bool
+) -> None:
+    assert _meter_case(state, reading) is named

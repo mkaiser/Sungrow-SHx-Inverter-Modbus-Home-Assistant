@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T07:54:27Z'
+updated_date: '2026-12-22T08:24:22Z'
 field_updated_at:
-  content: '2026-12-22T07:54:27.348Z'
+  content: '2026-12-22T08:24:22.222Z'
 due_date: '2026-12-23'
 labels:
   - diagnosis
@@ -136,4 +136,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 22:32 CET: #786 is read up to comment 7927008107 (21:22 UTC, the maintainer's answer to Korsberg: fixed in 0.1.87), #807 up to 7921076248. Ingested files' results are released with 0.1.87. Open: 95.15 has no valid forced charge; it needs peter-sm's extended test on 0.1.87 in daylight with some battery charge, automations paused and the YAML package's Home Assistant stopped (T-045 (33213 link drop)). A follow-up asking for it was proposed to the maintainer in chat, not posted. omarr1000 was not told of 0.1.86's wallbox notice, T-238 (Wallbox under iHomeManager).
 
 2026-12-22 08:54 CET: #786 read up to comment 7940986865 (07:15 UTC); Maximo101's four downloads and peter-sm's twenty-ninth reading ingested (results, five source pages, pages updated, wanted-list counts, make gen), T-227 (Empty wallbox diagnosis) archived, T-244 (iHomeManager connections per port) filed. tests/test_energy_ceiling.py exempted every file named maximo101; narrowed to the SH10RS's stand-in anon-09651441112. Running: make check, log /tmp/check-786b.log (ends 'exit N'). Next when green: commit those paths with .agents/tools/commit.py (not backlog/config.yml, the CLI's own line), then ask the maintainer about the push (the wanted list changed). Draft replies in tmp/replies.md, not posted. Resume: tail -3 /tmp/check-786b.log; git status --short.
+
+2026-12-22 09:2x CET: the ingest is committed (a108db9, gate green, 13857 passed); four commits wait unpushed (6bda6a5, bda906b, ffd4a11, a108db9), the maintainer asked about the push, no answer yet; the push rewrites #786's body (the wanted list changed). Uncommitted: backlog/config.yml (the CLI's backlog_data_version line), this note. Proposed to the maintainer, no answer yet: the panel's import and export limits as boxes instead of sliders, the forced-charging targets labelled 'Target SoC' instead of 'Up to', a line in doc/integration_options.md on the battery power ceiling and its override, a task for label_for dropping 'meter' on one unanswered 5741 probe. Draft replies in tmp/replies.md, not posted. Resume: git log --oneline @{u}..HEAD.
 <!-- SECTION:NOTES:END -->

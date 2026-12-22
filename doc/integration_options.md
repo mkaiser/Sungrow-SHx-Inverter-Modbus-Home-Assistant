@@ -86,6 +86,12 @@ dashboard's power flow takes them where they exist.
 | *Capacity the inverter reports (kWh)* | read when the page opens | Shown for comparison, never saved. Empty where the inverter reports none, as some third-party packs do |
 | *Battery capacity override (kWh)* | empty, the reported capacity | Your battery's usable capacity, for a pack that reports none or a datasheet figure you prefer. Used for the three battery charge sensors only: it never changes how a Sungrow pack is recognised or how much power you may set |
 
+*Battery max charge power*, *Battery max discharge power* and *Forced power* go up to the
+lower of two limits: the inverter's battery rating, and the pack's. A Sungrow pack's is its
+datasheet current times the low end of its voltage range, so an SBR160 stops at 8100 W under
+an SH10RT, whose battery rating is 10600 W: the pack's BMS holds its current to that limit
+anyway. If you know your pack takes more, set *Maximum battery charge power (W)*.
+
 ## Contribute a capability diagnosis
 
 Answers no register can give, written into the diagnosis document. An empty

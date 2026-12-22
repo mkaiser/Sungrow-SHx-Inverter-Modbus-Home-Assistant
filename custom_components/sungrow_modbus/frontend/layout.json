@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge, an entity or a card with one 'entity' once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
   "module": 11,
-  "revision": 18,
+  "revision": 19,
   "changes": [
+    {"revision": 19, "text": {
+      "en": "The export and import limits are typed into a box instead of dragged on a slider, and the forced-charging targets read *Target SoC*.",
+      "de": "Einspeise- und Bezugslimit werden in ein Feld getippt statt mit einem Schieber gezogen, und die Ziele des Zwangsladens heißen *Ziel-SoC*."}},
     {"revision": 18, "text": {
       "en": "*Controls* begins with *Modes*: one press for self-consumption, holding, charging or discharging the battery, and for no or maximum feed-in.",
       "de": "Die *Steuerung* beginnt mit *Modi*: ein Druck für Eigenverbrauch, Batterie halten, laden oder entladen und für keine oder maximale Einspeisung."}},
@@ -574,10 +577,10 @@
                 {"entity": "select.forced_charging_days", "name": {"en": "Days", "de": "Tage"}},
                 {"entity": "time.forced_charging_start_1", "name": {"en": "From 1", "de": "Von 1"}},
                 {"entity": "time.forced_charging_end_1", "name": {"en": "To 1", "de": "Bis 1"}},
-                {"entity": "number.forced_charging_target_soc_1", "name": {"en": "Up to 1", "de": "Ziel 1"}},
+                {"entity": "number.forced_charging_target_soc_1", "name": {"en": "Target SoC 1", "de": "Ziel-SoC 1"}},
                 {"entity": "time.forced_charging_start_2", "name": {"en": "From 2", "de": "Von 2"}},
                 {"entity": "time.forced_charging_end_2", "name": {"en": "To 2", "de": "Bis 2"}},
-                {"entity": "number.forced_charging_target_soc_2", "name": {"en": "Up to 2", "de": "Ziel 2"}}]}]},
+                {"entity": "number.forced_charging_target_soc_2", "name": {"en": "Target SoC 2", "de": "Ziel-SoC 2"}}]}]},
             {"heading": {"en": "Battery discharge, weekdays", "de": "Batterie entladen, werktags"}, "cards": [
               {"type": "entities", "entities": [
                 {"entity": "time.weekday_discharge_start_1", "name": {"en": "From 1", "de": "Von 1"}},
@@ -602,8 +605,9 @@
           "icon": "mdi:transmission-tower",
           "cards": [
             {"type": "tile", "entity": "switch.export_power_limit_mode", "name": {"en": "Limit export", "de": "Einspeiselimit"}, "icon": "mdi:transmission-tower-export", "color": "green", "features": [{"type": "toggle"}]},
-            {"type": "tile", "entity": "number.export_power_limit", "name": {"en": "Export up to", "de": "Einspeisen bis"}, "icon": "mdi:transmission-tower-export", "color": "green", "features": [{"type": "numeric-input", "style": "slider"}]},
-            {"type": "tile", "entity": "number.site_import_power_limit", "name": {"en": "Import up to", "de": "Beziehen bis"}, "icon": "mdi:transmission-tower-import", "color": "red", "features": [{"type": "numeric-input", "style": "slider"}]}
+            {"type": "entities", "entities": [
+              {"entity": "number.export_power_limit", "name": {"en": "Export up to", "de": "Einspeisen bis"}},
+              {"entity": "number.site_import_power_limit", "name": {"en": "Import up to", "de": "Beziehen bis"}}]}
           ]
         },
         {
