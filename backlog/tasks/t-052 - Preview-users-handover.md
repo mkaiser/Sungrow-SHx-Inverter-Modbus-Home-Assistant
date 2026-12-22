@@ -4,14 +4,16 @@ title: Preview users handover
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-10T14:51:56Z'
+updated_date: '2026-12-22T12:54:36Z'
+field_updated_at:
+  content: '2026-12-22T12:54:36.706Z'
 labels:
   - release
   - agent
 milestone: m-3
+dependencies: []
 priority: high
 ordinal: 8000
-dependencies:
 ---
 
 ## Description
@@ -41,4 +43,6 @@ the mirror is going away.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-10 ~15:50 CET: the maintainer decided to **archive the preview** (not keep the mirror). Reshaped from a Decision into release work depending on T-047 (Merge into main): a handover repair naming the five steps, then archive the mirror. Version numbers (was T-126 (Preview version numbers)) need nothing. Decision recorded in the release plan (doc-002).
+
+2026-12-22 14:10 CET (save): step 1 done: the handover repair (preview_handover) is on proper-ha-integration 002a2a5, synced to the mirror at 13:20 CET; v1.0.0 is out from main. Left: archive the mirror (proposed: after a few days, so preview users take the update first), then check on make marketplace that the five steps keep the ids and the history. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

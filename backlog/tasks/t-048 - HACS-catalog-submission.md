@@ -4,10 +4,10 @@ title: HACS catalog submission
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T12:50:47Z'
+updated_date: '2026-12-22T13:04:33Z'
 field_updated_at:
   status: '2026-12-22T12:50:47.306Z'
-  content: '2026-12-22T12:50:47.621Z'
+  content: '2026-12-22T13:04:33.549Z'
 labels:
   - release
   - person
@@ -30,4 +30,6 @@ Submit to the HACS catalog.
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 CET: both needs met: "(preview)" is off the name on main and v1.0.0 is a full release.
+
+2026-12-22 CET: deferred by the maintainer.
 <!-- SECTION:NOTES:END -->

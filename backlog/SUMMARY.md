@@ -90,7 +90,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-067 (Config flow badge)](tasks/t-067%20-%20Config-flow-badge.md) | Ready |  |  |  | 2026-11-30 | release, agent | Add the `config_flow_start` badge beside the install instructions on `main`. |  |  |
 | [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | Ready |  | 1 |  | 2026-12-22 | release, person, upstream | Submit to the HACS catalog. |  |  |
 | [T-051 (YAML docs pointer)](tasks/t-051%20-%20YAML-docs-pointer.md) | Ready |  |  |  | 2026-11-30 | release, agent | Point the YAML track's documentation at the integration's ordinary install. |  |  |
-| [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | Ready |  |  |  | 2026-12-10 | release, agent | Hand the preview channel's users over to the release, then archive the preview. |  |  |
+| [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | Ready |  |  |  | 2026-12-22 | release, agent | Hand the preview channel's users over to the release, then archive the preview. |  |  |
 | [T-053 (Retire YAML package)](tasks/t-053%20-%20Retire-YAML-package.md) | Dependency | 1 |  |  | 2026-11-30 | release, agent, legacy-ids | Deprecate and retire the YAML package. | T-048 (HACS catalog submission) | event: parity with the YAML package |
 | [T-157 (Preview description and topics)](tasks/t-157%20-%20Preview-description-and-topics.md) | Ready |  |  |  | 2026-12-02 | release, person | At the release, set the preview repository's GitHub description and topics, which today are empty. |  |  |
 
