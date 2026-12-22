@@ -4,10 +4,10 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T21:32:26Z'
+updated_date: '2026-12-22T07:54:27Z'
 field_updated_at:
-  content: '2026-12-21T21:32:26.080Z'
-due_date: '2026-12-22'
+  content: '2026-12-22T07:54:27.348Z'
+due_date: '2026-12-23'
 labels:
   - diagnosis
   - agent
@@ -32,12 +32,12 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-21T14:57:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-21T19:01:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-22T07:16:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-22T07:16:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-21 19:01 UTC**: peter-sm's SH10RT-V112, the twenty-seventh and twenty-eighth readings (the first on `.95.15`), ingested;
+Last checked **2026-12-22 07:15 UTC**: Maximo101's four downloads (SH20T twice, the iHomeManager, the AC22E-01 read in full) and peter-sm's twenty-ninth reading ingested; T-227 (Empty wallbox diagnosis) verified and archived, evidence added to T-238 (Wallbox under iHomeManager), filed T-244 (iHomeManager connections per port); the code is right on the 8100 W ceiling and the 50 kW import slider, asked of the owners in tmp/replies.md. Before, 19:01 UTC: peter-sm's SH10RT-V112, the twenty-seventh and twenty-eighth readings (the first on `.95.15`), ingested;
 filed T-241 (Forced charge while starting). Before, 14:57 UTC: its twenty-fifth and twenty-sixth readings ingested; filed T-236 (Settings changed mid-test)
 and T-237 (Repeated runs counted). Before, 11:55 UTC: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
 Before, 07:15 UTC: an anonymous SH20T on P073 under an
@@ -134,4 +134,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-21 21:26 CET: the ingest of -25 and -26 is committed (gate green, 13717 passed), not pushed. The draft in tmp/replies.md is updated (stop the YAML package's Home Assistant for the next test; the forced charge after the update says nothing yet), not posted.
 
 2026-12-21 22:32 CET: #786 is read up to comment 7927008107 (21:22 UTC, the maintainer's answer to Korsberg: fixed in 0.1.87), #807 up to 7921076248. Ingested files' results are released with 0.1.87. Open: 95.15 has no valid forced charge; it needs peter-sm's extended test on 0.1.87 in daylight with some battery charge, automations paused and the YAML package's Home Assistant stopped (T-045 (33213 link drop)). A follow-up asking for it was proposed to the maintainer in chat, not posted. omarr1000 was not told of 0.1.86's wallbox notice, T-238 (Wallbox under iHomeManager).
+
+2026-12-22 08:54 CET: #786 read up to comment 7940986865 (07:15 UTC); Maximo101's four downloads and peter-sm's twenty-ninth reading ingested (results, five source pages, pages updated, wanted-list counts, make gen), T-227 (Empty wallbox diagnosis) archived, T-244 (iHomeManager connections per port) filed. tests/test_energy_ceiling.py exempted every file named maximo101; narrowed to the SH10RS's stand-in anon-09651441112. Running: make check, log /tmp/check-786b.log (ends 'exit N'). Next when green: commit those paths with .agents/tools/commit.py (not backlog/config.yml, the CLI's own line), then ask the maintainer about the push (the wanted list changed). Draft replies in tmp/replies.md, not posted. Resume: tail -3 /tmp/check-786b.log; git status --short.
 <!-- SECTION:NOTES:END -->

@@ -4,10 +4,10 @@ title: Wallbox under iHomeManager
 status: Verify
 assignee: []
 created_date: '2026-12-21T16:15:11Z'
-updated_date: '2026-12-21T19:15:53Z'
+updated_date: '2026-12-22T07:44:56Z'
 field_updated_at:
-  content: '2026-12-21T19:11:10.903Z'
   status: '2026-12-21T19:15:53.681Z'
+  content: '2026-12-22T07:44:56.559Z'
 labels:
   - wallbox
   - agent
@@ -54,4 +54,6 @@ Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnos
 2026-12-21 20:16 CET: steps 1 and 2 built, widened to inverters (`custom_components/sungrow_modbus/wallbox_manager.py`, `tests/test_wallbox_manager.py`): *probably managed* and *detached* in the `management` attribute, a repair where the owner's answer contradicts it, the same sentence in Configure and in the notice at the start of an extended test. Checked against simulated devices only. Left: seen once in a house with an iHomeManager and a wallbox entry (omarr1000's would do), after a release. Step 3, the proof by power (8594 against the wallbox's own), is not built: it needs a reading of both during a charge.
 
 2026-12-21 20:30 CET: released in 0.1.86 (PyPI, GitHub release, preview mirror). Next: seen in a house with an iHomeManager and a wallbox entry.
+
+2026-12-22 08:44 CET: Maximo101's downloads on 0.1.87 (#786, comment 7929371173): the iHomeManager reads 8552 = 6 (completed), 8049 = 0x55, 8048 = 0xA7, and the AC22E-01 status 6, its session ended at 22:39 UTC; the owner says the iHomeManager manages it. So 8049 is no sign of a charger (the P020 unit, also at 6, read 0xAA); step 1's test 'charger_status_raw truthy or 8049 on' (custom_components/sungrow_modbus/wallbox_manager.py) still catches this house through 8552. Not seen: the wallbox entry's management attribute or the repair there; asked of the owner in the draft reply.
 <!-- SECTION:NOTES:END -->

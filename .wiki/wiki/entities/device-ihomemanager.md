@@ -7,12 +7,13 @@ created: '2026-10-29'
 
 # iHomeManager
 
-Sungrow's energy manager. **Four measured here**, all from Home Assistant: firmware
+Sungrow's energy manager. **Five measured here**, all from Home Assistant: firmware
 `iHomeManager-SV930.001.00.P020` on port 503 ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)),
 `P023` on port 503 ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)) and
 `P023` on port 502, with six capability-test runs ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)), and the oldest firmware,
-`P014` on port 503 ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)).
-The same registers answered on all four, all 56 mapped fields among them. evcc's users have read a few
+`P014` on port 503 ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)), and
+`P023` on port 503 beside an AC22E-01 it manages ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)).
+The same registers answered on all five, all 56 mapped fields among them. evcc's users have read a few
 registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
 
 - **The same on both units:** 8028 reads 0x55 for off; 8555-8557 are line to line and
@@ -40,10 +41,13 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   power 0 W: Daniel J's site has a Hager witty share and no Sungrow wallbox (the owner, #786, 2026-12-11), on both
   readings ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-2-summary.md)). 0 is no status V1.0.2 lists, so the sensor leaves it unnamed.
   With an idle wallbox 8552 = 1 and 8049 = 0xAA; 8048 reads 0xA0 there too ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)).
+  **8049 does not tell on its own**: beside a wallbox whose session had just ended, 8552 = 6 with 8049 = 0x55 and 8048 = 0xA7
+  ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)), where the first, also at 6, read 0xAA. 8552 is the register that tells.
 - **Where it answers:** slave 247, on port **502, 503 or 504**, and **each
   port takes one TCP connection**, so a port another client holds looks
   closed (Sungrow's V1.0.2 document, table 2, as
-  `src/sungrow_modbus/ihomemanager/registers.py` records it).
+  `src/sungrow_modbus/ihomemanager/registers.py` records it). Maximo101 reports that their own integration and this one could
+  not both read it ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)), which fits; no diagnosis has measured it: T-244 (iHomeManager connections per port).
 - **Its Modbus TCP is off until opened** in the iSolarCloud app:
   *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
   SSL off (Sungrow's *iHomeManager Modbus Transfer User Guide*, 2025). Daniel J has 502-504 open at
@@ -112,7 +116,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   connection. *Diagnosis: start* builds the
   same document as the terminal (`custom_components/sungrow_modbus/device_diagnosis.py`,
   from the library's `ihomemanager` package). Identified by kind, host and
-  port, since it documents no serial. Run on four real units; the capability test on two, seven runs.
+  port, since it documents no serial. Run on five real units; the capability test on two, seven runs.
 - **How it is read:** `sungrow_diagnosis.py` reads it with
   `device-diagnosis/scripts/python/ihomemanager_direct.py`, into a document of
   its own (`"document": "ihomemanager"`): every register the document defines,

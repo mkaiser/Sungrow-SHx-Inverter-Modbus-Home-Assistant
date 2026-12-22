@@ -22,10 +22,10 @@ details are under [Why each one](#why-each-one).
 | # | Device or situation | What one diagnosis settles |
 | --- | --- | --- |
 | 1 | **An inverter of the K or MG family** (SH*K, MG*RL) | Nothing from either family has been read, so every capability the two are given today is an inference |
-| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Four units have been read and agree; two ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
+| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Five units have been read and agree; two ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **An SH10T (or any SH-T on P038 or P041) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | Two SH15Ts held their export limit with register 13074 storing the word as handed, on P071 and on P067; on the SH10T's P041 that answer is the probe's alone, with no export to cap. A cap watched holding export there settles it for the SH10T too |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
-| 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and three AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
+| 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and four AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
 | 6 | **A Sungrow wallbox that no inverter manages** (not set up as an inverter's EV charger in iSolarCloud), with a car charging, set up as an entry of its own with its extended test allowed | Whether its current, start/stop and phases can be set at the wallbox itself. Every wallbox tested so far was an inverter's, which overwrites those settings |
 | 7 | **Version 1 between `.95.03` and `.95.12`**, with the capability test and feed-in limitation on | Where the export limit's write scale changes ([#763](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/763)) |
 | 8 | **An SH-RS on `SUNSTONE-H` P057, P059, P068, P070 or P073**, with the capability test, in daylight with over 500 W of PV | Whether the PV cut (register 31211) works there: it answers on all five, and has been watched cutting on P065, P066 and P067 only |
@@ -68,7 +68,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-50 inverters, each counted once by its stand-in serial however many times it was read: 45 hybrids and 5 SG string inverters. Beside them 4 wallboxes read, 3 at their own address and 1 on an inverter's bus, and 4 iHomeManagers.
+50 inverters, each counted once by its stand-in serial however many times it was read: 45 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 5 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ YAML package gave on the same machine is itself a finding.
 
 ### 2. An iHomeManager, recorded for a day
 
-Four units have been read, on `iHomeManager-SV930.001.00.P014`, `P020` and `P023`, and
+Five units have been read, on `iHomeManager-SV930.001.00.P014`, `P020` and `P023`, and
 answered the same registers. Two ran the extended test on winter days:
 neither house exported 1 kW, so the export cap was never tried, and the feed-in
 limitation's ratio (8031) refused a write while the limitation was off. What is
@@ -156,7 +156,7 @@ reading. An AC011E-01 read on 2026-11-16 settled the output current setting's
 scale -- 0.1 A per count, against 0.01 A in another source's AC011E-based map
 ([wallbox_registers.md](../doc/wallbox_registers.md)) -- and found a wallbox
 at unit 4 behind a WiNet-S, where the only one measured before answered at 3.
-Three AC22E-01s have been read. What is left is telling one unit's values
+Four AC22E-01s have been read. What is left is telling one unit's values
 from a model's constants, which needs a second AC011E-01, and the AC007-00,
 which is unread. The
 diagnosis finds one behind a WiNet-S, or at its own address on port 516.

@@ -65,6 +65,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan-2` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan` | fwitten | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-v112-b001v000p023-3p-fwitten-anon-86493117545-battery-sbr096-winet` | fwitten | SH10RT-V112 (`0x0E0F`) | WiNet-S (reported) | — | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | — | yes | no |
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-10` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-11` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-12` | peter_sm | SH10RT-V112 (`0x0E0F`) | direct LAN port (reported) | SBR160 | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
@@ -116,6 +117,8 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan` | ra1k_0 | SH20T (`0x0E26`) | WiNet-S, WiFi (reported) | SBH400-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2` | anonymous | SH20T (`0x0E26`) | WiNet-S / Logger | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module` | anonymous | SH20T (`0x0E26`) | WiNet-S / Logger | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | — |
+| `sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-2` | Maximo101 | SH20T (`0x0E26`) | WiNet-S, wired (reported) | SBR224 x 2 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
+| `sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan` | Maximo101 | SH20T (`0x0E26`) | WiNet-S, wired (reported) | SBR224 x 2 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh25t-b000v000p067-3p-code-imstillalive-anon-92853701430-battery-unknown-meter-logger` | code-imstillalive | SH25T (`0x0E28`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | yes |
 | `sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2` | Oliver Graf | SH25T (`0x0E28`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH400 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
 | `sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan` | Oliver Graf | SH25T (`0x0E28`) | direct LAN port, **via a Modbus proxy** | Sungrow SBH400 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | yes | yes |
@@ -295,6 +298,18 @@ fitted (battery, meter, wallbox) is left out.
 same way on B000.V000.P067 and B000.V000.P071, which is a result worth having: it says this firmware
 change moved nothing this project reads.
 
+### SH20T, winet_lan
+
+Same model, same transport, different firmware — so a difference
+here is the firmware's. Every reading of a firmware is merged, and
+a probe compares only where both firmwares answered it: a read
+that got no answer is the link, not the firmware. What a house has
+fitted (battery, meter, wallbox) is left out.
+
+**No capability differs.** Every curated probe answered the
+same way on B000.V000.P071 and B000.V000.P073, which is a result worth having: it says this firmware
+change moved nothing this project reads.
+
 ### SH6.0RS, winet_lan
 
 Same model, same transport, different firmware — so a difference
@@ -344,7 +359,7 @@ that has only one would make the next pair.
 | SH10RT-20 | winet_wlan | B001.V000.P023 (4 readings) |
 | SH10RT-V112 | direct (measured) | B001.V000.P023 (2 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P020 (2 readings) |
-| SH10RT-V112 | direct_lan | B001.V000.P023 (32 readings) |
+| SH10RT-V112 | direct_lan | B001.V000.P023 (33 readings) |
 | SH10RT-V112 | direct_lan | unknown (2 readings) |
 | SH10RT-V112 | module (measured) | B001.V000.P023 (1 reading) |
 | SH10RT-V112 | winet | B001.V000.P023 (2 readings) |
@@ -357,6 +372,7 @@ that has only one would make the next pair.
 | SH15T | winet_lan | B000.V000.P071 (4 readings) |
 | SH20T | module (measured) | B000.V000.P073 (2 readings) |
 | SH20T | winet_lan | B000.V000.P071 (1 reading) |
+| SH20T | winet_lan | B000.V000.P073 (2 readings) |
 | SH20T | winet_wlan | B000.V000.P071 (4 readings) |
 | SH25T | direct (measured) | B000.V000.P071 (2 readings) |
 | SH25T | logger | B000.V000.P067 (1 reading) |

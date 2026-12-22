@@ -3640,3 +3640,7 @@ One rule for every device: an SH by 2582, 13250, 13280 and 13265, a wallbox by 2
 ## [2026-12-21] updated | a new diagnosis schema starts the kept test results again
 
 Schema 34 is the first: before it, a document's kept runs can be from an earlier schema or, on an SH, an earlier firmware. Page: [the capability test](concepts/capability-test.md).
+
+## [2026-12-22] ingest | #786: Maximo101's SH20T, iHomeManager and AC22E-01; peter-sm's twenty-ninth reading
+
+Maximo101's four Home Assistant downloads on 0.1.87 (hand-trimmed; their diagnosis sections committed unchanged): the SH20T on P073 of the morning's anonymous readings, now signed, with the iHomeManager commanding a ~1 kW discharge; the fifth iHomeManager, whose charger reads status 6 with 8049 = 0x55, so 8552 is the register that tells; the AC22E-01 read in full, the empty download of 0.1.75 explained by the owner's second poller. The owner's report of one connection at a time is recorded, not measured (T-244 (iHomeManager connections per port)). peter-sm's twenty-ninth reading: three runs refused in Standby; 33047/33048 at the integration's SBR160 ceiling of 8100 W and 32998 at 11.74 kW, the owner expecting 10 kW for both; the meter probe unanswered once. Pages: [Maximo101](entities/installation-maximo101.md), [peter-sm](entities/installation-peter-sm.md), [iHomeManager](entities/device-ihomemanager.md), [register 13080](entities/register-13080.md), [register 32998](entities/register-32998.md), [the empty download](sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md).

@@ -156,7 +156,9 @@ firmware gets one.
 
 So on P020, P022, P023, the SH-RS's P066 and P070 and the SH-T's P038 and P067 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
 in `CONFIRMED_ON_FIRMWARE`), 10-50000 W in steps of 10 W, one count each: the words 1-5000 the
-SH10RT and the SH10RS accept. There the read-only sensor is not created. On P023 it fails at a cluster
+SH10RT and the SH10RS accept. There the read-only sensor is not created. Its top, 50000 W, is the largest word the register takes, not a rating: the
+cap is on the site's import, so the inverter's own power is no bound for it. [peter-sm](installation-peter-sm.md)'s owner
+read it as one ("Shall be 10000w") when it stood at 11.74 kW, then at the slider's end by their screenshot ([twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-direct-lan-27-summary.md)). On P023 it fails at a cluster
 ([fwitten](../sources/fwitten-import-limit-cluster-2026-11-24-summary.md), five caps) and holds at single inverters, so
 a cluster member ([register 33500](register-33500.md) = 0xAA) keeps the read-only sensor instead
 (`Capability.CLUSTER_MEMBER`, `WITHHELD_FROM` in `src/sungrow_modbus/hybrid_inverter/capabilities.py`). Elsewhere the sensor

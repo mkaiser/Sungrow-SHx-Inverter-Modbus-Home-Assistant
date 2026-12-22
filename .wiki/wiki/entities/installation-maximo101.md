@@ -7,9 +7,22 @@ created: '2026-11-18'
 
 # Installation Maximo101
 
-**The inverter was replaced by December 2026**: the owner reports (#786, 2026-12-21) an SH20T with two SBR224, connected to the
-iHomeManager, and the wallbox's network record names the same ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). What follows was read on the
-SH10RS before it.
+**The inverter was replaced by December 2026**: an [SH20T](device-sh-t.md) on
+[P073](firmware-pearl-h-b000-v000-p073.md) with two SBR224 through a WiNet-S, under the
+[iHomeManager](device-ihomemanager.md), which manages the AC22E-01 (the owner, #786, 2026-12-21). Read on 0.1.87, the same
+evening, as four downloads: the SH20T and its battery
+([first](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-summary.md),
+[second](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-2-summary.md)), stand-in
+`anon-50230006211`, the machine of the two anonymous P073 readings of that morning; the
+[iHomeManager](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md) on P023; and the
+[AC22E-01](../sources/ac22e01-maximo101-anon-93060401442-wallbox-tls-summary.md), read in full this time.
+
+- **The iHomeManager drives the battery** while the owner had "Sungrow EMS" disabled for the reading: EMS mode 3, a forced
+  discharge of ~1 kW, and a freshly written [13080](register-13080.md).
+- **The owner reports the iHomeManager takes one Modbus connection at a time**; not measured (T-244 (iHomeManager connections per port)).
+- **The AC22E-01's empty download of 0.1.75 is explained**: the owner's own integration polled the wallbox beside this one then.
+
+What follows was read on the SH10RS before it.
 
 An [SH10RS](device-sh-rs.md) on [P067](firmware-sunstone-h-b000-v002-p067.md) with **two
 [SBR192](device-sbr-battery.md)** (38.6 kWh reported), an
@@ -49,12 +62,12 @@ Stand-in `anon-09651441112`.
   whether the AC22E-01 here is driven by the inverter, by the
   [iHomeManager](device-ihomemanager.md) beside it, or by nobody
   ([the wallbox](device-wallbox.md)).
-- **The AC22E-01 is still unread.** Its 0.1.75 download answered one word and then nothing, 45 s after a good poll of the entry
-  ([the download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)). *Diagnosis: start* on the wallbox's own device page holds the polling off meanwhile, which the
-  download on that version did not.
-
 ## Diagnoses
 
 - [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, read only](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-summary.md)
 - [SH10RS, B000.V002.P067, Maximo101, through a WiNet-S2, second reading](../sources/sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2-summary.md)
 - [The AC22E-01's empty download](../sources/maximo101-ac22e01-empty-download-2026-12-21-summary.md)
+- [SH20T, B000.V000.P073, Maximo101, through a WiNet-S](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-summary.md)
+- [SH20T, B000.V000.P073, Maximo101, 6 seconds later](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-2-summary.md)
+- [iHomeManager, SV930.001.00.P023, Maximo101, port 503](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)
+- [AC22E-01, Maximo101, over TLS on port 516](../sources/ac22e01-maximo101-anon-93060401442-wallbox-tls-summary.md)

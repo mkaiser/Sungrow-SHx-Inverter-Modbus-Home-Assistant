@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 1, Dependency 16, Upstream-release 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (3)
+### Agent (4)
 
 Ready, and an agent can do it (actor label).
 
@@ -21,6 +21,7 @@ Ready, and an agent can do it (actor label).
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
 | [T-229 (SH-RS daily import)](tasks/t-229%20-%20SH-RS-daily-import.md) | low | agent | Future |  | Find out whether the daily import counter (13036) counts on an SH-RS at all, and hide or replace the sensor where it does not. |
+| [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | low | agent | Future |  | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |
 
 ### Maintainer (28)
 
@@ -68,11 +69,10 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-226 (iHomeManager over mDNS)](tasks/t-226%20-%20iHomeManager-over-mDNS.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | Offer an iHomeManager that announces itself over mDNS, as a WiNet-S and a wallbox are offered. |  | event: Home Assistant offers a real iHomeManager by itself on a released version |
-| [T-227 (Empty wallbox diagnosis)](tasks/t-227%20-%20Empty-wallbox-diagnosis.md) | Verify |  |  | @claude | 2026-12-21 | diagnosis, agent | A wallbox diagnosis that read nothing says so instead of handing over an empty document. |  | event: Maximo101, or another wallbox beside an iHomeManager, runs the diagnosis on a released version |
 | [T-228 (Battery modes as blueprints)](tasks/t-228%20-%20Battery-modes-as-blueprints.md) | WIP |  |  | @claude | 2026-12-21 | integration, agent | Replace the YAML users copy from scenes.md and integration_help.md by blueprints the integration carries, and offer the scripts made from them on the dashboard's Controls view. |  |  |
 | [T-234 (Wallbox address flipping)](tasks/t-234%20-%20Wallbox-address-flipping.md) | Verify |  |  |  | 2026-12-21 | wallbox, agent | A wallbox on LAN and WLAN announces two addresses for one serial. |  | event: Omar's wallbox entry, its address not typed, stays available on the release that carries this |
 | [T-235 (Slow forced charge)](tasks/t-235%20-%20Slow-forced-charge.md) | Verify |  |  |  | 2026-12-21 | capability-test, agent | The capability test's forced charge and discharge wait for the battery and read the command back before they say that nothing happened. |  | event: a forced charge from a discharging battery on an SH-T on P071, on the release that carries this |
-| [T-238 (Wallbox under iHomeManager)](tasks/t-238%20-%20Wallbox-under-iHomeManager.md) | Verify |  |  |  | 2026-12-21 | wallbox, agent | Say that a wallbox is probably managed where an iHomeManager entry reports a charger or an inverter entry has a port for one, and warn where the owner's answer says otherwise. |  | event: a release with it runs in a house with an iHomeManager and a wallbox entry |
+| [T-238 (Wallbox under iHomeManager)](tasks/t-238%20-%20Wallbox-under-iHomeManager.md) | Verify |  |  |  | 2026-12-22 | wallbox, agent | Say that a wallbox is probably managed where an iHomeManager entry reports a charger or an inverter entry has a port for one, and warn where the owner's answer says otherwise. |  | event: a release with it runs in a house with an iHomeManager and a wallbox entry |
 
 ## Release
 
@@ -151,6 +151,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 |---|---|---|---|---|---|---|---|---|---|
 | [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md) | Hands |  |  |  | 2026-12-18 | ihomemanager, agent | Find out how many connections an iHomeManager takes at once; the protocol says one per port. |  | hands: an iHomeManager owner trying a second client on one port |
 | [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-21 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on the first release after 0.1.75, the forced charge switched on (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
+| [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | Ready |  |  |  | 2026-12-22 | ihomemanager, agent | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |  |  |
 
 ### integration
 
@@ -208,7 +209,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-22 |  |  |  | 2026-12-21 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-23 |  |  |  | 2026-12-22 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 

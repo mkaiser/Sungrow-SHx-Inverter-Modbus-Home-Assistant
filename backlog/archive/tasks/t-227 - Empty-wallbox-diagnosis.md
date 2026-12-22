@@ -1,15 +1,15 @@
 ---
 id: T-227
 title: Empty wallbox diagnosis
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T07:20:43Z'
-updated_date: '2026-12-21T08:15:50Z'
+updated_date: '2026-12-22T07:44:55Z'
 field_updated_at:
-  status: '2026-12-21T08:15:50.955Z'
+  status: '2026-12-22T07:44:55.944Z'
   assignee: '2026-12-21T07:55:03.199Z'
-  content: '2026-12-21T08:15:50.955Z'
+  content: '2026-12-22T07:44:55.944Z'
 labels:
   - diagnosis
   - agent
@@ -26,6 +26,9 @@ workflow_history:
   - at: '2026-12-21T08:15:50Z'
     from: WIP
     status: Verify
+  - at: '2026-12-22T07:44:55Z'
+    from: Verify
+    status: Done
 requires:
   - "event: Maximo101, or another wallbox beside an iHomeManager, runs the diagnosis on a released version"
 ---
@@ -44,4 +47,6 @@ Plan: judge the masked dump there. Keep network_names and the plausibility in th
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-21 09:17 CET: built. Answered words are counted after the mask; the download holds the polling off while it reads, and an error comes with the kept checks and the network records. The second try after a pause was left out: a lost link needs about 90 s of quiet, longer than a download should take, so the error says to try Diagnosis: start again. Test: tests/test_diagnostics.py. Full gate green. Committed, not pushed. The reply to Maximo101 is drafted in tmp/replies.md.
+
+2026-12-22 08:44 CET: verified. Maximo101's AC22E-01 download on 0.1.87 (#786, comment 7929371173) read 178 input and 121 holding words, none unanswered, over TLS on 516 at unit 248 (.wiki/wiki/sources/ac22e01-maximo101-anon-93060401442-wallbox-tls-summary.md). The owner names the cause of the empty one: their own integration polled the wallbox beside this one. The error path itself was not hit in a real house; tests/test_diagnostics.py holds it.
 <!-- SECTION:NOTES:END -->
