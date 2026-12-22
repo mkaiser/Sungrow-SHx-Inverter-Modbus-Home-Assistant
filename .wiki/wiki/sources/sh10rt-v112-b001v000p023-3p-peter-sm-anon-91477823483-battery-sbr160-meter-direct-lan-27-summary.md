@@ -50,5 +50,5 @@ as a `.json.gz` with two screenshots of the integration's panel. Committed unpac
   reading where the probe got no answer (`src/sungrow_modbus/document_label.py`, `_has_meter`), and the file is committed under
   the series' name. [A failed read is not a refusal](../concepts/failed-read-is-not-refusal.md).
 - The entry's capabilities include `forced_charging_control` (`capability_test.conditions`), so it has *Forced charging target SoC
-  1* and *2*, registers 33214 and 33219, which the YAML package's `FC SOC1` and `FC SOC2` read at the protocol addresses 33213
+  1* and *2*, registers 33214 and 33219, which the owner's own `FC SOC1` and `FC SOC2`, added to their copy of the YAML package (no version of it has them), read at the protocol addresses 33213
   and 33218. The owner did not find them (#786).
