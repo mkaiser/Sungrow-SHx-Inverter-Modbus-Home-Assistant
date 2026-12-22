@@ -4,10 +4,10 @@ title: Slow forced charge
 status: Verify
 assignee: []
 created_date: '2026-12-21T12:56:18Z'
-updated_date: '2026-12-22T14:37:44Z'
+updated_date: '2026-12-22T14:52:08Z'
 field_updated_at:
   status: '2026-12-21T12:56:36.282Z'
-  content: '2026-12-22T14:37:44.771Z'
+  content: '2026-12-22T14:52:08.425Z'
 labels:
   - capability-test
   - agent
@@ -43,4 +43,6 @@ The capability test's forced charge and discharge wait for the battery and read 
 2026-12-21 15:14 CET (close): oligraf is asked for the run on #786; no answer yet.
 
 2026-12-22 15:40 CET: investigated with the maintainer. No new run from oligraf since 0.1.85 (#786). Reviewed the fix in 1.0.0: wait and read-back sound (signs per direction, undo in finally, wait only after the effect budget check). One gap fixed: a failed read of 13050 or 13051 (None) let NO_EFFECT stand; now 'could not tell', detail 'the command could not be read back'. Test: test_a_forced_charge_whose_command_could_not_be_read_is_asked_again. No revision raise: no recorded run has a failed read-back (the only standing-command NO_EFFECT, peter-sm 26 and 27, read both words, and is T-241 (Forced charge while starting)'s inverter in Starting). Ships with the next release. Still waits on oligraf's run.
+
+2026-12-22 15:55 CET (save): the read-back fix is committed (79de005), not pushed; the push waits for the maintainer's go. Nothing running. Next: push, then oligraf's run on the release that carries it. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

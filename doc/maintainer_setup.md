@@ -195,19 +195,15 @@ the Marketplace before that, from the latest release. Nothing is submitted to th
 integrations to ship their own.
 
 HACS reads a repository's *default branch* unless there is a stable release
-(`version_to_download()` in HACS's `repositories/base.py`), and this
-repository's default branch is the YAML package. So while the integration is
-pre-release it reaches HACS users through the preview channel: a second
-repository whose default branch *is* the integration, synced by
-`doc/preview-mirror/sync.yml`, which must stay byte-identical to the copy
-running there. Validate's *documented preview sync matches* step fails until
-an edit is pushed to that repository's copy of the workflow too, and
-since the sync takes only green commits, the preview stalls meanwhile. A
-backlog-only commit is skipped by CI's path filter, so push one CI checks. Its cron runs some time within the hour;
-`gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`
-runs it now. See [installing.md](installing.md#coming-from-the-preview-channel);
-`make marketplace` installs from it the way a user does. Adding it from a
-link requires a GitHub account.
+(`version_to_download()` in HACS's `repositories/base.py`). This repository's
+default branch is `main`, with stable releases, so the Marketplace offers the
+latest release tag. Before the first stable release the integration reached
+Marketplace users through the preview channel: a second repository whose
+default branch *is* the integration, synced by `doc/preview-mirror/sync.yml`,
+which must stay byte-identical to the copy there (Validate's *documented
+preview sync matches* step). Its sync workflow is disabled now, and it waits
+to be archived (below). `make marketplace` installs from a link the way a user
+does; adding a repository from a link requires a GitHub account.
 
 A Home Assistant that already has the channel can keep showing the previous
 commit for over an hour after the mirror synced, and the entity's
@@ -223,7 +219,7 @@ changes what the preview channel delivers: checked on 2026.11.0 with a
 copy of a HACS install (`make marketplace ARGS=--adopt-hacs`), the Marketplace
 took it over and offered and installed the channel's newer commit without a
 GitHub connection. Adding the channel from a link (*Add from link*, the
-preview repository's URL, type *Integration*) needs the connection: checked on
+preview repository's URL) needs the connection: checked on
 2026.11.0 from a fresh `make marketplace ARGS=--reset`, it added and
 downloaded the channel at its HEAD commit with no *Pre-release* switch turned
 on, and Home Assistant then installed the pinned library from PyPI.
@@ -257,9 +253,17 @@ Two routes that do not help:
   (`_async_take_over_catalog_entry`), but two repositories cannot be merged
   into one, so no rename moves the mirror's users.
 
-So the preview is archived at the release, and its users take the five steps,
-which [installing.md](installing.md#coming-from-the-preview-channel) lists
-and a repair on the preview's last commit links.
+So its users take the five steps, which
+[installing.md](installing.md#coming-from-the-preview-channel) lists and a
+repair on the preview's last commit links, and the preview is archived once
+they have had time to install that commit. **Archiving ends its updates**: the
+Marketplace marks an archived repository unusable at its refresh and stops
+before checking for a new version (`_raise_when_unusable()`, called in
+`common_update_data`, `repositories/base.py`), and it refreshes a repository
+added from a link only every 48 hours
+(`async_update_installed_custom_repositories` in `base.py`). A user who had not updated to the
+repair's commit by then never gets it. The repository's description and
+README, set before archiving, still reach them.
 
 ## 6. Keeping data out of the cloud
 
