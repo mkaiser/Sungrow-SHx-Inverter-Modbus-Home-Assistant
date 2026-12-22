@@ -90,7 +90,7 @@ def main() -> None:
     parser.add_argument(
         "--repo", default="mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
     )
-    parser.add_argument("--ref", default="proper-ha-integration")
+    parser.add_argument("--ref", default="main")
     args = parser.parse_args()
     print(
         body(

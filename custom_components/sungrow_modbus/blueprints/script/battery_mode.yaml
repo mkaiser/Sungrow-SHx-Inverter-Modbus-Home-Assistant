@@ -20,7 +20,7 @@ blueprint:
     you changed the mode meanwhile. **If Home Assistant restarts before the end,
     the mode stays set**: choose self-consumption then.
   domain: script
-  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/script/battery_mode.yaml
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/custom_components/sungrow_modbus/blueprints/script/battery_mode.yaml
   homeassistant:
     min_version: 2026.11.0
   input:

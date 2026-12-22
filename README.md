@@ -13,14 +13,10 @@
 Local control of Sungrow inverters, batteries and wallboxes from Home
 Assistant: Modbus over your LAN or WiFi, no cloud required.
 
-> ## ⚠️ Preview
->
-> This is the `proper-ha-integration` branch: this project rebuilt as a real
-> Home Assistant integration, released as `0.1.x` previews through a preview
-> channel. Registers and entities can still change between previews.
->
-> **If you want the finished, five-year-old YAML package that thousands of
-> people run, use [`main`](../../tree/main).**
+> **Looking for `modbus_sungrow.yaml`?** The YAML package is retired and
+> lives on the [`archive/2026-legacy`](../../tree/archive/2026-legacy) branch.
+> [Switching from the YAML package](#switching-from-the-yaml-package) keeps
+> your history.
 
 ![The integration's dashboard: power flow, battery and today's energy](doc/images/HA-dashboard-home.png)
 
@@ -105,17 +101,16 @@ wallbox's own settings.
 
 ## Installing
 
-It needs Home Assistant 2026.11 or later. This badge adds the preview
-channel to the Marketplace of your own instance:
+It needs Home Assistant 2026.11 or later. This badge adds this repository
+to the Marketplace of your own instance:
 
-[![Open your Home Assistant instance and open the preview channel in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
 
 If your browser does not know your instance: **Settings → Marketplace → Add
-from link**, `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,
-type *Integration*. (The preview channel is a repository of its own because
-the Marketplace reads a repository's default branch, and this one's is the
-YAML package.) [doc/installing_a_preview.md](doc/installing_a_preview.md)
-has every step, with screenshots.
+from link**, `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`,
+type *Integration*. [doc/installing.md](doc/installing.md) has every step,
+with screenshots. Coming from the preview channel: [five steps](doc/installing.md#coming-from-the-preview-channel)
+move you over and keep your history.
 
 ## Switching from the YAML package
 
@@ -165,8 +160,8 @@ scripts/dev/develop.sh     # Home Assistant on :8123
 Or `make setup`, `make sim-bg`, `make dev`. `make` on its own lists every
 shortcut, and `make check` runs everything CI gates on.
 
-Then *Settings → Devices & Services → Add integration → Sungrow Modbus
-(preview) → I know the address*: host `127.0.0.1`, port `5020`, device
+Then *Settings → Devices & Services → Add integration → Sungrow Modbus →
+I know the address*: host `127.0.0.1`, port `5020`, device
 address `1`.
 
 [doc/development.yaml](doc/development.yaml) is the copy-paste runbook:

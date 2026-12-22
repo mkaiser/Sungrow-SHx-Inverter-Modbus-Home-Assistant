@@ -139,7 +139,7 @@ is and what the `features` table says. Then follow `ingest-diagnoses` steps 3
 to 7 **into a scratch branch**, not their working tree's current branch.
 If `git status --short` shows changes of theirs, ask them to commit or stash
 first; then `git fetch origin` and
-`git switch -c diagnosis/<label> origin/proper-ha-integration`.
+`git switch -c diagnosis/<label> origin/main`.
 
 It is **news** when any of these hold, and say which:
 
@@ -182,6 +182,6 @@ nothing was committed.
    renames the original to `upstream`).
 3. **Ask before pushing**, then `git push -u origin diagnosis/<label>` and
    `gh pr create --repo mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant
-   --base proper-ha-integration`, the body listing the news found, the files
+   --base main`, the body listing the news found, the files
    and `Refs #786`.
 4. Give them the PR link, and switch back to the branch they started on.

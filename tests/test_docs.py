@@ -213,7 +213,7 @@ USER_PAGES = (
     DOC / "capability_tests.md",
     DOC / "integration_help.md",
     DOC / "integration_options.md",
-    DOC / "installing_a_preview.md",
+    DOC / "installing.md",
 )
 #: "watched (so far P020", in whatever words: the claim the code decides.
 CLAIM = re.compile(r"so far|none yet|watched|read back|confirmed", re.IGNORECASE)

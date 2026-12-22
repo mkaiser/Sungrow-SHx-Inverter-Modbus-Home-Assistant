@@ -2212,10 +2212,6 @@
     }
   },
   "issues": {
-    "preview_release": {
-      "title": "Sungrow Modbus is a preview",
-      "description": "This integration is a preview release, for testers rather than for a system you depend on.\n\n**Entity names may still change.** A name supplies an entity id when the entity is first created, so a change does not move the ids you already have -- your history and dashboards are safe. What it does mean is that your ids can end up differing from somebody who installs later. Where that matters, a rename will ship with a migration that moves yours across and carries the history with it.\n\n**What is not in flux:** readings, units, and the migration from the YAML package. If you chose to keep the YAML package's entity ids, those are reproduced exactly and none of this touches them.\n\nPlease report anything that looks wrong -- that is what a preview is for."
-    },
     "energy_sum_restart": {
       "title": "The Energy dashboard shows a negative hour for {name}",
       "fix_flow": {

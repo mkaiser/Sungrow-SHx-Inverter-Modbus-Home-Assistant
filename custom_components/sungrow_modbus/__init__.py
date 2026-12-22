@@ -72,7 +72,6 @@ from .entry_setup import (
     async_open_unit,
     async_options_changed,
     async_poll_tiers,
-    async_preview_notice,
     async_read_identity,
     async_register_inverter,
     async_route,
@@ -407,8 +406,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     _async_remove_replaced_twins(hass, serial, capabilities)
 
     await _async_take_over_legacy_ids(hass, entry, serial, capabilities, style)
-
-    async_preview_notice(hass)
 
     # Every option changes something decided during setup -- which tiers get a
     # coordinator, how often each is polled, what a battery's maximum is -- so

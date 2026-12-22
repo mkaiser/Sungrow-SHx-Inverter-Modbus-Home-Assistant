@@ -30,10 +30,10 @@ rules:
   docs-high-level-description: done
   docs-installation-instructions:
     status: done
-    comment: doc/installing_a_preview.md.
+    comment: doc/installing.md.
   docs-removal-instructions:
     status: done
-    comment: doc/installing_a_preview.md.
+    comment: doc/installing.md.
   docs-triggers:
     status: exempt
     comment: The integration provides no triggers.
@@ -59,7 +59,7 @@ rules:
     comment: doc/integration_options.md.
   docs-installation-parameters:
     status: done
-    comment: doc/installing_a_preview.md, step 4.
+    comment: doc/installing.md, step 4.
   entity-unavailable:
     status: done
     comment: Per component, so one refused block does not take a device's other entities with it; a busy dongle's 0x04 or 0x06 takes a component away only after `UNSETTLED_POLLS` polls in a row (`coordinator.TransitionLog`).

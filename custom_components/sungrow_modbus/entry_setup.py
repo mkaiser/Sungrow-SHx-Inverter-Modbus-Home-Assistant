@@ -25,7 +25,7 @@ from homeassistant.components.modbus import async_get_unit
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from sungrow_modbus import DEFAULT_INTERVALS, Inverter
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
@@ -43,7 +43,6 @@ from .const import (
     CONF_SILENT_UNITS,
     CONF_TLS,
     DIAGNOSIS_ONLY_KINDS,
-    DOCS_URL,
     DOMAIN,
     INTERVAL_NEVER,
     KIND_IHOMEMANAGER,
@@ -365,32 +364,6 @@ def async_register_inverter(
         dr.async_get(hass)
         .async_get_or_create(config_entry_id=entry.entry_id, **device_info.as_dict())
         .id
-    )
-
-
-#: Raised while this is a preview, and taken out when it is not.
-#:
-#: The version number says the same thing to a machine -- a PEP 440
-#: pre-release is one `pip` will not install without `--pre` -- and the
-#: integration's name says it in the Add integration dialog. Neither is read
-#: by somebody who already has it running, and this is: one line in Settings >
-#: Repairs, which is where a tester looks when they wonder what is going on.
-#:
-#: Not fixable, because there is nothing to fix; it is a statement, and it
-#: goes away when the preview does.
-PREVIEW_ISSUE = "preview_release"
-
-
-def async_preview_notice(hass: HomeAssistant) -> None:
-    """Say once, where a tester will see it, that names may still change."""
-    ir.async_create_issue(
-        hass,
-        DOMAIN,
-        PREVIEW_ISSUE,
-        is_fixable=False,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key=PREVIEW_ISSUE,
-        learn_more_url=f"{DOCS_URL}entity_names.md",
     )
 
 

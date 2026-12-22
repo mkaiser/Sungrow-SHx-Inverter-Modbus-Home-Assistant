@@ -1,11 +1,5 @@
 # Moving from the YAML package to the integration
 
-> **Still a preview.** Everything below happens in the preview releases: the
-> setup asks the entity ID question and creates the entities. There has not
-> been a stable release yet, so read [Going back to the YAML
-> package](#going-back-to-the-yaml-package) before you start — it is short,
-> and it is the whole of the way out.
-
 The integration is meant to replace `modbus_sungrow.yaml`. Your recorder
 history, your long-term statistics and every dashboard card are stored against
 **entity IDs**, so the only thing that decides whether they survive the switch
@@ -84,8 +78,7 @@ after the inverter. The dongle announces itself on the network, and
 network connection is offered the same way. An inverter on its own LAN cable
 announces nothing, so for it, and whenever no card appears:
 
-Settings → Devices & Services → **Add integration** → *Sungrow Modbus
-(preview)*. Either choose *Search my network for it*, or choose *I know the
+Settings → Devices & Services → **Add integration** → *Sungrow Modbus*. Either choose *Search my network for it*, or choose *I know the
 address* and enter what your `secrets.yaml` already has:
 
 - `sungrow_modbus_host_ip` → IP address or hostname

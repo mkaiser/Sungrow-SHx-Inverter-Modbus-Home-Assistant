@@ -87,16 +87,10 @@ Before tagging:
 **Versioning.** One version, in `pyproject.toml`, mirrored into the
 manifest and the diagnosis scripts by `scripts/release/sync_version.py` and
 checked in CI, pytest and at release. It accepts only the normalised PEP 440
-spellings (`0.1.0a1`, `b1`, `rc1`) and plain numbers. **Previews are plain
-numbers from 0.1.58**, continuing the alpha count in the patch number
-(`0.1.0a58` sorts below `0.1.58`, so existing installs upgrade); `release.yml`
-marks every 0.x version, and every PEP 440 pre-release, as a GitHub
-pre-release, so nothing becomes the stable release HACS would offer on this
-repository until the merge (T-047 (Merge into main)) cuts the first 1.x.
-`v*` tags are the integration; the YAML package keeps its dated scheme.
-Testers are told it is a preview in two places: the "(preview)" name in
-`manifest.json` and `hacs.json`, and a `preview_release` repair. A rename during the preview is a registry
-migration away, not a broken install.
+spellings (`0.1.0a1`, `b1`, `rc1`) and plain numbers. `release.yml` marks
+every 0.x version, and every PEP 440 pre-release, as a GitHub pre-release;
+from 1.0.0 a release is a full one, which the Marketplace offers as the
+update. `v*` tags are the integration; the YAML package keeps its dated scheme.
 
 Uploads are immutable -- a version number can never be reused -- and PyPI
 treats `sungrow-modbus` and `sungrow_modbus` as the same project. The manual
@@ -211,7 +205,7 @@ an edit is pushed to that repository's copy of the workflow too, and
 since the sync takes only green commits, the preview stalls meanwhile. A
 backlog-only commit is skipped by CI's path filter, so push one CI checks. Its cron runs some time within the hour;
 `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`
-runs it now. See [installing_a_preview.md](installing_a_preview.md);
+runs it now. See [installing.md](installing.md#coming-from-the-preview-channel);
 `make marketplace` installs from it the way a user does. Adding it from a
 link requires a GitHub account.
 
@@ -263,7 +257,9 @@ Two routes that do not help:
   (`_async_take_over_catalog_entry`), but two repositories cannot be merged
   into one, so no rename moves the mirror's users.
 
-Which route to take at the release is open, in T-052 (Preview users handover).
+So the preview is archived at the release, and its users take the five steps,
+which [installing.md](installing.md#coming-from-the-preview-channel) lists
+and a repair on the preview's last commit links.
 
 ## 6. Keeping data out of the cloud
 

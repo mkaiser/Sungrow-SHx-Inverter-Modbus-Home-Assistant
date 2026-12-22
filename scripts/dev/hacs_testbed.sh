@@ -13,7 +13,7 @@
 #   its own `hacs/` directory next to the integration where hassfest and the
 #   test suite would then find it.
 # - The preview channel ships the same domain, `sungrow_modbus`. Two copies at
-#   one path is the conflict `doc/installing_a_preview.md` warns users about,
+#   one path is the conflict `doc/installing.md` warns users about,
 #   not an upgrade.
 #
 # So this is a separate config directory, on a separate port, holding a

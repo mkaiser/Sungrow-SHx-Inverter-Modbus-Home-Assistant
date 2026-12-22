@@ -11,7 +11,7 @@ blueprint:
     And if your contract or grid operator sets a limit, choose *A limit of* and
     enter that one: neither *No feed-in* nor this script replaces it.
   domain: script
-  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/script/feed_in_limit.yaml
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/custom_components/sungrow_modbus/blueprints/script/feed_in_limit.yaml
   homeassistant:
     min_version: 2026.11.0
   input:

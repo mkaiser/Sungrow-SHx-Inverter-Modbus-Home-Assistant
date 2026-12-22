@@ -27,12 +27,12 @@ it.
 
 ## Two tracks
 
-1. **The YAML package** (`modbus_sungrow.yaml`) — shipping, in use by many
-   people, on `main`, which becomes `archive/2026-legacy` at the release. Treat as
-   production, maintained by hand there; this branch carries no copy of it.
+1. **The YAML package** (`modbus_sungrow.yaml`) — retired, still in use by
+   many people, on branch `archive/2026-legacy`. `main` carries only a notice
+   at its path.
 2. **The Home Assistant integration** (`custom_components/sungrow_modbus` +
-   the library `src/sungrow_modbus`) — on branch `proper-ha-integration`, an
-   MVP that will **supersede** the YAML package.
+   the library `src/sungrow_modbus`) — on `main`, which **supersedes** the
+   YAML package.
 
 Which devices an entry covers, what one config entry is, why the library has
 no Home Assistant imports, and the minimum Home Assistant version are all in

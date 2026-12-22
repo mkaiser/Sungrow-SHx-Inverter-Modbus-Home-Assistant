@@ -401,49 +401,6 @@ async def test_the_filtered_energy_sensor_averages_over_its_window(
     assert float(state.state) == pytest.approx(float(hass.states.get(source).state))
 
 
-async def test_a_preview_release_says_so_where_a_tester_will_look(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
-) -> None:
-    """One repair issue, raised at setup, saying names may still change.
-
-    Three things label this a preview and they reach different people: a PEP
-    440 pre-release version, which `pip` will not install without `--pre`; the
-    integration's name in the Add integration dialog; and this, which is the
-    only one somebody already running it will ever see.
-
-    Not fixable, because there is nothing to fix -- it is a statement, and it
-    is deleted when the preview ends.
-    """
-    from custom_components.sungrow_modbus.entry_setup import PREVIEW_ISSUE
-    from homeassistant.helpers import issue_registry as ir
-
-    await _setup(hass, sungrow_unit)
-
-    issue = ir.async_get(hass).async_get_issue(DOMAIN, PREVIEW_ISSUE)
-    assert issue is not None
-    assert issue.is_fixable is False
-    assert issue.severity is ir.IssueSeverity.WARNING
-    assert issue.translation_key == PREVIEW_ISSUE
-
-    # And the text exists, which is the half a translation key cannot assert.
-    import json
-    from pathlib import Path
-
-    strings = json.loads(
-        (
-            Path(__file__).resolve().parent.parent
-            / "custom_components"
-            / "sungrow_modbus"
-            / "strings.json"
-        ).read_text(encoding="utf-8")
-    )
-    text = strings["issues"][PREVIEW_ISSUE]
-    assert "preview" in text["title"].lower()
-    # The claim that matters, and the one this project got wrong for a while:
-    # a rename does not move an id somebody already has.
-    assert "does not move the ids you already have" in text["description"]
-
-
 async def test_a_chosen_name_becomes_the_device_name_and_the_ids(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

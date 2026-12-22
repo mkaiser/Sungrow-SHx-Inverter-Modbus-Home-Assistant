@@ -24,8 +24,8 @@ them alone here; [what to do with them](energy_dashboard.md#inverters-that-do-no
 
 Each Sungrow is added on its own, and it does not matter which comes first.
 
-1. **Settings → Devices & services → Add integration → Sungrow Modbus
-   (preview)**, then **Search my network for it**. The range to search is the
+1. **Settings → Devices & services → Add integration → Sungrow
+   Modbus**, then **Search my network for it**. The range to search is the
    one the *inverters* are in, which need not be Home Assistant's.
 2. Pick the first inverter. One that is listed twice answers at its own LAN
    port and through its WiNet-S: take the LAN port.
@@ -52,7 +52,7 @@ through a WiNet-S. The question then comes with the second inverter.
 
 ### Inverters that are set up already
 
-Open **Settings → Devices & services → Sungrow Modbus (preview)**, press the
+Open **Settings → Devices & services → Sungrow Modbus**, press the
 cog (**Configure**) of either inverter, and open **Inverters that belong
 together**. One answer is enough, at either inverter.
 

@@ -1,13 +1,6 @@
-# Installing the preview
+# Installing
 
-This integration is a **preview**, labelled as one in its version number, in
-its name in *Add integration*, and by a notice under **Settings → Repairs**.
-
-> **You probably want [`main`](../../../tree/main) instead**: the YAML
-> package, in use by thousands of people and the only finished part of this
-> project. A preview is for people who want to help find what is broken.
-
-**A preview sets your inverter up properly**: sensors, controls, and the
+**The integration sets your inverter up properly**: sensors, controls, and the
 diagnosis and capability test on the same device page. Setup asks one real
 question — what happens to `modbus_sungrow.yaml`'s sensors, which decides
 where years of history attach — and only where you have ids to take
@@ -18,38 +11,34 @@ integration](integration_migration.md) describes the answers and the way
 back.
 
 It needs **Home Assistant 2026.11 or later**, and installs through
-**Settings → Marketplace**, from a second repository, the *preview channel*:
-the Marketplace reads a repository's default branch, and this one's is the
-YAML package. Five steps; the third is the one people forget.
+**Settings → Marketplace**. Five steps; the third is the one people forget.
+Installed the preview channel before? [Coming from the preview
+channel](#coming-from-the-preview-channel) comes first.
 
-## 1. Add the preview channel to the Marketplace
+## 1. Add the repository to the Marketplace
 
-[![Open your Home Assistant instance and open the preview channel in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
 
-The badge opens your own instance at the channel. If your browser has never
+The badge opens your own instance at this repository. If your browser has never
 been told where your instance is, it asks once and remembers. By hand it is
 **Settings → Marketplace → Add from link**:
 
 | Field | Value |
 | --- | --- |
-| Repository | `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview` |
+| Repository | `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant` |
 | Type | **Integration** |
 
-<img src="images/HA-marketplace-add-from-link.png" width="450" alt="The Add from a GitHub link dialog, with the preview channel's address typed in">
+<img src="images/HA-marketplace-add-from-link.png" width="450" alt="The Add from a GitHub link dialog, with a repository's address typed in">
 
 The dialog asks for the link first. Adding a repository from a link needs a
 read-only GitHub connection, which the Marketplace asks for when you select
 **Add**; any account works. Browsing,
-downloading and updating do not need it. Leave the repository's
-*Pre-release* switch off: the channel publishes no releases, so there is
-nothing for it to change.
+downloading and updating do not need it.
 
 ## 2. Download it
 
-Open the repository and press **Download**. The version shown is a
-**commit hash**: the channel follows the development branch and publishes no
-releases of its own, so the hash is what identifies your code. Quote it in
-bug reports.
+Open the repository and press **Download**. The version shown is the
+release you get; quote it in bug reports.
 
 ## 3. Restart, with internet access
 
@@ -63,7 +52,7 @@ a network problem, not a bug.
 ## 4. Add the integration
 
 **Settings → Devices & services → Add integration →** search for
-**Sungrow Modbus (preview)**.
+**Sungrow Modbus**.
 
 ![Add integration searching for Sungrow modbus, showing Sungrow Modbus (preview)](images/HACS-add-integration-sungrow-modbus.png)
 
@@ -169,12 +158,12 @@ Send the document to
 [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
 For a bug, see [troubleshooting](integration_help.md#troubleshooting) first,
 then open an issue with **Download diagnostics** (serial and address removed)
-and the commit hash the Marketplace shows.
+and the version the Marketplace shows.
 
 ## Updating
 
-The Marketplace offers an update whenever the channel moves; a commit that
-changes nothing you install does not notify you. Press **Update**, then restart: Home
+The Marketplace offers each new release as an update. Press **Update**,
+then restart: Home
 Assistant installs the library version the new pin names. The entry, its
 entities and their history survive.
 
@@ -187,7 +176,21 @@ entities and their history survive.
 If you took over the YAML package's entity ids, returning to the package needs
 the reverse migration in [integration_migration.md](integration_migration.md).
 
-Once the integration reaches `main`, do not install it from this repository
-beside the preview: both install the same integration at the same path, and
-the Marketplace refuses the second. Nor will it remove an integration
-that is still set up. How to move over comes with the release.
+## Coming from the preview channel
+
+The preview channel (the `…-preview` repository) is archived and gets no
+updates. The Marketplace cannot switch an installed integration from one
+repository to another: it refuses to download one whose domain another
+repository already installs, and refuses to remove one that is still set
+up. So the switch is five steps:
+
+1. **Settings → Devices & services → Sungrow Modbus (preview) →** delete
+   every entry.
+2. **Settings → Marketplace →** the preview **→ ⋮ → Remove**.
+3. Add this repository and download it ([steps 1 and 2](#1-add-the-repository-to-the-marketplace)).
+4. Restart, with internet access.
+5. Add the integration again, with the same answers as before.
+
+Your entity ids and their history come back: Home Assistant keeps a
+deleted entity's id for 30 days and gives it to the same entity when it
+returns. The options are asked again; note them before step 1.

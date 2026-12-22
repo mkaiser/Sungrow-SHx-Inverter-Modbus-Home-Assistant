@@ -79,10 +79,10 @@ script at the time you want.
 
 The same blueprints can be imported by link. You then choose the inverter yourself:
 
-- [Battery mode](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Fbattery_mode.yaml)
-- [Feed-in limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Ffeed_in_limit.yaml)
-- [Grid import limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Fgrid_import_limit.yaml)
-- [Negative export price](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fproper-ha-integration%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fautomation%2Fnegative_export_price.yaml)
+- [Battery mode](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fmain%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Fbattery_mode.yaml)
+- [Feed-in limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fmain%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Ffeed_in_limit.yaml)
+- [Grid import limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fmain%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fscript%2Fgrid_import_limit.yaml)
+- [Negative export price](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fmain%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fautomation%2Fnegative_export_price.yaml)
 
 They find the inverter's controls by themselves, with the integration's own ids or
 the YAML package's. If you gave a control an id of your own, choose it under

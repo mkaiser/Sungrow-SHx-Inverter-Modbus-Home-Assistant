@@ -193,8 +193,8 @@ const TEXT = {
   },
 };
 
-// On the development branch until the merge into main, which moves it.
-export const DOCS = "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/doc";
+// Where the documentation is read; const.py's DOCS_URL names the same place.
+export const DOCS = "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc";
 
 // The profile's number format, which need not be its language's. An array is
 // tried in order, as Home Assistant's own formatter does.

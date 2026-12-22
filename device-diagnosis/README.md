@@ -14,16 +14,16 @@ Send the result to
 only where the integration gets something wrong, attach it to a bug report instead.
 Three ways to run it:
 
-### 1. In Home Assistant, with the preview integration
+### 1. In Home Assistant, with the integration
 
 1. On Home Assistant 2026.11 or later, in *Settings → Marketplace → Add from
    link*, add
-   `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`
+   `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`
    as type *Integration*, download it and restart Home Assistant
-   ([the whole guide](../doc/installing_a_preview.md)).
+   ([the whole guide](../doc/installing.md)).
 
 2. *Settings → Devices & services → Add integration*, search for
-   *Sungrow Modbus (preview)*.
+   *Sungrow Modbus*.
 
    <img src="../doc/images/HACS-add-integration-sungrow-modbus.png" width="400" alt="Add integration searching for Sungrow modbus, showing Sungrow Modbus (preview)">
 
@@ -68,14 +68,14 @@ Three ways to run it:
 1. Get this folder, either with git, which fetches only `device-diagnosis/`:
 
    ```bash
-   git clone --depth 1 --filter=blob:none --sparse --branch proper-ha-integration https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant.git
+   git clone --depth 1 --filter=blob:none --sparse --branch main https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant.git
    cd Sungrow-SHx-Inverter-Modbus-Home-Assistant
    git sparse-checkout set device-diagnosis
    cd device-diagnosis
    ```
 
-   or without git: *Code → Download ZIP* on the `proper-ha-integration`
-   branch, unpack it and open the `device-diagnosis/` folder inside.
+   or without git: *Code → Download ZIP* on the repository page, unpack it
+   and open the `device-diagnosis/` folder inside.
 
 2. Run, from inside it, and follow the questions:
 
@@ -113,9 +113,8 @@ inverter only if you say yes to the capability test. The procedure it
 follows is
 [`.agents/skills/run-diagnosis/SKILL.md`](../.agents/skills/run-diagnosis/SKILL.md).
 
-1. Clone the repository on the `proper-ha-integration` branch, open it in VS
-   Code and choose *Dev Containers: Reopen in Container*. The first build
-   takes a few minutes.
+1. Clone the repository, open it in VS Code and choose *Dev Containers:
+   Reopen in Container*. The first build takes a few minutes.
 2. Start your agent in the container and paste:
 
    ```text
@@ -178,7 +177,7 @@ The button is your yes. The restart, the feed-in limitation, the PV cut,
 the two timed windows, the import limit and the EMS heartbeat are each **on
 unless you switch them off**, under *Allowed
 tests* on the dashboard's Diagnosis tab, or under *Settings → Devices &
-services → Sungrow Modbus (preview) → Configure → What the capability test
+services → Sungrow Modbus → Configure → What the capability test
 may do* ([every option there](../doc/integration_options.md)). Switch them
 off **before** pressing the button; what you switch off stays off. With all
 seven off, the test still forces the battery and checks every setting's

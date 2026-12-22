@@ -7,7 +7,7 @@ name: Diagnosis issue
 
 on:
   push:
-    branches: [proper-ha-integration]
+    branches: [main]
     paths:
       - "device-diagnosis/devices-wanted.md"
       - "device-diagnosis/diagnosis-issue.md"

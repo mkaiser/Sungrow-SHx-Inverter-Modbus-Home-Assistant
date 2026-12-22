@@ -1,6 +1,6 @@
 # The texts, for review
 
-**615 texts**: everything in `strings.json` that is not an entity name, by its
+**613 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2317,31 +2317,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (42)
-
-### `issues.preview_release.title`
-
-> **EN** Sungrow Modbus is a preview
-
-> **DE** Sungrow Modbus ist eine Vorschau
-
-### `issues.preview_release.description`
-
-> **EN** This integration is a preview release, for testers rather than for a system you depend on.
->
-> **Entity names may still change.** A name supplies an entity id when the entity is first created, so a change does not move the ids you already have -- your history and dashboards are safe. What it does mean is that your ids can end up differing from somebody who installs later. Where that matters, a rename will ship with a migration that moves yours across and carries the history with it.
->
-> **What is not in flux:** readings, units, and the migration from the YAML package. If you chose to keep the YAML package's entity ids, those are reproduced exactly and none of this touches them.
->
-> Please report anything that looks wrong -- that is what a preview is for.
-
-> **DE** Diese Integration ist eine Vorschauversion, für Tester und nicht für ein System, auf das du dich verlässt.
->
-> **Entitätsnamen können sich noch ändern.** Ein Name liefert eine Entitäts-ID, wenn die Entität erstmals angelegt wird, eine Änderung verschiebt also die vorhandenen IDs nicht – dein Verlauf und deine Dashboards sind sicher. Es bedeutet aber, dass deine IDs von denen eines später Installierenden abweichen können. Wo das eine Rolle spielt, kommt eine Umbenennung mit einer Migration, die deine IDs mitzieht und den Verlauf mitnimmt.
->
-> **Was nicht im Fluss ist:** Messwerte, Einheiten und die Migration vom YAML-Paket. Wenn du dich für die Entitäts-IDs des YAML-Pakets entschieden hast, werden diese genau reproduziert, und nichts davon berührt sie.
->
-> Bitte melde alles, was falsch aussieht – dafür ist eine Vorschau da.
+## Repairs (40)
 
 ### `issues.energy_sum_restart.title`
 

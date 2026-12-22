@@ -2,7 +2,7 @@
 
 The dashboard comes with the integration: add it once, and its **Diagnosis**
 view starts a run, shows the results and gives you the file to send. You need
-the [preview integration](installing_a_preview.md) set up, and an
+the [integration](installing.md) set up, and an
 administrator account in Home Assistant.
 
 1. [Add the dashboard](#1-add-the-dashboard)

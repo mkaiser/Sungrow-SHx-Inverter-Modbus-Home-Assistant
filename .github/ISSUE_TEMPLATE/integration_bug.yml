@@ -23,7 +23,7 @@ body:
         Download diagnostics**, then drag the `.json` file into this box.
 
         It will not set up, so there is nothing to download? Run
-        [the standalone diagnosis](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/device-diagnosis/README.md#contributing-your-device-diagnosis)
+        [the standalone diagnosis](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/device-diagnosis/README.md#contributing-your-device-diagnosis)
         and attach the `.json` file it writes. If that finds no device either,
         paste its last lines.
 

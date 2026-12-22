@@ -3,7 +3,7 @@
 What moves to the integration, from each version you can come from. The steps
 themselves, and the way back, are in [integration_migration.md](integration_migration.md).
 
-![Upgrade paths: a pre-release is updated and keeps its IDs. From either YAML file you remove the file, restart and add the integration, then choose Move to new IDs, Keep the old IDs or Start fresh. The standard path, highlighted, goes from the current YAML file through Move to new IDs, with their history, to device-scoped IDs, which are recommended; the YAML package's IDs are marked legacy. Two dashed frames mark what you choose: the three answers in the setup wizard, and switching later under Settings, Devices & services, Sungrow Modbus (preview), Configure, Entity IDs, in either direction. To device-scoped IDs all history moves along; to the YAML package's IDs, old history there continues and the newer stays behind, and where there is none all of it moves along.](images/migration_paths.drawio.svg)
+![Upgrade paths: a pre-release is updated and keeps its IDs. From either YAML file you remove the file, restart and add the integration, then choose Move to new IDs, Keep the old IDs or Start fresh. The standard path, highlighted, goes from the current YAML file through Move to new IDs, with their history, to device-scoped IDs, which are recommended; the YAML package's IDs are marked legacy. Two dashed frames mark what you choose: the three answers in the setup wizard, and switching later under Settings, Devices & services, Sungrow Modbus, Configure, Entity IDs, in either direction. To device-scoped IDs all history moves along; to the YAML package's IDs, old history there continues and the newer stays behind, and where there is none all of it moves along.](images/migration_paths.drawio.svg)
 
 Where a YAML package was here, setup asks what to do with its sensors:
 
@@ -17,7 +17,7 @@ Where a YAML package was here, setup asks what to do with its sensors:
 | --- | --- |
 | [The 2025 YAML file](#from-the-2025-yaml-file) | 110 of its 126 sensors; none of its 17 input helpers |
 | [The current YAML file](#from-the-current-yaml-file) | everything but two buttons, a switch and the scenes |
-| [A pre-release of the integration](#from-a-pre-release-of-the-integration) | everything: an update changes no ID |
+| [A pre-release of the integration](#from-a-pre-release-of-the-integration) | everything: an update changes no ID, and leaving the preview channel keeps them |
 
 **Which YAML file is it?** The 2025 file reads the device address from
 `sungrow_modbus_slave` in `secrets.yaml` and has sliders named `input_number.…`.
@@ -130,8 +130,11 @@ helper: [scenes.md](scenes.md#if-you-kept-the-old-scenes) shows them.
 
 ## From a pre-release of the integration
 
-Update it as usual. Entity IDs never change by an update, whichever release the
-entry was made with.
+Installed from the preview channel (the `…-preview` repository)? It is
+archived: move over with [the five steps](installing.md#coming-from-the-preview-channel),
+which bring your entity IDs and their history back. From then on, update as
+usual. Entity IDs never change by an update, whichever release the entry was
+made with.
 
 | Your entry is on | You want | What happens |
 | --- | --- | --- |

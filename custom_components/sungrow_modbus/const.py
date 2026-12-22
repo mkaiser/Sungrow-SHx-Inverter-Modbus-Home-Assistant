@@ -558,12 +558,11 @@ DIAGNOSIS_ISSUE_URL = (
     "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786"
 )
 
-#: Where every page of `doc/` that the integration links to is read. On the
-#: development branch until the merge into `main`, which moves every link at
-#: once, here and in the dashboard's `DOCS` (`frontend/shared.js`).
+#: Where every page of `doc/` that the integration links to is read; the
+#: dashboard's `DOCS` (`frontend/shared.js`) names the same place.
 DOCS_URL = (
     "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/blob/proper-ha-integration/doc/"
+    "/blob/main/doc/"
 )
 
 #: The integration's own dashboard, linked from the same dialog.

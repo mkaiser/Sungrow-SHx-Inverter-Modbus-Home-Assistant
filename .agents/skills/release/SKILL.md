@@ -26,7 +26,7 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    cards by flixlix (MIT): power-flow-card-plus vX, energy-flow-card-plus vY."*,
    the versions from `scripts/release/fetch_cards.py`; a release that moves a
    card says so in a bullet of its own, with what changed upstream.
-4. With leave: `git push --follow-tags origin proper-ha-integration`.
+4. With leave: `git push --follow-tags origin main`.
 5. `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
 6. `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,
    then check the mirror's `manifest.json` pins the new version.

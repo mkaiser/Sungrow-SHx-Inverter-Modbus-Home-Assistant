@@ -24,8 +24,8 @@ command.
   editable install has no build configuration.
 - Without `--wheel` it downloads the version the manifest pins and asks the
   same question of it. On a development branch that is legitimately red: the
-  integration moves ahead of the last release, which is why
-  `doc/installing_a_preview.md` says to install a tag and not the branch. Run
+  integration moves ahead of the last release, which is why users install a
+  release and not the branch. Run
   it before telling anyone to install something, and after a release.
 
 Nothing here executes the downloaded wheel. Modules and their public names are

@@ -155,8 +155,7 @@ jobs:
       # offline and true whenever the tree is consistent. It deliberately does
       # NOT ask it of the version on PyPI: between releases the integration
       # legitimately moves ahead of the last published library, which is why
-      # `doc/installing_a_preview.md` says to install a tag rather than the
-      # branch. Run `python scripts/release/check_pinned_library.py` with no argument
+      # users install a release rather than the branch. Run `python scripts/release/check_pinned_library.py` with no argument
       # for that question, before pointing anybody at a build.
       - name: The built wheel provides what the integration imports
         run: python scripts/release/check_pinned_library.py --wheel "$(ls dist/*.whl)"

@@ -1,6 +1,6 @@
 # The integration's options
 
-Everything **Settings → Devices & services → Sungrow Modbus (preview) →
+Everything **Settings → Devices & services → Sungrow Modbus →
 Configure** offers, with its default. The dialog explains each option in
 more detail; this page is where to find one before opening it. On an
 inverter's entry Polling and *Contribute a capability diagnosis* start open

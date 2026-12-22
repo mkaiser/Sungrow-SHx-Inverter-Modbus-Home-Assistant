@@ -14,7 +14,7 @@ blueprint:
     Only some models and firmware have this control. Yours has it if the inverter's
     device page has *Grid import limit* under its controls.
   domain: script
-  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/script/grid_import_limit.yaml
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/custom_components/sungrow_modbus/blueprints/script/grid_import_limit.yaml
   homeassistant:
     min_version: 2026.11.0
   input:

@@ -12,7 +12,7 @@ blueprint:
     feed-in limitation you switched off stays off, unless your limit is below the
     inverter's maximum.
   domain: automation
-  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/proper-ha-integration/custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml
+  source_url: https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml
   homeassistant:
     min_version: 2026.11.0
   input:
