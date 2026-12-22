@@ -60,7 +60,7 @@ Audit every task not updated since the last audit, monthly (skill copier-agent-w
 - T-051 (YAML docs pointer): rewrite | depends on the new event First stable release | medium
 - T-052 (Preview users handover): rewrite | archives the mirror at the release: add the new event First stable release | high
 - T-156 (Upstream description and topics): rewrite, not Ready | happens at the merge: dependency on T-047 (Merge into main) | low
-- T-157 (Preview description and topics): rewrite, not Ready | happens at the merge: dependency on T-047 (Merge into main) | low
+- T-157 (Preview archive notice): rewrite, not Ready | happens at the merge: dependency on T-047 (Merge into main) | low
 - T-121 (Logger capability test): rewrite | needs a Logger read first: dependency on T-041 (First Logger diagnosis) | medium to low
 - T-188 (Issue templates from diagnoses): keep | nothing started; it alone holds T-047 (Merge into main) | medium to high
 - T-199 (Export limit at clusters): keep | the maintainer's decision; three masters measured, no new evidence | medium

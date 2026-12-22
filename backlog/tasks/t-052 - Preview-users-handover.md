@@ -1,17 +1,18 @@
 ---
 id: T-052
 title: Preview users handover
-status: Ready
+status: Dependency
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T12:54:36Z'
+updated_date: '2026-12-22T13:17:23Z'
 field_updated_at:
-  content: '2026-12-22T12:54:36.706Z'
+  content: '2026-12-22T13:17:23.190Z'
 labels:
   - release
   - agent
 milestone: m-3
-dependencies: []
+dependencies:
+  - T-157
 priority: high
 ordinal: 8000
 ---
