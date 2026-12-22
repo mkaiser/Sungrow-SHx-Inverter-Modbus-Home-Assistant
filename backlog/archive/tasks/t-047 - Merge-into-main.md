@@ -4,9 +4,9 @@ title: Merge into main
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T10:22:09Z'
+updated_date: '2026-12-22T12:50:34Z'
 field_updated_at:
-  content: '2026-12-22T10:22:09.363Z'
+  content: '2026-12-22T12:50:34.949Z'
 labels:
   - release
   - person
@@ -45,4 +45,10 @@ Steps (the release plan, doc-002, has the detail):
 2026-12-22 11:20 CET (save): the maintainer kept the older university and contributor addresses in the history (no full rewrite). Added and committed 5defbe7: scripts/dev/check_commit_email.sh from .githooks/pre-commit and pre-push refuses a non-noreply commit address. Not pushed yet (with b9ee915, 01ba9b1, d8f5ae2). Branch work (a)-(f) above waits for the maintainer's go.
 
 2026-12-22 12:25 CET (save): steps (b)-(e) done, nothing pushed. Branch `release-main` (worktree .claude/worktrees/release-main) = the new main: "(preview)" and the preview_release repair gone, links on main, doc/installing_a_preview.md -> doc/installing.md with "Coming from the preview channel", main's history merged in with `-s ours` (tree unchanged; 48709eb an ancestor). #807 and #804 need nothing: 5214 declares 0x7FFFFFFF, daily_consumed_energy is a SungrowDailyTotalSensor with last_reset. Branch `preview-handover` (worktree .claude/worktrees/preview-handover) = release-main + 0921c49, the handover repair of T-052 (Preview users handover) keeping the "(preview)" name: on merge day it goes to proper-ha-integration (the mirror publishes it once), release-main to main. No 0.1.89 needed. On proper-ha-integration: d33dd95 and 846ef06 fix 5defbe7 (Every script row, executable bit; core.fileMode is false here, so commit a mode with GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fileMode GIT_CONFIG_VALUE_0=true). The first stable release is 1.0.0: release.yml marks every 0.x a pre-release. Running: make check on release-main (log /tmp/release-main-check.log); next make check on preview-handover. Merge day: merge proper-ha-integration forward into both branches first. Owed: doc-002's tag name (yaml-package-2026-12-21) and the release-main/preview-handover procedure; a screenshot of Add integration without "(preview)".
+
+2026-12-22 12:55 CET (save): merge day under way, with the maintainer's go. Done: main renamed to archive/2026-legacy (header links fixed, 218855e; tagged yaml-package-2026-12-21); release-main pushed as main (9103244) and made the default branch; preview-handover pushed to proper-ha-integration (002a2a5, the handover repair). T-247 (Screenshots without preview) created, uncommitted in this tree. T-156 (Upstream description and topics) done by the maintainer: archive it. Running: CI on main and proper-ha-integration; hassfest in .claude/worktrees/release-main (log /tmp/hassfest.log). Uncommitted in release-main: version 1.0.0 (make version; make check green, 13876 passed). Next: commit "Release 1.0.0", tag v1.0.0 with the note in /tmp/release-1.0.0-notes.md once the maintainer approves it, push with their yes; then the mirror's sync for 002a2a5, archive the mirror, switch this checkout to main (git branch -f main origin/main; it is on the old proper-ha-integration) and reinstall the library editable from here (make version left it pointing at the release-main worktree).
+
+2026-12-22 13:22 CET (save): CI green on main 9103244 and proper-ha-integration 002a2a5; hassfest 0 invalid; the mirror synced 002a2a5 (handover repair live for preview users). On release-main, not pushed: b32c919 (README: the comparison table under Switching from the YAML package, as the maintainer asked) and 64b407f (Release 1.0.0; make check 13876 passed, wheel check passed). Waiting on the maintainer's yes for the note (/tmp/release-1.0.0-notes.md) and the push: then git tag -a v1.0.0 -F the note on 64b407f, git push --follow-tags origin release-main:main, watch release.yml, make pin-check. Afterwards: archive the mirror (after a few days, proposed), switch this checkout to main, reinstall the library editable from here, commit T-247 (Screenshots without preview), archive T-156 (Upstream description and topics).
+
+2026-12-22 13:45 CET: done. main is the integration (default branch), archive/2026-legacy the YAML package (tag yaml-package-2026-12-21), proper-ha-integration ends at 002a2a5 (the handover repair, synced to the mirror); v1.0.0 released. This checkout is on main.
 <!-- SECTION:NOTES:END -->

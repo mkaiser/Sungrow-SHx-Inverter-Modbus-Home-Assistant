@@ -10,7 +10,6 @@ labels:
   - legacy-ids
 milestone: m-3
 dependencies:
-  - T-047
   - T-048
 requires:
   - "event: parity with the YAML package"

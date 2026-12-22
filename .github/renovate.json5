@@ -7,9 +7,6 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   enabledManagers: ["custom.regex"],
-  // The integration is developed here until it is merged into `main`, and the
-  // line goes with the merge: REMOVE-WHEN(T-047).
-  baseBranchPatterns: ["main"],
   timezone: "Europe/Berlin",
   schedule: ["* 0-7 * * 1"],
   // Upstream has released twice in a day; a week lets the second one arrive.

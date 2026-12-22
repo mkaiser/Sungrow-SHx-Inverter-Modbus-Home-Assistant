@@ -1,15 +1,14 @@
 ---
 id: T-067
 title: Config flow badge
-status: Dependency
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - release
   - agent
 milestone: m-3
-dependencies:
-  - T-047
+dependencies: []
 priority: low
 ordinal: 3000
 ---

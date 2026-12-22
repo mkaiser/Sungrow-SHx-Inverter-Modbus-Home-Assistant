@@ -1,7 +1,7 @@
 ---
 id: T-052
 title: Preview users handover
-status: Dependency
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 updated_date: '2026-12-10T14:51:56Z'
@@ -12,8 +12,6 @@ milestone: m-3
 priority: high
 ordinal: 8000
 dependencies:
-  - T-047
-  - T-207
 ---
 
 ## Description

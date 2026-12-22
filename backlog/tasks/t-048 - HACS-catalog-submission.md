@@ -1,20 +1,21 @@
 ---
 id: T-048
 title: HACS catalog submission
-status: Dependency
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
+updated_date: '2026-12-22T12:50:47Z'
+field_updated_at:
+  status: '2026-12-22T12:50:47.306Z'
+  content: '2026-12-22T12:50:47.621Z'
 labels:
   - release
   - person
   - upstream
 milestone: m-3
+dependencies: []
 priority: medium
 ordinal: 4000
-dependencies:
-  - T-207
-requires:
-  - "event: \"(preview)\" dropped from the name on main"
 ---
 
 ## Description
@@ -24,3 +25,9 @@ Submit to the HACS catalog.
 
 *Needs*: "(preview)" dropped from the name on `main`, and one full release.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 CET: both needs met: "(preview)" is off the name on main and v1.0.0 is a full release.
+<!-- SECTION:NOTES:END -->

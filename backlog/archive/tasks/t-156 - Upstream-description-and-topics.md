@@ -4,14 +4,17 @@ title: Upstream description and topics
 status: Dependency
 assignee: []
 created_date: '2026-12-02T11:26:53Z'
+updated_date: '2026-12-22T12:50:34Z'
+field_updated_at:
+  content: '2026-12-22T12:50:34.556Z'
 labels:
   - release
   - person
 milestone: m-3
-priority: low
-ordinal: 42000
 dependencies:
   - T-047
+priority: low
+ordinal: 42000
 ---
 
 ## Description
@@ -27,3 +30,9 @@ the gear beside *About* (topics):
 
 At the release, because the description names the integration, which reaches the default branch only then.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 CET: the maintainer set the description and their own topics.
+<!-- SECTION:NOTES:END -->
