@@ -3669,3 +3669,8 @@ T-228 (Battery modes as blueprints): above the threshold, *no feed-in* no longer
 
 T-235 (Slow forced charge): a failed read of 13050 or 13051 at the end of the window no longer lets `NO_EFFECT` stand. Page:
 [the capability test](concepts/capability-test.md).
+
+## [2026-12-22] updated | the YAML serial is NUL-padded
+
+T-248 (Padded YAML serial): the two-inverter slot lookup cuts the YAML serial sensor's trailing NULs, live and in the recorder (issue 811). Page:
+[the legacy slot](concepts/legacy-slot.md).

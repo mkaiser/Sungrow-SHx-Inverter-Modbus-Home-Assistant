@@ -111,6 +111,18 @@ LEGACY_SERIAL_UNIQUE_ID = "sg_inverter_serial"
 LEGACY_SERIAL_PLATFORM = "modbus"
 LEGACY_SERIAL_DOMAIN = "sensor"
 
+
+def _yaml_serial(state: str) -> str:
+    """Return the serial in the YAML serial sensor's state, as the library reads it.
+
+    The sensor is `data_type: string` over ten registers, and core's modbus
+    integration decodes all 20 bytes untrimmed: an 11-character serial arrives
+    with nine trailing NULs (issue #811). Cut as `words_text` cuts the
+    integration's own, so the two compare equal.
+    """
+    return state.lstrip("\x00").split("\x00", 1)[0]
+
+
 #: The integration's description of that sensor, which gives its legacy id in
 #: each slot -- where the recorder keeps the serial once the package is gone.
 _SERIAL_DESCRIPTION = next(
@@ -173,7 +185,7 @@ def async_legacy_suffix(hass: HomeAssistant, serial: str | None) -> str | None:
         if entity_id is None:
             continue
         state = hass.states.get(entity_id)
-        if state is not None and state.state == serial:
+        if state is not None and _yaml_serial(state.state) == serial:
             _LOGGER.debug(
                 "%s matches the YAML package's %s slot (%s)",
                 stand_in(serial),
@@ -301,14 +313,22 @@ async def _async_recorded_suffix(hass: HomeAssistant, serial: str) -> str | None
 
     def _query() -> set[str]:
         with session_scope(hass=hass, read_only=True) as session:
+            # SQL narrows to states holding the serial; the NUL padding is
+            # cut in Python, since equality in SQL never matches it.
             rows = session.execute(
-                select(StatesMeta.entity_id)
+                select(StatesMeta.entity_id, States.state)
                 .join(States, States.metadata_id == StatesMeta.metadata_id)
                 .where(StatesMeta.entity_id.in_(list(by_id)))
-                .where(States.state == serial)
+                .where(States.state.contains(serial, autoescape=True))
                 .distinct()
             )
-            return {entity_id for (entity_id,) in rows if entity_id is not None}
+            return {
+                entity_id
+                for entity_id, state in rows
+                if entity_id is not None
+                and state is not None
+                and _yaml_serial(state) == serial
+            }
 
     try:
         found = await get_instance(hass).async_add_executor_job(_query)

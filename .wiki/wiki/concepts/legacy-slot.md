@@ -57,11 +57,18 @@ Each of these rules, if broken, loses somebody's history:
   `Total DC power inv 2`, and Home Assistant slugifies that. Appending
   `_inv_2` to the finished id agrees today, and stops agreeing the first time
   a name contains something `slugify` treats differently.
+- **The YAML serial is NUL-padded.** The sensor is `data_type: string` over ten
+  registers, and core's modbus integration decodes the 20 bytes untrimmed, so an
+  11-character serial is stored live and in the recorder with nine trailing NULs.
+  Compared by equality it never matches, and every two-inverter house ends at
+  `slot_unknown`. Both paths cut it as `words_text` cuts the integration's own
+  serial; the recorder query narrows with `LIKE` and compares in Python
+  (`migration._yaml_serial`, [issue 811](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/811)).
 - **The lookup uses platform `modbus`**, not `sensor`. The YAML reads the
   serial over Modbus, so `modbus` is what registered it. Getting this wrong
   costs nothing visible: it simply never matches, and a two-inverter house
   migrates as though it had one.
 
-Held by `tests/test_legacy_slots.py`: four layouts (plain and 2; 1 and 2; 1, 2 and 3; the 2025 files), live, recorded and claimed.
+Held by `tests/test_legacy_slots.py`: four layouts (plain and 2; 1 and 2; 1, 2 and 3; the 2025 files), live, recorded and claimed, with the bare serial and the NUL-padded one.
 
 See [adopting the legacy entity ids](legacy-id-adoption.md).
