@@ -9,6 +9,10 @@ An *easy-to-use YAML-based integration* for several Sungrow inverters for Home A
 
 [![Discord Chat](https://img.shields.io/discord/1127341524770898062.svg)](https://discord.gg/ZvYBejFkm2)
 
+# 2026-12-22 "The integration is released: version 1.0.0"
+
+The Sungrow Modbus integration is released and replaces this YAML package. The package is retired on this branch: it keeps working, but gets no further changes. Install the integration from [`main`](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant#installing); [moving from the YAML package](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_migration.md) keeps your entity ids, so your recorder history, statistics and dashboards carry on.
+
 # 2026-11-07 "A real Home Assistant integration is coming"
 
 A Home Assistant integration to replace this YAML package is being built on the [`proper-ha-integration`](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/tree/proper-ha-integration) branch, and is targeted for **December 2026**. It keeps your entity ids, so your recorder history, statistics and dashboards carry on across the switch. **Nothing changes for you now:** this package keeps working and is maintained until the integration has everything it has.

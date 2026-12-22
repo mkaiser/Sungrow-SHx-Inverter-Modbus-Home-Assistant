@@ -1,5 +1,9 @@
-
 # Migration guide from modbus_sungrow.yaml versions before 2026
+
+> **Retired.** The Sungrow Modbus integration replaces this YAML package:
+> [installing it](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/installing.md), and
+> [moving from the YAML package](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_migration.md),
+> which keeps your entity ids, history, statistics and dashboards.
 
 ## Single Inverter setup
  0) Backup your modbus_sungrow.yaml file (keep in mind to rename the file ending from .yaml to yaml.bak to avoid a double inclusion by the deprecated (!)```!include_dir_named``` directive in configuration.yaml)

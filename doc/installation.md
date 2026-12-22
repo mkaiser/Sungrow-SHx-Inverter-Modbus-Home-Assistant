@@ -1,5 +1,10 @@
 # Installation / Configuration
 
+> **Retired.** The Sungrow Modbus integration replaces this YAML package:
+> [installing it](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/installing.md), and
+> [moving from the YAML package](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_migration.md),
+> which keeps your entity ids, history, statistics and dashboards.
+
 ## Overview 
 
 This does not come as an actual *integration* as per Home Assistance terminology. You can't set it up by clicking something in the Home Assistant web interface.
