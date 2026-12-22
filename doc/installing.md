@@ -51,6 +51,9 @@ a network problem, not a bug.
 
 ## 4. Add the integration
 
+[![Open your Home Assistant instance and start setting up Sungrow Modbus.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sungrow_modbus)
+
+The badge opens the setup in your own instance. By hand it is
 **Settings → Devices & services → Add integration →** search for
 **Sungrow Modbus**.
 
