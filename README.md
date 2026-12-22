@@ -20,19 +20,6 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
 
 ![The integration's dashboard: power flow, battery and today's energy](doc/images/HA-dashboard-home.png)
 
-## YAML package or integration?
-
-| | YAML package | Integration |
-| --- | --- | --- |
-| Setting up | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
-| Updating | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
-| Devices | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, EnergyBridge, each a device of its own |
-| Several inverters | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
-| Your model and firmware | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
-| Dashboard | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
-| Language | English | English and German; entity ids stay English |
-| History | — | Takes over the YAML package's entity ids: history, statistics and dashboards carry on |
-
 ## What it does
 
 **Reading**
@@ -113,6 +100,21 @@ with screenshots. Coming from the preview channel: [five steps](doc/installing.m
 move you over and keep your history.
 
 ## Switching from the YAML package
+
+### Why this integration is now better than the (deprecated) YAML
+
+| | YAML Package (deprecated) | Integration |
+| --- | --- | --- |
+| Setting up | Copy a YAML file into your configuration, edit `secrets.yaml` | A dialog; Home Assistant finds an inverter behind a WiNet-S, or the integration searches your network |
+| Updating | Download the new file and merge your changes by hand | The Marketplace offers the new version; press *Update* |
+| Devices | One hybrid inverter | Hybrid (SH) and string (SG) inverters, SBR/SBH battery packs, wallboxes, iHomeManager, Logger, EnergyBridge, each a device of its own |
+| Several inverters | A copy of the file per inverter | A master and its slaves add up on a **Site**, other inverters behind the same meter included |
+| Your model and firmware | Every entity for everybody; what your inverter lacks shows 0 or *unavailable* | Only what your hardware answers; a control only on firmware where it was seen working |
+| Dashboard | Copy one by hand | *Add dashboard → Sungrow Modbus*, updated with the integration |
+| Language | English | English and German; entity ids stay English |
+| History | — | Takes over the YAML package's entity ids: history, statistics and dashboards carry on |
+
+### How to switch
 
 1. **Read [doc/integration_migration.md](doc/integration_migration.md)
    first.** On the YAML package's entity ids, history, statistics and
