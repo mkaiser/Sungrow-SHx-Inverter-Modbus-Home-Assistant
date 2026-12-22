@@ -13,6 +13,8 @@
 Local control of Sungrow inverters, batteries and wallboxes from Home
 Assistant: Modbus over your LAN or WiFi, no cloud required.
 
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
+
 > **Coming from `modbus_sungrow.yaml`?** Read
 > [Switching from the YAML package](#switching-from-the-yaml-package) to
 > migrate your YAML history.
