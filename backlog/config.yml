@@ -22,3 +22,4 @@ skill_dirs: []
 claude_skill_links: "stub"
 nested_copies: []
 remove_when_forms: []
+backlog_data_version: "v2.0.2"
