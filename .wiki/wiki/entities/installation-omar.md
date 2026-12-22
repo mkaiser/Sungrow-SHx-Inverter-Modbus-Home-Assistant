@@ -45,7 +45,9 @@ was not committed: there was nothing in it to ingest.
 
 ## What the owner reports
 
-- On 0.1.85 the wallbox seems to stay available, by the owner's account shortly after the update (#786, 2026-12-21, 14:18 UTC); what follows is from before it.
+- On 0.1.85 the wallbox seems to stay available, by the owner's account shortly after the update (#786, 2026-12-21, 14:18 UTC) is from before it; **twelve hours later it drops out as before** (#786, 2026-12-22, 08:51 UTC, screenshot): overnight in stretches of
+  roughly 40 minutes, in the morning within minutes. Whether the entry's own moves between its two addresses cause it is open:
+  T-245 (Wallbox moves on proof). What follows is from before it.
 - The wallbox was unavailable at times, the LAN address turns up in the search now and then, *Total consumed energy* is empty, and a
   `select.charger_mode` known from an older setup is missing (#786, 2026-12-21). That entity comes from another integration, the owner found:
   https://github.com/Jam3s97/sungrow_ihomemanager/.

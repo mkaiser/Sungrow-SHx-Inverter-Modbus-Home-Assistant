@@ -3648,3 +3648,7 @@ Maximo101's four Home Assistant downloads on 0.1.87 (hand-trimmed; their diagnos
 ## [2026-12-22] updated | a meter probe without an answer, the panel's grid limits
 
 A file name keeps `meter` where 5741's probe got no answer and the poll read the meter; peter-sm's twenty-ninth reading is committed under the series' name. The panel's export and import limits are typed into a box, and the forced-charging targets read *Target SoC*. Pages: [a failed read is not a refusal](concepts/failed-read-is-not-refusal.md), [the reading](sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md).
+
+## [2026-12-22] updated | Omar's wallbox drops out after 0.1.85 too
+
+The owner's screenshot after twelve hours shows the AC22E-01 unavailable in stretches as before; the address fix did not settle it. Page: [Omar](entities/installation-omar.md).
