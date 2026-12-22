@@ -42,7 +42,8 @@ companion automation render `state_attr(..., 'max')` as 7420 W -- a ceiling that
 the pack empty and 7318 W a minute later, because it falls back to what the BMS will take at that
 moment ([the charge](../sources/mkaiser-forced-charge-2026-11-17-summary.md)).
 **All seven scenes the blueprints replace have run here** (2026-11-19), and **the blueprints themselves
-on 2026-12-21**, each at the first press ([the modes](../sources/mkaiser-blueprint-modes-2026-12-21-summary.md)): both forced scenes move
+on 2026-12-21**, each at the first press ([the modes](../sources/mkaiser-blueprint-modes-2026-12-21-summary.md)), and the grid import limit and
+negative export price ones on 2026-12-22 ([the run](../sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md)): both forced scenes move
 what they are told to within two watts, bypass holds the battery at 0 W and sends the PV it was
 absorbing to the grid, and the two export scenes and both automations work -- with the lesson that
 a scene is not atomic and this link drops, so three of seven presses needed a second

@@ -172,10 +172,11 @@ actions:
         {{ least if negative else
            [[normal_limit | float, least] | max,
             state_attr(limit_entity, 'max') | float(normal_limit | float)] | min | round(0) }}
-  # At a start of Home Assistant a running inverter is not started again.
+  # At a start of Home Assistant a running inverter is not started again. A stop
+  # command leaves an SH-RT in Key stop, not Stop.
   - condition: >-
       {{ reaction != 'stop' or trigger.platform != 'homeassistant'
-         or is_state(state_entity, 'stop') != negative }}
+         or is_state(state_entity, ['stop', 'key_stop']) != negative }}
   - repeat:
       sequence:
         - if: "{{ repeat.index > 1 }}"

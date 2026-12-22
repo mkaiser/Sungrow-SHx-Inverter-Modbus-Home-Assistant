@@ -29,7 +29,7 @@ from custom_components.sungrow_modbus import modes
 from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
 from homeassistant.components import automation, persistent_notification, script
 from homeassistant.components.blueprint import Blueprint
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -482,6 +482,33 @@ async def test_the_inverter_stops_below_the_price_and_starts_above_it(
     await _price(hass, 1)
     assert full_unit.holding[START_STOP] == 0xCF
     assert not _notified(hass)
+
+
+async def test_a_start_of_home_assistant_starts_an_inverter_left_in_key_stop(
+    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+) -> None:
+    # An SH10RT reads Key stop after the stop command, not Stop (wiki: register 13000).
+    full_unit.on_write(
+        lambda event: (
+            full_unit.input.update({12999: 0x0002 if event.values[0] == 0xCE else 0})
+            if event.address == START_STOP
+            else None
+        )
+    )
+    await _watch_the_price(hass, reaction="stop")
+    await _price(hass, -1)
+    assert hass.states.get("sensor.sh10rt_running_state").state == "key_stop"
+    # The price comes back while Home Assistant is down.
+    await hass.services.async_call(
+        "automation", "turn_off", {"entity_id": "all"}, blocking=True
+    )
+    await _price(hass, 1)
+    await hass.services.async_call(
+        "automation", "turn_on", {"entity_id": "all"}, blocking=True
+    )
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await _settle(hass)
+    assert full_unit.holding[START_STOP] == 0xCF
 
 
 # -- installing them, and the scripts the dashboard makes ------------------------

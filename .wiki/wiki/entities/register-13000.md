@@ -18,6 +18,10 @@ running and stopped sets are derived from its labels.
   [oliver-graf](installation-oliver-graf.md) ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)). Read over both paths at once at [bar12](installation-bar12.md) on P023: cable
   0x0008 Standby is the dongle's 0x1400, cable 0x0020 Starting its 0x1600, and 0x0800 (forced
   mode) the same on both ([the run](../sources/bar12-import-limit-2026-11-07-summary.md)).
+- **A stop command reads Key stop, not Stop**, at [mkaiser](installation-mkaiser.md)'s SH10RT on P020; a start from there
+  went Standby, Starting, Running in 3 min 18 s by day. Anything that asks "is it stopped?" by name takes `key_stop` with
+  `stop`: the export price blueprint's start guard did not, and left an inverter stopped
+  ([the run](../sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md)).
 - **`0x0020 Starting`** is most of the wait after a Modbus start.
   `is_starting` recognises it.
 - **One `0xCF` is enough; a night boot waits in Standby.** At [gerd](installation-gerd.md)'s

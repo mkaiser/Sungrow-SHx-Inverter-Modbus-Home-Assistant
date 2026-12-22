@@ -5,11 +5,11 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-21T08:45:54Z'
-updated_date: '2026-12-21T12:44:45Z'
+updated_date: '2026-12-22T10:43:55Z'
 field_updated_at:
   status: '2026-12-21T08:46:15.570Z'
   assignee: '2026-12-21T08:46:15.570Z'
-  content: '2026-12-21T12:44:45.576Z'
+  content: '2026-12-22T10:43:55.916Z'
 labels:
   - integration
   - agent
@@ -46,4 +46,10 @@ Left: each mode once on real hardware, ending in self-consumption; import one bl
 2026-12-21 11:50 CET: the batch is committed (92f204b, gate green, 13461 passed). Nothing pushed: 12 commits wait, up to df8bfd7, three of them from other sessions; the maintainer has been asked and has not answered. Next, after a yes: push proper-ha-integration, then import one blueprint by its link. Resume: `git log --oneline @{u}..HEAD`.
 
 2026-12-21 13:44 CET: released with 0.1.84 (0.1.83 failed in CI, never published); all four blueprints import by their link from GitHub (Home Assistant's own importer). Left: hardware runs of Grid import limit and Negative export price, and any mode through a WiNet-S.
+
+2026-12-22 11:05 CET: run on the maintainer's SH10RT from config-real (.wiki/raw/mkaiser-blueprint-import-limit-export-price-2026-12-22.md): Grid import limit 1000 W held about 1 kW under a 4500 W charge; Negative export price, no feed-in: export to 0 and back within 15 s; stop: Key stop and back to Running in 3 min 18 s. Found and fixed: the start guard knew only 'stop', so an inverter left in Key stop was not started at a start of Home Assistant (blueprint + test_a_start_of_home_assistant_starts_an_inverter_left_in_key_stop); the fix run again on hardware through a start: started. Open question for the maintainer: at a start with the price above the threshold, no feed-in switches feed-in limitation on at its maximum where the owner had it off. Left: any mode through a WiNet-S (needs a contributor). Uncommitted: the blueprint, tests/test_blueprints.py, the raw note and wiki pages; next: make check, commit; the fix reaches users with the next release.
+
+2026-12-22 11:05 CET: make check (log /tmp/t228/check.log): pytest, ruff, mypy, gen-check green; red only on backlog-check, which flags another session's uncommitted edit of t-047 (Merge into main), line 43 names a task without its brief. Next: commit the fix with python3 .agents/tools/commit.py -- custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml tests/test_blueprints.py .wiki/raw/mkaiser-blueprint-import-limit-export-price-2026-12-22.md .wiki/wiki/sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md .wiki/wiki/entities/installation-mkaiser.md .wiki/wiki/entities/register-13000.md .wiki/wiki/index.md .wiki/wiki/log.md 'backlog/tasks/t-228 - Battery-modes-as-blueprints.md'; then ask about the push and a release.
+
+2026-12-22 11:50 CET, session closed: committed the guard fix, its test and the wiki ingest. The WiNet-S runs moved to T-246 (WiNet-S blueprint runs). Left here only the maintainer's decision: should no feed-in, at a start of Home Assistant with the price above the threshold, leave a switched-off feed-in limitation alone instead of switching it on at the maximum? Then archive. Not pushed; the fix reaches users with the next release.
 <!-- SECTION:NOTES:END -->

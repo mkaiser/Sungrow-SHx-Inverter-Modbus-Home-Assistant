@@ -3652,3 +3652,10 @@ A file name keeps `meter` where 5741's probe got no answer and the poll read the
 ## [2026-12-22] updated | Omar's wallbox drops out after 0.1.85 too
 
 The owner's screenshot after twelve hours shows the AC22E-01 unavailable in stretches as before; the address fix did not settle it. Page: [Omar](entities/installation-omar.md).
+
+## [2026-12-22] ingested | the import limit and export price blueprints on hardware
+
+T-228 (Battery modes as blueprints): at mkaiser's SH10RT the grid import limit script held about 1 kW under a forced charge, and the
+negative export price automation worked with both reactions. A stop reads Key stop, which the blueprint's start guard missed; fixed and
+run again through a start of Home Assistant. Pages: [the run](sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md),
+[mkaiser](entities/installation-mkaiser.md), [register 13000](entities/register-13000.md).
