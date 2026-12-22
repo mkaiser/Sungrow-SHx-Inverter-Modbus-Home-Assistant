@@ -1,26 +1,29 @@
 ---
 id: T-053
 title: Retire YAML package
-status: Dependency
+status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
 labels:
   - release
-  - agent
+  - person
   - legacy-ids
 milestone: m-3
-dependencies:
-  - T-048
-requires:
-  - "event: parity with the YAML package"
-priority: high
+dependencies: []
+priority: medium
 ordinal: 9000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Deprecate and retire the YAML package.
+Announce the YAML package's retirement where its users are, outside this repository: the Discord server and the diagnosis issue #786. The agent drafts each post; the maintainer posts it.
 
-*Needs*: parity, the merge, and the HACS default store.
+Rewritten 2026-12-22 with the maintainer. What retiring meant is done:
+- The package is on `archive/2026-legacy`, tagged `yaml-package-2026-12-21`; `main` carries only a notice at `modbus_sungrow.yaml`.
+- The archive's README announces the release, and its installation and migration guides open with a pointer to `main` (T-051 (YAML docs pointer)); it says the package gets no further changes.
+- Parity is reached: `doc/migration.md` (*From the current YAML file*) lists what does not carry over, and each has a replacement (start and stop as actions, the dashboard's lock for danger mode, the dashboard's modes for the scenes).
+- It does not wait for the HACS catalog (T-048 (HACS catalog submission)): the package is retired already.
+
+The posts say: 1.0.0 is out, the YAML package is retired and stays available, how to switch (`doc/integration_migration.md`, history kept), and where to ask.
 <!-- SECTION:DESCRIPTION:END -->

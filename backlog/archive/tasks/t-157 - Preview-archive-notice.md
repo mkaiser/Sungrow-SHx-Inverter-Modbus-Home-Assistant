@@ -4,9 +4,9 @@ title: Preview archive notice
 status: Ready
 assignee: []
 created_date: '2026-12-02T11:26:55Z'
-updated_date: '2026-12-22T13:16:52Z'
+updated_date: '2026-12-22T13:43:36Z'
 field_updated_at:
-  content: '2026-12-22T13:16:52.420Z'
+  content: '2026-12-22T13:43:36.845Z'
 labels:
   - release
   - person
@@ -44,3 +44,9 @@ Reworded 2026-12-22 with the maintainer: the preview is archived, not advertised
    > [The guide, with screenshots](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/installing.md#coming-from-the-preview-channel).
 4. Then T-052 (Preview users handover) archives the repository.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-22 CET: done with the maintainer's yes: description set, no topics, sync.yml disabled in the preview repository, README replaced by the five steps (62206c5, noreply identity).
+<!-- SECTION:NOTES:END -->

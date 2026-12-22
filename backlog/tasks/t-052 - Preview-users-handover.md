@@ -1,20 +1,21 @@
 ---
 id: T-052
 title: Preview users handover
-status: Dependency
+status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T13:17:23Z'
+updated_date: '2026-12-22T13:43:48Z'
 field_updated_at:
-  content: '2026-12-22T13:17:23.190Z'
+  content: '2026-12-22T13:43:48.728Z'
 labels:
   - release
   - agent
 milestone: m-3
-dependencies:
-  - T-157
+dependencies: []
 priority: high
 ordinal: 8000
+requires:
+  - "go: 2027-01-05, two weeks after the handover repair reached the mirror"
 ---
 
 ## Description
@@ -46,4 +47,6 @@ the mirror is going away.
 2026-12-10 ~15:50 CET: the maintainer decided to **archive the preview** (not keep the mirror). Reshaped from a Decision into release work depending on T-047 (Merge into main): a handover repair naming the five steps, then archive the mirror. Version numbers (was T-126 (Preview version numbers)) need nothing. Decision recorded in the release plan (doc-002).
 
 2026-12-22 14:10 CET (save): step 1 done: the handover repair (preview_handover) is on proper-ha-integration 002a2a5, synced to the mirror at 13:20 CET; v1.0.0 is out from main. Left: archive the mirror (proposed: after a few days, so preview users take the update first), then check on make marketplace that the five steps keep the ids and the history. Uncommitted: this note.
+
+2026-12-22 CET: scheduled with the maintainer for 2027-01-05. Why not sooner: the Marketplace stops checking an archived repository for updates (_raise_when_unusable() in repositories/base.py, common_update_data), so only users who updated before the archive get the repair; it checks a repository added from a link every 48 h. T-157 (Preview archive notice) is done: description, README with the five steps, sync disabled. Left: archive the preview repository, then check on make marketplace that the five steps keep the ids and the history.
 <!-- SECTION:NOTES:END -->
