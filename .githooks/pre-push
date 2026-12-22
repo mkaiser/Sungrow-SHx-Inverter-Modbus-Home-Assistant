@@ -4,4 +4,6 @@
 # Enabled by .agents/tools/setup.sh (core.hooksPath .githooks).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-bash .agents/tools/prepush.sh "$@"
+refs=$(cat)   # git's ref lines on stdin, read by both checks
+bash scripts/dev/check_commit_email.sh --push "${1:-}" <<<"$refs"   # nothing new with a private address
+bash .agents/tools/prepush.sh "$@" <<<"$refs"

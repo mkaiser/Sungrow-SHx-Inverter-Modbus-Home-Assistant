@@ -81,7 +81,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-047 (Merge into main)](tasks/t-047%20-%20Merge-into-main.md) | Ready |  | 8 |  | 2026-12-21 | release, person, upstream | Merge into `main`, after which `main` takes pull requests only, with CI as the gate. |  |  |
+| [T-047 (Merge into main)](tasks/t-047%20-%20Merge-into-main.md) | Ready |  | 8 |  | 2026-12-22 | release, person, upstream | Merge into `main`, after which `main` takes pull requests only, with CI as the gate. |  |  |
 | [T-067 (Config flow badge)](tasks/t-067%20-%20Config-flow-badge.md) | Dependency | 1 |  |  | 2026-11-30 | release, agent | Add the `config_flow_start` badge beside the install instructions on `main`. | T-047 (Merge into main) |  |
 | [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | Dependency | 2 | 1 |  | 2026-11-30 | release, person, upstream | Submit to the HACS catalog. | T-207 (First stable release) | event: "(preview)" dropped from the name on main |
 | [T-051 (YAML docs pointer)](tasks/t-051%20-%20YAML-docs-pointer.md) | Dependency | 2 |  |  | 2026-11-30 | release, agent | Point the YAML track's documentation at the integration's ordinary install. | T-207 (First stable release) |  |

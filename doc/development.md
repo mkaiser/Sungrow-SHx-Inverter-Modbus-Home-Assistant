@@ -133,6 +133,7 @@ The preview mirror's sync, for one, is then
 | `mypy` | `--strict` over the library and the integration |
 | `make quick` | `make check` without the test suite, its checks side by side, in about 15 seconds; every check runs even after one fails |
 | `make hooks` | Run the method's checks and `make quick` before every commit side by side (`.githooks/pre-commit`; `setup.sh` enables it too) |
+| `scripts/dev/check_commit_email.sh` | Refuse an author or committer address that is not GitHub's noreply one: before every commit (`.githooks/pre-commit`, the identity git is about to use) and before every push (`.githooks/pre-push`, each commit the remote has not got). Set `git config --global user.email <id>+<login>@users.noreply.github.com` on every machine you commit from |
 
 Add the integration from *Settings → Devices & Services → Add Integration →
 Sungrow Modbus*. It offers a network search or an address typed by hand; for

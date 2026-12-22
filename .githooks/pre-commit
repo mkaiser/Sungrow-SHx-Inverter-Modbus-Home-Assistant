@@ -6,6 +6,7 @@
 # `make hooks` (core.hooksPath .githooks).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+bash scripts/dev/check_commit_email.sh --staged   # a private address never enters a commit
 bash .agents/tools/precommit.sh &
 method=$!
 out=$(mktemp)
