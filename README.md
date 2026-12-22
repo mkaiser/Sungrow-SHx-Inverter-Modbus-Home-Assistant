@@ -13,35 +13,19 @@
 Local control of Sungrow inverters, batteries and wallboxes from Home
 Assistant: Modbus over your LAN or WiFi, no cloud required.
 
-> **Looking for `modbus_sungrow.yaml`?** The YAML package is retired and
-> lives on the [`archive/2026-legacy`](../../tree/archive/2026-legacy) branch.
-> [Switching from the YAML package](#switching-from-the-yaml-package) keeps
-> your history.
+> **Coming from `modbus_sungrow.yaml`?** Read
+> [Switching from the YAML package](#switching-from-the-yaml-package) to
+> migrate your YAML history.
 
 ![The integration's dashboard: power flow, battery and today's energy](doc/images/HA-dashboard-home.png)
 
-## What it does
+## Features
 
-**Reading**
+**Local, no cloud**
 
-- Every reading of the YAML package, held to it by tests, with the unit and
-  state class of every entity it replaces — and created **only where the
-  hardware has it**.
-- **Poll intervals per group**, from 5 seconds to never, and **one shared
-  connection per inverter**, so no Modbus proxy is needed.
-
-**Controlling** — each write is read back at once
-
-- The battery's state-of-charge limits and charge and discharge power, the
-  export power limit, the EMS mode, forced charge or discharge, load
-  adjustment and backup mode.
-- Offered only on firmware where a write has been watched
-  ([which](doc/firmware_support.md#settings)): the forced-charging schedule
-  (two windows, each with a target SoC), the discharge windows, the grid
-  import limit, the PV cut, low-SoC standby, the External EMS heartbeat, the
-  EV charger an inverter manages and an SG's power limit.
-- **Start and stop as actions**, with who may call them yours to choose
-  (administrators by default).
+- Talks Modbus TCP to your inverter on your own network, over its LAN port
+  or its WiNet-S dongle on LAN or WiFi. No Sungrow account, no iSolarCloud,
+  no internet connection while it runs: your data stays in your house.
 
 **Devices**
 
@@ -58,6 +42,27 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
 - Model, device address and a cluster's roles come from what the devices
   answer, not from what you type.
 
+**Reading**
+
+- Every reading your inverter answers, with its unit and state class, and
+  created **only where the hardware has it**: no entities that stay 0 or
+  *unavailable*.
+- **Poll intervals per group**, from 5 seconds to never, and **one shared
+  connection per inverter**, so no Modbus proxy is needed.
+
+**Controlling** — each write is read back at once
+
+- The battery's state-of-charge limits and charge and discharge power, the
+  export power limit, the EMS mode, forced charge or discharge, load
+  adjustment and backup mode.
+- Offered only on firmware where a write has been watched
+  ([which](doc/firmware_support.md#settings)): the forced-charging schedule
+  (two windows, each with a target SoC), the discharge windows, the grid
+  import limit, the PV cut, low-SoC standby, the External EMS heartbeat, the
+  EV charger an inverter manages and an SG's power limit.
+- **Start and stop as actions**, with who may call them yours to choose
+  (administrators by default).
+
 **A house with several inverters as one Site**
 
 - A master and its slaves get a **Site** device. It adds up PV, load,
@@ -70,8 +75,18 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   in its own options.
 - One diagnosis start covers every inverter on the Site.
 
-**Staying healthy**
+**The dashboard**
 
+- A maintained community dashboard comes with the integration:
+  *Settings → Dashboards → Add dashboard → Sungrow Modbus*. Home, energy,
+  history, battery, inverter, wallbox, energy manager, controls and
+  diagnosis, built from what your house has and updated with the
+  integration ([the guide](doc/dashboard.md)).
+
+**Easy maintenance**
+
+- **Updates through the Marketplace**: press *Update*, restart; your entities
+  and their history stay.
 - **Repairs** under *Settings → Repairs*: an energy sum that restarted at 0
   after switching is continued where it left off; entity ids that changed
   are listed, for the stores outside Home Assistant too; an inverter a test
@@ -82,9 +97,23 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   and puts everything back. Both run from the dashboard
   ([device-diagnosis/README.md](device-diagnosis/README.md)).
 
-**Not yet:** the Logger's readings (never measured; see
-[devices-wanted.md](device-diagnosis/devices-wanted.md)) and writing to the
-wallbox's own settings.
+## Current status
+
+- **SH-RT hybrid inverters** (SH5.0RT to SH10RT, -20 and -V112): fully
+  supported. Every reading, and every control confirmed by a watched write
+  ([where](doc/firmware_support.md#settings)).
+- **SH-T hybrid inverters** (SH10T to SH25T): every reading; most controls
+  confirmed.
+- **SH-RS hybrid inverters** (SH6.0RS, SH10RS): every reading; controls
+  confirmed on fewer firmware versions, so some stay hidden.
+- **SG string inverters**: readings, with their own diagnosis and
+  capability test; controls in progress.
+- **Wallboxes, iHomeManager, EnergyBridge and the Logger**: work in
+  progress. They are read only, and the Logger's readings are not measured
+  yet.
+
+Which firmware offers what: [doc/firmware_support.md](doc/firmware_support.md).
+Your device not covered yet? [A diagnosis](device-diagnosis/README.md) adds it.
 
 ## Installing
 
