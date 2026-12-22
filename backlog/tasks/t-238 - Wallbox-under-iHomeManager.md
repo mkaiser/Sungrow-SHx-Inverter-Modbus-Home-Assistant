@@ -4,10 +4,10 @@ title: Wallbox under iHomeManager
 status: Verify
 assignee: []
 created_date: '2026-12-21T16:15:11Z'
-updated_date: '2026-12-22T15:19:03Z'
+updated_date: '2026-12-22T15:37:16Z'
 field_updated_at:
   status: '2026-12-21T19:15:53.681Z'
-  content: '2026-12-22T15:19:03.622Z'
+  content: '2026-12-22T15:37:16.667Z'
 labels:
   - wallbox
   - agent
@@ -62,4 +62,6 @@ Open: whether 8552 reads 0 with a registered wallbox that is offline; no diagnos
 2026-12-22 16:07 CET: the verification note is committed in a95e100, not pushed; reply to Maximo101 drafted in tmp/replies.md. Open: step 3, and whether to archive this with step 3 as a task of its own (the maintainer's call).
 
 2026-12-22 16:19 CET: step 3 built, per the maintainer: wallbox_manager.observe_power (run on each wallbox poll through async_poll, custom_components/sungrow_modbus/entry_kinds.py) compares a loaded iHomeManager's charger_power (8594) with the wallbox's charging_power (21308) while it delivers >= 1000 W. Within 10 % (floor 300 W) for 3 polls in a row: state managed, sentence wallbox_manager_ihomemanager_proven (strings.json, german_texts.json), repair where the owner says standalone. iHomeManager under 100 W for 3 polls: its charger is another, no finding from it. A poll that says nothing breaks the row; the verdict is kept in memory until the wallbox entry unloads (async_forget), so a restart starts over. Tests: tests/test_wallbox_manager.py (24 pass). Docs: doc/capability_tests.md; wiki: device-wallbox. Verified on simulated devices only. Next: a house with an iHomeManager and a wallbox entry during a charge (Maximo101's, omarr1000's) after a release.
+
+2026-12-22 16:37 CET: step 3 committed in 12b4450 (make check green, 13925 passed), not pushed. Next: push when asked, release, a charge seen in a house with an iHomeManager and a wallbox entry.
 <!-- SECTION:NOTES:END -->

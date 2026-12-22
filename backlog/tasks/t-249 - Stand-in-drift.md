@@ -4,9 +4,9 @@ title: Stand-in drift
 status: Ready
 assignee: []
 created_date: '2026-12-22T14:51:55Z'
-updated_date: '2026-12-22T15:15:12Z'
+updated_date: '2026-12-22T15:37:17Z'
 field_updated_at:
-  content: '2026-12-22T15:15:12.615Z'
+  content: '2026-12-22T15:37:17.000Z'
 labels:
   - diagnosis
   - agent
@@ -36,4 +36,6 @@ Find why one SH6.0RS (adelin's, P070, through a WiNet-S) got different stand-ins
 2026-12-22 16:07 CET: evidence committed in a95e100 (make check green), not pushed. The owner is asked for the integration version of each download in tmp/replies.md (#786, to adelinchristian), not posted yet. Next: the owner's answer, then reproduce.
 
 2026-12-22 16:20 CET: checked, per the maintainer. The documents carry no integration or library version (only schema 33 and the device firmware), so the version cannot be read from them. The two dumps are one machine: of 1710 input and 487 holding registers only live values differ, the lifetime counters continue (5003-5004 8436 -> 8465) and no_answer is identical. stand_in has been the same sha256 since before the 2026-12-19 move (d350da5 moved it unchanged from diagnosis_document.py); nothing in diagnostics.py, download.py or device_diagnosis.py rewrites a stand-in; the capability-test runs are kept per entry_id, so both downloads are one entry. Every other owner's repeated readings keep their stand-ins (the other multi-stand-in prefixes are fwitten's second inverter and distinct anonymous devices). Five independent serials (inverter by Modbus, the WiNet-S's and three packs' by mDNS) all changing at once cannot come from one register read; the code gives one string one stand-in. So the likeliest cause is a change to one of the files outside the integration (a hand or tool anonymization, the file name renamed to match). Next: ask the owner whether either file was edited after download; if neither, reproduce with the owner's serial privately. Question drafted in tmp/replies.md (#786, to adelinchristian).
+
+2026-12-22 16:37 CET: analysis committed in ae665b2, not pushed; the question to the owner is in tmp/replies.md, not posted. Next: the owner's answer.
 <!-- SECTION:NOTES:END -->
