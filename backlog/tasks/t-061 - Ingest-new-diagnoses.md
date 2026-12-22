@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T08:24:22Z'
+updated_date: '2026-12-22T08:54:21Z'
 field_updated_at:
-  content: '2026-12-22T08:24:22.222Z'
+  content: '2026-12-22T08:54:21.749Z'
 due_date: '2026-12-23'
 labels:
   - diagnosis
@@ -138,4 +138,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-22 08:54 CET: #786 read up to comment 7940986865 (07:15 UTC); Maximo101's four downloads and peter-sm's twenty-ninth reading ingested (results, five source pages, pages updated, wanted-list counts, make gen), T-227 (Empty wallbox diagnosis) archived, T-244 (iHomeManager connections per port) filed. tests/test_energy_ceiling.py exempted every file named maximo101; narrowed to the SH10RS's stand-in anon-09651441112. Running: make check, log /tmp/check-786b.log (ends 'exit N'). Next when green: commit those paths with .agents/tools/commit.py (not backlog/config.yml, the CLI's own line), then ask the maintainer about the push (the wanted list changed). Draft replies in tmp/replies.md, not posted. Resume: tail -3 /tmp/check-786b.log; git status --short.
 
 2026-12-22 09:2x CET: the ingest is committed (a108db9, gate green, 13857 passed); four commits wait unpushed (6bda6a5, bda906b, ffd4a11, a108db9), the maintainer asked about the push, no answer yet; the push rewrites #786's body (the wanted list changed). Uncommitted: backlog/config.yml (the CLI's backlog_data_version line), this note. Proposed to the maintainer, no answer yet: the panel's import and export limits as boxes instead of sliders, the forced-charging targets labelled 'Target SoC' instead of 'Up to', a line in doc/integration_options.md on the battery power ceiling and its override, a task for label_for dropping 'meter' on one unanswered 5741 probe. Draft replies in tmp/replies.md, not posted. Resume: git log --oneline @{u}..HEAD.
+
+2026-12-22 10:1x CET: 0.1.88 released (fec3163, tag v0.1.88): PyPI (make pin-check green), GitHub pre-release, preview mirror pins 0.1.88 (fa0e8c0; the first sync ran before Validate finished and stayed on 0.1.87, a second run took it). Contents: panel grid limits typed, forced-charge targets 'Target SoC', label_for meter fallback, doc on the battery power ceiling. FC SOC1/2 are peter-sm's own YAML additions, in no version of the package (b9ee915, unpushed). The maintainer posts the #786 replies (tmp/replies.md, edited by them). Uncommitted: this note. Resume: git log --oneline @{u}..HEAD.
 <!-- SECTION:NOTES:END -->

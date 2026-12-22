@@ -4,11 +4,11 @@ title: Wallbox address flipping
 status: Verify
 assignee: []
 created_date: '2026-12-21T11:12:28Z'
-updated_date: '2026-12-21T14:14:25Z'
+updated_date: '2026-12-22T09:00:22Z'
 field_updated_at:
   status: '2026-12-21T12:00:11.095Z'
   labels: '2026-12-21T11:17:09.610Z'
-  content: '2026-12-21T14:14:25.777Z'
+  content: '2026-12-22T09:00:22.122Z'
 labels:
   - wallbox
   - agent
@@ -46,4 +46,6 @@ A wallbox on LAN and WLAN announces two addresses for one serial. Where its owne
 2026-12-21 15:14 CET (close): the question to Omar is posted on #786; no answer yet.
 
 2026-12-21 15:35 CET: Omar on #786 (14:18 UTC): on 0.1.85 it looks like it is working, but only for a short time so far. Stays in Verify until it held for some days.
+
+2026-12-22 10:00 CET: not verified. Omar (#786, comment 7944112113, 2026-12-22 08:51 UTC), after 12 hours on 0.1.85 or later: the AC22E-01 still drops out, in stretches of roughly 40 minutes available and 40 not overnight, and flaps within minutes in the morning (unavailable 09:40:52, back 09:41:02, unavailable 09:45:00, back 09:45:31, unavailable 09:46:43). Suspect the fix itself where one address never answers (Omar's LAN): three silent polls on the WLAN address move the entry to the LAN one and reload it; that setup fails, so async_setup_wallbox moves it back; Home Assistant's retry then reconnects within seconds, which the TLS port refuses for 10 s to 2 min, so the setup fails and moves it to the LAN again. And an announcement of the LAN address while the entry waits moves it there too (async_announced). Not proven: no log. Asked of the owner (tmp/replies.md): type the WLAN address in Reconfigure, which rules out every move; logger custom_components.sungrow_modbus at info for the move lines; whether evcc or the iHomeManager reads the wallbox. A fix in waiting: move only to an address that has answered the serial once, and not on a failed setup alone.
 <!-- SECTION:NOTES:END -->
