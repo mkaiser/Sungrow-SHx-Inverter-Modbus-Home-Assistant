@@ -3664,3 +3664,8 @@ run again through a start of Home Assistant. Pages: [the run](sources/mkaiser-bl
 
 T-228 (Battery modes as blueprints): above the threshold, *no feed-in* no longer switches the limitation on at the maximum. Page:
 [the run](sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md).
+
+## [2026-12-22] updated | a forced check whose read-back fails is could not tell
+
+T-235 (Slow forced charge): a failed read of 13050 or 13051 at the end of the window no longer lets `NO_EFFECT` stand. Page:
+[the capability test](concepts/capability-test.md).

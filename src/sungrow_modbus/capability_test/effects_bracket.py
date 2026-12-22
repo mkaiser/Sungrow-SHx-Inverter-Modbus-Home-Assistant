@@ -249,7 +249,14 @@ class BracketSteps(ReadbackSteps):
             f"{probe.spec_register} read {'nothing' if read is None else read}"
             for probe, _word, read in held
         )
-        if any(read is not None and read != word for _probe, word, read in held):
+        if any(read is None for _probe, _word, read in held):
+            # A read that failed is no evidence the command stood, and
+            # `NO_EFFECT` would never be asked again.
+            return result._replace(
+                verdict=INCONCLUSIVE,
+                detail=f"the command could not be read back: {words}",
+            )
+        if any(read != word for _probe, word, read in held):
             # `NO_EFFECT` is never asked again, and a command that did not
             # stand says nothing about what the inverter does with one.
             return result._replace(

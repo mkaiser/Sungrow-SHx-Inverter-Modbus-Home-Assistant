@@ -420,6 +420,27 @@ async def test_a_forced_charge_that_stood_and_did_nothing_names_its_words(
     assert "13050 read 2, 13051 read 170, 13000 read 0" in result.detail
 
 
+async def test_a_forced_charge_whose_command_could_not_be_read_is_asked_again(
+    full_unit: MockModbusUnit,
+) -> None:
+    """A read-back that failed is no evidence the command stood (T-235)."""
+    await SungrowInverter(full_unit).async_update()
+    run = runner(full_unit)
+    await run._preflight()
+    scripted(run, [0.0] * 80)
+    raw = run._raw
+
+    async def lost(probe: Probe) -> int | None:
+        return None if probe is FORCED_CMD else await raw(probe)
+
+    run._raw = lost  # type: ignore[method-assign]
+
+    result = await _forced_charge(run)
+
+    assert result.verdict == INCONCLUSIVE
+    assert "13051 read nothing" in result.detail
+
+
 @pytest.mark.parametrize(
     ("word", "said"),
     [(0x0020, "was Starting"), (0x0008, "was Standby"), (None, "could not be read")],

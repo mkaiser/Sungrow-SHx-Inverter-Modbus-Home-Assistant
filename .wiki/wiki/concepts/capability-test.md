@@ -401,7 +401,7 @@ A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that
 The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
 and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051
-still hold the command, which its detail quotes. An SH25T stood at 0 W for the whole window, and nothing would have asked it again
+are read back holding the command, which its detail quotes; a read-back that fails is *could not tell* (`effects_bracket.py`). An SH25T stood at 0 W for the whole window, and nothing would have asked it again
 ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)). While no run has the
 current revision, only the newest older one speaks, so a raise does not bring back a verdict an
 earlier raise had retired (`fold`, `ledger.py`).
