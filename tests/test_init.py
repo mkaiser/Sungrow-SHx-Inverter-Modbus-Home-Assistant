@@ -401,6 +401,51 @@ async def test_the_filtered_energy_sensor_averages_over_its_window(
     assert float(state.state) == pytest.approx(float(hass.states.get(source).state))
 
 
+async def test_the_preview_tells_its_users_how_to_move_to_the_release(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """One repair, raised at setup, naming the five steps and linking them.
+
+    Only the preview channel's last commit carries it: the channel gets no
+    update after it, and the Marketplace cannot move an install between
+    repositories, so this is the one place its users learn how.
+    """
+    from custom_components.sungrow_modbus.entry_setup import HANDOVER_ISSUE
+    from homeassistant.helpers import issue_registry as ir
+
+    await _setup(hass, sungrow_unit)
+
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, HANDOVER_ISSUE)
+    assert issue is not None
+    assert issue.is_fixable is False
+    assert issue.translation_key == HANDOVER_ISSUE
+    assert issue.learn_more_url is not None
+    assert issue.learn_more_url.endswith(
+        "/blob/main/doc/installing.md#coming-from-the-preview-channel"
+    )
+
+    import json
+    from pathlib import Path
+
+    strings = json.loads(
+        (
+            Path(__file__).resolve().parent.parent
+            / "custom_components"
+            / "sungrow_modbus"
+            / "strings.json"
+        ).read_text(encoding="utf-8")
+    )
+    text = strings["issues"][HANDOVER_ISSUE]["description"]
+    for step in (
+        "delete every entry",
+        "Remove",
+        "Add from link",
+        "Restart",
+        "Add integration",
+    ):
+        assert step in text
+
+
 async def test_a_chosen_name_becomes_the_device_name_and_the_ids(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

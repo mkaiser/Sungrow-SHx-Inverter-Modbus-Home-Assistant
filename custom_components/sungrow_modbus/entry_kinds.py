@@ -45,6 +45,7 @@ from .coordinator import (
 )
 from .diagnosis import DiagnosisRunner
 from .entry_setup import (
+    async_handover_notice,
     async_open_unit,
     async_options_changed,
     async_poll_tiers,
@@ -107,6 +108,7 @@ async def async_setup_string_inverter(
     from .documented_capability_test import async_check_leftover
 
     await async_check_leftover(hass, entry)
+    async_handover_notice(hass)
     entry.async_on_unload(entry.add_update_listener(async_options_changed))
     entry.runtime_data.built_from = build_inputs(entry)
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
@@ -170,6 +172,7 @@ async def _async_setup_wallbox(hass: HomeAssistant, entry: SungrowConfigEntry) -
     recording.async_setup(hass, entry)
     await runner.async_load_ledger()
     await _async_check_wallbox_capability_test(hass, entry)
+    async_handover_notice(hass)
     # What the other entries say about who controls it is read anew with every
     # poll: they load, change and are detached while this one runs.
     await async_texts(hass)
@@ -319,6 +322,7 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
     from .documented_capability_test import async_check_leftover
 
     await async_check_leftover(hass, entry)
+    async_handover_notice(hass)
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     return True
 
@@ -370,6 +374,7 @@ async def async_setup_micro_inverter(
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry, unit)
+    async_handover_notice(hass)
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     return True
 

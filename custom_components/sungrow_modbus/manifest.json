@@ -1,6 +1,6 @@
 {
   "domain": "sungrow_modbus",
-  "name": "Sungrow Modbus",
+  "name": "Sungrow Modbus (preview)",
   "after_dependencies": [
     "automation",
     "blueprint",

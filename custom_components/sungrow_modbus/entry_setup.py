@@ -25,7 +25,7 @@ from homeassistant.components.modbus import async_get_unit
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from sungrow_modbus import DEFAULT_INTERVALS, Inverter
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
@@ -43,6 +43,7 @@ from .const import (
     CONF_SILENT_UNITS,
     CONF_TLS,
     DIAGNOSIS_ONLY_KINDS,
+    DOCS_URL,
     DOMAIN,
     INTERVAL_NEVER,
     KIND_IHOMEMANAGER,
@@ -364,6 +365,30 @@ def async_register_inverter(
         dr.async_get(hass)
         .async_get_or_create(config_entry_id=entry.entry_id, **device_info.as_dict())
         .id
+    )
+
+
+#: Raised on the preview channel's last commit, which only its users get.
+#:
+#: The channel is archived and gets no further update, and the Marketplace
+#: cannot move an install from one repository to another: it refuses a
+#: domain another repository installed, and refuses to remove one still set
+#: up. So the switch is the five steps `doc/installing.md` lists, and this
+#: is where somebody running the preview looks. Not fixable: a repair cannot
+#: delete its own config entry or uninstall its own repository.
+HANDOVER_ISSUE = "preview_handover"
+
+
+def async_handover_notice(hass: HomeAssistant) -> None:
+    """Tell a preview user, where they will look, how to move to the release."""
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        HANDOVER_ISSUE,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=HANDOVER_ISSUE,
+        learn_more_url=f"{DOCS_URL}installing.md#coming-from-the-preview-channel",
     )
 
 

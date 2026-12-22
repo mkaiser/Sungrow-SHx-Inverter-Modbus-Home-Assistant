@@ -1,6 +1,6 @@
 # The texts, for review
 
-**613 texts**: everything in `strings.json` that is not an entity name, by its
+**615 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2317,7 +2317,35 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (40)
+## Repairs (42)
+
+### `issues.preview_handover.title`
+
+> **EN** Sungrow Modbus has moved: switch to its release
+
+> **DE** Sungrow Modbus ist umgezogen: wechsle zur Veröffentlichung
+
+### `issues.preview_handover.description`
+
+> **EN** This preview channel is archived and gets no further updates. The integration is released from its main repository, mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant, and the Marketplace cannot switch an installed integration from one repository to another, so it takes five steps:
+>
+> 1. **Settings → Devices & services → Sungrow Modbus (preview)**: note your options, then delete every entry.
+> 2. **Settings → Marketplace →** the preview **→ ⋮ → Remove**.
+> 3. **Settings → Marketplace → Add from link**: the main repository, type *Integration*, then **Download**.
+> 4. Restart Home Assistant, with internet access.
+> 5. **Settings → Devices & services → Add integration → Sungrow Modbus**, with the same answers as before.
+>
+> Your entity IDs and their history come back: Home Assistant gives a deleted entity's ID back when the same entity returns within 30 days.
+
+> **DE** Dieser Vorschaukanal ist archiviert und bekommt keine Updates mehr. Die Integration wird aus ihrem Haupt-Repository veröffentlicht, mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant, und der Marketplace kann eine installierte Integration nicht von einem Repository in ein anderes umziehen. Deshalb sind es fünf Schritte:
+>
+> 1. **Einstellungen → Geräte & Dienste → Sungrow Modbus (preview)**: notiere deine Optionen, dann lösche jeden Eintrag.
+> 2. **Einstellungen → Marketplace →** die Vorschau **→ ⋮ → Entfernen**.
+> 3. **Einstellungen → Marketplace → Aus Link hinzufügen**: das Haupt-Repository, Typ *Integration*, dann **Herunterladen**.
+> 4. Starte Home Assistant neu, mit Internetzugang.
+> 5. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Sungrow Modbus**, mit denselben Antworten wie zuvor.
+>
+> Deine Entitäts-IDs und ihr Verlauf kommen zurück: Home Assistant gibt einer gelöschten Entität ihre ID zurück, wenn dieselbe Entität innerhalb von 30 Tagen wiederkommt.
 
 ### `issues.energy_sum_restart.title`
 

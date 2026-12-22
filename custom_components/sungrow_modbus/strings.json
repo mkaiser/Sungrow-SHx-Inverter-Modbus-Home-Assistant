@@ -2212,6 +2212,10 @@
     }
   },
   "issues": {
+    "preview_handover": {
+      "title": "Sungrow Modbus has moved: switch to its release",
+      "description": "This preview channel is archived and gets no further updates. The integration is released from its main repository, mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant, and the Marketplace cannot switch an installed integration from one repository to another, so it takes five steps:\n\n1. **Settings → Devices & services → Sungrow Modbus (preview)**: note your options, then delete every entry.\n2. **Settings → Marketplace →** the preview **→ ⋮ → Remove**.\n3. **Settings → Marketplace → Add from link**: the main repository, type *Integration*, then **Download**.\n4. Restart Home Assistant, with internet access.\n5. **Settings → Devices & services → Add integration → Sungrow Modbus**, with the same answers as before.\n\nYour entity IDs and their history come back: Home Assistant gives a deleted entity's ID back when the same entity returns within 30 days."
+    },
     "energy_sum_restart": {
       "title": "The Energy dashboard shows a negative hour for {name}",
       "fix_flow": {
