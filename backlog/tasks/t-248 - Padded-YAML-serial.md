@@ -4,9 +4,9 @@ title: Padded YAML serial
 status: Verify
 assignee: []
 created_date: '2026-12-22T14:39:27Z'
-updated_date: '2026-12-22T14:39:35Z'
+updated_date: '2026-12-22T15:11:39Z'
 field_updated_at:
-  content: '2026-12-22T14:39:35.654Z'
+  content: '2026-12-22T15:11:39.799Z'
 labels:
   - migration
   - person
@@ -32,4 +32,6 @@ Confirm that a two-inverter house migrating off the YAML package finds each inve
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-22 15:45 CET: issue #811 (two SH8.0RT on the plain file plus inv 2) always ended at slot_unknown: core's modbus decodes the YAML serial sensor's 20 bytes untrimmed, so the state carries trailing NULs and migration.py compared by equality, live and in the recorder. Fixed: migration._yaml_serial cuts it as words_text does; the recorder query narrows with LIKE and compares in Python. The reporter's 8 tests are in tests/test_legacy_slots.py (they failed on main, 73 passed across the four migration test files with the fix). Wiki: concepts/legacy-slot.md. Next: release; the reporter confirms end to end on #811 (reply drafted for the maintainer to post).
+
+2026-12-22 16:07 CET: committed in adaf957, make check green (13887 passed), not pushed (the maintainer said not yet). Reply to #811 drafted in tmp/replies.md for the maintainer to post. Next: push when asked, release, the reporter's confirmation.
 <!-- SECTION:NOTES:END -->
