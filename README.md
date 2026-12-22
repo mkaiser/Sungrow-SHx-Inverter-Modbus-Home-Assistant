@@ -124,11 +124,8 @@ to the Marketplace of your own instance:
 
 If your browser does not know your instance: **Settings → Marketplace → Add
 from link**, `https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant`,
-type *Integration*. Download it and restart; then this badge starts the
-setup:
-
-[![Open your Home Assistant instance and start setting up Sungrow Modbus.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sungrow_modbus)
-
+type *Integration*. Download it, restart, and add it under **Settings →
+Devices & services → Add integration → Sungrow Modbus**.
 [doc/installing.md](doc/installing.md) has every step, with screenshots.
 Coming from the preview channel: [five steps](doc/installing.md#coming-from-the-preview-channel)
 move you over and keep your history.
