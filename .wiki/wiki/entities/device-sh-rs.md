@@ -65,7 +65,7 @@ channel 2 out and reads negative while the SolaX charges the battery. And
 - **Neither start-power register answers on any SH-RS**: 33149 and 33150 are absent, which is
   what #743 concluded and what the P067 capability test states outright.
 - [13074](register-13074.md) **stores a written word as handed** on P065, P057 and P066.
-- **The PV cut is watched on P065, P066 and P067**, and the site import limit (32998) on P066
+- **The PV cut is watched on P065, P066, P067 and P070** ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan-summary.md)), and the site import limit (32998) on P066
   ([icefest](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-2-summary.md))
   and P070 ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)), whose heartbeat (13080) was watched too.
 - **The daily import counter (13036) may stand still.** On P070 it read 0 through a night in which the lifetime one rose

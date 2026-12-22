@@ -648,6 +648,9 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # BiergitKraft's SH10T through a WiNet-S2, 2026-11-21: 1344 W before, 1 W
     # during, 1338 W after; the behavioural leg again.
     #   sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2.json  # noqa: E501
+    # adelin's SH6.0RS through a WiNet-S, 2026-12-22: 976 W before, 0 W
+    # during, 819 W after; the behavioural leg again.
+    #   sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan.json
     Capability.PV_GENERATION_CUT_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
@@ -656,6 +659,7 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
             "SUNSTONE-H_B000.V001.P066",
+            "SUNSTONE-H_B000.V001.P070",
             "SUNSTONE-H_B000.V002.P065",
             "SUNSTONE-H_B000.V002.P067",
         }

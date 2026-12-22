@@ -3674,3 +3674,7 @@ T-235 (Slow forced charge): a failed read of 13050 or 13051 at the end of the wi
 
 T-248 (Padded YAML serial): the two-inverter slot lookup cuts the YAML serial sensor's trailing NULs, live and in the recorder (issue 811). Page:
 [the legacy slot](concepts/legacy-slot.md).
+
+## [2026-12-22] ingest | adelin's second SH6.0RS reading: the PV cut on P070
+
+[The reading](sources/sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan-summary.md): the PV cut watched on P070 through a WiNet-S (976 W, 0 W, 819 W), so P070 is confirmed for it; every stand-in changed for the same device (T-249 (Stand-in drift)). Pages: [installation adelin](entities/installation-adelin.md), [P070](entities/firmware-sunstone-h-b000-v001-p070.md), [register 31211](entities/register-31211.md), [SH-RS](entities/device-sh-rs.md).

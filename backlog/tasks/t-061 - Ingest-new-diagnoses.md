@@ -32,12 +32,12 @@ the commit; a diagnosis signed `anonymous` stays unnamed. Then move the date
 below on.
 
 ```bash
-gh issue list -s all --search "updated:>=2026-12-22T07:16:00Z" -L 50
-gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-22T07:16:00Z&per_page=100' \
+gh issue list -s all --search "updated:>=2026-12-22T15:15:00Z" -L 50
+gh api 'repos/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/comments?since=2026-12-22T15:15:00Z&per_page=100' \
   -q '.[] | "\(.issue_url | split("/") | last) \(.user.login) \(.created_at)"'
 ```
 
-Last checked **2026-12-22 07:15 UTC**: Maximo101's four downloads (SH20T twice, the iHomeManager, the AC22E-01 read in full) and peter-sm's twenty-ninth reading ingested; T-227 (Empty wallbox diagnosis) verified and archived, evidence added to T-238 (Wallbox under iHomeManager), filed T-244 (iHomeManager connections per port); the code is right on the 8100 W ceiling and the 50 kW import slider, asked of the owners in tmp/replies.md. Before, 19:01 UTC: peter-sm's SH10RT-V112, the twenty-seventh and twenty-eighth readings (the first on `.95.15`), ingested;
+Last checked **2026-12-22 15:15 UTC**: adelin's second SH6.0RS reading ingested (the PV cut watched on P070, which joins CONFIRMED_ON_FIRMWARE; every stand-in changed for the same device, filed T-249 (Stand-in drift)); Maximo101's answer verifies T-238 (Wallbox under iHomeManager) steps 1 and 2; Korsberg's forced-charging days and omarr1000's second client answered in tmp/replies.md. Before, 07:15 UTC: Maximo101's four downloads (SH20T twice, the iHomeManager, the AC22E-01 read in full) and peter-sm's twenty-ninth reading ingested; T-227 (Empty wallbox diagnosis) verified and archived, evidence added to T-238 (Wallbox under iHomeManager), filed T-244 (iHomeManager connections per port); the code is right on the 8100 W ceiling and the 50 kW import slider, asked of the owners in tmp/replies.md. Before, 19:01 UTC: peter-sm's SH10RT-V112, the twenty-seventh and twenty-eighth readings (the first on `.95.15`), ingested;
 filed T-241 (Forced charge while starting). Before, 14:57 UTC: its twenty-fifth and twenty-sixth readings ingested; filed T-236 (Settings changed mid-test)
 and T-237 (Repeated runs counted). Before, 11:55 UTC: oligraf's extended test of an SH25T (P071, RS485) ingested; filed T-235 (Slow forced charge).
 Before, 07:15 UTC: an anonymous SH20T on P073 under an
