@@ -261,14 +261,17 @@ def endpoint(data: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def where(data: Mapping[str, Any], texts: Texts) -> str:
-    """Say where an endpoint is, the way the user typed it."""
-    return texts(
-        "endpoint",
-        host=data.get(CONF_HOST),
-        port=data.get(CONF_PORT),
-        unit=data.get(CONF_UNIT_ID),
-    )
+def where(data: Mapping[str, Any], prefix: str = "") -> dict[str, str]:
+    """Return where an endpoint is as placeholders, values only.
+
+    The words around them are the translation's, so a dialog speaks one
+    language (`texts.py`).
+    """
+    return {
+        f"{prefix}host": str(data.get(CONF_HOST)),
+        f"{prefix}port": str(data.get(CONF_PORT)),
+        f"{prefix}unit": str(data.get(CONF_UNIT_ID)),
+    }
 
 
 def loses_wallbox(entry: ConfigEntry, direct: bool | None) -> bool:

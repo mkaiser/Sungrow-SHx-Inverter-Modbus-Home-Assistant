@@ -413,9 +413,8 @@ async def test_a_run_whose_inverter_stays_stopped_raises_the_repair(
     assert issue.translation_key == "capability_test_left_stopped"
     flow = await _flow(hass, entry)
     form = await flow.async_step_init()
-    assert form["description_placeholders"]["registers"] == (
-        "Every setting is back already."
-    )
+    # Nothing left but the start: a dash, the same in every language.
+    assert form["description_placeholders"]["registers"] == "—"
 
     await _poll_state(entry)
     await hass.async_block_till_done()

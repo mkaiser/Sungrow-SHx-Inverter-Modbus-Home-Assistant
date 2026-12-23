@@ -28,7 +28,7 @@ from .const import (
     KIND_STRING_INVERTER,
     MODE_DEVICES,
 )
-from .flow_entity_ids import async_ask_entity_ids, flow_texts
+from .flow_entity_ids import async_ask_entity_ids
 from .id_changes import async_record_switch
 from .migration import (
     IdSwitch,
@@ -40,13 +40,14 @@ from .migration import (
     async_switch_entity_ids,
     stored_legacy_slot,
 )
-from .texts import Texts
 
 
-def _switch_placeholders(
-    plan: IdSwitch, live: set[str], texts: Texts
-) -> dict[str, str]:
-    """Say what a planned id switch does, one line per kind of change."""
+def _switch_placeholders(plan: IdSwitch) -> dict[str, str]:
+    """Say what a planned id switch does: a count and examples per kind.
+
+    Values only; every kind's sentence is the translation's, so the page
+    speaks one language (`texts.py`), and a kind with nothing in it reads 0.
+    """
 
     def examples(moves: dict[str, str]) -> str:
         return "".join(
@@ -54,36 +55,18 @@ def _switch_placeholders(
             for current, target in sorted(moves.items())[:3]
         )
 
-    lines: list[str] = []
-    if plan.renames:
-        lines.append(
-            "- "
-            + texts("switch_renames", count=len(plan.renames))
-            + examples(plan.renames)
-        )
-    if plan.joins:
-        lines.append(
-            "- " + texts("switch_joins", count=len(plan.joins)) + examples(plan.joins)
-        )
-    if plan.archives:
-        lines.append(
-            "- "
-            + texts("switch_archives", count=len(plan.archives))
-            + examples(plan.archives)
-        )
-    if plan.dropped:
-        lines.append("- " + texts("switch_dropped", count=len(plan.dropped)))
-    if plan.kept:
-        lines.append(
-            "- "
-            + texts("switch_kept", count=len(plan.kept))
-            + "".join(f"\n  - `{entity_id}`" for entity_id in sorted(plan.kept))
-        )
-    if not lines:
-        lines.append("- " + texts("switch_nothing"))
     return {
-        "changes": "\n".join(lines),
-        "status": ("\n\n" + texts("switch_blocked", live=len(live)) if live else ""),
+        "renames": str(len(plan.renames)),
+        "renames_examples": examples(plan.renames),
+        "joins": str(len(plan.joins)),
+        "joins_examples": examples(plan.joins),
+        "archives": str(len(plan.archives)),
+        "archives_examples": examples(plan.archives),
+        "dropped": str(len(plan.dropped)),
+        "kept": str(len(plan.kept)),
+        "kept_examples": "".join(
+            f"\n  - `{entity_id}`" for entity_id in sorted(plan.kept)
+        ),
     }
 
 
@@ -179,32 +162,28 @@ class SungrowIdSteps(OptionsFlow):
             else set()
         )
 
-        errors: dict[str, str] = {}
-        if user_input is not None and self._switch is not None:
-            if live:
-                errors["base"] = "legacy_package_still_loaded"
-            else:
-                async_switch_entity_ids(self.hass, self.config_entry, self._switch)
-                await async_record_switch(self.hass, self.config_entry, self._switch)
-                # `data`, as setup and promotion store it. The update reloads
-                # the entry, which is what claims anything left unclaimed
-                # (the raw sensors that exist with legacy ids only) and stops
-                # creating them on the way back.
-                self.hass.config_entries.async_update_entry(
-                    self.config_entry,
-                    data={
-                        **self.config_entry.data,
-                        CONF_ENTITY_IDS: self._switch_to,
-                        CONF_LEGACY_SLOT: slot,
-                    },
-                )
-                options = self._pending_options
-                self._pending_options = None
-                return self.async_create_entry(
-                    data=options
-                    if options is not None
-                    else dict(self.config_entry.options)
-                )
+        # Said before anything is pressed, and the move refused while so.
+        errors = {"base": "legacy_package_still_loaded"} if live else {}
+        if user_input is not None and self._switch is not None and not live:
+            async_switch_entity_ids(self.hass, self.config_entry, self._switch)
+            await async_record_switch(self.hass, self.config_entry, self._switch)
+            # `data`, as setup and promotion store it. The update reloads
+            # the entry, which is what claims anything left unclaimed
+            # (the raw sensors that exist with legacy ids only) and stops
+            # creating them on the way back.
+            self.hass.config_entries.async_update_entry(
+                self.config_entry,
+                data={
+                    **self.config_entry.data,
+                    CONF_ENTITY_IDS: self._switch_to,
+                    CONF_LEGACY_SLOT: slot,
+                },
+            )
+            options = self._pending_options
+            self._pending_options = None
+            return self.async_create_entry(
+                data=options if options is not None else dict(self.config_entry.options)
+            )
 
         self._switch = await async_plan_id_switch(
             self.hass, self.config_entry, to_legacy=to_legacy, suffix=slot
@@ -213,9 +192,7 @@ class SungrowIdSteps(OptionsFlow):
             step_id="entity_ids_legacy" if to_legacy else "entity_ids_modern",
             data_schema=probatio.Schema({}),
             errors=errors,
-            description_placeholders=_switch_placeholders(
-                self._switch, live, await flow_texts(self)
-            ),
+            description_placeholders=_switch_placeholders(self._switch),
         )
 
     async def async_step_entity_ids_legacy(

@@ -148,8 +148,8 @@ async def test_adding_a_configured_inverter_elsewhere_offers_to_move_it(
     entry = _entry(hass)
     result = await _add_by_address(hass, CABLE)
     assert result["step_id"] == "move", result
-    assert DONGLE in result["description_placeholders"]["old"]
-    assert CABLE in result["description_placeholders"]["new"]
+    assert result["description_placeholders"]["old_host"] == DONGLE
+    assert result["description_placeholders"]["new_host"] == CABLE
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     await hass.async_block_till_done()

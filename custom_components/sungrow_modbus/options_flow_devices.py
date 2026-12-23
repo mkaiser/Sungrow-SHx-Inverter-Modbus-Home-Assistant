@@ -51,7 +51,6 @@ from .const import (
     SITE_CHANNEL_2_CHOICES,
 )
 from .options_flow_page import DIAGNOSIS_SECTION, SungrowOptionsPage, carries_channel_2
-from .texts import async_texts
 
 
 class SungrowDevicePages(SungrowOptionsPage):
@@ -160,14 +159,15 @@ class SungrowDevicePages(SungrowOptionsPage):
             else:
                 return self.async_create_entry(data=options)
         current = self.config_entry.options
-        warned = wallbox_manager.warning(
-            await async_texts(self.hass),
-            wallbox_manager.finding(self.hass, self.config_entry),
-        )
+        # What the readings say about who controls it, as a translated
+        # warning; an answer refused on submit says that instead.
+        found = wallbox_manager.finding(self.hass, self.config_entry)
+        if found is not None and not errors:
+            errors["base"] = found.text
         return self.async_show_form(
             step_id="wallbox",
             errors=errors,
-            description_placeholders={"warning": f"\n\n{warned}" if warned else ""},
+            description_placeholders={"manager": found.manager if found else ""},
             data_schema=probatio.Schema(
                 {
                     probatio.Required(SECTION_CAPABILITY_TEST): section(

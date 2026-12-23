@@ -66,7 +66,6 @@ from .migration import (
     async_plain_slot_taken,
     async_resolve_legacy_slot,
 )
-from .texts import async_cached_texts
 
 
 class SungrowEntrySteps(ConfigFlow):
@@ -208,23 +207,23 @@ class SungrowEntrySteps(ConfigFlow):
                 reason="connection_moved",
                 description_placeholders={"title": entry.title},
             )
-        texts = await flow_texts(self)
         local = await probes.async_local_addresses(self.hass)
         leaves_proxy = (
             entry.data.get(CONF_HOST) in local and endpoint.get(CONF_HOST) not in local
         )
+        # What the move costs, as translated warnings rather than sentences in
+        # a placeholder (`texts.py`); submitting still moves.
+        lost = [
+            *(["wallbox_lost"] if probes.loses_wallbox(entry, direct) else []),
+            *(["proxy_left"] if leaves_proxy else []),
+        ]
         return self.async_show_form(
             step_id="move",
+            errors={"base": "_".join(lost)} if lost else {},
             description_placeholders={
                 "title": entry.title,
-                "old": probes.where(entry.data, texts),
-                "new": probes.where(endpoint, texts),
-                "wallbox": (
-                    "\n\n" + texts("wallbox_lost")
-                    if probes.loses_wallbox(entry, direct)
-                    else ""
-                ),
-                "proxy": "\n\n" + texts("proxy_left") if leaves_proxy else "",
+                **probes.where(entry.data, "old_"),
+                **probes.where(endpoint, "new_"),
             },
         )
 
@@ -537,26 +536,20 @@ class SungrowEntrySteps(ConfigFlow):
         """Name the devices a search found that are still to be added.
 
         They are cards on the page behind this dialog, and nothing else in
-        it says that one of two inverters is not done yet.
+        it says that one of two inverters is not done yet. Names only: the
+        sentence around them is the translation's (`texts.py`).
         """
-        names = sorted(
-            flow["context"]["title_placeholders"]["name"]
-            for flow in self.hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-            if flow["flow_id"] != self.flow_id
-            and flow["context"]["source"] == SOURCE_INTEGRATION_DISCOVERY
-            and flow["context"].get("unique_id") != self.unique_id
-            and "title_placeholders" in flow["context"]
-        )
-        if not names:
-            return ""
-        texts = async_cached_texts(self.hass)
-        return (
-            texts(
-                "waiting_one" if len(names) == 1 else "waiting_many",
-                names=", ".join(names),
-                count=len(names),
+        return ", ".join(
+            sorted(
+                flow["context"]["title_placeholders"]["name"]
+                for flow in self.hass.config_entries.flow.async_progress_by_handler(
+                    DOMAIN
+                )
+                if flow["flow_id"] != self.flow_id
+                and flow["context"]["source"] == SOURCE_INTEGRATION_DISCOVERY
+                and flow["context"].get("unique_id") != self.unique_id
+                and "title_placeholders" in flow["context"]
             )
-            + "\n\n"
         )
 
     def _async_create(self, entity_ids: str) -> ConfigFlowResult:
@@ -573,6 +566,7 @@ class SungrowEntrySteps(ConfigFlow):
             if self.unique_id not in cluster.members(self._cluster):
                 options[CONF_CLUSTER_ASKED] = self._cluster[CLUSTER_ASKED]
             cluster.async_store(self.hass, self._cluster)
+        waiting = self._async_still_waiting()
         return self.async_create_entry(
             title=self._title,
             data=data,
@@ -584,10 +578,10 @@ class SungrowEntrySteps(ConfigFlow):
             # watching.
             # `async_create_entry` renders this as markdown on the success
             # dialog; the key is `config.create_entry.<description>`.
-            description="default",
+            description="waiting" if waiting else "default",
             # hassfest refuses a URL inside a translation string.
             description_placeholders={
-                "waiting": self._async_still_waiting(),
+                "names": waiting,
                 "diagnosis_issue_url": DIAGNOSIS_ISSUE_URL,
                 "dashboard_url": DASHBOARD_GUIDE_URL,
                 "energy_dashboard_url": ENERGY_DASHBOARD_GUIDE_URL,

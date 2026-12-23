@@ -41,7 +41,7 @@ from .const import (
     KIND_WALLBOX,
 )
 from .coordinator import SungrowConfigEntry, SungrowRuntimeData
-from .texts import Texts, async_cached_texts
+from .texts import Texts
 from .wallbox_capability_test import declared_standalone, managing_entry
 
 #: What the other entries make of it, as the `management` attribute says it.
@@ -84,7 +84,8 @@ class Finding(NamedTuple):
     manager: str
     """The other entry's title."""
     text: str
-    """The key of its sentence for the owner, in `selector.flow_text`."""
+    """The key of its sentence for the owner: in `selector.flow_text` for the
+    notification, and the key of its repair and its options-page warning."""
     detail: str
     """The reading behind it, for the attribute, in English."""
 
@@ -300,11 +301,10 @@ def async_check(hass: HomeAssistant, entry: SungrowConfigEntry) -> None:
             issue_id(entry),
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
-            translation_key=ISSUE_PREFIX,
-            translation_placeholders={
-                "name": entry.title,
-                "what": warning(async_cached_texts(hass), found),
-            },
+            # One issue per finding, so its words are the translation's
+            # (`texts.py`); the id stays one per entry.
+            translation_key=found.text,
+            translation_placeholders={"name": entry.title, "manager": found.manager},
         )
         return
     if found is None and not _all_heard(hass, entry):

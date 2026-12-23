@@ -25,7 +25,10 @@
       "cluster_master_is_slave": "Ein Wechselrichter ist in mehreren Feldern ausgewählt. Er kann nur in einem davon stehen.",
       "unit_247_not_there": "Dort hat kein Gerät der Art dieses Eintrags geantwortet, daher wurde nichts geändert. Ein iHomeManager nimmt pro Port eine Verbindung an: Belegt ein anderes Programm diesen, versuche einen anderen seiner Ports (502, 503 oder 504).",
       "wallbox_not_there": "Dort hat keine Wallbox geantwortet, daher wurde nichts geändert. Eine Wallbox nimmt nur sehr wenige Verbindungen an: Liest ein anderes Programm sie aus, beende das und versuche es in zwei Minuten erneut.",
-      "ids_whose": "Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen. Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter."
+      "ids_whose": "Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen. Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter.",
+      "wallbox_lost": "Die Wallbox verstummt. Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: Integration hinzufügen, dann Mein Netzwerk durchsuchen.",
+      "proxy_left": "Damit entfällt ein Modbus-Proxy. Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.",
+      "wallbox_lost_proxy_left": "Die Wallbox verstummt. Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: Integration hinzufügen, dann Mein Netzwerk durchsuchen. Damit entfällt ein Modbus-Proxy. Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt."
     },
     "step": {
       "entity_ids": {
@@ -116,7 +119,7 @@
       },
       "reconfigure": {
         "title": "Verbindung ändern",
-        "description": "Dieser Eintrag erreicht seinen Wechselrichter unter **{current}**. Gib den anderen Weg zum **selben** Wechselrichter an – seinen eigenen LAN-Port nach dem Verlegen eines Kabels, den WiNet-S-Dongle oder eine neue Adresse.\n\nDie neue Verbindung wird zuerst geprüft: Sie muss mit der Seriennummer dieses Wechselrichters antworten. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.{error}",
+        "description": "Dieser Eintrag erreicht seinen Wechselrichter unter **{host}:{port}**, Geräteadresse {unit}. Gib den anderen Weg zum **selben** Wechselrichter an – seinen eigenen LAN-Port nach dem Verlegen eines Kabels, den WiNet-S-Dongle oder eine neue Adresse.\n\nDie neue Verbindung wird zuerst geprüft: Sie muss mit der Seriennummer dieses Wechselrichters antworten. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.{error}",
         "data": {
           "host": "IP-Adresse oder Hostname",
           "port": "Port",
@@ -130,7 +133,7 @@
       },
       "move": {
         "title": "Neue Verbindung verwenden?",
-        "description": "Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old}** erreicht. Er antwortet auch unter **{new}**.\n\n**OK** stellt den Eintrag auf **{new}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.{wallbox}{proxy}\n\nUm die aktuelle Verbindung zu behalten, schließe diesen Dialog."
+        "description": "Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old_host}:{old_port}**, Geräteadresse {old_unit} erreicht. Er antwortet auch unter **{new_host}:{new_port}**, Geräteadresse {new_unit}.\n\n**OK** stellt den Eintrag auf **{new_host}:{new_port}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.\n\nUm die aktuelle Verbindung zu behalten, schließe diesen Dialog."
       },
       "discovery_confirm": {
         "title": "Sungrow-Gerät gefunden",
@@ -171,7 +174,8 @@
       "searching": "{network} wird durchsucht.\n\n{stage}\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen."
     },
     "create_entry": {
-      "default": "{waiting}**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.\n\n- **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).\n- **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.\n- **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt."
+      "default": "**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.\n\n- **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).\n- **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.\n- **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.",
+      "waiting": "**Noch hinzuzufügen: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.\n\n**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.\n\n- **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).\n- **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.\n- **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt."
     }
   },
   "device": {
@@ -2050,9 +2054,6 @@
     },
     "flow_text": {
       "options": {
-        "switch_blocked": "⚠️ **Das YAML-Paket läuft noch.** {live} seiner Entitäten sind aktiv und halten die IDs, auf die diese umziehen würden. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration, starte Home Assistant neu und komm hierher zurück.",
-        "proxy_left": "**Damit entfällt ein Modbus-Proxy.** Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.",
-        "wallbox_lost": "**Die Wallbox verstummt.** Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: **Integration hinzufügen**, dann **Mein Netzwerk durchsuchen**.",
         "search_prefilled": "Eingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.",
         "search_not_detected": "**Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.",
         "search_same_dongle": "Zwei Zeilen hier sind ein und derselbe WiNet-S, über sein Netzwerkkabel und über sein WLAN. Beide funktionieren gleich.",
@@ -2089,15 +2090,6 @@
         "battery_sungrow": "{reported}, und das passt zu einem Sungrow {model}. Sein Datenblatt nennt vorsichtig {conservative} W ({nominal} W nominal), und das wird verwendet.",
         "battery_bms": "{reported}, und das ist kein Sungrow SBR oder SBH. Sein BMS meldet einen maximalen Ladestrom, der bei der aktuellen Spannung des Akkus etwa {suggestion} W ergibt — bei hohem Ladestand ist das zu hoch, nimm es also als Ausgangspunkt.",
         "battery_no_bms": "{reported}, und sein BMS meldet keinen maximalen Ladestrom, es gibt also nichts, woraus sich einer ableiten ließe. Ohne einen Wert hier nimmt die Integration {fallback} W, den Standardwert des YAML-Pakets und keine Empfehlung.",
-        "restore_some_refused": "einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut.",
-        "restore_not_seen_running": "alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.",
-        "switch_renames": "**{count}** ziehen um, Verlauf und Statistiken mit ihnen:",
-        "switch_joins": "**{count}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:",
-        "switch_archives": "**{count}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:",
-        "switch_dropped": "**{count}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.",
-        "switch_kept": "**{count}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:",
-        "switch_nothing": "Nichts umzuziehen: Jede Entität ist schon dort.",
-        "endpoint": "{host}:{port}, Unit {unit}",
         "wallbox_left_output_current": "Ladestrom-Sollwert: {amps} A (Holding 21203)",
         "wallbox_left_phase_three": "Phaseneinstellung: dreiphasig (Holding 21204)",
         "wallbox_left_phase_single": "Phaseneinstellung: einphasig (Holding 21204)",
@@ -2113,7 +2105,6 @@
         "wallbox_left_mode_user_defined": "Wallbox-Lademodus: benutzerdefiniert (33541 des Wechselrichters). In der App: der Lademodus",
         "wallbox_left_user_current": "Wallbox benutzerdefinierter Ladestrom: {amps} A (33545 des Wechselrichters). In der App: der benutzerdefinierte Ladestrom",
         "wallbox_left_register": "Register {register}: {word}",
-        "wallbox_restore_by_hand": "Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.",
         "pick_none": "Keins davon — ich wähle selbst",
         "row_serial": "Seriennummer {serial}",
         "row_wallbox_at": "{model} (Wallbox) unter {host}",
@@ -2171,8 +2162,6 @@
         "site_title": "Anlage",
         "nothing_answered": "Dort hat kein Gerät auf einem Modbus-Port geantwortet.",
         "nothing_answered_some": "Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.",
-        "waiting_one": "**Ein weiteres Gerät wartet: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf seiner Karte unter *Entdeckt*.",
-        "waiting_many": "**{count} weitere Geräte warten: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.",
         "poll_every": "alle {seconds} s",
         "poll_never": "nie",
         "tier_realtime": "Echtzeit, {interval}: Hauslast, Leistungsfluss und Betriebszustand ({count} Register).",
@@ -2187,7 +2176,6 @@
         "connection_winet": "über WiNet-S",
         "connection_module": "über ein Kommunikationsmodul",
         "search_through_ihomemanager": "**Ein Wechselrichter an der Adresse des iHomeManagers wird von diesem durchgereicht**, und seine Messwerte können dort unvollständig sein. Füge den Wechselrichter stattdessen an seiner eigenen Adresse hinzu, wenn er eine hat.",
-        "restore_all_back": "Alle Einstellungen sind schon zurückgesetzt.",
         "wallbox_manager_inverter": "**{manager}** hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren.",
         "wallbox_manager_ihomemanager": "**{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.",
         "wallbox_manager_ihomemanager_proven": "**{manager}** steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.",
@@ -2245,7 +2233,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}\n\nDiese Reparatur bleibt offen, damit du es erneut versuchen kannst."
+          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}\n\nDiese Reparatur bleibt offen, damit du es erneut versuchen kannst.",
+          "not_seen_running": "Es konnte nicht alles zurückgesetzt werden: alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.\n\nDiese Reparatur bleibt offen, damit du es erneut versuchen kannst."
         }
       }
     },
@@ -2259,7 +2248,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
+          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}. Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.",
+          "restore_refused": "Es konnte nicht alles zurückgesetzt werden. Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist."
         }
       }
     },
@@ -2281,7 +2271,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Es konnte nicht abgeschlossen werden: {error}\n\n**Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst."
+          "restore_failed": "Es konnte nicht abgeschlossen werden: {error}\n\n**Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst.",
+          "not_seen_running": "Es konnte nicht abgeschlossen werden: alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.\n\n**Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst."
         }
       }
     },
@@ -2299,7 +2290,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
+          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}",
+          "restore_refused": "Es konnte nicht alles zurückgesetzt werden: einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut."
         }
       }
     },
@@ -2313,7 +2305,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}"
+          "restore_failed": "Es konnte nicht alles zurückgesetzt werden: {error}",
+          "restore_refused": "Es konnte nicht alles zurückgesetzt werden: einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut."
         }
       }
     },
@@ -2332,9 +2325,21 @@
         }
       }
     },
-    "wallbox_manager_contradicts": {
+    "wallbox_manager_inverter": {
       "title": "Prüfe, was {name} steuert",
-      "description": "{what}"
+      "description": "**{manager}** hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren."
+    },
+    "wallbox_manager_ihomemanager": {
+      "title": "Prüfe, was {name} steuert",
+      "description": "**{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren."
+    },
+    "wallbox_manager_ihomemanager_proven": {
+      "title": "Prüfe, was {name} steuert",
+      "description": "**{manager}** steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus."
+    },
+    "wallbox_manager_detached": {
+      "title": "Prüfe, was {name} steuert",
+      "description": "**{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*)."
     }
   },
   "options": {
@@ -2500,15 +2505,15 @@
       },
       "entity_ids_legacy": {
         "title": "Zu den Entitäts-IDs des YAML-Pakets wechseln",
-        "description": "Die Entitäten erhalten die IDs, die `modbus_sungrow.yaml` ihnen gab, etwa `sensor.total_dc_power` – die IDs, an die bestehende Dashboards und jahrelanger Verlauf gebunden sind.\n\n{changes}{status}\n\nEs wird nichts kopiert und nichts gelöscht. Namen, Bereiche und andere Einstellungen, die du den Entitäten gegeben hast, bleiben bei ihnen. Dashboards, Automationen und Skripte, die die alten IDs verwenden, werden nicht umgeschrieben, prüfe sie also danach."
+        "description": "Die Entitäten erhalten die IDs, die `modbus_sungrow.yaml` ihnen gab, etwa `sensor.total_dc_power` – die IDs, an die bestehende Dashboards und jahrelanger Verlauf gebunden sind.\n\n- **{renames}** ziehen um, Verlauf und Statistiken mit ihnen:{renames_examples}\n- **{joins}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:{joins_examples}\n- **{archives}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:{archives_examples}\n- **{dropped}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.\n- **{kept}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:{kept_examples}\n\nEs wird nichts kopiert und nichts gelöscht. Namen, Bereiche und andere Einstellungen, die du den Entitäten gegeben hast, bleiben bei ihnen. Dashboards, Automationen und Skripte, die die alten IDs verwenden, werden nicht umgeschrieben, prüfe sie also danach."
       },
       "entity_ids_modern": {
         "title": "Zu gerätebezogenen Entitäts-IDs wechseln",
-        "description": "Die Entitäten erhalten IDs, die nach diesem Gerät benannt sind, etwa `sensor.sh10rt_total_pv_input_power`. Ihr Verlauf und ihre Statistiken ziehen mit.\n\n{changes}{status}\n\nEs wird nichts kopiert und nichts gelöscht. Namen, Bereiche und andere Einstellungen, die du den Entitäten gegeben hast, bleiben bei ihnen. Dashboards, Automationen und Skripte, die die alten IDs verwenden, werden nicht umgeschrieben, prüfe sie also danach.\n\nDu kannst jederzeit hierher zurückwechseln."
+        "description": "Die Entitäten erhalten IDs, die nach diesem Gerät benannt sind, etwa `sensor.sh10rt_total_pv_input_power`. Ihr Verlauf und ihre Statistiken ziehen mit.\n\n- **{renames}** ziehen um, Verlauf und Statistiken mit ihnen:{renames_examples}\n- **{joins}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:{joins_examples}\n- **{archives}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:{archives_examples}\n- **{dropped}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.\n- **{kept}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:{kept_examples}\n\nEs wird nichts kopiert und nichts gelöscht. Namen, Bereiche und andere Einstellungen, die du den Entitäten gegeben hast, bleiben bei ihnen. Dashboards, Automationen und Skripte, die die alten IDs verwenden, werden nicht umgeschrieben, prüfe sie also danach.\n\nDu kannst jederzeit hierher zurückwechseln."
       },
       "wallbox": {
         "title": "Wallbox-Einstellungen",
-        "description": "Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.{warning}",
+        "description": "Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.",
         "sections": {
           "capability_test": {
             "name": "Was der Wallbox-Funktionstest darf",
@@ -2602,7 +2607,11 @@
       "cluster_no_master": "Es sind andere Wechselrichter ausgewählt, aber nicht der mit dem Netzzähler. Wähle ihn aus.",
       "cluster_no_slave": "Es ist nur der Wechselrichter mit dem Netzzähler ausgewählt. Wähle mindestens einen weiteren; mit ihm allein gibt es nichts zusammenzuzählen.",
       "cluster_master_is_slave": "Ein Wechselrichter ist in mehreren Feldern ausgewählt. Er kann nur in einem davon stehen.",
-      "site_needs_generator": "Eine Anlage braucht einen weiteren Wechselrichter zum Zusammenzählen. Gib seinen Leistungssensor an oder sage, dass er an Kanal 2 des Zählers hängt."
+      "site_needs_generator": "Eine Anlage braucht einen weiteren Wechselrichter zum Zusammenzählen. Gib seinen Leistungssensor an oder sage, dass er an Kanal 2 des Zählers hängt.",
+      "wallbox_manager_inverter": "{manager} hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren.",
+      "wallbox_manager_ihomemanager": "{manager} meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.",
+      "wallbox_manager_ihomemanager_proven": "{manager} steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.",
+      "wallbox_manager_detached": "{manager} ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*)."
     },
     "progress": {
       "running_diagnosis": "Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern."

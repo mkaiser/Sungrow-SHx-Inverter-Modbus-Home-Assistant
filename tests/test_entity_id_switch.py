@@ -252,10 +252,7 @@ async def test_modern_to_legacy_carries_the_series_when_the_id_is_unused(
 
     confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
     assert confirm["step_id"] == "entity_ids_legacy"
-    assert (
-        "move, history and statistics with them"
-        in (confirm["description_placeholders"]["changes"])
-    )
+    assert confirm["description_placeholders"]["renames"] != "0"
 
     await _switch(hass, entry, sungrow_unit, ENTITY_IDS_MIGRATE)
 
@@ -295,9 +292,7 @@ async def test_modern_to_legacy_continues_the_yaml_history(
         entity_registry.async_update_entity(MODERN_ID, name="PV total")
 
         confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
-        assert (
-            "YAML package's history" in confirm["description_placeholders"]["changes"]
-        )
+        assert confirm["description_placeholders"]["joins"] != "0"
         freezer.move_to(start + timedelta(minutes=10))
         await _switch(hass, entry, sungrow_unit, ENTITY_IDS_MIGRATE)
 
@@ -326,7 +321,7 @@ async def test_modern_to_legacy_continues_statistics_whose_states_are_purged(
     await async_wait_recording_done(hass)
 
     confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
-    assert "YAML package's history" in confirm["description_placeholders"]["changes"]
+    assert confirm["description_placeholders"]["joins"] != "0"
     await _switch(hass, entry, sungrow_unit, ENTITY_IDS_MIGRATE)
 
     assert _where(entity_registry) == LEGACY_ID
@@ -430,7 +425,8 @@ async def test_an_occupied_modern_id_is_archived_not_merged(
 
         confirm = await _ask(hass, entry, ENTITY_IDS_NEW)
         assert (
-            f"`{MODERN_ID}_archive`" in confirm["description_placeholders"]["changes"]
+            f"`{MODERN_ID}_archive`"
+            in confirm["description_placeholders"]["archives_examples"]
         )
         await _switch(hass, entry, sungrow_unit, ENTITY_IDS_NEW)
 
@@ -558,7 +554,8 @@ async def test_a_running_yaml_package_refuses_the_move_to_legacy(
     entry = await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
 
     confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
-    assert "still running" in confirm["description_placeholders"]["status"]
+    # Said before anything is pressed, as a translated error.
+    assert confirm["errors"] == {"base": "legacy_package_still_loaded"}
     result = await hass.config_entries.options.async_configure(confirm["flow_id"], {})
 
     assert result["errors"] == {"base": "legacy_package_still_loaded"}

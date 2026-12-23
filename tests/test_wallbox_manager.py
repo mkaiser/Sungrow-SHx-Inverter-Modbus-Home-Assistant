@@ -134,8 +134,9 @@ def _issue(hass: HomeAssistant, wallbox: MockConfigEntry) -> ir.IssueEntry | Non
 
 def _what(hass: HomeAssistant, wallbox: MockConfigEntry) -> str:
     issue = _issue(hass, wallbox)
-    assert issue is not None and issue.translation_placeholders is not None
-    return issue.translation_placeholders["what"]
+    assert issue is not None and issue.translation_key is not None
+    # One issue per finding, its words the translation's (`texts.py`).
+    return issue.translation_key
 
 
 async def test_a_port_with_no_wallbox_linked_probably_manages_this_one(
@@ -144,7 +145,7 @@ async def test_a_port_with_no_wallbox_linked_probably_manages_this_one(
     sungrow_unit.holding[ev.ACCESS_PORT] = 161
     wallbox = await _load(hass, _inverter(hass), **STANDALONE)
 
-    assert "The inverter" in _what(hass, wallbox)
+    assert _what(hass, wallbox) == "wallbox_manager_inverter"
     runner = wallbox.runtime_data.diagnosis
     for _ in range(management.STEADY_POLLS_FOR_STANDALONE):
         runner.wallbox_management.observe(16.0, charging=True)
@@ -174,7 +175,7 @@ async def test_no_answer_yet_is_no_contradiction(
     assert wallbox_manager.finding(hass, wallbox) is not None
     assert _issue(hass, wallbox) is None
     result = await hass.config_entries.options.async_init(wallbox.entry_id)
-    assert "The inverter" in result["description_placeholders"]["warning"]
+    assert result["errors"] == {"base": "wallbox_manager_inverter"}
 
 
 async def test_naming_the_inverter_ends_it(
@@ -195,7 +196,7 @@ async def test_naming_the_inverter_ends_it(
     view = wallbox.runtime_data.diagnosis.wallbox_management_view()
     assert view["management"] == management.MANAGED
     result = await hass.config_entries.options.async_init(wallbox.entry_id)
-    assert result["description_placeholders"]["warning"] == ""
+    assert result["errors"] == {}
 
 
 async def test_a_named_inverter_whose_port_goes_off_has_detached_it(
@@ -212,7 +213,7 @@ async def test_a_named_inverter_whose_port_goes_off_has_detached_it(
     await hass.async_block_till_done()
     await _poll(wallbox)
 
-    assert "Off" in _what(hass, wallbox)
+    assert _what(hass, wallbox) == "wallbox_manager_detached"
     view = wallbox.runtime_data.diagnosis.wallbox_management_view()
     assert view["management"] == wallbox_manager.DETACHED
 
@@ -234,7 +235,7 @@ async def test_an_ihomemanager_that_reports_a_charger_probably_manages_it(
 
     assert (_issue(hass, wallbox) is not None) is reports
     if reports:
-        assert "The iHomeManager" in _what(hass, wallbox)
+        assert _what(hass, wallbox) == "wallbox_manager_ihomemanager"
 
 
 async def test_an_entry_that_is_not_loaded_neither_raises_nor_clears(
@@ -334,7 +335,7 @@ async def test_the_same_power_during_a_charge_proves_the_ihomemanager_manages_it
     found = wallbox_manager.finding(hass, wallbox)
     assert found.state == management.MANAGED
     assert "7200 W" in found.detail and "7150 W" in found.detail
-    assert "matched" in _what(hass, wallbox)
+    assert _what(hass, wallbox) == "wallbox_manager_ihomemanager_proven"
     view = wallbox.runtime_data.diagnosis.wallbox_management_view()
     assert view["management"] == management.MANAGED
 

@@ -142,8 +142,8 @@ async def test_the_fix_flow_says_what_to_do_by_hand_when_it_cannot(
     result = await flow.async_step_confirm({})
 
     assert result["type"] == "abort"
-    assert result["reason"] == "restore_failed"
-    assert "app" in result["description_placeholders"]["error"]
+    # The what-to-do is the abort's own translated text (`texts.py`).
+    assert result["reason"] == "restore_refused"
 
 
 async def test_a_managed_leftover_names_the_inverters_settings(

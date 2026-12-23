@@ -1101,8 +1101,8 @@ async def test_the_last_page_says_which_inverter_still_waits(
     hass: HomeAssistant, no_setup: None
 ) -> None:
     result = await _to_ids(hass, "192.0.2.1", "Roof")
-    waiting = result["description_placeholders"]["waiting"]
-    assert "One more device is waiting: SH10RT (192.0.2.2)." in waiting
+    assert result["description"] == "waiting"
+    assert result["description_placeholders"]["names"] == "SH10RT (192.0.2.2)"
 
     (card,) = (
         one
@@ -1111,4 +1111,4 @@ async def test_the_last_page_says_which_inverter_still_waits(
     )
     result = await hass.config_entries.flow.async_configure(card["flow_id"], {})
     result = await _finish(hass, result, "Barn")
-    assert result["description_placeholders"]["waiting"] == ""
+    assert result["description"] == "default"

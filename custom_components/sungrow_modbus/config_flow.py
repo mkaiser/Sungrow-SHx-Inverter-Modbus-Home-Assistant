@@ -92,11 +92,7 @@ class SungrowConfigFlow(SungrowSearchSteps, domain=DOMAIN):
         if entry.data.get(CONF_KIND) == KIND_SITE:
             return self.async_abort(reason="site_entry")
         errors: dict[str, str] = {}
-        texts = await flow_texts(self)
-        placeholders: dict[str, str] = {
-            "current": probes.where(entry.data, texts),
-            "error": "",
-        }
+        placeholders: dict[str, str] = {**probes.where(entry.data), "error": ""}
         if user_input is not None:
             try:
                 inverter, direct, _battery = await probes.async_probe(

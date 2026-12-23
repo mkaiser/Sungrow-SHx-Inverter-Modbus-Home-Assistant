@@ -209,8 +209,8 @@ async def test_moving_off_a_proxy_says_what_it_costs(hass: HomeAssistant) -> Non
     entry = _entry(hass, PROXY)
     result = await _move_to(hass, entry, CABLE)
 
-    assert "Modbus proxy" in result["description_placeholders"]["proxy"]
-    assert "{proxy}" not in result["description_placeholders"]["proxy"]
+    # A translated warning, not a sentence in a placeholder (`texts.py`).
+    assert result["errors"] == {"base": "proxy_left"}
 
 
 async def test_moving_onto_a_proxy_says_nothing(hass: HomeAssistant) -> None:
@@ -218,7 +218,7 @@ async def test_moving_onto_a_proxy_says_nothing(hass: HomeAssistant) -> None:
     entry = _entry(hass, CABLE)
     result = await _move_to(hass, entry, PROXY)
 
-    assert result["description_placeholders"]["proxy"] == ""
+    assert result["errors"] == {}
 
 
 def test_a_foreign_mac_says_something_is_relaying() -> None:

@@ -223,7 +223,6 @@ class WallboxTestRepairFlow(RepairsFlow):
             )
         from .wallbox_capability_test import async_restore_leftover
 
-        texts = await async_texts(self.hass)
         try:
             done = await async_restore_leftover(self.hass, self.entry)
         except Exception as err:  # a failed restore must not also crash the flow
@@ -231,16 +230,10 @@ class WallboxTestRepairFlow(RepairsFlow):
             # wallbox back, and this line is the only record of why.
             _LOGGER.exception("Could not restore the wallbox of %s", self.entry.title)
             return self.async_abort(
-                reason="restore_failed",
-                description_placeholders={
-                    "error": f"{err}. {texts('wallbox_restore_by_hand')}"
-                },
+                reason="restore_failed", description_placeholders={"error": str(err)}
             )
         if not done:
-            return self.async_abort(
-                reason="restore_failed",
-                description_placeholders={"error": texts("wallbox_restore_by_hand")},
-            )
+            return self.async_abort(reason="restore_refused")
         return self.async_create_entry(data={})
 
 
@@ -343,12 +336,7 @@ class DocumentedTestRepairFlow(RepairsFlow):
                 reason="restore_failed", description_placeholders={"error": str(err)}
             )
         if not done:
-            return self.async_abort(
-                reason="restore_failed",
-                description_placeholders={
-                    "error": (await async_texts(self.hass))("restore_some_refused")
-                },
-            )
+            return self.async_abort(reason="restore_refused")
         return self.async_create_entry(data={})
 
 
@@ -389,8 +377,8 @@ class CapabilityTestRepairFlow(RepairsFlow):
             return self.async_show_form(
                 step_id="confirm",
                 description_placeholders={
-                    "registers": _lines(self.snapshot)
-                    or (await async_texts(self.hass))("restore_all_back")
+                    # Nothing left but the start: a dash, in every language.
+                    "registers": _lines(self.snapshot) or "—"
                 },
             )
 
@@ -416,12 +404,7 @@ class CapabilityTestRepairFlow(RepairsFlow):
         self.snapshot = leftover.narrowed()
         if not self.left:
             # Every setting went back, but the inverter was not seen running.
-            return self.async_abort(
-                reason="restore_failed",
-                description_placeholders={
-                    "error": (await async_texts(self.hass))("restore_not_seen_running")
-                },
-            )
+            return self.async_abort(reason="not_seen_running")
         return await self.async_step_not_restored()
 
     async def async_step_not_restored(

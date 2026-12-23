@@ -1,6 +1,6 @@
 # The texts, for review
 
-**618 texts**: everything in `strings.json` that is not an entity name, by its
+**621 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (93)
+## Setup flow (97)
 
 ### `config.flow_title`
 
@@ -150,6 +150,24 @@ and bold are kept.
 > **EN** These IDs belonged to one inverter, and there is more than one here. Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.
 
 > **DE** Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen. Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter.
+
+### `config.error.wallbox_lost`
+
+> **EN** The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network.
+
+> **DE** Die Wallbox verstummt. Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: Integration hinzufügen, dann Mein Netzwerk durchsuchen.
+
+### `config.error.proxy_left`
+
+> **EN** This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.
+
+> **DE** Damit entfällt ein Modbus-Proxy. Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.
+
+### `config.error.wallbox_lost_proxy_left`
+
+> **EN** The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network. This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.
+
+> **DE** Die Wallbox verstummt. Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: Integration hinzufügen, dann Mein Netzwerk durchsuchen. Damit entfällt ein Modbus-Proxy. Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.
 
 ### `config.step.entity_ids.title`
 
@@ -491,11 +509,11 @@ and bold are kept.
 
 ### `config.step.reconfigure.description`
 
-> **EN** This entry reaches its inverter at **{current}**. Give the other way to reach the **same** inverter -- its own LAN port after a cable is laid, the WiNet-S dongle, or a new address.
+> **EN** This entry reaches its inverter at **{host}:{port}**, device address {unit}. Give the other way to reach the **same** inverter -- its own LAN port after a cable is laid, the WiNet-S dongle, or a new address.
 >
 > The new connection is checked first: it has to answer with this inverter's serial number. Entity IDs, history and settings stay as they are.{error}
 
-> **DE** Dieser Eintrag erreicht seinen Wechselrichter unter **{current}**. Gib den anderen Weg zum **selben** Wechselrichter an – seinen eigenen LAN-Port nach dem Verlegen eines Kabels, den WiNet-S-Dongle oder eine neue Adresse.
+> **DE** Dieser Eintrag erreicht seinen Wechselrichter unter **{host}:{port}**, Geräteadresse {unit}. Gib den anderen Weg zum **selben** Wechselrichter an – seinen eigenen LAN-Port nach dem Verlegen eines Kabels, den WiNet-S-Dongle oder eine neue Adresse.
 >
 > Die neue Verbindung wird zuerst geprüft: Sie muss mit der Seriennummer dieses Wechselrichters antworten. Entitäts-IDs, Verlauf und Einstellungen bleiben, wie sie sind.{error}
 
@@ -543,15 +561,15 @@ and bold are kept.
 
 ### `config.step.move.description`
 
-> **EN** This inverter is already set up as **{title}**, reached at **{old}**. It also answers at **{new}**.
+> **EN** This inverter is already set up as **{title}**, reached at **{old_host}:{old_port}**, device address {old_unit}. It also answers at **{new_host}:{new_port}**, device address {new_unit}.
 >
-> **Submit** switches the entry to **{new}** and reloads it. Its entity IDs, their history and its settings stay as they are; the battery and wallbox are looked for again on the new connection. Your answer about how the diagnosis reaches the inverter is cleared, because it described the old connection.{wallbox}{proxy}
+> **Submit** switches the entry to **{new_host}:{new_port}** and reloads it. Its entity IDs, their history and its settings stay as they are; the battery and wallbox are looked for again on the new connection. Your answer about how the diagnosis reaches the inverter is cleared, because it described the old connection.
 >
 > To keep the current connection, close this dialog.
 
-> **DE** Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old}** erreicht. Er antwortet auch unter **{new}**.
+> **DE** Dieser Wechselrichter ist bereits als **{title}** eingerichtet und wird unter **{old_host}:{old_port}**, Geräteadresse {old_unit} erreicht. Er antwortet auch unter **{new_host}:{new_port}**, Geräteadresse {new_unit}.
 >
-> **OK** stellt den Eintrag auf **{new}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.{wallbox}{proxy}
+> **OK** stellt den Eintrag auf **{new_host}:{new_port}** um und lädt ihn neu. Seine Entitäts-IDs, deren Verlauf und seine Einstellungen bleiben, wie sie sind; Batterie und Wallbox werden an der neuen Verbindung erneut gesucht. Deine Antwort darauf, wie die Diagnose den Wechselrichter erreicht, wird gelöscht, weil sie die alte Verbindung beschrieb.
 >
 > Um die aktuelle Verbindung zu behalten, schließe diesen Dialog.
 
@@ -691,13 +709,31 @@ and bold are kept.
 
 ### `config.create_entry.default`
 
-> **EN** {waiting}**This inverter is set up.** Its entities are on its device page.
+> **EN** **This inverter is set up.** Its entities are on its device page.
 >
 > - **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).
 > - **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.
 > - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
 
-> **DE** {waiting}**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.
+> **DE** **Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.
+>
+> - **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).
+> - **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.
+> - **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.
+
+### `config.create_entry.waiting`
+
+> **EN** **Still to be added: {names}.** Close this window and press **Add** on their cards under *Discovered*.
+>
+> **This inverter is set up.** Its entities are on its device page.
+>
+> - **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).
+> - **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.
+> - **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.
+
+> **DE** **Noch hinzuzufügen: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.
+>
+> **Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.
 >
 > - **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).
 > - **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.
@@ -1298,7 +1334,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (172)
+## Selector options (156)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1431,24 +1467,6 @@ and bold are kept.
 > **EN** Device-scoped IDs, such as sensor.sh10rt_total_pv_input_power
 
 > **DE** Gerätebezogene IDs, etwa sensor.sh10rt_total_pv_input_power
-
-### `selector.flow_text.options.switch_blocked`
-
-> **EN** ⚠️ **The YAML package is still running.** {live} of its entities are live and hold the ids these would move to. Remove `modbus_sungrow.yaml` from your configuration, restart Home Assistant, and come back here.
-
-> **DE** ⚠️ **Das YAML-Paket läuft noch.** {live} seiner Entitäten sind aktiv und halten die IDs, auf die diese umziehen würden. Entferne `modbus_sungrow.yaml` aus deiner Konfiguration, starte Home Assistant neu und komm hierher zurück.
-
-### `selector.flow_text.options.proxy_left`
-
-> **EN** **This moves off a Modbus proxy.** The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.
-
-> **DE** **Damit entfällt ein Modbus-Proxy.** Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.
-
-### `selector.flow_text.options.wallbox_lost`
-
-> **EN** **The wallbox goes quiet.** It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: **Add integration**, then **Search my network**.
-
-> **DE** **Die Wallbox verstummt.** Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: **Integration hinzufügen**, dann **Mein Netzwerk durchsuchen**.
 
 ### `selector.flow_text.options.search_prefilled`
 
@@ -1666,60 +1684,6 @@ and bold are kept.
 
 > **DE** {reported}, und sein BMS meldet keinen maximalen Ladestrom, es gibt also nichts, woraus sich einer ableiten ließe. Ohne einen Wert hier nimmt die Integration {fallback} W, den Standardwert des YAML-Pakets und keine Empfehlung.
 
-### `selector.flow_text.options.restore_some_refused`
-
-> **EN** some registers would not take the write. Check that nothing else is polling the inverter, then try again.
-
-> **DE** einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut.
-
-### `selector.flow_text.options.restore_not_seen_running`
-
-> **EN** every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.
-
-> **DE** alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.
-
-### `selector.flow_text.options.switch_renames`
-
-> **EN** **{count}** move, history and statistics with them:
-
-> **DE** **{count}** ziehen um, Verlauf und Statistiken mit ihnen:
-
-### `selector.flow_text.options.switch_joins`
-
-> **EN** **{count}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:
-
-> **DE** **{count}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:
-
-### `selector.flow_text.options.switch_archives`
-
-> **EN** **{count}** ids already hold older history, which is renamed aside first, not deleted:
-
-> **DE** **{count}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:
-
-### `selector.flow_text.options.switch_dropped`
-
-> **EN** **{count}** raw sensors exist with legacy ids only and are removed; their history stays where it is.
-
-> **DE** **{count}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.
-
-### `selector.flow_text.options.switch_kept`
-
-> **EN** **{count}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:
-
-> **DE** **{count}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:
-
-### `selector.flow_text.options.switch_nothing`
-
-> **EN** Nothing to move: every entity is already there.
-
-> **DE** Nichts umzuziehen: Jede Entität ist schon dort.
-
-### `selector.flow_text.options.endpoint`
-
-> **EN** {host}:{port}, unit {unit}
-
-> **DE** {host}:{port}, Unit {unit}
-
 ### `selector.flow_text.options.wallbox_left_output_current`
 
 > **EN** Charging current setpoint: {amps} A (holding 21203)
@@ -1809,12 +1773,6 @@ and bold are kept.
 > **EN** Register {register}: {word}
 
 > **DE** Register {register}: {word}
-
-### `selector.flow_text.options.wallbox_restore_by_hand`
-
-> **EN** A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.
-
-> **DE** Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.
 
 ### `selector.flow_text.options.pick_none`
 
@@ -2158,18 +2116,6 @@ and bold are kept.
 
 > **DE** Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.
 
-### `selector.flow_text.options.waiting_one`
-
-> **EN** **One more device is waiting: {names}.** Close this window and press **Add** on its card under *Discovered*.
-
-> **DE** **Ein weiteres Gerät wartet: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf seiner Karte unter *Entdeckt*.
-
-### `selector.flow_text.options.waiting_many`
-
-> **EN** **{count} more devices are waiting: {names}.** Close this window and press **Add** on their cards under *Discovered*.
-
-> **DE** **{count} weitere Geräte warten: {names}.** Schließe dieses Fenster und drücke **Hinzufügen** auf ihren Karten unter *Entdeckt*.
-
 ### `selector.flow_text.options.poll_every`
 
 > **EN** every {seconds} s
@@ -2254,12 +2200,6 @@ and bold are kept.
 
 > **DE** **Ein Wechselrichter an der Adresse des iHomeManagers wird von diesem durchgereicht**, und seine Messwerte können dort unvollständig sein. Füge den Wechselrichter stattdessen an seiner eigenen Adresse hinzu, wenn er eine hat.
 
-### `selector.flow_text.options.restore_all_back`
-
-> **EN** Every setting is back already.
-
-> **DE** Alle Einstellungen sind schon zurückgesetzt.
-
 ### `selector.flow_text.options.wallbox_manager_inverter`
 
 > **EN** **{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.
@@ -2333,7 +2273,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (40)
+## Repairs (51)
 
 ### `issues.energy_sum_restart.title`
 
@@ -2457,6 +2397,16 @@ and bold are kept.
 >
 > Diese Reparatur bleibt offen, damit du es erneut versuchen kannst.
 
+### `issues.capability_test_unfinished.fix_flow.abort.not_seen_running`
+
+> **EN** Could not put everything back: every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.
+>
+> This repair stays open so you can try again.
+
+> **DE** Es konnte nicht alles zurückgesetzt werden: alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.
+>
+> Diese Reparatur bleibt offen, damit du es erneut versuchen kannst.
+
 ### `issues.wallbox_capability_test_unfinished.title`
 
 > **EN** A wallbox test on {name} did not put everything back
@@ -2485,9 +2435,15 @@ and bold are kept.
 
 ### `issues.wallbox_capability_test_unfinished.fix_flow.abort.restore_failed`
 
-> **EN** Could not put everything back: {error}
+> **EN** Could not put everything back: {error}. A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.
 
-> **DE** Es konnte nicht alles zurückgesetzt werden: {error}
+> **DE** Es konnte nicht alles zurückgesetzt werden: {error}. Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.
+
+### `issues.wallbox_capability_test_unfinished.fix_flow.abort.restore_refused`
+
+> **EN** Could not put everything back. A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.
+
+> **DE** Es konnte nicht alles zurückgesetzt werden. Eine deaktivierte Ladestation nimmt keinen Schreibbefehl an, und das Auto muss eventuell neu eingesteckt werden. Stelle diese Werte in der App wie aufgeführt ein und versuche es dann erneut; diese Reparatur bleibt offen, bis die Ladestation wieder richtig meldet und ein Auto, das geladen hat, wieder lädt oder abgesteckt ist.
 
 ### `issues.capability_test_left_stopped.title`
 
@@ -2573,6 +2529,16 @@ and bold are kept.
 >
 > **Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst.
 
+### `issues.capability_test_left_stopped.fix_flow.abort.not_seen_running`
+
+> **EN** Could not finish: every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.
+>
+> **Check whether your inverter is running.** This repair stays open so you can try again.
+
+> **DE** Es konnte nicht abgeschlossen werden: alle Einstellungen sind zurückgesetzt, aber der Wechselrichter wurde nicht wieder laufend gesehen. Prüfe, ob er läuft, und versuche es dann erneut: der Startbefehl wird erneut gesendet.
+>
+> **Prüfe, ob dein Wechselrichter läuft.** Diese Reparatur bleibt offen, damit du es erneut versuchen kannst.
+
 ### `issues.capability_test_writing.title`
 
 > **EN** A capability test is changing settings on {name}
@@ -2621,6 +2587,12 @@ and bold are kept.
 
 > **DE** Es konnte nicht alles zurückgesetzt werden: {error}
 
+### `issues.sg_capability_test_unfinished.fix_flow.abort.restore_refused`
+
+> **EN** Could not put everything back: some registers would not take the write. Check that nothing else is polling the inverter, then try again.
+
+> **DE** Es konnte nicht alles zurückgesetzt werden: einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut.
+
 ### `issues.ihomemanager_capability_test_unfinished.title`
 
 > **EN** A capability test on {name} did not put everything back
@@ -2652,6 +2624,12 @@ and bold are kept.
 > **EN** Could not put everything back: {error}
 
 > **DE** Es konnte nicht alles zurückgesetzt werden: {error}
+
+### `issues.ihomemanager_capability_test_unfinished.fix_flow.abort.restore_refused`
+
+> **EN** Could not put everything back: some registers would not take the write. Check that nothing else is polling the inverter, then try again.
+
+> **DE** Es konnte nicht alles zurückgesetzt werden: einige Register haben den Schreibbefehl nicht angenommen. Prüfe, dass nichts anderes den Wechselrichter abfragt, und versuche es dann erneut.
 
 ### `issues.site_inverter_missing.title`
 
@@ -2705,20 +2683,56 @@ and bold are kept.
 >
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
-### `issues.wallbox_manager_contradicts.title`
+### `issues.wallbox_manager_inverter.title`
 
 > **EN** Check what controls {name}
 
 > **DE** Prüfe, was {name} steuert
 
-### `issues.wallbox_manager_contradicts.description`
+### `issues.wallbox_manager_inverter.description`
 
-> **EN** {what}
+> **EN** **{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.
 
-> **DE** {what}
+> **DE** **{manager}** hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren.
+
+### `issues.wallbox_manager_ihomemanager.title`
+
+> **EN** Check what controls {name}
+
+> **DE** Prüfe, was {name} steuert
+
+### `issues.wallbox_manager_ihomemanager.description`
+
+> **EN** **{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.
+
+> **DE** **{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.
+
+### `issues.wallbox_manager_ihomemanager_proven.title`
+
+> **EN** Check what controls {name}
+
+> **DE** Prüfe, was {name} steuert
+
+### `issues.wallbox_manager_ihomemanager_proven.description`
+
+> **EN** **{manager}** controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.
+
+> **DE** **{manager}** steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.
+
+### `issues.wallbox_manager_detached.title`
+
+> **EN** Check what controls {name}
+
+> **DE** Prüfe, was {name} steuert
+
+### `issues.wallbox_manager_detached.description`
+
+> **EN** **{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
+
+> **DE** **{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
 
 
-## Options flow (161)
+## Options flow (165)
 
 ### `options.step.init.title`
 
@@ -3368,13 +3382,21 @@ and bold are kept.
 
 > **EN** The entities take the IDs `modbus_sungrow.yaml` gave them, such as `sensor.total_dc_power` — the IDs existing dashboards and years of history are stored against.
 >
-> {changes}{status}
+> - **{renames}** move, history and statistics with them:{renames_examples}
+> - **{joins}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:{joins_examples}
+> - **{archives}** ids already hold older history, which is renamed aside first, not deleted:{archives_examples}
+> - **{dropped}** raw sensors exist with legacy ids only and are removed; their history stays where it is.
+> - **{kept}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:{kept_examples}
 >
 > Nothing is copied and nothing is deleted. Names, areas and other settings you gave the entities stay with them. Dashboards, automations and scripts that use the old IDs are not rewritten, so check them afterwards.
 
 > **DE** Die Entitäten erhalten die IDs, die `modbus_sungrow.yaml` ihnen gab, etwa `sensor.total_dc_power` – die IDs, an die bestehende Dashboards und jahrelanger Verlauf gebunden sind.
 >
-> {changes}{status}
+> - **{renames}** ziehen um, Verlauf und Statistiken mit ihnen:{renames_examples}
+> - **{joins}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:{joins_examples}
+> - **{archives}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:{archives_examples}
+> - **{dropped}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.
+> - **{kept}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:{kept_examples}
 >
 > Es wird nichts kopiert und nichts gelöscht. Namen, Bereiche und andere Einstellungen, die du den Entitäten gegeben hast, bleiben bei ihnen. Dashboards, Automationen und Skripte, die die alten IDs verwenden, werden nicht umgeschrieben, prüfe sie also danach.
 
@@ -3388,7 +3410,11 @@ and bold are kept.
 
 > **EN** The entities take IDs named after this device, such as `sensor.sh10rt_total_pv_input_power`. Their history and statistics move with them.
 >
-> {changes}{status}
+> - **{renames}** move, history and statistics with them:{renames_examples}
+> - **{joins}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:{joins_examples}
+> - **{archives}** ids already hold older history, which is renamed aside first, not deleted:{archives_examples}
+> - **{dropped}** raw sensors exist with legacy ids only and are removed; their history stays where it is.
+> - **{kept}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:{kept_examples}
 >
 > Nothing is copied and nothing is deleted. Names, areas and other settings you gave the entities stay with them. Dashboards, automations and scripts that use the old IDs are not rewritten, so check them afterwards.
 >
@@ -3396,7 +3422,11 @@ and bold are kept.
 
 > **DE** Die Entitäten erhalten IDs, die nach diesem Gerät benannt sind, etwa `sensor.sh10rt_total_pv_input_power`. Ihr Verlauf und ihre Statistiken ziehen mit.
 >
-> {changes}{status}
+> - **{renames}** ziehen um, Verlauf und Statistiken mit ihnen:{renames_examples}
+> - **{joins}** führen den Verlauf des YAML-Pakets unter dessen IDs fort; was unter den aktuellen IDs aufgezeichnet wurde, bleibt dort:{joins_examples}
+> - **{archives}** IDs enthalten bereits älteren Verlauf, der zuerst beiseite umbenannt wird, nicht gelöscht:{archives_examples}
+> - **{dropped}** Rohsensoren gibt es nur unter alten IDs; sie werden entfernt, ihr Verlauf bleibt, wo er ist.
+> - **{kept}** bleiben, wo sie sind: auf einer selbst gewählten ID, oder weil eine andere Entität die ID hält, auf die sie umziehen würden:{kept_examples}
 >
 > Es wird nichts kopiert und nichts gelöscht. Namen, Bereiche und andere Einstellungen, die du den Entitäten gegeben hast, bleiben bei ihnen. Dashboards, Automationen und Skripte, die die alten IDs verwenden, werden nicht umgeschrieben, prüfe sie also danach.
 >
@@ -3410,9 +3440,9 @@ and bold are kept.
 
 ### `options.step.wallbox.description`
 
-> **EN** A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.{warning}
+> **EN** A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.
 
-> **DE** Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.{warning}
+> **DE** Eine Wallbox, die unter ihrer eigenen Adresse gelesen wird. Ändert sich die Adresse oder gibt es eine bessere, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
 
 ### `options.step.wallbox.sections.capability_test.name`
 
@@ -3751,6 +3781,30 @@ and bold are kept.
 > **EN** A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2.
 
 > **DE** Eine Anlage braucht einen weiteren Wechselrichter zum Zusammenzählen. Gib seinen Leistungssensor an oder sage, dass er an Kanal 2 des Zählers hängt.
+
+### `options.error.wallbox_manager_inverter`
+
+> **EN** {manager} has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.
+
+> **DE** {manager} hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren.
+
+### `options.error.wallbox_manager_ihomemanager`
+
+> **EN** {manager} reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.
+
+> **DE** {manager} meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.
+
+### `options.error.wallbox_manager_ihomemanager_proven`
+
+> **EN** {manager} controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.
+
+> **DE** {manager} steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.
+
+### `options.error.wallbox_manager_detached`
+
+> **EN** {manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
+
+> **DE** {manager} ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
 
 ### `options.progress.running_diagnosis`
 

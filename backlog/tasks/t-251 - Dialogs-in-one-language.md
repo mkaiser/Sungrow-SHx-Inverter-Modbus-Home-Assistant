@@ -5,9 +5,9 @@ status: WIP
 assignee:
   - '@claude'
 created_date: '2026-12-23T15:48:06Z'
-updated_date: '2026-12-23T15:54:16Z'
+updated_date: '2026-12-23T16:24:01Z'
 field_updated_at:
-  content: '2026-12-23T15:54:16.272Z'
+  content: '2026-12-23T16:24:01.062Z'
 labels:
   - integration
   - agent
@@ -36,4 +36,10 @@ Make every flow and repair dialog speak one language: no sentence chosen in code
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-23 15:50 UTC: step 1 done (maintainer saw English dialog + German status, profile en / system de). flow_entity_ids.entity_ids_warnings; strings/german_texts edited, make gen; doc/architecture.md and doc/integration_migration.md updated. Gate green. Next, then step 2 starting from config_flow_search.py.
+
+2026-12-23 16:02 UTC: step 1 committed (not pushed), gate green. Next: step 2, the remaining texts() calls, starting at config_flow_search.py; resume: grep -n 'texts(' custom_components/sungrow_modbus/*.py. Uncommitted: none of this task's.
+
+2026-12-23 16:20 UTC: decided by the maintainer: hybrid. Warnings -> translated errors; fixed one-of-a-few sentences -> step variants; device rows, progress lines, options-page state and repair lines stay code-built, with their dialog's description reduced so that block reads in the system language. Ruled out: ICU select/plural (hassfest parses placeholders with string.Formatter), the user's language (a flow context carries no user). Notifications stay as they are (code-built from end to end). Order: config_flow_entry, options_flow_ids, repairs/wallbox_manager, options_flow_page, search/pick.
+
+2026-12-23 16:25 UTC: reconfigure/move, the last page's waiting line, the id switch page, repairs (restore aborts, all-back dash) and the wallbox manager (an issue per finding, options warning as an error) converted; gate green; committed. Next: options page sections (whole paragraph to flow_text, placeholders renamed to section names), then search/pick (step variants for search, progress actions per stage, nothing_found as a count, pick fully code-built). Seen, not fixed: capability_test_unfinished's confirm lists {registers} twice; not_restored's lines are English-only ('should be').
 <!-- SECTION:NOTES:END -->

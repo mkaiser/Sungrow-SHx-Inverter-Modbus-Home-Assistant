@@ -158,3 +158,20 @@ async def test_a_notification_is_german_on_a_german_system(
     assert asked.kwargs["title"] == "Fragen der Diagnose unbeantwortet: SH10RT"
     assert started.args[1].startswith(GERMAN["notice_start_auto_repeat"])
     assert started.kwargs["title"] == "Diagnose gestartet: SH10RT"
+
+
+def test_a_wallbox_manager_finding_says_the_same_in_all_three_places() -> None:
+    """The notification's sentence, the repair and the options-page warning.
+
+    Three copies, because a repair and a form error are translated by the
+    frontend and a notification is not (`texts.py`); none may drift. A form
+    error is plain text, so it has no emphasis.
+    """
+    for document, table in (
+        (COMPONENT / "strings.json", TABLE),
+        (COMPONENT / "translations" / "de.json", GERMAN),
+    ):
+        strings = json.loads(document.read_text(encoding="utf-8"))
+        for key in (key for key in table if key.startswith("wallbox_manager_")):
+            assert strings["issues"][key]["description"] == table[key]
+            assert strings["options"]["error"][key] == table[key].replace("**", "")

@@ -25,7 +25,10 @@
       "cluster_master_is_slave": "One inverter is picked in more than one field. It can only be in one of them.",
       "unit_247_not_there": "No device of this entry's kind answered there, so nothing was changed. An iHomeManager takes one connection per port: if another program holds this one, try another of its ports (502, 503 or 504).",
       "wallbox_not_there": "No wallbox answered there, so nothing was changed. A wallbox takes very few connections: if another program reads it, stop that and try again in two minutes.",
-      "ids_whose": "These IDs belonged to one inverter, and there is more than one here. Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings."
+      "ids_whose": "These IDs belonged to one inverter, and there is more than one here. Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.",
+      "wallbox_lost": "The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network.",
+      "proxy_left": "This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.",
+      "wallbox_lost_proxy_left": "The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network. This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants."
     },
     "step": {
       "entity_ids": {
@@ -116,7 +119,7 @@
       },
       "reconfigure": {
         "title": "Change the connection",
-        "description": "This entry reaches its inverter at **{current}**. Give the other way to reach the **same** inverter -- its own LAN port after a cable is laid, the WiNet-S dongle, or a new address.\n\nThe new connection is checked first: it has to answer with this inverter's serial number. Entity IDs, history and settings stay as they are.{error}",
+        "description": "This entry reaches its inverter at **{host}:{port}**, device address {unit}. Give the other way to reach the **same** inverter -- its own LAN port after a cable is laid, the WiNet-S dongle, or a new address.\n\nThe new connection is checked first: it has to answer with this inverter's serial number. Entity IDs, history and settings stay as they are.{error}",
         "data": {
           "host": "IP address or hostname",
           "port": "Port",
@@ -130,7 +133,7 @@
       },
       "move": {
         "title": "Use the new connection?",
-        "description": "This inverter is already set up as **{title}**, reached at **{old}**. It also answers at **{new}**.\n\n**Submit** switches the entry to **{new}** and reloads it. Its entity IDs, their history and its settings stay as they are; the battery and wallbox are looked for again on the new connection. Your answer about how the diagnosis reaches the inverter is cleared, because it described the old connection.{wallbox}{proxy}\n\nTo keep the current connection, close this dialog."
+        "description": "This inverter is already set up as **{title}**, reached at **{old_host}:{old_port}**, device address {old_unit}. It also answers at **{new_host}:{new_port}**, device address {new_unit}.\n\n**Submit** switches the entry to **{new_host}:{new_port}** and reloads it. Its entity IDs, their history and its settings stay as they are; the battery and wallbox are looked for again on the new connection. Your answer about how the diagnosis reaches the inverter is cleared, because it described the old connection.\n\nTo keep the current connection, close this dialog."
       },
       "discovery_confirm": {
         "title": "Sungrow device found",
@@ -171,7 +174,8 @@
       "searching": "Searching {network}.\n\n{stage}\n\nPorts 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested."
     },
     "create_entry": {
-      "default": "{waiting}**This inverter is set up.** Its entities are on its device page.\n\n- **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).\n- **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.\n- **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it."
+      "default": "**This inverter is set up.** Its entities are on its device page.\n\n- **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).\n- **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.\n- **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.",
+      "waiting": "**Still to be added: {names}.** Close this window and press **Add** on their cards under *Discovered*.\n\n**This inverter is set up.** Its entities are on its device page.\n\n- **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).\n- **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.\n- **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it."
     }
   },
   "device": {
@@ -2050,9 +2054,6 @@
     },
     "flow_text": {
       "options": {
-        "switch_blocked": "⚠️ **The YAML package is still running.** {live} of its entities are live and hold the ids these would move to. Remove `modbus_sungrow.yaml` from your configuration, restart Home Assistant, and come back here.",
-        "proxy_left": "**This moves off a Modbus proxy.** The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.",
-        "wallbox_lost": "**The wallbox goes quiet.** It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: **Add integration**, then **Search my network**.",
         "search_prefilled": "Filled in is the network **Home Assistant** is in. If your inverters are in another one, such as a second router's, a guest or device network or the far end of a VPN, type that range instead.",
         "search_not_detected": "**Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.",
         "search_same_dongle": "Two rows here are one WiNet-S, by its network cable and by its WiFi. Either works the same.",
@@ -2089,15 +2090,6 @@
         "battery_sungrow": "{reported}, which matches a Sungrow {model}. Its datasheet gives {conservative} W conservatively ({nominal} W nominal), and that is what is used.",
         "battery_bms": "{reported}, which is not a Sungrow SBR or SBH. Its BMS reports a maximum charge current that works out to about {suggestion} W at the pack's current voltage — which reads high at a high state of charge, so treat it as a starting point.",
         "battery_no_bms": "{reported}, and its BMS does not report a maximum charge current, so there is nothing to derive one from. Without a value here the integration falls back to {fallback} W, which is the YAML package's default rather than a recommendation.",
-        "restore_some_refused": "some registers would not take the write. Check that nothing else is polling the inverter, then try again.",
-        "restore_not_seen_running": "every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.",
-        "switch_renames": "**{count}** move, history and statistics with them:",
-        "switch_joins": "**{count}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:",
-        "switch_archives": "**{count}** ids already hold older history, which is renamed aside first, not deleted:",
-        "switch_dropped": "**{count}** raw sensors exist with legacy ids only and are removed; their history stays where it is.",
-        "switch_kept": "**{count}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:",
-        "switch_nothing": "Nothing to move: every entity is already there.",
-        "endpoint": "{host}:{port}, unit {unit}",
         "wallbox_left_output_current": "Charging current setpoint: {amps} A (holding 21203)",
         "wallbox_left_phase_three": "Phase setting: three phase (holding 21204)",
         "wallbox_left_phase_single": "Phase setting: single phase (holding 21204)",
@@ -2113,7 +2105,6 @@
         "wallbox_left_mode_user_defined": "Wallbox charge mode: user defined (the inverter's 33541). In the app: the charging mode",
         "wallbox_left_user_current": "Wallbox user-defined current: {amps} A (the inverter's 33545). In the app: the user-defined charging current",
         "wallbox_left_register": "Register {register}: {word}",
-        "wallbox_restore_by_hand": "A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.",
         "pick_none": "None of these — let me choose",
         "row_serial": "serial {serial}",
         "row_wallbox_at": "{model} (wallbox) at {host}",
@@ -2171,8 +2162,6 @@
         "site_title": "Site",
         "nothing_answered": "No device there answered on a Modbus port.",
         "nothing_answered_some": "Devices there with an open Modbus port: {count}. None of them answered as a Sungrow.",
-        "waiting_one": "**One more device is waiting: {names}.** Close this window and press **Add** on its card under *Discovered*.",
-        "waiting_many": "**{count} more devices are waiting: {names}.** Close this window and press **Add** on their cards under *Discovered*.",
         "poll_every": "every {seconds} s",
         "poll_never": "never",
         "tier_realtime": "Realtime, {interval}: house load, power flow and running state ({count} registers).",
@@ -2187,7 +2176,6 @@
         "connection_winet": "via WiNet-S",
         "connection_module": "via a communication module",
         "search_through_ihomemanager": "**An inverter at the iHomeManager's address is one it passes on**, and its readings there may be incomplete. Add the inverter at its own address instead, where it has one.",
-        "restore_all_back": "Every setting is back already.",
         "wallbox_manager_inverter": "**{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
         "wallbox_manager_ihomemanager": "**{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
         "wallbox_manager_ihomemanager_proven": "**{manager}** controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.",
@@ -2245,7 +2233,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Could not put everything back: {error}\n\nThis repair stays open so you can try again."
+          "restore_failed": "Could not put everything back: {error}\n\nThis repair stays open so you can try again.",
+          "not_seen_running": "Could not put everything back: every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.\n\nThis repair stays open so you can try again."
         }
       }
     },
@@ -2259,7 +2248,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Could not put everything back: {error}"
+          "restore_failed": "Could not put everything back: {error}. A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged.",
+          "restore_refused": "Could not put everything back. A disabled wallbox answers no write, and the car may need replugging. Set these in the app as listed, then try again; this repair stays open until the wallbox reads as it should and a car that was charging charges again or is unplugged."
         }
       }
     },
@@ -2281,7 +2271,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Could not finish: {error}\n\n**Check whether your inverter is running.** This repair stays open so you can try again."
+          "restore_failed": "Could not finish: {error}\n\n**Check whether your inverter is running.** This repair stays open so you can try again.",
+          "not_seen_running": "Could not finish: every setting went back, but the inverter was not seen running again. Check it is running, then try again: the start is sent again.\n\n**Check whether your inverter is running.** This repair stays open so you can try again."
         }
       }
     },
@@ -2299,7 +2290,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Could not put everything back: {error}"
+          "restore_failed": "Could not put everything back: {error}",
+          "restore_refused": "Could not put everything back: some registers would not take the write. Check that nothing else is polling the inverter, then try again."
         }
       }
     },
@@ -2313,7 +2305,8 @@
           }
         },
         "abort": {
-          "restore_failed": "Could not put everything back: {error}"
+          "restore_failed": "Could not put everything back: {error}",
+          "restore_refused": "Could not put everything back: some registers would not take the write. Check that nothing else is polling the inverter, then try again."
         }
       }
     },
@@ -2332,9 +2325,21 @@
         }
       }
     },
-    "wallbox_manager_contradicts": {
+    "wallbox_manager_inverter": {
       "title": "Check what controls {name}",
-      "description": "{what}"
+      "description": "**{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this."
+    },
+    "wallbox_manager_ihomemanager": {
+      "title": "Check what controls {name}",
+      "description": "**{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this."
+    },
+    "wallbox_manager_ihomemanager_proven": {
+      "title": "Check what controls {name}",
+      "description": "**{manager}** controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off."
+    },
+    "wallbox_manager_detached": {
+      "title": "Check what controls {name}",
+      "description": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
     }
   },
   "options": {
@@ -2500,15 +2505,15 @@
       },
       "entity_ids_legacy": {
         "title": "Move to the YAML package's entity IDs",
-        "description": "The entities take the IDs `modbus_sungrow.yaml` gave them, such as `sensor.total_dc_power` — the IDs existing dashboards and years of history are stored against.\n\n{changes}{status}\n\nNothing is copied and nothing is deleted. Names, areas and other settings you gave the entities stay with them. Dashboards, automations and scripts that use the old IDs are not rewritten, so check them afterwards."
+        "description": "The entities take the IDs `modbus_sungrow.yaml` gave them, such as `sensor.total_dc_power` — the IDs existing dashboards and years of history are stored against.\n\n- **{renames}** move, history and statistics with them:{renames_examples}\n- **{joins}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:{joins_examples}\n- **{archives}** ids already hold older history, which is renamed aside first, not deleted:{archives_examples}\n- **{dropped}** raw sensors exist with legacy ids only and are removed; their history stays where it is.\n- **{kept}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:{kept_examples}\n\nNothing is copied and nothing is deleted. Names, areas and other settings you gave the entities stay with them. Dashboards, automations and scripts that use the old IDs are not rewritten, so check them afterwards."
       },
       "entity_ids_modern": {
         "title": "Move to device-scoped entity IDs",
-        "description": "The entities take IDs named after this device, such as `sensor.sh10rt_total_pv_input_power`. Their history and statistics move with them.\n\n{changes}{status}\n\nNothing is copied and nothing is deleted. Names, areas and other settings you gave the entities stay with them. Dashboards, automations and scripts that use the old IDs are not rewritten, so check them afterwards.\n\nYou can move back here at any time."
+        "description": "The entities take IDs named after this device, such as `sensor.sh10rt_total_pv_input_power`. Their history and statistics move with them.\n\n- **{renames}** move, history and statistics with them:{renames_examples}\n- **{joins}** continue the YAML package's history under its ids; what was recorded under the current ids stays there:{joins_examples}\n- **{archives}** ids already hold older history, which is renamed aside first, not deleted:{archives_examples}\n- **{dropped}** raw sensors exist with legacy ids only and are removed; their history stays where it is.\n- **{kept}** stay where they are: on an id you chose yourself, or because another entity holds the one they would move to:{kept_examples}\n\nNothing is copied and nothing is deleted. Names, areas and other settings you gave the entities stay with them. Dashboards, automations and scripts that use the old IDs are not rewritten, so check them afterwards.\n\nYou can move back here at any time."
       },
       "wallbox": {
         "title": "Wallbox settings",
-        "description": "A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.{warning}",
+        "description": "A wallbox read at its own address. If it moves, or has a better address, **Reconfigure** on the entry points it there.",
         "sections": {
           "capability_test": {
             "name": "What the wallbox capability test may do",
@@ -2602,7 +2607,11 @@
       "cluster_no_master": "Other inverters are picked, but not the one with the grid meter. Pick it.",
       "cluster_no_slave": "Only the inverter with the grid meter is picked. Pick at least one more; with it alone there is nothing to add up.",
       "cluster_master_is_slave": "One inverter is picked in more than one field. It can only be in one of them.",
-      "site_needs_generator": "A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2."
+      "site_needs_generator": "A Site needs another inverter to add up. Name its power sensor, or say that it is on the meter's channel 2.",
+      "wallbox_manager_inverter": "{manager} has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
+      "wallbox_manager_ihomemanager": "{manager} reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
+      "wallbox_manager_ihomemanager_proven": "{manager} controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.",
+      "wallbox_manager_detached": "{manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
     },
     "progress": {
       "running_diagnosis": "Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute."
