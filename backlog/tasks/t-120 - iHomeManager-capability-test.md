@@ -4,9 +4,9 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-23T23:10:00Z'
+updated_date: '2026-12-23T23:21:35Z'
 field_updated_at:
-  content: '2026-12-23T23:10:00.124Z'
+  content: '2026-12-23T23:21:35.913Z'
 labels:
   - ihomemanager
   - agent
@@ -15,7 +15,7 @@ dependencies: []
 priority: medium
 ordinal: 28000
 requires:
-  - "hands: an iHomeManager owner's run on the first release after 0.1.75, the forced charge switched on (devices-wanted, row 2)"
+  - "hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2)"
   - "hands: for start/stop: a unit that reads 0xCF"
 ---
 
@@ -24,9 +24,9 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2.
 
-The readbacks, the feed-in cap and the forced charge and discharge (off until the owner switches them on) are built, with auto repeat.
+The readbacks (the feed-in one in both orders), the feed-in cap (also with the battery held) and the forced charge and discharge are built, on by default, with auto repeat.
 
-*Unblocked by*: an iHomeManager owner's run on the first release after 0.1.75; start/stop waits for a unit that reads 0xCF there.
+*Unblocked by*: an iHomeManager owner's run on 1.0.4 or later (asked of jellyneck84 in #815); start/stop waits for a unit that reads 0xCF there.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan
@@ -102,4 +102,6 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 2026-12-24 00:10 CET (#815): built and gate running: engine Check.setup/ready (setup writes, settle, ready gate, writes chosen from the ready sample; cap put back before the setup). New checks feed_in_limitation_readback_switch_first and feed_in_limitation_effect_battery (pause a charging battery, else discharge load+2 kW, max 5 kW, via 8024=5; needs feed-in AND forced consent). Effect writes switch first; ratios restore before switches; EMS rank -2. DEFAULT_CAPABILITY_TEST_IHM_FORCED now True (maintainer). Tests in tests/test_ihomemanager_capability_test.py. Uncommitted; next: gate result, commit, release so jellyneck84 can run it from the dashboard.
 
 2026-12-24 00:09 CET (save): first make check red on 3 ruff lines, fixed; make check rerunning (log /tmp/makecheck-815.log). Still uncommitted: documented.py, ihomemanager/capability_test.py, labels.py, const.py, documented_capability_test.py, strings.json, german_texts.json, translations, doc/integration_options.md, doc/text_translation_review.md, the test file, wiki device-ihomemanager + log. Next: gate result, commit with the maintainer's OK.
+
+2026-12-24 00:21 CET (close): committed d768292, released 1.0.4 (c3aca3f, tag v1.0.4, pushed with leave). Reply to jellyneck84 drafted in tmp/replies.md, not posted. Next: his Extended run's download; read which 8031 order the unit takes, and whether compulsory+stop pauses a charging battery.
 <!-- SECTION:NOTES:END -->
