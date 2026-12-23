@@ -4,9 +4,9 @@ title: Preview users handover
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T14:53:21Z'
+updated_date: '2026-12-23T15:06:58Z'
 field_updated_at:
-  content: '2026-12-22T14:53:21.888Z'
+  content: '2026-12-23T15:06:58.894Z'
 labels:
   - release
   - agent
@@ -53,4 +53,6 @@ the mirror is going away.
 2026-12-22 14:52 CET (save): owed in doc/maintainer_setup.md section 5, beside the other Marketplace source reads: an archived repository is refused at refresh (_raise_when_unusable() in repositories/base.py), so it is offered no update after archiving. Uncommitted: this note, the notes of T-048 (HACS catalog submission).
 
 2026-12-22 15:58 CET: the owed line is written: doc/maintainer_setup.md section 5, Handing the channel's users over, says archiving ends the preview's updates (sources named, 48 h refresh checked in base.py); the section's stale lines (default branch the YAML package, type Integration) updated too.
+
+2026-12-23 CET: the maintainer confirmed waiting the full two weeks (go: 2027-01-05) before archiving. Also owed when this closes: drop the preview sync step from the release skill (.agents/skills/release/SKILL.md step 6) and the sync.yml line in doc/maintainer_setup.md section 1; the sync is disabled already, so 1.0.2 skipped it.
 <!-- SECTION:NOTES:END -->
