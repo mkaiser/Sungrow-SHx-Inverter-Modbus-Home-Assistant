@@ -234,7 +234,8 @@ async def test_the_dialog_says_whether_the_package_is_still_running(
     _register_yaml_package(entity_registry)
 
     result = await _connect(hass)
-    assert "not running" in result["description_placeholders"]["status"]
+    # Nothing in the way, so no warning: the dialog's own text says both work.
+    assert result["errors"] == {}
     # Filled in with the answer that leaves no history behind.
     assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_MOVE
     (selector,) = result["data_schema"].schema.values()
@@ -253,11 +254,10 @@ async def test_a_running_package_is_reported_before_the_choice_is_made(
 
     result = await _connect(hass)
 
-    status = result["description_placeholders"]["status"]
-    assert "still running" in status
-    # How many are holding ids, so it is a fact about this instance rather
-    # than a general caution.
-    assert "1 of its entities" in status
+    # A translated error, shown before anything is chosen: a sentence handed
+    # over as a placeholder would keep the system's language in a dialog that
+    # follows the profile's (T-251 (Dialogs in one language)).
+    assert result["errors"] == {"base": "legacy_package_still_loaded"}
     # Still filled in: submitting it says what to do first, where starting
     # fresh would leave the history behind at a click.
     assert result["data_schema"]({})[CONF_ENTITY_IDS] == ENTITY_IDS_MOVE

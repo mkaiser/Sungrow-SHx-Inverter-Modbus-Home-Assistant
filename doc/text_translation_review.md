@@ -1,6 +1,6 @@
 # The texts, for review
 
-**620 texts**: everything in `strings.json` that is not an entity name, by its
+**618 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (92)
+## Setup flow (93)
 
 ### `config.flow_title`
 
@@ -145,6 +145,12 @@ and bold are kept.
 
 > **DE** Dort hat keine Wallbox geantwortet, daher wurde nichts geändert. Eine Wallbox nimmt nur sehr wenige Verbindungen an: Liest ein anderes Programm sie aus, beende das und versuche es in zwei Minuten erneut.
 
+### `config.error.ids_whose`
+
+> **EN** These IDs belonged to one inverter, and there is more than one here. Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.
+
+> **DE** Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen. Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter.
+
 ### `config.step.entity_ids.title`
 
 > **EN** Existing entities found
@@ -154,8 +160,6 @@ and bold are kept.
 ### `config.step.entity_ids.description`
 
 > **EN** Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.
->
-> {status}
 >
 > **Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.
 >
@@ -168,8 +172,6 @@ and bold are kept.
 > Before the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.
 
 > **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
->
-> {status}
 >
 > **Auf neue IDs umziehen, mit Verlauf** gibt den Entitäten eigene IDs dieses Wechselrichters, zum Beispiel `{new_example}`, und nimmt Verlauf und Statistiken mit. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dashboards, Automationen und das Energie-Dashboard behalten die alten IDs, bis du sie dort änderst; eine Reparatur listet jede alte ID neben ihrer neuen.
 >
@@ -1296,7 +1298,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (175)
+## Selector options (172)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1429,22 +1431,6 @@ and bold are kept.
 > **EN** Device-scoped IDs, such as sensor.sh10rt_total_pv_input_power
 
 > **DE** Gerätebezogene IDs, etwa sensor.sh10rt_total_pv_input_power
-
-### `selector.flow_text.options.package_loaded`
-
-> **EN** ⚠️ **The legacy YAML package is still running.** {live} of its entities are live on this instance right now and are holding their entity IDs, so migrating cannot work yet.
->
-> To migrate: remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then **restart Home Assistant** and add this integration again. Until then only starting fresh will work.
-
-> **DE** ⚠️ **Das veraltete YAML-Paket läuft noch.** {live} seiner Entitäten sind gerade auf dieser Instanz aktiv und halten ihre Entitäts-IDs, deshalb kann die Übernahme noch nicht funktionieren.
->
-> Zum Übernehmen: Entferne `modbus_sungrow.yaml` aus deiner Konfiguration — oder kommentiere die Zeile aus, die es einbindet —, dann **starte Home Assistant neu** und füge diese Integration erneut hinzu. Bis dahin funktioniert nur ein Neuanfang.
-
-### `selector.flow_text.options.package_not_loaded`
-
-> **EN** ✅ **The legacy YAML package is not running**, so its entity IDs are free to take over. Both answers below will work.
-
-> **DE** ✅ **Das veraltete YAML-Paket läuft nicht**, seine Entitäts-IDs können also übernommen werden. Beide Antworten unten funktionieren.
 
 ### `selector.flow_text.options.switch_blocked`
 
@@ -2171,12 +2157,6 @@ and bold are kept.
 > **EN** Devices there with an open Modbus port: {count}. None of them answered as a Sungrow.
 
 > **DE** Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.
-
-### `selector.flow_text.options.ids_whose`
-
-> **EN** ⚠️ **These IDs belonged to one inverter, and there is more than one here.** Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.
-
-> **DE** ⚠️ **Diese IDs gehörten zu einem Wechselrichter, und hier gibt es mehr als einen.** Home Assistant kann nicht erkennen, zu welchem. Übernimm sie nur, wenn das Paket diesen hier gelesen hat: Sonst läuft sein Verlauf mit den Messwerten eines anderen weiter.
 
 ### `selector.flow_text.options.waiting_one`
 
@@ -3306,8 +3286,6 @@ and bold are kept.
 
 > **EN** Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.
 >
-> {status}
->
 > **Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.
 >
 > **Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.
@@ -3317,8 +3295,6 @@ and bold are kept.
 > Nothing is copied and nothing is deleted, and the entities are identical in every other respect.
 
 > **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
->
-> {status}
 >
 > **Auf neue IDs umziehen, mit Verlauf** gibt den Entitäten eigene IDs dieses Wechselrichters, zum Beispiel `{new_example}`, und nimmt Verlauf und Statistiken mit. Hat der Wechselrichter einen Bereich, stellt Home Assistant dessen Namen voran. Dashboards, Automationen und das Energie-Dashboard behalten die alten IDs, bis du sie dort änderst; eine Reparatur listet jede alte ID neben ihrer neuen.
 >

@@ -57,10 +57,9 @@ history with them.
    get `sensor.total_dc_power_2` instead.
 
    **You do not have to guess whether you got this right.** The setup dialog
-   checks the running instance and tells you: either "The legacy YAML package
-   is not running, so its entity IDs are free to take over", or "The legacy YAML
-   package is still running", with how many of its entities are holding IDs. If it is
-   still running, both answers that bring the history are refused.
+   checks the running instance. If the package is still running, the dialog
+   opens with a warning saying so, and both answers that bring the history are
+   refused until it is removed. No warning means its IDs are free to take over.
 4. **The old entities can stay in the registry, or not — either works.**
    After the restart they show as unavailable, and
    [cleanup_entities.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/archive/2026-legacy/doc/cleanup_entities.md) tells you to delete

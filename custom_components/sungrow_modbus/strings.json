@@ -24,12 +24,13 @@
       "cluster_no_slave": "Only the inverter with the grid meter is picked. Pick at least one more, or empty all fields.",
       "cluster_master_is_slave": "One inverter is picked in more than one field. It can only be in one of them.",
       "unit_247_not_there": "No device of this entry's kind answered there, so nothing was changed. An iHomeManager takes one connection per port: if another program holds this one, try another of its ports (502, 503 or 504).",
-      "wallbox_not_there": "No wallbox answered there, so nothing was changed. A wallbox takes very few connections: if another program reads it, stop that and try again in two minutes."
+      "wallbox_not_there": "No wallbox answered there, so nothing was changed. A wallbox takes very few connections: if another program reads it, stop that and try again in two minutes.",
+      "ids_whose": "These IDs belonged to one inverter, and there is more than one here. Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings."
     },
     "step": {
       "entity_ids": {
         "title": "Existing entities found",
-        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.\n\nBefore the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.",
+        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.\n\nBefore the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.",
         "data": {
           "entity_ids": "Entity IDs"
         },
@@ -2049,8 +2050,6 @@
     },
     "flow_text": {
       "options": {
-        "package_loaded": "⚠️ **The legacy YAML package is still running.** {live} of its entities are live on this instance right now and are holding their entity IDs, so migrating cannot work yet.\n\nTo migrate: remove `modbus_sungrow.yaml` from your configuration — or comment out the line that includes it — then **restart Home Assistant** and add this integration again. Until then only starting fresh will work.",
-        "package_not_loaded": "✅ **The legacy YAML package is not running**, so its entity IDs are free to take over. Both answers below will work.",
         "switch_blocked": "⚠️ **The YAML package is still running.** {live} of its entities are live and hold the ids these would move to. Remove `modbus_sungrow.yaml` from your configuration, restart Home Assistant, and come back here.",
         "proxy_left": "**This moves off a Modbus proxy.** The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.",
         "wallbox_lost": "**The wallbox goes quiet.** It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: **Add integration**, then **Search my network**.",
@@ -2172,7 +2171,6 @@
         "site_title": "Site",
         "nothing_answered": "No device there answered on a Modbus port.",
         "nothing_answered_some": "Devices there with an open Modbus port: {count}. None of them answered as a Sungrow.",
-        "ids_whose": "⚠️ **These IDs belonged to one inverter, and there is more than one here.** Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.",
         "waiting_one": "**One more device is waiting: {names}.** Close this window and press **Add** on its card under *Discovered*.",
         "waiting_many": "**{count} more devices are waiting: {names}.** Close this window and press **Add** on their cards under *Discovered*.",
         "poll_every": "every {seconds} s",
@@ -2481,7 +2479,7 @@
       },
       "promote": {
         "title": "Set up the devices",
-        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n{status}\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.",
+        "description": "Home Assistant found **{count} entities** from the legacy YAML package `modbus_sungrow.yaml`, such as `{example}`. Your recorder history, your statistics and every dashboard card are stored against those entity IDs.\n\n**Move to new IDs, with their history** gives the entities this inverter's own IDs, such as `{new_example}`, and brings their history and statistics along. Where the inverter has an area, Home Assistant puts the area's name in front. Dashboards, automations and the Energy dashboard keep the old IDs until you change them there; a repair lists every old ID beside its new one.\n\n**Keep the old IDs** takes those IDs over. History and statistics carry on and your dashboards keep working unchanged.\n\n**Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.\n\nNothing is copied and nothing is deleted, and the entities are identical in every other respect.",
         "data": {
           "entity_ids": "Entity IDs"
         },

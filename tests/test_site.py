@@ -1084,7 +1084,7 @@ async def test_the_old_ids_are_offered_to_the_master_and_not_to_its_slave(
     shown = result["description_placeholders"]
     # The name just chosen, not a model's.
     assert shown["new_example"] == "sensor.roof_total_pv_input_power"
-    assert "belonged to one inverter" in shown["status"]
+    assert result["errors"] == {CONF_ENTITY_IDS: "ids_whose"}
     assert result["data_schema"]({}) == {CONF_ENTITY_IDS: ENTITY_IDS_NEW}
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}

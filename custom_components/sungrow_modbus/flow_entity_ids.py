@@ -52,26 +52,35 @@ async def async_legacy_ids(hass: HomeAssistant, slot: str) -> set[str]:
     )
 
 
-def entity_ids_placeholders(
-    known: set[str], live: set[str], name: str, sure: bool, texts: Texts
-) -> dict[str, str]:
-    """Fill the id question's description: how many, one example of each, and why.
+def entity_ids_placeholders(known: set[str], name: str) -> dict[str, str]:
+    """Fill the id question's description: how many, and one example of each.
 
-    The status is one of two states, both stated as facts about this
-    instance right now rather than as instructions: "it is still running"
-    lands where "it must be removed first" did not.
+    Values only. What is true on this instance (the package still running,
+    the ids perhaps another inverter's) is a translated form error instead,
+    because a sentence handed over as a placeholder keeps Home Assistant's
+    system language while the dialog around it follows the user's profile
+    (T-251 (Dialogs in one language)).
     """
     return {
         "count": str(len(known)),
         "example": min(known),
         "new_example": f"sensor.{slugify(name)}_total_pv_input_power",
-        "status": (
-            texts("package_loaded", live=len(live))
-            if live
-            else texts("package_not_loaded")
-        )
-        + ("" if sure else "\n\n" + texts("ids_whose")),
     }
+
+
+def entity_ids_warnings(live: set[str], sure: bool) -> dict[str, str]:
+    """Return the form errors the id question opens with.
+
+    Shown before anything is chosen, stated as facts about this instance
+    rather than as instructions: "it is still running" lands where "it must
+    be removed first" did not. They stay after a refused answer.
+    """
+    warnings: dict[str, str] = {}
+    if live:
+        warnings["base"] = "legacy_package_still_loaded"
+    if not sure:
+        warnings[CONF_ENTITY_IDS] = "ids_whose"
+    return warnings
 
 
 async def async_ask_entity_ids(
@@ -101,18 +110,13 @@ async def async_ask_entity_ids(
     if not known:
         return ENTITY_IDS_NEW
     live = async_legacy_ids_live(flow.hass, slot)
-    errors: dict[str, str] = {}
     if user_input is not None:
         choice = str(user_input[CONF_ENTITY_IDS])
-        if choice != ENTITY_IDS_NEW and live:
-            errors["base"] = "legacy_package_still_loaded"
-        else:
+        if choice == ENTITY_IDS_NEW or not live:
             return choice
     return flow.async_show_form(
         step_id=step_id,
         data_schema=_entity_ids_schema(sure),
-        errors=errors,
-        description_placeholders=entity_ids_placeholders(
-            known, live, name, sure, await flow_texts(flow)
-        ),
+        errors=entity_ids_warnings(live, sure),
+        description_placeholders=entity_ids_placeholders(known, name),
     )

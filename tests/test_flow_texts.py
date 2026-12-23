@@ -65,10 +65,7 @@ async def test_a_german_system_gets_the_german_sentence(hass: HomeAssistant) -> 
     hass.config.language = "de"
     texts = await async_texts(hass)
 
-    assert texts("package_not_loaded") == GERMAN["package_not_loaded"]
-    assert texts("package_loaded", live=3).startswith(
-        "⚠️ **Das veraltete YAML-Paket läuft noch.** 3"
-    )
+    assert texts("diagnosis_direct") == GERMAN["diagnosis_direct"]
 
 
 async def test_english_answers_where_a_language_has_no_translation(
@@ -77,26 +74,27 @@ async def test_english_answers_where_a_language_has_no_translation(
     hass.config.language = "fr"
     texts = await async_texts(hass)
 
-    assert texts("package_not_loaded") == TABLE["package_not_loaded"]
+    assert texts("diagnosis_direct") == TABLE["diagnosis_direct"]
 
 
-async def test_the_yaml_question_s_status_is_german_on_a_german_system(
-    hass: HomeAssistant,
-) -> None:
-    """The case that was found: a German page, an English status line."""
-    hass.config.language = "de"
-    texts = await async_texts(hass)
+def test_the_yaml_question_carries_values_only() -> None:
+    """Found 2026-12-23: an English dialog with a German status line.
 
-    free = flow_entity_ids.entity_ids_placeholders(
-        {"sensor.a"}, set(), "Dach", True, texts
-    )
-    held = flow_entity_ids.entity_ids_placeholders(
-        {"sensor.a"}, {"sensor.a"}, "Dach", True, texts
-    )
+    The dialog follows the user's profile, a placeholder sentence the system's
+    language. So the question hands over values alone, and what is true on
+    this instance is a translated error (T-251 (Dialogs in one language)).
+    """
+    shown = flow_entity_ids.entity_ids_placeholders({"sensor.a"}, "Dach")
 
-    assert free["status"] == GERMAN["package_not_loaded"]
-    assert "läuft noch" in held["status"]
-    assert "running" not in free["status"] + held["status"]
+    assert shown == {
+        "count": "1",
+        "example": "sensor.a",
+        "new_example": "sensor.dach_total_pv_input_power",
+    }
+    assert flow_entity_ids.entity_ids_warnings({"sensor.a"}, sure=False) == {
+        "base": "legacy_package_still_loaded",
+        "entity_ids": "ids_whose",
+    }
 
 
 async def test_the_picker_s_rows_are_german_on_a_german_system(
