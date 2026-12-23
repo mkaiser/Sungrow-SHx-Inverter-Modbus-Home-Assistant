@@ -22,6 +22,7 @@ entry.
 | [PEARL-H_B000.V000.P067](firmware-pearl-h-b000-v000-p067.md) (SH-T) | stored as handed, **watched**: a 1250 W cap held export at 1225 W by day and 1251 W in the evening, after the held 15000 W written back had been accepted where ten times it is above the maximum | [Mike Grant](installation-mike-grant.md), through a WiNet-S2 ([the probe](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), [the cap](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)) |
 | [PEARL-H_B001.V001.P041](firmware-pearl-h-b001-v001-p041.md) (SH10T) | stored as handed: the held 8200 W written back was accepted, ten times it is above the 10000 W maximum; the effect not watched (no export at 13.8 %) | [Omar](installation-omar.md), through a WiNet-S2: the probe's acceptance ([the diagnosis](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)) |
 | [PEARL-H_B001.V001.P038](firmware-pearl-h-b001-v001-p038.md) (SH10T) | **unmeasured**: the house holds 0 W, so the probe has no word to ask with, and leg B's "wrong slope" is the run's own division by ten read back through a WiNet-S2 | [BiergitKraft](installation-biergitkraft.md) ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)) |
+| [PEARL-H_B000.V000.P073](firmware-pearl-h-b000-v000-p073.md) (SH25T) | stored as handed, **by the integration's own write**: 10600 W asked, word 1060 sent by the divide-by-ten fallback, 1060 held -- with feed-in limitation **off** (#817) | [WS](installation-ws.md), through a WiNet-S2 ([the diagnosis](../sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md)) |
 | [01011.95.03](firmware-sapphire-h-01011-95-03.md) | stored as handed | [fwitten](installation-fwitten.md) before P023 |
 | 01011.95.07 (SH10RT) | stored as handed, **by the owner's report only**: the integration's probe accepted the held word and stored 1 (#802, a comment of 2026-12-06); no document | the [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) before P023 |
 | [SUNSTONE-H_B000.V002.P065](firmware-sunstone-h-b000-v002-p065.md) (SH-RS) | stored as handed | [Jam3s97](installation-jam3s97.md), through a WiNet-S: the probe's acceptance |
@@ -69,6 +70,9 @@ from PV, nor any slave's effect. Until one is, a cluster member gets the reading
 
 **Only while feed-in limitation (13087) is on.** With it off, the register
 ignores writes on B001: no exception, no change. That is most houses.
+**Not on the SH-T's P073**: there it stored a write with 13087 at 0x55
+([WS](../sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md)), where the probe declines
+to ask, so the integration's divide-by-ten fallback set a tenth of the limit asked for (#817).
 
 **A second dongle echoes a forwarded word, so an echo is not a measurement.** At
 [bigz2012](installation-bigz2012.md)'s SH10RS on

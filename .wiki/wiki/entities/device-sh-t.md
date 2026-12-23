@@ -97,7 +97,7 @@ never compares the numeric tail across platforms.
 [BiergitKraft](installation-biergitkraft.md) and [Omar](installation-omar.md) (SH10T, a WiNet-S2), [fullhd23](installation-fullhd23.md), [GalKar](installation-galkar.md),
 [jm493](installation-jm493.md), [Mike Grant](installation-mike-grant.md) and [ra1k-0](installation-ra1k-0.md), and
 [an anonymous SH20T](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md) and
-[another on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md), all through a WiNet-S;
+[another on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md), and [WS](installation-ws.md), an SH25T on P073 under an iHomeManager, all through a WiNet-S;
 [oliver-graf](installation-oliver-graf.md), an SH25T over RS485; [code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
 through an iHomeManager ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).
 

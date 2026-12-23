@@ -7,13 +7,14 @@ created: '2026-10-29'
 
 # iHomeManager
 
-Sungrow's energy manager. **Five measured here**, all from Home Assistant: firmware
+Sungrow's energy manager. **Six measured here**, all from Home Assistant: firmware
 `iHomeManager-SV930.001.00.P020` on port 503 ([first](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md)),
 `P023` on port 503 ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)) and
 `P023` on port 502, with six capability-test runs ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)), and the oldest firmware,
 `P014` on port 503 ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)), and
-`P023` on port 503 beside an AC22E-01 it manages ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)).
-The same registers answered on all five, all 56 mapped fields among them. evcc's users have read a few
+`P023` on port 503 beside an AC22E-01 it manages ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)), and
+`P023` on port 503 with a feed-in limit set in iSolarCloud ([sixth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md)).
+The same registers answered on all six, all 56 mapped fields among them. evcc's users have read a few
 registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)).
 
 - **The same on both units:** 8028 reads 0x55 for off; 8555-8557 are line to line and
@@ -29,6 +30,10 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
 - **8031 refused a write while 8028 was off**: 1000 (100.0 %) and its own 0, with 0x04, on six runs, and on P014 on one
   ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)), direct on port 502 ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)). With 8028
   on it is unwritten.
+- **8031 holds the app's feed-in ratio while 8028 reads off**: 60.0 % with 8028 = 0x55, where iSolarCloud shows
+  *Total active power feed-in limit* at 60.0 % (#815, [sixth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md)).
+  So 8028 does not report the app's limitation, or reports it in another code; whether that house's export is held is
+  not measured.
 - **8157 is positive on import**, on the third unit too: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
   grid make the load's 0.86 kW, and the phase powers (8559-8564) carry the same sign
   ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)); an hour later 0.46 kW
