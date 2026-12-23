@@ -304,10 +304,19 @@ def test_nobody_at_a_terminal_is_a_no(monkeypatch) -> None:
     assert sungrow_diagnosis._ask_capability_test(args) == "no"
 
 
-def test_the_question_defaults_to_no(monkeypatch) -> None:
-    """Enter at the question must not give leave to restart somebody's inverter."""
+def test_enter_at_the_question_runs_the_test(monkeypatch) -> None:
+    """At a terminal, after every effect was read out, Enter is the leave."""
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(builtins, "input", lambda *_a: "")
+    args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
+
+    assert sungrow_diagnosis._ask_capability_test(args) == "yes"
+
+
+def test_no_at_the_question_writes_nothing(monkeypatch) -> None:
+    """An answer of no is a read-only diagnosis."""
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(builtins, "input", lambda *_a: "n")
     args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
 
     assert sungrow_diagnosis._ask_capability_test(args) == "no"

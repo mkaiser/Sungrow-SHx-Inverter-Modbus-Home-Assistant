@@ -84,8 +84,9 @@ asked only the address, reporter and comment (`_ask_consent` in
 `sungrow_diagnosis.py`): no pollers, transport, proxy, battery or capability
 test.
 
-**The capability test** writes to their inverter. Ask it last, alone, with
-read-only as the first option and nothing marked recommended. Quote what it does
+**The capability test** writes to their inverter. Ask it last, alone, with it
+as the first option (it is what the project needs most: a control appears on a
+firmware only once a test watched it work) and read-only beside it. Quote what it does
 from `CAPABILITY_TEST_QUESTION` in `sungrow_diagnosis.py`: a forced charge and
 discharge, feed-in limitation on, PV cut for about half a minute, a
 forced-charging window, the discharge windows moved, grid import capped, and a

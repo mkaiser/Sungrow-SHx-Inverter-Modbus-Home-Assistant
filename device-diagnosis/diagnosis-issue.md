@@ -1,10 +1,12 @@
 Hi everyone!
 
-I am building a proper HACS integration to replace the YAML package, with a migration that keeps your history ([code](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/tree/main), [HACS preview](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview)). It will also cover **Sungrow wallboxes**, the **Logger** and the **iHomeManager**.
+**Sungrow Modbus 1.0 is out**: the Home Assistant integration that replaces the YAML package, with a migration that keeps your history ([install it](../doc/installing.md)). It covers hybrid and string inverters, the battery, and reads Sungrow wallboxes, the iHomeManager, the EnergyBridge and the Logger.
 
-Sungrow publishes no firmware changelogs, and some registers behave differently between firmware versions: the export power limit is written ×10 on some and 1:1 on others. So I collect diagnoses from real devices.
+Sungrow publishes no firmware changelogs, and controls behave differently between firmware versions: the export limit is written ×10 on some and 1:1 on others, and a PV cut or a schedule works on one version and not the next. So **a control appears in the integration only on firmware where a test watched it work**. Those tests come from your installations.
 
-**How:** [the diagnosis README](README.md#contributing-your-device-diagnosis) has the ways to run it: the integration in Home Assistant, a terminal, or an AI coding agent. In Home Assistant the easiest is [the Sungrow dashboard's Diagnosis tab, step by step with screenshots](../doc/dashboard_diagnosis.md). 5–40 minutes per device. Mode *Read-only* only reads. *Extended test* also writes settings and puts them back; [what it does, and how to opt out](README.md#two-modes-read-only-or-with-capability-tests).
+**What helps most: the extended test.** It reads everything a read-only diagnosis reads, then tests the controls: it writes each setting, watches what the inverter does, and puts your value back, checked by reading it again. One extended test is what makes the controls appear for everyone on your firmware. Best in daylight with some export, and a battery neither full nor empty; [what it does to your house, and how to switch parts of it off](README.md#two-modes-read-only-or-with-capability-tests).
+
+**How:** in Home Assistant, the Sungrow dashboard's **Diagnosis** tab: the mode *Extended test* is already chosen, press **Start** ([step by step, with screenshots](../doc/dashboard_diagnosis.md)). In a terminal or with an AI coding agent, see [the diagnosis README](README.md#contributing-your-device-diagnosis): the last question is the test's, and Enter runs it. 5–40 minutes per device. If you would rather nothing is written, *Read-only* still helps: it shows what your device has.
 
 **What to send:** attach the `.json` file to this issue. Your serial is replaced by a stand-in, and your address is left out unless you allow its last two octets. Keep the `.log` file to yourself.
 

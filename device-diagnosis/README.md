@@ -120,7 +120,7 @@ follows is
    ```text
    Follow .agents/skills/run-diagnosis/SKILL.md to run the device diagnosis
    on my Sungrow inverter. My home network is 192.168.1.0/24 (or: my
-   inverter is at 192.168.1.50). Read-only, please, unless I say otherwise.
+   inverter is at 192.168.1.50). Ask me about the capability test.
    ```
 
    Put in your own network or address; leave that line out and the agent
@@ -142,9 +142,12 @@ refused*, *inconclusive*, *readable* (it answered, and nothing wrote to it),
 [What the diagnosis can test](../doc/capability_tests.md) lists every
 capability, what each mode does with it, and what is still untested.
 
-You get the **capability test** only if you ask for it: in Home Assistant by
-pressing **Start** in an *Extended test* mode, in a terminal by
-answering yes to the last question. That test
+The **capability test** is what the project needs most: a control appears on a
+firmware only once a test watched it work there. It runs only with your leave:
+in Home Assistant by pressing **Start** in an *Extended test* mode, the mode a
+new installation is set to; in a terminal at the last question, which reads out
+every effect first and where Enter is yes (`--capability-test no`, or a run with
+no terminal, writes nothing). That test
 checks that the integration writes each setting at the right scale, and to do
 it, after the reading is finished, it:
 

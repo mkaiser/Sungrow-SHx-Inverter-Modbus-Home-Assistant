@@ -32,8 +32,9 @@ question asks whether the capability test may run after the reading: a short
 forced charge and discharge, feed-in limitation switched on briefly, PV cut
 for half a minute, the timed charge and discharge windows, the grid import
 limit, a charge its heartbeat ends, a stop and start of the inverter -- each
-put back and read back. Answered no, or not answered at all, nothing is
-written.
+put back and read back. Enter at that question is yes, after the whole list
+has been read out; answered no, given `--capability-test no`, or run with no
+terminal to answer at, nothing is written.
 `./diagnosis.sh tests ...` hands everything after `tests` to
 `sungrow_capability_test.py`, for its modes the diagnosis never needs: a dry run, a
 restore, a start.
@@ -362,8 +363,10 @@ async def _ask_all(entry: diagnosis_finding.Found, args, echo) -> argparse.Names
 
 
 def _ask_capability_test(args) -> str:
-    """Ask whether the capability test may run, defaulting to no.
+    """Ask whether the capability test may run, defaulting to yes.
 
+    The test is what the project asks for (#786), so Enter runs it -- but only
+    at a terminal, after every effect has been read out: that is the leave.
     Nobody at a terminal is a no: leave to write is never assumed, and a run
     piped from somewhere else has nobody to give it.
     """
@@ -375,7 +378,7 @@ def _ask_capability_test(args) -> str:
         print(CAPABILITY_TEST_QUESTION)
         allowed = probe_asking._ask_yes(
             "Run the capability tests after the reading, restart included?",
-            False,
+            True,
         )
     return "yes" if allowed else "no"
 

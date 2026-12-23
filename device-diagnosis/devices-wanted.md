@@ -10,7 +10,8 @@ devices marked *recording* below: a single reading shows a moment, and a
 tracker, a limit or a state that only appears in daylight is missed at night.
 In Home Assistant, switch on *Diagnosis: record* on the device's page and
 leave it on for at least a full day, longer if the day was dull. Then press
-*Diagnosis: start* (*Read-only* is enough), or *Download diagnostics*, and send
+*Diagnosis: start* -- the *Extended test* adds the most, though for the
+recording alone *Read-only* will do -- or *Download diagnostics*, and send
 the file as you would a diagnosis: the recording travels inside it. It writes
 nothing, survives a restart, and blanks the serial number.
 
