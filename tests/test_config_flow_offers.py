@@ -217,5 +217,5 @@ async def test_a_wallbox_beside_a_dongle_is_said_to_be_read_on_its_own(
     with patch.object(SungrowConfigFlow, "_async_sweep_and_identify", sweep):
         result = await open_search(hass)
 
-    note = result["description_placeholders"]["note"]
+    note = result["description_placeholders"]["pick"]
     assert ("The wallbox has an address of its own" in note) is expected

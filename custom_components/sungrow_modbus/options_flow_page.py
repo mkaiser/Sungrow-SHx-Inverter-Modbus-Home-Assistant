@@ -452,9 +452,7 @@ class SungrowOptionsPage(SungrowIdSteps):
         )
 
     @callback
-    def _async_tier_table(
-        self, current: dict[str, int], texts: Texts
-    ) -> dict[str, str]:
+    def _async_tier_table(self, current: dict[str, int], texts: Texts) -> str:
         """Return what each tier actually reads, as one plain sentence.
 
         It answers the question four bare numbers raise and cannot: what am
@@ -484,7 +482,7 @@ class SungrowOptionsPage(SungrowIdSteps):
                 else texts("poll_every", seconds=interval)
             )
             parts.append(texts(sentence, interval=shown, count=count))
-        return {"tiers": " ".join(parts)}
+        return " ".join(parts)
 
     @callback
     def _async_load_now(self, texts: Texts) -> str:

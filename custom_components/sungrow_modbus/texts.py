@@ -1,16 +1,19 @@
-"""The flows' and the notifications' sentences, in the language Home Assistant speaks.
+"""The sentences built in code, in Home Assistant's system language.
 
-A dialog's description is translated, but a placeholder is inserted as it is:
-a sentence built in code and handed over as a placeholder stays English in a
-German dialog. So every sentence the flows choose between lives in
-`strings.json`, under the selector key `flow_text` (selector options are the
-one translatable table an integration can read back), and the generator
-writes its German beside the rest. A placeholder then carries only values.
+The frontend translates a dialog's description, its errors and its abort
+reasons into the user's profile language, but inserts a placeholder as it
+is. So what a dialog states is said through those -- a translated error, an
+abort reason, a step or issue of its own -- and its placeholders carry
+values. What is built here is what cannot be: a notification, a device page
+line, a select's row labels, and a block of a dialog whose description is
+that block alone (`tests/test_flow_texts.py` holds that). Built here, the
+block reads in one language, the system's (`hass.config.language`), the one
+entity names follow too; a flow is not told the language of the browser
+that opened it, and carries no user to ask.
 
-The language is Home Assistant's own (`hass.config.language`), the one its
-entity names follow too. A user whose profile asks for another language sees
-these sentences in the system's, which is the closest a flow can get: it is
-not told the language of the browser that opened it.
+Every sentence lives in `strings.json` under the selector key `flow_text`
+(selector options are the one translatable table an integration can read
+back), and the generator writes its German beside the rest.
 """
 
 from __future__ import annotations

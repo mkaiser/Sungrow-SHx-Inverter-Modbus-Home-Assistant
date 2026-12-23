@@ -698,7 +698,7 @@ async def test_the_page_says_what_has_already_been_measured(
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
 
-    measured = result["description_placeholders"]["measured"]
+    measured = result["description_placeholders"]["diagnosis"]
     assert "SH10RT" in measured
     assert "6100" in measured
 
@@ -730,7 +730,7 @@ async def test_a_fitted_dongle_is_not_read_as_a_dongle_in_the_path(
 
     entry = await _setup(hass, sungrow_unit)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    measured = result["description_placeholders"]["measured"]
+    measured = result["description_placeholders"]["diagnosis"]
 
     assert "its own LAN port" in measured
     # The fitted module is still reported -- an owner who can see a dongle on
@@ -756,13 +756,13 @@ async def test_a_refused_6100_is_a_dongle_and_a_lost_read_is_neither(
         6099, IllegalDataAddressError("exception 0x02"), register_type="input"
     )
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert "WiNet-S" in result["description_placeholders"]["measured"]
+    assert "WiNet-S" in result["description_placeholders"]["diagnosis"]
 
     sungrow_unit.fail_read(
         6099, ModbusConnectionError("Connection lost"), register_type="input"
     )
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    measured = result["description_placeholders"]["measured"]
+    measured = result["description_placeholders"]["diagnosis"]
     assert "could not be measured" in measured
     assert "WiNet-S" not in measured
 
@@ -782,12 +782,8 @@ async def test_every_sections_evidence_is_on_the_one_page(
     result = await hass.config_entries.options.async_init(entry.entry_id)
 
     placeholders = result["description_placeholders"]
-    assert set(placeholders) >= {
-        "tiers",
-        "reported_load",
-        "measured",
-        "battery_status",
-    }
+    # Each section's whole paragraph, the measurement inside it (`texts.py`).
+    assert set(placeholders) >= {"polling", "external", "diagnosis", "advanced"}
 
 
 async def test_a_diagnostics_entry_is_offered_a_way_to_become_a_full_one(

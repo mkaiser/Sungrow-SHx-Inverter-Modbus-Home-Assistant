@@ -1,6 +1,6 @@
 # The texts, for review
 
-**621 texts**: everything in `strings.json` that is not an entity name, by its
+**629 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (97)
+## Setup flow (108)
 
 ### `config.flow_title`
 
@@ -411,7 +411,7 @@ and bold are kept.
 
 ### `config.step.nothing_found.description`
 
-> **EN** Searched: **{scanned}**. {answered}
+> **EN** Searched: **{scanned}**. Devices there with an open Modbus port: {count}; none answered as a Sungrow device.
 >
 > **Is your inverter in that range?** Its address is in your router's list of devices or in the iSolarCloud app. If it starts with other numbers, search that range.
 >
@@ -420,7 +420,7 @@ and bold are kept.
 > - the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.
 > - a Sungrow microinverter (S450S to S1600S) answers only in daylight, and only once Modbus TCP is switched on in the iSolarCloud app's local access.
 
-> **DE** Durchsucht: **{scanned}**. {answered}
+> **DE** Durchsucht: **{scanned}**. Geräte mit offenem Modbus-Port dort: {count}; keines hat sich als Sungrow-Gerät gemeldet.
 >
 > **Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.
 >
@@ -455,13 +455,9 @@ and bold are kept.
 
 ### `config.step.pick.description`
 
-> **EN** {summary}
->
-> **Pick the one to add first.** The others then wait under **Settings → Devices & services** as *Discovered*; no second search is needed.{note}
+> **EN** {pick}
 
-> **DE** {summary}
->
-> **Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig.{note}
+> **DE** {pick}
 
 ### `config.step.pick.data.host`
 
@@ -479,13 +475,13 @@ and bold are kept.
 
 > **EN** Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.
 >
-> {detected}
+> Filled in is the network **Home Assistant** is in. If your inverters are in another one, such as a second router's, a guest or device network or the far end of a VPN, type that range instead.
 >
 > A `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.
 
 > **DE** Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.
 >
-> {detected}
+> Eingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.
 >
 > Ein `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.
 
@@ -693,17 +689,119 @@ and bold are kept.
 
 > **DE** So, wie dein Router sie anzeigt. Reserviere sie zuerst im Router.
 
+### `config.step.search_not_detected.title`
+
+> **EN** Search my network
+
+> **DE** Mein Netzwerk durchsuchen
+
+### `config.step.search_not_detected.description`
+
+> **EN** Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.
+>
+> **Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.
+>
+> A `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.
+
+> **DE** Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.
+>
+> **Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.
+>
+> Ein `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.
+
+### `config.step.search_not_detected.data.network`
+
+> **EN** Network range
+
+> **DE** Netzwerkbereich
+
+### `config.step.search_not_detected.data_description.network`
+
+> **EN** The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24.
+
+> **DE** Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an.
+
+### `config.step.search_tried.title`
+
+> **EN** Search my network
+
+> **DE** Mein Netzwerk durchsuchen
+
+### `config.step.search_tried.description`
+
+> **EN** Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.
+>
+> Searched already, without finding a Sungrow device: **{tried}**. Type the range your inverter is in.
+>
+> A `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.
+
+> **DE** Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.
+>
+> Schon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.
+>
+> Ein `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.
+
+### `config.step.search_tried.data.network`
+
+> **EN** Network range
+
+> **DE** Netzwerkbereich
+
+### `config.step.search_tried.data_description.network`
+
+> **EN** The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24.
+
+> **DE** Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an.
+
 ### `config.progress.searching`
 
 > **EN** Searching {network}.
->
-> {stage}
 >
 > Ports 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.
 
 > **DE** {network} wird durchsucht.
 >
-> {stage}
+> Die Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.
+
+### `config.progress.searching_checked`
+
+> **EN** Searching {network}.
+>
+> Checked {settled} of {total} addresses; {answered} answered so far.
+>
+> Ports 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.
+
+> **DE** {network} wird durchsucht.
+>
+> {settled} von {total} Adressen geprüft; bisher haben {answered} geantwortet.
+>
+> Die Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.
+
+### `config.progress.searching_retry`
+
+> **EN** Searching {network}.
+>
+> Nothing answered. Trying again more slowly, because a busy moment can make a sweep miss a device that is there.
+>
+> Ports 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.
+
+> **DE** {network} wird durchsucht.
+>
+> Nichts hat geantwortet. Es wird langsamer noch einmal versucht, weil ein Gerät, das da ist, in einem geschäftigen Moment beim Durchsuchen übersehen werden kann.
+>
+> Die Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.
+
+### `config.progress.searching_asking`
+
+> **EN** Searching {network}.
+>
+> Testing {host} for Sungrow devices ({index} of {of}). Open ports there: {ports}.
+>
+> Ports 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.
+
+> **DE** {network} wird durchsucht.
+>
+> {host} wird auf Sungrow-Geräte geprüft ({index} von {of}). Offene Ports dort: {ports}.
 >
 > Die Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.
 
@@ -1334,7 +1432,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (156)
+## Selector options (153)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1468,18 +1566,6 @@ and bold are kept.
 
 > **DE** Gerätebezogene IDs, etwa sensor.sh10rt_total_pv_input_power
 
-### `selector.flow_text.options.search_prefilled`
-
-> **EN** Filled in is the network **Home Assistant** is in. If your inverters are in another one, such as a second router's, a guest or device network or the far end of a VPN, type that range instead.
-
-> **DE** Eingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.
-
-### `selector.flow_text.options.search_not_detected`
-
-> **EN** **Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.
-
-> **DE** **Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.
-
 ### `selector.flow_text.options.search_same_dongle`
 
 > **EN** Two rows here are one WiNet-S, by its network cable and by its WiFi. Either works the same.
@@ -1491,30 +1577,6 @@ and bold are kept.
 > **EN** **The wallbox has an address of its own.** Once you add it, it is read there, and the inverter behind the WiNet-S no longer reads it.
 
 > **DE** **Die Wallbox hat eine eigene Adresse.** Sobald sie hinzugefügt ist, wird sie dort gelesen, und der Wechselrichter hinter dem WiNet-S liest sie nicht mehr.
-
-### `selector.flow_text.options.search_already_tried`
-
-> **EN** Searched already, without finding a Sungrow device: **{tried}**. Type the range your inverter is in.
-
-> **DE** Schon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.
-
-### `selector.flow_text.options.search_checked`
-
-> **EN** Checked {settled} of {total} addresses; {answered} answered so far.
-
-> **DE** {settled} von {total} Adressen geprüft; bisher haben {answered} geantwortet.
-
-### `selector.flow_text.options.search_retry`
-
-> **EN** Nothing answered. Trying again more slowly, because a busy moment can make a sweep miss a device that is there.
-
-> **DE** Nichts hat geantwortet. Es wird langsamer noch einmal versucht, weil ein Gerät, das da ist, in einem geschäftigen Moment beim Durchsuchen übersehen werden kann.
-
-### `selector.flow_text.options.search_asking`
-
-> **EN** Testing {host} for Sungrow devices ({index} of {of}). Open ports there: {ports}.
-
-> **DE** {host} wird auf Sungrow-Geräte geprüft ({index} von {of}). Offene Ports dort: {ports}.
 
 ### `selector.flow_text.options.pick_found_one`
 
@@ -2104,18 +2166,6 @@ and bold are kept.
 
 > **DE** Anlage
 
-### `selector.flow_text.options.nothing_answered`
-
-> **EN** No device there answered on a Modbus port.
-
-> **DE** Dort hat kein Gerät auf einem Modbus-Port geantwortet.
-
-### `selector.flow_text.options.nothing_answered_some`
-
-> **EN** Devices there with an open Modbus port: {count}. None of them answered as a Sungrow.
-
-> **DE** Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.
-
 ### `selector.flow_text.options.poll_every`
 
 > **EN** every {seconds} s
@@ -2223,6 +2273,36 @@ and bold are kept.
 > **EN** **{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
 
 > **DE** **{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
+
+### `selector.flow_text.options.section_polling`
+
+> **EN** Registers are read in four groups, each fetched as one cycle at the interval you set. {tiers} A Sungrow accepts very few Modbus connections, so if something else polls it (the YAML package, another Home Assistant, EVCC, a logger), slowing a group down or setting it to 0 (never read, its entities not created) is the cheapest fix for dropouts. The minimum is 5 seconds. Changing anything here reloads the integration.
+
+> **DE** Die Register werden in vier Gruppen gelesen, jede als ein Zyklus im von dir eingestellten Intervall. {tiers} Ein Sungrow nimmt nur sehr wenige Modbus-Verbindungen an. Wenn also etwas anderes ihn abfragt (das YAML-Paket, ein anderes Home Assistant, EVCC, ein Logger), ist das Verlangsamen einer Gruppe oder das Setzen auf 0 (nie lesen, ihre Entitäten werden nicht angelegt) die günstigste Abhilfe gegen Aussetzer. Das Minimum sind 5 Sekunden. Jede Änderung hier lädt die Integration neu.
+
+### `selector.flow_text.options.section_external`
+
+> **EN** This inverter works out your house load from its own production and its grid meter, so a second inverter behind that meter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard, or have a Site made below. A second Sungrow hybrid that is set up here belongs under "Inverters that belong together" instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.
+
+> **DE** Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter hinter diesem Zähler lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn als Solarquelle im Energie-Dashboard hinzu oder lass unten eine Anlage anlegen. Ein zweiter Sungrow-Hybrid, der hier eingerichtet ist, gehört stattdessen unter „Zusammengehörige Wechselrichter“. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.
+
+### `selector.flow_text.options.section_advanced`
+
+> **EN** Battery charge power: {battery_status} Leave it at 0 to let the integration work it out. Otherwise take your datasheet's recommended charge current times the low end of the voltage range, not the nominal voltage (25 A at 355 V is about 8875 W), and round down. Battery capacity: the first box shows what your inverter reports and cannot be changed; it is empty where the inverter reports none, as it does for some third-party packs. Fill in the second to use your own value instead.
+
+> **DE** Batterie-Ladeleistung: {battery_status} Auf 0 lassen, damit die Integration sie selbst ermittelt. Andernfalls nimm den vom Datenblatt empfohlenen Ladestrom mal das untere Ende des Spannungsbereichs, nicht die Nennspannung (25 A bei 355 V sind etwa 8875 W), und runde ab. Batteriekapazität: Das erste Feld zeigt, was dein Wechselrichter meldet, und lässt sich nicht ändern; es ist leer, wo der Wechselrichter keine meldet, wie bei manchen Fremdakkus. Fülle das zweite aus, um stattdessen deinen eigenen Wert zu verwenden.
+
+### `selector.flow_text.options.section_diagnosis`
+
+> **EN** Which registers an inverter answers is measured, not looked up, and a reading from yours is what improves support for it. {measured} Everything below is optional and answers what no register can; an empty field records that the question was not answered. Saving keeps your answers. To run the diagnosis, choose "Read-only" in "Diagnosis: mode" on the device page and press "Diagnosis: start": it reads and never writes, and replaces the serial number with a stand-in.
+
+> **DE** Welche Register ein Wechselrichter beantwortet, wird gemessen, nicht nachgeschlagen, und eine Messung von deinem verbessert die Unterstützung dafür. {measured} Alles unten ist optional und beantwortet, was kein Register kann; ein leeres Feld hält fest, dass die Frage nicht beantwortet wurde. Speichern behält deine Antworten. Um die Diagnose auszuführen, wähle auf der Geräteseite in „Diagnose: Modus“ „Nur lesend“ und drücke „Diagnose: starten“: Sie liest und schreibt nie und ersetzt die Seriennummer durch einen Platzhalter.
+
+### `selector.flow_text.options.pick_add_first`
+
+> **EN** **Pick the one to add first.** The others then wait under **Settings → Devices & services** as *Discovered*; no second search is needed.
+
+> **DE** **Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig.
 
 ### `selector.other_inverter.fields.name.name`
 
@@ -2782,9 +2862,9 @@ and bold are kept.
 
 ### `options.step.init.sections.polling.description`
 
-> **EN** Registers are read in four groups, each fetched as one cycle at the interval you set. {tiers} A Sungrow accepts very few Modbus connections, so if something else polls it (the YAML package, another Home Assistant, EVCC, a logger), slowing a group down or setting it to 0 (never read, its entities not created) is the cheapest fix for dropouts. The minimum is 5 seconds. Changing anything here reloads the integration.
+> **EN** {polling}
 
-> **DE** Die Register werden in vier Gruppen gelesen, jede als ein Zyklus im von dir eingestellten Intervall. {tiers} Ein Sungrow nimmt nur sehr wenige Modbus-Verbindungen an. Wenn also etwas anderes ihn abfragt (das YAML-Paket, ein anderes Home Assistant, EVCC, ein Logger), ist das Verlangsamen einer Gruppe oder das Setzen auf 0 (nie lesen, ihre Entitäten werden nicht angelegt) die günstigste Abhilfe gegen Aussetzer. Das Minimum sind 5 Sekunden. Jede Änderung hier lädt die Integration neu.
+> **DE** {polling}
 
 ### `options.step.init.sections.polling.data.realtime`
 
@@ -2926,9 +3006,9 @@ and bold are kept.
 
 ### `options.step.init.sections.external.description`
 
-> **EN** This inverter works out your house load from its own production and its grid meter, so a second inverter behind that meter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard, or have a Site made below. A second Sungrow hybrid that is set up here belongs under "Inverters that belong together" instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.
+> **EN** {external}
 
-> **DE** Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter hinter diesem Zähler lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn als Solarquelle im Energie-Dashboard hinzu oder lass unten eine Anlage anlegen. Ein zweiter Sungrow-Hybrid, der hier eingerichtet ist, gehört stattdessen unter „Zusammengehörige Wechselrichter“. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.
+> **DE** {external}
 
 ### `options.step.init.sections.external.data.external_sources`
 
@@ -2974,9 +3054,9 @@ and bold are kept.
 
 ### `options.step.init.sections.advanced.description`
 
-> **EN** Battery charge power: {battery_status} Leave it at 0 to let the integration work it out. Otherwise take your datasheet's recommended charge current times the low end of the voltage range, not the nominal voltage (25 A at 355 V is about 8875 W), and round down. Battery capacity: the first box shows what your inverter reports and cannot be changed; it is empty where the inverter reports none, as it does for some third-party packs. Fill in the second to use your own value instead.
+> **EN** {advanced}
 
-> **DE** Batterie-Ladeleistung: {battery_status} Auf 0 lassen, damit die Integration sie selbst ermittelt. Andernfalls nimm den vom Datenblatt empfohlenen Ladestrom mal das untere Ende des Spannungsbereichs, nicht die Nennspannung (25 A bei 355 V sind etwa 8875 W), und runde ab. Batteriekapazität: Das erste Feld zeigt, was dein Wechselrichter meldet, und lässt sich nicht ändern; es ist leer, wo der Wechselrichter keine meldet, wie bei manchen Fremdakkus. Fülle das zweite aus, um stattdessen deinen eigenen Wert zu verwenden.
+> **DE** {advanced}
 
 ### `options.step.init.sections.advanced.data.battery_max_power`
 
@@ -3022,9 +3102,9 @@ and bold are kept.
 
 ### `options.step.init.sections.diagnosis.description`
 
-> **EN** Which registers an inverter answers is measured, not looked up, and a reading from yours is what improves support for it. {measured} Everything below is optional and answers what no register can; an empty field records that the question was not answered. Saving keeps your answers. To run the diagnosis, choose "Read-only" in "Diagnosis: mode" on the device page and press "Diagnosis: start": it reads and never writes, and replaces the serial number with a stand-in.
+> **EN** {diagnosis}
 
-> **DE** Welche Register ein Wechselrichter beantwortet, wird gemessen, nicht nachgeschlagen, und eine Messung von deinem verbessert die Unterstützung dafür. {measured} Alles unten ist optional und beantwortet, was kein Register kann; ein leeres Feld hält fest, dass die Frage nicht beantwortet wurde. Speichern behält deine Antworten. Um die Diagnose auszuführen, wähle auf der Geräteseite in „Diagnose: Modus“ „Nur lesend“ und drücke „Diagnose: starten“: Sie liest und schreibt nie und ersetzt die Seriennummer durch einen Platzhalter.
+> **DE** {diagnosis}
 
 ### `options.step.init.sections.diagnosis.data.reporter`
 

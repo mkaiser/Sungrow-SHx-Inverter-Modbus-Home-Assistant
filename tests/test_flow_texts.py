@@ -82,7 +82,7 @@ def test_the_yaml_question_carries_values_only() -> None:
 
     The dialog follows the user's profile, a placeholder sentence the system's
     language. So the question hands over values alone, and what is true on
-    this instance is a translated error (T-251 (Dialogs in one language)).
+    this instance is a translated error (`texts.py`).
     """
     shown = flow_entity_ids.entity_ids_placeholders({"sensor.a"}, "Dach")
 
@@ -175,3 +175,54 @@ def test_a_wallbox_manager_finding_says_the_same_in_all_three_places() -> None:
         for key in (key for key in table if key.startswith("wallbox_manager_")):
             assert strings["issues"][key]["description"] == table[key]
             assert strings["options"]["error"][key] == table[key].replace("**", "")
+
+
+def _placeholders_from_texts() -> set[str]:
+    """Return every placeholder the code fills with something `texts` made.
+
+    Read from the source: the keys of each dict handed over as
+    `description_placeholders` or `translation_placeholders` whose value
+    mentions `texts` at all, called or passed on to a helper. A sentence
+    stored in a variable first escapes it, so the convention is to build it
+    in place.
+    """
+    import ast
+
+    found: set[str] = set()
+    for path in COMPONENT.glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.keyword) or node.arg not in (
+                "description_placeholders",
+                "translation_placeholders",
+            ):
+                continue
+            if not isinstance(node.value, ast.Dict):
+                continue
+            for key, value in zip(node.value.keys, node.value.values, strict=True):
+                if isinstance(key, ast.Constant) and any(
+                    isinstance(name, ast.Name) and name.id == "texts"
+                    for name in ast.walk(value)
+                ):
+                    found.add(key.value)
+    return found
+
+
+def test_a_sentence_in_a_placeholder_is_its_text_s_whole() -> None:
+    """Found 2026-12-23: an English dialog with a German line inside it.
+
+    The frontend translates a description into the profile's language and
+    inserts a placeholder as it is, and `texts` speaks the system's. So a
+    placeholder filled from `texts` may only be a description on its own --
+    the whole block in one language -- never part of a translated one.
+    """
+    strings = (COMPONENT / "strings.json").read_text(encoding="utf-8")
+    texts_of = [
+        value for value in re.findall(r'"((?:[^"\\]|\\.)*)"', strings) if "{" in value
+    ]
+    placeholders = _placeholders_from_texts()
+
+    assert placeholders, "the scan found nothing: it no longer reads the code"
+    for name in placeholders:
+        inside = [text for text in texts_of if "{" + name + "}" in text]
+        assert inside, name
+        assert all(text == "{" + name + "}" for text in inside), (name, inside)

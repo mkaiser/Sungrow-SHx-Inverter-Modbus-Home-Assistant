@@ -256,7 +256,7 @@ async def test_a_running_package_is_reported_before_the_choice_is_made(
 
     # A translated error, shown before anything is chosen: a sentence handed
     # over as a placeholder would keep the system's language in a dialog that
-    # follows the profile's (T-251 (Dialogs in one language)).
+    # follows the profile's (`texts.py`).
     assert result["errors"] == {"base": "legacy_package_still_loaded"}
     # Still filled in: submitting it says what to do first, where starting
     # fresh would leave the history behind at a click.

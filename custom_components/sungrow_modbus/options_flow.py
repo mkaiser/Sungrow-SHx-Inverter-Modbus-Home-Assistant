@@ -222,18 +222,30 @@ class SungrowOptionsFlow(SungrowDevicePages):
             ),
             errors=errors,
             # Every section's own evidence, in one place. A form has one set
-            # of placeholders and the sections share them, so each of these
-            # is referenced from the section that needs it.
+            # of placeholders and the sections share them. A section that
+            # states what this inverter reports is a paragraph built here as a
+            # whole, so it reads in one language, the system's (`texts.py`).
             description_placeholders={
-                **self._async_tier_table(
-                    {
-                        **DEFAULT_INTERVALS,
-                        **self.config_entry.options.get(CONF_INTERVALS, {}),
-                    },
-                    texts,
+                "polling": texts(
+                    "section_polling",
+                    tiers=self._async_tier_table(
+                        {
+                            **DEFAULT_INTERVALS,
+                            **self.config_entry.options.get(CONF_INTERVALS, {}),
+                        },
+                        texts,
+                    ),
                 ),
-                "reported_load": self._async_load_now(texts),
-                "measured": await self._async_diagnosis_measured(texts),
-                "battery_status": self._async_battery_status(texts),
+                "external": texts(
+                    "section_external", reported_load=self._async_load_now(texts)
+                ),
+                "diagnosis": texts(
+                    "section_diagnosis",
+                    measured=await self._async_diagnosis_measured(texts),
+                ),
+                "advanced": texts(
+                    "section_advanced",
+                    battery_status=self._async_battery_status(texts),
+                ),
             },
         )

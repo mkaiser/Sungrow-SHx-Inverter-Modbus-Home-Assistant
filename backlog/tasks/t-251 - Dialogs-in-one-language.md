@@ -1,23 +1,29 @@
 ---
 id: T-251
 title: Dialogs in one language
-status: WIP
+status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-23T15:48:06Z'
-updated_date: '2026-12-23T16:24:01Z'
+updated_date: '2026-12-23T16:45:08Z'
 field_updated_at:
-  content: '2026-12-23T16:24:01.062Z'
+  content: '2026-12-23T16:45:08.139Z'
+  status: '2026-12-23T16:45:08.139Z'
 labels:
   - integration
   - agent
 milestone: m-0
 dependencies: []
+requires:
+  - 'hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English'
 priority: medium
 ordinal: 113000
 workflow_history:
   - at: '2026-12-23T15:48:06Z'
     status: WIP
+  - at: '2026-12-23T16:45:08Z'
+    from: WIP
+    status: Verify
 ---
 
 ## Description
@@ -42,4 +48,6 @@ Make every flow and repair dialog speak one language: no sentence chosen in code
 2026-12-23 16:20 UTC: decided by the maintainer: hybrid. Warnings -> translated errors; fixed one-of-a-few sentences -> step variants; device rows, progress lines, options-page state and repair lines stay code-built, with their dialog's description reduced so that block reads in the system language. Ruled out: ICU select/plural (hassfest parses placeholders with string.Formatter), the user's language (a flow context carries no user). Notifications stay as they are (code-built from end to end). Order: config_flow_entry, options_flow_ids, repairs/wallbox_manager, options_flow_page, search/pick.
 
 2026-12-23 16:25 UTC: reconfigure/move, the last page's waiting line, the id switch page, repairs (restore aborts, all-back dash) and the wallbox manager (an issue per finding, options warning as an error) converted; gate green; committed. Next: options page sections (whole paragraph to flow_text, placeholders renamed to section names), then search/pick (step variants for search, progress actions per stage, nothing_found as a count, pick fully code-built). Seen, not fixed: capability_test_unfinished's confirm lists {registers} twice; not_restored's lines are English-only ('should be').
+
+2026-12-23 16:47 UTC: all of steps 1-4 done; gate green (14092 passed). Options page: the four evidence sections are each one code-built paragraph (section_* in flow_text). Search: search/search_tried/search_not_detected steps, a progress action per stage, nothing_found by count, pick built whole. Guard: tests/test_flow_texts.py fails a texts-filled placeholder inside a larger translated text. Notifications, select rows, lists of settings stay code-built by decision. To verify by hand on a real Home Assistant with system language de and profile en: the YAML question (alert when the package runs), Change connection (move warnings), Search my network (progress lines change, pick page), a wallbox options page with a manager finding; each dialog in one language, alerts readable, no {placeholder} left on screen.
 <!-- SECTION:NOTES:END -->

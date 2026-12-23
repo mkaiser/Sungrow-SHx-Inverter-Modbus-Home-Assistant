@@ -155,7 +155,7 @@ async def test_the_options_flow_shows_what_each_group_contains(
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
 
-    table = result["description_placeholders"]["tiers"]
+    table = result["description_placeholders"]["polling"]
     for tier in DEFAULT_INTERVALS:
         assert tier.capitalize() in table
     # The register counts, so the trade is visible. Derived rather than
@@ -179,7 +179,7 @@ async def test_what_each_group_contains_is_german_on_a_german_system(
     hass.config.language = "de"
     entry = await _setup(hass, sungrow_unit)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    table = result["description_placeholders"]["tiers"]
+    table = result["description_placeholders"]["polling"]
     assert "Echtzeit, alle 5 s: Hauslast" in table
     assert "every" not in table
     assert "registers" not in table
@@ -372,6 +372,6 @@ async def test_the_options_sections_carry_no_markdown(
     entry = await _setup(hass, sungrow_unit)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     placeholders = result["description_placeholders"]
-    for name in ("tiers", "reported_load", "measured", "battery_status"):
+    for name in ("polling", "external", "diagnosis", "advanced"):
         for mark in marks:
             assert mark not in placeholders[name], (name, mark)

@@ -68,7 +68,7 @@ async def _measured(
 async def test_an_answered_6100_is_the_inverter_s_own_port(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    text = (await _measured(hass, sungrow_unit))["measured"]
+    text = (await _measured(hass, sungrow_unit))["diagnosis"]
 
     assert "its own LAN port" in text
 
@@ -91,7 +91,7 @@ async def test_6100_has_three_answers_not_two(
         DIRECT_ONLY_PROBE.address, error, register_type=DIRECT_ONLY_PROBE.space
     )
 
-    text = (await _measured(hass, sungrow_unit))["measured"]
+    text = (await _measured(hass, sungrow_unit))["diagnosis"]
 
     assert says in text
     assert "its own LAN port" not in text
@@ -102,8 +102,8 @@ async def test_an_entry_that_is_not_loaded_claims_no_measurement(
 ) -> None:
     placeholders = await _measured(hass, sungrow_unit, load=False)
 
-    assert "nothing has been measured" in placeholders["measured"]
-    assert "nothing can be read" in placeholders["battery_status"]
+    assert "nothing has been measured" in placeholders["diagnosis"]
+    assert "nothing can be read" in placeholders["advanced"]
 
 
 async def test_a_fitted_module_is_named_beside_a_cable_route(
@@ -121,7 +121,7 @@ async def test_a_fitted_module_is_named_beside_a_cable_route(
             sungrow_unit,
             fields={"communication_module_firmware_version": module},
         )
-    )["measured"]
+    )["diagnosis"]
 
     assert "its own LAN port" in text
     assert "names itself WINET-SV200.001.00.P023" in text
@@ -142,4 +142,4 @@ async def test_the_load_reading_is_shown_as_the_evidence(
     """A negative house load is the symptom the external-generator option fixes."""
     placeholders = await _measured(hass, sungrow_unit, fields={"load_power": load})
 
-    assert says in placeholders["reported_load"]
+    assert says in placeholders["external"]

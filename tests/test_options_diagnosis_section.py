@@ -89,7 +89,7 @@ async def test_an_sg_page_describes_an_sg(hass: HomeAssistant) -> None:
     schema = {str(key) for key in result["data_schema"].schema}
     assert SECTION_ADVANCED not in schema
     assert SECTION_EXTERNAL not in schema
-    tiers = result["description_placeholders"]["tiers"]
+    tiers = result["description_placeholders"]["polling"]
     assert "MPPT 4 to 12" in tiers
     assert "battery" not in tiers
 

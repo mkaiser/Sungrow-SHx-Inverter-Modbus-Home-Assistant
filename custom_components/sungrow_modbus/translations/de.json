@@ -93,7 +93,7 @@
       },
       "nothing_found": {
         "title": "Kein Sungrow-Gerät gefunden",
-        "description": "Durchsucht: **{scanned}**. {answered}\n\n**Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.\n\nStimmt der Bereich:\n- Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.\n- Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.\n- Ein Sungrow-Mikrowechselrichter (S450S bis S1600S) antwortet nur bei Tageslicht, und erst, wenn Modbus TCP im lokalen Zugriff der iSolarCloud-App eingeschaltet ist.",
+        "description": "Durchsucht: **{scanned}**. Geräte mit offenem Modbus-Port dort: {count}; keines hat sich als Sungrow-Gerät gemeldet.\n\n**Ist dein Wechselrichter in diesem Bereich?** Seine Adresse steht in der Geräteliste deines Routers oder in der iSolarCloud-App. Beginnt sie mit anderen Zahlen, durchsuche jenen Bereich.\n\nStimmt der Bereich:\n- Vielleicht belegt etwas anderes die Modbus-Verbindung des Wechselrichters. Er nimmt nur sehr wenige gleichzeitig an: Beende das YAML-Paket, eine andere Integration oder ein zweites Home Assistant, das ihn abfragt, und suche noch einmal.\n- Vielleicht antwortet er auf einem ungewöhnlichen Port, etwa über einen Modbus-Proxy. Dann gib die Adresse selbst ein.\n- Ein Sungrow-Mikrowechselrichter (S450S bis S1600S) antwortet nur bei Tageslicht, und erst, wenn Modbus TCP im lokalen Zugriff der iSolarCloud-App eingeschaltet ist.",
         "menu_options": {
           "search": "Anderen Bereich durchsuchen",
           "manual": "Adresse selbst eingeben",
@@ -102,14 +102,14 @@
       },
       "pick": {
         "title": "Geräte gefunden",
-        "description": "{summary}\n\n**Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig.{note}",
+        "description": "{pick}",
         "data": {
           "host": "Gerät"
         }
       },
       "search": {
         "title": "Mein Netzwerk durchsuchen",
-        "description": "Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.\n\n{detected}\n\nEin `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.",
+        "description": "Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.\n\nEingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.\n\nEin `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.",
         "data": {
           "network": "Netzwerkbereich"
         },
@@ -168,10 +168,33 @@
         "data_description": {
           "host": "So, wie dein Router sie anzeigt. Reserviere sie zuerst im Router."
         }
+      },
+      "search_not_detected": {
+        "title": "Mein Netzwerk durchsuchen",
+        "description": "Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.\n\n**Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.\n\nEin `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.",
+        "data": {
+          "network": "Netzwerkbereich"
+        },
+        "data_description": {
+          "network": "Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an."
+        }
+      },
+      "search_tried": {
+        "title": "Mein Netzwerk durchsuchen",
+        "description": "Home Assistant probiert jede Adresse in diesem Bereich aus und fragt jedes Gerät, das antwortet, was es ist. Aufgelistet werden nur Sungrow-Geräte.\n\nSchon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.\n\nEin `/24` (254 Adressen) dauert ein bis zwei Minuten. Deutlich größere Bereiche werden abgelehnt.",
+        "data": {
+          "network": "Netzwerkbereich"
+        },
+        "data_description": {
+          "network": "Der Bereich, in dem der Wechselrichter ist, zum Beispiel 192.168.178.0/24 (FRITZ!Box) oder 192.168.1.0/24. Nimm die Adresse des Wechselrichters oder des Routers, ersetze die letzte Zahl durch 0 und hänge /24 an."
+        }
       }
     },
     "progress": {
-      "searching": "{network} wird durchsucht.\n\n{stage}\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen."
+      "searching": "{network} wird durchsucht.\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.",
+      "searching_checked": "{network} wird durchsucht.\n\n{settled} von {total} Adressen geprüft; bisher haben {answered} geantwortet.\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.",
+      "searching_retry": "{network} wird durchsucht.\n\nNichts hat geantwortet. Es wird langsamer noch einmal versucht, weil ein Gerät, das da ist, in einem geschäftigen Moment beim Durchsuchen übersehen werden kann.\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen.",
+      "searching_asking": "{network} wird durchsucht.\n\n{host} wird auf Sungrow-Geräte geprüft ({index} von {of}). Offene Ports dort: {ports}.\n\nDie Ports 502, 503, 504, 505 und 516 werden alle versucht, du musst also nicht wissen, welchen deine Geräte verwenden. Das kann einige Minuten dauern, je nachdem, wie viele Geräte (Sungrow und andere) geprüft werden müssen."
     },
     "create_entry": {
       "default": "**Dieser Wechselrichter ist eingerichtet.** Seine Entitäten sind auf seiner Geräteseite.\n\n- **Dashboard**: **Einstellungen → Dashboards → Dashboard hinzufügen**, dann *Sungrow Modbus* unter *Community-Dashboards* ([Anleitung]({dashboard_url})).\n- **Energie-Dashboard**: Mehrere Sensoren haben Namen, die richtig aussehen und es nicht sind; [die Anleitung]({energy_dashboard_url}) sagt, welche du brauchst.\n- **Hilf diesem Projekt**: Eine Messung von deinem Wechselrichter verbessert seine Unterstützung. Sie dauert ein paar Minuten und ändert nichts. Beantworte zuerst die Fragen unter **Konfigurieren**, dann drücke **Diagnose: starten** auf der Geräteseite. Sobald eine Benachrichtigung meldet, dass sie fertig ist, schicke die Datei aus **Diagnosedaten herunterladen** an [das Diagnose-Issue]({diagnosis_issue_url}). Deine Seriennummer ist darin ersetzt.",
@@ -2054,14 +2077,8 @@
     },
     "flow_text": {
       "options": {
-        "search_prefilled": "Eingetragen ist das Netzwerk, in dem **Home Assistant** ist. Sind deine Wechselrichter in einem anderen, etwa hinter einem zweiten Router, in einem Gäste- oder Gerätenetz oder am anderen Ende eines VPN, gib stattdessen dessen Bereich ein.",
-        "search_not_detected": "**Home Assistant kann nicht erkennen, welches Netzwerk zu durchsuchen ist**: Es läuft in einem Container, der nur sein eigenes virtuelles Netzwerk sieht. Der Wechselrichter ist trotzdem erreichbar; gib den Bereich ein, in dem er ist.",
         "search_same_dongle": "Zwei Zeilen hier sind ein und derselbe WiNet-S, über sein Netzwerkkabel und über sein WLAN. Beide funktionieren gleich.",
         "search_wallbox_own_entry": "**Die Wallbox hat eine eigene Adresse.** Sobald sie hinzugefügt ist, wird sie dort gelesen, und der Wechselrichter hinter dem WiNet-S liest sie nicht mehr.",
-        "search_already_tried": "Schon durchsucht, ohne ein Sungrow-Gerät zu finden: **{tried}**. Gib den Bereich ein, in dem dein Wechselrichter ist.",
-        "search_checked": "{settled} von {total} Adressen geprüft; bisher haben {answered} geantwortet.",
-        "search_retry": "Nichts hat geantwortet. Es wird langsamer noch einmal versucht, weil ein Gerät, das da ist, in einem geschäftigen Moment beim Durchsuchen übersehen werden kann.",
-        "search_asking": "{host} wird auf Sungrow-Geräte geprüft ({index} von {of}). Offene Ports dort: {ports}.",
         "pick_found_one": "**Ein Sungrow-Gerät wurde gefunden**: {breakdown}.",
         "pick_found_many": "**{count} Sungrow-Geräte wurden gefunden**: {breakdown}.",
         "pick_addresses": "Die Liste hat {rows} Zeilen, weil manche auf mehr als einem Weg erreichbar sind. Zeilen mit derselben Seriennummer sind **ein** Gerät: Nimm die erste davon, wenn nichts dagegen spricht.",
@@ -2160,8 +2177,6 @@
         "notice_suggested": "Nicht nötig, aber hilfreich: **{question}** — bei einer anonymen Messung kann niemand nachfragen.",
         "notice_answer_where": "Beantworte sie unter **Einstellungen → Geräte & Dienste → Sungrow Modbus → Konfigurieren**, im Abschnitt *Eine Funktionsdiagnose beisteuern*. Das Speichern lädt diesen Eintrag neu, also besser vor einem langen Lauf als währenddessen.",
         "site_title": "Anlage",
-        "nothing_answered": "Dort hat kein Gerät auf einem Modbus-Port geantwortet.",
-        "nothing_answered_some": "Geräte mit offenem Modbus-Port dort: {count}. Keines hat sich als Sungrow gemeldet.",
         "poll_every": "alle {seconds} s",
         "poll_never": "nie",
         "tier_realtime": "Echtzeit, {interval}: Hauslast, Leistungsfluss und Betriebszustand ({count} Register).",
@@ -2179,7 +2194,12 @@
         "wallbox_manager_inverter": "**{manager}** hat eine Wallbox an seinem *Charger access port*, und hier ist keine mit ihm verknüpft; wahrscheinlich steuert er also diese. Dann überschreibt er die eigenen Einstellungen dieser Wallbox innerhalb von Sekunden, und ein Test davon würde nichts messen. Trifft das zu, schalte *Kein Wechselrichter verwaltet diese Wallbox* aus und gib ihn unter *Welcher Wechselrichter verwaltet diese Wallbox?* an. Gehört ihm eine andere Wallbox, kannst du das ignorieren.",
         "wallbox_manager_ihomemanager": "**{manager}** meldet ein Ladegerät und steuert daher wahrscheinlich diese Wallbox. Dann überschreibt er womöglich ihre eigenen Einstellungen, und ein Test davon würde nichts messen. Trifft das zu, lass *Kein Wechselrichter verwaltet diese Wallbox* ausgeschaltet. Ist es ein anderes Ladegerät, kannst du das ignorieren.",
         "wallbox_manager_ihomemanager_proven": "**{manager}** steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.",
-        "wallbox_manager_detached": "**{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*)."
+        "wallbox_manager_detached": "**{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).",
+        "section_polling": "Die Register werden in vier Gruppen gelesen, jede als ein Zyklus im von dir eingestellten Intervall. {tiers} Ein Sungrow nimmt nur sehr wenige Modbus-Verbindungen an. Wenn also etwas anderes ihn abfragt (das YAML-Paket, ein anderes Home Assistant, EVCC, ein Logger), ist das Verlangsamen einer Gruppe oder das Setzen auf 0 (nie lesen, ihre Entitäten werden nicht angelegt) die günstigste Abhilfe gegen Aussetzer. Das Minimum sind 5 Sekunden. Jede Änderung hier lädt die Integration neu.",
+        "section_external": "Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter hinter diesem Zähler lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn als Solarquelle im Energie-Dashboard hinzu oder lass unten eine Anlage anlegen. Ein zweiter Sungrow-Hybrid, der hier eingerichtet ist, gehört stattdessen unter „Zusammengehörige Wechselrichter“. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.",
+        "section_advanced": "Batterie-Ladeleistung: {battery_status} Auf 0 lassen, damit die Integration sie selbst ermittelt. Andernfalls nimm den vom Datenblatt empfohlenen Ladestrom mal das untere Ende des Spannungsbereichs, nicht die Nennspannung (25 A bei 355 V sind etwa 8875 W), und runde ab. Batteriekapazität: Das erste Feld zeigt, was dein Wechselrichter meldet, und lässt sich nicht ändern; es ist leer, wo der Wechselrichter keine meldet, wie bei manchen Fremdakkus. Fülle das zweite aus, um stattdessen deinen eigenen Wert zu verwenden.",
+        "section_diagnosis": "Welche Register ein Wechselrichter beantwortet, wird gemessen, nicht nachgeschlagen, und eine Messung von deinem verbessert die Unterstützung dafür. {measured} Alles unten ist optional und beantwortet, was kein Register kann; ein leeres Feld hält fest, dass die Frage nicht beantwortet wurde. Speichern behält deine Antworten. Um die Diagnose auszuführen, wähle auf der Geräteseite in „Diagnose: Modus“ „Nur lesend“ und drücke „Diagnose: starten“: Sie liest und schreibt nie und ersetzt die Seriennummer durch einen Platzhalter.",
+        "pick_add_first": "**Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig."
       }
     },
     "other_inverter": {
@@ -2358,7 +2378,7 @@
         "sections": {
           "polling": {
             "name": "Abfrage",
-            "description": "Die Register werden in vier Gruppen gelesen, jede als ein Zyklus im von dir eingestellten Intervall. {tiers} Ein Sungrow nimmt nur sehr wenige Modbus-Verbindungen an. Wenn also etwas anderes ihn abfragt (das YAML-Paket, ein anderes Home Assistant, EVCC, ein Logger), ist das Verlangsamen einer Gruppe oder das Setzen auf 0 (nie lesen, ihre Entitäten werden nicht angelegt) die günstigste Abhilfe gegen Aussetzer. Das Minimum sind 5 Sekunden. Jede Änderung hier lädt die Integration neu.",
+            "description": "{polling}",
             "data": {
               "realtime": "Echtzeit-Gruppe",
               "fast": "Schnelle Gruppe",
@@ -2400,7 +2420,7 @@
           },
           "external": {
             "name": "Ein weiterer Wechselrichter an derselben Einspeisung",
-            "description": "Dieser Wechselrichter ermittelt deine Hauslast aus seiner eigenen Erzeugung und seinem Netzzähler, ein zweiter Wechselrichter hinter diesem Zähler lässt die Last daher um genau dessen Erzeugung zu niedrig erscheinen. {reported_load} Wähle die Entitäten, die die Leistung des anderen Wechselrichters melden, dann werden zwei korrigierte Sensoren hinzugefügt. Für Energie in kWh füge ihn als Solarquelle im Energie-Dashboard hinzu oder lass unten eine Anlage anlegen. Ein zweiter Sungrow-Hybrid, der hier eingerichtet ist, gehört stattdessen unter „Zusammengehörige Wechselrichter“. Eine Quelle, die über Nacht „nicht verfügbar“ meldet, macht die korrigierten Sensoren über Nacht ebenfalls unbekannt, statt Null anzunehmen.",
+            "description": "{external}",
             "data": {
               "external_sources": "Leistungssensoren für die andere Erzeugung",
               "meter_channel_2": "Was hängt an Kanal 2 des Zählers?",
@@ -2414,7 +2434,7 @@
           },
           "advanced": {
             "name": "Batterie",
-            "description": "Batterie-Ladeleistung: {battery_status} Auf 0 lassen, damit die Integration sie selbst ermittelt. Andernfalls nimm den vom Datenblatt empfohlenen Ladestrom mal das untere Ende des Spannungsbereichs, nicht die Nennspannung (25 A bei 355 V sind etwa 8875 W), und runde ab. Batteriekapazität: Das erste Feld zeigt, was dein Wechselrichter meldet, und lässt sich nicht ändern; es ist leer, wo der Wechselrichter keine meldet, wie bei manchen Fremdakkus. Fülle das zweite aus, um stattdessen deinen eigenen Wert zu verwenden.",
+            "description": "{advanced}",
             "data": {
               "battery_max_power": "Maximale Batterie-Ladeleistung (W)",
               "battery_capacity_reported": "Vom Wechselrichter gemeldete Kapazität (kWh)",
@@ -2428,7 +2448,7 @@
           },
           "diagnosis": {
             "name": "Eine Funktionsdiagnose beisteuern",
-            "description": "Welche Register ein Wechselrichter beantwortet, wird gemessen, nicht nachgeschlagen, und eine Messung von deinem verbessert die Unterstützung dafür. {measured} Alles unten ist optional und beantwortet, was kein Register kann; ein leeres Feld hält fest, dass die Frage nicht beantwortet wurde. Speichern behält deine Antworten. Um die Diagnose auszuführen, wähle auf der Geräteseite in „Diagnose: Modus“ „Nur lesend“ und drücke „Diagnose: starten“: Sie liest und schreibt nie und ersetzt die Seriennummer durch einen Platzhalter.",
+            "description": "{diagnosis}",
             "data": {
               "reporter": "Dein Name oder Pseudonym",
               "diagnosis_transport": "Wie dieser Wechselrichter angebunden ist",

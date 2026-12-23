@@ -59,7 +59,7 @@ def entity_ids_placeholders(known: set[str], name: str) -> dict[str, str]:
     the ids perhaps another inverter's) is a translated form error instead,
     because a sentence handed over as a placeholder keeps Home Assistant's
     system language while the dialog around it follows the user's profile
-    (T-251 (Dialogs in one language)).
+    (`texts.py`).
     """
     return {
         "count": str(len(known)),

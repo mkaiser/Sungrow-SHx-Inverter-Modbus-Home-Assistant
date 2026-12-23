@@ -139,26 +139,35 @@ class SungrowSearchSteps(SungrowEntrySteps):
         if errors:
             # Mistyped: correcting it beats typing it again.
             network = self._searched
-        texts = await flow_texts(self)
         return self.async_show_form(
-            step_id="search",
+            # Says whether the field was prefilled from a real adapter or
+            # left empty because nothing usable was found. Without this a
+            # blank box looks like a bug rather than an honest answer. A step
+            # each, so the sentence is the translation's (`texts.py`).
+            step_id=(
+                "search_tried"
+                if self._tried
+                else "search"
+                if own
+                else "search_not_detected"
+            ),
             data_schema=_scan_schema(network),
             errors=errors,
-            description_placeholders={
-                **placeholders,
-                # Says whether the field was prefilled from a real adapter or
-                # left empty because nothing usable was found. Without this a
-                # blank box looks like a bug rather than an honest answer.
-                "detected": (
-                    texts("search_already_tried", tried=", ".join(self._tried))
-                    if self._tried
-                    else texts("search_prefilled")
-                    if own
-                    else texts("search_not_detected")
-                ),
-            },
+            description_placeholders={**placeholders, "tried": ", ".join(self._tried)},
             last_step=False,
         )
+
+    async def async_step_search_tried(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the search page after a search that found nothing."""
+        return await self.async_step_search(user_input)
+
+    async def async_step_search_not_detected(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the search page where no network could be detected."""
+        return await self.async_step_search(user_input)
 
     async def async_step_searching(
         self, user_input: dict[str, Any] | None = None
@@ -179,14 +188,12 @@ class SungrowSearchSteps(SungrowEntrySteps):
             )
 
         if not self._sweep_task.done():
+            action, values = self._stage
             return self.async_show_progress(
                 step_id="searching",
-                progress_action="searching",
+                progress_action=action,
                 progress_task=self._sweep_task,
-                description_placeholders={
-                    "network": self._searched,
-                    "stage": self._stage,
-                },
+                description_placeholders={"network": self._searched, **values},
             )
 
         self._sweep_task = None
@@ -246,12 +253,10 @@ class SungrowSearchSteps(SungrowEntrySteps):
             candidates.extend((host, port) for host in found)
             settled += addresses
             self._set_stage(
-                texts(
-                    "search_checked",
-                    settled=settled,
-                    total=addresses * len(SWEEP_PORTS),
-                    answered=len({host for host, _ in candidates}),
-                )
+                "searching_checked",
+                settled=settled,
+                total=addresses * len(SWEEP_PORTS),
+                answered=len({host for host, _ in candidates}),
             )
 
         # **A sweep that found nothing gets one slower second chance**, and
@@ -275,7 +280,7 @@ class SungrowSearchSteps(SungrowEntrySteps):
         # the timeout, which was enough for three runs out of three under the
         # same debug loop that failed three out of three at the defaults.
         if not candidates:
-            self._set_stage(texts("search_retry"))
+            self._set_stage("searching_retry")
             for port in SWEEP_PORTS:
                 found = await async_sweep(
                     self._searched,
@@ -336,13 +341,11 @@ class SungrowSearchSteps(SungrowEntrySteps):
         def _identifying(host: str, index: int, of: int) -> None:
             self.async_update_progress(sweeping + (1 - sweeping) * (index - 1) / of)
             self._set_stage(
-                texts(
-                    "search_asking",
-                    host=host,
-                    index=index,
-                    of=of,
-                    ports=", ".join(str(p) for p in sorted(set(open_ports[host]))),
-                )
+                "searching_asking",
+                host=host,
+                index=index,
+                of=of,
+                ports=", ".join(str(p) for p in sorted(set(open_ports[host]))),
             )
 
         self._found = await self._async_identify(candidates, on_candidate=_identifying)
@@ -387,7 +390,7 @@ class SungrowSearchSteps(SungrowEntrySteps):
         self.async_update_progress(1.0)
 
     @callback
-    def _set_stage(self, stage: str) -> None:
+    def _set_stage(self, action: str, **values: object) -> None:
         """Say what is happening, and make the dialog show it.
 
         Home Assistant re-renders a progress step when its placeholders
@@ -400,6 +403,7 @@ class SungrowSearchSteps(SungrowEntrySteps):
         the dialog mid-sweep -- so `UnknownFlow` is caught inside the task,
         where it is raised.
         """
+        stage = (action, {key: str(value) for key, value in values.items()})
         if stage == self._stage:
             return
         self._stage = stage
@@ -427,10 +431,7 @@ class SungrowSearchSteps(SungrowEntrySteps):
             menu_options=["search", "manual", "start_over"],
             description_placeholders={
                 "scanned": self._searched,
-                "answered": (await flow_texts(self))(
-                    "nothing_answered_some" if self._candidates else "nothing_answered",
-                    count=self._candidates,
-                ),
+                "count": str(self._candidates),
             },
         )
 
@@ -550,10 +551,14 @@ class SungrowSearchSteps(SungrowEntrySteps):
                     )
                 }
             ),
+            # Built here as a whole, rows and all, so the page reads in one
+            # language, the system's (`texts.py`).
             description_placeholders={
-                "summary": summary,
                 "count": str(count),
-                "note": (
+                "pick": summary
+                + "\n\n"
+                + texts("pick_add_first")
+                + (
                     "\n\n" + texts("search_same_dongle")
                     if any(entry.get("same_dongle") for entry in self._found.values())
                     else ""

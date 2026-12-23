@@ -631,7 +631,7 @@ async def test_one_dongle_on_two_addresses_says_wifi_cannot_be_told_apart(
         "192.0.2.141": {1: "A123456789"},
     }
     result = await _pick_with_routes(hass, topology, direct=set())
-    note = result["description_placeholders"]["note"]
+    note = result["description_placeholders"]["pick"]
 
     assert "one WiNet-S" in note
     assert "Either works the same" in note
@@ -659,7 +659,7 @@ async def test_no_wifi_note_where_one_path_is_a_cable(hass: HomeAssistant) -> No
         "192.168.60.20": {1: SERIAL_A},
     }
     result = await _pick_with_routes(hass, topology, direct={"192.168.60.26"})
-    assert result["description_placeholders"]["note"] == ""
+    assert "one WiNet-S" not in result["description_placeholders"]["pick"]
 
 
 def test_an_unmeasured_route_is_not_reported_as_a_dongle() -> None:

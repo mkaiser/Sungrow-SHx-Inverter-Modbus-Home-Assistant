@@ -229,9 +229,7 @@ async def test_nothing_found_offers_a_way_out_rather_than_an_error(
     assert set(result["menu_options"]) == {"search", "manual", "start_over"}
     # How many had the port open, so "nothing on the network" and "something
     # is there but would not talk" read differently.
-    assert result["description_placeholders"]["answered"] == (
-        "Devices there with an open Modbus port: 1. None of them answered as a Sungrow."
-    )
+    assert result["description_placeholders"]["count"] == "1"
     assert result["description_placeholders"]["scanned"] == "192.168.1.0/24"
 
 
@@ -293,11 +291,11 @@ async def test_the_search_form_can_be_retried_with_another_range(
             result["flow_id"], {"next_step_id": "search"}
         )
 
-    assert result["step_id"] == "search"
+    # Its own page, so the sentence is the translation's (`texts.py`).
+    assert result["step_id"] == "search_tried"
     assert _prefilled(result) == ""
     # And the form says what was covered, so a third attempt is informed.
-    assert "192.168.1.0/24" in result["description_placeholders"]["detected"]
-    assert "Searched already" in result["description_placeholders"]["detected"]
+    assert result["description_placeholders"]["tried"] == "192.168.1.0/24"
 
 
 async def test_none_of_these_leads_to_entering_an_address(
@@ -340,11 +338,11 @@ async def test_a_nonsense_range_is_reported_on_its_own_field(
 ) -> None:
     result = await open_search(hass, {CONF_NETWORK: "not a network"})
 
-    assert result["step_id"] == "search"
+    # Never called searched: not the page that says so.
+    assert result["step_id"] in ("search", "search_not_detected")
     assert result["errors"] == {CONF_NETWORK: "invalid_network"}
-    # To correct rather than to type again, and never called searched.
+    # To correct rather than to type again.
     assert _prefilled(result) == "not a network"
-    assert "Searched already" not in result["description_placeholders"]["detected"]
 
 
 async def test_the_row_says_the_route_and_the_serial(
@@ -414,10 +412,10 @@ async def test_a_container_bridge_is_not_offered_as_the_network_to_search(
             result["flow_id"], {"next_step_id": "search"}
         )
 
-    assert result["step_id"] == "search"
+    # And the form says why, on a page of its own, so that a blank box does
+    # not look like a bug.
+    assert result["step_id"] == "search_not_detected"
     assert _prefilled(result) == ""
-    # And the form says why, so that a blank box does not look like a bug.
-    assert "cannot tell which network" in result["description_placeholders"]["detected"]
 
 
 async def test_a_real_adapter_is_still_prefilled(hass: HomeAssistant) -> None:
@@ -448,10 +446,8 @@ async def test_a_real_adapter_is_still_prefilled(hass: HomeAssistant) -> None:
         )
 
     assert _prefilled(result) == "192.168.178.0/24"
-    assert (
-        "network **Home Assistant** is in"
-        in (result["description_placeholders"]["detected"])
-    )
+    # The page that says the field holds Home Assistant's own network.
+    assert result["step_id"] == "search"
 
 
 async def test_a_lan_adapter_wins_over_a_bridge_on_the_same_host(

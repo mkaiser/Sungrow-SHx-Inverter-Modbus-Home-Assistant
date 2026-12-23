@@ -139,7 +139,7 @@ async def test_where_both_answer_the_owner_chooses(
             f"unit247:{HOST}:504",
             "__not_listed__",
         ]
-        assert "passes on" in result["description_placeholders"]["note"]
+        assert "passes on" in result["description_placeholders"]["pick"]
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_HOST: f"unit247:{HOST}:504"}
         )

@@ -796,15 +796,21 @@ automation the owner made from one, can edit and can delete.
   and in support. Legacy ids are English anyway. English and German ship;
   `tests/test_entity_id_language.py` holds every id English on a German
   system.
-- **A dialog's chosen sentence is a step or an error, not a placeholder.**
-  The frontend translates a step's description and its errors into the
-  user's profile language, but inserts a placeholder as it is; a sentence
-  chosen in code (`texts.py`) can only follow the system language, so a
-  profile that differs gets a mixed dialog. What a flow states about this
-  instance is therefore a translated error (the YAML question's
-  `legacy_package_still_loaded` and `ids_whose`) or a step of its own
-  (`entity_ids_legacy`/`_modern`); placeholders carry values. The flows
-  still built from `texts.py` are T-251 (Dialogs in one language).
+- **A dialog's chosen sentence is translated, never a placeholder in a
+  translated text.** The frontend translates a step's description, its
+  errors and abort reasons into the user's profile language but inserts a
+  placeholder as it is, and a flow cannot learn that language (its context
+  carries no user), so a sentence chosen in code follows the system
+  language. What a dialog states about this instance is therefore a
+  translated error (a warning shown before anything is chosen), an abort
+  reason, a step, progress action or issue of its own, and placeholders
+  carry values. Where states combine too freely for that -- the pick list
+  after a search, the options page's evidence sections -- the block is
+  built in code as a whole and is its description alone, so it reads in
+  the system language throughout; select rows and lists of settings are
+  data, like entity names. ICU `select`/`plural` is no way out: hassfest
+  rejects it. `tests/test_flow_texts.py` holds a `texts` placeholder to a
+  description of its own.
 - **13074's write scale is measured per device** (`sungrow_modbus.hybrid_inverter.export_scale`)
   and stored with both firmware strings it was measured on (2582 and 13250); a change in either
   measures again, and while either is unread the export limit refuses a write rather than guess.

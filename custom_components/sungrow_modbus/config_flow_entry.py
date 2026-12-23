@@ -95,7 +95,7 @@ class SungrowEntrySteps(ConfigFlow):
         #: What the sweep is doing, rendered under the bar. Held here rather
         #: than passed, because the progress step is re-entered to show it
         #: and has no other way to know.
-        self._stage = ""
+        self._stage: tuple[str, dict[str, str]] = ("searching", {})
         self._role: str | None = None
         #: Whether the user was asked for a name and gave one.
         self._named = False

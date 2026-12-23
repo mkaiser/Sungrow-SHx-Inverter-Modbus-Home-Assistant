@@ -93,7 +93,7 @@
       },
       "nothing_found": {
         "title": "No Sungrow device found",
-        "description": "Searched: **{scanned}**. {answered}\n\n**Is your inverter in that range?** Its address is in your router's list of devices or in the iSolarCloud app. If it starts with other numbers, search that range.\n\nIf the range is right:\n- something else may be holding the inverter's Modbus connection. It accepts very few at once: stop the YAML package, another integration or a second Home Assistant that polls it, and search again;\n- the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.\n- a Sungrow microinverter (S450S to S1600S) answers only in daylight, and only once Modbus TCP is switched on in the iSolarCloud app's local access.",
+        "description": "Searched: **{scanned}**. Devices there with an open Modbus port: {count}; none answered as a Sungrow device.\n\n**Is your inverter in that range?** Its address is in your router's list of devices or in the iSolarCloud app. If it starts with other numbers, search that range.\n\nIf the range is right:\n- something else may be holding the inverter's Modbus connection. It accepts very few at once: stop the YAML package, another integration or a second Home Assistant that polls it, and search again;\n- the inverter may answer on an unusual port, for example through a Modbus proxy. Then enter the address yourself.\n- a Sungrow microinverter (S450S to S1600S) answers only in daylight, and only once Modbus TCP is switched on in the iSolarCloud app's local access.",
         "menu_options": {
           "search": "Search a different range",
           "manual": "Enter the address myself",
@@ -102,14 +102,14 @@
       },
       "pick": {
         "title": "Devices found",
-        "description": "{summary}\n\n**Pick the one to add first.** The others then wait under **Settings → Devices & services** as *Discovered*; no second search is needed.{note}",
+        "description": "{pick}",
         "data": {
           "host": "Device"
         }
       },
       "search": {
         "title": "Search my network",
-        "description": "Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.\n\n{detected}\n\nA `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.",
+        "description": "Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.\n\nFilled in is the network **Home Assistant** is in. If your inverters are in another one, such as a second router's, a guest or device network or the far end of a VPN, type that range instead.\n\nA `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.",
         "data": {
           "network": "Network range"
         },
@@ -168,10 +168,33 @@
         "data_description": {
           "host": "As your router lists it. Reserve it in the router first."
         }
+      },
+      "search_not_detected": {
+        "title": "Search my network",
+        "description": "Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.\n\n**Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.\n\nA `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.",
+        "data": {
+          "network": "Network range"
+        },
+        "data_description": {
+          "network": "The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24."
+        }
+      },
+      "search_tried": {
+        "title": "Search my network",
+        "description": "Home Assistant tries every address in this range and asks whatever answers what it is. Only Sungrow devices are listed.\n\nSearched already, without finding a Sungrow device: **{tried}**. Type the range your inverter is in.\n\nA `/24` (254 addresses) takes one to two minutes. Much larger ranges are refused.",
+        "data": {
+          "network": "Network range"
+        },
+        "data_description": {
+          "network": "The range the inverter is in, for example 192.168.178.0/24 (FRITZ!Box) or 192.168.1.0/24. Take the inverter's or the router's address, replace the last number with 0 and add /24."
+        }
       }
     },
     "progress": {
-      "searching": "Searching {network}.\n\n{stage}\n\nPorts 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested."
+      "searching": "Searching {network}.\n\nPorts 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.",
+      "searching_checked": "Searching {network}.\n\nChecked {settled} of {total} addresses; {answered} answered so far.\n\nPorts 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.",
+      "searching_retry": "Searching {network}.\n\nNothing answered. Trying again more slowly, because a busy moment can make a sweep miss a device that is there.\n\nPorts 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested.",
+      "searching_asking": "Searching {network}.\n\nTesting {host} for Sungrow devices ({index} of {of}). Open ports there: {ports}.\n\nPorts 502, 503, 504, 505 and 516 are all tried, so you do not have to know which one your equipment uses. This can take several minutes, depending on how many devices (Sungrow and others) have to be tested."
     },
     "create_entry": {
       "default": "**This inverter is set up.** Its entities are on its device page.\n\n- **Dashboard**: **Settings → Dashboards → Add dashboard**, then *Sungrow Modbus* under *Community dashboards* ([guide]({dashboard_url})).\n- **Energy dashboard**: several sensors have names that look right and are not; [the guide]({energy_dashboard_url}) says which to pick.\n- **Help this project**: a reading from your inverter improves the support for it. It takes a few minutes and changes nothing. Answer the questions under **Configure** first, then press **Diagnosis: start** on the device page. When a notification says it is done, send the file from **Download diagnostics** to [the diagnosis issue]({diagnosis_issue_url}). Your serial number is replaced in it.",
@@ -2054,14 +2077,8 @@
     },
     "flow_text": {
       "options": {
-        "search_prefilled": "Filled in is the network **Home Assistant** is in. If your inverters are in another one, such as a second router's, a guest or device network or the far end of a VPN, type that range instead.",
-        "search_not_detected": "**Home Assistant cannot tell which network to search**: it runs in a container that sees only its own virtual network. The inverter can still be reached; type the range it is in.",
         "search_same_dongle": "Two rows here are one WiNet-S, by its network cable and by its WiFi. Either works the same.",
         "search_wallbox_own_entry": "**The wallbox has an address of its own.** Once you add it, it is read there, and the inverter behind the WiNet-S no longer reads it.",
-        "search_already_tried": "Searched already, without finding a Sungrow device: **{tried}**. Type the range your inverter is in.",
-        "search_checked": "Checked {settled} of {total} addresses; {answered} answered so far.",
-        "search_retry": "Nothing answered. Trying again more slowly, because a busy moment can make a sweep miss a device that is there.",
-        "search_asking": "Testing {host} for Sungrow devices ({index} of {of}). Open ports there: {ports}.",
         "pick_found_one": "**One Sungrow device has been found**: {breakdown}.",
         "pick_found_many": "**{count} Sungrow devices have been found**: {breakdown}.",
         "pick_addresses": "The list has {rows} rows, because some can be reached in more than one way. Rows with the same serial are **one** device: take the first of them, unless you know why not.",
@@ -2160,8 +2177,6 @@
         "notice_suggested": "Not required, and worth having: **{question}** -- an anonymous reading cannot be asked a follow-up question.",
         "notice_answer_where": "Answer them under **Settings → Devices & services → Sungrow Modbus → Configure**, in *Contribute a capability diagnosis*. Saving the options reloads this entry, so answer them before a long run rather than during one.",
         "site_title": "Site",
-        "nothing_answered": "No device there answered on a Modbus port.",
-        "nothing_answered_some": "Devices there with an open Modbus port: {count}. None of them answered as a Sungrow.",
         "poll_every": "every {seconds} s",
         "poll_never": "never",
         "tier_realtime": "Realtime, {interval}: house load, power flow and running state ({count} registers).",
@@ -2179,7 +2194,12 @@
         "wallbox_manager_inverter": "**{manager}** has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
         "wallbox_manager_ihomemanager": "**{manager}** reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
         "wallbox_manager_ihomemanager_proven": "**{manager}** controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.",
-        "wallbox_manager_detached": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
+        "wallbox_manager_detached": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).",
+        "section_polling": "Registers are read in four groups, each fetched as one cycle at the interval you set. {tiers} A Sungrow accepts very few Modbus connections, so if something else polls it (the YAML package, another Home Assistant, EVCC, a logger), slowing a group down or setting it to 0 (never read, its entities not created) is the cheapest fix for dropouts. The minimum is 5 seconds. Changing anything here reloads the integration.",
+        "section_external": "This inverter works out your house load from its own production and its grid meter, so a second inverter behind that meter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard, or have a Site made below. A second Sungrow hybrid that is set up here belongs under \"Inverters that belong together\" instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.",
+        "section_advanced": "Battery charge power: {battery_status} Leave it at 0 to let the integration work it out. Otherwise take your datasheet's recommended charge current times the low end of the voltage range, not the nominal voltage (25 A at 355 V is about 8875 W), and round down. Battery capacity: the first box shows what your inverter reports and cannot be changed; it is empty where the inverter reports none, as it does for some third-party packs. Fill in the second to use your own value instead.",
+        "section_diagnosis": "Which registers an inverter answers is measured, not looked up, and a reading from yours is what improves support for it. {measured} Everything below is optional and answers what no register can; an empty field records that the question was not answered. Saving keeps your answers. To run the diagnosis, choose \"Read-only\" in \"Diagnosis: mode\" on the device page and press \"Diagnosis: start\": it reads and never writes, and replaces the serial number with a stand-in.",
+        "pick_add_first": "**Pick the one to add first.** The others then wait under **Settings → Devices & services** as *Discovered*; no second search is needed."
       }
     },
     "other_inverter": {
@@ -2358,7 +2378,7 @@
         "sections": {
           "polling": {
             "name": "Polling",
-            "description": "Registers are read in four groups, each fetched as one cycle at the interval you set. {tiers} A Sungrow accepts very few Modbus connections, so if something else polls it (the YAML package, another Home Assistant, EVCC, a logger), slowing a group down or setting it to 0 (never read, its entities not created) is the cheapest fix for dropouts. The minimum is 5 seconds. Changing anything here reloads the integration.",
+            "description": "{polling}",
             "data": {
               "realtime": "Realtime group",
               "fast": "Fast group",
@@ -2400,7 +2420,7 @@
           },
           "external": {
             "name": "Another inverter on the same supply",
-            "description": "This inverter works out your house load from its own production and its grid meter, so a second inverter behind that meter makes the load read low by exactly what it makes. {reported_load} Pick the entities that report the other inverter's power, and two corrected sensors are added. For energy in kWh, add it as a solar source on the Energy dashboard, or have a Site made below. A second Sungrow hybrid that is set up here belongs under \"Inverters that belong together\" instead. A source that reports unavailable overnight makes the corrected sensors unknown overnight too, rather than assuming zero.",
+            "description": "{external}",
             "data": {
               "external_sources": "Power sensors for the other generation",
               "meter_channel_2": "What is on the meter's channel 2?",
@@ -2414,7 +2434,7 @@
           },
           "advanced": {
             "name": "Battery",
-            "description": "Battery charge power: {battery_status} Leave it at 0 to let the integration work it out. Otherwise take your datasheet's recommended charge current times the low end of the voltage range, not the nominal voltage (25 A at 355 V is about 8875 W), and round down. Battery capacity: the first box shows what your inverter reports and cannot be changed; it is empty where the inverter reports none, as it does for some third-party packs. Fill in the second to use your own value instead.",
+            "description": "{advanced}",
             "data": {
               "battery_max_power": "Maximum battery charge power (W)",
               "battery_capacity_reported": "Capacity the inverter reports (kWh)",
@@ -2428,7 +2448,7 @@
           },
           "diagnosis": {
             "name": "Contribute a capability diagnosis",
-            "description": "Which registers an inverter answers is measured, not looked up, and a reading from yours is what improves support for it. {measured} Everything below is optional and answers what no register can; an empty field records that the question was not answered. Saving keeps your answers. To run the diagnosis, choose \"Read-only\" in \"Diagnosis: mode\" on the device page and press \"Diagnosis: start\": it reads and never writes, and replaces the serial number with a stand-in.",
+            "description": "{diagnosis}",
             "data": {
               "reporter": "Your name or handle",
               "diagnosis_transport": "How this inverter is connected",
