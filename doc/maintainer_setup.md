@@ -30,12 +30,10 @@ Then, with `gh` (the devcontainer has it; [development.md](development.md)):
 ```bash
 gh run watch $(gh run list -w release.yml -L 1 --json databaseId -q '.[0].databaseId') --exit-status
 make pin-check                     # the published wheel serves this integration
-gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview
 ```
 
-The last line publishes to the preview channel now instead of within the
-hour; it commits only once CI on the commit is green and the pin is on
-PyPI, so it is safe to run early, and a run with nothing new commits nothing.
+Nothing goes to the preview channel: its sync is disabled and it gets no
+updates (section 5).
 uv caches the index: run `uv cache clean sungrow-modbus` before trying
 `diagnosis.sh` on the new version, or it reports the version as missing.
 

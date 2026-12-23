@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release a new version of the integration and library (PyPI, GitHub release, preview mirror). Use when the maintainer asks to release, or a fix must reach preview users.
+description: Release a new version of the integration and library (PyPI, GitHub release). Use when the maintainer asks to release.
 ---
 
 # Release
@@ -28,7 +28,5 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    card says so in a bullet of its own, with what changed upstream.
 4. With leave: `git push --follow-tags origin main`.
 5. `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
-6. `gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`,
-   then check the mirror's `manifest.json` pins the new version.
-7. `Fixes #n` closes nothing from this branch (it is not the default branch):
+6. `Fixes #n` closes nothing from this branch (it is not the default branch):
    answer and close the issue, with the maintainer's leave for the text.
