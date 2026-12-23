@@ -3724,3 +3724,11 @@ run is in flight; filed as a task. Pages: the source, [installation peter-sm](en
 An unavailable entity reads as a fault in Home Assistant's health dialog, so Start, Stop and the two clear buttons no
 longer grey themselves out; a press with nothing to do is refused with a translated error, and the dashboard's run card
 greys Start and Clear from the run's step. Page: the thirtieth reading's [source](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md).
+
+## [2026-12-23] updated | the iHomeManager document a user attached is V1.0.2 under a V1.0.1 cover (#815)
+
+Its change list and tables match the map; page: [iHomeManager](entities/device-ihomemanager.md).
+
+## [2026-12-24] updated | the iHomeManager test writes the feed-in limitation in both orders, and holds the battery for the cap (#815)
+
+Every unit refused 8031 while 8028 was off, so the readback also runs switch first, the cap is written switch first, and where the house does not export the battery is paused or discharged for it; the forced charge consent is on by default. Page: [iHomeManager](entities/device-ihomemanager.md).

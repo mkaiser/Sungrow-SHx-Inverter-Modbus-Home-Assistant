@@ -158,7 +158,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md) | Hands |  |  |  | 2026-12-18 | ihomemanager, agent | Find out how many connections an iHomeManager takes at once; the protocol says one per port. |  | hands: an iHomeManager owner trying a second client on one port |
-| [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-21 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on the first release after 0.1.75, the forced charge switched on (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
+| [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-23 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on the first release after 0.1.75, the forced charge switched on (devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | Ready |  |  |  | 2026-12-22 | ihomemanager, agent | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |  |  |
 
 ### integration

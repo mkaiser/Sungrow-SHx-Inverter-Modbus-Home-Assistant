@@ -11,7 +11,11 @@ from collections.abc import Sequence
 from typing import Any
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataAddressError, IllegalDataValueError
+from modbus_connection import (
+    IllegalDataAddressError,
+    IllegalDataValueError,
+    ServerDeviceFailureError,
+)
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -31,6 +35,7 @@ from sungrow_modbus.capability_test.documented import (
     MATCH,
     NO_EFFECT,
     OFF_BY,
+    REFUSED,
     SKIPPED,
     DocumentedCapabilityTest,
     Options,
@@ -66,6 +71,8 @@ class FakeIHomeManager:
         self.inverter_w = 6_000
         self.load_w = 1_000
         self.ignores_cap = False
+        #: As every unit so far: 8031 refused with 0x04 while 8028 is off.
+        self.ratio_needs_switch = False
         self.writes: list[tuple[int, int]] = []
 
     def _grid_w(self) -> int:
@@ -106,6 +113,13 @@ class FakeIHomeManager:
         """Take a write, refusing a ratio past 100 % as a device would."""
         if address == ACTIVE_RATIO and words[0] > 1000:
             raise IllegalDataValueError("exception 0x03")
+        if (
+            self.ratio_needs_switch
+            and address == FEED_IN_RATIO
+            and self.holding[FEED_IN] not in (0xAA, 1)
+            and words[0] != self.holding[FEED_IN_RATIO]
+        ):
+            raise ServerDeviceFailureError("exception 0x04")
         for offset, word in enumerate(words):
             self.writes.append((address + offset, word))
             self.holding[address + offset] = word
@@ -130,24 +144,47 @@ def _steps(outcome: Any) -> dict[str, Any]:
     return {step.name: step for step in outcome.steps}
 
 
-async def test_the_feed_in_limitation_reads_back_and_goes_back_switch_first() -> None:
+async def test_the_feed_in_limitation_is_read_back_in_both_orders() -> None:
+    """Value first, then enable; enable first, then value. The ratio goes back first."""
     fake = FakeIHomeManager()
     before = dict(fake.holding)
 
     outcome = await _run(fake)
 
-    assert _steps(outcome)["feed_in_limitation_readback"].verdict == MATCH
+    steps = _steps(outcome)
+    assert steps["feed_in_limitation_readback"].verdict == MATCH
+    assert steps["feed_in_limitation_readback_switch_first"].verdict == MATCH
     feed_in = [w for w in fake.writes if w[0] in (FEED_IN, FEED_IN_RATIO)]
-    # 100 % first, so the switch never limits anything; then on in the
-    # device's own encoding. Put back switch first, then the ratio.
     assert feed_in == [
+        # value first, then enable
         (FEED_IN_RATIO, 1000),
         (FEED_IN, 0xAA),
-        (FEED_IN, 0x55),
         (FEED_IN_RATIO, 0),
+        (FEED_IN, 0x55),
+        # enable first, then value
+        (FEED_IN, 0xAA),
+        (FEED_IN_RATIO, 1000),
+        (FEED_IN_RATIO, 0),
+        (FEED_IN, 0x55),
     ]
     assert fake.holding == before
     assert outcome.code != 5
+
+
+async def test_a_ratio_refused_while_off_is_taken_switch_first() -> None:
+    """What the units did: 0x04 for 8031 while 8028 is off. The house goes back."""
+    fake = FakeIHomeManager()
+    fake.ratio_needs_switch = True
+    before = dict(fake.holding)
+
+    outcome = await _run(fake)
+
+    steps = _steps(outcome)
+    assert steps["feed_in_limitation_readback"].verdict == REFUSED
+    assert steps["feed_in_limitation_readback_switch_first"].verdict == MATCH
+    assert fake.holding == before
+    assert outcome.code == 3
+    assert not outcome.not_restored
 
 
 async def test_an_undocumented_state_is_not_written() -> None:
@@ -207,9 +244,27 @@ async def test_export_follows_the_cap_and_the_sign_is_recorded() -> None:
     step = _steps(outcome)["feed_in_limitation_effect"]
     assert step.verdict == CONFIRMED, step.detail
     assert "export reads negative" in step.detail
-    # 5 kW of export: a cap near half of it, 25 % of 10 kW.
-    assert (FEED_IN_RATIO, 250) in fake.writes
+    # 5 kW of export: a cap near half of it, 25 % of 10 kW, set after the
+    # switch is on; the ratio goes back first.
+    assert fake.writes == [
+        (FEED_IN, 0xAA),
+        (FEED_IN_RATIO, 250),
+        (FEED_IN_RATIO, 0),
+        (FEED_IN, 0x55),
+    ]
     assert fake.holding == before
+
+
+async def test_the_cap_works_where_the_ratio_needs_the_switch_on() -> None:
+    fake = FakeIHomeManager()
+    fake.ratio_needs_switch = True
+    before = dict(fake.holding)
+
+    outcome = await _run(fake, ihm.EFFECT_CHECKS)
+
+    assert _steps(outcome)["feed_in_limitation_effect"].verdict == CONFIRMED
+    assert fake.holding == before
+    assert outcome.code == 0
 
 
 async def test_a_cap_that_changes_nothing_is_no_effect() -> None:
@@ -534,6 +589,154 @@ def test_auto_repeat_waits_for_a_battery_that_can_be_forced() -> None:
     assert not needs({})
 
 
+# -- the cap with the battery held ---------------------------------------------------
+
+BATTERY_CAP = "feed_in_limitation_effect_battery"
+
+
+async def test_no_pv_the_battery_discharges_for_the_cap_and_all_goes_back() -> None:
+    """Night: the battery covers 300 W of a 1 kW house; nothing is exported."""
+    fake = FakeForced()
+    fake.pv_w = 0
+    fake.ratio_needs_switch = True
+    before = dict(fake.holding)
+
+    outcome = await _force(fake, BATTERY_CAP)
+
+    step = _steps(outcome)[BATTERY_CAP]
+    assert step.verdict == CONFIRMED, step.detail
+    assert step.detail.startswith("battery discharging 3000 W")
+    assert fake.writes == [
+        # the load and 2 kW, the command, then the mode
+        (POWER, 30),
+        (POWER + 1, 0),
+        (COMMAND, 0xBB),
+        (EMS_MODE, 5),
+        # 2 kW exported: the switch on, then a cap of 10 % of 10 kW
+        (FEED_IN, 0xAA),
+        (FEED_IN_RATIO, 100),
+        # the cap lifted while the battery still discharges, the ratio first
+        (FEED_IN_RATIO, 0),
+        (FEED_IN, 0x55),
+        # then the battery, the mode first
+        (EMS_MODE, 1),
+        (COMMAND, 0xCC),
+        (POWER, 0),
+        (POWER + 1, 0),
+    ]
+    assert fake.holding == before
+    assert outcome.code == 0
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+async def test_pv_charging_the_battery_is_paused_for_the_cap(sign: int) -> None:
+    """2.5 kW of sun, 2 kW of it into the battery: paused, it reaches the grid."""
+    fake = FakeForced()
+    fake.sign = sign
+    fake.pv_w = 2_500
+    fake.idle_w = -2_000
+    fake.load_w = 400
+    before = dict(fake.holding)
+
+    outcome = await _force(fake, BATTERY_CAP)
+
+    step = _steps(outcome)[BATTERY_CAP]
+    assert step.verdict == CONFIRMED, step.detail
+    assert step.detail.startswith("battery paused")
+    # Stop and its power are held already: only the mode is written for it.
+    assert fake.writes == [
+        (EMS_MODE, 5),
+        (FEED_IN, 0xAA),
+        (FEED_IN_RATIO, 105),
+        (FEED_IN_RATIO, 0),
+        (FEED_IN, 0x55),
+        (EMS_MODE, 1),
+    ]
+    assert fake.holding == before
+
+
+async def test_a_held_battery_that_brings_no_export_writes_no_cap() -> None:
+    fake = FakeForced()
+    fake.pv_w = 0
+    fake.obeys = False
+    before = dict(fake.holding)
+
+    outcome = await _force(fake, BATTERY_CAP)
+
+    step = _steps(outcome)[BATTERY_CAP]
+    assert step.verdict == INCONCLUSIVE
+    assert step.tried
+    assert "with the battery held" in step.detail
+    assert all(address not in (FEED_IN, FEED_IN_RATIO) for address, _ in fake.writes)
+    assert fake.holding == before
+    assert outcome.code == 3
+
+
+@pytest.mark.parametrize(
+    ("changes", "why"),
+    [
+        ({}, "exports already"),
+        ({"pv_w": 0, "load_w": 4_000}, "6000 W"),
+        ({"pv_w": 0, "level": 15.0}, "at 15 %"),
+        ({"pv_w": 0, "discharge_limit_w": 2_000}, "2000 W the battery"),
+    ],
+)
+async def test_the_wrong_moment_for_a_held_cap_writes_nothing(
+    changes: dict[str, Any], why: str
+) -> None:
+    fake = FakeForced()
+    for field, value in changes.items():
+        setattr(fake, field, value)
+
+    outcome = await _force(fake, BATTERY_CAP)
+
+    step = _steps(outcome)[BATTERY_CAP]
+    assert step.verdict == INCONCLUSIVE
+    assert not step.tried
+    assert why in step.detail
+    assert fake.writes == []
+
+
+async def test_a_held_cap_is_never_tried_away_from_rest() -> None:
+    fake = FakeForced()
+    fake.pv_w = 0
+    fake.holding[EMS_MODE] = 4  # VPP: someone else steers the battery
+
+    outcome = await _force(fake, BATTERY_CAP)
+
+    assert _steps(outcome)[BATTERY_CAP].verdict == SKIPPED
+    assert fake.writes == []
+
+
+def test_a_mode_that_lapses_under_the_cap_is_no_cap() -> None:
+    """Export that fell because the discharge stopped is not the cap's doing."""
+    verdict = ihm._capped_held(
+        [{"grid_w": -2_000, "rated_w": 10_000}],
+        [{"grid_w": 0, "ems_mode": 1}],
+        {"charge_command": 0xBB, "charge_power": 30, "feed_in_limitation_ratio": 100},
+    )
+    assert verdict.verdict == INCONCLUSIVE
+    assert "did not hold" in verdict.detail
+
+
+def test_auto_repeat_waits_for_a_battery_that_can_bring_export() -> None:
+    needs = ihm.NEEDS[BATTERY_CAP][1]
+    night = {
+        "rated_w": 10_000,
+        "inverter_w": 300,
+        "load_w": 1_000,
+        "grid_w": 700,
+        "battery_w": 300,
+        "battery_level": 55.0,
+        "discharge_limit_w": 5_000,
+    }
+    assert needs(night)
+    assert needs({**night, "battery_level": 10.0, "battery_w": -2_000}), "a charge"
+    assert not needs({**night, "battery_level": 10.0})
+    assert not needs({**night, "inverter_w": 4_000, "grid_w": -3_000}), "exporting"
+    assert not needs({})
+
+
 # -- the entry ---------------------------------------------------------------------
 
 
@@ -615,11 +818,14 @@ async def test_an_extended_run_writes_the_table_and_puts_it_back(
     assert runner.documented_runs == section["runs"]
     # The mock exports nothing, so the cap was not tried.
     assert verdicts["feed_in_limitation_effect"] == INCONCLUSIVE
-    # Auto repeat waits on what is not settled: the active limitation, and
-    # the cap until the house exports.
+    # Auto repeat waits on what is not settled: the active limitation, the
+    # cap until the house exports, and the battery's checks until it can.
     assert [name for name, _ in runner.documented_awaited()] == [
         "active_power_limitation_readback",
         "feed_in_limitation_effect",
+        "feed_in_limitation_effect_battery",
+        "forced_charge",
+        "forced_discharge",
     ]
 
     # The download still carries the kept runs after a restart, which empties
@@ -675,8 +881,13 @@ async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -
     from homeassistant.data_entry_flow import FlowResultType
 
     entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
-    # The forced charge needs the owner's word: it is off by default.
-    assert dct.consented(entry) == ihm.READBACK_CHECKS | ihm.EFFECT_CHECKS
+    # Every check is allowed until switched off; the held cap needs both.
+    assert dct.consented(entry) == (
+        ihm.READBACK_CHECKS
+        | ihm.EFFECT_CHECKS
+        | ihm.FORCED_CHARGE_CHECKS
+        | ihm.BATTERY_EFFECT_CHECKS
+    )
 
     form = await hass.config_entries.options.async_init(entry.entry_id)
     assert form["type"] is FlowResultType.FORM

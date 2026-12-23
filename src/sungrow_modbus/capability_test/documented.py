@@ -213,12 +213,23 @@ class Check:
     and kept only if the device comes back: what else moved it, the sun
     behind a cloud, would not lift with the restore. A check with
     `start_stop` stops the device and starts it again.
+
+    A check with `setup` first brings the device to where it can be judged
+    (an iHomeManager's battery paused, so that the sun reaches the grid):
+    those writes are made, watched for `setup_settle` seconds, and `ready`
+    asked of the last sample, which `writes` are then chosen from and the
+    effect judged against. The setup stays while the restore of `writes` is
+    watched, and goes back after it.
     """
 
     name: str
     #: Why it cannot run now, from the sample before it, or None to go ahead.
     #: A check that cannot be judged now is INCONCLUSIVE, never NO_EFFECT.
     gate: Callable[[Sample], str | None] = lambda _sample: None
+    setup: tuple[Write, ...] = ()
+    setup_settle: float = SETTLE_SECONDS
+    #: Why the setup did not bring the device where it can be judged, or None.
+    ready: Callable[[Sample], str | None] = lambda _sample: None
     writes: tuple[Write, ...] = ()
     effect: Effect | None = None
     released: Released | None = None
@@ -241,7 +252,7 @@ class Table:
         for check in self.checks:
             if names is not None and check.name not in names:
                 continue
-            for write in check.writes:
+            for write in (*check.setup, *check.writes):
                 found[write.control.name] = write.control
             if check.start_stop is not None:
                 found[check.start_stop.control.name] = check.start_stop.control
@@ -524,9 +535,44 @@ class DocumentedCapabilityTest:
 
     # -- one check -------------------------------------------------------------
 
+    async def _apply(
+        self,
+        check: Check,
+        writes: Sequence[Write],
+        sample: Sample,
+        values: dict[str, int],
+        held: list[str],
+    ) -> bool:
+        """Make `writes` in order; on a failure record it, put back, and say False."""
+        everything = [w.control for w in (*check.setup, *check.writes)]
+        for write in writes:
+            value = write.choose(self._run.snapshot["raw"], sample)
+            if value is None:
+                # The device's own state, not the moment: a try.
+                self._record(
+                    check.name,
+                    SKIPPED,
+                    f"no safe value for {write.control.name}",
+                    tried=True,
+                )
+                await self._put_back(everything)
+                return False
+            values[write.control.name] = value
+            if self._holds(write.control, value):
+                # Not sent: only a word that changes the device is ever
+                # written, so everything touched was moved.
+                held.append(write.control.name)
+                continue
+            verdict = await self._write_and_read(write.control, value)
+            if verdict is not None:
+                self._record(check.name, verdict[0], verdict[1], tried=True)
+                await self._put_back(everything)
+                return False
+        return True
+
     async def _check(self, check: Check) -> None:
         self._step(check.name)
-        needed = [write.control for write in check.writes]
+        needed = [write.control for write in (*check.setup, *check.writes)]
         if check.start_stop is not None:
             needed.append(check.start_stop.control)
         missing = [c.name for c in needed if c.name not in self._run.snapshot["raw"]]
@@ -550,38 +596,29 @@ class DocumentedCapabilityTest:
         if check.start_stop is not None:
             await self._start_stop(check, check.start_stop, before)
             return
+        everything = [w.control for w in (*check.setup, *check.writes)]
         values: dict[str, int] = {}
+        if check.setup:
+            prepared: list[str] = []
+            if not await self._apply(check, check.setup, before, values, prepared):
+                return
+            before = (await self._watch(check.setup_settle))[-1]
+            if (reason := check.ready(before)) is not None:
+                # Something was written, or the setup was already in place: a try.
+                self._record(check.name, INCONCLUSIVE, reason, tried=True)
+                await self._put_back(everything)
+                return
         held: list[str] = []
-        for write in check.writes:
-            value = write.choose(self._run.snapshot["raw"], before)
-            if value is None:
-                # The device's own state, not the moment: a try.
-                self._record(
-                    check.name,
-                    SKIPPED,
-                    f"no safe value for {write.control.name}",
-                    tried=True,
-                )
-                await self._put_back([w.control for w in check.writes])
-                return
-            values[write.control.name] = value
-            if self._holds(write.control, value):
-                # Not sent: only a word that changes the device is ever
-                # written, so everything touched was moved.
-                held.append(write.control.name)
-                continue
-            verdict = await self._write_and_read(write.control, value)
-            if verdict is not None:
-                self._record(check.name, verdict[0], verdict[1], tried=True)
-                await self._put_back([w.control for w in check.writes])
-                return
-        if len(held) == len(values):
+        if not await self._apply(check, check.writes, before, values, held):
+            return
+        if len(held) == len(check.writes):
             self._record(
                 check.name,
                 SKIPPED,
                 "the device already holds what the check writes",
                 tried=True,
             )
+            await self._put_back(everything)
             return
         if check.effect is None:
             self._record(
@@ -592,15 +629,16 @@ class DocumentedCapabilityTest:
                     for name, value in values.items()
                 ),
             )
-            await self._put_back([w.control for w in check.writes])
+            await self._put_back(everything)
             return
         after = await self._watch(check.settle)
         found = check.effect([before], after, values)
         if found.verdict != CONFIRMED or check.released is None:
             self._record(check.name, found.verdict, found.detail)
-            await self._put_back([w.control for w in check.writes])
+            await self._put_back(everything)
             return
         # Put back first, then watch: the restore never waits on a judgement.
+        # The setup stays, so what the writes moved can come back without it.
         await self._put_back([w.control for w in check.writes])
         try:
             lifted = await self._watch(check.settle)
@@ -608,6 +646,8 @@ class DocumentedCapabilityTest:
             doubt: str | None = f"the device did not read after the restore: {err}"
         else:
             doubt = check.released([before], lifted, values)
+        finally:
+            await self._put_back(everything)
         if doubt is not None:
             found = Verdict(INCONCLUSIVE, f"{found.detail}; {doubt}")
         self._record(check.name, found.verdict, found.detail)

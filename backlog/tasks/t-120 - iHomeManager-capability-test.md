@@ -4,9 +4,9 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-21T11:12:56Z'
+updated_date: '2026-12-23T23:10:00Z'
 field_updated_at:
-  content: '2026-12-21T11:12:56.421Z'
+  content: '2026-12-23T23:10:00.124Z'
 labels:
   - ihomemanager
   - agent
@@ -96,4 +96,10 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 2026-12-18 23:18 CET (save): committed as e5f0d1f, gate green (12327 passed), not pushed; the worktree named above is gone. Next: the release after 0.1.75, then an owner's run with the forced charge switched on.
 
 2026-12-21 CET: a P014 unit ran it once (2026-12-11, outcome 3): 8031 refused with 0x04 while 8028 off, as on P023; no export, and no documented state for 8051/8052.
+
+2026-12-23 23:35 CET: #815: checked the user's attached protocol PDF; V1.0.2 under a V1.0.1 cover, registers identical to the map, no code change. Reply draft in tmp/replies.md (unposted). Wiki device-ihomemanager + log.md written, uncommitted. Next: owner's sunny-day grid power to tell whether 8028 reports the app's limit.
+
+2026-12-24 00:10 CET (#815): built and gate running: engine Check.setup/ready (setup writes, settle, ready gate, writes chosen from the ready sample; cap put back before the setup). New checks feed_in_limitation_readback_switch_first and feed_in_limitation_effect_battery (pause a charging battery, else discharge load+2 kW, max 5 kW, via 8024=5; needs feed-in AND forced consent). Effect writes switch first; ratios restore before switches; EMS rank -2. DEFAULT_CAPABILITY_TEST_IHM_FORCED now True (maintainer). Tests in tests/test_ihomemanager_capability_test.py. Uncommitted; next: gate result, commit, release so jellyneck84 can run it from the dashboard.
+
+2026-12-24 00:09 CET (save): first make check red on 3 ruff lines, fixed; make check rerunning (log /tmp/makecheck-815.log). Still uncommitted: documented.py, ihomemanager/capability_test.py, labels.py, const.py, documented_capability_test.py, strings.json, german_texts.json, translations, doc/integration_options.md, doc/text_translation_review.md, the test file, wiki device-ihomemanager + log. Next: gate result, commit with the maintainer's OK.
 <!-- SECTION:NOTES:END -->

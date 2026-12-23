@@ -399,6 +399,10 @@ NEEDS_DE: dict[str, str] = {
     "the inverter delivering 1000 W": "1000 W vom Wechselrichter",
     "the inverter feeding the grid": "der Wechselrichter speist ein",
     "the house exporting over 1000 W": "das Haus speist mehr als 1000 W ein",
+    "no export, and a battery charging 1 kW or able to give the load and 2 kW": (
+        "keine Einspeisung, und eine Batterie, die mit 1 kW lädt oder den "
+        "Verbrauch und 2 kW mehr abgeben kann"
+    ),
     "a battery at 20-90 % that can take 1 kW and is near rest": (
         "Batterie bei 20-90 %, kann 1 kW aufnehmen und ruht fast"
     ),

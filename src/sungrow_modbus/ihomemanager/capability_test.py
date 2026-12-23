@@ -1,24 +1,38 @@
 """The iHomeManager's capability test: its documented limitations, as a table.
 
 Sungrow's *Communication Protocol of iHomeManager* V1.0.2, table 4; the notes
-are `.wiki/raw/protocol-controls-sg-ihomemanager-logger-2026-11-28.md`. Two
-readbacks, and one check that caps export for half a minute:
+are `.wiki/raw/protocol-controls-sg-ihomemanager-logger-2026-11-28.md`. Three
+readbacks, and two checks that cap export for half a minute:
 
 * **`feed_in_limitation_readback`**: holding 8031, the feed-in ratio, set to
-  100 %, then 8028, the feed-in limitation, switched on; each read back; the
-  switch put back first, then the ratio. At 100 % the limitation caps export
-  at the system's whole rated power, so it limits nothing while on.
-* **`active_power_limitation_readback`**: the same with 8052 and 8051, the
-  limitation at the inverters' AC port.
+  100 %, then 8028, the feed-in limitation, switched on; each read back. At
+  100 % the limitation caps export at the system's whole rated power, so it
+  limits nothing while on. Every unit so far refused this first write while
+  8028 was off (0x04, `.wiki/wiki/entities/device-ihomemanager.md`), so:
+* **`feed_in_limitation_readback_switch_first`**: the same, 8028 switched on
+  first and 8031 set after it. Each records its own verdict, so a run shows
+  which order the unit takes. Until the ratio is written the house's own
+  applies, which limits export and nothing else. Both put the ratio back
+  first, while the switch is on, then the switch.
+* **`active_power_limitation_readback`**: the first order with 8052 and 8051,
+  the limitation at the inverters' AC port.
 * **`feed_in_limitation_effect`**: while the house exports over
-  `EXPORT_FLOOR_W`, the feed-in ratio set to about half of what it exports,
-  as a share of the system's rated power (8145), then switched on; the grid
-  power (8157) has to settle at or under it, and to come back over it once both
-  are put back, which a cloud or a kettle would not do. **8157's sign is not
-  documented**, so the check runs only where the inverters make more than the
-  house uses (8155 against 8159) and the grid carries over the floor: export,
-  whichever sign it has, and the same sign is export for the rest of the check.
-  Each run records the sign it saw, which settles it.
+  `EXPORT_FLOOR_W`, the feed-in limitation switched on, then its ratio set to
+  about half of what the house exports, as a share of the system's rated
+  power (8145); the grid power (8157) has to settle at or under it, and to
+  come back over it once both are put back, which a cloud or a kettle would
+  not do. **8157's sign is not documented**, so the check runs only where the
+  inverters make more than the house uses (8155 against 8159) and the grid
+  carries over the floor: export, whichever sign it has, and the same sign is
+  export for the rest of the check. Each run records the sign it saw.
+* **`feed_in_limitation_effect_battery`**: the same cap where the house does
+  not export, with the battery held in compulsory mode (8024 = 5) for it. A
+  battery that charges is paused (8025 stop), so what fed it reaches the
+  grid; otherwise one at 20-90 % discharges the house's load and 2 kW more
+  (8025 discharge, 8026). After a minute the house has to export over the
+  floor, or nothing more is written. The battery stays held while the cap is
+  lifted and watched, then goes back, the mode first. It needs both the
+  cap's consent and the forced charge's.
 
 **Each writes only from a state the document describes, and only while the
 limitation is off.** The switch must read one of its documented words for
@@ -33,12 +47,12 @@ The words are the device's own: 8028 reads 0x55 for off where V1.0.2 says 0
 pair the device read. Never written: the VPP heartbeat (8033), start/stop
 (8047, the whole system), the charger (8048-8050).
 
-**`forced_charge` and `forced_discharge`**, only with the owner's leave, off
-until given: they take over the whole house's energy management for a minute
-each. In self-consumption 8025 and 8026 held stop and 0 for six hours while the
-battery moved (kev-wegn's recording), so they are settings there that can be put
-back; another unit read discharge at 6.8 kW in self-consumption, and there
-nothing is written:
+**`forced_charge` and `forced_discharge`**, with the owner's leave, which
+is given until taken back: they take over the whole house's energy management
+for a minute each. In self-consumption 8025 and 8026 held stop and 0 for six
+hours while the battery moved (kev-wegn's recording), so they are settings
+there that can be put back; another unit read discharge at 6.8 kW in
+self-consumption, and there nothing is written:
 
 * they run only from self-consumption (8024 = 1) with the command at stop;
 * the power and the command are written and read back **before** the mode, so
@@ -72,22 +86,26 @@ from ..capability_test.documented import (
     switch,
 )
 
-#: Restored before its ratio (lower rank first), so the limitation is never on
-#: with the house's own ratio while the test's is going back.
+#: Each ratio is restored before its switch (lower rank first): every unit
+#: so far refused 8031 while 8028 was off, so the ratio goes back while the
+#: switch is still on. For that moment the house's own ratio applies, which
+#: limits export and nothing else.
 FEED_IN_SWITCH = Control(
     "feed_in_limitation",
     reg(8028),
     encodings=((0xAA, 0x55), (1, 0)),
-    restore_rank=-1,
 )
-FEED_IN_RATIO = Control("feed_in_limitation_ratio", reg(8031), low=0, high=1000)
+FEED_IN_RATIO = Control(
+    "feed_in_limitation_ratio", reg(8031), low=0, high=1000, restore_rank=-1
+)
 ACTIVE_SWITCH = Control(
     "active_power_limitation",
     reg(8051),
     encodings=((0xAA, 0x55),),
-    restore_rank=-1,
 )
-ACTIVE_RATIO = Control("active_power_limit_ratio", reg(8052), low=0, high=1000)
+ACTIVE_RATIO = Control(
+    "active_power_limit_ratio", reg(8052), low=0, high=1000, restore_rank=-1
+)
 
 #: 100 %, in the ratio's 0.1 %: a limitation that limits nothing.
 FULL = 1000
@@ -196,24 +214,48 @@ def _came_back(
     )
 
 
+def _off_and_documented(
+    switch_: Control, ratio: Control, snapshot: Mapping[str, int]
+) -> bool:
+    """Whether the switch reads off in a documented encoding, the ratio in range."""
+    word = snapshot[switch_.name]
+    pair = switch_.encoding_of(word)
+    if pair is None or word != pair[1]:
+        return False
+    return ratio.low <= snapshot[ratio.name] <= ratio.ceiling
+
+
 def _full_while_off(
     switch_: Control, ratio: Control
 ) -> Callable[[Mapping[str, int], Sample], int | None]:
     """Return the ratio to write, or None where the check must not write at all.
 
     None unless the switch reads off in a documented encoding and the ratio a
-    documented value: the first write of the check, so a None writes nothing.
+    documented value.
     """
 
     def choose(snapshot: Mapping[str, int], _sample: Sample) -> int | None:
-        word = snapshot[switch_.name]
-        pair = switch_.encoding_of(word)
-        if pair is None or word != pair[1]:
+        if not _off_and_documented(switch_, ratio, snapshot):
             return None
-        held = snapshot[ratio.name]
-        if not ratio.low <= held <= ratio.ceiling:
+        return NEARLY_FULL if snapshot[ratio.name] == FULL else FULL
+
+    return choose
+
+
+def _on_while_off(
+    switch_: Control, ratio: Control
+) -> Callable[[Mapping[str, int], Sample], int | None]:
+    """Return the switch's on word, under the same condition as the ratio's.
+
+    The first write of a check that switches on before it sets the ratio, so
+    a None writes nothing.
+    """
+
+    def choose(snapshot: Mapping[str, int], _sample: Sample) -> int | None:
+        if not _off_and_documented(switch_, ratio, snapshot):
             return None
-        return NEARLY_FULL if held == FULL else FULL
+        pair = switch_.encoding_of(snapshot[switch_.name])
+        return None if pair is None else pair[0]
 
     return choose
 
@@ -247,13 +289,20 @@ async def sample(port: Port) -> dict[str, Any]:
     }
 
 
-#: The checks, by the consent each needs in the entry's options: these on
-#: until switched off, `FORCED_CHARGE_CHECKS` off until switched on.
+#: The checks, by the consent each needs in the entry's options, every one on
+#: until switched off.
 READBACK_CHECKS = frozenset(
-    {"feed_in_limitation_readback", "active_power_limitation_readback"}
+    {
+        "feed_in_limitation_readback",
+        "feed_in_limitation_readback_switch_first",
+        "active_power_limitation_readback",
+    }
 )
 EFFECT_CHECKS = frozenset({"feed_in_limitation_effect"})
 FORCED_CHARGE_CHECKS = frozenset({"forced_charge", "forced_discharge"})
+#: The cap with the battery held: it needs both the cap's consent and the
+#: forced charge's, since it takes over the house's energy management.
+BATTERY_EFFECT_CHECKS = frozenset({"feed_in_limitation_effect_battery"})
 
 
 def firmware_key(device: Any) -> str:
@@ -270,7 +319,7 @@ DISCHARGE = 0xBB
 STOP = 0xCC
 
 #: The whole system's energy management, so it goes back before anything else.
-EMS_MODE = Control("ems_mode", reg(8024), low=1, high=5, restore_rank=-1)
+EMS_MODE = Control("ems_mode", reg(8024), low=1, high=5, restore_rank=-2)
 CHARGE_COMMAND = Control("charge_command", reg(8025), low=CHARGE, high=STOP)
 #: 0.1 kW, U32, up to 8149; a check asks for `FORCED_W` at most.
 CHARGE_POWER = Control("charge_power", reg(8026), words=2)
@@ -348,8 +397,8 @@ def _forcible(limit: str) -> Callable[[Sample], str | None]:
     return gate
 
 
-def _from_rest(
-    value: Callable[[Sample], int],
+def _at_rest(
+    value: Callable[[Mapping[str, int], Sample], int],
 ) -> Callable[[Mapping[str, int], Sample], int | None]:
     """Return a write made only from self-consumption with the command at stop."""
 
@@ -358,9 +407,16 @@ def _from_rest(
             return None
         if snapshot[CHARGE_COMMAND.name] != STOP:
             return None
-        return value(before)
+        return value(snapshot, before)
 
     return choose
+
+
+def _from_rest(
+    value: Callable[[Sample], int],
+) -> Callable[[Mapping[str, int], Sample], int | None]:
+    """`_at_rest` for a value chosen from the sample alone."""
+    return _at_rest(lambda _snapshot, before: value(before))
 
 
 def _followed(
@@ -432,6 +488,111 @@ def _forced(name: str, command: int, limit: str, direction: int) -> Check:
     )
 
 
+# -- the cap with the battery held (module docstring) ----------------------------
+
+#: Export a discharge for the cap aims for over the house's load.
+DISCHARGE_EXPORT_W = 2000
+#: The most a discharge for the cap asks of a battery.
+DISCHARGE_MAX_W = 5000
+#: A battery paused or discharging takes as long as a forced one to show.
+HOLD_SETTLE = FORCED_SETTLE
+
+
+def _discharge_w(sample_: Sample) -> int:
+    """Return what a discharge for the cap asks: the load and 2 kW, in 0.1 kW."""
+    load = max(0, sample_.get("load_w") or 0)
+    return -(-(load + DISCHARGE_EXPORT_W) // 100) * 100
+
+
+def _charging(sample_: Sample) -> bool:
+    """Whether the battery takes at least `FORCED_FLOOR_W` of what is made.
+
+    8161's sign is not documented. A battery that discharges puts nearly all
+    of its power out of the inverters, so inverters making under half of what
+    the battery moves can only be feeding it. A charge beside more sun than
+    that is taken for none, and the cap discharges instead.
+    """
+    power = sample_.get("battery_w")
+    inverter = sample_.get("inverter_w")
+    if not isinstance(power, int) or not isinstance(inverter, int):
+        return False
+    return abs(power) >= FORCED_FLOOR_W and inverter < abs(power) / 2
+
+
+def _holdable(sample_: Sample) -> str | None:
+    """Why the battery cannot make the house export now, or None.
+
+    Charging, it is paused, so what fed it reaches the grid; otherwise, at
+    20-90 %, it discharges the load and `DISCHARGE_EXPORT_W` more.
+    """
+    if _exporting(sample_) is None:
+        return "the house exports already: feed_in_limitation_effect's moment"
+    fields = ("battery_w", "battery_level", "inverter_w", "load_w", "rated_w")
+    if any(sample_.get(name) is None for name in fields):
+        return "the battery or the system's power did not read"
+    if _charging(sample_):
+        return None
+    level = sample_["battery_level"]
+    low, high = FORCED_LEVELS
+    if not low <= level <= high:
+        return f"the battery is at {level:g} %, not between {low:g} and {high:g} %"
+    asked = _discharge_w(sample_)
+    limit = min(DISCHARGE_MAX_W, int(sample_.get("discharge_limit_w") or 0))
+    if asked > limit:
+        return (
+            f"a discharge of {asked} W, the load and {DISCHARGE_EXPORT_W} W, "
+            f"is over the {limit} W the battery or the test allows"
+        )
+    return None
+
+
+def _exporting_held(sample_: Sample) -> str | None:
+    """Why the held battery did not make the house export, or None."""
+    if sample_.get("ems_mode") != COMPULSORY:
+        return "compulsory mode did not hold"
+    if (reason := _exporting(sample_)) is not None:
+        return f"with the battery held, {reason}"
+    return None
+
+
+def _capped_held(
+    before: Sequence[Sample], after: Sequence[Sample], written: Mapping[str, int]
+) -> Verdict:
+    """`_capped`, saying how the battery was held; a mode that lapsed is no cap."""
+    how = (
+        "battery paused"
+        if written[CHARGE_COMMAND.name] == STOP
+        else f"battery discharging {written[CHARGE_POWER.name] * 100} W"
+    )
+    if any(s.get("ems_mode") != COMPULSORY for s in after):
+        return Verdict(INCONCLUSIVE, f"{how}; compulsory mode did not hold")
+    found = _capped(before, after, written)
+    return Verdict(found.verdict, f"{how}; {found.detail}")
+
+
+#: The battery held for the cap: paused where it charges, else discharging.
+HOLD_BATTERY = (
+    Write(
+        CHARGE_POWER,
+        _at_rest(
+            lambda snapshot, s: (
+                snapshot[CHARGE_POWER.name] if _charging(s) else _discharge_w(s) // 100
+            )
+        ),
+    ),
+    Write(CHARGE_COMMAND, _from_rest(lambda s: STOP if _charging(s) else DISCHARGE)),
+    # The mode last: until then the other two force nothing.
+    Write(EMS_MODE, _from_rest(lambda _s: COMPULSORY)),
+)
+
+#: The feed-in limitation switched on first, then its ratio: every unit so far
+#: refused 8031 while 8028 was off.
+CAP_SWITCH_FIRST = (
+    Write(FEED_IN_SWITCH, _on_while_off(FEED_IN_SWITCH, FEED_IN_RATIO)),
+    Write(FEED_IN_RATIO, _half_of_export),
+)
+
+
 TABLE = Table(
     device="iHomeManager",
     sample=forced_sample,
@@ -444,13 +605,27 @@ TABLE = Table(
             ),
         ),
         Check(
+            name="feed_in_limitation_readback_switch_first",
+            writes=(
+                Write(FEED_IN_SWITCH, _on_while_off(FEED_IN_SWITCH, FEED_IN_RATIO)),
+                Write(FEED_IN_RATIO, _full_while_off(FEED_IN_SWITCH, FEED_IN_RATIO)),
+            ),
+        ),
+        Check(
             name="feed_in_limitation_effect",
             gate=_exporting,
-            writes=(
-                Write(FEED_IN_RATIO, _half_of_export),
-                switch(FEED_IN_SWITCH, True),
-            ),
+            writes=CAP_SWITCH_FIRST,
             effect=_capped,
+            released=_came_back,
+        ),
+        Check(
+            name="feed_in_limitation_effect_battery",
+            gate=_holdable,
+            setup=HOLD_BATTERY,
+            setup_settle=HOLD_SETTLE,
+            ready=_exporting_held,
+            writes=CAP_SWITCH_FIRST,
+            effect=_capped_held,
             released=_came_back,
         ),
         Check(
@@ -473,6 +648,10 @@ NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
     "feed_in_limitation_effect": (
         f"the house exporting over {EXPORT_FLOOR_W} W",
         lambda s: _exporting(s) is None,
+    ),
+    "feed_in_limitation_effect_battery": (
+        "no export, and a battery charging 1 kW or able to give the load and 2 kW",
+        lambda s: _holdable(s) is None,
     ),
     "forced_charge": (
         "a battery at 20-90 % that can take 1 kW and is near rest",

@@ -74,12 +74,14 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   the feed-in limitation (8028, 8031), the VPP heartbeat (8033), **Start/Stop for the whole system (8047)**,
   the charger (8048-8050) and the active power limitation (8051, 8052); of them only 8031 written on hardware, and refused (above)
   ([controls](../sources/protocol-controls-sg-ihomemanager-logger-2026-11-28-summary.md)). The integration's
-  capability test reads back the two limitations at 100 %, and caps export at about half for half a
-  minute while the house exports, only from a documented state with the limitation off
-  (`src/sungrow_modbus/ihomemanager/capability_test.py`); on every unit read here that leaves the
+  capability test reads back the two limitations at 100 %, the feed-in one in both orders (ratio then switch,
+  switch then ratio), since every unit so far refused 8031 while 8028 was off; and caps export at about half for half a
+  minute, switch first, while the house exports, or where it does not with the battery held in compulsory mode
+  (paused where it charges, else discharging the load and 2 kW more); only from a documented state with the limitation off
+  (`src/sungrow_modbus/ihomemanager/capability_test.py`). The ratio goes back before the switch. On every unit read here that leaves the
   active limitation out, since 8051 reads 0 and 8052 0x7FFF, on all four. The document gives 8157 no sign: the
   cap is judged by its size, and each run records which sign export read. **A forced charge and discharge
-  are in the same test, off until the owner switches them on**: in self-consumption 8025/8026 stood at stop and 0 for
+  are in the same test, on until the owner switches them off**: in self-consumption 8025/8026 stood at stop and 0 for
   six hours on the [third unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md) while its
   battery moved, so they are settings that can be put back there. The
   [first unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md) read discharge at 6.8 kW
@@ -129,6 +131,9 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   as a stand-in, since an undocumented serial would sit there; see
   [serial anonymization](../concepts/serial-anonymization.md). It reaches
   contributors with the first release that has `sungrow_modbus.ihomemanager`.
+- **Sungrow hands out V1.0.2 with "V1.0.1" on its cover**: the copy a user attached to #815 has V1.0.2 (2026-01-21:
+  8028 added, 8031 S32 to S16) in its change list and in its tables, the same registers as the map. Its own example reads
+  register 8000 at protocol address 7999. Read the change list, not the cover.
 - **The map:** Sungrow's V1.0.2 document, in
   `src/sungrow_modbus/ihomemanager/registers.py`, each field marked with its
   source; compared with the MIT template in the

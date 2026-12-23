@@ -15,8 +15,9 @@ run, as `wallbox_capability_test.py` does for the wallbox:
   folded per check into the diagnosis document.
 * **the consents**: from the entry's options. An SG's limitation checks until
   switched off and start/stop only once switched on; an iHomeManager's
-  readbacks and its feed-in cap until switched off, its forced charge and
-  discharge only once switched on (its own options page).
+  readbacks, its feed-in cap and its forced charge and discharge until
+  switched off, and the cap with the battery held while both of the last two
+  are on (its own options page).
 
 The run itself is part B of the diagnosis (`diagnosis.py` for an SG,
 `device_diagnosis.py` for an iHomeManager), under the entry's polling pause
@@ -91,12 +92,18 @@ def _ihm_checks(entry: SungrowConfigEntry) -> frozenset[str]:
         CONF_CAPABILITY_TEST_IHM_READBACK, DEFAULT_CAPABILITY_TEST_IHM_READBACK
     ):
         allowed |= ihm.READBACK_CHECKS
-    if options.get(
+    feed_in = options.get(
         CONF_CAPABILITY_TEST_IHM_FEED_IN, DEFAULT_CAPABILITY_TEST_IHM_FEED_IN
-    ):
+    )
+    forced = options.get(
+        CONF_CAPABILITY_TEST_IHM_FORCED, DEFAULT_CAPABILITY_TEST_IHM_FORCED
+    )
+    if feed_in:
         allowed |= ihm.EFFECT_CHECKS
-    if options.get(CONF_CAPABILITY_TEST_IHM_FORCED, DEFAULT_CAPABILITY_TEST_IHM_FORCED):
+    if forced:
         allowed |= ihm.FORCED_CHARGE_CHECKS
+    if feed_in and forced:
+        allowed |= ihm.BATTERY_EFFECT_CHECKS
     return frozenset(allowed)
 
 

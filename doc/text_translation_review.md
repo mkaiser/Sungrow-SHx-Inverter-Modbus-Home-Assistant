@@ -3668,21 +3668,21 @@ and bold are kept.
 
 ### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_readback`
 
-> **EN** On unless you switch it off. Each limitation is set to 100 %, switched on, read back and put back, the switch first. At 100 % it limits nothing.
+> **EN** On unless you switch it off. Each limitation is set to 100 %, switched on and read back; the feed-in limitation once more switched on first, then set. Each is put back, the ratio first. At 100 % it limits nothing; for the moment the switch is on before the ratio is set, your own ratio applies.
 
-> **DE** An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet, zurückgelesen und zurückgesetzt, der Schalter zuerst. Bei 100 % begrenzt sie nichts.
+> **DE** An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet und zurückgelesen; die Einspeisebegrenzung ein zweites Mal zuerst eingeschaltet, dann gesetzt. Jede wird zurückgesetzt, der Wert zuerst. Bei 100 % begrenzt sie nichts; in dem Moment, in dem der Schalter an ist, bevor der Wert gesetzt ist, gilt dein eigener Wert.
 
 ### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_feed_in`
 
-> **EN** On unless you switch it off. Only while the house exports over 1 kW: the feed-in limitation is set to about half of what it exports, for half a minute, and the export is watched following it. Your setting is put back afterwards. It costs half a minute's export.
+> **EN** On unless you switch it off. Only while the house exports over 1 kW: the feed-in limitation is set to about half of what it exports, for half a minute, and the export is watched following it. Your setting is put back afterwards. It costs half a minute's export. With the forced charge on too, the battery is held so that the house exports when it does not.
 
-> **DE** An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung.
+> **DE** An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung. Ist auch das Zwangsladen an, wird die Batterie so gehalten, dass das Haus einspeist, wenn es das nicht tut.
 
 ### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_forced`
 
-> **EN** Off unless you switch it on. Only from self-consumption, with the battery at 20-90 %: the iHomeManager is told to charge the battery at up to 2 kW for a minute, then to discharge it, and the battery is watched following. During that time it steers nothing else in the house. The energy management mode is put back first, then the command and the power. No iHomeManager has run this yet.
+> **EN** On unless you switch it off. Only from self-consumption, with the battery at 20-90 %: the iHomeManager is told to charge the battery at up to 2 kW for a minute, then to discharge it, and the battery is watched following. With the export cap on too, and the house not exporting, the battery is paused where it charges, else discharged the house's load and 2 kW more, so the cap can be tried. During that time it steers nothing else in the house. The energy management mode is put back first, then the command and the power. No iHomeManager has run this yet.
 
-> **DE** Aus, sofern du es nicht einschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt.
+> **DE** An, bis du es ausschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. Ist auch die Einspeisebegrenzung an und speist das Haus nicht ein, wird die Batterie angehalten, wenn sie lädt, sonst mit dem Hausverbrauch und 2 kW mehr entladen, damit die Begrenzung geprüft werden kann. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt.
 
 ### `options.step.ihomemanager.sections.diagnosis.name`
 
