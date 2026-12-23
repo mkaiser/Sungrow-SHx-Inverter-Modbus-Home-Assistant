@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-22T09:29:36Z'
+updated_date: '2026-12-23T13:19:58Z'
 field_updated_at:
-  content: '2026-12-22T09:29:36.284Z'
+  content: '2026-12-23T13:19:58.660Z'
 due_date: '2026-12-24'
 labels:
   - diagnosis
@@ -142,4 +142,12 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-22 10:1x CET: 0.1.88 released (fec3163, tag v0.1.88): PyPI (make pin-check green), GitHub pre-release, preview mirror pins 0.1.88 (fa0e8c0; the first sync ran before Validate finished and stayed on 0.1.87, a second run took it). Contents: panel grid limits typed, forced-charge targets 'Target SoC', label_for meter fallback, doc on the battery power ceiling. FC SOC1/2 are peter-sm's own YAML additions, in no version of the package (b9ee915, unpushed). The maintainer posts the #786 replies (tmp/replies.md, edited by them). Uncommitted: this note. Resume: git log --oneline @{u}..HEAD.
 
 2026-12-22 10:29 CET (close): #786 read up to comment 7944355664 (08:58 UTC, the maintainer's reply). Since the last note: omarr1000's 12-hour report (comment 7944112113, the AC22E-01 still drops out) went into T-234 (Wallbox address flipping) and T-245 (Wallbox moves on proof), and the wiki's Omar page. The reply to omarr1000 is drafted in tmp/replies.md, not posted. Next: Korsberg's and Maximo101's answers to the posted reply; Omar's run with a typed address.
+
+2026-12-23 12:19 CET: four readings ingested and committed (def0df5, not pushed; bba4aaf, bf710e5 also unpushed). Awaiting the maintainer on: A gate SAPPHIRE-H_01011.95.01 and .51.05 in ABSENT_ON_FIRMWARE (#813); B diagnostics.py _async_report HTTP 500 when entry.runtime_data is missing (#813); C the 13074 divide-by-ten fallback when the probe cannot answer (#817, SH25T P073 stores 1:1 with 13087 off; options: refuse / family fallback / skip SH-T while off); D reply to #815 (does export hold at 6 kW?), E reply to #816 (ev_charger_mode select; no raw-write service); PR #818 needs CI approval (fork), review favourable. No drafts written yet in tmp/replies.md. Uncommitted: backlog/SUMMARY.md (hook re-render).
+
+2026-12-23 12:49 CET: proposed to the maintainer, awaiting a go: 13074 fix -- (1) feed-in limitation off: write the word 1:1 (B001 ignores writes while off, every firmware that stores while off is 1:1), (2) probe cannot answer with the mode on: use only a factor measured on this exact firmware, else refuse with a hint, (3) the stored factor already travels in every diagnosis, (4) later: test writing 13088 (ratio) as a scale-free route. Capability-test uptake: HA 46 tests/44 read-only, CLI 4/41; proposals: a local passed test unlocks the control on that inverter (resolve() reads only CONFIRMED_ON_FIRMWARE today), ask for the extended test in #786 (drop 'Read-only is enough', stale intro), dashboard hint of hidden controls, CLI asks instead of defaulting to no. Nothing implemented; no files changed since def0df5.
+
+2026-12-23 13:19 CET: maintainer approved: 13074 fixes 1-4, ask for the extended test in #786/README/dashboard tab (rewrite stale intro), dashboard hint of hidden controls + #786 link after a run, terminal asks for the test. Awaiting answers: terminal prompt [Y/n] as leave with read-only when no TTY (hard rule 'writes only with leave'); local unlock design (watched-effect checks only, clean restore, own set keyed by kept_firmware, Repairs notice asking to send to #786, newest run decides); go for A (gate 95.01/51.05) and B (diagnostics 500). Proposed order: A+B, 13074 fixes 1-2, 13088 check, texts, dashboard hint, terminal prompt, local unlock; drafts for #813/#815/#816/#817; release after. Nothing implemented yet.
+
+2026-12-23 14:19 CET: A (95.01, 51.05 in ABSENT_ON_FIRMWARE; per-entry citation test; device test parametrized) and B (diagnostics: not-loaded entry returns state/reason; _entry helper) done, uncommitted; wiki updated (firmware-gating, 95.01, 51.05, two source pages, log). make check running in background (log /tmp/check-ab.log; resume: tail it, then commit with commit.py: capabilities.py, diagnostics.py, tests/test_{capabilities,device,diagnostics}.py, .wiki/wiki, this task). Drafts for #813/#815/#816/#817 in tmp/replies.md. Next: 13074 fixes 1-2 (Result carries mode; WRITE_SCALE_ON_FIRMWARE table; mode off -> 1:1; else refuse; exception text hand-kept in strings.json + german_texts.json).
 <!-- SECTION:NOTES:END -->

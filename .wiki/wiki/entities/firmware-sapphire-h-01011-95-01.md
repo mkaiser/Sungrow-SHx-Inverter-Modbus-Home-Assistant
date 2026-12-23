@@ -13,8 +13,8 @@ The oldest SH-RT version 1 read here, in the older numbering that
 ([the reading](../sources/sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan-summary.md)).
 
 - **13250, 13265, 13280 and 13200 time out**, 3 of 3 rounds, while every other block answers: the four blocks 95.03
-  fails, there by closing the connection, here and on [51.05](firmware-sapphire-h-01011-51-05.md) by silence. Not yet in
-  `ABSENT_ON_FIRMWARE` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`).
+  fails, there by closing the connection, here and on [51.05](firmware-sapphire-h-01011-51-05.md) by silence. In
+  `ABSENT_ON_FIRMWARE` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`), so none of them is asked.
 - 31211 and 13018 read 0xFFFF: no PV cut, no PV power limitation.
 - [Register 13074](register-13074.md)'s write scale is unmeasured here: no capability test.
 

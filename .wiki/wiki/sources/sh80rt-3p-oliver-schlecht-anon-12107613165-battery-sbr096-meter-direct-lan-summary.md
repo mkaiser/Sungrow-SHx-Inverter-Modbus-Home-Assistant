@@ -47,9 +47,9 @@ The narrowing timed out register by register until its budget ran out. These are
 
 ## Against the code
 
-- `SAPPHIRE-H_01011.95.01` is not in `ABSENT_ON_FIRMWARE` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`), so the
-  integration polls the four blocks and loses a 10 s timeout on each slow poll. With the anonymous 51.05 reading
+- With the anonymous 51.05 reading
   ([its source](sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md)) it is the evidence
-  for adding both versions there (#813).
-- 13250 unread means the export limit's write is refused in Home Assistant until the version is gated
-  (`custom_components/sungrow_modbus/number.py`, `_async_write_scale`): a gated firmware writes with 2582 alone.
+  for `SAPPHIRE-H_01011.95.01` in `ABSENT_ON_FIRMWARE` (`src/sungrow_modbus/hybrid_inverter/capabilities.py`): the
+  integration no longer asks the four blocks, where each cost a 10 s timeout (#813).
+- So 2582 alone is the firmware's identity for the export limit's write scale
+  (`custom_components/sungrow_modbus/number.py`, `_async_write_scale`); before the gate, 13250 unread refused the write.

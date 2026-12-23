@@ -13,7 +13,7 @@ its own LAN port, read only, attached to #813
 
 - **13250, 13265, 13280 and 13200 time out**, 3 of 3 rounds, every other block answering: as on
   [95.01](firmware-sapphire-h-01011-95-01.md), and the blocks [95.03](firmware-sapphire-h-01011-95-03.md) fails. The YAML
-  package's reports said as much of 51.0x (#660, #673); this is the first diagnosis of it. Not yet in `ABSENT_ON_FIRMWARE`.
+  package's reports said as much of 51.0x (#660, #673); this is the first diagnosis of it. In `ABSENT_ON_FIRMWARE`, so none of them is asked.
 - **Behind a Modbus proxy that retries, the silent 13250 costs the next read too**, and the entry never set up (#813):
   the proxy holds the link for its second attempt while the integration has moved on.
 - 31211 and 13018 read 0xFFFF: no PV cut, no PV power limitation.

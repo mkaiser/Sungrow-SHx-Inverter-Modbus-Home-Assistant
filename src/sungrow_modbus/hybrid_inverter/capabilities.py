@@ -486,8 +486,9 @@ ABSENT_IN: dict[Capability, frozenset[Family]] = {
 #: Unlike the family table this also stops the **read**, through
 #: `device.FIRMWARE_GATED_COMPONENTS`. That is the point of it: these
 #: registers are not refused with an exception but answered by **closing the
-#: connection**, so polling them costs a timeout and a reconnect every time --
-#: enough, on the firmware below, to keep an entry from setting up at all.
+#: connection**, or not at all, so polling them costs a timeout (and a
+#: reconnect) every time -- enough, on the firmware below, to keep an entry from
+#: setting up at all.
 ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     # fwitten's SH10RT-V112 master and slave, both over their own LAN port,
     # 2026-09-07 and again 2026-09-25: the three firmware strings at 13250,
@@ -500,9 +501,21 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     # The same model reads all four on 95.13 (gerd's SH8.0RT-V112), as do an
     # SH10RT on 95.12 and an SH10RT-20 on 95.14, so it is the firmware.
     #
-    # The YAML package's reports go further -- 13250-13280 missing on 51.0x
-    # (#660, #673) -- but nothing on 51.0x has been diagnosed, so it stays out.
     "SAPPHIRE-H_01011.95.03": frozenset(
+        {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
+    ),
+    # The same four blocks, silent rather than hung up: each timed out 3 of 3
+    # rounds over the inverter's own LAN port, every other block answering, on
+    # an SH8.0RT (2026-12-22, #786) and on an SH10RT-V112 (2026-12-22, #813).
+    # Behind a retrying Modbus proxy the silent 13250 cost the next read too,
+    # and the #813 entry never set up. The YAML package's reports of 13250-13280
+    # missing on 51.0x (#660, #673) name the series; only 51.05 is measured.
+    #   sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan.json
+    "SAPPHIRE-H_01011.95.01": frozenset(
+        {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
+    ),
+    #   sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan.json
+    "SAPPHIRE-H_01011.51.05": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
 }

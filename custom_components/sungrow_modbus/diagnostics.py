@@ -50,6 +50,7 @@ from typing import Any
 from modbus_connection import ModbusError
 
 from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -109,6 +110,14 @@ async def async_get_config_entry_diagnostics(
     """Return everything worth knowing about this entry, its recording included."""
     if entry.data.get(CONF_KIND) == KIND_SITE:
         return _site(hass, entry)
+    if entry.state is not ConfigEntryState.LOADED:
+        # An entry that never set up has no runtime data to report from, and
+        # it is exactly the one a bug report is about (#813).
+        return {
+            "entry": _entry(entry),
+            "state": entry.state.value,
+            "reason": entry.reason,
+        }
     # Before the recording, which is days of words and holds no error text.
     report: dict[str, Any] = without_targets(await _async_report(hass, entry))
     await recording.async_attach(report, entry)
@@ -118,6 +127,20 @@ async def async_get_config_entry_diagnostics(
     # the stores outside Home Assistant keep the old ones.
     report["id_changes"] = (await async_id_changes(hass, entry))["changes"]
     return report
+
+
+def _entry(entry: SungrowConfigEntry) -> dict[str, Any]:
+    """Return the entry's connection and options, host redacted."""
+    return async_redact_data(
+        {
+            CONF_HOST: entry.data.get(CONF_HOST),
+            CONF_PORT: entry.data.get(CONF_PORT),
+            CONF_UNIT_ID: entry.data.get(CONF_UNIT_ID),
+            "kind": entry.data.get(CONF_KIND),
+            "options": dict(entry.options),
+        },
+        TO_REDACT,
+    )
 
 
 def _site(hass: HomeAssistant, entry: SungrowConfigEntry) -> dict[str, Any]:
@@ -161,16 +184,7 @@ async def _async_report(
         if document is not None:
             document.update(runs)
         return {
-            "entry": async_redact_data(
-                {
-                    CONF_HOST: entry.data.get(CONF_HOST),
-                    CONF_PORT: entry.data.get(CONF_PORT),
-                    CONF_UNIT_ID: entry.data.get(CONF_UNIT_ID),
-                    "kind": entry.data.get(CONF_KIND),
-                    "options": dict(entry.options),
-                },
-                TO_REDACT,
-            ),
+            "entry": _entry(entry),
             "diagnosis": document,
             **(runs if document is None else {}),
         }
@@ -178,16 +192,7 @@ async def _async_report(
         coordinator = runtime.wallbox
         assert coordinator is not None
         return {
-            "entry": async_redact_data(
-                {
-                    CONF_HOST: entry.data.get(CONF_HOST),
-                    CONF_PORT: entry.data.get(CONF_PORT),
-                    CONF_UNIT_ID: entry.data.get(CONF_UNIT_ID),
-                    "kind": entry.data.get(CONF_KIND),
-                    "options": dict(entry.options),
-                },
-                TO_REDACT,
-            ),
+            "entry": _entry(entry),
             "device": async_redact_data(
                 {
                     "model": coordinator.device.model,
@@ -275,16 +280,7 @@ async def _async_string_inverter_diagnostics(
         for component in components
     }
     report: dict[str, Any] = {
-        "entry": async_redact_data(
-            {
-                CONF_HOST: entry.data.get(CONF_HOST),
-                CONF_PORT: entry.data.get(CONF_PORT),
-                CONF_UNIT_ID: entry.data.get(CONF_UNIT_ID),
-                "kind": entry.data.get(CONF_KIND),
-                "options": dict(entry.options),
-            },
-            TO_REDACT,
-        ),
+        "entry": _entry(entry),
         "device": async_redact_data(_device(device), TO_REDACT),
         "polling": _poll_summary(
             [

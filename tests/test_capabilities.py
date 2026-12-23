@@ -359,23 +359,30 @@ def test_every_firmware_entry_names_a_committed_document() -> None:
     ).read_text(encoding="utf-8")
     diagnoses = Path(__file__).resolve().parent.parent / "device-diagnosis" / "results"
     block = source.split("ABSENT_ON_FIRMWARE: dict", 1)[1].split("\n}\n", 1)[0]
-    for version in ABSENT_ON_FIRMWARE:
-        cited = [
-            line.strip().lstrip("#").strip()
-            for line in block.splitlines()
-            if line.strip().startswith("#") and line.strip().endswith(".json")
-        ]
+    # Each entry cites the documents in the comment lines above it, back to
+    # the entry before; every one of them has to carry that version.
+    citations: dict[str, list[str]] = {}
+    pending: list[str] = []
+    for line in block.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#") and stripped.endswith(".json"):
+            pending.append(stripped.lstrip("#").strip())
+        elif stripped.startswith('"'):
+            citations[stripped.split('"')[1]] = pending
+            pending = []
+    assert set(citations) == set(ABSENT_ON_FIRMWARE)
+    for version, cited in citations.items():
         assert cited, f"{version} cites no diagnosis"
         for name in cited:
-            assert any(
-                (diagnoses / directory / name).exists()
-                for directory in ("inverter", "wallbox")
-            ), name
             path = next(
-                diagnoses / directory / name
-                for directory in ("inverter", "wallbox")
-                if (diagnoses / directory / name).exists()
+                (
+                    diagnoses / directory / name
+                    for directory in ("inverter", "wallbox")
+                    if (diagnoses / directory / name).exists()
+                ),
+                None,
             )
+            assert path is not None, name
             assert version in path.read_text(encoding="utf-8"), name
 
 

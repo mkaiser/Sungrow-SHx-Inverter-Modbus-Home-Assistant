@@ -11,7 +11,8 @@ The firmware decides what is read at all and what may be written, so it is
 **read before anything decides on it**. Setup reads 2582 and then 13250
 (`async_update_firmware`) before the first poll.
 
-- `ABSENT_ON_FIRMWARE` comes from what the device **refused**.
+- `ABSENT_ON_FIRMWARE` comes from what the device **refused**, hung up on or never answered, in a committed diagnosis:
+  13200 and 13250-13280 on 95.03, 95.01 and 51.05.
 - `CONFIRMED_ON_FIRMWARE` comes from a [capability test](capability-test.md) that
   **watched a write work**, never from a register merely answering.
   `test_nothing_is_confirmed_without_a_document_that_shows_it` refuses an
@@ -31,7 +32,7 @@ The firmware decides what is read at all and what may be written, so it is
   with both firmware strings it was measured on; a change in either measures
   again, and while either is unread the export limit refuses a write
   (`custom_components/sungrow_modbus/number.py`) -- except 13250 on firmware
-  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03): there 2582 alone is the
+  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03, 95.01, 51.05): there 2582 alone is the
   identity, and the factor is stored with 13250 as None. A 13250 that only
   refused a read is not that measurement and still refuses the write.
 

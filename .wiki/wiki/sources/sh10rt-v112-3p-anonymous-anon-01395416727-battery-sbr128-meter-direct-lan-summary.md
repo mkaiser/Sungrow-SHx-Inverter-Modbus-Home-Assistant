@@ -50,8 +50,8 @@ missing on 51.0x (#660, #673), on one version. 31211 and 13018 read 0xFFFF: no P
   with "No register block answered". `SungrowInverter._async_update_components`
   (`src/sungrow_modbus/hybrid_inverter/device.py`) retries a lost connection once, not a timeout. PR #818 waits for the
   link after a silent block.
-- **`51.05` is not in `ABSENT_ON_FIRMWARE`**, so the integration asks these blocks at all. Gating it skips them, which
-  alone would have let this entry set up.
+- **`51.05` is now in `ABSENT_ON_FIRMWARE`**, on this reading: the integration no longer asks these blocks, at setup or
+  in a poll, which alone lets this entry set up behind the proxy.
 - **The diagnostics download fails with HTTP 500 while the entry retries setup**:
   `custom_components/sungrow_modbus/diagnostics.py`, `_async_report`, reads `entry.runtime_data`, which a never-loaded
   entry does not have.

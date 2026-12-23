@@ -78,6 +78,21 @@ async def test_it_identifies_the_hardware(
     assert report["device"]["firmware"]["arm"].startswith("SAPPHIRE")
 
 
+async def test_an_entry_that_never_set_up_still_downloads(hass: HomeAssistant) -> None:
+    """An entry in setup retry has no runtime data; the download says why (#813)."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
+    )
+    entry.add_to_hass(hass)
+
+    report = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert report["state"] == "not_loaded"
+    assert report["entry"][CONF_HOST] == REDACTED
+    assert report["entry"][CONF_PORT] == 5020
+    assert SERIAL not in str(report)
+
+
 async def test_the_serial_and_host_are_redacted(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
