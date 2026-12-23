@@ -159,6 +159,15 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         None,
         ("export power limit", "export power limit under a discharge"),
     ),
+    # Not a control yet: whether 13088 stores a ratio as handed and 13074
+    # follows it, for the wanted list (wiki: register-13074).
+    FeatureSet(
+        "feed_in_ratio",
+        "Feed-in ratio",
+        ("feed_in_limitation_ratio",),
+        None,
+        ("feed-in ratio write",),
+    ),
     FeatureSet(
         "pv_cut",
         "Cut PV generation",

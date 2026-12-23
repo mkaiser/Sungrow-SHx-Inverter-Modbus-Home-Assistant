@@ -236,6 +236,7 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | Behaviour: weekend discharge enable write path | ✓ 4 |  | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 17 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
 | Behaviour: forced-charging window 2 encoding |  |  | refused 1 |  |  |  |  |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 11 |  | refused 1 |  |  |  |  |  |  |  |  |
 | Behaviour: EMS mode options | ✓ 4 |  | ✓ 1 | ✓ 2 |  | ✓ 1 | ? 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 9, ? 9 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
+| Behaviour: feed-in ratio write |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: upper bound of battery_min_soc | ✓ 2 |  |  | ✓ 1 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |  |  | ✓ 9 |  | ✓ 1 |  |  |  |  |  |  |  |  |
 | Behaviour: upper bound of battery_max_soc | ✓ 4 |  | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 18 |  | ✓ 1 |  |  | ? 3 |  |  |  | ✓ 1 |  |
 | Behaviour: upper bound of battery_max_charge_power | ? 16 |  | ✗ 1 | ? 2 |  | ✓ 1, ? 1 | ✓ 1 |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 14, ? 4 |  | ✓ 1 |  |  | ? 2 |  |  |  | ✓ 1 |  |
@@ -270,7 +271,7 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | Active power limitation ratio | 13090 h | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ | ✗ |  | ✗ | ✗ | ✗ | ✗ |
 | EMS mode selection code | 13050 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | External EMS heartbeat | 13080 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
-| Feed-in limit ratio | 13088 h | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ | ✗ |  | ✗ | ✗ | ✗ | ✗ |
+| Feed-in limit ratio | 13088 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✗ | ✗ |  | ✗ | ✗ | ✗ | ✗ |
 | Forced charging enabled *(binary_sensor)* | 33208 h | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Forced charging every day *(binary_sensor)* | 33209 h | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Forced charging window 1 | 33210-33213 h | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  |  | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |

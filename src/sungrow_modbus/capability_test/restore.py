@@ -18,6 +18,7 @@ from .probes import (
     EMS_MODE,
     ENUMERATIONS,
     EXPORT_MODE,
+    FEED_IN_RATIO,
     FORCED_CMD,
     PROBES,
     PV_CUT,
@@ -66,13 +67,18 @@ RESTORE_FIRST = (FORCED_CMD.field, EMS_MODE.field, PV_CUT.field, CHARGE_ENABLE.f
 #: field `restore_order` orders; the state-of-charge pair the restore appends
 #: after it touches neither register.
 RESTORE_AFTER_EXPORT_LIMIT = (EXPORT_MODE.field,)
+#: What goes back before the export power limit: the feed-in ratio (13088),
+#: which may move 13074 with it. Put back first, 13074 after it at its measured
+#: factor, and feed-in limitation last, so neither write lands while it is off.
+RESTORE_BEFORE_EXPORT_LIMIT = (FEED_IN_RATIO.field,)
 
 
 def restore_order(fields: Iterable[str]) -> tuple[str, ...]:
     """Return the fields to restore, `RESTORE_FIRST` first.
 
-    `RESTORE_AFTER_EXPORT_LIMIT` goes after every other field here, which puts
-    it after the export power limit.
+    `RESTORE_BEFORE_EXPORT_LIMIT` comes straight after them, and
+    `RESTORE_AFTER_EXPORT_LIMIT` after every other field, which puts the
+    export power limit between the two.
 
     The state-of-charge pair is not ordered here: which half moves first
     depends on the values, so the restore puts it after these in the order
@@ -80,9 +86,10 @@ def restore_order(fields: Iterable[str]) -> tuple[str, ...]:
     """
     remaining = list(fields)
     first = [name for name in RESTORE_FIRST if name in remaining]
+    early = [name for name in RESTORE_BEFORE_EXPORT_LIMIT if name in remaining]
     last = [name for name in RESTORE_AFTER_EXPORT_LIMIT if name in remaining]
-    middle = [name for name in remaining if name not in first and name not in last]
-    return (*first, *middle, *last)
+    middle = [name for name in remaining if name not in (*first, *early, *last)]
+    return (*first, *early, *middle, *last)
 
 
 def soc_pair_order(

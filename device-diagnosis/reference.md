@@ -445,9 +445,13 @@ read back, only with the schedule off and over a cable), `EMS mode options`
 (each documented option once, `conditions.ems_mode_options` names each answer)
 and `upper bound of <field>` (a step above the maximum: `the inverter did as it
 was told` means refused, `the device clamped it` stored the maximum, `nothing
-measurable happened` stored the value above it). `conditions.feed_in_ratio`
-holds register 13088 before and during the export check, recorded and not
-judged.
+measurable happened` stored the value above it), and `feed-in ratio write`
+(register 13088 written once to a ratio that caps no less than the house's
+own, or 99 % from 100 %, with feed-in limitation's leave and only where the
+run measured 13074's write factor: `the inverter did as it was told` means
+the ratio read back as written; the detail gives 13074 before and after, and
+what it would read if it followed). `conditions.feed_in_ratio` holds register
+13088 before and during the export check, recorded and not judged.
 
 ### A `plausibility` block, where a document has one
 

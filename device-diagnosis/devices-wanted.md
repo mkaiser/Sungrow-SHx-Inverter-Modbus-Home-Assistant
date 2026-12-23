@@ -40,6 +40,7 @@ details are under [Why each one](#why-each-one).
 | 17 | **A hybrid with its own LAN port and a WiNet-S2, both connected** (an SH8.0RS or SH10RS, for example): one diagnosis over each, a few minutes apart, with the register sweep on and no setting changed in between | Whether a WiNet-S2 answers some reads from an old copy of its own, as the WiNet-S does, so that a setting shows a value the inverter does not hold. See [item 17](#17-a-winet-s2-beside-the-inverters-own-lan-port) |
 | 18 | **An SH-RT exporting more than 2 kW from PV**, above all **in a master/slave cluster**, in daylight, with the capability test and feed-in limitation allowed | Whether the export limit (register 13074) holds back PV. On the SH-RT's current firmware (P020, P022, P023) it was only ever watched against an export made by discharging the battery: single inverters held that, two cluster masters did not. Until a cluster is watched holding PV export, the limit is a reading there, not a control. See [item 18](#18-an-export-limit-watched-on-pv) |
 | 19 | **A Sungrow microinverter** (S450S, S800S, S1000S, S1600S) with Modbus TCP switched on in the app's local access, **in daylight** | Nothing of its map is published or read here: one document is what sensors would be built from, and says whether it answers an inverter's identity block at all. See [item 19](#19-a-microinverter) |
+| 20 | **Any hybrid with a battery or PV, the capability test with feed-in limitation allowed, over a cable or through a dongle**, on integration 1.0.2 or later | Whether register 13088 (the feed-in ratio) stores a written ratio as handed, and whether 13074 follows it. If it does on every firmware, the feed-in limit can be written as a ratio and the ×10 question is gone. The check runs only where the same run measured 13074's write factor. See [item 20](#20-a-feed-in-ratio-written) |
 
 ## Not needed any more
 
@@ -291,6 +292,14 @@ Sungrow publishes no register list for its microinverters, and owners have found
 ([S1600S](../.wiki/wiki/entities/device-s1600s.md)). The search recognises one by its model text and sets it up for
 its diagnosis only, which reads its ranges raw. It answers only in daylight, and only once Modbus TCP is switched on in
 the iSolarCloud app's local access; a unit that joined the others' mesh instead of the WLAN may not answer at all.
+
+### 20. A feed-in ratio written
+
+Register 13074, the feed-in limit in watts, is multiplied by ten on some firmware and stored as handed on others
+([register 13074](../.wiki/wiki/entities/register-13074.md)). Register 13088 holds the same limit as a share of the rated
+power, and Sungrow's document says it takes precedence. The capability test's *feed-in ratio write* writes it once, to a
+ratio that caps no less than the house's own, reads it and 13074 back, and puts both back. One reading per firmware says
+whether a ratio is the write path that needs no factor.
 
 ## Also worth sending
 

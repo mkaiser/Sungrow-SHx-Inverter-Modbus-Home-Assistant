@@ -3694,3 +3694,7 @@ On the SH8.0RT and SH10RT-V112 readings, both versions join `ABSENT_ON_FIRMWARE`
 ## [2026-12-23] updated | 13074: no more divide-by-ten guess when the probe cannot answer
 
 `export_scale.fallback`: the factor measured on the exact firmware (`WRITE_SCALE_ON_FIRMWARE`), else as handed while feed-in limitation is off, else the write is refused (#817). Pages: [register 13074](entities/register-13074.md), [WS's SH25T](sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md).
+
+## [2026-12-23] updated | the capability test writes the feed-in ratio (13088)
+
+A write-path check, *feed-in ratio write*: one ratio that caps no less than the house's own, read back with 13074 beside it; only where the run measured 13074's write factor; restored 13088, then 13074, then 13087. Wanted list item 20. Page: [register 13074](entities/register-13074.md).

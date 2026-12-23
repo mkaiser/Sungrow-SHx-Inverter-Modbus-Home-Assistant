@@ -123,6 +123,9 @@ CHECKS: dict[str, Label] = {
     "EMS mode options": _label(
         "Operating modes can be set", "Betriebsarten lassen sich einstellen"
     ),
+    "feed-in ratio write": _label(
+        "Feed-in ratio can be set", "Einspeisequote lässt sich einstellen"
+    ),
     "power balance": _label("The powers add up", "Die Leistungen gehen auf"),
     "battery voltage times current": _label(
         "Battery power fits voltage and current",

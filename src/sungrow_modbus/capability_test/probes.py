@@ -241,6 +241,21 @@ EXPORT_MODE = Probe(
     unit="",
     exact=(0x55, 0xAA),
 )
+#: Register 13088, the feed-in limitation ratio, 0.1 % of the rated power per
+#: count. V1.1.17: with 13074 also set, "the value of this tag takes
+#: precedence", and on P023 it follows 13074 as a share of the rating. Written
+#: only by the feed-in ratio check (`writepath`), never by the readback walk,
+#: whose two points would move the house's cap; with the export limit's leave,
+#: because a ratio is an export cap too.
+FEED_IN_RATIO = Probe(
+    field="feed_in_limitation_ratio",
+    component="fast_holding",
+    spec_register=13088,
+    spec_units_per_count=0.1,
+    unit="%",
+    raw_only=True,
+    leave="enable_export_limit",
+)
 #: Register 31211, outside the specification (#554, #738): `0xAA` cuts PV,
 #: `0x55` lets it run. An enumeration like the three above, written only by the
 #: PV cut check and judged by what PV does, never by the readback walk.
@@ -488,6 +503,7 @@ ENUMERATIONS: tuple[Probe, ...] = (
     EMS_MODE,
     FORCED_CMD,
     EXPORT_MODE,
+    FEED_IN_RATIO,
     PV_CUT,
     *CHARGE_WINDOW,
     *DISCHARGE_WINDOW,

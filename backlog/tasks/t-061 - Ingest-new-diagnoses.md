@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-23T13:19:58Z'
+updated_date: '2026-12-23T13:51:44Z'
 field_updated_at:
-  content: '2026-12-23T13:19:58.660Z'
+  content: '2026-12-23T13:51:44.407Z'
 due_date: '2026-12-24'
 labels:
   - diagnosis
@@ -150,4 +150,6 @@ capability test on the SH20T (P071), not answered: whether the export limit is s
 2026-12-23 13:19 CET: maintainer approved: 13074 fixes 1-4, ask for the extended test in #786/README/dashboard tab (rewrite stale intro), dashboard hint of hidden controls + #786 link after a run, terminal asks for the test. Awaiting answers: terminal prompt [Y/n] as leave with read-only when no TTY (hard rule 'writes only with leave'); local unlock design (watched-effect checks only, clean restore, own set keyed by kept_firmware, Repairs notice asking to send to #786, newest run decides); go for A (gate 95.01/51.05) and B (diagnostics 500). Proposed order: A+B, 13074 fixes 1-2, 13088 check, texts, dashboard hint, terminal prompt, local unlock; drafts for #813/#815/#816/#817; release after. Nothing implemented yet.
 
 2026-12-23 14:19 CET: A (95.01, 51.05 in ABSENT_ON_FIRMWARE; per-entry citation test; device test parametrized) and B (diagnostics: not-loaded entry returns state/reason; _entry helper) done, uncommitted; wiki updated (firmware-gating, 95.01, 51.05, two source pages, log). make check running in background (log /tmp/check-ab.log; resume: tail it, then commit with commit.py: capabilities.py, diagnostics.py, tests/test_{capabilities,device,diagnostics}.py, .wiki/wiki, this task). Drafts for #813/#815/#816/#817 in tmp/replies.md. Next: 13074 fixes 1-2 (Result carries mode; WRITE_SCALE_ON_FIRMWARE table; mode off -> 1:1; else refuse; exception text hand-kept in strings.json + german_texts.json).
+
+2026-12-23 14:51 CET: committed 883dbc2 (A+B) and b5a3dbc (13074 fallback, T-080 (P071 export-limit fallback) done). Fix 4 written, uncommitted: 'feed-in ratio write' check (writepath.py, probes FEED_IN_RATIO, restore order 13088->13074->13087, coverage, labels, features), tests in test_capability_test_writepath.py, doc/capability_tests.md, device-diagnosis/reference.md, devices-wanted item 20, wiki register-13074 + log. make check running (log /tmp/check-r.log); then commit those paths plus doc/firmware_support.md. Next: texts (#786 intro, README, dashboard tab ask for extended test), dashboard hidden-controls hint + #786 link, terminal prompt [Y/n], local unlock; release.
 <!-- SECTION:NOTES:END -->

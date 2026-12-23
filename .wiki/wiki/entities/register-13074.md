@@ -75,6 +75,11 @@ ignores writes on B001: no exception, no change. That is most houses.
 to ask, so the integration's former divide-by-ten fallback set a tenth of the limit asked for (#817). With the
 limitation off an unmeasured firmware is now written as handed: B001 ignores it, P073 stores it right.
 
+**Register 13088, the feed-in ratio, may be the way around the factor.** It holds the same limit as a share of the
+rating, takes precedence by V1.1.17 (`raw/hybrid-protocol-v1-1-17.md`), and on P023 follows a 13074 write. The capability
+test's *feed-in ratio write* (`src/sungrow_modbus/capability_test/writepath.py`) writes it once, only where the run measured
+13074's factor, and puts 13088, 13074 and 13087 back in that order (`restore.restore_order`). No house has run it yet.
+
 **A second dongle echoes a forwarded word, so an echo is not a measurement.** At
 [bigz2012](installation-bigz2012.md)'s SH10RS on
 [P067](firmware-sunstone-h-b000-v002-p067.md) the capability test wrote word 60 for 600 W with

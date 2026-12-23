@@ -550,3 +550,98 @@ async def test_a_readback_refused_over_a_cable_is_the_devices_answer(
     assert run.direct is True
     rows = {row.field: row for row in await run._readback()}
     assert rows["battery_max_soc"].verdict == REFUSED
+
+
+# -- the feed-in ratio (13088) ---------------------------------------------------
+
+LIMIT = 13073  # holding 13074, W
+MODE = 13086  # holding 13087
+RATIO = 13087  # holding 13088, 0.1 %
+LIMIT_MAX = 5622  # input 5623, tens of watts
+
+
+def _export(unit: MockModbusUnit, *, mode: int, limit: int, ratio: int) -> None:
+    unit.holding[MODE] = mode
+    unit.holding[LIMIT] = limit
+    unit.holding[RATIO] = ratio
+    unit.input[LIMIT_MAX] = 1000
+
+
+def test_the_ratio_goes_back_before_the_limit_and_the_mode_after_both() -> None:
+    """13088 may move 13074, and neither write lands while 13087 is off."""
+    from sungrow_modbus.capability_test.restore import restore_order
+
+    order = restore_order(
+        [
+            "export_power_limit_mode_raw",
+            "export_power_limit",
+            "feed_in_limitation_ratio",
+        ]
+    )
+    assert order.index("feed_in_limitation_ratio") < order.index("export_power_limit")
+    assert order[-1] == "export_power_limit_mode_raw"
+
+
+async def test_the_ratio_is_written_once_and_put_back_with_the_limit(
+    house: MockModbusUnit,
+) -> None:
+    """Over a cable with 13074's factor known: one ratio written, both back."""
+    _export(house, mode=0xAA, limit=6000, ratio=600)
+    writes: list[tuple[int, int]] = []
+    house.on_write(lambda event: writes.append((event.address, event.values[0])))
+    run = await _run(house, enable_export_limit=True)
+    run.export_write_scale = 10  # the mock multiplies 13074, as B001 does
+
+    row = _by_check(await run._feed_in_ratio_write())["feed-in ratio write"]
+
+    assert row.verdict == CONFIRMED
+    assert (RATIO, 700) in writes
+    assert writes.index((RATIO, 700)) < writes.index((RATIO, 600))
+    assert house.holding[RATIO] == 600
+    assert house.holding[LIMIT] == 6000
+    assert house.holding[MODE] == 0xAA
+    assert "export_power_limit" in run.snapshot.touched
+
+
+async def test_no_ratio_is_written_without_13074s_measured_factor(
+    house: MockModbusUnit,
+) -> None:
+    """A 13088 write may move 13074, which only a known factor puts back."""
+    _export(house, mode=0xAA, limit=6000, ratio=600)
+    writes: list[int] = []
+    house.on_write(lambda event: writes.append(event.address))
+    run = await _run(house, enable_export_limit=True)
+
+    assert await run._feed_in_ratio_write() == []
+    assert RATIO not in writes
+    assert any("did not measure how the firmware" in n for n in run.unestablished)
+
+
+async def test_no_ratio_is_written_where_lifting_the_mode_would_cap_export(
+    house: MockModbusUnit,
+) -> None:
+    """Limitation off with a limit under the maximum: switching it on curtails."""
+    _export(house, mode=0x55, limit=6000, ratio=600)
+    writes: list[int] = []
+    house.on_write(lambda event: writes.append(event.address))
+    run = await _run(house, enable_export_limit=True)
+    run.export_write_scale = 1
+
+    assert await run._feed_in_ratio_write() == []
+    assert not {RATIO, MODE} & set(writes)
+
+
+async def test_the_restore_after_the_ratio_write_puts_every_field_back(
+    house: MockModbusUnit,
+) -> None:
+    """The restore walks 13088 first, 13074 next and reads both back."""
+    _export(house, mode=0xAA, limit=6000, ratio=600)
+    run = await _run(house, enable_export_limit=True)
+    run.export_write_scale = 10
+    await run._feed_in_ratio_write()
+
+    restores = {row.field: row for row in await run.async_restore()}
+
+    assert restores["feed_in_limitation_ratio"].restored
+    assert restores["export_power_limit"].restored
+    assert (house.holding[RATIO], house.holding[LIMIT]) == (600, 6000)

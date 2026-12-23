@@ -24,6 +24,13 @@ the snapshot's word back straight after:
 - **EMS mode options**: each documented option of 13050 written once, the
   snapshot's word straight after each. Refused over a cable is an option
   this firmware does not have.
+- **feed-in ratio write**: 13088 written once to a ratio that caps no less
+  than the house's own (or 99 % where it holds 100 %), and read back with
+  13074 beside it: whether the ratio is stored as handed, and whether the
+  limit in watts follows it. Recorded for the wanted list, not yet a control.
+  It may move 13074, so it runs only where this run measured 13074's write
+  factor, which is what puts 13074 back through a dongle; 13088 goes back
+  first, 13074 after it, feed-in limitation last (`restore.restore_order`).
 
 Every write is touched into the snapshot first, and the ordinary restore puts
 every word back again, checked.
@@ -36,8 +43,12 @@ from .probes import (
     BACKUP_MODE,
     EMS_MODE,
     EMS_OPTIONS,
+    EXPORT_MODE,
+    FEED_IN_RATIO,
     LOAD_ENABLE,
     LOAD_MODE,
+    MODE_ON,
+    PROBES,
     WEEKEND_DISCHARGE,
     WINDOW_2,
     WINDOW_2_ENABLE,
@@ -66,6 +77,11 @@ WRITE_PATHS: tuple[tuple[str, tuple[Probe, ...]], ...] = (
 )
 
 WINDOW_2_CHECK = "forced-charging window 2 encoding"
+FEED_IN_RATIO_CHECK = "feed-in ratio write"
+
+#: 13088's counts at 100 %, and the step the check moves it by: 10 %.
+RATIO_FULL = 1000
+RATIO_STEP = 100
 EMS_CHECK = "EMS mode options"
 
 
@@ -115,6 +131,7 @@ class WritePathSteps(EffectSteps):
             for probe in bounded_probes():
                 results.extend(await self._upper_bound(probe))
         results.extend(await self._ems_options())
+        results.extend(await self._feed_in_ratio_write())
         return results
 
     # -- helpers ---------------------------------------------------------------
@@ -410,6 +427,94 @@ class WritePathSteps(EffectSteps):
                 return [row(EMS_CHECK, INCONCLUSIVE, f"{DONGLE_REFUSAL}: {detail}")]
             return [row(EMS_CHECK, REFUSED, detail)]
         return [row(EMS_CHECK, CONFIRMED, detail)]
+
+    async def _feed_in_ratio_write(self) -> list[EffectResult]:
+        """Write 13088 once, read it and 13074 back, and put both back."""
+        check = FEED_IN_RATIO_CHECK
+        if not self._ready(check, (FEED_IN_RATIO, EXPORT_MODE)):
+            return []
+        limit_probe = next(p for p in PROBES if p.field == "export_power_limit")
+        limit = self.snapshot.values.get(limit_probe.field)
+        if limit is None:
+            self._note(
+                f"{check}: not run, 13074 could not be read before the run, so a "
+                f"move of it could not be put back, {UNCURABLE}"
+            )
+            return []
+        if self.export_write_scale is None:
+            # Not uncurable: a later run may measure it.
+            self._note(
+                f"{check}: not run, this run did not measure how the firmware "
+                "writes 13074, and a write to 13088 may move 13074, which "
+                "could then not be put back"
+            )
+            return []
+        held = int(self.snapshot.raw[FEED_IN_RATIO.field])
+        mode = int(self.snapshot.raw[EXPORT_MODE.field])
+        maximum = self._value("export_power_limit_max")
+        lift = mode != MODE_ON
+        if lift and (maximum is None or float(limit) < float(maximum)):
+            self._note(
+                f"{check}: not run, feed-in limitation is off, and switching it "
+                f"on would cap export at the {float(limit):.0f} W 13074 holds"
+            )
+            return []
+        if held < RATIO_FULL - RATIO_STEP:
+            target = held + RATIO_STEP  # a higher cap: caps less than now
+        elif held < RATIO_FULL:
+            target = RATIO_FULL
+        else:
+            target = RATIO_FULL - RATIO_STEP // 10  # 99 %, a cap nothing reaches
+        self._step(check)
+        rated = self._value("inverter_rated_output")
+        if lift and (failure := await self._word(EXPORT_MODE, MODE_ON)) is not None:
+            return [self._ratio_row(failure, "13087 did not take 0xAA", target)]
+        # 13074 may follow the ratio: touched, so the restore checks it.
+        await self._touch(limit_probe.field)
+        failure = await self._word(FEED_IN_RATIO, target)
+        ratio_after = limit_after = None
+        if failure is None:
+            await self.clock.sleep(self.WRITE_SETTLE)
+            await self._refresh(FEED_IN_RATIO.component)
+            ratio_after = self._value(FEED_IN_RATIO.field)
+            limit_after = self._value(limit_probe.field)
+        # Back at once, in the restore's order; the restore checks them again.
+        await self._word(FEED_IN_RATIO, held)
+        await self._write(limit_probe, float(limit))
+        if lift:
+            await self._word(EXPORT_MODE, mode)
+        if failure is not None:
+            return [self._ratio_row(failure, f"13088 {failure}", target)]
+        expected = None if rated is None else target / RATIO_FULL * float(rated)
+        detail = (
+            f"13088 held {held / 10:g} %, written {target / 10:g} %, read back "
+            f"{ratio_after!r} %; 13074 held {float(limit):.0f} W, read "
+            f"{limit_after!r} W"
+            + ("" if expected is None else f" ({expected:.0f} W would follow)")
+            + ("" if self.direct is True else "; through a dongle, a cache")
+        )
+        stored = ratio_after is not None and round(float(ratio_after) * 10) == target
+        return [
+            row(
+                check,
+                CONFIRMED if stored else NO_EFFECT,
+                detail,
+                commanded=target / 10,
+                unit="%",
+            )
+        ]
+
+    def _ratio_row(self, failure: str, detail: str, target: int) -> EffectResult:
+        """Return the row for a write of the feed-in ratio check that failed."""
+        self._worst(3)
+        verdict = failure
+        if failure != DROPPED:
+            verdict = REFUSED if self.direct is True else INCONCLUSIVE
+            if self.direct is not True:
+                detail = f"{DONGLE_REFUSAL}: {detail}"
+        return row(
+            FEED_IN_RATIO_CHECK, verdict, detail, commanded=target / 10, unit="%"
+        )
 
 
 def _elsewhere(probe: Probe, original: int) -> int:

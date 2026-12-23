@@ -19,6 +19,7 @@ from .probes import (
     EMS_HEARTBEAT,
     EMS_MODE,
     EXPORT_MODE,
+    FEED_IN_RATIO,
     FORCED_CMD,
     FORCED_STARTUP,
     IMPORT_LIMIT,
@@ -90,6 +91,11 @@ EFFECT_FIELDS: dict[str, tuple[str, ...]] = {
     "weekend discharge enable write path": (WEEKEND_DISCHARGE.field,),
     "forced-charging window 2 encoding": tuple(probe.field for probe in WINDOW_2),
     "EMS mode options": (EMS_MODE.field,),
+    "feed-in ratio write": (
+        EXPORT_MODE.field,
+        FEED_IN_RATIO.field,
+        "export_power_limit",
+    ),
     **{bound_check(probe.field): (probe.field,) for probe in bounded_probes()},
 }
 
@@ -102,6 +108,7 @@ WRITE_PATH_CHECKS: frozenset[str] = frozenset(
         "weekend discharge enable write path",
         "forced-charging window 2 encoding",
         "EMS mode options",
+        "feed-in ratio write",
         *(bound_check(probe.field) for probe in bounded_probes()),
     }
 )
@@ -183,6 +190,7 @@ CHECK_REVISIONS: dict[str, int] = {
     # 4 since 2026-12-13: a value refused through a dongle read as the bound
     # enforced (`CONFIRMED`). Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
     **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 4),
+    "feed-in ratio write": 1,
 }
 
 #: Every field the readback walk writes and checks by raw word.
