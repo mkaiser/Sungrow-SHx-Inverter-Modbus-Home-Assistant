@@ -17,6 +17,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
     ZERO_MEANS_ABSENT,
     Capability,
     Family,
+    awaiting_test,
     family_for,
     known_absent,
     probe,
@@ -440,3 +441,20 @@ def test_a_tl_is_known_absent_only_where_the_specification_says() -> None:
         Capability.FEED_IN_LIMITATION_RATIO,
         Capability.MPPT3,
     }
+
+
+def test_a_control_awaits_a_test_only_where_resolve_would_grant_it() -> None:
+    """Counted where the read answered and nothing withholds it, not elsewhere."""
+    unmeasured = "SAPPHIRE-H_B001.V000.P999"
+    has = frozenset({Capability.BATTERY, Capability.SITE_IMPORT_LIMIT})
+    assert awaiting_test(has, unmeasured) == {
+        Capability.EMS_HEARTBEAT_CONTROL,
+        Capability.SITE_IMPORT_LIMIT_CONTROL,
+    }
+    # Already granted on the firmware a test watched it on.
+    on_p023 = awaiting_test(has, "SAPPHIRE-H_B001.V000.P023")
+    assert Capability.EMS_HEARTBEAT_CONTROL not in on_p023
+    # A cluster member keeps the sensor whatever a test shows.
+    member = has | {Capability.CLUSTER_MEMBER}
+    assert Capability.SITE_IMPORT_LIMIT_CONTROL not in awaiting_test(member, unmeasured)
+    assert awaiting_test(frozenset(), unmeasured) == frozenset()

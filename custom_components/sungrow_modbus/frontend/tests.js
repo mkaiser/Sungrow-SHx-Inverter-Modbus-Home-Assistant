@@ -7,7 +7,7 @@
 // The server judges; this only lays out what `sungrow_modbus/diagnosis/results`
 // answers, and asks again when the status sensor changes.
 
-const { checkOf, DOCS, el, isWaiting, language, readStep, say, WAITING } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
+const { checkOf, DOCS, el, isWaiting, language, readStep, say, text, WAITING } = await import(new URL(`shared.js${new URL(import.meta.url).search}`, import.meta.url));
 
 // Each outcome's mark and colour, worst first: the order of a list and of the bar.
 const BUCKETS = [
@@ -220,6 +220,13 @@ export class SungrowModbusTestsCard extends HTMLElement {
     }
     if (view.runs.length) content.append(this._runs(view.runs, lang));
     if (this._config.step) content.append(this._logGroup(lang));
+    const hidden = view.hidden_controls ?? [];
+    if (hidden.length) {
+      const names = hidden.map((one) => text(one, lang)).join(", ");
+      content.append(el("div", "note", hidden.length === 1
+        ? say("hidden_one", lang, { names })
+        : say("hidden", lang, { n: hidden.length, names })));
+    }
     const links = el("div", "links");
     if (view.document_url) {
       const link = el("a", "", say("download", lang));
@@ -229,6 +236,13 @@ export class SungrowModbusTestsCard extends HTMLElement {
         this._download(link, lang);
       });
       links.append(link);
+      if (view.send_to) {
+        const send = el("a", "", say("send", lang));
+        send.href = view.send_to;
+        send.target = "_blank";
+        send.rel = "noreferrer";
+        links.append(send);
+      }
     }
     const docs = el("a", "", say("test_docs", lang));
     docs.href = `${DOCS}/capability_tests.md`;

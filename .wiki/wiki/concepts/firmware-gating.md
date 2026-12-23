@@ -17,6 +17,10 @@ The firmware decides what is read at all and what may be written, so it is
   **watched a write work**, never from a register merely answering.
   `test_nothing_is_confirmed_without_a_document_that_shows_it` refuses an
   entry without such a document.
+  A control this device would get but for its firmware's missing entry
+  (`awaiting_test`: the read answered, nothing withholds it) is named on the
+  dashboard's *Results*, which asks for the extended test and links #786
+  (`ws_results`, `custom_components/sungrow_modbus/websocket.py`).
 - Both match either string exactly. **13250 can stay the same over an update**: P023 is `.95.14` and `.95.15`
   ([the reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)), P067 of the SH-T and of the SH-RS several builds
   (`doc/firmware_support.md`, *Columns*). An entry under 13250's name covers every build of it.

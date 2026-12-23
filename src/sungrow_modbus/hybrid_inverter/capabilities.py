@@ -823,6 +823,27 @@ def confirmed_on_firmware(
     )
 
 
+def awaiting_test(
+    resolved: frozenset[Capability],
+    firmware: str | Iterable[str | None] | None,
+) -> frozenset[Capability]:
+    """Return the controls this device lacks only for want of a watched write.
+
+    Each is in `CONFIRMED_ON_FIRMWARE` on some other firmware, and `resolve`
+    would grant it here -- the read it acts on answered, nothing withholds
+    it -- were this firmware among those a test watched it work on. What the
+    dashboard counts when it asks for the extended test.
+    """
+    confirmed = confirmed_on_firmware(firmware)
+    return frozenset(
+        capability
+        for capability in CONFIRMED_ON_FIRMWARE
+        if capability not in confirmed
+        and CONTROL_REQUIRES.get(capability) in resolved
+        and WITHHELD_FROM.get(capability) not in resolved
+    )
+
+
 #: A confirmed write withheld from a device that has the other capability,
 #: whatever its firmware. At fwitten's cluster on P023, 32998 stored five caps
 #: and limited nothing, on the master, the slave and both, while it held on

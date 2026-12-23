@@ -18,9 +18,11 @@ from homeassistant.const import ATTR_DEVICE_ID, CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from sungrow_modbus.capability_test import results
+from sungrow_modbus.capability_test.labels import CONTROLS
+from sungrow_modbus.hybrid_inverter.capabilities import awaiting_test
 
 from . import cluster, diagnosis_settings, modes
-from .const import DOMAIN
+from .const import DIAGNOSIS_ISSUE_URL, DOMAIN
 from .coordinator import SungrowConfigEntry
 from .download import async_download_url
 
@@ -82,6 +84,10 @@ def ws_results(
     The evidence is text the library wrote, and a lost connection's text names
     the address it lost: that is taken out, since a screenshot of this card is
     what gets posted when somebody asks what a check means.
+
+    Beside them: the controls this device lacks only because no test watched
+    them on its firmware, which the card counts when it asks for the extended
+    test, and where a downloaded document is sent.
     """
     entry = _entry_of(hass, msg[ATTR_DEVICE_ID])
     if entry is None:
@@ -96,6 +102,13 @@ def ws_results(
     view["document_url"] = (
         async_download_url(hass, entry) if runner.state.document is not None else None
     )
+    runtime = entry.runtime_data
+    view["hidden_controls"] = [
+        CONTROLS.get(capability.value)
+        or {"en": capability.value, "de": capability.value}
+        for capability in sorted(awaiting_test(runtime.capabilities, runtime.firmware))
+    ]
+    view["send_to"] = DIAGNOSIS_ISSUE_URL
     connection.send_result(msg["id"], view)
 
 

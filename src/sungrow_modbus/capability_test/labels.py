@@ -45,6 +45,23 @@ def _label(en: str, de: str) -> Label:
     return {"en": en, "de": de}
 
 
+#: A control a firmware may lack only for want of a watched write, by its
+#: `Capability` value (`capabilities.CONFIRMED_ON_FIRMWARE`); what the
+#: dashboard names when it says what the extended test could unlock.
+CONTROLS: dict[str, Label] = {
+    "ev_charger_control": _label("Wallbox control", "Wallbox-Steuerung"),
+    "ev_charger_window_control": _label(
+        "Wallbox charging window", "Wallbox-Ladefenster"
+    ),
+    "ems_heartbeat_control": _label("EMS heartbeat", "EMS-Heartbeat"),
+    "pv_generation_cut_control": _label("PV generation cut", "PV-Abregelung"),
+    "forced_startup_control": _label("Forced startup", "Zwangsstart"),
+    "site_import_limit_control": _label("Site import limit", "Bezugsgrenze"),
+    "forced_charging_control": _label("Forced charging", "Zwangsladung"),
+    "discharge_schedule_control": _label("Discharge schedule", "Entladeplan"),
+}
+
+
 #: A setting or counter, by the field the checks name it by.
 FIELDS: dict[str, Label] = {
     "battery_min_soc": _label("Min SoC", "Min. SoC"),

@@ -23,6 +23,7 @@ from sungrow_modbus.capability_test.verdicts import (
     INCONCLUSIVE,
     NO_EFFECT,
 )
+from sungrow_modbus.hybrid_inverter.capabilities import CONFIRMED_ON_FIRMWARE
 from sungrow_modbus.ihomemanager import capability_test as ihm
 from sungrow_modbus.string_inverter import capability_test as sg
 from sungrow_modbus.wallbox import (
@@ -246,3 +247,8 @@ def test_a_view_says_what_was_measured_and_what_is_missing() -> None:
         "forced charge: the inverter did as it was told",
         "no forced discharge check: the battery is low",
     ]
+
+
+def test_every_control_a_firmware_can_lack_is_named() -> None:
+    """The dashboard names each control the extended test could unlock."""
+    assert set(labels.CONTROLS) == {c.value for c in CONFIRMED_ON_FIRMWARE}

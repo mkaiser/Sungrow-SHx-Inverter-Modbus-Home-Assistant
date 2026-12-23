@@ -62,7 +62,10 @@ Under *Run → Start*:
 1. **Hold the grey bar for 1.5 seconds** to unlock. It locks itself again after
    60 seconds.
 2. Choose the **Mode**. A new installation is set to *Extended test (auto
-   repeat)*, so look before you press.
+   repeat)*, so look before you press. The extended test is the one worth
+   sending: a control appears on your firmware only once a test watched it work
+   there, and yours does that for everyone on it. *Read-only* is for when
+   nothing may be written.
 3. Press **Start**.
 
 <img src="images/HA-dashboard-diagnosis-start.png" width="350" alt="The Start card unlocked, with the mode Read-only and the Start button">
@@ -123,7 +126,13 @@ You get one `.json` file. Your serial number is replaced by a stand-in starting
 them. It does hold the time of the reading and the values at that moment
 ([what is in it](../device-diagnosis/README.md#what-a-run-writes-and-what-to-send)).
 Look at it, then attach it to
-[the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786).
+[the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786):
+**Send it to the diagnosis thread (#786)**, beside the download, opens it.
+
+Above the links, *Results* names any control hidden on your firmware because
+no test has yet watched it work there. The extended test can unlock it, best
+run in daylight with export; once a sent test has confirmed it on your firmware, the
+control appears with the release that records it.
 
 **No link there?** The file is kept until Home Assistant restarts. Press
 **Device page** under *Run → Info*, then **Download diagnostics** on that

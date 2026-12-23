@@ -16,6 +16,7 @@ from custom_components.sungrow_modbus.const import (
     CONF_KIND,
     CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
+    DIAGNOSIS_ISSUE_URL,
     DOMAIN,
     KIND_WALLBOX,
 )
@@ -24,6 +25,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
+from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .conftest import SERIAL
 
@@ -73,6 +75,21 @@ async def test_an_entry_with_nothing_kept_answers(
     assert answer["success"]
     assert answer["result"]["runs"] == []
     assert answer["result"]["document_url"] is None
+
+
+async def test_the_card_counts_what_the_extended_test_could_unlock(
+    hass: HomeAssistant, hass_ws_client: Any, sungrow_unit: MockModbusUnit
+) -> None:
+    """Named in both languages, with where the document is sent."""
+    entry = await _setup(hass, sungrow_unit)
+    runtime = entry.runtime_data
+    runtime.capabilities = frozenset({Capability.BATTERY})
+    runtime.firmware = ("SAPPHIRE-H_01011.95.99", "SAPPHIRE-H_B001.V000.P999")
+    answer = await _ask(await hass_ws_client(hass), _device(hass, entry.entry_id))
+    assert answer["result"]["hidden_controls"] == [
+        {"en": "EMS heartbeat", "de": "EMS-Heartbeat"}
+    ]
+    assert answer["result"]["send_to"] == DIAGNOSIS_ISSUE_URL
 
 
 async def test_the_address_and_the_serial_stay_out(

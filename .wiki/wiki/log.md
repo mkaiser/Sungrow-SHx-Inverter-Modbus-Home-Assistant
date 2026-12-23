@@ -3698,3 +3698,7 @@ On the SH8.0RT and SH10RT-V112 readings, both versions join `ABSENT_ON_FIRMWARE`
 ## [2026-12-23] updated | the capability test writes the feed-in ratio (13088)
 
 A write-path check, *feed-in ratio write*: one ratio that caps no less than the house's own, read back with 13074 beside it; only where the run measured 13074's write factor; restored 13088, then 13074, then 13087. Wanted list item 20. Page: [register 13074](entities/register-13074.md).
+
+## [2026-12-23] updated | the dashboard names the controls a test could unlock
+
+`capabilities.awaiting_test` lists the controls `resolve` would grant but for a firmware entry in `CONFIRMED_ON_FIRMWARE`; the results card names them, asks for the extended test, and links #786 beside the download. Page: [firmware gating](concepts/firmware-gating.md).
