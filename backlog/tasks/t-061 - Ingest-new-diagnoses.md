@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-23T14:22:10Z'
+updated_date: '2026-12-23T21:06:04Z'
 field_updated_at:
-  content: '2026-12-23T14:22:10.359Z'
+  content: '2026-12-23T21:06:04.549Z'
 due_date: '2026-12-24'
 labels:
   - diagnosis
@@ -151,4 +151,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-23 14:51 CET: committed 883dbc2 (A+B) and b5a3dbc (13074 fallback, T-080 (P071 export-limit fallback) done). Fix 4 written, uncommitted: 'feed-in ratio write' check (writepath.py, probes FEED_IN_RATIO, restore order 13088->13074->13087, coverage, labels, features), tests in test_capability_test_writepath.py, doc/capability_tests.md, device-diagnosis/reference.md, devices-wanted item 20, wiki register-13074 + log. make check running (log /tmp/check-r.log); then commit those paths plus doc/firmware_support.md. Next: texts (#786 intro, README, dashboard tab ask for extended test), dashboard hidden-controls hint + #786 link, terminal prompt [Y/n], local unlock; release.
 
 2026-12-23 15:21 CET. Ingest committed (def0df5). Reply drafts for #813, #815, #816, #817 in tmp/replies.md for the maintainer to post. PR #818 waits on the maintainer's CI approval and merge.
+
+2026-12-23 21:05 UTC: run done and committed (not pushed): Korsberg's #786 comment, peter-sm's thirtieth reading, ingested; T-253 (Idle buttons available) filed; reply drafted in tmp/replies.md. Next check from 20:50 UTC.
 <!-- SECTION:NOTES:END -->

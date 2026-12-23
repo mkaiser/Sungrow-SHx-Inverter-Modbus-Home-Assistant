@@ -42,8 +42,9 @@ before it were signed `peter_sm`; the stand-in `anon-91477823483` makes it the s
   `UpdateFailed`). With the same blocks answering every time once only this entry asks, that is [contention](../concepts/contention.md),
   not a refusal ([a failed read is not a refusal](../concepts/failed-read-is-not-refusal.md)).
 - **The health dialog counts *Diagnosis: stop* as a problem**: 319 of 320 entities available, the one missing the stop
-  button, which reports itself unavailable whenever no diagnosis runs
-  (`custom_components/sungrow_modbus/diagnosis_entities.py`, `DiagnosisStopButton.available`).
+  button, which in 1.0.2 reported itself unavailable whenever no diagnosis ran. The diagnosis buttons now stay
+  available and refuse a press with nothing to do (`custom_components/sungrow_modbus/diagnosis_entities.py`,
+  `_refuse_while_running`).
 - **The capability test ran (outcome 3) and checked readbacks only**: the battery was empty, PV 0 W, and the house held
   [33047](../entities/device-sh-rt.md) at 1, that is 10 W, so no forced charge, discharge, export, PV cut or threshold
   check could be made (`capability_test.not_established`). Every readback that ran matched; five forced-charging

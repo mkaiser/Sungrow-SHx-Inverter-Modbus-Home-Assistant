@@ -370,8 +370,9 @@ async def test_a_second_press_while_one_runs_is_refused(
     """Two diagnoses interleaving their reads on one serialized connection.
 
     A Sungrow grants very few sessions, so the second run is refused rather
-    than queued -- and the button reports itself unavailable while one is in
-    flight, which is the half of that a person can see.
+    than queued -- and a press of the button is refused while one is in
+    flight. The button stays available: Home Assistant's health check counts
+    an unavailable entity as a fault (#786).
     """
     entry = await _setup(hass, sungrow_unit, mode=MODE_DIAGNOSTICS)
     runner = entry.runtime_data.diagnosis
@@ -395,10 +396,28 @@ async def test_a_second_press_while_one_runs_is_refused(
 
         assert runner.state.running is True
         assert runner.async_start() is False
-        # And the button says so, rather than looking pressable.
-        assert hass.states.get("button.sh10rt_diagnosis_start").state == (
+        # And a press says so.
+        assert hass.states.get("button.sh10rt_diagnosis_start").state != (
             STATE_UNAVAILABLE
         )
+        with pytest.raises(ServiceValidationError) as refused:
+            await hass.services.async_call(
+                "button",
+                "press",
+                {"entity_id": "button.sh10rt_diagnosis_start"},
+                blocking=True,
+            )
+        assert refused.value.translation_key == "diagnosis_already_running"
+        # The two clear buttons, which the run is about to add to.
+        for clear in ("tests", "readings"):
+            with pytest.raises(ServiceValidationError) as refused:
+                await hass.services.async_call(
+                    "button",
+                    "press",
+                    {"entity_id": f"button.sh10rt_diagnosis_{clear}_clear_history"},
+                    blocking=True,
+                )
+            assert refused.value.translation_key == "clear_while_running"
 
         holding.set()
         # A background task, which `async_block_till_done` does not wait for.

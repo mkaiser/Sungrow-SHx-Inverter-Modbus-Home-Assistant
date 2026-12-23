@@ -869,7 +869,13 @@ async def test_auto_repeat_runs_at_once_then_waits_out_the_gap(
     assert len(runner.state.capability_test["runs"]) == 1
     assert runner.continuous.runs_started == 1
     assert hass.states.get("sensor.sh10rt_diagnosis_test_runs").state == "1"
-    assert hass.states.get(START).state == STATE_UNAVAILABLE
+    # Available, so the health check sees no fault, and a press is refused.
+    assert hass.states.get(START).state != STATE_UNAVAILABLE
+    with pytest.raises(ServiceValidationError) as refused:
+        await hass.services.async_call(
+            "button", "press", {"entity_id": START}, blocking=True
+        )
+    assert refused.value.translation_key == "diagnosis_already_running"
 
     runner.continuous._async_tick(dt_util.utcnow())
     await hass.async_block_till_done()
@@ -1484,7 +1490,10 @@ async def test_auto_repeat_waits_for_low_soc_standby_when_only_that_is_left(
         "waiting for forced startup under low SoC: low-SoC standby"
     )
     await _auto_repeat(hass, False)
-    await _auto_repeat(hass, False)
+    # A second Stop has nothing left to stop, and says so.
+    with pytest.raises(ServiceValidationError) as refused:
+        await _auto_repeat(hass, False)
+    assert refused.value.translation_key == "nothing_to_stop"
 
 
 async def test_auto_repeat_keeps_quiet_after_a_run(

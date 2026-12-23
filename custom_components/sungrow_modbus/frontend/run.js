@@ -88,7 +88,13 @@ export class SungrowModbusRunCard extends HTMLElement {
       this._content.replaceChildren();
       this[`_${this._config.part}`](lang);
     }
-    for (const [button, role] of this._buttons) button.disabled = this._busy || (this._state(role)?.state ?? "unavailable") === "unavailable";
+    // The buttons stay available to Home Assistant whatever the run does (an
+    // unavailable entity reads as a fault in its health check); the run's step
+    // says when a press would be refused. A copy without the step role lets it.
+    const run = readStep(this._state("step")?.state);
+    const refused = { start: run.running || run.waiting, history: run.running, readings: run.running };
+    for (const [button, role] of this._buttons)
+      button.disabled = this._busy || refused[role] || (this._state(role)?.state ?? "unavailable") === "unavailable";
   }
 
   _button(label, action, className = "") {

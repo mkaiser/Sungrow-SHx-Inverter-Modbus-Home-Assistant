@@ -416,7 +416,8 @@ class CapabilityTestRepairFlow(RepairsFlow):
             menu_options=["confirm_again", "keep"],
             description_placeholders={
                 "registers": "\n".join(
-                    f"- {row.field}: should be {row.original:g} ({row.detail})"
+                    # Values only; the words are the description's (`texts.py`).
+                    f"- {row.field}: {row.original:g} ({row.detail})"
                     if row.original is not None
                     else f"- {row.field} ({row.detail})"
                     for row in self.left

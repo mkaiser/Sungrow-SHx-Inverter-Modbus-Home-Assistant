@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge, an entity or a card with one 'entity' once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
   "module": 11,
-  "revision": 19,
+  "revision": 20,
   "changes": [
+    {"revision": 20, "text": {
+      "en": "*Start* and *Clear* are greyed out while a test runs because the card reads the run, not because the buttons go unavailable, which Home Assistant's health check counted as a fault.",
+      "de": "*Starten* und *Löschen* sind während eines Tests ausgegraut, weil die Karte den Lauf liest, nicht weil die Tasten nicht verfügbar werden, was die Integritätsprüfung von Home Assistant als Fehler zählte."}},
     {"revision": 19, "text": {
       "en": "The export and import limits are typed into a box instead of dragged on a slider, and the forced-charging targets read *Target SoC*.",
       "de": "Einspeise- und Bezugslimit werden in ein Feld getippt statt mit einem Schieber gezogen, und die Ziele des Zwangsladens heißen *Ziel-SoC*."}},
@@ -691,10 +694,11 @@
               {"type": "entities", "entities": [
                 {"entity": "select.diagnosis_mode", "name": {"en": "Mode", "de": "Modus"}},
                 {"entity": "switch.skip_established_capability_tests", "name": {"en": "Skip completed tests", "de": "Abgeschlossene überspringen"}}]},
-              {"type": "run", "part": "start", "roles": {"start": "button.diagnosis_start", "mode": "select.diagnosis_mode"}}]},
+              {"type": "run", "part": "start", "roles": {"start": "button.diagnosis_start", "mode": "select.diagnosis_mode", "step": "sensor.diagnosis_step"}}]},
             {"heading": {"en": "Clear", "de": "Löschen"}, "locked": true, "cards": [
               {"type": "run", "part": "clear", "roles": {
-                "history": "button.clear_capability_test_history", "readings": "button.clear_capability_test_readings"}}]},
+                "history": "button.clear_capability_test_history", "readings": "button.clear_capability_test_readings",
+                "step": "sensor.diagnosis_step"}}]},
             {"heading": {"en": "Info", "de": "Info"}, "cards": [{"type": "integration-link"}, {"type": "device-link"},
               {"type": "credit-link", "needs": "sensor.load_power"}]}
           ]

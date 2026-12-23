@@ -1,6 +1,6 @@
 # The texts, for review
 
-**629 texts**: everything in `strings.json` that is not an entity name, by its
+**632 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2407,10 +2407,6 @@ and bold are kept.
 >
 > Fixing this writes each of them back and reads it again to check it took.
 >
-> The following will be written back to your inverter and then read again to confirm:
->
-> {registers}
->
 > If anything refuses the write, nothing is hidden — you will be told which and this will stay here. The usual cause is something else polling the inverter at the same time.
 
 > **DE** Der Funktionstest ändert eine Einstellung, prüft sie und ändert sie zurück. Dieser kam nicht bis zum Zurückändern – Home Assistant wurde neu gestartet, der Eintrag neu geladen oder der Wechselrichter hörte mittendrin auf zu antworten.
@@ -2420,10 +2416,6 @@ and bold are kept.
 > {registers}
 >
 > Die Behebung schreibt jede davon zurück und liest sie erneut, um zu prüfen, dass es geklappt hat.
->
-> Folgendes wird an deinen Wechselrichter zurückgeschrieben und zur Bestätigung erneut gelesen:
->
-> {registers}
 >
 > Verweigert etwas das Schreiben, wird nichts verschwiegen – du erfährst, was, und die Reparatur bleibt bestehen. Die übliche Ursache ist, dass gleichzeitig etwas anderes den Wechselrichter abfragt.
 
@@ -2435,7 +2427,7 @@ and bold are kept.
 
 ### `issues.capability_test_unfinished.fix_flow.step.not_restored.description`
 
-> **EN** The settings below were written back and the inverter refused, or did not answer:
+> **EN** The settings below, each with the value it should go back to, were written back and the inverter refused, or did not answer:
 >
 > {registers}
 >
@@ -2445,7 +2437,7 @@ and bold are kept.
 >
 > **Keep the current value** leaves these settings as the inverter holds them now, as if you had set them yourself, and stops this repair asking about them.
 
-> **DE** Diese Einstellungen wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:
+> **DE** Diese Einstellungen, jeweils mit dem Wert, auf den sie zurück sollen, wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:
 >
 > {registers}
 >
@@ -2567,7 +2559,7 @@ and bold are kept.
 
 ### `issues.capability_test_left_stopped.fix_flow.step.not_restored.description`
 
-> **EN** The settings below were written back and the inverter refused, or did not answer:
+> **EN** The settings below, each with the value it should go back to, were written back and the inverter refused, or did not answer:
 >
 > {registers}
 >
@@ -2577,7 +2569,7 @@ and bold are kept.
 >
 > **Keep the current value** leaves these settings as the inverter holds them now, as if you had set them yourself, and stops this repair asking about them.
 
-> **DE** Diese Einstellungen wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:
+> **DE** Diese Einstellungen, jeweils mit dem Wert, auf den sie zurück sollen, wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:
 >
 > {registers}
 >
@@ -4016,7 +4008,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (36)
+## Error messages (39)
 
 ### `exceptions.device_not_found.message`
 
@@ -4233,3 +4225,21 @@ and bold are kept.
 > **EN** {title} adds up several inverters and is not one itself. Choose the inverter this action is meant for.
 
 > **DE** {title} zählt mehrere Wechselrichter zusammen und ist selbst keiner. Wähle den Wechselrichter, für den diese Aktion gedacht ist.
+
+### `exceptions.nothing_to_stop.message`
+
+> **EN** No diagnosis is running on this inverter, and auto repeat is off, so there is nothing to stop.
+
+> **DE** Auf diesem Wechselrichter läuft keine Diagnose, und die automatische Wiederholung ist aus: Es gibt nichts zu stoppen.
+
+### `exceptions.site_nothing_to_stop.message`
+
+> **EN** No diagnosis is running on an inverter of this Site, so there is nothing to stop.
+
+> **DE** Auf keinem Wechselrichter dieser Anlage läuft eine Diagnose: Es gibt nichts zu stoppen.
+
+### `exceptions.clear_while_running.message`
+
+> **EN** A diagnosis is running on this inverter and is about to add to what this would clear. Wait until it has ended, or stop it first.
+
+> **DE** Auf diesem Wechselrichter läuft eine Diagnose und wird gleich ergänzen, was dies löschen würde. Warte, bis sie beendet ist, oder stoppe sie zuerst.

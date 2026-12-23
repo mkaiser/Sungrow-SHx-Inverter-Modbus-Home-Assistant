@@ -2241,11 +2241,11 @@
         "step": {
           "confirm": {
             "title": "Diese Einstellungen zurücksetzen",
-            "description": "Der Funktionstest ändert eine Einstellung, prüft sie und ändert sie zurück. Dieser kam nicht bis zum Zurückändern – Home Assistant wurde neu gestartet, der Eintrag neu geladen oder der Wechselrichter hörte mittendrin auf zu antworten.\n\nDiese Einstellungen enthalten womöglich noch die Werte des Tests statt deiner:\n\n{registers}\n\nDie Behebung schreibt jede davon zurück und liest sie erneut, um zu prüfen, dass es geklappt hat.\n\nFolgendes wird an deinen Wechselrichter zurückgeschrieben und zur Bestätigung erneut gelesen:\n\n{registers}\n\nVerweigert etwas das Schreiben, wird nichts verschwiegen – du erfährst, was, und die Reparatur bleibt bestehen. Die übliche Ursache ist, dass gleichzeitig etwas anderes den Wechselrichter abfragt."
+            "description": "Der Funktionstest ändert eine Einstellung, prüft sie und ändert sie zurück. Dieser kam nicht bis zum Zurückändern – Home Assistant wurde neu gestartet, der Eintrag neu geladen oder der Wechselrichter hörte mittendrin auf zu antworten.\n\nDiese Einstellungen enthalten womöglich noch die Werte des Tests statt deiner:\n\n{registers}\n\nDie Behebung schreibt jede davon zurück und liest sie erneut, um zu prüfen, dass es geklappt hat.\n\nVerweigert etwas das Schreiben, wird nichts verschwiegen – du erfährst, was, und die Reparatur bleibt bestehen. Die übliche Ursache ist, dass gleichzeitig etwas anderes den Wechselrichter abfragt."
           },
           "not_restored": {
             "title": "Einige Einstellungen ließen sich nicht zurücksetzen",
-            "description": "Diese Einstellungen wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:\n\n{registers}\n\nDer Rest wurde zurückgesetzt und steht nicht mehr in der Liste.\n\n**Erneut versuchen** schreibt nur diese. Lehnt der Wechselrichter denselben Wert erneut ab, nimmt er ihn derzeit nicht an: Die aktuelle Grenze einer Batterie kann zum Beispiel niedriger sein als ein früher gesetzter Wert. Über einen WiNet-S lässt sich ein abgelehnter Schreibbefehl nicht zurücklesen, ob sich die Einstellung überhaupt geändert hat, ist also nicht bekannt; die Sungrow-App oder ein Lesen über den eigenen Anschluss des Wechselrichters zeigt, was er hält.\n\n**Aktuellen Wert behalten** lässt diese Einstellungen so, wie der Wechselrichter sie jetzt hält, als hättest du sie selbst gesetzt, und diese Reparatur fragt nicht mehr danach.",
+            "description": "Diese Einstellungen, jeweils mit dem Wert, auf den sie zurück sollen, wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:\n\n{registers}\n\nDer Rest wurde zurückgesetzt und steht nicht mehr in der Liste.\n\n**Erneut versuchen** schreibt nur diese. Lehnt der Wechselrichter denselben Wert erneut ab, nimmt er ihn derzeit nicht an: Die aktuelle Grenze einer Batterie kann zum Beispiel niedriger sein als ein früher gesetzter Wert. Über einen WiNet-S lässt sich ein abgelehnter Schreibbefehl nicht zurücklesen, ob sich die Einstellung überhaupt geändert hat, ist also nicht bekannt; die Sungrow-App oder ein Lesen über den eigenen Anschluss des Wechselrichters zeigt, was er hält.\n\n**Aktuellen Wert behalten** lässt diese Einstellungen so, wie der Wechselrichter sie jetzt hält, als hättest du sie selbst gesetzt, und diese Reparatur fragt nicht mehr danach.",
             "menu_options": {
               "confirm_again": "Erneut versuchen",
               "keep": "Aktuellen Wert behalten"
@@ -2283,7 +2283,7 @@
           },
           "not_restored": {
             "title": "Einige Einstellungen ließen sich nicht zurücksetzen",
-            "description": "Diese Einstellungen wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:\n\n{registers}\n\nDer Rest wurde zurückgesetzt und steht nicht mehr in der Liste.\n\n**Erneut versuchen** schreibt nur diese. Lehnt der Wechselrichter denselben Wert erneut ab, nimmt er ihn derzeit nicht an: Die aktuelle Grenze einer Batterie kann zum Beispiel niedriger sein als ein früher gesetzter Wert. Über einen WiNet-S lässt sich ein abgelehnter Schreibbefehl nicht zurücklesen, ob sich die Einstellung überhaupt geändert hat, ist also nicht bekannt; die Sungrow-App oder ein Lesen über den eigenen Anschluss des Wechselrichters zeigt, was er hält.\n\n**Aktuellen Wert behalten** lässt diese Einstellungen so, wie der Wechselrichter sie jetzt hält, als hättest du sie selbst gesetzt, und diese Reparatur fragt nicht mehr danach.",
+            "description": "Diese Einstellungen, jeweils mit dem Wert, auf den sie zurück sollen, wurden zurückgeschrieben, und der Wechselrichter hat abgelehnt oder nicht geantwortet:\n\n{registers}\n\nDer Rest wurde zurückgesetzt und steht nicht mehr in der Liste.\n\n**Erneut versuchen** schreibt nur diese. Lehnt der Wechselrichter denselben Wert erneut ab, nimmt er ihn derzeit nicht an: Die aktuelle Grenze einer Batterie kann zum Beispiel niedriger sein als ein früher gesetzter Wert. Über einen WiNet-S lässt sich ein abgelehnter Schreibbefehl nicht zurücklesen, ob sich die Einstellung überhaupt geändert hat, ist also nicht bekannt; die Sungrow-App oder ein Lesen über den eigenen Anschluss des Wechselrichters zeigt, was er hält.\n\n**Aktuellen Wert behalten** lässt diese Einstellungen so, wie der Wechselrichter sie jetzt hält, als hättest du sie selbst gesetzt, und diese Reparatur fragt nicht mehr danach.",
             "menu_options": {
               "confirm_again": "Erneut versuchen",
               "keep": "Aktuellen Wert behalten"
@@ -2795,6 +2795,15 @@
     },
     "not_on_site": {
       "message": "{title} zählt mehrere Wechselrichter zusammen und ist selbst keiner. Wähle den Wechselrichter, für den diese Aktion gedacht ist."
+    },
+    "nothing_to_stop": {
+      "message": "Auf diesem Wechselrichter läuft keine Diagnose, und die automatische Wiederholung ist aus: Es gibt nichts zu stoppen."
+    },
+    "site_nothing_to_stop": {
+      "message": "Auf keinem Wechselrichter dieser Anlage läuft eine Diagnose: Es gibt nichts zu stoppen."
+    },
+    "clear_while_running": {
+      "message": "Auf diesem Wechselrichter läuft eine Diagnose und wird gleich ergänzen, was dies löschen würde. Warte, bis sie beendet ist, oder stoppe sie zuerst."
     }
   }
 }

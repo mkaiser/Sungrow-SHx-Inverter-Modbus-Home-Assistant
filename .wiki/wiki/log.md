@@ -3718,3 +3718,9 @@ entry's polling held off, while the owner's log before the run held ten 10 s tim
 with the other Home Assistant the owner named before, not a refusal. The capability test checked readbacks only (empty
 pack, dark, 33047 held at 10 W); a restart took 363 s. The health dialog counts *Diagnosis: stop* as unavailable whenever no
 run is in flight; filed as a task. Pages: the source, [installation peter-sm](entities/installation-peter-sm.md).
+
+## [2026-12-23] updated | the diagnosis buttons stay available when idle
+
+An unavailable entity reads as a fault in Home Assistant's health dialog, so Start, Stop and the two clear buttons no
+longer grey themselves out; a press with nothing to do is refused with a translated error, and the dashboard's run card
+greys Start and Clear from the run's step. Page: the thirtieth reading's [source](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md).

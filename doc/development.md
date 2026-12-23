@@ -659,8 +659,8 @@ device page, with the diagnostic sensors beside them, every name starting *Diagn
 | Entity | What it is for |
 | --- | --- |
 | `select.<name>_diagnosis_mode` | What Start runs: `read_only`, `extended` (part B once: it **writes** to every control and puts each one back, see below) or `extended_auto_repeat`. Restored; choosing starts nothing |
-| `button.<name>_diagnosis_start` | Starts the chosen mode and posts a notice saying what to expect. Unavailable while a run is in flight or auto repeat is on; the runner refuses a second run anyway |
-| `button.<name>_diagnosis_stop` | Ends auto repeat and the run in flight. Part A is cancelled; part B ends at its next check (`CapabilityTest.request_stop`), keeps what it measured, restores in full and starts no restart |
+| `button.<name>_diagnosis_start` | Starts the chosen mode and posts a notice saying what to expect. A press while a run is in flight or auto repeat is on is refused (`diagnosis_already_running`). Like every diagnosis button it stays available whatever the run does, because Home Assistant's health check counts an unavailable entity as a fault; the dashboard's run card greys it out from `sensor.<name>_diagnosis_current_step` |
+| `button.<name>_diagnosis_stop` | Ends auto repeat and the run in flight. Part A is cancelled; part B ends at its next check (`CapabilityTest.request_stop`), keeps what it measured, restores in full and starts no restart. With nothing to stop, a press is refused (`nothing_to_stop`) |
 | `sensor.<name>_diagnosis_progress` | Percent complete. Counted reads, not elapsed time — the same diagnosis is under a second on a cable and minutes over a VPN |
 | `sensor.<name>_diagnosis_current_step` | What is being read right now. **Its recorded history is the point**: 19 probes, the block read test's reads and one assembly step in order — plus 78 band reads when a dump was asked for (`dump.block_count`) — which is what says *where* a slow link stalls rather than that it did |
 | `sensor.<name>_diagnosis_last_finished` | When the last run ended, with `fields_read` and `has_document` as attributes |

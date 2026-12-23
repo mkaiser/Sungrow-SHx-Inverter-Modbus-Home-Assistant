@@ -283,18 +283,16 @@ class DiagnosisStartButton(DiagnosisEntity, ButtonEntity):
         """Name it for what pressing it does."""
         super().__init__(runtime_data, "diagnosis_start")
 
-    @property
-    def available(self) -> bool:
-        """Unavailable while a run is in flight or auto repeat is on.
-
-        The runner refuses a second run anyway: two at once would interleave
-        on one serialized connection, and their writes would restore each
-        other's probe values. This is the half of that a person can see.
-        """
-        return not self._runner.state.running and not self._runner.continuous.active
-
     async def async_press(self) -> None:
-        """Start the chosen mode, if the presser may write where it writes."""
+        """Start the chosen mode, if the presser may write where it writes.
+
+        Refused while a run is in flight or auto repeat is on: two at once
+        would interleave on one serialized connection, and their writes would
+        restore each other's probe values. Refused rather than greyed out,
+        because an unavailable entity reads as a fault in Home Assistant's
+        health dialog (#786).
+        """
+        _refuse_while_running(self._runner, "diagnosis_already_running", repeat=True)
         mode = self._runner.mode
         # The notification first, and whatever the mode: it lists the
         # questions, and it has to be there to be read *after* the refusal
@@ -325,6 +323,21 @@ class DiagnosisStartButton(DiagnosisEntity, ButtonEntity):
         self.async_write_ha_state()
 
 
+def _refuse_while_running(
+    runner: DiagnosisRunner, translation_key: str, *, repeat: bool = False
+) -> None:
+    """Refuse a press while a run is in flight (or, with `repeat`, auto repeat).
+
+    The buttons stay available whatever the runner does: Home Assistant's
+    health dialog counts an unavailable entity as a fault, and an idle Stop
+    button made a healthy entry read as broken (#786).
+    """
+    if runner.state.running or (repeat and runner.continuous.active):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key=translation_key
+        )
+
+
 class DiagnosisStopButton(DiagnosisEntity, ButtonEntity):
     """End the run in flight, and auto repeat, putting everything back.
 
@@ -335,13 +348,12 @@ class DiagnosisStopButton(DiagnosisEntity, ButtonEntity):
         """Name it for what pressing it does."""
         super().__init__(runtime_data, "diagnosis_stop")
 
-    @property
-    def available(self) -> bool:
-        """Available while there is something to stop."""
-        return self._runner.state.running or self._runner.continuous.active
-
     async def async_press(self) -> None:
-        """Ask the runner to stop."""
+        """Ask the runner to stop; with nothing to stop, say so."""
+        if not self._runner.state.running and not self._runner.continuous.active:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="nothing_to_stop"
+            )
         self._runner.async_stop()
 
 
@@ -576,13 +588,9 @@ class ClearCapabilityTestHistoryButton(DiagnosisEntity, ButtonEntity):
         """Name it for what pressing it does."""
         super().__init__(runtime_data, "clear_capability_test_history")
 
-    @property
-    def available(self) -> bool:
-        """Unavailable while a run is in flight; it is about to add to it."""
-        return not self._runner.state.running
-
     async def async_press(self) -> None:
-        """Empty the ledger."""
+        """Empty the ledger; refused while a run is about to add to it."""
+        _refuse_while_running(self._runner, "clear_while_running")
         await async_authorize(
             self.hass, self._context, self._runner.entry, PERMISSION_CAPABILITY_TEST
         )
@@ -607,13 +615,9 @@ class ClearCapabilityTestReadingsButton(DiagnosisEntity, ButtonEntity):
         """Name it for what pressing it does."""
         super().__init__(runtime_data, "clear_capability_test_readings")
 
-    @property
-    def available(self) -> bool:
-        """Unavailable while a run is in flight; it is about to publish them."""
-        return not self._runner.state.running
-
     async def async_press(self) -> None:
-        """Empty the readings' store."""
+        """Empty the readings' store; refused while a run is about to publish them."""
+        _refuse_while_running(self._runner, "clear_while_running")
         await async_authorize(
             self.hass, self._context, self._runner.entry, PERMISSION_CAPABILITY_TEST
         )

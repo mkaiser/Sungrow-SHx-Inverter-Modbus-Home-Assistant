@@ -312,11 +312,6 @@ class SiteDiagnosisStartButton(SiteDiagnosisEntity, ButtonEntity):
         """Name it for what pressing it does."""
         super().__init__(diagnosis, device_info, "diagnosis_start")
 
-    @property
-    def available(self) -> bool:
-        """Unavailable while any member runs."""
-        return not self._diagnosis.running
-
     async def async_press(self) -> None:
         """Start, as the presser."""
         await self._diagnosis.async_start(self._context)
@@ -329,13 +324,12 @@ class SiteDiagnosisStopButton(SiteDiagnosisEntity, ButtonEntity):
         """Name it for what pressing it does."""
         super().__init__(diagnosis, device_info, "diagnosis_stop")
 
-    @property
-    def available(self) -> bool:
-        """Available while there is something to stop."""
-        return self._diagnosis.running
-
     async def async_press(self) -> None:
-        """Stop."""
+        """Stop; with nothing to stop, say so, as the inverter's button does."""
+        if not self._diagnosis.running:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="site_nothing_to_stop"
+            )
         self._diagnosis.async_stop()
 
 
