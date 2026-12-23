@@ -3706,3 +3706,7 @@ A write-path check, *feed-in ratio write*: one ratio that caps no less than the 
 ## [2026-12-23] updated | a device's own capability test unlocks its controls
 
 `capability_test.unlock` grants a control on the inverter whose kept runs watched it work (behavioural checks only, the newest settling run decides, no outcome 5, nothing simulated); the entry reloads once nothing runs. The notice after a run says what makes the document worth sending, from `hybrid_inverter/seen_firmware.py`. Page: [firmware gating](concepts/firmware-gating.md).
+
+## [2026-12-23] updated | a silent block no longer takes the next one with it (#818)
+
+After a block's timeout or lost connection the poll waits for the inverter (`_async_link_back`, at most three asks of 5000) before the next block, so behind a proxy only the silent block fails. Page: [contention](concepts/contention.md).

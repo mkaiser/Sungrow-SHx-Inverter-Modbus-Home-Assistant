@@ -55,6 +55,13 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   every reader of the proxy: 101 s at a house with none of the devices looked for
   ([the setup](../sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md)). So the integration asks a silent unit once and
   keeps that (`custom_components/sungrow_modbus/silent_units.py`).
+  **A block the inverter does not answer does the same to the block after it**: at an SH10RT-V112 on 51.05 behind
+  modbus-proxy 0.8.0, 13250 went unanswered and the realtime read after it timed out about 0.1 s before the
+  proxy let go, so setup failed (#813, [the reading](../sources/sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md);
+  the timing reproduced against a simulated inverter by the author of #818). So after a block's timeout or lost
+  connection the poll asks 5000 until the inverter answers, at most three times, and only that block fails
+  (`_async_link_back`, `src/sungrow_modbus/hybrid_inverter/device.py`); 51.05 is no longer asked those blocks at all
+  ([firmware gating](firmware-gating.md)).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is
