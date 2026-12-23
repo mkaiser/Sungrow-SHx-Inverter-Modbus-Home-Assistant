@@ -8,10 +8,16 @@ from __future__ import annotations
 
 import logging
 
-from modbus_connection import ModbusConnectionError, ModbusError, ModbusUnit
+from modbus_connection import (
+    ModbusConnectionError,
+    ModbusError,
+    ModbusExceptionError,
+    ModbusTimeoutError,
+    ModbusUnit,
+)
 from modbus_connection.model import Component
 
-from ..addresses import Address, read
+from ..addresses import Address, field_address, read
 from ..const import model_for
 from ..device import RefusalMemory
 from ..identity import InverterIdentity
@@ -37,6 +43,11 @@ FIRMWARE_GATED_COMPONENTS: dict[Capability, tuple[str, ...]] = {
     ),
     Capability.METER_CHANNEL_2: ("meter_channel_2",),
 }
+
+#: How often `_async_link_back` asks. Each ask that gets nothing waits out the
+#: link's own timeout (10 s), so this outlasts the 20 s a proxy was measured to
+#: hold it (`prober.LINK_BACK_ASKS`, which this module cannot import).
+LINK_BACK_ASKS = 3
 
 #: What `async_update_firmware` reads, in order: the component carrying 2582,
 #: then the one carrying 13250, which 2582 may rule out.
@@ -263,6 +274,27 @@ class SungrowInverter(RefusalMemory):
             report = report | await self.async_update_tier(tier)
         return report
 
+    async def _async_link_back(self) -> bool:
+        """Wait until the inverter answers again after a block that got nothing.
+
+        A Modbus proxy repeats an unanswered question itself and holds the link
+        for about 20 s, twice its timeout, then closes the session. The next
+        block asked in that time is lost although the inverter would answer it
+        (#813), so ask for one word it always has until it comes. Without a
+        proxy the first ask is answered at once. `Prober` waits the same way.
+        """
+        address = field_address("device_type_code").address
+        for _ask in range(LINK_BACK_ASKS):
+            try:
+                await self._unit.read_input_registers(address, 1)
+            except ModbusExceptionError:
+                return True  # A refusal is an answer.
+            except (ModbusError, TimeoutError, OSError) as err:
+                _LOGGER.debug("The link is not back after a silent block: %s", err)
+                continue
+            return True
+        return False
+
     async def _async_update_components(self, names: tuple[str, ...]) -> UpdateReport:
         """Refresh each named component, collecting per-component failures.
 
@@ -278,8 +310,12 @@ class SungrowInverter(RefusalMemory):
         firmware strings over its own LAN port and then **closes the session**,
         so without a retry the next read in the tier reports a lost connection
         and the whole tier is abandoned -- enough to keep an entry from ever
-        setting up. The retry reconnects; a link that is really dead fails it
-        too, and the poll ends.
+        setting up. The retry reconnects.
+
+        A block that still gets no answer, or loses the link again, is waited
+        out before the next one is asked (`_async_link_back`), and fails alone
+        if the inverter answers after it. A link that is really dead does not
+        come back, and the poll ends.
         """
         updated: set[str] = set()
         failed: dict[str, ModbusError] = {}
@@ -300,9 +336,14 @@ class SungrowInverter(RefusalMemory):
                 except ModbusConnectionError as err:
                     _LOGGER.debug("%s lost the connection, retrying: %s", name, err)
                     await self.component(name).async_update()
-            except ModbusConnectionError:
-                raise
             except ModbusError as err:
+                if (
+                    isinstance(err, (ModbusConnectionError, ModbusTimeoutError))
+                    and not await self._async_link_back()
+                ):
+                    if isinstance(err, ModbusConnectionError):
+                        raise
+                    raise ModbusConnectionError(str(err)) from err
                 _LOGGER.debug("%s failed to refresh: %s", name, err)
                 failed[name] = err
                 self._note_failure(name, err)

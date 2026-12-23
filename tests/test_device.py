@@ -182,6 +182,39 @@ async def test_a_dead_link_still_fails_the_whole_poll(unit: MockModbusUnit) -> N
         await inverter.async_update_tier("slowest")
 
 
+async def test_a_proxy_holding_the_link_costs_one_block(
+    unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The block after a silent one is not lost with it (#813).
+
+    A Modbus proxy repeats a question nobody answers and holds the link
+    meanwhile, so whatever is asked next times out as well, although the
+    inverter would answer it.
+    """
+    read = unit.read_input_registers
+    held = 0
+
+    async def behind_a_proxy(address: int, count: int) -> list[int]:
+        nonlocal held
+        if address == 13249:
+            held = 1
+            raise ModbusTimeoutError("no answer")
+        if held:
+            held -= 1
+            raise ModbusTimeoutError("the proxy still waits for 13249")
+        return await read(address, count)
+
+    monkeypatch.setattr(unit, "read_input_registers", behind_a_proxy)
+    inverter = SungrowInverter(unit)
+
+    firmware = await inverter.async_update_firmware()
+    realtime = await inverter.async_update_tier("realtime")
+
+    assert set(firmware.failed) == {"firmware_block_inverter"}
+    assert realtime.updated == {"realtime_input"}
+    assert not realtime.failed
+
+
 async def test_an_all_null_string_reads_as_no_value(unit: MockModbusUnit) -> None:
     """Sungrow fills a UTF-8 field it has nothing for with 0x00.
 
