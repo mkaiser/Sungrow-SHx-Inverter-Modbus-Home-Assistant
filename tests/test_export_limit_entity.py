@@ -60,8 +60,13 @@ INVERTER = "SAPPHIRE-H_B001.V000.P023"
 ON, OFF = 0xAA, 0x55
 
 
-def _firmware(unit: MockModbusUnit, *, multiplies: bool):
-    """Return a `write_register` that behaves like one of the two firmwares."""
+def _firmware(
+    unit: MockModbusUnit, *, multiplies: bool, stores_while_off: bool = False
+):
+    """Return a `write_register` that behaves like one of the measured firmwares.
+
+    B001 ignores a write while feed-in limitation is off; P073 stores it (#817).
+    """
 
     async def write_register(address: int, value: int) -> None:
         if address == MODE:
@@ -70,7 +75,7 @@ def _firmware(unit: MockModbusUnit, *, multiplies: bool):
         if address != LIMIT:
             unit.holding[address] = value
             return
-        if unit.holding[MODE] != ON:
+        if unit.holding[MODE] != ON and not stores_while_off:
             return  # ignored, and silently
         stored = value * 10 if multiplies else value
         minimum = unit.input[MINIMUM] * 10
@@ -190,7 +195,8 @@ async def test_the_first_write_measures_and_then_sets_what_was_asked(
         (False, 15000, 15000, 1),
         (False, 1510, 1510, 1),
         (True, 15000, 15000, 10),
-        # At a tenth or less both firmwares take the word, so it divides.
+        # At a tenth or less both firmwares take the word: P023 is measured to
+        # multiply (`WRITE_SCALE_ON_FIRMWARE`), so it divides.
         (False, 1500, 150, None),
         (True, 1500, 1500, None),
     ],
@@ -284,14 +290,14 @@ async def test_a_measured_factor_is_used_without_asking_again(
     assert sungrow_unit.holding[LIMIT] == 20000
 
 
-async def test_an_unanswered_probe_falls_back_to_ten_and_asks_next_time(
+async def test_an_unanswered_probe_writes_at_its_firmwares_factor_and_asks_next_time(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     """A zero-export house: no word tells the firmwares apart, so none is sent.
 
-    The fallback is what every entry did before the probe existed, and it is
-    not stored, so a later write -- with a held value that allows asking --
-    gets a real answer.
+    P023 is measured to multiply (`export_scale.WRITE_SCALE_ON_FIRMWARE`), so
+    the write divides; the factor is not stored, so a later write -- with a
+    held value that allows asking -- gets the device's own answer.
     """
     entry = await _setup(hass, sungrow_unit, held=0, minimum=0, maximum=10000, mode=ON)
     writes: list[tuple[int, int]] = []
@@ -603,3 +609,71 @@ async def test_a_new_firmware_discards_the_record_with_the_factor(
         await hass.async_block_till_done()
 
     assert entry.data[CONF_EXPORT_WRITE_SCALE_PROBE]["write_units_per_count"] == 10
+
+
+async def test_limitation_off_writes_as_handed_where_the_firmware_stores_it(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """#817: an SH25T on P073, limitation off, 10600 W asked and 1060 W set.
+
+    The probe declines while the mode is off and the held limit caps
+    something; on unmeasured firmware the word goes out as handed, which a
+    multiplying firmware ignores while off and this one stores.
+    """
+    entry = await _setup(
+        hass,
+        sungrow_unit,
+        held=1070,
+        minimum=0,
+        maximum=25000,
+        mode=OFF,
+        firmware="PEARL-H_01011.01.99",
+        inverter_firmware="PEARL-H_B000.V000.P099",
+    )
+    writes: list[tuple[int, int]] = []
+    firmware = _firmware(sungrow_unit, multiplies=False, stores_while_off=True)
+
+    async def recording(address: int, value: int) -> None:
+        writes.append((address, value))
+        await firmware(address, value)
+
+    with patch.object(type(sungrow_unit), "write_register", side_effect=recording):
+        await _set(hass, 10600)
+
+    assert writes == [(LIMIT, 10600)]
+    assert sungrow_unit.holding[LIMIT] == 10600
+    assert sungrow_unit.holding[MODE] == OFF
+    assert CONF_EXPORT_WRITE_SCALE not in entry.data
+
+
+async def test_an_unmeasured_firmware_with_limitation_on_refuses_a_guess(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """An unmeasured firmware with no safe word refuses the write.
+
+    Held at 0 W, limitation on, a tenth of the maximum asked: either factor
+    sets a live limit, and nothing measured this firmware, so nothing is sent.
+    """
+    await _setup(
+        hass,
+        sungrow_unit,
+        held=0,
+        minimum=0,
+        maximum=10000,
+        mode=ON,
+        firmware="SAPPHIRE-H_01011.95.99",
+        inverter_firmware="SAPPHIRE-H_B001.V000.P099",
+    )
+    writes: list[tuple[int, int]] = []
+
+    async def recording(address: int, value: int) -> None:
+        writes.append((address, value))
+
+    with (
+        patch.object(type(sungrow_unit), "write_register", side_effect=recording),
+        pytest.raises(HomeAssistantError, match="write scale is not known"),
+    ):
+        await _set(hass, 1000)
+
+    assert writes == []
+    assert sungrow_unit.holding[LIMIT] == 0

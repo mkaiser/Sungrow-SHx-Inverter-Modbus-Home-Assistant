@@ -48,7 +48,8 @@ The owner set the export limit to 10600 W in Home Assistant and saw 1060 W. The 
   ([register 13074](../entities/register-13074.md)); on P073 it stores them.
 - **It stored the word as handed.** `number.SungrowExportLimitNumber` (`custom_components/sungrow_modbus/number.py`) ran
   the probe, which declines while the mode is off and the held limit is under the maximum (`export_scale.async_probe`);
-  an undetermined probe falls back to dividing by ten. 10600 W went out as word 1060, and the register holds 1060.
+  an undetermined probe then fell back to dividing by ten. 10600 W went out as word 1060, and the register holds 1060.
   Stored as handed, as every SH-T measured.
-- So on a firmware that stores while off, the fallback sets a tenth of what was asked, and no probe can tell it safely.
-  This house's cap does nothing while the mode is off.
+- So on a firmware that stores while off, the former divide-by-ten fallback set a tenth of what was asked. Now an
+  unmeasured firmware is written as handed while the limitation is off, and P073 is in `WRITE_SCALE_ON_FIRMWARE` at 1
+  (`src/sungrow_modbus/hybrid_inverter/export_scale.py`). This house's cap does nothing while the mode is off.

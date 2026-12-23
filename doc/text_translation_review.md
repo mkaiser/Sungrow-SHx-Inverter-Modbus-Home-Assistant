@@ -1,6 +1,6 @@
 # The texts, for review
 
-**614 texts**: everything in `strings.json` that is not an entity name, by its
+**615 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -3876,7 +3876,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (35)
+## Error messages (36)
 
 ### `exceptions.device_not_found.message`
 
@@ -3973,6 +3973,12 @@ and bold are kept.
 > **EN** Could not write {entity_id}: the firmware has not been read yet, try again in a moment
 
 > **DE** {entity_id} konnte nicht geschrieben werden: Die Firmware wurde noch nicht gelesen, versuche es gleich noch einmal
+
+### `exceptions.write_scale_undetermined.message`
+
+> **EN** Could not write {entity_id}: this firmware's write scale is not known yet, and asking the inverter now would change its limit ({reason}). Set a limit above a tenth of the maximum once, or run the extended test from the Diagnosis tab
+
+> **DE** {entity_id} konnte nicht geschrieben werden: Der Schreibfaktor dieser Firmware ist noch nicht bekannt, und den Wechselrichter jetzt zu fragen würde seine Grenze ändern ({reason}). Setze einmal eine Grenze über einem Zehntel des Maximums, oder starte den erweiterten Test im Tab Diagnose
 
 ### `exceptions.write_scale_unread.message`
 

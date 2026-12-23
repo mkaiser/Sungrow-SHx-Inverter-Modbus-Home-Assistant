@@ -72,7 +72,8 @@ from PV, nor any slave's effect. Until one is, a cluster member gets the reading
 ignores writes on B001: no exception, no change. That is most houses.
 **Not on the SH-T's P073**: there it stored a write with 13087 at 0x55
 ([WS](../sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md)), where the probe declines
-to ask, so the integration's divide-by-ten fallback set a tenth of the limit asked for (#817).
+to ask, so the integration's former divide-by-ten fallback set a tenth of the limit asked for (#817). With the
+limitation off an unmeasured firmware is now written as handed: B001 ignores it, P073 stores it right.
 
 **A second dongle echoes a forwarded word, so an echo is not a measurement.** At
 [bigz2012](installation-bigz2012.md)'s SH10RS on
@@ -92,11 +93,11 @@ mode on.
 read of 13074 was refused), wrote word 125, and export held at 106.5 W (MAD 36.5) and came back to
 2528 W ([second reading](../sources/sh15t-b000v000p071-3p-galkar-anon-30195315022-battery-sbh150-winet-lan-2-summary.md)). What the inverter did is the evidence a dongle cannot spoil. Not settled: the
 register was not read back, and 13088 read 0.5 % of 15000 W (75 W), where 125 W is 0.8 %; times ten would
-read 8.3 % and hold 1250 W. **The consequence**: where the probe cannot
-answer, the integration divides by ten, so on an SH-T it sets **a tenth** of the limit asked; and at
-GalKar's, holding 0 W, the probe has no word to ask with. The fallback stays ten (the
-maintainer, 2026-11-24): a wrong one would set ten times the limit, a wrong ten only a tenth. P071 alone gets one
-once a second watched run confirms it (T-080 (P071 export-limit fallback)). Before this, at
+read 8.3 % and hold 1250 W. **Where the probe cannot answer**, as at
+GalKar's holding 0 W, the integration writes at the factor measured on that exact firmware
+(`export_scale.WRITE_SCALE_ON_FIRMWARE`, every firmware in the table above but the ones by report or unmeasured), as
+handed while feed-in limitation is off, and otherwise refuses the write rather than guess
+(`export_scale.fallback`). Before this, at
 [ra1k-0](installation-ra1k-0.md) the register held 20000 W, its maximum, and
 ten times that wraps to 3392 W in sixteen bits, inside the bounds, so the
 probe had no word that changes nothing on both firmwares. The capability test then
@@ -143,8 +144,8 @@ limit above now agrees with, though a dongle may equally report the word it forw
   re-measures after a change in either, refuses the write while either is
   unread (13250 on 95.03, measured absent, excepted: [firmware gating](../concepts/firmware-gating.md)), and writes the raw word itself, and keeps the probe's publishable record beside them
   (`CONF_EXPORT_WRITE_SCALE_PROBE`), which the integration's diagnosis document
-  carries as its `export_scale` block. An unanswered probe falls back to ten
-  and is not stored. The
+  carries as its `export_scale` block. An unanswered probe falls back on `export_scale.fallback` (the factor measured on
+  this firmware, else as handed while feed-in limitation is off, else the write is refused) and is not stored. The
   update listener skips the reload when that key is all that changed
   (`entry_setup.build_inputs`).
 - In the [capability test](../concepts/capability-test.md), leg B on 13074 needs

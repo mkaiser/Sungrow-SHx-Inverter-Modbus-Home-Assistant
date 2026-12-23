@@ -97,7 +97,7 @@ failing test.
 | What a WiNet-S refuses, invents, re-encodes and reads back stale | [WiNet-S](.wiki/wiki/entities/device-winet-s.md) |
 | Sweep unit ids, never trust a port; which units answer depends on transport | [identify by what answers](.wiki/wiki/concepts/identify-by-what-answers.md) |
 | A wallbox is at unit 3 behind a dongle (2 or 4 reported, tried too), or 248 over TLS on 516; over TLS a read starts on a data point's first register | [wallbox](.wiki/wiki/entities/device-wallbox.md) |
-| 13074's write scale is probed per device, never assumed (×10 on B001 firmware, 1:1 on `SAPPHIRE-H_01011.95.03`) | [register 13074](.wiki/wiki/entities/register-13074.md) |
+| 13074's write scale is probed per device; where the probe cannot ask, only a factor measured on that exact firmware is used (`export_scale.WRITE_SCALE_ON_FIRMWARE`), else as handed while feed-in limitation is off, else the write is refused -- never a guess | [register 13074](.wiki/wiki/entities/register-13074.md) |
 
 **In the code and the tree.**
 

@@ -59,6 +59,7 @@ thing the capability test's restore rules exist to prevent.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -139,6 +140,8 @@ class Result:
     """True if the register moved and could not be put back, or could not be
     read after the write. The one outcome that may leave a house different
     from how it was found."""
+    mode: int | None = None
+    """What 13087 held when the probe read it: `MODE_ON`, or off."""
 
 
 #: The version of the block `document` returns.
@@ -253,6 +256,54 @@ def word_for(watts: float, write_units_per_count: int) -> int:
     return round(float(watts) / write_units_per_count)
 
 
+#: The factor measured on each firmware, for a write the probe cannot ask
+#: about. Matched exactly against either firmware string (2582, 13250), as
+#: `capabilities.CONFIRMED_ON_FIRMWARE` is, because the factor follows the
+#: firmware and a neighbouring version is unmeasured, not implied (#763). Each
+#: entry is a refusal or an acceptance the probe or the capability test saw, or
+#: a watched cap; the houses are on the wiki's `register-13074` page, which
+#: `tests/test_export_scale.py` holds every key to.
+WRITE_SCALE_ON_FIRMWARE: dict[str, int] = {
+    # SH-RT on B001: mkaiser, bar12, gerd, peter-sm, fwitten since P023,
+    # firetribe and an anonymous SH10RT, refused out of range and watched.
+    "SAPPHIRE-H_B001.V000.P020": MULTIPLIER,
+    "SAPPHIRE-H_B001.V000.P022": MULTIPLIER,
+    "SAPPHIRE-H_B001.V000.P023": MULTIPLIER,
+    # SH-RT on the older numbering: fwitten's pair and swo14's cluster.
+    "SAPPHIRE-H_01011.95.03": 1,
+    # SH-T: oliver-graf and GalKar (P071), Mike Grant (P067, a watched cap),
+    # Omar (P041), WS (P073: the integration's own write, 1060 held for 1060).
+    "PEARL-H_B000.V000.P067": 1,
+    "PEARL-H_B000.V000.P071": 1,
+    "PEARL-H_B000.V000.P073": 1,
+    "PEARL-H_B001.V001.P041": 1,
+    # SH-RS: bleughb (P057), Jam3s97 (P065), icefest (P066), adelin (P070).
+    "SUNSTONE-H_B000.V002.P057": 1,
+    "SUNSTONE-H_B000.V002.P065": 1,
+    "SUNSTONE-H_B000.V001.P066": 1,
+    "SUNSTONE-H_B000.V001.P070": 1,
+}
+
+
+def fallback(firmware: Iterable[str | None], mode: int | None) -> int | None:
+    """Return the factor to write with when the probe did not answer, or None.
+
+    The factor measured on this firmware first. Without one, feed-in
+    limitation **off** writes the word as handed: on every firmware measured to
+    multiply, a write is ignored while it is off, so nothing is lost there, and
+    every firmware measured to store a write while off stores it as handed (P073,
+    #817). With limitation on, or its state unread, there is no safe word, and
+    None means the write is refused rather than a house's limit guessed a
+    decade off.
+    """
+    for version in firmware:
+        if version in WRITE_SCALE_ON_FIRMWARE:
+            return WRITE_SCALE_ON_FIRMWARE[version]
+    if mode is not None and mode != MODE_ON:
+        return 1
+    return None
+
+
 #: Whatever a read or a write can raise that is not the device answering:
 #: `ModbusError` (a refusal included), a timeout and a lost socket.
 LOST = (ModbusError, TimeoutError, OSError)
@@ -302,7 +353,7 @@ async def async_probe(
             else None
         )
         if wanted is None:
-            return Result(None, plan, held=held)
+            return Result(None, plan, held=held, mode=mode)
         plan, sets_target = wanted, True
 
     lift = False
@@ -314,6 +365,7 @@ async def async_probe(
                 "while it is off the register ignores every write without an "
                 "exception, so no answer would mean anything",
                 held=held,
+                mode=mode,
             )
         if held < maximum:
             return Result(
@@ -322,6 +374,7 @@ async def async_probe(
                 f"export at the {held} W the register holds, below the "
                 f"{maximum} W maximum -- that curtails a real house",
                 held=held,
+                mode=mode,
             )
         lift = True
 
@@ -334,6 +387,7 @@ async def async_probe(
             held=held,
             wrote=None,
             mode_lifted=False,
+            mode=mode,
         )
 
     try:
@@ -366,6 +420,7 @@ async def async_probe(
             response=response,
             mode_lifted=lift,
             left_changed=True,
+            mode=mode,
         )
     left_changed = not mode_back
     if after != held and not (sets_target and answer == 1 and after == target):
@@ -401,6 +456,7 @@ async def async_probe(
         response=response,
         mode_lifted=lift,
         left_changed=left_changed,
+        mode=mode,
     )
 
 

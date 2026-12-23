@@ -294,14 +294,15 @@ class SungrowExportLimitNumber(SungrowNumber):
     async def _async_write_scale(self, value: float) -> int:
         """Return this inverter's write factor, measuring it if it is not known.
 
-        A probe that cannot answer falls back to ten, the factor every B001
-        firmware measured, and is **not** stored, so the next write asks
-        again. It cannot answer while feed-in limitation is off and the held
-        limit caps something -- and then the register ignores the write
-        anyway, so nothing is lost. Nor from a low held limit, such as 0 W,
-        to a new one of a tenth of the maximum or less: that write lands at a
-        tenth on firmware that stores the word as handed. A higher `value` is
-        asked with itself (`export_scale`, probe C).
+        A probe that cannot answer falls back to `export_scale.fallback`, and
+        is **not** stored, so the next write asks again: the factor measured
+        on this firmware, else the word as handed while feed-in limitation is
+        off, else the write is refused. It cannot answer while the limitation
+        is off and the held limit caps something -- where B001 ignores the
+        write and P073 stores it as handed (#817). Nor from a low held limit,
+        such as 0 W, to a new one of a tenth of the maximum or less, where
+        either factor is a new limit. A higher `value` is asked with itself
+        (`export_scale`, probe C).
 
         While either firmware string (2582, 13250) is unread, the write is
         refused: a factor is kept with the firmware it was measured on, so
@@ -354,13 +355,23 @@ class SungrowExportLimitNumber(SungrowNumber):
             )
             raise write_failed(self.entity_id, result.reason)
         if result.write_units_per_count is None:
+            factor = export_scale.fallback(firmware, result.mode)
+            if factor is None:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="write_scale_undetermined",
+                    translation_placeholders={
+                        "entity_id": self.entity_id,
+                        "reason": result.reason,
+                    },
+                )
             _LOGGER.info(
-                "Export limit write scale for %s not determined, dividing by %s: %s",
+                "Export limit write scale for %s not measured, writing at %s: %s",
                 self.entity_id,
-                export_scale.MULTIPLIER,
+                factor,
                 result.reason,
             )
-            return export_scale.MULTIPLIER
+            return factor
         _LOGGER.info(
             "Export limit write scale for %s: %s per count, because %s",
             self.entity_id,

@@ -2704,6 +2704,9 @@
     "firmware_not_read_yet": {
       "message": "{entity_id} konnte nicht geschrieben werden: Die Firmware wurde noch nicht gelesen, versuche es gleich noch einmal"
     },
+    "write_scale_undetermined": {
+      "message": "{entity_id} konnte nicht geschrieben werden: Der Schreibfaktor dieser Firmware ist noch nicht bekannt, und den Wechselrichter jetzt zu fragen würde seine Grenze ändern ({reason}). Setze einmal eine Grenze über einem Zehntel des Maximums, oder starte den erweiterten Test im Tab Diagnose"
+    },
     "write_scale_unread": {
       "message": "{entity_id} konnte nicht geschrieben werden: Die Grenzen der Einspeisebegrenzung konnten nicht gelesen werden, um den Schreibfaktor dieses Wechselrichters zu ermitteln: {error}"
     },

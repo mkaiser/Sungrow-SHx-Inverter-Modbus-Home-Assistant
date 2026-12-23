@@ -3690,3 +3690,7 @@ T-238 (Wallbox under iHomeManager): 8594 against 21308 during a charge turns pro
 ## [2026-12-23] updated | 95.01 and 51.05 gated: 13200 and 13250-13280 are not asked
 
 On the SH8.0RT and SH10RT-V112 readings, both versions join `ABSENT_ON_FIRMWARE` (#813). Pages: [firmware gating](concepts/firmware-gating.md), [95.01](entities/firmware-sapphire-h-01011-95-01.md), [51.05](entities/firmware-sapphire-h-01011-51-05.md), [the SH8.0RT](sources/sh80rt-3p-oliver-schlecht-anon-12107613165-battery-sbr096-meter-direct-lan-summary.md), [the SH10RT-V112](sources/sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md).
+
+## [2026-12-23] updated | 13074: no more divide-by-ten guess when the probe cannot answer
+
+`export_scale.fallback`: the factor measured on the exact firmware (`WRITE_SCALE_ON_FIRMWARE`), else as handed while feed-in limitation is off, else the write is refused (#817). Pages: [register 13074](entities/register-13074.md), [WS's SH25T](sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md).

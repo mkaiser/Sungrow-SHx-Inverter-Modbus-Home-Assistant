@@ -31,6 +31,7 @@ from modbus_connection import (
 import pytest
 
 from sungrow_modbus.addresses import Address
+from sungrow_modbus.hybrid_inverter import export_scale
 from sungrow_modbus.hybrid_inverter.export_scale import (
     LIMIT,
     MAXIMUM,
@@ -567,3 +568,38 @@ async def test_a_put_back_tries_on_past_a_read_that_fails() -> None:
 
     assert await _put_back(inverter, 3000, 30000, 3000)
     assert inverter.held == 3000
+
+
+@pytest.mark.parametrize(
+    ("firmware", "mode", "factor"),
+    [
+        # Measured on this firmware: that factor, whatever the mode.
+        (("SAPPHIRE-H_01011.95.14", "SAPPHIRE-H_B001.V000.P023"), 0xAA, 10),
+        (("PEARL-H_01011.01.47", "PEARL-H_B000.V000.P073"), 0xAA, 1),
+        (("SAPPHIRE-H_01011.95.03", None), 0x55, 1),
+        # Unmeasured, limitation off: as handed (#817).
+        (("SAPPHIRE-H_01011.95.99", "SAPPHIRE-H_B001.V000.P099"), 0x55, 1),
+        # Unmeasured, limitation on or unread: no safe word, refused.
+        (("SAPPHIRE-H_01011.95.99", "SAPPHIRE-H_B001.V000.P099"), 0xAA, None),
+        (("SAPPHIRE-H_01011.95.99", None), None, None),
+    ],
+)
+def test_an_unanswered_probe_falls_back_on_the_firmware_then_the_mode(
+    firmware: tuple[str | None, ...], mode: int | None, factor: int | None
+) -> None:
+    """The factor is never guessed where it would set a live limit."""
+    assert export_scale.fallback(firmware, mode) == factor
+
+
+def test_every_measured_factor_is_on_the_wiki_page() -> None:
+    """Each firmware in the table has its houses on `register-13074`."""
+    from pathlib import Path
+
+    page = (
+        Path(__file__).resolve().parent.parent / ".wiki/wiki/entities/register-13074.md"
+    ).read_text(encoding="utf-8")
+    for version in export_scale.WRITE_SCALE_ON_FIRMWARE:
+        short = (
+            version.rsplit(".", 1)[-1] if "_B0" in version else version.split("_")[-1]
+        )
+        assert short in page, version

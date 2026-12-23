@@ -6,7 +6,7 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 77. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 1, Go 1, Dependency 8, Upstream-release 1, Event 7, Hands 22.
+Waiting (see [Waiting](#waiting)): On-demand 1, Go 1, Dependency 7, Upstream-release 1, Event 7, Hands 22.
 
 ## Start now
 
@@ -110,7 +110,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | Hands |  |  |  | 2026-11-30 | inverter, agent | Find out why the daily import (13036) stays at 0 at night on an SH6.0RS. |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | Hands |  |  |  | 2026-12-20 | inverter, agent, firmware | Find which firmware and models support the site import limit. |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | Hands |  | 1 |  | 2026-12-21 | inverter, agent, firmware | Confirm 13074's scale on P071 with a second watched run, and 13018 / 33149-33150 on a second SH-T. |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
-| [T-080 (P071 export-limit fallback)](tasks/t-080%20-%20P071-export-limit-fallback.md) | Dependency | 1 |  |  | 2026-11-30 | inverter, agent, firmware | Give P071 the 1:1 export-limit fallback ([register 13074](../.wiki/wiki/entities/register-13074.md)). | T-026 (13074 scale on P071) |  |
+| [T-080 (P071 export-limit fallback)](tasks/t-080%20-%20P071-export-limit-fallback.md) | Done | 1 |  |  | 2026-12-23 | inverter, agent, firmware | Give P071 the 1:1 export-limit fallback ([register 13074](../.wiki/wiki/entities/register-13074.md)). | T-026 (13074 scale on P071) |  |
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | Hands |  |  |  | 2026-11-30 | inverter, agent, firmware | Confirm forced startup (13017) on an SH-T firmware beyond P038 ([register 13017](../.wiki/wiki/entities/register-13017.md)). |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
 | [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md) | Event |  |  |  | 2026-11-30 | inverter, agent | See the fault words during a real fault. |  | event: a reading during a real grid or battery fault; hands: the battery words through a dongle |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | Hands |  |  |  | 2026-12-18 | inverter, agent | Decide whether the meter phase voltage and current (5741-5746) need reading on their own on dongle houses (closed #756; `layout.py` changes only on measurement). |  | hands: a diagnosis from an affected owner |
@@ -246,9 +246,8 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: go: 2027-01-05, two weeks after the handover repair reached the mirror
 
-### Dependency (8)
+### Dependency (7)
 
-- [T-080 (P071 export-limit fallback)](tasks/t-080%20-%20P071-export-limit-fallback.md), Future: T-026 (13074 scale on P071)
 - [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md), Future: T-205 (Car at gerd's); hands: verifybatterymodes on the maintainer's SH10RT
 - [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md), Future: T-205 (Car at gerd's); event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full
 - [T-003 (Finish wallbox control)](tasks/t-003%20-%20Finish-wallbox-control.md), Future: T-204 (Standalone wallbox); T-205 (Car at gerd's)
