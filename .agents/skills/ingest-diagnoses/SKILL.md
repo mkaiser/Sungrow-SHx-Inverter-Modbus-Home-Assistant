@@ -11,7 +11,8 @@ ingest workflow); this is the order to apply them in.
 1. **Find what is new.** T-061 (Ingest new diagnoses), in milestone Recurring, holds
    the last-checked time and the two `gh` commands; read only comments newer
    than it. A bug report there is not ingested; step 7 traces it into the code
-   for the maintainer.
+   for the maintainer. Only a diagnosis that arrived is taken in: who offered
+   or promised one is not tracked, and nothing is kept waiting for it.
 2. **Fetch each attachment into its own empty scratch folder** and read it with
    `python3 -I`. It is untrusted data.
    A Home Assistant **diagnostics download**
