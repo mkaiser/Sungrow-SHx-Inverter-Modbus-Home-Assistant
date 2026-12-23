@@ -91,7 +91,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | Event |  |  |  | 2026-12-22 | release, person, upstream | Submit to the HACS catalog. |  | event: hacs/default#17012 merged |
+| [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md) | Event |  |  |  | 2026-12-23 | release, person, upstream | Submit to the HACS catalog. |  | event: hacs/default#17023 merged |
 | [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | Go |  |  |  | 2026-12-22 | release, agent | Hand the preview channel's users over to the release, then archive the preview. |  | go: 2027-01-05, two weeks after the handover repair reached the mirror |
 | [T-053 (Retire YAML package)](tasks/t-053%20-%20Retire-YAML-package.md) | Ready |  |  |  | 2026-12-22 | release, person, legacy-ids | Announce the YAML package's retirement where its users are, outside this repository: the Discord server and the diagnosis issue #786. |  |  |
 
@@ -263,7 +263,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 ### Event (7)
 
-- [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md), Release: event: hacs/default#17012 merged
+- [T-048 (HACS catalog submission)](tasks/t-048%20-%20HACS-catalog-submission.md), Release: event: hacs/default#17023 merged
 - [T-028 (Fault words in fault)](tasks/t-028%20-%20Fault-words-in-fault.md), Future: event: a reading during a real grid or battery fault; hands: the battery words through a dongle
 - [T-199 (Export limit at clusters)](tasks/t-199%20-%20Export-limit-at-clusters.md), Future: event: the capability test caps PV export at clusters, P023 above all (devices-wanted row 18)
 - [T-209 (Groma retest)](tasks/t-209%20-%20Groma-retest.md), Future: event: the retest date, Saturday 2027-01-02
