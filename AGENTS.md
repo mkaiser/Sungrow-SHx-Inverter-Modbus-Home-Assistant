@@ -88,7 +88,7 @@ failing test.
 | An exception response is an answer; a timeout or a lost connection is not. Probes are three-valued, `None` never reads as `False`, and a test fixture raises the real exception type | [a failed read is not a refusal](.wiki/wiki/concepts/failed-read-is-not-refusal.md) |
 | 13000's `0x0000` is Running, and a dongle re-encodes the codes | [register 13000](.wiki/wiki/entities/register-13000.md) |
 | Addresses are protocol addresses; maps use `reg()`; no literal addresses outside tests | [protocol addresses](.wiki/wiki/concepts/protocol-addresses.md) |
-| Firmware is read before anything decides on it; `CONFIRMED_ON_FIRMWARE` only from a watched write | [firmware gating](.wiki/wiki/concepts/firmware-gating.md) |
+| Firmware is read before anything decides on it; `CONFIRMED_ON_FIRMWARE` only from a watched write, and a device's own watched write unlocks the control on that device alone (`capability_test.unlock`) | [firmware gating](.wiki/wiki/concepts/firmware-gating.md) |
 | A dongle's 0, and an all-NUL string, are not evidence of a capability | [zero means absent](.wiki/wiki/concepts/zero-means-absent.md) |
 | A lifetime counter past a million kWh is a broken word, not a reading; one a wrap short is caught by what it contains | [a million kWh is not a reading](.wiki/wiki/concepts/a-million-kwh-is-not-a-reading.md) |
 | 2612 and 2628 send padded frames; add to `layout.py` only from `blocks.py`'s strict measurement | [padded frames](.wiki/wiki/concepts/padded-frames.md) |
@@ -133,6 +133,8 @@ Edit the source, not the output (`AGENTS.workflow.md`). Here that means:
 - the list of diagnosis contributors in `README.md`, between its markers --
   `generate_contributors.py`, from the diagnoses;
 - `scripts/dev/simulator_registers.json` -- `generate_simulator_registers.py`;
+- `src/sungrow_modbus/hybrid_inverter/seen_firmware.py` -- `generate_seen_firmware.py`,
+  from the diagnoses;
 - `doc/entity_names.md`, `doc/text_translation_review.md` and `doc/entity_ids.md` --
   `scripts/helpers/review_names.py --markdown`, `--texts` and `--ids`;
 

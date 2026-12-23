@@ -1,6 +1,6 @@
 # The texts, for review
 
-**615 texts**: everything in `strings.json` that is not an entity name, by its
+**620 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1296,7 +1296,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (170)
+## Selector options (175)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2087,6 +2087,36 @@ and bold are kept.
 > **EN** What varies between installations is the thing no specification has told this project reliably.
 
 > **DE** Was sich zwischen Anlagen unterscheidet, hat diesem Projekt noch keine Spezifikation verlässlich gesagt.
+
+### `selector.flow_text.options.notice_unlocked`
+
+> **EN** **This run watched {controls} work on your inverter.** No test in this release had confirmed that on firmware {firmware}, so they appear here once no test is running and auto repeat is off. Send this document to [the diagnosis issue]({url}): it brings them to every inverter on this firmware.
+
+> **DE** **Dieser Lauf hat {controls} an deinem Wechselrichter wirken sehen.** Kein Test in dieser Version hatte das auf Firmware {firmware} bestätigt; sie erscheinen hier, sobald kein Test läuft und die automatische Wiederholung aus ist. Schicke dieses Dokument an [das Diagnose-Issue]({url}): Dann bekommt sie jeder Wechselrichter mit dieser Firmware.
+
+### `selector.flow_text.options.notice_unseen`
+
+> **EN** **No diagnosis of firmware {firmware} has reached this project yet**, so this document is the first. Please send it.
+
+> **DE** **Von Firmware {firmware} hat dieses Projekt noch keine Diagnose**, dieses Dokument wäre die erste. Bitte schicke es.
+
+### `selector.flow_text.options.notice_findings`
+
+> **EN** **{count} check(s) found something unexpected.** The *Results* on the Diagnosis tab name them, and they are what this project most needs to see.
+
+> **DE** **{count} Prüfung(en) haben etwas Unerwartetes gefunden.** Die *Ergebnisse* im Tab Diagnose nennen sie, und genau die braucht dieses Projekt am meisten.
+
+### `selector.flow_text.options.notice_hidden`
+
+> **EN** {count} control(s) stay hidden on this firmware until a test watches them work: {controls}. The extended test can unlock them, best run in daylight with export.
+
+> **DE** {count} Steuerung(en) bleiben auf dieser Firmware ausgeblendet, bis ein Test sie wirken sieht: {controls}. Der erweiterte Test kann sie freischalten, am besten bei Tageslicht und Einspeisung.
+
+### `selector.flow_text.options.notice_known`
+
+> **EN** Firmware {firmware} is known to this project, and this run found nothing new on it: sending the document is welcome, not needed.
+
+> **DE** Firmware {firmware} kennt dieses Projekt schon, und dieser Lauf hat darauf nichts Neues gefunden: Das Dokument zu schicken ist willkommen, aber nicht nötig.
 
 ### `selector.flow_text.options.notice_refused`
 

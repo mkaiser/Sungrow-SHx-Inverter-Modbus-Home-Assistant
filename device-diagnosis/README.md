@@ -143,7 +143,9 @@ refused*, *inconclusive*, *readable* (it answered, and nothing wrote to it),
 capability, what each mode does with it, and what is still untested.
 
 The **capability test** is what the project needs most: a control appears on a
-firmware only once a test watched it work there. It runs only with your leave:
+firmware only once a test watched it work there. In Home Assistant, what it
+watched work appears on your own inverter at once; sent, on everyone's with
+that firmware. It runs only with your leave:
 in Home Assistant by pressing **Start** in an *Extended test* mode, the mode a
 new installation is set to; in a terminal at the last question, which reads out
 every effect first and where Enter is yes (`--capability-test no`, or a run with

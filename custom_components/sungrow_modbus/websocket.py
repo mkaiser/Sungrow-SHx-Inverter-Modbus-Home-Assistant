@@ -17,7 +17,7 @@ from homeassistant.components import websocket_api
 from homeassistant.const import ATTR_DEVICE_ID, CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
-from sungrow_modbus.capability_test import results
+from sungrow_modbus.capability_test import results, unlock
 from sungrow_modbus.capability_test.labels import CONTROLS
 from sungrow_modbus.hybrid_inverter.capabilities import awaiting_test
 
@@ -106,7 +106,9 @@ def ws_results(
     view["hidden_controls"] = [
         CONTROLS.get(capability.value)
         or {"en": capability.value, "de": capability.value}
-        for capability in sorted(awaiting_test(runtime.capabilities, runtime.firmware))
+        for capability in sorted(
+            awaiting_test(runtime.capabilities, runtime.firmware) & unlock.UNLOCKABLE
+        )
     ]
     view["send_to"] = DIAGNOSIS_ISSUE_URL
     connection.send_result(msg["id"], view)

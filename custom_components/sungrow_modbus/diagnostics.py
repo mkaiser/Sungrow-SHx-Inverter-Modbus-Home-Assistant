@@ -443,6 +443,12 @@ def _capabilities(device: Any, resolved: frozenset[Capability]) -> dict[str, Any
         "answered_when_probed": sorted(c.value for c in probed),
         "absent_for_this_model": sorted(c.value for c in absent),
         "table_contradicted_by_device": sorted(c.value for c in (probed & absent)),
+        # What this inverter's own capability test unlocked: not in any
+        # release's firmware table, so a report about one of these controls
+        # is about a firmware nobody else has confirmed it on.
+        "confirmed_on_this_inverter": sorted(
+            c.value for c in getattr(device, "confirmed_here", frozenset())
+        ),
     }
 
 

@@ -1007,6 +1007,7 @@ def resolve(
     output_type: int | None = None,
     probed: frozenset[Capability] | None = None,
     firmware: str | Iterable[str | None] | None = None,
+    confirmed_here: frozenset[Capability] = frozenset(),
 ) -> frozenset[Capability]:
     """Work out what a device has, from what it said and what answered.
 
@@ -1021,6 +1022,8 @@ def resolve(
     it acts on is among the result: a firmware entry says the write does what
     it should, and only the device can say the register is there. One in
     `WITHHELD_FROM` is left out where the device is known not to obey it.
+    `confirmed_here` is what this device's own capability test watched work
+    (`capability_test.unlock`), granted under the same two conditions.
     """
     resolved = set(probed or frozenset())
     if output_type is not None:
@@ -1028,13 +1031,21 @@ def resolve(
             resolved.add(Capability.THREE_PHASE)
         else:
             resolved.discard(Capability.THREE_PHASE)
-    for capability in confirmed_on_firmware(firmware):
+    return grant(frozenset(resolved), confirmed_on_firmware(firmware) | confirmed_here)
+
+
+def grant(
+    resolved: frozenset[Capability], controls: Iterable[Capability]
+) -> frozenset[Capability]:
+    """Add the confirmed controls whose read answered and nothing withholds."""
+    granted = set(resolved)
+    for capability in controls:
         if CONTROL_REQUIRES.get(capability) not in resolved:
             continue
         if WITHHELD_FROM.get(capability) in resolved:
             continue
-        resolved.add(capability)
-    return frozenset(resolved)
+        granted.add(capability)
+    return frozenset(granted)
 
 
 def with_sungrow_battery(

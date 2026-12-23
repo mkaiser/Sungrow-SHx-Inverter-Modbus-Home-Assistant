@@ -37,7 +37,7 @@ between them.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 import logging
@@ -51,10 +51,19 @@ from homeassistant.util import dt as dt_util
 from sungrow_modbus import Capability, block_test, string_inverter
 from sungrow_modbus.capability_test import (
     Options as ControlOptions,
+    labels,
     ledger,
     planned_steps as capability_test_steps,
+    unlock,
 )
 from sungrow_modbus.capability_test.plausibility import FIELDS, Plausibility
+from sungrow_modbus.hybrid_inverter.capabilities import (
+    awaiting_test,
+    confirmed_on_firmware,
+    firmware_strings,
+    grant,
+)
+from sungrow_modbus.hybrid_inverter.seen_firmware import SEEN_FIRMWARE
 from sungrow_modbus.wallbox import (
     ledger as wallbox_ledger,
     management as wallbox_management,
@@ -122,6 +131,11 @@ LEFT_CHANGED = (
 #: (`wallbox_capability_test.consented`): after its read in an extended run, or
 #: alone when auto repeat finds one due. Never beside another run.
 PART_WALLBOX = "wallbox capability test"
+
+
+#: Each entry's last state across a reload, in `hass.data`: the document it
+#: offered stays downloadable until Home Assistant restarts.
+KEPT_STATES = f"{DOMAIN}.diagnosis_states"
 
 
 @dataclass(frozen=True)
@@ -234,7 +248,18 @@ class DiagnosisRunner(DocumentedRuns):
 
         self.hass = hass
         self.entry = entry
-        self.state = DiagnosisState()
+        # A reload this runner asked for (`reload_wanted`) must not cost the
+        # owner the document it just offered them.
+        self.state: DiagnosisState = hass.data.get(KEPT_STATES, {}).pop(
+            entry.entry_id, DiagnosisState()
+        )
+        #: Whether what the kept runs watched work changed what this entry
+        #: has, so it wants a reload once nothing is running
+        #: (`SungrowDataUpdateCoordinator._async_recheck_capabilities`).
+        self.reload_wanted = False
+        #: The controls the last run watched work that this entry lacked,
+        #: for the notice that offers its document.
+        self._unlocked: frozenset[Capability] = frozenset()
         self._task: asyncio.Task[None] | None = None
         #: Whether this run's part B is the forced startup check alone.
         self._forced_startup = False
@@ -295,6 +320,43 @@ class DiagnosisRunner(DocumentedRuns):
         #: shutdown, which Home Assistant's harness reports as a lingering
         #: timer and which would be a real leak in a failed setup.
         self._observing: CALLBACK_TYPE | None = None
+
+    def watched_here(self) -> dict[Capability, str | None]:
+        """Return the controls the kept runs watched work, with when.
+
+        An inverter's runs only: a wallbox at its own address has none of the
+        checks (`capability_test.unlock`).
+        """
+        return unlock.watched(self._folded) if self.inverter_tests else {}
+
+    def confirmed_here(self) -> frozenset[Capability]:
+        """Return the controls the kept runs watched work; see `watched_here`."""
+        return frozenset(self.watched_here())
+
+    @callback
+    def _async_follow_confirmations(self) -> frozenset[Capability]:
+        """Take in what the kept runs now watched work; return what it adds.
+
+        A control watched for the first time, or one a newer run saw fail,
+        changes the entities, so the entry wants a reload; the coordinator
+        does it once no run is going and auto repeat is off.
+        """
+        if not self.inverter_tests:
+            return frozenset()
+        device = self._device()
+        here = self.confirmed_here()
+        before = device.confirmed_here
+        if here == before:
+            return frozenset()
+        device.confirmed_here = here
+        runtime = self.entry.runtime_data
+        added = grant(runtime.capabilities, here) - runtime.capabilities
+        dropped = (
+            (before - here) - confirmed_on_firmware(runtime.firmware)
+        ) & runtime.capabilities
+        if added or dropped:
+            self.reload_wanted = True
+        return added
 
     @property
     def tests(self) -> dict[str, Any] | None:
@@ -902,6 +964,7 @@ class DiagnosisRunner(DocumentedRuns):
                     # and folded with the runs before it.
                     attach_capability_test(document, block, self._device())
                     self._folded = await self._async_record(block, document)
+                    self._unlocked = self._async_follow_confirmations()
                 self.attach_kept(document)
                 await recording.async_attach(document, self.entry)
         except Exception as err:  # a button press must not be able to crash the loop
@@ -1157,11 +1220,62 @@ class DiagnosisRunner(DocumentedRuns):
             f"{texts('notice_link', link=link, time=lapses.strftime('%H:%M'))} "
             f"{texts('notice_never_expires')}\n\n"
             f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)} "
-            f"{texts('notice_send_why')}",
+            f"{texts('notice_send_why')}"
+            f"{self._worth_sending(texts)}",
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )
         self._lapsed = async_call_later(self.hass, LINK_VALID, self._async_mark_lapsed)
+
+    def _worth_sending(self, texts: Texts) -> str:
+        """Say what makes this document worth sending, or that nothing does.
+
+        In the order it matters to the project: controls this run watched
+        work where no release had, a firmware no committed diagnosis reports,
+        a finding, and what a read-only run leaves hidden. Empty for a device
+        without an inverter's test, which has no firmware table to weigh.
+        """
+        unlocked, self._unlocked = self._unlocked, frozenset()
+        if not self.inverter_tests:
+            return ""
+        runtime = self.entry.runtime_data
+        strings = firmware_strings(runtime.firmware)
+        if not strings:
+            return ""
+        firmware = strings[-1]
+        lang = "de" if self.hass.config.language.startswith("de") else "en"
+
+        def named(controls: Iterable[Capability]) -> str:
+            return ", ".join(
+                (labels.CONTROLS.get(c.value) or {}).get(lang, c.value)
+                for c in sorted(controls)
+            )
+
+        said: list[str] = []
+        if unlocked:
+            said.append(
+                texts(
+                    "notice_unlocked",
+                    controls=named(unlocked),
+                    firmware=firmware,
+                    url=DIAGNOSIS_ISSUE_URL,
+                )
+            )
+        if not SEEN_FIRMWARE & set(strings):
+            said.append(texts("notice_unseen", firmware=firmware))
+        tested = self.state.extended
+        if tested and (count := unlock.findings(self._folded)):
+            said.append(texts("notice_findings", count=str(count)))
+        hidden = awaiting_test(runtime.capabilities, runtime.firmware) & (
+            unlock.UNLOCKABLE
+        )
+        if hidden and not tested:
+            said.append(
+                texts("notice_hidden", count=str(len(hidden)), controls=named(hidden))
+            )
+        if not said:
+            said.append(texts("notice_known", firmware=firmware))
+        return "".join(f"\n\n{one}" for one in said)
 
     @callback
     def async_announce_start(self, mode: str) -> None:
@@ -1204,6 +1318,8 @@ class DiagnosisRunner(DocumentedRuns):
         what Home Assistant's own test harness calls a lingering timer.
         """
         self._async_cancel_lapse()
+        if self.state.document is not None and not self.state.running:
+            self.hass.data.setdefault(KEPT_STATES, {})[self.entry.entry_id] = self.state
         if self._observing is not None:
             self._observing()
             self._observing = None

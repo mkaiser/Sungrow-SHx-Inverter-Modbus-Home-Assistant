@@ -21,6 +21,13 @@ The firmware decides what is read at all and what may be written, so it is
   (`awaiting_test`: the read answered, nothing withholds it) is named on the
   dashboard's *Results*, which asks for the extended test and links #786
   (`ws_results`, `custom_components/sungrow_modbus/websocket.py`).
+- **A device's own capability test unlocks a control on that device alone**
+  (`src/sungrow_modbus/capability_test/unlock.py`): a behavioural check whose
+  newest settling run is CONFIRMED, in a run that put everything back and was
+  not simulated. Granted through the same `CONTROL_REQUIRES` and
+  `WITHHELD_FROM` as the table; dropped with the kept runs at a firmware
+  update. Only a committed diagnosis puts a firmware into
+  `CONFIRMED_ON_FIRMWARE` for everyone (`doc/architecture.md`, *Decisions*).
 - Both match either string exactly. **13250 can stay the same over an update**: P023 is `.95.14` and `.95.15`
   ([the reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)), P067 of the SH-T and of the SH-RS several builds
   (`doc/firmware_support.md`, *Columns*). An entry under 13250's name covers every build of it.

@@ -737,6 +737,23 @@ automation the owner made from one, can edit and can delete.
   managed wallbox is controlled through the inverter's EV charger block
   (`hybrid_inverter/ev_charger.py`), behind `EV_CHARGER_CONTROL`: only on
   firmware where those writes were watched.
+- **A device's own capability test unlocks a control on that device.**
+  `CONFIRMED_ON_FIRMWARE` grants a control on every device of a firmware,
+  from a committed diagnosis; `capability_test.unlock` grants it on the one
+  inverter whose kept runs watched it work, under the same two conditions
+  (`CONTROL_REQUIRES`, `WITHHELD_FROM`, applied by `capabilities.grant`).
+  Narrower than the table: a behavioural check only, the newest run that
+  settled it decides, a run that left the house changed (outcome 5) or was
+  simulated unlocks nothing, and the kept runs go with a firmware update, a
+  new diagnosis schema or *Clear test results*. A changed set reloads the
+  entry once no run is going and auto repeat is off, since a reload ends
+  both; the offered document is carried across it (`diagnosis.KEPT_STATES`).
+  Such a control carries `confirmed_on_this_inverter` with the run's time,
+  and the diagnostics list them, so a report shows where it came from. The
+  notice after a run says what makes its document worth sending
+  (`DiagnosisRunner._worth_sending`): what it unlocked, a firmware no
+  committed diagnosis reports (`hybrid_inverter/seen_firmware.py`, generated),
+  a finding.
 - **An inference decides what is shown; the owner decides what is written.**
   Who drives a wallbox cannot be read from any register, only inferred from
   behaviour (`wallbox/management.py`: an inverter managing a charge rewrites

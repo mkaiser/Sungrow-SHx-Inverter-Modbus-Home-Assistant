@@ -360,7 +360,11 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
         forwarded over a WiNet-S, so an entry could then never finish setting
         up at all.
 
-        Only **growth** reloads. A capability disappearing is far more likely
+        So does a change in what the entry's own capability test watched work
+        (`DiagnosisRunner.reload_wanted`), either way, once no run is going and
+        auto repeat is off.
+
+        Otherwise only **growth** reloads. A capability disappearing is far more likely
         to be one unlucky read than hardware being unplugged, and reloading on
         that would turn a blip into entity-registry churn.
         """
@@ -390,7 +394,29 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
             )
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
             return
-        gained = self.device.capabilities() - runtime.capabilities
+        runner = runtime.diagnosis
+        if (
+            getattr(runner, "reload_wanted", False)
+            and not runner.state.running
+            and not runner.continuous.active
+        ):
+            # Not while a run goes or auto repeat holds its leave: a reload
+            # ends both, and auto repeat is never resumed.
+            self._reload_scheduled = True
+            _LOGGER.info(
+                "%s: its capability test changed what it watched work; "
+                "reloading, so those controls are created or removed",
+                self.name,
+            )
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            return
+        # What its own test watched work comes in by the reload above, when
+        # nothing is running.
+        gained = (
+            self.device.capabilities()
+            - runtime.capabilities
+            - self.device.confirmed_here
+        )
         # A control setup withheld comes back only because the read that
         # withheld it was missed this time, so it is not growth.
         gained -= {

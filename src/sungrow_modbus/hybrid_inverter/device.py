@@ -62,6 +62,9 @@ class SungrowInverter(RefusalMemory):
         for attribute, component in COMPONENTS.items():
             setattr(self, attribute, component(unit))
         self.derived = Derived(self)
+        #: The controls this device's own capability test watched work
+        #: (`capability_test.unlock`), set by whoever keeps its runs.
+        self.confirmed_here: frozenset[Capability] = frozenset()
         # Field names are unique across components, which the tests assert, so
         # a derived value can ask for one without knowing where it lives.
         self._fields = {
@@ -169,7 +172,9 @@ class SungrowInverter(RefusalMemory):
         """
         if probed is None:
             probed = probe(self._read_or_none)
-        return resolve(self.output_type, probed, self.firmware_strings)
+        return resolve(
+            self.output_type, probed, self.firmware_strings, self.confirmed_here
+        )
 
     def probed_capabilities(self) -> frozenset[Capability]:
         """Return the capabilities whose registers actually answered.

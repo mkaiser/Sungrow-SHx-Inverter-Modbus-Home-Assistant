@@ -64,7 +64,8 @@ Under *Run → Start*:
 2. Choose the **Mode**. A new installation is set to *Extended test (auto
    repeat)*, so look before you press. The extended test is the one worth
    sending: a control appears on your firmware only once a test watched it work
-   there, and yours does that for everyone on it. *Read-only* is for when
+   there. What yours watched appears on your inverter at once, and once sent,
+   for everyone on your firmware. *Read-only* is for when
    nothing may be written.
 3. Press **Start**.
 
@@ -128,11 +129,16 @@ them. It does hold the time of the reading and the values at that moment
 Look at it, then attach it to
 [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786):
 **Send it to the diagnosis thread (#786)**, beside the download, opens it.
+The notification at the end of a run says what makes this document worth
+sending: controls it watched work where no release had, a firmware the project
+has no diagnosis of, or a finding. Where none of those holds, it says so.
 
 Above the links, *Results* names any control hidden on your firmware because
 no test has yet watched it work there. The extended test can unlock it, best
-run in daylight with export; once a sent test has confirmed it on your firmware, the
-control appears with the release that records it.
+run in daylight with export. A control it watched work appears once no test
+is running and auto repeat is off (the entry reloads for it), and says
+*confirmed on this inverter* in its attributes. A later run that sees it fail
+takes it away again.
 
 **No link there?** The file is kept until Home Assistant restarts. Press
 **Device page** under *Run → Info*, then **Download diagnostics** on that

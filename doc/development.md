@@ -259,6 +259,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `firmware_cells.py` | Part of it: what a cell of the page says, its marks and how firmwares split |
 | `firmware_packs.py` | Part of it: the battery packs' table, by BCU firmware |
 | `firmware_measured.py` | Part of it: the table of what the capability tests measured |
+| `generate_seen_firmware.py` | Write `src/sungrow_modbus/hybrid_inverter/seen_firmware.py`: both firmware strings (2582, 13250) of every committed inverter diagnosis, which the notice after a run reads to say a firmware is new to the project |
 | `generate_simulator_registers.py` | The simulator's seed, from the library's inverter map |
 | **`scripts/release/`** | **Release gates** |
 | `sync_version.py` | Single source of truth for the version: moves it into `manifest.json` and into the PEP 723 header of every script that pins the library (found by its pin); `--check` in CI, `--set X.Y.Z` to release |

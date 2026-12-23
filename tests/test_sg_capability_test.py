@@ -342,7 +342,9 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     assert SERIAL not in str(section)
 
     # Download diagnostics carries the kept runs too, and still does after a
-    # restart, when the run's own document is gone.
+    # restart, when the run's own document is gone: a reload alone keeps it
+    # (`diagnosis.KEPT_STATES`), so what a restart empties is emptied here.
+    from custom_components.sungrow_modbus.diagnosis import KEPT_STATES
     from custom_components.sungrow_modbus.diagnostics import (
         async_get_config_entry_diagnostics,
     )
@@ -350,7 +352,9 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     with patch(
         "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
     ):
-        assert await hass.config_entries.async_reload(entry.entry_id)
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        hass.data.pop(KEPT_STATES, None)
+        assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         assert entry.runtime_data.diagnosis.state.document is None
         report = await async_get_config_entry_diagnostics(hass, entry)

@@ -26,7 +26,7 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 from sungrow_modbus import TIER_COMPONENTS, Capability, SungrowInverter
 from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
-from sungrow_modbus.hybrid_inverter.capabilities import with_sungrow_battery
+from sungrow_modbus.hybrid_inverter.capabilities import grant, with_sungrow_battery
 from sungrow_modbus.prober import Prober
 
 from . import cluster, modes, recording, silent_units, subdevice_retry, wallbox_address
@@ -400,6 +400,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     # Capability test runs kept from before a restart fold back in, so a
     # collection over a day survives one.
     await entry.runtime_data.diagnosis.async_load_ledger()
+    # What this inverter's own kept runs watched work is granted as a firmware
+    # entry would be, before any entity is made from the result.
+    inverter.confirmed_here = entry.runtime_data.diagnosis.confirmed_here()
+    capabilities = grant(capabilities, inverter.confirmed_here)
+    entry.runtime_data.capabilities = capabilities
 
     _async_drop_unused_corrections(hass, entry, serial)
     _async_remove_retired_controls(hass, serial)

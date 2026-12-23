@@ -22,6 +22,7 @@ from homeassistant.helpers.entity import Entity, EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 from sungrow_modbus import Capability, RegisterValue, present
+from sungrow_modbus.hybrid_inverter.capabilities import confirmed_on_firmware
 from sungrow_modbus.hybrid_inverter.derived import (
     GRID_VERDICT_FIELDS,
     UNMEASURED_UNDER_EMS,
@@ -475,6 +476,11 @@ class WritingEntity(EnglishEntityId):
         await self.coordinator.async_refresh()
 
 
+#: The attribute of a control unlocked by this inverter's own capability
+#: test: the time of the run that watched it work.
+CONFIRMED_HERE = "confirmed_on_this_inverter"
+
+
 class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinator]):
     """Base entity backed by one field of one component."""
 
@@ -502,6 +508,18 @@ class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinato
         assert serial is not None
         self._attr_unique_id = f"{serial}_{entity_description.key}"
         self._attr_device_info = self.coordinator.device_info
+        # A control this inverter's own capability test unlocked says so, and
+        # when: no release has it for this firmware, and a bug report should
+        # show that it came from here.
+        requires = entity_description.requires
+        if (
+            requires is not None
+            and requires
+            in getattr(self.coordinator.device, "confirmed_here", frozenset())
+            and requires not in confirmed_on_firmware(runtime_data.firmware)
+        ):
+            watched = runtime_data.diagnosis.watched_here()
+            self._attr_extra_state_attributes = {CONFIRMED_HERE: watched.get(requires)}
 
     @property
     def native_value_source(self) -> RegisterValue:

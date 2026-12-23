@@ -98,9 +98,10 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
   **capability test** writes each control, checks the inverter acted on it,
   and puts everything back. Both run from the dashboard
   ([device-diagnosis/README.md](device-diagnosis/README.md)). A control appears
-  only on firmware where a test watched it work, so an *Extended test* sent to
+  only on firmware where a test watched it work: an *Extended test* unlocks
+  what it watched on your own inverter, and sent to
   [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786)
-  is what brings yours.
+  on everyone's with your firmware.
 
 ## Current status
 

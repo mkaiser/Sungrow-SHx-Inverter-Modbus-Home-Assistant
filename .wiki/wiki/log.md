@@ -3702,3 +3702,7 @@ A write-path check, *feed-in ratio write*: one ratio that caps no less than the 
 ## [2026-12-23] updated | the dashboard names the controls a test could unlock
 
 `capabilities.awaiting_test` lists the controls `resolve` would grant but for a firmware entry in `CONFIRMED_ON_FIRMWARE`; the results card names them, asks for the extended test, and links #786 beside the download. Page: [firmware gating](concepts/firmware-gating.md).
+
+## [2026-12-23] updated | a device's own capability test unlocks its controls
+
+`capability_test.unlock` grants a control on the inverter whose kept runs watched it work (behavioural checks only, the newest settling run decides, no outcome 5, nothing simulated); the entry reloads once nothing runs. The notice after a run says what makes the document worth sending, from `hybrid_inverter/seen_firmware.py`. Page: [firmware gating](concepts/firmware-gating.md).
