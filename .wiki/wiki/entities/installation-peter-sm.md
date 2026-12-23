@@ -9,9 +9,14 @@ created: '2026-10-29'
 
 An [SH10RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.md) with an
 [SBR160](device-sbr-battery.md), read on the inverter's own LAN port, with a WiNet-S fitted but not
-in the path. Twenty-eight readings, all from Home Assistant, twenty-three with a capability test that ran. The first was
-published as `anonymous`; the later twenty-seven are signed `peter_sm`. All carry the stand-in
+in the path. Thirty readings, all from Home Assistant, twenty-four with a capability test that ran. The first and the
+thirtieth were published as `anonymous`; the twenty-eight between are signed `peter_sm`. All carry the stand-in
 `anon-91477823483`, so they are one installation.
+
+- **Its polls time out while every block answers a lone client**: on 1.0.2 the owner's log held ten 10 s timeouts in 72
+  minutes, two of them whole polls, and the diagnosis that followed read every block three times out of three with no
+  reconnect ([thirtieth reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md)).
+  That is [contention](../concepts/contention.md) with the other Home Assistant below, not a refusal.
 
 - **[13074](register-13074.md) writes times ten.** The probe answered it by refusal in every
   reading that ran, and the readback through the cable matched with feed-in limitation on.
@@ -53,8 +58,8 @@ published as `anonymous`; the later twenty-seven are signed `peter_sm`. All carr
   dark) and 271 s ([twelfth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-10-summary.md) to
   [fifteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-13-summary.md) readings),
   and three times more, at 363 s (after dark), 271 s and 303 s (sixteenth to eighteenth), and at
-  271 s in the twentieth, twenty-first and twenty-second. Eleven restarts, six of them back at
-  271 s to the second. Settings survived every restart.
+  271 s in the twentieth, twenty-first and twenty-second, and at 363 s after dark in the thirtieth. Twelve restarts,
+  six of them back at 271 s to the second. Settings survived every restart.
 - **A twelfth restart, after dark on an empty pack, did not come back to Running**, and the run
   reported outcome 5 and "the link dropped" though no poll was refused: the pack was at 1.0 %,
   under its 5 % minimum, and the inverter was in Standby by itself before the stop
@@ -74,7 +79,8 @@ published as `anonymous`; the later twenty-seven are signed `peter_sm`. All carr
   The discharging start threshold did as it was told twice.
 - The tenth reading's file is named `battery-thirdparty`, though the pack is the SBR160: its
   document lost the pack's own section (see [the page](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-thirdparty-meter-direct-lan-summary.md)).
-- The house held `battery_max_charge_power` at 10 W from the twelfth to the twentieth reading, so
+- The house held `battery_max_charge_power` at 10 W from the twelfth to the twentieth reading, and again in the
+  thirtieth, so
   the forced charge was not checked between the third and the twenty-first. In the twenty-first and
   twenty-second it is back at 10000 W, and **forced charge, forced discharge and the export limit
   all acted again** (1248 W, 1251 W and 1249 W, export held at 1249.5 W and 1253 W against 1250 W

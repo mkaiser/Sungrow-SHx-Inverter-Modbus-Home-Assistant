@@ -3710,3 +3710,11 @@ A write-path check, *feed-in ratio write*: one ratio that caps no less than the 
 ## [2026-12-23] updated | a silent block no longer takes the next one with it (#818)
 
 After a block's timeout or lost connection the poll waits for the inverter (`_async_link_back`, at most three asks of 5000) before the next block, so behind a proxy only the silent block fails. Page: [contention](concepts/contention.md).
+
+## [2026-12-23] ingested | peter-sm's thirtieth reading, signed anonymous (#786)
+
+Posted by Korsberg on 1.0.2 with the health dialog and two log excerpts. Every block answered three rounds with this
+entry's polling held off, while the owner's log before the run held ten 10 s timeouts and two whole polls lost: contention
+with the other Home Assistant the owner named before, not a refusal. The capability test checked readbacks only (empty
+pack, dark, 33047 held at 10 W); a restart took 363 s. The health dialog counts *Diagnosis: stop* as unavailable whenever no
+run is in flight; filed as a task. Pages: the source, [installation peter-sm](entities/installation-peter-sm.md).
