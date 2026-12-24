@@ -5,12 +5,12 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-24T12:52:05Z'
+updated_date: '2026-12-24T13:21:14Z'
 field_updated_at:
   status: '2026-12-24T12:46:52.947Z'
   assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-24T12:52:05.900Z'
+  content: '2026-12-24T13:21:14.223Z'
 labels:
   - inverter
   - agent
@@ -51,4 +51,6 @@ Find out where the daily import and export counters (13036, 13045) stand at 0 wh
 2026-12-24 13:46 CET. Built: hybrid_inverter/grid_day.py watches 13036 and 13045; at 0 while the total rises 1 kWh, three polls in a row, the day is the total less the total at the inverter's midnight. The two sensors, daily consumption and the Site use it (SungrowInverter.counted); the diagnosis and its plausibility checks keep the raw registers. Kept over a restart in .storage, only where a register stands still. Left: a release, then an affected owner (jusmop, #786) sees a figure in both sensors.
 
 2026-12-24 13:52 CET. Committed locally as 2a5347e. Not pushed. The first full gate had 2 failures (tests/test_energy_ceiling.py naming the old component), fixed; the full make check on the committed tree is running (/tmp/check-4.log, last line 'exit N'). Next: read it, then ask the maintainer about pushing and a release.
+
+2026-12-24 14:21 CET. Full make check green on the committed tree (6c6d782, 14265 passed). Eight commits unpushed on main; the maintainer was asked to push and release them as 1.0.6, no answer yet. Release notes must say: the energy counters moved from the slowest to the medium polling group. Not run on a real inverter yet.
 <!-- SECTION:NOTES:END -->

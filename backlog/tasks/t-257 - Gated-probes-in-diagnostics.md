@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-24T12:07:30Z'
-updated_date: '2026-12-24T12:52:06Z'
+updated_date: '2026-12-24T13:21:14Z'
 field_updated_at:
   status: '2026-12-24T12:46:53.873Z'
   assignee: '2026-12-24T12:28:27.843Z'
-  content: '2026-12-24T12:52:06.502Z'
+  content: '2026-12-24T13:21:14.867Z'
 labels:
   - diagnosis
   - agent
@@ -45,4 +45,6 @@ Leave out the document's firmware probes at 13250 where the firmware is known no
 2026-12-24 13:46 CET. The probes leave 13250 out on firmware in ABSENT_ON_FIRMWARE (document_probes.probes_without), so its absence in a document means it was not asked. The terminal diagnosis and the raw dump still ask it: an owner starts those on purpose, and a new reading would show if the firmware changed. Not traced: the three unanswered reads of about 20 s at setup the reporter saw.
 
 2026-12-24 13:52 CET. Committed locally as 883156e. Not pushed. The first full gate had 2 failures (tests/test_energy_ceiling.py naming the old component), fixed; the full make check on the committed tree is running (/tmp/check-4.log, last line 'exit N'). Next: read it, then ask the maintainer about pushing and a release.
+
+2026-12-24 14:21 CET. Full make check green on the committed tree (6c6d782, 14265 passed). Eight commits unpushed on main; the maintainer was asked to push and release them as 1.0.6, no answer yet. Release notes must say: the energy counters moved from the slowest to the medium polling group. Not run on a real inverter yet.
 <!-- SECTION:NOTES:END -->

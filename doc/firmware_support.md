@@ -109,7 +109,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | 14 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |
 | 15 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
 | 16 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | dongle | SH8.0RT-V112 | 4 |
-| 17 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 42 |
+| 17 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 44 |
 | 18 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
 | 19 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | direct | SH6.0RS | 2 |
 | 20 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | dongle | SH6.0RS | 1 |
@@ -217,35 +217,35 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | Measurement | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Export power limit write scale (13074) | 1:1 |  | 1:1 | 1:1 |  |  |  | 1:1 |  |  | 1:1 | 1:1 | ×10 |  | ×10 | ×10 | ×10 | ×10 | 1:1 | 1:1 |  | 1:1 | 1:1 |  | 1:1 |  |  |
-| Settings read back as written, over a cable |  |  |  | 7/7 |  |  |  |  |  |  | 12/12 |  | 102/102 |  | 36/36 |  | 294/294 |  | 12/12 |  |  |  |  |  |  |  |  |
+| Settings read back as written, over a cable |  |  |  | 7/7 |  |  |  |  |  |  | 12/12 |  | 102/102 |  | 36/36 |  | 303/303 |  | 12/12 |  |  |  |  |  |  |  |  |
 | Restart: running again after | 141–167 s |  | 153 s |  | 145–181 s |  | 157 s | 143 s |  |  | 170–197 s |  | 186–367 s |  | 181–185 s | 181 s | 168–530 s | 186 s | 151–162 s | 163 s |  |  | 291 s |  |  |  |  |
-| Behaviour: forced charge | ✓ 6, ? 2 |  |  | ✗ 1 | ✓ 2, ? 1 |  | ✓ 2 | ? 2 |  |  |  |  | ✓ 13 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 13, ✗ 3 | ✓ 2 | ✓ 1, ? 3 | ✓ 1 |  | ✓ 3 | ? 1 |  |  | ✓ 1 |  |
-| Behaviour: forced discharge | ✓ 2, ✗ 2, ? 2 |  | ? 1 |  | ✓ 2, ✗ 1, ? 2 |  | ± 1, ✗ 2 |  |  |  | ✓ 1 |  | ✓ 4 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 15, ✗ 2, ? 10 | ✓ 1, ? 1 | ✓ 2 |  |  |  | ? 1 |  |  | ✓ 1 |  |
+| Behaviour: forced charge | ✓ 6, ? 2 |  |  | ✗ 1 | ✓ 2, ? 1 |  | ✓ 2 | ? 2 |  |  |  |  | ✓ 13 | ✓ 1 | ✓ 4 | ✓ 2 | ✓ 15, ✗ 3 | ✓ 2 | ✓ 1, ? 3 | ✓ 1 |  | ✓ 3 | ? 1 |  |  | ✓ 1 |  |
+| Behaviour: forced discharge | ✓ 2, ✗ 2, ? 2 |  | ? 1 |  | ✓ 2, ✗ 1, ? 2 |  | ± 1, ✗ 2 |  |  |  | ✓ 1 |  | ✓ 4 | ✓ 1 | ✓ 3 | ✓ 1 | ✓ 16, ✗ 2, ? 10 | ✓ 1, ? 1 | ✓ 2 |  |  |  | ? 1 |  |  | ✓ 1 |  |
 | Behaviour: charge ceiling | ? 3 |  |  |  |  |  | ✗ 1, ? 1 |  |  |  |  |  | ✓ 3 | ✓ 1 |  |  | ✓ 2, ? 1 |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: export power limit | ✓ 1 |  |  |  | ×10 1 |  |  |  |  |  | ✗ 1 |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  | ? 1 |  |  |
-| Behaviour: export power limit under a discharge | ✓ 1 |  |  |  | ? 1 |  |  |  |  |  |  |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 15, ✗ 1, ? 6 | ✓ 1 | ✓ 2 |  |  |  |  |  |  |  |  |
+| Behaviour: export power limit under a discharge | ✓ 1 |  |  |  | ? 1 |  |  |  |  |  |  |  | ✓ 1 | ✓ 1 | ✓ 1 | ? 1 | ✓ 16, ✗ 1, ? 6 | ✓ 1 | ✓ 2 |  |  |  |  |  |  |  |  |
 | Behaviour: PV generation cut | ✓ 2 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 |  |  |  |  |  |  |  | ✓ 3 | ✓ 2 | ✓ 4 | ✓ 1 | ✓ 1 |  |  | ✓ 1 |  |  | ✓ 1 | ✓ 1 |  |
 | Behaviour: global MPP scan |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: forced-charging window | ? 25 |  |  |  | ? 2 |  | ? 27 | ? 1 |  |  |  |  | ✓ 9, ✗ 1, ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 2, ✗ 1, ? 17 | ? 1 | ? 4 | ? 1 |  |  |  |  |  |  |  |
-| Behaviour: discharge windows away from now | ✓ 1, ? 2 |  |  |  | ? 1 |  | ✓ 1 |  |  |  |  |  | ✓ 1, ? 3 |  | ✓ 2 |  | ✓ 2, ? 11 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  |  |  |  | ✓ 1 |  |  |  |  |  | ✓ 9 |  | ✓ 1 |  | ✓ 5, ✗ 1 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
-| Behaviour: EMS heartbeat |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ? 1 |  |  |  |  | ✓ 2 |  |  |  |  |  |
+| Behaviour: forced-charging window | ? 25 |  |  |  | ? 2 |  | ? 27 | ? 1 |  |  |  |  | ✓ 9, ✗ 1, ? 1 |  | ✓ 2, ? 1 | ✓ 1, ? 1 | ✓ 3, ✗ 1, ? 17 | ? 1 | ? 4 | ? 1 |  |  |  |  |  |  |  |
+| Behaviour: discharge windows away from now | ✓ 1, ? 2 |  |  |  | ? 1 |  | ✓ 1 |  |  |  |  |  | ✓ 1, ? 3 |  | ✓ 2 |  | ✓ 3, ? 11 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: site import limit | ✓ 1, ✗ 2, ? 1 |  |  |  |  |  | ✓ 1 |  |  |  |  |  | ✓ 9 |  | ✓ 1 |  | ✓ 7, ✗ 1 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
+| Behaviour: EMS heartbeat |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 2, ? 1 |  |  |  |  | ✓ 2 |  |  |  |  |  |
 | Behaviour: forced startup under low SoC |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |
 | Behaviour: charging start threshold |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Behaviour: discharging start threshold |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1, ? 1 |  | ✓ 1 |  | ✓ 2 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: backup mode write path | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 19 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
-| Behaviour: load control write path | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 19 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
-| Behaviour: weekend discharge enable write path | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 18 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
-| Behaviour: forced-charging window 2 encoding |  |  |  | refused 1 |  |  |  |  |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 12 |  | refused 1 |  |  |  |  |  |  |  |  |
-| Behaviour: EMS mode options | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ? 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 10, ? 9 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
-| Behaviour: feed-in ratio write |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: upper bound of battery_min_soc | ✓ 2 |  | ? 1 |  | ✓ 1 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |  |  | ✓ 9 |  | ✓ 1 |  |  |  |  |  |  |  |  |
-| Behaviour: upper bound of battery_max_soc | ✓ 4 |  | ? 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 19 |  | ✓ 1 |  |  | ? 3 |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_max_charge_power | ? 16 |  |  | ✗ 1 | ? 2 |  | ✓ 1, ? 1 | ✓ 1 |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 15, ? 4 |  | ✓ 1 |  |  | ? 2 |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_max_discharge_power | ? 1 |  |  | ✓ 1 | ✓ 1, ? 1 |  | ✓ 1, ? 1 | ✓ 1 |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 19 |  | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 28 |  | ? 1 | ✗ 1 | ? 2 |  | ✓ 1, ? 18 | ✓ 1 |  |  |  |  | ✗ 1, clamped 1 |  | ✗ 1 |  | ✓ 1, ✗ 18 |  |  |  |  | ? 2 |  |  |  | ✓ 1 |  |
-| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 19 |  |  |  |  |  |  |  |  |  |  |
-| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 19 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: backup mode write path | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 20 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
+| Behaviour: load control write path | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 20 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
+| Behaviour: weekend discharge enable write path | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 19 |  | ✓ 1 |  |  | ✓ 2 |  |  |  |  |  |
+| Behaviour: forced-charging window 2 encoding |  |  |  | refused 1 |  |  |  |  |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 13 |  | refused 1 |  |  |  |  |  |  |  |  |
+| Behaviour: EMS mode options | ✓ 4 |  | ✓ 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ? 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 11, ? 9 |  | ✓ 1 |  |  | ✓ 2 |  |  |  | ✓ 1 |  |
+| Behaviour: feed-in ratio write |  |  | ✓ 1 |  |  |  |  |  |  |  |  |  |  |  |  |  | ✓ 1, ✗ 1 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_min_soc | ✓ 2 |  | ? 1 |  | ✓ 1 |  | ✓ 1 |  |  |  |  |  | ✓ 1 |  |  |  | ✓ 10 |  | ✓ 1 |  |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_max_soc | ✓ 4 |  | ? 1 | ✓ 1 | ✓ 2 |  | ✓ 1 | ✓ 1 |  |  |  |  | ✓ 2 |  | ✓ 1 |  | ✓ 20 |  | ✓ 1 |  |  | ? 3 |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_max_charge_power | ? 16 |  |  | ✗ 1 | ? 2 |  | ✓ 1, ? 1 | ✓ 1 |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 16, ? 4 |  | ✓ 1 |  |  | ? 2 |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_max_discharge_power | ? 1 |  |  | ✓ 1 | ✓ 1, ? 1 |  | ✓ 1, ? 1 | ✓ 1 |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 20 |  | ✓ 1 |  |  |  |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_forced_charge_discharge_power | ? 28 |  | ? 1 | ✗ 1 | ? 2 |  | ✓ 1, ? 18 | ✓ 1 |  |  |  |  | ✗ 1, clamped 1 |  | ✗ 1 |  | ✓ 1, ✗ 19 |  |  |  |  | ? 2 |  |  |  | ✓ 1 |  |
+| Behaviour: upper bound of battery_charging_start_power |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 20 |  |  |  |  |  |  |  |  |  |  |
+| Behaviour: upper bound of battery_discharging_start_power |  |  |  |  |  |  |  |  |  |  |  |  | ✗ 2 |  | ✗ 1 |  | ✗ 20 |  |  |  |  |  |  |  |  |  |  |
 
 ### Backup power
 
@@ -640,12 +640,12 @@ What moves between firmware versions of one platform, over one kind of link:
 | B3 | SBHBCU-S | 22011.04.09 | unit 2 (dongle) | SBH100, SBH200 | 8 |
 | B4 | SBHBCU-S | 22011.04.11 | unit 200 (cable) | SBH400 | 2 |
 | B5 | SBHBCU-S | 22011.04.11 | unit 2 (dongle) | 25.34 kWh, no single model, SBH100, SBH150, SBH200, SBH300, SBH400 | 13 |
-| B6 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 1 |
+| B6 | SBRBCU-S | 22011.01.21 | unit 200 (cable) | SBR096 | 2 |
 | B7 | SBRBCU-S | 22011.01.21 | unit 2 (dongle) | SBR096 | 1 |
 | B8 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 |
 | B9 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 |
 | B10 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 |
-| B11 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 47 |
+| B11 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 48 |
 | B12 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192, SBR224 | 18 |
 | B13 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 |
 | B14 | SBSBCU-S | 22011.05.03 | unit 2 (dongle) | 15.36 kWh, no single model | 2 |

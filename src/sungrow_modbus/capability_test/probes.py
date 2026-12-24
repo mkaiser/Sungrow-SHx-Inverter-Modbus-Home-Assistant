@@ -241,12 +241,13 @@ EXPORT_MODE = Probe(
     unit="",
     exact=(0x55, 0xAA),
 )
-#: Register 13088, the feed-in limitation ratio, 0.1 % of the rated power per
+#: Register 13088, the feed-in limitation ratio, 0.1 % of 13074's maximum per
 #: count. V1.1.17: with 13074 also set, "the value of this tag takes
-#: precedence", and on P023 it follows 13074 as a share of the rating. Written
-#: only by the feed-in ratio check (`writepath`), never by the readback walk,
-#: whose two points would move the house's cap; with the export limit's leave,
-#: because a ratio is an export cap too.
+#: precedence", and on P023 it follows 13074 as a share of that maximum
+#: (5623), which on a 5 kW inverter is 6020 W. Written only by the feed-in
+#: ratio check (`writepath`), never by the readback walk, whose two points
+#: would move the house's cap; with the export limit's leave, because a ratio
+#: is an export cap too.
 FEED_IN_RATIO = Probe(
     field="feed_in_limitation_ratio",
     component="fast_holding",

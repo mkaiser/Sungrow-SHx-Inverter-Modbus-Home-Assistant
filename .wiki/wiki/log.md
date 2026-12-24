@@ -3760,3 +3760,11 @@ On firmware measured not to answer 13250 (95.03, 95.01, 51.05) the download's pr
 ## [2026-12-24] updated | daily grid registers that stand still
 
 The integration now counts the day's import and export from the totals once 13036 or 13045 is seen at 0 while its total rises 1 kWh. Pages: [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md).
+
+## [2026-12-24] ingested | sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2
+
+mahagon's SH5.0RT-V112, the first capability test on 5 kW (#786). [13074](entities/register-13074.md) writes ten watts per count there too, and 13088 is a share of 13074's maximum (6020 W), not of the rating: the check had called a write that worked "nothing measurable happened", and is corrected. Page: [the diagnosis](sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md).
+
+## [2026-12-24] ingested | sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3
+
+The thirty-first reading of that SH10RT-V112 (#786): the first effects watched on version 1 `.95.15`, all as commanded. Page: [the diagnosis](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md).

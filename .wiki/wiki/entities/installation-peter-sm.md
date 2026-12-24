@@ -9,8 +9,8 @@ created: '2026-10-29'
 
 An [SH10RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.md) with an
 [SBR160](device-sbr-battery.md), read on the inverter's own LAN port, with a WiNet-S fitted but not
-in the path. Thirty readings, all from Home Assistant, twenty-four with a capability test that ran. The first and the
-thirtieth were published as `anonymous`; the twenty-eight between are signed `peter_sm`. All carry the stand-in
+in the path. Thirty-one readings, all from Home Assistant, twenty-five with a capability test that ran. The first and the
+last two were published as `anonymous`; the twenty-eight between are signed `peter_sm`. All carry the stand-in
 `anon-91477823483`, so they are one installation.
 
 - **Its polls time out while every block answers a lone client**: on 1.0.2 the owner's log held ten 10 s timeouts in 72
@@ -18,6 +18,8 @@ thirtieth were published as `anonymous`; the twenty-eight between are signed `pe
   reconnect ([thirtieth reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md)).
   That is [contention](../concepts/contention.md) with the other Home Assistant below, not a refusal.
 
+- **On version 1 `.95.15` every check that could run acted as commanded**: forced charge and discharge, the export limit, the
+  discharge windows, the site import limit and the EMS heartbeat ([thirty-first reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)).
 - **[13074](register-13074.md) writes times ten.** The probe answered it by refusal in every
   reading that ran, and the readback through the cable matched with feed-in limitation on.
 - **The owner's automations change its settings through the day**, and the old YAML package polls the same port from another Home Assistant, by the
@@ -131,3 +133,5 @@ thirtieth were published as `anonymous`; the twenty-eight between are signed `pe
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-seventh reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-25-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-eighth reading, after a firmware update](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)
 - [SH10RT-V112, B001.V000.P023, peter_sm, the inverter's own LAN port, twenty-ninth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-27-summary.md)
+- [SH10RT-V112, B001.V000.P023, anonymous, the inverter's own LAN port, thirtieth reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md)
+- [SH10RT-V112, B001.V000.P023, anonymous, the inverter's own LAN port, thirty-first reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)

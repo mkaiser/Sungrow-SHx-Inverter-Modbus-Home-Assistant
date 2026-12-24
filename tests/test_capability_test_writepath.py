@@ -603,6 +603,39 @@ async def test_the_ratio_is_written_once_and_put_back_with_the_limit(
     assert "export_power_limit" in run.snapshot.touched
 
 
+@pytest.mark.parametrize(
+    ("back", "limit", "verdict"),
+    [
+        # mahagon's 5 kW inverter: 99 % of 6020 W, kept as 5950 W.
+        (988, 5950, CONFIRMED),
+        (990, 5960, CONFIRMED),
+        # The write came to nothing.
+        (1000, 6020, NO_EFFECT),
+        # A share of something else.
+        (822, 4950, NO_EFFECT),
+    ],
+)
+async def test_the_ratio_is_a_share_of_the_limits_maximum_in_steps_of_10_w(
+    house: MockModbusUnit, back: int, limit: int, verdict: str
+) -> None:
+    """The maximum (5623), not the rating; and a step of 13074 is no failure."""
+    _export(house, mode=0xAA, limit=6020, ratio=1000)
+    house.input[LIMIT_MAX] = 602
+
+    def follow(event: Any) -> None:
+        if event.address == RATIO and event.values[0] == 990:
+            house.holding[RATIO], house.holding[LIMIT] = back, limit
+
+    house.on_write(follow)
+    run = await _run(house, enable_export_limit=True)
+    run.export_write_scale = 10
+
+    row = _by_check(await run._feed_in_ratio_write())["feed-in ratio write"]
+
+    assert row.verdict == verdict
+    assert "(5960 W would follow)" in row.detail
+
+
 async def test_no_ratio_is_written_without_13074s_measured_factor(
     house: MockModbusUnit,
 ) -> None:

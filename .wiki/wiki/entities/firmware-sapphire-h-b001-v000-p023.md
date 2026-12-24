@@ -26,7 +26,7 @@ The most-measured firmware in the corpus.
   ([sixteenth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)).
   On an original SH10RT with a 10000 W battery ceiling ([anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)),
   13059 (51 %), 13058 (101 %) and **13052 (10100 W)** all refuse with 0x04, while 33047 and 33048 still store 10100 W and 33149 and 33150 store 1010 W.
-- **Register 13088 follows the export limit as a share of the rating**, over the cable: at
+- **Register 13088 follows the export limit as a share of its maximum (5623)**, which on a 5 kW inverter is 6020 W ([mahagon](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)), over the cable: at
   [peter-sm](installation-peter-sm.md) (10000 W SH10RT-V112) with 13074 at 1250 W it read 12.5 %
   (92 % before the write;
   [sixteenth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md),
@@ -55,14 +55,17 @@ The most-measured firmware in the corpus.
 - On an SH6.0RT-V112 ([firetribe](installation-firetribe.md)) 13074 writes **10 W per count**, read back: word 60
   gave 600 W, where 0.1 % of 6000 W would give 360 ([second reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)).
 - On a 5 kW SH5.0RT-V112 with version 1 `.95.14` ([mahagon](installation-mahagon.md)) the probe of
-  13074 was refused three times: it multiplies. A refusal cannot show the factor.
+  13074 was refused three times, and 600 W read back as 600: ten watts per count, as on every other size ([second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)).
 
 - **What a watched write confirmed on `.95.14` is offered on `.95.15` too**, because the gates know both as P023
-  ([firmware gating](../concepts/firmware-gating.md)). On `.95.15` so far only register writes were seen taken, no effect on battery or PV.
+  ([firmware gating](../concepts/firmware-gating.md)). On `.95.15` forced charge and discharge, the
+  export limit, the site import limit and the EMS heartbeat have been watched since ([peter-sm](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)); the PV cut has not.
 
 ## Diagnoses
 
 - [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-summary.md)
+- [SH5.0RT-V112, B001.V000.P023, mahagon, the inverter's own LAN port, second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)
+- [SH10RT-V112, B001.V000.P023, anonymous, the inverter's own LAN port, thirty-first reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)
 - [SH5.0RT-V112, B001.V000.P023, mahagon, a WiNet-S2 on WiFi](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-winet-wlan-summary.md)
 - [SH6.0RT-V112, B001.V000.P023, firetribe, the inverter's own LAN port](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-summary.md)
 - [SH6.0RT-V112, B001.V000.P023, firetribe, through a Modbus proxy, second cable reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md)

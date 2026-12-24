@@ -17,7 +17,7 @@ entry.
 | Firmware | A written word is | Measured at |
 | --- | --- | --- |
 | every B001 measured: [P020](firmware-sapphire-h-b001-v000-p020.md), [P022](firmware-sapphire-h-b001-v000-p022.md), [P023](firmware-sapphire-h-b001-v000-p023.md) | **multiplied by ten** before the range check | [mkaiser](installation-mkaiser.md), [bar12](installation-bar12.md), [gerd](installation-gerd.md), [peter-sm](installation-peter-sm.md), [fwitten](installation-fwitten.md) since P023; [firetribe](installation-firetribe.md)'s **6 kW** SH6.0RT-V112 ([readback](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md), and a watched 1250 W cap: export 2328.5 → 1134.5 W, [third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)); [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) on P023 (probe refused held 10000 W, readback 600 W, watched 1250 W cap: export 2502.5 → 1243.5 W) |
-| [P023](firmware-sapphire-h-b001-v000-p023.md), a 5 kW SH5.0RT-V112 on `.95.14` | **multiplied** by an unknown factor: the probe's write was refused, which ten and 0.1 % of the 5000 W rating both give | [mahagon](installation-mahagon.md), cable |
+| [P023](firmware-sapphire-h-b001-v000-p023.md), a 5 kW SH5.0RT-V112 on `.95.14` | **multiplied by ten**: the probe was refused, and 600 W read back as 600, where 0.1 % of the 5000 W rating would read 300 | [mahagon](installation-mahagon.md), cable ([second reading](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)) |
 | [PEARL-H_B000.V000.P071](firmware-pearl-h-b000-v000-p071.md) (SH-T) | stored as handed: word 600 read back as 600 over RS485, and a watched word of 125 held 106.5 W | [oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md), without a module; [GalKar](installation-galkar.md), through a WiNet-S |
 | [PEARL-H_B000.V000.P067](firmware-pearl-h-b000-v000-p067.md) (SH-T) | stored as handed, **watched**: a 1250 W cap held export at 1225 W by day and 1251 W in the evening, after the held 15000 W written back had been accepted where ten times it is above the maximum | [Mike Grant](installation-mike-grant.md), through a WiNet-S2 ([the probe](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md), [the cap](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-6-summary.md)) |
 | [PEARL-H_B001.V001.P041](firmware-pearl-h-b001-v001-p041.md) (SH10T) | stored as handed: the held 8200 W written back was accepted, ten times it is above the 10000 W maximum; the effect not watched (no export at 13.8 %) | [Omar](installation-omar.md), through a WiNet-S2: the probe's acceptance ([the diagnosis](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan-summary.md)) |
@@ -76,10 +76,14 @@ ignores writes on B001: no exception, no change. That is most houses.
 to ask, so the integration's former divide-by-ten fallback set a tenth of the limit asked for (#817). With the
 limitation off an unmeasured firmware is now written as handed: B001 ignores it, P073 stores it right.
 
-**Register 13088, the feed-in ratio, may be the way around the factor.** It holds the same limit as a share of the
-rating, takes precedence by V1.1.17 (`raw/hybrid-protocol-v1-1-17.md`), and on P023 follows a 13074 write. The capability
+**Register 13088, the feed-in ratio, may be the way around the factor.** It holds the same limit as a share of
+13074's maximum (5623), takes precedence by V1.1.17 (`raw/hybrid-protocol-v1-1-17.md`), and on P023 follows a 13074 write. The capability
 test's *feed-in ratio write* (`src/sungrow_modbus/capability_test/writepath.py`) writes it once, only where the run measured
-13074's factor, and puts 13088, 13074 and 13087 back in that order (`restore.restore_order`). No house has run it yet.
+13074's factor, and puts 13088, 13074 and 13087 back in that order (`restore.restore_order`). On **P023**, over the
+cable, a written 99 % moved 13074 at once: 10000 to 9900 W at [peter-sm](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md), and 6020 to 5950 W at
+[mahagon](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)'s 5 kW inverter, whose maximum is 6020 W. 13074 keeps steps of 10 W and 13088 is read
+back from it, so there it returned 98.8 %. On **P069** a WiNet-S answered 99.0 % and 14850 of 15000 W ([jusmop](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)),
+which may be its cache. Every other firmware is unmeasured.
 
 **A second dongle echoes a forwarded word, so an echo is not a measurement.** At
 [bigz2012](installation-bigz2012.md)'s SH10RS on

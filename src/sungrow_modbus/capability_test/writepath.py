@@ -82,6 +82,8 @@ FEED_IN_RATIO_CHECK = "feed-in ratio write"
 #: 13088's counts at 100 %, and the step the check moves it by: 10 %.
 RATIO_FULL = 1000
 RATIO_STEP = 100
+#: The steps 13074 is kept in on B001, in W.
+LIMIT_STEP_W = 10
 EMS_CHECK = "EMS mode options"
 
 
@@ -466,7 +468,9 @@ class WritePathSteps(EffectSteps):
         else:
             target = RATIO_FULL - RATIO_STEP // 10  # 99 %, a cap nothing reaches
         self._step(check)
-        rated = self._value("inverter_rated_output")
+        # 100 % is 13074's own maximum (5623), which on a 5 kW inverter is
+        # 6020 W and not its rating.
+        full = maximum or self._value("inverter_rated_output")
         if lift and (failure := await self._word(EXPORT_MODE, MODE_ON)) is not None:
             return [self._ratio_row(failure, "13087 did not take 0xAA", target)]
         # 13074 may follow the ratio: touched, so the restore checks it.
@@ -485,7 +489,7 @@ class WritePathSteps(EffectSteps):
             await self._word(EXPORT_MODE, mode)
         if failure is not None:
             return [self._ratio_row(failure, f"13088 {failure}", target)]
-        expected = None if rated is None else target / RATIO_FULL * float(rated)
+        expected = None if not full else target / RATIO_FULL * float(full)
         detail = (
             f"13088 held {held / 10:g} %, written {target / 10:g} %, read back "
             f"{ratio_after!r} %; 13074 held {float(limit):.0f} W, read "
@@ -493,7 +497,14 @@ class WritePathSteps(EffectSteps):
             + ("" if expected is None else f" ({expected:.0f} W would follow)")
             + ("" if self.direct is True else "; through a dongle, a cache")
         )
-        stored = ratio_after is not None and round(float(ratio_after) * 10) == target
+        # The limit is kept in steps of 10 W and the ratio read back from it, so
+        # it may come back a step lower: 98.8 % for 99 % of 6020 W.
+        slack = 0 if not full else LIMIT_STEP_W / float(full) * RATIO_FULL + 1
+        stored = (
+            ratio_after is not None
+            and round(float(ratio_after) * 10) != held
+            and abs(float(ratio_after) * 10 - target) <= min(slack, RATIO_STEP / 20)
+        )
         return [
             row(
                 check,
