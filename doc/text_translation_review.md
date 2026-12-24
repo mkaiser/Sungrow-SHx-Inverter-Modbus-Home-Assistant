@@ -2192,15 +2192,15 @@ and bold are kept.
 
 ### `selector.flow_text.options.tier_medium`
 
-> **EN** Medium, {interval}: battery level, temperatures, charge and discharge schedules, wallbox ({count} registers).
+> **EN** Medium, {interval}: battery level, temperatures, energy counters, charge and discharge schedules, wallbox ({count} registers).
 
-> **DE** Mittel, {interval}: Batterieladestand, Temperaturen, Lade- und Entladezeitpläne, Wallbox ({count} Register).
+> **DE** Mittel, {interval}: Batterieladestand, Temperaturen, Energiezähler, Lade- und Entladezeitpläne, Wallbox ({count} Register).
 
 ### `selector.flow_text.options.tier_slowest`
 
-> **EN** Slowest, {interval}: energy counters, firmware and monthly and yearly totals ({count} registers).
+> **EN** Slowest, {interval}: ratings, firmware and monthly and yearly totals ({count} registers).
 
-> **DE** Langsamste, {interval}: Energiezähler, Firmware sowie Monats- und Jahressummen ({count} Register).
+> **DE** Langsamste, {interval}: Nennwerte, Firmware sowie Monats- und Jahressummen ({count} Register).
 
 ### `selector.flow_text.options.tier_realtime_sg`
 

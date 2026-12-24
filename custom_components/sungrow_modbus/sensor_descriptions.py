@@ -381,7 +381,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="battery_state_of_health",
-        component="slowest_input",
+        component="medium_input",
         field="battery_state_of_health",
         translation_key="battery_state_of_health",
         legacy_name="Battery state of health",
@@ -472,7 +472,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_battery_charge",
-        component="slowest_input",
+        component="energy_input",
         field="daily_battery_charge",
         translation_key="daily_battery_charge",
         legacy_name="Daily battery charge",
@@ -486,7 +486,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_battery_charge_from_pv",
-        component="slowest_input",
+        component="energy_input",
         field="daily_battery_charge_from_pv",
         translation_key="daily_battery_charge_from_pv",
         legacy_name="Daily battery charge from PV",
@@ -500,7 +500,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_battery_discharge",
-        component="slowest_input",
+        component="energy_input",
         field="daily_battery_discharge",
         translation_key="daily_battery_discharge",
         legacy_name="Daily battery discharge",
@@ -514,7 +514,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_direct_energy_consumption",
-        component="slowest_input",
+        component="energy_input",
         field="daily_direct_energy_consumption",
         translation_key="daily_direct_energy_consumption",
         legacy_name="Daily direct energy consumption",
@@ -527,7 +527,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_exported_energy",
-        component="slowest_input",
+        component="energy_input",
         field="daily_exported_energy",
         translation_key="daily_exported_energy",
         legacy_name="Daily exported energy",
@@ -540,7 +540,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_exported_energy_from_pv",
-        component="slowest_input",
+        component="energy_input",
         field="daily_exported_energy_from_pv",
         translation_key="daily_exported_energy_from_pv",
         legacy_name="Daily exported energy from PV",
@@ -553,7 +553,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_imported_energy",
-        component="slowest_input",
+        component="energy_input",
         field="daily_imported_energy",
         translation_key="daily_imported_energy",
         legacy_name="Daily imported energy",
@@ -566,7 +566,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="daily_pv_generation",
-        component="slowest_input",
+        component="energy_input",
         field="daily_pv_generation",
         translation_key="daily_pv_generation",
         legacy_name="Daily PV generation",
@@ -1234,7 +1234,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="self_consumption_of_today",
-        component="slowest_input",
+        component="energy_input",
         field="self_consumption_of_today",
         translation_key="self_consumption_of_today",
         state_class=SensorStateClass.MEASUREMENT,
@@ -1361,7 +1361,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_battery_charge",
-        component="slowest_input",
+        component="energy_input",
         field="total_battery_charge",
         translation_key="total_battery_charge",
         legacy_name="Total battery charge",
@@ -1375,7 +1375,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_battery_charge_from_pv",
-        component="slowest_input",
+        component="energy_input",
         field="total_battery_charge_from_pv",
         translation_key="total_battery_charge_from_pv",
         legacy_name="Total battery charge from PV",
@@ -1389,7 +1389,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_battery_discharge",
-        component="slowest_input",
+        component="energy_input",
         field="total_battery_discharge",
         translation_key="total_battery_discharge",
         legacy_name="Total battery discharge",
@@ -1416,7 +1416,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_direct_energy_consumption",
-        component="slowest_input",
+        component="energy_input",
         field="total_direct_energy_consumption",
         translation_key="total_direct_energy_consumption",
         legacy_name="Total direct energy consumption",
@@ -1429,7 +1429,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_exported_energy",
-        component="slowest_input",
+        component="energy_input",
         field="total_exported_energy",
         translation_key="total_exported_energy",
         legacy_name="Total exported energy",
@@ -1442,7 +1442,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_exported_energy_from_pv",
-        component="slowest_input",
+        component="energy_input",
         field="total_exported_energy_from_pv",
         translation_key="total_exported_energy_from_pv",
         legacy_name="Total exported energy from PV",
@@ -1455,7 +1455,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_imported_energy",
-        component="slowest_input",
+        component="energy_input",
         field="total_imported_energy",
         translation_key="total_imported_energy",
         legacy_name="Total imported energy",
@@ -1468,7 +1468,7 @@ SENSOR_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
     ),
     SungrowSensorDescription(
         key="total_pv_generation",
-        component="slowest_input",
+        component="energy_input",
         field="total_pv_generation",
         translation_key="total_pv_generation",
         legacy_name="Total PV generation",

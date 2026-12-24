@@ -524,6 +524,11 @@ automation the owner made from one, can edit and can delete.
   for every coordinator). What must not count a kept value twice -- a moving
   average, a power integral, a delayed binary sensor -- asks whether this poll
   read it (`read_this_poll`), not whether the entity is available.
+- **The energy counters are read together, every 60 s** (`InverterEnergyInput`,
+  on the medium tier). Grid import and export are the ones an owner wants
+  fresh, but consumption is computed from all of 13002-13046: read at
+  different ages they would make it fall and rise, and Home Assistant would
+  book that. They are one pooled read, so it costs one request a minute.
 - **The domain is `sungrow_modbus`** (`sungrow` is taken by another
   integration). The library is published to PyPI as `sungrow-modbus`, over
   OIDC trusted publishing with no stored token.

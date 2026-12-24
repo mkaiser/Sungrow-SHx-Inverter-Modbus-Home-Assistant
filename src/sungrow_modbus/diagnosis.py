@@ -256,8 +256,8 @@ async def async_read_field_by_field(
     `Component` either updates or raises, and the library pools neighbouring
     registers, so **one** unanswerable register empties every field beside it:
     a measured SH8.0RT-V112 refused five scattered addresses inside the
-    13002-13046 energy block and lost all 33 of `slowest_input`'s fields for
-    it, on a machine whose WiNet-S served every one of them.
+    13002-13046 energy block and lost all 33 fields of the component then
+    holding it, on a machine whose WiNet-S served every one of them.
 
     Reducing `max_gap` does not help, because the all-or-nothing is in the
     component and not in the block plan. So each field is given a component

@@ -126,8 +126,10 @@ async def test_a_group_set_to_never_is_not_polled_and_has_no_entities(
     assert "slowest_input" not in runtime.coordinators
     # And the entities that group would have fed are simply absent, rather
     # than present and permanently unavailable.
-    assert hass.states.get("sensor.sh10rt_total_pv_generation") is None
-    # While a group that is still polled is unaffected.
+    assert hass.states.get("sensor.sh10rt_bdc_rated_power") is None
+    # While a group that is still polled is unaffected, the energy counters
+    # (medium) among them.
+    assert hass.states.get("sensor.sh10rt_total_pv_generation") is not None
     assert hass.states.get("sensor.sh10rt_total_pv_input_power") is not None
 
 

@@ -99,13 +99,13 @@ def test_the_ceiling_refuses_the_reading_it_was_written_for() -> None:
     the double word is not 0xFFFFFFFF, so the field's `nan=` -- it has none,
     and could not have one -- is no help.
     """
-    field = inverter_registers.InverterSlowestInput.__dict__["total_battery_charge"]
+    field = inverter_registers.InverterEnergyInput.__dict__["total_battery_charge"]
     assert field.decode([0x9F6D, 0xFFFF]) is None
 
 
 def test_the_same_low_word_under_a_sound_high_word_reads() -> None:
     """The guard is about the size of the value, not about the register."""
-    field = inverter_registers.InverterSlowestInput.__dict__["total_battery_charge"]
+    field = inverter_registers.InverterEnergyInput.__dict__["total_battery_charge"]
     assert field.decode([0x9F6D, 0x0001]) == pytest.approx(10634.9)
     assert field.decode([0x9F6D, 0x0000]) == pytest.approx(4081.3)
 

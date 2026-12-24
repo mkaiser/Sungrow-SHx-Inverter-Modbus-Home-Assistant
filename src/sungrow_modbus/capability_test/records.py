@@ -425,7 +425,7 @@ class Snapshot:
 #: Components the observables live in, refreshed together so a sample is one
 #: moment rather than three.
 SAMPLE_COMPONENTS = ("realtime_input", "fast_input", "battery_power")
-STATE_COMPONENTS = ("medium_input", "slowest_input", "fast_holding")
+STATE_COMPONENTS = ("medium_input", "energy_input", "slowest_input", "fast_holding")
 
 
 class Sample(NamedTuple):

@@ -875,7 +875,7 @@ class InverterDischargeWeekend(Component):
 
 
 class InverterMediumInput(Component):
-    """3 input fields, polled every 60s."""
+    """4 input fields, polled every 60s."""
 
     register_space = "input"
 
@@ -885,12 +885,80 @@ class InverterMediumInput(Component):
         reg(13023), 0.1, signed=False, nan=NAN_BEYOND_YAML["battery_level"], unit="%"
     )
     """Battery level."""
+    battery_state_of_health = gauge(reg(13024), 0.1, signed=False, unit="%")
+    """Battery state of health."""
     battery_temperature = gauge(reg(13025), 0.1, signed=True, unit="°C")
     """Battery temperature."""
 
 
+class InverterEnergyInput(Component):
+    """17 input fields, polled every 60s: the energy counters, 13002-13046.
+
+    On the medium tier together, though import and export are the two an owner
+    watches: consumption is computed from all of them, and counters read ten
+    minutes apart would make it fall and rise. They are one pooled read
+    either way. Not part of `medium_input`, so that a register refused here
+    does not cost the battery level (`diagnosis.async_read_field_by_field`).
+    """
+
+    register_space = "input"
+
+    daily_pv_generation = gauge(reg(13002), 0.1, signed=False, unit="kWh")
+    """Daily PV generation."""
+    total_pv_generation = energy_counter(
+        reg(13003), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total PV generation."""
+    daily_exported_energy_from_pv = gauge(reg(13005), 0.1, signed=False, unit="kWh")
+    """Daily exported energy from PV."""
+    total_exported_energy_from_pv = energy_counter(
+        reg(13006), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total exported energy from PV."""
+    daily_battery_charge_from_pv = gauge(reg(13012), 0.1, signed=False, unit="kWh")
+    """Daily battery charge from PV."""
+    total_battery_charge_from_pv = energy_counter(
+        reg(13013), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total battery charge from PV."""
+    daily_direct_energy_consumption = gauge(reg(13017), 0.1, signed=False, unit="kWh")
+    """Daily direct energy consumption."""
+    total_direct_energy_consumption = energy_counter(
+        reg(13018), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total direct energy consumption."""
+    daily_battery_discharge = gauge(reg(13026), 0.1, signed=False, unit="kWh")
+    """Daily battery discharge."""
+    total_battery_discharge = energy_counter(
+        reg(13027), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total battery discharge."""
+    self_consumption_of_today = gauge(
+        reg(13029), 0.1, signed=False, nan=65535, unit="%"
+    )
+    """Self-consumption of today."""
+    daily_imported_energy = gauge(reg(13036), 0.1, signed=False, unit="kWh")
+    """Daily imported energy."""
+    total_imported_energy = energy_counter(
+        reg(13037), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total imported energy."""
+    daily_battery_charge = gauge(reg(13040), 0.1, signed=False, unit="kWh")
+    """Daily battery charge."""
+    total_battery_charge = energy_counter(
+        reg(13041), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total battery charge."""
+    daily_exported_energy = gauge(reg(13045), 0.1, signed=False, unit="kWh")
+    """Daily exported energy."""
+    total_exported_energy = energy_counter(
+        reg(13046), scale=0.1, word_order="little", unit="kWh"
+    )
+    """Total exported energy."""
+
+
 class InverterSlowestInput(Component):
-    """34 input fields, polled every 600s."""
+    """16 input fields, polled every 600s."""
 
     register_space = "input"
 
@@ -940,60 +1008,6 @@ class InverterSlowestInput(Component):
         unit="kWh",
     )
     """Battery capacity high precision."""
-    daily_pv_generation = gauge(reg(13002), 0.1, signed=False, unit="kWh")
-    """Daily PV generation."""
-    total_pv_generation = energy_counter(
-        reg(13003), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total PV generation."""
-    daily_exported_energy_from_pv = gauge(reg(13005), 0.1, signed=False, unit="kWh")
-    """Daily exported energy from PV."""
-    total_exported_energy_from_pv = energy_counter(
-        reg(13006), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total exported energy from PV."""
-    daily_battery_charge_from_pv = gauge(reg(13012), 0.1, signed=False, unit="kWh")
-    """Daily battery charge from PV."""
-    total_battery_charge_from_pv = energy_counter(
-        reg(13013), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total battery charge from PV."""
-    daily_direct_energy_consumption = gauge(reg(13017), 0.1, signed=False, unit="kWh")
-    """Daily direct energy consumption."""
-    total_direct_energy_consumption = energy_counter(
-        reg(13018), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total direct energy consumption."""
-    battery_state_of_health = gauge(reg(13024), 0.1, signed=False, unit="%")
-    """Battery state of health."""
-    daily_battery_discharge = gauge(reg(13026), 0.1, signed=False, unit="kWh")
-    """Daily battery discharge."""
-    total_battery_discharge = energy_counter(
-        reg(13027), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total battery discharge."""
-    self_consumption_of_today = gauge(
-        reg(13029), 0.1, signed=False, nan=65535, unit="%"
-    )
-    """Self-consumption of today."""
-    daily_imported_energy = gauge(reg(13036), 0.1, signed=False, unit="kWh")
-    """Daily imported energy."""
-    total_imported_energy = energy_counter(
-        reg(13037), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total imported energy."""
-    daily_battery_charge = gauge(reg(13040), 0.1, signed=False, unit="kWh")
-    """Daily battery charge."""
-    total_battery_charge = energy_counter(
-        reg(13041), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total battery charge."""
-    daily_exported_energy = gauge(reg(13045), 0.1, signed=False, unit="kWh")
-    """Daily exported energy."""
-    total_exported_energy = energy_counter(
-        reg(13046), scale=0.1, word_order="little", unit="kWh"
-    )
-    """Total exported energy."""
 
 
 class InverterBatteryFirmware(Component):
@@ -1193,6 +1207,7 @@ COMPONENTS: dict[str, type[Component]] = {
     "fast_holding": InverterFastHolding,
     "apl_shutdown_at_zero": InverterAplShutdownAtZero,
     "medium_input": InverterMediumInput,
+    "energy_input": InverterEnergyInput,
     "pv_generation_cut": InverterPvGenerationCut,
     "forced_charging": InverterForcedCharging,
     "site_import_limit": InverterSiteImportLimit,
@@ -1228,6 +1243,7 @@ TIER_COMPONENTS: dict[str, tuple[str, ...]] = {
     ),
     "medium": (
         "medium_input",
+        "energy_input",
         "pv_generation_cut",
         "forced_charging",
         "site_import_limit",

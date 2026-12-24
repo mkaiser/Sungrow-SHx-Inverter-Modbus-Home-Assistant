@@ -193,8 +193,8 @@ async def test_the_register_dump_is_included_when_enabled(
     # Every component, keyed by address space then address, as the register
     # document is. Addresses are strings so the file survives a JSON round
     # trip unchanged.
-    assert {"fast_input", "slowest_input", "identity"} <= set(dump)
-    assert "13002" in dump["slowest_input"]["input"]  # total_pv_generation
+    assert {"fast_input", "energy_input", "identity"} <= set(dump)
+    assert "13002" in dump["energy_input"]["input"]  # total_pv_generation
     assert dump["fast_input"]["input"]["5014"] == 0xFFFF  # MPPT3, absent
 
     # The serial number's registers are dropped: a dump is words, not
