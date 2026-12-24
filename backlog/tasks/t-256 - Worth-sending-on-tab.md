@@ -5,10 +5,10 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-24T10:03:53Z'
-updated_date: '2026-12-24T11:04:47Z'
+updated_date: '2026-12-24T11:28:46Z'
 field_updated_at:
   status: '2026-12-24T10:21:08.043Z'
-  content: '2026-12-24T11:04:47.363Z'
+  content: '2026-12-24T11:28:46.290Z'
 labels:
   - diagnosis
   - agent
@@ -50,4 +50,8 @@ Show on the Diagnosis tab, beside the send link, whether the last diagnosis is w
 2026-12-24 11:51 CET. Seen on a scratch HA (:8127, simulator, now stopped; config /tmp/ha-t256, shot script /tmp/t256_shot.py, injects sample reasons over the websocket; images /tmp/t256-shots). Committed as c8d4fbe, not pushed. Found: (1) with 'hidden' as the only reason (read-only run, known firmware) the tab gives no advice, since tests.js filters it out; (2) worth_unlocked says 'them' for one control, and the grey 'known' line sits too close to the divider and the note above; (3) the advice needs document_url, so it does not outlast a Home Assistant restart, only a dismissed notice. Proposed to the maintainer, awaiting their answer: a line for case 1 ('known, this read-only run shows nothing new; an extended test would tell more'), wording and spacing for case 2, then make check and a local commit; hold the push until then. No uncommitted files of this task but this note.
 
 2026-12-24 12:04 CET. Done: the advice is a box with a headline (send: framed and tinted; no need: plain); a line for 'hidden' alone; 'is welcome' gone from tab, notice and docs. Seen on a scratch HA in en light and de dark; make check green. Committed locally on top of c8d4fbe, not pushed. Next: the maintainer's go for the push; Verify on a real Home Assistant.
+
+2026-12-24 12:21 CET. In 1.0.5: 5f59e1b pushed to main with tag v1.0.5 (the maintainer's go). Running: release.yml run 51574384901 and validate 51574385197. Next: when both are green, make pin-check and gh release view v1.0.5; then Verify on a real Home Assistant with 1.0.5. Uncommitted: this note.
+
+2026-12-24 12:28 CET. Released in 1.0.5: release and validate runs green, GitHub release up, pin-check green against PyPI. Left: see the advice box on a real Home Assistant with 1.0.5.
 <!-- SECTION:NOTES:END -->
