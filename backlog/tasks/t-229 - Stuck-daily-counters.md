@@ -5,12 +5,12 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-24T13:21:14Z'
+updated_date: '2026-12-24T13:53:55Z'
 field_updated_at:
   status: '2026-12-24T12:46:52.947Z'
   assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-24T13:21:14.223Z'
+  content: '2026-12-24T13:53:55.208Z'
 labels:
   - inverter
   - agent
@@ -53,4 +53,6 @@ Find out where the daily import and export counters (13036, 13045) stand at 0 wh
 2026-12-24 13:52 CET. Committed locally as 2a5347e. Not pushed. The first full gate had 2 failures (tests/test_energy_ceiling.py naming the old component), fixed; the full make check on the committed tree is running (/tmp/check-4.log, last line 'exit N'). Next: read it, then ask the maintainer about pushing and a release.
 
 2026-12-24 14:21 CET. Full make check green on the committed tree (6c6d782, 14265 passed). Eight commits unpushed on main; the maintainer was asked to push and release them as 1.0.6, no answer yet. Release notes must say: the energy counters moved from the slowest to the medium polling group. Not run on a real inverter yet.
+
+2026-12-24 14:53 CET. Run on a scratch Home Assistant against the simulator, 13036 and 13045 held at 0 and both totals rising: the daily sensors followed the totals within minutes (6.0 and 3.0 kWh), polled every 60 s, went on after a restart (6.8 and 3.4), no error in the log; the diagnostics download answered in 2 s.
 <!-- SECTION:NOTES:END -->
