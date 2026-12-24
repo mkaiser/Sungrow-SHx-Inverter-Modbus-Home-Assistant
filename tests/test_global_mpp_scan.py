@@ -46,6 +46,8 @@ MPPT1_ADDRESS = 5010
 MPPT2_ADDRESS = 5012
 INVERTER_FIRMWARE_ADDRESS = 13249
 FIRMWARE = "SAPPHIRE-H_B001.V000.P020"
+#: A firmware no scan was watched on.
+UNWATCHED = "PEARL-H_B000.V000.P069"
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
@@ -202,11 +204,11 @@ def test_only_a_mode_code_says_the_register_is_there(word: int, granted: bool) -
     assert (Capability.GLOBAL_MPP_SCAN in found) is granted
 
 
-def test_no_firmware_is_confirmed_until_a_test_confirms_one() -> None:
-    assert capabilities.CONFIRMED_ON_FIRMWARE[Capability.GLOBAL_MPP_SCAN_CONTROL] == (
-        frozenset()
-    )
-    resolved = resolve(1, frozenset({Capability.GLOBAL_MPP_SCAN}), FIRMWARE)
+def test_only_watched_firmware_is_confirmed() -> None:
+    confirmed = capabilities.CONFIRMED_ON_FIRMWARE[Capability.GLOBAL_MPP_SCAN_CONTROL]
+    assert FIRMWARE in confirmed
+    assert UNWATCHED not in confirmed
+    resolved = resolve(1, frozenset({Capability.GLOBAL_MPP_SCAN}), UNWATCHED)
     assert Capability.GLOBAL_MPP_SCAN_CONTROL not in resolved
 
 
@@ -236,7 +238,7 @@ async def test_no_button_where_no_scan_was_watched(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     _house(sungrow_unit, sweeps=True)
-    sungrow_unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(FIRMWARE, 15)
+    sungrow_unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(UNWATCHED, 15)
     await _setup(hass, sungrow_unit)
 
     assert _button(hass) is None
@@ -247,16 +249,12 @@ async def test_a_press_starts_one_scan_where_one_was_watched(
 ) -> None:
     written = _house(sungrow_unit, sweeps=True)
     sungrow_unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(FIRMWARE, 15)
-    with patch.dict(
-        capabilities.CONFIRMED_ON_FIRMWARE,
-        {Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset({FIRMWARE})},
-    ):
-        await _setup(hass, sungrow_unit)
-        button_id = _button(hass)
-        assert button_id is not None
+    await _setup(hass, sungrow_unit)
+    button_id = _button(hass)
+    assert button_id is not None
 
-        await hass.services.async_call(
-            "button", "press", {"entity_id": button_id}, blocking=True
-        )
+    await hass.services.async_call(
+        "button", "press", {"entity_id": button_id}, blocking=True
+    )
 
     assert written == [0xAA]

@@ -22,13 +22,21 @@ about 220 W of PV ([the measurement](../sources/mkaiser-global-mpp-scan-2026-12-
   277-518 V, from 414 V and 471 V), total DC power read 0 W twice, and both settled about 1.6 s after the write.
 - The capability test's check, run alone, confirmed it: MPPT2 from 481 V to 369 V.
 
+On four more inverters, one hand write each ([the sites](../sources/global-mpp-scan-sites-2026-12-24-summary.md)):
+bar12's SH10RT-20 and fwitten's master and slave on [P023](firmware-sapphire-h-b001-v000-p023.md), gerd's SH8.0RT-V112
+on [P022](firmware-sapphire-h-b001-v000-p022.md). Each read 0x55, swept both trackers with DC power at 0 W for a moment,
+and was back at full PV within 1.4-2.2 s. **Through bar12's [WiNet-S](device-winet-s.md)** 30230 reads 0x55 too, the
+write is taken, and the sweep shows in the dongle's readings.
+
+Not measured: a scan through another WiNet-S, with the battery charging or discharging hard, or on any other firmware.
+
 ## In the code
 
 - `InverterGlobalMppScan` (`src/sungrow_modbus/hybrid_inverter/registers.py`), polled every 600 s only so that
   `Capability.GLOBAL_MPP_SCAN` can be probed; granted only by a mode code (`GRANTED_ONLY_BY`).
 - The button *Start global MPP scan* (`scripts/generate/tables/writes.py`, `BUTTONS`), gated by
-  `GLOBAL_MPP_SCAN_CONTROL`: no firmware in `CONFIRMED_ON_FIRMWARE` yet, so a device gets it only where its own
-  capability test watched a scan (`capability_test.unlock`).
+  `GLOBAL_MPP_SCAN_CONTROL`: granted on P020, P022 and P023 (`CONFIRMED_ON_FIRMWARE`), and elsewhere only where a
+  device's own capability test watched a scan (`capability_test.unlock`).
 - The capability test's *global MPP scan* check (`src/sungrow_modbus/capability_test/effects_scan.py`) writes 0xAA with
   at least 100 W of PV and confirms where a tracker's voltage leaves its own range by 30 V and 10 %; through a dongle,
   nothing seen is *could not tell*. Never restored (`NEVER_SNAPSHOTTED`).

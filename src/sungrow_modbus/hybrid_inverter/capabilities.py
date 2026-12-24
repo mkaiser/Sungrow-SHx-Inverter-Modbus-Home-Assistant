@@ -788,11 +788,19 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SAPPHIRE-H_B001.V000.P023",
         }
     ),
-    # No firmware yet: one scan was watched by hand on the maintainer's SH10RT
-    # on P020, 2026-12-24 (wiki raw: mkaiser-global-mpp-scan-2026-12-24), and a
-    # firmware joins once a capability test's "global MPP scan" confirms it.
-    # Until then a device's own confirmed run unlocks it there alone.
-    Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(),
+    # Six watched scans, 2026-12-24: the maintainer's SH10RT on P020 (by hand
+    # and by the capability test's check; wiki raw:
+    # mkaiser-global-mpp-scan-2026-12-24), bar12's SH10RT-20 on P023 over the
+    # cable and through its WiNet-S, fwitten's master and slave on P023 and
+    # gerd's SH8.0RT on P022 (wiki raw: global-mpp-scan-sites-2026-12-24).
+    # Every one swept both trackers and was back at full PV within 2.2 s.
+    Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
+        {
+            "SAPPHIRE-H_B001.V000.P020",
+            "SAPPHIRE-H_B001.V000.P022",
+            "SAPPHIRE-H_B001.V000.P023",
+        }
+    ),
 }
 
 #: The read a confirmed write also needs, so a firmware entry can never grant

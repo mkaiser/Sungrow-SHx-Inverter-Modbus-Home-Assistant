@@ -3744,3 +3744,7 @@ Register 30230 on the maintainer's SH10RT (P020), for #819: 0x55 before, 0xAA st
 ## [2026-12-24] ingested | mkaiser-self-consumption-balance-2026-12-24
 
 For #820: on the maintainer's SH10RT, the inverter's self consumption as PV + battery − its AC output (13034) matched the meter's balance PV + battery − export − load, medians 200 W and 198 W over three minutes, the battery idle. The first needs no meter, which a cluster slave or an independent inverter lacks. Page: [the measurement](sources/mkaiser-self-consumption-balance-2026-12-24-summary.md).
+
+## [2026-12-24] ingested | global-mpp-scan-sites-2026-12-24
+
+Register 30230 on four more inverters, for #819: bar12's SH10RT-20 (cable and WiNet-S), fwitten's master and slave on P023, gerd's SH8.0RT on P022. Every one read 0x55, swept both trackers on 0xAA and was back at full PV within 2.2 s; through the WiNet-S the button's probe and the write both work. P020, P022 and P023 join `CONFIRMED_ON_FIRMWARE` for the button. Pages: [the sites](sources/global-mpp-scan-sites-2026-12-24-summary.md), [register 30230](entities/register-30230.md).
