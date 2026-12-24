@@ -95,7 +95,6 @@ UNMEASURED_UNDER_EMS: frozenset[str] = frozenset(
         "import_power",
         "daily_imported_energy",
         "daily_exported_energy",
-        "inverter_self_consumption",
         # Computed from the zeros above.
         "daily_consumed_energy",
         "total_consumed_energy",
@@ -661,11 +660,15 @@ class Derived:
     def inverter_self_consumption(self) -> int | None:
         """What the inverter itself uses and loses in conversion, in W.
 
-        By energy balance: what comes in (PV, battery discharge, grid import)
-        less what goes out (house load, battery charge, export). With the
-        battery positive while discharging (`_battery_discharge_w`) and
-        `export_power_raw` positive while exporting, that is
-        PV + battery - export - load.
+        By energy balance: what the DC side delivers (PV, battery discharge)
+        less what the AC side gives out (13034, negative while the battery
+        charges from the grid). With the battery positive while discharging
+        (`_battery_discharge_w`), that is PV + battery - AC output.
+
+        **Not from the meter and the load.** An inverter without a meter of
+        its own reads 0 for both, and PV + battery - export - load was then
+        the whole PV power (#820). Where the meter is there the two agree
+        (wiki: `concepts/inverter-self-consumption.md`).
 
         Signed, and not clamped at zero: the inputs are read in different
         blocks at different moments, so one reading can come out negative,
@@ -674,18 +677,17 @@ class Derived:
         #626 tried it as a template and never shipped it, so there is no
         entity id to adopt.
 
-        **It cannot see a Standby draw.** In Standby PV and battery read 0,
-        so this is import less load; the inverter's own draw comes through
-        the meter and is counted in the load it reports, and the value
-        centres on zero (median 0.6 W over 2.5 h at an SH10RT). Kept as a
-        number there all the same, the maintainer's call (2026-11-21).
+        **It cannot see a Standby draw.** In Standby PV, battery and AC
+        output all read about 0, and the inverter's own draw is counted in
+        the house load. Kept as a number there all the same, the
+        maintainer's call (2026-11-21).
         """
-        values = self._floats("total_dc_power", "export_power_raw", "load_power")
+        values = self._floats("total_dc_power", "total_active_power")
         battery = self._battery_discharge_w()
         if values is None or battery is None:
             return None
-        pv, export, load = values
-        return round(pv + battery - export - load)
+        pv, output = values
+        return round(pv + battery - output)
 
     # -- battery capacity -------------------------------------------------
 

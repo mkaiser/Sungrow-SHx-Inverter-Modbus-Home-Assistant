@@ -211,44 +211,33 @@ async def test_consumption_does_not_go_negative_across_a_staggered_midnight() ->
     assert device.derived.daily_consumed_energy == 0.0
 
 
+def _words(values: dict[int, int]) -> dict[int, int]:
+    """Spread signed 32-bit values over the word pair each starts at."""
+    return {
+        address + i: word
+        for address, value in values.items()
+        for i, word in enumerate(_int32(value))
+    }
+
+
 async def test_self_consumption_is_what_the_balance_leaves() -> None:
-    """PV + battery discharge - export - load: 6000 + 1500 - 2500 - 4800."""
-    pv_low, pv_high = _int32(6000)
-    load_low, load_high = _int32(4800)
-    device = await _inverter(
-        {5016: pv_low, 5017: pv_high, 13007: load_low, 13008: load_high}
-    )
+    """PV + battery discharge - AC output: 6000 + 1500 - 7300."""
+    device = await _inverter(_words({5016: 6000, 13033: 7300}))
     assert device.derived.inverter_self_consumption == 200
 
 
-async def test_self_consumption_counts_charge_and_import_the_other_way() -> None:
-    """Charging 800 W and importing 1200 W: 0 - 800 + 1200 - 300."""
-    battery_low, battery_high = _int32(-800)
-    grid_low, grid_high = _int32(-1200)
-    load_low, load_high = _int32(300)
-    device = await _inverter(
-        {
-            5016: 0,
-            5017: 0,
-            5213: battery_low,
-            5214: battery_high,
-            13009: grid_low,
-            13010: grid_high,
-            13007: load_low,
-            13008: load_high,
-        }
-    )
+async def test_self_consumption_while_charging_from_the_grid() -> None:
+    """Charging 800 W with 900 W taken in on the AC side: 0 - 800 + 900."""
+    device = await _inverter(_words({5016: 0, 5213: -800, 13033: -900}))
     assert device.derived.inverter_self_consumption == 100
 
 
-async def test_self_consumption_is_unknown_when_an_input_is() -> None:
-    """The load's "unavailable" word: no balance, not a balance without it."""
-    pv_low, pv_high = _int32(6000)
-    load_low, load_high = _int32(2147483647)
+async def test_self_consumption_needs_no_meter() -> None:
+    """Export and load read 0 where the meter is elsewhere (#820)."""
     device = await _inverter(
-        {5016: pv_low, 5017: pv_high, 13007: load_low, 13008: load_high}
+        _words({5016: 6000, 5213: 0, 13033: 5850, 13009: 0, 13007: 0})
     )
-    assert device.derived.inverter_self_consumption is None
+    assert device.derived.inverter_self_consumption == 150
 
 
 async def _without_5214(overrides: dict[int, int]) -> SungrowInverter:
@@ -269,21 +258,23 @@ async def _without_5214(overrides: dict[int, int]) -> SungrowInverter:
     return device
 
 
-#: PV 6000 W, export 2500 W (the fixture's), load 4000 W.
-_BALANCE = {
-    5016: _int32(6000)[0],
-    5017: _int32(6000)[1],
-    13007: _int32(4000)[0],
-    13008: _int32(4000)[1],
-}
+async def test_self_consumption_is_unknown_when_an_input_is() -> None:
+    """No AC output read: no balance, not a balance without it."""
+    device = await _inverter(_words({5016: 6000, 13033: 5800}))
+    device.fast_input.total_active_power = None
+    assert device.derived.inverter_self_consumption is None
+
+
+#: PV 6000 W, AC output 6500 W.
+_BALANCE = _words({5016: 6000, 13033: 6500})
 
 
 @pytest.mark.parametrize(
     ("flow", "magnitude", "expected"),
     [
-        # Discharging 700 W: 6000 + 700 - 2500 - 4000.
+        # Discharging 700 W: 6000 + 700 - 6500.
         (0x04, 700, 200),
-        # Charging 300 W: 6000 - 300 - 2500 - 4000.
+        # Charging 300 W: 6000 - 300 - 6500.
         (0x02, 300, -800),
         # Idle: no bit, no power.
         (0x01, 0, -500),
@@ -302,7 +293,7 @@ async def test_where_5214_is_refused_13022_takes_its_sign_from_13001(
 @pytest.mark.parametrize(
     ("firmware", "flow", "word", "expected"),
     [
-        # 62365 is -3171 W at swo14's host, charging: 6000 - 3171 - 2500 - 4000.
+        # 62365 is -3171 W at swo14's host, charging: 6000 - 3171 - 6500.
         ("SAPPHIRE-H_01011.95.03", 0x02, 62365, -3671),
         ("SAPPHIRE-H_01011.95.03", 0x04, 1909, 1409),
         # A magnitude on every other firmware measured, the next one up included.
@@ -321,4 +312,4 @@ async def test_13022_is_twos_complement_on_01011_95_03_alone(
 async def test_5214_wins_where_it_answers() -> None:
     """13022 and its bits say charging; 5214's 1500 W discharge is used."""
     device = await _inverter({**_BALANCE, 13000: 0x02, 13021: 900})
-    assert device.derived.inverter_self_consumption == 6000 + 1500 - 2500 - 4000
+    assert device.derived.inverter_self_consumption == 6000 + 1500 - 6500

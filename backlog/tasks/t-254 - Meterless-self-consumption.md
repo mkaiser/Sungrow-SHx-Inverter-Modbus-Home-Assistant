@@ -1,22 +1,33 @@
 ---
 id: T-254
 title: Meterless self consumption
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-24T09:48:33Z'
-updated_date: '2026-12-24T12:07:49Z'
+updated_date: '2026-12-24T12:39:48Z'
 field_updated_at:
-  content: '2026-12-24T12:07:49.308Z'
+  status: '2026-12-24T12:39:48.298Z'
+  assignee: '2026-12-24T12:28:24.299Z'
+  content: '2026-12-24T12:39:48.298Z'
 labels:
   - integration
   - agent
 milestone: m-0
 dependencies: []
+requires:
+  - 'event: the owner of #820 runs a release with it on the SH6.0RT and reads the self consumption'
 priority: medium
 ordinal: 114000
 workflow_history:
   - at: '2026-12-24T09:48:34Z'
     status: Ready
+  - at: '2026-12-24T12:28:24Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-24T12:39:48Z'
+    from: WIP
+    status: Verify
 ---
 
 ## Description
@@ -35,4 +46,6 @@ Compute the inverter's self consumption as PV + battery minus its own AC output 
 2026-12-24 11:05 CET: measurement committed in 4ab0b9e (not pushed). Next: sample with the battery charging or discharging and at night in Standby (.testdata/selfcons_b.py-style read every 5 s), then change the formula; reply draft to #820 in tmp/replies.md asks for the SH6.0RT's diagnostics.
 
 2026-12-24 13:07 CET. #820 has a diagnostics file attached in its first post; look there for the SH6.0RT's own readings before asking the owner for another.
+
+2026-12-24 13:39 CET. Formula changed to PV + battery - AC output (13034), and the external-EMS rule no longer hides it. No further measurement needed: 130 committed diagnoses hold all five values; with a meter on the inverter the two balances agree within 50 W in 52 of 55 producing readings, all 21 with the battery above 1 kW included; about 0 in Standby (wiki: concepts/inverter-self-consumption). make check green. Left: release, then #820's owner sees it on the SH6.0RT.
 <!-- SECTION:NOTES:END -->

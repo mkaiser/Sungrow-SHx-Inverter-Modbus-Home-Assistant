@@ -12,14 +12,13 @@ Waiting (see [Waiting](#waiting)): Decision 1, On-demand 1, Go 1, Dependency 7, 
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (9)
+### Agent (8)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | medium | agent | Next |  | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |
-| [T-254 (Meterless self consumption)](tasks/t-254%20-%20Meterless-self-consumption.md) | medium | agent | Next |  | Compute the inverter's self consumption as PV + battery minus its own AC output (13034), so it holds on an inverter without a meter (#820). |
 | [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | medium | agent | Next |  | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | agent | Future |  | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |
@@ -87,7 +86,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-249 (Stand-in drift)](tasks/t-249%20-%20Stand-in-drift.md) | Event |  |  |  | 2026-12-24 | diagnosis, agent, privacy | Find why one SH6.0RS (adelin's, P070, through a WiNet-S) got different stand-ins for its own, its dongle's and its three packs' serials in two Home Assistant diagnostics downloads a day apart, and make one device keep one stand-in. |  | event: the owner (adelin, #786) says whether one of the two files was edited |
 | [T-250 (Local capability unlock)](tasks/t-250%20-%20Local-capability-unlock.md) | Verify |  |  |  | 2026-12-24 | capability-test, agent | Ask for the extended test everywhere; unlock a control on the inverter whose own capability test watched it work (capability_test.unlock); the notice after a run says what makes the document worth sending (seen_firmware.py). |  | event: a contributor's extended test confirms a control on a firmware no release lists |
 | [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | Verify |  |  | @claude | 2026-12-23 | integration, agent | Make every flow and repair dialog speak one language: no sentence chosen in code (texts.py, system language) inside a description the frontend translates (profile language). |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English |
-| [T-254 (Meterless self consumption)](tasks/t-254%20-%20Meterless-self-consumption.md) | Ready |  |  |  | 2026-12-24 | integration, agent | Compute the inverter's self consumption as PV + battery minus its own AC output (13034), so it holds on an inverter without a meter (#820). |  |  |
+| [T-254 (Meterless self consumption)](tasks/t-254%20-%20Meterless-self-consumption.md) | Verify |  |  | @claude | 2026-12-24 | integration, agent | Compute the inverter's self consumption as PV + battery minus its own AC output (13034), so it holds on an inverter without a meter (#820). |  | event: the owner of #820 runs a release with it on the SH6.0RT and reads the self consumption |
 | [T-256 (Worth sending on tab)](tasks/t-256%20-%20Worth-sending-on-tab.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent | Show on the Diagnosis tab, beside the send link, whether the last diagnosis is worth sending and why (the same judgement as the finished notice). |  | event: a diagnosis run on a real Home Assistant with this release |
 | [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | Ready |  |  |  | 2026-12-24 | diagnosis, agent, firmware | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |  |  |
 

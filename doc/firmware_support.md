@@ -559,8 +559,8 @@ diagnosis is recorded in the wiki and shows only as the W in *Settings*.
 | Direct consumption September | 6425 | read | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |  |  |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ | ✗ |  | ✗ | ✗ | ✗ | ✗ |
 | Direct consumption this month | 5000-5001 h, 6417-6458 | read | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |  |  |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ | ✗ |  | ✗ | ✗ | ✗ | ✗ |
 | Direct consumption this year | 5000-5001 h, 6417-6458 | read | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |  |  |  |  | ✓ |  | ✓ | ✗ | ✓ | ✗ |  |  | ✗ | ✗ |  | ✗ | ✗ | ✗ | ✗ |
-| Inverter self consumption (estimated) | 5017-5018, 13001, 13008-13011, 13022 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
-| Inverter self consumption energy (estimated) | 5017-5018, 13001, 13008-13011, 13022 | read | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Inverter self consumption (estimated) | 5017-5018, 13001, 13022, 13034-13035 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
+| Inverter self consumption energy (estimated) | 5017-5018, 13001, 13022, 13034-13035 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Load control mode enable code | 13011 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Load control mode selection code | 13002 h | read + watched | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |
 | Load power | 13008-13009 | read | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ | ✓ | ✓ | ✓ |

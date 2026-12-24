@@ -3748,3 +3748,7 @@ For #820: on the maintainer's SH10RT, the inverter's self consumption as PV + ba
 ## [2026-12-24] ingested | global-mpp-scan-sites-2026-12-24
 
 Register 30230 on four more inverters, for #819: bar12's SH10RT-20 (cable and WiNet-S), fwitten's master and slave on P023, gerd's SH8.0RT on P022. Every one read 0x55, swept both trackers on 0xAA and was back at full PV within 2.2 s; through the WiNet-S the button's probe and the write both work. P020, P022 and P023 join `CONFIRMED_ON_FIRMWARE` for the button. Pages: [the sites](sources/global-mpp-scan-sites-2026-12-24-summary.md), [register 30230](entities/register-30230.md).
+
+## [2026-12-24] concluded | the inverter's self consumption needs no meter
+
+130 committed diagnoses hold PV, battery, export, load and AC output (13034). With a meter on the inverter, PV + battery − AC output matches the meter's balance within 50 W in 52 of 55 producing readings, a battery at kilowatts included; without one the meter's balance returns the whole PV power. The integration now uses the first (#820). Page: [the inverter's self consumption](concepts/inverter-self-consumption.md).

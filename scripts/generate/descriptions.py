@@ -331,8 +331,7 @@ BALANCED: dict[str, tuple[str, tuple[str, ...], float]] = {
         # comes from 13022 and 13001, and the sensor must still exist there.
         (
             "total_dc_power",
-            "export_power_raw",
-            "load_power",
+            "total_active_power",
             "battery_power_unsigned",
             "power_flow_status",
         ),

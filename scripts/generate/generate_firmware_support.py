@@ -118,6 +118,8 @@ PART_FIELDS: dict[str, frozenset[str]] = {
         }
         | {"meter_active_power", "export_power_raw", "load_power"}
     ),
+    # 65535 from an inverter with no battery (fwitten's slave).
+    "battery": frozenset({"battery_power_unsigned"}),
     "communication module": frozenset({"communication_module_firmware_version"}),
     "Sungrow pack": frozenset(
         {"battery_firmware_version", "sungrow_version_4_sungrow_battery"}

@@ -363,8 +363,7 @@ DERIVED_SENSORS: tuple[SungrowSensorDescription, ...] = (
         translation_key="inverter_self_consumption",
         depends_on=(
             "total_dc_power",
-            "export_power_raw",
-            "load_power",
+            "total_active_power",
             "battery_power_unsigned",
             "power_flow_status",
         ),
@@ -381,8 +380,7 @@ DERIVED_SENSORS: tuple[SungrowSensorDescription, ...] = (
         translation_key="inverter_self_consumption_energy",
         depends_on=(
             "total_dc_power",
-            "export_power_raw",
-            "load_power",
+            "total_active_power",
             "battery_power_unsigned",
             "power_flow_status",
         ),

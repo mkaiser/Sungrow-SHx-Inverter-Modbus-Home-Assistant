@@ -112,6 +112,7 @@ page is worth less than nothing. Name the project and link the page:
 - [A failed read is not a refusal](concepts/failed-read-is-not-refusal.md) — Exception responses are answers, link failures are not; probes are three-valued #modbus #probes #evidence
 - [Firmware gating](concepts/firmware-gating.md) — Firmware is read first; ABSENT from refusals, CONFIRMED only from a watched write #firmware #capabilities #writes
 - [Identify by what answers](concepts/identify-by-what-answers.md) — Sweep unit ids, never trust a port; the unit table by device and transport #discovery #unit-id #config-flow
+- [The inverter's self consumption needs no meter](concepts/inverter-self-consumption.md) — PV + battery − AC output (13034); the meter's balance returns the whole PV power where the meter is elsewhere #self-consumption #register-13034 #meter #derived
 - [Adopting the legacy entity ids](concepts/legacy-id-adoption.md) — Claim the YAML entity_id at creation so history continues; renames are refused onto known ids #migration #history #entity-id #recorder
 - [The legacy slot of a second inverter](concepts/legacy-slot.md) — Which inverter was inv n is measured from the serial sensor; None is not the empty slot #migration #history #multi-inverter
 - [A managed wallbox's phases are the inverter's](concepts/managed-wallbox-phases.md) — Automatic only, by power: one phase in PV surplus without grid purchase; no setting, and 21204 does not do it; on a standalone wallbox evcc switches with it #wallbox #phases #ems

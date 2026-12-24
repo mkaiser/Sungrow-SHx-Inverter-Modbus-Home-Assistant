@@ -239,6 +239,8 @@ def _parts(
     found = set()
     if Capability.METER_DIRECT in granted:
         found.add("meter")
+    if Capability.BATTERY in granted:
+        found.add("battery")
     if dongle or "communication module fitted" in verdict:
         found.add("communication module")
     if _pack_decoded(document):
