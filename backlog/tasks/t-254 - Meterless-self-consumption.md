@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-24T09:48:33Z'
-updated_date: '2026-12-24T13:21:14Z'
+updated_date: '2026-12-24T14:51:40Z'
 field_updated_at:
   status: '2026-12-24T12:39:48.298Z'
   assignee: '2026-12-24T12:28:24.299Z'
-  content: '2026-12-24T13:21:14.551Z'
+  content: '2026-12-24T14:51:40.104Z'
 labels:
   - integration
   - agent
@@ -52,4 +52,8 @@ Compute the inverter's self consumption as PV + battery minus its own AC output 
 2026-12-24 13:52 CET. Committed locally as 56c9589 after a green gate. Not pushed; next: push and release on the maintainer's go.
 
 2026-12-24 14:21 CET. Full make check green on the committed tree (6c6d782, 14265 passed). Eight commits unpushed on main; the maintainer was asked to push and release them as 1.0.6, no answer yet. Release notes must say: the energy counters moved from the slowest to the medium polling group. Not run on a real inverter yet.
+
+2026-12-24 15:51 CET. Pushed and tagged v1.0.6 (0d87b62) on the maintainer's go; the release run 51605660738 was still building at this note (it waits 11 min before the GitHub release). Next: gh run view 51605660738, make pin-check, then confirm the release to the maintainer.
+
+2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
 <!-- SECTION:NOTES:END -->

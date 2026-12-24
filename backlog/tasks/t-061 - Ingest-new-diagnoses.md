@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-24T13:54:39Z'
+updated_date: '2026-12-24T14:51:40Z'
 field_updated_at:
-  content: '2026-12-24T13:54:39.169Z'
+  content: '2026-12-24T14:51:40.955Z'
 due_date: '2026-12-25'
 labels:
   - diagnosis
@@ -157,4 +157,8 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-24 13:07 CET. #786 seen up to comment 8031475589 (11:36 UTC) in the backlog revision; not ingested. For the next run: peter-sm's new file (comment 8030451344, sh10rt-v112-b001v000p023-...-anon-91477823483), and the owner's log on 1.0.4, 8 timeouts between 09:17 and 11:30, two block kinds: the contention installation-peter-sm already describes. Filed from the thread: T-258 (Import energy interval), T-259 (Release before PyPI index).
 
 2026-12-24 14:54 CET. Both files committed locally as 3950135 with the feed-in ratio check's fix, full make check green (14311 passed). Eleven commits unpushed on main; the maintainer was asked for the push and the 1.0.6 release, no answer yet. The push also rewrites the wanted list in #786's first post (item 20 narrowed). Release note: energy counters moved to the medium polling group. Then: skill release.
+
+2026-12-24 15:51 CET. Pushed and tagged v1.0.6 (0d87b62) on the maintainer's go; the release run 51605660738 was still building at this note (it waits 11 min before the GitHub release). Next: gh run view 51605660738, make pin-check, then confirm the release to the maintainer.
+
+2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
 <!-- SECTION:NOTES:END -->
