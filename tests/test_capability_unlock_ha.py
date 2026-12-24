@@ -166,6 +166,27 @@ async def test_the_notice_says_what_makes_the_document_worth_sending(
     assert "is known to this project" in runner._worth_sending(texts)
 
 
+async def test_the_tab_keeps_saying_it_after_the_notice(
+    hass: HomeAssistant, ready_unit: MockModbusUnit
+) -> None:
+    """A watched control no release confirms stays a reason until one does."""
+    entry = await setup_capability_entry(hass, ready_unit)
+    control = _waiting(entry)
+    runner = entry.runtime_data.diagnosis
+    entry.runtime_data.firmware = (None, "SAPPHIRE-H_B001.V000.P999")
+    runner._folded = unlock_fold(_run(_check_of(control), CONFIRMED))
+    runner._unlocked = frozenset({control})
+    runner._worth_sending(async_cached_texts(hass))
+
+    said = runner.worth_sending()
+    assert [one["reason"] for one in said][:2] == ["unlocked", "unseen"]
+    assert said[0]["firmware"] == "SAPPHIRE-H_B001.V000.P999"
+    assert said[0]["controls"][0].keys() == {"en", "de"}
+
+    runner._folded = None
+    assert "unlocked" not in [one["reason"] for one in runner.worth_sending()]
+
+
 async def test_the_document_survives_the_reload_it_asked_for(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:

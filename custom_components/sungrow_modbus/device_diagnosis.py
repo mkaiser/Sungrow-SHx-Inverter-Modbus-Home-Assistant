@@ -195,6 +195,10 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         """Whether the device has a test of its own: an iHomeManager, not a Logger."""
         return self.documented_tests and self._has_device()
 
+    def worth_sending(self) -> list[dict[str, Any]]:
+        """Return no reasons: an inverter's firmware table is all they weigh."""
+        return []
+
     @callback
     def async_start(self, *, capability_test: bool = False, **_: Any) -> bool:
         """Begin a read, and the device's own test after it if asked and it has one."""

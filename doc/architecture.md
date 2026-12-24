@@ -750,10 +750,12 @@ automation the owner made from one, can edit and can delete.
   both; the offered document is carried across it (`diagnosis.KEPT_STATES`).
   Such a control carries `confirmed_on_this_inverter` with the run's time,
   and the diagnostics list them, so a report shows where it came from. The
-  notice after a run says what makes its document worth sending
-  (`DiagnosisRunner._worth_sending`): what it unlocked, a firmware no
+  notice after a run and the Diagnosis tab say what makes its document worth
+  sending (`DiagnosisRunner.worth_sending`): what it unlocked, a firmware no
   committed diagnosis reports (`hybrid_inverter/seen_firmware.py`, generated),
-  a finding.
+  a finding. The notice names an unlocked control once, for the run that
+  watched it; the tab names it as long as no release confirms it on that
+  firmware.
 - **An inference decides what is shown; the owner decides what is written.**
   Who drives a wallbox cannot be read from any register, only inferred from
   behaviour (`wallbox/management.py`: an inverter managing a charge rewrites

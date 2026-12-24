@@ -227,6 +227,16 @@ def polled_load(device: Any) -> float | None:
     return None if found is None else float(found)
 
 
+#: The notice's sentence for each of `DiagnosisRunner.worth_sending`'s reasons.
+_NOTICE_OF = {
+    "unlocked": "notice_unlocked",
+    "unseen": "notice_unseen",
+    "findings": "notice_findings",
+    "hidden": "notice_hidden",
+    "known": "notice_known",
+}
+
+
 class DiagnosisRunner(DocumentedRuns):
     """Owns one entry's diagnosis: starts it, tracks it, announces it."""
 
@@ -1227,55 +1237,79 @@ class DiagnosisRunner(DocumentedRuns):
         )
         self._lapsed = async_call_later(self.hass, LINK_VALID, self._async_mark_lapsed)
 
-    def _worth_sending(self, texts: Texts) -> str:
-        """Say what makes this document worth sending, or that nothing does.
+    def worth_sending(
+        self, unlocked: frozenset[Capability] | None = None
+    ) -> list[dict[str, Any]]:
+        """Return what makes the last document worth sending, or that nothing does.
 
-        In the order it matters to the project: controls this run watched
-        work where no release had, a firmware no committed diagnosis reports,
-        a finding, and what a read-only run leaves hidden. Empty for a device
-        without an inverter's test, which has no firmware table to weigh.
+        In the order it matters to the project: controls watched work where no
+        release had (`unlocked`), a firmware no committed diagnosis reports
+        (`unseen`), a finding (`findings`), what a read-only run leaves hidden
+        (`hidden`); else `known`. Each reason is a dict with its `reason` and
+        what its sentence names, the controls as labels in both languages, so
+        the finished notice and the Diagnosis tab say the same. Empty for a
+        device without an inverter's test, which has no firmware table to
+        weigh.
+
+        `unlocked` is what the run just finished added, which the notice says
+        once; None takes every control the kept runs watched work that no
+        release confirms on this firmware, which the tab says as long as it
+        holds.
         """
-        unlocked, self._unlocked = self._unlocked, frozenset()
         if not self.inverter_tests:
-            return ""
+            return []
         runtime = self.entry.runtime_data
         strings = firmware_strings(runtime.firmware)
         if not strings:
-            return ""
+            return []
         firmware = strings[-1]
-        lang = "de" if self.hass.config.language.startswith("de") else "en"
+        if unlocked is None:
+            unlocked = self.confirmed_here() - confirmed_on_firmware(runtime.firmware)
 
-        def named(controls: Iterable[Capability]) -> str:
-            return ", ".join(
-                (labels.CONTROLS.get(c.value) or {}).get(lang, c.value)
+        def named(controls: Iterable[Capability]) -> list[dict[str, str]]:
+            return [
+                labels.CONTROLS.get(c.value) or {"en": c.value, "de": c.value}
                 for c in sorted(controls)
-            )
+            ]
 
-        said: list[str] = []
+        said: list[dict[str, Any]] = []
         if unlocked:
             said.append(
-                texts(
-                    "notice_unlocked",
-                    controls=named(unlocked),
-                    firmware=firmware,
-                    url=DIAGNOSIS_ISSUE_URL,
-                )
+                {
+                    "reason": "unlocked",
+                    "controls": named(unlocked),
+                    "firmware": firmware,
+                }
             )
         if not SEEN_FIRMWARE & set(strings):
-            said.append(texts("notice_unseen", firmware=firmware))
+            said.append({"reason": "unseen", "firmware": firmware})
         tested = self.state.extended
         if tested and (count := unlock.findings(self._folded)):
-            said.append(texts("notice_findings", count=str(count)))
+            said.append({"reason": "findings", "count": count})
         hidden = awaiting_test(runtime.capabilities, runtime.firmware) & (
             unlock.UNLOCKABLE
         )
         if hidden and not tested:
-            said.append(
-                texts("notice_hidden", count=str(len(hidden)), controls=named(hidden))
-            )
+            said.append({"reason": "hidden", "controls": named(hidden)})
         if not said:
-            said.append(texts("notice_known", firmware=firmware))
-        return "".join(f"\n\n{one}" for one in said)
+            said.append({"reason": "known", "firmware": firmware})
+        return said
+
+    def _worth_sending(self, texts: Texts) -> str:
+        """Say `worth_sending` in the notice, with what this run unlocked."""
+        unlocked, self._unlocked = self._unlocked, frozenset()
+        lang = "de" if self.hass.config.language.startswith("de") else "en"
+        out = []
+        for one in self.worth_sending(unlocked):
+            reason = one["reason"]
+            values = {
+                "firmware": str(one.get("firmware", "")),
+                "count": str(one.get("count", len(one.get("controls", [])))),
+                "controls": ", ".join(c[lang] for c in one.get("controls", [])),
+                "url": DIAGNOSIS_ISSUE_URL,
+            }
+            out.append(f"\n\n{texts(_NOTICE_OF[reason], **values)}")
+        return "".join(out)
 
     @callback
     def async_announce_start(self, mode: str) -> None:

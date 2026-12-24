@@ -90,6 +90,11 @@ async def test_the_card_counts_what_the_extended_test_could_unlock(
         {"en": "EMS heartbeat", "de": "EMS-Heartbeat"}
     ]
     assert answer["result"]["send_to"] == DIAGNOSIS_ISSUE_URL
+    # Unseen firmware, and a read-only state that leaves the control hidden.
+    assert [one["reason"] for one in answer["result"]["worth_sending"]] == [
+        "unseen",
+        "hidden",
+    ]
 
 
 async def test_the_address_and_the_serial_stay_out(

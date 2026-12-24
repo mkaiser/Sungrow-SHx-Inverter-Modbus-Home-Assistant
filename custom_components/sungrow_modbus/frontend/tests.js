@@ -190,6 +190,7 @@ export class SungrowModbusTestsCard extends HTMLElement {
       .log .line span:last-child { overflow-wrap: anywhere; min-width: 0; }
       .log .time { color: var(--secondary-text-color); white-space: nowrap; flex: none; }
       .warn { color: var(--error-color); }
+      .worth { margin: 4px 0 8px; padding: 8px 12px; border-inline-start: 3px solid var(--primary-color); font-size: 13px; overflow-wrap: anywhere; }
       dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 10px; font-size: 13px; }
       dt { color: var(--secondary-text-color); }
       dd { margin: 0; overflow-wrap: anywhere; }
@@ -236,6 +237,13 @@ export class SungrowModbusTestsCard extends HTMLElement {
         this._download(link, lang);
       });
       links.append(link);
+      // What makes the document worth sending, as the finished notice said it;
+      // hidden controls have their own note above.
+      for (const one of (view.worth_sending ?? []).filter((one) => one.reason !== "hidden")) {
+        const controls = (one.controls ?? []).map((control) => text(control, lang)).join(", ");
+        content.append(el("div", one.reason === "known" ? "note" : "worth",
+          say(`worth_${one.reason}`, lang, { ...one, controls })));
+      }
       if (view.send_to) {
         const send = el("a", "", say("send", lang));
         send.href = view.send_to;

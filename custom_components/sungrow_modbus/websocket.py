@@ -87,7 +87,9 @@ def ws_results(
 
     Beside them: the controls this device lacks only because no test watched
     them on its firmware, which the card counts when it asks for the extended
-    test, and where a downloaded document is sent.
+    test, where a downloaded document is sent, and what makes it worth
+    sending: the finished notice's reasons, which a dismissed notice no
+    longer shows.
     """
     entry = _entry_of(hass, msg[ATTR_DEVICE_ID])
     if entry is None:
@@ -111,6 +113,7 @@ def ws_results(
         )
     ]
     view["send_to"] = DIAGNOSIS_ISSUE_URL
+    view["worth_sending"] = runner.worth_sending()
     connection.send_result(msg["id"], view)
 
 

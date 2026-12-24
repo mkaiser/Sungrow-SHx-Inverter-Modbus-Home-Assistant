@@ -129,9 +129,11 @@ them. It does hold the time of the reading and the values at that moment
 Look at it, then attach it to
 [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786):
 **Send it to the diagnosis thread (#786)**, beside the download, opens it.
-The notification at the end of a run says what makes this document worth
-sending: controls it watched work where no release had, a firmware the project
-has no diagnosis of, or a finding. Where none of those holds, it says so.
+**Whether it is worth sending** is said above the links, and in the
+notification at the end of a run: controls your tests watched work where no
+release had, a firmware the project has no diagnosis of, or a finding. Where
+none of those holds, it says the firmware is known and sending is welcome, not
+needed.
 
 Above the links, *Results* names any control hidden on your firmware because
 no test has yet watched it work there. The extended test can unlock it, best
