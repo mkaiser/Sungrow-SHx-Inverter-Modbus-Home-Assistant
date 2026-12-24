@@ -23,7 +23,8 @@
 #   pypi     uploads exactly those files, building nothing.
 #   github   creates the GitHub release, only once PyPI has the files: a
 #            release HACS offers whose manifest pin is not on PyPI fails
-#            every install with RequirementsNotFound.
+#            every install with RequirementsNotFound. It waits out the
+#            index's cache first, eleven minutes.
 #
 # A re-run after a partial upload completes it: the upload skips the files
 # PyPI already has.
@@ -216,6 +217,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # PyPI's index lets a client keep its copy for ten minutes
+      # (`cache-control: max-age=600`), and a Home Assistant holding an older
+      # one finds no such version. Wait it out before HACS offers the release.
+      - name: Wait until no client's cached PyPI index is older than the upload
+        run: sleep 660
+
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3 (v3.0.6)
         with:
           tag_name: ${{ needs.release.outputs.tag }}

@@ -45,7 +45,9 @@ uploads exactly the files `make ci` checked, through Trusted Publishing --
 the `pypi` environment and a publisher configured on PyPI for this
 repository and workflow, so **no API token is stored in secrets** -- and only
 then does the last job create the GitHub release (marked pre-release by PEP
-440's rule), so HACS never offers a release whose pin is not on PyPI. A
+440's rule), so HACS never offers a release whose pin is not on PyPI. It waits
+eleven minutes first: PyPI lets a client keep its index for ten, and a Home
+Assistant holding an older one finds no such version. A
 failed run is re-run from the Actions page: the upload skips the files PyPI
 already has. Write the tag message for users: it is the release note, and
 GitHub's own generator would list every commit since 2022. While the flow
