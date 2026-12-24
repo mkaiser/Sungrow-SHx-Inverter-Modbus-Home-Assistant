@@ -4,9 +4,9 @@ title: Global MPP scan rollout
 status: Hands
 assignee: []
 created_date: '2026-12-24T09:48:34Z'
-updated_date: '2026-12-24T10:35:37Z'
+updated_date: '2026-12-24T14:10:11Z'
 field_updated_at:
-  content: '2026-12-24T10:35:37.907Z'
+  content: '2026-12-24T14:10:11.074Z'
 labels:
   - capability-test
   - person
@@ -37,4 +37,8 @@ Add each firmware on which a capability test confirmed the global MPP scan to CO
 2026-12-24 11:05 CET: committed in 4ab0b9e (not pushed); doc/capability_tests.md row added at close. Open: whether P020 joins CONFIRMED_ON_FIRMWARE now, the maintainer's call.
 
 2026-12-24 11:40 CET: watched by hand at bar12 (P023, cable and WiNet-S), fwitten master and slave (P023) and gerd (P022); every one swept (wiki raw: global-mpp-scan-sites-2026-12-24). P020, P022 and P023 are in CONFIRMED_ON_FIRMWARE. Left: other SH-RT firmware, SH-T, SH-RS, and a scan with the battery moving.
+
+2026-12-24 11:58 CET: committed in 27961f6 (not pushed). Next: a watched scan on another firmware or family, and one with the battery charging or discharging hard.
+
+2026-12-24 15:10 CET. Released in 1.0.5: 4ab0b9e and 27961f6 are in tag v1.0.5, and the wheel on PyPI and the button in the integration carry it for P020, P022 and P023 (checked).
 <!-- SECTION:NOTES:END -->
