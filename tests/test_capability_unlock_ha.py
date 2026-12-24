@@ -7,12 +7,14 @@ on the control; offered with the document, which survives that reload.
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.sungrow_modbus import diagnosis
 from custom_components.sungrow_modbus.capability_test import (
     async_ledger_add,
     firmware_of,
@@ -185,6 +187,13 @@ async def test_the_tab_keeps_saying_it_after_the_notice(
 
     runner._folded = None
     assert "unlocked" not in [one["reason"] for one in runner.worth_sending()]
+
+
+def test_the_tab_has_a_sentence_for_every_reason() -> None:
+    shared = Path(diagnosis.__file__).parent / "frontend" / "shared.js"
+    text = shared.read_text(encoding="utf-8")
+    for reason in diagnosis._NOTICE_OF:
+        assert text.count(f"worth_{reason}:") == 2, reason
 
 
 async def test_the_document_survives_the_reload_it_asked_for(

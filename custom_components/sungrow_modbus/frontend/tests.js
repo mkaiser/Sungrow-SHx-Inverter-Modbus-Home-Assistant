@@ -190,7 +190,12 @@ export class SungrowModbusTestsCard extends HTMLElement {
       .log .line span:last-child { overflow-wrap: anywhere; min-width: 0; }
       .log .time { color: var(--secondary-text-color); white-space: nowrap; flex: none; }
       .warn { color: var(--error-color); }
-      .worth { margin: 4px 0 8px; padding: 8px 12px; border-inline-start: 3px solid var(--primary-color); font-size: 13px; overflow-wrap: anywhere; }
+      .advice { display: flex; gap: 12px; margin: 14px 0; padding: 12px 16px; border: 1px solid var(--divider-color); border-radius: 8px; font-size: 14px; overflow-wrap: anywhere; }
+      .advice ha-icon { --mdc-icon-size: 28px; color: var(--secondary-text-color); }
+      .advice .head { font-size: 16px; font-weight: 500; }
+      .advice div div + div { margin-top: 6px; }
+      .advice.send { border: 2px solid var(--primary-color); background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+      .advice.send ha-icon { color: var(--primary-color); }
       dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 10px; font-size: 13px; }
       dt { color: var(--secondary-text-color); }
       dd { margin: 0; overflow-wrap: anywhere; }
@@ -237,13 +242,8 @@ export class SungrowModbusTestsCard extends HTMLElement {
         this._download(link, lang);
       });
       links.append(link);
-      // What makes the document worth sending, as the finished notice said it;
-      // hidden controls have their own note above.
-      for (const one of (view.worth_sending ?? []).filter((one) => one.reason !== "hidden")) {
-        const controls = (one.controls ?? []).map((control) => text(control, lang)).join(", ");
-        content.append(el("div", one.reason === "known" ? "note" : "worth",
-          say(`worth_${one.reason}`, lang, { ...one, controls })));
-      }
+      const advice = this._advice(view.worth_sending ?? [], lang);
+      if (advice) content.append(advice);
       if (view.send_to) {
         const send = el("a", "", say("send", lang));
         send.href = view.send_to;
@@ -259,6 +259,25 @@ export class SungrowModbusTestsCard extends HTMLElement {
     links.append(docs);
     content.append(links);
     this._updateStep();
+  }
+
+  // Whether the document is worth sending, and why. Hidden controls have their
+  // own note above, and are named here only when nothing else is to be said.
+  _advice(reasons, lang) {
+    const news = reasons.filter((one) => !["known", "hidden"].includes(one.reason));
+    const said = news.length ? news : reasons;
+    if (!said.length) return undefined;
+    const box = el("div", news.length ? "advice send" : "advice");
+    const icon = el("ha-icon");
+    icon.setAttribute("icon", news.length ? "mdi:send-circle" : "mdi:information-outline");
+    const body = el("div");
+    body.append(el("div", "head", say(news.length ? "worth_yes" : "worth_no", lang)));
+    for (const one of said) {
+      const controls = (one.controls ?? []).map((control) => text(control, lang)).join(", ");
+      body.append(el("div", "", say(`worth_${one.reason}`, lang, { ...one, controls })));
+    }
+    box.append(icon, body);
+    return box;
   }
 
   // The link is signed for a limited time, so a fresh one is asked for.

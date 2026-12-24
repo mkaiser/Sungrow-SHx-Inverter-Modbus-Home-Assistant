@@ -2120,9 +2120,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_known`
 
-> **EN** Firmware {firmware} is known to this project, and this run found nothing new on it: sending the document is welcome, not needed.
+> **EN** Firmware {firmware} is known to this project, and this run found nothing new on it: there is no need to send the document.
 
-> **DE** Firmware {firmware} kennt dieses Projekt schon, und dieser Lauf hat darauf nichts Neues gefunden: Das Dokument zu schicken ist willkommen, aber nicht nötig.
+> **DE** Firmware {firmware} kennt dieses Projekt schon, und dieser Lauf hat darauf nichts Neues gefunden: Das Dokument muss nicht geschickt werden.
 
 ### `selector.flow_text.options.notice_refused`
 

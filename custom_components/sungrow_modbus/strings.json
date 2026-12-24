@@ -2172,7 +2172,7 @@
         "notice_unseen": "**No diagnosis of firmware {firmware} has reached this project yet**, so this document is the first. Please send it.",
         "notice_findings": "**{count} check(s) found something unexpected.** The *Results* on the Diagnosis tab name them, and they are what this project most needs to see.",
         "notice_hidden": "{count} control(s) stay hidden on this firmware until a test watches them work: {controls}. The extended test can unlock them, best run in daylight with export.",
-        "notice_known": "Firmware {firmware} is known to this project, and this run found nothing new on it: sending the document is welcome, not needed.",
+        "notice_known": "Firmware {firmware} is known to this project, and this run found nothing new on it: there is no need to send the document.",
         "notice_refused": "**An extended test is refused until these are answered**, because a capability test's findings are read against the house they were taken in and no register reports any of this:",
         "notice_no_guess": "Each has an answer for every house -- *not sure*, *I do not know*, *no* -- so none of them asks you to guess.",
         "notice_name_missing": "The diagnosis will run and write its document. One question is unanswered, and it is the one that decides whether anybody can come back to you about what it finds:",

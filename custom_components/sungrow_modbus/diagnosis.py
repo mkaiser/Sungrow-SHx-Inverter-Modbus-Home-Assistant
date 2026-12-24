@@ -1290,7 +1290,9 @@ class DiagnosisRunner(DocumentedRuns):
             unlock.UNLOCKABLE
         )
         if hidden and not tested:
-            said.append({"reason": "hidden", "controls": named(hidden)})
+            said.append(
+                {"reason": "hidden", "controls": named(hidden), "firmware": firmware}
+            )
         if not said:
             said.append({"reason": "known", "firmware": firmware})
         return said

@@ -5,12 +5,10 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-24T10:03:53Z'
-updated_date: '2026-12-24T10:21:08Z'
+updated_date: '2026-12-24T11:04:47Z'
 field_updated_at:
-  content: '2026-12-24T10:21:08.043Z'
   status: '2026-12-24T10:21:08.043Z'
-requires:
-  - "event: a diagnosis run on a real Home Assistant with this release"
+  content: '2026-12-24T11:04:47.363Z'
 labels:
   - diagnosis
   - agent
@@ -24,6 +22,8 @@ workflow_history:
   - at: '2026-12-24T10:21:08Z'
     from: WIP
     status: Verify
+requires:
+  - "event: a diagnosis run on a real Home Assistant with this release"
 ---
 
 ## Description
@@ -46,4 +46,8 @@ Show on the Diagnosis tab, beside the send link, whether the last diagnosis is w
 2026-12-24 11:09 CET. Built: diagnosis.py (worth_sending, _worth_sending renders it), websocket.py, frontend/tests.js + shared.js, tests, docs. Targeted tests green. Running: make check > /tmp/check-t256.log. Next: when green, commit those paths + this task with .agents/tools/commit.py; status Verify (check on a real Home Assistant's Diagnosis tab).
 
 2026-12-24 11:21 CET. make check green (14215 passed). Also: DeviceDiagnosisRunner.worth_sending returns [] (iHomeManager/Logger tab), notice keys in a literal table _NOTICE_OF (test_flow_texts). Committed locally, not pushed. Verify: the Diagnosis tab on a real Home Assistant after a run shows the reasons above the links, in en and de.
+
+2026-12-24 11:51 CET. Seen on a scratch HA (:8127, simulator, now stopped; config /tmp/ha-t256, shot script /tmp/t256_shot.py, injects sample reasons over the websocket; images /tmp/t256-shots). Committed as c8d4fbe, not pushed. Found: (1) with 'hidden' as the only reason (read-only run, known firmware) the tab gives no advice, since tests.js filters it out; (2) worth_unlocked says 'them' for one control, and the grey 'known' line sits too close to the divider and the note above; (3) the advice needs document_url, so it does not outlast a Home Assistant restart, only a dismissed notice. Proposed to the maintainer, awaiting their answer: a line for case 1 ('known, this read-only run shows nothing new; an extended test would tell more'), wording and spacing for case 2, then make check and a local commit; hold the push until then. No uncommitted files of this task but this note.
+
+2026-12-24 12:04 CET. Done: the advice is a box with a headline (send: framed and tinted; no need: plain); a line for 'hidden' alone; 'is welcome' gone from tab, notice and docs. Seen on a scratch HA in en light and de dark; make check green. Committed locally on top of c8d4fbe, not pushed. Next: the maintainer's go for the push; Verify on a real Home Assistant.
 <!-- SECTION:NOTES:END -->

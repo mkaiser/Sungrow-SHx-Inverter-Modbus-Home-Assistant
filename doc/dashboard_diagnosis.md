@@ -132,8 +132,10 @@ Look at it, then attach it to
 **Whether it is worth sending** is said above the links, and in the
 notification at the end of a run: controls your tests watched work where no
 release had, a firmware the project has no diagnosis of, or a finding. Where
-none of those holds, it says the firmware is known and sending is welcome, not
-needed.
+none of those holds, the tab says there is no need to send it, and after a
+read-only run that left controls hidden, that an extended test would tell the
+project more. The advice is
+shown as long as the document can be downloaded, so until a restart.
 
 Above the links, *Results* names any control hidden on your firmware because
 no test has yet watched it work there. The extended test can unlock it, best
