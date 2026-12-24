@@ -35,4 +35,5 @@ in Standby after dark, so it needs daylight with the inverter Running.
 
 **Measured 2026-11-23 at GalKar's SH15T on P071** (#786; wiki: register-13074): word 125 held export at
 106.5 W, so stored as handed. Not read back, and 13088 read 0.5 %. Left of the first item: a second house, with
-nothing else polling the dongle, and T-080 (P071 export-limit fallback), the fallback factor.
+nothing else polling the dongle. The fallback factor no longer waits for it: `export_scale.WRITE_SCALE_ON_FIRMWARE`
+holds P071 at 1.

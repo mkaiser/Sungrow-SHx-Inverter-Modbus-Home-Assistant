@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-24T09:43:50Z'
+updated_date: '2026-12-24T12:07:50Z'
 field_updated_at:
-  content: '2026-12-24T09:43:50.224Z'
+  content: '2026-12-24T12:07:50.582Z'
 due_date: '2026-12-25'
 labels:
   - diagnosis
@@ -153,4 +153,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-23 15:21 CET. Ingest committed (def0df5). Reply drafts for #813, #815, #816, #817 in tmp/replies.md for the maintainer to post. PR #818 waits on the maintainer's CI approval and merge.
 
 2026-12-23 21:05 UTC: run done and committed (not pushed): Korsberg's #786 comment, peter-sm's thirtieth reading, ingested; T-253 (Idle buttons available) filed; reply drafted in tmp/replies.md. Next check from 20:50 UTC.
+
+2026-12-24 13:07 CET. #786 seen up to comment 8031475589 (11:36 UTC) in the backlog revision; not ingested. For the next run: peter-sm's new file (comment 8030451344, sh10rt-v112-b001v000p023-...-anon-91477823483), and the owner's log on 1.0.4, 8 timeouts between 09:17 and 11:30, two block kinds: the contention installation-peter-sm already describes. Filed from the thread: T-258 (Import energy interval), T-259 (Release before PyPI index).
 <!-- SECTION:NOTES:END -->

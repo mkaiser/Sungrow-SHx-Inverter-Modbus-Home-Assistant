@@ -1,11 +1,14 @@
 ---
 id: T-160
 title: Midnight clock staleness
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-05T20:59:25Z'
-updated_date: '2026-12-06T00:12:35Z'
+updated_date: '2026-12-24T12:07:47Z'
+field_updated_at:
+  status: '2026-12-24T12:07:47.985Z'
+  content: '2026-12-24T12:07:47.985Z'
 labels:
   - capability-test
   - agent
@@ -13,6 +16,10 @@ milestone: m-0
 dependencies: []
 priority: medium
 ordinal: 46000
+workflow_history:
+  - at: '2026-12-24T12:07:47Z'
+    from: Verify
+    status: Done
 requires:
   - "event: a midnight on hardware on the next release, with no clock offset reported"
 ---
@@ -31,4 +38,6 @@ Where: `_clock_said` and `CLOCK_DIFFERS_S` (120 s) in `src/sungrow_modbus/capabi
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-06: built. DailyResets (plausibility.py) notes each new clock reading with the time first seen and advances it to the poll judged; _daily_resets takes that clock. Test: test_a_clock_read_every_ten_minutes_is_not_an_offset (fails before, passes after). Awaiting a midnight on hardware.
+
+2026-12-24 13:07 CET. Seen on hardware: at the house that showed the eleven minutes (sh10t-...-omar-...-winet-lan-2, read 2026-12-21), 10 midnights, the three printed resets at 00:04, 00:06 and 00:06 with no offset between the clocks; adelin's two midnights (read 2026-12-22) the same. Archived.
 <!-- SECTION:NOTES:END -->

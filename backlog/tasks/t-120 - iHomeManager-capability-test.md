@@ -4,9 +4,9 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-23T23:21:35Z'
+updated_date: '2026-12-24T12:07:49Z'
 field_updated_at:
-  content: '2026-12-23T23:21:35.913Z'
+  content: '2026-12-24T12:07:49.937Z'
 labels:
   - ihomemanager
   - agent
@@ -104,4 +104,6 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 2026-12-24 00:09 CET (save): first make check red on 3 ruff lines, fixed; make check rerunning (log /tmp/makecheck-815.log). Still uncommitted: documented.py, ihomemanager/capability_test.py, labels.py, const.py, documented_capability_test.py, strings.json, german_texts.json, translations, doc/integration_options.md, doc/text_translation_review.md, the test file, wiki device-ihomemanager + log. Next: gate result, commit with the maintainer's OK.
 
 2026-12-24 00:21 CET (close): committed d768292, released 1.0.4 (c3aca3f, tag v1.0.4, pushed with leave). Reply to jellyneck84 drafted in tmp/replies.md, not posted. Next: his Extended run's download; read which 8031 order the unit takes, and whether compulsory+stop pauses a charging battery.
+
+2026-12-24 13:07 CET. #815: the owner was asked on 2026-12-24 00:20 CET for an extended run on 1.0.4; no answer yet.
 <!-- SECTION:NOTES:END -->

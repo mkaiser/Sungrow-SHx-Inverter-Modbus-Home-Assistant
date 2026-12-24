@@ -1,14 +1,14 @@
 ---
 id: T-250
 title: Local capability unlock
-status: WIP
+status: Verify
 assignee: []
 created_date: '2026-12-23T14:22:01Z'
-updated_date: '2026-12-23T14:49:02Z'
+updated_date: '2026-12-24T12:07:50Z'
 field_updated_at:
-  status: '2026-12-23T14:22:18.299Z'
+  status: '2026-12-24T12:07:50.913Z'
   labels: '2026-12-23T14:29:35.236Z'
-  content: '2026-12-23T14:49:02.570Z'
+  content: '2026-12-23T15:19:31.404Z'
 labels:
   - capability-test
   - agent
@@ -22,6 +22,11 @@ workflow_history:
   - at: '2026-12-23T14:22:18Z'
     from: Ready
     status: WIP
+  - at: '2026-12-24T12:07:50Z'
+    from: WIP
+    status: Verify
+requires:
+  - "event: a contributor's extended test confirms a control on a firmware no release lists"
 ---
 
 ## Description

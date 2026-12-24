@@ -1,12 +1,12 @@
 ---
 id: T-249
 title: Stand-in drift
-status: Ready
+status: Event
 assignee: []
 created_date: '2026-12-22T14:51:55Z'
-updated_date: '2026-12-22T15:37:17Z'
+updated_date: '2026-12-24T12:07:48Z'
 field_updated_at:
-  content: '2026-12-22T15:37:17.000Z'
+  content: '2026-12-24T12:07:48.984Z'
 labels:
   - diagnosis
   - agent
@@ -18,6 +18,8 @@ ordinal: 111000
 workflow_history:
   - at: '2026-12-22T14:51:56Z'
     status: Ready
+requires:
+  - "event: the owner (adelin, #786) says whether one of the two files was edited"
 ---
 
 ## Description
@@ -38,4 +40,6 @@ Find why one SH6.0RS (adelin's, P070, through a WiNet-S) got different stand-ins
 2026-12-22 16:20 CET: checked, per the maintainer. The documents carry no integration or library version (only schema 33 and the device firmware), so the version cannot be read from them. The two dumps are one machine: of 1710 input and 487 holding registers only live values differ, the lifetime counters continue (5003-5004 8436 -> 8465) and no_answer is identical. stand_in has been the same sha256 since before the 2026-12-19 move (d350da5 moved it unchanged from diagnosis_document.py); nothing in diagnostics.py, download.py or device_diagnosis.py rewrites a stand-in; the capability-test runs are kept per entry_id, so both downloads are one entry. Every other owner's repeated readings keep their stand-ins (the other multi-stand-in prefixes are fwitten's second inverter and distinct anonymous devices). Five independent serials (inverter by Modbus, the WiNet-S's and three packs' by mDNS) all changing at once cannot come from one register read; the code gives one string one stand-in. So the likeliest cause is a change to one of the files outside the integration (a hand or tool anonymization, the file name renamed to match). Next: ask the owner whether either file was edited after download; if neither, reproduce with the owner's serial privately. Question drafted in tmp/replies.md (#786, to adelinchristian).
 
 2026-12-22 16:37 CET: analysis committed in ae665b2, not pushed; the question to the owner is in tmp/replies.md, not posted. Next: the owner's answer.
+
+2026-12-24 13:07 CET. The question to the owner (whether a file was edited before posting) is not on #786, and its draft is no longer in tmp/replies.md. Nothing left to do in the repository until it is asked and answered.
 <!-- SECTION:NOTES:END -->
