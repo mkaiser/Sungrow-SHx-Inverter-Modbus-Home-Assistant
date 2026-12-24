@@ -5,18 +5,16 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-24T09:48:33Z'
-updated_date: '2026-12-24T12:39:48Z'
+updated_date: '2026-12-24T12:52:07Z'
 field_updated_at:
   status: '2026-12-24T12:39:48.298Z'
   assignee: '2026-12-24T12:28:24.299Z'
-  content: '2026-12-24T12:39:48.298Z'
+  content: '2026-12-24T12:52:07.120Z'
 labels:
   - integration
   - agent
 milestone: m-0
 dependencies: []
-requires:
-  - 'event: the owner of #820 runs a release with it on the SH6.0RT and reads the self consumption'
 priority: medium
 ordinal: 114000
 workflow_history:
@@ -28,6 +26,8 @@ workflow_history:
   - at: '2026-12-24T12:39:48Z'
     from: WIP
     status: Verify
+requires:
+  - 'event: the owner of #820 runs a release with it on the SH6.0RT and reads the self consumption'
 ---
 
 ## Description
@@ -48,4 +48,6 @@ Compute the inverter's self consumption as PV + battery minus its own AC output 
 2026-12-24 13:07 CET. #820 has a diagnostics file attached in its first post; look there for the SH6.0RT's own readings before asking the owner for another.
 
 2026-12-24 13:39 CET. Formula changed to PV + battery - AC output (13034), and the external-EMS rule no longer hides it. No further measurement needed: 130 committed diagnoses hold all five values; with a meter on the inverter the two balances agree within 50 W in 52 of 55 producing readings, all 21 with the battery above 1 kW included; about 0 in Standby (wiki: concepts/inverter-self-consumption). make check green. Left: release, then #820's owner sees it on the SH6.0RT.
+
+2026-12-24 13:52 CET. Committed locally as 56c9589 after a green gate. Not pushed; next: push and release on the maintainer's go.
 <!-- SECTION:NOTES:END -->
