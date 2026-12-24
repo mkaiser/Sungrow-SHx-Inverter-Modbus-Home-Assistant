@@ -1,23 +1,34 @@
 ---
 id: T-229
 title: Stuck daily counters
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-24T12:07:48Z'
+updated_date: '2026-12-24T12:46:52Z'
 field_updated_at:
+  status: '2026-12-24T12:46:52.947Z'
+  assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-24T12:07:48.323Z'
+  content: '2026-12-24T12:46:52.947Z'
 labels:
   - inverter
   - agent
 milestone: m-0
 dependencies: []
+requires:
+  - "event: an owner whose 13036 or 13045 stands still (jusmop, #786) runs a release with it and sees the day's energy"
 priority: medium
 ordinal: 94000
 workflow_history:
   - at: '2026-12-21T09:09:50Z'
     status: Ready
+  - at: '2026-12-24T12:28:20Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-24T12:46:52Z'
+    from: WIP
+    status: Verify
 ---
 
 ## Description
@@ -36,4 +47,6 @@ Find out where the daily import and export counters (13036, 13045) stand at 0 wh
 2026-12-24 11:05 CET: evidence committed in 4ab0b9e; reply draft to jusmop in tmp/replies.md.
 
 2026-12-24 13:07 CET. Moved to Next: owners see 0 for daily import and export and a wrong daily consumption, and the plausibility check already finds the devices. The draft reply to jusmop promises the fix.
+
+2026-12-24 13:46 CET. Built: hybrid_inverter/grid_day.py watches 13036 and 13045; at 0 while the total rises 1 kWh, three polls in a row, the day is the total less the total at the inverter's midnight. The two sensors, daily consumption and the Site use it (SungrowInverter.counted); the diagnosis and its plausibility checks keep the raw registers. Kept over a restart in .storage, only where a register stands still. Left: a release, then an affected owner (jusmop, #786) sees a figure in both sensors.
 <!-- SECTION:NOTES:END -->

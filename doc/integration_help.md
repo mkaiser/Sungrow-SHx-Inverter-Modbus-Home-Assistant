@@ -140,6 +140,12 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   unavailable rather than 0 W. The energy
   manager's own entry measures them, and the dashboard's power flow takes
   them from there ([the power flow](dashboard.md#the-power-flow)).
+- **On some inverters the daily import and export registers stay at 0** while
+  the totals count (seen on an SH6.0RS and an SH15T, both through a WiNet-S).
+  *Daily imported energy* and *Daily exported energy* then come from the
+  totals: once a total has risen 1 kWh in a day with its daily register at 0,
+  the day is counted from the inverter's midnight. On the first day it starts
+  where Home Assistant first read the total. The totals were right all along.
 - **With an EnergyBridge, leave *Load control* and *Load control mode*
   alone.** The bridge uses the inverter's relay output (DO) to switch its own
   breaker, and Sungrow's installation guide says the output's original

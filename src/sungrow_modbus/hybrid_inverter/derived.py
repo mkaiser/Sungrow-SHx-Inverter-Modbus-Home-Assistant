@@ -774,14 +774,20 @@ class Derived:
         fields read in different blocks, whose mean clamping would bias
         upwards. This is a counter that cannot be negative at all.
         """
-        values = self._floats(
-            f"{period}_pv_generation",
-            f"{period}_exported_energy",
-            f"{period}_imported_energy",
-            f"{period}_battery_charge",
-            f"{period}_battery_discharge",
-        )
-        if values is None:
+        values = [
+            self._inverter.counted(f"{period}_{counter}")
+            for counter in (
+                "pv_generation",
+                "exported_energy",
+                "imported_energy",
+                "battery_charge",
+                "battery_discharge",
+            )
+        ]
+        if any(value is None for value in values):
             return None
-        generated, exported, imported, stored, released = values
+        generated, exported, imported, stored, released = (
+            float(value)  # type: ignore[arg-type]
+            for value in values
+        )
         return max(generated - exported + imported - stored + released, 0.0)

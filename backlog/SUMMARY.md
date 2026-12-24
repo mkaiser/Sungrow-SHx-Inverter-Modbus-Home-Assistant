@@ -12,13 +12,12 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 7, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (7)
+### Agent (6)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
-| [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | medium | agent | Next |  | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | agent | Future |  | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
@@ -74,7 +73,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-226 (iHomeManager over mDNS)](tasks/t-226%20-%20iHomeManager-over-mDNS.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | Offer an iHomeManager that announces itself over mDNS, as a WiNet-S and a wallbox are offered. |  | event: Home Assistant offers a real iHomeManager by itself on a released version |
-| [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | Ready |  |  |  | 2026-12-24 | inverter, agent | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |  |  |
+| [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | Verify |  |  | @claude | 2026-12-24 | inverter, agent | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |  | event: an owner whose 13036 or 13045 stands still (jusmop, #786) runs a release with it and sees the day's energy |
 | [T-234 (Wallbox address flipping)](tasks/t-234%20-%20Wallbox-address-flipping.md) | Verify |  |  |  | 2026-12-22 | wallbox, agent | A wallbox on LAN and WLAN announces two addresses for one serial. |  | event: Omar's wallbox entry, its address not typed, stays available on the release that carries this |
 | [T-235 (Slow forced charge)](tasks/t-235%20-%20Slow-forced-charge.md) | Verify |  |  |  | 2026-12-22 | capability-test, agent | The capability test's forced charge and discharge wait for the battery and read the command back before they say that nothing happened. |  | event: a forced charge from a discharging battery on an SH-T on P071, on the release that carries this |
 | [T-238 (Wallbox under iHomeManager)](tasks/t-238%20-%20Wallbox-under-iHomeManager.md) | Verify |  |  |  | 2026-12-22 | wallbox, agent | Say that a wallbox is probably managed where an iHomeManager entry reports a charger or an inverter entry has a port for one, and warn where the owner's answer says otherwise. |  | event: a release with it runs in a house with an iHomeManager and a wallbox entry |

@@ -27,6 +27,7 @@ from sungrow_modbus.hybrid_inverter.derived import (
     GRID_VERDICT_FIELDS,
     UNMEASURED_UNDER_EMS,
 )
+from sungrow_modbus.hybrid_inverter.grid_day import GRID_COUNTERS
 
 from .const import DOMAIN
 from .coordinator import (
@@ -525,6 +526,8 @@ class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinato
     def native_value_source(self) -> RegisterValue:
         """Return the decoded field value, or None if it was never read."""
         device = self.coordinator.device
+        if self.entity_description.field in GRID_COUNTERS:
+            return device.counted(self.entity_description.field)
         component = (
             device.derived
             if self.entity_description.component == "derived"

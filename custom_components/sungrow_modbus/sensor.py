@@ -680,7 +680,7 @@ class SungrowDailyTotalSensor(SungrowSensor, RestoreEntity):
         device = self.coordinator.device
         counters: list[float] = []
         for field in self.entity_description.depends_on:
-            value = device.field(field)
+            value = device.counted(field)
             if not isinstance(value, int | float):
                 return
             counters.append(float(value))

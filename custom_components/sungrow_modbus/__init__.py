@@ -29,7 +29,15 @@ from sungrow_modbus.energybridge import UNIT as ENERGYBRIDGE_UNIT
 from sungrow_modbus.hybrid_inverter.capabilities import grant, with_sungrow_battery
 from sungrow_modbus.prober import Prober
 
-from . import cluster, modes, recording, silent_units, subdevice_retry, wallbox_address
+from . import (
+    cluster,
+    grid_day,
+    modes,
+    recording,
+    silent_units,
+    subdevice_retry,
+    wallbox_address,
+)
 from .const import (
     CHANNEL_2_GENERATOR,
     CHANNEL_2_NOT_SET,
@@ -319,6 +327,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     _unit, inverter, serial = await _async_connect(hass, entry)
     firmware = await _async_read_firmware(entry, inverter)
 
+    await grid_day.async_restore(hass, entry, inverter)
     intervals, coordinators = await _async_tier_coordinators(hass, entry, inverter)
 
     # Probed after the first poll, not before: every optional block looks
@@ -445,6 +454,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     subdevice_retry.async_setup(hass, entry, route)
+    if (counters := coordinators.get("energy_input")) is not None:
+        grid_day.async_keep(hass, entry, inverter, counters)
     _async_tell_managed_wallbox(hass, entry)
     await _async_settle_ids(hass, entry, serial, style)
     return True
@@ -722,6 +733,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     ).async_remove()
     await async_ledger_clear(hass, entry)
     await plausibility_store(hass, entry).async_remove()
+    await grid_day.store(hass, entry).async_remove()
     await async_wallbox_ledger_clear(hass, entry)
     from .documented_capability_test import async_clear as async_documented_clear
 

@@ -3756,3 +3756,7 @@ Register 30230 on four more inverters, for #819: bar12's SH10RT-20 (cable and Wi
 ## [2026-12-24] acted on | 13250 left out of the diagnostics download
 
 On firmware measured not to answer 13250 (95.03, 95.01, 51.05) the download's probes leave it out: behind a proxy it cost the running poll its next read (#813). Page: [51.05](entities/firmware-sapphire-h-01011-51-05.md).
+
+## [2026-12-24] acted on | daily grid registers that stand still
+
+The integration now counts the day's import and export from the totals once 13036 or 13045 is seen at 0 while its total rises 1 kWh. Pages: [SH-T](entities/device-sh-t.md), [SH-RS](entities/device-sh-rs.md).

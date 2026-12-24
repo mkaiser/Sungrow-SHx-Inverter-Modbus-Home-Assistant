@@ -6,7 +6,9 @@ Python attributes; nothing here knows about Home Assistant.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 import logging
+import time
 
 from modbus_connection import (
     ModbusConnectionError,
@@ -25,6 +27,7 @@ from ..model import RegisterValue, UpdateReport, present
 from .capabilities import Capability, absent_on_firmware, probe, resolve
 from .components import InverterControl
 from .derived import Derived
+from .grid_day import GridDay
 from .registers import COMPONENTS, TIER_COMPONENTS
 
 _LOGGER = logging.getLogger(__name__)
@@ -73,6 +76,8 @@ class SungrowInverter(RefusalMemory):
         for attribute, component in COMPONENTS.items():
             setattr(self, attribute, component(unit))
         self.derived = Derived(self)
+        #: The day's import and export, where 13036 and 13045 stand still.
+        self.grid_day = GridDay()
         #: The controls this device's own capability test watched work
         #: (`capability_test.unlock`), set by whoever keeps its runs.
         self.confirmed_here: frozenset[Capability] = frozenset()
@@ -109,6 +114,32 @@ class SungrowInverter(RefusalMemory):
         if attribute is None:
             raise AttributeError(f"no register named {name!r}")
         return present(getattr(self.component(attribute), name))
+
+    def counted(self, name: str) -> RegisterValue:
+        """Return `field(name)`, or the day's energy where that register stands still.
+
+        For whatever shows or computes with a daily counter. What judges the
+        registers themselves -- the diagnosis, its plausibility checks -- reads
+        `field`.
+        """
+        value = self.grid_day.value(name)
+        return self.field(name) if value is None else value
+
+    def _note_counters(self, updated: set[str]) -> None:
+        """Feed `grid_day` with the clock and the counters a poll just read."""
+        if "clock" in updated:
+            parts = [
+                self.field(f"system_clock_{part}")
+                for part in ("year", "month", "day", "hour", "minute", "second")
+            ]
+            try:
+                clock = datetime(*parts, tzinfo=UTC)  # type: ignore[arg-type,misc]
+            except (TypeError, ValueError):
+                pass  # Not read, or no time of day: the last offset stands.
+            else:
+                self.grid_day.note_clock(time.time(), clock)
+        if "energy_input" in updated:
+            self.grid_day.update(time.time(), self.field)
 
     @property
     def serial_number(self) -> str | None:
@@ -350,4 +381,5 @@ class SungrowInverter(RefusalMemory):
             else:
                 updated.add(name)
                 self._note_answer(name)
+        self._note_counters(updated)
         return UpdateReport(frozenset(updated), failed)

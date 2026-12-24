@@ -70,7 +70,8 @@ channel 2 out and reads negative while the SolaX charges the battery. And
   and P070 ([adelin](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)), whose heartbeat (13080) was watched too.
 - **The daily import counter (13036) may stand still.** On P070 it read 0 through a night in which the lifetime one rose
   5 kWh ([the reading](../sources/sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan-summary.md)). It reads 0 in every other SH-RS document as well except
-  icefest's on P066, where it counts; one reading each, so 0 proves nothing there.
+  icefest's on P066, where it counts; one reading each, so 0 proves nothing there. The integration watches for it and
+  then counts the day from the total (`src/sungrow_modbus/hybrid_inverter/grid_day.py`).
 - **[Register 32998](register-32998.md) limits grid import**, at 0.01 kW, on Jam3s97's SH10RS by
   the owner's meter trace; the SH-RS diagnosed read 1300 (13.00 kW), but
   [icefest](installation-icefest.md)'s and [bigz2012](installation-bigz2012.md)'s read 1000 (10.00 kW).

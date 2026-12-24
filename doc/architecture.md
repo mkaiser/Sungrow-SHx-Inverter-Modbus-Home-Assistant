@@ -35,7 +35,7 @@ flowchart TD
         links["links<br/>the wallbox's own address:<br/>Modbus inside TLS, unverified"]
     end
 
-    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>micro_inverter/: the S450S-S1600S, diagnosed only &mdash;<br/>registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
+    lib["sungrow_modbus &mdash; the library, installed from PyPI<br/>no Home Assistant imports anywhere<br/><br/>hybrid_inverter/: the SH &mdash; device, registers, components<br/>(block reads, per tier), layout (registers read alone),<br/>capabilities, faults, derived, smoothing, daily_cycle, grid_day, export_scale,<br/>ev_charger (the managed wallbox's controls)<br/>string_inverter/: the SG &mdash; device, registers, document,<br/>firmware, capability_test<br/>battery/: the SBR pack &mdash; device, registers, discovery, power<br/>wallbox/: the charge point &mdash; device, registers, discovery,<br/>document, management, capability_test, managed_test,<br/>ledger, plausibility<br/>energybridge/: the EB80S at unit 3 &mdash; device, registers<br/>ihomemanager/: unit 247 &mdash; device, registers, document,<br/>capability_test<br/>logger/: unit 247, diagnosed only &mdash; registers, document<br/>micro_inverter/: the S450S-S1600S, diagnosed only &mdash;<br/>registers, document<br/>capability_test/: the engine &mdash; preflight,<br/>readback, effects, restore, ledger, plausibility, coverage,<br/>over its data: probes, thresholds, states, verdicts, choosing, records<br/>cards/: the dashboard's card bundles<br/>top level: device and identity (the seams every device shares),<br/>addresses, model, discovery (identify, LAN sweep, reverse DNS),<br/>network_names (mDNS, MAC prefix), energy_integral, dump,<br/>recording, shield,<br/>diagnosis_document and its document_* parts, diagnosis, features,<br/>block_test with raw_client"]
 
     subgraph modbus["homeassistant.components.modbus &mdash; owns the connection"]
         direction TB
@@ -464,7 +464,7 @@ change to what a document *says* therefore belongs in `src/`, where both
 producers pick it up.
 
 Where time enters a polled value, in `hybrid_inverter/smoothing.py`, in
-`daily_cycle.py` beside it (when the inverter's day began) and in `energy_integral.py` (each tracker's energy, integrated from its power), it takes the
+`daily_cycle.py` beside it (when the inverter's day began), in `grid_day.py` (the day's import and export where 13036 and 13045 stand still) and in `energy_integral.py` (each tracker's energy, integrated from its power), it takes the
 clock as an argument rather than reading one — which is what lets a
 sixty-second delay be tested without waiting sixty seconds.
 
@@ -529,6 +529,12 @@ automation the owner made from one, can edit and can delete.
   fresh, but consumption is computed from all of 13002-13046: read at
   different ages they would make it fall and rise, and Home Assistant would
   book that. They are one pooled read, so it costs one request a minute.
+- **A daily grid register that stands still is replaced only once seen to.**
+  No reading tells a stuck 13036 or 13045 from a day without grid energy, and
+  no firmware table can: the cause may be the dongle. `grid_day.GridDay`
+  waits for the total to rise 1 kWh beside a register at 0, and believes the
+  register again as soon as it moves. The day turns with the inverter's own
+  clock, as its other daily counters do.
 - **The domain is `sungrow_modbus`** (`sungrow` is taken by another
   integration). The library is published to PyPI as `sungrow-modbus`, over
   OIDC trusted publishing with no stored token.
