@@ -1,12 +1,12 @@
 ---
 id: T-249
 title: Stand-in drift
-status: Event
+status: On-demand
 assignee: []
 created_date: '2026-12-22T14:51:55Z'
-updated_date: '2026-12-24T12:07:48Z'
+updated_date: '2026-12-24T12:28:14Z'
 field_updated_at:
-  content: '2026-12-24T12:07:48.984Z'
+  content: '2026-12-24T12:28:14.099Z'
 labels:
   - diagnosis
   - agent
@@ -19,7 +19,7 @@ workflow_history:
   - at: '2026-12-22T14:51:56Z'
     status: Ready
 requires:
-  - "event: the owner (adelin, #786) says whether one of the two files was edited"
+  - "on-demand: another device whose stand-in changes between two readings"
 ---
 
 ## Description
@@ -42,4 +42,6 @@ Find why one SH6.0RS (adelin's, P070, through a WiNet-S) got different stand-ins
 2026-12-22 16:37 CET: analysis committed in ae665b2, not pushed; the question to the owner is in tmp/replies.md, not posted. Next: the owner's answer.
 
 2026-12-24 13:07 CET. The question to the owner (whether a file was edited before posting) is not on #786, and its draft is no longer in tmp/replies.md. Nothing left to do in the repository until it is asked and answered.
+
+2026-12-24 13:28 CET. The maintainer: do not ask the owner, leave it. Taken up again only if a device's stand-in changes once more.
 <!-- SECTION:NOTES:END -->

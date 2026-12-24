@@ -1,12 +1,13 @@
 ---
 id: T-053
 title: Retire YAML package
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-24T12:07:50Z'
+updated_date: '2026-12-24T12:28:13Z'
 field_updated_at:
-  content: '2026-12-24T12:07:50.262Z'
+  content: '2026-12-24T12:28:13.504Z'
+  status: '2026-12-24T12:28:13.504Z'
 labels:
   - release
   - person
@@ -15,6 +16,10 @@ milestone: m-3
 dependencies: []
 priority: medium
 ordinal: 9000
+workflow_history:
+  - at: '2026-12-24T12:28:13Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -39,4 +44,6 @@ The posts say: 1.0.0 is out, the YAML package is retired and stays available, ho
 2026-12-22 15:26 CET (save): drafts in tmp/replies.md revised: 'type Integration' removed (the Add from link dialog has only GitHub link), the preview line says it will be archived in January (T-052 (Preview users handover) on 2027-01-05). Next: the maintainer posts them on #786 and Discord, then archive this task. Uncommitted: this note.
 
 2026-12-24 13:07 CET. Posted on #786 (2026-12-22, the maintainer). Left: whether the Discord post went out; then archive.
+
+2026-12-24 13:28 CET. The Discord post is out too (the maintainer). Archived.
 <!-- SECTION:NOTES:END -->
