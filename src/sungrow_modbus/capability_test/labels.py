@@ -55,6 +55,7 @@ CONTROLS: dict[str, Label] = {
     ),
     "ems_heartbeat_control": _label("EMS heartbeat", "EMS-Heartbeat"),
     "pv_generation_cut_control": _label("PV generation cut", "PV-Abregelung"),
+    "global_mpp_scan_control": _label("Global MPP scan", "Globaler MPP-Scan"),
     "forced_startup_control": _label("Forced startup", "Zwangsstart"),
     "site_import_limit_control": _label("Site import limit", "Bezugsgrenze"),
     "forced_charging_control": _label("Forced charging", "Zwangsladung"),
@@ -103,6 +104,10 @@ CHECKS: dict[str, Label] = {
         "Die Einspeisegrenze hält beim Entladen der Batterie",
     ),
     "PV generation cut": _label("PV can be stopped", "PV lässt sich abschalten"),
+    "global MPP scan": _label(
+        "A global MPP scan sweeps the trackers",
+        "Ein globaler MPP-Scan fährt die Tracker durch",
+    ),
     "forced-charging window": _label(
         "The charging schedule starts a charge", "Der Ladeplan startet eine Ladung"
     ),

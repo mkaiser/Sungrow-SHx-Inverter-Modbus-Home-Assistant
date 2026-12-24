@@ -8,7 +8,7 @@ created: '2026-10-29'
 # SH-T hybrid inverters
 
 The larger three-phase hybrids: SH10T (`0x0E23`), SH15T, SH20T and SH25T in this corpus, on firmware
-family `PEARL-H`: [`P071`](firmware-pearl-h-b000-v000-p071.md) and [`P073`](firmware-pearl-h-b000-v000-p073.md) through a WiNet-S,
+family `PEARL-H`: [`P069`](firmware-pearl-h-b000-v000-p069.md), [`P071`](firmware-pearl-h-b000-v000-p071.md) and [`P073`](firmware-pearl-h-b000-v000-p073.md) through a WiNet-S,
 [`P067`](firmware-pearl-h-b000-v000-p067.md) through a [Logger](device-logger.md) and a WiNet-S2, and
 [`B001.V001.P038`](firmware-pearl-h-b001-v001-p038.md) and [`B001.V001.P041`](firmware-pearl-h-b001-v001-p041.md)
 on an SH10T through a WiNet-S2. They pair
@@ -29,7 +29,7 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   6227-6637) answer `0xFFFF`. Its running state `0x8100` is its own word, not a dongle's.
 - **The inverter's battery counters are a few percent off the battery's own**, in both directions, at oliver-graf to 102 %
   discharged of charged. The battery's pair is the plausible one ([the comparison](../concepts/battery-energy-counters.md)).
-- **31211 answers 0x55** on P071, P073, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on the first three (P038 below):
+- **31211 answers 0x55** on P069, P071, P073, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on P071, P067, P069 (7580 W, 30 W, 7411 W at [jusmop](installation-jusmop.md)) and P038 (below):
   20421 W, 28 W, 20395 W at [ra1k-0](installation-ra1k-0.md) on P071 and 1828 W, 2 W, 1762 W at
   [Mike Grant](installation-mike-grant.md) on P067, each through a WiNet-S; see
   [register 31211](register-31211.md). The T also has 13018, which is unwritten.
@@ -80,6 +80,11 @@ exported of 316.7, 0.8 that day, and the
 [ra1k-0](../sources/sh20t-b000v000p071-3p-ra1k-0-anon-94125810090-battery-sbh400-winet-wlan-summary.md) (19030.6 kWh, exporting
 8.5 kW) and [jm493](../sources/sh15t-b000v000p071-3p-jm493-anon-00578206904-battery-sbh200-winet-lan-summary.md) (31727.7 kWh).
 Both came through WiNet-S firmware P032, the others on P071 through P033: a hint at the dongle, not a measurement.
+**On P069 through a WiNet-S `P032` the daily registers were watched stand still**: at [jusmop](installation-jusmop.md),
+daily export (13045) read 0 while total export (13046-13047) rose 1 kWh five times in an afternoon, and daily import
+(13036) read 0 too, while export *from PV* (13005) kept up with its total
+([the diagnosis](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)). The
+integration's daily import, daily export and daily consumed energy are wrong there; the totals are right.
 ra1k-0's later readings, under an iHomeManager (13050 = 3), read 0 in every export register, and so does
 [an anonymous SH20T on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md) under one, where export *from PV* still counts (27.1 kWh that day, 400.4 in all).
 
@@ -97,7 +102,7 @@ never compares the numeric tail across platforms.
 [BiergitKraft](installation-biergitkraft.md) and [Omar](installation-omar.md) (SH10T, a WiNet-S2), [fullhd23](installation-fullhd23.md), [GalKar](installation-galkar.md),
 [jm493](installation-jm493.md), [Mike Grant](installation-mike-grant.md) and [ra1k-0](installation-ra1k-0.md), and
 [an anonymous SH20T](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md) and
-[another on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md), and [WS](installation-ws.md), an SH25T on P073 under an iHomeManager, all through a WiNet-S;
+[another on P073](../sources/sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-summary.md), [WS](installation-ws.md), an SH25T on P073 under an iHomeManager, and [jusmop](installation-jusmop.md), an SH15T on P069, all through a WiNet-S;
 [oliver-graf](installation-oliver-graf.md), an SH25T over RS485; [code-imstillalive](installation-code-imstillalive.md), an SH25T and an SH15T through a Logger; an anonymous SH15T
 through an iHomeManager ([the diagnosis](../sources/unknown-1p-anonymous-anon-22355753531-battery-sbh150-direct-lan-summary.md)).
 

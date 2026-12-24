@@ -312,6 +312,9 @@
       "diagnosis_stop": {
         "name": "Diagnosis: stop"
       },
+      "global_mpp_scan": {
+        "name": "Start global MPP scan"
+      },
       "look_for_new_devices": {
         "name": "Look for new devices"
       }

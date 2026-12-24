@@ -49,6 +49,7 @@ ACRONYMS: frozenset[str] = frozenset(
         "DC",
         "DSP",
         "EMS",
+        "MPP",
         "MPPT",
         "MPPT1",
         "MPPT2",
@@ -137,6 +138,9 @@ OVERRIDES: dict[str, str] = {
     # battery and a wallbox, and this reloads the entry so it looks again
     # (`button.LookForNewDevicesButton`).
     "look_for_new_devices": "Look for new devices",
+    # A command (`writes.BUTTONS`): a press starts one scan, so the name says
+    # what the press does.
+    "global_mpp_scan": "Start global MPP scan",
     "diagnosis_mode": "Diagnosis: mode",
     "diagnosis_start": "Diagnosis: start",
     "diagnosis_stop": "Diagnosis: stop",
@@ -885,6 +889,7 @@ GERMAN: dict[str, str] = {
     "pv_generating": "PV-Erzeugung",
     "pv_generating_delay": "PV-Erzeugung (verzögert)",
     "pv_generation_cut": "PV-Erzeugung abgeschaltet",
+    "global_mpp_scan": "Globalen MPP-Scan starten",
     "pv_power_limitation_enabled": "PV-Leistungsbegrenzung",
     "sg_fault_reported": "Fehler gemeldet",
     "wallbox_charging": "Lädt",

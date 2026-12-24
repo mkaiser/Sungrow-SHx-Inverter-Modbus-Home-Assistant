@@ -3732,3 +3732,15 @@ Its change list and tables match the map; page: [iHomeManager](entities/device-i
 ## [2026-12-24] updated | the iHomeManager test writes the feed-in limitation in both orders, and holds the battery for the cap (#815)
 
 Every unit refused 8031 while 8028 was off, so the readback also runs switch first, the cap is written switch first, and where the house does not export the battery is paused or discharged for it; the forced charge consent is on by default. Page: [iHomeManager](entities/device-ihomemanager.md).
+
+## [2026-12-24] ingested | sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan
+
+jusmop's SH15T, the first reading on [P069](entities/firmware-pearl-h-b000-v000-p069.md), through a WiNet-S `P032` (#786). **Daily import (13036) and daily export (13045) stand at 0 while their totals rise** -- the owner's two zero entities, and *daily counters keep up with the totals* named five 1 kWh steps of 13046-13047 with 13045 at 0; export from PV counts. The PV cut was confirmed (7580 W, 30 W, 7411 W), so P069 joins `CONFIRMED_ON_FIRMWARE`; 13074 stores 1:1, so it joins `WRITE_SCALE_ON_FIRMWARE`; 33209 refused its own word. Pages: [the diagnosis](sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md), [jusmop](entities/installation-jusmop.md), [P069](entities/firmware-pearl-h-b000-v000-p069.md), [SH-T](entities/device-sh-t.md), [13074](entities/register-13074.md), [31211](entities/register-31211.md), [33209](entities/register-33209.md).
+
+## [2026-12-24] ingested | mkaiser-global-mpp-scan-2026-12-24
+
+Register 30230 on the maintainer's SH10RT (P020), for #819: 0x55 before, 0xAA starts a global MPP scan that sweeps both trackers within 1.6 s, and the inverter writes 0x55 back itself. The integration gains a button gated by a watched scan, and the capability test a *global MPP scan* check, which confirmed it here. Pages: [the measurement](sources/mkaiser-global-mpp-scan-2026-12-24-summary.md), [register 30230](entities/register-30230.md).
+
+## [2026-12-24] ingested | mkaiser-self-consumption-balance-2026-12-24
+
+For #820: on the maintainer's SH10RT, the inverter's self consumption as PV + battery − its AC output (13034) matched the meter's balance PV + battery − export − load, medians 200 W and 198 W over three minutes, the battery idle. The first needs no meter, which a cluster slave or an independent inverter lacks. Page: [the measurement](sources/mkaiser-self-consumption-balance-2026-12-24-summary.md).

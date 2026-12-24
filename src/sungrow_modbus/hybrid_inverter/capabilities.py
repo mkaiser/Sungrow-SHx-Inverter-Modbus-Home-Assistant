@@ -312,6 +312,24 @@ class Capability(StrEnum):
     does that.
     """
 
+    GLOBAL_MPP_SCAN = "global_mpp_scan"
+    """Register 30230 answers with a mode code, 0xAA or 0x55.
+
+    Outside Sungrow's document (#819), so granted only by one of the two
+    codes (`GRANTED_ONLY_BY`). This is the read; starting a scan is
+    `GLOBAL_MPP_SCAN_CONTROL`.
+    """
+
+    GLOBAL_MPP_SCAN_CONTROL = "global_mpp_scan_control"
+    """Register 30230 may be written, because a scan was watched start.
+
+    A command: 0xAA starts one global MPP scan and the inverter writes 0x55
+    back itself, so a readback proves nothing. Never probed: granted by
+    `resolve` only where `GLOBAL_MPP_SCAN` answered **and** the firmware is
+    in `CONFIRMED_ON_FIRMWARE`, or on the device whose own capability test
+    watched the trackers sweep (`capability_test.unlock`).
+    """
+
 
 class Family(StrEnum):
     """The product line a device type code belongs to."""
@@ -664,9 +682,13 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # adelin's SH6.0RS through a WiNet-S, 2026-12-22: 976 W before, 0 W
     # during, 819 W after; the behavioural leg again.
     #   sh60rs-b000v001p070-1p-adelin-anon-71313193521-battery-sungrow-winet-lan.json
+    # jusmop's SH15T through a WiNet-S, 2026-12-24: 7580 W before, 30 W
+    # during, 7411 W after; the behavioural leg again.
+    #   sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan.json
     Capability.PV_GENERATION_CUT_CONTROL: frozenset(
         {
             "PEARL-H_B000.V000.P067",
+            "PEARL-H_B000.V000.P069",
             "PEARL-H_B001.V001.P038",
             "PEARL-H_B000.V000.P071",
             "SAPPHIRE-H_B001.V000.P022",
@@ -766,6 +788,11 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
             "SAPPHIRE-H_B001.V000.P023",
         }
     ),
+    # No firmware yet: one scan was watched by hand on the maintainer's SH10RT
+    # on P020, 2026-12-24 (wiki raw: mkaiser-global-mpp-scan-2026-12-24), and a
+    # firmware joins once a capability test's "global MPP scan" confirms it.
+    # Until then a device's own confirmed run unlocks it there alone.
+    Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(),
 }
 
 #: The read a confirmed write also needs, so a firmware entry can never grant
@@ -781,6 +808,7 @@ CONTROL_REQUIRES: dict[Capability, Capability] = {
     Capability.SITE_IMPORT_LIMIT_CONTROL: Capability.SITE_IMPORT_LIMIT,
     Capability.FORCED_CHARGING_CONTROL: Capability.FORCED_CHARGING,
     Capability.DISCHARGE_SCHEDULE_CONTROL: Capability.DISCHARGE_SCHEDULE,
+    Capability.GLOBAL_MPP_SCAN_CONTROL: Capability.GLOBAL_MPP_SCAN,
 }
 
 
@@ -882,6 +910,7 @@ PROBES: dict[Capability, tuple[str, ...]] = {
     Capability.EV_CHARGER_PORT: ("ev_charger_access_port_raw",),
     Capability.FORCED_CHARGING: ("forced_charging_raw",),
     Capability.DISCHARGE_SCHEDULE: ("weekend_discharge_raw",),
+    Capability.GLOBAL_MPP_SCAN: ("global_mpp_scan_raw",),
     Capability.ENERGY_HISTORY: tuple(
         f"pv_generation_month_{month:02d}" for month in range(1, 13)
     ),
@@ -902,6 +931,7 @@ GRANTED_ONLY_BY: dict[Capability, frozenset[int]] = {
     Capability.PV_GENERATION_CUT: MODE_CODES,
     Capability.FORCED_CHARGING: MODE_CODES,
     Capability.DISCHARGE_SCHEDULE: MODE_CODES,
+    Capability.GLOBAL_MPP_SCAN: MODE_CODES,
     Capability.CLUSTER_MEMBER: frozenset({0xAA}),
     Capability.EV_CHARGER: frozenset(ev_charger.MODES),
     Capability.EV_CHARGER_PORT: frozenset(ev_charger.ACCESS_PORTS),

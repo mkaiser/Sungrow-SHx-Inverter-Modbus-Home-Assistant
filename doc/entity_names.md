@@ -1,6 +1,6 @@
 # The entity names
 
-**534 entities** that modern mode can create (Hybrid inverter 320, Site 14, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 86, iHomeManager 40).
+**535 entities** that modern mode can create (Hybrid inverter 321, Site 14, SBR battery 34, Wallbox 25, EnergyBridge 15, SG string inverter 86, iHomeManager 40).
 
 The **entity id**
 column is what a dashboard and years of history are keyed to, and a name supplies
@@ -37,7 +37,7 @@ end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
 
 
-## Hybrid inverter (320)
+## Hybrid inverter (321)
 
 The inverter's own device, named after the model unless the owner named it. Ids shown for `SH10RT`.
 
@@ -95,7 +95,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 |  |  | Weekend discharge window 1 | Entladefenster Wochenende 1 | `sensor.sh10rt_weekend_discharge_window_1` |  |  |
 |  |  | Weekend discharge window 2 | Entladefenster Wochenende 2 | `sensor.sh10rt_weekend_discharge_window_2` |  |  |
 
-### Everything else (38)
+### Everything else (39)
 
 | Datasheet | YAML | English | Deutsch | Entity id | YAML entity id | Unit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -126,6 +126,7 @@ The inverter's own device, named after the model unless the owner named it. Ids 
 | Power Flow Status (13001) | Power Flow Status **←** | Power flow bitmask | Leistungsfluss-Bitmaske | `sensor.sh10rt_power_flow_bitmask` | `sensor.power_flow_status` |  |
 |  | Sungrow inverter state **←** | Running state | Betriebszustand | `sensor.sh10rt_running_state` | `sensor.sungrow_inverter_state` |  |
 |  |  | Shutdown inverter when limited to 0 % power | Abschalten bei Begrenzung auf 0 % Leistung | `binary_sensor.sh10rt_shutdown_inverter_when_limited_to_0_power` |  |  |
+| *not in the datasheet* (30230) |  | Start global MPP scan | Globalen MPP-Scan starten | `button.sh10rt_start_global_mpp_scan` |  |  |
 | *not in the datasheet* (33540) |  | Wallbox charge | Wallbox laden | `switch.sh10rt_wallbox_charge` |  |  |
 | *not in the datasheet* (33541) |  | Wallbox charge mode | Wallbox-Lademodus | `select.sh10rt_wallbox_charge_mode` |  |  |
 | *not in the datasheet* (33545) |  | Wallbox user-defined current | Wallbox benutzerdefinierter Ladestrom | `number.sh10rt_wallbox_user_defined_current` |  | A |

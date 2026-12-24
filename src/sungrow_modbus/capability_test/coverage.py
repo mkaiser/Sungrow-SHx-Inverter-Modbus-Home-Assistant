@@ -22,6 +22,7 @@ from .probes import (
     FEED_IN_RATIO,
     FORCED_CMD,
     FORCED_STARTUP,
+    GLOBAL_MPP_SCAN,
     IMPORT_LIMIT,
     LOAD_ENABLE,
     LOAD_MODE,
@@ -77,6 +78,7 @@ EFFECT_FIELDS: dict[str, tuple[str, ...]] = {
     EXPORT_PV: (EXPORT_MODE.field, "export_power_limit"),
     EXPORT_DISCHARGE: (*_FORCED, EXPORT_MODE.field, "export_power_limit"),
     "PV generation cut": (PV_CUT.field,),
+    "global MPP scan": (GLOBAL_MPP_SCAN.field,),
     "forced-charging window": tuple(probe.field for probe in CHARGE_WINDOW),
     "discharge windows away from now": tuple(probe.field for probe in DISCHARGE_WINDOW),
     "site import limit": (*_FORCED, IMPORT_LIMIT.field),
@@ -191,6 +193,7 @@ CHECK_REVISIONS: dict[str, int] = {
     # enforced (`CONFIRMED`). Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
     **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 4),
     "feed-in ratio write": 1,
+    "global MPP scan": 1,
 }
 
 #: Every field the readback walk writes and checks by raw word.

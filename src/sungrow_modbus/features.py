@@ -176,6 +176,13 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
         ("PV generation cut",),
     ),
     FeatureSet(
+        "global_mpp_scan",
+        "Global MPP scan",
+        ("global_mpp_scan_raw",),
+        Capability.GLOBAL_MPP_SCAN,
+        ("global MPP scan",),
+    ),
+    FeatureSet(
         "forced_charging_schedule",
         "Forced-charging schedule",
         (

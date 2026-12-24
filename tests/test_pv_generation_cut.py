@@ -70,6 +70,7 @@ ANSWERING = {
     "SAPPHIRE-H_B001.V000.P022",
     "SAPPHIRE-H_B001.V000.P023",
     "PEARL-H_B000.V000.P067",
+    "PEARL-H_B000.V000.P069",
     "PEARL-H_B000.V000.P071",
     "PEARL-H_B000.V000.P073",
     "PEARL-H_B001.V001.P038",
@@ -152,6 +153,7 @@ WATCHED_IN_DIAGNOSES: dict[Capability, str] = {
     # capability test (2026-11-20).
     Capability.SITE_IMPORT_LIMIT_CONTROL: "site import limit",
     Capability.EMS_HEARTBEAT_CONTROL: "EMS heartbeat",
+    Capability.GLOBAL_MPP_SCAN_CONTROL: "global MPP scan",
 }
 
 #: The other place a watched write is recorded: the wiki's raw notes of one-off
@@ -165,6 +167,7 @@ WATCHED_IN_RAW_NOTES: dict[Capability, str] = {
     Capability.EV_CHARGER_WINDOW_CONTROL: "wallbox-window",
     Capability.DISCHARGE_SCHEDULE_CONTROL: "discharge-window",
     Capability.EMS_HEARTBEAT_CONTROL: "ems-heartbeat",
+    Capability.GLOBAL_MPP_SCAN_CONTROL: "global-mpp-scan",
 }
 RAW_NOTES = Path(__file__).resolve().parent.parent / ".wiki" / "raw"
 

@@ -149,8 +149,8 @@ def planned_steps(options: Options) -> int:
     # Two opening steps, one per probe, one more for each probe that gets a
     # second point a decade away, and one per behavioural check: forced charge,
     # forced discharge, the charge ceiling, the export limit and the two start
-    # thresholds.
-    steps = 2 + len(PROBES) + len(CapabilityTest.TWO_POINT) + 6
+    # thresholds, and the global MPP scan.
+    steps = 2 + len(PROBES) + len(CapabilityTest.TWO_POINT) + 7
     if options.restart:
         steps += 2
     # One more for each timed window the run was given leave to write.

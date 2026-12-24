@@ -272,8 +272,10 @@ WRITE_SCALE_ON_FIRMWARE: dict[str, int] = {
     # SH-RT on the older numbering: fwitten's pair and swo14's cluster.
     "SAPPHIRE-H_01011.95.03": 1,
     # SH-T: oliver-graf and GalKar (P071), Mike Grant (P067, a watched cap),
-    # Omar (P041), WS (P073: the integration's own write, 1060 held for 1060).
+    # Omar (P041), WS (P073: the integration's own write, 1060 held for 1060),
+    # jusmop (P069: the capability test's probe, 15000 W written back accepted).
     "PEARL-H_B000.V000.P067": 1,
+    "PEARL-H_B000.V000.P069": 1,
     "PEARL-H_B000.V000.P071": 1,
     "PEARL-H_B000.V000.P073": 1,
     "PEARL-H_B001.V001.P041": 1,

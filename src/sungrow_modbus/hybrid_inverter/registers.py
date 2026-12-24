@@ -635,6 +635,26 @@ class InverterPvGenerationCut(Component):
     """PV generation cut raw."""
 
 
+class InverterGlobalMppScan(Component):
+    """1 holding field, polled every 600s.
+
+    Register 30230, which starts one global MPP scan: `0xAA` starts it, and
+    the inverter writes `0x55` back by itself. **Not in Sungrow's protocol
+    document** (V1.1.2 to V1.1.17); owners found it by what iSolarCloud
+    writes (discussion #261, #819). Watched on the maintainer's SH10RT on
+    P020: both trackers swept their voltage within 1.6 s of the write, and
+    the register read 0x55 again by the next read. Polled only so that
+    `Capability.GLOBAL_MPP_SCAN` can be probed: it holds no state worth
+    showing. Its own component, as 31211 is, so a firmware without it costs
+    one refused read.
+    """
+
+    register_space = "holding"
+
+    global_mpp_scan_raw = integer(reg(30230), signed=False, nan=65535, writable=True)
+    """Global MPP scan raw."""
+
+
 class InverterSiteImportLimit(Component):
     """1 holding field, polled every 60s.
 
@@ -1176,6 +1196,7 @@ COMPONENTS: dict[str, type[Component]] = {
     "pv_generation_cut": InverterPvGenerationCut,
     "forced_charging": InverterForcedCharging,
     "site_import_limit": InverterSiteImportLimit,
+    "global_mpp_scan": InverterGlobalMppScan,
     # The wallbox the inverter manages: its own module, because this one is
     # held to the YAML package's record, which has no wallbox.
     "ev_charger": ev_charger.EvChargerControl,
@@ -1223,6 +1244,7 @@ TIER_COMPONENTS: dict[str, tuple[str, ...]] = {
         "sub_controller_firmware",
         "clock",
         "cluster_mode",
+        "global_mpp_scan",
         "pv_generation_history",
         "direct_consumption_history",
         "export_from_pv_history",

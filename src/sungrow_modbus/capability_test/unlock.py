@@ -33,6 +33,7 @@ from .verdicts import CONFIRMED
 #: controls are not here: the inverter's test has no check that watches them.
 CONFIRMS: dict[str, Capability] = {
     "PV generation cut": Capability.PV_GENERATION_CUT_CONTROL,
+    "global MPP scan": Capability.GLOBAL_MPP_SCAN_CONTROL,
     "site import limit": Capability.SITE_IMPORT_LIMIT_CONTROL,
     "EMS heartbeat": Capability.EMS_HEARTBEAT_CONTROL,
     "forced startup under low SoC": Capability.FORCED_STARTUP_CONTROL,

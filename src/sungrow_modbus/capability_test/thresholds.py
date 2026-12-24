@@ -289,3 +289,27 @@ phase is measuring noise. The readback phase does not care and still runs."""
 #: a cloud cannot fake it.
 PV_CUT_MIN_W = 500.0
 PV_CUT_ON = 0xAA
+
+#: The global MPP scan check (`effects_scan.ScanSteps`).
+#:
+#: Judged by the trackers' voltage, not by power: a scan sweeps each
+#: tracker's operating voltage across its range and back in about a second
+#: and a half, at any PV power (watched at 220 W on an SH10RT, P020: MPPT1
+#: from 414 V to 358 V and 518 V, MPPT2 from 471 V to 277 V). So it needs
+#: only a tracker that is tracking, and reads as fast as the link answers.
+SCAN_MIN_W = 100.0
+"""Total DC power below which the trackers may not be tracking at all."""
+SCAN_BEFORE = 2.0
+"""Seconds of samples before the write, for each tracker's own wander."""
+SCAN_WATCH = 10.0
+"""Seconds of samples after the write. The watched scan was over by 1.6 s."""
+SCAN_SAMPLE = 0.2
+"""Seconds between samples: the voltages refresh about every 0.4 s."""
+SCAN_SWEEP_V = 30.0
+SCAN_SWEEP_RATIO = 0.10
+"""A tracker's voltage leaving its own range before the write by both this
+many volts and this share of its median is a sweep. The watched one left by
+56 V (13 %) at the least; clouds move an operating voltage by a few volts."""
+SCAN_MIN_SAMPLES = 5
+"""Fewer samples than this after the write, and a sweep could have fallen
+between two of them."""

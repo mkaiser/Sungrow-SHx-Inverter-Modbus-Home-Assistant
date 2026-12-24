@@ -13,6 +13,19 @@ register comes from. Keep this line with any copy -- `doc/attribution.md`.
 
 from __future__ import annotations
 
+from homeassistant.const import EntityCategory
+from sungrow_modbus import Capability
+
 from .entity import SungrowButtonDescription
 
-BUTTON_DESCRIPTIONS: tuple[SungrowButtonDescription, ...] = ()
+BUTTON_DESCRIPTIONS: tuple[SungrowButtonDescription, ...] = (
+    SungrowButtonDescription(
+        key="global_mpp_scan",
+        component="global_mpp_scan",
+        field="global_mpp_scan_raw",
+        translation_key="global_mpp_scan",
+        requires=Capability.GLOBAL_MPP_SCAN_CONTROL,
+        press_value=0xAA,
+        entity_category=EntityCategory.CONFIG,
+    ),
+)

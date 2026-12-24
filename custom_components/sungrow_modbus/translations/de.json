@@ -312,6 +312,9 @@
       "diagnosis_stop": {
         "name": "Diagnose: stoppen"
       },
+      "global_mpp_scan": {
+        "name": "Globalen MPP-Scan starten"
+      },
       "look_for_new_devices": {
         "name": "Nach neuen Geräten suchen"
       }

@@ -586,6 +586,11 @@ NOT_PROBED: dict[str, str] = {
         "a switch with no scale to get wrong, written only by the forced startup "
         "check, with leave, which judges it by whether the inverter wakes"
     ),
+    "global_mpp_scan_raw": (
+        "a command, not a setting: 0xAA starts one scan and the inverter "
+        "writes 0x55 back itself, so a readback proves nothing; written only by "
+        "the global MPP scan check, which judges it by the trackers' voltage"
+    ),
     "ems_heartbeat": (
         "a countdown in whole seconds, so a readback never matches the word "
         "written and there is no scale to get wrong; written only by the EMS "
@@ -656,8 +661,27 @@ START_WORD_PROBE = Probe(
     exact=(STOP_WORD, START_WORD),
 )
 
+#: Register 30230, outside Sungrow's document (#819): 0xAA starts one global
+#: MPP scan and the inverter writes 0x55 back itself, so there is nothing to
+#: put back and a readback proves nothing. Written only by the "global MPP
+#: scan" check, which judges it by the trackers' voltage
+#: (`effects_scan.ScanSteps`).
+GLOBAL_MPP_SCAN = Probe(
+    field="global_mpp_scan_raw",
+    component="global_mpp_scan",
+    spec_register=30230,
+    spec_units_per_count=1,
+    unit="",
+    exact=(0xAA,),
+    requires=Capability.GLOBAL_MPP_SCAN,
+)
+GLOBAL_MPP_SCAN_START = 0xAA
+
 #: What a run writes with no word in its snapshot, and why that is safe: the
 #: start goes out until the inverter is seen running (`Snapshot.stopped_at`),
-#: and leaving External EMS clears the heartbeat (`EMS_HEARTBEAT`). Any other
+#: leaving External EMS clears the heartbeat (`EMS_HEARTBEAT`), and the
+#: inverter ends a global MPP scan by itself (`GLOBAL_MPP_SCAN`). Any other
 #: control without one is never written (`base._withheld`).
-NEVER_SNAPSHOTTED = frozenset({START_WORD_PROBE.field, EMS_HEARTBEAT.field})
+NEVER_SNAPSHOTTED = frozenset(
+    {START_WORD_PROBE.field, EMS_HEARTBEAT.field, GLOBAL_MPP_SCAN.field}
+)

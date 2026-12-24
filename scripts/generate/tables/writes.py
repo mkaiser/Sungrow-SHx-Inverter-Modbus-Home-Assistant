@@ -660,9 +660,21 @@ class Button(TypedDict):
 
 #: Commands, which hold no state to show: a press writes `press` and that is
 #: all. Each needs a capability only a watched write grants, because a
-#: command's readback proves nothing. None yet: register 13017 holds a state,
-#: so it is a switch (`SWITCHES`).
-BUTTONS: tuple[Button, ...] = ()
+#: command's readback proves nothing. Register 13017 holds a state, so it is a
+#: switch (`SWITCHES`).
+BUTTONS: tuple[Button, ...] = (
+    # Register 30230, outside Sungrow's document (#819): 0xAA starts one
+    # global MPP scan and the inverter writes 0x55 back itself. Watched on
+    # the maintainer's SH10RT on P020 (wiki raw:
+    # mkaiser-global-mpp-scan-2026-12-24); offered where the capability
+    # test's "global MPP scan" saw the trackers sweep.
+    {
+        "field": "global_mpp_scan_raw",
+        "key": "global_mpp_scan",
+        "requires": "GLOBAL_MPP_SCAN_CONTROL",
+        "press": 0xAA,
+    },
+)
 
 #: Starting and stopping the inverter. **Not an entity.**
 #:

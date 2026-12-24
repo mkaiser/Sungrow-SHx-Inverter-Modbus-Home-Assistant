@@ -7,6 +7,7 @@ import logging
 from ..hybrid_inverter.capabilities import Capability
 from .effects_grid import GridSteps
 from .effects_modes import ModeSteps
+from .effects_scan import ScanSteps
 from .effects_schedules import ScheduleSteps
 from .probes import (
     EMS_FORCED,
@@ -36,7 +37,7 @@ from .verdicts import UNCURABLE
 _LOGGER = logging.getLogger(__name__)
 
 
-class EffectSteps(ScheduleSteps, GridSteps, ModeSteps):
+class EffectSteps(ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
     """Watch the inverter's power answer a write, while the sun is up."""
 
     async def _effects(self) -> list[EffectResult]:
@@ -65,6 +66,7 @@ class EffectSteps(ScheduleSteps, GridSteps, ModeSteps):
             self._note(f"no battery check: this inverter has none, {UNCURABLE}")
         results.extend(await self._export_effect())
         results.extend(await self._pv_cut_effect())
+        results.extend(await self._global_mpp_scan_effect())
         if Capability.BATTERY in self.capabilities:
             results.extend(await self._charge_window_effect())
             results.extend(await self._discharge_window_effect())

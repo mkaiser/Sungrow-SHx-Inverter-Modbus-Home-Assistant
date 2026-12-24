@@ -54,6 +54,7 @@ from .thresholds import (
     MIN_EXPORT_W,
     MIN_PV_W,
     PV_CUT_MIN_W,
+    SCAN_MIN_W,
     SOC_CEILING_FLOOR,
     SOC_CHARGE_CEILING,
     SOC_MARGIN,
@@ -164,6 +165,7 @@ NOTE_PREFIXES: tuple[tuple[str, str], ...] = (
     (NO_DISCHARGE_CHECK, EXPORT_DISCHARGE),
     ("could not make the house export", EXPORT_DISCHARGE),
     ("no PV cut check", "PV generation cut"),
+    ("no global MPP scan check", "global MPP scan"),
     ("PV generation cut", "PV generation cut"),
     ("no charge window check", "forced-charging window"),
     ("no discharge window check", "discharge windows away from now"),
@@ -960,6 +962,10 @@ NEEDS: dict[str, tuple[str, Callable[[Live], bool]]] = {
     "PV generation cut": (
         f"PV above {PV_CUT_MIN_W + EFFECT_FLOOR_W:.0f} W",
         lambda live: _above(live.pv, PV_CUT_MIN_W + EFFECT_FLOOR_W),
+    ),
+    "global MPP scan": (
+        f"PV above {SCAN_MIN_W + EFFECT_FLOOR_W:.0f} W",
+        lambda live: _above(live.pv, SCAN_MIN_W + EFFECT_FLOOR_W),
     ),
     "forced-charging window": (
         f"the battery under {_ROOM:.0f} % and not charging",
