@@ -49,7 +49,7 @@ drift apart on what a probe is called or what a serial becomes.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 import json
 import logging
 from typing import Any
@@ -401,7 +401,11 @@ class _EntrySource:
         return _readings(self.runtime, self.device)
 
     async def probes(self) -> tuple[dict[str, list[int]], dict[str, str]]:
-        return await _async_probe_words(self.device, self.step)
+        return await _async_probe_words(
+            self.device,
+            self.step,
+            document_probes.probes_without(self.device.skipped_components()),
+        )
 
     async def connection(self, collected: Any) -> dict[str, Any]:
         answered_6100 = collected.probe_states.get(
@@ -460,7 +464,9 @@ async def _async_dump(device: Any, step: Step) -> dict[str, Any]:
 
 
 async def _async_probe_words(
-    device: Any, step: Step | None = None
+    device: Any,
+    step: Step | None = None,
+    probes: Iterable[tuple[str, str, int, int, str]] | None = None,
 ) -> tuple[dict[str, list[int]], dict[str, str]]:
     """Read every curated probe once: raw words and states.
 
@@ -469,7 +475,7 @@ async def _async_probe_words(
     them off for as long as it waits.
     """
     return await diagnosis_api.async_probe_words(
-        device.async_read_words, attempts=lambda _label: 1, on_probe=step
+        device.async_read_words, probes, attempts=lambda _label: 1, on_probe=step
     )
 
 

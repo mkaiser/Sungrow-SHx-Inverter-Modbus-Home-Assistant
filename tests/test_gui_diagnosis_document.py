@@ -324,6 +324,32 @@ async def test_a_refusal_and_a_timeout_are_recorded_differently() -> None:
     assert probes["meter phase A voltage (5741)"]["state"] == "no answer"
 
 
+async def test_a_download_does_not_ask_what_the_firmware_never_answers(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """13250 on 51.05 costs a proxy its timeout, and the running poll with it (#813)."""
+    label = document_probes.FIRMWARE_BLOCK_LABEL
+    entry = await _setup(hass, sungrow_unit)
+    document = (await async_get_config_entry_diagnostics(hass, entry))["diagnosis"]
+    assert label in document["capability_probes"]
+
+    device = entry.runtime_data.coordinator_for("fast_input").device
+    device.slowest_input.sungrow_version_1 = "SAPPHIRE-H_01011.51.05"
+    asked: list[int] = []
+    read = sungrow_unit.read_input_registers
+
+    async def recording(address: int, count: int) -> list[int]:
+        asked.append(address)
+        return await read(address, count)
+
+    with patch.object(sungrow_unit, "read_input_registers", recording):
+        document = (await async_get_config_entry_diagnostics(hass, entry))["diagnosis"]
+    assert asked
+    assert 13249 not in asked
+    # Absent, which says the question was not asked; not "no answer".
+    assert label not in document["capability_probes"]
+
+
 async def test_the_unavailable_sentinel_is_not_a_reading(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

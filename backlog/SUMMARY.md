@@ -12,14 +12,13 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 7, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (8)
+### Agent (7)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | medium | agent | Next |  | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |
-| [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | medium | agent | Next |  | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | agent | Future |  | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
@@ -86,7 +85,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | Verify |  |  | @claude | 2026-12-23 | integration, agent | Make every flow and repair dialog speak one language: no sentence chosen in code (texts.py, system language) inside a description the frontend translates (profile language). |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English |
 | [T-254 (Meterless self consumption)](tasks/t-254%20-%20Meterless-self-consumption.md) | Verify |  |  | @claude | 2026-12-24 | integration, agent | Compute the inverter's self consumption as PV + battery minus its own AC output (13034), so it holds on an inverter without a meter (#820). |  | event: the owner of #820 runs a release with it on the SH6.0RT and reads the self consumption |
 | [T-256 (Worth sending on tab)](tasks/t-256%20-%20Worth-sending-on-tab.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent | Show on the Diagnosis tab, beside the send link, whether the last diagnosis is worth sending and why (the same judgement as the finished notice). |  | event: a diagnosis run on a real Home Assistant with this release |
-| [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | Ready |  |  |  | 2026-12-24 | diagnosis, agent, firmware | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |  |  |
+| [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent, firmware | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |  | event: the reporter of #813 downloads the diagnostics on a release with it, and the polling carries on |
 
 ## Release
 

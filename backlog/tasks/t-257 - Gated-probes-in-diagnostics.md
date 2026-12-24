@@ -1,20 +1,34 @@
 ---
 id: T-257
 title: Gated probes in diagnostics
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-24T12:07:30Z'
+updated_date: '2026-12-24T12:46:53Z'
+field_updated_at:
+  status: '2026-12-24T12:46:53.873Z'
+  assignee: '2026-12-24T12:28:27.843Z'
+  content: '2026-12-24T12:46:53.873Z'
 labels:
   - diagnosis
   - agent
   - firmware
 milestone: m-0
 dependencies: []
+requires:
+  - 'event: the reporter of #813 downloads the diagnostics on a release with it, and the polling carries on'
 priority: medium
 ordinal: 117000
 workflow_history:
   - at: '2026-12-24T12:07:30Z'
     status: Ready
+  - at: '2026-12-24T12:28:27Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-24T12:46:53Z'
+    from: WIP
+    status: Verify
 ---
 
 ## Description
@@ -27,4 +41,6 @@ Leave out the document's firmware probes at 13250 where the firmware is known no
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-24 13:07 CET. Filed from #813 (Dunker88, SH10RT-V112 on 51.05 with 1.0.5, whose setup now works): each of two Download diagnostics ran the proxy into two 10 s timeouts and cost the next poll ('No register block answered', recovered 5 s later). Traced: document_probes.PROBES holds reg(13250) and async_probe_words (src/sungrow_modbus/diagnosis.py) asks it without looking at ABSENT_ON_FIRMWARE; FIRMWARE_STRINGS and dump.py's 13200/13250 blocks ask the same area, so check those too. The document should say the probe was left out and why, not 'no answer'. Also from the owner, not traced: three reads without an answer during setup, about 20 s each, evcc missed one read. The owner offers to test and to send a debug log.
+
+2026-12-24 13:46 CET. The probes leave 13250 out on firmware in ABSENT_ON_FIRMWARE (document_probes.probes_without), so its absence in a document means it was not asked. The terminal diagnosis and the raw dump still ask it: an owner starts those on purpose, and a new reading would show if the firmware changed. Not traced: the three unanswered reads of about 20 s at setup the reporter saw.
 <!-- SECTION:NOTES:END -->

@@ -6,7 +6,7 @@ the `*_unit` functions which device that puts at a unit id.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from enum import StrEnum
 
 from .addresses import METER_DEVICE_CODE, WALLBOX_SERIAL, field_address, reg
@@ -44,6 +44,10 @@ class State(StrEnum):
 #: forwarded by a WiNet-S or a Logger, so it answers only on a direct path.
 DIRECT_ONLY_LABEL = "PV power of today (6100, direct-only)"
 
+#: The probe of the inverter's firmware string, which one measured firmware
+#: hangs up on and two never answer (`capabilities.ABSENT_ON_FIRMWARE`).
+FIRMWARE_BLOCK_LABEL = "firmware block (13250, spec V1.1.7+)"
+
 #: What to read to establish each capability axis.
 #:
 #: Addresses are **protocol addresses**, written as `reg()` of the register
@@ -71,10 +75,26 @@ PROBES: tuple[tuple[str, str, int, int, str], ...] = (
     ("battery level", "input", reg(13023), 1, "battery"),
     ("battery temperature", "input", reg(13025), 1, "battery"),
     ("battery capacity (5639)", "input", reg(5639), 1, "battery"),
-    ("firmware block (13250, spec V1.1.7+)", "input", reg(13250), 1, "firmware"),
+    (FIRMWARE_BLOCK_LABEL, "input", reg(13250), 1, "firmware"),
     (DIRECT_ONLY_LABEL, "input", reg(6100), 2, "transport"),
     ("PV power limitation (13018, V1.1.10+)", "holding", reg(13018), 1, "firmware"),
 )
+
+
+def probes_without(
+    skipped_components: Collection[str],
+) -> tuple[tuple[str, str, int, int, str], ...]:
+    """Return `PROBES`, less the one a skipped component would answer.
+
+    For a reading beside a running poll: a register the firmware is measured
+    not to answer costs a Modbus proxy its whole timeout, and the next poll
+    with it (#813). Left out rather than recorded as `no answer`: a probe's
+    absence from a document means the question was not asked.
+    """
+    if "firmware_block_inverter" not in skipped_components:
+        return PROBES
+    return tuple(probe for probe in PROBES if probe[0] != FIRMWARE_BLOCK_LABEL)
+
 
 #: The firmware strings, which decide more than the model does.
 #:
