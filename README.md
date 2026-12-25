@@ -11,7 +11,9 @@ An *easy-to-use YAML-based integration* for several Sungrow inverters for Home A
 
 # 2026-12-22 "The integration is released: version 1.0.0"
 
-The Sungrow Modbus integration is released and replaces this YAML package. The package is retired on this branch: it keeps working, but gets no further changes. Install the integration from [`main`](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant#installing); [moving from the YAML package](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_migration.md) keeps your entity ids, so your recorder history, statistics and dashboards carry on.
+The Sungrow Modbus integration is released and replaces this YAML package. The package is retired on this branch: it keeps working, but gets no further changes. Install the integration from [`main`](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant#installing); [moving from the YAML package](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_migration.md) carries your recorder history, statistics and dashboards over.
+
+**With an AI assistant** (Claude Code, Codex, Gemini CLI, …): ask it to follow [the install skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md) to set the integration up, [the migration skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md) to finish the move from this package, or [the InfluxDB skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md) to copy InfluxDB history to new entity ids. It reads first and asks before every change.
 
 # 2026-11-07 "A real Home Assistant integration is coming"
 
