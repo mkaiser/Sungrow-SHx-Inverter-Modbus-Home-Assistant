@@ -254,6 +254,16 @@ on its own: a dongle that refuses one group takes only that group's
 entities with it. If they never come back, it is likely one of the
 [limitations](#known-limitations) above.
 
+**Repairs: "… does not answer some of its registers".** The inverter never
+answered those blocks, three polls running, while it answered everything
+else. That is how some firmware says a block is not there (13200 and
+13250-13280 on several SH-RT versions), and behind a Modbus proxy each such
+read also costs the other clients their connection. So the integration stops
+asking them until the next restart or reload; their entities stay
+unavailable, the rest works. Your firmware has not been measured yet: a
+[diagnosis](dashboard_diagnosis.md) of the inverter (read-only is enough),
+sent to the diagnosis thread, lets the next release know it.
+
 **"The YAML package is still running"** when taking over its entity ids.
 Remove `modbus_sungrow.yaml` from your configuration, restart, and try again;
 its entities hold the ids while it runs.

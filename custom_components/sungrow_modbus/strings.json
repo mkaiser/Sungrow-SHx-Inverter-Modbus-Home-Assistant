@@ -2363,6 +2363,10 @@
     "wallbox_manager_detached": {
       "title": "Check what controls {name}",
       "description": "**{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
+    },
+    "silent_blocks": {
+      "title": "{name} does not answer some of its registers",
+      "description": "{name} never answered these blocks, three polls running, while it answered everything else: {blocks}. Sungrow Modbus no longer asks them, so they cannot slow down or interrupt the other reads (or other clients behind a Modbus proxy). Their entities stay unavailable; everything else works.\n\nThis firmware ({firmware}) has not been measured yet. A diagnosis of this inverter helps the project: run it from the Sungrow dashboard's Diagnosis view (read-only is enough) and send the file to the diagnosis thread. The next release then knows this firmware and does not ask these blocks at all.\n\nThe blocks are asked again after a restart or reload."
     }
   },
   "options": {

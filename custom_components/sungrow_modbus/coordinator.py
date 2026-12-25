@@ -45,6 +45,7 @@ from sungrow_modbus.hybrid_inverter.registers import HISTORY_FIRST_YEAR, HISTORY
 from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.wallbox.device import FAST as WALLBOX_FAST, SLOW as WALLBOX_SLOW
 
+from . import silent_blocks
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -343,7 +344,17 @@ class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
 
     @callback
     def _async_after_poll(self) -> None:
-        """Reload the entry when the firmware moved or a capability appeared."""
+        """Reload the entry when the firmware moved or a capability appeared.
+
+        And tell the owner about blocks the device gave up as silent
+        (`silent_blocks`), which asks for a diagnosis.
+        """
+        silent_blocks.async_report(
+            self.hass,
+            self.config_entry,
+            self.device.firmware,
+            self.device.silent_components,
+        )
         self._async_recheck_capabilities()
 
     @callback

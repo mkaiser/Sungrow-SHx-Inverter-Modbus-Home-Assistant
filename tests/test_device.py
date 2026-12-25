@@ -302,3 +302,79 @@ def test_a_later_pass_settles_a_component_either_way() -> None:
     merged = first | second
     assert merged.updated == {"b"}
     assert merged.failed == {"a": lost}
+
+
+UNMEASURED = "SAPPHIRE-H_01011.99.99"
+
+
+@pytest.mark.parametrize(
+    "silence",
+    [
+        ModbusTimeoutError("Response timeout after 10 seconds"),
+        ModbusConnectionError("Connection lost before response was received"),
+    ],
+)
+async def test_a_block_an_unmeasured_firmware_never_answers_is_learned(
+    unit: MockModbusUnit, silence: Exception
+) -> None:
+    """Silent or hung up three polls running, the link answering after each.
+
+    The firmware is in no table, so nothing gates 13250 in advance (#824, PR
+    #823). The polling device stops asking it, as it would a refusal.
+    """
+    unit.input[2581] = _words(UNMEASURED, 11)
+    unit.fail_read(13249, silence, register_type="input")
+    inverter = SungrowInverter(unit)
+    inverter.skip_refused = True
+
+    for _poll in range(3):
+        report = await inverter.async_update_firmware()
+        assert "firmware_block_inverter" in report.failed
+    assert inverter.silent_components == {"firmware_block_inverter"}
+
+    asked: list[int] = []
+    read = unit.read_input_registers
+
+    async def recording(address: int, count: int) -> list[int]:
+        asked.append(address)
+        return await read(address, count)
+
+    unit.read_input_registers = recording  # type: ignore[method-assign]
+    report = await inverter.async_update_firmware()
+    assert 13249 not in asked
+    assert "firmware_block_inverter" not in report.failed
+
+
+async def test_two_silent_polls_are_not_enough(unit: MockModbusUnit) -> None:
+    unit.input[2581] = _words(UNMEASURED, 11)
+    unit.fail_read(13249, ModbusTimeoutError("no answer"), register_type="input")
+    inverter = SungrowInverter(unit)
+    inverter.skip_refused = True
+    for _poll in range(2):
+        await inverter.async_update_firmware()
+    assert not inverter.silent_components
+
+
+async def test_a_block_that_ever_answered_is_never_learned_silent(
+    unit: MockModbusUnit,
+) -> None:
+    """Silence after an answer is news (a busy link, a restart), not absence."""
+    unit.input[2581] = _words(UNMEASURED, 11)
+    inverter = SungrowInverter(unit)
+    inverter.skip_refused = True
+    assert "firmware_block_inverter" in (await inverter.async_update_firmware()).updated
+    unit.fail_read(13249, ModbusTimeoutError("no answer"), register_type="input")
+    for _poll in range(5):
+        await inverter.async_update_firmware()
+    assert not inverter.silent_components
+
+
+async def test_a_diagnosis_keeps_asking_a_silent_block(unit: MockModbusUnit) -> None:
+    """Without `skip_refused` (a diagnosis) it is counted, but asked every time."""
+    unit.input[2581] = _words(UNMEASURED, 11)
+    unit.fail_read(13249, ModbusTimeoutError("no answer"), register_type="input")
+    inverter = SungrowInverter(unit)
+    for _poll in range(4):
+        report = await inverter.async_update_firmware()
+    assert inverter.silent_components == {"firmware_block_inverter"}
+    assert "firmware_block_inverter" in report.failed

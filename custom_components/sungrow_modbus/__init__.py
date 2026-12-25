@@ -34,6 +34,7 @@ from . import (
     grid_day,
     modes,
     recording,
+    silent_blocks,
     silent_units,
     subdevice_retry,
     wallbox_address,
@@ -158,6 +159,8 @@ async def _async_connect(
     """
     unit = async_open_unit(hass, entry, entry.data[CONF_UNIT_ID])
     inverter = polled(SungrowInverter(unit))
+    # A new device asks every block again; an old silence is no longer known.
+    silent_blocks.async_clear(hass, entry)
     # The owner's capacity, for the battery charge sensors alone. Changing it
     # reloads the entry, which is what brings a new value here.
     inverter.derived.capacity_override_kwh = entry.options.get(CONF_BATTERY_CAPACITY)

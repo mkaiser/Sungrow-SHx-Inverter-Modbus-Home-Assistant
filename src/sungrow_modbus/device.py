@@ -86,8 +86,14 @@ class Inverter(Device, Protocol):
         ...
 
 
+#: How many polls in a row a block that never answered may get nothing, the
+#: link answering right after each, before it counts as silent
+#: (`RefusalMemory`). Three, as a diagnosis's block test asks.
+SILENT_AFTER = 3
+
+
 class RefusalMemory:
-    """Remember the components a device refused before they ever answered.
+    """Remember components a device refused, or never answered, before an answer.
 
     An exception 0x02 (illegal data address) is an answer: the device says the
     block is not there. A WiNet-S says it of 2612, the history from 6196 and an
@@ -96,6 +102,15 @@ class RefusalMemory:
     on a link that has few. With `skip_refused`, such a component is not asked
     again by this object, so a new object -- a reload -- asks once more. A
     component that ever answered is never skipped: a later refusal is news.
+
+    Some firmware never refuses: it stays silent until the timeout, or closes
+    the connection (13250-13280 and 13200 on several SAPPHIRE versions,
+    `hybrid_inverter.capabilities.ABSENT_ON_FIRMWARE`). Behind a Modbus proxy
+    each such read costs the other clients their link too. A component that
+    never answered and got nothing `SILENT_AFTER` times in a row, the device
+    answering right after each (the caller says so: `link_answered`), is
+    **silent**, and skipped like a refused one. A device that is not
+    answering at all is not counted: its caller raises instead.
 
     Off by default, because a diagnosis and its recording report every refusal
     each round; the integration turns it on for the devices it polls.
@@ -106,24 +121,53 @@ class RefusalMemory:
     def _init_refusals(self) -> None:
         self._refused: set[str] = set()
         self._answered: set[str] = set()
+        self._silent_runs: dict[str, int] = {}
+        self._silent: set[str] = set()
 
     @property
     def refused_components(self) -> frozenset[str]:
         """Components refused with 0x02 before they ever answered."""
         return frozenset(self._refused)
 
+    @property
+    def silent_components(self) -> frozenset[str]:
+        """Components that never answered and got nothing `SILENT_AFTER` times."""
+        return frozenset(self._silent)
+
     def _skips(self, attribute: str) -> bool:
-        return self.skip_refused and attribute in self._refused
+        return self.skip_refused and (
+            attribute in self._refused or attribute in self._silent
+        )
 
     def _note_answer(self, attribute: str) -> None:
         self._answered.add(attribute)
         self._refused.discard(attribute)
+        self._silent_runs.pop(attribute, None)
+        self._silent.discard(attribute)
 
-    def _note_failure(self, attribute: str, err: Exception) -> None:
-        from modbus_connection import IllegalDataAddressError
+    def _note_failure(
+        self, attribute: str, err: Exception, link_answered: bool = False
+    ) -> None:
+        from modbus_connection import (
+            IllegalDataAddressError,
+            ModbusConnectionError,
+            ModbusTimeoutError,
+        )
 
-        if isinstance(err, IllegalDataAddressError) and attribute not in self._answered:
+        if attribute in self._answered:
+            return
+        if isinstance(err, IllegalDataAddressError):
             self._refused.add(attribute)
+        elif link_answered and isinstance(
+            err, (ModbusTimeoutError, ModbusConnectionError)
+        ):
+            runs = self._silent_runs.get(attribute, 0) + 1
+            self._silent_runs[attribute] = runs
+            if runs >= SILENT_AFTER:
+                self._silent.add(attribute)
+        else:
+            # Anything else breaks the run: it was not silence.
+            self._silent_runs.pop(attribute, None)
 
 
 class MappedDevice(RefusalMemory):

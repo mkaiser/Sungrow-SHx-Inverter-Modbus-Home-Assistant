@@ -630,5 +630,7 @@
  "selector.flow_text.options.pick_add_first": "**Wähle das Gerät, das du zuerst hinzufügen möchtest.** Die übrigen warten danach unter **Einstellungen → Geräte & Dienste** als *Entdeckt*; eine zweite Suche ist nicht nötig.",
  "exceptions.nothing_to_stop.message": "Auf diesem Wechselrichter läuft keine Diagnose, und die automatische Wiederholung ist aus: Es gibt nichts zu stoppen.",
  "exceptions.site_nothing_to_stop.message": "Auf keinem Wechselrichter dieser Anlage läuft eine Diagnose: Es gibt nichts zu stoppen.",
- "exceptions.clear_while_running.message": "Auf diesem Wechselrichter läuft eine Diagnose und wird gleich ergänzen, was dies löschen würde. Warte, bis sie beendet ist, oder stoppe sie zuerst."
+ "exceptions.clear_while_running.message": "Auf diesem Wechselrichter läuft eine Diagnose und wird gleich ergänzen, was dies löschen würde. Warte, bis sie beendet ist, oder stoppe sie zuerst.",
+ "issues.silent_blocks.description": "{name} hat diese Blöcke drei Abfragen lang nie beantwortet, alles andere aber schon: {blocks}. Sungrow Modbus fragt sie nicht mehr ab, damit sie die übrigen Abfragen (und andere Clients hinter einem Modbus-Proxy) nicht bremsen oder unterbrechen. Ihre Entitäten bleiben nicht verfügbar; alles andere funktioniert.\n\nDiese Firmware ({firmware}) wurde noch nicht vermessen. Eine Diagnose dieses Wechselrichters hilft dem Projekt: Starte sie in der Ansicht „Diagnose“ des Sungrow-Dashboards (nur lesend genügt) und schicke die Datei in den Diagnose-Thread. Das nächste Release kennt diese Firmware dann und fragt diese Blöcke gar nicht erst ab.\n\nNach einem Neustart oder Neuladen werden die Blöcke wieder abgefragt.",
+ "issues.silent_blocks.title": "{name} beantwortet einige seiner Register nicht"
 }

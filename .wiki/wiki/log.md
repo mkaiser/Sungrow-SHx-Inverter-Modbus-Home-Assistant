@@ -3788,3 +3788,7 @@ On a maintainer installation's InfluxDB 1.x the copy filled the server's write c
 ## [2026-12-25] fixed | a changed unit: two copies in one measurement
 
 Where an old series sits under two units (a current under `V`, later `A`), both copies land in the new series' measurement. Counted per plan, one plan took the other's copies for its own and skipped windows; on a maintainer installation the old `V` points of three phase currents were found missing that way. `influx_copy.py` now gives every plan of such a pair the same windows and counts a window, and the final check, against all old measurements landing there. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-25] added | silent blocks are learned while polling
+
+A block that never answered and got nothing three polls running, the inverter answering right after each, is no longer asked until the entry reloads, and a Repairs issue names the blocks and the firmware and asks for a diagnosis. Firmware that stays silent instead of refusing (13200 and 13250-13280) no longer needs a release before it stops costing every poll 10 s and, behind a proxy, the other clients their link (T-263, #824, PR #823). Page: [firmware gating](concepts/firmware-gating.md).

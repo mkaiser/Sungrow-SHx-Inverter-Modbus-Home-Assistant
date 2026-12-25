@@ -359,7 +359,7 @@ class SungrowInverter(RefusalMemory):
                 # exist, because the same table took their capability away.
                 continue
             if self._skips(name):
-                # Refused before it ever answered (`RefusalMemory`).
+                # Refused, or silent, before it ever answered (`RefusalMemory`).
                 continue
             try:
                 try:
@@ -377,7 +377,14 @@ class SungrowInverter(RefusalMemory):
                     raise ModbusConnectionError(str(err)) from err
                 _LOGGER.debug("%s failed to refresh: %s", name, err)
                 failed[name] = err
-                self._note_failure(name, err)
+                # Reaching here after no answer means the link came back.
+                self._note_failure(
+                    name,
+                    err,
+                    link_answered=isinstance(
+                        err, (ModbusConnectionError, ModbusTimeoutError)
+                    ),
+                )
             else:
                 updated.add(name)
                 self._note_answer(name)

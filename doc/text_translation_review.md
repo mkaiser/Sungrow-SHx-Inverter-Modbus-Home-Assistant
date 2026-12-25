@@ -1,6 +1,6 @@
 # The texts, for review
 
-**632 texts**: everything in `strings.json` that is not an entity name, by its
+**634 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2353,7 +2353,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (51)
+## Repairs (53)
 
 ### `issues.energy_sum_restart.title`
 
@@ -2802,6 +2802,26 @@ and bold are kept.
 > **EN** **{manager}** is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
 
 > **DE** **{manager}** ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
+
+### `issues.silent_blocks.title`
+
+> **EN** {name} does not answer some of its registers
+
+> **DE** {name} beantwortet einige seiner Register nicht
+
+### `issues.silent_blocks.description`
+
+> **EN** {name} never answered these blocks, three polls running, while it answered everything else: {blocks}. Sungrow Modbus no longer asks them, so they cannot slow down or interrupt the other reads (or other clients behind a Modbus proxy). Their entities stay unavailable; everything else works.
+>
+> This firmware ({firmware}) has not been measured yet. A diagnosis of this inverter helps the project: run it from the Sungrow dashboard's Diagnosis view (read-only is enough) and send the file to the diagnosis thread. The next release then knows this firmware and does not ask these blocks at all.
+>
+> The blocks are asked again after a restart or reload.
+
+> **DE** {name} hat diese Blöcke drei Abfragen lang nie beantwortet, alles andere aber schon: {blocks}. Sungrow Modbus fragt sie nicht mehr ab, damit sie die übrigen Abfragen (und andere Clients hinter einem Modbus-Proxy) nicht bremsen oder unterbrechen. Ihre Entitäten bleiben nicht verfügbar; alles andere funktioniert.
+>
+> Diese Firmware ({firmware}) wurde noch nicht vermessen. Eine Diagnose dieses Wechselrichters hilft dem Projekt: Starte sie in der Ansicht „Diagnose“ des Sungrow-Dashboards (nur lesend genügt) und schicke die Datei in den Diagnose-Thread. Das nächste Release kennt diese Firmware dann und fragt diese Blöcke gar nicht erst ab.
+>
+> Nach einem Neustart oder Neuladen werden die Blöcke wieder abgefragt.
 
 
 ## Options flow (165)
