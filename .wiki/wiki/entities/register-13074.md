@@ -82,7 +82,10 @@ test's *feed-in ratio write* (`src/sungrow_modbus/capability_test/writepath.py`)
 13074's factor, and puts 13088, 13074 and 13087 back in that order (`restore.restore_order`). On **P023**, over the
 cable, a written 99 % moved 13074 at once: 10000 to 9900 W at [peter-sm](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md), and 6020 to 5950 W at
 [mahagon](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)'s 5 kW inverter, whose maximum is 6020 W. 13074 keeps steps of 10 W and 13088 is read
-back from it, so there it returned 98.8 %. On **P069** a WiNet-S answered 99.0 % and 14850 of 15000 W ([jusmop](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)),
+back from it, so there it returned 98.8 %. Read only, an anonymous SH10RT-V112 on P023 whose maximum is **18000 W**
+held 16000 W with 13088 at 88.8 %, a share of that maximum again
+([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan-summary.md)):
+the maximum is not the rating even at 10 kW. On **P069** a WiNet-S answered 99.0 % and 14850 of 15000 W ([jusmop](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)),
 which may be its cache. Every other firmware is unmeasured.
 
 **A second dongle echoes a forwarded word, so an echo is not a measurement.** At

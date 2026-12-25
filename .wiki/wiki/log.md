@@ -3800,3 +3800,11 @@ bar12, fwitten and gerd still installed from the archived preview repository, so
 ## [2026-12-25] fixed | a managed wallbox's repair leaves 21203 to the inverter
 
 A standalone wallbox test's snapshot on a wallbox the inverter manages again could never be put back: the inverter overwrites holding 21203 within seconds, so the read-back never matched and gerd's repair stayed open from 2026-11-29. The repair now leaves 21203 to the managing inverter and puts the rest back (T-264). Page: [the restore](concepts/capability-test-restore.md).
+
+## [2026-12-25] ingested | two SH10RT-V112 on P023 (#826, #822)
+
+peter-sm's thirty-second reading, signed anonymous: every block answered three rounds with the polling held off, while the owner's log on 1.0.7 loses one read and the session every 6 to 16 minutes with nothing else polling, so the second Home Assistant the installation page blamed is no longer the explanation; riding a lone reset out filed as T-265 (Ride out session resets). An anonymous SH10RT-V112 from a diagnostics download (#822): an SBR128's four modules' cell extremes over the cable (#827 asks for them; whether they start enabled is T-266 (Module cells by default)), and 13074's maximum 18000 W with 13088 a share of it. Pages: [the thirty-second reading](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-4-summary.md), [the SBR128 reading](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan-summary.md), [peter-sm](entities/installation-peter-sm.md), [contention](concepts/contention.md), [register 13074](entities/register-13074.md), [SBR](entities/device-sbr-battery.md).
+
+## [2026-12-25] updated | pairs from before the list, and the preview switch's step zero
+
+`influx_copy.py --pairs` takes a file of `old -> new` lines beside the diagnostics download, and the influx skill tells an assistant to derive them from `doc/entity_ids.md` where the switch came before the integration kept `id_changes` (0.1.72), as at gerd's. The install skill names the preview update entity as the reason no release is offered, and `doc/installing.md`'s switch from the preview starts with updating the preview to its last commit, so the entry migrations run before the entries are deleted. Pages: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).

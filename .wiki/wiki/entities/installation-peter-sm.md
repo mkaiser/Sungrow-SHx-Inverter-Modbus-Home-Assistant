@@ -9,21 +9,26 @@ created: '2026-10-29'
 
 An [SH10RT-V112](device-sh-rt.md) on [P023](firmware-sapphire-h-b001-v000-p023.md) with an
 [SBR160](device-sbr-battery.md), read on the inverter's own LAN port, with a WiNet-S fitted but not
-in the path. Thirty-one readings, all from Home Assistant, twenty-five with a capability test that ran. The first and the
-last two were published as `anonymous`; the twenty-eight between are signed `peter_sm`. All carry the stand-in
+in the path. Thirty-two readings, all from Home Assistant, twenty-five with a capability test that ran. The first and the
+last three were published as `anonymous`; the twenty-eight between are signed `peter_sm`. All carry the stand-in
 `anon-91477823483`, so they are one installation.
 
 - **Its polls time out while every block answers a lone client**: on 1.0.2 the owner's log held ten 10 s timeouts in 72
   minutes, two of them whole polls, and the diagnosis that followed read every block three times out of three with no
   reconnect ([thirtieth reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-2-summary.md)).
-  That is [contention](../concepts/contention.md) with the other Home Assistant below, not a refusal.
+  On 1.0.7 the owner reports the same every 6 to 16 minutes, each timeout with a `Connection reset by peer` in the same
+  second, and **that nothing else polls**, the YAML package included (#826); the
+  [thirty-second reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-4-summary.md)
+  again answered every block with no reconnect. So it is not [contention](../concepts/contention.md) with a second
+  client, as this page said before, but the inverter resetting a lone client's session under steady polling; the cause
+  is open, and riding it out is T-265 (Ride out session resets).
 
 - **On version 1 `.95.15` every check that could run acted as commanded**: forced charge and discharge, the export limit, the
   discharge windows, the site import limit and the EMS heartbeat ([thirty-first reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)).
 - **[13074](register-13074.md) writes times ten.** The probe answered it by refusal in every
   reading that ran, and the readback through the cable matched with feed-in limitation on.
-- **The owner's automations change its settings through the day**, and the old YAML package polls the same port from another Home Assistant, by the
-  owner's account (#786). On 2026-12-21 they switched the charging schedule and the discharge limit on the hour and raised the charge limit by 200 W a
+- **The owner's automations change its settings through the day**. The old YAML package polled the same port from another Home Assistant, by the
+  owner's account (#786); by 2026-12-25 nothing else polls (#826). On 2026-12-21 they switched the charging schedule and the discharge limit on the hour and raised the charge limit by 200 W a
   minute. The inverter was in Stop from 07:00 to 12:50 local time, beginning with one of those changes; what stopped it is not known
   ([twenty-fourth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-22-summary.md) and [twenty-fifth](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-23-summary.md) readings).
 - **Updated to version 1 `.95.15` on 2026-12-21** ([twenty-eighth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-26-summary.md)): new are holding 31248-31252. A forced charge

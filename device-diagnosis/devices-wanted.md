@@ -70,7 +70,7 @@ inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
 Generated from [`results/`](results/) by `scripts/generate/generate_devices_wanted.py`; edit that, not this.
 
-55 inverters, each counted once by its stand-in serial however many times it was read: 50 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
+56 inverters, each counted once by its stand-in serial however many times it was read: 51 hybrids and 5 SG string inverters. Beside them 5 wallboxes read, 4 at their own address and 1 on an inverter's bus, and 6 iHomeManagers.
 
 | Axis | Covered | Missing |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Generated from [`results/`](results/) by `scripts/generate/generate_devices_want
 | Sungrow battery | SBH100, SBH150, SBH200, SBH300, SBH400, SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | SBH250, SBH350 |
 | Third-party battery (as reported) | 3 inverters | other packs |
 | Transport | Logger, WiNet-S, WiNet-S or Logger, WiNet-S over WiFi, WiNet-S wired, direct LAN; 15 inverters through a Modbus proxy | any route not listed |
-| Capability test | 26 of 50 hybrid inverters | every other model and firmware |
+| Capability test | 26 of 51 hybrid inverters | every other model and firmware |
 | Wallbox | AC011E-01, AC22E-01 | AC007-00 |
 | iHomeManager | `SV930.001.00.P014`, `SV930.001.00.P020`, `SV930.001.00.P023` | any other firmware |
 | Sungrow Logger | the Logger itself unread; 2 inverters read through one | the Logger's own registers |

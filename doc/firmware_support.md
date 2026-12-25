@@ -109,7 +109,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | 14 | SAPPHIRE-H | B001.V000.P020 | 01011.95.12 | dongle | SH10RT-20 | 2 |
 | 15 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | direct | SH6.0RT-20, SH8.0RT-V112 | 5 |
 | 16 | SAPPHIRE-H | B001.V000.P022 | 01011.95.13 | dongle | SH8.0RT-V112 | 4 |
-| 17 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 44 |
+| 17 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14, 01011.95.15 | direct | SH10RT, SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112, SH8.0RT-V112 | 45 |
 | 18 | SAPPHIRE-H | B001.V000.P023 | 01011.95.14 | dongle | SH10RT-20, SH10RT-V112, SH5.0RT-V112, SH6.0RT-V112 | 8 |
 | 19 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | direct | SH6.0RS | 2 |
 | 20 | SUNSTONE-H | B000.V001.P066 | 01011.03.66 | dongle | SH6.0RS | 1 |
@@ -137,6 +137,7 @@ Left out, with neither a register dump nor a capability test, no firmware or no 
 - `sh10rt-20-b001v000p023-3p-sisu70-anon-20101498141-battery-sbr128-winet-wlan`
 - `sh10rt-b001v000p020-3p-anonymous-anon-37323352958-battery-unknown-meter`
 - `sh10rt-v112-b001v000p023-3p-anonymous-anon-14076202309-battery-unknown-winet`
+- `sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan`
 - `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-7`
 - `sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-8`
 - `sh20t-b000v000p073-3p-anonymous-anon-50230006211-battery-sungrow-module-2`
@@ -645,7 +646,7 @@ What moves between firmware versions of one platform, over one kind of link:
 | B8 | SBRBCU-S | 22011.01.27 | unit 200 (cable) | SBR096, SBR128, SBR256 | 4 |
 | B9 | SBRBCU-S | 22011.01.27 | unit 2 (dongle) | SBR096 | 3 |
 | B10 | SBRBCU-S | 22011.01.27+24 | unit 2 (dongle) | 32 kWh, no single model | 1 |
-| B11 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 48 |
+| B11 | SBRBCU-S | 22011.01.30 | unit 200 (cable) | SBR064, SBR096, SBR128, SBR160, SBR192, SBR224, SBR256 | 50 |
 | B12 | SBRBCU-S | 22011.01.30 | unit 2 (dongle) | 38.6 kWh, no single model, 44.8 kWh, no single model, SBR096, SBR128, SBR192, SBR224 | 18 |
 | B13 | SBRBCU-S | 22011.01.30+44 | unit 2 (dongle) | SBR192 | 1 |
 | B14 | SBSBCU-S | 22011.05.03 | unit 2 (dongle) | 15.36 kWh, no single model | 2 |
