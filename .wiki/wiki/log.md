@@ -3768,3 +3768,7 @@ mahagon's SH5.0RT-V112, the first capability test on 5 kW (#786). [13074](entiti
 ## [2026-12-24] ingested | sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3
 
 The thirty-first reading of that SH10RT-V112 (#786): the first effects watched on version 1 `.95.15`, all as commanded. Page: [the diagnosis](sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md).
+
+## [2026-12-25] updated | copying InfluxDB history across an id move
+
+`scripts/helpers/influx_copy.py` copies the old ids' points to the new ids (1.x and 2.x), only up to each new series' first point, read-only without `--write`; first run on a maintainer installation found overlapping series after a pre-release and old points under other units. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).

@@ -35,40 +35,34 @@ comes out right.
 from __future__ import annotations
 
 import argparse
-from itertools import groupby
-import json
 from pathlib import Path
 import sys
-from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "generate" / "tables"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from naming import modern_name
-
-from homeassistant.util import slugify
+from influx_copy import Pair, pairs_from_download
 
 REPO = Path(__file__).resolve().parents[2]
 
 
-class Pair(NamedTuple):
-    """One entity's id change, as object ids: what the `entity_id` tag holds."""
-
-    why: str
-    #: The entity's domain, the `domain` tag. Part of what is matched: the
-    #: YAML package's `sensor.export_power_limit` and
-    #: `switch.export_power_limit` share an object id and move to two.
-    domain: str
-    old: str
-    new: str
-
-
-def pairs(device: str) -> list[Pair]:
+def pairs(device: str, area: str = "") -> list[Pair]:
     """Return the change of every entity the YAML package had.
 
     From the migration's own list, so an entity it claims cannot be missing.
+    Home Assistant builds a new entity's id from its area, its device and its
+    own name, in that order (`entity_registry._async_get_full_entity_name`),
+    so a device in an area gets the area in front: "Garage", "SH10RT" give
+    `garage_sh10rt_...`. A diagnostics download (`--pairs`) holds the ids as
+    they really came out, and is the better source.
     """
+    from naming import modern_name
+
     from custom_components.sungrow_modbus.migration import DESCRIPTIONS
+    from homeassistant.util import slugify
+
+    prefix = f"{area} {device}" if area else device
 
     return sorted(
         (
@@ -77,7 +71,7 @@ def pairs(device: str) -> list[Pair]:
                 domain,
                 slugify(description.legacy_name),
                 slugify(
-                    f"{device} {modern_name(description.key, description.legacy_name)}"
+                    f"{prefix} {modern_name(description.key, description.legacy_name)}"
                 ),
             )
             for domain, description in DESCRIPTIONS
@@ -85,45 +79,6 @@ def pairs(device: str) -> list[Pair]:
         ),
         key=lambda pair: (pair.old, pair.domain),
     )
-
-
-def pairs_from_download(path: Path) -> list[Pair]:
-    """Return each recorded change as the id it led to in the end.
-
-    From a diagnostics download, whose report sits under `data`. Its changes
-    are in the order they happened, and one entity can have moved more than
-    once: every id it ever had is paired with the last one, so no series ends
-    under an id nothing writes to any more. A change to "" removed the entity:
-    its series has nowhere to go, so it is left out.
-    """
-    document = json.loads(path.read_text(encoding="utf-8"))
-    changes = document.get("data", document).get("id_changes")
-    if changes is None:
-        raise SystemExit(
-            f"{path} has no id_changes: a diagnostics download from an "
-            "integration version that records them is needed"
-        )
-    last: dict[str, tuple[str, str]] = {}
-    # One step renames many ids at once, so each step is applied as a whole.
-    for _at, step in groupby(changes, key=lambda change: change.get("at")):
-        moved = {change["old"]: (change["new"], change["why"]) for change in step}
-        for old, (now, _why) in list(last.items()):
-            if now in moved:
-                last[old] = moved[now]
-        last.update(moved)
-    found = []
-    for old, (new, why) in last.items():
-        if new and new != old:
-            domain, _, old_object = old.partition(".")
-            found.append(Pair(why, domain, old_object, new.partition(".")[2]))
-    sources = {(pair.domain, pair.old) for pair in found}
-    if clash := [pair for pair in found if (pair.domain, pair.new) in sources]:
-        raise SystemExit(
-            "An id was taken over by another entity, which rewriting one pair "
-            "after the other would mix up: "
-            + ", ".join(f"{p.domain}.{p.old} -> {p.domain}.{p.new}" for p in clash)
-        )
-    return sorted(found)
 
 
 def grafana(rows: list[Pair]) -> str:
@@ -155,6 +110,9 @@ def flux(rows: list[Pair], bucket: str) -> str:
     lines = [
         "// InfluxDB 2.x. Run one at a time, in the Data Explorer, and check the",
         "// row count before and after. These COPY: the old series is untouched.",
+        "// Put the new series' first point in each range()'s stop: past it, the",
+        "// copy would overwrite points the new series already holds.",
+        "// influx_copy.py finds each cut-off and copies with it.",
         "//",
         f"// Bucket assumed to be {bucket!r}; change it if yours differs.",
         "",
@@ -190,7 +148,12 @@ def influxql(rows: list[Pair], database: str) -> str:
         "# rewrite one -- SELECT INTO carries the old key with it. The route is",
         "# out to line protocol, rewrite the text, and back in.",
         "#",
+        "# influx_copy.py does the copy through the HTTP API instead, without",
+        "# shell access to the InfluxDB host, and only up to each new series'",
+        "# first point; this recipe is for a database too large for it.",
+        "#",
         "# 1. Export. Do this on the InfluxDB host, with the service running.",
+        "#    The Home Assistant add-on keeps its data under /data/influxdb.",
         f"influx_inspect export -database {database} \\",
         "  -datadir /var/lib/influxdb/data -waldir /var/lib/influxdb/wal \\",
         "  -out /tmp/ha-export.lp -compress=false",
@@ -240,6 +203,12 @@ def main() -> int:
         "ids are slugified from it",
     )
     parser.add_argument(
+        "--area",
+        default="",
+        help="with --device: the device's area, which Home Assistant puts in "
+        "front of the device name in a new id (Garage -> garage_sh10rt_...)",
+    )
+    parser.add_argument(
         "--format",
         choices=("grafana", "flux", "influxql", "table"),
         default="grafana",
@@ -258,7 +227,12 @@ def main() -> int:
     if args.pairs and args.reverse:
         parser.error("--reverse is for --device: a download holds what happened")
 
-    rows = pairs_from_download(args.pairs) if args.pairs else pairs(args.device)
+    if args.area and not args.device:
+        parser.error("--area goes with --device")
+
+    rows = (
+        pairs_from_download(args.pairs) if args.pairs else pairs(args.device, args.area)
+    )
     if args.reverse:
         rows = reversed_pairs(rows)
     if not rows:

@@ -166,7 +166,12 @@ move you over and keep your history.
    [doc/scenes.md](doc/scenes.md).
 5. An InfluxDB keyed by the old ids:
    [doc/influx_migration_llm_guide.md](doc/influx_migration_llm_guide.md),
-   a guide you can hand to an AI assistant or follow yourself.
+   a guide you can hand to an AI assistant or follow yourself;
+   `scripts/helpers/influx_copy.py` does the copy, read-only until `--write`.
+6. With an AI assistant: [skills/sungrow-migration](skills/sungrow-migration/SKILL.md)
+   is a skill (Claude Code and other agents that read `SKILL.md`) for the
+   whole check: history, the entities the package left behind, InfluxDB.
+   Copy the folder into `~/.claude/skills/`.
 
 ## Documentation
 

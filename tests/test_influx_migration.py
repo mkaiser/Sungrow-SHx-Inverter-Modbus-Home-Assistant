@@ -57,6 +57,12 @@ def test_the_modern_id_carries_the_device_prefix() -> None:
     assert lookup["total_dc_power"] == ("total_dc_power", "sh10rt_total_pv_input_power")
 
 
+def test_a_device_in_an_area_gets_the_area_in_front() -> None:
+    """Home Assistant puts the area before the device name in a new id."""
+    lookup = {pair.why: pair.new for pair in pairs("SH10RT", area="Garage")}
+    assert lookup["total_dc_power"] == "garage_sh10rt_total_pv_input_power"
+
+
 def test_no_two_entities_map_to_the_same_id() -> None:
     # A collision either way would silently merge two series.
     assert len({(pair.domain, pair.old) for pair in ROWS}) == len(ROWS)
@@ -166,8 +172,8 @@ def test_every_id_an_entity_had_leads_to_its_last_one(tmp_path: Path) -> None:
         {"sensor.middle": "sensor.a_last", "sensor.gone_new": ""},
     )
     assert pairs_from_download(path) == [
-        Pair("switch", "sensor", "middle", "a_last"),
-        Pair("switch", "sensor", "z_old", "a_last"),
+        Pair("switch", "sensor", "middle", "a_last", "1"),
+        Pair("switch", "sensor", "z_old", "a_last", "1"),
     ]
 
 
@@ -177,7 +183,7 @@ def test_a_switch_and_its_way_back_leave_the_first_id(tmp_path: Path) -> None:
         {"sensor.old": "sensor.new"},
         {"sensor.new": "sensor.old"},
     )
-    assert pairs_from_download(path) == [Pair("switch", "sensor", "new", "old")]
+    assert pairs_from_download(path) == [Pair("switch", "sensor", "new", "old", "1")]
 
 
 def test_an_id_another_entity_took_over_is_refused(tmp_path: Path) -> None:

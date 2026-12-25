@@ -1,0 +1,337 @@
+"""The InfluxDB copier copies, only before the cut-off, and only with --write.
+
+A copy that runs past the new series' first point overwrites points the new
+series already holds; one that drops the `domain` tag mixes two entities that
+share an object id; one that writes an integer field as a float is refused by
+InfluxDB for the rest of the shard. Each is invisible until somebody's
+history is wrong, so each is held here against a small in-memory InfluxDB 1.x
+that understands just the statements the copier sends. Synthetic values only.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+import io
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+import urllib.parse
+import urllib.request
+
+import pytest
+
+sys.path.insert(0, "scripts/helpers")
+
+from influx_copy import (
+    V1,
+    V2,
+    Pair,
+    Plan,
+    iso,
+    line,
+    pairs_from_download,
+    split_series_key,
+)
+
+S = 1_000_000_000  # one second in nanoseconds
+DAY = 86_400 * S
+
+
+class FakeInflux:
+    """InfluxDB 1.x, in memory: the statements `V1` sends, and /write."""
+
+    def __init__(self) -> None:
+        """Start empty."""
+        #: (measurement, tags, fields, ns)
+        self.points: list[tuple[str, dict[str, str], dict[str, Any], int]] = []
+        self.kinds = {
+            "W": {"value": "float", "friendly_name_str": "string"},
+            "state": {"state": "string"},
+            "V": {"value": "float"},
+            "A": {"value": "float"},
+        }
+        self.writes = 0
+
+    def add(
+        self,
+        measurement: str,
+        entity: str,
+        ns: int,
+        domain: str = "sensor",
+        **fields: Any,
+    ) -> None:
+        """Store one point."""
+        self.points.append(
+            (measurement, {"domain": domain, "entity_id": entity}, fields, ns)
+        )
+
+    # -- the HTTP side -------------------------------------------------------
+
+    def __call__(self, request: urllib.request.Request) -> io.BytesIO:
+        """Answer one HTTP request."""
+        url = urllib.parse.urlparse(request.full_url)
+        params = dict(urllib.parse.parse_qsl(url.query))
+        if url.path == "/write":
+            self.writes += 1
+            for text in request.data.decode().splitlines():
+                self.points.append(self.parse_line(text))
+            return io.BytesIO(b"")
+        return io.BytesIO(json.dumps({"results": [self.run(params["q"])]}).encode())
+
+    @staticmethod
+    def parse_line(text: str) -> tuple[str, dict[str, str], dict[str, Any], int]:
+        """Parse one line of line protocol."""
+        key, fields_text, ns = re.match(
+            r"^((?:[^ \\]|\\.)+) (.+) (\d+)$", text
+        ).groups()
+        measurement, tags = split_series_key(key)
+        fields: dict[str, Any] = {}
+        for name, value in re.findall(
+            r'([^=,]+)=("(?:[^"\\]|\\.)*"|[^,]+)', fields_text
+        ):
+            if value.startswith('"'):
+                fields[name] = json.loads(value)
+            elif value.endswith("i"):
+                fields[name] = int(value[:-1])
+            else:
+                fields[name] = float(value)
+        return measurement, tags, fields, int(ns)
+
+    def select(
+        self, where: str, measurement: str | None = None
+    ) -> list[tuple[str, dict[str, str], dict[str, Any], int]]:
+        """Return one entity's points that match a WHERE."""
+        entity = re.search(r"\"entity_id\" = '([^']*)'", where).group(1)
+        domain = re.search(r"\"domain\" = '([^']*)'", where).group(1)
+        rows = [
+            p
+            for p in self.points
+            if p[1]["entity_id"] == entity and p[1]["domain"] == domain
+        ]
+        if measurement is not None:
+            rows = [p for p in rows if p[0] == measurement]
+        if m := re.search(r"time >= (\d+)", where):
+            rows = [p for p in rows if p[3] >= int(m.group(1))]
+        if m := re.search(r"time < (\d+)", where):
+            rows = [p for p in rows if p[3] < int(m.group(1))]
+        return sorted(rows, key=lambda p: p[3])
+
+    def run(self, q: str) -> dict[str, Any]:
+        """Run one statement the copier sends."""
+        if m := re.match(r"SHOW SERIES WHERE (.+)$", q):
+            keys = sorted(
+                {
+                    line(p[0], p[1], {"x": "1"}, 0).split(" ")[0]
+                    for p in self.select(m.group(1))
+                }
+            )
+            return (
+                {"series": [{"columns": ["key"], "values": [[k] for k in keys]}]}
+                if keys
+                else {}
+            )
+        if m := re.match(r'SHOW FIELD KEYS FROM "([^"]+)"', q):
+            return {
+                "series": [
+                    {
+                        "columns": ["fieldKey", "fieldType"],
+                        "values": list(self.kinds[m.group(1)].items()),
+                    }
+                ]
+            }
+        m = re.match(
+            r'SELECT (\*|COUNT\(\*\)) FROM "([^"]+)" WHERE (.+?)'
+            r"( ORDER BY time (ASC|DESC) LIMIT 1| GROUP BY \*)?$",
+            q,
+        )
+        assert m, q
+        what, measurement, where, tail, order = m.groups()
+        rows = self.select(where, measurement)
+        if what == "COUNT(*)":
+            names = sorted(self.kinds[measurement])
+            counts = [sum(1 for p in rows if name in p[2]) for name in names]
+            return (
+                {
+                    "series": [
+                        {
+                            "columns": ["time", *(f"count_{n}" for n in names)],
+                            "values": [[0, *counts]],
+                        }
+                    ]
+                }
+                if rows
+                else {}
+            )
+        if tail and "LIMIT 1" in tail:
+            rows = rows[:1] if order == "ASC" else rows[-1:]
+            if not rows:
+                return {}
+            return {"series": [{"columns": ["time"], "values": [[rows[0][3]]]}]}
+        # GROUP BY *: one series per tag set, fields as columns
+        series = []
+        for tags in {json.dumps(p[1], sort_keys=True) for p in rows}:
+            group = [p for p in rows if json.dumps(p[1], sort_keys=True) == tags]
+            names = sorted(self.kinds[measurement])
+            series.append(
+                {
+                    "tags": json.loads(tags),
+                    "columns": ["time", *names],
+                    "values": [[p[3], *(p[2].get(n) for n in names)] for p in group],
+                }
+            )
+        return {"series": series}
+
+
+PAIR = Pair(
+    "moved_from_yaml",
+    "sensor",
+    "total_dc_power",
+    "garage_sh10rt_total_pv_input_power",
+    "2026-01-10T12:00:00+00:00",
+)
+
+
+@pytest.fixture
+def influx() -> FakeInflux:
+    fake = FakeInflux()
+    for day in range(10):  # the YAML package: days 0..9
+        fake.add(
+            "W",
+            "total_dc_power",
+            day * DAY,
+            value=float(day),
+            friendly_name_str="Total DC Power",
+        )
+    for day in range(7, 12):  # the integration, started on day 7: overlap 7..9
+        fake.add(
+            "W", "garage_sh10rt_total_pv_input_power", day * DAY + S, value=100.0 + day
+        )
+    # Another entity sharing the object id in another domain: never touched.
+    fake.add("W", "total_dc_power", 3 * DAY, domain="number", value=-1.0)
+    return fake
+
+
+def test_the_plan_cuts_at_the_new_series_first_point_and_names_the_overlap(
+    influx: FakeInflux,
+) -> None:
+    (plan,) = V1("http://influx", "ha", influx).plan(PAIR)
+    assert plan.cutoff_ns == 7 * DAY + S
+    assert plan.to_copy == 8  # days 0..7 of the old series are older than the cut-off
+    assert plan.overlap
+
+
+def test_a_dry_run_writes_nothing(
+    influx: FakeInflux, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = V1("http://influx", "ha", influx)
+    client.plan(PAIR)
+    assert influx.writes == 0
+
+
+def test_the_copy_keeps_the_old_series_and_never_touches_the_new_ones(
+    influx: FakeInflux,
+) -> None:
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(PAIR)
+    before = list(influx.points)
+    written = client.copy(plan, timedelta(days=3), lambda _text: None)
+
+    assert written == 8
+    assert all(p in influx.points for p in before)  # nothing removed
+    copied = influx.points[len(before) :]
+    assert {p[1]["entity_id"] for p in copied} == {PAIR.new}
+    assert {p[1]["domain"] for p in copied} == {"sensor"}  # the number entity stays out
+    assert max(p[3] for p in copied) < plan.cutoff_ns
+    assert copied[0][2] == {"value": 0.0, "friendly_name_str": "Total DC Power"}
+    # The new series' own points in the overlap are still the only ones there.
+    after_cutoff = [
+        p
+        for p in influx.points
+        if p[1]["entity_id"] == PAIR.new and p[3] >= plan.cutoff_ns
+    ]
+    assert len(after_cutoff) == 5
+    assert client.count("W", PAIR, PAIR.new, plan.cutoff_ns) == 8
+
+
+def test_an_empty_new_series_is_cut_at_the_id_change(influx: FakeInflux) -> None:
+    pair = PAIR._replace(new="garage_sh10rt_unused")
+    (plan,) = V1("http://influx", "ha", influx).plan(pair)
+    assert plan.new_first_ns is None
+    assert iso(plan.cutoff_ns).startswith("2026-01-10T12:00:00")
+
+
+def test_field_types_are_written_as_the_database_holds_them() -> None:
+    from influx_copy import lp_field
+
+    assert lp_field(5, "integer") == "5i"
+    assert lp_field(5, "float") == "5.0"
+    assert lp_field('a "b"', "string") == '"a \\"b\\""'
+    assert lp_field(None, "float") is None
+
+
+def test_tags_with_spaces_and_commas_survive_the_round_trip() -> None:
+    text = line(
+        "m 1", {"entity_id": "a,b", "friendly_name": "x y=z"}, {"value": "1.0"}, 5
+    )
+    measurement, tags = split_series_key(text.rsplit(" ", 2)[0])
+    assert measurement == "m 1"
+    assert tags == {"entity_id": "a,b", "friendly_name": "x y=z"}
+
+
+def test_only_read_statements_are_sent_as_queries(influx: FakeInflux) -> None:
+    with pytest.raises(ValueError):
+        V1("http://influx", "ha", influx).query("DROP SERIES FROM W")
+
+
+def test_the_flux_copy_stops_at_the_cut_off() -> None:
+    plan = Plan(PAIR, "*", 7 * DAY + S, 8, 7 * DAY + S, 9 * DAY)
+    script = V2("http://influx", "home", "Home Assistant").copy_script(plan)
+    assert "range(start: 0, stop: 1970-01-08T00:00:01.000000000Z)" in script
+    assert 'r.domain == "sensor" and r.entity_id == "total_dc_power"' in script
+    assert (
+        'set(key: "entity_id", value: "garage_sh10rt_total_pv_input_power")' in script
+    )
+    assert script.rstrip().endswith('to(bucket: "Home Assistant")')
+
+
+def test_the_pairs_carry_the_time_of_the_change(tmp_path: Path) -> None:
+    path = tmp_path / "download.json"
+    path.write_text(
+        json.dumps(
+            {
+                "data": {
+                    "id_changes": [
+                        {
+                            "old": "sensor.total_dc_power",
+                            "new": "sensor.garage_sh10rt_total_pv_input_power",
+                            "why": "moved_from_yaml",
+                            "at": "2026-01-10T12:00:00+00:00",
+                        }
+                    ]
+                }
+            }
+        )
+    )
+    assert pairs_from_download(path) == [PAIR]
+
+
+def test_a_changed_unit_moves_the_copy_into_the_new_measurement() -> None:
+    """A YAML current in V: the integration's points are in A, and so is the copy."""
+    influx = FakeInflux()
+    pair = PAIR._replace(old="phase_a_current", new="garage_sh10rt_phase_a_current")
+    for day in range(10):
+        influx.add("V", "phase_a_current", day * DAY, value=1.0)
+    for day in range(7, 9):
+        influx.add("A", "garage_sh10rt_phase_a_current", day * DAY + S, value=2.0)
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(pair)
+    assert (plan.measurement, plan.into) == ("V", "A")
+    assert (
+        plan.cutoff_ns == 7 * DAY + S
+    )  # the new series' start, from the other measurement
+    assert plan.to_copy == 8
+    client.copy(plan, timedelta(days=30), lambda _text: None)
+    assert client.count("A", pair, pair.new, plan.cutoff_ns) == 8
+    assert client.count("V", pair, pair.new, plan.cutoff_ns) == 0

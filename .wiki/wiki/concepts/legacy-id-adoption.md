@@ -82,7 +82,14 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
 - **An id the integration changes is reported, not followed outside Home Assistant**: the options switch and a fresh setup
   beside recorded YAML history each record old and new id, raise the `ids_changed` repair and put the list in the entry's
   diagnostics download (`id_changes`), which `scripts/helpers/influx_migration.py --pairs` reads
-  (`custom_components/sungrow_modbus/id_changes.py`, `tests/test_id_changes.py`). Never run against a real InfluxDB yet.
+  (`custom_components/sungrow_modbus/id_changes.py`, `tests/test_id_changes.py`).
+- **Copying InfluxDB history across a move** (`scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`), first run on a
+  maintainer installation's InfluxDB 1.x after a move to device-scoped ids: where a pre-release had run beside the YAML
+  package, every new series starts weeks before the move, so old and new overlap; the recorder had archived the
+  pre-release's rows at the move (`_archive`), InfluxDB keeps them under the new id. Copying up to the new series' first
+  point overwrites nothing. An old series can also sit in more than one measurement: earlier package versions filed some
+  sensors under another unit (a current under `V`), and those points go to the new series' measurement. The package's
+  binary sensors are often not in InfluxDB's `include`, so their new ids get no points and the cut-off is the id change.
 
 - **Adoption on a production instance** held at [gerd](../entities/installation-gerd.md)'s: 150 ids
   adopted from `restored` placeholders, and the ids an older YAML package version had taken stayed `_2`, as they were under the YAML

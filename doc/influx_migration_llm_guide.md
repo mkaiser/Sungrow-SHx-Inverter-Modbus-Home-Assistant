@@ -86,12 +86,12 @@ generated one. Three ways to get them, the first the best:
   ```
 
 - **This repository's helper** prints every pair the integration produces,
-  given the device's name *exactly as Home Assistant shows it*. The new ids'
-  prefix is slugified from that name, so "Garage SH10RT" gives
-  `garage_sh10rt_…`:
+  given the device's name *exactly as Home Assistant shows it*, and its area if
+  it has one: Home Assistant puts the area in front, so "SH10RT" in the area
+  "Garage" gives `garage_sh10rt_…`:
 
   ```bash
-  python scripts/helpers/influx_migration.py --device "SH10RT" --format table
+  python scripts/helpers/influx_migration.py --device "SH10RT" --area "Garage" --format table
   ```
 
 - **The user's entity list** (Settings → Entities, filtered by the
@@ -101,6 +101,16 @@ Keep only the pairs where **both** ids appear in InfluxDB. For each pair,
 query the old id's last point and the new id's first point. The old series
 should end where the new one starts, at the migration. If they overlap, stop
 and ask: two sources wrote at once, and copying would mix them up.
+
+The usual reason is a **pre-release of the integration that ran beside the
+YAML package** on device-scoped ids, before the move. The recorder handled
+that case at the move: it set the pre-release's own history aside as
+`<new id>_archive` and moved the package's history onto the new id. InfluxDB
+was not touched, so there the new id holds the pre-release's points from its
+first day. The cut-off below (the new series' first point) keeps those and
+copies the package's points up to them: no point is overwritten, and the
+overlap weeks show the pre-release's readings rather than the package's. Say
+so before copying.
 
 **Check the measurement too.** If an entity's unit changed, its points move
 to another measurement as well as to another id. The integration keeps every
@@ -151,12 +161,26 @@ from(bucket: "Home Assistant")
 `scripts/helpers/influx_migration.py --format flux --bucket "<bucket>"`
 prints this for every pair. Add the `stop:` yourself.
 
-**InfluxDB 1.x**: InfluxQL cannot rewrite a tag value, because the tag is
-part of the series key and `SELECT … INTO` keeps it. There are two routes:
+**Either version**: `scripts/helpers/influx_copy.py` does Steps 2 to 4 over
+the HTTP API, standard library only. Without `--write` it only reads and
+prints a table per pair: the measurement (`V>A` where the unit changed and the
+copy goes to the new measurement), the cut-off, the points to copy, and
+*overlap*. With `--write` and `--only <object id>` it copies one pair and
+checks the count; then the rest. Credentials from the environment
+(`INFLUX_USERNAME`/`INFLUX_PASSWORD`, or `INFLUX_TOKEN`):
 
-- A short script with the `influxdb` Python client that reads the old series
-  in chunks of a month and writes each point back with the new `entity_id`.
-  It works the same on every installation, and each chunk can be checked.
+```bash
+python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant
+python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant \
+  --only total_pv_generation --write
+```
+
+**InfluxDB 1.x** by hand: InfluxQL cannot rewrite a tag value, because the tag
+is part of the series key and `SELECT … INTO` keeps it. There are two routes:
+
+- `influx_copy.py` above, which reads the old series in chunks of a month and
+  writes each point back with the new `entity_id`. It works the same on every
+  installation, and each chunk can be checked.
 - The export, rewrite and import route the helper prints
   (`--format influxql`): `influx_inspect export`, a `sed` per pair on the
   line protocol, import into a **new** database. Use it for very large
