@@ -104,8 +104,14 @@ from the SSH add-on with protection mode off), where the InfluxDB add-on is
    copies the old ones up to it. Say so, and ask before going on.
 3. **One pair**: `--only total_pv_generation --write`. It prints the counts
    and checks them; look at a graph across the cut-off together.
-4. **The rest**: `--write` without `--only`. Re-running is harmless: a copied
-   point is written again with the same time and values.
+4. **The rest**: `--write` without `--only`. Run every step from the same
+   folder: the first run keeps the cut-offs in `influx_copy_plan.json`, and a
+   copy that stopped is resumed by the same command (finished time windows
+   are skipped). Never delete that file once something was copied.
+   On InfluxDB 1.x, watch the server's memory during the first pair
+   (`docker stats` on the host, the add-on's page): writing into old shards
+   holds them in RAM for a while, and a server killed for memory restarts and
+   replays it. On a small host: `--chunk-days 7 --pause 30`.
 5. Leave the old series. Deleting them is a separate decision, later, only for
    the ids and time range copied (the guide's last step).
 

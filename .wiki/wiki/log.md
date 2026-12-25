@@ -3776,3 +3776,7 @@ The thirty-first reading of that SH10RT-V112 (#786): the first effects watched o
 ## [2026-12-25] updated | skills for users' assistants
 
 `skills/sungrow-install` (download, device, the Sungrow and the Energy dashboard) joins `skills/sungrow-migration`. Both are one-shot: README, `llms.txt`, installing.md and integration_migration.md give the raw URL, and an assistant fetches and follows it. No plugin or marketplace: an agent given only the repository link finds no skill on its own, it reads the README. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-25] updated | an interrupted InfluxDB copy resumes
+
+On a maintainer installation's InfluxDB 1.x the copy filled the server's write caches faster than they flushed (each old shard keeps its cache until idle for 10 minutes) and the kernel killed the server for memory; its restart replayed the writes. A rerun then found nothing to copy: the copied points had moved the new series' first point, so the cut-off with it. `influx_copy.py` now keeps the cut-offs in `influx_copy_plan.json` (added to, never re-planned), compares each time window before writing it, counts per window instead of over the whole history, and has `--pause`. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).

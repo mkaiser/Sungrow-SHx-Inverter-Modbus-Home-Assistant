@@ -31,7 +31,9 @@ from influx_copy import (
     Plan,
     iso,
     line,
+    load_plans,
     pairs_from_download,
+    save_plans,
     split_series_key,
 )
 
@@ -253,6 +255,46 @@ def test_the_copy_keeps_the_old_series_and_never_touches_the_new_ones(
     ]
     assert len(after_cutoff) == 5
     assert client.count("W", PAIR, PAIR.new, plan.cutoff_ns) == 8
+
+
+def test_an_interrupted_copy_resumes_by_the_saved_cut_off(
+    influx: FakeInflux, tmp_path: Path
+) -> None:
+    """InfluxDB killed half-way: the same command again finishes the copy.
+
+    Planning afresh cannot: the copied points moved the new series' first
+    point back to the old series' start, so it finds nothing to copy.
+    """
+    client = V1("http://influx", "ha", influx)
+    plans = client.plan(PAIR)
+    save_plans(tmp_path / "plan.json", plans)
+
+    def dies_on_the_second_write(request: urllib.request.Request) -> io.BytesIO:
+        if "/write?" in request.full_url and influx.writes == 1:
+            raise ConnectionResetError("killed")
+        return influx(request)
+
+    with pytest.raises(ConnectionResetError):
+        V1("http://influx", "ha", dies_on_the_second_write).copy(
+            plans[0], timedelta(days=3), lambda _text: None
+        )
+    assert client.plan(PAIR)[0].to_copy == 0  # afresh: the cut-off moved
+
+    (plan,) = load_plans(tmp_path / "plan.json")
+    assert plan == plans[0]
+    found = client.copy(plan, timedelta(days=3), lambda _text: None)
+    assert found == 8
+    copied = sorted(p[3] for p in influx.points if p[1]["entity_id"] == PAIR.new)
+    assert len(copied) == len(set(copied))  # the finished window was not written twice
+
+
+def test_a_finished_copy_writes_nothing_again(influx: FakeInflux) -> None:
+    client = V1("http://influx", "ha", influx)
+    (plan,) = client.plan(PAIR)
+    client.copy(plan, timedelta(days=3), lambda _text: None)
+    writes = influx.writes
+    assert client.copy(plan, timedelta(days=3), lambda _text: None) == 8
+    assert influx.writes == writes
 
 
 def test_an_empty_new_series_is_cut_at_the_id_change(influx: FakeInflux) -> None:

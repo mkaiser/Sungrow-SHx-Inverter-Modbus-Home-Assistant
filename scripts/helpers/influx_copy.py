@@ -16,7 +16,19 @@ to read (Grafana regexes, recipes); this script does the copy, guided:
   two series overlap, two sources wrote at once (a pre-release of the
   integration running beside the YAML package, say): the table says so, and
   the overlap keeps the new series' own points;
-* one pair first (`--only`), checked, then the rest.
+* one pair first (`--only`), checked, then the rest;
+* **the cut-offs are decided once**: the dry run writes them to a plan file
+  (`--plan`, `influx_copy_plan.json`), and `--write` copies by that file. A
+  copy that stops half-way (InfluxDB restarted, the connection dropped) is
+  resumed by running the same command again: a copied point moves the new
+  series' first point, so planning afresh would find nothing left to copy.
+  Each time window is compared old against new and skipped when it is there.
+
+On InfluxDB 1.x, writing into old shards brings each one's index and write
+cache into memory until it goes cold (10 minutes by default), so a fast copy
+over years can grow the server by gigabytes; one killed for memory replays
+those writes when it starts. Watch its memory during the first pair; on a
+small host, `--chunk-days 7 --pause 30` paces it.
 
 The pairs come from the entry's diagnostics download (`id_changes`), which
 holds the ids Home Assistant really gave. Nothing but the standard library is
@@ -49,6 +61,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 from typing import Any, NamedTuple
 import urllib.parse
 import urllib.request
@@ -293,12 +306,18 @@ class V1:
         return int(rows[0]["values"][0][0]) if rows and rows[0].get("values") else None
 
     def count(
-        self, measurement: str, pair: Pair, object_id: str, before_ns: int
+        self,
+        measurement: str,
+        pair: Pair,
+        object_id: str,
+        before_ns: int,
+        after_ns: int | None = None,
     ) -> int:
-        """Return how many points (rows) an entity has before a time."""
+        """Return how many points (rows) an entity has before a time (and from one)."""
+        since = f" AND time >= {after_ns}" if after_ns is not None else ""
         rows = self.query(
             f"SELECT COUNT(*) FROM {quote_ident(measurement)} "
-            f"WHERE {self.where(pair, object_id)} AND time < {before_ns}"
+            f"WHERE {self.where(pair, object_id)}{since} AND time < {before_ns}"
         )
         if not rows or not rows[0].get("values"):
             return 0
@@ -365,18 +384,37 @@ class V1:
             )
         return plans
 
-    def copy(self, plan: Plan, chunk: timedelta, report: Callable[[str], None]) -> int:
-        """Copy the old series' points before the cut-off under the new id."""
+    def copy(
+        self,
+        plan: Plan,
+        chunk: timedelta,
+        report: Callable[[str], None],
+        pause: float = 0,
+    ) -> int:
+        """Copy the old series' points before the cut-off under the new id.
+
+        Window by window: one the new series already holds as many points of as
+        the old (an earlier, interrupted run) is skipped. Return the points the
+        new series holds before the cut-off afterwards, counted per window, so
+        no query spans the whole history.
+        """
         # A field keeps the type the target measurement already holds for it.
         kinds = {**self.field_kinds(plan.measurement), **self.field_kinds(plan.into)}
         first = self.edge(plan.measurement, plan.pair, plan.pair.old, first=True)
         if first is None:
             return 0
-        written = 0
+        found = 0
         step = int(chunk.total_seconds()) * 1_000_000_000
         start = first
         while start < plan.cutoff_ns:
             stop = min(start + step, plan.cutoff_ns)
+            old = self.count(plan.measurement, plan.pair, plan.pair.old, stop, start)
+            have = self.count(plan.into, plan.pair, plan.pair.new, stop, start)
+            if have >= old:
+                found += have
+                start = stop
+                continue
+            written = 0
             batch: list[str] = []
             for ns, tags, row in self.points(plan.measurement, plan.pair, start, stop):
                 tags = {**tags, "entity_id": plan.pair.new}
@@ -395,9 +433,12 @@ class V1:
             if batch:
                 self.write(batch)
                 written += len(batch)
+            found += self.count(plan.into, plan.pair, plan.pair.new, stop, start)
             report(f"  {iso(start)[:10]} .. {iso(stop)[:10]}: {written} points")
             start = stop
-        return written
+            if pause:
+                time.sleep(pause)
+        return found
 
 
 def split_series_key(key: str) -> tuple[str, dict[str, str]]:
@@ -516,12 +557,18 @@ class V2:
             + f"  |> to(bucket: {json.dumps(self.bucket)})"
         )
 
-    def copy(self, plan: Plan, chunk: timedelta, report: Callable[[str], None]) -> int:
-        """Copy server-side with one Flux `to()`; return the points counted before."""
-        del chunk  # the server copies the whole range in one query
+    def copy(
+        self,
+        plan: Plan,
+        chunk: timedelta,
+        report: Callable[[str], None],
+        pause: float = 0,
+    ) -> int:
+        """Copy server-side with one Flux `to()`; return the points there afterwards."""
+        del chunk, pause  # the server copies the whole range in one query
         self.flux(self.copy_script(plan))
         report(f"  copied up to {iso(plan.cutoff_ns)}")
-        return plan.to_copy
+        return self.count_new(plan)
 
     def count_new(self, plan: Plan) -> int:
         """Return the points under the new id before the cut-off."""
@@ -530,6 +577,39 @@ class V2:
             + '  |> group()\n  |> count(column: "_value")'
         )
         return int(rows[0]["_value"]) if rows else 0
+
+
+def save_plans(path: Path, plans: list[Plan]) -> None:
+    """Write the plans, cut-offs included, for `--write` to copy by."""
+    rows = [
+        {
+            "pair": plan.pair._asdict(),
+            "measurement": plan.measurement,
+            "cutoff_ns": plan.cutoff_ns,
+            "to_copy": plan.to_copy,
+            "new_first_ns": plan.new_first_ns,
+            "old_last_ns": plan.old_last_ns,
+            "target": plan.target,
+        }
+        for plan in plans
+    ]
+    path.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+
+
+def load_plans(path: Path) -> list[Plan]:
+    """Read plans `save_plans` wrote."""
+    return [
+        Plan(
+            Pair(**row["pair"]),
+            row["measurement"],
+            row["cutoff_ns"],
+            row["to_copy"],
+            row["new_first_ns"],
+            row["old_last_ns"],
+            row["target"],
+        )
+        for row in json.loads(path.read_text(encoding="utf-8"))
+    ]
 
 
 def table(plans: list[Plan]) -> str:
@@ -581,6 +661,19 @@ def main() -> int:
         "--write", action="store_true", help="copy; without it nothing is written"
     )
     parser.add_argument(
+        "--plan",
+        type=Path,
+        default=Path("influx_copy_plan.json"),
+        help="the cut-offs, decided once per pair and kept here "
+        "(default influx_copy_plan.json; delete it only before any copy)",
+    )
+    parser.add_argument(
+        "--pause",
+        type=float,
+        default=0,
+        help="1.x: seconds to wait after each step, to spare a small server",
+    )
+    parser.add_argument(
         "--chunk-days",
         type=float,
         default=30,
@@ -598,8 +691,17 @@ def main() -> int:
     rows = pairs_from_download(args.pairs)
     if args.only:
         rows = [p for p in rows if p.old in args.only or p.new in args.only]
-    plans = [plan for pair in rows for plan in client.plan(pair)]
-    plans = [plan for plan in plans if plan.to_copy]
+    # A pair planned once keeps its cut-off: copying moves the new series'
+    # first point, so planning it again would find nothing left to copy.
+    saved = load_plans(args.plan) if args.plan.exists() else []
+    known = {plan.pair for plan in saved}
+    fresh = [plan for pair in rows if pair not in known for plan in client.plan(pair)]
+    if fresh or not args.plan.exists():
+        save_plans(args.plan, saved + fresh)
+    if saved:
+        print(f"Cut-offs from {args.plan}; new pairs added.", file=sys.stderr)
+    wanted = set(rows)
+    plans = [plan for plan in saved + fresh if plan.pair in wanted and plan.to_copy]
     print(table(plans))
     print(
         f"\n{len(plans)} series, {sum(p.to_copy for p in plans)} points to copy.",
@@ -615,16 +717,12 @@ def main() -> int:
             f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new} "
             f"[{plan.measurement}{' > ' + plan.target if plan.target else ''}]"
         )
-        written = client.copy(plan, timedelta(days=args.chunk_days), print)
-        if isinstance(client, V1):
-            found = client.count(plan.into, plan.pair, plan.pair.new, plan.cutoff_ns)
-        else:
-            found = client.count_new(plan)
+        found = client.copy(plan, timedelta(days=args.chunk_days), print, args.pause)
         ok = found >= plan.to_copy
         failed += not ok
         print(
             f"  {'ok' if ok else 'MISMATCH'}: planned {plan.to_copy}, "
-            f"wrote {written}, under the new id before the cut-off now {found}"
+            f"under the new id before the cut-off now {found}"
         )
     return 1 if failed else 0
 

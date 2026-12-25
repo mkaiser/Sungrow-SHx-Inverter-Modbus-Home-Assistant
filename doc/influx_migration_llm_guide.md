@@ -167,7 +167,17 @@ prints a table per pair: the measurement (`V>A` where the unit changed and the
 copy goes to the new measurement), the cut-off, the points to copy, and
 *overlap*. With `--write` and `--only <object id>` it copies one pair and
 checks the count; then the rest. Credentials from the environment
-(`INFLUX_USERNAME`/`INFLUX_PASSWORD`, or `INFLUX_TOKEN`):
+(`INFLUX_USERNAME`/`INFLUX_PASSWORD`, or `INFLUX_TOKEN`).
+
+The cut-offs are decided once, at the first run, and kept in
+`influx_copy_plan.json` in the working folder: run every step from the same
+folder. A copy that stops (InfluxDB restarted, the connection dropped) is
+resumed by the same command; it compares each time window and skips the ones
+already there. Planning afresh would not do: a copied point moves the new
+series' first point back, and with it the cut-off. On 1.x, writing into old
+shards costs the server memory (each shard's index and write cache stay in
+RAM until it is idle, 10 minutes by default); on a small host watch its
+memory and pace the copy with `--chunk-days 7 --pause 30`:
 
 ```bash
 python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant
