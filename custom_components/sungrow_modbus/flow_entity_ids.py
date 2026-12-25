@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import slugify
 
 from .config_flow_schemas import _entity_ids_schema
-from .const import CONF_ENTITY_IDS, ENTITY_IDS_NEW
+from .const import CONF_ENTITY_IDS, ENTITY_IDS_NEW, MIGRATION_SKILL_URL
 from .migration import (
     async_legacy_ids_known,
     async_legacy_ids_live,
@@ -65,6 +65,7 @@ def entity_ids_placeholders(known: set[str], name: str) -> dict[str, str]:
         "count": str(len(known)),
         "example": min(known),
         "new_example": f"sensor.{slugify(name)}_total_pv_input_power",
+        "migration_skill": MIGRATION_SKILL_URL,
     }
 
 

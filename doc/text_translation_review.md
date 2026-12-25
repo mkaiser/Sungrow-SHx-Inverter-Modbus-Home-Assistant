@@ -187,6 +187,8 @@ and bold are kept.
 >
 > Nothing is copied and nothing is deleted, and the entities are identical in every other respect.
 >
+> An AI assistant (Claude Code, Codex, Gemini CLI, …) can walk you through the rest of the move: ask it to follow [the migration skill]({migration_skill}). It reads first and asks before every change.
+>
 > Before the last page the inverter is read once in full. That can take half a minute, and this window shows no progress meanwhile.
 
 > **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
@@ -198,6 +200,8 @@ and bold are kept.
 > **Neu beginnen** gibt diesem Wechselrichter neue IDs ohne Verlauf. Der alte Verlauf bleibt unter den alten IDs, und deine Dashboards zeigen weiterhin darauf.
 >
 > Es wird nichts kopiert und nichts gelöscht, und in jeder anderen Hinsicht sind die Entitäten identisch.
+>
+> Ein KI-Assistent (Claude Code, Codex, Gemini CLI, …) führt dich durch den Rest des Umzugs: lass ihn [dem Migrations-Skill]({migration_skill}) folgen. Er liest zuerst und fragt vor jeder Änderung.
 >
 > Vor der letzten Seite wird der Wechselrichter einmal ganz ausgelesen. Das kann eine halbe Minute dauern, und dieses Fenster zeigt solange keinen Fortschritt.
 
@@ -2743,7 +2747,7 @@ and bold are kept.
 >
 > {ids}
 >
-> Every one of the {count}, old id and new, is in this entry's **Download diagnostics** (`id_changes`). The [guide for InfluxDB and Grafana]({guide}) says how to move a series across, by hand or with an AI assistant; [entity_ids.md]({table}) lists every new id beside the YAML package's.
+> Every one of the {count}, old id and new, is in this entry's **Download diagnostics** (`id_changes`). The [guide for InfluxDB and Grafana]({guide}) says how to move a series across by hand; an AI assistant (Claude Code, Codex, Gemini CLI, …) can do it if you ask it to follow [the InfluxDB skill]({influx_skill}), and [the migration skill]({migration_skill}) for the rest of the move. Both read first and ask before every change. [entity_ids.md]({table}) lists every new id beside the YAML package's.
 >
 > Submitting only takes this notice down; the list stays in the download.
 
@@ -2751,7 +2755,7 @@ and bold are kept.
 >
 > {ids}
 >
-> Alle {count}, alte und neue ID, stehen in **Diagnosedaten herunterladen** dieses Eintrags (`id_changes`). Die [Anleitung für InfluxDB und Grafana]({guide}) beschreibt, wie man eine Reihe hinüberzieht, von Hand oder mit einem KI-Assistenten; [entity_ids.md]({table}) listet jede neue ID neben der des YAML-Pakets.
+> Alle {count}, alte und neue ID, stehen in **Diagnosedaten herunterladen** dieses Eintrags (`id_changes`). Die [Anleitung für InfluxDB und Grafana]({guide}) beschreibt, wie man eine Reihe von Hand hinüberzieht; ein KI-Assistent (Claude Code, Codex, Gemini CLI, …) erledigt das, wenn du ihn [dem InfluxDB-Skill]({influx_skill}) folgen lässt, und [dem Migrations-Skill]({migration_skill}) für den Rest des Umzugs. Beide lesen zuerst und fragen vor jeder Änderung. [entity_ids.md]({table}) listet jede neue ID neben der des YAML-Pakets.
 >
 > „OK“ nimmt nur diesen Hinweis herunter; die Liste bleibt im Download.
 
@@ -3399,6 +3403,8 @@ and bold are kept.
 > **Start fresh** gives this inverter new IDs without any history. The old history stays under the old IDs, and your dashboards keep pointing at it.
 >
 > Nothing is copied and nothing is deleted, and the entities are identical in every other respect.
+>
+> An AI assistant (Claude Code, Codex, Gemini CLI, …) can walk you through the rest of the move: ask it to follow [the migration skill]({migration_skill}). It reads first and asks before every change.
 
 > **DE** Home Assistant hat **{count} Entitäten** aus dem veralteten YAML-Paket `modbus_sungrow.yaml` gefunden, zum Beispiel `{example}`. Dein Recorder-Verlauf, deine Statistiken und jede Dashboard-Karte sind an diese Entitäts-IDs gebunden.
 >
@@ -3409,6 +3415,8 @@ and bold are kept.
 > **Neu beginnen** gibt diesem Wechselrichter neue IDs ohne Verlauf. Der alte Verlauf bleibt unter den alten IDs, und deine Dashboards zeigen weiterhin darauf.
 >
 > Es wird nichts kopiert und nichts gelöscht, und in jeder anderen Hinsicht sind die Entitäten identisch.
+>
+> Ein KI-Assistent (Claude Code, Codex, Gemini CLI, …) führt dich durch den Rest des Umzugs: lass ihn [dem Migrations-Skill]({migration_skill}) folgen. Er liest zuerst und fragt vor jeder Änderung.
 
 ### `options.step.promote.data.entity_ids`
 

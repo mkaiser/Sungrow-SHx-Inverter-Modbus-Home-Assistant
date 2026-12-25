@@ -90,6 +90,7 @@ def test_the_yaml_question_carries_values_only() -> None:
         "count": "1",
         "example": "sensor.a",
         "new_example": "sensor.dach_total_pv_input_power",
+        "migration_skill": flow_entity_ids.MIGRATION_SKILL_URL,
     }
     assert flow_entity_ids.entity_ids_warnings({"sensor.a"}, sure=False) == {
         "base": "legacy_package_still_loaded",

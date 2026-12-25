@@ -35,7 +35,7 @@ from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOCS_URL, DOMAIN
+from .const import DOCS_URL, DOMAIN, INFLUX_SKILL_URL, MIGRATION_SKILL_URL
 from .migration import (
     IdSwitch,
     async_legacy_ids_with_history,
@@ -128,6 +128,8 @@ def _placeholders(entry: ConfigEntry, data: dict[str, Any]) -> dict[str, str]:
         "ids": describe(data["changes"]),
         "guide": GUIDE_URL,
         "table": IDS_URL,
+        "influx_skill": INFLUX_SKILL_URL,
+        "migration_skill": MIGRATION_SKILL_URL,
     }
 
 

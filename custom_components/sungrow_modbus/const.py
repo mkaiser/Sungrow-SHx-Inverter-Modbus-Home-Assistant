@@ -567,6 +567,15 @@ DOCS_URL = (
     "/blob/main/doc/"
 )
 
+#: The skills an AI assistant follows for a user (`skills/`), read raw so an
+#: assistant gets the instructions rather than GitHub's page around them.
+SKILLS_URL = (
+    "https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
+    "/main/skills/"
+)
+MIGRATION_SKILL_URL = f"{SKILLS_URL}sungrow-migration/SKILL.md"
+INFLUX_SKILL_URL = f"{SKILLS_URL}sungrow-influx-migration/SKILL.md"
+
 #: The integration's own dashboard, linked from the same dialog.
 DASHBOARD_GUIDE_URL = f"{DOCS_URL}dashboard.md"
 

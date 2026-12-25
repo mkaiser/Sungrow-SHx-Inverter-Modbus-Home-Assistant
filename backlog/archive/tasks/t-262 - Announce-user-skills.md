@@ -1,7 +1,7 @@
 ---
 id: T-262
 title: Announce user skills
-status: Event
+status: Done
 assignee: []
 created_date: '2026-12-25T12:40:00Z'
 labels:
@@ -10,8 +10,6 @@ labels:
 milestone: m-4
 dependencies: []
 priority: medium
-requires:
-  - "event: the next release after 1.0.6"
 ---
 
 ## Description
@@ -48,3 +46,12 @@ Also, decided by the maintainer:
 
 Done when the release note carries the bullet, 1 and 2 are released, and the maintainer has the drafts; archive then.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-25 CET. Released with 1.0.7: its note carries the bullet; the ids-changed repair links the InfluxDB and the
+migration skill, the entity-id question of setup and options the migration skill (`MIGRATION_SKILL_URL`,
+`INFLUX_SKILL_URL` in `const.py`); the `archive/2026-legacy` README points to all three. The #786 and Discord drafts
+are with the maintainer.
+<!-- SECTION:NOTES:END -->
