@@ -722,13 +722,19 @@ class Derived:
 
     @property
     def battery_charge(self) -> float | None:
-        """Energy the usable range between the SoC limits can hold."""
+        """Energy now in the usable range between the SoC limits.
+
+        `battery_level` is the level within the minimum-maximum SoC window,
+        not the absolute state of charge (#822): 0 % is `battery_min_soc` and
+        100 % is `battery_max_soc`. The energy present is therefore the
+        usable window scaled by that level.
+        """
         capacity = self._capacity_kwh()
-        values = self._floats("battery_max_soc", "battery_min_soc")
+        values = self._floats("battery_max_soc", "battery_min_soc", "battery_level")
         if capacity is None or values is None:
             return None
-        soc_max, soc_min = values
-        return round(capacity * (soc_max - soc_min) / 100, 1)
+        soc_max, soc_min, level = values
+        return round(capacity * (soc_max - soc_min) / 100 * level / 100, 1)
 
     @property
     def battery_charge_health_rated(self) -> float | None:

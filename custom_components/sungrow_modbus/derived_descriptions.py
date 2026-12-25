@@ -269,6 +269,7 @@ DERIVED_SENSORS: tuple[SungrowSensorDescription, ...] = (
         depends_on=(
             "battery_min_soc",
             "battery_max_soc",
+            "battery_level",
             "battery_capacity_high_precision",
         ),
         requires=Capability.BATTERY,
@@ -287,6 +288,7 @@ DERIVED_SENSORS: tuple[SungrowSensorDescription, ...] = (
         depends_on=(
             "battery_min_soc",
             "battery_max_soc",
+            "battery_level",
             "battery_capacity_high_precision",
             "battery_state_of_health",
         ),
