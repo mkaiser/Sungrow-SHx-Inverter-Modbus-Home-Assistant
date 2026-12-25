@@ -722,13 +722,20 @@ class Derived:
 
     @property
     def battery_charge(self) -> float | None:
-        """Energy the usable range between the SoC limits can hold."""
+        """Usable energy in the pack now: the range between the SoC limits x level.
+
+        The battery level (13023) runs 0-100 % across that usable range, so
+        this is what the battery can still give before it stops at its minimum.
+        The YAML package's `sg_battery_charge`, whose id and history this takes
+        over, to its rounding. Without the level it was the range's size, a
+        constant (#822).
+        """
         capacity = self._capacity_kwh()
-        values = self._floats("battery_max_soc", "battery_min_soc")
+        values = self._floats("battery_max_soc", "battery_min_soc", "battery_level")
         if capacity is None or values is None:
             return None
-        soc_max, soc_min = values
-        return round(capacity * (soc_max - soc_min) / 100, 1)
+        soc_max, soc_min, level = values
+        return round(capacity * (soc_max - soc_min) / 100 * level / 100, 2)
 
     @property
     def battery_charge_health_rated(self) -> float | None:

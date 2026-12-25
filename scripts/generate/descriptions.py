@@ -187,10 +187,10 @@ DERIVED: dict[str, tuple[str, tuple[str, ...]]] = {
         "battery_charge_nominal",
         (*_SOC, "battery_level", *_CAPACITY),
     ),
-    "battery_charge": ("battery_charge", (*_SOC, *_CAPACITY)),
+    "battery_charge": ("battery_charge", (*_SOC, "battery_level", *_CAPACITY)),
     "battery_charge_health_rated": (
         "battery_charge_health_rated",
-        (*_SOC, *_CAPACITY, "battery_state_of_health"),
+        (*_SOC, "battery_level", *_CAPACITY, "battery_state_of_health"),
     ),
     "daily_consumed_energy": ("daily_consumed_energy", _DAILY),
     "total_consumed_energy": ("total_consumed_energy", _TOTAL),

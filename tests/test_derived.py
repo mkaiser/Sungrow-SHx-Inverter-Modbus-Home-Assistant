@@ -134,13 +134,14 @@ async def test_the_nominal_level_maps_onto_the_usable_range(
     assert inverter.derived.battery_level_nominal == 50.0
 
 
-async def test_battery_energy_follows_the_soc_limits(
+async def test_battery_energy_follows_the_soc_limits_and_the_level(
     inverter: SungrowInverter,
 ) -> None:
-    # A 100 kWh pack held between 10 % and 90 % holds 80 kWh usable,
-    assert inverter.derived.battery_charge == 80.0
+    # A 100 kWh pack held between 10 % and 90 % has 80 kWh usable; at a level
+    # of 50 % half of it is in there (#822: not the 80 kWh of the range),
+    assert inverter.derived.battery_charge == 40.0
     # discounted by 95 % state of health,
-    assert inverter.derived.battery_charge_health_rated == 76.0
+    assert inverter.derived.battery_charge_health_rated == 38.0
     # and half the pack nominally is 50 kWh.
     assert inverter.derived.battery_charge_nominal == 50.0
 
@@ -158,8 +159,8 @@ async def test_the_owners_capacity_fills_the_gap() -> None:
     device = await _inverter({5638: 0})
     device.derived.capacity_override_kwh = 14.4
     # 14.4 kWh between 10 % and 90 %, half full, at 95 % health.
-    assert device.derived.battery_charge == pytest.approx(11.5)
-    assert device.derived.battery_charge_health_rated == pytest.approx(10.93)
+    assert device.derived.battery_charge == pytest.approx(5.76)
+    assert device.derived.battery_charge_health_rated == pytest.approx(5.47)
     assert device.derived.battery_charge_nominal == pytest.approx(7.2)
     # The register keeps saying what it said.
     assert device.field("battery_capacity_high_precision") is None
@@ -170,7 +171,7 @@ async def test_the_owners_capacity_outranks_a_reported_one(
 ) -> None:
     # A usable capacity in place of the rated one, for the charge values only.
     inverter.derived.capacity_override_kwh = 50.0
-    assert inverter.derived.battery_charge == 40.0
+    assert inverter.derived.battery_charge == 20.0
     assert inverter.field("battery_capacity_high_precision") == 100.0
 
 
