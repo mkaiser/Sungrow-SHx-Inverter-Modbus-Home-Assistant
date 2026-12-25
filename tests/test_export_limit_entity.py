@@ -493,10 +493,13 @@ async def test_an_unread_firmware_refuses_the_write(
     assert CONF_EXPORT_WRITE_SCALE_FIRMWARE not in entry.data
 
 
+@pytest.mark.parametrize(
+    "firmware", ["SAPPHIRE-H_01011.95.03", "SAPPHIRE-H_01011.71.21"]
+)
 async def test_firmware_without_13250_writes_on_2582_alone(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, firmware: str
 ) -> None:
-    """On 95.03, measured not to have 13250, 2582 is the whole identity (#802).
+    """On firmware measured not to have 13250, 2582 is the whole identity (#802).
 
     fwitten's pair stores the word as handed; before this every write there
     was refused as "firmware not read yet", because 13250 never is.
@@ -508,7 +511,7 @@ async def test_firmware_without_13250_writes_on_2582_alone(
         minimum=11880,
         maximum=24990,
         mode=ON,
-        firmware="SAPPHIRE-H_01011.95.03",
+        firmware=firmware,
         inverter_firmware=None,
     )
     with (
@@ -525,7 +528,7 @@ async def test_firmware_without_13250_writes_on_2582_alone(
     assert sungrow_unit.holding[LIMIT] == 12000
     assert entry.data[CONF_EXPORT_WRITE_SCALE] == 1
     assert entry.data[CONF_EXPORT_WRITE_SCALE_FIRMWARE] == [
-        "SAPPHIRE-H_01011.95.03",
+        firmware,
         None,
     ]
 

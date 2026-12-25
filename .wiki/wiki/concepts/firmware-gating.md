@@ -12,7 +12,7 @@ The firmware decides what is read at all and what may be written, so it is
 (`async_update_firmware`) before the first poll.
 
 - `ABSENT_ON_FIRMWARE` comes from what the device **refused**, hung up on or never answered, in a committed diagnosis:
-  13200 and 13250-13280 on 95.03, 95.01 and 51.05.
+  13200 and 13250-13280 on 95.03, 95.01, 51.05 and 71.21.
 - A firmware not measured yet learns the same while polling: a block that never answered and got nothing (timeout or
   a lost connection) three polls in a row, the inverter answering right after each, is not asked again until the entry
   reloads (`RefusalMemory.silent_components`), and a Repairs issue asks the owner for a diagnosis
@@ -48,7 +48,7 @@ The firmware decides what is read at all and what may be written, so it is
   with both firmware strings it was measured on; a change in either measures
   again, and while either is unread the export limit refuses a write
   (`custom_components/sungrow_modbus/number.py`) -- except 13250 on firmware
-  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03, 95.01, 51.05): there 2582 alone is the
+  whose `ABSENT_ON_FIRMWARE` entry skips it (95.03, 95.01, 51.05, 71.21): there 2582 alone is the
   identity, and the factor is stored with 13250 as None. A 13250 that only
   refused a read is not that measurement and still refuses the write.
 

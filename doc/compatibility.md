@@ -371,7 +371,7 @@ that has only one would make the next pair.
 | SH10RT-V112 | direct (measured) | B001.V000.P023 (3 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P020 (2 readings) |
 | SH10RT-V112 | direct_lan | B001.V000.P023 (36 readings) |
-| SH10RT-V112 | direct_lan | unknown (3 readings) |
+| SH10RT-V112 | direct_lan | unknown (4 readings) |
 | SH10RT-V112 | module (measured) | B001.V000.P023 (1 reading) |
 | SH10RT-V112 | winet | B001.V000.P023 (2 readings) |
 | SH10RT-V112 | winet | unknown (2 readings) |

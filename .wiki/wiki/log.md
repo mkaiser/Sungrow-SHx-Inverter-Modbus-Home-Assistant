@@ -3828,3 +3828,7 @@ The paced resume (`--since`, `--max-heap-mb 700`) wrote 2023-11 to 2025-03-13 wi
 ## [2026-12-25] ingested | sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan
 
 [TheSimpleZ](entities/installation-thesimplez.md)'s SH10RT-V112 on `SAPPHIRE-H_01011.71.21`, the first reading of that version: 13200, 13250, 13265 and 13280 never answer, as on 95.03, 95.01 and 51.05. Pages: [the diagnosis](sources/sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan-summary.md), [71.21](entities/firmware-sapphire-h-01011-71-21.md).
+
+## [2026-12-25] updated | 71.21 gated off 13200 and 13250-13280
+
+On that reading `SAPPHIRE-H_01011.71.21` joins `ABSENT_ON_FIRMWARE`. Pages: [firmware gating](concepts/firmware-gating.md), [71.21](entities/firmware-sapphire-h-01011-71-21.md).
