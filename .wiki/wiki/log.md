@@ -3816,3 +3816,7 @@ On the hybrid inverter a block that answered before and got no answer is asked o
 ## [2026-12-26] ingested | bar12 switched from the preview to the release
 
 The five steps over the API at bar12: entry deleted, preview uninstalled and forgotten, 1.0.7 installed from this repository, restart, entry added again. 285 of 286 entity ids and both device areas came back by unique id; statistics carried on. The diagnostics download redacts the address, the options form wants every section, the diagnosis mode comes back without its test history. fwitten left alone: its entries were disabled by a user. Pages: [the switch](sources/bar12-preview-switch-2026-12-26-summary.md), [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-26] ingested | gerd's InfluxDB copy, killed for memory twice and stopped
+
+The copy of gerd's YAML-package series to his device-scoped ids ran beside InfluxDB, some 300 times faster than over the VPN, and got InfluxDB killed for memory twice on his 4 GB host: pair after pair after eight minutes, then window by window before the first window, from 189 first-point queries in a row with swap already full. Home Assistant lost 40 and 72 events. Stopped with a few pairs copied. Pages: [the copy](sources/gerd-influx-copy-2026-12-26-summary.md), [adopting the legacy entity ids](concepts/legacy-id-adoption.md).

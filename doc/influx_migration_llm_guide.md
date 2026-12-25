@@ -183,8 +183,9 @@ shards costs the server memory (each shard's index and write cache stay in
 RAM until it is idle, 10 minutes by default). The copy therefore goes
 window by window, every pair in one 7-day window (one shard) before the next;
 on a host with 4 GB or less, pace it from the start with `--pause 30` and
-watch its memory (unpaced, one such host's InfluxDB was killed for memory
-after eight minutes):
+watch its memory. A host with no memory to spare (swap nearly full) is no
+place for the copy: one 4 GB host's InfluxDB was killed for memory twice, and
+Home Assistant lost the events of those seconds each time:
 
 ```bash
 python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant

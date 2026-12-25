@@ -128,14 +128,19 @@ those seconds. So:
   `docker` while its protection mode is on),
   or InfluxDB's `/debug/vars` (`memstats.HeapInuse` and the `tsm1_cache`
   entries' `memBytes`). Watch the disk too.
-- **Pace it from the start on a host with 4 GB or less** (a Raspberry Pi, a
-  small VM): `--pause 30`. The copy goes window by window, every pair in a
-  7-day window (one shard) before the next, and the pause lets the shards it
-  left go cold. Unpaced, one 4 GB host's InfluxDB was killed for memory
-  after eight minutes, and Home Assistant lost the events of those seconds
-  ("Resumed, lost 40 events" in its log). Memory climbing anyway: stop
-  (Ctrl-C), wait until it falls back, run the same command with a longer
-  pause.
+- **Look at the headroom before you start**: free memory and swap on the
+  host (`free -m` from the SSH add-on), and InfluxDB's own use. A host whose
+  swap is nearly full has none: stop there, tell the person, and offer the
+  Grafana regex from step 1 instead. On one 4 GB host (InfluxDB at 2 GB,
+  most old shards on the in-memory index, its log says *Mixed shard index
+  types*) InfluxDB was killed for memory twice: unpaced after eight
+  minutes, and once more right at the start, when the script asked every
+  series for its first point in a row. Each time Home Assistant lost the
+  events of those seconds ("Resumed, lost 72 events" in its log).
+- **Pace it** on a small host: `--pause 30`. The copy goes window by window,
+  every pair in a 7-day window (one shard) before the next, and the pause
+  lets the shards it left go cold. Memory climbing anyway: stop (Ctrl-C),
+  wait until it falls back, run the same command with a longer pause.
 - **Run it beside InfluxDB** where you can (the SSH add-on, with
   `apk add python3` if it has none; gone again at the add-on's restart):
   over a VPN the same copy ran some 300 times slower. Read the credentials

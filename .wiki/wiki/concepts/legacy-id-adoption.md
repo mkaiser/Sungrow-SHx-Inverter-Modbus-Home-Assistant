@@ -97,8 +97,10 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
 - **On a 4 GB host, an unpaced copy pair after pair got InfluxDB killed for memory** after eight minutes (gerd's,
   1.13.2 with 152 old shards on the in-memory index), and Home Assistant lost the events of those seconds. The copy now
   goes window by window, every pair in a 7-day window (one shard) before the next, and is paced on a small host
-  (`V1.copy_all` in `scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`; raw note
-  `.wiki/raw/gerd-influx-copy-2026-12-26.md`).
+  (`V1.copy_all` in `scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`). **That was not enough there**: the
+  first-point query of each series in a row got it killed again before a window was written, with swap already full
+  ([the copy](../sources/gerd-influx-copy-2026-12-26-summary.md)). A host without memory to spare is no place for the
+  copy as it stands.
 - **Copying InfluxDB history across a move** (`scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`), first run on a
   maintainer installation's InfluxDB 1.x after a move to device-scoped ids: where a pre-release had run beside the YAML
   package, every new series starts weeks before the move, so old and new overlap; the recorder had archived the
