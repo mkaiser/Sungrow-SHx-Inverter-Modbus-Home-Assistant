@@ -90,6 +90,9 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   point overwrites nothing. An old series can also sit in more than one measurement: earlier package versions filed some
   sensors under another unit (a current under `V`), and those points go to the new series' measurement. The package's
   binary sensors are often not in InfluxDB's `include`, so their new ids get no points and the cut-off is the id change.
+- **For a user's assistant**: `skills/sungrow-migration/SKILL.md` (state, leftovers, InfluxDB with `influx_copy.py`) and
+  `skills/sungrow-install/SKILL.md` hand this page's knowledge to an agent helping one owner. They are fetched by raw URL
+  from the README and `llms.txt`, not installed: an agent given only the repository link loads no skill by itself.
 
 - **Adoption on a production instance** held at [gerd](../entities/installation-gerd.md)'s: 150 ids
   adopted from `restored` placeholders, and the ids an older YAML package version had taken stayed `_2`, as they were under the YAML

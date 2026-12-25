@@ -12,6 +12,10 @@ its migration page,
 [integration_migration.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_migration.md),
 is the reference for everything below. Read it before answering.
 
+Not installed yet? Start with the install skill,
+https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md,
+and come back here after the device is added.
+
 ## Ground rules
 
 - **Read first, write only with a yes.** Every step starts with looking. Before

@@ -123,6 +123,10 @@ Your device not covered yet? [A diagnosis](device-diagnosis/README.md) adds it.
 
 ## Installing
 
+**With an AI assistant** (Claude Code, Codex, Gemini CLI, …): ask it to follow
+https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md
+— it walks you through every step below and asks before it changes anything.
+
 It needs Home Assistant 2026.11 or later. This badge adds this repository
 to the Marketplace of your own instance:
 
@@ -168,10 +172,10 @@ move you over and keep your history.
    [doc/influx_migration_llm_guide.md](doc/influx_migration_llm_guide.md),
    a guide you can hand to an AI assistant or follow yourself;
    `scripts/helpers/influx_copy.py` does the copy, read-only until `--write`.
-6. With an AI assistant: [skills/sungrow-migration](skills/sungrow-migration/SKILL.md)
-   is a skill (Claude Code and other agents that read `SKILL.md`) for the
-   whole check: history, the entities the package left behind, InfluxDB.
-   Copy the folder into `~/.claude/skills/`.
+6. With an AI assistant: ask it to follow
+   https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md
+   for the whole check: history, the entities the package left behind,
+   InfluxDB.
 
 ## Documentation
 

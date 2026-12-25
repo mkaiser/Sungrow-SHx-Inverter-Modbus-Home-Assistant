@@ -214,6 +214,7 @@ scripts/dev/                        dev loop: setup, boot, simulator, Marketplac
 scripts/generate/                   everything that writes a committed file
 scripts/release/                    version lockstep and the pinned-library gate
 scripts/helpers/                    one-off tools
+skills/                             user-facing skills for an assistant helping one owner (install, migration); linked by raw URL from README and llms.txt, nothing to install
 device-diagnosis/                      published diagnosis documents, and the diagnosis itself
 ```
 

@@ -23,6 +23,10 @@ the page recommends and has filled in. You can also change it later, under
 If you have never used the YAML package, the question is not asked at all —
 there is nothing to migrate, and you get new entities.
 
+After the switch, an AI assistant can check the rest with you (history, the
+entities the package left behind, InfluxDB): ask it to follow
+[the migration skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md).
+
 **Nothing is copied and nothing is deleted, in either direction.** The
 integration registers its entities on the IDs the YAML package used; Home
 Assistant's recorder then simply carries on writing to the rows that are

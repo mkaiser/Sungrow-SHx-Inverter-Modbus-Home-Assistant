@@ -10,6 +10,9 @@ entry onto them later. [Moving from the YAML package to the
 integration](integration_migration.md) describes the answers and the way
 back.
 
+With an AI assistant: ask it to follow
+[the install skill](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md).
+
 It needs **Home Assistant 2026.11 or later**, and installs through
 **Settings → Marketplace**. Five steps; the third is the one people forget.
 Installed the preview channel before? [Coming from the preview

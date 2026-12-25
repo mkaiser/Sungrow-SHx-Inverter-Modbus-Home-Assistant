@@ -3772,3 +3772,7 @@ The thirty-first reading of that SH10RT-V112 (#786): the first effects watched o
 ## [2026-12-25] updated | copying InfluxDB history across an id move
 
 `scripts/helpers/influx_copy.py` copies the old ids' points to the new ids (1.x and 2.x), only up to each new series' first point, read-only without `--write`; first run on a maintainer installation found overlapping series after a pre-release and old points under other units. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-25] updated | skills for users' assistants
+
+`skills/sungrow-install` (download, device, the Sungrow and the Energy dashboard) joins `skills/sungrow-migration`. Both are one-shot: README, `llms.txt`, installing.md and integration_migration.md give the raw URL, and an assistant fetches and follows it. No plugin or marketplace: an agent given only the repository link finds no skill on its own, it reads the README. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
