@@ -28,7 +28,8 @@ On InfluxDB 1.x, writing into old shards brings each one's index and write
 cache into memory until it goes cold (10 minutes by default), so a fast copy
 over years can grow the server by gigabytes; one killed for memory replays
 those writes when it starts. Watch its memory during the first pair; on a
-small host, `--chunk-days 7 --pause 30` paces it.
+small host, `--pause 30` paces it: every pair is copied in one 7-day
+window (one shard) before the next window is touched.
 
 The pairs come from the entry's diagnostics download (`id_changes`), which
 holds the ids Home Assistant really gave. Nothing but the standard library is
@@ -84,22 +85,55 @@ class Pair(NamedTuple):
     at: str = ""
 
 
-def pairs_from_download(path: Path) -> list[Pair]:
+#: What a pair read from `influx_migration.py --format table` lines says.
+WHY_LISTED = "listed"
+
+
+def _listed_changes(text: str) -> list[dict[str, str]]:
+    """Return `old -> new` lines as changes, one step (no time).
+
+    For ids that changed before the integration recorded them (0.1.72): the
+    lines `influx_migration.py --device ... --format table` prints, kept to
+    the ones whose new id exists. `#` starts a comment.
+    """
+    changes = []
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        old, arrow, new = line.partition("->")
+        if not arrow or "." not in old or "." not in new:
+            raise SystemExit(f"not an `old -> new` line: {raw!r}")
+        changes.append({"old": old.strip(), "new": new.strip(), "why": WHY_LISTED})
+    return changes
+
+
+def pairs_from_download(*paths: Path) -> list[Pair]:
     """Return each recorded change as the id it led to in the end.
 
-    From a diagnostics download, whose report sits under `data`. Its changes
-    are in the order they happened, and one entity can have moved more than
-    once: every id it ever had is paired with the last one, so no series ends
-    under an id nothing writes to any more. A change to "" removed the entity:
-    its series has nowhere to go, so it is left out.
+    From a diagnostics download, whose report sits under `data`, or from a
+    file of `old -> new` lines; several are read in the order given, so put
+    the older changes first. Changes are in the order they happened, and one
+    entity can have moved more than once: every id it ever had is paired with
+    the last one, so no series ends under an id nothing writes to any more. A
+    change to "" removed the entity: its series has nowhere to go, so it is
+    left out.
     """
-    document = json.loads(path.read_text(encoding="utf-8"))
-    changes = document.get("data", document).get("id_changes")
-    if changes is None:
-        raise SystemExit(
-            f"{path} has no id_changes: a diagnostics download from an "
-            "integration version that records them is needed"
-        )
+    changes: list[dict[str, str]] = []
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        try:
+            document = json.loads(text)
+        except json.JSONDecodeError:
+            changes += _listed_changes(text)
+            continue
+        recorded = document.get("data", document).get("id_changes")
+        if recorded is None:
+            raise SystemExit(
+                f"{path} has no id_changes: a diagnostics download from an "
+                "integration version that records them is needed"
+            )
+        changes += recorded
     last: dict[str, tuple[str, str, str]] = {}
     # One step renames many ids at once, so each step is applied as a whole.
     for at, step in groupby(changes, key=lambda change: change.get("at")):
@@ -384,6 +418,71 @@ class V1:
             )
         return plans
 
+    def prepare(
+        self, plan: Plan, sources: tuple[str, ...]
+    ) -> tuple[dict[str, str], int | None]:
+        """Return the field kinds a copy writes, and the old series' first point.
+
+        `sources` are all the old measurements whose copies land in
+        `plan.into` (a changed unit: the old points under the old unit and
+        those under the new one); the first point is the earliest of theirs,
+        so every source is counted over the same windows.
+        """
+        # A field keeps the type the target measurement already holds for it.
+        kinds = {**self.field_kinds(plan.measurement), **self.field_kinds(plan.into)}
+        firsts = [
+            ns
+            for source in sources
+            if (ns := self.edge(source, plan.pair, plan.pair.old, first=True))
+            is not None
+        ]
+        return kinds, min(firsts) if firsts else None
+
+    def copy_window(
+        self,
+        plan: Plan,
+        start: int,
+        stop: int,
+        kinds: dict[str, str],
+        sources: tuple[str, ...],
+    ) -> tuple[bool, int, int]:
+        """Copy one window; return whether it copied, what it wrote, what is there.
+
+        A window the new series already holds as many points of as all the
+        sources together (an earlier, interrupted run) is skipped.
+        """
+        old = sum(
+            self.count(source, plan.pair, plan.pair.old, stop, start)
+            for source in sources
+        )
+        have = self.count(plan.into, plan.pair, plan.pair.new, stop, start)
+        if have >= old:
+            return False, 0, have
+        written = 0
+        batch: list[str] = []
+        for ns, tags, row in self.points(plan.measurement, plan.pair, start, stop):
+            tags = {**tags, "entity_id": plan.pair.new}
+            fields = {
+                name: text
+                for name, value in row.items()
+                if (text := lp_field(value, kinds.get(name, "float"))) is not None
+            }
+            if not fields:
+                continue
+            batch.append(line(plan.into, tags, fields, ns))
+            if len(batch) >= BATCH:
+                self.write(batch)
+                written += len(batch)
+                batch = []
+        if batch:
+            self.write(batch)
+            written += len(batch)
+        return (
+            True,
+            written,
+            self.count(plan.into, plan.pair, plan.pair.new, stop, start),
+        )
+
     def copy(
         self,
         plan: Plan,
@@ -392,67 +491,69 @@ class V1:
         pause: float = 0,
         sources: tuple[str, ...] = (),
     ) -> int:
-        """Copy the old series' points before the cut-off under the new id.
+        """Copy one plan's points before the cut-off under the new id.
 
-        Window by window: one the new series already holds as many points of as
-        the old (an earlier, interrupted run) is skipped. `sources` are all the
-        old measurements whose copies land in `plan.into` (a changed unit: the
-        old points under the old unit and those under the new one), so a window
-        is complete only when it holds all of theirs. Return the points the new
-        series holds before the cut-off afterwards, counted per window, so no
-        query spans the whole history.
+        Window by window (`copy_window`). Return the points the new series
+        holds before the cut-off afterwards, counted per window, so no query
+        spans the whole history.
         """
-        sources = sources or (plan.measurement,)
-        # A field keeps the type the target measurement already holds for it.
-        kinds = {**self.field_kinds(plan.measurement), **self.field_kinds(plan.into)}
-        # The same windows for every source, so each counts what all wrote.
-        firsts = [
-            ns
-            for source in sources
-            if (ns := self.edge(source, plan.pair, plan.pair.old, first=True))
-            is not None
-        ]
-        if not firsts:
-            return 0
-        first = min(firsts)
-        found = 0
-        step = int(chunk.total_seconds()) * 1_000_000_000
-        start = first
-        while start < plan.cutoff_ns:
-            stop = min(start + step, plan.cutoff_ns)
-            old = sum(
-                self.count(source, plan.pair, plan.pair.old, stop, start)
-                for source in sources
+        return self.copy_all([plan], chunk, report, pause, [sources])[0]
+
+    def copy_all(
+        self,
+        plans: list[Plan],
+        chunk: timedelta,
+        report: Callable[[str], None],
+        pause: float = 0,
+        sources: list[tuple[str, ...]] | None = None,
+    ) -> list[int]:
+        """Copy every plan, one window for all of them before the next window.
+
+        A write into an old shard keeps that shard's write cache in memory
+        until it has been idle for 10 minutes. Plan after plan, a copy over
+        years walks every old shard once per plan and keeps dozens hot at
+        once: a 4 GB host's InfluxDB was killed for memory after eight minutes
+        of 189 plans so (gerd, 2026-12-26). Window by window, aligned to the
+        epoch like the 7-day shard groups of a retention policy without an
+        end, one old shard is hot at a time. `pause` follows each window that
+        wrote. `sources`, per plan, the old measurements landing where its
+        copies do (by default those of the plans given). Return the points
+        found under the new id before the cut-off, per plan in the order given.
+        """
+        given = sources or [()] * len(plans)
+        prepared = []
+        for plan, own in zip(plans, given, strict=True):
+            alike = own or tuple(
+                p.measurement
+                for p in plans
+                if p.pair == plan.pair and p.into == plan.into
             )
-            have = self.count(plan.into, plan.pair, plan.pair.new, stop, start)
-            if have >= old:
-                found += have
-                start = stop
-                continue
-            written = 0
-            batch: list[str] = []
-            for ns, tags, row in self.points(plan.measurement, plan.pair, start, stop):
-                tags = {**tags, "entity_id": plan.pair.new}
-                fields = {
-                    name: text
-                    for name, value in row.items()
-                    if (text := lp_field(value, kinds.get(name, "float"))) is not None
-                }
-                if not fields:
+            kinds, first = self.prepare(plan, alike)
+            prepared.append((plan, alike, kinds, first))
+        found = [0] * len(plans)
+        firsts = [first for *_, first in prepared if first is not None]
+        if not firsts:
+            return found
+        step = int(chunk.total_seconds()) * 1_000_000_000
+        start = min(firsts) // step * step
+        end = max(plan.cutoff_ns for plan in plans)
+        while start < end:
+            stop = start + step
+            written = copied = 0
+            for index, (plan, alike, kinds, first) in enumerate(prepared):
+                if first is None or first >= stop or start >= plan.cutoff_ns:
                     continue
-                batch.append(line(plan.into, tags, fields, ns))
-                if len(batch) >= BATCH:
-                    self.write(batch)
-                    written += len(batch)
-                    batch = []
-            if batch:
-                self.write(batch)
-                written += len(batch)
-            found += self.count(plan.into, plan.pair, plan.pair.new, stop, start)
-            report(f"  {iso(start)[:10]} .. {iso(stop)[:10]}: {written} points")
+                did, wrote, have = self.copy_window(
+                    plan, start, min(stop, plan.cutoff_ns), kinds, alike
+                )
+                found[index] += have
+                written += wrote
+                copied += did
+            if copied:
+                report(f"  {iso(start)[:10]} .. {iso(stop)[:10]}: {written} points")
+                if pause:
+                    time.sleep(pause)
             start = stop
-            if pause:
-                time.sleep(pause)
         return found
 
 
@@ -660,7 +761,12 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "--pairs", type=Path, required=True, help="the entry's diagnostics download"
+        "--pairs",
+        type=Path,
+        action="append",
+        required=True,
+        help="the entry's diagnostics download, or a file of `old -> new` lines "
+        "for ids changed before the integration recorded them; repeat it, older first",
     )
     parser.add_argument("--url", required=True, help="e.g. http://localhost:8086")
     parser.add_argument("--database", help="InfluxDB 1.x database")
@@ -692,8 +798,9 @@ def main() -> int:
     parser.add_argument(
         "--chunk-days",
         type=float,
-        default=30,
-        help="1.x: days read and written per step (default 30)",
+        default=7,
+        help="1.x: days per window, all pairs in a window before the next; 7 matches "
+        "the shard groups of a retention policy without an end (default 7)",
     )
     args = parser.parse_args()
 
@@ -704,7 +811,7 @@ def main() -> int:
     else:
         parser.error("give --database (1.x) or --org and --bucket (2.x)")
 
-    rows = pairs_from_download(args.pairs)
+    rows = pairs_from_download(*args.pairs)
     if args.only:
         rows = [p for p in rows if p.old in args.only or p.new in args.only]
     # A pair planned once keeps its cut-off: copying moves the new series'
@@ -727,30 +834,27 @@ def main() -> int:
         print("Dry run: nothing written (--write copies).", file=sys.stderr)
         return 0
 
+    chunk = timedelta(days=args.chunk_days)
+    if isinstance(client, V1):
+        founds = client.copy_all(plans, chunk, print, args.pause)
+    else:
+        founds = []
+        for plan in plans:
+            print(f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new}")
+            founds.append(client.copy(plan, chunk, print, args.pause))
     failed = 0
-    for plan in plans:
-        print(
-            f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new} "
-            f"[{plan.measurement}{' > ' + plan.target if plan.target else ''}]"
-        )
+    for plan, found in zip(plans, founds, strict=True):
         # Every old measurement whose copies land where this one's do.
         alike = [p for p in plans if p.pair == plan.pair and p.into == plan.into]
-        found = client.copy(
-            plan,
-            timedelta(days=args.chunk_days),
-            print,
-            args.pause,
-            tuple(p.measurement for p in alike),
-        )
         if plan is not alike[-1]:
-            print(f"  copied; {plan.into} is checked after {alike[-1].measurement}")
             continue
         planned = sum(p.to_copy for p in alike)
         ok = found >= planned
         failed += not ok
         print(
-            f"  {'ok' if ok else 'MISMATCH'}: planned {planned} into "
-            f"{plan.into}, under the new id before the cut-off now {found}"
+            f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new} [{plan.into}] "
+            f"{'ok' if ok else 'MISMATCH'}: planned {planned}, under the new id "
+            f"before the cut-off now {found}"
         )
     return 1 if failed else 0
 

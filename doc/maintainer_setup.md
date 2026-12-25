@@ -241,6 +241,10 @@ set the integration up again. Home Assistant restores a deleted entity's id
 when the same platform and unique id come back within 30 days
 (`ORPHANED_ENTITY_KEEP_SECONDS` in `entity_registry.py`), so the ids, and
 with them the history, should come back; the options are asked again.
+Before the five steps the preview is updated to its last commit: entry
+migrations (`entry_migration.py`, which renames unique ids and options) run
+only on an entry that exists, so a deleted older entry's entities would
+otherwise come back under unique ids the new entry no longer asks for.
 
 Two routes that do not help:
 

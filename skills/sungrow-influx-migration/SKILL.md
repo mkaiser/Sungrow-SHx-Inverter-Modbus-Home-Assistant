@@ -32,6 +32,23 @@ https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assis
   (Settings -> Devices & services -> Sungrow Modbus -> the entry's menu):
   `entry.entity_ids` and `id_changes`. With the YAML package's ids adopted,
   InfluxDB carries on as it was: nothing to do.
+- **Is that list complete?** The integration records id changes from
+  0.1.72 on. Ids that changed earlier (an options switch on a pre-release,
+  an id renamed by hand in the registry) are not in it, and the first start
+  of 0.1.72 or later lists only the old ids whose recorder history still
+  sits under them, stamped with that start's time. If they switched before,
+  or the list is shorter than the ids they see split in Grafana, derive the
+  rest from
+  [entity_ids.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/entity_ids.md):
+  each new id beside the YAML id it replaces, shown for `SH10RT`. Write a
+  `listed.txt` of `old -> new` lines (`sensor.total_dc_power ->
+  sensor.<device>_total_pv_input_power`), with their device's prefix in
+  place of `sh10rt_`, and keep only the lines whose new id exists in their
+  Home Assistant (Settings -> Entities, or `config/entity_registry/list`).
+  An older package version can have left an id with `_2`
+  (`sensor.meter_active_power_2`): add a line for it too. Then pass both,
+  the older first: `--pairs listed.txt --pairs diagnostics.json`. A line
+  with nothing in InfluxDB does not show in the table.
 - **Do they use InfluxDB?** The InfluxDB integration (Settings -> Devices &
   services, or `influxdb:` in `configuration.yaml`): version (1.x or 2.x),
   host, database or bucket, and whether `include`/`exclude` records the new
@@ -55,7 +72,10 @@ folder**: the first run writes the cut-offs to `influx_copy_plan.json` there.
 - **Elsewhere**: any machine with Python and network access to InfluxDB.
 
 Credentials: `INFLUX_USERNAME` and `INFLUX_PASSWORD` (1.x) or `INFLUX_TOKEN`
-(2.x), set by the person in their shell.
+(2.x), set by the person in their shell, the value in single quotes
+(`read -rs INFLUX_PASSWORD; export INFLUX_PASSWORD` keeps it off the screen):
+a password with `&`, `$` or `;`, unquoted, is cut by the shell and the rest
+run or printed.
 
 ## 3. The dry run
 
@@ -104,10 +124,24 @@ it restarts and replays those writes, and Home Assistant's writes fail for
 those seconds. So:
 
 - **Watch it** while it runs: `docker stats` on the host, the add-on's page,
+  `ha apps stats a0d7b954_influxdb` from the SSH add-on (which has no
+  `docker` while its protection mode is on),
   or InfluxDB's `/debug/vars` (`memstats.HeapInuse` and the `tsm1_cache`
   entries' `memBytes`). Watch the disk too.
-- **Pace it** on a small host, or when memory climbs: stop (Ctrl-C) and run
-  the same command with `--chunk-days 7 --pause 30`.
+- **Pace it from the start on a host with 4 GB or less** (a Raspberry Pi, a
+  small VM): `--pause 30`. The copy goes window by window, every pair in a
+  7-day window (one shard) before the next, and the pause lets the shards it
+  left go cold. Unpaced, one 4 GB host's InfluxDB was killed for memory
+  after eight minutes, and Home Assistant lost the events of those seconds
+  ("Resumed, lost 40 events" in its log). Memory climbing anyway: stop
+  (Ctrl-C), wait until it falls back, run the same command with a longer
+  pause.
+- **Run it beside InfluxDB** where you can (the SSH add-on, with
+  `apk add python3` if it has none; gone again at the add-on's restart):
+  over a VPN the same copy ran some 300 times slower. Read the credentials
+  into the environment in the foreground, then start only Python in the
+  background (`(setsid nohup python3 influx_copy.py ... > copy.log 2>&1 &)`):
+  a backgrounded `read` gets nothing.
 - **Stopped or killed?** Run the same command again, from the same folder. It
   reads the cut-offs from `influx_copy_plan.json`, compares each time window
   old against new, and skips the ones already there. Never delete that file

@@ -87,6 +87,18 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   (2026-11-25, 119 renamed, six by hand) left no pair; his download after the update to 0.1.88 lists only the 40
   `fresh_beside_yaml` ids whose recorder history still sits under the old id, stamped with that restart, while his
   InfluxDB series are split for all of them ([the update](../sources/sites-preview-update-2026-12-25-summary.md)).
+  `influx_copy.py --pairs` therefore also takes a file of `old -> new` lines, derived from `doc/entity_ids.md` and kept
+  to the new ids that exist, and reads several files older first (`tests/test_influx_copy.py`); the influx skill says
+  when (`skills/sungrow-influx-migration/SKILL.md`, step 1).
+- **Deleting an entry and adding it again keeps the ids**: Home Assistant gives a returning unique id its deleted
+  entity's id (`deleted_entities`, kept 30 days) and the device its area. Measured on the switch from the preview
+  channel at bar12: 285 of 286 ids back, the one missing an entity the release does not create there
+  ([the switch](../sources/bar12-preview-switch-2026-12-26-summary.md)).
+- **On a 4 GB host, an unpaced copy pair after pair got InfluxDB killed for memory** after eight minutes (gerd's,
+  1.13.2 with 152 old shards on the in-memory index), and Home Assistant lost the events of those seconds. The copy now
+  goes window by window, every pair in a 7-day window (one shard) before the next, and is paced on a small host
+  (`V1.copy_all` in `scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`; raw note
+  `.wiki/raw/gerd-influx-copy-2026-12-26.md`).
 - **Copying InfluxDB history across a move** (`scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`), first run on a
   maintainer installation's InfluxDB 1.x after a move to device-scoped ids: where a pre-release had run beside the YAML
   package, every new series starts weeks before the move, so old and new overlap; the recorder had archived the

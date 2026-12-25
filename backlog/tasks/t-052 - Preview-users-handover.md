@@ -4,9 +4,9 @@ title: Preview users handover
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-25T22:21:23Z'
+updated_date: '2026-12-25T23:48:05Z'
 field_updated_at:
-  content: '2026-12-25T22:21:23.192Z'
+  content: '2026-12-25T23:48:05.038Z'
 labels:
   - release
   - agent
@@ -59,4 +59,12 @@ the mirror is going away.
 2026-12-25 21:55 CET (save): bar12 (0.1.79), fwitten (0.1.69) and gerd (0.1.59) found on the preview; each updated in place to its last commit 62206c5 (0.1.88) and restarted, entries loaded, no unique id changed (raw note sites-preview-update-2026-12-25). Next: the five steps to main's 1.0.7 at each, bar12 first, once the maintainer gives the go; that run is this task's step 3 (ids and history kept). Owed: installing.md's five steps get a step zero (update the preview to its last commit first, so the entry migrations run and unique ids match); sungrow-install's Updating names the preview case; sungrow-influx-migration notes id_changes misses switches made before it existed (gerd). gerd's InfluxDB copy waits for credentials and a fresh InfluxDB backup; candidate pairs in the scratchpad /tmp/claude-sites/gerd-influx/pairs.json. Uncommitted: the raw note, its source page, legacy-id-adoption.md, index.md, log.md.
 
 2026-12-25 23:21 (save): gerd's InfluxDB: a fresh backup of the add-on taken (pre-influx-copy-2026-12-25, 3.9 GB); the dry run waits for the credentials in the bind mount's gerd-influx.env. Gate running for the T-264 (Managed wallbox repair) commit (log /tmp/claude-sites/gate3.log). Skill fixes owed after gerd's copy: influx skill (id_changes from 0.1.72 only, derive the rest), influx_copy.py --pairs taking table lines and several files, sungrow-install Updating (preview), installing.md step zero.
+
+2026-12-25 23:53 (save): T-264 (Managed wallbox repair) committed bccb417, unpushed. gerd's InfluxDB: dry run 189 series, 146.5 M points, no overlap, cut-offs 2026-11-24/25; total_pv_generation copied ok; battery_charging_power (1.1 M) running as the speed test (/tmp/claude-sites/gerd-influx/pair2.txt, mem2.txt); run from the devcontainer over the tunnel (no docker in gerd's SSH add-on); resume: same influx_copy.py command from /tmp/claude-sites/gerd-influx (plan file there), credentials read by /tmp/claude-sites/envload.py, never the shell. Skill fixes done, uncommitted until the copy ends (maintainer): skills/sungrow-influx-migration, skills/sungrow-install, scripts/helpers/influx_copy.py + tests, doc/installing.md, doc/maintainer_setup.md, wiki legacy-id-adoption and log.
+
+2026-12-26 00:13 (save): the VPN copy was too slow (~480 points/s, ~85 h for the rest); the maintainer allowed python3 in gerd's SSH add-on: installed (apk, gone at the add-on's restart), influx_copy.py, pairs.json and the plan in /share/influx-copy, dry run there reads 189 series. The detached launch (--chunk-days 7 --write, credentials through stdin) was blocked by the permission check; waits for the maintainer to allow it. battery_charging_power stopped at about 869k of 1.12M, resumes. Commit of the skill and tool fixes blocked by another session's uncommitted battery edits (entity_names.md stale in the worktree); push after it. Five-step switch explained to the maintainer; waits for a go, bar12 first, diagnosis mode to read-only after re-adding, gerd's wallbox snapshot to be settled first.
+
+2026-12-26 00:40 CET: step 3 measured on a real site: bar12 switched by the five steps over the API, 285 of 286 ids and the device areas back, statistics continuous (raw note bar12-preview-switch-2026-12-26). fwitten stopped before any change: its three entries were disabled by a user since 21:38; waits for the maintainer. gerd waits for the wallbox snapshot decision. installing.md and the install skill carry the lessons (address redacted in diagnostics, reconfigure holds it; options form wants every section; disabled entries; test history starts empty). Uncommitted.
+
+2026-12-26 00:48 (save): fwitten ignored (maintainer: its Home Assistant instance moved; fwitten-ha.env points at the old one). gerd's copy: the first unpaced run on the host got InfluxDB killed for memory at 00:37:58 (HA lost 40 events); influx_copy.py now copies window by window (V1.copy_all, default 7-day windows, test added), resumed 00:47 with --pause 30 (watch /tmp/claude-sites/gerd-influx/watch2.log, log /share/influx-copy/copy.log on the host). Raw notes bar12-preview-switch-2026-12-26 and gerd-influx-copy-2026-12-26 (the latter to be completed with the result). Gate running for the commit of skills, docs, influx_copy.py and wiki.
 <!-- SECTION:NOTES:END -->

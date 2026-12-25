@@ -180,8 +180,11 @@ resumed by the same command; it compares each time window and skips the ones
 already there. Planning afresh would not do: a copied point moves the new
 series' first point back, and with it the cut-off. On 1.x, writing into old
 shards costs the server memory (each shard's index and write cache stay in
-RAM until it is idle, 10 minutes by default); on a small host watch its
-memory and pace the copy with `--chunk-days 7 --pause 30`:
+RAM until it is idle, 10 minutes by default). The copy therefore goes
+window by window, every pair in one 7-day window (one shard) before the next;
+on a host with 4 GB or less, pace it from the start with `--pause 30` and
+watch its memory (unpaced, one such host's InfluxDB was killed for memory
+after eight minutes):
 
 ```bash
 python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant

@@ -359,6 +359,85 @@ def test_the_pairs_carry_the_time_of_the_change(tmp_path: Path) -> None:
     assert pairs_from_download(path) == [PAIR]
 
 
+def test_listed_lines_add_the_ids_changed_before_the_integration_kept_them(
+    tmp_path: Path,
+) -> None:
+    """An options switch before 0.1.72 is in no download (gerd, 2026-12-25)."""
+    listed = tmp_path / "listed.txt"
+    listed.write_text(
+        "# from influx_migration.py --format table\n"
+        "sensor.meter_active_power_2  ->  sensor.garage_sh10rt_meter_active_power\n"
+        "\n"
+        "switch.backup_mode -> switch.garage_sh10rt_backup_mode\n"
+    )
+    download = tmp_path / "download.json"
+    download.write_text(
+        json.dumps(
+            {
+                "data": {
+                    "id_changes": [
+                        {
+                            "old": "sensor.meter_active_power",
+                            "new": "sensor.garage_sh10rt_meter_active_power",
+                            "why": "fresh_beside_yaml",
+                            "at": "2026-12-25T20:46:12+00:00",
+                        }
+                    ]
+                }
+            }
+        )
+    )
+    found = pairs_from_download(listed, download)
+    assert {(p.domain, p.old, p.new, p.why) for p in found} == {
+        (
+            "sensor",
+            "meter_active_power_2",
+            "garage_sh10rt_meter_active_power",
+            "listed",
+        ),
+        ("switch", "backup_mode", "garage_sh10rt_backup_mode", "listed"),
+        (
+            "sensor",
+            "meter_active_power",
+            "garage_sh10rt_meter_active_power",
+            "fresh_beside_yaml",
+        ),
+    }
+
+
+def test_a_line_that_is_no_pair_is_refused(tmp_path: Path) -> None:
+    listed = tmp_path / "listed.txt"
+    listed.write_text(
+        "sensor.total_dc_power sensor.garage_sh10rt_total_pv_input_power\n"
+    )
+    with pytest.raises(SystemExit, match="not an `old -> new` line"):
+        pairs_from_download(listed)
+
+
+def test_every_pair_is_copied_in_a_window_before_the_next_window() -> None:
+    """One old shard hot at a time: pair after pair killed a 4 GB host's InfluxDB."""
+    influx = FakeInflux()
+    other = PAIR._replace(old="total_pv_generation", new="garage_sh10rt_pv_generation")
+    for pair in (PAIR, other):
+        for day in range(20):
+            influx.add("W", pair.old, day * DAY + S, value=1.0)
+        influx.add("W", pair.new, 21 * DAY, value=2.0)
+    client = V1("http://influx", "ha", influx)
+    plans = client.plan(PAIR) + client.plan(other)
+    before = len(influx.points)
+
+    found = client.copy_all(plans, timedelta(days=7), lambda _text: None)
+
+    written = influx.points[before:]
+    weeks = [ns // (7 * DAY) for *_, ns in written]
+    assert weeks == sorted(weeks)
+    assert {tags["entity_id"] for _m, tags, _f, ns in written if ns < 7 * DAY} == {
+        PAIR.new,
+        other.new,
+    }
+    assert found == [20, 20]
+
+
 def test_a_changed_unit_moves_the_copy_into_the_new_measurement() -> None:
     """A YAML current in V: the integration's points are in A, and so is the copy."""
     influx = FakeInflux()

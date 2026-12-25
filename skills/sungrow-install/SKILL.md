@@ -46,6 +46,37 @@ reference pages instead of repeating them:
    [Coming from the preview channel](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/installing.md#coming-from-the-preview-channel)
    comes first.
 
+## Switching from the preview with API access
+
+The steps of
+[Coming from the preview channel](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/installing.md#coming-from-the-preview-channel),
+with an admin token and a yes for each. Before step 1:
+
+- **Is any entry disabled by the user** (`config_entries/get`,
+  `disabled_by`)? Then the person switched it off: ask before adding it
+  again, which turns it back on.
+- Note per entry: the address, port and device address (*Download
+  diagnostics* shows the address as `**REDACTED**`; ask, or read the
+  reconfigure form), the options (the options flow's form holds the current
+  values as defaults: open it, read it, `DELETE` the flow), the entity
+  registry (entity id by unique id), device areas, and open repairs. An
+  unfinished capability test's repair belongs to the entry: put it back
+  first, or it is lost with the entry.
+
+Then: `DELETE /api/config/config_entries/entry/<id>` for each entry;
+`marketplace/repository/uninstall` and `marketplace/repositories/remove`
+for the preview (refused while an entry exists);
+`marketplace/repositories/add` with this repository's URL and category
+`integration`; `marketplace/repository/install` with the newest tag;
+restart; the config flow as in step 4 below, the same answers. The options
+form wants every section: submit its defaults with the noted values in place.
+
+Check: every unique id has its old entity id back (one measured install:
+all of them, and the device areas), and a lifetime energy counter's
+statistics carry on without a step. The diagnosis mode select comes back as
+it was; its test history does not, so with auto repeat the extended tests
+run again from the start. Say so before, and let the person choose.
+
 ## 1-3. Download and restart (the person's clicks)
 
 1. **Add the repository**: the badge in installing.md step 1, or
@@ -114,6 +145,10 @@ keeps its Energy dashboard as it is.
   diagnosis*. Read-only is safe; the extended test writes and restores
   settings, the person decides.
 - **Updating**: the Marketplace offers each release; update, then restart.
+  No update offered for weeks? If the update entity is
+  `update.sungrow_modbus_preview…` (title *Sungrow Modbus (preview)*), it
+  installs from the archived preview repository, which gets no releases:
+  [Coming from the preview channel](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/installing.md#coming-from-the-preview-channel).
 - Something fails: [troubleshooting](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/integration_help.md#troubleshooting),
   then an issue with **Download diagnostics** attached (serial and address
   are removed there); the person posts it.

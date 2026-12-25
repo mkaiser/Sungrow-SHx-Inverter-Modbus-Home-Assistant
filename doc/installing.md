@@ -187,8 +187,15 @@ The preview channel (the `…-preview` repository) is archived and gets no
 updates. The Marketplace cannot switch an installed integration from one
 repository to another: it refuses to download one whose domain another
 repository already installs, and refuses to remove one that is still set
-up. So the switch is five steps:
+up. So the switch is five steps, after one update:
 
+0. **Update the preview to its last version first**, if the Marketplace
+   still offers one, and restart. That update brings your entries' stored
+   settings and entity unique ids up to the current form, which only
+   happens while the entries exist; afterwards the ids the new entries ask
+   for match the ones you have. Then **note each entry's address, port and
+   device address** (its menu → *Reconfigure* shows them; *Download
+   diagnostics* hides the address) and its options under *Configure*.
 1. **Settings → Devices & services → Sungrow Modbus (preview) →** delete
    every entry.
 2. **Settings → Marketplace →** the preview **→ ⋮ → Remove**.
@@ -198,4 +205,6 @@ up. So the switch is five steps:
 
 Your entity ids and their history come back: Home Assistant keeps a
 deleted entity's id for 30 days and gives it to the same entity when it
-returns. The options are asked again; note them before step 1.
+returns, and the devices get their areas back. The options are asked
+again. What the integration kept for each entry starts empty: the
+diagnosis's test history and recordings, and the list of changed ids.
