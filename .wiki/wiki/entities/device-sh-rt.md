@@ -71,8 +71,9 @@ The ones with a capability test:
 forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-3-summary.md)), and an [anonymous SH10RT on P023](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) (outcome 0: forced discharge 1246 W, watched 1250 W export cap 2502.5 → 1243.5 W, discharge windows obeyed, 13052 refused 10100 W). Read only:
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md),
 [Oliver Schlecht](installation-oliver-schlecht.md) (an SH8.0RT, `0x0E02`, on [95.01](firmware-sapphire-h-01011-95-01.md)),
+[TheSimpleZ](installation-thesimplez.md) (an SH10RT-V112 on [71.21](firmware-sapphire-h-01011-71-21.md)),
 and others published as `anonymous`, among them an SH10RT-V112 on [51.05](firmware-sapphire-h-01011-51-05.md) (#813).
-On both of those older version-1 series, 13200, 13250, 13265 and 13280 time out, as on
+On all three of those older version-1 series, 13200, 13250, 13265 and 13280 time out, as on
 [95.03](firmware-sapphire-h-01011-95-03.md).
 
 ## What Sungrow's datasheet adds
