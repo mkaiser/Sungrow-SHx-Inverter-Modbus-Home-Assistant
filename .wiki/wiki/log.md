@@ -3792,3 +3792,11 @@ Where an old series sits under two units (a current under `V`, later `A`), both 
 ## [2026-12-25] added | silent blocks are learned while polling
 
 A block that never answered and got nothing three polls running, the inverter answering right after each, is no longer asked until the entry reloads, and a Repairs issue names the blocks and the firmware and asks for a diagnosis. Firmware that stays silent instead of refusing (13200 and 13250-13280) no longer needs a release before it stops costing every poll 10 s and, behind a proxy, the other clients their link (T-263, #824, PR #823). Page: [firmware gating](concepts/firmware-gating.md).
+
+## [2026-12-25] ingested | three sites updated within the preview channel
+
+bar12, fwitten and gerd still installed from the archived preview repository, so no release from main reached them; each was updated in place to the preview's last commit (0.1.88) and restarted, every entry loaded, no unique id changed. gerd's diagnostics download lacks the pairs of his switch of 2026-11-25, which came before the integration kept `id_changes`; his wallbox entry still carries an unfinished capability-test repair from 2026-11-29. Pages: [the update](sources/sites-preview-update-2026-12-25-summary.md), [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-25] fixed | a managed wallbox's repair leaves 21203 to the inverter
+
+A standalone wallbox test's snapshot on a wallbox the inverter manages again could never be put back: the inverter overwrites holding 21203 within seconds, so the read-back never matched and gerd's repair stayed open from 2026-11-29. The repair now leaves 21203 to the managing inverter and puts the rest back (T-264). Page: [the restore](concepts/capability-test-restore.md).

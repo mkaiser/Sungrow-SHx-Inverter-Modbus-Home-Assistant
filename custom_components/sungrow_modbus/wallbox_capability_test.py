@@ -309,6 +309,8 @@ async def async_put_back(
     leftover: dict[str, Any],
     port: EntryWallboxPort,
     inverter: InverterBlockPort | None,
+    *,
+    inverter_manages: bool = False,
 ) -> bool:
     """Put a leftover snapshot back, and say whether the house is as it was.
 
@@ -316,6 +318,12 @@ async def async_put_back(
     desync can be anybody's, so a standalone wallbox whose enable was touched
     must also not report status 8 (*disabled*); the managed test checks that
     the charge is back. A managed leftover needs the inverter that manages it.
+
+    A standalone run's snapshot on a wallbox an inverter manages now (one
+    uncoupled for the run and coupled again since) leaves the output current
+    (holding 21203) to the inverter: it writes that register every few seconds
+    and overwrites a write from outside, so the snapshot's word could never read
+    back (gerd, 2026-12-25; wiki: device-wallbox). The rest goes back as ever.
     """
     if leftover["managed"]:
         if inverter is None:
@@ -324,6 +332,16 @@ async def async_put_back(
         managed.snapshot = leftover
         await managed.async_restore()
         return bool(managed.restored)
+    if inverter_manages and wct.OUTPUT_CURRENT in leftover["touched"]:
+        _LOGGER.info(
+            "wallbox capability test: the output current is the managing "
+            "inverter's; not put back from the snapshot"
+        )
+        leftover = leftover | {
+            "touched": [a for a in leftover["touched"] if a != wct.OUTPUT_CURRENT]
+        }
+        if not leftover["touched"]:
+            return True
     restorer = wct.WallboxCapabilityTest(port, wct.Options())
     restorer.snapshot = leftover
     await restorer.async_restore()
@@ -351,7 +369,8 @@ async def async_restore_leftover(
     if wallbox is None:
         return False
     port = EntryWallboxPort(wallbox.device)
-    inverter_entry = managing_entry(hass, entry) if leftover["managed"] else None
+    manager = managing_entry(hass, entry)
+    inverter_entry = manager if leftover["managed"] else None
     if leftover["managed"] and inverter_entry is None:
         return False
     held = [entry] if inverter_entry is None else [entry, inverter_entry]
@@ -360,7 +379,9 @@ async def async_restore_leftover(
         async_test_owns_writes(held, entry.title),
     ):
         if inverter_entry is None:
-            done = await async_put_back(leftover, port, None)
+            done = await async_put_back(
+                leftover, port, None, inverter_manages=manager is not None
+            )
         else:
             inverter = InverterBlockPort(
                 inverter_entry.runtime_data.inverter_coordinator.device
@@ -552,7 +573,9 @@ class WallboxTestRunner:
             raise wct.Guard(
                 5, "an earlier run's inverter settings are not back: no inverter"
             )
-        if not await async_put_back(leftover, port, inverter):
+        if not await async_put_back(
+            leftover, port, inverter, inverter_manages=inverter is not None
+        ):
             # Kept: the registers still hold a test's values, and a new
             # snapshot would call them the owner's. The run is refused, and
             # the owner is told in Repairs.

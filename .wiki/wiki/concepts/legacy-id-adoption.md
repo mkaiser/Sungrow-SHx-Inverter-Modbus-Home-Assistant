@@ -83,6 +83,10 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   beside recorded YAML history each record old and new id, raise the `ids_changed` repair and put the list in the entry's
   diagnostics download (`id_changes`), which `scripts/helpers/influx_migration.py --pairs` reads
   (`custom_components/sungrow_modbus/id_changes.py`, `tests/test_id_changes.py`).
+  **A switch made before the integration kept the list is not in it**: gerd's options switch to device-scoped ids
+  (2026-11-25, 119 renamed, six by hand) left no pair; his download after the update to 0.1.88 lists only the 40
+  `fresh_beside_yaml` ids whose recorder history still sits under the old id, stamped with that restart, while his
+  InfluxDB series are split for all of them ([the update](../sources/sites-preview-update-2026-12-25-summary.md)).
 - **Copying InfluxDB history across a move** (`scripts/helpers/influx_copy.py`, `tests/test_influx_copy.py`), first run on a
   maintainer installation's InfluxDB 1.x after a move to device-scoped ids: where a pre-release had run beside the YAML
   package, every new series starts weeks before the move, so old and new overlap; the recorder had archived the

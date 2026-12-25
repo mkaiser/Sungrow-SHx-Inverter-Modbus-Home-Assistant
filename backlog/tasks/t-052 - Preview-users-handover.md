@@ -4,9 +4,9 @@ title: Preview users handover
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-23T15:06:58Z'
+updated_date: '2026-12-25T22:21:23Z'
 field_updated_at:
-  content: '2026-12-23T15:06:58.894Z'
+  content: '2026-12-25T22:21:23.192Z'
 labels:
   - release
   - agent
@@ -55,4 +55,8 @@ the mirror is going away.
 2026-12-22 15:58 CET: the owed line is written: doc/maintainer_setup.md section 5, Handing the channel's users over, says archiving ends the preview's updates (sources named, 48 h refresh checked in base.py); the section's stale lines (default branch the YAML package, type Integration) updated too.
 
 2026-12-23 CET: the maintainer confirmed waiting the full two weeks (go: 2027-01-05) before archiving. Also owed when this closes: drop the preview sync step from the release skill (.agents/skills/release/SKILL.md step 6) and the sync.yml line in doc/maintainer_setup.md section 1; the sync is disabled already, so 1.0.2 skipped it.
+
+2026-12-25 21:55 CET (save): bar12 (0.1.79), fwitten (0.1.69) and gerd (0.1.59) found on the preview; each updated in place to its last commit 62206c5 (0.1.88) and restarted, entries loaded, no unique id changed (raw note sites-preview-update-2026-12-25). Next: the five steps to main's 1.0.7 at each, bar12 first, once the maintainer gives the go; that run is this task's step 3 (ids and history kept). Owed: installing.md's five steps get a step zero (update the preview to its last commit first, so the entry migrations run and unique ids match); sungrow-install's Updating names the preview case; sungrow-influx-migration notes id_changes misses switches made before it existed (gerd). gerd's InfluxDB copy waits for credentials and a fresh InfluxDB backup; candidate pairs in the scratchpad /tmp/claude-sites/gerd-influx/pairs.json. Uncommitted: the raw note, its source page, legacy-id-adoption.md, index.md, log.md.
+
+2026-12-25 23:21 (save): gerd's InfluxDB: a fresh backup of the add-on taken (pre-influx-copy-2026-12-25, 3.9 GB); the dry run waits for the credentials in the bind mount's gerd-influx.env. Gate running for the T-264 (Managed wallbox repair) commit (log /tmp/claude-sites/gate3.log). Skill fixes owed after gerd's copy: influx skill (id_changes from 0.1.72 only, derive the rest), influx_copy.py --pairs taking table lines and several files, sungrow-install Updating (preview), installing.md step zero.
 <!-- SECTION:NOTES:END -->

@@ -46,6 +46,11 @@ exist so that a house is never left changed without anyone knowing.
   back is watched for up to ten minutes before it is exit 5, and is back once two looks in a row, 30 s apart, read it. With
   the car unplugged the wallbox holds 0 whatever is written, and that counts as back (`_current_back_late` in
   `wallbox/capability_test.py`; [the runs that raised the alarm](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)).
+- **A standalone run's snapshot on a wallbox an inverter manages now leaves 21203 to the inverter**: one uncoupled for the
+  run and coupled again since has its output current written by the inverter every few seconds, so the snapshot's word
+  never read back and the repair could not come down (gerd's, open from 2026-11-29 to 2026-12-25). The rest of the
+  snapshot goes back as before (`async_put_back` in `custom_components/sungrow_modbus/wallbox_capability_test.py`,
+  `tests/test_wallbox_repairs.py`; [the repair that failed](../sources/sites-preview-update-2026-12-25-summary.md)).
 - **A wallbox's start/stop register that read 1 (stop) while a car charged is left at 0 (start)**: it holds the last command,
   the car had started by itself, and the 1 written back would stop it. It goes back once the car is unplugged
   (`_restore_start_stop` in `wallbox/capability_test.py`; [21212 at 1 while charging](../sources/gerd-wallbox-uncoupling-2026-11-29-summary.md)).
