@@ -146,10 +146,12 @@ reading in the corpus agrees: the pack's highest cell equals the module word of 
 position names, and likewise the lowest (the cable SBR readings in `device-diagnosis/results/inverter/`). So the
 pack-wide spread is the pack's highest cell less its lowest, which the integration shows as **Cell
 voltage spread** in mV (`SbrBatteryCells.cell_voltage_spread`). Each fitted module's own highest
-and lowest cell are diagnostic entities, disabled by default, created only for the modules
+and lowest cell are diagnostic entities, enabled, created only for the modules
 `SbrBatteryModules.fitted_modules` names: those whose cell type is non-zero, which on every cable
-reading are exactly the modules that read a voltage (the same readings). The block is
-polled only while one of them is enabled. Per-module serials at 10822-10885 read NUL bytes on the SBR256
+reading are exactly the modules that read a voltage (the same readings), and only where the
+cell block answered. The block is polled while one of them is enabled or yet to be created
+(`custom_components/sungrow_modbus/entry_subdevices.py`, #827); an entry made before that has the ones the
+integration had disabled enabled by its minor version 5 (`custom_components/sungrow_modbus/entry_migration.py`). Per-module serials at 10822-10885 read NUL bytes on the SBR256
 (BCU `.01.27`) and carry data on [an SBR096 on BCU `.01.30`](../sources/pvsonnenfreund-sbr096-cell-registers-788-summary.md).
 
 ## What Sungrow's manual adds

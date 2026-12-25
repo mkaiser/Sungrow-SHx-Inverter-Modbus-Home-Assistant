@@ -86,7 +86,7 @@ async def async_battery(
         timedelta(seconds=intervals.get("medium", DEFAULT_INTERVALS["medium"])),
     )
     # The first read takes the module block too, to count the modules; the
-    # poll keeps it only while one of their entities is enabled.
+    # poll keeps it while one of their entities is enabled or yet to be made.
     battery.poll_modules = True
     try:
         await coordinator.async_config_entry_first_refresh()
@@ -117,10 +117,12 @@ def _module_entity_enabled(
     coordinator: SungrowBatteryCoordinator,
     modules: tuple[int, ...],
 ) -> bool:
-    """Whether any of these modules' entities is enabled in the registry.
+    """Whether any of these modules' entities is enabled, or not made yet.
 
     Asked at setup only, which is enough: enabling an entity reloads the
-    entry. A first setup finds none, the entities being disabled by default.
+    entry. One not in the registry yet is about to be created, enabled by
+    default, so it counts; only an owner who disabled every one of them
+    leaves the block unpolled.
     """
     registry = er.async_get(hass)
     for module in modules:
@@ -129,7 +131,7 @@ def _module_entity_enabled(
                 "sensor", DOMAIN, f"{coordinator.inverter_serial}_{description.key}"
             )
             entity = registry.async_get(entity_id) if entity_id else None
-            if entity is not None and entity.disabled_by is None:
+            if entity is None or entity.disabled_by is None:
                 return True
     return False
 

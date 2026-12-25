@@ -221,3 +221,38 @@ async def test_an_inverter_with_a_grid_meter_of_its_own_is_let_go(
     assert entry.options == {"scan": 1, **kept}
     assert entry.minor_version == MINOR_VERSION
     assert ("sensor.fronius" in caplog.text) is not bool(kept)
+
+
+async def test_minor_version_5_enables_module_cells_the_integration_disabled(
+    hass: HomeAssistant,
+) -> None:
+    """Earlier versions made the module cell voltages disabled (#827).
+
+    The ones the integration disabled are enabled; one the owner disabled, and
+    any other entity the integration disabled, stay as they are.
+    """
+    entry = MockConfigEntry(domain=DOMAIN, version=1, minor_version=4, unique_id=SERIAL)
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    integration = er.RegistryEntryDisabler.INTEGRATION
+    user = er.RegistryEntryDisabler.USER
+
+    def add(key: str, disabled_by: er.RegistryEntryDisabler) -> str:
+        return registry.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            f"{SERIAL}_{key}",
+            config_entry=entry,
+            disabled_by=disabled_by,
+        ).entity_id
+
+    enabled = add("battery_module_1_max_cell_voltage", integration)
+    kept_off = add("battery_module_1_min_cell_voltage", user)
+    other = add("power_flow_status", integration)
+
+    assert await async_migrate_entry(hass, entry) is True
+
+    assert entry.minor_version == MINOR_VERSION
+    assert registry.async_get(enabled).disabled_by is None
+    assert registry.async_get(kept_off).disabled_by is user
+    assert registry.async_get(other).disabled_by is integration

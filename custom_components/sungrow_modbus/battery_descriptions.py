@@ -27,9 +27,9 @@ spread, which is what an owner watching balance looks at (#788). The raw
 words themselves get no entity, which is what modern mode does with a `_raw`
 value everywhere else.
 
-Sixteen more, disabled by default, for the per-module block: each fitted
-module's highest and lowest cell, which is how a single module drifting shows
-before the pack-wide spread names it.
+Up to sixteen more for the per-module block: each fitted module's highest
+and lowest cell, which is how a single module drifting shows before the
+pack-wide spread names it (#827).
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
 where `doc/architecture.md` records which document or measurement each
@@ -250,16 +250,17 @@ def _module_cell(module: int, end: str) -> SungrowSensorDescription:
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=4,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
     )
 
 
 #: Each module's own extremes, by module number, created only for the modules
-#: `SbrBatteryModules.fitted_modules` names -- an empty slot reads 0 V.
+#: `SbrBatteryModules.fitted_modules` names -- an empty slot reads 0 V -- and
+#: only where the cell block answered at all (a WiNet-S refuses both).
 #:
-#: Diagnostic and disabled by default: the pack-wide spread and where its
-#: extremes sit are what a dashboard shows, and these are what an owner opens
-#: when that spread grows. The block is polled only once one is enabled.
+#: Enabled: where they are created they were read, so they are what the pack
+#: offers, and owners ask for them (#827). Diagnostic, because the pack-wide
+#: spread is what a dashboard shows. The block is polled while one is enabled;
+#: an owner who disables them all saves that read (`entry_subdevices`).
 MODULE_DESCRIPTIONS: dict[int, tuple[SungrowSensorDescription, ...]] = {
     module: (_module_cell(module, "max"), _module_cell(module, "min"))
     for module in range(1, MODULE_SLOTS + 1)

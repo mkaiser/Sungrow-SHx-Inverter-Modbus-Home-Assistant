@@ -215,6 +215,85 @@ async def test_a_proxy_holding_the_link_costs_one_block(
     assert not realtime.failed
 
 
+async def test_a_reset_session_is_asked_again_in_the_same_poll(
+    unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A lone session reset costs no reading (#826).
+
+    An SH10RT-V112 on P023 times out a read every few minutes and resets the
+    session: the next request meets the reset. A block that answered before is
+    asked once more on the new session, so the poll reads it after all.
+    """
+    inverter = SungrowInverter(unit)
+    assert "realtime_input" in (await inverter.async_update_tier("realtime")).updated
+    read = unit.read_input_registers
+    script = ["timeout", "reset"]
+
+    async def resetting(address: int, count: int) -> list[int]:
+        if script:
+            step = script.pop(0)
+            if step == "timeout":
+                raise ModbusTimeoutError("Response timeout after 10.0 seconds")
+            raise ModbusConnectionError("Connection reset by peer")
+        return await read(address, count)
+
+    monkeypatch.setattr(unit, "read_input_registers", resetting)
+
+    report = await inverter.async_update_tier("realtime")
+
+    assert report.updated == {"realtime_input"}
+    assert not report.failed
+
+
+async def test_a_block_that_never_answered_is_asked_once(
+    unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No second ask for a block with no answer on record.
+
+    Behind a proxy each costs the other clients 20 s (#813).
+    """
+    read = unit.read_input_registers
+    asked: list[int] = []
+
+    async def silent_13249(address: int, count: int) -> list[int]:
+        asked.append(address)
+        if address == 13249:
+            raise ModbusTimeoutError("no answer")
+        return await read(address, count)
+
+    monkeypatch.setattr(unit, "read_input_registers", silent_13249)
+    inverter = SungrowInverter(unit)
+
+    report = await inverter.async_update_firmware()
+
+    assert set(report.failed) == {"firmware_block_inverter"}
+    assert asked.count(13249) == 1
+
+
+async def test_a_block_that_answered_and_stays_silent_fails_after_one_more_ask(
+    unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Asked twice, then failed alone while the inverter answers 5000."""
+    inverter = SungrowInverter(unit)
+    assert "realtime_input" in (await inverter.async_update_tier("realtime")).updated
+    read = unit.read_input_registers
+    asked: list[int] = []
+
+    async def silent_12999(address: int, count: int) -> list[int]:
+        asked.append(address)
+        if address == 12999:
+            raise ModbusTimeoutError("no answer")
+        return await read(address, count)
+
+    monkeypatch.setattr(unit, "read_input_registers", silent_12999)
+
+    report = await inverter.async_update_tier("realtime")
+
+    assert set(report.failed) == {"realtime_input"}
+    assert isinstance(report.failed["realtime_input"], ModbusTimeoutError)
+    assert asked.count(12999) == 2
+
+
 async def test_an_all_null_string_reads_as_no_value(unit: MockModbusUnit) -> None:
     """Sungrow fills a UTF-8 field it has nothing for with 0x00.
 

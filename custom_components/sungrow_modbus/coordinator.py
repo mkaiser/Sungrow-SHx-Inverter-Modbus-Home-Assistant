@@ -117,16 +117,32 @@ class PausableCoordinator:
         return self.data if self.data is not None else UpdateReport()
 
 
-#: Polls in a row a component that has answered before may get an answer
-#: that settles nothing (`model.SETTLES_NOTHING`: 0x04 or 0x06, what a busy
-#: WiNet-S says to a read it answers a moment later) and keep its entities
-#: available on its last value. One such answer took every control on Omar's
+#: Polls in a row a component that has answered before may fail in a way
+#: that settles nothing (`TransitionLog.ridden_out`) and keep its entities
+#: available on its last value. One busy answer took every control on Omar's
 #: control dashboard away, while the block answered every round with the
 #: entry's own polling held off
-#: (`.wiki/wiki/queries/does-a-busy-winet-s-refuse-with-0x04.md`). Counted in
-#: polls, so the value it keeps is at most this many of its tier's intervals
-#: old. Any other failure takes the entities away at once.
+#: (`.wiki/wiki/queries/does-a-busy-winet-s-refuse-with-0x04.md`).
+#: Counted in polls, so the value it keeps is at most this many of its tier's
+#: intervals old. Any other failure takes the entities away at once.
 UNSETTLED_POLLS = 3
+
+#: Where the device vouches that the link came back after a block got no
+#: answer, which the hybrid inverter does (`SungrowInverter._async_link_back`:
+#: a dead link raises and never reaches the report), a timeout or lost
+#: connection of a component that answered before says nothing about it
+#: either, and is ridden out like `SETTLES_NOTHING`. Elsewhere a timeout may
+#: be the whole device gone, so it takes the entities away at once. An
+#: SH10RT-V112 on P023 resets a lone client's session every 6 to 16 minutes
+#: under steady polling, the read in flight timing out, while every block
+#: answers with the polling held off (#826, T-265 (Ride out session resets));
+#: its entities blinked unavailable and a one-block tier raised
+#: `no_block_answered` each time.
+RIDDEN_OUT: tuple[type[ModbusError], ...] = (
+    *SETTLES_NOTHING,
+    ModbusTimeoutError,
+    ModbusConnectionError,
+)
 
 
 class TransitionLog:
@@ -136,8 +152,8 @@ class TransitionLog:
     poll reports per component (`log-when-unavailable` on the quality scale).
     A component is **lost** -- its entities unavailable -- from a failure that
     is an answer (a refusal) or no answer at all, from a failure before it ever
-    answered, or after `UNSETTLED_POLLS` polls in a row of answers that settle
-    nothing; it is found again when it answers. A subclass calls
+    answered, or after `UNSETTLED_POLLS` polls in a row of failures that settle
+    nothing (`ridden_out`); it is found again when it answers. A subclass calls
     `_init_transitions` in its `__init__` and `_log_transitions` after each
     poll.
     """
@@ -148,6 +164,12 @@ class TransitionLog:
     _answered: set[str]
     _unsettled: dict[str, int]
     _causes: dict[str, ModbusError]
+
+    #: What a component that answered before may fail with for
+    #: `UNSETTLED_POLLS` polls and keep its entities: answers that settle
+    #: nothing everywhere, silence too where the device vouches for the link
+    #: (`RIDDEN_OUT`).
+    ridden_out: tuple[type[ModbusError], ...] = SETTLES_NOTHING
 
     def _init_transitions(self) -> None:
         self._failing = set()
@@ -183,7 +205,7 @@ class TransitionLog:
                 # wallbox's slow block): already counted.
                 continue
             self._causes[name] = cause
-            if name in self._answered and isinstance(cause, SETTLES_NOTHING):
+            if name in self._answered and isinstance(cause, self.ridden_out):
                 count = self._unsettled.get(name, 0) + 1
                 self._unsettled[name] = count
                 if count < UNSETTLED_POLLS:
@@ -341,6 +363,8 @@ class InverterCoordinator[DeviceT: Inverter](
 
 class SungrowDataUpdateCoordinator(InverterCoordinator[SungrowInverter]):
     """Poll one group of a hybrid's registers, and recheck what it has."""
+
+    ridden_out = RIDDEN_OUT
 
     @callback
     def _async_after_poll(self) -> None:

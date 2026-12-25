@@ -6,7 +6,9 @@ on the fast holding block took every control on Omar's control dashboard
 unavailable (`.wiki/wiki/queries/does-a-busy-winet-s-refuse-with-0x04.md`).
 `TransitionLog` keeps a component's entities on their last value for
 `UNSETTLED_POLLS` polls of such answers; any other failure takes them away at
-once, and so does one before the component ever answered.
+once, and so does one before the component ever answered. On the hybrid
+inverter, whose poll vouches that the link came back, a timeout of a block
+that answered before is ridden out the same way (#826, `RIDDEN_OUT`).
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from modbus_connection import (
     IllegalDataAddressError,
     ModbusConnectionError,
     ModbusError,
+    ModbusTimeoutError,
     ServerDeviceBusyError,
     ServerDeviceFailureError,
 )
@@ -26,7 +29,11 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
-from custom_components.sungrow_modbus.coordinator import UNSETTLED_POLLS, TransitionLog
+from custom_components.sungrow_modbus.coordinator import (
+    RIDDEN_OUT,
+    UNSETTLED_POLLS,
+    TransitionLog,
+)
 from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -64,6 +71,31 @@ def test_an_unsettled_answer_keeps_the_component_for_a_few_polls(error) -> None:
     assert not log.answering("block")
     log.poll({"block"}, {})
     assert log.answering("block")
+
+
+@pytest.mark.parametrize(
+    "error", [ModbusTimeoutError("no answer"), ModbusConnectionError("reset")]
+)
+def test_silence_takes_the_component_away_where_nobody_vouches_for_the_link(
+    error,
+) -> None:
+    """A battery or wallbox timing out may be the whole device gone."""
+    log = _Log()
+    log.poll({"block"}, {})
+    log.poll(set(), {"block": error})
+    assert not log.answering("block")
+
+
+@pytest.mark.parametrize("error", [ModbusTimeoutError, ModbusConnectionError])
+def test_silence_is_ridden_out_where_the_link_came_back(error) -> None:
+    log = _Log()
+    log.ridden_out = RIDDEN_OUT
+    log.poll({"block"}, {})
+    for _ in range(UNSETTLED_POLLS - 1):
+        log.poll(set(), {"block": error("no answer")})
+        assert log.answering("block")
+    log.poll(set(), {"block": error("no answer")})
+    assert not log.answering("block")
 
 
 def test_an_answer_resets_the_count() -> None:
@@ -162,6 +194,51 @@ async def test_a_tier_of_one_block_keeps_its_values_through_a_busy_dongle(
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(power).state == STATE_UNAVAILABLE
+
+
+async def test_a_tier_of_one_block_rides_out_a_session_reset(
+    hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
+) -> None:
+    """#826: the realtime block timed out, the inverter answered 5000 after.
+
+    Its values and the coordinator stay up for `UNSETTLED_POLLS` - 1 polls;
+    no `no_block_answered`, no warning until it persists.
+    """
+    coordinator = entry.runtime_data.coordinator_for("realtime_input")
+    power = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{SERIAL}_load_power"
+    )
+    assert power is not None
+    before = hass.states.get(power).state
+    assert before != STATE_UNAVAILABLE
+    address = (
+        coordinator.device.component("realtime_input")
+        .resolved_fields["load_power"]
+        .address
+    )
+
+    def time_out() -> None:
+        # A fresh error each poll, as a real timeout is: the same object is
+        # what a failure carried over unasked looks like.
+        sungrow_unit.fail_read(
+            address, ModbusTimeoutError("Response timeout"), register_type="input"
+        )
+
+    for _ in range(UNSETTLED_POLLS - 1):
+        time_out()
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert coordinator.last_update_success
+        assert hass.states.get(power).state == before
+    time_out()
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(power).state == STATE_UNAVAILABLE
+
+    sungrow_unit.fail_read(address, None, register_type="input")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(power).state == before
 
 
 async def test_a_control_whose_block_is_refused_goes_at_once(

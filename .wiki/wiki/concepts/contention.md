@@ -66,8 +66,9 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   P023, over its own LAN port with nothing else polling by the owner's account, one read in a poll times out every 6 to 16
   minutes and the inverter resets the session in the same second (#826), while every block answers three rounds with the
   polling held off ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-4-summary.md)).
-  The integration still takes a block's entities away at its first timeout
-  (`custom_components/sungrow_modbus/coordinator.py`, `TransitionLog`); riding a lone reset out is T-265 (Ride out session resets).
+  So a block that answered before is asked once more when the inverter answers again, and a lone miss keeps its
+  entities on their last value (`RIDDEN_OUT`, `custom_components/sungrow_modbus/coordinator.py`;
+  `_async_update_components`, `src/sungrow_modbus/hybrid_inverter/device.py`), T-265 (Ride out session resets).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is

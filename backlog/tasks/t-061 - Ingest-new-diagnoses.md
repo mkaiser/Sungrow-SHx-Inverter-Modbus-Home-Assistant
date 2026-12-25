@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-24T14:51:40Z'
+updated_date: '2026-12-25T22:56:01Z'
 field_updated_at:
-  content: '2026-12-24T14:51:40.955Z'
+  content: '2026-12-25T22:56:01.787Z'
 due_date: '2026-12-26'
 labels:
   - diagnosis
@@ -161,4 +161,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-24 15:51 CET. Pushed and tagged v1.0.6 (0d87b62) on the maintainer's go; the release run 51605660738 was still building at this note (it waits 11 min before the GitHub release). Next: gh run view 51605660738, make pin-check, then confirm the release to the maintainer.
 
 2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
+
+2026-12-25 23:56 CET: ingest of #826 and #822 committed locally, push awaits the maintainer's go (rewrites the diagnosis issue's coverage table). PR #823 reviewed: correct, tests pass, needs a rebase (conflicts in firmware-gating.md, log.md, firmware_support.md); review drafted in tmp/replies.md.
 <!-- SECTION:NOTES:END -->

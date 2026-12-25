@@ -21,7 +21,7 @@ last three were published as `anonymous`; the twenty-eight between are signed `p
   [thirty-second reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-4-summary.md)
   again answered every block with no reconnect. So it is not [contention](../concepts/contention.md) with a second
   client, as this page said before, but the inverter resetting a lone client's session under steady polling; the cause
-  is open, and riding it out is T-265 (Ride out session resets).
+  is open. The integration now asks such a block once more and rides a lone miss out, T-265 (Ride out session resets).
 
 - **On version 1 `.95.15` every check that could run acted as commanded**: forced charge and discharge, the export limit, the
   discharge windows, the site import limit and the EMS heartbeat ([thirty-first reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-91477823483-battery-sbr160-meter-direct-lan-3-summary.md)).

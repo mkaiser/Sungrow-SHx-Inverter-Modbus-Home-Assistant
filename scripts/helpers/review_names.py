@@ -78,7 +78,7 @@ BATTERY = Device(
     "SBR096",
     "A device of its own under the inverter, named after the pack its "
     "capacity matches, `Battery` where none does. Per-module entities exist "
-    "for the fitted modules only, and are disabled by default.",
+    "for the fitted modules only, where the pack answers them.",
 )
 WALLBOX = Device(
     "Wallbox",

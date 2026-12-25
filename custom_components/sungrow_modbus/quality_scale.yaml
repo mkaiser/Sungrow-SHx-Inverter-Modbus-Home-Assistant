@@ -62,7 +62,7 @@ rules:
     comment: doc/installing.md, step 4.
   entity-unavailable:
     status: done
-    comment: Per component, so one refused block does not take a device's other entities with it; a busy dongle's 0x04 or 0x06 takes a component away only after `UNSETTLED_POLLS` polls in a row (`coordinator.TransitionLog`).
+    comment: Per component, so one refused block does not take a device's other entities with it; a busy dongle's 0x04 or 0x06, or a timeout of a block that answered before while the inverter answers right after, takes a component away only after `UNSETTLED_POLLS` polls in a row (`coordinator.TransitionLog.ridden_out`).
   integration-owner: done
   log-when-unavailable:
     status: done
@@ -112,7 +112,7 @@ rules:
   entity-device-class: done
   entity-disabled-by-default:
     status: done
-    comment: Only raw diagnostics start disabled -- the SBR per-module cell voltages and the power flow bitmask. Everything else stays enabled, because disabling saves no Modbus reads (a block is read whatever is enabled). The default applies only to a registry entry created new, so a migrated entity keeps its state (tests/test_migration.py).
+    comment: Only a raw diagnostic starts disabled -- the power flow bitmask. Everything else stays enabled, because disabling saves no Modbus reads (a block is read whatever is enabled). The default applies only to a registry entry created new, so a migrated entity keeps its state (tests/test_migration.py).
   entity-translations: done
   exception-translations: done
   icon-translations:

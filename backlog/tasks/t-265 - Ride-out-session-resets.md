@@ -1,9 +1,15 @@
 ---
 id: T-265
 title: Ride out session resets
-status: Ready
-assignee: []
+status: Verify
+assignee:
+  - '@claude'
 created_date: '2026-12-25T22:49:04Z'
+updated_date: '2026-12-25T23:19:51Z'
+field_updated_at:
+  status: '2026-12-25T23:18:57.950Z'
+  assignee: '2026-12-25T23:05:31.371Z'
+  content: '2026-12-25T23:19:51.388Z'
 labels:
   - integration
   - agent
@@ -14,6 +20,14 @@ ordinal: 123000
 workflow_history:
   - at: '2026-12-25T22:49:05Z'
     status: Ready
+  - at: '2026-12-25T23:05:31Z'
+    from: Ready
+    status: WIP
+  - at: '2026-12-25T23:18:57Z'
+    from: WIP
+    status: Verify
+requires:
+  - 'event: the #826 owners run the release with T-265 (Ride out session resets), and their log carries no did-not-answer warning for a lone reset'
 ---
 
 ## Description
@@ -59,3 +73,13 @@ A block that answered before and gets no answer once (a 10 s timeout, the sessio
 4. Wiki: contention (a lone client's session reset), peter-sm. Ask both owners on #826 to confirm on the release.
 
 Verify: the owner's log on the release carries no `did not answer` for a lone reset (`requires: event`).
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-25 23:56 CET: filed from #826 and the thirty-second reading (committed with the ingest, not pushed). Nothing implemented yet. Next: plan step 1 in src/sungrow_modbus/hybrid_inverter/device.py _async_update_components, step 2 in custom_components/sungrow_modbus/coordinator.py TransitionLog. Questions for both #826 owners drafted in tmp/replies.md, not posted. Uncommitted: none.
+
+2026-12-26 00:25 CET: implemented. device.py _async_update_components asks a block that answered before once more after _async_require_link (_async_attempt, _no_answer); a block that never answered is asked once. coordinator.py RIDDEN_OUT (SETTLES_NOTHING + timeout + lost connection) on SungrowDataUpdateCoordinator only (TransitionLog.ridden_out); battery and wallbox keep SETTLES_NOTHING because their poll does not vouch for the link. Tests: test_device (reset asked again, never-answered asked once, persistent silence asked twice), test_busy_dongle_availability (ridden out vs not, one-block tier through a timeout). doc/architecture.md Decisions, quality_scale.yaml, wiki contention and peter-sm. Gate running: make check > /tmp/check265.log. Next: commit, then Verify on the release with both #826 owners.
+
+2026-12-26 00:45 CET: first make check failed only in backlog-check (Verify without requires); requires added, make check rerunning > /tmp/check265.log. Uncommitted: the code of T-265 (Ride out session resets) and T-266 (Module cells by default), tests, docs, wiki (contention, installation-peter-sm, device-sbr-battery, log) and backlog files; others' files (influx_copy, skills, doc/installing.md, t-052, legacy-id-adoption) stay out. Next: commit when green, ask before push.
+<!-- SECTION:NOTES:END -->

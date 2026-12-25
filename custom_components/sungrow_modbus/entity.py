@@ -568,8 +568,9 @@ class SungrowEntity(WritingEntity, CoordinatorEntity[SungrowDataUpdateCoordinato
     def available(self) -> bool:
         """Whether every component this entity reads is answering.
 
-        A component a busy dongle put off for a poll or two keeps its last
-        value and its entities (`TransitionLog`, `UNSETTLED_POLLS`). The grid
+        A component a busy dongle or a reset session put off for a poll or two
+        keeps its last value and its entities (`TransitionLog`,
+        `UNSETTLED_POLLS`). The grid
         and the load are unavailable, not 0 W, while an energy manager whose
         meter is elsewhere drives the inverter (`Derived.grid_unmeasured`).
         """

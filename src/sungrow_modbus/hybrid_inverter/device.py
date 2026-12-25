@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 import logging
 import time
+from typing import TypeGuard
 
 from modbus_connection import (
     ModbusConnectionError,
@@ -55,6 +56,11 @@ LINK_BACK_ASKS = 3
 #: What `async_update_firmware` reads, in order: the component carrying 2582,
 #: then the one carrying 13250, which 2582 may rule out.
 FIRMWARE_COMPONENTS: tuple[str, ...] = ("slowest_input", "firmware_block_inverter")
+
+
+def _no_answer(err: ModbusError | None) -> TypeGuard[ModbusError]:
+    """Whether a read got no answer at all: a timeout or a lost connection."""
+    return isinstance(err, (ModbusConnectionError, ModbusTimeoutError))
 
 
 class SungrowInverter(RefusalMemory):
@@ -305,6 +311,29 @@ class SungrowInverter(RefusalMemory):
             report = report | await self.async_update_tier(tier)
         return report
 
+    async def _async_attempt(self, name: str) -> ModbusError | None:
+        """Read one component, once more if the connection was lost.
+
+        Return what it failed with, or None once it answered.
+        """
+        try:
+            try:
+                await self.component(name).async_update()
+            except ModbusConnectionError as err:
+                _LOGGER.debug("%s lost the connection, retrying: %s", name, err)
+                await self.component(name).async_update()
+        except ModbusError as err:
+            return err
+        return None
+
+    async def _async_require_link(self, err: ModbusError) -> None:
+        """Return once the inverter answers after `err`; raise if it does not."""
+        if await self._async_link_back():
+            return
+        if isinstance(err, ModbusConnectionError):
+            raise err
+        raise ModbusConnectionError(str(err)) from err
+
     async def _async_link_back(self) -> bool:
         """Wait until the inverter answers again after a block that got nothing.
 
@@ -347,6 +376,13 @@ class SungrowInverter(RefusalMemory):
         out before the next one is asked (`_async_link_back`), and fails alone
         if the inverter answers after it. A link that is really dead does not
         come back, and the poll ends.
+
+        A block that answered before and got no answer is asked once more once
+        the link is back. An SH10RT-V112 on P023 resets a lone client's session
+        every 6 to 16 minutes, the read in flight timing out, while every block
+        answers with the polling held off (#826): the second ask reads it on
+        the new session. A block that never answered is not asked again here,
+        so a silent one costs one timeout, as behind a proxy it must (#813).
         """
         updated: set[str] = set()
         failed: dict[str, ModbusError] = {}
@@ -361,30 +397,19 @@ class SungrowInverter(RefusalMemory):
             if self._skips(name):
                 # Refused, or silent, before it ever answered (`RefusalMemory`).
                 continue
-            try:
-                try:
-                    await self.component(name).async_update()
-                except ModbusConnectionError as err:
-                    _LOGGER.debug("%s lost the connection, retrying: %s", name, err)
-                    await self.component(name).async_update()
-            except ModbusError as err:
-                if (
-                    isinstance(err, (ModbusConnectionError, ModbusTimeoutError))
-                    and not await self._async_link_back()
-                ):
-                    if isinstance(err, ModbusConnectionError):
-                        raise
-                    raise ModbusConnectionError(str(err)) from err
+            err = await self._async_attempt(name)
+            if _no_answer(err):
+                await self._async_require_link(err)
+                if name in self._answered:
+                    _LOGGER.debug("%s got no answer, asking again: %s", name, err)
+                    err = await self._async_attempt(name)
+                    if _no_answer(err):
+                        await self._async_require_link(err)
+            if err is not None:
                 _LOGGER.debug("%s failed to refresh: %s", name, err)
                 failed[name] = err
                 # Reaching here after no answer means the link came back.
-                self._note_failure(
-                    name,
-                    err,
-                    link_answered=isinstance(
-                        err, (ModbusConnectionError, ModbusTimeoutError)
-                    ),
-                )
+                self._note_failure(name, err, link_answered=_no_answer(err))
             else:
                 updated.add(name)
                 self._note_answer(name)

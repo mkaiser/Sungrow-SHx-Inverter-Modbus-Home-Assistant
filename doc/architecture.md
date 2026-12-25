@@ -521,7 +521,15 @@ automation the owner made from one, can edit and can delete.
   (`model.SETTLES_NOTHING`), which a WiNet-S shared with other clients sends
   to reads it answers a moment later; any other failure, or one before the
   component ever answered, takes them away at once (`coordinator.TransitionLog`,
-  for every coordinator). What must not count a kept value twice -- a moving
+  for every coordinator).
+- **A lone session reset does not take an entity away either.** On the hybrid
+  inverter, a block that answered before and got no answer is asked once more
+  as soon as the inverter answers again, and if it still gets none it is
+  ridden out like a busy answer (`coordinator.RIDDEN_OUT`). Only there: the
+  hybrid's poll raises when the link stays dead, so a timeout in its report
+  is a lone block's; a battery's or wallbox's may be the whole device gone.
+  A block that never answered is asked once, because behind a proxy each
+  unanswered read costs the other clients their link (#813). What must not count a kept value twice -- a moving
   average, a power integral, a delayed binary sensor -- asks whether this poll
   read it (`read_this_poll`), not whether the entity is available.
 - **The energy counters are read together, every 60 s** (`InverterEnergyInput`,

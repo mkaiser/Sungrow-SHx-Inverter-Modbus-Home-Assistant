@@ -17,6 +17,11 @@ Minor version 4 drops the question where another inverter is connected
 it: the correction left is for inverters behind this one's meter only, and one
 that is not would make the house load wrong.
 
+Minor version 5 enables the SBR per-module cell voltages that earlier
+versions created disabled (#827). Only those the integration disabled: one an
+owner disabled stays off. Home Assistant reloads the entry once for it, 30 s
+after setup, as for any entity enabled.
+
 The snapshot is the part that must not be lost: it is what puts the owner's
 settings back after a capability test that did not finish. It is copied to
 its new key and only then removed from the old one, so an interruption at
@@ -26,6 +31,7 @@ any point leaves it in at least one place, and the new key is read first.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -64,7 +70,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 #: The minor version this module brings an entry to.
-MINOR_VERSION = 4
+MINOR_VERSION = 5
 
 #: Options minor version 3 removes from an inverter entry.
 REMOVED_INVERTER_OPTIONS = (
@@ -102,6 +108,10 @@ RENAMED_ENTITY_KEYS: dict[str, str] = {
     "survey_step": "diagnosis_step",
     "survey_finished": "diagnosis_finished",
 }
+
+#: The SBR per-module cell voltages' keys, which minor version 5 enables
+#: (`battery_descriptions.MODULE_DESCRIPTIONS`; unique ids `{serial}_{key}`).
+MODULE_CELL_KEY = re.compile(r"_battery_module_\d+_(?:max|min)_cell_voltage$")
 
 #: Where minor version 1 kept an unfinished run's snapshot, and its repair.
 OLD_STORE_KEY = f"{DOMAIN}.control_test"
@@ -170,9 +180,23 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _async_drop_wallbox_options(hass, entry)
     if entry.minor_version < 4:
         _async_drop_separate_inverters(hass, entry)
+    if entry.minor_version < 5:
+        _async_enable_module_cells(hass, entry)
     hass.config_entries.async_update_entry(entry, minor_version=MINOR_VERSION)
     _LOGGER.debug("%s: migrated to minor version %d", entry.title, MINOR_VERSION)
     return True
+
+
+@callback
+def _async_enable_module_cells(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Enable the module cell voltages that minor version 4 made disabled."""
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if (
+            entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+            and MODULE_CELL_KEY.search(entity.unique_id)
+        ):
+            registry.async_update_entity(entity.entity_id, disabled_by=None)
 
 
 @callback

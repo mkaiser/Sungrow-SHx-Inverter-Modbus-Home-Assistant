@@ -452,7 +452,7 @@ An entry of its own beside a master/slave cluster's inverters: the house's value
 
 ## SBR battery (34)
 
-A device of its own under the inverter, named after the pack its capacity matches, `Battery` where none does. Per-module entities exist for the fitted modules only, and are disabled by default. Ids shown for `SBR096`.
+A device of its own under the inverter, named after the pack its capacity matches, `Battery` where none does. Per-module entities exist for the fitted modules only, where the pack answers them. Ids shown for `SBR096`.
 
 ### Everything (34)
 

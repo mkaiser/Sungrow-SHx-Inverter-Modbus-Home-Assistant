@@ -318,8 +318,8 @@ async def test_a_diagnosis_reads_the_module_block_the_poll_leaves_alone(
 ) -> None:
     """The document's pack section is the terminal diagnosis's, modules included.
 
-    The poll leaves the per-module block alone while none of its entities is
-    enabled -- here no cell type is non-zero, so there are none at all; setup
+    The poll leaves the per-module block alone while none of its entities
+    exists or is enabled -- here no cell type is non-zero, so there are none; setup
     reads it once to count the modules. A diagnosis reads it too, and the
     section it publishes is the one `sungrow_diagnosis.py` writes.
     """
@@ -359,12 +359,13 @@ def _module_keys(*modules: int) -> set[str]:
     return {d.key for module in modules for d in MODULE_DESCRIPTIONS[module]}
 
 
-async def test_each_fitted_module_gets_two_disabled_diagnostic_entities(
+async def test_each_fitted_module_gets_two_enabled_diagnostic_entities(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
     """Only modules 1 and 2: the six empty slots read 0 V, not a measurement.
 
-    Disabled by default, so a first setup leaves the block unpolled.
+    Enabled, because they were read (#827), so a first setup polls the block
+    and they carry values at once.
     """
     entry = await _setup(
         hass, sungrow_unit, _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
@@ -378,15 +379,46 @@ async def test_each_fitted_module_gets_two_disabled_diagnostic_entities(
     }
     assert set(module_entities) == _module_keys(1, 2)
     for item in module_entities.values():
-        assert item.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert item.disabled_by is None
         assert item.entity_category is EntityCategory.DIAGNOSTIC
+    assert entry.runtime_data.battery.device.poll_modules
+    state = hass.states.get(
+        module_entities["battery_module_2_min_cell_voltage"].entity_id
+    )
+    assert state is not None
+    assert float(state.state) == pytest.approx(3.3448)
+
+
+async def test_module_entities_the_owner_disabled_leave_the_block_unpolled(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Disabling every one of them reloads the entry, which then skips the read."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
+    entry = await _setup(hass, sungrow_unit, pack)
+    registry = er.async_get(hass)
+    for key in _module_keys(1, 2):
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{SERIAL}_{key}")
+        assert entity_id is not None
+        registry.async_update_entity(
+            entity_id, disabled_by=er.RegistryEntryDisabler.USER
+        )
+
+    def units(_hass, _entry, _params, unit_id):
+        return sungrow_unit if unit_id == 1 else pack
+
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
     assert not entry.runtime_data.battery.device.poll_modules
 
 
-async def test_an_enabled_module_entity_is_polled_and_reads(
+async def test_one_enabled_module_entity_keeps_the_block_polled(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """Enabling one reloads the entry, and the reload polls the block."""
+    """With all but one disabled by the owner, the reload still polls the block."""
     pack = _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
     entry = await _setup(hass, sungrow_unit, pack)
     registry = er.async_get(hass)
@@ -394,7 +426,10 @@ async def test_an_enabled_module_entity_is_polled_and_reads(
         "sensor", DOMAIN, f"{SERIAL}_battery_module_2_min_cell_voltage"
     )
     assert entity_id is not None
-    registry.async_update_entity(entity_id, disabled_by=None)
+    for key in _module_keys(1, 2) - {"battery_module_2_min_cell_voltage"}:
+        other = registry.async_get_entity_id("sensor", DOMAIN, f"{SERIAL}_{key}")
+        assert other is not None
+        registry.async_update_entity(other, disabled_by=er.RegistryEntryDisabler.USER)
 
     def units(_hass, _entry, _params, unit_id):
         return sungrow_unit if unit_id == 1 else pack
