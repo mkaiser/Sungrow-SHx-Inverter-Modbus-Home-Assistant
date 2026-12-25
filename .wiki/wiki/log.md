@@ -3780,3 +3780,11 @@ The thirty-first reading of that SH10RT-V112 (#786): the first effects watched o
 ## [2026-12-25] updated | an interrupted InfluxDB copy resumes
 
 On a maintainer installation's InfluxDB 1.x the copy filled the server's write caches faster than they flushed (each old shard keeps its cache until idle for 10 minutes) and the kernel killed the server for memory; its restart replayed the writes. A rerun then found nothing to copy: the copied points had moved the new series' first point, so the cut-off with it. `influx_copy.py` now keeps the cut-offs in `influx_copy_plan.json` (added to, never re-planned), compares each time window before writing it, counts per window instead of over the whole history, and has `--pause`. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-25] updated | the InfluxDB copy as a skill of its own
+
+`skills/sungrow-influx-migration` guides an assistant through `influx_copy.py`: whether anything needs copying, where to run it, the dry run (cut-off, overlap, unit change, disk), one pair, the rest with the server's memory and disk watched, resuming, and what keys on the id afterwards. The migration skill's InfluxDB section now points to it. The guide no longer calls adopting the YAML ids the default (setup fills in *Move to new IDs*). Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-25] fixed | a changed unit: two copies in one measurement
+
+Where an old series sits under two units (a current under `V`, later `A`), both copies land in the new series' measurement. Counted per plan, one plan took the other's copies for its own and skipped windows; on a maintainer installation the old `V` points of three phase currents were found missing that way. `influx_copy.py` now gives every plan of such a pair the same windows and counts a window, and the final check, against all old measurements landing there. Page: [adopting the legacy entity ids](concepts/legacy-id-adoption.md).

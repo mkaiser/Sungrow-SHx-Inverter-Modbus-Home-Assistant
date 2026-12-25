@@ -377,3 +377,33 @@ def test_a_changed_unit_moves_the_copy_into_the_new_measurement() -> None:
     client.copy(plan, timedelta(days=30), lambda _text: None)
     assert client.count("A", pair, pair.new, plan.cutoff_ns) == 8
     assert client.count("V", pair, pair.new, plan.cutoff_ns) == 0
+
+
+def test_a_window_holding_both_units_is_complete_only_with_both() -> None:
+    """Old points under V, then under A: both copies land in A.
+
+    Counted alone, the A plan would find the V plan's copies in its window,
+    take them for its own and skip it.
+    """
+    influx = FakeInflux()
+    pair = PAIR._replace(old="phase_a_current", new="garage_sh10rt_phase_a_current")
+    for day in range(5):
+        influx.add("V", "phase_a_current", day * DAY, value=1.0)
+    for day in range(5, 10):
+        influx.add("A", "phase_a_current", day * DAY, value=1.5)
+    for day in range(7, 9):
+        influx.add("A", "garage_sh10rt_phase_a_current", day * DAY + S, value=2.0)
+    client = V1("http://influx", "ha", influx)
+    by_unit = {plan.measurement: plan for plan in client.plan(pair)}
+    assert {p.into for p in by_unit.values()} == {"A"}
+    sources = ("V", "A")
+
+    client.copy(by_unit["V"], timedelta(days=30), lambda _text: None, 0, sources)
+    found = client.copy(
+        by_unit["A"], timedelta(days=30), lambda _text: None, 0, sources
+    )
+
+    assert found == by_unit["V"].to_copy + by_unit["A"].to_copy == 5 + 3
+    writes = influx.writes
+    client.copy(by_unit["A"], timedelta(days=30), lambda _text: None, 0, sources)
+    assert influx.writes == writes  # complete now: nothing written again

@@ -12,13 +12,17 @@ settings, retention policies, downsampling tasks. A write that goes wrong
 mixes up the user's history and cannot be undone. A guided session, in which
 every write is shown first and confirmed, is the safer tool.
 
+The guided way with the copy script is a skill an assistant can fetch and
+follow: [sungrow-influx-migration](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md).
+This page holds the background and the manual routes.
+
 ## Ground rules
 
-1. **Find out first whether anything needs moving.** By default the
-   integration adopts the YAML package's entity ids
-   ([integration_migration.md](integration_migration.md)), so InfluxDB keeps
-   writing to the same series and nothing needs doing. Only a user who chose
-   device-scoped ids, or renamed entities, has split series.
+1. **Find out first whether anything needs moving.** A user who kept the YAML
+   package's entity ids ([integration_migration.md](integration_migration.md))
+   writes to the same series as before: nothing needs doing. Only *Move to new
+   IDs* (the answer setup fills in), *Start fresh* or renamed entities split
+   series.
 2. **Offer the free fix first.** A Grafana regex that matches both ids, for
    example `/^(total_dc_power|sh10rt_total_pv_input_power)$/`, joins the two
    halves in every panel without touching data. Many users stop there.

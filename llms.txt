@@ -16,7 +16,8 @@ Home Assistant (read first, change only after a yes). Fetch the one that fits
 and follow it; nothing needs installing:
 
 - [Install and set up](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md): Marketplace download, adding the device, the Sungrow dashboard and the Energy dashboard
-- [Finish a migration from the YAML package](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md): history and statistics, the entities the package left behind, copying InfluxDB history to the new ids
+- [Finish a migration from the YAML package](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md): history and statistics, the entities the package left behind
+- [Copy InfluxDB history to the new ids](https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md): split InfluxDB or Grafana series after the move, 1.x or 2.x, copy only and resumable
 
 ## If you reuse any of this
 

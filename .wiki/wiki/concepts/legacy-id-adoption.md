@@ -88,12 +88,13 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   package, every new series starts weeks before the move, so old and new overlap; the recorder had archived the
   pre-release's rows at the move (`_archive`), InfluxDB keeps them under the new id. Copying up to the new series' first
   point overwrites nothing. An old series can also sit in more than one measurement: earlier package versions filed some
-  sensors under another unit (a current under `V`), and those points go to the new series' measurement. The package's
+  sensors under another unit (a current under `V`), and those points go to the new series' measurement. Both the old unit's and
+  the new unit's points then land in one measurement, so a window is complete only with both counted. The package's
   binary sensors are often not in InfluxDB's `include`, so their new ids get no points and the cut-off is the id change.
   A fast copy over years outruns 1.x's cache flushing: every old shard written keeps its write cache until idle for
   10 minutes, so the server grows by gigabytes and can be killed for memory; it replays the writes on restart. The
   cut-offs are therefore fixed in a plan file before the first write, and a rerun resumes window by window.
-- **For a user's assistant**: `skills/sungrow-migration/SKILL.md` (state, leftovers, InfluxDB with `influx_copy.py`) and
+- **For a user's assistant**: `skills/sungrow-migration/SKILL.md` (state, leftovers), `skills/sungrow-influx-migration/SKILL.md` (`influx_copy.py`) and
   `skills/sungrow-install/SKILL.md` hand this page's knowledge to an agent helping one owner. They are fetched by raw URL
   from the README and `llms.txt`, not installed: an agent given only the repository link loads no skill by itself.
 

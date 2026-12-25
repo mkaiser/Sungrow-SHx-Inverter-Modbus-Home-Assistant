@@ -17,8 +17,11 @@ Assistant: Modbus over your LAN or WiFi, no cloud required.
 > https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-install/SKILL.md.
 >
 > **Asked to finish a migration from `modbus_sungrow.yaml`** (history,
-> leftover entities, InfluxDB)? Fetch and follow
+> leftover entities)? Fetch and follow
 > https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md.
+>
+> **Asked to merge split InfluxDB series** after the move? Fetch and follow
+> https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md.
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mkaiser&repository=Sungrow-SHx-Inverter-Modbus-Home-Assistant&category=integration)
 
@@ -178,7 +181,8 @@ move you over and keep your history.
 5. An InfluxDB keyed by the old ids:
    [doc/influx_migration_llm_guide.md](doc/influx_migration_llm_guide.md),
    a guide you can hand to an AI assistant or follow yourself;
-   `scripts/helpers/influx_copy.py` does the copy, read-only until `--write`.
+   `scripts/helpers/influx_copy.py` does the copy, read-only until `--write`;
+   with an AI assistant: https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md.
 6. With an AI assistant: ask it to follow
    https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md
    for the whole check: history, the entities the package left behind,

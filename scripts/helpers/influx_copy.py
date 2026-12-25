@@ -390,25 +390,40 @@ class V1:
         chunk: timedelta,
         report: Callable[[str], None],
         pause: float = 0,
+        sources: tuple[str, ...] = (),
     ) -> int:
         """Copy the old series' points before the cut-off under the new id.
 
         Window by window: one the new series already holds as many points of as
-        the old (an earlier, interrupted run) is skipped. Return the points the
-        new series holds before the cut-off afterwards, counted per window, so
-        no query spans the whole history.
+        the old (an earlier, interrupted run) is skipped. `sources` are all the
+        old measurements whose copies land in `plan.into` (a changed unit: the
+        old points under the old unit and those under the new one), so a window
+        is complete only when it holds all of theirs. Return the points the new
+        series holds before the cut-off afterwards, counted per window, so no
+        query spans the whole history.
         """
+        sources = sources or (plan.measurement,)
         # A field keeps the type the target measurement already holds for it.
         kinds = {**self.field_kinds(plan.measurement), **self.field_kinds(plan.into)}
-        first = self.edge(plan.measurement, plan.pair, plan.pair.old, first=True)
-        if first is None:
+        # The same windows for every source, so each counts what all wrote.
+        firsts = [
+            ns
+            for source in sources
+            if (ns := self.edge(source, plan.pair, plan.pair.old, first=True))
+            is not None
+        ]
+        if not firsts:
             return 0
+        first = min(firsts)
         found = 0
         step = int(chunk.total_seconds()) * 1_000_000_000
         start = first
         while start < plan.cutoff_ns:
             stop = min(start + step, plan.cutoff_ns)
-            old = self.count(plan.measurement, plan.pair, plan.pair.old, stop, start)
+            old = sum(
+                self.count(source, plan.pair, plan.pair.old, stop, start)
+                for source in sources
+            )
             have = self.count(plan.into, plan.pair, plan.pair.new, stop, start)
             if have >= old:
                 found += have
@@ -563,9 +578,10 @@ class V2:
         chunk: timedelta,
         report: Callable[[str], None],
         pause: float = 0,
+        sources: tuple[str, ...] = (),
     ) -> int:
         """Copy server-side with one Flux `to()`; return the points there afterwards."""
-        del chunk, pause  # the server copies the whole range in one query
+        del chunk, pause, sources  # the server copies the whole range in one query
         self.flux(self.copy_script(plan))
         report(f"  copied up to {iso(plan.cutoff_ns)}")
         return self.count_new(plan)
@@ -717,12 +733,24 @@ def main() -> int:
             f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new} "
             f"[{plan.measurement}{' > ' + plan.target if plan.target else ''}]"
         )
-        found = client.copy(plan, timedelta(days=args.chunk_days), print, args.pause)
-        ok = found >= plan.to_copy
+        # Every old measurement whose copies land where this one's do.
+        alike = [p for p in plans if p.pair == plan.pair and p.into == plan.into]
+        found = client.copy(
+            plan,
+            timedelta(days=args.chunk_days),
+            print,
+            args.pause,
+            tuple(p.measurement for p in alike),
+        )
+        if plan is not alike[-1]:
+            print(f"  copied; {plan.into} is checked after {alike[-1].measurement}")
+            continue
+        planned = sum(p.to_copy for p in alike)
+        ok = found >= planned
         failed += not ok
         print(
-            f"  {'ok' if ok else 'MISMATCH'}: planned {plan.to_copy}, "
-            f"under the new id before the cut-off now {found}"
+            f"  {'ok' if ok else 'MISMATCH'}: planned {planned} into "
+            f"{plan.into}, under the new id before the cut-off now {found}"
         )
     return 1 if failed else 0
 

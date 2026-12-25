@@ -1,0 +1,137 @@
+---
+name: sungrow-influx-migration
+description: Copy a Home Assistant user's InfluxDB history (1.x or 2.x) from the Sungrow YAML package's entity ids to the ids of the Sungrow Modbus integration (mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant), so Grafana and InfluxDB show one series per sensor again - guided, read-only until a yes, copy only, resumable, with the server's memory and disk watched. Use when someone moved to the integration with new entity ids and asks about split InfluxDB or Grafana series, missing history in Grafana, or migrating their InfluxDB.
+---
+
+# Copying InfluxDB history to the integration's ids
+
+For an assistant helping one person with their own InfluxDB. The background
+and the manual routes are in
+[influx_migration_llm_guide.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/influx_migration_llm_guide.md);
+this page is the guided way with the copy script,
+[influx_copy.py](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/scripts/helpers/influx_copy.py).
+The rest of a migration (history, leftover entities) is the migration skill:
+https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-migration/SKILL.md
+
+## Ground rules
+
+- **Read first, write only with a yes**: the script reads until `--write`.
+  Show the table, say what will be written, ask. One pair first, then the rest.
+- **A backup of InfluxDB first** (`influxd backup -portable` on 1.x,
+  `influx backup` on 2.x, or a Home Assistant backup that includes the
+  InfluxDB add-on). Ask the person to confirm it exists.
+- **Copy, never move, never delete.** The old series stay.
+- **Credentials stay with the person**: environment variables, never echoed,
+  never in a file, never in a command you show.
+- **The server is live**: Home Assistant writes to it all the time. Watch its
+  memory and disk while copying (step 5), and stop when either runs short.
+
+## 1. Is there anything to copy?
+
+- **Which ids did they choose?** The entry's **Download diagnostics**
+  (Settings -> Devices & services -> Sungrow Modbus -> the entry's menu):
+  `entry.entity_ids` and `id_changes`. With the YAML package's ids adopted,
+  InfluxDB carries on as it was: nothing to do.
+- **Do they use InfluxDB?** The InfluxDB integration (Settings -> Devices &
+  services, or `influxdb:` in `configuration.yaml`): version (1.x or 2.x),
+  host, database or bucket, and whether `include`/`exclude` records the new
+  ids at all (binary sensors are often left out).
+- **The free fix**: a Grafana regex matching both ids,
+  `/^(total_dc_power|sh10rt_total_pv_input_power)$/`, joins the two halves in
+  every panel without touching data. Offer it; many people stop there.
+
+## 2. Where to run the script
+
+It needs Python 3.11 or later and nothing else (`curl -fLO` the raw file).
+It runs anywhere that reaches InfluxDB's HTTP port. Keep the diagnostics
+download and the script in one folder and run **every step from that
+folder**: the first run writes the cut-offs to `influx_copy_plan.json` there.
+
+- **Home Assistant OS with the InfluxDB add-on**: the add-on is
+  `http://a0d7b954-influxdb:8086`. From an SSH add-on with Python, run it
+  there; otherwise inside the Home Assistant container, with the files in
+  `/config`: `docker exec -e INFLUX_USERNAME -e INFLUX_PASSWORD -w /config
+  homeassistant python3 influx_copy.py ...` (needs protection mode off).
+- **Elsewhere**: any machine with Python and network access to InfluxDB.
+
+Credentials: `INFLUX_USERNAME` and `INFLUX_PASSWORD` (1.x) or `INFLUX_TOKEN`
+(2.x), set by the person in their shell.
+
+## 3. The dry run
+
+```bash
+python3 influx_copy.py --pairs diagnostics.json --url http://<host>:8086 --database <db>
+# 2.x: --org <org> --bucket "<bucket>" instead of --database
+```
+
+A table per pair and measurement: the cut-off, the points to copy, and
+*overlap*. Explain it:
+
+- **The cut-off** is the new series' first point (or the id change, where the
+  new series has no points). Only older points are copied, so nothing the new
+  series holds is overwritten.
+- **Overlap**: both series hold points in the same stretch, because two
+  sources wrote at once (a pre-release beside the YAML package). The new
+  series keeps its own points there. Say so, and ask before going on.
+- **`V>A`** in the measurement column: the unit changed (old package versions
+  filed some sensors under a wrong unit); the copy goes to the new
+  measurement.
+- **Disk**: on 1.x the copy took about 20-25 bytes per point on disk until
+  InfluxDB compacted it (hours later, smaller). Multiply the total, compare
+  with the free space of the disk InfluxDB is on, and leave a margin; the
+  person decides whether to free space first.
+
+## 4. One pair
+
+```bash
+python3 influx_copy.py ... --only total_pv_generation --write
+```
+
+It writes window by window and checks the count. Look at the new id's graph
+across the cut-off together (Grafana, or Home Assistant's history if it reads
+InfluxDB): the history before the switch is there, the seam is continuous.
+
+## 5. The rest, with the server watched
+
+```bash
+python3 influx_copy.py ... --write
+```
+
+On InfluxDB 1.x, writing into old shards (years back) keeps each one's write
+cache in memory until the shard has been idle for 10 minutes. A fast copy over
+years can grow the server by gigabytes, and the kernel kills it for memory;
+it restarts and replays those writes, and Home Assistant's writes fail for
+those seconds. So:
+
+- **Watch it** while it runs: `docker stats` on the host, the add-on's page,
+  or InfluxDB's `/debug/vars` (`memstats.HeapInuse` and the `tsm1_cache`
+  entries' `memBytes`). Watch the disk too.
+- **Pace it** on a small host, or when memory climbs: stop (Ctrl-C) and run
+  the same command with `--chunk-days 7 --pause 30`.
+- **Stopped or killed?** Run the same command again, from the same folder. It
+  reads the cut-offs from `influx_copy_plan.json`, compares each time window
+  old against new, and skips the ones already there. Never delete that file
+  once something was copied: planning afresh would take the copied points
+  for the new series' start and find nothing left to copy.
+- Avoid queries over the whole history (`COUNT(*)` across all measurements)
+  while the server is loaded: one can be enough to tip it over.
+
+At the end every pair reports `ok`; a `MISMATCH` is a pair to look at, not to
+copy again blindly.
+
+## 6. Afterwards
+
+- **Grafana**: panels, alerts and variables that name an old id now use the
+  new one alone; the regex from step 1 can go.
+- **Downsampling**: 1.x continuous queries and 2.x tasks that filter on
+  `entity_id` need the new ids (the guide, step 5).
+- **The old series** cost disk space and nothing else. Dropping them is a
+  separate decision, later, after the person has looked at their dashboards,
+  and only for the ids and time range copied (the guide, step 6).
+
+## When something does not fit
+
+A pair the diagnostics do not list, a measurement the table did not expect,
+counts that do not add up, a server that keeps restarting: stop, describe it
+to the person, and suggest an issue on the repository with the dry-run table
+(no credentials, no host names); they post it.

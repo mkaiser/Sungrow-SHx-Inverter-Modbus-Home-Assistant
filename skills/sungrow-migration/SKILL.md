@@ -1,6 +1,6 @@
 ---
 name: sungrow-migration
-description: Help a Home Assistant user finish moving from the Sungrow YAML package (modbus_sungrow.yaml) to the Sungrow Modbus integration - check that history and statistics came across, clean up the entities the package left behind, and copy InfluxDB history from the old entity ids to the new ones (1.x or 2.x), guided and copy-only. Use when someone has migrated, or is about to, and asks about lost history, orphaned or unavailable Sungrow entities, split InfluxDB or Grafana series, or "migrating my InfluxDB".
+description: Help a Home Assistant user finish moving from the Sungrow YAML package (modbus_sungrow.yaml) to the Sungrow Modbus integration - check that history and statistics came across, clean up the entities the package left behind, and hand InfluxDB over to its own skill. Use when someone has migrated, or is about to, and asks about lost history, orphaned or unavailable Sungrow entities, split InfluxDB or Grafana series, or "migrating my InfluxDB".
 ---
 
 # Finishing a Sungrow migration
@@ -76,47 +76,9 @@ what you would remove and ask. Removing is the entity's settings page ->
 
 ## 3. InfluxDB
 
-Only needed when ids changed (step 1). Follow
-[influx_migration_llm_guide.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/influx_migration_llm_guide.md);
-the free fix first: a Grafana regex matching both ids joins the halves
-without touching data, and many people stop there.
-
-For the copy, use `influx_copy.py`:
-
-```bash
-curl -fLO https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/scripts/helpers/influx_copy.py
-export INFLUX_USERNAME=... INFLUX_PASSWORD=...   # 1.x; 2.x: INFLUX_TOKEN
-python3 influx_copy.py --pairs diagnostics.json --url http://<host>:8086 --database homeassistant
-```
-
-It needs Python 3.11 and nothing else; on Home Assistant OS it runs in the
-Home Assistant container (`docker exec -i homeassistant python3 - ... < influx_copy.py`
-from the SSH add-on with protection mode off), where the InfluxDB add-on is
-`http://a0d7b954-influxdb:8086`. 2.x: `--org` and `--bucket` instead of
-`--database`.
-
-1. **Dry run** (the default): a table per pair and measurement — the cut-off,
-   the points it would copy, and *overlap* where both series hold points in the
-   same time. The cut-off is the new series' first point: only older points
-   are copied, so nothing the new series holds is overwritten.
-2. **Overlap** means two sources wrote at once (a pre-release beside the YAML
-   package). The default keeps the new series' own points in the overlap and
-   copies the old ones up to it. Say so, and ask before going on.
-3. **One pair**: `--only total_pv_generation --write`. It prints the counts
-   and checks them; look at a graph across the cut-off together.
-4. **The rest**: `--write` without `--only`. Run every step from the same
-   folder: the first run keeps the cut-offs in `influx_copy_plan.json`, and a
-   copy that stopped is resumed by the same command (finished time windows
-   are skipped). Never delete that file once something was copied.
-   On InfluxDB 1.x, watch the server's memory during the first pair
-   (`docker stats` on the host, the add-on's page): writing into old shards
-   holds them in RAM for a while, and a server killed for memory restarts and
-   replays it. On a small host: `--chunk-days 7 --pause 30`.
-5. Leave the old series. Deleting them is a separate decision, later, only for
-   the ids and time range copied (the guide's last step).
-
-Downsampling tasks or continuous queries that filter on `entity_id`, and
-Grafana panels naming an old id, need updating by hand (the guide, step 5).
+Only needed when ids changed (step 1) and they record to InfluxDB. Its own
+skill guides the copy (dry run, one pair, the rest, the server watched):
+https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/main/skills/sungrow-influx-migration/SKILL.md
 
 ## When something does not fit
 
