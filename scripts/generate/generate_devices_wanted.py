@@ -62,6 +62,7 @@ REPORTED_ROUTES = {
     "winet_wlan": "WiNet-S over WiFi",
     "winet": "WiNet-S",
     "logger": "Logger",
+    "rs485": "RS485",
 }
 
 #: What a measured verdict claims (`claim_of`), as the transport row names it.

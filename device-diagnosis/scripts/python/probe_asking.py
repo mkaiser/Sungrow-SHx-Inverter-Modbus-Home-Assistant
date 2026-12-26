@@ -58,6 +58,7 @@ TRANSPORT_MENU: dict[str, str] = {
     "winet_wlan": "a WiNet-S or WiNet-S2 dongle, over WiFi",
     "winet": "a WiNet-S or WiNet-S2 dongle, medium unknown",
     "logger": "a Logger1000/3000",
+    "rs485": "the inverter's RS485 port, through a Modbus gateway or server",
     "unsure": "not sure",
 }
 

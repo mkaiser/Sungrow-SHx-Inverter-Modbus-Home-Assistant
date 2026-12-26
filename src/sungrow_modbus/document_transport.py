@@ -23,6 +23,7 @@ TRANSPORT_CLAIMS: tuple[str, ...] = (
     "winet_wlan",
     "winet",
     "logger",
+    "rs485",
     "unsure",
 )
 
@@ -179,6 +180,15 @@ REPORTED_TRANSPORTS: dict[str, ReportedTransport] = {
         "through a Logger (reported by the contributor)",
         "Logger",
         "logger",
+    ),
+    # Direct, as 6100 reads it: over the RS485 port the inverter answers as on
+    # its LAN port, so only the owner can tell the two apart (T-270 (RS485
+    # transport answer)).
+    "rs485": ReportedTransport(
+        "direct to the inverter's RS485 port, through a Modbus gateway "
+        "(reported by the contributor)",
+        "RS485",
+        "rs485",
     ),
     "unsure": ReportedTransport("", "", ""),
 }

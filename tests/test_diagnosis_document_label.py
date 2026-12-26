@@ -42,7 +42,13 @@ from sungrow_modbus import diagnosis_document, document_privacy, document_probes
 from sungrow_modbus.diagnosis_document import COLLECTED_BY_INTEGRATION, publish_document
 from sungrow_modbus.document_label import battery_word, firmware_word, label_for, slug
 from sungrow_modbus.document_privacy import NEVER_PUBLISH, last_two_octets
-from sungrow_modbus.document_transport import WIFI_OR_ETHERNET, transport_verdict
+from sungrow_modbus.document_transport import (
+    REPORTED_TRANSPORTS,
+    WIFI_OR_ETHERNET,
+    claim_of,
+    transport_contradiction,
+    transport_verdict,
+)
 
 from .corpus import INVERTER_DOCUMENTS
 
@@ -540,6 +546,15 @@ def test_wired_and_wireless_winet_get_different_filenames() -> None:
     assert labels["winet_lan"].endswith("winet-lan")
     assert labels["winet_wlan"].endswith("winet-wlan")
     assert labels["winet"].endswith("winet")
+
+
+def test_rs485_is_named_and_reads_as_direct() -> None:
+    """T-270 (RS485 transport answer): only the owner can tell it from LAN."""
+    probed, raw = _forwarded_pack("no answer")
+    said = {"verdict": "direct to the inverter's LAN port", "reported_by_hand": "rs485"}
+    assert _derive_label(probed, said, "A123456789", raw).endswith("-rs485")
+    assert claim_of(REPORTED_TRANSPORTS["rs485"].verdict) == "direct"
+    assert transport_contradiction("direct to the inverter's LAN port", "rs485") is None
 
 
 def test_a_refused_6100_means_a_module_even_when_it_does_not_name_itself() -> None:

@@ -98,6 +98,7 @@
  "selector.diagnosis_transport.options.winet_wlan": "Ein WiNet-S- oder WiNet-S2-Dongle über WLAN",
  "selector.diagnosis_transport.options.winet": "Ein WiNet-S- oder WiNet-S2-Dongle, aber ich bin nicht sicher, über welches Medium",
  "selector.diagnosis_transport.options.logger": "Ein Logger1000 oder Logger3000",
+ "selector.diagnosis_transport.options.rs485": "Der RS485-Anschluss des Wechselrichters, über ein Modbus-Gateway oder einen Modbus-Server",
  "selector.diagnosis_transport.options.unsure": "Nicht sicher",
  "selector.diagnosis_proxy.options.yes": "Ja – modbus-proxy, der Proxy von evcc oder ein Home-Assistant-Add-on",
  "selector.diagnosis_proxy.options.no": "Nein, er spricht direkt mit dem Wechselrichter",

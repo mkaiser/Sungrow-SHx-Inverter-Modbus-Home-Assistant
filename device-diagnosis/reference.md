@@ -696,6 +696,7 @@ this is the one field no measurement can correct.
 | `winet_wlan` | a WiNet-S or WiNet-S2 dongle, over WiFi | `winet-wlan` |
 | `winet` | a WiNet-S or WiNet-S2 dongle, medium unknown | `winet` |
 | `logger` | a Logger1000/3000 | `logger` |
+| `rs485` | the inverter's RS485 port, through a Modbus gateway or server | `rs485` |
 | `unsure` | not sure — **the default** | falls back to the measurement |
 
 `unsure` overrides nothing: the measured verdict decides, so register 6100

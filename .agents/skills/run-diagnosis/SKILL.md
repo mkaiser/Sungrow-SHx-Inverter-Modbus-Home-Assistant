@@ -70,7 +70,7 @@ them in two or three short rounds, then the capability test on its own.
 | Question | Flag | Notes |
 | --- | --- | --- |
 | Anything else polling it right now? | `--pollers no\|yes` | from step 1 |
-| How the inverter is connected | `--transport` | `direct_lan` (its own LAN port), `winet_lan`, `winet_wlan`, `winet` (medium unknown), `logger`, `unsure`. **No default.** "Not sure" is a good answer; never guess one for them |
+| How the inverter is connected | `--transport` | `direct_lan` (its own LAN port), `winet_lan`, `winet_wlan`, `winet` (medium unknown), `logger`, `rs485` (the inverter's RS485 port through a gateway), `unsure`. **No default.** "Not sure" is a good answer; never guess one for them |
 | A Modbus proxy in the path (modbus-proxy, evcc's, an HA add-on)? | `--proxy yes\|no\|unknown` | |
 | A non-Sungrow inverter on the same meter? | `--other-inverter`, `--other-inverter-detail` | the detail is make and size, only after a yes |
 | May the document carry the last two octets of the address? | `--address two_octets\|hidden` | show the octets themselves (`1.50`), not a description. Default is hidden |

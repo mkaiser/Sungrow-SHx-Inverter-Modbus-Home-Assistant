@@ -1,6 +1,6 @@
 # The texts, for review
 
-**636 texts**: everything in `strings.json` that is not an entity name, by its
+**637 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1436,7 +1436,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (153)
+## Selector options (154)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -1521,6 +1521,12 @@ and bold are kept.
 > **EN** A Logger1000 or Logger3000
 
 > **DE** Ein Logger1000 oder Logger3000
+
+### `selector.diagnosis_transport.options.rs485`
+
+> **EN** The inverter's RS485 port, through a Modbus gateway or server
+
+> **DE** Der RS485-Anschluss des Wechselrichters, über ein Modbus-Gateway oder einen Modbus-Server
 
 ### `selector.diagnosis_transport.options.unsure`
 

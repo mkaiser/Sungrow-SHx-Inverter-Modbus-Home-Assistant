@@ -2056,6 +2056,7 @@
         "winet_wlan": "Ein WiNet-S- oder WiNet-S2-Dongle über WLAN",
         "winet": "Ein WiNet-S- oder WiNet-S2-Dongle, aber ich bin nicht sicher, über welches Medium",
         "logger": "Ein Logger1000 oder Logger3000",
+        "rs485": "Der RS485-Anschluss des Wechselrichters, über ein Modbus-Gateway oder einen Modbus-Server",
         "unsure": "Nicht sicher"
       }
     },

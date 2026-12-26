@@ -2056,6 +2056,7 @@
         "winet_wlan": "A WiNet-S or WiNet-S2 dongle, over WiFi",
         "winet": "A WiNet-S or WiNet-S2 dongle, but I am not sure which medium",
         "logger": "A Logger1000 or Logger3000",
+        "rs485": "The inverter's RS485 port, through a Modbus gateway or server",
         "unsure": "Not sure"
       }
     },

@@ -16,7 +16,10 @@ capability varies by transport as well as by model.
   RS485** (icefest's SH6.0RS through a Waveshare converter,
   [the diagnosis](../sources/sh60rs-b000v001p066-1p-icefest-anon-85753181177-battery-sbr192-meter-direct-lan-summary.md)), so "direct"
   means *no communication module in the path*, LAN port or RS485 alike, and
-  only the owner's answer tells the two apart.
+  only the owner's answer tells the two apart: `rs485` (*the inverter's RS485 port, through a Modbus gateway or
+  server*), whose file-name word is `rs485` and whose verdict still reads direct
+  (`src/sungrow_modbus/document_transport.py`). Without it, an SH15T owner reading through a Modbus server found no
+  answer that fit ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
 - **A Logger refuses 6100 too**: two inverters read through a Logger1000A
   ([code-imstillalive](../entities/installation-code-imstillalive.md)) refused it, and the
   verdict is "through a communication module". Which module is the owner's answer:
