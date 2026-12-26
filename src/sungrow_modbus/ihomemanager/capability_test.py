@@ -45,7 +45,15 @@ a readback, is not this test's to do.
 The words are the device's own: 8028 reads 0x55 for off where V1.0.2 says 0
 (evcc, and the units read here), so both pairs are known and a write uses the
 pair the device read. Never written: the VPP heartbeat (8033), start/stop
-(8047, the whole system), the charger (8048-8050).
+(8047, the whole system), the charger's switch and grid draw (8049, 8050).
+
+**`charger_mode_readback`**, with its own leave, off until given: the
+charger's mode (8048) set to the other documented one (0xA0 fast, 0xA1 eco),
+read back and put back. Only while the charger reports no car plugged in
+(8552 = 1), so no charge is started, stopped or slowed, and only from a
+documented mode: a unit beside a finished session read 0xA7, and nothing is
+written there. A readback, not an effect: what the car does with the mode
+wants a car, and a check of its own.
 
 **`forced_charge` and `forced_discharge`**, with the owner's leave, which
 is given until taken back: they take over the whole house's energy management
@@ -303,6 +311,8 @@ FORCED_CHARGE_CHECKS = frozenset({"forced_charge", "forced_discharge"})
 #: The cap with the battery held: it needs both the cap's consent and the
 #: forced charge's, since it takes over the house's energy management.
 BATTERY_EFFECT_CHECKS = frozenset({"feed_in_limitation_effect_battery"})
+#: The charger's mode: off until given, since it is a car's charge.
+CHARGER_CHECKS = frozenset({"charger_mode_readback"})
 
 
 def firmware_key(device: Any) -> str:
@@ -339,12 +349,13 @@ FORCED_SETTLE = 60.0
 async def forced_sample(port: Port) -> dict[str, Any]:
     """Read `sample`, the battery and the mode: what a forced charge is judged by.
 
-    Input 8151 to 8163, then holding 8024 to 8033. The limits (8151, 8153) are
+    Input 8552, the charger's status, then input 8151 to 8163 and holding
+    8024 to 8033. The limits (8151, 8153) are
     what the battery takes or gives now: 8153 read 0 at 10 %. A block the unit
     answers with an exception is left out, so that only the checks needing it
     are skipped; a lost link raises.
     """
-    out = await sample(port)
+    out = {**await sample(port), **await _charger_status(port)}
     try:
         words = await port.read("input", reg(8151), 13)
         settings = await port.read("holding", reg(8024), 10)
@@ -367,6 +378,15 @@ async def forced_sample(port: Port) -> dict[str, Any]:
         "ems_mode": settings[0],
         "heartbeat_s": settings[9],
     }
+
+
+async def _charger_status(port: Port) -> dict[str, int]:
+    """Read the charger's status (input 8552); nothing where the unit refuses it."""
+    try:
+        (word,) = await port.read("input", reg(8552), 1)
+    except ModbusExceptionError:
+        return {}
+    return {"charger_status": word}
 
 
 def _asked_w(sample_: Sample, limit: str) -> int:
@@ -585,6 +605,32 @@ HOLD_BATTERY = (
     Write(EMS_MODE, _from_rest(lambda _s: COMPULSORY)),
 )
 
+# -- the charger's mode (module docstring) ---------------------------------------
+
+#: 8048's documented modes, V1.0.2 table 4.
+FAST = 0xA0
+ECO = 0xA1
+CHARGER_MODE = Control("charger_mode", reg(8048), low=FAST, high=ECO)
+
+#: 8552 for a charger with no car plugged in.
+UNPLUGGED = 1
+
+
+def _unplugged(sample_: Sample) -> str | None:
+    """Why the charger's mode must not be written now, or None."""
+    status = sample_.get("charger_status")
+    if status is None:
+        return "the charger's status did not read"
+    if status != UNPLUGGED:
+        return f"the charger reports {status}, not 1 (no car plugged in)"
+    return None
+
+
+def _other_mode(snapshot: Mapping[str, int], _sample: Sample) -> int | None:
+    """Return the other documented mode, or None from an undocumented one."""
+    return {FAST: ECO, ECO: FAST}.get(snapshot[CHARGER_MODE.name])
+
+
 #: The feed-in limitation switched on first, then its ratio: every unit so far
 #: refused 8031 while 8028 was off.
 CAP_SWITCH_FIRST = (
@@ -637,6 +683,11 @@ TABLE = Table(
         ),
         _forced("forced_charge", CHARGE, "charge_limit_w", -1),
         _forced("forced_discharge", DISCHARGE, "discharge_limit_w", 1),
+        Check(
+            name="charger_mode_readback",
+            gate=_unplugged,
+            writes=(Write(CHARGER_MODE, _other_mode),),
+        ),
     ),
 )
 
@@ -660,5 +711,9 @@ NEEDS: dict[str, tuple[str, Callable[[Sample], bool]]] = {
     "forced_discharge": (
         "a battery at 20-90 % that can give 1 kW and is near rest",
         lambda s: _forcible("discharge_limit_w")(s) is None,
+    ),
+    "charger_mode_readback": (
+        "a charger with no car plugged in",
+        lambda s: _unplugged(s) is None,
     ),
 }

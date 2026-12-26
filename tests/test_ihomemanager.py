@@ -16,7 +16,12 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
+from modbus_connection import (
+    ClientClosedError,
+    IllegalDataAddressError,
+    ModbusConnectionError,
+    ModbusTimeoutError,
+)
 from modbus_connection.mock import MockModbusConnection
 import pytest
 
@@ -206,12 +211,23 @@ def test_every_field_has_a_source() -> None:
             assert ihomemanager.CONFIDENCE[name.removesuffix("_raw")]
 
 
-def _connection(device: dict[str, dict[int, int]] | None):
+def _connection(
+    device: dict[str, dict[int, int]] | None,
+    others: dict[int, type[Exception] | None] | None = None,
+    held_after: type[Exception] | None = None,
+):
     """Return a stand-in for `ModbusConnection` with one unit at 247.
 
     Addresses the device does not hold are refused with 0x02, as the
-    document says an unavailable register is.
+    document says an unavailable register is. The diagnosis reads on port
+    503. Every later connection is a second one: to a port in `others` it
+    raises that port's exception, or answers where it is None (by default
+    each is refused), and once one was opened the first connection raises
+    `held_after` when asked again, or answers where it is None.
     """
+    second = dict.fromkeys((502, 503, 504), ModbusConnectionError)
+    second |= others or {}
+    opened: list[int] = []
 
     class Unit:
         def __init__(self) -> None:
@@ -222,6 +238,8 @@ def _connection(device: dict[str, dict[int, int]] | None):
         async def _read(self, table, address, count):
             if device is None:
                 raise ModbusTimeoutError("Response timeout")
+            if len(opened) > 1 and held_after is not None:
+                raise held_after("pushed out")
             if any(a not in table for a in range(address, address + count)):
                 raise IllegalDataAddressError("illegal data address")
             return [table[a] for a in range(address, address + count)]
@@ -232,10 +250,23 @@ def _connection(device: dict[str, dict[int, int]] | None):
         async def read_holding_registers(self, address, count):
             return await self._read(self.mock.holding, address, count)
 
+    class Second:
+        def __init__(self, error: type[Exception] | None) -> None:
+            self.error = error
+
+        async def read_input_registers(self, address, count):
+            if self.error is not None:
+                raise self.error("second connection")
+            return [0x072A] * count
+
     class Connection:
         def __init__(self, params, timeout):
-            assert params.port == 503
-            self.unit = Unit()
+            if not opened:
+                assert params.port == 503
+                self.unit = Unit()
+            else:
+                self.unit = Second(second[params.port])
+            opened.append(params.port)
 
         def for_unit(self, unit_id):
             assert unit_id == 247
@@ -244,6 +275,7 @@ def _connection(device: dict[str, dict[int, int]] | None):
         async def close(self):
             pass
 
+    Connection.opened = opened
     return Connection
 
 
@@ -258,11 +290,13 @@ def _documented_device() -> dict[str, dict[int, int]]:
     return device
 
 
-async def _diagnosis(tmp_path, device):
+async def _diagnosis(tmp_path, device, connection=None):
     found = ihomemanager_direct.Found("192.0.2.40", 503, "iHomeManager")
     answers = SimpleNamespace(timeout=1, reporter="tester", comment="")
     with (
-        patch.object(ihomemanager_direct, "ModbusConnection", _connection(device)),
+        patch.object(
+            ihomemanager_direct, "ModbusConnection", connection or _connection(device)
+        ),
         patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
     ):
         return await ihomemanager_direct.async_diagnosis(
@@ -289,6 +323,49 @@ async def test_a_diagnosis_writes_an_ihomemanager_document(tmp_path) -> None:
     assert json.loads(reading.written.read_text()) == document
 
 
+async def test_each_port_is_asked_on_a_second_connection(tmp_path) -> None:
+    """T-244 (iHomeManager connections per port): the one-connection rule measured."""
+    connection = _connection(
+        _documented_device(),
+        others={502: None, 503: ClientClosedError, 504: ModbusTimeoutError},
+    )
+    reading = await _diagnosis(tmp_path, None, connection)
+
+    assert reading.document["connection"]["second_connection"] == {
+        "held": 503,
+        "ports": {"502": "answered", "503": "refused", "504": "no answer"},
+        "held_after": "answered",
+    }
+    assert connection.opened == [503, 502, 503, 504]
+
+
+async def test_a_second_client_that_pushes_the_first_out_is_recorded(tmp_path) -> None:
+    connection = _connection(
+        _documented_device(), others={503: None}, held_after=ModbusConnectionError
+    )
+    reading = await _diagnosis(tmp_path, None, connection)
+
+    second = reading.document["connection"]["second_connection"]
+    assert second["ports"]["503"] == "answered"
+    assert second["held_after"] == "refused"
+
+
+async def test_a_logger_is_not_asked_a_second_time(tmp_path) -> None:
+    connection = _connection(_documented_device())
+    found = ihomemanager_direct.Found("192.0.2.40", 503, "Logger", kind="logger")
+    answers = SimpleNamespace(timeout=1, reporter="tester", comment="")
+    with (
+        patch.object(ihomemanager_direct, "ModbusConnection", connection),
+        patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
+    ):
+        reading = await ihomemanager_direct.async_diagnosis(
+            found, answers, tmp_path, lambda _text: None, address_tail="000.040"
+        )
+
+    assert "second_connection" not in reading.document["connection"]
+    assert connection.opened == [503]
+
+
 async def test_a_refused_gap_is_recorded_as_asked_and_not_answered(tmp_path) -> None:
     reading = await _diagnosis(tmp_path, _documented_device())
 
@@ -308,7 +385,10 @@ async def test_a_serial_in_a_gap_never_reaches_the_file(tmp_path) -> None:
 
 
 async def test_an_ihomemanager_that_answers_nothing_writes_nothing(tmp_path) -> None:
-    reading = await _diagnosis(tmp_path, None)
+    connection = _connection(None)
+    reading = await _diagnosis(tmp_path, None, connection)
+
+    assert connection.opened == [503]  # no second connection to a dead link
 
     assert reading.code == 1
     assert reading.written is None

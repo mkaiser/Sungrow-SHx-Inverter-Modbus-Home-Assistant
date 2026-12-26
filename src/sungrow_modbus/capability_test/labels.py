@@ -414,6 +414,7 @@ NEEDS_DE: dict[str, str] = {
     "a battery at 20-90 % that can give 1 kW and is near rest": (
         "Batterie bei 20-90 %, kann 1 kW abgeben und ruht fast"
     ),
+    "a charger with no car plugged in": "eine Wallbox ohne angestecktes Auto",
     "output over 400 W, and over 4% of the rating": (
         "Leistung über 400 W und über 4 % der Nennleistung"
     ),

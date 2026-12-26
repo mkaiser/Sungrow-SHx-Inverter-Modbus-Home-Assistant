@@ -1,9 +1,13 @@
 ---
 id: T-260
 title: Charger mode through iHomeManager
-status: Ready
+status: Verify
 assignee: []
 created_date: '2026-12-24T12:07:31Z'
+updated_date: '2026-12-26T12:16:44Z'
+field_updated_at:
+  status: '2026-12-26T12:16:02.838Z'
+  content: '2026-12-26T12:16:44.640Z'
 labels:
   - ihomemanager
   - agent
@@ -14,6 +18,11 @@ ordinal: 120000
 workflow_history:
   - at: '2026-12-24T12:07:32Z'
     status: Ready
+  - at: '2026-12-26T12:16:02Z'
+    from: Ready
+    status: Verify
+requires:
+  - "hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered)"
 ---
 
 ## Description
@@ -26,4 +35,8 @@ Find out whether writing the iHomeManager's charger mode (8048) changes what the
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-24 13:07 CET. From #816 (s-wolfgang: SH25T, SBH250, iHomeManager, AC22E-01 on the LAN): the owner changed the charging mode through 8048 with their own YAML, and offers to test. Not measured by us. The capability test leaves 8048-8050 alone on purpose (T-120 (iHomeManager capability test): it interrupts a car), so a check needs its own permission, off by default. Next: draft the question to the owner (what was written, what the car did), then plan the check: write another mode, watch 8048 and the wallbox's 21203, put it back.
+
+2026-12-26 13:20 CET: maintainer's call: a separate opt-in check. Built: charger_mode_readback in the iHomeManager table, its own consent capability_test_ihm_charger, off by default: 8048 set to the other documented mode (0xA0/0xA1), read back, put back; only while 8552 = 1 (no car plugged in) and 8048 documented (0xA7 seen beside a finished session writes nothing). Readback only; what a car does with the mode is not judged. Files: src/sungrow_modbus/ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, german_texts.json, doc/integration_options.md, tests/test_ihomemanager_capability_test.py. Reply draft to the owner in tmp/replies.md. Not offered as a control until a watched write confirms it.
+
+2026-12-26 13:30 CET: running: make check (/tmp/check260.log, background); on green commit with python3 .agents/tools/commit.py -F /tmp/msg260.txt -- <the T-119 (SG capability test), T-244 (iHomeManager connections per port), T-260 (Charger mode through iHomeManager), T-261 (Inverter limits under iHomeManager) files> plus --append .wiki/wiki/log.md. Uncommitted: ihomemanager_direct.py, ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, translations, german_texts.json, doc/integration_help.md, doc/integration_options.md, doc/text_translation_review.md, device-diagnosis/reference.md, devices-wanted.md, device-ihomemanager.md, the tests. Local main is 1 ahead (2037b1d), 1 behind (#823 merge 7610f61): rebase before any push.
 <!-- SECTION:NOTES:END -->

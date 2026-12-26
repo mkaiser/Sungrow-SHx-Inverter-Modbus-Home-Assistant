@@ -268,11 +268,19 @@ DEFAULT_CAPABILITY_TEST_IHM_FEED_IN = True
 CONF_CAPABILITY_TEST_IHM_FORCED = "capability_test_ihm_forced"
 DEFAULT_CAPABILITY_TEST_IHM_FORCED = True
 
+#: Let an iHomeManager's capability test set the charger's mode (8048) to the
+#: other documented one, read it back and put it back, while no car is plugged
+#: in. Off until switched on: it is a car's charge (T-260 (Charger mode through
+#: iHomeManager)).
+CONF_CAPABILITY_TEST_IHM_CHARGER = "capability_test_ihm_charger"
+DEFAULT_CAPABILITY_TEST_IHM_CHARGER = False
+
 #: An iHomeManager's permissions, in the order its options page shows them.
 IHM_CAPABILITY_TEST_OPTIONS: tuple[tuple[str, bool], ...] = (
     (CONF_CAPABILITY_TEST_IHM_READBACK, DEFAULT_CAPABILITY_TEST_IHM_READBACK),
     (CONF_CAPABILITY_TEST_IHM_FEED_IN, DEFAULT_CAPABILITY_TEST_IHM_FEED_IN),
     (CONF_CAPABILITY_TEST_IHM_FORCED, DEFAULT_CAPABILITY_TEST_IHM_FORCED),
+    (CONF_CAPABILITY_TEST_IHM_CHARGER, DEFAULT_CAPABILITY_TEST_IHM_CHARGER),
 )
 
 #: An SG's permissions, in the order the options page shows them.

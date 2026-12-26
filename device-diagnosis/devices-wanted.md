@@ -112,8 +112,10 @@ limitation's ratio (8031) refused a write while the limitation was off. What is
 missing is a day with export: a recording of 24 hours or longer through export
 and import, with the extended test on auto repeat. **Open its Modbus TCP first**, in the iSolarCloud app:
 *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
-SSL off. Each port takes one connection, so stop other clients. The diagnosis
-finds it at unit 247 and writes a document of its own. In Home Assistant,
+SSL off. Sungrow's document says each port takes one connection, so stop other
+clients. The diagnosis finds it at unit 247 and writes a document of its own,
+and asks each port once on a second connection, which settles whether that
+rule holds (open all three ports in the app for the clearest answer). In Home Assistant,
 *Add integration* → *Search my network* offers it too; add it and press
 *Diagnosis: start*. Then, with *Diagnosis: record* on, set *Diagnosis:
 mode* to *Extended test (auto repeat)* and press *Diagnosis: start* again: it

@@ -2584,12 +2584,14 @@
             "data": {
               "capability_test_ihm_readback": "Einspeise- und Wirkleistungsbegrenzung bei 100 % einschalten und zurücklesen",
               "capability_test_ihm_feed_in": "Die Einspeisung eine halbe Minute begrenzen, während das Haus einspeist",
-              "capability_test_ihm_forced": "Die Batterie je eine Minute zum Laden und zum Entladen zwingen"
+              "capability_test_ihm_forced": "Die Batterie je eine Minute zum Laden und zum Entladen zwingen",
+              "capability_test_ihm_charger": "Den Lademodus der Wallbox zwischen schnell und eco umschalten und zurücklesen"
             },
             "data_description": {
               "capability_test_ihm_readback": "An, bis du es ausschaltest. Jede Begrenzung wird auf 100 % gesetzt, eingeschaltet und zurückgelesen; die Einspeisebegrenzung ein zweites Mal zuerst eingeschaltet, dann gesetzt. Jede wird zurückgesetzt, der Wert zuerst. Bei 100 % begrenzt sie nichts; in dem Moment, in dem der Schalter an ist, bevor der Wert gesetzt ist, gilt dein eigener Wert.",
               "capability_test_ihm_feed_in": "An, bis du es ausschaltest. Nur während das Haus mehr als 1 kW einspeist: Die Einspeisebegrenzung wird für eine halbe Minute auf etwa die Hälfte der Einspeisung gesetzt, und es wird beobachtet, ob die Einspeisung folgt. Deine Einstellung wird danach zurückgesetzt. Es kostet eine halbe Minute Einspeisung. Ist auch das Zwangsladen an, wird die Batterie so gehalten, dass das Haus einspeist, wenn es das nicht tut.",
-              "capability_test_ihm_forced": "An, bis du es ausschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. Ist auch die Einspeisebegrenzung an und speist das Haus nicht ein, wird die Batterie angehalten, wenn sie lädt, sonst mit dem Hausverbrauch und 2 kW mehr entladen, damit die Begrenzung geprüft werden kann. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt."
+              "capability_test_ihm_forced": "An, bis du es ausschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. Ist auch die Einspeisebegrenzung an und speist das Haus nicht ein, wird die Batterie angehalten, wenn sie lädt, sonst mit dem Hausverbrauch und 2 kW mehr entladen, damit die Begrenzung geprüft werden kann. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt.",
+              "capability_test_ihm_charger": "Aus, bis du es einschaltest. Nur während die Wallbox meldet, dass kein Auto angesteckt ist: Ihr Lademodus wird von Schnellladen auf Eco-Laden gesetzt oder zurück, zurückgelesen und sofort zurückgesetzt. Ein Ladevorgang wird nie gestartet oder unterbrochen. Liest der Modus etwas anderes als schnell oder eco, wird nichts geschrieben. Noch kein iHomeManager hat das ausgeführt."
             }
           },
           "diagnosis": {

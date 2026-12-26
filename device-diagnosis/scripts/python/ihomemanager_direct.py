@@ -21,6 +21,9 @@ Two things the document imposes:
 
 - **Each port takes one TCP connection.** This holds one for the whole read
   and closes it, so whatever else uses that port is shut out meanwhile.
+  Whether that holds is measured, not assumed: before closing, an
+  iHomeManager's read asks each plain port once more on a second
+  connection (`async_second_connection`).
 - **It has no documented serial**, so any text in a gap is masked and
   recorded only as a stand-in (`ihomemanager.masked_text`).
 
@@ -34,11 +37,18 @@ import json
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from modbus_connection import ModbusTcpParams, ModbusTlsParams
+from modbus_connection import (
+    ModbusConnectionError,
+    ModbusExceptionError,
+    ModbusTcpParams,
+    ModbusTimeoutError,
+    ModbusTlsParams,
+)
 from modbus_connection.tmodbus import ModbusConnection
 from probe_asking import ADDRESS_HIDDEN
 
 from sungrow_modbus import dump as register_dump, ihomemanager, logger, micro_inverter
+from sungrow_modbus.addresses import IHOMEMANAGER_TYPE
 from sungrow_modbus.diagnosis import word_reader
 from sungrow_modbus.discovery import async_identify_unit_247
 
@@ -93,6 +103,60 @@ async def async_identify_tls(host: str, timeout: float = 6.0) -> Found | None:
     return Found(host, TLS_PORT, who.model or who.kind, who.kind, tls=True)
 
 
+#: What one more connection to a port came back with. Three-valued, because
+#: a timeout is not a refusal: a port that took the connection and never
+#: answered may only have been slow.
+ANSWERED = "answered"
+REFUSED = "refused"
+NO_ANSWER = "no answer"
+
+
+async def _ask_type_code(connection: Any) -> str:
+    """Read input 8000 once through `connection`: answered, refused or no answer.
+
+    A Modbus exception is an answer: the connection was taken.
+    """
+    space, start, count = IHOMEMANAGER_TYPE
+    unit = connection.for_unit(ihomemanager.UNIT)
+    read = (
+        unit.read_holding_registers if space == "holding" else unit.read_input_registers
+    )
+    try:
+        await read(start, count)
+    except ModbusExceptionError:
+        return ANSWERED
+    except ModbusTimeoutError:  # before OSError: it is one
+        return NO_ANSWER
+    except (ModbusConnectionError, OSError):
+        return REFUSED
+    return ANSWERED
+
+
+async def async_second_connection(
+    found: Found, held: Any, timeout: float
+) -> dict[str, Any]:
+    """Ask each port on one more connection, while `held` holds `found.port`.
+
+    Sungrow's V1.0.2 says each port takes one connection; owners report both
+    one and several. Per port in `ihomemanager.PORTS`: a fresh connection
+    reads input 8000 once and is closed. Then the held connection reads it
+    again, which shows whether a second client pushed the first one out.
+    Read only.
+    """
+    ports: dict[str, str] = {}
+    for port in ihomemanager.PORTS:
+        second = ModbusConnection(params(found.host, port, tls=False), timeout=timeout)
+        try:
+            ports[str(port)] = await _ask_type_code(second)
+        finally:
+            await second.close()
+    return {
+        "held": found.port,
+        "ports": ports,
+        "held_after": await _ask_type_code(held),
+    }
+
+
 class Reading(NamedTuple):
     """What one diagnosis of an iHomeManager produced."""
 
@@ -131,6 +195,15 @@ async def async_diagnosis(
             on_progress=on_block,
             bands=bands,
         )
+        second = None
+        # Only from a unit that answered: a dead link would time out each port.
+        if (
+            found.kind == "ihomemanager"
+            and not found.tls
+            and register_dump.answered(raw)
+        ):
+            echo("  a second connection to each port")
+            second = await async_second_connection(found, connection, answers.timeout)
     finally:
         await connection.close()
 
@@ -148,6 +221,7 @@ async def async_diagnosis(
         connection={
             "protocol": "Modbus TCP inside TLS" if found.tls else "Modbus TCP",
             "port": found.port,
+            **({"second_connection": second} if second else {}),
         },
         **{package.DOCUMENT: section},
     )

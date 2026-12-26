@@ -576,6 +576,13 @@ was, how long, and a stand-in (`masked_text`). The names are
 `<model>-<reporter>-port<n>`; an iHomeManager's is committed to
 `device-diagnosis/results/ihomemanager/`.
 
+An iHomeManager's document also says how its ports took a second client.
+Before the diagnosis closes its own connection, it opens one more to each of
+502, 503 and 504, reads input 8000 once, closes it, and then reads again on
+its own: `connection.second_connection` holds the port it held, each port's
+result (`answered`, `refused` or `no answer`, a timeout not being a refusal)
+and `held_after`. Read only.
+
 ### Microinverter documents
 
 An S450S, S800S, S1000S or S1600S answers at unit 1 on 502, recognised by its

@@ -2584,12 +2584,14 @@
             "data": {
               "capability_test_ihm_readback": "Switch the feed-in and active power limitation on at 100 % and read them back",
               "capability_test_ihm_feed_in": "Cap export for half a minute while the house exports",
-              "capability_test_ihm_forced": "Force the battery to charge and to discharge for a minute each"
+              "capability_test_ihm_forced": "Force the battery to charge and to discharge for a minute each",
+              "capability_test_ihm_charger": "Switch the charger's mode between fast and eco and read it back"
             },
             "data_description": {
               "capability_test_ihm_readback": "On unless you switch it off. Each limitation is set to 100 %, switched on and read back; the feed-in limitation once more switched on first, then set. Each is put back, the ratio first. At 100 % it limits nothing; for the moment the switch is on before the ratio is set, your own ratio applies.",
               "capability_test_ihm_feed_in": "On unless you switch it off. Only while the house exports over 1 kW: the feed-in limitation is set to about half of what it exports, for half a minute, and the export is watched following it. Your setting is put back afterwards. It costs half a minute's export. With the forced charge on too, the battery is held so that the house exports when it does not.",
-              "capability_test_ihm_forced": "On unless you switch it off. Only from self-consumption, with the battery at 20-90 %: the iHomeManager is told to charge the battery at up to 2 kW for a minute, then to discharge it, and the battery is watched following. With the export cap on too, and the house not exporting, the battery is paused where it charges, else discharged the house's load and 2 kW more, so the cap can be tried. During that time it steers nothing else in the house. The energy management mode is put back first, then the command and the power. No iHomeManager has run this yet."
+              "capability_test_ihm_forced": "On unless you switch it off. Only from self-consumption, with the battery at 20-90 %: the iHomeManager is told to charge the battery at up to 2 kW for a minute, then to discharge it, and the battery is watched following. With the export cap on too, and the house not exporting, the battery is paused where it charges, else discharged the house's load and 2 kW more, so the cap can be tried. During that time it steers nothing else in the house. The energy management mode is put back first, then the command and the power. No iHomeManager has run this yet.",
+              "capability_test_ihm_charger": "Off unless you switch it on. Only while the charger reports no car plugged in: its mode is set from fast charging to eco charging, or back, read back and put back at once. A charge is never started or interrupted. Nothing is written where the mode reads something other than fast or eco. No iHomeManager has run this yet."
             }
           },
           "diagnosis": {

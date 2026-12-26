@@ -4,7 +4,9 @@ title: SG capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-18T13:26:06Z'
+updated_date: '2026-12-26T12:16:45Z'
+field_updated_at:
+  content: '2026-12-26T12:16:45.101Z'
 labels:
   - inverter
   - agent
@@ -13,7 +15,7 @@ dependencies: []
 priority: medium
 ordinal: 10000
 requires:
-  - "hands: an SG owner's daylight run with start/stop allowed, or the extended test on another SG firmware (devices-wanted row 9)"
+  - "hands: an SG owner's daylight run with start/stop allowed, or the effect check measured on another SG firmware (devices-wanted row 9)"
 ---
 
 ## Description
@@ -21,7 +23,7 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Test the SG's start/stop and, on a second firmware, its power limitation, from SG protocol V1.1.58.
 
-The power limitation obeyed on an SG15RT (2026-12-04); start/stop has never been run.
+The power limitation obeyed on an SG15RT (2026-12-04) and read back on an SG5.0RS, whose effect the owner's automation overtook (2026-12-26); start/stop has never been run.
 
 *Unblocked by*: an SG owner's run in daylight with start/stop allowed, or any other SG model's extended test.
 <!-- SECTION:DESCRIPTION:END -->
@@ -95,4 +97,8 @@ check in the options, off by default for start/stop, and the extended modes on t
 2026-12-10: nicklas-la ran auto repeat on 0.1.67 and 0.1.68 (#786); the results are not in the downloads, because an SG's download leaves the kept runs out (T-165 (SG download runs)). No effect check was completed on 2026-12-08 although output was 600 W or more from 11:13 to 12:48 UTC. To look at once the runs arrive: whether the WiNet-S reads 5008 back stale after a write (OFF_BY, three tries, then auto repeat gives up), which would end both checks within seconds.
 
 2026-12-18 CET: power limitation effect established on nicklas-la's SG15RT (2026-12-04, 627 -> 295 W); start/stop never run anywhere (no leave). Source: .wiki/wiki/sources/sg15rt-3p-nicklas-la-anon-40465845536-6-summary.md.
+
+2026-12-26 13:15 CET: the SG test's first run on a second model, bleughb's SG5.0RS (anon-85541281016, #786): the power limitation readback matched (5007, 5008 read back as written, restored). The effect check judged nothing: in the first run the owner's own export automation moved 5008 from 23 to 26 % while the check watched, which read as *no effect*, a false verdict; the engine now reads the written controls back after watching and calls a run another writer changed *could not tell* (2037b1d). Their 8-day recording shows the output following 5008 between 17 and 92 % (within 4 %, work state 0x8200 dispatch run), outside the test. Maintainer's call: record it and wait, ask nobody. Still open: the effect on a second firmware measured by the test, and start/stop anywhere. Source: .wiki/wiki/sources/bleughb-sg-limit-recording-2026-12-26-summary.md.
+
+2026-12-26 13:30 CET: running: make check (/tmp/check260.log, background); on green commit with python3 .agents/tools/commit.py -F /tmp/msg260.txt -- <the T-119 (SG capability test), T-244 (iHomeManager connections per port), T-260 (Charger mode through iHomeManager), T-261 (Inverter limits under iHomeManager) files> plus --append .wiki/wiki/log.md. Uncommitted: ihomemanager_direct.py, ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, translations, german_texts.json, doc/integration_help.md, doc/integration_options.md, doc/text_translation_review.md, device-diagnosis/reference.md, devices-wanted.md, device-ihomemanager.md, the tests. Local main is 1 ahead (2037b1d), 1 behind (#823 merge 7610f61): rebase before any push.
 <!-- SECTION:NOTES:END -->

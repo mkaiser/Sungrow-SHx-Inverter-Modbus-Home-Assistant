@@ -34,6 +34,10 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   *Total active power feed-in limit* at 60.0 % (#815, [sixth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md)).
   So 8028 does not report the app's limitation, or reports it in another code; whether that house's export is held is
   not measured.
+- **It may switch the inverter's own feed-in limitation back off**: an SH25T on P073 under an iHomeManager took
+  the integration's export limit, but its feed-in limitation switch (13087) turned itself off again after a short
+  time (owner, #817; one report, not measured). So the user help sends the limit to the iHomeManager, in the app
+  (`doc/integration_help.md`); the integration leaves the inverter's switch as it is. T-261 (Inverter limits under iHomeManager).
 - **8157 is positive on import**, on the third unit too: on the second unit, with the battery idle, -0.02 kW of inverters and 0.87 kW of
   grid make the load's 0.86 kW, and the phase powers (8559-8564) carry the same sign
   ([second](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-daniel-j-port503-summary.md)); an hour later 0.46 kW
@@ -52,7 +56,7 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   port takes one TCP connection**, so a port another client holds looks
   closed (Sungrow's V1.0.2 document, table 2, as
   `src/sungrow_modbus/ihomemanager/registers.py` records it). Maximo101 reports that their own integration and this one could
-  not both read it ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)), which fits; no diagnosis has measured it: T-244 (iHomeManager connections per port).
+  not both read it ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)), which fits; Daniel J reports 502 to 504 open at once for several pollers (#786). No diagnosis has measured it yet. The diagnosis asks: before it closes its own connection, it opens a second one to each of 502 to 504, reads input 8000 once, and then reads again on its own, all recorded under `connection.second_connection` as *answered*, *refused* or *no answer* (`device-diagnosis/scripts/python/ihomemanager_direct.py`). The backend reconnects by itself, so a *held_after* of *answered* does not rule out that the first connection was dropped and re-opened. A port not opened in the app reads *refused* whatever the rule: read the ports against the app's forwarding settings. T-244 (iHomeManager connections per port).
 - **Its Modbus TCP is off until opened** in the iSolarCloud app:
   *iHomeManager settings → Forwarding channel settings*, port 502, 503 or 504,
   SSL off (Sungrow's *iHomeManager Modbus Transfer User Guide*, 2025). Daniel J has 502-504 open at
@@ -86,6 +90,11 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   battery moved, so they are settings that can be put back there. The
   [first unit](../sources/ihomemanager-ihomemanager-sv930-001-00-p020-anonymous-port503-summary.md) read discharge at 6.8 kW
   in self-consumption beside 0.81 kW of battery power, and from that state the test writes nothing. No unit has run them.
+  **The charger's mode (8048) has a check of its own, off until the owner switches it on**: the other documented
+  mode (0xA0 fast, 0xA1 eco) written, read back and put back, only while 8552 reads 1 (no car plugged in) and 8048
+  a documented mode, so the 0xA7 the fifth unit read stops it. A readback, not what a car does with it; an owner
+  reports changing the mode through 8048 from their own YAML (#816, not measured). No unit has run it.
+  T-260 (Charger mode through iHomeManager).
 - **No serial number** in either revision of Sungrow's document, nor in the
   MIT template. What it says about itself is a type code (`0x072A`), the
   protocol number ("AW0"), the protocol version and its application software

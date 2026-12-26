@@ -1,6 +1,6 @@
 # The texts, for review
 
-**634 texts**: everything in `strings.json` that is not an entity name, by its
+**636 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2828,7 +2828,7 @@ and bold are kept.
 > Nach einem Neustart oder Neuladen werden die Blöcke wieder abgefragt.
 
 
-## Options flow (165)
+## Options flow (167)
 
 ### `options.step.init.title`
 
@@ -3694,6 +3694,12 @@ and bold are kept.
 
 > **DE** Die Batterie je eine Minute zum Laden und zum Entladen zwingen
 
+### `options.step.ihomemanager.sections.capability_test.data.capability_test_ihm_charger`
+
+> **EN** Switch the charger's mode between fast and eco and read it back
+
+> **DE** Den Lademodus der Wallbox zwischen schnell und eco umschalten und zurücklesen
+
 ### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_readback`
 
 > **EN** On unless you switch it off. Each limitation is set to 100 %, switched on and read back; the feed-in limitation once more switched on first, then set. Each is put back, the ratio first. At 100 % it limits nothing; for the moment the switch is on before the ratio is set, your own ratio applies.
@@ -3711,6 +3717,12 @@ and bold are kept.
 > **EN** On unless you switch it off. Only from self-consumption, with the battery at 20-90 %: the iHomeManager is told to charge the battery at up to 2 kW for a minute, then to discharge it, and the battery is watched following. With the export cap on too, and the house not exporting, the battery is paused where it charges, else discharged the house's load and 2 kW more, so the cap can be tried. During that time it steers nothing else in the house. The energy management mode is put back first, then the command and the power. No iHomeManager has run this yet.
 
 > **DE** An, bis du es ausschaltest. Nur aus dem Eigenverbrauch heraus und mit der Batterie bei 20-90 %: Der iHomeManager bekommt den Befehl, die Batterie eine Minute lang mit bis zu 2 kW zu laden und dann zu entladen, und es wird beobachtet, ob sie folgt. Ist auch die Einspeisebegrenzung an und speist das Haus nicht ein, wird die Batterie angehalten, wenn sie lädt, sonst mit dem Hausverbrauch und 2 kW mehr entladen, damit die Begrenzung geprüft werden kann. In dieser Zeit steuert er sonst nichts im Haus. Zurückgesetzt wird zuerst der Modus des Energiemanagements, dann Befehl und Leistung. Noch kein iHomeManager hat das ausgeführt.
+
+### `options.step.ihomemanager.sections.capability_test.data_description.capability_test_ihm_charger`
+
+> **EN** Off unless you switch it on. Only while the charger reports no car plugged in: its mode is set from fast charging to eco charging, or back, read back and put back at once. A charge is never started or interrupted. Nothing is written where the mode reads something other than fast or eco. No iHomeManager has run this yet.
+
+> **DE** Aus, bis du es einschaltest. Nur während die Wallbox meldet, dass kein Auto angesteckt ist: Ihr Lademodus wird von Schnellladen auf Eco-Laden gesetzt oder zurück, zurückgelesen und sofort zurückgesetzt. Ein Ladevorgang wird nie gestartet oder unterbrochen. Liest der Modus etwas anderes als schnell oder eco, wird nichts geschrieben. Noch kein iHomeManager hat das ausgeführt.
 
 ### `options.step.ihomemanager.sections.diagnosis.name`
 

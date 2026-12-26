@@ -41,12 +41,14 @@ from sungrow_modbus.ihomemanager import capability_test as ihm
 from sungrow_modbus.string_inverter import capability_test as sg
 
 from .const import (
+    CONF_CAPABILITY_TEST_IHM_CHARGER,
     CONF_CAPABILITY_TEST_IHM_FEED_IN,
     CONF_CAPABILITY_TEST_IHM_FORCED,
     CONF_CAPABILITY_TEST_IHM_READBACK,
     CONF_CAPABILITY_TEST_SG_LIMITATION,
     CONF_CAPABILITY_TEST_SG_START_STOP,
     CONF_KIND,
+    DEFAULT_CAPABILITY_TEST_IHM_CHARGER,
     DEFAULT_CAPABILITY_TEST_IHM_FEED_IN,
     DEFAULT_CAPABILITY_TEST_IHM_FORCED,
     DEFAULT_CAPABILITY_TEST_IHM_READBACK,
@@ -104,6 +106,10 @@ def _ihm_checks(entry: SungrowConfigEntry) -> frozenset[str]:
         allowed |= ihm.FORCED_CHARGE_CHECKS
     if feed_in and forced:
         allowed |= ihm.BATTERY_EFFECT_CHECKS
+    if options.get(
+        CONF_CAPABILITY_TEST_IHM_CHARGER, DEFAULT_CAPABILITY_TEST_IHM_CHARGER
+    ):
+        allowed |= ihm.CHARGER_CHECKS
     return frozenset(allowed)
 
 
@@ -126,6 +132,7 @@ def _ihm_polled(entry: SungrowConfigEntry) -> dict[str, Any]:
         "discharge_limit_w": watts("max_battery_discharge_power"),
         "battery_w": watts("battery_power"),
         "battery_level": _field(device, "battery_level"),
+        "charger_status": _field(device, "charger_status_raw"),
     }
 
 

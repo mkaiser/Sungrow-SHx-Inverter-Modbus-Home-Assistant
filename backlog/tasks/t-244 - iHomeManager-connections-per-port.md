@@ -1,9 +1,13 @@
 ---
 id: T-244
 title: iHomeManager connections per port
-status: Ready
+status: Verify
 assignee: []
 created_date: '2026-12-22T07:41:12Z'
+updated_date: '2026-12-26T12:16:44Z'
+field_updated_at:
+  status: '2026-12-26T12:16:02.506Z'
+  content: '2026-12-26T12:16:44.105Z'
 labels:
   - ihomemanager
   - agent
@@ -14,6 +18,11 @@ ordinal: 107000
 workflow_history:
   - at: '2026-12-22T07:41:12Z'
     status: Ready
+  - at: '2026-12-26T12:16:02Z'
+    from: Ready
+    status: Verify
+requires:
+  - "hands: an iHomeManager owner's diagnosis with all three ports opened in the app and other clients stopped, ingested"
 ---
 
 ## Description
@@ -29,3 +38,11 @@ Evidence so far: Sungrow's V1.0.2, table 2 (one connection a port, as src/sungro
 Build: in the iHomeManager diagnosis, while its first connection holds the port, open a second one to the same port and read 8000: answered, refused (reset or closed) or no answer, kept three-valued (a timeout is not a refusal). Then the same against each other port opened in the app. Read only. Record it in the document and on .wiki/wiki/entities/device-ihomemanager.md.
 Verify: one owner's run, with the integration's own entry for that unit held off.
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-26 13:20 CET: built. The iHomeManager diagnosis, before it closes its own connection, opens a second one to each of 502-504, reads input 8000 once, then reads again on its own; recorded as connection.second_connection (held, ports: answered / refused / no answer, held_after), read only, skipped for a Logger, over TLS and where the unit answered nothing (device-diagnosis/scripts/python/ihomemanager_direct.py, tests/test_ihomemanager.py). Caveat on the wiki page: the backend reconnects by itself, so held_after answered does not rule out a drop; a port not opened in the app reads refused. Asked for in devices-wanted row 2. Closes with one owner's run, ingested.
+
+2026-12-26 13:30 CET: running: make check (/tmp/check260.log, background); on green commit with python3 .agents/tools/commit.py -F /tmp/msg260.txt -- <the T-119 (SG capability test), T-244 (iHomeManager connections per port), T-260 (Charger mode through iHomeManager), T-261 (Inverter limits under iHomeManager) files> plus --append .wiki/wiki/log.md. Uncommitted: ihomemanager_direct.py, ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, translations, german_texts.json, doc/integration_help.md, doc/integration_options.md, doc/text_translation_review.md, device-diagnosis/reference.md, devices-wanted.md, device-ihomemanager.md, the tests. Local main is 1 ahead (2037b1d), 1 behind (#823 merge 7610f61): rebase before any push.
+<!-- SECTION:NOTES:END -->

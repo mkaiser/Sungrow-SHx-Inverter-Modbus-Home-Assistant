@@ -589,6 +589,78 @@ def test_auto_repeat_waits_for_a_battery_that_can_be_forced() -> None:
     assert not needs({})
 
 
+# -- the charger's mode ------------------------------------------------------------
+
+CHARGER_MODE = 8047  # 8048
+CHARGER_STATUS = 8551  # 8552 (input)
+
+
+class FakeCharger(FakeIHomeManager):
+    """A unit beside a wallbox: 8048 in holding, 8552 in input."""
+
+    def __init__(self, mode: int = 0xA0, status: int | None = 1) -> None:
+        """Start with the charger's mode and status as given."""
+        super().__init__()
+        self.holding[CHARGER_MODE] = mode
+        self.status = status
+
+    def _inputs(self) -> dict[int, int]:
+        out = super()._inputs()
+        if self.status is not None:
+            out[CHARGER_STATUS] = self.status
+        return out
+
+
+async def test_the_charger_mode_is_read_back_and_put_back() -> None:
+    fake = FakeCharger(mode=0xA0)
+    outcome = await _run(fake, ihm.CHARGER_CHECKS)
+
+    assert _steps(outcome)["charger_mode_readback"].verdict == MATCH
+    assert fake.writes == [(CHARGER_MODE, 0xA1), (CHARGER_MODE, 0xA0)]
+    assert fake.holding[CHARGER_MODE] == 0xA0
+    assert outcome.code == 0
+
+
+async def test_eco_is_switched_to_fast_and_back() -> None:
+    fake = FakeCharger(mode=0xA1)
+    await _run(fake, ihm.CHARGER_CHECKS)
+
+    assert fake.writes == [(CHARGER_MODE, 0xA0), (CHARGER_MODE, 0xA1)]
+
+
+@pytest.mark.parametrize(
+    ("mode", "status"),
+    [
+        (0xA0, 2),  # a car plugged in
+        (0xA0, 3),  # charging
+        (0xA7, 1),  # a mode no document names, read beside a finished session
+        (0xA0, None),  # the status refused
+    ],
+)
+async def test_the_charger_mode_is_not_written_unless_documented_and_unplugged(
+    mode: int, status: int | None
+) -> None:
+    fake = FakeCharger(mode=mode, status=status)
+    outcome = await _run(fake, ihm.CHARGER_CHECKS)
+
+    assert _steps(outcome)["charger_mode_readback"].verdict != MATCH
+    assert fake.writes == []
+
+
+async def test_the_charger_mode_is_not_written_without_its_leave() -> None:
+    fake = FakeCharger()
+    await _run(fake, ihm.READBACK_CHECKS)
+
+    assert all(address != CHARGER_MODE for address, _ in fake.writes)
+
+
+def test_auto_repeat_waits_for_an_unplugged_charger() -> None:
+    needs = ihm.NEEDS["charger_mode_readback"][1]
+    assert needs({"charger_status": 1})
+    assert not needs({"charger_status": 2})
+    assert not needs({})
+
+
 # -- the cap with the battery held ---------------------------------------------------
 
 BATTERY_CAP = "feed_in_limitation_effect_battery"
@@ -871,6 +943,7 @@ async def test_auto_repeat_runs_an_ihomemanager_at_any_hour(
 async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -> None:
     from custom_components.sungrow_modbus import documented_capability_test as dct
     from custom_components.sungrow_modbus.const import (
+        CONF_CAPABILITY_TEST_IHM_CHARGER,
         CONF_CAPABILITY_TEST_IHM_FEED_IN,
         CONF_CAPABILITY_TEST_IHM_FORCED,
         CONF_CAPABILITY_TEST_IHM_READBACK,
@@ -881,7 +954,8 @@ async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -
     from homeassistant.data_entry_flow import FlowResultType
 
     entry = await setup_unit_247(hass, KIND_IHOMEMANAGER)
-    # Every check is allowed until switched off; the held cap needs both.
+    # Every check is allowed until switched off, the charger's off until on;
+    # the held cap needs both the cap's and the forced charge's.
     assert dct.consented(entry) == (
         ihm.READBACK_CHECKS
         | ihm.EFFECT_CHECKS
@@ -899,11 +973,14 @@ async def test_the_options_page_sets_what_the_test_may_do(hass: HomeAssistant) -
                 CONF_CAPABILITY_TEST_IHM_READBACK: True,
                 CONF_CAPABILITY_TEST_IHM_FEED_IN: False,
                 CONF_CAPABILITY_TEST_IHM_FORCED: True,
+                CONF_CAPABILITY_TEST_IHM_CHARGER: True,
             },
             SECTION_DIAGNOSIS: {CONF_REPORTER: "stand-in"},
         },
     )
     assert done["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_REPORTER] == "stand-in"
-    assert dct.consented(entry) == ihm.READBACK_CHECKS | ihm.FORCED_CHARGE_CHECKS
+    assert dct.consented(entry) == (
+        ihm.READBACK_CHECKS | ihm.FORCED_CHARGE_CHECKS | ihm.CHARGER_CHECKS
+    )
     assert await hass.config_entries.async_unload(entry.entry_id)

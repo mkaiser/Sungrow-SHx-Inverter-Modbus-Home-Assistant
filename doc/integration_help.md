@@ -140,6 +140,11 @@ The SH-T and SH-RS refuse these writes, so the entities are not there.
   unavailable rather than 0 W. The energy
   manager's own entry measures them, and the dashboard's power flow takes
   them from there ([the power flow](dashboard.md#the-power-flow)).
+- **Under an iHomeManager, set the feed-in limit on the iHomeManager**, in the
+  iSolarCloud app, not with the inverter's *Feed-in limit mode*: one owner saw
+  the manager switch the inverter's own limitation back off within minutes.
+  The iHomeManager's entry shows its *Feed-in limitation* and *Feed-in
+  limitation ratio* as readings.
 - **On some inverters the daily import and export registers stay at 0** while
   the totals count (seen on an SH6.0RS and an SH15T, both through a WiNet-S).
   *Daily imported energy* and *Daily exported energy* then come from the
