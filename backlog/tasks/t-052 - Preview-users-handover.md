@@ -4,9 +4,9 @@ title: Preview users handover
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-25T23:48:05Z'
+updated_date: '2026-12-26T02:59:33Z'
 field_updated_at:
-  content: '2026-12-25T23:48:05.038Z'
+  content: '2026-12-26T02:59:33.366Z'
 labels:
   - release
   - agent
@@ -67,4 +67,8 @@ the mirror is going away.
 2026-12-26 00:40 CET: step 3 measured on a real site: bar12 switched by the five steps over the API, 285 of 286 ids and the device areas back, statistics continuous (raw note bar12-preview-switch-2026-12-26). fwitten stopped before any change: its three entries were disabled by a user since 21:38; waits for the maintainer. gerd waits for the wallbox snapshot decision. installing.md and the install skill carry the lessons (address redacted in diagnostics, reconfigure holds it; options form wants every section; disabled entries; test history starts empty). Uncommitted.
 
 2026-12-26 00:48 (save): fwitten ignored (maintainer: its Home Assistant instance moved; fwitten-ha.env points at the old one). gerd's copy: the first unpaced run on the host got InfluxDB killed for memory at 00:37:58 (HA lost 40 events); influx_copy.py now copies window by window (V1.copy_all, default 7-day windows, test added), resumed 00:47 with --pause 30 (watch /tmp/claude-sites/gerd-influx/watch2.log, log /share/influx-copy/copy.log on the host). Raw notes bar12-preview-switch-2026-12-26 and gerd-influx-copy-2026-12-26 (the latter to be completed with the result). Gate running for the commit of skills, docs, influx_copy.py and wiki.
+
+2026-12-26 01:12 (save): gerd's copy resumed 01:02 on the host, paced, at the maintainer's word: --since 2023-11-01 --max-heap-mb 700 --pause 30 (influx_copy.py: no first-point queries with --since, heap guard from /debug/vars; 2 tests). ~1-1.5 min per window, heap ~400 MB, no kill so far; ~4 h. Watch: /tmp/claude-sites/gerd-influx/watch3.log; log /share/influx-copy/copy.log. Uncommitted: influx_copy.py, tests, skill, guide (with the result's raw note). 2d92791 committed, unpushed: waits for the maintainer's go.
+
+2026-12-26 04:00 CET save: gerd's paced InfluxDB copy (on gerd's host, --since 2023-11-01 --max-heap-mb 700) wrote windows 2023-11 .. 2025-03-13 with no MISMATCH, 69 heap waits; then gerd's host ran out of memory and went down at ~03:45 (router answers, HA and SSH do not; needs a power cycle on site). Copy process is gone; plan file /share/influx-copy/influx_copy_plan.json allows a resume. Watchers stopped, tunnel down. Raw note .wiki/raw/gerd-influx-copy-host-down-2026-12-26.md written (uncommitted, no source page yet). Recommendation to maintainer: do not resume on this host (Grafana regex, buildtsi, or more memory first). Owed: skill/guide warning that --max-heap-mb guards InfluxDB's heap, not the host; uncommitted: scripts/helpers/influx_copy.py, tests/test_influx_copy.py, skills/sungrow-influx-migration/SKILL.md, doc/influx_migration_llm_guide.md, the raw note. 2d92791 unpushed. Next: when gerd's host is back, check InfluxDB, HA, and the add-on log; then commit after the gate, ask before pushing.
 <!-- SECTION:NOTES:END -->

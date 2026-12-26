@@ -184,8 +184,14 @@ RAM until it is idle, 10 minutes by default). The copy therefore goes
 window by window, every pair in one 7-day window (one shard) before the next;
 on a host with 4 GB or less, pace it from the start with `--pause 30` and
 watch its memory. A host with no memory to spare (swap nearly full) is no
-place for the copy: one 4 GB host's InfluxDB was killed for memory twice, and
-Home Assistant lost the events of those seconds each time:
+place for the copy: on a Raspberry Pi with 4 GB, InfluxDB was killed for memory twice, and
+Home Assistant lost the events of those seconds each time; paced with the heap
+guard, InfluxDB survived but the whole host went down after about three hours.
+Offer the Grafana regex there. On a host with room, add
+`--since <date> --max-heap-mb 700`: no first-point query per series (each
+reads the whole history), and a wait before each window while the server's
+heap is above the limit. The guard watches InfluxDB, not the host: watch the
+host's free memory and swap too.
 
 ```bash
 python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant

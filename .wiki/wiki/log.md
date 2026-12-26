@@ -3820,3 +3820,7 @@ The five steps over the API at bar12: entry deleted, preview uninstalled and for
 ## [2026-12-26] ingested | gerd's InfluxDB copy, killed for memory twice and stopped
 
 The copy of gerd's YAML-package series to his device-scoped ids ran beside InfluxDB, some 300 times faster than over the VPN, and got InfluxDB killed for memory twice on his 4 GB host: pair after pair after eight minutes, then window by window before the first window, from 189 first-point queries in a row with swap already full. Home Assistant lost 40 and 72 events. Stopped with a few pairs copied. Pages: [the copy](sources/gerd-influx-copy-2026-12-26-summary.md), [adopting the legacy entity ids](concepts/legacy-id-adoption.md).
+
+## [2026-12-26] ingested | gerd's paced InfluxDB copy took the host down
+
+The paced resume (`--since`, `--max-heap-mb 700`) wrote 2023-11 to 2025-03-13 without a kill of InfluxDB, then gerd's 3.8 GB host ran out of memory and stopped answering; added to [gerd-influx-copy-2026-12-26.md](sources/gerd-influx-copy-2026-12-26-summary.md).

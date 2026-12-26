@@ -131,16 +131,27 @@ those seconds. So:
 - **Look at the headroom before you start**: free memory and swap on the
   host (`free -m` from the SSH add-on), and InfluxDB's own use. A host whose
   swap is nearly full has none: stop there, tell the person, and offer the
-  Grafana regex from step 1 instead. On one 4 GB host (InfluxDB at 2 GB,
+  Grafana regex from step 1 instead. On a Raspberry Pi with 4 GB (InfluxDB at 2 GB,
   most old shards on the in-memory index, its log says *Mixed shard index
   types*) InfluxDB was killed for memory twice: unpaced after eight
   minutes, and once more right at the start, when the script asked every
   series for its first point in a row. Each time Home Assistant lost the
-  events of those seconds ("Resumed, lost 72 events" in its log).
-- **Pace it** on a small host: `--pause 30`. The copy goes window by window,
-  every pair in a 7-day window (one shard) before the next, and the pause
-  lets the shards it left go cold. Memory climbing anyway: stop (Ctrl-C),
-  wait until it falls back, run the same command with a longer pause.
+  events of those seconds ("Resumed, lost 72 events" in its log). Paced
+  with the heap guard below, its InfluxDB was not killed again, but after
+  about three hours the whole host ran out and went down until someone
+  restarted it on site: the guard watches InfluxDB, not the host.
+- **Pace it** on a small host: `--pause 30 --since <a date before the
+  oldest point> --max-heap-mb 700`. The copy goes window by window, every
+  pair in a 7-day window (one shard) before the next; the pause lets the
+  shards it left go cold; `--since` spares the server a first-point query
+  per series (each reads the whole history; in a row they got that host's
+  InfluxDB killed); `--max-heap-mb` waits before a window while InfluxDB's
+  heap and write caches (`/debug/vars`, no credentials needed) are above it.
+  Its resting heap is a few hundred MB; leave room to the host's free memory.
+  It guards InfluxDB only: watch the host's free memory and swap as well,
+  and stop when swap runs low.
+  Memory climbing anyway: stop (Ctrl-C), wait until it falls back, run the
+  same command with a longer pause.
 - **Run it beside InfluxDB** where you can (the SSH add-on, with
   `apk add python3` if it has none; gone again at the add-on's restart):
   over a VPN the same copy ran some 300 times slower. Read the credentials

@@ -438,6 +438,65 @@ def test_every_pair_is_copied_in_a_window_before_the_next_window() -> None:
     assert found == [20, 20]
 
 
+class WatchedInflux(FakeInflux):
+    """The fake, keeping each statement and answering /debug/vars from a list."""
+
+    def __init__(self, heaps: list[float] | None = None) -> None:
+        """Start empty; `heaps` are the MB `/debug/vars` reports, one per call."""
+        super().__init__()
+        self.statements: list[str] = []
+        self.heaps = heaps or []
+
+    def __call__(self, request: urllib.request.Request) -> io.BytesIO:
+        """Answer one HTTP request."""
+        url = urllib.parse.urlparse(request.full_url)
+        if url.path == "/debug/vars":
+            heap = self.heaps.pop(0) if self.heaps else 0
+            stats = {"memstats": {"HeapInuse": int(heap * 2**20)}}
+            return io.BytesIO(json.dumps(stats).encode())
+        if url.path == "/query":
+            self.statements.append(dict(urllib.parse.parse_qsl(url.query))["q"])
+        return super().__call__(request)
+
+
+def test_a_start_date_spares_the_server_the_first_point_queries() -> None:
+    """Each asks for a series' whole history; 189 in a row killed a small server."""
+    influx = WatchedInflux()
+    for day in range(10):
+        influx.add("W", PAIR.old, day * DAY + S, value=1.0)
+    influx.add("W", PAIR.new, 11 * DAY, value=2.0)
+    client = V1("http://influx", "ha", influx)
+    plans = client.plan(PAIR)
+    influx.statements.clear()
+
+    found = client.copy_all(plans, timedelta(days=7), lambda _text: None, since=0)
+
+    assert found == [10]
+    assert not [q for q in influx.statements if "FIRST(" in q.upper()]
+
+
+def test_a_full_server_is_waited_for_before_the_next_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    influx = WatchedInflux(heaps=[1500, 1200, 400, 400])
+    for day in range(10):
+        influx.add("W", PAIR.old, day * DAY + S, value=1.0)
+    influx.add("W", PAIR.new, 11 * DAY, value=2.0)
+    client = V1("http://influx", "ha", influx)
+    plans = client.plan(PAIR)
+    slept: list[float] = []
+    monkeypatch.setattr("influx_copy.time.sleep", slept.append)
+    said: list[str] = []
+
+    client.copy_all(plans, timedelta(days=7), said.append, since=0, max_heap_mb=800)
+
+    assert slept == [30, 30]
+    assert said[:2] == [
+        "  waiting: the server holds 1500 MB",
+        "  waiting: the server holds 1200 MB",
+    ]
+
+
 def test_a_changed_unit_moves_the_copy_into_the_new_measurement() -> None:
     """A YAML current in V: the integration's points are in A, and so is the copy."""
     influx = FakeInflux()

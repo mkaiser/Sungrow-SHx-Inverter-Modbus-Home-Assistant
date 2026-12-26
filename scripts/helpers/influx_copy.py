@@ -28,8 +28,10 @@ On InfluxDB 1.x, writing into old shards brings each one's index and write
 cache into memory until it goes cold (10 minutes by default), so a fast copy
 over years can grow the server by gigabytes; one killed for memory replays
 those writes when it starts. Watch its memory during the first pair; on a
-small host, `--pause 30` paces it: every pair is copied in one 7-day
-window (one shard) before the next window is touched.
+small host, `--pause 30 --since <date> --max-heap-mb 700` paces it: every
+pair is copied in one 7-day window (one shard) before the next window is
+touched, no series is asked for its first point, and a window waits while the
+server's heap is above the limit.
 
 The pairs come from the entry's diagnostics download (`id_changes`), which
 holds the ids Home Assistant really gave. Nothing but the standard library is
@@ -290,6 +292,22 @@ class V1:
             raise RuntimeError(f"{statement}: {result['error']}")
         return list(result.get("series", []))
 
+    def heap_mb(self) -> float:
+        """Return the server's Go heap in use plus its write caches, in MB.
+
+        From `/debug/vars`, which 1.x serves without credentials: what grows
+        while old shards are written, before the kernel kills the server.
+        """
+        request = urllib.request.Request(f"{self.url}/debug/vars", headers=self.headers)
+        with self.opener(request) as response:
+            stats = json.load(response)
+        caches = sum(
+            value.get("values", {}).get("memBytes", 0)
+            for key, value in stats.items()
+            if key.startswith("tsm1_cache")
+        )
+        return (stats["memstats"]["HeapInuse"] + caches) / 2**20
+
     def write(self, lines: list[str]) -> None:
         """Write points in line protocol (nanosecond precision)."""
         params = {"db": self.database, "precision": "ns"}
@@ -455,6 +473,8 @@ class V1:
             self.count(source, plan.pair, plan.pair.old, stop, start)
             for source in sources
         )
+        if not old:
+            return False, 0, 0
         have = self.count(plan.into, plan.pair, plan.pair.new, stop, start)
         if have >= old:
             return False, 0, have
@@ -506,6 +526,8 @@ class V1:
         report: Callable[[str], None],
         pause: float = 0,
         sources: list[tuple[str, ...]] | None = None,
+        since: int | None = None,
+        max_heap_mb: float = 0,
     ) -> list[int]:
         """Copy every plan, one window for all of them before the next window.
 
@@ -516,7 +538,12 @@ class V1:
         of 189 plans so (gerd, 2026-12-26). Window by window, aligned to the
         epoch like the 7-day shard groups of a retention policy without an
         end, one old shard is hot at a time. `pause` follows each window that
-        wrote. `sources`, per plan, the old measurements landing where its
+        wrote. `since` (ns) starts every plan there instead of asking each
+        old series for its first point: that query reads a series' whole
+        history, and 189 of them in a row got a 4 GB host's InfluxDB killed
+        before the first window. `max_heap_mb` waits before a window while
+        the server's heap and write caches (`heap_mb`) are above it.
+        `sources`, per plan, the old measurements landing where its
         copies do (by default those of the plans given). Return the points
         found under the new id before the cut-off, per plan in the order given.
         """
@@ -528,7 +555,14 @@ class V1:
                 for p in plans
                 if p.pair == plan.pair and p.into == plan.into
             )
-            kinds, first = self.prepare(plan, alike)
+            if since is None:
+                kinds, first = self.prepare(plan, alike)
+            else:
+                kinds = {
+                    **self.field_kinds(plan.measurement),
+                    **self.field_kinds(plan.into),
+                }
+                first = since
             prepared.append((plan, alike, kinds, first))
         found = [0] * len(plans)
         firsts = [first for *_, first in prepared if first is not None]
@@ -539,6 +573,9 @@ class V1:
         end = max(plan.cutoff_ns for plan in plans)
         while start < end:
             stop = start + step
+            while max_heap_mb and (heap := self.heap_mb()) > max_heap_mb:
+                report(f"  waiting: the server holds {heap:.0f} MB")
+                time.sleep(max(pause, 30))
             written = copied = 0
             for index, (plan, alike, kinds, first) in enumerate(prepared):
                 if first is None or first >= stop or start >= plan.cutoff_ns:
@@ -802,6 +839,19 @@ def main() -> int:
         help="1.x: days per window, all pairs in a window before the next; 7 matches "
         "the shard groups of a retention policy without an end (default 7)",
     )
+    parser.add_argument(
+        "--since",
+        help="1.x: start every pair at this date (YYYY-MM-DD, before the oldest "
+        "point) instead of asking each old series for its first point, a query "
+        "over its whole history that a small server may not survive",
+    )
+    parser.add_argument(
+        "--max-heap-mb",
+        type=float,
+        default=0,
+        help="1.x: before each window, wait while the server's heap and write "
+        "caches (/debug/vars) are above this many MB",
+    )
     args = parser.parse_args()
 
     if args.database and not (args.org or args.bucket):
@@ -836,7 +886,10 @@ def main() -> int:
 
     chunk = timedelta(days=args.chunk_days)
     if isinstance(client, V1):
-        founds = client.copy_all(plans, chunk, print, args.pause)
+        since = to_ns(args.since) if args.since else None
+        founds = client.copy_all(
+            plans, chunk, print, args.pause, since=since, max_heap_mb=args.max_heap_mb
+        )
     else:
         founds = []
         for plan in plans:
