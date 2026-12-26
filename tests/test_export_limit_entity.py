@@ -494,7 +494,8 @@ async def test_an_unread_firmware_refuses_the_write(
 
 
 @pytest.mark.parametrize(
-    "firmware", ["SAPPHIRE-H_01011.95.03", "SAPPHIRE-H_01011.71.21"]
+    "firmware",
+    ["SAPPHIRE-H_01011.95.03", "SAPPHIRE-H_01011.71.21", "PEARL-H_01011.01.30"],
 )
 async def test_firmware_without_13250_writes_on_2582_alone(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit, firmware: str

@@ -173,15 +173,28 @@ RAW_NOTES = Path(__file__).resolve().parent.parent / ".wiki" / "raw"
 
 
 def _confirmed_in_a_diagnosis(check: str, version: str) -> bool:
-    """Say whether a committed document confirms `check` on this firmware."""
+    """Say whether a committed document confirms `check` on this firmware.
+
+    The firmware is either string a device reports: 13250's in `firmware`, or
+    2582's version 1, which is the whole identity where 13250 never answers.
+    """
     return any(
-        version in json.dumps(document.get("firmware"))
+        (
+            version in json.dumps(document.get("firmware"))
+            or version == _version_1(document)
+        )
         and any(
             row.get("check") == check and row.get("verdict") == CONFIRMED
             for row in (capability_test_block(document) or {}).get("effects", [])
         )
         for _, document in DOCUMENTS
     )
+
+
+def _version_1(document: dict) -> str | None:
+    """Return the document's 2582 string, its version 1, or None."""
+    values = (document.get("readings") or {}).get("values") or {}
+    return values.get("sungrow_version_1")
 
 
 def _watched_in_a_raw_note(topic: str, version: str) -> bool:

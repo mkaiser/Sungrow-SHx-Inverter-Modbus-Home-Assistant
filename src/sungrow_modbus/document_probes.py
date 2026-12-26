@@ -44,8 +44,8 @@ class State(StrEnum):
 #: forwarded by a WiNet-S or a Logger, so it answers only on a direct path.
 DIRECT_ONLY_LABEL = "PV power of today (6100, direct-only)"
 
-#: The probe of the inverter's firmware string, which one measured firmware
-#: hangs up on and three never answer (`capabilities.ABSENT_ON_FIRMWARE`).
+#: The probe of the inverter's firmware string, which some measured firmware
+#: hangs up on or never answers (`capabilities.ABSENT_ON_FIRMWARE`).
 FIRMWARE_BLOCK_LABEL = "firmware block (13250, spec V1.1.7+)"
 
 #: What to read to establish each capability axis.

@@ -60,4 +60,7 @@ On an [SH-T on P073](firmware-pearl-h-b000-v000-p073.md) under an iHomeManager i
 "Sungrow EMS" disabled: the manager still wrote it ([the reading](../sources/sh20t-b000v000p073-3p-maximo101-anon-50230006211-battery-sungrow-winet-lan-summary.md)). An SH10T on P041
 under External EMS read 828 once ([the reading](../sources/sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2-summary.md)). What it does at 0 there is unwatched.
 
-Measured on P020, P022, P023 and the SH-RS's P070 only (VPP and the cloud's charge on P020 alone); the SH-T's, and the 330 and 599 in mode 0, are not.
+**On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md)**, over RS485, the capability test's check: 40 written under External EMS ended
+a 1249 W charge 40 to 43 s later, and the inverter set its EMS mode to 0 ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+
+Measured on P020, P022, P023, the SH-RS's P070 and the SH-T's version 1 01.30 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.

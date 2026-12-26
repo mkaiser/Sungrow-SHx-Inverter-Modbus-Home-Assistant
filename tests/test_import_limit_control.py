@@ -42,6 +42,8 @@ CONFIRMED = (
     "PEARL-H_B001.V001.P038",
     # And in Mike Grant's (2026-12-09).
     "PEARL-H_B000.V000.P067",
+    # And an anonymous SH15T's over RS485, known by 2582 alone (2026-12-26).
+    "PEARL-H_01011.01.30",
 )
 UNCONFIRMED = "SAPPHIRE-H_01011.95.03"
 KEY = "site_import_power_limit"

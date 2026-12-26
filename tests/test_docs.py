@@ -246,16 +246,31 @@ def test_the_wanted_list_names_every_confirmed_firmware(item: int) -> None:
     text = (REPO / "device-diagnosis" / "devices-wanted.md").read_text(encoding="utf-8")
     capability, platform = WANTED_CONTROLS[item]
     confirmed = {
-        firmware[-4:]
+        _short(firmware)
         for firmware in CONFIRMED_ON_FIRMWARE[capability]
         if firmware.startswith(platform)
     }
     heading, _, body = text.split(f"\n### {item}. ", 1)[1].partition("\n")
     body = body.split("\n## ", 1)[0].split("\n### ", 1)[0]
-    missing = confirmed - set(PATCH.findall(body))
+    missing = {name for name in confirmed if not _names(body, name)}
     assert not missing, f"item {item} does not say it was watched on {missing}"
-    asked = confirmed & set(PATCH.findall(heading))
+    asked = {name for name in confirmed if _names(heading, name)}
     assert not asked, f"item {item} still asks for {asked}"
+
+
+def _short(firmware: str) -> str:
+    """Name a firmware as a page does: its patch (`P022`), or a version 1 whole.
+
+    A firmware without 13250 is known by 2582 alone (`SAPPHIRE-H_01011.95.03`),
+    which has no patch to shorten to, so a page names it `01011.95.03`.
+    """
+    patch = PATCH.search(firmware)
+    return patch.group(0) if patch else firmware.split("_", 1)[1]
+
+
+def _names(text: str, short: str) -> bool:
+    """Whether `text` names the firmware `short`: a patch as a word, else as is."""
+    return short in PATCH.findall(text) if PATCH.fullmatch(short) else short in text
 
 
 def test_the_wanted_list_explains_every_item() -> None:

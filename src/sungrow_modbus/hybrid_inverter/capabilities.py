@@ -542,6 +542,12 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     "SAPPHIRE-H_01011.71.21": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
+    # And on an SH15T, the oldest PEARL-H read, over RS485 through a Modbus
+    # server (2026-12-26): each dropped the connection in 3 of 3 rounds.
+    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
+    "PEARL-H_01011.01.30": frozenset(
+        {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
+    ),
 }
 
 #: What register 5002 reports. Asking beats inferring, so this outranks the
@@ -651,8 +657,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # (wiki raw: gerd-ems-heartbeat-2026-12-19). adelin's SH6.0RS through a
     # WiNet-S, 2026-12-21, the same check: over 40 to 42 s later.
     #   sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan.json
+    # An anonymous SH15T on PEARL-H 01.30 over RS485, 2026-12-26, the same
+    # check: a 1249 W charge ended 40 to 43 s later, EMS mode set to 0.
+    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
     Capability.EMS_HEARTBEAT_CONTROL: frozenset(
         {
+            "PEARL-H_01011.01.30",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",
@@ -736,8 +746,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # adelin's SH6.0RS through a WiNet-S, 2026-12-21: a 720 W cap took import
     # from 1347 W to 728 W, 1346 W after.
     #   sh60rs-b000v001p070-1p-adelin-anon-52487650120-battery-sungrow-winet-lan.json
+    # An anonymous SH15T on PEARL-H 01.30 over RS485, 2026-12-26: a 510 W cap
+    # took import from 1035 W to 405 W, 1068 W after.
+    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
     Capability.SITE_IMPORT_LIMIT_CONTROL: frozenset(
         {
+            "PEARL-H_01011.01.30",
             "PEARL-H_B000.V000.P067",
             "PEARL-H_B001.V001.P038",
             "SAPPHIRE-H_B001.V000.P020",
@@ -800,8 +814,12 @@ CONFIRMED_ON_FIRMWARE: dict[Capability, frozenset[str]] = {
     # cable and through its WiNet-S, fwitten's master and slave on P023 and
     # gerd's SH8.0RT on P022 (wiki raw: global-mpp-scan-sites-2026-12-24).
     # Every one swept both trackers and was back at full PV within 2.2 s.
+    # An anonymous SH15T on PEARL-H 01.30 over RS485, 2026-12-26, the
+    # capability test's check: tracker 2 swept from 81 V to 839 V.
+    #   sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan.json
     Capability.GLOBAL_MPP_SCAN_CONTROL: frozenset(
         {
+            "PEARL-H_01011.01.30",
             "SAPPHIRE-H_B001.V000.P020",
             "SAPPHIRE-H_B001.V000.P022",
             "SAPPHIRE-H_B001.V000.P023",

@@ -105,6 +105,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan` | Omar | SH10T (`0x0E23`) | direct LAN port (reported), **via a Modbus proxy** | SHB100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | yes | yes | yes | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2` | omar | SH10T (`0x0E23`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBH100 V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan` | omar | SH10T (`0x0E23`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBH100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
+| `sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan` | anonymous | SH15T (`0x0E25`) | direct LAN port, **via a Modbus proxy** | SBH100 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | — | no |
 | `sh15t-b000v000p067-3p-code-imstillalive-anon-07241574740-battery-unknown-meter-logger` | code-imstillalive | SH15T (`0x0E25`) | Logger (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | — | yes?[^dongle] | yes | — |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-2` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-3` | Mike Grant | SH15T (`0x0E25`) | WiNet-S, wired (reported) | Sungrow SBH200-V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
@@ -378,6 +379,7 @@ that has only one would make the next pair.
 | SH10T | direct_lan | B001.V001.P041 (1 reading) |
 | SH10T | winet_lan | B001.V001.P038 (2 readings) |
 | SH10T | winet_lan | B001.V001.P041 (2 readings) |
+| SH15T | direct (measured) | unknown (1 reading) |
 | SH15T | logger | B000.V000.P067 (1 reading) |
 | SH15T | winet_lan | B000.V000.P067 (6 readings) |
 | SH15T | winet_lan | B000.V000.P071 (4 readings) |

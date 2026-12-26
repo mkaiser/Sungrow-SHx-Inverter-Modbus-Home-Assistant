@@ -28,6 +28,9 @@ on [P022](firmware-sapphire-h-b001-v000-p022.md). Each read 0x55, swept both tra
 and was back at full PV within 1.4-2.2 s. **Through bar12's [WiNet-S](device-winet-s.md)** 30230 reads 0x55 too, the
 write is taken, and the sweep shows in the dongle's readings.
 
+On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md) over RS485, the capability test's check: tracker 2 from 81 V to 839 V
+([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+
 Not measured: a scan through another WiNet-S, with the battery charging or discharging hard, or on any other firmware.
 
 ## In the code
@@ -35,7 +38,7 @@ Not measured: a scan through another WiNet-S, with the battery charging or disch
 - `InverterGlobalMppScan` (`src/sungrow_modbus/hybrid_inverter/registers.py`), polled every 600 s only so that
   `Capability.GLOBAL_MPP_SCAN` can be probed; granted only by a mode code (`GRANTED_ONLY_BY`).
 - The button *Start global MPP scan* (`scripts/generate/tables/writes.py`, `BUTTONS`), gated by
-  `GLOBAL_MPP_SCAN_CONTROL`: granted on P020, P022 and P023 (`CONFIRMED_ON_FIRMWARE`), and elsewhere only where a
+  `GLOBAL_MPP_SCAN_CONTROL`: granted on P020, P022, P023 and the SH-T's version 1 01.30 (`CONFIRMED_ON_FIRMWARE`), and elsewhere only where a
   device's own capability test watched a scan (`capability_test.unlock`).
 - The capability test's *global MPP scan* check (`src/sungrow_modbus/capability_test/effects_scan.py`) writes 0xAA with
   at least 100 W of PV and confirms where a tracker's voltage leaves its own range by 30 V and 10 %; through a dongle,

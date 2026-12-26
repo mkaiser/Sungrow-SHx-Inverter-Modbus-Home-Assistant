@@ -108,6 +108,8 @@ in kW. The diagnosis's register dump reads it too.
   from 13339 W to 12132 W, 13366 W after ([the reading](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-5-summary.md)). The charge
   went almost whole, so import ended 588 W under the cap: the limit acts, its scale is not shown there. An earlier run
   went the same way and could not tell: 2660, 1412, 2667 W under 2030 W.
+- **On an [SH15T](device-sh-t.md) on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md) it holds**, over RS485 through a Modbus server: a
+  510 W cap took import from 1035 W to 405 W, 1068 W after ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
 - **On [`01011.95.03`](firmware-sapphire-h-01011-95-03.md) it did not hold**, the first measured
   failure: at [swo14](installation-swo14.md)'s SH10RT-20 a 520 W cap against 1030 W of import
   under a forced charge moved nothing (992 W during, 1020.5 W after). That battery was at 3.3 %
@@ -150,11 +152,11 @@ the cable and a WiNet-S alike where a house has both.
 ## For the integration
 
 A control needs a write watched by this repository, per firmware
-([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038 and P067 one each (BiergitKraft, Mike Grant), P020 three, the last by the
+([firmware gating](../concepts/firmware-gating.md)): P022 has two (gerd), P023 three (bar12), the SH-RS's P066 and P070 one each (icefest, adelin), the SH-T's P038, P067 and version 1 01.30 one each (BiergitKraft, Mike Grant, an anonymous SH15T), P020 three, the last by the
 [capability test](../concepts/capability-test.md)'s `--import-limit` check, which is how other
 firmware gets one.
 
-So on P020, P022, P023, the SH-RS's P066 and P070 and the SH-T's P038 and P067 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
+So on P020, P022, P023, the SH-RS's P066 and P070 and the SH-T's P038, P067 and 01.30 it is the number *Grid import limit* (`Capability.SITE_IMPORT_LIMIT_CONTROL`
 in `CONFIRMED_ON_FIRMWARE`), 10-50000 W in steps of 10 W, one count each: the words 1-5000 the
 SH10RT and the SH10RS accept. There the read-only sensor is not created. Its top, 50000 W, is the largest word the register takes, not a rating: the
 cap is on the site's import, so the inverter's own power is no bound for it. [peter-sm](installation-peter-sm.md)'s owner

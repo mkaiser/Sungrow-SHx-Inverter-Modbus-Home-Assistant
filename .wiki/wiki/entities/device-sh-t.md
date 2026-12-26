@@ -18,8 +18,12 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
 
 ## What is established
 
-- **Read once without a module, over RS485**: [oliver-graf](installation-oliver-graf.md)'s SH25T on P071
-  ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)). Every other reading went through a [WiNet-S](device-winet-s.md) or, two at
+- **Read twice without a module, over RS485**: [oliver-graf](installation-oliver-graf.md)'s SH25T on P071
+  ([the reading](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)),
+  and an anonymous SH15T on [PEARL-H 01011.01.30](firmware-pearl-h-01011-01-30.md) through a Modbus server, whose
+  firmware block (13250-13280) and meter channel 2 (13200) drop the connection, as on the old SH-RT versions; with two
+  capability-test runs ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
+  Every other reading went through a [WiNet-S](device-winet-s.md) or, two at
   [code-imstillalive](installation-code-imstillalive.md), a Logger1000A, which refused the same blocks a WiNet-S does. There
   is no third way in: **the T series has no LAN port of its own**, only a WiNet-S2 (the one module
   Sungrow lists for it, [the manual](../sources/winet-s-s2-user-manual-ver12-summary.md)) or an RS485
