@@ -4,10 +4,10 @@ title: iHomeManager connections per port
 status: Verify
 assignee: []
 created_date: '2026-12-22T07:41:12Z'
-updated_date: '2026-12-26T12:16:44Z'
+updated_date: '2026-12-26T17:18:47Z'
 field_updated_at:
   status: '2026-12-26T12:16:02.506Z'
-  content: '2026-12-26T12:16:44.105Z'
+  content: '2026-12-26T17:18:47.273Z'
 labels:
   - ihomemanager
   - agent
@@ -45,4 +45,8 @@ Verify: one owner's run, with the integration's own entry for that unit held off
 2026-12-26 13:20 CET: built. The iHomeManager diagnosis, before it closes its own connection, opens a second one to each of 502-504, reads input 8000 once, then reads again on its own; recorded as connection.second_connection (held, ports: answered / refused / no answer, held_after), read only, skipped for a Logger, over TLS and where the unit answered nothing (device-diagnosis/scripts/python/ihomemanager_direct.py, tests/test_ihomemanager.py). Caveat on the wiki page: the backend reconnects by itself, so held_after answered does not rule out a drop; a port not opened in the app reads refused. Asked for in devices-wanted row 2. Closes with one owner's run, ingested.
 
 2026-12-26 13:30 CET: running: make check (/tmp/check260.log, background); on green commit with python3 .agents/tools/commit.py -F /tmp/msg260.txt -- <the T-119 (SG capability test), T-244 (iHomeManager connections per port), T-260 (Charger mode through iHomeManager), T-261 (Inverter limits under iHomeManager) files> plus --append .wiki/wiki/log.md. Uncommitted: ihomemanager_direct.py, ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, translations, german_texts.json, doc/integration_help.md, doc/integration_options.md, doc/text_translation_review.md, device-diagnosis/reference.md, devices-wanted.md, device-ihomemanager.md, the tests. Local main is 1 ahead (2037b1d), 1 behind (#823 merge 7610f61): rebase before any push.
+
+2026-12-26 13:50 CET: committed and pushed in main (a523cfc); main is at version 1.0.9 (8190722), but 1.0.9 is not released: the release run was cancelled before publishing and the v1.0.9 tag deleted at the maintainer's word, so another session's updates join it (release note draft: tmp/release-1.0.9-note.md). Next: an owner's run once 1.0.9 is out.
+
+2026-12-26 18:20 CET: session closed. Committed, not pushed (awaiting the maintainer's OK): c72e1b4, c687933, b08e279 on top of the other session's c71d662. 1.0.9 is not tagged; its note draft is tmp/release-1.0.9-note.md.
 <!-- SECTION:NOTES:END -->

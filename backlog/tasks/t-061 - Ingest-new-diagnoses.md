@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-26T14:18:38Z'
+updated_date: '2026-12-26T17:18:46Z'
 field_updated_at:
-  content: '2026-12-26T14:18:38.049Z'
+  content: '2026-12-26T17:18:46.309Z'
 due_date: '2026-12-27'
 labels:
   - diagnosis
@@ -167,4 +167,8 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-26 11:45 CET: bleughb's SG5.0RS pair ingested and committed (2037b1d, not pushed; the push rewrites the diagnosis issue's body, item 9 narrowed). Drafts for bleughb, #826 closing and the tmodbus issue in tmp/replies.md, not posted. Uncommitted: none of this session's.
 
 2026-12-26 15:30 CET: an anonymous SH15T on PEARL-H 01011.01.30 (#786) ingested, uncommitted: running make quick + pytest (/tmp/quick270.log, /tmp/pytest270.log); on green commit with python3 .agents/tools/commit.py -F /tmp/msg-sh15t.txt --blob .wiki/wiki/index.md /tmp/index-mine.md --append .wiki/wiki/log.md <entry> -- the diagnosis, its source and firmware pages, device-sh-t, firmware-gating, register-13080/30230/32998, devices-wanted, compatibility, firmware_support, capabilities.py, document_probes.py, tests (device, export_limit_entity, docs, import_limit_control, pv_generation_cut), T-061 (Ingest new diagnoses), T-270 (RS485 transport answer). Not mine: device-wallbox.md, wallbox_capability_test.py, test_wallbox_repairs.py, T-264 (Managed wallbox repair). main must not be tagged until the other session's updates land (1.0.9 pending).
+
+2026-12-26 15:45 CET: committed (c72e1b4), not pushed: awaiting the maintainer's push OK; the push rewrites the diagnosis issue's body (items 13, 14, 16). Reply draft for DaveR2408 in tmp/replies.md, after 1.0.9.
+
+2026-12-26 18:20 CET: session closed. Committed, not pushed (awaiting the maintainer's OK): c72e1b4, c687933, b08e279 on top of the other session's c71d662. 1.0.9 is not tagged; its note draft is tmp/release-1.0.9-note.md.
 <!-- SECTION:NOTES:END -->

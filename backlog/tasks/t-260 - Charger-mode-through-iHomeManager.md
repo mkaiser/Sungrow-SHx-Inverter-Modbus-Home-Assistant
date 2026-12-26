@@ -4,10 +4,10 @@ title: Charger mode through iHomeManager
 status: Verify
 assignee: []
 created_date: '2026-12-24T12:07:31Z'
-updated_date: '2026-12-26T12:16:44Z'
+updated_date: '2026-12-26T17:18:48Z'
 field_updated_at:
   status: '2026-12-26T12:16:02.838Z'
-  content: '2026-12-26T12:16:44.640Z'
+  content: '2026-12-26T17:18:48.613Z'
 labels:
   - ihomemanager
   - agent
@@ -39,4 +39,8 @@ Find out whether writing the iHomeManager's charger mode (8048) changes what the
 2026-12-26 13:20 CET: maintainer's call: a separate opt-in check. Built: charger_mode_readback in the iHomeManager table, its own consent capability_test_ihm_charger, off by default: 8048 set to the other documented mode (0xA0/0xA1), read back, put back; only while 8552 = 1 (no car plugged in) and 8048 documented (0xA7 seen beside a finished session writes nothing). Readback only; what a car does with the mode is not judged. Files: src/sungrow_modbus/ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, german_texts.json, doc/integration_options.md, tests/test_ihomemanager_capability_test.py. Reply draft to the owner in tmp/replies.md. Not offered as a control until a watched write confirms it.
 
 2026-12-26 13:30 CET: running: make check (/tmp/check260.log, background); on green commit with python3 .agents/tools/commit.py -F /tmp/msg260.txt -- <the T-119 (SG capability test), T-244 (iHomeManager connections per port), T-260 (Charger mode through iHomeManager), T-261 (Inverter limits under iHomeManager) files> plus --append .wiki/wiki/log.md. Uncommitted: ihomemanager_direct.py, ihomemanager/capability_test.py, const.py, documented_capability_test.py, strings.json, translations, german_texts.json, doc/integration_help.md, doc/integration_options.md, doc/text_translation_review.md, device-diagnosis/reference.md, devices-wanted.md, device-ihomemanager.md, the tests. Local main is 1 ahead (2037b1d), 1 behind (#823 merge 7610f61): rebase before any push.
+
+2026-12-26 13:50 CET: committed and pushed in main (a523cfc); main is at version 1.0.9 (8190722), but 1.0.9 is not released: the release run was cancelled before publishing and the v1.0.9 tag deleted at the maintainer's word, so another session's updates join it (release note draft: tmp/release-1.0.9-note.md). Next: an owner's run once 1.0.9 is out.
+
+2026-12-26 18:20 CET: session closed. Committed, not pushed (awaiting the maintainer's OK): c72e1b4, c687933, b08e279 on top of the other session's c71d662. 1.0.9 is not tagged; its note draft is tmp/release-1.0.9-note.md.
 <!-- SECTION:NOTES:END -->
