@@ -4,9 +4,9 @@ title: Ingest new diagnoses
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-26T17:18:46Z'
+updated_date: '2026-12-26T17:51:16Z'
 field_updated_at:
-  content: '2026-12-26T17:18:46.309Z'
+  content: '2026-12-26T17:51:16.299Z'
 due_date: '2026-12-27'
 labels:
   - diagnosis
@@ -171,4 +171,6 @@ for 13080 writable (T-200 (Writable EMS heartbeat)). Before, 2026-12-14 07:23: K
 2026-12-26 15:45 CET: committed (c72e1b4), not pushed: awaiting the maintainer's push OK; the push rewrites the diagnosis issue's body (items 13, 14, 16). Reply draft for DaveR2408 in tmp/replies.md, after 1.0.9.
 
 2026-12-26 18:20 CET: session closed. Committed, not pushed (awaiting the maintainer's OK): c72e1b4, c687933, b08e279 on top of the other session's c71d662. 1.0.9 is not tagged; its note draft is tmp/release-1.0.9-note.md.
+
+2026-12-26 18:52 CET: c72e1b4 pushed and released in 1.0.9; the diagnosis issue's body rewritten by the push. Reply draft for DaveR2408 in tmp/replies.md can go now.
 <!-- SECTION:NOTES:END -->
