@@ -1,9 +1,13 @@
 ---
 id: T-267
 title: Reset logged as error
-status: Ready
+status: Upstream-release
 assignee: []
 created_date: '2026-12-26T10:33:14Z'
+updated_date: '2026-12-26T15:44:58Z'
+field_updated_at:
+  content: '2026-12-26T15:44:58.672Z'
+  status: '2026-12-26T15:43:38.741Z'
 labels:
   - integration
   - agent
@@ -15,6 +19,8 @@ ordinal: 124000
 workflow_history:
   - at: '2026-12-26T10:33:14Z'
     status: Ready
+requires:
+  - "upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post)"
 ---
 
 ## Description
@@ -40,3 +46,13 @@ close at INFO. modbus_connection reconnects on the next request, and the integra
 2. Here: nothing -- the integration must not lower another library's logger for the whole of Home Assistant.
 
 Done when upstream released it and the pin moves (`upstream-release:`), or the maintainer declines.
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-26 11:45 CET: filed; issue text for wlcrs/tmodbus drafted in tmp/replies.md for the maintainer to post. Nothing in the code.
+
+2026-12-26 16:45 CET: tmodbus 1.1.0, the newest, still logs it at ERROR (transport/async_tcp.py _on_connection_lost). In the meantime doc/integration_help.md, Troubleshooting, names the line as harmless and gives the logger setting that hides it (tmodbus.transport.async_tcp: critical, which also hides that logger's discarded-bytes warning). The integration does not change another library's log level. Waits on the upstream issue being posted and released; then drop the help paragraph.
+
+2026-12-26 16:50 CET: uncommitted; running make quick + pytest (/tmp/quick271.log, /tmp/pytest271.log). On green: commit T-267 (Reset logged as error) with doc/integration_help.md and its task; T-270 (RS485 transport answer) with document_transport.py, probe_asking.py, strings.json, translations, german_texts.json, generate_devices_wanted.py, reference.md, run-diagnosis SKILL.md, text_translation_review.md, test_diagnosis_document_label.py, transport-detection.md, the archived task. Not pushed; c72e1b4 also waits for the push OK.
+<!-- SECTION:NOTES:END -->

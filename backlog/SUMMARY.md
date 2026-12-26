@@ -6,20 +6,19 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 84. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 7, Upstream-release 1, Event 7, Hands 24.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 7, Upstream-release 2, Event 7, Hands 24.
 
 ## Start now
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (4)
+### Agent (3)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | low | agent | Next |  | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
 | [T-270 (RS485 transport answer)](tasks/t-270%20-%20RS485-transport-answer.md) | low | agent | Future |  | Offer the diagnosis's transport question an answer for the inverter's RS485 port (a Modbus RTU gateway or server), and name it in the document and its file name instead of direct-lan. |
 
@@ -86,7 +85,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-256 (Worth sending on tab)](tasks/t-256%20-%20Worth-sending-on-tab.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent | Show on the Diagnosis tab, beside the send link, whether the last diagnosis is worth sending and why (the same judgement as the finished notice). |  | event: a diagnosis run on a real Home Assistant with this release |
 | [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent, firmware | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |  | event: the reporter of #813 downloads the diagnostics on a release with it, and the polling carries on |
 | [T-264 (Managed wallbox repair)](tasks/t-264%20-%20Managed-wallbox-repair.md) | Verify |  |  |  | 2026-12-26 | wallbox, agent | A standalone wallbox capability test's leftover snapshot on a wallbox the inverter manages never restores: the inverter writes holding 21203 itself (0 A idle), so the repair's read-back of the snapshot's value never matches and it aborts with restore_failed and the generic disabled-charger text. |  | event: the next release installed at gerd, then the wallbox repair confirmed there |
-| [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | Ready |  |  |  | 2026-12-26 | integration, agent, upstream | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |  |  |
+| [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | Upstream-release |  |  |  | 2026-12-26 | integration, agent, upstream | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |  | upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post) |
 
 ## Release
 
@@ -266,9 +265,10 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-121 (Logger capability test)](tasks/t-121%20-%20Logger-capability-test.md), Future: T-041 (First Logger diagnosis); hands: a Logger recording (devices-wanted, row 4)
 - [T-240 (Standalone tests at gerd's)](tasks/t-240%20-%20Standalone-tests-at-gerds.md), Future: T-205 (Car at gerd's)
 
-### Upstream-release (1)
+### Upstream-release (2)
 
 - [T-038 (SBH module arrays)](tasks/t-038%20-%20SBH-module-arrays.md), Future: upstream-release: the SBH register document
+- [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md), Next: upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post)
 
 ### Event (7)
 

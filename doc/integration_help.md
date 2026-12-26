@@ -245,6 +245,20 @@ Assistant, EVCC, a logger. Stop it, wait two minutes, and reload the
 integration. The log names the register group that stopped answering, and
 says so again when it answers.
 
+**An ERROR from `tmodbus`: "Async TCP connection lost due to error: [Errno 104]
+Connection reset by peer"**, every few minutes. Some inverters end a Modbus
+session by themselves, even with nothing else polling. The integration
+connects again on its next read, keeps the last values, and loses nothing; the
+line comes from the Modbus library underneath, which logs every reset as an
+error. To hide it, add this to `configuration.yaml` (it also hides that
+library's warning about discarded bytes):
+
+```yaml
+logger:
+  logs:
+    tmodbus.transport.async_tcp: critical
+```
+
 **The inverter's own LAN port never answers** (SH-RT). Sungrow's manual says
 the port is off by default from version 95.05 on; an update on site does not
 change it. The manual names no setting for it: ask your installer or Sungrow
