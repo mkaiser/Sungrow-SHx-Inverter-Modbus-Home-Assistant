@@ -45,7 +45,7 @@ class State(StrEnum):
 DIRECT_ONLY_LABEL = "PV power of today (6100, direct-only)"
 
 #: The probe of the inverter's firmware string, which one measured firmware
-#: hangs up on and two never answer (`capabilities.ABSENT_ON_FIRMWARE`).
+#: hangs up on and three never answer (`capabilities.ABSENT_ON_FIRMWARE`).
 FIRMWARE_BLOCK_LABEL = "firmware block (13250, spec V1.1.7+)"
 
 #: What to read to establish each capability axis.

@@ -24,6 +24,7 @@ SEEN_FIRMWARE: frozenset[str] = frozenset(
         "PEARL-H_B001.V001.P038",
         "PEARL-H_B001.V001.P041",
         "SAPPHIRE-H_01011.51.05",
+        "SAPPHIRE-H_01011.71.21",
         "SAPPHIRE-H_01011.95.01",
         "SAPPHIRE-H_01011.95.03",
         "SAPPHIRE-H_01011.95.11",

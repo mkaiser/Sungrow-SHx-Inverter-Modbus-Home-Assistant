@@ -25,7 +25,8 @@ string is known from 2582 and from the export scale the integration stored with 
   reconnect cost -- and at swo14, behind a Modbus proxy, it is **refused with an exception**. The
   gate is right either way, and a proxy may be what turns one into the other. The same four
   blocks **time out** on [95.01](firmware-sapphire-h-01011-95-01.md) and
-  [51.05](firmware-sapphire-h-01011-51-05.md), one direct reading each.
+  [51.05](firmware-sapphire-h-01011-51-05.md), one direct reading each, and on
+  [71.21](firmware-sapphire-h-01011-71-21.md), one reading through a proxy.
 - **[Register 13023](register-13023.md) reads 0 on a slave with no battery here**, where
   fwitten's slave on P023 answered 0xFFFF. The firmware decides which, not the role.
 - **13022 is a signed word here**, 62365 for -3171 W ([swo14](../sources/sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-4-summary.md)), where the B001, SH-RS and

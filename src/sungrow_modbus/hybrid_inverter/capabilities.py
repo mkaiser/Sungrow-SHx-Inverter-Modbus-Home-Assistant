@@ -536,6 +536,12 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     "SAPPHIRE-H_01011.51.05": frozenset(
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
+    # The same four blocks once more, on an SH10RT-V112 over its own LAN port
+    # behind a Modbus proxy (2026-12-25): none answered in 3 of 3 rounds.
+    #   sh10rt-v112-3p-thesimplez-anon-55803554530-battery-sbr128-meter-direct-lan.json
+    "SAPPHIRE-H_01011.71.21": frozenset(
+        {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
+    ),
 }
 
 #: What register 5002 reports. Asking beats inferring, so this outranks the
