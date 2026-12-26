@@ -12,7 +12,7 @@ Waiting (see [Waiting](#waiting)): On-demand 2, Go 1, Dependency 7, Upstream-rel
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (5)
+### Agent (6)
 
 Ready, and an agent can do it (actor label).
 
@@ -20,6 +20,7 @@ Ready, and an agent can do it (actor label).
 |---|---|---|---|---|---|
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | agent | Future |  | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |
+| [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | low | agent | Next |  | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | low | agent | Future |  | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |
 | [T-261 (Inverter limits under iHomeManager)](tasks/t-261%20-%20Inverter-limits-under-iHomeManager.md) | low | agent | Future |  | Find out whether an iHomeManager switches the inverter's own feed-in limitation (13087) back off, and say so at that switch. |
@@ -85,7 +86,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-256 (Worth sending on tab)](tasks/t-256%20-%20Worth-sending-on-tab.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent | Show on the Diagnosis tab, beside the send link, whether the last diagnosis is worth sending and why (the same judgement as the finished notice). |  | event: a diagnosis run on a real Home Assistant with this release |
 | [T-257 (Gated probes in diagnostics)](tasks/t-257%20-%20Gated-probes-in-diagnostics.md) | Verify |  |  | @claude | 2026-12-24 | diagnosis, agent, firmware | Leave out the document's firmware probes at 13250 where the firmware is known not to answer them (ABSENT_ON_FIRMWARE: 51.05, 95.01), so Download diagnostics no longer interrupts polling behind a proxy. |  | event: the reporter of #813 downloads the diagnostics on a release with it, and the polling carries on |
 | [T-264 (Managed wallbox repair)](tasks/t-264%20-%20Managed-wallbox-repair.md) | Verify |  |  |  | 2026-12-25 | wallbox, agent | A standalone wallbox capability test's leftover snapshot on a wallbox the inverter manages never restores: the inverter writes holding 21203 itself (0 A idle), so the repair's read-back of the snapshot's value never matches and it aborts with restore_failed and the generic disabled-charger text. |  | event: the next release installed at gerd, then the wallbox repair confirmed there |
-| [T-265 (Ride out session resets)](tasks/t-265%20-%20Ride-out-session-resets.md) | Verify |  |  | @claude | 2026-12-25 | integration, agent | A block that answered before and gets no answer once (a 10 s timeout, the session then reset by the inverter) is asked again in the same poll once the link is back, and keeps its entities on their last value until it fails UNSETTLED_POLLS polls in a row, logged once, so a lone reset no longer takes entities away or raises No register block answered (#826). |  | event: the #826 owners run the release with T-265 (Ride out session resets), and their log carries no did-not-answer warning for a lone reset |
+| [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | Ready |  |  |  | 2026-12-26 | integration, agent, upstream | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |  |  |
 
 ## Release
 
@@ -222,7 +223,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-26 |  |  |  | 2026-12-25 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-27 |  |  |  | 2026-12-25 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 

@@ -27,8 +27,14 @@ the protocol document's, `src/sungrow_modbus/string_inverter/registers.py`.
 - **Holding 5007 and 5008 are the power limitation** (switch `0xAA` or `0x55`, then 0.1 % of
   rated power), and the owner writes both on two machines
   ([source](../sources/bleughb-sg-power-limitation-registers-786-summary.md)). Both diagnoses read the
-  limit switched on at 100.0 %. Not watched on an SG-RS: the integration's SG capability test writes them only with the owner's
-  leave (`src/sungrow_modbus/string_inverter/capability_test.py`), and the one SG it saw obey is an [SG15RT](device-sg-rt.md).
+  limit switched on at 100.0 %. **The output follows 5008 on an SG5.0RS**: under the owner's export-limiting
+  automation, every 15-minute dump of a day read the output within 4 % of the setting's share of 5000 W, from 17 % to
+  92 %, with work state 0x8200 (*dispatch run*) while limited and 0 at 100 %
+  ([the recording](../sources/bleughb-sg-limit-recording-2026-12-26-summary.md)). That is the owner's writes, not a
+  watched one: the integration's SG capability test (`src/sungrow_modbus/string_inverter/capability_test.py`) read back
+  its 90.0 % on the pair, but its effect runs could not tell, the automation having moved 5008 meanwhile
+  ([second North reading](../sources/sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md)); the one SG it saw obey is an
+  [SG15RT](device-sg-rt.md).
   **While the switch is off the inverter resets 5008 to 110 %**, so a writer sets the switch
   first and the limit second, as evcc's template does
   ([evcc cross-reference](../sources/cross-reference-evcc-summary.md)); unmeasured here.

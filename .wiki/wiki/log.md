@@ -3832,3 +3832,7 @@ The paced resume (`--since`, `--max-heap-mb 700`) wrote 2023-11 to 2025-03-13 wi
 ## [2026-12-25] updated | 71.21 gated off 13200 and 13250-13280
 
 On that reading `SAPPHIRE-H_01011.71.21` joins `ABSENT_ON_FIRMWARE`. Pages: [firmware gating](concepts/firmware-gating.md), [71.21](entities/firmware-sapphire-h-01011-71-21.md).
+
+## [2026-12-26] ingested | bleughb's SG5.0RS pair, second readings (#786)
+
+Two diagnostics downloads: South's eight-day recording shows the output following every power limitation (5008) the owner's export-limiting automation set, 17 to 92 %, within 4 %, with work state 0x8200 (dispatch run) while limited. North carries the first SG capability test on an SG-RS: the readback matched, and the effect runs said "nothing measurable" and "could not tell" while the same automation moved 5008 from 23 to 26 %. The documented-device engine now reads its written controls after the watch and calls a run whose value moved inconclusive. Pages: [the recording](sources/bleughb-sg-limit-recording-2026-12-26-summary.md), [North](sources/sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md), [South](sources/sg5-0rs-1p-bleughb-anon-85541281016-2-summary.md), [SG-RS](entities/device-sg-rs.md), [bleughb](entities/installation-bleughb.md), [the capability test](concepts/capability-test.md).

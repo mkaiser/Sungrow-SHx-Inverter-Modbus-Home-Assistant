@@ -175,7 +175,9 @@ A run and the owner's controls never write at the same time
   wallbox's keeps the owner's word instead, the charge left off if the owner switched it off.
 - **What cannot be held**: a write that does not go through these entities, such as
   `modbus.write_register` or another program on a connection of its own. Leave those off while
-  auto repeat runs.
+  auto repeat runs. On an SG inverter, an iHomeManager or a logger, a check whose written value
+  another writer changed while it watched is *could not tell*, never a result: an automation that
+  limits export on an SG overtook the test's own limit that way.
 
 ## Readings checked against each other
 

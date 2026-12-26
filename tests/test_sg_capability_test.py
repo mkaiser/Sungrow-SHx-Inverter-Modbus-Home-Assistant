@@ -63,6 +63,8 @@ class FakeSG:
         self.cloud_with_the_limit: int | None = None
         self.rated_hw = 50
         self.writes: list[tuple[int, list[int]]] = []
+        #: Another writer's limit, set once while a written limit is watched.
+        self.other_writer: int | None = None
 
     def power(self) -> int:
         """Return the output now."""
@@ -76,6 +78,8 @@ class FakeSG:
         """Answer the holding words, or the live input words."""
         if space == "holding":
             return [self.holding[a] for a in range(address, address + count)]
+        if self.other_writer is not None and self.holding[5007] < 1000:
+            self.holding[5007], self.other_writer = self.other_writer, None
         live = {
             5030: self.power() & 0xFFFF,
             5031: self.power() >> 16,
@@ -156,6 +160,18 @@ async def test_an_sg_that_ignores_its_limit_is_no_effect() -> None:
     fake.ignores_limit = True
     outcome = await _run(fake, frozenset({"power_limitation_effect"}))
     assert _verdicts(outcome)["power_limitation_effect"] == NO_EFFECT
+    assert fake.holding[5007] == 1000
+
+
+async def test_a_limit_another_writer_moved_is_not_judged() -> None:
+    """An automation set 26 % during the watch, as at bleughb: not NO_EFFECT."""
+    fake = FakeSG()
+    fake.pv = 1300
+    fake.other_writer = 260
+    outcome = await _run(fake, frozenset({"power_limitation_effect"}))
+    step = next(s for s in outcome.steps if s.name == "power_limitation_effect")
+    assert step.verdict == INCONCLUSIVE
+    assert "another writer" in step.detail
     assert fake.holding[5007] == 1000
 
 

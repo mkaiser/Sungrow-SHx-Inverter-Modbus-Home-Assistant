@@ -1,15 +1,15 @@
 ---
 id: T-265
 title: Ride out session resets
-status: Verify
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-25T22:49:04Z'
-updated_date: '2026-12-25T23:19:51Z'
+updated_date: '2026-12-26T10:32:54Z'
 field_updated_at:
-  status: '2026-12-25T23:18:57.950Z'
+  status: '2026-12-26T10:32:54.305Z'
   assignee: '2026-12-25T23:05:31.371Z'
-  content: '2026-12-25T23:19:51.388Z'
+  content: '2026-12-26T10:32:53.931Z'
 labels:
   - integration
   - agent
@@ -26,8 +26,9 @@ workflow_history:
   - at: '2026-12-25T23:18:57Z'
     from: WIP
     status: Verify
-requires:
-  - 'event: the #826 owners run the release with T-265 (Ride out session resets), and their log carries no did-not-answer warning for a lone reset'
+  - at: '2026-12-26T10:32:54Z'
+    from: Verify
+    status: Done
 ---
 
 ## Description
@@ -82,4 +83,10 @@ Verify: the owner's log on the release carries no `did not answer` for a lone re
 2026-12-26 00:25 CET: implemented. device.py _async_update_components asks a block that answered before once more after _async_require_link (_async_attempt, _no_answer); a block that never answered is asked once. coordinator.py RIDDEN_OUT (SETTLES_NOTHING + timeout + lost connection) on SungrowDataUpdateCoordinator only (TransitionLog.ridden_out); battery and wallbox keep SETTLES_NOTHING because their poll does not vouch for the link. Tests: test_device (reset asked again, never-answered asked once, persistent silence asked twice), test_busy_dongle_availability (ridden out vs not, one-block tier through a timeout). doc/architecture.md Decisions, quality_scale.yaml, wiki contention and peter-sm. Gate running: make check > /tmp/check265.log. Next: commit, then Verify on the release with both #826 owners.
 
 2026-12-26 00:45 CET: first make check failed only in backlog-check (Verify without requires); requires added, make check rerunning > /tmp/check265.log. Uncommitted: the code of T-265 (Ride out session resets) and T-266 (Module cells by default), tests, docs, wiki (contention, installation-peter-sm, device-sbr-battery, log) and backlog files; others' files (influx_copy, skills, doc/installing.md, t-052, legacy-id-adoption) stay out. Next: commit when green, ask before push.
+
+2026-12-26 00:32 CET: committed 732d147, released as 1.0.8 (19883e1, tag v1.0.8, pushed on the maintainer's go). Release run 51864539967 being watched (gh run watch 51864539967 --exit-status, log /tmp/release108.log). Next: make pin-check, then the #826/#827 drafts in tmp/replies.md name 1.0.8; Verify waits for the #826 owners.
+
+2026-12-26 01:00 CET: 1.0.8 published (release run 51864539967 green, GitHub release up, make pin-check green against PyPI 1.0.8). Drafts for #826 and #827 in tmp/replies.md name 1.0.8, not posted. Next: Verify when both #826 owners report on 1.0.8. Uncommitted: none of this session's.
+
+2026-12-26 11:50 CET: verified on 1.0.8 by both #826 owners (polojoe 05:59 UTC: no issues any more; Korsberg 07:05 UTC: all did-not-answer and No register block answered gone, no unavailable drops). Left: tmodbus's own ERROR line per reset, filed as T-267 (Reset logged as error).
 <!-- SECTION:NOTES:END -->

@@ -33,6 +33,12 @@ A column derived from the thing under test proves nothing, which is why leg
 B's scale is hand-typed. `tests/test_capability_test.py` makes the two meet, so a
 decade error fails the suite on the commit that introduces it.
 
+**Leg C belongs to the test only while its write stands.** An owner's automation or an energy manager may write
+the same control during the watch; then what the device does is theirs. The documented-device engine (SG,
+iHomeManager, logger) reads the written controls back after the watch and calls a run whose value moved
+inconclusive (`src/sungrow_modbus/capability_test/documented.py`), after one at bleughb's SG5.0RS was judged to have
+had no effect ([the recording](../sources/bleughb-sg-limit-recording-2026-12-26-summary.md)).
+
 **Through a [WiNet-S](../entities/device-winet-s.md), only leg C survives**:
 the dongle forwards the write and reads it back stale. A run through a
 dongle says so above its readback table. **Nor does a refusal settle

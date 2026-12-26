@@ -632,6 +632,10 @@ class DocumentedCapabilityTest:
             await self._put_back(everything)
             return
         after = await self._watch(check.settle)
+        if (moved := await self._moved_meanwhile(check.writes, values)) is not None:
+            self._record(check.name, INCONCLUSIVE, moved)
+            await self._put_back(everything)
+            return
         found = check.effect([before], after, values)
         if found.verdict != CONFIRMED or check.released is None:
             self._record(check.name, found.verdict, found.detail)
@@ -651,6 +655,35 @@ class DocumentedCapabilityTest:
         if doubt is not None:
             found = Verdict(INCONCLUSIVE, f"{found.detail}; {doubt}")
         self._record(check.name, found.verdict, found.detail)
+
+    async def _moved_meanwhile(
+        self, writes: Sequence[Write], values: Mapping[str, int]
+    ) -> str | None:
+        """Why a written value no longer stands after the watch, or None.
+
+        Another writer -- the owner's automation, an energy manager -- may set
+        the same control while the device is watched; what it then does is
+        that writer's doing, not the check's. At bleughb's SG5.0RS an
+        automation that limits export moved 5008 from 23 % to 26 % around a
+        run whose 11.2 % limit was then judged to have done nothing, while the
+        pair's recording shows the output following every limit the
+        automation set (`.wiki/raw/bleughb-sg-limit-recording-2026-12-26.md`).
+        A control whose readback is unproven, or whose read is lost, says
+        nothing either way.
+        """
+        for write in writes:
+            control = write.control
+            if control.readback == "unproven":
+                continue
+            wrote = values[control.name]
+            held = await self._held(control)
+            if held is not None and held != wrote:
+                return (
+                    f"{control.name} read {held} after the watch, not the {wrote} "
+                    "written: another writer changed it, so the effect is not "
+                    "the check's"
+                )
+        return None
 
     async def _watch(self, seconds: float) -> list[Sample]:
         """Read the device for `seconds`, so the session never goes quiet."""
