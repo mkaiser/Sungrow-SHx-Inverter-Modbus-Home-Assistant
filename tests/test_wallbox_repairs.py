@@ -107,25 +107,31 @@ async def test_the_fix_puts_it_back_and_takes_the_issue_down(
     assert await wbt.async_leftover(hass, entry) is None
 
 
-async def test_a_managed_wallbox_leaves_the_output_current_to_its_inverter(
+async def test_a_managed_wallbox_leaves_current_and_phases_to_its_inverter(
     hass: HomeAssistant,
 ) -> None:
     """A standalone run's snapshot, the wallbox coupled to an inverter since.
 
-    The inverter writes 21203 every few seconds, so the snapshot's word could
-    never read back and the repair stayed open for good (gerd, 2026-12-25).
+    The inverter writes 21203 every few seconds and decides the phases, and
+    neither 21203 nor 21204 holds a word written from outside, so the
+    snapshot's could never read back and the repair stayed open for good
+    (gerd, 2026-12-25 and 2026-12-26). The rest goes back.
     """
     wallbox = charging_wallbox(charging=False)
     entry = await setup_wallbox_capability_entry(hass, wallbox)
     wallbox.holding[wct.OUTPUT_CURRENT] = 0
     wallbox.holding[wct.PHASE_SETPOINT] = 1
-    await _reload_with(hass, entry, _leftover(OUTPUT_CURRENT=320, PHASE_SETPOINT=0))
+    wallbox.holding[wct.ENABLED] = 0
+    await _reload_with(
+        hass, entry, _leftover(OUTPUT_CURRENT=320, PHASE_SETPOINT=0, ENABLED=1)
+    )
 
     with patch.object(wbt, "managing_entry", return_value=object()):
         assert await wbt.async_restore_leftover(hass, entry)
 
     assert wallbox.holding[wct.OUTPUT_CURRENT] == 0
-    assert wallbox.holding[wct.PHASE_SETPOINT] == 0
+    assert wallbox.holding[wct.PHASE_SETPOINT] == 1
+    assert wallbox.holding[wct.ENABLED] == 1
     assert _issue(hass, entry) is None
     assert await wbt.async_leftover(hass, entry) is None
 
@@ -141,6 +147,20 @@ async def test_with_no_inverter_managing_it_the_output_current_goes_back(
     assert await wbt.async_restore_leftover(hass, entry)
 
     assert wallbox.holding[wct.OUTPUT_CURRENT] == 320
+    assert _issue(hass, entry) is None
+
+
+async def test_with_no_inverter_managing_it_the_phases_go_back(
+    hass: HomeAssistant,
+) -> None:
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
+    wallbox.holding[wct.PHASE_SETPOINT] = 1
+    await _reload_with(hass, entry, _leftover(PHASE_SETPOINT=0))
+
+    assert await wbt.async_restore_leftover(hass, entry)
+
+    assert wallbox.holding[wct.PHASE_SETPOINT] == 0
     assert _issue(hass, entry) is None
 
 

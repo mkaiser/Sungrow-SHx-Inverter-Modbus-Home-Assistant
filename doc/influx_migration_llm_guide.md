@@ -186,7 +186,8 @@ on a host with 4 GB or less, pace it from the start with `--pause 30` and
 watch its memory. A host with no memory to spare (swap nearly full) is no
 place for the copy: on a Raspberry Pi with 4 GB, InfluxDB was killed for memory twice, and
 Home Assistant lost the events of those seconds each time; paced with the heap
-guard, InfluxDB survived but the whole host went down after about three hours.
+guard, InfluxDB survived and the copy finished, but the host, Home Assistant
+included, answered nothing for hours until it was restarted.
 Offer the Grafana regex there. On a host with room, add
 `--since <date> --max-heap-mb 700`: no first-point query per series (each
 reads the whole history), and a wait before each window while the server's

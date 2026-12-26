@@ -61,7 +61,17 @@ with an admin token and a yes for each. Before step 1:
   values as defaults: open it, read it, `DELETE` the flow), the entity
   registry (entity id by unique id), device areas, and open repairs. An
   unfinished capability test's repair belongs to the entry: put it back
-  first, or it is lost with the entry.
+  first, or it is lost with the entry. Where it cannot be put back on the
+  preview (one on a wallbox the inverter manages, which the preview's
+  repair cannot close), carry its snapshot over: with shell access, copy
+  `.storage/sungrow_modbus.wallbox_capability_snapshot.<old entry id>`
+  aside before deleting the entry, copy it back under the new entry's id
+  after re-adding, and restart Home Assistant (a reload does not see a file
+  added while it runs); the repair is back, and the new release's repair
+  puts the house back.
+- The diagnosis mode returns as it was, but not the test history: an entry
+  on `extended_auto_repeat` starts the extended tests, which write, again
+  from the beginning. Ask before the switch whether to set it to read-only.
 
 Then: `DELETE /api/config/config_entries/entry/<id>` for each entry;
 `marketplace/repository/uninstall` and `marketplace/repositories/remove`
@@ -73,9 +83,8 @@ form wants every section: submit its defaults with the noted values in place.
 
 Check: every unique id has its old entity id back (one measured install:
 all of them, and the device areas), and a lifetime energy counter's
-statistics carry on without a step. The diagnosis mode select comes back as
-it was; its test history does not, so with auto repeat the extended tests
-run again from the start. Say so before, and let the person choose.
+statistics carry on without a step. Entities the new release no longer
+creates stay away (one measured install: seven, all unavailable before).
 
 ## 1-3. Download and restart (the person's clicks)
 

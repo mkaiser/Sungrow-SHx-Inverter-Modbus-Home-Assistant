@@ -3837,6 +3837,14 @@ On that reading `SAPPHIRE-H_01011.71.21` joins `ABSENT_ON_FIRMWARE`. Pages: [fir
 
 Two diagnostics downloads: South's eight-day recording shows the output following every power limitation (5008) the owner's export-limiting automation set, 17 to 92 %, within 4 %, with work state 0x8200 (dispatch run) while limited. North carries the first SG capability test on an SG-RS: the readback matched, and the effect runs said "nothing measurable" and "could not tell" while the same automation moved 5008 from 23 to 26 %. The documented-device engine now reads its written controls after the watch and calls a run whose value moved inconclusive. Pages: [the recording](sources/bleughb-sg-limit-recording-2026-12-26-summary.md), [North](sources/sg5-0rs-1p-bleughb-anon-91627862515-2-summary.md), [South](sources/sg5-0rs-1p-bleughb-anon-85541281016-2-summary.md), [SG-RS](entities/device-sg-rs.md), [bleughb](entities/installation-bleughb.md), [the capability test](concepts/capability-test.md).
 
+## [2026-12-26] ingested | gerd's InfluxDB copy finished while the host was unreachable
+
+All 158 groups ok at 07:08; the host answered nothing on the network from about 03:45 until restarted; added to [gerd-influx-copy-2026-12-26.md](sources/gerd-influx-copy-2026-12-26-summary.md).
+
+## [2026-12-26] ingested | gerd from the preview to 1.0.8
+
+337 of 344 ids back; the managed wallbox refuses the phase setpoint 21204 from outside, so its repair stays open; [gerd-preview-switch-2026-12-26.md](sources/gerd-preview-switch-2026-12-26-summary.md).
+
 ## [2026-12-26] built | iHomeManager: second connection per port, charger-mode readback, feed-in limit under a manager
 
 The iHomeManager diagnosis asks each of 502-504 on a second connection (T-244 (iHomeManager connections per port)); the capability test gains an opt-in readback of the charger's mode (8048) while no car is plugged in (T-260 (Charger mode through iHomeManager)); one owner's report that the manager switches the inverter's 13087 back off is on the page, and the help sends the limit to the iHomeManager (T-261 (Inverter limits under iHomeManager)). Page: [device-ihomemanager](entities/device-ihomemanager.md).

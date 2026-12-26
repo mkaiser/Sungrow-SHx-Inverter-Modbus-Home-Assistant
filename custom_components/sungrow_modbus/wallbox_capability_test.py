@@ -305,6 +305,12 @@ async def async_leftover(
     }
 
 
+#: What a managing inverter writes on a wallbox itself, so a standalone run's
+#: snapshot of them cannot be put back while it manages: the output current and
+#: the phase setpoint.
+INVERTER_OWNED = (wct.OUTPUT_CURRENT, wct.PHASE_SETPOINT)
+
+
 async def async_put_back(
     leftover: dict[str, Any],
     port: EntryWallboxPort,
@@ -321,9 +327,11 @@ async def async_put_back(
 
     A standalone run's snapshot on a wallbox an inverter manages now (one
     uncoupled for the run and coupled again since) leaves the output current
-    (holding 21203) to the inverter: it writes that register every few seconds
-    and overwrites a write from outside, so the snapshot's word could never read
-    back (gerd, 2026-12-25; wiki: device-wallbox). The rest goes back as ever.
+    (holding 21203) and the phase setpoint (21204) to the inverter: it writes
+    the current every few seconds and decides the phases, and neither holds a
+    word written from outside, so the snapshot's could never read back (gerd,
+    2026-12-25 and 2026-12-26; wiki: device-wallbox, managed-wallbox-phases).
+    The rest goes back as ever.
     """
     if leftover["managed"]:
         if inverter is None:
@@ -332,13 +340,15 @@ async def async_put_back(
         managed.snapshot = leftover
         await managed.async_restore()
         return bool(managed.restored)
-    if inverter_manages and wct.OUTPUT_CURRENT in leftover["touched"]:
+    owned = [a for a in INVERTER_OWNED if a in leftover["touched"]]
+    if inverter_manages and owned:
         _LOGGER.info(
-            "wallbox capability test: the output current is the managing "
-            "inverter's; not put back from the snapshot"
+            "wallbox capability test: %s the managing inverter's; not put "
+            "back from the snapshot",
+            ", ".join(f"holding {a + 1}" for a in owned),
         )
         leftover = leftover | {
-            "touched": [a for a in leftover["touched"] if a != wct.OUTPUT_CURRENT]
+            "touched": [a for a in leftover["touched"] if a not in owned]
         }
         if not leftover["touched"]:
             return True

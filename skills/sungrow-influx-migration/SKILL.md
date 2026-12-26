@@ -123,11 +123,19 @@ years can grow the server by gigabytes, and the kernel kills it for memory;
 it restarts and replays those writes, and Home Assistant's writes fail for
 those seconds. So:
 
-- **Watch it** while it runs: `docker stats` on the host, the add-on's page,
-  `ha apps stats a0d7b954_influxdb` from the SSH add-on (which has no
-  `docker` while its protection mode is on),
-  or InfluxDB's `/debug/vars` (`memstats.HeapInuse` and the `tsm1_cache`
-  entries' `memBytes`). Watch the disk too.
+- **Watch the memory the whole time it runs**, to stop it before the kernel
+  kills InfluxDB or the host stops answering. Every few minutes: the host's
+  `free -m` (available memory and free swap) and InfluxDB's own use
+  (`ha apps stats a0d7b954_influxdb` from the SSH add-on, which has no
+  `docker` while its protection mode is on; `docker stats` on the host; the
+  add-on's page; or InfluxDB's `/debug/vars`: `memstats.HeapInuse` and the
+  `tsm1_cache` entries' `memBytes`). Log each reading, with the time, beside
+  the copy's log. Stop the copy (kill the Python process; it resumes where
+  it was) as soon as free swap falls below half of the swap or available
+  memory below about 300 MB, and wait until both are back before running the
+  same command with a longer pause. Watch from outside the host as well
+  (from the agent's side): a host that runs short answers nothing, the
+  watcher included. Watch the disk too.
 - **Look at the headroom before you start**: free memory and swap on the
   host (`free -m` from the SSH add-on), and InfluxDB's own use. A host whose
   swap is nearly full has none: stop there, tell the person, and offer the
@@ -138,8 +146,9 @@ those seconds. So:
   series for its first point in a row. Each time Home Assistant lost the
   events of those seconds ("Resumed, lost 72 events" in its log). Paced
   with the heap guard below, its InfluxDB was not killed again, but after
-  about three hours the whole host ran out and went down until someone
-  restarted it on site: the guard watches InfluxDB, not the host.
+  about three hours the host ran so short that it answered nothing (not
+  Home Assistant, not SSH) until someone restarted it on site, while the
+  copy went on and finished: the guard watches InfluxDB, not the host.
 - **Pace it** on a small host: `--pause 30 --since <a date before the
   oldest point> --max-heap-mb 700`. The copy goes window by window, every
   pair in a 7-day window (one shard) before the next; the pause lets the
@@ -148,8 +157,8 @@ those seconds. So:
   InfluxDB killed); `--max-heap-mb` waits before a window while InfluxDB's
   heap and write caches (`/debug/vars`, no credentials needed) are above it.
   Its resting heap is a few hundred MB; leave room to the host's free memory.
-  It guards InfluxDB only: watch the host's free memory and swap as well,
-  and stop when swap runs low.
+  It guards InfluxDB only: the host's free memory and swap stay yours to
+  watch (above).
   Memory climbing anyway: stop (Ctrl-C), wait until it falls back, run the
   same command with a longer pause.
 - **Run it beside InfluxDB** where you can (the SSH add-on, with

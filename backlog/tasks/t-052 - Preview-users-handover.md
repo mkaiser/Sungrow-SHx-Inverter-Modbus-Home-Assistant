@@ -4,9 +4,9 @@ title: Preview users handover
 status: Go
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-26T02:59:33Z'
+updated_date: '2026-12-26T15:20:12Z'
 field_updated_at:
-  content: '2026-12-26T02:59:33.366Z'
+  content: '2026-12-26T15:20:12.951Z'
 labels:
   - release
   - agent
@@ -71,4 +71,14 @@ the mirror is going away.
 2026-12-26 01:12 (save): gerd's copy resumed 01:02 on the host, paced, at the maintainer's word: --since 2023-11-01 --max-heap-mb 700 --pause 30 (influx_copy.py: no first-point queries with --since, heap guard from /debug/vars; 2 tests). ~1-1.5 min per window, heap ~400 MB, no kill so far; ~4 h. Watch: /tmp/claude-sites/gerd-influx/watch3.log; log /share/influx-copy/copy.log. Uncommitted: influx_copy.py, tests, skill, guide (with the result's raw note). 2d92791 committed, unpushed: waits for the maintainer's go.
 
 2026-12-26 04:00 CET save: gerd's paced InfluxDB copy (on gerd's host, --since 2023-11-01 --max-heap-mb 700) wrote windows 2023-11 .. 2025-03-13 with no MISMATCH, 69 heap waits; then gerd's host ran out of memory and went down at ~03:45 (router answers, HA and SSH do not; needs a power cycle on site). Copy process is gone; plan file /share/influx-copy/influx_copy_plan.json allows a resume. Watchers stopped, tunnel down. Raw note .wiki/raw/gerd-influx-copy-host-down-2026-12-26.md written (uncommitted, no source page yet). Recommendation to maintainer: do not resume on this host (Grafana regex, buildtsi, or more memory first). Owed: skill/guide warning that --max-heap-mb guards InfluxDB's heap, not the host; uncommitted: scripts/helpers/influx_copy.py, tests/test_influx_copy.py, skills/sungrow-influx-migration/SKILL.md, doc/influx_migration_llm_guide.md, the raw note. 2d92791 unpushed. Next: when gerd's host is back, check InfluxDB, HA, and the add-on log; then commit after the gate, ask before pushing.
+
+2026-12-26 08:12 CET save: committed a226c1f (influx_copy --since/--max-heap-mb, tests, skill+guide: Raspberry Pi 4 GB host went down, guard watches InfluxDB not the host; wiki raw note + source page). Gate green (14447 passed). 2d92791 and a226c1f unpushed, waiting for the maintainer's go. gerd's Pi down since ~03:45, needs a restart on site; then check InfluxDB, HA, add-on log. Nothing uncommitted of this task.
+
+2026-12-26 08:40 CET save: 2d92791 and a226c1f pushed (main at a226c1f). Waiting: gerd's Pi restart on site, then check InfluxDB, HA, add-on log; gerd still on preview 0.1.88 (switch to main needs the go).
+
+2026-12-26 11:05 CET save: fwitten (maintainer: old HA instance abandoned, InfluxDB migration may run there, but no Modbus to avoid interfering with his new production HA). Read-only check of the old instance: no InfluxDB (no influxdb integration, no add-on); the three sungrow_modbus entries are disabled by user (keep so); but core modbus (YAML package, 386 entities) and solvis_control (76) still try to connect, all failing since 2026-12-25 21:38 CET. Asked the maintainer where fwitten's InfluxDB is, and for a go to remove the YAML modbus: section and disable solvis_control there. Tunnel down. Nothing uncommitted.
+
+2026-12-26 12:40 CET save: gerd switched from preview 0.1.88 to v1.0.8 via the API (backup HA-only without DB; stores copied to /share/preview-switch/; 337/344 ids same, 7 gone were unavailable before; options and wallbox area restored). Inverter diagnosis mode extended_auto_repeat with empty history: asked the maintainer whether to set read-only. fwitten: old instance has no InfluxDB, YAML modbus + solvis_control still retry; asked where its InfluxDB is and for a go to remove them. Uncommitted: skills/sungrow-influx-migration/SKILL.md (watch memory the whole copy), skills/sungrow-install/SKILL.md (carry snapshot, auto repeat question), .wiki/raw/gerd-influx-copy-finished-2026-12-26.md, .wiki/raw/gerd-preview-switch-2026-12-26.md, source pages/log/index, doc/influx_migration_llm_guide.md. Owed: check energy statistics continuity at gerd. Tunnel down.
+
+2026-12-26 16:20 close: gerd on v1.0.8 (main), inverter diagnosis mode read_only (maintainer's call; switch back only with his go). Open: (1) check at gerd that the lifetime energy statistics continue without a step across the 12:06 switch, and look for gaps in HA's recorder/InfluxDB 03:45-11:43 when the Pi did not answer; (2) fwitten's old instance: no InfluxDB there, YAML modbus + solvis_control retry connecting; waiting for the maintainer on where its InfluxDB is and a go to remove them; (3) bar12 is on 1.0.7, 1.0.9 is out. Scratch snapshots of production data deleted.
 <!-- SECTION:NOTES:END -->

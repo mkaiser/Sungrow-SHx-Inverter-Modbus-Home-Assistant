@@ -136,6 +136,10 @@ inverter. Measured at [gerd](installation-gerd.md) on 2026-11-14
 - **The phases are the inverter's too**: it switches a managed wallbox to one phase by itself,
   by owners' reports in PV surplus with grid purchase off, and nothing documented chooses them;
   the wallbox's own 21204 did not ([a managed wallbox's phases](../concepts/managed-wallbox-phases.md)).
+  Nor does a managed AC22E-01's 21204 hold a word written from outside: a repair's write of 0 went
+  through without an error and did not read back, so a standalone run's snapshot leaves 21204 to
+  the managing inverter as it does 21203 ([gerd's switch](../sources/gerd-preview-switch-2026-12-26-summary.md),
+  `custom_components/sungrow_modbus/wallbox_capability_test.py`).
   On a wallbox nobody else manages, evcc switches them with 21204, by a report from a standalone
   AC22E-01; evcc talks to unit 248 over RS485 or plain Modbus TCP, having no TLS for port 516
   ([evcc, 2026-11-26](../sources/cross-reference-evcc-2026-11-26-summary.md)).
