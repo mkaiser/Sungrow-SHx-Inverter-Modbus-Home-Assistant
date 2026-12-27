@@ -29,7 +29,12 @@ capability varies by transport as well as by model.
 - **A Modbus proxy forwards 6100**, so what the probe reports is the path
   *behind* the proxy, not the hop to it: a proxy in front of a cable reads
   as a cable. Ask it before any unit that may stay silent: right after
-  one, the proxy loses the answer
+  one, the proxy loses the answer. The diagnosis's probes do: 6100 stands
+  before 13250, which many devices leave unanswered, and after any probe
+  left unanswered they wait for the link before the next one, and ask the
+  first probe once more (`PROBES` in `src/sungrow_modbus/document_probes.py`,
+  `async_probe_words` in `src/sungrow_modbus/diagnosis.py`,
+  `tests/test_diagnosis_api.py`)
   ([why](../queries/does-a-modbus-proxy-carry-6100.md),
   [the reading](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). What
   tells a proxy from the inverter is its MAC, not a register:

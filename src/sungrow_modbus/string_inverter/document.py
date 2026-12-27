@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..addresses import reg
+from ..document_privacy import address_fields
 from ..dump import DUMP_MASKED, decoded_fields, masked
 from ..model import words_text
 from .registers import COMPONENTS, MODELS, SWITCH, WORK_STATES
@@ -153,7 +154,7 @@ def document(
     command_line: str,
     read_at: str,
     user_inputs: Mapping[str, object],
-    address_tail: str,
+    host: str,
     device: Mapping[str, object],
     firmware: Mapping[str, object],
     connection: Mapping[str, object],
@@ -169,7 +170,7 @@ def document(
         "command_line": command_line,
         "read_at": read_at,
         "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        "ip_address_last_two_octets": address_tail,
+        **address_fields(host),
         "device": dict(device),
         "firmware": dict(firmware),
         "connection": dict(connection),

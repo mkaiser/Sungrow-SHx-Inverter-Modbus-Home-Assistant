@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from collections.abc import Callable, Coroutine, Iterator
+from collections.abc import Callable, Coroutine, Iterable, Iterator
 import contextlib
 from datetime import UTC, datetime
 import ipaddress
@@ -34,6 +34,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import shlex
 import signal
 import sys
@@ -56,7 +57,7 @@ from sungrow_modbus.addresses import field_address
 from sungrow_modbus.battery import PACK_VOLTAGE
 from sungrow_modbus.diagnosis import Step, async_capability_diagnosis
 from sungrow_modbus.discovery import Identity, async_identify
-from sungrow_modbus.document_privacy import last_two_octets, stand_in
+from sungrow_modbus.document_privacy import ADDRESS_HIDDEN, address_tail, stand_in
 from sungrow_modbus.document_probes import UNAVAILABLE
 from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.network_names import async_mdns_services
@@ -320,6 +321,40 @@ def _run_command(script: str) -> str:
     return f"python3 {shown}"
 
 
+#: An argument no shell reads anything into, on either system.
+_PLAIN_ARGUMENT = re.compile(r"[\w.:/\\@+=,-]+")
+
+
+def launcher() -> str:
+    """Return the launcher the way it is typed on this system."""
+    return "diagnosis.cmd" if os.name == "nt" else "./diagnosis.sh"
+
+
+def quoted(value: object) -> str:
+    """Quote one argument of a printed command for this system's shell.
+
+    A command is printed to be pasted back. `shlex` quotes for a POSIX shell,
+    and `cmd.exe` takes its single quotes as part of the argument: a path with
+    a space in it then names two files that are not there. On Windows this
+    follows the C runtime's rules instead, which is what splits the line for
+    Python there: double quotes, a quote inside escaped with a backslash, and
+    the backslashes before either doubled.
+    """
+    text = str(value)
+    if os.name != "nt":
+        return shlex.quote(text)
+    if _PLAIN_ARGUMENT.fullmatch(text):
+        return text
+    inner = re.sub(r'(\\*)"', lambda found: found.group(1) * 2 + '\\"', text)
+    inner = re.sub(r"(\\+)$", lambda found: found.group(1) * 2, inner)
+    return f'"{inner}"'
+
+
+def joined(parts: Iterable[object]) -> str:
+    """Return `parts` as one command line, each argument quoted for this shell."""
+    return " ".join(quoted(part) for part in parts)
+
+
 def _script_name() -> str:
     """Return this script the way the person running it would type it.
 
@@ -350,7 +385,6 @@ INVOCATION_FLAGS = (
     ("--comment", "comment"),
     ("--other-inverter", "other_inverter"),
     ("--other-inverter-detail", "other_inverter_detail"),
-    ("--address", "address"),
 )
 
 
@@ -364,10 +398,9 @@ def _invocation(args: object | None) -> str:
     somebody can run -- their own reading, repeated, or a contributor's setup
     reproduced on request.
 
-    **The host is masked.** Where the owner gave the address's tail
-    (`--address two_octets`) the first two octets are replaced with `***.***`
-    and the tail remains, so a contributor can identify the route to reuse;
-    otherwise the host is a placeholder, as it is in the document. Values are
+    **The host is masked.** Of a LAN address the first two octets are
+    replaced with `***.***` and the tail remains, so a contributor can
+    identify the route to reuse; any other host is a placeholder. Values are
     shell-quoted, so a comment with spaces or an apostrophe pastes back intact.
     """
     script = _script_name()
@@ -375,9 +408,8 @@ def _invocation(args: object | None) -> str:
         return f"{script} capabilities <host>"
 
     host = str(getattr(args, "host", ""))
-    permitted = getattr(args, "address", None) == "two_octets"
-    tail = last_two_octets(host) if permitted else None
-    shown_host = f"***.***.{tail}" if tail else "<host>"
+    tail = address_tail(host)
+    shown_host = "<host>" if tail == ADDRESS_HIDDEN else f"***.***.{tail}"
     parts = [script, "capabilities", shown_host]
     for flag, attribute in INVOCATION_FLAGS:
         value = getattr(args, attribute, None)
@@ -385,7 +417,7 @@ def _invocation(args: object | None) -> str:
             continue
         if isinstance(value, float):
             value = f"{value:g}"
-        parts += [flag, shlex.quote(str(value))]
+        parts += [flag, quoted(value)]
     if getattr(args, "dump", False):
         parts.append("--dump")
     return " ".join(parts)
@@ -399,7 +431,6 @@ def _document(raw: dict, probed: dict) -> dict:
         probed,
         command_line=raw.get("command_line", f"{SCRIPT} capabilities <host>"),
         host=str(raw.get("host", "")),
-        publish_address=raw.get("address_detail") == "two_octets",
         user_inputs={
             "reporter": raw.get("reporter", "anonymous"),
             "comment": raw.get("comment", ""),
@@ -449,13 +480,13 @@ def _destination(directory: Path, label: str, raw: dict, document: dict) -> Path
     Same device re-read still overwrites, because that is a correction and a
     directory of `-2`, `-3` copies of one machine is worse than none. The two
     cases are told apart by the **address tail** both documents carry. Where
-    its owner withheld it, both say `xxx.xxx` and nothing published can tell
+    neither was read at a LAN address, both say `xxx.xxx` and nothing published can tell
     them apart, so the reading is treated as another device: a spurious
     second file costs a filename, and being wrong the other way costs a
     reading.
     """
     tail = str(document.get("ip_address_last_two_octets") or "")
-    known = bool(tail) and tail != probe_asking.ADDRESS_HIDDEN
+    known = bool(tail) and tail != ADDRESS_HIDDEN
 
     def is_this_device(stem: str) -> bool:
         """Whether the document called `stem` came from this same address."""
@@ -545,7 +576,6 @@ async def capabilities(args: argparse.Namespace) -> Reading:
         # not. Absent reads the same as unasked, which is the honest default.
         "other_inverter": getattr(args, "other_inverter", ""),
         "other_inverter_detail": getattr(args, "other_inverter_detail", ""),
-        "address_detail": args.address,
         # Reconstructed here rather than stored as the Namespace it came
         # from: `raw` is written out as JSON, and an argparse Namespace is not
         # serialisable -- which would have failed at the last line of a run
@@ -636,7 +666,7 @@ async def cmd_capabilities(args: argparse.Namespace) -> int:
         ]
         print(f"\nDiagnosis complete; document written to: {display_path}")
         print("To add the capability-test result, run:")
-        print("  " + shlex.join(merge))
+        print("  " + joined(merge))
     return 0
 
 
@@ -1086,17 +1116,6 @@ def main() -> int:
         "answers identically wired and over WiFi, so no register can tell "
         "those apart -- this outranks the measurement, and both are kept in "
         "the document",
-    )
-    p_caps.add_argument(
-        "--address",
-        default="hidden",
-        choices=probe_asking.ADDRESS_ANSWERS,
-        help="whether the report may carry the last two octets of the "
-        "address, e.g. 178.105. It is what lets several readings from one "
-        "house be told apart -- a master, a slave and two dongles otherwise "
-        "produce four files that look alike -- and the third octet is what "
-        "separates one contributor's network from another's, so it is the "
-        "owner's to give. Withheld as xxx.xxx by default",
     )
     p_caps.add_argument(
         "--proxy",

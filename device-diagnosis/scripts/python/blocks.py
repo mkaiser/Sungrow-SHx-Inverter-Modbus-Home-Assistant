@@ -82,7 +82,7 @@ class Client(NamedTuple):
 
     label: str
     read: block_test.Read
-    reconnects: Callable[[], int] | None
+    reconnects: Callable[[], tuple[int, int]] | None
     close: Callable[[], Awaitable[None]]
 
 
@@ -109,7 +109,7 @@ def client_for(
                 f"client on port {port}, or port 502."
             )
         raw = raw_client.RawClient(host, port, unit, timeout, delay)
-        return Client(raw.label, raw.read, lambda: raw.reconnects, raw.close)
+        return Client(raw.label, raw.read, raw.counts, raw.close)
 
     connection = ModbusConnection(probe_link.link_params(host, port), timeout=timeout)
     words = word_reader(connection.for_unit(unit))

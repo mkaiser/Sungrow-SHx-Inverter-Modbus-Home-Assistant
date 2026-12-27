@@ -8,7 +8,7 @@ Sungrow publishes no firmware changelogs, and controls behave differently betwee
 
 **How:** in Home Assistant, the Sungrow dashboard's **Diagnosis** tab: the mode *Extended test* is already chosen, press **Start** ([step by step, with screenshots](../doc/dashboard_diagnosis.md)). In a terminal or with an AI coding agent, see [the diagnosis README](README.md#contributing-your-device-diagnosis): the last question is the test's, and Enter runs it. 5–40 minutes per device. If you would rather nothing is written, *Read-only* still helps: it shows what your device has.
 
-**What to send:** attach the `.json` file to this issue. Your serial is replaced by a stand-in, and your address is left out unless you allow its last two octets. Keep the `.log` file to yourself.
+**What to send:** attach the `.json` file to this issue. Your serial is replaced by a stand-in, and your address is left out unless it is a home-network one (such as `192.168.1.20`), which says nothing about where you live. Keep the `.log` file to yourself.
 
 **Which devices are missing:** below, in order of usefulness.
 

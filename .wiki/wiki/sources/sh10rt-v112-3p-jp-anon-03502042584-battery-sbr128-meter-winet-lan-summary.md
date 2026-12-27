@@ -47,9 +47,10 @@ given them up already (`custom_components/sungrow_modbus/silent_blocks.py`), so 
 `faults` (13050, 30 registers) answered inconsistently between rounds. 31211 and 13018 read 0xFFFF: no PV cut, no PV
 power limitation. The energy history (6227, 6417, 6596) and the EV-charger block answer.
 
-**The document's own transport verdict, *not determined*, is an artefact**: its probes ask 13250 and then 6100
-(`PROBES` in `src/sungrow_modbus/document_probes.py`), and behind a proxy a silent 13250 costs the next read its answer
-too. The first probe, 5000, which follows the block read test, got no answer either, though the identity block read
+**The document's own transport verdict, *not determined*, is an artefact**: the diagnosis that wrote it asked 13250
+and then 6100, and behind a proxy a silent 13250 costs the next read its answer too. The probes now ask 6100 first, and
+wait for the link after any probe left unanswered (`PROBES` in `src/sungrow_modbus/document_probes.py`,
+`async_probe_words` in `src/sungrow_modbus/diagnosis.py`). The first probe, 5000, which follows the block read test, got no answer either, though the identity block read
 the type code. The capability test asked 6100 by itself and was answered.
 
 ## The capability test

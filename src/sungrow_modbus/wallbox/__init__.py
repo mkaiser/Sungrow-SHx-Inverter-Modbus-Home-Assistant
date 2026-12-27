@@ -15,6 +15,7 @@ from .document import (
     async_serial_stand_in,
     block_stand_ins,
     readings,
+    serial,
     serial_stand_in,
 )
 
@@ -31,5 +32,6 @@ __all__ = [
     "model_name",
     "probe_units",
     "readings",
+    "serial",
     "serial_stand_in",
 ]

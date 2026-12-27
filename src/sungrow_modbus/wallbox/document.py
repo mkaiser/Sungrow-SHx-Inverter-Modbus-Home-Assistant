@@ -30,13 +30,21 @@ def serial_stand_in(dump: Mapping[str, Any]) -> str | None:
     leaving the house. None where any word is missing or the words are not
     text -- a stand-in hashed from garbage would claim an identity nobody has.
     """
+    found = serial(dump)
+    return stand_in(found) if found else None
+
+
+def serial(dump: Mapping[str, Any]) -> str | None:
+    """Return the wallbox's real serial from an **unmasked** dump, or None.
+
+    For masking and for hashing only: it goes into no document.
+    """
     values = dump.get(SERIAL_SPACE) or {}
     found = [values.get(str(SERIAL_START + i)) for i in range(SERIAL_COUNT)]
     words = [int(word) for word in found if word is not None]
     if len(words) != SERIAL_COUNT:
         return None
-    serial = _printable(words)
-    return stand_in(serial) if serial else None
+    return _printable(words) or None
 
 
 #: Digits in a masked block's stand-in. Few on purpose: enough that two units

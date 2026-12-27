@@ -82,7 +82,6 @@ async def _diagnosis(tmp_path, words=None):
             answers,
             tmp_path,
             lambda _text: None,
-            address_tail="000.023",
         )
 
 

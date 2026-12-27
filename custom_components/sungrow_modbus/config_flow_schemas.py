@@ -57,7 +57,6 @@ from .const import (
     CONF_METER_CHANNEL_2,
     CONF_NETWORK,
     CONF_OTHERS,
-    CONF_PUBLISH_ADDRESS,
     CONF_REGISTER_DUMP,
     CONF_REPORTER,
     CONF_UNIT_ID,
@@ -292,22 +291,6 @@ def _testimony_schema(
             probatio.Optional(
                 CONF_DIAGNOSIS_COMMENT, default=options.get(CONF_DIAGNOSIS_COMMENT, "")
             ): TextSelector(TextSelectorConfig(multiline=True)),
-            # **On by default, and still a question.** Only the last two
-            # octets ever reach a document -- the third is what separates one
-            # contributor's network from another's and never leaves the
-            # machine -- and what the tail buys is being able to tell four
-            # similar-looking files from one house apart: a master, a slave
-            # and two dongles otherwise produce four documents that look
-            # alike. The box is on the screen and can be cleared before
-            # submitting -- its section never starts folded
-            # (`options_flow_page.DIAGNOSIS_SECTION`) -- which is what makes it
-            # permission rather than an assumption; a document from somebody
-            # who cleared it reads `xxx.xxx` and is complete rather than
-            # damaged.
-            probatio.Required(
-                CONF_PUBLISH_ADDRESS,
-                default=options.get(CONF_PUBLISH_ADDRESS, True),
-            ): BooleanSelector(),
         }
     )
     # Last, because it is the expensive one: the diagnosis is two seconds

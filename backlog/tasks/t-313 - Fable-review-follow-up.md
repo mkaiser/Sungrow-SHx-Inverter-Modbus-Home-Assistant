@@ -4,9 +4,9 @@ title: Fable review follow-up
 status: Ready
 assignee: []
 created_date: '2026-12-27T14:23:21Z'
-updated_date: '2026-12-28T05:13:33Z'
+updated_date: '2026-12-28T04:00:36Z'
 field_updated_at:
-  content: '2026-12-28T05:13:33.766Z'
+  content: '2026-12-28T04:00:36.896Z'
 labels:
   - integration
   - agent
@@ -77,6 +77,4 @@ Archive this task after its last part.
 2026-12-28 03:47 CET: T-311 (Preview mirror leftovers), T-305 (Dev tooling pins), T-308 (Shipped names check) and T-307 (InfluxDB helper recipes) are edited, uncommitted, one gate running for the four; make hassfest is rebuilding .venv-marketplace on the clone's Home Assistant month to prove scripts/dev/ha_venv.sh. Deviations to report: T-305 (Dev tooling pins): the cards check sits in validate.yml's cards job (fetch_cards.py --check needs built archives that carry the cards, and that job has them already); T-308 (Shipped names check): the existing release test already catches a deleted name for 25 of 39 earlier names, 14 the release data cannot see (entities the recorded releases never created). Next: T-275 (Pack timeout after reset), T-314 (Transport probe order), T-315 (Gzipped download ingest), T-317 (Full LAN address).
 
 2026-12-28 05:00 CET: T-314 (Transport probe order), T-305 (Dev tooling pins), T-311 (Preview mirror leftovers), T-315 (Gzipped download ingest) and T-317 (Full LAN address) committed and archived, each on a green gate. Next: the remaining tasks an agent can do without hardware, T-281 (Serial stand-in strength) last.
-
-2026-12-28 06:13 CET: since 05:00 committed and archived, each on a green gate: T-286 (Lost reads as samples), T-299 (Cluster store before refusal), T-306 (Measured transport first), T-282 (One-shot serial word mask), T-284 (mDNS browse blocks loop), T-283 (Block test timeout evidence), T-293 (Diagnosis script exits); T-320 (Generator duplication) filed. Next: T-296 (Capability test drivers), T-300 (Options flow double work), then the duplication tasks, T-281 (Serial stand-in strength) last. Nothing pushed.
 <!-- SECTION:NOTES:END -->

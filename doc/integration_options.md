@@ -6,9 +6,7 @@ more detail; this page is where to find one before opening it. On an
 inverter's entry Polling and *Contribute a capability diagnosis* start open
 and the rest collapsed, except *Inverters that belong together*, which is
 open until it has been answered; a wallbox's and an iHomeManager's open both
-their sections. The diagnosis section is open because its *Publish the last two
-octets of the address* is on until you clear it, and saving the page saves
-it. A section you do not open stays as it is.
+their sections. A section you do not open stays as it is.
 
 The host and unit id are not here: changing them means a different device,
 which is **Reconfigure** on the same page. A Logger's entry and a
@@ -112,7 +110,6 @@ page, in mode *Read-only*.
 | *Is there another inverter here that is not a Sungrow?* | empty | A yes asks for *The other inverter* on the next page, once: its make and size, which go into the document, so no serial, address or name |
 | *Battery make and model* | empty | No register reports it |
 | *Anything else worth knowing* | empty | |
-| *Publish the last two octets of the address* | on | Only the last two octets, never the third. Off writes `xxx.xxx` |
 | *Also sweep the raw register bands (about five minutes)* | on | Also reads 2197 addresses across eighteen bands, including undocumented ones: about five minutes on a cable, longer through a WiNet-S. Off reads only the known registers, in seconds |
 | *Include a raw register dump in diagnostics* | off | Not the sweep above: adds every mapped register's raw value to **Download diagnostics**. A second full read, slow through a WiNet-S |
 
@@ -196,6 +193,5 @@ inverter's WiNet-S stays read only. Its options:
 | *Which inverter manages this wallbox?* | empty | Needed only where that inverter is set up here over its own LAN cable, which never sees the wallbox; behind a WiNet-S the inverter finds it by itself. Named here, the inverter's EV charger controls appear on its device, and the test writes that inverter's settings. Naming one and switching on the line above is refused: answer one of the two |
 | *Highest charging current in the test* | empty (10 A) | Never above the wallbox's own rating. The offer above the rating and the silence test wait until you have set it: a default is not consent to them |
 
-The rest of the page, *Your name or handle*, *Anything else worth knowing* and
-*Publish the last two octets of the address*, is the inverter's diagnosis
+The rest of the page, *Your name or handle* and *Anything else worth knowing*, is the inverter's diagnosis
 section above, for the wallbox's own document.

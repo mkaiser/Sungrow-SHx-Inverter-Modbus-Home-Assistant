@@ -128,8 +128,8 @@ Read = Callable[[str, int, int], Awaitable[list[int]]]
 Step = Callable[[str, bool], None]
 """Report progress: a label, and whether it is a step that can be counted."""
 
-Reconnects = Callable[[], int]
-"""How many times the client has reconnected so far."""
+Reconnects = Callable[[], tuple[int, int]]
+"""How often the client has reconnected so far, and after a timeout among them."""
 
 
 @dataclass(frozen=True)
@@ -269,7 +269,7 @@ async def attempt(
     """
     outcomes: list[tuple[str, str]] = []
     for _ in range(attempts):
-        before = reconnects() if reconnects is not None else 0
+        before, slow_before = reconnects() if reconnects is not None else (0, 0)
         try:
             await read(space, address, count)
         except raw_client.PaddedFrame as err:
@@ -280,6 +280,8 @@ async def attempt(
                     f"for {err.frame_registers}; ask for {err.consistent_count}",
                 )
             )
+        except raw_client.TruncatedFrame as err:
+            outcomes.append((REJECTED, str(err)))
         except raw_client.WrongLength as err:
             outcomes.append((WRONG_LENGTH, f"got {err.got} registers"))
         except raw_client.Refused as err:
@@ -294,8 +296,18 @@ async def attempt(
         except OSError as err:
             outcomes.append((DROPPED, str(err) or type(err).__name__))
         else:
-            after = reconnects() if reconnects is not None else 0
-            if after > before:
+            after, slow = reconnects() if reconnects is not None else (0, 0)
+            if slow > slow_before:
+                # The retry answered, so the register reads; what failed was
+                # the link, and a timeout is never evidence (`EVIDENCE`).
+                outcomes.append(
+                    (
+                        TIMED_OUT,
+                        f"answered only after a timeout and {after - before} "
+                        "reconnect(s)",
+                    )
+                )
+            elif after > before:
                 outcomes.append(
                     (
                         DROPPED,
@@ -586,7 +598,7 @@ async def measure(
                 on_narrow=on_narrow,
             )
     if reconnects is not None:
-        outcome.reconnects = reconnects()
+        outcome.reconnects = reconnects()[0]
     return outcome
 
 

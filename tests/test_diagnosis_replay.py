@@ -48,8 +48,6 @@ ANSWERED = [
     "yes",
     "--other-inverter-detail",
     "Fronius Symo 8.2",
-    "--address",
-    "hidden",
     "--reporter",
     "somebody",
     "--comment",
@@ -103,7 +101,6 @@ def test_the_line_parses_back_to_every_answer() -> None:
         "proxy",
         "other_inverter",
         "other_inverter_detail",
-        "address",
         "reporter",
         "comment",
         "battery",
@@ -170,7 +167,6 @@ def test_with_every_flag_given_nothing_is_asked(monkeypatch) -> None:
         "_ask_transport",
         "_ask_proxy",
         "_ask_other_inverter",
-        "_ask_address",
         "_ask_battery",
     ):
         monkeypatch.setattr(probe_asking, name, asked)
@@ -185,23 +181,19 @@ def test_with_every_flag_given_nothing_is_asked(monkeypatch) -> None:
     assert answers.transport_given
 
 
-@pytest.mark.parametrize("address", ["hidden", "two_octets"])
-def test_a_tail_given_as_a_flag_is_published_only_with_the_owners_yes(
-    address: str,
+@pytest.mark.parametrize(
+    ("host", "published"), [("192.168.2.10", True), ("192.0.2.10", False)]
+)
+def test_the_replay_line_carries_the_tail_of_a_lan_address_only(
+    host: str, published: bool
 ) -> None:
-    """`--address-tail` finds the device; `--address` says what may be published."""
-    flags = [
-        "two_octets" if word == "hidden" and address == "two_octets" else word
-        for word in ANSWERED[1:]
-    ]
-    args = sungrow_diagnosis._parser().parse_args(
-        ["192.0.2.10", "--address-tail", "002.010", *flags]
-    )
-    entry = diagnosis_finding.Found("192.0.2.10", 502, 2, None)
+    """`--address-tail` finds the device again; nothing of another address goes out."""
+    args = sungrow_diagnosis._parser().parse_args([host, *ANSWERED[1:]])
+    entry = diagnosis_finding.Found(host, 502, 2, None)
     answers = asyncio.run(sungrow_diagnosis._ask_all(entry, args, lambda *_: None))
 
-    assert ("002.010" in answers.command_line) is (address == "two_octets")
-    assert ("--address-tail" in answers.command_line) is (address == "two_octets")
+    assert ("002.010" in answers.command_line) is published
+    assert ("--address-tail" in answers.command_line) is published
 
 
 def test_without_flags_every_question_is_asked(monkeypatch) -> None:
@@ -210,7 +202,6 @@ def test_without_flags_every_question_is_asked(monkeypatch) -> None:
     monkeypatch.setattr(probe_asking, "_ask_transport", lambda: "winet_wlan")
     monkeypatch.setattr(probe_asking, "_ask_proxy", lambda: "unknown")
     monkeypatch.setattr(probe_asking, "_ask_other_inverter", lambda: ("no", ""))
-    monkeypatch.setattr(probe_asking, "_ask_address", lambda _host: "two_octets")
     typed = iter(["1", "gerd", ""])
     monkeypatch.setattr(probe_asking, "_ask", lambda *_a, **_k: next(typed))
 
@@ -223,8 +214,8 @@ def test_without_flags_every_question_is_asked(monkeypatch) -> None:
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     monkeypatch.setattr(probe_asking, "_ask_yes", lambda *_a, **_k: True)
 
-    args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
-    entry = diagnosis_finding.Found("192.0.2.10", 502, 1, None)
+    args = sungrow_diagnosis._parser().parse_args(["192.168.2.10"])
+    entry = diagnosis_finding.Found("192.168.2.10", 502, 1, None)
     answers = asyncio.run(sungrow_diagnosis._ask_all(entry, args, lambda *_: None))
 
     words = shlex.split(answers.command_line)
@@ -243,8 +234,6 @@ def test_without_flags_every_question_is_asked(monkeypatch) -> None:
         "unknown",
         "--other-inverter",
         "no",
-        "--address",
-        "two_octets",
         "--reporter",
         "gerd",
         "--comment",
@@ -357,37 +346,25 @@ def test_no_at_the_question_writes_nothing(monkeypatch) -> None:
 def test_a_device_read_by_its_own_map_is_asked_only_what_no_flag_answers(
     monkeypatch,
 ) -> None:
-    """`--address`, `--reporter` and `--comment` skip their questions, and only those.
+    """`--reporter` and `--comment` skip their questions, and only those.
 
-    A wallbox, an iHomeManager, a Logger and an SG share these three; an
+    A wallbox, an iHomeManager, a Logger and an SG share these two; an
     empty `--comment ''` is an answer, not a reason to ask.
     """
     asked: list[str] = []
-    monkeypatch.setattr(
-        probe_asking, "_ask_address", lambda _host: asked.append("address") or "hidden"
-    )
     monkeypatch.setattr(
         probe_asking,
         "_ask",
         lambda question, default="": asked.append(question) or default,
     )
 
-    given = argparse.Namespace(address="two_octets", reporter="somebody", comment="")
-    assert diagnosis_devices._ask_consent("wallbox.invalid", given) == (
-        "two_octets",
-        "somebody",
-        "",
-    )
+    given = argparse.Namespace(reporter="somebody", comment="")
+    assert diagnosis_devices._ask_who(given) == ("somebody", "")
     assert asked == []
 
-    none = argparse.Namespace(address=None, reporter=None, comment=None)
-    assert diagnosis_devices._ask_consent("wallbox.invalid", none) == (
-        "hidden",
-        "anonymous",
-        "",
-    )
-    assert asked[0] == "address"
-    assert len(asked) == 3
+    none = argparse.Namespace(reporter=None, comment=None)
+    assert diagnosis_devices._ask_who(none) == ("anonymous", "")
+    assert len(asked) == 2
 
 
 def test_a_unit_id_that_is_no_number_is_asked_again(monkeypatch) -> None:

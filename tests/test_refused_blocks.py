@@ -53,7 +53,6 @@ async def test_a_block_refused_from_the_start_is_not_asked_again(
     second = await _slowest(inverter)
     assert BLOCK not in second.failed
     assert BLOCK not in second.updated
-    assert inverter.refused_components == {BLOCK}
 
     # A new object -- what a reload builds -- asks again.
     _refuse(sungrow_unit, None)
@@ -86,7 +85,7 @@ async def test_a_timeout_is_not_a_refusal(sungrow_unit: MockModbusUnit) -> None:
     inverter.skip_refused = True
     _refuse(sungrow_unit, ModbusTimeoutError("no answer"))
     await _slowest(inverter)
-    assert inverter.refused_components == frozenset()
+    assert BLOCK in (await _slowest(inverter)).failed
 
 
 class _Log(TransitionLog):

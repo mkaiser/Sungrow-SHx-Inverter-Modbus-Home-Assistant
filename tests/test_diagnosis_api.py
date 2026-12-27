@@ -5,6 +5,7 @@ import json
 from modbus_connection import (
     IllegalDataAddressError,
     ModbusExceptionError,
+    ModbusTimeoutError,
     ServerDeviceBusyError,
     ServerDeviceFailureError,
 )
@@ -16,11 +17,13 @@ from sungrow_modbus import (
     battery_pack_section,
     capability_registers,
     connection_block,
+    document_probes,
     measured_connection,
     publish_document,
     readings_section,
     wallbox_section,
 )
+from sungrow_modbus.device import LINK_BACK_ASKS
 from sungrow_modbus.diagnosis import (
     NextStep,
     async_probe_fields,
@@ -178,7 +181,6 @@ def test_assemble_document_keeps_common_privacy_shape() -> None:
         read_at="2026-10-15T12:00:00Z",
         user_inputs={"reporter": "anonymous"},
         host="192.168.178.35",
-        publish_address=False,
         device_type_code="0x0E03",
         output_type=1,
         serial="A123456789",
@@ -187,7 +189,8 @@ def test_assemble_document_keeps_common_privacy_shape() -> None:
         readings={"values": {}},
         capability_probes={},
     )
-    assert document["ip_address_last_two_octets"] == "xxx.xxx"
+    assert document["ip_address_last_two_octets"] == "178.035"
+    assert document["lan_address"] == "192.168.178.35"
     assert document["device"]["serial_anonymized_hashed"].startswith("anon-")
 
 
@@ -215,7 +218,6 @@ def test_publish_document_adds_optional_privacy_safe_sections() -> None:
         },
         command_line="probe.py capabilities <host>",
         host="192.168.178.35",
-        publish_address=False,
         user_inputs={"reporter": "anonymous"},
         serial="A123456789",
     )
@@ -230,7 +232,6 @@ def _assembled(**sections: object) -> dict:
         read_at="2026-10-15T12:00:00Z",
         user_inputs={"reporter": "anonymous"},
         host="192.168.178.35",
-        publish_address=False,
         device_type_code="0x0E03",
         output_type=1,
         serial="A123456789",
@@ -336,6 +337,98 @@ async def test_async_probe_words_announces_each_probe_before_reading() -> None:
     assert events == ["step first", "read input 10", "step second", "read holding 20"]
     assert raw == {"first": [7, 7]}
     assert states == {"first": "present", "second": "refused"}
+
+
+class _HeldLink:
+    """A proxy's link: after a question nobody answers, nothing gets through.
+
+    `held` more questions are lost to the real timeout type, whatever they
+    ask; then the device answers again.
+    """
+
+    def __init__(self, silent: set[int], held: int = 1, start_held: int = 0) -> None:
+        self.silent, self.held = silent, held
+        self.left = start_held
+        self.asked: list[int] = []
+
+    async def __call__(self, space: str, address: int, count: int) -> list[int]:
+        self.asked.append(address)
+        if self.left:
+            self.left -= 1
+            raise ModbusTimeoutError("no answer")
+        if address in self.silent:
+            self.left = self.held
+            raise ModbusTimeoutError("no answer")
+        return [7] * count
+
+
+@pytest.mark.asyncio
+async def test_a_probe_nobody_answers_does_not_cost_the_next_one_its_answer() -> None:
+    """JP's document (#786): 13250 silent behind a proxy, then 6100 lost."""
+    link = _HeldLink(silent={20})
+    _raw, states = await async_probe_words(
+        link,
+        (
+            ("before", "input", 10, 1, "test"),
+            ("silent", "input", 20, 1, "test"),
+            ("after", "input", 30, 1, "test"),
+        ),
+        attempts=lambda _label: 1,
+    )
+
+    assert states == {"before": "present", "silent": "no answer", "after": "present"}
+    # The silent one is asked once: its silence is its answer.
+    assert link.asked.count(20) == 1
+
+
+@pytest.mark.asyncio
+async def test_the_first_probe_is_asked_again_once_the_link_is_back() -> None:
+    """What ran before the probes, the block read test, may have left it held."""
+    link = _HeldLink(silent=set(), start_held=2)
+    _raw, states = await async_probe_words(
+        link, (("first", "input", 10, 1, "test"),), attempts=lambda _label: 1
+    )
+
+    assert states == {"first": "present"}
+    assert link.asked.count(10) == 2
+
+
+@pytest.mark.asyncio
+async def test_a_link_that_does_not_come_back_is_waited_for_once() -> None:
+    link = _HeldLink(silent=set(), start_held=10**6)
+    _raw, states = await async_probe_words(
+        link,
+        tuple((f"p{n}", "input", 10 + n, 1, "test") for n in range(4)),
+        attempts=lambda _label: 1,
+    )
+
+    assert set(states.values()) == {"no answer"}
+    # Four probes and one wait: not a wait per probe.
+    assert len(link.asked) == 4 + LINK_BACK_ASKS
+
+
+@pytest.mark.asyncio
+async def test_a_refusal_waits_for_nothing() -> None:
+    asked: list[int] = []
+
+    async def refuse(space: str, address: int, count: int) -> list[int]:
+        asked.append(address)
+        raise ModbusExceptionError.from_code(2)
+
+    _raw, states = await async_probe_words(
+        refuse, (("first", "input", 10, 1, "test"),), attempts=lambda _label: 1
+    )
+
+    assert states == {"first": "refused"}
+    assert asked == [10]
+
+
+def test_6100_is_asked_before_the_firmware_block() -> None:
+    """A firmware that never answers 13250 must not cost the transport verdict."""
+    labels = [probe[0] for probe in document_probes.PROBES]
+    assert labels.index(document_probes.DIRECT_ONLY_LABEL) < labels.index(
+        document_probes.FIRMWARE_BLOCK_LABEL
+    )
 
 
 class _Device:
@@ -584,7 +677,6 @@ def test_a_published_document_carries_the_meter_masked() -> None:
         {"registers": {}},
         command_line="probe.py capabilities <host>",
         host="",
-        publish_address=False,
         user_inputs={},
         serial="",
     )

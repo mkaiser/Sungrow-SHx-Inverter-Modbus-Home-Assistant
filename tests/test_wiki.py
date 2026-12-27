@@ -15,7 +15,6 @@ relative Markdown links ending in `.md`.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import re
 import subprocess
@@ -220,31 +219,6 @@ def test_every_document_has_a_source_page() -> None:
         "diagnoses with no wiki page (see the ingest workflow in "
         f".wiki/schema/ingest.md): {missing}"
     )
-
-
-def test_no_published_address_reaches_the_wiki() -> None:
-    """A diagnosis's address octets are its owner's to publish, not the wiki's.
-
-    The owner agreed to `ip_address_last_two_octets` in one document. An
-    owner's free-text comment can repeat them, and an ingest that quotes the
-    comment would carry them onto a page that never asked.
-    """
-    octets = set()
-    for name in _tracked():
-        if name.startswith(DOCUMENT_DIRS) and name.endswith(".json"):
-            value = json.loads((REPO / name).read_text(encoding="utf-8")).get(
-                "ip_address_last_two_octets"
-            )
-            if value:
-                octets.add(value)
-    for page in [*PAGES, WIKI / "index.md", WIKI / "log.md"]:
-        text = page.read_text(encoding="utf-8")
-        found = sorted(
-            o
-            for o in octets
-            if re.search(rf"(?<![\w.]){re.escape(o)}(?![\w.]|\.\d)", text)
-        )
-        assert not found, f"{_rel(page)} carries the address octets {found}"
 
 
 @pytest.mark.parametrize("page", PAGES, ids=_rel)

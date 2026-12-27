@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from ..document_privacy import address_fields
 from ..ihomemanager.document import masked_text, readings as decoded
 from .registers import CODES, COMPONENTS, CONFIDENCE, MODELS, UNIT
 
@@ -46,7 +47,7 @@ def document(
     command_line: str,
     read_at: str,
     user_inputs: Mapping[str, object],
-    address_tail: str,
+    host: str,
     connection: Mapping[str, object],
     logger: Mapping[str, object],
 ) -> dict[str, object]:
@@ -59,7 +60,7 @@ def document(
         "command_line": command_line,
         "read_at": read_at,
         "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        "ip_address_last_two_octets": address_tail,
+        **address_fields(host),
         "connection": dict(connection),
         "logger": dict(logger),
     }

@@ -38,7 +38,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_LEGACY_SLOT,
     CONF_MODE,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     CONF_UNIT_ID,
     DOMAIN,
@@ -87,10 +86,11 @@ async def _setup(
     unit: MockModbusUnit,
     options: dict | None = None,
     mode: str = MODE_DEVICES,
+    host: str = HOST,
 ) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_MODE: mode},
+        data={**ENTRY_DATA, CONF_HOST: host, CONF_MODE: mode},
         options=options or {},
         unique_id=SERIAL,
         title="SH10RT",
@@ -196,32 +196,29 @@ async def test_the_serial_is_a_stand_in_and_the_real_one_is_nowhere(
     assert not re.search(r"\bA[0-9A-Z]{10}\b", text)
 
 
-async def test_the_address_is_withheld_unless_its_owner_agreed(
+async def test_a_lan_address_is_in_the_document(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:
-    """Asked for, never taken -- and a refusal is a complete document.
-
-    The third octet is what separates one contributor's network from
-    another's, which is why it is the half that gets asked about.
-    """
+    """Whole and unasked: it names no house, and tells the port from a dongle."""
     entry = await _setup(hass, sungrow_unit)
-    document = await async_build(hass, entry)
-
-    assert document["ip_address_last_two_octets"] == "xxx.xxx"
-    assert HOST not in json.dumps(document)
-    assert not re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", json.dumps(document))
-
-
-async def test_the_address_tail_appears_once_permission_is_given(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
-) -> None:
-    """And then only the tail: two octets, never the whole address."""
-    entry = await _setup(hass, sungrow_unit, {CONF_PUBLISH_ADDRESS: True})
     document = await async_build(hass, entry)
 
     # Zero-filled, as every terminal document is, so tails sort as text.
     assert document["ip_address_last_two_octets"] == "178.035"
-    assert HOST not in json.dumps(document)
+    assert document["lan_address"] == HOST
+    assert json.dumps(document).count(HOST) == 1
+
+
+async def test_nothing_of_another_address_is_in_the_document(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """A name or a public address is where a house is: not even its tail."""
+    entry = await _setup(hass, sungrow_unit, host="inverter.example.org")
+    document = await async_build(hass, entry)
+
+    assert document["ip_address_last_two_octets"] == "xxx.xxx"
+    assert "lan_address" not in document
+    assert "example.org" not in json.dumps(document)
 
 
 async def test_the_6100_signal_uses_the_terminal_diagnoses_words(
@@ -564,7 +561,6 @@ ANSWERS = {
     CONF_DIAGNOSIS_POLLERS: "",
     CONF_DIAGNOSIS_BATTERY: "",
     CONF_DIAGNOSIS_COMMENT: "",
-    CONF_PUBLISH_ADDRESS: False,
 }
 
 

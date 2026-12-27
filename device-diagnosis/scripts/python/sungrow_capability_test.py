@@ -50,7 +50,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import shlex
 import sys
 from typing import Any
 
@@ -96,6 +95,10 @@ CANCELLED = -2
 #: run writes, or the one `--restore` works from. An interrupt reads it, so
 #: exit 5 is only ever "a snapshot is on disk", never a guess.
 _SNAPSHOTS: list[Path] = []
+
+#: What `--export-scale` has written without a snapshot, as a sentence for
+#: the owner: an interrupt after it cannot say the house is as it was.
+_UNSNAPSHOTTED: list[str] = []
 
 #: The port and unit each run was started on, for the restore command an
 #: interrupt prints.
@@ -510,8 +513,8 @@ async def _prepare_restore(inverter: SungrowInverter) -> None:
 def _restore_command(args: argparse.Namespace, snapshot: Path | str) -> str:
     """Return the command that puts `snapshot` back, as a person types it."""
     return (
-        f"./diagnosis.sh tests {args.host} --port {args.port} --unit {args.unit} "
-        f"--restore {shlex.quote(str(snapshot))}"
+        f"{probe.launcher()} tests {args.host} --port {args.port} "
+        f"--unit {args.unit} --restore {probe.quoted(snapshot)}"
     )
 
 
@@ -523,8 +526,8 @@ def interrupted_command(snapshot: Path) -> str:
     """
     port, unit = _ENDPOINTS[-1] if _ENDPOINTS else (502, 1)
     return (
-        f"./diagnosis.sh tests <host> --port {port} --unit {unit} "
-        f"--restore {shlex.quote(str(snapshot))}"
+        f"{probe.launcher()} tests <host> --port {port} --unit {unit} "
+        f"--restore {probe.quoted(snapshot)}"
     )
 
 
@@ -541,8 +544,21 @@ async def _restore_run(args: argparse.Namespace) -> int:
     ran. The snapshot is kept and the command to repeat is printed.
     """
     snapshot = Path(args.restore)
-    saved = Snapshot.from_dict(json.loads(snapshot.read_text(encoding="utf-8")))
     _SNAPSHOTS.append(snapshot)
+    try:
+        saved = Snapshot.from_dict(json.loads(snapshot.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        # Exit 5 as well: the file was written before a run's first write, so
+        # the house may carry that run's values and nothing here can say.
+        print(
+            f"\n--restore: {snapshot} cannot be read as a snapshot "
+            f"({type(err).__name__}: {err}), so nothing was written and nothing "
+            "is known to be back. Keep the file. What the run changed is in its "
+            "report, under what it wrote; set those back by hand, in the "
+            "inverter's own app or on its display.",
+            file=sys.stderr,
+        )
+        return 5
     try:
         connection, unit = await _connect(args.host, args.port, args.unit, args.timeout)
         try:
@@ -630,6 +646,15 @@ async def _restore_mode(
     return RESTORED
 
 
+def _unsnapshotted(how: str) -> str:
+    """Return what to tell the owner of a house `--export-scale` may have changed."""
+    return (
+        f"{how} after a write, and this mode keeps no snapshot: "
+        f"{_UNSNAPSHOTTED[-1]} Check both by hand, in the inverter's own app or "
+        "on its display."
+    )
+
+
 async def _export_scale_mode(
     inverter: SungrowInverter, args: argparse.Namespace, serial: str | None
 ) -> int:
@@ -641,9 +666,21 @@ async def _export_scale_mode(
     write, and only where the limit already held caps nothing. Exit 0 with an
     answer, 3 without one, 5 if anything was left changed.
     """
-    result = await export_scale.async_probe(
-        inverter, lift_mode=args.enable_export_limit, dry_run=args.dry_run
-    )
+    try:
+        result = await export_scale.async_probe(
+            inverter,
+            lift_mode=args.enable_export_limit,
+            dry_run=args.dry_run,
+            on_write=_UNSNAPSHOTTED.append,
+        )
+    except (ModbusError, TimeoutError, OSError) as err:
+        if not _UNSNAPSHOTTED:
+            raise
+        print(f"\n{err}\n\n{_unsnapshotted('Stopped')}", file=sys.stderr)
+        return 5
+    # It returned, so it has read both registers back: `left_changed` says
+    # what an interrupt could only have guessed.
+    _UNSNAPSHOTTED.clear()
     answer = export_scale.ANSWERS[result.write_units_per_count]
     print(f"\n13074 write scale: {answer}", file=sys.stderr)
     print(f"  held     {result.held} W", file=sys.stderr)
@@ -1176,6 +1213,10 @@ def main(argv: list[str] | None = None) -> int:
         # Nothing would be written, and through a WiNet-S, where nothing can be
         # read back, every register would still be reported as put back.
         parser.error("--restore has no dry run: it writes only what differs")
+    if args.export_scale and args.simulated and args.merge_into:
+        # A simulator stores raw words: its answer in a document would read as
+        # a measurement of that firmware.
+        parser.error("--export-scale --simulated cannot be merged into a document")
     if not _resolve_paths(args):
         return 2
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
@@ -1185,6 +1226,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         _say_drops(drops)
         left = [path for path in _SNAPSHOTS if path.exists()]
+        if _UNSNAPSHOTTED:
+            print(f"\n{_unsnapshotted('Interrupted')}", file=sys.stderr)
+            return 5
         if not left:
             print("\nInterrupted. Nothing is left changed.", file=sys.stderr)
             return COULD_NOT_RUN

@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""Keep real serials and public addresses out of what a push publishes.
+
+The two halves of the rule in `AGENTS.md`, in one place: what counts as a
+device serial and what counts as an address nobody may publish, with the lists
+of strings known to be neither. `tests/test_no_real_serials.py` and
+`tests/test_no_real_addresses.py` hold the whole tracked tree to it; the hooks
+call this file, because the tests run only in the gate, and by then the commit
+exists:
+
+    check_privacy.py --staged          the staged files (.githooks/pre-commit)
+    check_privacy.py --message FILE    a commit message (.githooks/commit-msg)
+    check_privacy.py --push            the commits a push adds, their messages
+                                       included; git's ref lines on stdin
+                                       (.githooks/pre-push)
+    check_privacy.py --all             every tracked file
+
+It embeds no real serial and no real address: that would be the thing it
+prevents. It matches the shape of one and requires each hit to be on a list
+with a reason. A new one therefore fails until somebody adds it deliberately,
+which is the moment to ask whether it was copied from a reading.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ipaddress
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+REPO = Path(__file__).resolve().parent.parent.parent
+
+# --- serials ---------------------------------------------------------------
+
+#: What a Sungrow serial looks like: `A`, then ten upper-case alphanumerics.
+#:
+#: Matched by shape rather than by value, because the alternative is a list of
+#: the real ones, in the file whose job is to keep them out. Every device
+#: serial the diagnoses have read has this shape (the letter and ten digits, or
+#: a second letter at the fourth place); no other prefix or length is matched,
+#: because none has been seen.
+SERIAL_SHAPE = re.compile(r"\bA[0-9A-Z]{10}\b")
+
+#: The same serial where `\b` does not see it: in lower case, or glued to a
+#: lower-case word or an underscore (`serial_...`, `sn...`). Looser borders
+#: match words too (an eleven-letter constant after an underscore), so a hit
+#: counts only with `SERIAL_DIGITS` digits, which every serial read so far has
+#: and no word does.
+SERIAL_LOOSE = re.compile(
+    r"(?<![0-9A-Z])A[0-9A-Z]{10}(?![0-9A-Z])"
+    r"|(?<![0-9A-Za-z])a[0-9a-z]{10}(?![0-9A-Za-z])"
+)
+SERIAL_DIGITS = 7
+
+#: Serial-shaped strings that are known to be invented, and why each exists.
+#:
+#: Adding to this list is a deliberate act. If a new one appears because a
+#: real device was read, it does not belong here: it belongs in `.testdata/`.
+#: One placeholder is reused everywhere on purpose: a reader cannot tell an
+#: invented serial from a real one when it is shaped like a real one, and
+#: nothing in this project depends on a serial being plausible. (Naming an
+#: example of a real-looking one here would fail the guard, which is the guard
+#: working.)
+FABRICATED = {
+    "A123456789": "the placeholder serial, everywhere one is needed",
+    # A second one, because several tests assert that two devices differ.
+    "A987654321": "a distinct second serial, for the 'not equal' assertions",
+    # Not a device serial at all: what the abandoned letter-preserving
+    # anonymiser produced from a serial, kept as the illustration of why it
+    # was abandoned.
+    "A5155200572": "the wrong stand-in the `anon-` prefix replaced",
+    # In lower case in a test: a label must not carry the letter glued to a
+    # stand-in's digits either.
+    "A8649311754": "the letter and a stand-in's digits, which no label may hold",
+}
+
+#: An integer that could be a register word: four or five decimal digits, or
+#: four hex digits after `0x`, not part of a longer number, and not a key --
+#: `"21200": 16689` and `{21200: 16689}` carry the address as a key, and
+#: decoding it would split every value from the next one.
+WORD = re.compile(r"""(?<![\w."'])(0[xX][0-9A-Fa-f]{4}|\d{4,5})(?![\w."']|\s*:)""")
+
+#: What may stand between two words of one value: a comma, whitespace, and
+#: at most the next address as a key. Anything else -- a bracket closing, a
+#: line of code -- ends the run, so words from different places in a file
+#: never join into one string.
+SEPARATOR = re.compile(r"""[\s,]*(?:["']?\d+["']?\s*:\s*)?""")
+
+
+def words_as_text(text: str) -> str:
+    """Read every run of integers in a text as the ASCII it would spell.
+
+    A Sungrow register holds two characters, high byte first. A word that is
+    not two printable characters -- or one followed by 0x00, the padding at
+    the end of a string -- ends a run, and so does anything between two
+    words that is not a list or dict separator.
+    """
+    out: list[str] = []
+    end = None
+    for match in WORD.finditer(text):
+        if end is not None and not SEPARATOR.fullmatch(text, end, match.start()):
+            out.append(" ")
+        end = match.end()
+        found = match.group(1)
+        word = int(found, 16) if found[:2] in {"0x", "0X"} else int(found)
+        high, low = word >> 8, word & 0xFF
+        if not 0x20 < high < 0x7F or word > 0xFFFF:
+            out.append(" ")
+        elif low == 0:
+            out.append(chr(high) + " ")
+        elif 0x20 < low < 0x7F:
+            out.append(chr(high) + chr(low))
+        else:
+            out.append(" ")
+    return "".join(out)
+
+
+def serial_shaped(text: str) -> set[str]:
+    """Return every serial-shaped string in `text`, in upper case."""
+    found = set(SERIAL_SHAPE.findall(text))
+    for match in SERIAL_LOOSE.findall(text):
+        if sum(char.isdigit() for char in match) >= SERIAL_DIGITS:
+            found.add(match.upper())
+    return found
+
+
+def unknown_serials(text: str) -> set[str]:
+    """Return the serial-shaped strings in `text` nobody declared invented."""
+    return serial_shaped(text) - FABRICATED.keys()
+
+
+def unknown_serials_in_words(text: str) -> set[str]:
+    """Return the same for a serial written as the words a device answered."""
+    return serial_shaped(words_as_text(text)) - FABRICATED.keys()
+
+
+# --- addresses -------------------------------------------------------------
+
+#: A dotted quad, not part of a longer dotted run (a version, an OID).
+DOTTED_QUAD = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.]*\d)")
+
+#: Addresses that name no house. RFC 1918's three ranges are every home
+#: network's: a contributor may give one so a device (the LAN port, or a
+#: WiNet-S) can be told apart later, and it says nothing of where the house is.
+#: 100.64.0.0/10 is deliberately not here: a Tailscale or carrier-NAT address
+#: names one node.
+NOBODYS = tuple(
+    ipaddress.ip_network(network)
+    for network in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "127.0.0.0/8",  # loopback
+        "169.254.0.0/16",  # link-local: the same on every unconfigured device
+        "192.0.2.0/24",  # documentation, the stand-in of choice
+        "198.51.100.0/24",  # documentation
+        "203.0.113.0/24",  # documentation
+        "224.0.0.0/4",  # multicast
+        "240.0.0.0/4",  # reserved; netmasks and broadcast
+        "0.0.0.0/8",
+    )
+)
+
+#: Dotted quads outside those ranges that are known not to be a house's, and
+#: why each is here.
+#:
+#: Adding to this list is a deliberate act. An address copied from a reading
+#: does not belong here: replace it with one from `192.0.2.0/24`.
+ALLOWED_ADDRESSES = {
+    "1.0.2.5": "a version of Sungrow's Logger Communication Protocol",
+    "1.0.2.7": "a version of Sungrow's Logger Communication Protocol",
+    "1.0.2.9": "a version of Sungrow's Logger Communication Protocol",
+    "4.2.1.3": "a section number in the WiNet-S manual",
+    "8.8.8.8": "a public DNS server, named to find the local interface",
+    "11.11.11.1": "the WiFi module's hotspot address, the same on every one",
+    "12.12.12.12": "a Logger's factory address, from the manufacturer's document",
+    "13.13.13.13": "a Logger's factory address, from the manufacturer's document",
+    "14.14.14.14": "a Logger's factory address, from the manufacturer's document",
+}
+
+#: Files whose text is the guard's own examples.
+EXAMPLES = frozenset({"tests/test_no_real_addresses.py"})
+
+
+def public_addresses(text: str) -> set[str]:
+    """Return the host addresses in `text` that could be somebody's.
+
+    A dotted quad ending in 0 is a network, not a host.
+    """
+    found = set()
+    for match in DOTTED_QUAD.findall(text):
+        try:
+            address = ipaddress.IPv4Address(match)
+        except ValueError:
+            continue
+        if match.split(".")[3] == "0":
+            continue
+        if not any(address in network for network in NOBODYS):
+            found.add(match)
+    return found
+
+
+def unknown_addresses(text: str) -> set[str]:
+    """Return the possibly public addresses in `text` nobody declared."""
+    return public_addresses(text) - ALLOWED_ADDRESSES.keys()
+
+
+# --- one text --------------------------------------------------------------
+
+
+def findings(name: str, data: bytes) -> list[str]:
+    """Return what `data`, the content of `name`, must not carry."""
+    found = []
+    text = data.decode("utf-8", errors="ignore")
+    if serials := sorted(unknown_serials(text)):
+        found.append(
+            f"{name}: {', '.join(serials)} looks like a device serial and is "
+            "not on FABRICATED"
+        )
+    if serials := sorted(unknown_serials_in_words(text)):
+        found.append(
+            f"{name}: register words spell {', '.join(serials)}, which looks "
+            "like a device serial and is not on FABRICATED"
+        )
+    if name not in EXAMPLES:
+        try:
+            strict = data.decode("utf-8")
+        except UnicodeDecodeError:
+            strict = ""
+        if addresses := sorted(unknown_addresses(strict)):
+            found.append(
+                f"{name}: {', '.join(addresses)} is not a LAN address and is "
+                "not on ALLOWED_ADDRESSES"
+            )
+    return found
+
+
+# --- what to read ----------------------------------------------------------
+
+
+def _git(*args: str, stdin: bytes | None = None) -> bytes:
+    return subprocess.run(
+        ["git", *args], cwd=REPO, capture_output=True, check=True, input=stdin
+    ).stdout
+
+
+def _names(out: bytes) -> list[str]:
+    return [name.decode() for name in out.split(b"\0") if name]
+
+
+def tracked() -> list[tuple[str, bytes]]:
+    """Return every tracked file with its content in the worktree."""
+    files = []
+    for name in _names(_git("ls-files", "-z")):
+        try:
+            files.append((name, (REPO / name).read_bytes()))
+        except OSError:
+            continue
+    return files
+
+
+def staged() -> list[tuple[str, bytes]]:
+    """Return the files a commit is about to add or change, as staged."""
+    names = _names(_git("diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"))
+    return [(name, _git("show", f":{name}")) for name in names]
+
+
+def pushed(ref_lines: str) -> list[tuple[str, bytes]]:
+    """Return what the commits of a push add: their files and their messages."""
+    files = []
+    for line in ref_lines.splitlines():
+        parts = line.split()
+        if len(parts) != 4 or not parts[1].strip("0"):
+            continue  # a deleted ref pushes nothing
+        commits = _git("rev-list", parts[1], "--not", "--remotes").split()
+        for commit in (sha.decode() for sha in commits):
+            label = commit[:7]
+            files.append(
+                (f"{label}'s message", _git("log", "-1", "--format=%B", commit))
+            )
+            names = _names(
+                _git(
+                    "diff-tree",
+                    "-r",
+                    "-m",
+                    "--root",
+                    "--no-commit-id",
+                    "--name-only",
+                    "-z",
+                    "--diff-filter=ACMR",
+                    commit,
+                )
+            )
+            for name in dict.fromkeys(names):
+                blob = _git("show", f"{commit}:{name}")
+                files.append((name, blob))
+    return files
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Read what the chosen mode names; 1 if it holds something to keep out."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--staged", action="store_true")
+    mode.add_argument("--message", type=Path)
+    mode.add_argument("--push", action="store_true")
+    mode.add_argument("--all", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.staged:
+        files = staged()
+    elif args.message:
+        files = [("the commit message", args.message.read_bytes())]
+    elif args.push:
+        files = pushed(sys.stdin.read())
+    else:
+        files = tracked()
+
+    found = [line for name, data in files for line in findings(name, data)]
+    if not found:
+        return 0
+    print("check_privacy: this must not be published:", file=sys.stderr)
+    for line in dict.fromkeys(found):
+        print(f"  {line}", file=sys.stderr)
+    print(
+        "  A value read from a device stays in .testdata/: use the placeholder\n"
+        "  serial, the stand-in, or an address from 192.0.2.0/24. If you\n"
+        "  invented it, add it to the list in scripts/dev/check_privacy.py\n"
+        "  with its reason.",
+        file=sys.stderr,
+    )
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

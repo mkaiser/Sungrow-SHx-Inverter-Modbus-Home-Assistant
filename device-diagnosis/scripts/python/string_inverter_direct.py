@@ -32,6 +32,7 @@ import probe_link
 
 from sungrow_modbus import dump as register_dump, string_inverter
 from sungrow_modbus.diagnosis import word_reader
+from sungrow_modbus.document_privacy import address_tail
 
 
 class Found(NamedTuple):
@@ -56,13 +57,10 @@ async def async_diagnosis(
     answers: Any,
     directory: Path,
     echo,
-    *,
-    address_tail: str,
 ) -> Reading:
     """Read the SG whole, and write its document into `directory`.
 
     `answers` carries the reporter, the comment and the timeout;
-    `address_tail` is the published address, already decided by consent.
     """
     read_at = datetime.now(UTC).isoformat(timespec="seconds")
     connection = ModbusConnection(
@@ -96,7 +94,7 @@ async def async_diagnosis(
             "reporter": getattr(answers, "reporter", ""),
             "comment": getattr(answers, "comment", ""),
         },
-        address_tail=address_tail,
+        host=found.host,
         device=string_inverter.device_block(dump, serial),
         firmware=firmware,
         connection={
@@ -113,7 +111,10 @@ async def async_diagnosis(
         return Reading(document, None, 1)
     directory.mkdir(parents=True, exist_ok=True)
     path = _destination(
-        directory, string_inverter.label_for(document), address_tail, read_at
+        directory,
+        string_inverter.label_for(document),
+        address_tail(found.host),
+        read_at,
     )
     path.write_text(json.dumps(document, indent=2) + "\n")
     return Reading(document, path, 0)

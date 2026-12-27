@@ -15,6 +15,7 @@ tool crashed on the first refusal rather than recording it.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from pathlib import Path
 import sys
 
@@ -58,10 +59,12 @@ class Stub:
     ones a real device produces about twice a year.
     """
 
-    def __init__(self, *results, reconnect_on=()):
+    def __init__(self, *results, reconnect_on=(), timeout_on=()):
         """Take one result per read, cycling the last one for later reads."""
         self._results = list(results)
-        self._reconnect_on = set(reconnect_on)
+        self._reconnect_on = set(reconnect_on) | set(timeout_on)
+        self._timeout_on = set(timeout_on)
+        self.after_timeout = 0
         self.reads = 0
         self.reconnects = 0
 
@@ -71,13 +74,15 @@ class Stub:
         self.reads += 1
         if self.reads in self._reconnect_on:
             self.reconnects += 1
+        if self.reads in self._timeout_on:
+            self.after_timeout += 1
         if isinstance(result, Exception):
             raise result
         return result
 
     def counter(self):
-        """Return the reconnect count, as `attempt` asks for it."""
-        return self.reconnects
+        """Return the reconnect counts, as `attempt` asks for them."""
+        return self.reconnects, self.after_timeout
 
 
 def _attempt(stub, address=5010, count=25, attempts=3):
@@ -599,3 +604,65 @@ def test_eight_refused_addresses_in_one_block_are_one_finding() -> None:
     )
     (found,) = block_test.findings(outcome, through_module=False)
     assert found.registers == "13200-13207"
+
+
+def test_a_read_that_answered_after_a_timeout_is_a_timeout() -> None:
+    """A reconnect the link's silence caused is no evidence about the register.
+
+    Over a cable the same block reads on the retry, and reporting the retry as
+    a hang-up would advise isolating a register that reads.
+    """
+    kind, detail = _attempt(Stub([0], timeout_on=(1, 2, 3)))
+    assert kind == TIMED_OUT
+    assert not block_test.refused_outright(kind, detail)
+
+
+def test_a_read_that_answered_after_a_hang_up_is_still_dropped() -> None:
+    """A hang-up before the answer stays what it was: evidence."""
+    kind, detail = _attempt(Stub([0], reconnect_on=(1, 2, 3)))
+    assert kind == DROPPED
+    assert block_test.refused_outright(kind, detail)
+
+
+def test_a_truncated_frame_names_no_count() -> None:
+    """A frame shorter than it declares has no count that would read it."""
+    kind, detail = _attempt(Stub(raw_client.TruncatedFrame(2, 0)))
+    assert kind == REJECTED
+    assert "ask for" not in detail
+
+
+async def test_the_raw_client_remembers_that_a_timeout_made_it_reconnect(
+    socket_enabled: None,
+) -> None:
+    """Silence, then an answer on the new connection: one reconnect, a timeout's."""
+    asked = 0
+
+    async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
+        nonlocal asked
+        with contextlib.suppress(OSError, asyncio.IncompleteReadError):
+            while request := await reader.readexactly(12):
+                asked += 1
+                if asked > 1:
+                    writer.write(request[:2] + bytes([0, 0, 0, 5, 1, 4, 2, 0, 7]))
+                    await writer.drain()
+        writer.close()
+
+    server = await asyncio.start_server(handle, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    client = raw_client.RawClient("127.0.0.1", port, 1, timeout=0.2)
+    try:
+        assert await client.read("input", 5000, 1) == [7]
+        assert client.counts() == (1, 1)
+    finally:
+        await client.close()
+        server.close()
+        await server.wait_closed()
+
+
+async def test_the_raw_client_tells_a_truncated_frame_from_a_padded_one(
+    socket_enabled: None,
+) -> None:
+    """Two data bytes declared and none carried is not a count to ask for."""
+    with pytest.raises(raw_client.TruncatedFrame) as caught:
+        await _read_through(bytes.fromhex("000100000003010402"), 1)
+    assert (caught.value.declared, caught.value.carried) == (2, 0)

@@ -81,7 +81,8 @@ The format is `sungrow_modbus.diagnosis_document.SCHEMA`; the comment beside it
 says what each number from 17 admits.
 A document is read by its own number, which is often older. Sections in
 order: `schema`, `command_line`, `read_at`,
-`user_inputs`, `ip_address_last_two_octets`, `device`, `firmware`,
+`user_inputs`, `ip_address_last_two_octets`, `lan_address` (where there is
+one), `device`, `firmware`,
 `connection`, `readings`, `capability_probes`, then whichever of
 `steps_lost`, `contention`, `register_dump`, `wallbox`, `meter`, `block_read_test`, `battery_pack`,
 `network_names`, `capability_test`, `plausibility` and `export_scale` the run produced, and last
@@ -112,9 +113,8 @@ the inverter said, which is why `device`, `firmware`, `connection`,
 `readings` and `capability_probes` contain only what was read off a wire.
 
 An empty answer means the question was not put, which is a different
-statement from `unknown`. `ip_address_last_two_octets` is not a user input:
-it is the address that answered. What *is* a user input is the
-**permission** to publish it.
+statement from `unknown`. `ip_address_last_two_octets` and `lan_address` are not user
+inputs: they are the address that answered.
 
 **`--proxy`** records whether something multiplexes the connection —
 `modbus-proxy`, evcc's proxy, a Home Assistant add-on — as `yes`, `no` or
@@ -157,31 +157,32 @@ The rest of what is removed before anything is published:
   way, with its stand-in in `meter.serial_anonymized_hashed`; its presence
   probe reads the device code at 4127, not the block's start, whose second
   word is the serial's first;
-* the address, except its last two octets and only with leave.
+* the address, unless it is a LAN address (*How much of the address*).
 
 The real serial and the full address are written to no file but the run's
 transcript, and the closing summary names neither. `tests/test_no_real_serials.py`
 checks every tracked file for the shape of a serial, and `tests/test_no_real_addresses.py`
-for a link-local or carrier-grade address that is not on its list; its
-docstring says which ranges it leaves to a reviewer.
+for an address that is not a LAN address and not on the list in
+`scripts/dev/check_privacy.py`; the hooks run that script before a commit and a push.
 
 ### How much of the address
 
-`ip_address_last_two_octets` carries the tail of the address the reading came
-from — `001.050`, each octet zero-filled to three digits — and only when its
-owner said it could. Otherwise it reads `xxx.xxx`.
+**A LAN address whole, and of any other address nothing.** `lan_address`
+carries the address the reading came from where it is one of
+`document_privacy.LAN_NETWORKS`: RFC 1918's three ranges, the loopback (a
+proxy or a simulator on the reading machine) and link-local (a cable straight
+into the LAN port). Such an address names no house, so nobody is asked, and it
+tells a reading at the inverter's own port from one at a WiNet-S of the same
+house. A public address, a carrier's or a VPN's (100.64.0.0/10), an IPv6
+address, a hostname and a DynDNS name are where a house is: the key is absent.
 
-It buys one thing: several readings from one house can be told apart. A
-master, a slave and two dongles produce four documents whose readings look
-alike, and `001.051` against `001.050` is the difference between a set that
-can be reasoned about and four files in a heap. **Two octets rather than one,
-because the third is the useful half** — installations on record differ in
-the third octet as well as the fourth, which one octet cannot show. That is
-also the more revealing half, which is why the diagnosis asks instead of
-taking it: run interactively it shows the value it would publish, with yes as
-the answer Enter gives; `--address two_octets` says yes up front and
-`--address hidden` no. Home Assistant's *Publish the last two octets of the
-address* is on until its owner switches it off.
+`ip_address_last_two_octets` is the same address's tail -- `001.050`, each
+octet zero-filled to three digits -- and `xxx.xxx` where there is no
+`lan_address`. Every document has it, those written before `lan_address`
+existed too, where an owner allowed it or it reads `xxx.xxx`; it is what a
+file name tells two devices of one house apart by. **Two octets rather than
+one**, because installations on record differ in the third octet as well as
+the fourth.
 
 ### What the connection section means
 
@@ -601,6 +602,125 @@ Its serial at 5378 (and at 4990, should it answer there) is masked, published
 only as `serial_anonymized_hashed`, and any other text as on an iHomeManager
 (`masked_text`). The name is `<model>-<reporter>-<stand-in>`.
 
+## What each schema number means
+
+A committed document is never rewritten, so a reader takes each one by its
+number. `diagnosis_document.SCHEMA` is the current one; raising it costs every
+house its kept results (the note beside it). Each number, from the first one
+whose shape a reader must tell apart:
+
+- **17** allows a document collected through Home Assistant's diagnostics download
+  rather than by running the script. Everything else is identical; what changes is that
+  `command_line` may name a *tool* instead of an invocation, because there is no command
+  to repeat.
+- **19** admits an optional **`control_test`** block (`capability_test` from 25),
+  written by `sungrow_modbus.capability_test` through either of its two drivers: the
+  result of writing each control, reading it back and watching what the inverter did
+  with it. That is the one question a diagnosis made entirely of reads cannot answer,
+  and the block is anonymous by construction -- register numbers, the values a run
+  chose, the words that came back -- so it publishes the way the block read test already
+  does.
+  A bump rather than a silent addition, for the reason 18 was one: **its absence is not
+  evidence.** Almost every document will lack the block, because producing it means
+  writing to somebody's inverter, so a reader has to be able to tell "this run did not
+  do that" from "this document predates the possibility".
+  `connection.latency_ms` went **without** a bump: nothing read it, so its absence tells
+  a reader nothing.
+- **20** admits an optional **`export_scale`** block: how this firmware writes register
+  13074, as `sungrow_modbus.hybrid_inverter.export_scale` asked it -- multiplied by ten,
+  or stored as handed -- with the one write that asked. A bump for the same reason as
+  19: almost no document will carry it, and "not asked" has to be told apart from
+  "predates the question".
+- **21** admits **`wallbox.serial_anonymized_hashed`**: the wallbox's serial treated as
+  the inverter's is, a `stand_in` hashed from it, so one wallbox is recognisable across
+  readings. Before 21 the serial was only masked, and a reader has to tell "no stand-in
+  could be read" from "predates it".
+- **22** gives **`readings` one meaning whichever producer wrote it**, the terminal
+  diagnosis's: an unavailable field is a None *inside* `values`, and
+  `fields_that_did_not_read` names only fields that failed a read of their own. A
+  document from Home Assistant at 21 or below used that key for the None fields instead
+  and left them out of `values`, so its readings are read by the producer
+  (`command_line` says which) and its number. The same bump widens Home Assistant's
+  `battery_pack` to the terminal diagnosis's: the module block and the unpacked cell and
+  module positions, which an older document from Home Assistant lacks because it never
+  read them, not because the pack withheld them. And
+  `connection.winet_restricted_block_6100` says `answered` for any answer, as the
+  terminal diagnosis always has: Home Assistant wrote the probe's state, and read a
+  sentinel answer as "not reached" -- a cable-connected inverter reported behind a
+  dongle. Its `ip_address_last_two_octets` is zero-filled now too (`107.005`, not
+  `107.5`), as every terminal document's always was.
+- **23** admits **`connection.link_drops`**: how many times the device closed the
+  connection while the terminal diagnosis read it, each re-opened by the backend. Before
+  23 the count reached only the terminal, and a reader has to tell "none" from "not
+  counted". Home Assistant's documents leave it out: its coordinators share the link, so
+  a drop there is not the diagnosis's own.
+- **24** admits **`steps_lost`**: each step of the diagnosis the link lost, named as
+  `sungrow_modbus.diagnosis.Step` names it, with the exception's type. The step's
+  section is then absent, and before 24 nothing told that from a device with nothing to
+  report there: a pack whose section the link lost read as no pack, and a file was named
+  `battery-thirdparty` beside a Sungrow BCU. Written only when a step was lost, so at 24
+  its absence means none was.
+- **25** names the part B block **`capability_test`**, the name of the test that writes
+  it; 19 to 24 call the same block `control_test`. Its content is unchanged, so a reader
+  takes either key by the document's number (`capability_test_block`). 25 also admits
+  **`features`**: each feature set and how far this document tested it
+  (`sungrow_modbus.features`), computed from the document itself and recomputed whenever
+  a block is attached, so a reader can always check it against the sections it
+  summarises.
+- **26** admits **`plausibility`**: the readings checked against each other over the
+  days auto repeat ran (`sungrow_modbus.capability_test.plausibility`), verdicts and
+  counts only, with a `schema` of its own. Written by Home Assistant alone, and only
+  once a reading was observed, so its absence means none was.
+- **27** admits **`network_names`**: what the device says about itself beside Modbus --
+  the Sungrow mDNS records heard on the LAN, the reverse-DNS name's first label and the
+  MAC address's vendor prefix (`sungrow_modbus.network_names.network_section`), serials
+  as stand-ins and no address. They decide whether Home Assistant can discover a device
+  by itself. Before 27 nothing was asked, and `mdns.state` tells "heard nothing here"
+  from "not browsed".
+- **28** measures **the reader** in that section, which is the only thing there that is
+  not about the device: `mdns.services_heard`, every `_http._tcp` instance that answered
+  rather than only the Sungrow ones, and `on_device_segment`, whether this machine holds
+  an address on the device's own network. Without them an empty browse and an absent
+  `mac_vendor_prefix` read as findings about the device when they may be findings about
+  where the diagnosis ran. Both are `null` in a document written before 28, which says
+  nothing rather than claiming the reader was placed well.
+- **29** admits `network_names.home_assistant`: which of Home Assistant's discoveries
+  set this entry up (`set_up_by`), and whether its DHCP discovery has this address
+  (`dhcp_knows_address`, null where it does not run). It cannot say how it got there: a
+  DHCP request heard, a router's device tracker and a network scan all fill the one
+  table. An SG string inverter's document carries the section too, and the diagnostics
+  download asks for it.
+- **30** lets a sibling probe say **`refused`**: a unit that answered with an exception,
+  where before 30 every failure at a sibling unit was `no answer`. The pack units are
+  read with the contention back-off too. A document is named by the rules of its day: a
+  `battery-thirdparty` before 30 is a `battery-unknown` now, and its measured `winet` a
+  `module`.
+- **31** admits **`register_dump.no_answer`** (`dump.NO_ANSWER`), every dump's: the
+  addresses whose single-address read got no answer at all, apart from the ones the
+  device refused. Both are None in the bands. Before 31 a None word is either, so a
+  generator never takes it as evidence that a firmware lacks the register
+  (`dump.no_answer_addresses` is None there).
+- **32** admits **`wallbox.masked_stand_ins`**: a short stand-in for each masked block
+  but the serial (input 21211-21214, holding 21250-21259), keyed like the dump
+  (`wallbox.block_stand_ins`), so two wallboxes' documents say whether a block
+  identifies the unit without publishing it. Before 32 the blocks are only `null`, and
+  "not answered" must be told from "predates it".
+- **33** admits the probe **"unit 3 meter device code"** and a **`meter`** section
+  (`meter_from_dump`): a Sungrow meter's block at unit 3, such as an EB80S
+  EnergyBridge's, raw with its serial masked and a stand-in in its place. Before 33
+  nothing asked unit 3 for a meter, so a document without the probe says nothing about
+  one.
+- **34** says that **every kept result in the document is from 34 on**. Home Assistant
+  keeps test runs and the readings' checks under this number (`kept_firmware.py`), so an
+  update of the integration that raises it starts all of them again. Before 34 they were
+  kept over a new schema, and an SH's over a firmware update too, so a run in an older
+  document may be from an earlier firmware than the one it names. An SG's dump also asks
+  for 2582 and 13250 (`dump.SG_BANDS`).
+- **A meter probe that answered 0** names no meter in a document's filename
+  (`document_label._has_meter`). The two documents named `-meter-` from such a
+  0 were written at 23 and keep their names; `tests/test_document_filenames.py`
+  allows that below 34 only.
+
 ## The filename
 
 Derived from the document alone, and from nothing anybody typed except the
@@ -653,7 +773,7 @@ means `anonymous`. `probe.py capabilities --label` overrides the whole name;
 the diagnosis has no such flag.
 
 A name already taken by a reading from a *different* address gets the
-address tail appended — `-001-050` — or, where the tail is withheld, a number,
+address tail appended — `-001-050` — or, where there is none, a number,
 so two paths that derive the same name cannot silently replace each other.
 
 ### The phase word

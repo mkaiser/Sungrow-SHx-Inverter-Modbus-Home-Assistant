@@ -846,3 +846,111 @@ def test_an_interrupted_run_is_judged_by_its_finished_restore(
         snapshot=SimpleNamespace(stopped_at=stopped_at),
     )
     assert cli._all_back(run) is back
+
+
+def test_an_interrupt_after_an_export_scale_write_exits_5(
+    cli, monkeypatch, capsys
+) -> None:
+    """`--export-scale` keeps no snapshot, so its write is remembered instead.
+
+    Cancelled after the write, the probe's `left_changed` never arrives, and
+    "nothing is left changed" would be a sentence about a house nobody read.
+    """
+
+    def interrupted(coroutine: object, *_args: object) -> int:
+        coroutine.close()  # type: ignore[attr-defined]
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.probe, "run", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [])
+    monkeypatch.setattr(cli, "_UNSNAPSHOTTED", ["13074 held 10000 W."])
+
+    code = cli.main(["192.0.2.1", "--export-scale"])
+
+    said = capsys.readouterr().err
+    assert code == 5
+    assert "13074 held 10000 W." in said
+    assert "Nothing is left changed" not in said
+
+
+async def test_an_export_scale_probe_that_returned_has_said_everything(
+    cli, wired, monkeypatch
+) -> None:
+    """Once the probe is back, `left_changed` decides, and nothing is pending."""
+
+    async def probed(_device, *, on_write, **_kwargs) -> Result:
+        on_write("13074 held 10000 W.")
+        return Result(1, "as handed", held=10000, wrote=10000, response="accepted")
+
+    monkeypatch.setattr(cli, "_UNSNAPSHOTTED", [])
+    monkeypatch.setattr(cli.export_scale, "async_probe", probed)
+
+    assert await cli._run(_args(export_scale=True)) == 0
+    assert cli._UNSNAPSHOTTED == []
+
+
+async def test_an_export_scale_probe_that_died_after_its_write_exits_5(
+    cli, wired, monkeypatch, capsys
+) -> None:
+    """An error after the write is not "nothing ran -- could not connect"."""
+
+    async def died(_device, *, on_write, **_kwargs) -> Result:
+        on_write("13074 held 10000 W.")
+        raise ModbusTimeoutError("no answer")
+
+    monkeypatch.setattr(cli, "_UNSNAPSHOTTED", [])
+    monkeypatch.setattr(cli.export_scale, "async_probe", died)
+
+    assert await cli._run(_args(export_scale=True)) == 5
+    assert "13074 held 10000 W." in capsys.readouterr().err
+
+
+def test_a_simulators_export_scale_is_never_merged(cli, tmp_path, capsys) -> None:
+    """A simulator stores raw words; its answer is no measurement of a firmware."""
+    document = _document(tmp_path, cli.EXPORT_SCALE_SCHEMA)
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(
+            [
+                "192.0.2.1",
+                "--export-scale",
+                "--simulated",
+                "--merge-into",
+                str(document),
+            ]
+        )
+
+    assert stopped.value.code == 2
+    assert "simulated" in capsys.readouterr().err
+    assert "export_scale" not in json.loads(document.read_text())
+
+
+@pytest.mark.parametrize("content", ["{not json", "[]", '{"values": 3}'])
+async def test_a_damaged_snapshot_ends_in_a_sentence_and_exit_5(
+    cli, wired, tmp_path, capsys, content: str
+) -> None:
+    """The file says a house may be changed; unreadable, it still says that."""
+    snapshot = tmp_path / "x-snapshot.json"
+    snapshot.write_text(content)
+
+    code = await cli._run(_args(restore=str(snapshot)))
+
+    assert code == 5
+    assert snapshot.exists()
+    assert "cannot be read as a snapshot" in capsys.readouterr().err
+
+
+def test_a_printed_command_is_one_windows_can_paste(cli, monkeypatch, tmp_path) -> None:
+    """`cmd.exe` knows neither `./diagnosis.sh` nor a single-quoted path."""
+    import types
+
+    monkeypatch.setattr(cli.probe, "os", types.SimpleNamespace(name="nt"))
+    args = argparse.Namespace(host="192.0.2.1", port=502, unit=1)
+
+    command = cli._restore_command(args, r"C:\Users\Jo Doe\x-snapshot.json")
+
+    assert command.startswith("diagnosis.cmd tests 192.0.2.1 ")
+    assert command.endswith(r'--restore "C:\Users\Jo Doe\x-snapshot.json"')
+    assert cli.probe.quoted("plain.json") == "plain.json"
+    assert cli.probe.quoted('say "hi"\\') == r'"say \"hi\"\\"'
+    assert cli.probe.joined(["--unit", 1, "a b"]) == '--unit 1 "a b"'

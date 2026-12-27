@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# commit-msg: a commit message is published like a file, so it is read for device serials and
+# public addresses like one (scripts/dev/check_privacy.py). Enabled by .agents/tools/setup.sh
+# or `make hooks` (core.hooksPath .githooks).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+python3 scripts/dev/check_privacy.py --message "$1"

@@ -11,7 +11,6 @@ import probe_link
 from sungrow_modbus import battery, model_for_capacity
 from sungrow_modbus.addresses import declared_field, field_address
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
-from sungrow_modbus.document_privacy import last_two_octets
 from sungrow_modbus.document_transport import (
     REPORTED_TRANSPORTS as DOCUMENT_TRANSPORTS,
     TRANSPORT_CLAIMS,
@@ -68,15 +67,6 @@ REPORTED_TRANSPORTS: dict[str, tuple[str, str, str, str]] = {
 }
 
 
-#: Whether the document may carry the tail of the address, as its owner
-#: decides. Withholding is the default: consent that was never asked for is
-#: not consent, and `xxx.xxx` is a truthful answer where `178.105` would be a
-#: guess about what somebody is willing to publish.
-ADDRESS_HIDDEN = "xxx.xxx"
-
-ADDRESS_ANSWERS: tuple[str, str] = ("two_octets", "hidden")
-
-
 def local_ipv4_for(host: str) -> str:
     """Return the local IPv4 address selected for reaching ``host``.
 
@@ -104,34 +94,6 @@ def host_from_tail(tail: str) -> str:
         raise ValueError("address tail contains an invalid IPv4 octet")
     local = local_ipv4_for("8.8.8.8").split(".")
     return ".".join(local[:2] + [str(int(part)) for part in parts])
-
-
-def _ask_address(host: str) -> str:
-    """Ask whether the document may carry the tail of this address.
-
-    Shows the value itself rather than describing it. "The last two octets"
-    is an abstraction somebody has to decode before they can consent to it;
-    `178.105` is the thing that would be published, and a person can look at
-    that and say yes or no.
-    """
-    octets = last_two_octets(host)
-    if octets is None:
-        return "hidden"
-    try:
-        local_prefix = ".".join(local_ipv4_for(host).split(".")[:2])
-    except OSError:
-        local_prefix = "the local LAN prefix"
-    print(
-        "\nThe report can carry the tail of this address, which is what lets"
-        "\nseveral readings from one house be told apart -- a master, a slave"
-        f"\nand two dongles otherwise produce four files that look alike."
-        f"\nThe local route is {local_prefix}.x.x; only {octets} is published."
-    )
-    labels = {
-        "two_octets": f"yes -- publish {octets}",
-        "hidden": f"no -- publish {ADDRESS_HIDDEN}",
-    }
-    return _ask_menu(list(ADDRESS_ANSWERS), labels, "two_octets")
 
 
 def _ask(question: str, default: str = "", *, eof: str | None = None) -> str:

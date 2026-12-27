@@ -189,7 +189,7 @@ def test_its_document_is_named_by_model_and_stand_in() -> None:
         command_line="test",
         read_at="2026-12-20T12:00:00+00:00",
         user_inputs={"reporter": "Someone"},
-        address_tail="",
+        host="",
         connection={"protocol": "Modbus TCP", "port": 502},
         micro_inverter=section,
     )

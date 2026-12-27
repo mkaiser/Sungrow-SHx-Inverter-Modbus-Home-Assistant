@@ -72,7 +72,6 @@ from datetime import UTC, datetime
 import json
 import logging
 from pathlib import Path
-import shlex
 import sys
 from typing import Any
 
@@ -551,7 +550,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may carry "
             "this run's values. Run this again with the same address and\n"
-            f"  --restore {shlex.quote(str(left[-1]))}",
+            f"  --restore {probe.quoted(left[-1])}",
             file=sys.stderr,
         )
         return 5

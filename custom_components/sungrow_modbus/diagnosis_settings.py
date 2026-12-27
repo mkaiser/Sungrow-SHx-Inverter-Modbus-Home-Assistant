@@ -38,7 +38,6 @@ from .const import (
     CONF_DIAGNOSIS_PROXY,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_KIND,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     CONF_TLS,
     CONF_UNIT_ID,
@@ -75,13 +74,10 @@ _SAID: dict[str, Field] = {
     CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL: ("text", ""),
     CONF_DIAGNOSIS_BATTERY: ("text", ""),
     CONF_DIAGNOSIS_COMMENT: ("multiline", ""),
-    # What a run does while the owner has not answered: no address goes out.
-    CONF_PUBLISH_ADDRESS: ("boolean", False),
     CONF_DIAGNOSIS_DUMP: ("boolean", DEFAULT_DIAGNOSIS_DUMP),
 }
 _WALLBOX_SAID: dict[str, Field] = {
-    key: _SAID[key]
-    for key in (CONF_REPORTER, CONF_DIAGNOSIS_COMMENT, CONF_PUBLISH_ADDRESS)
+    key: _SAID[key] for key in (CONF_REPORTER, CONF_DIAGNOSIS_COMMENT)
 }
 _ALLOWED: dict[str, Field] = dict.fromkeys(
     CAPABILITY_TEST_OPTIONS, ("boolean", CAPABILITY_TEST_PERMISSION_DEFAULT)
@@ -168,8 +164,8 @@ def addresses(hass: HomeAssistant, entry: SungrowConfigEntry) -> list[dict[str, 
     dashboard folds into this one's. A Site has none.
 
     For the owner's eyes only, behind `require_admin`: the results card takes
-    the host out of what it shows, and a document carries it only with
-    `CONF_PUBLISH_ADDRESS`.
+    the host out of what it shows, and a document carries it only where it is
+    a LAN address (`document_privacy.lan_address`).
     """
     host = entry.data.get(CONF_HOST)
     if not host:

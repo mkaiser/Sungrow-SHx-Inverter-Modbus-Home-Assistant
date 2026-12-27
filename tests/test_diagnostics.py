@@ -127,9 +127,11 @@ async def test_the_serial_and_host_are_redacted(
     assert report["entry"][CONF_PORT] == 5020
     assert report["entry"][CONF_UNIT_ID] == 1
 
-    # And nowhere else in the document either.
+    # And nowhere else in the document either: the serial not at all, the
+    # address once, as the LAN address the diagnosis document carries.
     assert SERIAL not in str(report)
-    assert "192.168.1.50" not in str(report)
+    assert report["diagnosis"]["lan_address"] == "192.168.1.50"
+    assert str(report).count("192.168.1.50") == 1
 
 
 async def test_it_says_why_an_entity_does_not_exist(

@@ -59,7 +59,7 @@ thing the capability test's restore rules exist to prevent.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -325,6 +325,7 @@ async def async_probe(
     lift_mode: bool = False,
     dry_run: bool = False,
     target: int | None = None,
+    on_write: Callable[[str], None] | None = None,
 ) -> Result:
     """Ask the inverter how it writes 13074, changing nothing.
 
@@ -335,7 +336,11 @@ async def async_probe(
     `lift_mode` permits switching feed-in limitation on for the one write, and
     only where the held limit is at least the maximum -- see the module
     docstring. It is put back to the word it held immediately afterwards.
-    `dry_run` reads everything, chooses, and writes nothing.
+    `dry_run` reads everything, chooses, and writes nothing. `on_write` is
+    called just before the first write, with a sentence naming what both
+    registers held: a caller that is cancelled after it cannot learn
+    `left_changed`, and must not report a house it knows nothing about as
+    untouched.
 
     Raises when the reads that decide whether to write fail: then nothing
     has been written, and the caller is owed the real error rather than a
@@ -396,6 +401,11 @@ async def async_probe(
             mode=mode,
         )
 
+    if on_write is not None:
+        on_write(
+            f"13074 (export power limit) held {held} W and 13087 (feed-in "
+            f"limitation) held 0x{mode:02X}."
+        )
     lift_failed: str | None = None
     response, answer = "not written", None
     try:

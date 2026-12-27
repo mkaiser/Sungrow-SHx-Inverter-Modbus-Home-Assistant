@@ -151,11 +151,6 @@ class RefusalMemory:
         self._silent: set[str] = set()
 
     @property
-    def refused_components(self) -> frozenset[str]:
-        """Components refused with 0x02 before they ever answered."""
-        return frozenset(self._refused)
-
-    @property
     def silent_components(self) -> frozenset[str]:
         """Components that never answered and got nothing `SILENT_AFTER` times."""
         return frozenset(self._silent)

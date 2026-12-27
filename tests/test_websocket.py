@@ -178,8 +178,6 @@ async def test_settings_are_the_options_and_saving_does_not_reload(
     device = _device(hass, entry.entry_id)
     view = (await _settings(client, device))["result"]
     assert _values(view, "tests")["capability_test_restart"] is True
-    # Unanswered, nothing of the address is published.
-    assert _values(view, "answers")["publish_address"] is False
 
     # The owner sees where the inverter answers; the results card does not.
     assert view["addresses"] == [

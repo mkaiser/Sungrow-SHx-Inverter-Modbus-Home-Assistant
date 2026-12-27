@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import shlex
 import textwrap
 from typing import NamedTuple
 
@@ -97,7 +96,7 @@ def _summary(results: list[Outcome], echo) -> None:
     reading.
 
     Everything quoted here comes from the document that was written, which is
-    what makes it paste-safe: the document carries two octets of the address
+    what makes it paste-safe: the document carries a LAN address at most
     and a stand-in serial, so this cannot carry more.
     """
     for result in results:
@@ -228,8 +227,8 @@ def _summary_control(result: Outcome, path: Path, echo) -> None:
     echo("  The capability test did not run. To run it later, into this document,")
     echo("  with <host> the address this run read:")
     echo(
-        "        ./diagnosis.sh tests <host> "
-        + shlex.join(
+        f"        {probe.launcher()} tests <host> "
+        + probe.joined(
             [
                 "--port",
                 str(result.found.port),

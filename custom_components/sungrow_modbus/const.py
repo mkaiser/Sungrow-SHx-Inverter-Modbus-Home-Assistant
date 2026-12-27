@@ -444,17 +444,6 @@ CONF_DIAGNOSIS_POLLERS = "diagnosis_pollers"
 CONF_DIAGNOSIS_OTHER_INVERTER = "diagnosis_other_inverter"
 CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL = "diagnosis_other_inverter_detail"
 
-#: Whether the last two octets of the address may be published.
-#:
-#: **On by default, and still asked.** The third octet is what separates one
-#: contributor's network from another's and never leaves the machine at all;
-#: what this covers is the last two, which is what lets somebody sending four
-#: similar-looking documents tell which box each came from. The box is on the
-#: screen and can be cleared before submitting, which is what makes it
-#: permission rather than an assumption -- a document from somebody who
-#: cleared it reads `xxx.xxx` and is complete rather than damaged.
-CONF_PUBLISH_ADDRESS = "publish_address"
-
 #: The units behind this endpoint that did not answer (`silent_units.py`), kept in
 #: the entry's data so that the next setup does not ask them again.
 CONF_SILENT_UNITS = "silent_units"

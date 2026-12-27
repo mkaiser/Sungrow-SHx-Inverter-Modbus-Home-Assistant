@@ -265,13 +265,6 @@ exist so that a house is never left changed without anyone knowing.
   exit 5; a `--restore` is shielded the same way. A kill from outside (SIGTERM, a closed terminal) is not caught:
   the snapshot stays on disk for `--restore` (`tests/test_probe_interrupt.py`,
   `tests/test_wallbox_capability_test_cli.py`).
-- **A repair lists what is still changed, in all three Home Assistant drivers.** The inverter's narrows its stored
-  snapshot after each restore. The documented one (SG, iHomeManager) keeps what a restore of a leftover could not put
-  back in place of the leftover (`async_put_back` in `custom_components/sungrow_modbus/documented_capability_test.py`).
-  The wallbox's keeps every touched register, because its restore's order depends on which were written together (a
-  phase is never switched under load), and records beside them which a restore has put back (`back`); the repair lists
-  the rest (`still_changed` in `custom_components/sungrow_modbus/wallbox_capability_test.py`,
-  `tests/test_wallbox_repairs.py`, `tests/test_sg_capability_test.py`).
 - **`--export-scale` keeps no snapshot, so its write is remembered instead.** The probe tells its caller just
   before the first write what 13074 and 13087 held (`on_write` in
   `src/sungrow_modbus/hybrid_inverter/export_scale.py`). An interrupt or a lost link after that is exit 5 with

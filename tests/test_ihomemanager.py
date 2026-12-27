@@ -25,7 +25,7 @@ from modbus_connection import (
 from modbus_connection.mock import MockModbusConnection
 import pytest
 
-from sungrow_modbus import ihomemanager
+from sungrow_modbus import document_privacy, ihomemanager
 from sungrow_modbus.dump import IHOMEMANAGER_BANDS, block_count
 
 DIAGNOSIS = (
@@ -37,7 +37,6 @@ import diagnosis_finding  # noqa: E402
 import diagnosis_replay  # noqa: E402
 import ihomemanager_direct  # noqa: E402
 import probe  # noqa: E402
-import probe_asking  # noqa: E402
 
 from .corpus import IHOMEMANAGER_DOCUMENTS  # noqa: E402
 
@@ -291,7 +290,7 @@ def _documented_device() -> dict[str, dict[int, int]]:
 
 
 async def _diagnosis(tmp_path, device, connection=None):
-    found = ihomemanager_direct.Found("192.0.2.40", 503, "iHomeManager")
+    found = ihomemanager_direct.Found("192.168.0.40", 503, "iHomeManager")
     answers = SimpleNamespace(timeout=1, reporter="tester", comment="")
     with (
         patch.object(
@@ -300,7 +299,7 @@ async def _diagnosis(tmp_path, device, connection=None):
         patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
     ):
         return await ihomemanager_direct.async_diagnosis(
-            found, answers, tmp_path, lambda _text: None, address_tail="000.040"
+            found, answers, tmp_path, lambda _text: None
         )
 
 
@@ -359,7 +358,7 @@ async def test_a_logger_is_not_asked_a_second_time(tmp_path) -> None:
         patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
     ):
         reading = await ihomemanager_direct.async_diagnosis(
-            found, answers, tmp_path, lambda _text: None, address_tail="000.040"
+            found, answers, tmp_path, lambda _text: None
         )
 
     assert "second_connection" not in reading.document["connection"]
@@ -413,12 +412,12 @@ def test_past_the_numbered_names_a_reading_takes_its_time_not_the_last_name(
     tmp_path,
 ) -> None:
     """Every numbered name taken by another device: the time, never an overwrite."""
-    other = json.dumps({"ip_address_last_two_octets": probe_asking.ADDRESS_HIDDEN})
+    other = json.dumps({"ip_address_last_two_octets": document_privacy.ADDRESS_HIDDEN})
     for stem in ("ihm", *(f"ihm-{number}" for number in range(2, 20))):
         (tmp_path / f"{stem}.json").write_text(other)
 
     path = ihomemanager_direct._destination(
-        tmp_path, "ihm", probe_asking.ADDRESS_HIDDEN, "2026-01-01T00:00:00+00:00"
+        tmp_path, "ihm", document_privacy.ADDRESS_HIDDEN, "2026-01-01T00:00:00+00:00"
     )
 
     assert not path.exists()
@@ -506,9 +505,7 @@ async def test_a_unit_247_device_that_is_not_an_ihomemanager_is_not_read() -> No
 
 def test_the_replay_line_keeps_the_ihomemanagers_port() -> None:
     """It answers on 502, 503 or 504; a replay on 502 would ask the wrong one."""
-    asked = argparse.Namespace(
-        port=504, timeout=10.0, address="hidden", reporter="tester", comment=""
-    )
+    asked = argparse.Namespace(port=504, timeout=10.0, reporter="tester", comment="")
     line = diagnosis_replay.replay_command(asked)
     assert "--port 504" in line
     assert "--timeout" not in line

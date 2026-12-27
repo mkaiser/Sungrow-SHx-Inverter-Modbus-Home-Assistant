@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any, Protocol, cast
 
 from .const import model_for
-from .document_privacy import publishable, stand_in
+from .document_privacy import mask_serial_words, publishable, stand_in
 from .document_probes import FIRMWARE_FIELDS
 
 #: What register 5002 reports, in words.
@@ -27,12 +27,15 @@ def meter_from_dump(unit: int, raw_dump: Mapping[str, Any]) -> dict[str, object]
     _space, start, count = register_dump.METER_MASKED[0]
     found = [(raw_dump.get("input") or {}).get(str(start + i)) for i in range(count)]
     section: dict[str, object] = {"unit": unit}
+    serial = None
     if all(word is not None for word in found):
         text = words_text(int(word) for word in found if word is not None).strip()
         if text and all(32 <= ord(character) < 127 for character in text):
+            serial = text
             section["serial_anonymized_hashed"] = stand_in(text)
-    section["register_dump"] = register_dump.masked(
-        dict(raw_dump), register_dump.METER_MASKED
+    # Its documented block, then wherever else the meter spells it.
+    section["register_dump"] = mask_serial_words(
+        register_dump.masked(dict(raw_dump), register_dump.METER_MASKED), [serial]
     )
     return section
 
@@ -266,7 +269,11 @@ def wallbox_from_dump(
     """
     from . import dump as register_dump, wallbox
 
-    masked = register_dump.masked(dict(raw_dump), register_dump.WALLBOX_MASKED)
+    # Its documented blocks, then wherever else the wallbox spells its serial.
+    masked = mask_serial_words(
+        register_dump.masked(dict(raw_dump), register_dump.WALLBOX_MASKED),
+        [wallbox.serial(raw_dump)],
+    )
     return wallbox_section(
         unit,
         readings=wallbox.readings(masked),

@@ -16,7 +16,7 @@ import sys
 
 import pytest
 
-from sungrow_modbus.document_privacy import STAND_IN_PREFIX
+from sungrow_modbus.document_privacy import STAND_IN_PREFIX, lan_address
 from sungrow_modbus.dump import WALLBOX_MASKED
 
 DIAGNOSIS = (
@@ -77,11 +77,11 @@ def test_every_masked_register_is_empty_in_the_dump(path: Path) -> None:
 
 
 @pytest.mark.parametrize("path", DOCUMENTS, ids=lambda p: p.stem)
-def test_a_wallbox_document_holds_no_full_address(path: Path) -> None:
-    """Only the tail its owner agreed to, or the placeholder."""
+def test_a_wallbox_document_holds_no_address_but_a_lan_one(path: Path) -> None:
+    """The tail or the placeholder, and beside it a LAN address at most."""
     document = _load(path)
-    text = path.read_text(encoding="utf-8")
 
-    assert "192.168." not in text
+    whole = document.get("lan_address")
+    assert whole is None or lan_address(whole) == whole
     tail = document["ip_address_last_two_octets"]
     assert tail == "xxx.xxx" or len(tail.split(".")) == 2

@@ -18,7 +18,7 @@ from typing import Any
 
 from modbus_connection.model import Component
 
-from ..document_privacy import stand_in
+from ..document_privacy import address_fields, stand_in
 from ..dump import decoded_fields
 from .registers import CODES, COMPONENTS, CONFIDENCE, UNIT, protocol_version
 
@@ -180,7 +180,7 @@ def document(
     command_line: str,
     read_at: str,
     user_inputs: Mapping[str, object],
-    address_tail: str,
+    host: str,
     connection: Mapping[str, object],
     ihomemanager: Mapping[str, object],
 ) -> dict[str, object]:
@@ -193,7 +193,7 @@ def document(
         "command_line": command_line,
         "read_at": read_at,
         "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        "ip_address_last_two_octets": address_tail,
+        **address_fields(host),
         "connection": dict(connection),
         "ihomemanager": dict(ihomemanager),
     }

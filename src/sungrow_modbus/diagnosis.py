@@ -19,6 +19,8 @@ from modbus_connection.model import Component
 
 from . import document_probes, document_sections, document_transport
 from .addresses import DIRECT_ONLY_PROBE, declared_field, field_address, read
+from .battery import INVERTER_TYPE
+from .device import async_link_back
 from .diagnosis_document import OTHER_INVERTER_YES
 from .document_probes import State, classify
 from .dump import CONTENTION_BACKOFF, async_read_retrying as async_read_retrying
@@ -71,10 +73,24 @@ async def async_probe_words(
     Raw values are returned for every probe that answered, serial labels
     included; `document_sections.capability_registers` drops those at publication.
     `probes` defaults to `document_probes.PROBES`, looked up at the call.
+
+    **A probe that got no answer must not cost the next one its own.** A
+    Modbus proxy holds the link for about 20 s after a question nobody
+    answered, and what is asked in that time is lost although the device
+    would answer it (#813): JP's document read 6100 as *no answer* right
+    after 13250, which that firmware never answers, while the capability
+    test in the same document was answered at 6100. So after a probe without
+    an answer the device is asked for a word it always has until the link is
+    back (`device.async_link_back`), before the next probe is sent. The first
+    probe is then asked once more: what ran before it (the block read test's
+    silent blocks) may have left the link held. A link that does not come
+    back is not waited for again.
     """
     raw: dict[str, list[int]] = {}
     states: dict[str, str] = {}
-    for label, space, address, count, _axis in (
+    link = _ReadsWords(read_words)
+    dead = False
+    for index, (label, space, address, count, _axis) in enumerate(
         document_probes.PROBES if probes is None else probes
     ):
         if on_probe is not None:
@@ -84,14 +100,34 @@ async def async_probe_words(
             return await read_words(space, start, size)
 
         retry_count = attempts(label) if attempts else 3
-        try:
-            values = await async_read_retrying(read, address, count, retry_count)
-        except (ModbusError, TimeoutError, OSError) as error:
-            states[label] = failure_state(error)
-        else:
-            raw[label] = values
-            states[label] = classify(values).value
+        for again in (index == 0, False):
+            try:
+                values = await async_read_retrying(read, address, count, retry_count)
+            except (ModbusError, TimeoutError, OSError) as error:
+                states[label] = failure_state(error)
+                if states[label] != State.NO_ANSWER or dead:
+                    break
+                dead = not await async_link_back(link, INVERTER_TYPE.address)
+                if dead or not again:
+                    break
+            else:
+                raw[label] = values
+                states[label] = classify(values).value
+                break
     return raw, states
+
+
+class _ReadsWords:
+    """A word reader, as the unit `device.async_link_back` asks."""
+
+    def __init__(
+        self, read_words: Callable[[str, int, int], Awaitable[list[int]]]
+    ) -> None:
+        self._read_words = read_words
+
+    async def read_input_registers(self, address: int, count: int) -> list[int]:
+        """Read input words."""
+        return await self._read_words("input", address, count)
 
 
 async def async_probe_fields(

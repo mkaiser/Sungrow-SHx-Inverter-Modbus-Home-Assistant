@@ -631,3 +631,40 @@ def test_every_measured_factor_is_on_the_wiki_page() -> None:
             version.rsplit(".", 1)[-1] if "_B0" in version else version.split("_")[-1]
         )
         assert short in page, version
+
+
+async def test_the_caller_hears_of_a_write_before_it_goes_out() -> None:
+    """A caller cancelled after the write never sees `left_changed`.
+
+    So it is told first, with what both registers held: an interrupt can then
+    say the house may be changed, and name what to check.
+    """
+    inverter = Inverter(True, 10000, 0, 10000, OFF)
+    heard: list[tuple[str, bool]] = []
+
+    result = await async_probe(
+        inverter,
+        lift_mode=True,
+        on_write=lambda said: heard.append((said, inverter.unchanged)),
+    )
+
+    assert result.wrote is not None
+    assert len(heard) == 1
+    said, nothing_written_yet = heard[0]
+    assert nothing_written_yet
+    assert "10000 W" in said
+    assert "13087" in said
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+async def test_a_probe_that_writes_nothing_announces_no_write(dry_run: bool) -> None:
+    """Limitation off and no leave to lift it, or a dry run: nothing goes out."""
+    inverter = Inverter(True, 10000, 0, 10000, OFF)
+    heard: list[str] = []
+
+    result = await async_probe(
+        inverter, lift_mode=dry_run, dry_run=dry_run, on_write=heard.append
+    )
+
+    assert result.wrote is None
+    assert heard == []

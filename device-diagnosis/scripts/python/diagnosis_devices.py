@@ -18,19 +18,17 @@ import wallbox_direct
 
 from sungrow_modbus import dump as register_dump, string_inverter
 from sungrow_modbus.discovery import async_identify_unit_247
-from sungrow_modbus.document_privacy import address_tail
 
 
-def _ask_consent(host: str, args) -> tuple[str, str, str]:
-    """Ask a device read by its own map the three questions it needs.
+def _ask_who(args) -> tuple[str, str]:
+    """Ask a device read by its own map the two questions it needs.
 
-    Whether the address tail may be published, who reports it and a comment,
-    each skipped where `--address`, `--reporter` or `--comment` answers it. A
+    Who reports it and a comment, each skipped where `--reporter` or
+    `--comment` answers it. A
     wallbox, an iHomeManager, a Logger and an SG have no battery, proxy or
     second inverter of their own to ask about.
     """
     with contextlib.redirect_stdout(sys.stderr):
-        consent = args.address or probe_asking._ask_address(host)
         reporter = (
             args.reporter
             if args.reporter is not None
@@ -44,36 +42,35 @@ def _ask_consent(host: str, args) -> tuple[str, str, str]:
             if args.comment is not None
             else probe_asking._ask("Anything else worth recording (blank to skip)")
         )
-    return consent, reporter, comment
+    return reporter, comment
 
 
 async def _diagnosis_wallbox(found: wallbox_direct.Found, args, echo) -> int:
-    """Ask the three questions a wallbox needs, read it, and say what was written.
+    """Ask the two questions a wallbox needs, read it, and say what was written.
 
     Fewer than an inverter's: transport is measured (it is this address), and
     a wallbox has no battery, proxy or second inverter to ask about. The
-    address and the reporter are consent, and asked as they are for an
-    inverter -- unless `--address`, `--reporter` and `--comment` answer them.
+    reporter is asked as for an inverter -- unless `--reporter` and
+    `--comment` answer.
     """
     echo("-" * 72)
     echo(f"Wallbox at {found.host}:{wallbox_direct.PORT}, a {found.model}")
     echo("-" * 72)
-    consent, reporter, comment = _ask_consent(found.host, args)
-    tail = address_tail(found.host, consent == "two_octets")
+    reporter, comment = _ask_who(args)
     answers = argparse.Namespace(
         timeout=args.timeout,
         reporter=reporter,
         comment=comment,
         network_names=await diagnosis_finding._network_names(found.host, []),
     )
-    # A wallbox is asked three of the questions, so its line carries three.
+    # A wallbox is asked two of the questions, so its line carries two.
     answers.command_line = diagnosis_replay.replay_command(
-        argparse.Namespace(address=consent, reporter=reporter, comment=comment)
+        argparse.Namespace(reporter=reporter, comment=comment)
     )
     diagnosis_replay._echo_replay(
         echo,
         diagnosis_replay.replay_command(
-            argparse.Namespace(address=consent, reporter=reporter, comment=comment),
+            argparse.Namespace(reporter=reporter, comment=comment),
             host=found.host,
         ),
     )
@@ -85,7 +82,6 @@ async def _diagnosis_wallbox(found: wallbox_direct.Found, args, echo) -> int:
             answers,
             directory,
             echo,
-            address_tail=tail,
         )
     except (OSError, RuntimeError, probe.ModbusError) as error:
         echo(f"  {found.host}:{wallbox_direct.PORT} failed: {error}")
@@ -131,7 +127,7 @@ async def _find_loggers_behind(results: list[diagnosis_summary.Outcome], echo) -
 
 
 async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) -> int:
-    """Ask the three questions (`_ask_consent`), read the device at its unit."""
+    """Ask the two questions (`_ask_who`), read the device at its unit."""
     echo("-" * 72)
     title = {"logger": "Logger", "micro_inverter": "Microinverter"}.get(
         found.kind, "iHomeManager"
@@ -139,14 +135,12 @@ async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) 
     unit = ihomemanager_direct.PACKAGES[found.kind].UNIT
     echo(f"{title} at {found.host}:{found.port}, unit {unit}, {found.model}")
     echo("-" * 72)
-    consent, reporter, comment = _ask_consent(found.host, args)
-    tail = address_tail(found.host, consent == "two_octets")
+    reporter, comment = _ask_who(args)
     # The port goes in: an iHomeManager answers on 502, 503 or 504, and a
     # replay on the default would ask the wrong one.
     asked = argparse.Namespace(
         port=found.port,
         timeout=args.timeout,
-        address=consent,
         reporter=reporter,
         comment=comment,
     )
@@ -170,7 +164,7 @@ async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) 
     echo("  this port takes one connection, so nothing else can use it meanwhile")
     try:
         reading = await ihomemanager_direct.async_diagnosis(
-            found, answers, directory, echo, address_tail=tail
+            found, answers, directory, echo
         )
     except (OSError, RuntimeError, probe.ModbusError) as error:
         echo(f"  {found.host}:{found.port} failed: {error}")
@@ -196,7 +190,7 @@ async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) 
 async def _diagnosis_string_inverter(
     found: string_inverter_direct.Found, args, echo
 ) -> int:
-    """Ask the three questions (`_ask_consent`), read the SG by its own map.
+    """Ask the two questions (`_ask_who`), read the SG by its own map.
 
     Nothing here writes to an SG, so no other question applies.
     """
@@ -204,12 +198,10 @@ async def _diagnosis_string_inverter(
     where = f"{found.host}:{found.port}, unit {found.unit}"
     echo(f"String inverter at {where}, a {found.model}")
     echo("-" * 72)
-    consent, reporter, comment = _ask_consent(found.host, args)
-    tail = address_tail(found.host, consent == "two_octets")
+    reporter, comment = _ask_who(args)
     asked = argparse.Namespace(
         port=found.port,
         timeout=args.timeout,
-        address=consent,
         reporter=reporter,
         comment=comment,
     )
@@ -227,7 +219,7 @@ async def _diagnosis_string_inverter(
     echo("  read only, nothing is written")
     try:
         reading = await string_inverter_direct.async_diagnosis(
-            found, answers, directory, echo, address_tail=tail
+            found, answers, directory, echo
         )
     except (OSError, RuntimeError, probe.ModbusError) as error:
         echo(f"  {found.host}:{found.port} failed: {error}")

@@ -717,8 +717,9 @@ Every SG model the source names, and whether anybody has tested one:
 ### First, get the file
 
 Either way produces a file with **no serial number** (a stand-in
-starting `anon-` instead) and **no address**, except its last two
-octets where you allowed them. It does carry when it was read. That is
+starting `anon-` instead) and **no address**, unless it is a
+home-network one (such as `192.168.1.20`), which says nothing about
+where you live. It does carry when it was read. That is
 deliberate: it is what lets you post it in public without any private
 channel needing to exist.
 

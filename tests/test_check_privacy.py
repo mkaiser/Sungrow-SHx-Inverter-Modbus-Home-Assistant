@@ -1,0 +1,134 @@
+"""The hooks' side of the privacy guard: what a commit and a push are read for.
+
+`tests/test_no_real_serials.py` and `tests/test_no_real_addresses.py` hold the
+tracked tree to the rule, but only in the gate, when the commit exists. The
+hooks read what is staged, the message and what a push adds; this drives them
+in a repository of its own.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+import subprocess
+from types import ModuleType
+
+import pytest
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPT = REPO / "scripts" / "dev" / "check_privacy.py"
+
+#: Built at run time, so this file carries nothing the guard would find.
+SERIAL = "A" + "2468013579"
+ADDRESS = ".".join(["84", "200", "7", "7"])
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "test@users.noreply.github.com")
+    _git(tmp_path, "config", "user.name", "test")
+    _git(tmp_path, "config", "core.hooksPath", "/dev/null")
+    (tmp_path / "clean.txt").write_text("host 192.168.7.7, serial A123456789\n")
+    _git(tmp_path, "add", "clean.txt")
+    _git(tmp_path, "commit", "-q", "-m", "first")
+    return tmp_path
+
+
+@pytest.fixture
+def script(repo: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    spec = importlib.util.spec_from_file_location("check_privacy_hooks", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "REPO", repo)
+    return module
+
+
+def test_a_clean_tree_passes(script: ModuleType) -> None:
+    assert script.main(["--all"]) == 0
+    assert script.main(["--staged"]) == 0
+
+
+@pytest.mark.parametrize("secret", [SERIAL, SERIAL.lower(), ADDRESS])
+def test_a_staged_file_is_read_as_staged(
+    script: ModuleType, repo: Path, secret: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The index is what is committed: a later fix in the worktree is not."""
+    (repo / "new.txt").write_text(f"read from {secret} today\n")
+    _git(repo, "add", "new.txt")
+    (repo / "new.txt").write_text("fixed, but not staged\n")
+    assert script.main(["--staged"]) == 1
+    assert "new.txt" in capsys.readouterr().err
+
+
+def test_an_unstaged_file_is_not_the_commit(script: ModuleType, repo: Path) -> None:
+    (repo / "clean.txt").write_text(f"read from {SERIAL}\n")
+    assert script.main(["--staged"]) == 0
+    assert script.main(["--all"]) == 1
+
+
+def test_a_serial_in_register_words_is_found(script: ModuleType, repo: Path) -> None:
+    padded = SERIAL.encode() + b"\0"
+    words = [int.from_bytes(padded[i : i + 2], "big") for i in range(0, 12, 2)]
+    (repo / "fixture.py").write_text(f"WORDS = {words!r}\n")
+    _git(repo, "add", "fixture.py")
+    assert script.main(["--staged"]) == 1
+
+
+def test_a_commit_message_is_read(script: ModuleType, tmp_path: Path) -> None:
+    message = tmp_path / "COMMIT_EDITMSG"
+    message.write_text("fix the reading\n\nseen at 192.168.1.5\n")
+    assert script.main(["--message", str(message)]) == 0
+    message.write_text(f"fix the reading\n\nseen on {SERIAL}\n")
+    assert script.main(["--message", str(message)]) == 1
+
+
+def test_a_push_is_read_commit_by_commit(
+    script: ModuleType, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A serial added and removed again is still in what the push publishes."""
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/main", base)
+    (repo / "a.txt").write_text(f"{ADDRESS}\n")
+    _git(repo, "add", "a.txt")
+    _git(repo, "commit", "-q", "-m", "add")
+    (repo / "a.txt").write_text("192.0.2.7\n")
+    _git(repo, "add", "a.txt")
+    _git(repo, "commit", "-q", "-m", "and take it out again")
+    head = _git(repo, "rev-parse", "HEAD")
+    line = f"refs/heads/main {head} refs/heads/main {base}\n"
+
+    assert script.pushed(f"refs/heads/gone {'0' * 40} refs/heads/gone {base}\n") == []
+    names = [name for name, _data in script.pushed(line)]
+    assert names.count("a.txt") == 2
+    monkeypatch.setattr("sys.stdin.read", lambda: line, raising=False)
+    assert script.main(["--push"]) == 1
+
+
+def test_a_push_reads_the_messages(script: ModuleType, repo: Path) -> None:
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/main", base)
+    _git(repo, "commit", "-q", "--allow-empty", "-m", f"seen on {SERIAL}")
+    head = _git(repo, "rev-parse", "HEAD")
+    found = [
+        line
+        for name, data in script.pushed(
+            f"refs/heads/main {head} refs/heads/main {base}"
+        )
+        for line in script.findings(name, data)
+    ]
+    assert len(found) == 1 and "message" in found[0]
+
+
+def test_the_hooks_call_it() -> None:
+    hooks = REPO / ".githooks"
+    assert "check_privacy.py --staged" in (hooks / "pre-commit").read_text()
+    assert "check_privacy.py --message" in (hooks / "commit-msg").read_text()
+    assert "check_privacy.py --push" in (hooks / "pre-push").read_text()

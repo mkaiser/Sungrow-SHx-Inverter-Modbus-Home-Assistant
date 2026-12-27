@@ -97,7 +97,6 @@ def _document_for(
         {**probed, "registers": states},
         command_line=f"{SCRIPT} capabilities <host>",
         host="",
-        publish_address=False,
         user_inputs={
             "reporter": reporter,
             "transport": connection.get("reported_by_hand", ""),
@@ -197,7 +196,6 @@ def test_a_lost_step_is_published_only_when_there_is_one() -> None:
             read_at="2026-11-07T00:00:00Z",
             user_inputs={},
             host="",
-            publish_address=False,
             device_type_code=0x0E0F,
             output_type=None,
             serial="",
@@ -321,19 +319,55 @@ def test_an_invalid_previous_tail_is_rejected(tail: str) -> None:
         host_from_tail(tail)
 
 
-def test_the_address_tail_is_withheld_unless_its_owner_allowed_it() -> None:
-    """Consent that was never asked for is not consent.
+def test_only_a_lan_address_reaches_a_document() -> None:
+    """A LAN address names no house, so it is published whole and unasked.
 
-    The third octet is what separates one contributor's network from
-    another's -- three installations on record sit on 192.168.178 and two on
-    192.168.176 -- so it is the more revealing half and the owner's to give.
-    `xxx.xxx` is a truthful answer where a real value would be a guess about
-    what somebody is willing to publish.
+    It tells a reading at the inverter's own port from one at a WiNet-S of
+    the same house. Of anything else -- a public address, a carrier's or a
+    VPN's, a hostname, a DynDNS name -- nothing is published, not even the
+    tail: half a public address is half a location.
     """
-    assert document_privacy.address_tail("192.0.2.205", False) == "xxx.xxx"
-    assert document_privacy.address_tail("192.0.2.205", True) == "002.205"
-    # Permission cannot conjure octets a hostname does not have.
-    assert document_privacy.address_tail("winet.local", True) == "xxx.xxx"
+    for host in ("192.168.2.205", "10.1.2.205", "172.16.2.205", "172.31.2.205"):
+        assert document_privacy.lan_address(host) == host
+        assert document_privacy.address_fields(host) == {
+            "ip_address_last_two_octets": "002.205",
+            "lan_address": host,
+        }
+    # A cable straight into the LAN port, and a proxy on the reading machine.
+    assert document_privacy.lan_address("169.254.12.13") == "169.254.12.13"
+    assert document_privacy.lan_address("127.0.0.1") == "127.0.0.1"
+    # The addresses either side of each range are somebody's public ones.
+    beside = [
+        str(edge)
+        for network in document_privacy.LAN_NETWORKS
+        for edge in (network.network_address - 1, network.broadcast_address + 1)
+    ]
+    for host in (
+        *beside,
+        "192.0.2.205",
+        "winet.local",
+        "home.example.org",
+        "fe80::1",
+        "",
+    ):
+        assert document_privacy.lan_address(host) is None, host
+        assert document_privacy.address_fields(host) == {
+            "ip_address_last_two_octets": "xxx.xxx"
+        }, host
+
+
+def test_every_network_a_document_names_is_one_the_tree_may_carry() -> None:
+    """The library's list and the privacy check's are two; one holds the other."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "check_privacy", REPO / "scripts" / "dev" / "check_privacy.py"
+    )
+    assert spec and spec.loader
+    check_privacy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check_privacy)
+    for network in document_privacy.LAN_NETWORKS:
+        assert any(network.subnet_of(theirs) for theirs in check_privacy.NOBODYS)
 
 
 def _sbr_probed() -> tuple[dict, dict]:
@@ -764,7 +798,8 @@ def test_a_supplied_value_lands_only_in_user_inputs() -> None:
     assert raw["connection"]["reported_by_hand"] == "direct_lan"
     # Observed, not claimed.
     # Withheld, because this raw carries no permission.
-    assert document["ip_address_last_two_octets"] == "xxx.xxx"
+    assert document["ip_address_last_two_octets"] == "178.035"
+    assert document["lan_address"] == "192.168.178.35"
     assert "ip_address_last_two_octets" not in document["user_inputs"]
 
 
@@ -868,26 +903,22 @@ def test_pressing_enter_on_the_transport_question_records_nothing() -> None:
 def test_the_command_line_reproduces_the_reading_without_the_address() -> None:
     """The one line that could undo the whole point of the document.
 
-    A diagnosis masks the first two address octets deliberately. With the
-    owner's yes the tail remains, so the route can be identified without
-    exposing the full address; without it the host is a placeholder, as in
-    the document. `--save` is left out as a local path.
+    A diagnosis masks the first two address octets deliberately. Of a LAN
+    address the tail remains, so the route can be identified; any other host
+    is a placeholder. `--save` is left out as a local path.
     """
     import argparse
 
     from probe import _invocation
 
-    for address in (None, "hidden"):
-        withheld = _invocation(
-            argparse.Namespace(host="192.168.178.35", port=502, address=address)
-        )
-        assert "178" not in withheld, "the tail went out without the owner's yes"
+    for host in ("192.0.2.35", "winet.example.org"):
+        withheld = _invocation(argparse.Namespace(host=host, port=502))
+        assert "035" not in withheld and "example" not in withheld
         assert shlex.split(withheld)[2] == "<host>"
 
     line = _invocation(
         argparse.Namespace(
             host="192.168.178.35",
-            address="two_octets",
             port=502,
             unit=1,
             timeout=10.0,
@@ -923,7 +954,6 @@ def test_the_command_line_reproduces_the_reading_without_the_address() -> None:
         "--transport",
         "--proxy",
         "--reporter",
-        "--address",
     ):
         assert flag in words, flag
 
@@ -1239,14 +1269,13 @@ def test_a_second_device_never_overwrites_the_first(tmp_path) -> None:
             **raw,
             "serial": "A123456789",
             "host": host,
-            "address_detail": "two_octets",
             "read_at": "2026-09-08T18:00:00+00:00",
             "firmware": {"inverter": "SAPPHIRE-H_B001.V000.P022"},
         }
         return raw, probed
 
-    first = _save(tmp_path, "one-machine", *reading("192.0.2.141"))
-    second = _save(tmp_path, "one-machine", *reading("192.0.2.123"))
+    first = _save(tmp_path, "one-machine", *reading("192.168.2.141"))
+    second = _save(tmp_path, "one-machine", *reading("192.168.2.123"))
 
     assert first[0].name == "one-machine.json"
     assert second[0].name != first[0].name, "the second reading overwrote the first"
@@ -1275,8 +1304,7 @@ def test_re_reading_the_same_device_does_overwrite(tmp_path) -> None:
         raw = {
             **raw,
             "serial": "A123456789",
-            "host": "192.0.2.141",
-            "address_detail": "two_octets",
+            "host": "192.168.2.141",
             "read_at": "2026-09-08T18:00:00+00:00",
             "firmware": {"inverter": "SAPPHIRE-H_B001.V000.P022"},
         }

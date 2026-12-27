@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import shlex
 
 import probe
 
@@ -32,7 +31,6 @@ REPLAY_FLAGS: tuple[tuple[str, str], ...] = (
     ("--proxy", "proxy"),
     ("--other-inverter", "other_inverter"),
     ("--other-inverter-detail", "other_inverter_detail"),
-    ("--address", "address"),
     ("--reporter", "reporter"),
     ("--comment", "comment"),
     ("--battery", "battery"),
@@ -67,7 +65,7 @@ def replay_command(answers: argparse.Namespace, host: str = "<host>") -> str:
     differ from the defaults, since they shape the reading but answer nothing.
     """
     # The placeholder bare, as every published line has it; a real host quoted.
-    parts = [_script_name(), host if host == "<host>" else shlex.quote(host)]
+    parts = [_script_name(), host if host == "<host>" else probe.quoted(host)]
     for flag, attribute, default in (
         ("--port", "port", 502),
         ("--timeout", "timeout", 10.0),
@@ -78,14 +76,14 @@ def replay_command(answers: argparse.Namespace, host: str = "<host>") -> str:
             parts += [flag, f"{value:g}" if isinstance(value, float) else str(value)]
     address_tail = getattr(answers, "address_tail", None)
     if address_tail:
-        parts += ["--address-tail", shlex.quote(str(address_tail))]
+        parts += ["--address-tail", probe.quoted(address_tail)]
     for flag, attribute in REPLAY_FLAGS:
         value = getattr(answers, attribute, None)
         if value is None:
             continue
         if attribute == "other_inverter_detail" and not value:
             continue
-        parts += [flag, shlex.quote(str(value))]
+        parts += [flag, probe.quoted(value)]
     return " ".join(parts)
 
 
@@ -95,4 +93,4 @@ def _echo_replay(echo, line: str) -> None:
     echo("  To repeat this diagnosis without the questions:")
     echo(f"    {line}")
     echo("  or through the launcher, with the same arguments:")
-    echo(f"    ./diagnosis.sh {rest}")
+    echo(f"    {probe.launcher()} {rest}")

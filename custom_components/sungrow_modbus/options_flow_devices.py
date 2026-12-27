@@ -35,7 +35,6 @@ from .const import (
     CONF_KIND,
     CONF_METER_CHANNEL_2,
     CONF_OTHERS,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     CONF_WALLBOX_MANAGED_BY,
     CONF_WALLBOX_MAX_AMPS,
@@ -234,10 +233,6 @@ class SungrowDevicePages(SungrowOptionsPage):
                                     CONF_DIAGNOSIS_COMMENT,
                                     default=current.get(CONF_DIAGNOSIS_COMMENT, ""),
                                 ): TextSelector(TextSelectorConfig(multiline=True)),
-                                probatio.Required(
-                                    CONF_PUBLISH_ADDRESS,
-                                    default=current.get(CONF_PUBLISH_ADDRESS, True),
-                                ): BooleanSelector(),
                             }
                         ),
                         DIAGNOSIS_SECTION,
@@ -289,10 +284,6 @@ class SungrowDevicePages(SungrowOptionsPage):
                                     CONF_DIAGNOSIS_COMMENT,
                                     default=current.get(CONF_DIAGNOSIS_COMMENT, ""),
                                 ): TextSelector(TextSelectorConfig(multiline=True)),
-                                probatio.Required(
-                                    CONF_PUBLISH_ADDRESS,
-                                    default=current.get(CONF_PUBLISH_ADDRESS, True),
-                                ): BooleanSelector(),
                             }
                         ),
                         DIAGNOSIS_SECTION,

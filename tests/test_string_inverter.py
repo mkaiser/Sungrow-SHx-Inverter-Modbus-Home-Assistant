@@ -219,7 +219,7 @@ async def _diagnosis(tmp_path: Path, device: dict[str, dict[int, int]] | None):
         patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
     ):
         return await string_inverter_direct.async_diagnosis(
-            found, answers, tmp_path, lambda _text: None, address_tail="000.050"
+            found, answers, tmp_path, lambda _text: None
         )
 
 

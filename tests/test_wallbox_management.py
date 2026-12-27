@@ -188,7 +188,7 @@ async def test_a_wallbox_entry_is_asked_the_question_in_configure(
                 CONF_CAPABILITY_TEST_WALLBOX: True,
                 CONF_WALLBOX_STANDALONE: True,
             },
-            "diagnosis": {"publish_address": False},
+            "diagnosis": {},
         },
     )
     await hass.async_block_till_done()

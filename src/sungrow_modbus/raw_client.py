@@ -74,6 +74,20 @@ class WrongLength(Exception):
         self.asked = asked
 
 
+class TruncatedFrame(Exception):
+    """The frame is shorter than the byte count it declares.
+
+    Not a padded frame: there is no count to ask for that would make it read,
+    because the data it promises is not there.
+    """
+
+    def __init__(self, declared: int, carried: int) -> None:
+        """Remember both byte counts."""
+        self.declared = declared
+        self.carried = carried
+        super().__init__(f"declared {declared} data bytes and carried {carried}")
+
+
 class PaddedFrame(Exception):
     """The frame is longer than the byte count it declares.
 
@@ -100,7 +114,9 @@ class RawClient:
     Without the reconnect the first dropped connection would poison every
     read after it. `reconnects` counts them, because a read that needed one
     is a read the integration cannot make -- a `Component` has no mid-block
-    retry -- and `block_test.attempt` reports it as dropped.
+    retry -- and `block_test.attempt` reports it as dropped. `after_timeout`
+    counts those of them that a timeout had a part in: such a read failed on
+    the link, which says nothing about the register.
     """
 
     label = LABEL
@@ -121,6 +137,7 @@ class RawClient:
         self.timeout = timeout
         self.delay = delay
         self.reconnects = 0
+        self.after_timeout = 0
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._transaction = 0
@@ -129,6 +146,7 @@ class RawClient:
         """Read one block, reconnecting and waiting if the device hangs up."""
         function = _FC_READ_INPUT if space == "input" else _FC_READ_HOLDING
         last: Dropped | None = None
+        timed_out = False
         for attempt, pause in enumerate(self.BACKOFF):
             if self._writer is None:
                 if pause:
@@ -139,16 +157,19 @@ class RawClient:
                     # Kept as raised: a connect that timed out is `TimedOut`,
                     # which the block read test reports apart from a hang-up.
                     last = err
+                    timed_out = timed_out or isinstance(err, TimedOut)
                     continue
                 except OSError as err:
                     last = Dropped(str(err))
                     continue
                 if attempt:
                     self.reconnects += 1
+                    self.after_timeout += timed_out
             try:
                 words = await self._read_once(function, address, count)
             except Dropped as err:
                 last = err
+                timed_out = timed_out or isinstance(err, TimedOut)
                 await self.close()
             except OSError as err:
                 last = Dropped(str(err))
@@ -158,6 +179,10 @@ class RawClient:
                     await asyncio.sleep(self.delay)
                 return words
         raise last or Dropped("unreachable")
+
+    def counts(self) -> tuple[int, int]:
+        """Return the reconnects so far, and those a timeout had a part in."""
+        return self.reconnects, self.after_timeout
 
     async def close(self) -> None:
         """Close the connection if one is open."""
@@ -212,6 +237,8 @@ class RawClient:
             raise Dropped("empty answer")
         # A self-consistent answer has mbap_len == 3 + byte_count: one byte
         # each of unit, function and byte count, then the data.
+        if length < 3 + body[0]:
+            raise TruncatedFrame(declared=body[0], carried=length - 3)
         if length != 3 + body[0]:
             raise PaddedFrame(declared=body[0], mbap_length=length, asked=count)
         if body[0] != count * 2:

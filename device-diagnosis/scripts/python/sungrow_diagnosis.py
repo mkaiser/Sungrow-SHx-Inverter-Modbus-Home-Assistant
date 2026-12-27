@@ -88,6 +88,12 @@ from sungrow_modbus import block_test, dump as register_dump
 from sungrow_modbus.block_test import ATTEMPTS, ROUNDS
 from sungrow_modbus.capability_test import FORCED_EFFECT_W
 from sungrow_modbus.diagnosis import async_read_6100, async_read_module
+from sungrow_modbus.document_privacy import (
+    ADDRESS_HIDDEN,
+    address_tail,
+    lan_address,
+    last_two_octets,
+)
 from sungrow_modbus.document_transport import connection_block, transport_contradiction
 
 #: What the capability-test question may be answered with.
@@ -289,7 +295,6 @@ async def _ask_all(entry: diagnosis_finding.Found, args, echo) -> argparse.Names
         # maps were found -- the inverter's clock, 45 holding registers that
         # answer real values -- and a diagnosis is the only thing that reads them.
         answers.dump = True
-        answers.address = args.address or probe_asking._ask_address(entry.host)
         answers.reporter = (
             args.reporter
             if args.reporter is not None
@@ -313,13 +318,10 @@ async def _ask_all(entry: diagnosis_finding.Found, args, echo) -> argparse.Names
         if args.battery is not None
         else await probe_asking._ask_battery(entry.host, answers.port, answers.unit)
     )
-    # Only with the owner's yes, a tail given as a flag included: the replay
-    # line it goes into is published.
-    answers.address_tail = (
-        (args.address_tail or probe.last_two_octets(entry.host))
-        if answers.address == "two_octets"
-        else None
-    )
+    # Of a LAN address only (`document_privacy.address_tail`): the replay line
+    # it goes into is published.
+    tail = address_tail(entry.host)
+    answers.address_tail = None if tail == ADDRESS_HIDDEN else tail
     answers.capability_test = _ask_capability_test(args)
     # The command that repeats this diagnosis without a single question: every
     # answer as a flag, the host a placeholder. Published as `command_line`;
@@ -339,7 +341,7 @@ async def _ask_all(entry: diagnosis_finding.Found, args, echo) -> argparse.Names
             "another inverter",
             answers.other_inverter_detail or answers.other_inverter,
         ),
-        ("address in the file", answers.address),
+        ("address in the file", lan_address(entry.host) or "(none: not a LAN address)"),
         ("reporter", answers.reporter),
         ("comment", answers.comment or "(none)"),
         ("battery", answers.battery or "(read from the registers)"),
@@ -790,11 +792,6 @@ def _parser() -> argparse.ArgumentParser:
         "--other-inverter-detail",
         help="make and size of that inverter; published, so no serials",
     )
-    answers.add_argument(
-        "--address",
-        choices=probe_asking.ADDRESS_ANSWERS,
-        help="whether the document may carry the last two octets of the address",
-    )
     answers.add_argument("--reporter", help="who to credit; published")
     answers.add_argument("--comment", help="free text; published, so no serials")
     answers.add_argument(
@@ -847,8 +844,7 @@ def main(argv: list[str] | None = None) -> int:
         wrong = [
             host
             for host in args.host
-            if probe.last_two_octets(host)
-            != probe.last_two_octets(f"0.0.{'.'.join(tail)}")
+            if last_two_octets(host) != last_two_octets(f"0.0.{'.'.join(tail)}")
         ]
         if wrong:
             print(

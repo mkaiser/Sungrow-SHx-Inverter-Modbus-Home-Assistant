@@ -23,7 +23,6 @@ from custom_components.sungrow_modbus import wallbox_capability_test as wbt
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_WALLBOX,
     CONF_NETWORK,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     CONF_WALLBOX_MAX_AMPS,
     DOMAIN,
@@ -320,7 +319,7 @@ async def test_its_options_are_the_capability_tests_leave_and_the_report(
                 CONF_CAPABILITY_TEST_WALLBOX: True,
                 CONF_WALLBOX_MAX_AMPS: 16,
             },
-            "diagnosis": {CONF_REPORTER: "someone", CONF_PUBLISH_ADDRESS: False},
+            "diagnosis": {CONF_REPORTER: "someone"},
         },
     )
     await hass.async_block_till_done()
@@ -336,7 +335,7 @@ async def test_its_options_are_the_capability_tests_leave_and_the_report(
         result["flow_id"],
         {
             "capability_test": {CONF_CAPABILITY_TEST_WALLBOX: False},
-            "diagnosis": {CONF_PUBLISH_ADDRESS: False},
+            "diagnosis": {},
         },
     )
     await hass.async_block_till_done()

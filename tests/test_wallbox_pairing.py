@@ -106,7 +106,7 @@ async def _answer(
         result["flow_id"],
         {
             "capability_test": {CONF_CAPABILITY_TEST_WALLBOX: True, **answers},
-            "diagnosis": {"publish_address": False},
+            "diagnosis": {},
         },
     )
     await hass.async_block_till_done()

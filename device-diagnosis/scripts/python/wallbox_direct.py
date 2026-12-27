@@ -115,13 +115,10 @@ async def async_diagnosis(
     answers: Any,
     directory: Path,
     echo,
-    *,
-    address_tail: str,
 ) -> Reading:
     """Read the wallbox whole, and write its document beside the script.
 
     `answers` carries what was asked -- reporter, comment, and the timeout;
-    `address_tail` is the published address, already decided by consent.
     """
     read_at = datetime.now(UTC).isoformat(timespec="seconds")
     connection = ModbusConnection(params(found.host), timeout=answers.timeout)
@@ -158,7 +155,7 @@ async def async_diagnosis(
             "reporter": getattr(answers, "reporter", ""),
             "comment": getattr(answers, "comment", ""),
         },
-        address_tail=address_tail,
+        host=found.host,
         connection={"protocol": "Modbus TCP inside TLS", "port": PORT},
         wallbox=section,
         network_names=getattr(answers, "network_names", None),

@@ -20,7 +20,12 @@ from collections.abc import Mapping
 import json
 from typing import Any, cast
 
-from .document_privacy import address_tail, without_targets
+from .document_privacy import (
+    address_fields,
+    carries_serial,
+    mask_serial_words,
+    without_targets,
+)
 from .document_sections import (
     capability_registers,
     device_block,
@@ -30,145 +35,15 @@ from .document_sections import (
 from .document_transport import measured_connection
 
 #: The document format both producers write. Bumped when the *shape* changes,
-#: not when a producer does.
+#: not when a producer does, and never for a key whose absence tells a reader
+#: nothing. What each number means for reading an older document is
+#: `device-diagnosis/reference.md`, *What each schema number means*: add the
+#: new number there.
 #:
-#: 17 allows a document collected through Home Assistant's diagnostics
-#: download rather than by running the script. Everything else is identical;
-#: what changes is that `command_line` may name a *tool* instead of an
-#: invocation, because there is no command to repeat.
-#:
-#: 19 admits an optional **`control_test`** block (`capability_test` from 25),
-#: written by
-#: `sungrow_modbus.capability_test` through either of its two drivers: the result
-#: of writing each control, reading it back and watching what the inverter did
-#: with it. That is the one question a diagnosis made entirely of reads cannot
-#: answer, and the block is anonymous by construction -- register numbers, the
-#: values a run chose, the words that came back -- so it publishes the way the
-#: block read test already does.
-#:
-#: A bump rather than a silent addition, for the reason 18 was one: **its
-#: absence is not evidence.** Almost every document will lack the block,
-#: because producing it means writing to somebody's inverter, so a reader has
-#: to be able to tell "this run did not do that" from "this document predates
-#: the possibility".
-#:
-#: `connection.latency_ms` went **without** a bump: nothing read it, so its
-#: absence tells a reader nothing.
-#:
-#: 20 admits an optional **`export_scale`** block: how this firmware writes
-#: register 13074, as `sungrow_modbus.hybrid_inverter.export_scale` asked it --
-#: multiplied by ten, or stored as handed -- with the one write that asked. A
-#: bump for the same reason as 19: almost no document will carry it, and "not
-#: asked" has to be told apart from "predates the question".
-#:
-#: 21 admits **`wallbox.serial_anonymized_hashed`**: the wallbox's serial
-#: treated as the inverter's is, a `stand_in` hashed from it, so one wallbox
-#: is recognisable across readings. Before 21 the serial was only masked, and
-#: a reader has to tell "no stand-in could be read" from "predates it".
-#:
-#: 22 gives **`readings` one meaning whichever producer wrote it**, the
-#: terminal diagnosis's: an unavailable field is a None *inside* `values`, and
-#: `fields_that_did_not_read` names only fields that failed a read of their
-#: own. A document from Home Assistant at 21 or below used that key for the
-#: None fields instead and left them out of `values`, so its readings are
-#: read by the producer (`command_line` says which) and its number. The same
-#: bump widens Home Assistant's `battery_pack` to the terminal diagnosis's: the
-#: module block and the unpacked cell and module positions, which an older
-#: document from Home Assistant lacks because it never read them, not because
-#: the pack withheld them. And `connection.winet_restricted_block_6100` says
-#: `answered` for any answer, as the terminal diagnosis always has: Home
-#: Assistant wrote the probe's state, and read a sentinel answer as "not
-#: reached" -- a cable-connected inverter reported behind a dongle. Its
-#: `ip_address_last_two_octets` is zero-filled now too (`107.005`, not
-#: `107.5`), as every terminal document's always was.
-#:
-#: 23 admits **`connection.link_drops`**: how many times the device closed
-#: the connection while the terminal diagnosis read it, each re-opened by the
-#: backend. Before 23 the count reached only the terminal, and a reader has to
-#: tell "none" from "not counted". Home Assistant's documents leave it out: its
-#: coordinators share the link, so a drop there is not the diagnosis's own.
-#:
-#: 24 admits **`steps_lost`**: each step of the diagnosis the link lost, named as
-#: `sungrow_modbus.diagnosis.Step` names it, with the exception's type. The
-#: step's section is then absent, and before 24 nothing told that from a
-#: device with nothing to report there: a pack whose section the link lost
-#: read as no pack, and a file was named `battery-thirdparty` beside a
-#: Sungrow BCU. Written only when a step was lost, so at 24 its absence means
-#: none was.
-#:
-#: 25 names the part B block **`capability_test`**, the name of the test that
-#: writes it; 19 to 24 call the same block `control_test`. Its content is
-#: unchanged, so a reader takes either key by the document's number
-#: (`capability_test_block`). 25 also admits **`features`**: each feature set
-#: and how far this document tested it (`sungrow_modbus.features`), computed
-#: from the document itself and recomputed whenever a block is attached, so a
-#: reader can always check it against the sections it summarises.
-#:
-#: 26 admits **`plausibility`**: the readings checked against each other over
-#: the days auto repeat ran (`sungrow_modbus.capability_test.plausibility`),
-#: verdicts and counts only, with a `schema` of its own. Written by Home
-#: Assistant alone, and only once a reading was observed, so its absence
-#: means none was.
-#:
-#: 27 admits **`network_names`**: what the device says about itself beside
-#: Modbus -- the Sungrow mDNS records heard on the LAN, the reverse-DNS name's
-#: first label and the MAC address's vendor prefix
-#: (`sungrow_modbus.network_names.network_section`), serials as stand-ins and
-#: no address. They decide whether Home Assistant can discover a device by
-#: itself. Before 27 nothing was asked, and `mdns.state` tells "heard nothing
-#: here" from "not browsed".
-#:
-#: 28 measures **the reader** in that section, which is the only thing there
-#: that is not about the device: `mdns.services_heard`, every `_http._tcp`
-#: instance that answered rather than only the Sungrow ones, and
-#: `on_device_segment`, whether this machine holds an address on the device's
-#: own network. Without them an empty browse and an absent `mac_vendor_prefix`
-#: read as findings about the device when they may be findings about where the
-#: diagnosis ran. Both are `null` in a document written before 28, which says
-#: nothing rather than claiming the reader was placed well.
-#:
-#: 29 admits `network_names.home_assistant`: which of Home Assistant's
-#: discoveries set this entry up (`set_up_by`), and whether its DHCP discovery
-#: has this address (`dhcp_knows_address`, null where it does not run). It
-#: cannot say how it got there: a DHCP request heard, a router's device
-#: tracker and a network scan all fill the one table. An SG string inverter's
-#: document carries the section too, and the diagnostics download asks for it.
-#:
-#: 30 lets a sibling probe say **`refused`**: a unit that answered with an
-#: exception, where before 30 every failure at a sibling unit was `no answer`.
-#: The pack units are read with the contention back-off too. A document is
-#: named by the rules of its day: a `battery-thirdparty` before 30 is a
-#: `battery-unknown` now, and its measured `winet` a `module`.
-#:
-#: 31 admits **`register_dump.no_answer`** (`dump.NO_ANSWER`), every dump's:
-#: the addresses whose single-address read got no answer at all, apart from
-#: the ones the device refused. Both are None in the bands. Before 31 a None
-#: word is either, so a generator never takes it as evidence that a firmware
-#: lacks the register (`dump.no_answer_addresses` is None there).
-#:
-#: 32 admits **`wallbox.masked_stand_ins`**: a short stand-in for each masked
-#: block but the serial (input 21211-21214, holding 21250-21259), keyed like
-#: the dump (`wallbox.block_stand_ins`), so two wallboxes' documents say
-#: whether a block identifies the unit without publishing it. Before 32 the
-#: blocks are only `null`, and "not answered" must be told from "predates it".
-#:
-#: 33 admits the probe **"unit 3 meter device code"** and a **`meter`**
-#: section (`meter_from_dump`): a Sungrow meter's block at unit 3, such as an
-#: EB80S EnergyBridge's, raw with its serial masked and a stand-in in its
-#: place. Before 33 nothing asked unit 3 for a meter, so a document without
-#: the probe says nothing about one.
-#:
-#: 34 says that **every kept result in the document is from 34 on**. Home
-#: Assistant keeps test runs and the readings' checks under this number
-#: (`kept_firmware.py`), so an update of the integration that raises it
-#: starts all of them again. Before 34 they were kept over a new schema, and
-#: an SH's over a firmware update too, so a run in an older document may be
-#: from an earlier firmware than the one it names. An SG's dump also asks for
-#: 2582 and 13250 (`dump.SG_BANDS`).
-#:
-#: Raising this therefore costs every house its kept results: do it where
-#: they should be measured again, or where a reader must tell the documents
-#: apart.
+#: Home Assistant keeps test runs and the readings' checks under this number
+#: (`kept_firmware.py`), so raising it costs every house its kept results: do
+#: it where they should be measured again, or where a reader must tell the
+#: documents apart.
 SCHEMA = 34
 
 #: The key part B's block is under, by schema: `control_test` before 25.
@@ -236,7 +111,7 @@ def wallbox_document(
     command_line: str,
     read_at: str,
     user_inputs: Mapping[str, object],
-    address_tail: str,
+    host: str,
     connection: Mapping[str, object],
     wallbox: Mapping[str, object],
     network_names: Mapping[str, object] | None = None,
@@ -254,7 +129,7 @@ def wallbox_document(
         "command_line": command_line,
         "read_at": read_at,
         "user_inputs": {key: value for key, value in user_inputs.items() if value},
-        "ip_address_last_two_octets": address_tail,
+        **address_fields(host),
         "connection": dict(connection),
         "wallbox": dict(wallbox),
     }
@@ -269,7 +144,6 @@ def assemble_document(
     read_at: str,
     user_inputs: Mapping[str, object],
     host: str,
-    publish_address: bool,
     device_type_code: int | str | None,
     output_type: object,
     serial: str,
@@ -323,7 +197,7 @@ def assemble_document(
         "command_line": command_line,
         "read_at": read_at,
         "user_inputs": dict(user_inputs),
-        "ip_address_last_two_octets": address_tail(host, publish_address),
+        **address_fields(host),
         "device": device_block(device_type_code, output_type, serial),
         "firmware": firmware,
         "connection": (
@@ -331,7 +205,7 @@ def assemble_document(
             if isinstance(connection, Mapping)
             else connection
         ),
-        "readings": readings,
+        "readings": _without_serial(readings, serial),
         "capability_probes": capability_probes,
     }
     # First of the optional sections, because it says which of the others
@@ -343,7 +217,12 @@ def assemble_document(
     if contention is not None:
         document["contention"] = dict(contention)
     if register_dump:
-        document["register_dump"] = dump_module.masked(dict(register_dump))
+        # The block the serial is documented at, then every run of words that
+        # spells it anywhere else: no reading shows an inverter repeating it,
+        # and a document is published on nothing having shown it yet.
+        document["register_dump"] = mask_serial_words(
+            dump_module.masked(dict(register_dump)), [serial]
+        )
     if wallbox:
         document["wallbox"] = dict(wallbox)
     if meter:
@@ -366,6 +245,27 @@ def assemble_document(
         attach_capability_test(document, capability_test, serial=serial)
     attach_features(document)
     return document
+
+
+def _without_serial(readings: object, serial: str) -> object:
+    """Return the readings without any value whose text contains the serial.
+
+    The callers leave out the fields named for it. This is for one that is
+    not: a text register, or a name the owner gave the device.
+    """
+    if not isinstance(readings, Mapping):
+        return readings
+    values = readings.get("values")
+    if not isinstance(values, Mapping):
+        return readings
+    return {
+        **readings,
+        "values": {
+            name: value
+            for name, value in values.items()
+            if not carries_serial(value, [serial])
+        },
+    }
 
 
 def attach_features(document: dict[str, Any] | dict[str, object]) -> None:
@@ -409,7 +309,6 @@ def publish_document(
     *,
     command_line: str,
     host: str,
-    publish_address: bool,
     user_inputs: Mapping[str, object],
     serial: str,
 ) -> dict[str, object]:
@@ -431,7 +330,6 @@ def publish_document(
         read_at=str(raw_data["read_at"]),
         user_inputs=user_inputs,
         host=host,
-        publish_address=publish_address,
         device_type_code=probed_data.get("device_type_code"),
         output_type=probed_data.get("output_type"),
         serial=serial,

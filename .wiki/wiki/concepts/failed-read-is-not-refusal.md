@@ -86,3 +86,12 @@ settles the question, at four houses: [bar12](../sources/sh10rt-20-b001v000p023-
 Documents before schema 30 say `no answer` there, because they did not keep a refusal apart from a lost read. So
 `src/sungrow_modbus/battery/discovery.py` takes a refusal for a pack, and a timeout, a lost link or a busy dongle's
 0x04 for neither: a slave whose answer got lost is not granted a pack, which would move write bounds.
+
+## A retry that answered after a timeout
+
+The block read test's raw client reconnects and asks again, and a block that
+answered only then is reported failed, because the integration has no
+mid-block retry. Which failure depends on why it reconnected: after a hang-up
+it is a dropped connection, which is evidence; after a timeout it is a
+timeout, which never is (`block_test.attempt`, `RawClient.after_timeout`,
+`tests/test_block_read_test.py`).

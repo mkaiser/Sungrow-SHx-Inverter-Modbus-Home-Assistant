@@ -638,7 +638,12 @@ async def test_a_dry_run_restore_writes_nothing(full_unit: MockModbusUnit) -> No
 async def test_a_stop_the_store_prevented_leaves_no_stopped_mark(
     restartable: MockModbusUnit,
 ) -> None:
-    """A failed save stops the stop, so nothing may say the inverter is off."""
+    """A failed save stops the stop, so nothing may say the inverter is off.
+
+    And it ends nothing else: the run is complete and restored by then, and
+    raising would lose its report, which a terminal then calls a run that
+    never connected.
+    """
     inverter = SungrowInverter(restartable)
     await inverter.async_update()
     words: list[int] = []
@@ -659,8 +664,10 @@ async def test_a_stop_the_store_prevented_leaves_no_stopped_mark(
         on_snapshot=fails_at_the_stop,
     )
 
-    with pytest.raises(OSError, match="store is full"):
-        await run.async_run()
+    outcome = await run.async_run()
 
+    assert outcome.restart is None
+    assert outcome.restores
+    assert any("store is full" in line for line in outcome.unestablished)
     assert 0xCE not in words
     assert run.snapshot.stopped_at is None

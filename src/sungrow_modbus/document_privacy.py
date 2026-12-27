@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 import hashlib
 import ipaddress
 import re
@@ -62,9 +63,7 @@ def last_two_octets(host: str) -> str | None:
 
     Two octets rather than one because the third is what separates one
     contributor's network from another's -- several installations on record
-    share a router's default network, which one octet cannot tell apart. It
-    is also the more revealing half, which is why it is asked for rather
-    than taken.
+    share a router's default network, which one octet cannot tell apart.
 
     A hostname has no octets, and neither does an IPv6 address; both are
     perfectly ordinary things to point this script at, so both give None
@@ -80,17 +79,129 @@ def last_two_octets(host: str) -> str | None:
     return f"{int(third):03d}.{int(fourth):03d}"
 
 
-def address_tail(host: str, permitted: bool) -> str:
-    """Return the published address tail, or a refusal to say.
+#: The networks whose addresses name no house, so a document may carry one in
+#: full: RFC 1918's three, which every home network is numbered from, the
+#: loopback (a proxy or a simulator on the reading machine) and link-local (a
+#: cable straight into the LAN port, the same numbers on every such device).
+#: Anything else -- a public address, and 100.64.0.0/10, which names one node
+#: of a carrier's or a VPN's network -- is never published, in part or whole.
+#: `scripts/dev/check_privacy.py` lets no other address into the tree.
+LAN_NETWORKS: tuple[ipaddress.IPv4Network, ...] = tuple(
+    ipaddress.IPv4Network(network)
+    for network in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+    )
+)
 
-    Only ever with permission: the tail is asked for rather than taken, and
-    without it this reads `xxx.xxx` -- a document with that in it is complete
-    rather than damaged. A hostname or an IPv6 address has no octets and
-    reads the same.
+#: What a document says where it may not say the address.
+ADDRESS_HIDDEN = "xxx.xxx"
+
+
+def lan_address(host: str) -> str | None:
+    """Return the address when it is one of `LAN_NETWORKS`, else None.
+
+    Published without asking: it tells a reading at the inverter's LAN port
+    from one at a WiNet-S of the same house, and says nothing of where the
+    house is. A hostname, a DynDNS name, an IPv6 address and a public IPv4
+    address all give None, and nothing of them reaches a document.
     """
-    if not permitted:
-        return "xxx.xxx"
-    return last_two_octets(host) or "xxx.xxx"
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if address.version != 4:
+        return None
+    if not any(address in network for network in LAN_NETWORKS):
+        return None
+    return str(address)
+
+
+def address_tail(host: str) -> str:
+    """Return the last two octets of a LAN address, or `xxx.xxx`.
+
+    The field every document has carried, and what a file name tells two
+    devices of one house apart by. Of an address that is not `lan_address`'s
+    not even the tail is given: half a public address is half a location.
+    """
+    address = lan_address(host)
+    return (last_two_octets(address) if address else None) or ADDRESS_HIDDEN
+
+
+def address_fields(host: str) -> dict[str, str]:
+    """Return what a document says about the address it was read at.
+
+    `ip_address_last_two_octets` always, `lan_address` only where there is
+    one: a document without it was read at something that is not published,
+    or written before the key existed.
+    """
+    fields = {"ip_address_last_two_octets": address_tail(host)}
+    address = lan_address(host)
+    if address:
+        fields["lan_address"] = address
+    return fields
+
+
+def carries_serial(value: object, serials: Iterable[str | None]) -> bool:
+    """Whether a reading's text contains one of `serials`.
+
+    A serial can sit in a field that is not named for it, which `publishable`
+    cannot know: a device name the owner typed, a text register nobody
+    documented.
+    """
+    return isinstance(value, str) and any(
+        serial in value for serial in serials if serial
+    )
+
+
+def _text_words(text: str) -> list[tuple[int, ...]]:
+    """Return the word runs a text is held as, high byte first and low first."""
+    data = text.encode("ascii", errors="ignore")
+    if len(data) % 2:
+        data += b"\0"
+    high = tuple((data[i] << 8) | data[i + 1] for i in range(0, len(data), 2))
+    low = tuple((data[i + 1] << 8) | data[i] for i in range(0, len(data), 2))
+    return [high, low]
+
+
+def mask_serial_words(
+    dump: Mapping[str, object], serials: Iterable[str | None]
+) -> dict[str, object]:
+    """Return a dump with every run of words spelling a serial blanked.
+
+    Each package masks the address its serial is documented at. This catches
+    the one that is not documented -- a serial a device repeats elsewhere --
+    in either byte order, since a dongle and a cable do not agree on it. A
+    blanked word is None, as a masked one is.
+    """
+    out: dict[str, object] = {
+        space: dict(values) if isinstance(values, dict) else values
+        for space, values in dump.items()
+    }
+    runs = [
+        run
+        for serial in serials
+        if serial and len(serial) >= 4
+        for run in _text_words(serial)
+    ]
+    for values in out.values():
+        if not isinstance(values, dict):
+            continue
+        for address in list(values):
+            try:
+                start = int(address)
+            except ValueError:
+                continue
+            for run in runs:
+                if all(
+                    values.get(str(start + i)) == word for i, word in enumerate(run)
+                ):
+                    for i in range(len(run)):
+                        values[str(start + i)] = None
+    return out
 
 
 #: Where a failed connection names its target: the Modbus library's text, the

@@ -73,15 +73,14 @@ them in two or three short rounds, then the capability test on its own.
 | How the inverter is connected | `--transport` | `direct_lan` (its own LAN port), `winet_lan`, `winet_wlan`, `winet` (medium unknown), `logger`, `rs485` (the inverter's RS485 port through a gateway), `unsure`. **No default.** "Not sure" is a good answer; never guess one for them |
 | A Modbus proxy in the path (modbus-proxy, evcc's, an HA add-on)? | `--proxy yes\|no\|unknown` | |
 | A non-Sungrow inverter on the same meter? | `--other-inverter`, `--other-inverter-detail` | the detail is make and size, only after a yes |
-| May the document carry the last two octets of the address? | `--address two_octets\|hidden` | show the octets themselves (`1.50`), not a description. Default is hidden |
 | Who to credit (a GitHub name, or anonymous) | `--reporter` | `anonymous` stays unnamed everywhere |
 | Anything else worth recording | `--comment` | free text; no serials. `''` for none |
 | The battery's brand, only if it is **not** a Sungrow pack | `--battery` | `''` when it is a Sungrow, or there is none: the registers settle those |
 | Unit id | `--unit` | only when `units` found the inverter somewhere other than 1, or they changed it |
 
 A wallbox, Logger, iHomeManager or SG string inverter at its own address is
-asked only the address, reporter and comment (`_ask_consent` in
-`sungrow_diagnosis.py`): no pollers, transport, proxy, battery or capability
+asked only the reporter and comment (`_ask_who` in
+`diagnosis_devices.py`): no pollers, transport, proxy, battery or capability
 test.
 
 **The capability test** writes to their inverter. Ask it last, alone, with it
@@ -105,7 +104,7 @@ One device per run, so each gets its own answers:
 ```bash
 python3 device-diagnosis/scripts/python/sungrow_diagnosis.py <host> --port <port> \
   --pollers no --transport unsure --proxy no --other-inverter no \
-  --address hidden --reporter <name> --comment '' --battery '' \
+  --reporter <name> --comment '' --battery '' \
   --capability-test no < /dev/null
 ```
 

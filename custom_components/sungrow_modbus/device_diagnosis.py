@@ -37,7 +37,6 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import (
     diagnosis_document as diagnosis,
-    document_privacy,
     document_sections,
     dump as register_dump,
 )
@@ -45,7 +44,6 @@ from sungrow_modbus import (
 from . import recording
 from .const import (
     CONF_DIAGNOSIS_COMMENT,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
@@ -409,16 +407,13 @@ def _fields(document: dict[str, Any]) -> int:
 
 
 def testimony(entry: SungrowConfigEntry) -> tuple[dict[str, str], str]:
-    """Return what the owner said, and the address tail they allowed."""
+    """Return what the owner said, and the address the entry reads at."""
     options = entry.options
     said = {
         "reporter": options.get(CONF_REPORTER) or "anonymous",
         "comment": options.get(CONF_DIAGNOSIS_COMMENT, ""),
     }
-    tail = document_privacy.address_tail(
-        entry.data.get(CONF_HOST, ""), bool(options.get(CONF_PUBLISH_ADDRESS, False))
-    )
-    return said, tail
+    return said, entry.data.get(CONF_HOST, "")
 
 
 def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
@@ -453,12 +448,12 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
                 "in a few minutes"
             )
         port = entry.data.get(CONF_PORT)
-        said, tail = testimony(entry)
+        said, host = testimony(entry)
         return diagnosis.wallbox_document(
             command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnosis",
             read_at=recording.utc_stamp(),
             user_inputs=said,
-            address_tail=tail,
+            host=host,
             connection={"protocol": "Modbus TCP inside TLS", "port": port},
             wallbox=section,
             network_names=await async_network_names(coordinator.hass, entry),
@@ -507,13 +502,13 @@ def unit_247_builder(entry: SungrowConfigEntry, unit: Any, package: Any) -> Buil
         port = entry.data.get(CONF_PORT)
         section = package.section(raw, port=port)
         del raw
-        said, tail = testimony(entry)
+        said, host = testimony(entry)
         tls = bool(entry.data.get(CONF_TLS, False))
         document: dict[str, Any] = package.document(
             command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnosis",
             read_at=recording.utc_stamp(),
             user_inputs=said,
-            address_tail=tail,
+            host=host,
             connection={
                 "protocol": "Modbus TCP inside TLS" if tls else "Modbus TCP",
                 "port": port,

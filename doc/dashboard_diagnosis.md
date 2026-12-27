@@ -123,8 +123,8 @@ When a run has finished, press **Download the last diagnosis** at the foot of
 <img src="images/HA-dashboard-diagnosis-download.png" width="650" alt="Results, with Download the last diagnosis at its foot">
 
 You get one `.json` file. Your serial number is replaced by a stand-in starting
-`anon-`, and the address is left out, except its last two octets if you allowed
-them. It does hold the time of the reading and the values at that moment
+`anon-`, and the address is left out unless it is
+a home-network one (such as `192.168.1.20`), which says nothing about where you live. It does hold the time of the reading and the values at that moment
 ([what is in it](../device-diagnosis/README.md#what-a-run-writes-and-what-to-send)).
 Look at it, then attach it to
 [the diagnosis issue](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/786):

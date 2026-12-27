@@ -60,7 +60,6 @@ from sungrow_modbus import (
     block_test,
     diagnosis as diagnosis_api,
     diagnosis_document as diagnosis,
-    document_privacy,
     document_probes,
     document_sections,
     document_transport,
@@ -83,7 +82,6 @@ from .const import (
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
     CONF_EXPORT_WRITE_SCALE_PROBE,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     DEFAULT_DIAGNOSIS_DUMP,
 )
@@ -266,7 +264,6 @@ async def async_build(
         read_at=recording.utc_stamp(),
         user_inputs=_testimony(options),
         host=entry.data.get(CONF_HOST, ""),
-        publish_address=bool(options.get(CONF_PUBLISH_ADDRESS, False)),
         device_type_code=device.device_type_code,
         output_type=device.output_type,
         serial=collected.serial or "",
@@ -331,10 +328,7 @@ async def _async_build_string_inverter(
         command_line=f"{diagnosis.COLLECTED_BY_INTEGRATION} diagnostics",
         read_at=recording.utc_stamp(),
         user_inputs=_testimony(options),
-        address_tail=document_privacy.address_tail(
-            entry.data.get(CONF_HOST, ""),
-            bool(options.get(CONF_PUBLISH_ADDRESS, False)),
-        ),
+        host=entry.data.get(CONF_HOST, ""),
         device=string_inverter.device_block(dump, serial),
         firmware=firmware,
         connection={

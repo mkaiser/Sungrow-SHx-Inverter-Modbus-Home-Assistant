@@ -47,6 +47,14 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   diagnosis reads the gaps between its documented registers, and any text found
   there is masked and published only as a stand-in, with its register and
   length (`ihomemanager.masked_text`, held by `tests/test_ihomemanager.py`).
+- **A serial is blanked wherever its words appear**, not only in the block it
+  is documented at: any run of words that spells a known serial, in either
+  byte order, is `null` in a dump, and a reading whose text contains one is
+  left out (`document_privacy.mask_serial_words`, `carries_serial`). A
+  recording did so; a one-shot document, a meter's section and a wallbox's do
+  now too (`tests/test_serial_words_everywhere.py`). No reading has shown a
+  device repeating its serial outside its block; a published document cannot
+  wait for the one that does.
 - **The tree is checked.** `tests/test_no_real_serials.py` matches the
   *shape* of a serial over every tracked file, `.wiki/` included. Each hit
   must be on a list of strings known to be invented.
@@ -64,16 +72,29 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   the commit released while forks kept the old objects. The maintainer
   decided against a rewrite and against telling that owner (2026-12-02).
 
-- **So are addresses.** `tests/test_no_real_addresses.py` holds every
-  link-local and carrier-grade (100.64.0.0/10) address in a tracked file to a
-  list of known stand-ins, with a reason each; a network (last octet 0)
-  passes. The maintainer allowed every RFC 1918 address (10/8, 172.16/12,
-  192.168/16) outright (2026-11-29), so in those ranges a reviewer, not the
-  test, keeps another owner's address out. The diagnosis's closing summary, the
+- **So is what shows where a house is.** A LAN address (RFC 1918: 10/8,
+  172.16/12, 192.168/16) may be published, anyone's: every home network uses
+  them, it tells a device on the LAN port from one behind a WiNet-S, and it
+  says nothing about the house (the maintainer, 2026-12-27). A public address,
+  a hostname and a DynDNS name never. `tests/test_no_real_addresses.py` holds
+  every dotted quad in a tracked file to that: in a range that is nobody's
+  (LAN, loopback, link-local, documentation, multicast), a network (last
+  octet 0), or on `ALLOWED_ADDRESSES` in `scripts/dev/check_privacy.py` with a
+  reason (a document's four-part version, a public DNS server). A
+  carrier-grade address (100.64.0.0/10, Tailscale's too) names one node and is
+  held like a public one. Hostnames, DynDNS names and IPv6 addresses are not
+  matched: a reviewer keeps those out. The diagnosis's closing summary, the
   part that gets pasted into issues, names `<host>` in its run-later command
   and what answered unread on port 516 only as a count per port
-  (`device-diagnosis/scripts/python/diagnosis_summary.py`, `_summary_unreadable`):
-  nobody was asked whether those hosts' addresses may go out.
+  (`device-diagnosis/scripts/python/diagnosis_summary.py`, `_summary_unreadable`).
+- **The hooks read what the tests read, before the commit exists.** The two
+  tests run in the gate only. `scripts/dev/check_privacy.py`, which holds the
+  shapes and both lists, is called by `.githooks/pre-commit` over the staged
+  files, by `.githooks/commit-msg` over the message, and by
+  `.githooks/pre-push` over every commit the push adds, messages included
+  (`tests/test_check_privacy.py`). A serial is matched in lower case and glued
+  to a word too; no prefix but `A` and no other length is matched, because no
+  diagnosis has read one.
 - **An error's text names the host.** The Modbus library says "could not connect
   to" with host and port, pymodbus and the operating system word it their own
   way, and a run keeps that text as the reason a step failed.
@@ -84,12 +105,10 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
 
 In tests, use an obviously fake serial: `A123456789`, or `A987654321` where
 two must differ, and an address from `192.0.2.0/24`. A document carries
-`ip_address_last_two_octets` only with its owner's agreement: the options
-box that allows it defaults to on, so its section never opens folded
-(`options_flow_page.DIAGNOSIS_SECTION`) and saving the page is saving a box the
-owner saw; never saved, a run publishes nothing. This wiki
-carries no other owner's address. The exception: the maintainer cleared the
-plain device addresses of four installations, [mkaiser](../entities/installation-mkaiser.md),
-[gerd](../entities/installation-gerd.md), [fwitten](../entities/installation-fwitten.md)
-and [bar12](../entities/installation-bar12.md), for anything tracked (2026-12-02);
-their serials stay stand-ins.
+the address it was read at only where that is a LAN address, whole in
+`lan_address` and as a tail in `ip_address_last_two_octets`, and nobody is
+asked (`document_privacy.address_fields`, with the list of networks beside
+it; `tests/test_diagnosis_document_label.py`). Of any other host, a public
+address, a hostname or a DynDNS name, it carries nothing: `xxx.xxx` and no
+`lan_address`. Documents from before carry the tail alone, and only where
+their owner allowed it.

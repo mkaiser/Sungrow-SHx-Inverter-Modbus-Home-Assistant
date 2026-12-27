@@ -27,7 +27,9 @@ need:
   expire.
 
 Serial number and host are redacted: a diagnostics file is written to be
-pasted into a public issue.
+pasted into a public issue. The diagnosis document inside it says what every
+such document says of the address: a LAN one whole, of any other nothing
+(`document_privacy.address_fields`).
 
 The raw register dump is **off by default** and enabled in the integration's
 options. It performs a full extra read of every mapped address, which through

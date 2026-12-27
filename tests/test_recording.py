@@ -1,4 +1,4 @@
-"""The recording's records: deltas that expand back to what was read.
+"""The recording's records: deltas against what was read before.
 
 Synthetic readings throughout; nothing here comes from a device.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 from enum import Enum
 import json
 
-from sungrow_modbus import recording
+from sungrow_modbus import document_privacy, recording
 from sungrow_modbus.recording import Recording
 
 
@@ -68,7 +68,7 @@ def test_dumps_keep_changed_words_only() -> None:
     }
 
 
-def test_expand_and_words_give_back_what_was_read() -> None:
+def test_the_document_counts_its_samples_and_dumps() -> None:
     rec = Recording()
     reads = [
         {"power": 0, "state": "Standby"},
@@ -90,10 +90,6 @@ def test_expand_and_words_give_back_what_was_read() -> None:
     assert section["samples"] == 3
     assert section["dumps"] == 2
     assert section["started"] == _at(0)
-    rows = dict(recording.expand(section))
-    assert rows[_at(2)] == {"power": 900, "state": "Run", "mppt1_current": 2.5}
-    assert rows[_at(3)] == {"power": 900, "state": "Run", "mppt1_current": None}
-    assert [w for _t, w in recording.words(section)] == dumps
 
 
 def test_replay_resumes_where_it_stopped() -> None:
@@ -139,7 +135,7 @@ def test_a_serial_spelled_in_words_is_blanked_in_either_byte_order() -> None:
         "holding": {str(200 + i): w for i, w in enumerate(low)},
         "bands_not_reached": [],
     }
-    out = recording.mask_serial_words(dump, [serial])
+    out = document_privacy.mask_serial_words(dump, [serial])
     assert out["input"] == {
         "100": None,
         "101": None,

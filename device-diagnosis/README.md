@@ -238,7 +238,7 @@ both by name.
 
 | File | What is in it |
 | --- | --- |
-| `<label>.json` — **send this one** | What your inverter is and what it answered. The serial is replaced by a stand-in starting `anon-`, and the address is left out except, if you allow it, its last two octets. It does carry the date and time of the reading and the live values read at that moment — power, battery, meter |
+| `<label>.json` — **send this one** | What your inverter is and what it answered. The serial is replaced by a stand-in starting `anon-`, and the address is left out unless it is a home-network one (such as `192.168.1.20`), which says nothing about where you live. It does carry the date and time of the reading and the live values read at that moment — power, battery, meter |
 | `sungrow-scan-<date>-<time>.log` — **keep this one** | The transcript: everything the run printed, including the **real** serial and addresses. Useful to send *privately* if something went wrong. Never published |
 
 A wallbox at its own address adds a third, `<model>-<reporter>-<stand-in>-wallbox-tls.json`,
@@ -272,22 +272,20 @@ re-running is always safe.
 
 In order: whether anything else is polling the inverter, its unit id (only
 where it matters), how the reading reaches it, whether a Modbus proxy is in
-the path, whether a non-Sungrow inverter shares the meter, whether the last
-two octets of the address may be published, who to credit, a comment, the
+the path, whether a non-Sungrow inverter shares the meter, who to credit, a comment, the
 battery (only where the registers cannot settle it), and last the capability
-test. A wallbox at its own address is asked three: the address, who to
-credit, and a comment.
+test. A wallbox at its own address is asked two: who to credit, and a comment.
 
 Every question has a flag, and a flag given is a question not asked
 (`scripts/diagnosis.sh --help` lists them). Before it starts reading, the diagnosis
 prints the line that repeats the run with every answer and asks nothing —
 with the real host on screen, and with `<host>` in the document's
-`command_line`, beside `--address-tail` only where you allowed the two octets
-to be published:
+`command_line`, beside `--address-tail` where the address is a home-network
+one:
 
 ```
 python/sungrow_diagnosis.py <host> --address-tail 001.050 --unit 1 --pollers no
-  --transport direct_lan --proxy no --other-inverter no --address two_octets
+  --transport direct_lan --proxy no --other-inverter no
   --reporter mkaiser --comment '' --battery 'Pylontech Force H1, 14.4 kWh'
   --capability-test no
 ```
@@ -297,8 +295,7 @@ means "ask". The line is rebuilt from the answers rather than copied from
 `sys.argv`, since most of them were typed at prompts. `--port`, `--timeout`
 and `--passes` appear only where they differ from the defaults. On a later
 run `--address-tail` combines the published tail with the first two octets
-of the local IPv4 route, so the diagnosis can be repeated without the complete
-address ever being in the document. Documents read before the diagnosis existed
+of the local IPv4 route. Documents read before the diagnosis existed
 carry the equivalent `probe.sh capabilities <host> ...` line, which repeats
 the reading but not the block read test.
 

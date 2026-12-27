@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 bash scripts/dev/check_commit_email.sh --staged   # a private address never enters a commit
+python3 scripts/dev/check_privacy.py --staged   # nor a device serial or a public address
 bash .agents/tools/precommit.sh &
 method=$!
 out=$(mktemp)

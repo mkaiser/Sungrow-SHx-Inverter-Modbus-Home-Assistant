@@ -75,8 +75,10 @@ PROBES: tuple[tuple[str, str, int, int, str], ...] = (
     ("battery level", "input", reg(13023), 1, "battery"),
     ("battery temperature", "input", reg(13025), 1, "battery"),
     ("battery capacity (5639)", "input", reg(5639), 1, "battery"),
-    (FIRMWARE_BLOCK_LABEL, "input", reg(13250), 1, "firmware"),
+    # 6100 before 13250: a firmware that never answers 13250 leaves a proxy
+    # holding the link, and the question after it then gets nothing (#813).
     (DIRECT_ONLY_LABEL, "input", reg(6100), 2, "transport"),
+    (FIRMWARE_BLOCK_LABEL, "input", reg(13250), 1, "firmware"),
     ("PV power limitation (13018, V1.1.10+)", "holding", reg(13018), 1, "firmware"),
 )
 

@@ -1,11 +1,7 @@
 """What an options page puts in front of the owner, by the kind of entry.
 
-The address-tail box is in front of whoever saves an options page.
-*Publish the last two octets of the address* defaults to on, and that is the
-owner's leave only because the box is on the screen when they save. Folded,
-an owner who opened Configure to change a poll interval would save it
-unseen (T-178 (Address tail default)), so every page that carries it opens
-its section.
+The diagnosis section opens unfolded on every page that carries it: what it
+asks goes into every document, and an owner answers what is in front of them.
 """
 
 from __future__ import annotations
@@ -21,7 +17,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_PROXY,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_KIND,
-    CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
     CONF_UNIT_ID,
     DOMAIN,
@@ -67,7 +62,7 @@ async def test_the_diagnosis_section_opens_unfolded(
     schema = {str(key): value for key, value in result["data_schema"].schema.items()}
     section = schema[SECTION_DIAGNOSIS]
     assert section.options["collapsed"] is False
-    assert CONF_PUBLISH_ADDRESS in {str(key) for key in section.schema.schema}
+    assert CONF_REPORTER in {str(key) for key in section.schema.schema}
 
 
 async def test_an_sg_page_describes_an_sg(hass: HomeAssistant) -> None:

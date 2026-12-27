@@ -1,6 +1,6 @@
 # The texts, for review
 
-**641 texts**: everything in `strings.json` that is not an entity name, by its
+**637 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -11,7 +11,7 @@ A `{placeholder}` is filled in by the integration and stays as written; backtick
 and bold are kept.
 
 
-## Setup flow (108)
+## Setup flow (109)
 
 ### `config.flow_title`
 
@@ -168,6 +168,12 @@ and bold are kept.
 > **EN** The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network. This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.
 
 > **DE** Die Wallbox verstummt. Sie wird heute über den WiNet-S gelesen, und der eigene LAN-Anschluss des Wechselrichters erreicht sie nicht. Hat die Wallbox einen eigenen Netzwerkanschluss, füge sie als eigenen Eintrag hinzu: Integration hinzufügen, dann Mein Netzwerk durchsuchen. Damit entfällt ein Modbus-Proxy. Die aktuelle Adresse ist die von Home Assistant selbst: Der Wechselrichter wird heute über einen Proxy erreicht, der dessen einzigen Modbus-Port teilt. Alles, was den Wechselrichter abfragt, läuft über eine Verbindung, und nichts muss auf eine Sitzung warten. Die neue Adresse ist der Wechselrichter selbst. Nach dem Umstellen öffnet dieser Eintrag eine eigene Verbindung, und alles andere, was den Wechselrichter weiterhin abfragt — das YAML-Paket, evcc, eine andere Integration — konkurriert mit ihm um die wenigen Sitzungen, die ein Sungrow gewährt.
+
+### `config.error.ids_history_unknown`
+
+> **EN** Home Assistant's recorder did not answer, so it could not be checked whether the legacy YAML package `modbus_sungrow.yaml` left history here. If you ran that package, keep its IDs or move them; if you never did, choose **Start fresh**.
+
+> **DE** Der Recorder von Home Assistant hat nicht geantwortet. Deshalb ließ sich nicht prüfen, ob das alte YAML-Paket `modbus_sungrow.yaml` hier Verlaufsdaten hinterlassen hat. Wenn du das Paket verwendet hast, behalte seine IDs oder verschiebe sie; wenn nicht, wähle **Neu beginnen**.
 
 ### `config.step.entity_ids.title`
 
@@ -1436,7 +1442,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (158)
+## Selector options (154)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2044,42 +2050,6 @@ and bold are kept.
 
 > **DE** Das läuft im Hintergrund, du kannst diese Seite verlassen. **Diagnose: stoppen** beendet einen Lauf vorzeitig; jeder geänderte Wert wird trotzdem zurückgestellt.
 
-### `selector.flow_text.options.left_may_be_stopped`
-
-> **EN** Start/stop: the device may still be stopped
-
-> **DE** Start/Stopp: Das Gerät ist möglicherweise noch gestoppt
-
-### `selector.flow_text.options.summary_wallbox`
-
-> **EN** - **{model}**, read at its own address over TLS.
-> - {count} values decoded.
-> - Published as `{stand_in}` — a stand-in, not its serial number.
-
-> **DE** - **{model}**, unter ihrer eigenen Adresse über TLS gelesen.
-> - {count} Werte dekodiert.
-> - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.
-
-### `selector.flow_text.options.summary_micro_inverter`
-
-> **EN** - **{model}**, read raw at unit {unit}: {answered} registers answered.
-> - Published as `{stand_in}` — a stand-in, not its serial number.
-> - {masked} other text field(s) masked, in case one is a serial number.
-
-> **DE** - **{model}**, roh an Unit {unit} gelesen: {answered} Register haben geantwortet.
-> - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.
-> - {masked} weitere Textfelder maskiert, falls eines eine Seriennummer ist.
-
-### `selector.flow_text.options.summary_unit_247`
-
-> **EN** - **{name}** at unit 247, port {port}.
-> - {count} values decoded.
-> - {masked} undocumented text field(s) masked, in case one is a serial number.
-
-> **DE** - **{name}** an Unit 247, Port {port}.
-> - {count} Werte dekodiert.
-> - {masked} undokumentierte Textfelder maskiert, falls eines eine Seriennummer ist.
-
 ### `selector.flow_text.options.notice_wallbox_no_leave`
 
 > **EN** The capability test did not run: it writes to the wallbox only once you switch it on in this entry's options (**Configure**).
@@ -2130,9 +2100,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_send`
 
-> **EN** It carries a stand-in rather than the real serial number, and your address only if you allowed it. Send it to [the diagnosis issue]({url}).
+> **EN** It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. Send it to [the diagnosis issue]({url}).
 
-> **DE** Es enthält einen Platzhalter statt der echten Seriennummer und deine Adresse nur, wenn du es erlaubt hast. Schicke es an [das Diagnose-Issue]({url}).
+> **DE** Es enthält einen Platzhalter statt der echten Seriennummer und die Adresse des Geräts nur, wenn sie eine aus dem Heimnetz ist (etwa 192.168.1.20), die nichts darüber verrät, wo du wohnst. Schicke es an [das Diagnose-Issue]({url}).
 
 ### `selector.flow_text.options.notice_send_why`
 
@@ -2399,7 +2369,7 @@ and bold are kept.
 > **DE** Was er seit der Installation erzeugt hat. Bei einem Sungrow: Gesamte PV-Erzeugung. Die Gesamtwerte der Anlage steigen einmalig um diesen Betrag, wenn du ihn hinzufügst.
 
 
-## Repairs (53)
+## Repairs (55)
 
 ### `issues.energy_sum_restart.title`
 
@@ -2869,8 +2839,32 @@ and bold are kept.
 >
 > Nach einem Neustart oder Neuladen werden die Blöcke wieder abgefragt.
 
+### `issues.export_limit_left_changed.title`
 
-## Options flow (166)
+> **EN** {name}: check the export limit, a write may have left it changed
+
+> **DE** {name}: Einspeisebegrenzung prüfen, ein Schreibvorgang hat sie möglicherweise verändert
+
+### `issues.export_limit_left_changed.description`
+
+> **EN** Before its first write of the export limit, Sungrow Modbus measures how this firmware takes the value, with one write that it puts back. This time it could not put everything back, or could not read the result:
+>
+> {reason}
+>
+> Check the export power limit (register 13074) and the feed-in limitation switch (register 13087) of {name}, in Home Assistant or in the app, and set them to what you want. Nothing else was written, and {entity_id} was not set.
+>
+> This goes away once a later write of the export limit goes through cleanly, or when Home Assistant restarts.
+
+> **DE** Vor dem ersten Schreiben der Einspeisebegrenzung misst Sungrow Modbus, wie diese Firmware den Wert übernimmt: mit einem Schreibvorgang, der anschließend zurückgenommen wird. Diesmal ließ sich nicht alles zurücksetzen oder das Ergebnis nicht lesen:
+>
+> {reason}
+>
+> Bitte die Einspeisebegrenzung (Register 13074) und den Schalter für die Einspeisebegrenzung (Register 13087) von {name} prüfen, in Home Assistant oder in der App, und auf den gewünschten Wert setzen. Sonst wurde nichts geschrieben, und {entity_id} wurde nicht gesetzt.
+>
+> Der Hinweis verschwindet, sobald ein späteres Schreiben der Einspeisebegrenzung sauber durchläuft, oder beim Neustart von Home Assistant.
+
+
+## Options flow (162)
 
 ### `options.step.init.title`
 
@@ -3206,12 +3200,6 @@ and bold are kept.
 
 > **DE** Sonst noch etwas Wissenswertes
 
-### `options.step.init.sections.diagnosis.data.publish_address`
-
-> **EN** Publish the last two octets of the address
-
-> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
-
 ### `options.step.init.sections.diagnosis.data.diagnosis_register_dump`
 
 > **EN** Also sweep the raw register bands (about five minutes)
@@ -3266,12 +3254,6 @@ and bold are kept.
 
 > **DE** Alles Ungewöhnliche an der Anlage – ein Verbund, ein zweiter Wechselrichter, eine Wallbox, ein Firmware-Update, an das du dich erinnerst.
 
-### `options.step.init.sections.diagnosis.data_description.publish_address`
-
-> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
-
-> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
-
 ### `options.step.init.sections.diagnosis.data_description.diagnosis_register_dump`
 
 > **EN** On, and worth turning off if you are in a hurry. Without it a diagnosis reads the registers this integration already knows about and takes a couple of seconds. With it, it also sweeps 2197 addresses across eighteen bands, including the ones no specification documents — which is how every undocumented register this project knows was found. That is slow because an address with nothing behind it goes quiet rather than refusing, so each empty one costs a full timeout: about five minutes on a direct cable, and considerably longer through a WiNet-S or a VPN. Your inverter keeps being polled throughout, and the diagnosis button on the device page shows how far along it is.
@@ -3280,9 +3262,9 @@ and bold are kept.
 
 ### `options.step.init.sections.diagnosis.data_description.register_dump`
 
-> **EN** Not the sweep above: this one adds every mapped register's raw value to Download diagnostics on the device page, which describes this setup with the serial number and address removed. Only useful when a value looks wrong and the decoding itself is in question. Producing it is a second full read of the register map on top of normal polling, which is slow over a WiNet-S dongle, so leave it off unless you have been asked for it.
+> **EN** Not the sweep above: this one adds every mapped register's raw value to Download diagnostics on the device page, which describes this setup without the serial number, and with no address but a home-network one. Only useful when a value looks wrong and the decoding itself is in question. Producing it is a second full read of the register map on top of normal polling, which is slow over a WiNet-S dongle, so leave it off unless you have been asked for it.
 
-> **DE** Nicht der Durchlauf darüber: Dies fügt den Rohwert jedes abgebildeten Registers zu „Diagnosedaten herunterladen“ auf der Geräteseite hinzu, die diese Einrichtung ohne Seriennummer und Adresse beschreibt. Nur nützlich, wenn ein Wert falsch aussieht und die Dekodierung selbst in Frage steht. Ihn zu erzeugen ist ein zweiter vollständiger Lesedurchlauf der Registerkarte zusätzlich zur normalen Abfrage, was über einen WiNet-S-Dongle langsam ist, lass es also aus, außer jemand hat danach gefragt.
+> **DE** Nicht der Durchlauf darüber: Dies fügt den Rohwert jedes abgebildeten Registers zu „Diagnosedaten herunterladen“ auf der Geräteseite hinzu, die diese Einrichtung ohne Seriennummer und ohne Adresse außer einer aus dem Heimnetz beschreibt. Nur nützlich, wenn ein Wert falsch aussieht und die Dekodierung selbst in Frage steht. Ihn zu erzeugen ist ein zweiter vollständiger Lesedurchlauf der Registerkarte zusätzlich zur normalen Abfrage, was über einen WiNet-S-Dongle langsam ist, lass es also aus, außer jemand hat danach gefragt.
 
 ### `options.step.init.sections.capability_test.name`
 
@@ -3670,12 +3652,6 @@ and bold are kept.
 
 > **DE** Sonst noch etwas Wissenswertes
 
-### `options.step.wallbox.sections.diagnosis.data.publish_address`
-
-> **EN** Publish the last two octets of the address
-
-> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
-
 ### `options.step.wallbox.sections.diagnosis.data_description.reporter`
 
 > **EN** Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.
@@ -3687,12 +3663,6 @@ and bold are kept.
 > **EN** Anything unusual about the installation: how the wallbox is wired, another charger controlling it (evcc, a cloud app), a firmware update you remember.
 
 > **DE** Alles Ungewöhnliche an der Installation: wie die Wallbox angeschlossen ist, ein anderes Programm, das sie steuert (evcc, eine Cloud-App), ein Firmware-Update, an das du dich erinnerst.
-
-### `options.step.wallbox.sections.diagnosis.data_description.publish_address`
-
-> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
-
-> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
 
 ### `options.step.ihomemanager.title`
 
@@ -3790,12 +3760,6 @@ and bold are kept.
 
 > **DE** Sonst noch etwas Wissenswertes
 
-### `options.step.ihomemanager.sections.diagnosis.data.publish_address`
-
-> **EN** Publish the last two octets of the address
-
-> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
-
 ### `options.step.ihomemanager.sections.diagnosis.data_description.reporter`
 
 > **EN** Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.
@@ -3807,12 +3771,6 @@ and bold are kept.
 > **EN** Anything unusual about the installation: the inverters and battery it manages, another program controlling it (evcc, a cloud app), a firmware update you remember.
 
 > **DE** Alles Ungewöhnliche an der Installation: die Wechselrichter und Batterien, die er verwaltet, ein anderes Programm, das ihn steuert (evcc, eine Cloud-App), ein Firmware-Update, an das du dich erinnerst.
-
-### `options.step.ihomemanager.sections.diagnosis.data_description.publish_address`
-
-> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
-
-> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
 
 ### `options.step.site.title`
 
@@ -3960,6 +3918,12 @@ and bold are kept.
 
 > **DE** {manager} ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
 
+### `options.error.ids_history_unknown`
+
+> **EN** Home Assistant's recorder did not answer, so it could not be checked whether the legacy YAML package `modbus_sungrow.yaml` left history here. If you ran that package, keep its IDs or move them; if you never did, choose **Start fresh**.
+
+> **DE** Der Recorder von Home Assistant hat nicht geantwortet. Deshalb ließ sich nicht prüfen, ob das alte YAML-Paket `modbus_sungrow.yaml` hier Verlaufsdaten hinterlassen hat. Wenn du das Paket verwendet hast, behalte seine IDs oder verschiebe sie; wenn nicht, wähle **Neu beginnen**.
+
 ### `options.abort.micro_inverter_entry`
 
 > **EN** This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.
@@ -3971,6 +3935,12 @@ and bold are kept.
 > **EN** This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there.
 
 > **DE** Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.
+
+### `options.abort.recorder_silent`
+
+> **EN** Home Assistant's recorder did not answer, so the change of entity IDs could not be planned. Nothing was changed. Try again in a moment.
+
+> **DE** Der Recorder von Home Assistant hat nicht geantwortet, deshalb ließ sich die Änderung der Entitäts-IDs nicht planen. Es wurde nichts geändert. Versuche es gleich noch einmal.
 
 
 ## Actions (18)
@@ -4084,7 +4054,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (40)
+## Error messages (41)
 
 ### `exceptions.device_not_found.message`
 
@@ -4325,3 +4295,9 @@ and bold are kept.
 > **EN** {title}: a capability test is still putting this device's settings back. Home Assistant sets it up again when that is done.
 
 > **DE** {title}: Ein Funktionstest stellt noch die Einstellungen dieses Geräts wieder her. Home Assistant richtet es danach erneut ein.
+
+### `exceptions.recorder_silent_at_claim.message`
+
+> **EN** {title}: the recorder has not answered yet, and without it the legacy YAML package's history cannot be found. Home Assistant tries again shortly.
+
+> **DE** {title}: Der Recorder hat noch nicht geantwortet, und ohne ihn lässt sich der Verlauf des alten YAML-Pakets nicht finden. Home Assistant versucht es gleich erneut.

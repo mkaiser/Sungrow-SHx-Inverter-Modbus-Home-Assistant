@@ -223,7 +223,7 @@ async def test_a_logger_diagnosis_writes_a_logger_document(tmp_path) -> None:
         patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
     ):
         reading = await ihomemanager_direct.async_diagnosis(
-            found, answers, tmp_path, lambda _text: None, address_tail="000.060"
+            found, answers, tmp_path, lambda _text: None
         )
 
     assert reading.code == 0
@@ -274,7 +274,7 @@ async def test_a_logger_read_over_tls_says_so_in_its_document(tmp_path) -> None:
         patch("sungrow_modbus.dump.asyncio.sleep", _no_sleep),
     ):
         reading = await ihomemanager_direct.async_diagnosis(
-            found, answers, tmp_path, lambda _text: None, address_tail="000.064"
+            found, answers, tmp_path, lambda _text: None
         )
 
     assert reading.code == 0

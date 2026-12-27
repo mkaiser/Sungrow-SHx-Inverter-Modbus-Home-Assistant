@@ -657,10 +657,18 @@ class RestoreSteps(CapabilityTestBase):
         if self._on_snapshot is not None:
             try:
                 await self._on_snapshot(self.snapshot)
-            except Exception:
+            except Exception as err:
                 # The stop is not sent: an inverter that runs on is no alarm.
+                # Nor is it raised: the run is complete and restored by now,
+                # and an error here would end it without a report.
                 self.snapshot.stopped_at = None
-                raise
+                _LOGGER.exception("capability test: the snapshot was not saved")
+                self._note(
+                    "no restart: the snapshot could not be saved before the stop "
+                    f"({type(err).__name__}: {err}), and an inverter is not "
+                    "stopped without one"
+                )
+                return None
 
         self._step("stopping the inverter; the restart may take some minutes")
         try:

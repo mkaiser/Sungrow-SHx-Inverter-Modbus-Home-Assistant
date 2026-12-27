@@ -27,7 +27,12 @@ ingest workflow); this is the order to apply them in.
    `inverter/`; `wallbox`, `ihomemanager`, `logger` and `string_inverter`
    have their own), under the contributor's file name (`-2`, `-3` for a
    further reading of a committed device). Never edit it. Register dump keys
-   are protocol addresses, one below the register number.
+   are protocol addresses, one below the register number. A `.json.gz`
+   attachment (Home Assistant gzips a document over `GZIP_ABOVE` in
+   `custom_components/sungrow_modbus/download.py`, a long recording) is
+   committed unpacked, under its name without `.gz`: every generator and
+   corpus test reads `*.json`, and git packs it again. Unpack it in the
+   scratch folder (`gzip -dk`), and compare the unpacked file in step 3.
 5. **Write the pages**: the source page, the installation (by
    `user_inputs.reporter`; `anonymous` stays unnamed, whoever posted it), the
    model and firmware pages, every register it measures, the index, `log.md`.

@@ -85,10 +85,8 @@ from .route import async_direct
 from .texts import Texts
 
 #: How the diagnosis section opens, on every options page that has one: never
-#: folded. It holds *Publish the last two octets of the address*, on by
-#: default, and that default is the owner's leave only because the box is in
-#: front of them when they save -- folded, an owner who came to change a poll
-#: interval would save it unseen.
+#: folded. What it asks -- who reports, how the device is attached -- goes into
+#: every document, and an owner answers what is in front of them.
 DIAGNOSIS_SECTION: SectionConfig = {"collapsed": False}
 
 #: What each poll tier reads, as a sentence of the polling section: a
@@ -131,7 +129,7 @@ class SungrowOptionsPage(SungrowIdSteps):
         diagnosis last because it is an offer rather than a setting. The
         sections between start collapsed: an open section is a claim that you
         probably want to change this, and most owners will never touch them.
-        The diagnosis is open all the same, for the box it carries
+        The diagnosis is open all the same, for the questions it asks
         (`DIAGNOSIS_SECTION`), and so is the cluster question until it has
         been answered (`_cluster_section`).
         """

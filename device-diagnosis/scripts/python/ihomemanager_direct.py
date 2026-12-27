@@ -45,12 +45,12 @@ from modbus_connection import (
     ModbusTlsParams,
 )
 from modbus_connection.tmodbus import ModbusConnection
-from probe_asking import ADDRESS_HIDDEN
 
 from sungrow_modbus import dump as register_dump, ihomemanager, logger, micro_inverter
 from sungrow_modbus.addresses import IHOMEMANAGER_TYPE
 from sungrow_modbus.diagnosis import word_reader
 from sungrow_modbus.discovery import async_identify_unit_247
+from sungrow_modbus.document_privacy import ADDRESS_HIDDEN, address_tail
 
 #: Where a Logger or an iHomeManager serves Modbus inside TLS.
 TLS_PORT = 516
@@ -170,13 +170,10 @@ async def async_diagnosis(
     answers: Any,
     directory: Path,
     echo,
-    *,
-    address_tail: str,
 ) -> Reading:
     """Read the device whole, and write its document into `directory`.
 
     `answers` carries the reporter, the comment and the timeout;
-    `address_tail` is the published address, already decided by consent.
     """
     package = PACKAGES[found.kind]
     read_at = datetime.now(UTC).isoformat(timespec="seconds")
@@ -217,7 +214,7 @@ async def async_diagnosis(
             "reporter": getattr(answers, "reporter", ""),
             "comment": getattr(answers, "comment", ""),
         },
-        address_tail=address_tail,
+        host=found.host,
         connection={
             "protocol": "Modbus TCP inside TLS" if found.tls else "Modbus TCP",
             "port": found.port,
@@ -229,7 +226,9 @@ async def async_diagnosis(
         # Nothing read: the link, not the device. Not written, and exit 1.
         return Reading(document, None, 1)
     directory.mkdir(parents=True, exist_ok=True)
-    path = _destination(directory, package.label_for(document), address_tail, read_at)
+    path = _destination(
+        directory, package.label_for(document), address_tail(found.host), read_at
+    )
     path.write_text(json.dumps(document, indent=2) + "\n")
     return Reading(document, path, 0)
 
@@ -239,7 +238,7 @@ def _destination(directory: Path, label: str, tail: str, read_at: str) -> Path:
 
     The rule the inverter diagnosis follows, smaller: there is no stand-in
     serial to tell two iHomeManagers apart, so the address tail does it, and
-    where it was withheld a numbered name is used rather than overwrite. Past
+    where there is none a numbered name is used rather than overwrite. Past
     the numbered names, the time of the reading goes into the name, as
     `probe._destination` does: overwriting the last one is still another
     device's reading lost.

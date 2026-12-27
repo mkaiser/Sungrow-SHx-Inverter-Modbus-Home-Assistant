@@ -18,8 +18,6 @@ only ever grows at its end and a crash loses at most the line in flight:
   all of them the first time and then only those that changed;
 - ``{"t", "stop": why}`` when it stops.
 
-`expand` turns the deltas back into one row a sample, for whoever reads it.
-
 **Nothing here masks.** The caller hands in readings with no serial among
 them and a dump already masked (`masked_readings`, and each package's own
 mask); the recording only records.
@@ -27,13 +25,13 @@ mask); the recording only records.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timedelta
 from enum import Enum
 import math
 from typing import Any
 
-from .document_privacy import publishable
+from .document_privacy import carries_serial, publishable
 
 #: The recording's own schema, inside the diagnosis document's.
 SCHEMA = 1
@@ -81,7 +79,7 @@ def masked_readings(
         if not publishable(name):
             continue
         kept = scalar(value)
-        if isinstance(kept, str) and any(serial in kept for serial in known):
+        if carries_serial(kept, known):
             continue
         out[name] = kept
     return out
@@ -218,85 +216,3 @@ def document(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         "dumps": sum(1 for record in kept if "dump" in record),
         "records": kept,
     }
-
-
-def expand(
-    section: Mapping[str, Any],
-) -> Iterator[tuple[str, dict[str, Scalar]]]:
-    """Yield every sample as a whole row: (time, every reading at that time).
-
-    A sample that changed nothing wrote no record, so a row stands until the
-    next; this yields the rows that were written.
-    """
-    values: dict[str, Scalar] | None = None
-    for record in section.get("records", ()):
-        if isinstance(record.get("full"), dict):
-            values = dict(record["full"])
-        elif "v" in record and values is not None:
-            values.update(record["v"])
-        else:
-            continue
-        yield record["t"], dict(values)
-
-
-def words(
-    section: Mapping[str, Any],
-) -> Iterator[tuple[str, dict[str, dict[str, int | None]]]]:
-    """Yield every dump as whole words: (time, {space: {address: word}})."""
-    current: dict[str, dict[str, int | None]] = {}
-    for record in section.get("records", ()):
-        if "dump" not in record:
-            continue
-        if record.get("whole"):
-            current = {space: dict(values) for space, values in record["dump"].items()}
-        else:
-            for space, values in record["dump"].items():
-                current.setdefault(space, {}).update(values)
-        yield record["t"], {space: dict(values) for space, values in current.items()}
-
-
-def _text_words(text: str) -> list[tuple[int, ...]]:
-    """Return the word runs a text is held as, high byte first and low first."""
-    data = text.encode("ascii", errors="ignore")
-    if len(data) % 2:
-        data += b"\0"
-    high = tuple((data[i] << 8) | data[i + 1] for i in range(0, len(data), 2))
-    low = tuple((data[i + 1] << 8) | data[i] for i in range(0, len(data), 2))
-    return [high, low]
-
-
-def mask_serial_words(
-    dump: Mapping[str, object], serials: Iterable[str | None]
-) -> dict[str, object]:
-    """Return a dump with every run of words spelling a serial blanked.
-
-    Each package masks the address its serial is documented at. This catches
-    the one that is not documented -- a serial a device repeats elsewhere --
-    in either byte order, since a dongle and a cable do not agree on it. A
-    blanked word is None, as a masked one is.
-    """
-    out: dict[str, object] = {
-        space: dict(values) if isinstance(values, dict) else values
-        for space, values in dump.items()
-    }
-    runs = [
-        run
-        for serial in serials
-        if serial and len(serial) >= 4
-        for run in _text_words(serial)
-    ]
-    for values in out.values():
-        if not isinstance(values, dict):
-            continue
-        for address in list(values):
-            try:
-                start = int(address)
-            except ValueError:
-                continue
-            for run in runs:
-                if all(
-                    values.get(str(start + i)) == word for i, word in enumerate(run)
-                ):
-                    for i in range(len(run)):
-                        values[str(start + i)] = None
-    return out

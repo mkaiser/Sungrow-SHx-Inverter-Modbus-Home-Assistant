@@ -22,7 +22,7 @@ diagnosis document carries it under `recording`, so *Diagnosis: start* and
 
 Nothing here is published unmasked: readings leave out serial fields and any
 serial's text, each dump is masked by its package and then cleared of any run
-of words that spells a serial (`recording.mask_serial_words`).
+of words that spells a serial (`document_privacy.mask_serial_words`).
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.util import dt as dt_util
-from sungrow_modbus import dump as register_dump, recording as library
+from sungrow_modbus import document_privacy, dump as register_dump, recording as library
 from sungrow_modbus.model import Silent
 
 from .const import DOMAIN
@@ -462,7 +462,7 @@ class RecordingRunner:
         if not register_dump.answered(raw):
             # The link, not the device: a dump of nothing records nothing.
             return
-        masked = library.mask_serial_words(
+        masked = document_privacy.mask_serial_words(
             self.source.mask(dict(raw)), self._serials(self.source.devices())
         )
         del raw

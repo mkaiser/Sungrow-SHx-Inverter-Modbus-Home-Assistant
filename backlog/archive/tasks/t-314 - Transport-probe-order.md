@@ -1,9 +1,13 @@
 ---
 id: T-314
 title: Transport probe order
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-27T22:14:05Z'
+updated_date: '2026-12-28T03:19:58Z'
+field_updated_at:
+  status: '2026-12-28T03:19:58.341Z'
+  content: '2026-12-28T03:19:58.341Z'
 labels:
   - diagnosis
   - agent
@@ -14,6 +18,9 @@ ordinal: 169000
 workflow_history:
   - at: '2026-12-27T22:14:05Z'
     status: Ready
+  - at: '2026-12-28T03:19:58Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -25,3 +32,9 @@ The diagnosis probes 13250 and then 6100 (`PROBES` in `src/sungrow_modbus/docume
 
 Options: move the 6100 probe ahead of 13250; or ask a probe again once when the one before it got no answer (a timeout or a lost connection, never a refusal); the first probe after the block read test needs the same. The labels are part of the document format (`doc/compatibility.md` is keyed on them): keep them, change only the order or the retry. Test with a fake that raises the real timeout type.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28 04:35 CET: done. 6100 stands before 13250 in PROBES; a probe left unanswered is followed by one wait for the link, and the first probe is asked again. Gate exit 0, 15063 passed. Held by a simulated link in tests/test_diagnosis_api.py; not yet read on a proxy.
+<!-- SECTION:NOTES:END -->
