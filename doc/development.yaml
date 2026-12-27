@@ -41,7 +41,7 @@ secrets:
 
   home_assistant_yaml_package:
     what: >-
-      The YAML package (modbus_sungrow.yaml, on main) reads its connection details from
+      The YAML package (modbus_sungrow.yaml, on branch archive/2026-legacy) reads its connection details from
       the user's own secrets.yaml. If you point the dev instance at a real
       inverter you need the same keys.
     file: config/secrets.yaml          # gitignored along with the rest of config/
@@ -122,7 +122,7 @@ running:
       Add integration -> HACS, which authorises a GitHub
       account through a device code at https://github.com/login/device --
       HACS talking to GitHub, not to this project, and not automatable. Then
-      Custom repositories -> the preview URL, category Integration ->
+      Custom repositories -> this repository's URL, category Integration ->
       Download -> restart. The script prints all of it before it boots.
 
   marketplace_testbed:
@@ -136,7 +136,7 @@ running:
     config: config-marketplace/           # gitignored entirely, like .venv-marketplace/
     manual_steps: >-
       Settings -> Marketplace -> Connect GitHub (the same device code), then
-      Add from link -> the preview URL, type Integration -> Download -> restart.
+      Add from link -> this repository's URL, type Integration -> Download -> restart.
       --adopt-hacs starts from a copy of config-hacs/ instead, the upgrade a
       HACS user makes.
 
@@ -574,7 +574,7 @@ generated_files:
   # Everything that writes a committed file is in scripts/generate/.
   files:
     - script: scripts/generate/descriptions.py
-      targets: derived, numbers, switches, selects, times, buttons, strings, german (no argument = all)
+      targets: derived, numbers, switches, selects, times, buttons, strings, german, shipped (no argument = all)
       writes: custom_components/sungrow_modbus/{derived,number,switch,select,time,button}_descriptions.py, strings.json (+ translations/en.json), translations/de.json
       tables: scripts/generate/tables/writes.py, scripts/generate/tables/naming.py
     - script: scripts/generate/generate_compatibility.py

@@ -2,7 +2,7 @@
 
 This is about the **new custom integration** (`custom_components/sungrow_modbus`)
 and its device library (`src/sungrow_modbus`), not the YAML package, which lives on
-`main` (`archive/2026-legacy` after the release) and is unaffected by anything here.
+branch `archive/2026-legacy` and is unaffected by anything here.
 
 ## Getting a dev environment
 
@@ -248,7 +248,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | **`scripts/generate/`** | **Everything that writes a committed file; each has `--check`, which `make gen-check` and CI run** |
 | `descriptions.py` | The entity descriptions and names: `derived`, `numbers`, `switches`, `selects`, `times`, `buttons`, `strings`, `german`, `shipped`, or all nine with no argument (the last three in that order, since they read the others). `shipped` writes `shipped_names.py`, every name an entity with a YAML id has had, and only adds to it: a renamed entity keeps the ids built from its earlier name, and the switch to the YAML package's ids has to know them |
 | `tables/writes.py` | **Input table**: which registers the integration may write and within what bounds. Feeds the number/switch/select/time/button descriptions |
-| `tables/legacy_entities.py` | **Input table**: every entity the YAML package defines, plus the specification registers it never read: entity id, unique id, name, unit, state class, address. Feeds the legacy ids, units and state classes of the generated descriptions, the simulator seed, `review_names.py` and `scripts/dev/seed_migration_testbed.py`; a row is added, never changed |
+| `tables/legacy_entities.py` | **Input table**: every entity the YAML package defines, plus the specification registers it never read: entity id, unique id, name, unit, state class, address. Feeds the legacy ids, units and state classes of the generated descriptions, `review_names.py` and `scripts/dev/seed_migration_testbed.py`; a row is added, never changed |
 | `tables/naming.py` | **Input table**: the entity-name convention, and the German name for every key (`GERMAN`). Feeds `strings.json`, `translations/de.json`, `review_names.py` and the Influx helper |
 | `tables/german_texts.json` | **Input table**: German for every `strings.json` text that is not an entity name, by path; read through `naming.GERMAN_TEXTS`. Feeds `translations/de.json` and `review_names.py --texts` (`doc/text_translation_review.md`) |
 | `tables/datasheet_names.json` | **Input table**: Sungrow's own name for every register an entity reads, as the hybrid's V1.1.11 and the SG's V1.1.58 datasheets print it, by `space:register`. Feeds the **Datasheet** column of `review_names.py` |
@@ -269,7 +269,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | **`scripts/helpers/`** | **One-off tools** |
 | `influx_migration.py` | Print Grafana regexes and rewrite recipes for InfluxDB users; connects to nothing |
 | `influx_copy.py` | Copy InfluxDB history from changed entity ids to their new ones (1.x and 2.x, HTTP API, standard library only); read-only without `--write`, only points older than the new series' first point |
-| `review_names.py` | Lay the entity names out for the open naming decision -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `doc/text_translation_review.md`), `--ids` each new entity id beside the YAML package's, for migrating users (into `doc/entity_ids.md`); `--check` fails when any of the three has drifted |
+| `review_names.py` | Lay the entity names out for review -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `doc/text_translation_review.md`), `--ids` each new entity id beside the YAML package's, for migrating users (into `doc/entity_ids.md`); `--check` fails when any of the three has drifted |
 | `diagnosis_issue_body.py` | Build the body of the pinned diagnosis issue (#786) from `device-diagnosis/diagnosis-issue.md` and `devices-wanted.md`, links made absolute; `.github/workflows/diagnosis-issue.yml` runs it. Prints to stdout |
 | `make_brand_icon.py` | Regenerate the integration's `brand/` icons and wide logos, light and dark (`--preview` also renders a check sheet of the icons, at the sizes they are shown at and on both backgrounds, to `build/brand_preview.png`) |
 
@@ -519,8 +519,8 @@ invisible from here entirely.
 instrument: a **second** Home Assistant, 2026.11 from a venv of its own,
 `.venv-marketplace/` (apart from the dev environment, so a testbed's installs
 never reach it), against `config-marketplace/` on :8126. Nothing in it is
-symlinked. The built-in **Marketplace** installs this integration from the
-preview channel, over the network, so what runs there is what was
+symlinked. The built-in **Marketplace** installs this integration from this
+repository, over the network, so what runs there is what was
 *published*.
 
 ```console
@@ -539,7 +539,7 @@ Two steps are yours, and the script prints them before it boots:
 1. **Settings → Marketplace → Connect GitHub**, a device code at
    <https://github.com/login/device>. Any account works. Only adding a
    repository from a link needs it; browsing and updating do not.
-2. **Add from link**, the preview channel's URL, type *Integration*, then
+2. **Add from link**, this repository's URL, type *Integration*, then
    **Download** and restart.
 
 What it shows that :8123 cannot: the **commit hash** the Marketplace reports

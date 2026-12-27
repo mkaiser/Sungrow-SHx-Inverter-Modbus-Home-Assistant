@@ -1,5 +1,4 @@
-# Validation for the new custom integration and its device library.
-# The YAML package has its own workflows and is untouched by this one.
+# Validation for the custom integration and its device library.
 name: Validate integration
 
 on:
@@ -48,8 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Pinned like release.yml's, which says why; the copier-agent-workflow-update review
-      # bumps both.
+      # Pinned like release.yml's, which says what the pin does and does not
+      # fix; the copier-agent-workflow-update review bumps both.
       - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
 
   hacs:
@@ -137,8 +136,11 @@ jobs:
       # The release workflow is the only thing that publishes the library,
       # once per tag, to an index where uploads are immutable -- the worst
       # possible moment to find out the package does not build. This is the
-      # same two steps, ten seconds, and touches no external service. `build`
-      # and `twine` come from requirements_dev.txt, like every other tool here.
+      # build and the metadata check alone, ten seconds, and touches no
+      # external service: the cards the release fetches first
+      # (`fetch_cards.py`, the `cards` job above) are not in this wheel.
+      # `build` and `twine` come from requirements_dev.txt, like every other
+      # tool here.
       #
       # It does NOT prove trusted publishing works -- only an upload does
       # that. Rehearse the handshake with the manual "Rehearse the PyPI
@@ -163,10 +165,11 @@ jobs:
         run: python scripts/release/check_pinned_library.py --wheel "$(ls dist/*.whl)"
 
       # `doc/preview-mirror/sync.yml` is the source of record for the preview
-      # channel: the copy that runs lives in a separate repository which gets
-      # archived once the integration reaches `main`, so the documented one is
-      # what survives. Two files in two repositories, so no generator or
-      # equality test can hold them together; this comparison does.
+      # channel: the copy that runs lives in a separate repository which waits
+      # to be archived, so the documented one is what survives. Two files in
+      # two repositories, so no generator or equality test can hold them
+      # together; this comparison does.
+      # REMOVE-WHEN(T-052 (Preview users handover))
       #
       # Skips rather than fails when the file cannot be fetched: the preview
       # repository is temporary by design, and its removal must not turn this

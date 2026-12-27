@@ -28,12 +28,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      # Through the environment, never pasted into the script: a branch's
+      # name is text somebody typed, and `run:` would execute it.
       - name: Build the body
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref_name }}
         run: >
           python scripts/helpers/diagnosis_issue_body.py
-          --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
+          --repo "$REPO" --ref "$REF"
           > body.md
       - name: Write it into the issue
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue edit "${{ vars.SURVEY_ISSUE }}" --body-file body.md
+          ISSUE: ${{ vars.SURVEY_ISSUE }}
+        run: gh issue edit "$ISSUE" --body-file body.md

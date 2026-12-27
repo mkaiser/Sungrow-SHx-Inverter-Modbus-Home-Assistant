@@ -2,7 +2,8 @@
 # Refuse a commit address that is not GitHub's noreply one, so a private address never
 # reaches the public history (a work address once did, and its removal took a force-push).
 #   --staged            pre-commit: the author and committer identities git is about to use
-#   --push <remote>     pre-push: every commit the remote has not got yet, from git's
+#   --push <remote>     pre-push: every commit the remote has not got yet and every annotated
+#                       tag's tagger, from git's
 #                       "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin
 # Commits already on the remote (contributors' merged work) are not checked: only what is new.
 # Exit 1 on an address that is not allowed.
@@ -41,6 +42,16 @@ case "${1:-}" in
                 fi
             done
         done < <(git log --format='%H %ae %ce' "$lsha" --not --remotes="$remote")
+        # An annotated tag's tagger address is published with the tag, and is in
+        # no commit.
+        if [[ $(git cat-file -t "$lsha") == tag ]]; then
+            email=$(git cat-file tag "$lsha" | sed -nE '1,/^$/s/^tagger .*<([^>]*)>.*$/\1/p')
+            if [[ -n $email ]] && ! allowed "$email"; then
+                echo "check_commit_email: the tag ${_lref#refs/tags/} carries <$email> as its" \
+                     "tagger, not GitHub's noreply address; tag again, and $fix" >&2
+                rc=1
+            fi
+        fi
     done
     exit $rc
     ;;

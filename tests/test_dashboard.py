@@ -7,11 +7,13 @@ Python: the static path, the module URL and its version.
 
 from __future__ import annotations
 
+import hashlib
 from http import HTTPStatus
 import importlib.util
 from pathlib import Path
 import re
 from unittest.mock import patch
+import urllib.error
 
 from modbus_connection.mock import MockModbusUnit
 import pytest
@@ -141,3 +143,57 @@ def test_renovate_finds_both_pins() -> None:
         (card.repo, card.version, card.digest)
         for card in fetch_cards.CARDS_BY_BUNDLE.values()
     }
+
+
+class _Served:
+    def __enter__(self) -> _Served:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return b"card"
+
+
+def _busy(code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("https://example.invalid/card.js", code, "", {}, None)  # type: ignore[arg-type]
+
+
+def test_a_card_download_is_asked_again_after_the_server_s_error() -> None:
+    """GitHub's CDN answered 503 once in the middle of a release."""
+    answers = [_busy(503), urllib.error.URLError("reset"), _Served()]
+    digest = hashlib.sha256(b"card").hexdigest()
+    with (
+        patch.object(fetch_cards.urllib.request, "urlopen", side_effect=answers),
+        patch.object(fetch_cards.time, "sleep") as slept,
+    ):
+        assert (
+            fetch_cards._download("https://example.invalid/card.js", digest) == b"card"
+        )
+    assert slept.call_count == 2
+
+
+def test_a_card_that_is_not_there_is_not_asked_twice() -> None:
+    with (
+        patch.object(
+            fetch_cards.urllib.request, "urlopen", side_effect=[_busy(404), _Served()]
+        ) as asked,
+        patch.object(fetch_cards.time, "sleep"),
+        pytest.raises(urllib.error.HTTPError),
+    ):
+        fetch_cards._download("https://example.invalid/card.js", "0" * 64)
+    assert asked.call_count == 1
+
+
+def test_a_card_download_gives_up_on_a_server_that_stays_down() -> None:
+    tries = len(fetch_cards.RETRY_AFTER) + 1
+    with (
+        patch.object(
+            fetch_cards.urllib.request, "urlopen", side_effect=[_busy(503)] * tries
+        ) as asked,
+        patch.object(fetch_cards.time, "sleep"),
+        pytest.raises(urllib.error.HTTPError),
+    ):
+        fetch_cards._download("https://example.invalid/card.js", "0" * 64)
+    assert asked.call_count == tries

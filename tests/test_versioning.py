@@ -115,3 +115,25 @@ def test_expect_without_check_is_refused(monkeypatch) -> None:
     with pytest.raises(SystemExit) as raised:
         sync_version.main()
     assert raised.value.code == 2
+
+
+@pytest.mark.parametrize("version", ["1.1.0.dev1", "1.1.0.post1", "1.1.0-rc.1"])
+def test_a_hand_set_version_outside_the_one_spelling_fails_the_check(
+    tmp_path, monkeypatch, capsys, version: str
+) -> None:
+    """Every file agreeing on it is not enough: it would be published as stable."""
+    import sync_version
+
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text(f'[project]\nversion = "{version}"\n')
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        f'{{"requirements": ["sungrow-modbus=={version}"], "version": "{version}"}}'
+    )
+    monkeypatch.setattr(sync_version, "PYPROJECT", pyproject)
+    monkeypatch.setattr(sync_version, "MANIFEST", manifest)
+    monkeypatch.setattr(sync_version, "SCRIPTS", ())
+    monkeypatch.setattr(sync_version, "installed_version", lambda: None)
+
+    assert sync_version.check(version) == 1
+    assert "X.Y.Z" in capsys.readouterr().err

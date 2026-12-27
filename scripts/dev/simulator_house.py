@@ -5,7 +5,7 @@
 nothing follows from it. Here PV, load, battery and grid are a small model that
 is worked out at each request: EMS mode, the forced command and its power, the
 power limits and the SoC limits decide what the battery does, and its charge
-moves. It exists to try an energy manager (`doc/emhass/`) without an inverter.
+moves. It exists to try an energy manager (`doc/emhass.md`) without an inverter.
 
     python scripts/dev/simulator_house.py --soc 60 --speed 10
 

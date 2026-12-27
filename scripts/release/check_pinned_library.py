@@ -12,7 +12,8 @@ every test, ruff and hassfest, and fails with an `ImportError` at the moment a
 user clicks *Add integration*. This is unzipping the wheel to look, as a
 command.
 
-    python scripts/release/check_pinned_library.py --wheel dist/*.whl  # local build
+    make build                                                         # local build
+    python scripts/release/check_pinned_library.py --wheel <one wheel>
     python scripts/release/check_pinned_library.py                     # PyPI
 
 **Only the first mode is a CI gate**, and the distinction is the point:

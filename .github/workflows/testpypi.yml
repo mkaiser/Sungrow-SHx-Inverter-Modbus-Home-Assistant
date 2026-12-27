@@ -52,15 +52,18 @@ jobs:
       # the upload — after everything worth testing had already passed.
       - name: Give this run its own version
         id: version
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
           import re
           from pathlib import Path
 
           path = Path("pyproject.toml")
           text = path.read_text(encoding="utf-8")
           base = re.search(r'^version = "([^"]+)"', text, re.M).group(1)
-          version = f"{base}.dev${{ github.run_number }}"
+          version = f"{base}.dev{os.environ['RUN_NUMBER']}"
           path.write_text(
               re.sub(r'^version = "[^"]+"', f'version = "{version}"', text, count=1, flags=re.M),
               encoding="utf-8",
@@ -85,5 +88,7 @@ jobs:
           repository-url: https://test.pypi.org/legacy/
 
       - name: Say what to install
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          echo "::notice::pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ sungrow-modbus==${{ steps.version.outputs.version }}"
+          echo "::notice::pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ sungrow-modbus==${VERSION}"

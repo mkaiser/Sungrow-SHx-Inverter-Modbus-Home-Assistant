@@ -63,8 +63,31 @@ if [[ "${1:-}" == "--forget" ]]; then
 import json
 import os
 from pathlib import Path
+import sys
 
-store = Path(os.environ["SUNGROW_DEV_CONFIG_DIR"]) / ".storage/core.config_entries"
+config = Path(os.environ["SUNGROW_DEV_CONFIG_DIR"])
+# A running instance holds the entries in memory and writes them back, so the
+# forgotten one would return. Home Assistant leaves `.ha_run.lock` behind on
+# exit: only a live pid in it means an instance (`hacs_testbed.sh` says more).
+try:
+    pid = json.loads((config / ".ha_run.lock").read_text(encoding="utf-8"))["pid"]
+except (OSError, ValueError, KeyError, TypeError):
+    pid = None
+if pid is not None:
+    try:
+        os.kill(pid, 0)  # signal 0 asks "is it there", and sends nothing
+    except ProcessLookupError:
+        pid = None
+    except PermissionError:
+        pass  # somebody else's process, so it is running
+if pid is not None:
+    print(
+        f"Home Assistant is running on {config} (pid {pid}): stop it first "
+        "(make stop), or it writes the entry back",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+store = config / ".storage/core.config_entries"
 if not store.exists():
     print("no config entries yet -- nothing to forget")
     raise SystemExit

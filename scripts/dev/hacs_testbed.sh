@@ -24,7 +24,7 @@
 #     scripts/dev/hacs_testbed.sh --update       # re-download HACS first
 #     scripts/dev/hacs_testbed.sh --setup-only   # prepare it, do not boot
 #     scripts/dev/hacs_testbed.sh --reset        # delete the testbed and start over
-#     PORT=8125 scripts/dev/hacs_testbed.sh      # somewhere else
+#     PORT=8130 scripts/dev/hacs_testbed.sh      # somewhere else
 #
 # ## The Marketplace, from Home Assistant 2026.11
 #

@@ -14,9 +14,9 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    `make hassfest` (after `make refs` once), with no `Invalid integrations`.
    `make check` does not run hassfest, and `release.yml` does: a finding
    there stops the release after the tag is pushed.
-2. `make version VERSION=X.Y.Z`, then
-   `python scripts/release/check_pinned_library.py --wheel dist/*.whl` on a
-   fresh `make wheel`.
+2. `make version VERSION=X.Y.Z`, then `make build`: it builds this version's
+   wheel and runs `scripts/release/check_pinned_library.py --wheel` on it by
+   name (`dist/` keeps older wheels, so a glob there is not one path).
 3. Commit `Release X.Y.Z: ...` naming any issue it fixes; `git tag -a vX.Y.Z`
    with a release note for users (the tag message is published as is). Where
    `git diff <previous tag> -- doc/entity_ids.md` changes a row, the note lists
@@ -28,5 +28,5 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    card says so in a bullet of its own, with what changed upstream.
 4. With leave: `git push --follow-tags origin main`.
 5. `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
-6. `Fixes #n` closes nothing from this branch (it is not the default branch):
-   answer and close the issue, with the maintainer's leave for the text.
+6. `Fixes #n` in a commit on `main` closes the issue at the push: answer it,
+   with the maintainer's leave for the text.

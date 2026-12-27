@@ -85,14 +85,14 @@ jobs:
           # users as the latest version.
           #
           # Both spellings count. Only the normalised one can reach here --
-          # sync_version.py --check runs next and rejects the other -- but a
+          # sync_version.py --check runs next and fails on any other -- but a
           # rule that is right either way costs nothing in a step that
           # publishes.
           #
-          # And every 0.x version: the integration is a preview until the
-          # merge, numbered 0.1.58, 0.1.59 ... in plain numbers, and a stable
-          # GitHub release on this repository is what HACS would offer the
-          # YAML package's users (`doc/maintainer_setup.md`, *Versioning*).
+          # And every 0.x version: the preview was numbered 0.1.58, 0.1.59 ...
+          # in plain numbers, and a tag of that line must not become a stable
+          # GitHub release, which is what HACS offers as the latest version
+          # (`doc/maintainer_setup.md`, *Versioning*).
           if printf '%s' "$VERSION" | grep -Eiq '^[0-9]+\.[0-9]+\.[0-9]+([-._]?(a|b|c|rc|alpha|beta|pre|preview)[-._]?[0-9]*)$' \
             || printf '%s' "$VERSION" | grep -Eq '^0\.'; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
@@ -124,19 +124,11 @@ jobs:
           PYTEST_ADDOPTS: --cov --cov-report=term:skip-covered
         run: make ci
 
-      # Pinned to a commit, the branch named beside it: a push upstream must
-      # not change what gates a release unseen. The copier-agent-workflow-update review
-      # bumps both, here and in validate.yml.
-      - name: hassfest
-        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
-
-      - name: HACS
-        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
-        with:
-          category: integration
-
       # The files `make ci` built and checked, by name: `python -m build`
-      # names them by the version, and nothing else may reach PyPI.
+      # names them by the version, and nothing else may reach PyPI. Handed on
+      # before hassfest and HACS run: both run a container image with the
+      # workspace mounted writable, and what they could change in `dist/`
+      # after the wheel was checked must not be what PyPI gets.
       - name: Hand the verified build on
         uses: actions/upload-artifact@v7
         with:
@@ -145,6 +137,20 @@ jobs:
             dist/sungrow_modbus-${{ steps.version.outputs.version }}-py3-none-any.whl
             dist/sungrow_modbus-${{ steps.version.outputs.version }}.tar.gz
           if-no-files-found: error
+
+      # Pinned to a commit, the branch named beside it; the
+      # copier-agent-workflow-update review bumps both, here and in
+      # validate.yml. The pin fixes the action's wrapper only: each pulls a
+      # container image by a moving tag (`ghcr.io/home-assistant/hassfest`,
+      # `ghcr.io/hacs/action:main`), so the code that checks can change
+      # unseen. That is why they run after the build was handed on.
+      - name: hassfest
+        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
+
+      - name: HACS
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
+        with:
+          category: integration
 
       # Release notes come from the annotated tag's own message, never from
       # GitHub's generator.

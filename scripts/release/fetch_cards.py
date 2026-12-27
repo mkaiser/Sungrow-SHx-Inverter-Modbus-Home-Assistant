@@ -19,6 +19,8 @@ import hashlib
 from pathlib import Path
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -90,9 +92,34 @@ ENERGY = Card(
 CARDS_BY_BUNDLE = {card.bundle: card for card in (POWER, ENERGY)}
 
 
+#: Seconds waited before each further try of a download. GitHub's CDN answers
+#: 503 now and then, and a release that dies there has its tag pushed already.
+RETRY_AFTER = (2, 5, 15)
+
+
+def _fetched(url: str) -> bytes:
+    """Return what the URL serves, asked again after a server's or the net's error.
+
+    A 4xx is an answer -- the pin names a file that is not there -- and is
+    not asked twice.
+    """
+    for wait in (*RETRY_AFTER, None):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                raw: bytes = response.read()
+        except urllib.error.URLError as err:
+            refused = isinstance(err, urllib.error.HTTPError) and err.code < 500
+            if refused or wait is None:
+                raise
+            print(f"{url}: {err}; again in {wait} s", file=sys.stderr)
+            time.sleep(wait)
+        else:
+            return raw
+    raise AssertionError("unreachable")
+
+
 def _download(url: str, digest: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=60) as response:
-        raw: bytes = response.read()
+    raw = _fetched(url)
     found = hashlib.sha256(raw).hexdigest()
     if found != digest:
         raise SystemExit(f"{url}: SHA-256 {found}, expected {digest}")

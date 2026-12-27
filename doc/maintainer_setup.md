@@ -55,8 +55,10 @@ cards ship in the wheel, every note ends by naming their author and versions
 (the line is in `.agents/skills/release/SKILL.md`, step 3).
 
 hassfest and the HACS action are pinned to commit SHAs, the branch named in
-a comment beside each, in `release.yml` and `validate.yml` alike, so an
-upstream push cannot change what gates a release unseen. The two publishing
+a comment beside each, in `release.yml` and `validate.yml` alike. The pin
+fixes the action's wrapper, not what it runs: both pull a container image by
+a moving tag, so `release.yml` hands the verified build on before either
+starts. The two publishing
 actions, `pypa/gh-action-pypi-publish` (also in `testpypi.yml`) and
 `softprops/action-gh-release`, are pinned the same way, because they run with
 the release's credentials. GitHub's own actions keep their tags. The

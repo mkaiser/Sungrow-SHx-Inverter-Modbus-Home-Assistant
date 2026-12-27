@@ -239,6 +239,13 @@ def check(expected: str | None = None) -> int:
     manifest = manifest_data()
     problems: list[str] = []
 
+    if not VERSION.match(version):
+        # Set by hand, past `--set`: `1.1.0.dev1` in every file agrees with
+        # itself, and release.yml would publish it as a stable release.
+        problems.append(
+            f"{version!r} is not X.Y.Z or a pre-release spelled X.Y.ZaN, "
+            "X.Y.ZbN or X.Y.ZrcN"
+        )
     installed = installed_version()
     if installed is not None and installed != version:
         problems.append(
