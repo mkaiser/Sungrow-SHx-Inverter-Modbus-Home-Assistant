@@ -90,7 +90,7 @@ def _attempt(stub, address=5010, count=25, attempts=3):
     ("result", "expected"),
     [
         ([1, 2, 3], OK),
-        (IllegalDataAddressError(2), REFUSED),
+        (IllegalDataAddressError(), REFUSED),
         (raw_client.Refused(2), REFUSED),
         (raw_client.Dropped("connection reset"), DROPPED),
         (ModbusConnectionError("connection lost"), DROPPED),
@@ -146,7 +146,7 @@ def test_a_read_that_only_worked_after_a_reconnect_is_a_failure() -> None:
 
 def test_one_failure_among_successes_is_named_contention_not_a_fault() -> None:
     """A verdict here would isolate whatever else was polling the inverter."""
-    kind, detail = _attempt(Stub(IllegalDataAddressError(2), [1], [1]))
+    kind, detail = _attempt(Stub(IllegalDataAddressError(), [1], [1]))
     assert kind == INCONSISTENT
     # The count only: the line is printed per block per round, and has to fit.
     assert detail == "failed 1/3"
@@ -180,7 +180,7 @@ def test_a_fault_fails_every_round_and_contention_moves() -> None:
         async def read(self, space, address, count):
             self.reads += 1
             if address == 5241:
-                raise IllegalDataAddressError(2)
+                raise IllegalDataAddressError
             return [0] * count
 
     outcome = _measure(Selective(), plan, attempts=2, rounds=2)
@@ -193,7 +193,7 @@ def test_a_fault_fails_every_round_and_contention_moves() -> None:
 def test_a_block_that_answers_at_least_once_is_not_narrowed() -> None:
     """Bisecting contention wastes reads and invents a culprit."""
     outcome = _measure(
-        Stub(IllegalDataAddressError(2), [0] * 25),
+        Stub(IllegalDataAddressError(), [0] * 25),
         [Block("fast_input", "input", 5010, 25)],
         attempts=2,
         rounds=1,
@@ -325,7 +325,7 @@ def test_the_budget_bounds_the_phase_and_not_each_block(
 def test_no_budget_narrows_the_whole_way() -> None:
     """0 means unbounded, which is right when this is all that is running."""
     outcome = _measure(
-        Stub(IllegalDataAddressError(2)),
+        Stub(IllegalDataAddressError()),
         [Block("firmware_block_battery", "input", 13279, 15)],
         attempts=1,
         rounds=1,
@@ -399,7 +399,7 @@ def test_the_terminal_prints_each_read_where_the_caller_sends_it() -> None:
     `sungrow_diagnosis.py` passes its transcript's `echo`; a line that went to
     stdout instead would be missing from the file a contributor keeps.
     """
-    stub = Stub(IllegalDataAddressError(2))
+    stub = Stub(IllegalDataAddressError())
     client = blocks.Client("stub", stub.read, stub.counter, _no_close)
     lines: list[str] = []
     outcome = asyncio.run(

@@ -68,7 +68,7 @@ def _unit(code: int = SG15RT, dsp: str = DSP, limited: bool = True) -> Sg:
 
     async def answer(address: int, count: int) -> list[int]:
         if any(a not in unit.holding for a in range(address, address + count)):
-            raise IllegalDataAddressError("illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return [unit.holding[a] for a in range(address, address + count)]
 
     async def write(address: int, value: int) -> None:
@@ -201,7 +201,7 @@ async def test_a_refused_write_is_an_error(hass: HomeAssistant) -> None:
     entry = await _setup(hass, unit)
 
     async def refuse(address: int, value: int) -> None:
-        raise IllegalDataValueError("illegal data value")
+        raise IllegalDataValueError(message="illegal data value")
 
     unit.write_register = refuse  # type: ignore[method-assign]
     with pytest.raises(HomeAssistantError) as raised:

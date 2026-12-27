@@ -367,7 +367,7 @@ async def test_a_failed_off_holds_nothing(
     assert entity_id is not None
 
     async def refuse(address: int, value: int, *args: object, **kwargs: object) -> None:
-        raise ServerDeviceFailureError(0x04)
+        raise ServerDeviceFailureError
 
     with (
         patch.object(sungrow_unit, "write_register", refuse),

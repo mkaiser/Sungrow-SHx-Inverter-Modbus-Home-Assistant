@@ -77,11 +77,11 @@ def sg_unit(words: dict[int, int] = SG_INPUT) -> MockModbusUnit:
     async def answer(address: int, count: int) -> list[int]:
         unmapped = any(a not in words for a in range(address, address + count))
         if unmapped and not 4949 <= address < 5038:
-            raise IllegalDataAddressError("illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return list(await real(address, count))
 
     async def refuse(address: int, count: int) -> list[int]:
-        raise IllegalDataAddressError("illegal data address")
+        raise IllegalDataAddressError(message="illegal data address")
 
     unit.read_input_registers = answer  # type: ignore[method-assign]
     unit.read_holding_registers = refuse  # type: ignore[method-assign]

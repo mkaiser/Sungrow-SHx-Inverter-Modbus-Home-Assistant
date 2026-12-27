@@ -201,7 +201,7 @@ async def test_a_refused_wake_write_over_a_cable_is_a_refusal(
     asleep: MockModbusUnit,
 ) -> None:
     address = field_address(FORCED_STARTUP.field).address
-    asleep.fail_write(address, IllegalDataValueError("refused"))
+    asleep.fail_write(address, IllegalDataValueError(message="refused"))
     _run_obj, outcome = await _run(asleep)
 
     (effect,) = outcome.effects
@@ -249,7 +249,7 @@ async def test_a_register_the_run_never_changed_is_left_holding_its_zero(
 
     address = field_address(FORCED_STARTUP.field).address
 
-    asleep.fail_write(address, IllegalDataValueError("refused"))
+    asleep.fail_write(address, IllegalDataValueError(message="refused"))
     _run_unused, outcome = await _run(asleep)
 
     (restored,) = outcome.restores

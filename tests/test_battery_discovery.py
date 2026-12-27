@@ -29,7 +29,7 @@ class Unit:
         if self.silent:
             raise ModbusTimeoutError("no answer")
         if address not in self.words:
-            raise IllegalDataAddressError("illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return [self.words[address]] + [0] * (count - 1)
 
 

@@ -102,7 +102,7 @@ class FakeIHomeManager:
         """Answer from the registers it holds; refuse the rest, as a device does."""
         table = self.holding if space == "holding" else self._inputs()
         if any(a not in table for a in range(address, address + count)):
-            raise IllegalDataAddressError("illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return [table[a] for a in range(address, address + count)]
 
     async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
@@ -112,14 +112,14 @@ class FakeIHomeManager:
     async def write(self, address: int, words: Sequence[int]) -> None:
         """Take a write, refusing a ratio past 100 % as a device would."""
         if address == ACTIVE_RATIO and words[0] > 1000:
-            raise IllegalDataValueError("exception 0x03")
+            raise IllegalDataValueError(message="exception 0x03")
         if (
             self.ratio_needs_switch
             and address == FEED_IN_RATIO
             and self.holding[FEED_IN] not in (0xAA, 1)
             and words[0] != self.holding[FEED_IN_RATIO]
         ):
-            raise ServerDeviceFailureError("exception 0x04")
+            raise ServerDeviceFailureError(message="exception 0x04")
         for offset, word in enumerate(words):
             self.writes.append((address + offset, word))
             self.holding[address + offset] = word

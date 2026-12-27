@@ -214,7 +214,7 @@ async def test_a_refused_minute_leaves_the_hour_the_owners_in_a_leftover(
 
     async def minute_refused(address: int, value: int) -> Any:
         if address == START_1_MINUTE:
-            raise ServerDeviceFailureError(4, "server device failure")
+            raise ServerDeviceFailureError(message="server device failure")
         return await real_write(address, value)
 
     with (

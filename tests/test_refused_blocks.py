@@ -46,7 +46,7 @@ async def test_a_block_refused_from_the_start_is_not_asked_again(
 ) -> None:
     inverter = SungrowInverter(sungrow_unit)
     inverter.skip_refused = True
-    _refuse(sungrow_unit, IllegalDataAddressError(2))
+    _refuse(sungrow_unit, IllegalDataAddressError())
 
     first = await _slowest(inverter)
     assert isinstance(first.failed[BLOCK], IllegalDataAddressError)
@@ -65,7 +65,7 @@ async def test_a_block_refused_from_the_start_is_not_asked_again(
 async def test_a_diagnosis_keeps_asking(sungrow_unit: MockModbusUnit) -> None:
     """Off by default: a diagnosis and its recording report every refusal."""
     inverter = SungrowInverter(sungrow_unit)
-    _refuse(sungrow_unit, IllegalDataAddressError(2))
+    _refuse(sungrow_unit, IllegalDataAddressError())
     await _slowest(inverter)
     assert BLOCK in (await _slowest(inverter)).failed
 
@@ -76,7 +76,7 @@ async def test_a_block_that_answered_once_is_always_asked(
     inverter = SungrowInverter(sungrow_unit)
     inverter.skip_refused = True
     assert BLOCK in (await _slowest(inverter)).updated
-    _refuse(sungrow_unit, IllegalDataAddressError(2))
+    _refuse(sungrow_unit, IllegalDataAddressError())
     await _slowest(inverter)
     assert BLOCK in (await _slowest(inverter)).failed
 
@@ -104,7 +104,7 @@ def test_a_refusal_from_the_start_is_logged_at_debug(
 ) -> None:
     log = _Log()
     with caplog.at_level(logging.DEBUG):
-        log.poll(set(), {BLOCK: IllegalDataAddressError(2)})
+        log.poll(set(), {BLOCK: IllegalDataAddressError()})
     assert not log.answering(BLOCK)
     assert [r.levelno for r in caplog.records if BLOCK in r.getMessage()] == [
         logging.DEBUG
@@ -116,7 +116,7 @@ def test_a_refusal_after_an_answer_is_still_a_warning(
 ) -> None:
     log = _Log()
     log.poll({BLOCK}, {})
-    log.poll(set(), {BLOCK: IllegalDataAddressError(2)})
+    log.poll(set(), {BLOCK: IllegalDataAddressError()})
     assert any(
         r.levelno == logging.WARNING and BLOCK in r.getMessage() for r in caplog.records
     )
@@ -127,7 +127,7 @@ async def test_setup_behind_a_refusal_warns_about_nothing(
     sungrow_unit: MockModbusUnit,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    _refuse(sungrow_unit, IllegalDataAddressError(2))
+    _refuse(sungrow_unit, IllegalDataAddressError())
     entry = MockConfigEntry(
         domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
     )

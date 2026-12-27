@@ -186,7 +186,7 @@ async def test_a_value_the_component_got_stale_is_two_answers(
     restore's fallback both use that value.
     """
     full_unit.holding[CHARGE_ADDRESS] = 500
-    full_unit.fail_read(6099, IllegalDataAddressError("a WiNet-S"))
+    full_unit.fail_read(6099, IllegalDataAddressError(message="a WiNet-S"))
     plain = full_unit.read_holding_registers
 
     async def read(address: int, count: int) -> list[int]:
@@ -212,14 +212,15 @@ async def _dongle() -> bool:
 
 
 @pytest.mark.parametrize(
-    "error", [IllegalDataAddressError("no such block"), ModbusConnectionError("lost")]
+    "error",
+    [IllegalDataAddressError(message="no such block"), ModbusConnectionError("lost")],
 )
 async def test_a_dongle_value_no_block_confirms_is_never_written(
     full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
     """Two agreeing reads can be one made-up word, zero or not."""
     full_unit.holding[CHARGE_ADDRESS] = 500
-    full_unit.fail_read(6099, IllegalDataAddressError("a WiNet-S"))
+    full_unit.fail_read(6099, IllegalDataAddressError(message="a WiNet-S"))
     plain = full_unit.read_holding_registers
 
     async def read(address: int, count: int) -> list[int]:

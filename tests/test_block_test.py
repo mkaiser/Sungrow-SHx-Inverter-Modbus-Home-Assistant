@@ -75,7 +75,7 @@ def refuses(register: int) -> Callable[[str, int, int], BaseException | None]:
 
     def fails(_space: str, start: int, count: int) -> BaseException | None:
         if start <= address < start + count:
-            return IllegalDataAddressError(2)
+            return IllegalDataAddressError()
         return None
 
     return fails
@@ -162,9 +162,9 @@ async def test_the_terminal_tool_measures_through_the_library() -> None:
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        (IllegalDataAddressError(2), REFUSED),
+        (IllegalDataAddressError(), REFUSED),
         # 0x06, ask me later: an exception response, and no refusal.
-        (ServerDeviceBusyError(6), block_test.BUSY),
+        (ServerDeviceBusyError(), block_test.BUSY),
         (ModbusTimeoutError("Response timeout after 10.0 seconds"), TIMED_OUT),
         (ModbusConnectionError("Connection lost"), DROPPED),
         (ModbusDesyncError("PDU length mismatch"), REJECTED),
@@ -180,14 +180,14 @@ async def test_an_answer_and_a_lost_link_are_told_apart(error, expected) -> None
 async def test_a_refusal_is_worded_as_the_terminal_tool_words_it() -> None:
     """`exception 0x02`, which is what every published document says."""
     _kind, detail = await attempt(
-        reader(lambda *_: IllegalDataAddressError(2)), "input", 2612, 15, 2
+        reader(lambda *_: IllegalDataAddressError()), "input", 2612, 15, 2
     )
     assert detail == "2/2, exception 0x02"
 
 
 async def test_one_failure_among_successes_is_contention() -> None:
     """Failed once, answered once: another client, not this register."""
-    answers = iter([IllegalDataAddressError(2), None])
+    answers = iter([IllegalDataAddressError(), None])
     kind, detail = await attempt(reader(lambda *_: next(answers)), "input", 1, 1, 2)
     assert kind == INCONSISTENT
     assert detail == "failed 1/2"
@@ -195,7 +195,7 @@ async def test_one_failure_among_successes_is_contention() -> None:
 
 async def test_a_refusal_beside_a_timeout_is_not_called_a_refusal() -> None:
     """The refusal did not repeat, so `layout.py` must not be changed on it."""
-    answers = iter([IllegalDataAddressError(2), ModbusTimeoutError("no response")])
+    answers = iter([IllegalDataAddressError(), ModbusTimeoutError("no response")])
     kind, detail = await attempt(reader(lambda *_: next(answers)), "input", 1, 1, 2)
     assert (kind, detail) == (TIMED_OUT, "1/2, no response")
 
@@ -216,7 +216,7 @@ async def test_a_refused_register_is_narrowed_to_itself() -> None:
 
 async def test_a_block_that_answers_once_is_never_narrowed() -> None:
     """Answering in any round rules out a register fault."""
-    rounds = iter([IllegalDataAddressError(2)] * 2 + [None] * 10)
+    rounds = iter([IllegalDataAddressError()] * 2 + [None] * 10)
     read = reader(lambda *_: next(rounds))
     outcome = await measure(read, [Block("fast_input", "input", 5010, 25)])
 

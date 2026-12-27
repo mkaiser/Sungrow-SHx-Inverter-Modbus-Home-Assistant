@@ -241,7 +241,7 @@ def _connection(
             if len(opened) > 1 and held_after is not None:
                 raise held_after("pushed out")
             if any(a not in table for a in range(address, address + count)):
-                raise IllegalDataAddressError("illegal data address")
+                raise IllegalDataAddressError(message="illegal data address")
             return [table[a] for a in range(address, address + count)]
 
         async def read_input_registers(self, address, count):

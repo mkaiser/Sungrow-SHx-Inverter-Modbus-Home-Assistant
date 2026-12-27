@@ -249,7 +249,7 @@ async def _without_5214(overrides: dict[int, int]) -> SungrowInverter:
     unit.input = {**INPUT, **overrides}
     unit.holding = dict(HOLDING)
     unit.fail_read(
-        5213, IllegalDataAddressError("exception 0x02"), register_type="input"
+        5213, IllegalDataAddressError(message="exception 0x02"), register_type="input"
     )
     device = SungrowInverter(unit)
     for tier in TIER_COMPONENTS:

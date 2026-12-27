@@ -197,7 +197,7 @@ async def test_a_busy_answer_on_a_probe_word_is_not_a_refusal(
 
     async def busy_on_0(address: int, value: int) -> None:
         if address == LIMIT and value == 0:
-            raise ServerDeviceBusyError("busy")
+            raise ServerDeviceBusyError(message="busy")
         await obeying(address, value)
 
     house.write_register = busy_on_0  # type: ignore[method-assign]

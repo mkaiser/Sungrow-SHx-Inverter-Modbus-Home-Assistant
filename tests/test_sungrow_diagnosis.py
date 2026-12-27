@@ -67,6 +67,28 @@ def _attributes_read(node: ast.AST, variable: str) -> set[str]:
     return found
 
 
+def _attributes_read_of_self(node: ast.AST) -> set[str]:
+    """Return every `self.args.<name>` read anywhere inside a class."""
+    return {
+        child.attr
+        for child in ast.walk(node)
+        if isinstance(child, ast.Attribute)
+        and isinstance(child.ctx, ast.Load)
+        and isinstance(child.value, ast.Attribute)
+        and child.value.attr == "args"
+        and isinstance(child.value.value, ast.Name)
+        and child.value.value.id == "self"
+    }
+
+
+def _class(path: Path, name: str) -> ast.ClassDef:
+    """Return a class of a script, by name."""
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.ClassDef) and node.name == name:
+            return node
+    raise AssertionError(f"{path.name} has no class {name}")
+
+
 def _attributes_set(node: ast.AST, variable: str) -> set[str]:
     """Return every `<variable>.<name>` assigned, plus keyword arguments.
 
@@ -102,6 +124,11 @@ def test_the_wizard_answers_everything_the_reading_asks_for() -> None:
     inverter, with nothing written.
     """
     needed = _attributes_read(_function(SCAN / "probe.py", "capabilities"), "args")
+    # `capabilities` hands the namespace whole to the reading's source, which
+    # reads more of it, as `args.x` and as `self.args.x`.
+    source = _class(SCAN / "probe_reading.py", "_TerminalSource")
+    needed |= _attributes_read(source, "args") | _attributes_read_of_self(source)
+    assert {"passes", "transport", "dump"} <= needed, "the source's reads are not seen"
     filled = _attributes_set(
         _function(SCAN / "sungrow_diagnosis.py", "_ask_all"), "answers"
     ) | _attributes_set(

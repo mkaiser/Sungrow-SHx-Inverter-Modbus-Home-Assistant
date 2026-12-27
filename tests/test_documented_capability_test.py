@@ -304,7 +304,7 @@ async def test_the_setting_goes_back_before_the_switch(device, clock) -> None:
 async def test_a_refused_write_is_an_answer_and_the_rest_goes_back(
     device, clock
 ) -> None:
-    device.refuse[5007] = IllegalDataValueError("illegal data value")
+    device.refuse[5007] = IllegalDataValueError(message="illegal data value")
     outcome = await _run(
         device, clock, checks=frozenset({"limit_readback"})
     ).async_run()
@@ -324,7 +324,7 @@ async def test_a_dropped_write_is_not_a_refusal(device, clock) -> None:
 
 async def test_a_busy_answer_is_not_a_refusal(device, clock) -> None:
     """0x06 is an exception response that says nothing about the register."""
-    device.refuse[5007] = ServerDeviceBusyError("busy")
+    device.refuse[5007] = ServerDeviceBusyError(message="busy")
     outcome = await _run(
         device, clock, checks=frozenset({"limit_readback"})
     ).async_run()
@@ -402,7 +402,7 @@ async def test_a_dropped_stop_still_sends_the_start(device, clock) -> None:
 
 
 async def test_a_refused_stop_is_not_started_or_claimed(device, clock) -> None:
-    device.refuse[5005] = IllegalDataValueError("illegal data value")
+    device.refuse[5005] = IllegalDataValueError(message="illegal data value")
     outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
     assert _verdicts(outcome)["start_stop"] == REFUSED
     assert outcome.restores == ()
@@ -552,7 +552,7 @@ async def test_a_setting_put_back_by_its_switch_counts_as_back(device, clock) ->
 
     async def sg_like(address, words) -> None:
         if address == 5007 and words[0] > 1000:
-            raise IllegalDataValueError("illegal data value")
+            raise IllegalDataValueError(message="illegal data value")
         await original(address, words)
         if address == 5006 and words[0] == 0x55:
             device.holding[5007] = 1100

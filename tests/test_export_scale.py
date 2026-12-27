@@ -303,7 +303,7 @@ class BusyDongle(Inverter):
         """Refuse a limit write when the list says so, else be the firmware."""
         if address == LIMIT.address and self.refuse and self.refuse.pop(0):
             self.writes.append((address, word))
-            raise ServerDeviceFailureError(0x04)
+            raise ServerDeviceFailureError
         await super().async_write_word(address, word)
 
 
@@ -328,7 +328,7 @@ async def test_a_refusal_with_an_unanswered_read_after_it_settles_nothing() -> N
     class AlsoRefusesReads(BusyDongle):
         async def async_read(self, where: Address) -> list[int]:
             if self.writes and where == LIMIT:
-                raise ServerDeviceFailureError(0x04)
+                raise ServerDeviceFailureError
             return await super().async_read(where)
 
     inverter = AlsoRefusesReads(False, 11880, 11880, 24990, refuse=[True])

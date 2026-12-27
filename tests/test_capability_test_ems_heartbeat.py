@@ -258,9 +258,9 @@ async def test_lost_reads_settle_nothing(
 @pytest.mark.parametrize(
     ("error", "direct", "verdict"),
     [
-        (ServerDeviceFailureError("0x04"), True, REFUSED),
+        (ServerDeviceFailureError(message="0x04"), True, REFUSED),
         # A busy WiNet-S answers 0x04 to writes it would take.
-        (ServerDeviceFailureError("0x04"), False, INCONCLUSIVE),
+        (ServerDeviceFailureError(message="0x04"), False, INCONCLUSIVE),
         (ModbusConnectionError("connection lost"), True, INCONCLUSIVE),
     ],
 )

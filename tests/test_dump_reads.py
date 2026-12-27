@@ -54,7 +54,7 @@ async def test_one_bad_address_does_not_lose_the_block_around_it() -> None:
 
     async def read(space: str, address: int, count: int) -> list[int]:
         if address <= refused < address + count:
-            raise IllegalDataAddressError(0x02)
+            raise IllegalDataAddressError
         return [address + offset for offset in range(count)]
 
     dump = await async_dump(read, bands=BANDS)
@@ -83,9 +83,9 @@ async def test_a_timed_out_address_is_recorded_apart_from_a_refused_one() -> Non
         if address in (110, 111, 112):
             raise TimeoutError
         if address == 115:
-            raise ServerDeviceBusyError(0x06)
+            raise ServerDeviceBusyError
         if address == 117:
-            raise IllegalDataAddressError(0x02)
+            raise IllegalDataAddressError
         return [address + offset for offset in range(count)]
 
     dump = await async_dump(read, bands=BANDS)
@@ -188,7 +188,7 @@ async def test_a_quiet_address_is_waited_on_once_in_a_run() -> None:
         if address <= quiet < address + count:
             raise TimeoutError
         if address <= refused < address + count:
-            raise IllegalDataAddressError(0x02)
+            raise IllegalDataAddressError
         return [address + offset for offset in range(count)]
 
     silent = Silent()

@@ -31,11 +31,14 @@ CHECKED = (
 
 #: Where the numbers are *supposed* to enter: the module that names them, and
 #: the generators and the simulator, whose job is to turn documents into code.
+#: `simulator_house.py` is the simulator's house model: it names the words it
+#: serves by protocol address, as the seed it runs on is keyed.
 EXEMPT = {
     "addresses.py",
     "registers.py",
     "generate_simulator_registers.py",
     "simulator.py",
+    "simulator_house.py",
 }
 
 #: Read and write calls, and which positional argument is the address.
@@ -85,16 +88,9 @@ def test_no_register_is_read_by_a_literal_address() -> None:
     assert _literal_addresses() == []
 
 
-#: The register maps, where every field is declared, and the calls that
-#: declare one.
-MAPS = (
-    REPO / "src" / "sungrow_modbus" / "hybrid_inverter" / "registers.py",
-    REPO / "src" / "sungrow_modbus" / "hybrid_inverter" / "components.py",
-    REPO / "src" / "sungrow_modbus" / "battery" / "registers.py",
-    REPO / "src" / "sungrow_modbus" / "wallbox" / "registers.py",
-    REPO / "src" / "sungrow_modbus" / "ihomemanager" / "registers.py",
-    REPO / "src" / "sungrow_modbus" / "string_inverter" / "registers.py",
-)
+#: The calls that declare a field. Every file of the library that makes one
+#: is a register map: found by what it does, so a new device's map is held to
+#: the rule without being listed here.
 FIELD_FACTORIES = {
     "integer",
     "gauge",
@@ -106,11 +102,47 @@ FIELD_FACTORIES = {
 }
 
 
-def _undeclared_fields() -> list[str]:
-    """Every field in a map whose address is not written as `reg(<number>)`."""
-    found = []
-    for path in MAPS:
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+def _is_reg(node: ast.AST) -> bool:
+    """Whether a node is `reg(<number>)`, or arithmetic on a number in it.
+
+    Arithmetic, because the energy history builds each quantity's fields from
+    its first register number.
+    """
+    return (
+        isinstance(node, ast.Call)
+        and getattr(node.func, "id", None) == "reg"
+        and len(node.args) == 1
+        and isinstance(node.args[0], (ast.Constant, ast.BinOp))
+    )
+
+
+def _names_of_registers(tree: ast.AST) -> set[str]:
+    """Every name a module binds to `reg(<number>)`, alone or in a tuple."""
+    names = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            pairs = (
+                zip(target.elts, node.value.elts, strict=False)
+                if isinstance(target, ast.Tuple) and isinstance(node.value, ast.Tuple)
+                else [(target, node.value)]
+            )
+            names |= {
+                name.id
+                for name, value in pairs
+                if isinstance(name, ast.Name) and _is_reg(value)
+            }
+    return names
+
+
+def _declarations() -> dict[Path, list[tuple[int, bool]]]:
+    """Every field a library file declares: its line, and whether by `reg()`."""
+    found: dict[Path, list[tuple[int, bool]]] = {}
+    for path in sorted((REPO / "src" / "sungrow_modbus").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        named = _names_of_registers(tree)
+        for node in ast.walk(tree):
             if not (
                 isinstance(node, ast.Call)
                 and getattr(node.func, "id", None) in FIELD_FACTORIES
@@ -118,16 +150,21 @@ def _undeclared_fields() -> list[str]:
             ):
                 continue
             first = node.args[0]
-            if not (
-                isinstance(first, ast.Call)
-                and getattr(first.func, "id", None) == "reg"
-                and len(first.args) == 1
-                # A number, or arithmetic on one: the energy history builds
-                # each quantity's fields from its first register number.
-                and isinstance(first.args[0], (ast.Constant, ast.BinOp))
-            ):
-                found.append(f"{path.relative_to(REPO)}:{node.lineno}")
+            by_number = _is_reg(first) or (
+                isinstance(first, ast.Name) and first.id in named
+            )
+            found.setdefault(path, []).append((node.lineno, by_number))
     return found
+
+
+def _undeclared_fields() -> list[str]:
+    """Every field in a map whose address is not written as `reg(<number>)`."""
+    return [
+        f"{path.relative_to(REPO)}:{line}"
+        for path, fields in _declarations().items()
+        for line, by_number in fields
+        if not by_number
+    ]
 
 
 def test_every_map_declares_by_register_number() -> None:
@@ -137,6 +174,8 @@ def test_every_map_declares_by_register_number() -> None:
     protocol address among fields written as register numbers is off by one,
     reads its neighbour, and decodes to something plausible.
     """
+    hybrid = REPO / "src" / "sungrow_modbus" / "hybrid_inverter" / "registers.py"
+    assert hybrid in _declarations(), "the search for maps finds none"
     assert _undeclared_fields() == []
 
 

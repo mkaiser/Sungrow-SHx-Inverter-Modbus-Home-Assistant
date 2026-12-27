@@ -522,7 +522,7 @@ def _house_with_routes(
             async def gated(address, count):
                 if address == 6099 and not self._direct_ok:
                     raise IllegalDataAddressError(
-                        "Modbus Exception 0x02 for function code 0x04"
+                        message="Modbus Exception 0x02 for function code 0x04"
                     )
                 return await original(address, count)
 

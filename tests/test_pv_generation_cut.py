@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import timedelta
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from unittest.mock import patch
 
@@ -642,11 +643,25 @@ async def test_a_cut_register_is_restored_from_the_snapshot(
     assert sungrow_unit.holding[PV_CUT_ADDRESS] == 0x55
 
 
-def test_the_diagnosis_names_the_cut_and_passes_it_under_its_one_yes() -> None:
+def test_the_diagnosis_names_the_cut_and_passes_it_under_its_one_yes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """A yes covers what the question named, so the question must name it."""
-    script = (
-        Path(__file__).resolve().parents[1]
-        / "device-diagnosis/scripts/python/sungrow_diagnosis.py"
-    ).read_text(encoding="utf-8")
-    assert '"--cut-pv"' in script
-    assert "PV generation cut for about half a minute" in script
+    scripts = Path(__file__).resolve().parents[1] / "device-diagnosis/scripts/python"
+    monkeypatch.syspath_prepend(str(scripts))
+    import sungrow_diagnosis
+
+    entry = SimpleNamespace(host="192.0.2.10")
+    answers = SimpleNamespace(port=502, unit=1, timeout=3.0)
+    document = tmp_path / "document.json"
+
+    line = sungrow_diagnosis.control_arguments(entry, answers, document)
+    assert "--cut-pv" in line
+    assert "--yes" in line
+    # A simulator's run asks for nothing the question named.
+    simulated = sungrow_diagnosis.control_arguments(
+        entry, answers, document, simulated=True
+    )
+    assert "--cut-pv" not in simulated
+    question = " ".join(sungrow_diagnosis.CAPABILITY_TEST_QUESTION.split())
+    assert "PV generation cut for about half a minute" in question

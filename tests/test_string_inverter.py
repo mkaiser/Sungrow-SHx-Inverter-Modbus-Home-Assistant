@@ -137,7 +137,7 @@ async def test_a_block_refused_costs_only_itself() -> None:
 
     async def refuse_meter(address: int, count: int):
         if address == 5082:
-            raise ModbusExceptionError(0x02)
+            raise ModbusExceptionError.from_code(2)
         return await real(address, count)
 
     device._unit.read_input_registers = refuse_meter
@@ -184,7 +184,7 @@ def _connection(device: dict[str, dict[int, int]] | None):
             if device is None:
                 raise ModbusTimeoutError("Response timeout")
             if any(a not in table for a in range(address, address + count)):
-                raise IllegalDataAddressError("illegal data address")
+                raise IllegalDataAddressError(message="illegal data address")
             return [table[a] for a in range(address, address + count)]
 
         async def read_input_registers(self, address: int, count: int):

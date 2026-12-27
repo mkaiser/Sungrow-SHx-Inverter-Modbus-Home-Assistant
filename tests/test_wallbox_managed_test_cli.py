@@ -135,7 +135,7 @@ class _Unit:
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         if self.name is None:
-            raise IllegalDataAddressError("no such unit")
+            raise IllegalDataAddressError(message="no such unit")
         raw = self.name.encode().ljust(count * 2, b"\0")
         return [int.from_bytes(raw[i : i + 2], "big") for i in range(0, count * 2, 2)]
 

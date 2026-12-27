@@ -310,7 +310,7 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     async def answer(address: int, count: int) -> list[int]:
         # The dump asks the whole holding band; only the controls answer.
         if any(a not in unit.holding for a in range(address, address + count)):
-            raise IllegalDataAddressError("illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return [unit.holding[a] for a in range(address, address + count)]
 
     unit.read_holding_registers = answer  # type: ignore[method-assign]
@@ -417,7 +417,7 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
 
     async def answer(address: int, count: int) -> list[int]:
         if any(a not in unit.holding for a in range(address, address + count)):
-            raise IllegalDataAddressError("illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return [unit.holding[a] for a in range(address, address + count)]
 
     real_write = unit.write_register
@@ -506,7 +506,7 @@ async def test_a_control_the_sg_refuses_to_read_is_a_try(
     async def read(space: str, address: int, count: int) -> list[int]:
         if space == "holding" and address in (5006, 5007):
             if error == "refused":
-                raise ServerDeviceFailureError("Modbus Exception 0x04")
+                raise ServerDeviceFailureError(message="Modbus Exception 0x04")
             raise ModbusConnectionError("lost")
         return await original(space, address, count)
 

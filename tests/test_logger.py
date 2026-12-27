@@ -186,7 +186,7 @@ def _connection(device, opened=None):
 
         async def _read(self, table, address, count):
             if any(a not in table for a in range(address, address + count)):
-                raise IllegalDataAddressError("illegal data address")
+                raise IllegalDataAddressError(message="illegal data address")
             return [table[a] for a in range(address, address + count)]
 
         async def read_input_registers(self, address, count):
@@ -231,6 +231,11 @@ async def test_a_logger_diagnosis_writes_a_logger_document(tmp_path) -> None:
     assert document["document"] == "logger"
     assert "ihomemanager" not in document
     assert reading.written.name == "logger1000-tester-port502.json"
+    # The words, not only the text: a dump holds numbers, in which the serial
+    # as a string cannot be found whether it was masked or not.
+    written = json.loads(reading.written.read_text())
+    words = written["logger"]["register_dump"]["input"]
+    assert [words[str(8039 + i)] for i in range(5)] == [None] * 5
     assert "A123456789" not in reading.written.read_text()
 
 

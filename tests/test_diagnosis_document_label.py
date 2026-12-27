@@ -1407,7 +1407,7 @@ class _FakeUnit:
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         """Answer, or raise the way a device refusing an address does."""
         if address not in self._answers:
-            raise ModbusExceptionError(0x02)
+            raise ModbusExceptionError.from_code(2)
         return self._answers[address]
 
 
@@ -1516,7 +1516,7 @@ async def test_a_modbus_device_that_is_not_a_sungrow_is_not_claimed_as_one(
     assert "no serial at unit 1, 2, 3, 4, 5" in who.error
     # The exception type is in the message, because "refused" and "timed out"
     # lead to different next steps -- see src/sungrow_modbus/hybrid_inverter/layout.py.
-    assert "ModbusExceptionError" in who.error
+    assert "IllegalDataAddressError" in who.error
     assert connection.asked == [1, 2, 3, 4, 5, 1, 247], (
         "every inverter candidate, a microinverter at unit 1, then one look "
         "for an iHomeManager"

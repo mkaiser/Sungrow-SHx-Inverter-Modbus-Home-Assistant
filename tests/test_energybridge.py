@@ -189,7 +189,7 @@ async def test_a_bridge_is_found_by_its_device_code(code, refused, found) -> Non
     """A code is a bridge; a dongle's 0, the sentinel or a refusal is not."""
     unit = bridge_unit({reg(4127): code})
     if refused:
-        unit.fail_read(reg(4127), IllegalDataAddressError(0x02), register_type="input")
+        unit.fail_read(reg(4127), IllegalDataAddressError(), register_type="input")
     assert await async_probe(unit) is found
 
 
@@ -297,7 +297,7 @@ async def test_a_wallbox_at_unit_3_is_not_taken_for_a_bridge(
 
 @pytest.mark.parametrize(
     "error",
-    [ModbusTimeoutError("no answer"), GatewayTargetError(0x0B)],
+    [ModbusTimeoutError("no answer"), GatewayTargetError()],
     ids=["timeout", "gateway target"],
 )
 async def test_a_bridge_dead_in_an_outage_is_unavailable_not_zero(

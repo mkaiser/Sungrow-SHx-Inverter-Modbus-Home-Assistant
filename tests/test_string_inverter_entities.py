@@ -258,9 +258,15 @@ async def test_the_config_flow_records_an_sg_and_skips_the_battery(
 @pytest.mark.parametrize(
     ("errors", "nothing"),
     [
-        ((IllegalDataAddressError("undocumented block"),), False),
-        ((ServerDeviceBusyError("busy"),), True),
-        ((IllegalDataAddressError("x"), ServerDeviceBusyError("busy")), True),
+        ((IllegalDataAddressError(message="undocumented block"),), False),
+        ((ServerDeviceBusyError(message="busy"),), True),
+        (
+            (
+                IllegalDataAddressError(message="x"),
+                ServerDeviceBusyError(message="busy"),
+            ),
+            True,
+        ),
         ((ModbusTimeoutError("no answer"),), True),
     ],
 )

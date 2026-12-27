@@ -369,7 +369,7 @@ async def test_a_register_already_holding_its_value_is_restored_without_writing(
     await run._preflight()
     # Refuses every write, and does not need to take one.
     full_unit.fail_write(
-        13073, IllegalDataValueError("this register is not writable now")
+        13073, IllegalDataValueError(message="this register is not writable now")
     )
 
     restores = await run.async_restore()

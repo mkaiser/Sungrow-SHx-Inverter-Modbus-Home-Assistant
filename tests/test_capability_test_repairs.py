@@ -288,7 +288,7 @@ async def test_what_went_back_leaves_the_leftover_and_the_rest_is_offered(
 ) -> None:
     """One setting refused: only it stays, and pressing again tries only it."""
     ready_unit.holding[MAX_SOC] = 950
-    ready_unit.fail_write(13058, ServerDeviceFailureError("exception 0x04"))
+    ready_unit.fail_write(13058, ServerDeviceFailureError(message="exception 0x04"))
     entry = await _with_leftover(hass, ready_unit, **LOGGED)
     flow = await _flow(hass, entry)
 
@@ -312,7 +312,7 @@ async def test_keeping_the_current_value_closes_the_repair_and_writes_nothing(
     hass: HomeAssistant, ready_unit: MockModbusUnit
 ) -> None:
     """The owner's decision, as setting the control would be (write_owner)."""
-    ready_unit.fail_write(13058, ServerDeviceFailureError("exception 0x04"))
+    ready_unit.fail_write(13058, ServerDeviceFailureError(message="exception 0x04"))
     entry = await _with_leftover(hass, ready_unit)
     flow = await _flow(hass, entry)
     await flow.async_step_confirm({})
@@ -334,7 +334,7 @@ async def test_keeping_a_value_leaves_a_stopped_inverter_in_the_repair(
     """The settings are the owner's to keep; a possibly stopped inverter is not."""
     ready_unit.input[12999] = 0x0008  # standby, and it will not start
     entry = await _with_leftover(hass, ready_unit, stopped_at=1.0)
-    ready_unit.fail_write(13058, ServerDeviceFailureError("exception 0x04"))
+    ready_unit.fail_write(13058, ServerDeviceFailureError(message="exception 0x04"))
     flow = await _flow(hass, entry)
     flow.left = [
         RestoreResult("battery_min_soc", 10.0, 3.0, False, 5, "the write refused")

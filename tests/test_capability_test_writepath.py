@@ -87,7 +87,7 @@ def _refuse(unit: MockModbusUnit, address: int, when: Any = lambda _w: True) -> 
             return
         if when(event.values[0]):
             unit.holding[address] = held["word"]
-            raise IllegalDataValueError("refused")
+            raise IllegalDataValueError(message="refused")
         held["word"] = event.values[0]
 
     unit.on_write(check)

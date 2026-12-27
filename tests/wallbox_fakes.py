@@ -9,7 +9,7 @@ and `WallboxSide` the wallbox's own registers beside it
 
 from __future__ import annotations
 
-from modbus_connection import ModbusExceptionError, ServerDeviceFailureError
+from modbus_connection import IllegalDataValueError, ServerDeviceFailureError
 
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct
@@ -43,11 +43,8 @@ class FakeWallbox:
         phase: int = 0,
         phase_follows: bool = True,
         ignores_start_stop: bool = False,
-        ignores_enable: bool = False,
-        refuse_below_a: float | None = None,
         clamp_to_rating: bool = True,
         available_offset_a: float = 0.0,
-        stays_on_after_stop: bool = False,
         driven: bool = False,
         stop_status: int = 4,
         car_stops_at_a: float | None = None,
@@ -103,11 +100,8 @@ class FakeWallbox:
         }
         self.phase_follows = phase_follows
         self.ignores_start_stop = ignores_start_stop
-        self.ignores_enable = ignores_enable
-        self.refuse_below_a = refuse_below_a
         self.clamp_to_rating = clamp_to_rating
         self.available_offset_a = available_offset_a
-        self.stays_on_after_stop = stays_on_after_stop
         self.driven = driven
         self.fixed_phase = phase
         self.original = dict(self.holding)
@@ -125,7 +119,7 @@ class FakeWallbox:
 
     def _live(self) -> tuple[int, float]:
         """Return (status, amps the car draws) from what is set."""
-        if self.holding[wct.ENABLED] == wct.DISABLED_WORD and not self.ignores_enable:
+        if self.holding[wct.ENABLED] == wct.DISABLED_WORD:
             return wct.DISABLED_STATUS, 0.0
         if not self.charging:
             return 1, 0.0
@@ -209,13 +203,8 @@ class FakeWallbox:
     async def write(self, address: int, word: int) -> None:
         """Write a word, or refuse, or lose the link."""
         if address in self.refuse:
-            raise ModbusExceptionError(4, "illegal data value")
-        if (
-            address == wct.OUTPUT_CURRENT
-            and self.refuse_below_a is not None
-            and word * wct.SCALE_THIS_PROJECT < self.refuse_below_a
-        ):
-            raise ModbusExceptionError(3, "illegal data value")
+            # 0x03, the class a client raises for it: a refusal that settles.
+            raise IllegalDataValueError
         if self.drop_writes_after is not None and len(self.writes) >= (
             self.drop_writes_after
         ):
@@ -327,12 +316,12 @@ class FakeHouse:
         ):
             raise TimeoutError("the link dropped")
         if self.restore_refused and word == self.original.get(address) and self.writes:
-            raise ServerDeviceFailureError(4, "server device failure")
+            raise ServerDeviceFailureError(message="server device failure")
         if address == ev.USER_CURRENT:
             if self.block[ev.MODE] != ev.USER_DEFINED:
-                raise ServerDeviceFailureError(4, "server device failure")
+                raise ServerDeviceFailureError(message="server device failure")
             if word < 60 and self.floor_refused:
-                raise ServerDeviceFailureError(4, "server device failure")
+                raise ServerDeviceFailureError(message="server device failure")
         self.writes.append((address, word))
         old = self.block.get(address)
         self.block[address] = word

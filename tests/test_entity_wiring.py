@@ -14,6 +14,7 @@ import sys
 from custom_components.sungrow_modbus.coordinator import (
     COMPONENT_TIERS,
     FIELD_COMPONENTS,
+    SungrowRuntimeData,
 )
 from custom_components.sungrow_modbus.derived_descriptions import (
     DERIVED_BINARY_SENSORS,
@@ -44,14 +45,16 @@ def test_every_dependency_is_a_real_register() -> None:
 
 
 def test_a_derived_value_is_never_slower_than_its_inputs() -> None:
-    # The rule: the entity follows the quickest thing it reads.
+    # The rule: the entity follows the quickest thing it reads. Asked of what
+    # the platform asks (`entity.py`), so it is the tier really picked.
+    runtime = SungrowRuntimeData({}, intervals=dict(DEFAULT_INTERVALS))
     for description in ALL_DERIVED:
         intervals = {
             DEFAULT_INTERVALS[COMPONENT_TIERS[FIELD_COMPONENTS[field]]]
             for field in description.depends_on
         }
-        chosen = min(intervals)
-        assert chosen == min(intervals), description.key
+        chosen = runtime.fastest_component(description.depends_on)
+        assert runtime.interval_of(chosen) == min(intervals), description.key
 
 
 def test_the_derived_layer_covers_the_yaml_template_sensors() -> None:

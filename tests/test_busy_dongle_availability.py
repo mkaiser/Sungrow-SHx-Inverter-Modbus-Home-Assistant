@@ -102,7 +102,7 @@ def test_an_answer_resets_the_count() -> None:
     log = _Log()
     log.poll({"block"}, {})
     for _ in range(3 * UNSETTLED_POLLS):
-        log.poll(set(), {"block": ServerDeviceFailureError("exception 0x04")})
+        log.poll(set(), {"block": ServerDeviceFailureError(message="exception 0x04")})
         log.poll({"block"}, {})
         assert log.answering("block")
 
@@ -110,14 +110,14 @@ def test_an_answer_resets_the_count() -> None:
 def test_a_refusal_takes_the_component_away_at_once() -> None:
     log = _Log()
     log.poll({"block"}, {})
-    log.poll(set(), {"block": IllegalDataAddressError("exception 0x02")})
+    log.poll(set(), {"block": IllegalDataAddressError(message="exception 0x02")})
     assert not log.answering("block")
 
 
 def test_a_component_that_never_answered_is_not_answering() -> None:
     log = _Log()
     assert not log.answering("block")
-    log.poll(set(), {"block": ServerDeviceFailureError("exception 0x04")})
+    log.poll(set(), {"block": ServerDeviceFailureError(message="exception 0x04")})
     assert not log.answering("block")
 
 
@@ -125,7 +125,7 @@ def test_a_failure_carried_over_unasked_is_counted_once() -> None:
     """The wallbox carries its slow block's verdict through the fast polls."""
     log = _Log()
     log.poll({"slow"}, {})
-    carried = ServerDeviceFailureError("exception 0x04")
+    carried = ServerDeviceFailureError(message="exception 0x04")
     for _ in range(3 * UNSETTLED_POLLS):
         log.poll(set(), {"slow": carried})
     assert log.answering("slow")
@@ -157,7 +157,7 @@ async def test_a_control_keeps_its_value_through_a_busy_dongle(
     hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
 ) -> None:
     assert hass.states.get(EMS).state == "self_consumption"
-    sungrow_unit.fail_read(EMS_ADDRESS, ServerDeviceFailureError(4))
+    sungrow_unit.fail_read(EMS_ADDRESS, ServerDeviceFailureError())
     for _ in range(UNSETTLED_POLLS - 1):
         await _poll(hass, entry)
         assert hass.states.get(EMS).state == "self_consumption"
@@ -186,7 +186,7 @@ async def test_a_tier_of_one_block_keeps_its_values_through_a_busy_dongle(
         .address
     )
 
-    sungrow_unit.fail_read(address, ServerDeviceFailureError(4), register_type="input")
+    sungrow_unit.fail_read(address, ServerDeviceFailureError(), register_type="input")
     for _ in range(UNSETTLED_POLLS - 1):
         await coordinator.async_refresh()
         await hass.async_block_till_done()
@@ -244,7 +244,7 @@ async def test_a_tier_of_one_block_rides_out_a_session_reset(
 async def test_a_control_whose_block_is_refused_goes_at_once(
     hass: HomeAssistant, entry: MockConfigEntry, sungrow_unit: MockModbusUnit
 ) -> None:
-    sungrow_unit.fail_read(EMS_ADDRESS, IllegalDataAddressError(2))
+    sungrow_unit.fail_read(EMS_ADDRESS, IllegalDataAddressError())
     await _poll(hass, entry)
     assert hass.states.get(EMS).state == STATE_UNAVAILABLE
 
@@ -260,7 +260,7 @@ async def test_a_flag_keeps_its_state_through_a_busy_dongle(
     before = hass.states.get(flag).state
     assert before in ("on", "off")
 
-    sungrow_unit.fail_read(EMS_ADDRESS, ServerDeviceFailureError(4))
+    sungrow_unit.fail_read(EMS_ADDRESS, ServerDeviceFailureError())
     await _poll(hass, entry)
     assert hass.states.get(flag).state == before
 

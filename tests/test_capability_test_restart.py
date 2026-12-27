@@ -198,7 +198,7 @@ async def test_a_refused_stop_is_reported_and_leaves_nothing_stopped(
     restartable: MockModbusUnit,
 ) -> None:
     """The stop never landed, so there is nothing to start and nothing to wait for."""
-    restartable.fail_write(12999, IllegalDataValueError("refused"))
+    restartable.fail_write(12999, IllegalDataValueError(message="refused"))
 
     run, outcome = await _restart_only(restartable)
 
@@ -215,7 +215,7 @@ async def test_a_stop_a_dongle_refused_still_gets_its_start(
 ) -> None:
     """Through a WiNet-S a 0x04 has landed: the stop may have, so start it."""
     full_unit.fail_read(
-        6099, IllegalDataAddressError("exception 0x02"), register_type="input"
+        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
     )
 
     def obey(event: Any) -> None:
@@ -224,7 +224,7 @@ async def test_a_stop_a_dongle_refused_still_gets_its_start(
         word = event.values[0]
         full_unit.input[12999] = 0x0008 if word == 0xCE else 0x0000
         if word == 0xCE:
-            raise IllegalDataValueError("refused, and taken")
+            raise IllegalDataValueError(message="refused, and taken")
 
     full_unit.on_write(obey)
 
@@ -362,7 +362,9 @@ async def test_a_setting_never_put_back_is_not_blamed_on_the_restart(
         if not moved:
             moved.append(True)
             restartable.holding[CHARGE_ADDRESS] = 123
-            restartable.fail_write(CHARGE_ADDRESS, IllegalDataValueError("refused"))
+            restartable.fail_write(
+                CHARGE_ADDRESS, IllegalDataValueError(message="refused")
+            )
 
     inverter = SungrowInverter(restartable)
     await inverter.async_update()
@@ -567,7 +569,7 @@ async def test_a_refused_start_command_is_still_watched_for(
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     run = runner(full_unit)
-    full_unit.fail_write(12999, IllegalDataValueError("refused"))
+    full_unit.fail_write(12999, IllegalDataValueError(message="refused"))
     await _stuck(run, [0x0000])
 
     assert await run.async_ensure_running() is True
@@ -576,12 +578,12 @@ async def test_a_refused_start_command_is_still_watched_for(
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        (IllegalDataValueError("refused"), REFUSED),
+        (IllegalDataValueError(message="refused"), REFUSED),
         (
             ModbusConnectionError("Connection lost before response was received"),
             DROPPED,
         ),
-        (ServerDeviceBusyError("busy"), DROPPED),
+        (ServerDeviceBusyError(message="busy"), DROPPED),
         (TimeoutError("no answer"), DROPPED),
         (OSError("reset"), DROPPED),
     ],

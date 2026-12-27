@@ -56,11 +56,11 @@ class Inverter:
         self.reads.append((address, count))
         if address == self.busy_block and self.busy_left:
             self.busy_left -= 1
-            raise ServerDeviceBusyError(6, "server device busy")
+            raise ServerDeviceBusyError(message="server device busy")
         if address == self.silent_block:
             raise ModbusTimeoutError("no answer")
         if address <= self.refused < address + count:
-            raise IllegalDataAddressError(2, "illegal data address")
+            raise IllegalDataAddressError(message="illegal data address")
         return [7] * count
 
 

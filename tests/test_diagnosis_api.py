@@ -92,7 +92,7 @@ async def test_async_read_retrying_is_configurable_and_retries_failures() -> Non
 @pytest.mark.asyncio
 async def test_async_read_retrying_raises_a_refusal_at_once() -> None:
     """A refusal is the device answering; retried, a timeout could bury it."""
-    errors = [IllegalDataAddressError(0x02), TimeoutError()]
+    errors = [IllegalDataAddressError(), TimeoutError()]
     attempts = 0
 
     async def read(address: int, count: int) -> list[int]:
@@ -114,7 +114,7 @@ async def test_async_read_retrying_retries_busy() -> None:
         nonlocal attempts
         attempts += 1
         if attempts == 1:
-            raise ServerDeviceBusyError(0x06)
+            raise ServerDeviceBusyError
         return [address, count]
 
     assert await async_read_retrying(read, 10, 2, delay=0) == [10, 2]
@@ -130,7 +130,7 @@ async def test_async_read_retrying_retries_a_busy_dongle_s_0x04() -> None:
         nonlocal attempts
         attempts += 1
         if attempts == 1:
-            raise ServerDeviceFailureError(0x04)
+            raise ServerDeviceFailureError
         return [address, count]
 
     assert await async_read_retrying(read, 10, 2, delay=0) == [10, 2]
@@ -138,12 +138,12 @@ async def test_async_read_retrying_retries_a_busy_dongle_s_0x04() -> None:
 
 
 def test_an_answer_that_settles_nothing_is_not_a_refusal() -> None:
-    assert failure_state(ServerDeviceBusyError(0x06)) == "no answer"
-    assert failure_state(ServerDeviceFailureError(0x04)) == "no answer"
+    assert failure_state(ServerDeviceBusyError()) == "no answer"
+    assert failure_state(ServerDeviceFailureError()) == "no answer"
 
 
 def test_failure_state_distinguishes_refusal_from_no_answer() -> None:
-    assert failure_state(ModbusExceptionError(2)) == "refused"
+    assert failure_state(ModbusExceptionError.from_code(2)) == "refused"
     assert failure_state(TimeoutError()) == "no answer"
 
 
@@ -320,7 +320,7 @@ async def test_async_probe_words_announces_each_probe_before_reading() -> None:
     async def read_words(space: str, address: int, count: int) -> list[int]:
         events.append(f"read {space} {address}")
         if space == "holding":
-            raise ModbusExceptionError(2)
+            raise ModbusExceptionError.from_code(2)
         return [7] * count
 
     raw, states = await async_probe_words(
@@ -445,7 +445,7 @@ async def test_a_dump_says_which_address_it_waits_on_when_a_block_fails() -> Non
 
     async def read(space: str, address: int, count: int) -> list[int]:
         if count > 1 or address == 101:
-            raise ModbusExceptionError(2)
+            raise ModbusExceptionError.from_code(2)
         return [address]
 
     narrowed: list[tuple[int, int, int]] = []
@@ -605,7 +605,7 @@ async def test_unread_firmware_is_absent_and_empty_firmware_is_none() -> None:
     class Unit:
         async def read_input_registers(self, address: int, count: int) -> list[int]:
             if address == addresses["dsp"]:
-                raise ModbusExceptionError(2)
+                raise ModbusExceptionError.from_code(2)
             if address == addresses["battery"]:
                 return [0] * count
             return text[:count]
@@ -625,7 +625,7 @@ async def test_unread_firmware_is_absent_and_empty_firmware_is_none() -> None:
     ("raises", "state"),
     [
         (None, "answered"),
-        (ModbusExceptionError(2), "refused"),
+        (ModbusExceptionError.from_code(2), "refused"),
         (TimeoutError(), "no answer"),
     ],
 )
@@ -667,7 +667,7 @@ async def test_a_sibling_refusal_is_recorded_as_one(monkeypatch) -> None:
         async def read_input_registers(self, address: int, count: int) -> list[int]:
             reads[self.unit] = reads.get(self.unit, 0) + 1
             if self.unit == 200:
-                raise IllegalDataAddressError(0x02)
+                raise IllegalDataAddressError
             raise TimeoutError
 
     _raw, states = await diagnosis.async_probe_siblings(Unit, attempts=2)

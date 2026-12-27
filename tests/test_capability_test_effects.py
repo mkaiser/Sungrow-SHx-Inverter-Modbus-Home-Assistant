@@ -142,7 +142,7 @@ async def test_a_refused_write_records_which_exception_came_back(
     await inverter.async_update()
     run = runner(full_unit)
     full_unit.fail_write(
-        CHARGE_ADDRESS, ServerDeviceFailureError("exception 0x04: out of range")
+        CHARGE_ADDRESS, ServerDeviceFailureError(message="exception 0x04: out of range")
     )
 
     result = await run._probe_once(charge_probe(), 700.0, (10.0, 10000.0))
@@ -186,7 +186,7 @@ async def test_a_refused_behavioural_write_is_an_answer_only_over_a_cable(
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     full_unit.fail_write(
-        CHARGE_ADDRESS, ServerDeviceFailureError("exception 0x04: out of range")
+        CHARGE_ADDRESS, ServerDeviceFailureError(message="exception 0x04: out of range")
     )
     probe = charge_probe()
     verdicts = {}
@@ -231,7 +231,7 @@ async def test_a_refused_behavioural_write_names_the_exception_too(
     run = runner(full_unit)
     scripted(run, [3000.0] * 12)
     full_unit.fail_write(
-        CHARGE_ADDRESS, ServerDeviceFailureError("exception 0x04: out of range")
+        CHARGE_ADDRESS, ServerDeviceFailureError(message="exception 0x04: out of range")
     )
     probe = charge_probe()
 
@@ -274,13 +274,15 @@ async def test_the_reported_exception_is_the_one_from_the_failed_write(
 
     async def apply() -> str | None:
         full_unit.fail_write(
-            CHARGE_ADDRESS, ServerDeviceFailureError("0x04 while setting the cap")
+            CHARGE_ADDRESS,
+            ServerDeviceFailureError(message="0x04 while setting the cap"),
         )
         return await run._write(probe, 700.0)
 
     async def undo() -> None:
         full_unit.fail_write(
-            CHARGE_ADDRESS, ServerDeviceFailureError("0x04 while putting it back")
+            CHARGE_ADDRESS,
+            ServerDeviceFailureError(message="0x04 while putting it back"),
         )
         await run._write(probe, 5000.0)
 

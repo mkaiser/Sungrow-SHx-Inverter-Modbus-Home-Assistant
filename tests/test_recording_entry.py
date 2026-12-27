@@ -10,7 +10,7 @@ the wiring only.
 from __future__ import annotations
 
 import json
-import shutil
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -33,10 +33,14 @@ SG_SWITCH = "switch.sg5_0rs_diagnosis_record"
 
 
 @pytest.fixture(autouse=True)
-def _no_recording_left_behind(hass: HomeAssistant):
-    """Delete what a test recorded: Home Assistant's test config is shared."""
-    yield
-    shutil.rmtree(hass.config.path(".storage", "sungrow_modbus"), ignore_errors=True)
+def _a_config_folder_of_its_own(hass: HomeAssistant, tmp_path: Path) -> None:
+    """Record into this test's own folder.
+
+    A recording is a plain file under `.storage`, which the mocked storage
+    does not cover, and Home Assistant's test config is one folder for every
+    worker: cleared after one test, it took a parallel test's file with it.
+    """
+    hass.config.config_dir = str(tmp_path)
 
 
 SG_CLEAR = "button.sg5_0rs_diagnosis_recording_clear"

@@ -229,7 +229,7 @@ async def test_an_sh_t_refusing_0x06_on_the_days_still_opens_a_window(
 
     async def pearl(address: int, value: int) -> None:
         if address == CHARGE_ENABLE + 1:
-            raise ServerDeviceFailureError("Modbus Exception 0x04")
+            raise ServerDeviceFailureError(message="Modbus Exception 0x04")
         await write_register(address, value)
 
     charges.write_register = pearl  # type: ignore[method-assign]
@@ -260,12 +260,12 @@ async def test_a_schedule_refusing_both_function_codes_gets_no_time_written(
 
     async def pearl(address: int, value: int) -> None:
         if address in CHARGE_BLOCK:
-            raise ServerDeviceFailureError("Modbus Exception 0x04")
+            raise ServerDeviceFailureError(message="Modbus Exception 0x04")
         await write_register(address, value)
 
     async def pearl_block(address: int, values: list[int]) -> None:
         if address in CHARGE_BLOCK:
-            raise ServerDeviceFailureError("Modbus Exception 0x04")
+            raise ServerDeviceFailureError(message="Modbus Exception 0x04")
         await write_registers(address, values)
 
     charges.write_register = pearl  # type: ignore[method-assign]
@@ -528,7 +528,9 @@ async def test_a_window_the_dongle_hides_is_never_written(
     """
     real = dict(zip(range(33209, 33214), (13, 25, 13, 50, 59), strict=True))
     house.holding.update(real)
-    house.fail_read(6099, IllegalDataAddressError("0x02"), register_type="input")
+    house.fail_read(
+        6099, IllegalDataAddressError(message="0x02"), register_type="input"
+    )
     through = house.read_holding_registers
 
     async def by_first_register(address: int, count: int) -> list[int]:
@@ -555,7 +557,9 @@ async def test_a_window_the_dongle_hides_is_never_written(
 async def test_a_dongle_that_agrees_with_itself_keeps_the_window_check(
     house: MockModbusUnit,
 ) -> None:
-    house.fail_read(6099, IllegalDataAddressError("0x02"), register_type="input")
+    house.fail_read(
+        6099, IllegalDataAddressError(message="0x02"), register_type="input"
+    )
     run = await _run(house, charge_window=True)
     assert run.direct is False
     assert TWO_ANSWERS not in run.snapshot.unreadable.values()

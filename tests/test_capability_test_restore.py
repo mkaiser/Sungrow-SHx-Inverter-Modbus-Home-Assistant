@@ -48,7 +48,7 @@ from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS, FakeCloc
 
 
 async def test_the_restore_runs_even_when_the_budget_is_gone(
-    full_unit: MockModbusUnit,
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A run that ran out of time must not be a house left changed.
 
@@ -57,15 +57,27 @@ async def test_the_restore_runs_even_when_the_budget_is_gone(
     pins that running out of time is recorded as a skip rather than reported as
     a pass.
     """
+    full_unit.holding[CHARGE_ADDRESS] = 500
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     before = dict(full_unit.holding)
     run = CapabilityTest(inverter, options=Options(run_budget=0.001), clock=FakeClock())
+    effects = run._effects
+
+    async def leave_one_changed() -> list[Any]:
+        # A step the budget cut off after its write: without this nothing
+        # is left for the restore to do, and one that wrote nothing would pass.
+        await run._write(charge_probe(), 400.0)
+        return await effects()
+
+    monkeypatch.setattr(run, "_effects", leave_one_changed)
 
     outcome = await run.async_run()
 
     assert any(row.verdict == "not run" for row in outcome.probes)
-    assert outcome.restores
+    row = next(row for row in outcome.restores if row.field == CHARGE_POWER)
+    assert row.restored
+    assert row.attempts >= 1
     assert outcome.not_restored == ()
     assert same(full_unit.holding, before)
     assert outcome.code == 3
@@ -336,7 +348,7 @@ async def test_a_dongle_that_refuses_the_restore_is_not_believed(
     run = await preflighted(full_unit)
     run.direct = False
     _stale(full_unit, monkeypatch)
-    full_unit.fail_write(CHARGE_ADDRESS, IllegalDataValueError("refused"))
+    full_unit.fail_write(CHARGE_ADDRESS, IllegalDataValueError(message="refused"))
     await run._write(charge_probe(), 400.0)
 
     restores = await run.async_restore()
@@ -482,7 +494,9 @@ async def test_a_dongle_restore_leaves_alone_what_was_only_sent_its_own_word(
     run = await preflighted(full_unit)
     run.direct = False
     _stale(full_unit, monkeypatch)
-    full_unit.fail_write(CHARGE_ADDRESS, ServerDeviceFailureError("exception 0x04"))
+    full_unit.fail_write(
+        CHARGE_ADDRESS, ServerDeviceFailureError(message="exception 0x04")
+    )
     assert await run._write(charge_probe(), 5000.0) is not None
 
     restores = await run.async_restore()
@@ -650,7 +664,7 @@ async def test_a_restore_on_its_own_measures_the_transport_first(
     cache first, which is the defect this guards against.
     """
     full_unit.fail_read(
-        6099, IllegalDataAddressError("exception 0x02"), register_type="input"
+        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
     )
     full_unit.holding[CHARGE_ADDRESS] = 40
     inverter = SungrowInverter(full_unit)
@@ -702,7 +716,7 @@ async def test_the_state_of_charge_pair_never_crosses_on_its_way_back(
         held = {**full_unit.holding, address: value}
         if held[low] >= held[high]:
             refused.append(address)
-            raise ServerDeviceFailureError("exception 0x04")
+            raise ServerDeviceFailureError(message="exception 0x04")
         await plain(address, value)
 
     full_unit.write_register = write_register  # type: ignore[method-assign]
@@ -849,12 +863,17 @@ async def test_a_cancelled_run_still_puts_everything_back(
     prevent, so the cancellation has to pass through the restore rather than
     around it.
     """
+    full_unit.holding[CHARGE_ADDRESS] = 500
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     before = dict(full_unit.holding)
     run = CapabilityTest(inverter, clock=FakeClock())
 
     async def cancel_midway() -> list[Any]:
+        # Cancelled with a setting changed: otherwise the registers compare
+        # equal with or without a restore.
+        await run._write(charge_probe(), 400.0)
+        assert full_unit.holding[CHARGE_ADDRESS] == 40
         raise asyncio.CancelledError
 
     monkeypatch.setattr(run, "_readback", cancel_midway)
@@ -863,6 +882,10 @@ async def test_a_cancelled_run_still_puts_everything_back(
         await run.async_run()
 
     assert same(full_unit.holding, before)
+    assert run.last_restores
+    row = next(row for row in run.last_restores if row.field == CHARGE_POWER)
+    assert row.restored
+    assert row.attempts >= 1
 
 
 async def test_the_restore_outlasts_any_number_of_cancellations(

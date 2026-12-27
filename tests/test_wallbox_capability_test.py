@@ -23,7 +23,7 @@ import math
 from typing import Any
 
 from modbus_connection import (
-    ModbusExceptionError,
+    IllegalDataValueError,
     ModbusTimeoutError,
     ServerDeviceBusyError,
     ServerDeviceFailureError,
@@ -302,7 +302,7 @@ async def test_a_refused_write_is_recorded_with_its_exception_and_nothing_is_lef
     outcome, _ = await _run(box)
 
     assert outcome.steps[0].verdict == wct.REFUSED
-    assert "ModbusExceptionError" in outcome.conditions["refusals"][wct.OUTPUT_CURRENT]
+    assert "IllegalDataValueError" in outcome.conditions["refusals"][wct.OUTPUT_CURRENT]
     assert outcome.code == 3
     assert box.holding == box.original
 
@@ -313,7 +313,7 @@ async def test_a_busy_answer_is_dropped_not_refused() -> None:
     class Busy(FakeWallbox):
         async def write(self, address: int, word: int) -> None:
             if address == wct.OUTPUT_CURRENT and word != self.original[address]:
-                raise ServerDeviceBusyError(6, "busy")
+                raise ServerDeviceBusyError(message="busy")
             await super().write(address, word)
 
     box = Busy()
@@ -340,13 +340,13 @@ async def test_0x04_is_asked_again_before_it_is_a_refusal(
             if word != self.original[address] and self.left:
                 self.left -= 1
                 self.failed = reads_fail
-                raise ServerDeviceFailureError(4, "server device failure")
+                raise ServerDeviceFailureError(message="server device failure")
             await super().write(address, word)
 
         async def read(self, space: str, address: int, count: int) -> list[int]:
             if self.failed:
                 self.failed = False
-                raise ServerDeviceFailureError(4, "server device failure")
+                raise ServerDeviceFailureError(message="server device failure")
             return await super().read(space, address, count)
 
     box = Failing()
@@ -703,7 +703,7 @@ def _refuse_the_nth_write_to(box: FakeWallbox, address: int, n: int) -> None:
         if at == address:
             seen["count"] += 1
             if seen["count"] == n:
-                raise ModbusExceptionError(4, "illegal data value")
+                raise IllegalDataValueError
         await real(at, word)
 
     box.write = write  # type: ignore[method-assign]
@@ -1136,7 +1136,7 @@ async def test_above_the_rating_refused() -> None:
     class Refusing(FakeWallbox):
         async def write(self, address: int, word: int) -> None:
             if address == wct.OUTPUT_CURRENT and word > self.rated:
-                raise ModbusExceptionError(3, "illegal data value")
+                raise IllegalDataValueError(message="illegal data value")
             await super().write(address, word)
 
     refusing = Refusing(setting=160)

@@ -295,7 +295,9 @@ async def test_a_busy_tier_keeps_its_values_for_a_few_polls(
 
     async def reply(tier: str) -> UpdateReport:
         return UpdateReport(
-            failed={c: ServerDeviceBusyError("busy") for c in TIER_COMPONENTS[tier]}
+            failed={
+                c: ServerDeviceBusyError(message="busy") for c in TIER_COMPONENTS[tier]
+            }
         )
 
     def state() -> str:

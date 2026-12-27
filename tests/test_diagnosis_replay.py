@@ -282,7 +282,7 @@ def test_a_transport_given_as_a_flag_is_kept_against_the_measurement(
     monkeypatch.setattr(probe, "ModbusConnection", lambda *_a, **_k: _Refusing())
 
     async def refused(*_args, **_kwargs):
-        raise ModbusExceptionError(2)
+        raise ModbusExceptionError.from_code(2)
 
     async def refused_6100(*_args, **_kwargs):
         return "refused"

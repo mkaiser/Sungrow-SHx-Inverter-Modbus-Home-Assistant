@@ -74,7 +74,11 @@ async def test_a_name_that_is_not_a_wallbox_does_not_count() -> None:
 async def test_a_refusal_counts_as_an_answer_and_the_search_goes_on() -> None:
     # A refusal is the endpoint answering, so the dongle-only units are asked.
     _units, unit_for = _endpoint(
-        {3: ModbusExceptionError(2), 2: [0] * MODEL_NAME.length, 4: _words("AC011E-01")}
+        {
+            3: ModbusExceptionError.from_code(2),
+            2: [0] * MODEL_NAME.length,
+            4: _words("AC011E-01"),
+        }
     )
     assert await probe_units(unit_for) == 4
 

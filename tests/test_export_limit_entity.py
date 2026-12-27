@@ -81,7 +81,7 @@ def _firmware(
         minimum = unit.input[MINIMUM] * 10
         maximum = unit.input[MAXIMUM] * 10
         if not minimum <= stored <= maximum:
-            raise IllegalDataValueError(0x04)
+            raise IllegalDataValueError
         unit.holding[LIMIT] = stored
 
     return write_register
@@ -330,7 +330,7 @@ async def test_a_failed_read_writes_nothing_and_says_so(
     with (
         patch(
             "sungrow_modbus.hybrid_inverter.export_scale._word",
-            side_effect=IllegalDataValueError(0x02),
+            side_effect=IllegalDataValueError(),
         ),
         patch.object(type(sungrow_unit), "write_register", side_effect=recording),
         pytest.raises(HomeAssistantError, match="write scale"),

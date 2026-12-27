@@ -579,7 +579,9 @@ async def test_an_owner_write_takes_its_word_into_a_managed_leftover(
 
 LOST_OR_REFUSED = [
     pytest.param(ModbusTimeoutError("no answer"), True, id="lost"),
-    pytest.param(ModbusExceptionError(2, "illegal address"), False, id="refused"),
+    pytest.param(
+        ModbusExceptionError.from_code(2, "illegal address"), False, id="refused"
+    ),
 ]
 
 

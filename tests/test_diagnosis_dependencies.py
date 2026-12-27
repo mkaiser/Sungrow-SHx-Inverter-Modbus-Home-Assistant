@@ -54,8 +54,12 @@ THIRD_PARTY = {
 }
 
 #: Every script that runs on the published library rather than on a checkout:
-#: the diagnosis, and the capability test it imports and starts.
-PINNED_SCRIPTS = (SCAN / "sungrow_diagnosis.py", CONTROL / "sungrow_capability_test.py")
+#: each one that carries a PEP 723 header, found by it.
+PINNED_SCRIPTS = tuple(
+    path
+    for path in sorted(SCAN.glob("*.py"))
+    if "\n# /// script\n" in path.read_text(encoding="utf-8")
+)
 
 
 def _header(path: Path) -> dict:

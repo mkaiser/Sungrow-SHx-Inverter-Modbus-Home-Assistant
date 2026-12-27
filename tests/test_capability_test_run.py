@@ -81,7 +81,7 @@ async def test_a_value_the_device_will_not_take_back_is_never_written(
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     full_unit.fail_write(
-        FORCED_POWER_ADDRESS, ServerDeviceFailureError("exception 0x04")
+        FORCED_POWER_ADDRESS, ServerDeviceFailureError(message="exception 0x04")
     )
     writes: list[Any] = []
     full_unit.on_write(writes.append)
@@ -350,7 +350,7 @@ async def test_a_dongle_endpoint_says_its_readbacks_cannot_be_believed(
     """
     # 6100 is the direct-only block; refusing it is what a dongle does.
     full_unit.fail_read(
-        6099, IllegalDataAddressError("exception 0x02"), register_type="input"
+        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
     )
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
@@ -467,7 +467,7 @@ async def test_a_busy_device_is_retried_rather_than_called_a_dongle(
         if where.address == 6099:  # register 6100, from the specification
             attempts += 1
             if attempts == 1:
-                raise ServerDeviceBusyError("exception 0x06")
+                raise ServerDeviceBusyError(message="exception 0x06")
         return await original(where)
 
     run.inverter.async_read = busy_once  # type: ignore[method-assign]

@@ -733,8 +733,8 @@ async def test_a_wallbox_probe_tells_a_lost_read_from_a_refusal(
     errors = {
         "timeout": ModbusTimeoutError("no answer"),
         "lost": ModbusConnectionError("the session dropped"),
-        "busy": ServerDeviceBusyError(6, "server device busy"),
-        "refused": IllegalFunctionError("refused"),
+        "busy": ServerDeviceBusyError(message="server device busy"),
+        "refused": IllegalFunctionError(message="refused"),
     }
     length = direct.wallbox_reader.MODEL_NAME.length
     name = [int.from_bytes(b"AC", "big"), int.from_bytes(b"22", "big")]

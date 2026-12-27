@@ -38,12 +38,18 @@ async def test_6100_answered_is_direct() -> None:
 
 
 async def test_6100_refused_is_a_module() -> None:
-    assert await async_direct(_raises(IllegalDataAddressError("refused"))) is False
+    assert (
+        await async_direct(_raises(IllegalDataAddressError(message="refused"))) is False
+    )
 
 
 @pytest.mark.parametrize(
     "error",
-    [ModbusConnectionError("lost"), ServerDeviceBusyError("busy"), TimeoutError()],
+    [
+        ModbusConnectionError("lost"),
+        ServerDeviceBusyError(message="busy"),
+        TimeoutError(),
+    ],
 )
 async def test_a_failed_read_says_nothing(error: Exception) -> None:
     """A lost or busy read is not a refusal."""

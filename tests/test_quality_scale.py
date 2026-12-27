@@ -20,6 +20,7 @@ import tomllib
 import pytest
 import yaml
 
+from custom_components.sungrow_modbus import entry_setup
 import homeassistant
 
 REPO = Path(__file__).resolve().parent.parent
@@ -35,7 +36,7 @@ TRANSLATABLE = {
     "ServiceValidationError",
     "UpdateFailed",
 }
-PLATFORMS = ("binary_sensor", "button", "number", "select", "sensor", "switch", "time")
+PLATFORMS = tuple(platform.value for platform in entry_setup.PLATFORMS)
 
 
 def _declared() -> dict[str, dict[str, str]]:

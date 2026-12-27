@@ -39,6 +39,15 @@ def _documents() -> list[Path]:
             *DOC.glob("*.md"),
             *(REPO / "device-diagnosis").glob("*.md"),
             *(REPO / ".claude" / "skills").glob("*/SKILL.md"),
+            # The procedures themselves: `.claude/skills` holds only stubs.
+            # The method's own skills are copied in from its template, which
+            # names files a project may not have, and are checked there.
+            *(
+                path
+                for path in (REPO / ".agents" / "skills").glob("*/SKILL.md")
+                if not path.parent.name.startswith("copier-agent-workflow-")
+            ),
+            *(REPO / "skills").rglob("*.md"),
         ]
     )
 
@@ -54,7 +63,7 @@ def _rel(path: Path) -> str:
 #: then at least one more segment.
 REPO_PATH = re.compile(
     r"`((?:src|custom_components|doc|device-diagnosis|tests|scripts|plans"
-    r"|\.wiki|\.github|\.claude|\.devcontainer)/[^`\s]+)`"
+    r"|\.wiki|\.github|\.claude|\.devcontainer|\.agents|backlog|skills)/[^`\s]+)`"
 )
 
 #: A relative Markdown link's target, before any anchor.

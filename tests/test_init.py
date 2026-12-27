@@ -124,7 +124,7 @@ async def test_through_a_winet_s_the_device_page_links_its_web_interface(
 ) -> None:
     """6100 refused and a WiNet-S fitted: the *Visit* link opens the dongle."""
     sungrow_unit.fail_read(
-        6099, IllegalDataAddressError("exception 0x02"), register_type="input"
+        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
     )
     sungrow_unit.input[13264] = encode_string("WINET-SV200.001.00.P045", 15)
     entry = await _setup(hass, sungrow_unit)

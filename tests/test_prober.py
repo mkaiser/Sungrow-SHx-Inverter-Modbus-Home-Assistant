@@ -73,7 +73,7 @@ class Held:
                 raise ModbusTimeoutError("no answer")
             words = link.units[self.unit_id]
             if address not in words:
-                raise IllegalDataAddressError("refused")
+                raise IllegalDataAddressError(message="refused")
             return [words.get(address + i, 0) for i in range(count)]
 
 

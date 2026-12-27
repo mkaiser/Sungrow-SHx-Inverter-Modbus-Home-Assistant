@@ -86,8 +86,11 @@ async def test_the_car_follows_each_user_current_and_the_house_is_put_back() -> 
     assert house.session
 
 
-async def test_only_the_inverter_is_written_and_never_under_six_amperes_kept() -> None:
-    house = FakeHouse()
+@pytest.mark.parametrize("floor_refused", [True, False])
+async def test_only_the_inverter_is_written_and_never_under_six_amperes_kept(
+    floor_refused: bool,
+) -> None:
+    house = FakeHouse(floor_refused=floor_refused)
     await _run(house)
 
     assert {address for address, _ in house.writes} <= {
@@ -95,6 +98,16 @@ async def test_only_the_inverter_is_written_and_never_under_six_amperes_kept() -
         ev.MODE,
         ev.USER_CURRENT,
     }
+    # An inverter that takes 5 A gets 6 A as the very next write.
+    floor = round(ev.MIN_AMPS / ev.AMPS_PER_COUNT)
+    under = [
+        index
+        for index, (address, word) in enumerate(house.writes)
+        if address == ev.USER_CURRENT and word < floor
+    ]
+    assert bool(under) is not floor_refused
+    for index in under:
+        assert house.writes[index + 1] == (ev.USER_CURRENT, floor)
 
 
 async def test_the_mode_is_switched_before_the_first_user_current() -> None:
@@ -189,7 +202,7 @@ class BusyOnce(FakeHouse):
         """Answer busy once per word, then as gerd's inverter."""
         if (address, word) not in self.busy_for:
             self.busy_for.add((address, word))
-            raise ServerDeviceBusyError(6, "server device busy")
+            raise ServerDeviceBusyError(message="server device busy")
         await super().write(address, word)
 
 
@@ -210,7 +223,7 @@ class BusyForTheFloor(FakeHouse):
     async def write(self, address: int, word: int) -> None:
         """Answer busy to the offer under the floor, each time."""
         if address == ev.USER_CURRENT and word < 60:
-            raise ServerDeviceBusyError(6, "server device busy")
+            raise ServerDeviceBusyError(message="server device busy")
         await super().write(address, word)
 
 

@@ -20,13 +20,13 @@ hand-edit*).
 | Capability test: judging it | `src/sungrow_modbus/capability_test/` `effects*.py`, `plausibility*.py`, `documented.py`, `documented_ledger.py`, `ledger.py`, `labels.py`, `results.py`, `coverage.py` | 2026-12-27 |
 | Other devices | `src/sungrow_modbus/` `battery/`, `wallbox/`, `string_inverter/`, `ihomemanager/`, `logger/`, `energybridge/`, `micro_inverter/`, `cards/` | 2026-12-27 |
 | Library core | `src/sungrow_modbus/*.py` | 2026-12-27 |
-| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `entry_*.py`, `coordinator.py`, `config_flow*.py`, `options_flow*.py`, `migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `mac.py`, `former_yaml.py`, `kept_firmware.py`, `lazy_save.py`, `seen_trackers.py`, `silent_blocks.py`, `silent_units.py`, `subdevice_retry.py` | 2026-12-20 |
-| Integration: entities | `custom_components/sungrow_modbus/` `entity.py`, the platforms (`sensor.py`, `number.py`, `switch.py`, `select.py`, `time.py`, `button.py`, `binary_sensor.py`), `write_owner.py`, `continuous.py`, `external.py`, `cluster.py`, `site.py`, `energy_sums.py`, `grid_day.py`, `modes.py` with `blueprints/`, the hand-written `*_descriptions.py` | 2026-12-19 |
-| Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `documented_runs.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py` with `services.yaml`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py`, `site_diagnosis.py`, `id_changes.py`, `frontend/*.js` | 2026-12-19 |
+| Integration: setup and flows | `custom_components/sungrow_modbus/` `__init__.py`, `entry_*.py`, `coordinator.py`, `config_flow*.py`, `options_flow*.py`, `migration.py`, `flow_entity_ids.py`, `const.py`, `route.py`, `network_records.py`, `mac.py`, `former_yaml.py`, `kept_firmware.py`, `lazy_save.py`, `seen_trackers.py`, `silent_blocks.py`, `silent_units.py`, `subdevice_retry.py` | 2026-12-27 |
+| Integration: entities | `custom_components/sungrow_modbus/` `entity.py`, the platforms (`sensor.py`, `number.py`, `switch.py`, `select.py`, `time.py`, `button.py`, `binary_sensor.py`), `write_owner.py`, `continuous.py`, `external.py`, `cluster.py`, `site.py`, `energy_sums.py`, `grid_day.py`, `modes.py` with `blueprints/`, the hand-written `*_descriptions.py` | 2026-12-27 |
+| Integration: diagnosis and capability test | `custom_components/sungrow_modbus/` `diagnosis*.py`, `device_diagnosis.py`, `diagnostics.py`, `download.py`, `recording.py`, `capability_test.py`, `documented_capability_test.py`, `documented_runs.py`, `wallbox_*.py`, `testimony.py`, `repairs.py`, `services.py` with `services.yaml`, `websocket.py`, `dashboard.py`, `texts.py`, `links.py`, `ihomemanager.py`, `site_diagnosis.py`, `id_changes.py`, `frontend/*.js` | 2026-12-27 |
 | Diagnosis scripts | `device-diagnosis/scripts/` | 2026-12-27 |
-| Generators and helpers | `scripts/generate/`, `scripts/helpers/` | 2026-12-19 |
-| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/`, `.githooks/`, `.devcontainer/` | 2026-12-20 |
-| Tests | `tests/`: what a test really proves, duplicates, tests that read a source file by name | 2026-12-20 |
+| Generators and helpers | `scripts/generate/`, `scripts/helpers/` | 2026-12-27 |
+| Dev, release and CI | `scripts/dev/`, `scripts/release/`, `Makefile`, `.github/workflows/`, `.githooks/`, `.devcontainer/` | 2026-12-27 |
+| Tests | `tests/`: what a test really proves, duplicates, tests that read a source file by name | 2026-12-27 |
 
 ## Checklist, per file
 

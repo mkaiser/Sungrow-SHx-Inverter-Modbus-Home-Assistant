@@ -108,7 +108,7 @@ def test_a_component_that_never_answers_is_reported_not_hidden() -> None:
         for address in range(13199, 13215):
             unit.fail_read(
                 address,
-                IllegalDataAddressError(2),
+                IllegalDataAddressError(),
                 register_type="input",
             )
         return await _async_decoded_readings(unit, 1)
@@ -289,11 +289,11 @@ def test_a_cell_block_a_dongle_refuses_leaves_the_pack_summary_intact() -> None:
 
         async def read_input_registers(self, address, count):
             if address >= 10756:
-                raise IllegalDataAddressError(2)
+                raise IllegalDataAddressError
             return await self._inner.read_input_registers(address, count)
 
         async def read_holding_registers(self, address, count):
-            raise IllegalDataAddressError(2)
+            raise IllegalDataAddressError
 
     class _Connection:
         def for_unit(self, unit_id):
@@ -365,9 +365,9 @@ class _DumpUnit:
         if count > 1 or address == 102:
             raise ModbusTimeoutError("no answer")
         if address == 101:
-            raise IllegalDataAddressError(2)
+            raise IllegalDataAddressError
         if address == 103:
-            raise ServerDeviceBusyError(6)
+            raise ServerDeviceBusyError
         return [7]
 
 
@@ -537,7 +537,7 @@ class _RefusingThenQuiet:
         if (address, count) in self.asked:
             raise ModbusTimeoutError("no answer")
         self.asked.add((address, count))
-        raise IllegalDataAddressError(2)
+        raise IllegalDataAddressError
 
     read_holding_registers = read_input_registers
 

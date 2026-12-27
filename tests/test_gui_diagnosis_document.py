@@ -305,7 +305,7 @@ async def test_a_refusal_and_a_timeout_are_recorded_differently() -> None:
             if address == 4999:
                 return [0x0E00] * count
             if address == 5014:
-                raise IllegalDataAddressError("no such register")
+                raise IllegalDataAddressError(message="no such register")
             raise ModbusTimeoutError("Response timeout after 10.0 seconds")
 
     with patch.object(
@@ -779,7 +779,7 @@ async def test_a_refused_6100_is_a_dongle_and_a_lost_read_is_neither(
     entry = await _setup(hass, sungrow_unit)
 
     sungrow_unit.fail_read(
-        6099, IllegalDataAddressError("exception 0x02"), register_type="input"
+        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
     )
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert "WiNet-S" in result["description_placeholders"]["diagnosis"]
