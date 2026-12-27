@@ -3,8 +3,8 @@
 The hybrid's capability test (`engine.py`) is built around the hybrid's map,
 and the wallbox's (`wallbox/capability_test.py`) around one disputed scale. An
 SG, an iHomeManager and a Logger each document a handful of controls -- a
-start/stop word, a limitation switch and its setting, a forced charge -- and
-nothing here has watched any of them. This engine runs **a table**: the
+start/stop word, a limitation switch and its setting, a forced charge. This
+engine runs **a table**: the
 device's `Control`s, the `Check`s that write them, and a `sample` that reads
 what the device is doing. A device is a table and a few effect observers, and
 there is one restore to get right, not three.
@@ -459,7 +459,9 @@ class DocumentedCapabilityTest:
             _LOGGER.warning(
                 "%s capability test: lost the device: %s", self.table.device, err
             )
-            self._worst(1 if not self._run.snapshot["touched"] else 3)
+            # 1 is "nothing ran": not after a check that ran and was put back.
+            ran = self._run.snapshot["touched"] or self._run.steps
+            self._worst(3 if ran else 1)
             self._run.conditions["guard"] = f"the device stopped answering: {err}"
         finally:
             await shielded(self._restore(), f"{self.table.device} capability test")
@@ -790,8 +792,9 @@ class DocumentedCapabilityTest:
         try:
             await self._flush()
             await self._touch(spec.control)
-        except Guard:
-            # The stop was not sent: a device that runs on is no alarm.
+        except BaseException:
+            # The stop was not sent, a cancellation included: a device that
+            # runs on is no alarm.
             self._run.snapshot["stopped_at"] = None
             raise
         stop_failed = await self._send(spec.control, spec.stop)
@@ -946,9 +949,21 @@ class DocumentedCapabilityTest:
                     RestoreResult(name, -1, False, 0, "not in this table")
                 )
                 continue
-            self._settle(
-                await self._restore_one(control, self._run.snapshot["raw"][name])
-            )
+            try:
+                row = await self._restore_one(control, self._run.snapshot["raw"][name])
+            except Exception as err:
+                # Whatever it is, the controls after this one still go back.
+                _LOGGER.exception(
+                    "%s capability test: restoring %s failed", self.table.device, name
+                )
+                row = RestoreResult(
+                    name,
+                    self._run.snapshot["raw"].get(name, -1),
+                    False,
+                    0,
+                    f"the restore itself failed: {type(err).__name__}: {err}",
+                )
+            self._settle(row)
         await self._read_again()
         for name, spec in start_stop.items():
             if name not in self._run.snapshot["touched"]:

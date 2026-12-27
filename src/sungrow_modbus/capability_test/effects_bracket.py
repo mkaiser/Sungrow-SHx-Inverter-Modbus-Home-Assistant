@@ -74,7 +74,7 @@ class BracketSteps(ReadbackSteps):
     async def _window(
         self, observable: Callable[[Sample], float | None]
     ) -> list[float]:
-        """Collect one window of samples, discarding the ones that did not read."""
+        """Collect one window of samples, discarding the values that are None."""
         values: list[float] = []
         deadline = self.clock.monotonic() + WINDOW
         while self.clock.monotonic() < deadline:
@@ -389,9 +389,16 @@ class BracketSteps(ReadbackSteps):
             )
             return measured._replace(detail="it was already at the commanded power")
 
+        # A decade or a sign is something the command did: a battery idling at
+        # 13 W, or discharging 1250 W into the night's load, under a 1250 W
+        # forced charge the inverter ignored moved nowhere, and is "nothing
+        # moved" below, which is looked at again -- not a finding that stands.
+        moved = abs(delta) > max(
+            SIGNIFICANCE * max(before_mad, after_mad_), EFFECT_FLOOR_W
+        )
         if setpoint and commanded:
             decade = self._decade(during_mid, commanded)
-            if decade is not None and decade != 1.0:
+            if decade is not None and decade != 1.0 and moved:
                 self._worst(4)
                 return measured._replace(
                     verdict=EFFECT_SCALED,
@@ -402,7 +409,9 @@ class BracketSteps(ReadbackSteps):
                 return measured._replace(
                     verdict=CONFIRMED, ratio=during_mid / commanded
                 )
-            if math.isclose(during_mid, -commanded, rel_tol=self.EFFECT_TOLERANCE):
+            if moved and math.isclose(
+                during_mid, -commanded, rel_tol=self.EFFECT_TOLERANCE
+            ):
                 self._worst(4)
                 return measured._replace(verdict=SIGN_INVERTED, ratio=-1.0)
 
@@ -460,10 +469,7 @@ class BracketSteps(ReadbackSteps):
                 detail=f"{observable_label} did not start: {delta:+.0f} W",
             )
 
-        significant = abs(delta) > max(
-            SIGNIFICANCE * max(before_mad, after_mad_), EFFECT_FLOOR_W
-        )
-        if not significant:
+        if not moved:
             self._worst(3)
             return measured._replace(
                 verdict=NO_EFFECT,

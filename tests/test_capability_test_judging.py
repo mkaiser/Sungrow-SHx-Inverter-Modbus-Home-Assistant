@@ -305,6 +305,27 @@ async def test_the_right_magnitude_in_the_wrong_direction_is_named(
     assert run.code == 4
 
 
+@pytest.mark.parametrize(
+    "held_at", [12.0, 150.0, -1250.0], ids=["idle", "a tenth", "the other way"]
+)
+async def test_a_decade_or_a_sign_needs_something_to_have_moved(
+    sungrow_unit: MockModbusUnit, held_at: float
+) -> None:
+    """A battery that stayed where it was did not act on the command at all.
+
+    Idling, charging a tenth from the PV surplus, or discharging the command's
+    size into the night's load, under a forced charge the inverter ignored:
+    each read as a finding, which outranks every later confirmation.
+    """
+    run = runner(sungrow_unit)
+    scripted(run, [held_at] * 10, [held_at + 2.0] * 10, [held_at - 1.0] * 10)
+
+    result = await _bracket(run, 1250.0, setpoint=True)
+
+    assert result.verdict == NO_EFFECT
+    assert run.code == 3
+
+
 async def test_nothing_happening_is_reported_as_nothing_happening(
     sungrow_unit: MockModbusUnit,
 ) -> None:

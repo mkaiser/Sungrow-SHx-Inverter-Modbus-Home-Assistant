@@ -615,3 +615,81 @@ async def test_a_write_that_was_never_sent_is_not_put_back(device, clock) -> Non
     outcome = await run.async_run()
     assert device.writes == []
     assert outcome.code == 2
+
+
+async def test_a_stop_cancelled_before_it_is_sent_leaves_no_alarm(
+    device, clock
+) -> None:
+    """Cancelled while the snapshot is kept: no stop went out, so no code 5.
+
+    `stopped_at` is set before that save and only a guard took it back, so
+    the restore reported a device that may still be stopped.
+    """
+
+    async def cancelled(snapshot) -> None:
+        if snapshot["stopped_at"] is not None:
+            raise asyncio.CancelledError
+
+    run = DocumentedCapabilityTest(
+        device,
+        TABLE,
+        Options(leave=True, checks=frozenset({"start_stop"})),
+        clock=clock,
+        on_snapshot=cancelled,
+    )
+    with pytest.raises(asyncio.CancelledError):
+        await run.async_run()
+    assert device.writes == []
+    assert run._run.snapshot["stopped_at"] is None
+    assert 5 not in run._run.codes
+
+
+async def test_one_control_s_restore_failing_does_not_end_the_restore(
+    device, clock
+) -> None:
+    """An unexpected error putting one control back is a row, and the rest go back."""
+    run = _run(device, clock, checks=frozenset({"limit_readback"}))
+    real, restore = run._restore_one, run._restore
+    restoring = False
+
+    async def breaks_on_the_setting(control, original):
+        if restoring and control.name == "limit_setting":
+            raise IndexError("an empty read")
+        return await real(control, original)
+
+    async def the_final_restore() -> None:
+        nonlocal restoring
+        restoring = True
+        # As a check that died midway leaves it: both still to go back.
+        run._run.snapshot["touched"][:] = ["limit_switch", "limit_setting"]
+        device.holding[5006], device.holding[5007] = 0xAA, 500
+        await restore()
+
+    run._restore_one = breaks_on_the_setting  # type: ignore[method-assign]
+    run._restore = the_final_restore  # type: ignore[method-assign]
+    outcome = await run.async_run()
+
+    assert outcome.code == 5
+    assert [row.control for row in outcome.not_restored] == ["limit_setting"]
+    assert device.holding[5006] == 0x55, "the switch still went back"
+
+
+async def test_a_link_lost_after_a_check_ran_is_not_nothing_ran(device, clock) -> None:
+    """Code 1 says nothing ran; a check that ran and was put back is not that."""
+    run = _run(device, clock, checks=frozenset({"limit_readback", "limit_effect"}))
+    real = run._apply
+    calls = 0
+
+    async def lost_on_the_second(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            # The first check ran and went back: nothing is touched now.
+            run._run.snapshot["touched"].clear()
+            raise TimeoutError("the link dropped")
+        return await real(*args, **kwargs)
+
+    run._apply = lost_on_the_second  # type: ignore[method-assign]
+    outcome = await run.async_run()
+
+    assert outcome.code == 3
