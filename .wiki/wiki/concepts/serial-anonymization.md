@@ -71,8 +71,9 @@ The rule is in `AGENTS.md`; this page is how it is carried out.
   192.168/16) outright (2026-11-29), so in those ranges a reviewer, not the
   test, keeps another owner's address out. The diagnosis's closing summary, the
   part that gets pasted into issues, names `<host>` in its run-later command
-  and an unreadable port by its last two octets, which the maintainer
-  accepts as publishable (2026-11-28).
+  and what answered unread on port 516 only as a count per port
+  (`device-diagnosis/scripts/python/diagnosis_summary.py`, `_summary_unreadable`):
+  nobody was asked whether those hosts' addresses may go out.
 - **An error's text names the host.** The Modbus library says "could not connect
   to" with host and port, pymodbus and the operating system word it their own
   way, and a run keeps that text as the reason a step failed.

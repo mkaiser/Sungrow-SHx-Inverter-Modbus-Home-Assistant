@@ -199,10 +199,11 @@ the import limit whether it holds a grid charge to the cap. The EMS heartbeat
 is how your firmware gets the **External EMS heartbeat** as a setting (it needs
 the battery under 85 % and not charging already).
 
-#### In a terminal, the default is no
+#### In a terminal, it is the last question
 
-The default answer is no. Press Enter, or run it with nobody at the
-keyboard, and nothing is written. A diagnosis that ran without it prints the
+At the keyboard Enter is yes, after the question has read out every effect.
+With nobody there — no terminal, or input that ends at the question — the
+answer is no and nothing is written. A diagnosis that ran without it prints the
 command that runs it later, into the document just written:
 
 ```bash
@@ -280,8 +281,9 @@ credit, and a comment.
 Every question has a flag, and a flag given is a question not asked
 (`scripts/diagnosis.sh --help` lists them). Before it starts reading, the diagnosis
 prints the line that repeats the run with every answer and asks nothing —
-with the real host on screen, and with `<host>` and `--address-tail` in the
-document's `command_line`:
+with the real host on screen, and with `<host>` in the document's
+`command_line`, beside `--address-tail` only where you allowed the two octets
+to be published:
 
 ```
 python/sungrow_diagnosis.py <host> --address-tail 001.050 --unit 1 --pollers no

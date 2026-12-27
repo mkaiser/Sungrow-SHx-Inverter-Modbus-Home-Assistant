@@ -4,10 +4,11 @@ title: Doc review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-19T18:49:48Z'
+updated_date: '2026-12-27T14:03:30Z'
 field_updated_at:
-  content: '2026-12-19T18:49:48.722Z'
-due_date: '2027-01-02'
+  assignee: '2026-12-27T14:03:30.374Z'
+  content: '2026-12-27T14:03:10.571Z'
+due_date: '2027-01-10'
 labels:
   - docs
   - agent
@@ -41,4 +42,8 @@ Review the doc unit with the oldest Last executed in `backlog/recurring/review-d
 2026-12-19 18:50 CET (save): the unit Design is committed as 8bb6646, not pushed, asked. Nothing runs.
 
 2026-12-19 19:52 CET (close): committed with this note, not pushed. Nothing of this session runs or is uncommitted.
+
+2026-12-27 14:50 CET: all seven units in one round, on the maintainer's request, after the complete code review of T-127 (Code review round) was committed (12 commits, not pushed). One fork per unit reads its docs and their wiki pages against the code and fixes what no longer matches; nothing gated or committed yet.
+
+2026-12-27 15:03 CET: all seven units done and committed, one commit each, gate green (make check exit 0, 14745 passed, 1 skipped), not pushed. Install and use: what an SG refuses of the writing actions; which options sections start open; a microinverter entry has no options. Migration: the InfluxDB guide follows the helper (no pair for legacy-only entities, seven-day windows, the unpaced dry run) and warns beside the two recipes T-307 (InfluxDB helper recipes) questions; the entity_ids values in the migration skill. Dashboards and automations: the hold button's text, the refused export-limit write in scenes.md, the wallbox window in evcc.md, an entity name in emhass.md; the panel's id patterns follow the blueprints. Capability test and wallbox: the restore page and a comment no longer promise 100 s at a stop (T-294 (Restore under closed link)); the cable rule and the battery-moved rule; wallbox_registers.md's 21364/21365 rows. Design: the EnergyBridge probe's condition, simulated runs, the entry kinds, delivery. Development: the layout, the restart deadline, the generated files, the retired preview channel. Diagnosis: Enter at the capability-test question, read_on, the address tail. Filed: T-311 (Preview mirror leftovers), T-312 (Wallbox 21364 echo). Not read: listed per unit in the session report (emhass skills, sync.yml's steps, the wiki source summaries, measured figures not traced to their wiki sources).
 <!-- SECTION:NOTES:END -->

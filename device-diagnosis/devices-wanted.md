@@ -23,7 +23,7 @@ details are under [Why each one](#why-each-one).
 | # | Device or situation | What one diagnosis settles |
 | --- | --- | --- |
 | 1 | **An inverter of the K or MG family** (SH*K, MG*RL) | Nothing from either family has been read, so every capability the two are given today is an inference |
-| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Five units have been read and agree; two ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
+| 2 | **An iHomeManager** (unit 247, port 502, 503 or 504): a **recording** of 24 hours or longer, and the extended test on auto repeat, **on a day the house exports over 1 kW** | Six units have been read and agree; two ran the extended test on winter days without export, so whether it obeys its feed-in limitation is still unwatched. Its Modbus TCP must be opened in the app first, see [item 2](#2-an-ihomemanager-recorded-for-a-day) |
 | 3 | **An SH10T (or any SH-T on P038 or P041) through its WiNet-S**, with the capability test and feed-in limitation allowed, in daylight with export, and nothing else polling it | Two SH15Ts held their export limit with register 13074 storing the word as handed, on P071 and on P067; on the SH10T's P041 that answer is the probe's alone, with no export to cap. A cap watched holding export there settles it for the SH10T too |
 | 4 | **A Sungrow Logger1000, 3000 or 4000**; **recording**, 24 hours or longer | The first reading of the Logger itself: inverters have been read through one, the Logger not. A recording shows its array power through a day, which its capability test will be judged by. Answer *a Logger* to the transport question so the diagnosis also reads the Logger itself |
 | 5 | **A third wallbox model** (AC007-00), or a second AC011E-01 | One AC011E-01 and four AC22E-01s have been read. A second AC011E-01 tells a unit's values from a model's constants; an AC007-00 is unread entirely |
@@ -60,7 +60,7 @@ last diagnosis (that is how a silent change is noticed), **the first capability
 test** for its model and firmware, **both paths** of one machine minutes
 apart, or a **battery size** nobody has read.
 
-A **second master/slave cluster** was read on 2026-11-17 and kept both rules the
+A **second master/slave cluster** has been read and kept both rules the
 config flow rests on -- a slave's own unit id is 2, and it answers 0 where a lone
 inverter answers 0xFFFF -- so a third is no longer wanted on its own account.
 
@@ -105,7 +105,7 @@ YAML package gave on the same machine is itself a finding.
 
 ### 2. An iHomeManager, recorded for a day
 
-Five units have been read, on `iHomeManager-SV930.001.00.P014`, `P020` and `P023`, and
+Six units have been read, on `iHomeManager-SV930.001.00.P014`, `P020` and `P023`, and
 answered the same registers. Two ran the extended test on winter days:
 neither house exported 1 kW, so the export cap was never tried, and the feed-in
 limitation's ratio (8031) refused a write while the limitation was off. What is
@@ -156,7 +156,7 @@ nothing from a real Logger has been recorded. See
 ### 5. A third wallbox model
 
 Sungrow publishes no register document, so every name in the map comes from
-reading. An AC011E-01 read on 2026-11-16 settled the output current setting's
+reading. An AC011E-01 settled the output current setting's
 scale -- 0.1 A per count, against 0.01 A in another source's AC011E-based map
 ([wallbox_registers.md](../doc/wallbox_registers.md)) -- and found a wallbox
 at unit 4 behind a WiNet-S, where the only one measured before answered at 3.
@@ -192,7 +192,7 @@ Register 31211, the PV cut, answers on all four, and has been watched cutting
 on P065, P066, P067 and P070, so the integration offers the switch on those
 ([register 31211](../.wiki/wiki/entities/register-31211.md)). A capability test
 in daylight, with the PV cut allowed, watches it on one more. P066 was settled
-on 2026-11-20 over RS485: 811 W before, 0 W during, 576 W after.
+over RS485: 811 W before, 0 W during, 576 W after.
 
 ### 9. Any SG string inverter, recorded across a sunny day
 

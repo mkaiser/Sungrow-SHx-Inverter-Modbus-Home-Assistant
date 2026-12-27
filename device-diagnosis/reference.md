@@ -162,7 +162,8 @@ The rest of what is removed before anything is published:
 The real serial and the full address are written to no file but the run's
 transcript, and the closing summary names neither. `tests/test_no_real_serials.py`
 checks every tracked file for the shape of a serial, and `tests/test_no_real_addresses.py`
-for a private address that is not a known stand-in.
+for a link-local or carrier-grade address that is not on its list; its
+docstring says which ranges it leaves to a reviewer.
 
 ### How much of the address
 
@@ -504,7 +505,7 @@ written by `sungrow_capability_test.py --export-scale --merge-into <document>`:
 | `mode_lifted` | whether feed-in limitation was switched on for the write and back |
 | `left_changed` | whether anything was left different |
 | `reason` | why that write answers the question |
-| `read_at` | when the scale was asked, which is often not the document's own reading time |
+| `read_on` | the date the scale was asked, which is often not the day of the document's own reading |
 
 The write is chosen so that it changes nothing on either firmware: a no-op
 under one reading, out of range and refused under the other. The answer is the
@@ -539,8 +540,9 @@ unit, the path (`tls`), the stand-ins, the decoded readings and a dump cut at
 the data-point starts the TLS path accepts. Its name is
 `<model>-<reporter>-<stand-in>-wallbox-tls`, and the stand-in is the one the
 dongle document of the same house carries, so the two can be matched. It
-says `"document": "wallbox"`, which is how the checks and
-`doc/compatibility.md` leave it out of the inverter corpus;
+says `"document": "wallbox"` and is committed to
+`device-diagnosis/results/wallbox/`, outside the inverter corpus
+`doc/compatibility.md` is built from;
 `tests/test_wallbox_documents.py` holds it to its masks, to its own filename
 and to the address rule.
 
