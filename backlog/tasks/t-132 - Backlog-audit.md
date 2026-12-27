@@ -4,7 +4,9 @@ title: Backlog audit
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-18T22:18:42Z'
+updated_date: '2026-12-27T14:11:08Z'
+field_updated_at:
+  content: '2026-12-27T14:11:08.892Z'
 due_date: '2027-01-18'
 labels:
   - tooling
@@ -119,4 +121,21 @@ No cycles. New work not in the backlog: pull request #807 (burakkavak) gives the
 2026-12-18 CET (audit): applied: all rows but those on T-196 (Ingest the manuals folder), T-200 (Writable EMS heartbeat) and T-201 (Diagnosis over TLS 516). T-030 (T-series energy counters) and T-112 (Unit 2 lost answer) were settled by the work and archived; T-120 (iHomeManager capability test) and T-081 (Included cards upkeep) wait on an owner and on Renovate. Next audit 2027-01-18.
 
 2026-12-18 23:18 CET (save): the audit is committed as ddbd17c, not pushed. Open with the maintainer: T-031 (SG per-string words), whether the SG15RT's power limitation becomes a control on its watched firmware. Uncommitted: this note and those of T-081 (Included cards upkeep) and T-120 (iHomeManager capability test).
+
+2026-12-27 15:11 CET: audit at the end of the complete code and doc review (T-127 (Code review round), T-128 (Doc review round)). Scope: the 37 tasks not updated since the audit of 2026-12-18, dependencies over all open tasks. Applied: Next ordered by priority, the 37 tasks the round filed taken in (25 in Decision, 12 in Next). Rows not applied: the maintainer settles them. No drafts. Task: verdict | evidence | priority.
+
+- T-005 (iHomeManager in real HA): merge into T-244 (iHomeManager connections per port) | same question; T-244 (iHomeManager connections per port) built the second-connection probe and waits on an owner's run | low kept
+- T-072 (Daily import at night): merge into T-229 (Stuck daily counters) | same registers; the day is counted from the totals where 13036 stands still, T-229 (Stuck daily counters) waits on an owner seeing it | low kept
+- T-034 (PV cut coverage): rewrite | CONFIRMED_ON_FIRMWARE gained P069 and SH-RS P070 for the cut; none of its listed firmwares arrived, the list should say what is left | medium kept
+- T-057 (Site-wide sensors): rewrite | built and released; the description still says users are asking; waits on T-206 (Cluster in daylight) | medium kept
+- T-079 (Night restart Standby): rewrite, then likely close | peter-sm's 25th and 26th readings: in Standby, dark, the run is refused before any write, so no restart deadline is reached from that state | medium kept
+- T-084 (Clean migration at gerd): rewrite or close | the wiki records gerd's id switch and his InfluxDB copy of 2026-12-26; the task must say what clean still asks for | medium kept
+- T-177 (Influx guide tested): rewrite | influx_copy.py ran on gerd's InfluxDB 1.x; left: the maintainer's database and the recipes T-307 (InfluxDB helper recipes) may drop; should depend on T-307 (InfluxDB helper recipes) | medium kept
+- T-204 (Standalone wallbox): rewrite | T-240 (Standalone tests at gerd's) tests gerd's wallbox detached, which may deliver this event; say whether a never-managed wallbox is still needed; T-003 (Finish wallbox control) and T-020 (Standalone wallbox inference) link only here | medium kept
+- T-205 (Car at gerd's): rewrite | T-240 (Standalone tests at gerd's) depends on it too and is not in its list | medium kept
+- Keep, nothing new since 2026-12-18 (git, the diagnoses added, the wiki log, the firmware tables): T-003 (Finish wallbox control), T-004 (Writable wallbox settings), T-020 (Standalone wallbox inference), T-028 (Fault words in fault), T-029 (Meter phase reads), T-031 (SG per-string words), T-033 (SG MPPT counts), T-038 (SBH module arrays), T-039 (Wallbox signed registers), T-041 (First Logger diagnosis), T-045 (33213 link drop), T-046 (Battery power fallback), T-056 (Energy dashboard help), T-060 (evcc drives Sungrow), T-063 (Forced startup on SH-T), T-064 (Start threshold maximum), T-116 (Short surplus charging), T-121 (Logger capability test), T-162 (Undetermined export readback), T-168 (Battery discharge ceiling), T-169 (Midnight import threshold), T-170 (iHomeManager by address), T-175 (Refused blocks polled), T-176 (Site diagnosis button), T-187 (EnergyBridge meter device), T-189 (Inverter over TLS 516), T-197 (SG export limit read), T-206 (Cluster in daylight). Priorities kept.
+
+Dependencies and overlaps among today's tasks: T-296 (Capability test drivers) is a Next task holding one decision (whether an old leftover with the wallbox's enable word is still served), which belongs in T-291 (Capability test leftovers). T-298 (Lost reads at setup) and T-275 (Pack timeout after reset) both change the pack coordinator: no merge, T-298 (Lost reads at setup) should name T-275 (Pack timeout after reset). T-311 (Preview mirror leftovers) depends on T-052 (Preview users handover) only under its option (a). T-300 (Options flow double work): its EnergyBridge bullet is half settled, doc/architecture.md states what the code does; the wasted read is left. T-310 (Test suite duplicates): doc/development.md cites tests/test_migration.py now; only AGENTS.md's row is left of that bullet. No merge: T-277 (Managed restore by touched) with T-296 (Capability test drivers); T-309 (Privacy guards reach) with T-281 (Serial stand-in strength). No cycle among the links read. Not checked: T-302 (Half-applied entity writes) against T-290 (Running guard everywhere), and the requires entries of the 53 open tasks outside the two sets of 37.
+
+Issues updated since 2026-12-18: every open one has a task but #824, whose fix (silent blocks learned) is released in 1.0.7; the issue is still open. Recurring due: T-061 (Ingest new diagnoses), due 2026-12-27, not run in this round; T-129 (Memory sweep) due 2026-12-30.
 <!-- SECTION:NOTES:END -->
