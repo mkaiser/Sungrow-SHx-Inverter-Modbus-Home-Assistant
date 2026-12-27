@@ -72,8 +72,8 @@ class DiagnosisDownloadView(HomeAssistantView):
     # read-only system user) rather than to an admin. `@require_admin` would
     # reject that link, so `_allowed` lets it through by its refresh token.
     # A non-admin's own session, or a link a non-admin signed for themselves,
-    # carries their token and gets 401. The notification is shown to every
-    # user, so its link works for whoever sees it, for `LINK_VALID`.
+    # carries their token and gets 401: so does the link of a run a non-admin
+    # started, which is signed for the user who pressed.
 
     async def get(self, request: web.Request, entry_id: str) -> web.Response:
         """Return the document, or say why there is none."""

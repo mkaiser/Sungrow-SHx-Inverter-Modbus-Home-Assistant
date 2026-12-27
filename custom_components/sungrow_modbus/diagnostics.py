@@ -60,6 +60,7 @@ from sungrow_modbus.addresses import field_address
 from sungrow_modbus.document_privacy import without_targets
 from sungrow_modbus.document_sections import OUTPUT_TYPES
 from sungrow_modbus.hybrid_inverter.capabilities import known_absent
+from sungrow_modbus.network_names import anonymised
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
 from . import documented_capability_test as documented, recording
@@ -105,6 +106,21 @@ _SERIAL = field_address("serial_number")
 SERIAL_ADDRESSES = range(_SERIAL.address, _SERIAL.address + _SERIAL.length)
 
 
+def _without_host(entry: SungrowConfigEntry) -> str | None:
+    """Return why the entry did not set up, without where it is.
+
+    The reason is the setup error's text, and a link error names host and
+    port; this file is the one a bug report carries.
+    """
+    reason = entry.reason
+    if not reason:
+        return reason
+    host = entry.data.get(CONF_HOST)
+    if host:
+        reason = reason.replace(str(host), "<host>")
+    return anonymised(reason, {})
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> dict[str, Any]:
@@ -117,7 +133,7 @@ async def async_get_config_entry_diagnostics(
         return {
             "entry": _entry(entry),
             "state": entry.state.value,
-            "reason": entry.reason,
+            "reason": _without_host(entry),
         }
     # Before the recording, which is days of words and holds no error text.
     report: dict[str, Any] = without_targets(await _async_report(hass, entry))

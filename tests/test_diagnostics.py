@@ -30,6 +30,7 @@ from custom_components.sungrow_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 from homeassistant.components.diagnostics import REDACTED
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
@@ -91,6 +92,26 @@ async def test_an_entry_that_never_set_up_still_downloads(hass: HomeAssistant) -
     assert report["entry"][CONF_HOST] == REDACTED
     assert report["entry"][CONF_PORT] == 5020
     assert SERIAL not in str(report)
+
+
+async def test_a_setup_error_is_downloaded_without_where_the_inverter_is(
+    hass: HomeAssistant,
+) -> None:
+    """The reason is a link error's text, and that names host and port."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ENTRY_DATA, CONF_HOST: "inverter.example.lan"},
+        unique_id=SERIAL,
+        state=ConfigEntryState.SETUP_RETRY,
+        reason="Could not reach SH10RT: inverter.example.lan:5020, then 192.0.2.5:502",
+    )
+    entry.add_to_hass(hass)
+
+    report = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert report["reason"].startswith("Could not reach SH10RT: <host>:5020")
+    assert "192.0.2.5" not in str(report)
+    assert "example.lan" not in str(report)
 
 
 async def test_the_serial_and_host_are_redacted(
