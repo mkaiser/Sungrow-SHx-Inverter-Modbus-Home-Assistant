@@ -38,7 +38,6 @@ Asymmetric on purpose, in both directions:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -133,8 +132,3 @@ class Management:
             "charging_polls": self.charging_polls,
             "setting_moves": self.moves,
         }
-
-    def load(self, state: Mapping[str, Any]) -> None:
-        """Take counts back, for a caller that did keep them."""
-        self.charging_polls = int(state.get("charging_polls") or 0)
-        self.moves = int(state.get("setting_moves") or 0)

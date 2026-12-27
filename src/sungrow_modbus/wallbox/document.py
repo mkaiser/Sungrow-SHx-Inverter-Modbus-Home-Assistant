@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 import hashlib
 from typing import Any
 
+from ..document_privacy import STAND_IN_PREFIX, stand_in
 from ..dump import WALLBOX_MASKED, decoded_fields
 from .discovery import _printable
 from .registers import CODES, COMPONENTS, CONFIDENCE, LOCAL_CLOCK, MODELS
@@ -35,10 +36,6 @@ def serial_stand_in(dump: Mapping[str, Any]) -> str | None:
     if len(words) != SERIAL_COUNT:
         return None
     serial = _printable(words)
-    # Imported here: `diagnosis_document` reads the battery package, whose
-    # addresses load every device's registers, this package's among them.
-    from ..document_privacy import stand_in
-
     return stand_in(serial) if serial else None
 
 
@@ -62,9 +59,6 @@ def block_stand_ins(dump: Mapping[str, Any]) -> dict[str, dict[str, str]]:
     answers 0 where only the wallbox's own address has a value, and a stand-in
     of zeros would make every such reading look like one constant.
     """
-    # Imported here, as in `serial_stand_in`.
-    from ..document_privacy import STAND_IN_PREFIX
-
     out: dict[str, dict[str, str]] = {}
     for space, start, count in WALLBOX_MASKED[1:]:
         values = dump.get(space) or {}

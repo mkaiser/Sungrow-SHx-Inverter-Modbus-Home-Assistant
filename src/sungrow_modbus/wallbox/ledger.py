@@ -50,7 +50,6 @@ RANK: dict[str, int] = {
 
 #: Which step names are one check, and the check's name.
 _ALIASES = {"stop": "start/stop", "start": "start/stop"}
-_ALIASES |= {"disable": "enable"}
 
 CHARGING_NEED = "a car charging (status 3, drawing 5 A or more)"
 IDLE_NEED = "nothing flowing"
@@ -166,7 +165,7 @@ def block(
                 "above_rating": options.above_rating,
                 "phase_charging": options.phase_charging,
                 "fallback": options.fallback,
-                "standalone": getattr(options, "standalone", False),
+                "standalone": options.standalone,
             },
             "code": outcome.code,
             "conditions": {
@@ -379,19 +378,6 @@ def document(folded: Mapping[str, Any], options: Mapping[str, Any]) -> dict[str,
         **folded,
         "still_missing": still_missing(folded, options),
     }
-
-
-def markdown(folded: Mapping[str, Any], options: Mapping[str, Any]) -> str:
-    """Return the ledger as text for a notification."""
-    lines = [
-        f"**Wallbox:** {folded['runs']} run(s), "
-        + ", ".join(f"{n} {k}" for k, n in counts(folded).items())
-    ]
-    for name, row in sorted((folded.get("checks") or {}).items()):
-        lines.append(f"- {name}: {row['verdict']} — {row['detail']}")
-    for item in still_missing(folded, options):
-        lines.append(f"- *still missing* {item['check']}: {item['why']}")
-    return "\n".join(lines)
 
 
 #: A wallbox verdict in the inverter ledger's words, so the counters that

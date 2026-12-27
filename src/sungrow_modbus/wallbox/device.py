@@ -82,10 +82,9 @@ class SungrowWallbox(MappedDevice):
 
         Unlike the battery, a wallbox reports its own identity: the code at
         input register 21224 and the name as text at 21216. The code is
-        preferred because `MODELS` recognises two models nobody here has
-        measured -- the AC011E-01 and the AC007-00, from the community
-        projects -- so a contributor plugging one in gets a named device on
-        the first attempt.
+        preferred because an AC011E-01 holds its part number where
+        the name is, and because `MODELS` recognises the AC007-00, which
+        nobody here has measured, from the community projects.
         """
         return self.wallbox_identity.model
 

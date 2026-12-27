@@ -200,8 +200,6 @@ class FakeWallbox:
             wct.PHASE_A_CURRENT: counts,
             wct.PHASE_B_CURRENT: other,
             wct.PHASE_C_CURRENT: other,
-            wct.CHARGING_POWER: round(amps * 230 * 3) & 0xFFFF,
-            wct.CHARGING_POWER + 1: round(amps * 230 * 3) >> 16,
             wct.CHARGING_STATUS_ADDRESS: status,
             wct.AVAILABLE_CURRENT: available,
             wct.PILOT: 594 if self.plugged else 1190,

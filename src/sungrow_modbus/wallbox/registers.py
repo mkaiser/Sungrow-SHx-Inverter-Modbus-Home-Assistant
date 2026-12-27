@@ -97,8 +97,9 @@ PLUG_AND_PLAY: dict[int, str] = {0: "off", 1: "on"}
 
 #: Which wallbox a device type code names.
 #:
-#: `0x3F80` was read here; the other two come from the community projects, so
-#: a device answering either is recognised without ever having been measured.
+#: `0x3F80` and `0x20DA` were read here; the AC007-00's comes from the
+#: community projects, so a device answering it is recognised without ever
+#: having been measured.
 MODELS: dict[int, str] = {
     0x3F80: "AC22E-01",
     0x20DA: "AC011E-01",
@@ -135,7 +136,8 @@ class WallboxIdentity(Component):
     """Model as a code. Read `0x3F80`. Two sources.
 
     Cross-checks the name above, and is the field `MODELS` is looked up by --
-    a device answering `0x20DA` is an AC011E-01 that nobody here has read.
+    a device answering `0x20DA` is an AC011E-01, whose name register holds
+    its part number instead.
     """
 
     phase_count = integer(reg(21225), signed=False)
@@ -298,9 +300,8 @@ class WallboxLive(Component):
     charging_ended = uint32(reg(21320), word_order="little")
     """When this session ended. Named elsewhere.
 
-    Equal to `charging_started` on the reading taken, because the session had
-    finished -- which is consistent and is also why neither field is better
-    than "named elsewhere" on one reading.
+    During a session it holds the time of the reading, and after one the
+    session's end (wiki: device-wallbox).
     """
 
     available_current = gauge(reg(21322), 0.1, signed=False, unit="A")

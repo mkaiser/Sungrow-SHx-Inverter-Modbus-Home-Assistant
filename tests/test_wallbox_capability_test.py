@@ -1691,7 +1691,7 @@ async def test_a_charge_that_ends_again_within_the_minute_is_not_back() -> None:
         status["n"] += 1
         # Charging at the first look of each attempt, and not at the next.
         charging = status["n"] % 2 == 1
-        return wct.Sample(3 if charging else 5, (0.0, 0.0, 0.0), 0, None)
+        return wct.Sample(3 if charging else 5, (0.0, 0.0, 0.0), None)
 
     async def pilot() -> int:
         return 897
@@ -1730,3 +1730,31 @@ async def test_a_link_lost_while_watching_the_car_is_asked_again_then_exit_5() -
     assert outcome.code == 5
     (row,) = outcome.not_restored
     assert "no answer" in row.detail
+
+
+async def test_a_restore_that_fails_on_one_register_still_puts_back_the_rest() -> None:
+    """An unexpected error in one register's restore is a row, not the end."""
+
+    class _OneRestoreBreaks(wct.WallboxCapabilityTest):
+        async def _restore_one(self, address: int, original: int) -> Any:
+            if address == wct.OUTPUT_CURRENT:
+                raise IndexError("an empty read")
+            return await super()._restore_one(address, original)
+
+    async def on_snapshot(data: dict[str, Any]) -> None:
+        """Keep nothing: the run only needs somewhere to put it."""
+
+    box = FakeWallbox()
+    run = _OneRestoreBreaks(
+        box,
+        wct.Options(leave=True, standalone=True, start_stop=True),
+        clock=FakeClock(),
+        on_snapshot=on_snapshot,
+    )
+    outcome = await run.async_run()
+
+    rows = {row.address: row for row in outcome.restores}
+    assert not rows[wct.OUTPUT_CURRENT].restored
+    assert "IndexError" in rows[wct.OUTPUT_CURRENT].detail
+    assert rows[wct.START_STOP].restored
+    assert outcome.code == 5

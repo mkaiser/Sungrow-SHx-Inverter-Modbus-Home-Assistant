@@ -3,9 +3,10 @@
 Sungrow's *Communication Protocol of iHomeManager* **V1.0.2** is the source,
 with V1.0.1 beside it; both ship in TCzerny/ha-modbus-manager's `docs/`, and
 `.wiki/raw/cross-reference-modbus-manager.md` compares that project's MIT template
-with them. **Two iHomeManagers have been measured here** (SV930.001.00.P020
-and P023, every field answered on both); users of other projects have read a few
-registers on theirs (`.wiki/raw/cross-reference-evcc.md`). Where a reading
+with them. **iHomeManagers have been measured here**
+(`device-diagnosis/results/ihomemanager/`, every field answered); users of
+other projects have read a few registers on theirs
+(`.wiki/raw/cross-reference-evcc.md`). Where a reading
 contradicts the document, the reading wins. `CONFIDENCE` names the source of each field:
 
 * **spec V1.0.2** -- in V1.0.2's register tables.
@@ -32,7 +33,8 @@ What the document fixes, and this map follows:
   `ihomemanager.document` masks text it finds outside the documented strings.
 
 **Read only.** The holding registers are its controls, and the diagnosis reads
-them with function code 3 to record their settings. Nothing here writes.
+them with function code 3 to record their settings. This map writes
+nothing; the capability test beside it does, with leave (`capability_test`).
 
 From github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant (MIT),
 where `doc/architecture.md` records which document or measurement each
@@ -300,7 +302,7 @@ class IHomeManagerPhaseVoltages(Component):
 
 
 class IHomeManagerSettings(Component):
-    """Its controls, read and never written. V1.0.2 table 4.
+    """Its controls, written only by its capability test. V1.0.2 table 4.
 
     8031's type is S16 in table 4 and S32 in table 7 and in V1.0.1; it is
     read as one word here, and the dump keeps 8032 beside it.

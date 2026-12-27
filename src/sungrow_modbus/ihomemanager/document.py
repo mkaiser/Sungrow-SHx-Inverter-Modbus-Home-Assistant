@@ -18,6 +18,7 @@ from typing import Any
 
 from modbus_connection.model import Component
 
+from ..document_privacy import stand_in
 from ..dump import decoded_fields
 from .registers import CODES, COMPONENTS, CONFIDENCE, UNIT, protocol_version
 
@@ -94,10 +95,6 @@ def masked_text(
     `MIN_ALNUM` letters or digits in it. Each record carries the register
     number, the count and `stand_in` of the text -- never the words.
     """
-    # Imported here: `diagnosis_document` reads the battery package, whose
-    # addresses load every device's registers.
-    from ..document_privacy import stand_in
-
     declared = _declared(components)
     out: dict[str, Any] = {
         space: dict(values) if isinstance(values, Mapping) else values

@@ -6,7 +6,7 @@ with its serial replaced by a stand-in (`document`).
 """
 
 from .device import SungrowWallbox
-from .discovery import IMPLAUSIBLE, MODEL_NAME, UNITS, model_name, probe_units
+from .discovery import MODEL_NAME, UNITS, model_name, probe_units
 from .document import (
     SERIAL_COUNT,
     SERIAL_SPACE,
@@ -19,7 +19,6 @@ from .document import (
 )
 
 __all__ = [
-    "IMPLAUSIBLE",
     "MODEL_NAME",
     "SERIAL_COUNT",
     "SERIAL_SPACE",

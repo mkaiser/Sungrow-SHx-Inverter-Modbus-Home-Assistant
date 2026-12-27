@@ -124,8 +124,8 @@ class SbrBatteryCells(Component):
     slightly more than the 200.0 V the pack reports for itself, consistently
     across two readings. Pack voltage is measured separately from cell
     voltage and 0.1 percent is inside a BMS's tolerance, so this is noted
-    rather than explained. An SBR128 would add the last brick by showing a
-    high byte of 4.
+    rather than explained. A larger pack shows higher module numbers in the
+    high byte (wiki: device-sbr-battery).
 
     The integration's entities show the unpacked module and cell, never the
     raw word the legacy package publishes, which leaves the reader to wonder

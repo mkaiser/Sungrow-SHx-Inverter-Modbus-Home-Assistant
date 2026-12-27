@@ -37,7 +37,7 @@ readbacks, and two checks that cap export for half a minute:
 **Each writes only from a state the document describes, and only while the
 limitation is off.** The switch must read one of its documented words for
 off and the ratio a value in 0-1000; otherwise the check is skipped before
-anything is written. Both units read here hold 8051 = 0 and 8052 = 0x7FFF,
+anything is written. The units read here hold 8051 = 0 and 8052 = 0x7FFF,
 neither documented, and those originals could not be written back. And a
 limitation that is on is a site's grid setting: lifting it to 100 %, even for
 a readback, is not this test's to do.

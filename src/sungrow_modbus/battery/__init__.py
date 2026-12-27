@@ -6,9 +6,8 @@ and the source of the charge ceiling the integration offers (`power`).
 """
 
 from .device import SungrowBattery
-from .discovery import IMPLAUSIBLE, INVERTER_TYPE, PACK_UNITS, PACK_VOLTAGE, probe_units
+from .discovery import INVERTER_TYPE, PACK_UNITS, PACK_VOLTAGE, probe_units
 from .power import (
-    CAPACITY_TOLERANCE_FRACTION,
     FALLBACK_W,
     LIMIT_FIELDS,
     MODELS,
@@ -20,9 +19,7 @@ from .power import (
 )
 
 __all__ = [
-    "CAPACITY_TOLERANCE_FRACTION",
     "FALLBACK_W",
-    "IMPLAUSIBLE",
     "INVERTER_TYPE",
     "LIMIT_FIELDS",
     "MODELS",

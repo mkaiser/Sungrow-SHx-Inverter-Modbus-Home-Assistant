@@ -16,9 +16,9 @@ from V1.1.53. V1.1.54 to V1.1.85 add type codes and fault codes, drop the
 utility models (HX, HV) and their registers, and extend the meter block
 (5083-5100) and the export limit (holding 5010, 5011, 5015), both documented
 for the KTL series before, to the RS, RS-L2 and RT; no other register.
-Diagnoses of an SG5.0RS, an SG10RT and an SG15RT
-(`device-diagnosis/results/string_inverter/`) read its blocks; a value there
-is measured only on the models that read it. A field's docstring says which
+The diagnoses in `device-diagnosis/results/string_inverter/` read its
+blocks; a value there is measured only on the models that read it. A
+field's docstring says which
 models the source says answer it, and the entity layer creates an entity
 only for a field that read a value.
 

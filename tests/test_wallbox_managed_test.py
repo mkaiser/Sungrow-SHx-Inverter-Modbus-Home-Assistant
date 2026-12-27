@@ -204,6 +204,23 @@ async def test_a_busy_answer_is_asked_again_and_the_car_still_follows() -> None:
     assert house.block == house.original
 
 
+class BusyForTheFloor(FakeHouse):
+    """A dongle that answers 0x06 to every 5 A write, and every read between."""
+
+    async def write(self, address: int, word: int) -> None:
+        """Answer busy to the offer under the floor, each time."""
+        if address == ev.USER_CURRENT and word < 60:
+            raise ServerDeviceBusyError(6, "server device busy")
+        await super().write(address, word)
+
+
+async def test_a_word_answered_busy_every_time_is_not_a_refusal() -> None:
+    """Three busy answers were believed, and the floor read as confirmed for good."""
+    outcome, _ = await _run(BusyForTheFloor(), current=False)
+
+    assert _verdicts(outcome)["floor"] == mt.INCONCLUSIVE
+
+
 class RefusesThenFallsSilent(FakeHouse):
     """5 A answers 0x04, and the read after it times out: nothing is settled."""
 

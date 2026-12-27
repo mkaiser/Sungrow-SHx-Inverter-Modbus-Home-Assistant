@@ -175,7 +175,6 @@ CHARGING = 3
 
 #: The charge point's enable register, holding 21211: 1 enabled, 0 disabled.
 #: The opposite polarity to the start/stop register beside it.
-ENABLED_WORD = 1
 DISABLED_WORD = 0
 DISABLED_STATUS = 8
 
@@ -291,7 +290,6 @@ RATED_CURRENT = _address(WallboxRatings, "rated_current")
 PHASE_A_CURRENT = _address(WallboxLive, "phase_a_current")
 PHASE_B_CURRENT = _address(WallboxLive, "phase_b_current")
 PHASE_C_CURRENT = _address(WallboxLive, "phase_c_current")
-CHARGING_POWER = _address(WallboxLive, "charging_power")
 #: The control pilot, input 21312: 12 V with nothing plugged in.
 PILOT = _address(WallboxLive, "control_pilot_voltage")
 PILOT_V_PER_COUNT = 0.01
@@ -423,7 +421,6 @@ class Sample(NamedTuple):
 
     status: int | None
     currents_a: tuple[float, float, float]
-    power_w: int | None
     available_a: float | None
 
     @property
@@ -503,7 +500,6 @@ class WallboxCapabilityTest:
         self.restores: list[RestoreResult] = []
         self.conditions: dict[str, Any] = {}
         self.unestablished: list[str] = []
-        self.written: list[tuple[int, int]] = []
         self._codes: list[int] = [0]
         self._charging_at_start = False
         #: Whether a car has followed or confirmed an offer in this run: after
@@ -551,21 +547,17 @@ class WallboxCapabilityTest:
 
     async def _sample(self) -> Sample:
         """Read the live registers; raises, because a lost link is not a zero."""
-        span = CHARGING_POWER + 2 - PHASE_A_CURRENT
+        span = PHASE_C_CURRENT + 1 - PHASE_A_CURRENT
         block = await self.port.read("input", PHASE_A_CURRENT, span)
         currents = tuple(
             block[address - PHASE_A_CURRENT] * SCALE_THIS_PROJECT
             for address in (PHASE_A_CURRENT, PHASE_B_CURRENT, PHASE_C_CURRENT)
-        )
-        power = block[CHARGING_POWER - PHASE_A_CURRENT] | (
-            block[CHARGING_POWER + 1 - PHASE_A_CURRENT] << 16
         )
         status = await self._read_one("input", CHARGING_STATUS_ADDRESS)
         available = await self._read_one("input", AVAILABLE_CURRENT)
         return Sample(
             status,
             (currents[0], currents[1], currents[2]),
-            power,
             available * SCALE_THIS_PROJECT,
         )
 
@@ -627,7 +619,6 @@ class WallboxCapabilityTest:
                 f"{type(err).__name__}: {err}"
             )
             return DROPPED, True
-        self.written.append((address, word))
         return None, True
 
     async def _wait(self, seconds: float) -> list[Sample]:
@@ -680,7 +671,8 @@ class WallboxCapabilityTest:
             self.conditions["guard"] = guard.reason
         except _LOST:
             _LOGGER.exception("wallbox capability test: lost the wallbox")
-            self._worst(1 if not self.written else 3)
+            # Touched, not answered: a write whose answer was lost went out.
+            self._worst(1 if not self.snapshot["touched"] else 3)
             self.conditions["guard"] = "the wallbox stopped answering"
         finally:
             await shielded(self._restore(), "wallbox capability test")
@@ -713,9 +705,10 @@ class WallboxCapabilityTest:
         start_stop = await self._read_one("holding", START_STOP)
         sample = await self._sample()
         self.snapshot["raw"] = {OUTPUT_CURRENT: setting, START_STOP: start_stop}
-        # The two settings a step may touch later. A failed read drops the
-        # step rather than the run, because a lost read is not a refusal and
-        # never write what cannot be put back.
+        # The phase a step may touch later, and the enable word for the
+        # conditions. A failed read drops the step rather than the run,
+        # because a lost read is not a refusal and never write what cannot be
+        # put back.
         extra = [(ENABLED, "enabled"), (PHASE_SETPOINT, "phase")]
         for address, label in extra:
             try:
@@ -726,7 +719,6 @@ class WallboxCapabilityTest:
                 )
         self.conditions["enabled_word"] = self.snapshot["raw"].get(ENABLED)
         self.conditions["phase_word"] = self.snapshot["raw"].get(PHASE_SETPOINT)
-        self.snapshot["taken_at"] = self.clock.monotonic()
         self.conditions.update(
             rated_a=rated_word * SCALE_THIS_PROJECT,
             setting_word=setting,
@@ -1463,10 +1455,23 @@ class WallboxCapabilityTest:
             # A start can set the current to 0 (`_start_charge`).
             order = [a for a in order if a != OUTPUT_CURRENT] + [OUTPUT_CURRENT]
         for address in order:
-            if address == START_STOP:
-                row = await self._restore_start_stop(raw[address])
-            else:
-                row = await self._restore_one(address, raw[address])
+            try:
+                if address == START_STOP:
+                    row = await self._restore_start_stop(raw[address])
+                else:
+                    row = await self._restore_one(address, raw[address])
+            except Exception as err:
+                # Whatever it is, the registers after this one still go back.
+                _LOGGER.exception(
+                    "wallbox capability test: restoring %s failed", address
+                )
+                row = RestoreResult(
+                    address,
+                    raw.get(address, 0),
+                    False,
+                    0,
+                    f"the restore itself failed: {type(err).__name__}: {err}",
+                )
             self.restores.append(row)
         if self.restores and any(not row.restored for row in self.restores):
             self._worst(5)

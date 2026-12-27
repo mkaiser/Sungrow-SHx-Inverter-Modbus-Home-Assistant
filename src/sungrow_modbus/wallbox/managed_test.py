@@ -48,7 +48,7 @@ from dataclasses import dataclass
 import logging
 from typing import Any, NamedTuple, Protocol
 
-from modbus_connection import ModbusError, ModbusExceptionError
+from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
 from ..capability_test.records import Clock, RealClock
 from ..hybrid_inverter import ev_charger as ev
@@ -250,7 +250,6 @@ class ManagedWallboxTest:
         self.steps: list[Step] = []
         self.conditions: dict[str, Any] = {}
         self.snapshot: dict[str, Any] = {}
-        self.written: list[tuple[int, int]] = []
         self.restored = True
         self.put_back = False
         """The restore ran to its end and found the house as it was. Read by a
@@ -269,7 +268,7 @@ class ManagedWallboxTest:
         for address in (wct.PHASE_A_CURRENT, wct.PHASE_B_CURRENT, wct.PHASE_C_CURRENT):
             word = (await self.wallbox.read("input", address, 1))[0]
             currents.append(word * wct.SCALE_THIS_PROJECT)
-        return wct.Sample(status, (currents[0], currents[1], currents[2]), None, None)
+        return wct.Sample(status, (currents[0], currents[1], currents[2]), None)
 
     async def _until(
         self, test: Callable[[wct.Sample], bool], timeout: float
@@ -317,17 +316,18 @@ class ManagedWallboxTest:
                     touched.remove(address)
                     raise
         await self.inverter.write(address, word)
-        self.written.append((address, word))
 
     async def _ask(self, address: int, word: int) -> Answer:
         """Write one word until it is accepted or the refusal can be believed.
 
         A refusal outside `SETTLES_NOTHING` is believed at once. One inside it
         is asked `ASKS` times, with a read of the block after each: a busy
-        dongle refuses that read too, and then nothing is settled. A lost link
-        raises, as `_write` does.
+        dongle refuses that read too, and then nothing is settled. Nor is it
+        where any ask was answered busy (0x06), which says so itself. A lost
+        link raises, as `_write` does.
         """
         refusals: list[str] = []
+        busy = False
         for attempt in range(ASKS):
             if attempt:
                 await self.clock.sleep(ASK_PAUSE)
@@ -336,6 +336,7 @@ class ManagedWallboxTest:
             except SETTLES_NOTHING as err:
                 code = getattr(err, "exception_code", None) or 0
                 refusals.append(f"0x{code:02X}")
+                busy = busy or isinstance(err, ServerDeviceBusyError)
             except ModbusExceptionError as err:
                 return Answer(False, True, f"{type(err).__name__}: {err}")
             else:
@@ -351,7 +352,10 @@ class ManagedWallboxTest:
                     f"({type(err).__name__}), so the refusal may be a busy link's",
                 )
         return Answer(
-            False, True, f"refused {ASKS} times, exception {', '.join(refusals)}"
+            False,
+            not busy,
+            f"refused {ASKS} times, exception {', '.join(refusals)}"
+            + (": busy is no refusal" if busy else ""),
         )
 
     # -- the run -------------------------------------------------------------
