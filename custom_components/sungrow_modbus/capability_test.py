@@ -507,9 +507,10 @@ class CapabilityTestRunner:
             async with async_test_owns_writes([self.entry], self.entry.title):
                 outcome = await self._test.async_run()
         except (asyncio.CancelledError, Exception):
-            # A restart, an unload or a fault of the engine's own: it finished
-            # its restore before this reached here, and Home Assistant waits
-            # up to 100 s for it when it stops. Keep only what did not go
+            # A restart, an unload or a fault of the engine's own: its restore
+            # ran to its end before this reached here. On an unload and on
+            # Home Assistant's stop the shared connection may be closed under
+            # it, and then nothing went back. Keep only what did not go
             # back, so a restore that completed leaves no repair behind, and
             # say so at once where one did not.
             restores = self._test.last_restores

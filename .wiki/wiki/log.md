@@ -3867,3 +3867,6 @@ Found in the code review: `NEVER_SNAPSHOTTED` in `capability_test/probes.py` hol
 ## [2026-12-27] page | register-13000: on the YAML package's ids the running state is the package's text
 
 Found in the code review: `sensor.py` shows the YAML package's text ("Stop", "Key stop") on legacy ids, so the export price blueprint's start guard compares it normalised.
+## [2026-12-27] page | capability-test-restore: no 100 s wait at a stop; capability-test: the cable rule and the battery-moved rule
+
+Doc round. The restore writes through the entry's shared connection, which Home Assistant closes on unload, reload and stop (read in its source, no test; T-294 (Restore under closed link)). The capability-test page carries the forced checks' revisions 5 and 6 and the feed-in ratio write's revision 2 (`capability_test/coverage.py`).

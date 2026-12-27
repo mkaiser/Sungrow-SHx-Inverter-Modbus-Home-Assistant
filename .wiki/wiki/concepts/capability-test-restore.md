@@ -15,11 +15,17 @@ exist so that a house is never left changed without anyone knowing.
   one shield absorbs every one until the restore is done, then passes the
   cancellation on, so a run cancelled in its restore does not go on into a
   restart (`src/sungrow_modbus/shield.py`, which the inverter's engine, the
-  documented-device engine and both wallbox tests await their restores through). **The one deadline
-  is Home Assistant's own**: stopping, it cancels a run and waits up to 100 s
-  for it, which a restore fits (about 50 s seen); what is back leaves the
-  snapshot, and what is not becomes the repair at the next setup
-  (`custom_components/sungrow_modbus/capability_test.py`). A failed snapshot
+  documented-device engine and both wallbox tests await their restores through). **In Home Assistant
+  the shield does not keep the connection.** The restore writes through the
+  entry's shared Modbus connection, which Home Assistant closes when the entry
+  unloads or reloads (an options change included) and when it stops; by
+  reading its source it does so before the cancelled run's restore can use it,
+  and no test closes the connection under a restore. What did go back leaves
+  the snapshot, and what did not becomes the repair at the next setup
+  (`custom_components/sungrow_modbus/capability_test.py`); how the restore
+  keeps its connection is open, T-294 (Restore under closed link). At a
+  stop of Home Assistant only a stopped inverter's start is safe from it: a
+  shutdown job sends it before the connection goes (`_arm_shutdown_guard`). A failed snapshot
   save during the restore is logged and the restore goes on. **Seen on hardware**: *Diagnosis: stop* pressed
   60 s into part B, after six settings had been written and during the forced
   charge probe, put all seventeen back with zero mismatches in about 50 s,

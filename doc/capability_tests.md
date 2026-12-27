@@ -72,7 +72,7 @@ Nothing here can be written, so a read is the whole test.
 | Control | Register | Read-only diagnosis | Capability test today, and how | Could still test |
 | --- | --- | --- | --- | --- |
 | Feed-in limit and its mode | 13074 (a number, unless the inverter is in a cluster; a sensor there), 13087 | reads them | **leg B** readback at the factor this firmware writes; **leg C**, two checks, each settled by itself: *export power limit* caps PV export (over 1.8 kW of it), and *export power limit under a discharge* caps an export the battery is discharged for, where PV gives less; the mode switched on, export capped and watched; and `--export-scale`, one write each firmware refuses or accepts, so it holds through a dongle (×10 on B001, 1:1 on 01011.95.03) | nothing missing |
-| Feed-in ratio | 13088 (a sensor; no control yet) | reads it | **write path**, *feed-in ratio write*, with the feed-in limit's leave: written once to a ratio that caps no less than the house's own (99 % from 100 %), read back with 13074 beside it, then 13088, 13074 and feed-in limitation put back in that order; only where the run measured 13074's write factor | whether 13074 follows the ratio, and whether a written ratio is stored as handed on every firmware; if so, the feed-in limit can be written as a ratio, with no write factor at all |
+| Feed-in ratio | 13088 (a sensor; no control yet) | reads it | **write path**, *feed-in ratio write*, with the feed-in limit's leave: written once to a ratio that caps no less than the house's own (99 % from 100 %), read back with 13074 beside it, then 13088, 13074 and feed-in limitation put back in that order; only where the run measured 13074's write factor. A ratio read back unchanged counts as *not stored* only over a cable | whether 13074 follows the ratio, and whether a written ratio is stored as handed on every firmware; if so, the feed-in limit can be written as a ratio, with no write factor at all |
 | Site import limit | 32998 (`site_import_limit_control`: a number where the cap was watched, [Settings](firmware_support.md#settings), unless the inverter is in a cluster; a sensor elsewhere) | reads it | **leg C**, *site import limit*: capped during a forced charge, watched as grid import comes down | the cap on more firmware |
 | EMS mode | 13050 | reads it | written to forced mode (2) by the forced checks and put back; **write path**, *EMS mode options*: each of 0, 2, 3 and 4 once, the snapshot's word straight after each, refusals named | nothing missing |
 | Backup mode | 13075 | reads it | **write path**: its own word written back | nothing missing |
@@ -115,7 +115,7 @@ A **managed** wallbox has a test of its own, `sungrow_managed_wallbox_test.py`
 (`src/sungrow_modbus/wallbox/managed_test.py`): it writes only the inverter's EV charger block
 and reads the wallbox for what the car does. With a car charging it switches to user-defined mode,
 offers 6, 8 and 10 A (never above the cap or the rating) and times the car following each, offers
-5 A for the inverter to refuse, and with `--start-stop` stops the charge for 15 s and starts it.
+5 A for the inverter to refuse (a busy answer is no refusal, and settles nothing), and with `--start-stop` stops the charge for 15 s and starts it.
 `--unit` names a slave inverter whose EV charger block it is; without `--wallbox` the wallbox is read
 through the inverter's path at the first of units 3, 2 and 4 that names itself one.
 The restore puts the house back: the user current while still in user-defined mode, then the mode,

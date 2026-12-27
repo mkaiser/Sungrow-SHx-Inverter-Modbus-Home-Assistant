@@ -108,7 +108,8 @@ and with no car connected, which says what is fixed and what moves:
   21332-21336 (0xFFFF), 21360 (2), 21363 (60), 21364 (1); holding 21260-21281
   and 21286-21311 except as below; holding 21282-21285, ASCII `20240115`, a
   date; holding 21298 (1) and 21299 (60), the same pair as input 21364 and
-  21363, so most likely a setting and its echo; holding 21313 (220).
+  21363, so most likely a setting and its echo (input 21362 reads 1 too, and
+  is the echo the map names); holding 21313 (220).
 - **Holding 21250-21259: twenty ASCII digits, constant.** Shaped like an
   identifier -- a charge point or card number -- so `WALLBOX_MASKED` masks it
   as it does the serial, and the committed wallbox document carries it masked.
@@ -167,10 +168,11 @@ and its echo, holding 21312, and what start mode 3 means.
 | 21317 | u16 | — | **Charging status.** Codes below | 1 / 3 / 4 / 6 | three sources |
 | 21318/21319 | u32, low word first | epoch | Charging **start** time. See the note on the clock. 0 with no vehicle connected, as is 21320 | 17:25:24 | named elsewhere |
 | 21320/21321 | u32, low word first | epoch | Charging **end** time; it advances while charging and freezes when the session ends | 17:28:28 | named elsewhere |
-| 21322 | u16 | 0.1 A | Tracks the output current setting in holding 21203 — 160 against 160 — but read 161 once while the setting stayed at 160, so "available current" fits better; idle with no car it read 161 while the setting read 0 (2026-11-06), so it is not the setting echoed than "the setting, echoed" | 160-161 | measured here |
+| 21322 | u16 | 0.1 A | Tracks the output current setting in holding 21203 — 160 against 160 — but read 161 once while the setting stayed at 160, so "available current" fits better than "the setting, echoed"; idle with no car it read 161 while the setting read 0 (2026-11-06) | 160-161 | measured here |
 | 21362 | u16 | — | Echo of holding 21298, Plug&Play | 1 / 0 | measured here, and the app |
 | 21363 | u16 | 0.1 A | Echo of holding 21299, the offline current | 320 / 160 | measured here, and the app |
-| 21364 | u16 | — | **Open.** Drifts by itself, read as signed about -62 (65473-65476 over 20 minutes, idle) | 65474 | open |
+| 21364 | u16 | — | **Open.** Reads what 21362 reads in every wallbox document: 1 with Plug&Play on, 0 with it off | 1 / 0 | open |
+| 21365 | u16 | — | **Open.** Drifts by itself, read as signed about -62 (65473-65476 over 20 minutes, idle) | 65474 | open |
 
 ## Holding registers
 
