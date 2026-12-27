@@ -207,8 +207,8 @@ preview sync matches* step). Its sync workflow is disabled now, and it waits
 to be archived (below). `make marketplace` installs from a link the way a user
 does; adding a repository from a link requires a GitHub account.
 
-A Home Assistant that already has the channel can keep showing the previous
-commit for over an hour after the mirror synced, and the entity's
+A Home Assistant that already has a repository added from a link can keep
+showing its previous commit for over an hour after a new one, and the entity's
 `homeassistant.update_entity` does not change that. Reloading the Marketplace
 config entry makes it fetch again (measured on 2026.11.1).
 

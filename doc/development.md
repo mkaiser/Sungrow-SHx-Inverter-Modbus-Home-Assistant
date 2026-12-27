@@ -110,8 +110,8 @@ by hand. It is the container's own login: gh on Windows keeps the host's in
 `%AppData%\GitHub CLI`. The token sits in the host's `~/.claude`, so treat
 that folder as holding a credential.
 
-The preview mirror's sync, for one, is then
-`gh workflow run sync.yml -R mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview`.
+Rewriting the pinned diagnosis issue, for one, is then
+`gh workflow run diagnosis-issue.yml`.
 
 ## Day-to-day
 
@@ -201,14 +201,15 @@ src/sungrow_modbus/                 device library (no Home Assistant imports)
   hybrid_inverter/, string_inverter/, one subpackage per device: registers, device
   battery/, wallbox/, ihomemanager/,
   energybridge/
-  logger/                             registers and document only: read by the diagnosis
+  logger/, micro_inverter/            registers and document only: read by the diagnosis
   capability_test/                    the capability test's engine
   cards/                              the dashboard's card bundles, fetched at release
-  addresses, device, identity, model, what spans devices
-  discovery, network_names, dump,
-  diagnosis_document, diagnosis,
+  addresses, const, device, identity, what spans devices
+  model, discovery, prober,
+  network_names, dump, diagnosis,
+  diagnosis_document, document_*,
   features, block_test, raw_client,
-  energy_integral
+  recording, shield, energy_integral
 tests/                              library and integration tests
 scripts/dev/                        dev loop: setup, boot, simulator, Marketplace testbed
 scripts/generate/                   everything that writes a committed file
@@ -230,7 +231,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | **`scripts/dev/`** | **The dev loop** |
 | `setup.sh` | Install HA, the device library (editable) and tooling, and a headless browser for screenshots in a venv of its own; first, repair CRLF line endings (`check_line_endings.py --fix`) |
 | `check_line_endings.py` | List tracked files checked out with CRLF where the repository has LF (`make line-endings`, part of `make quick`); `--fix` strips the CRs and refreshes their index entries, nothing staged. See Pitfalls |
-| `check_commit_email.sh` | Refuse an author or committer address that is not GitHub's noreply one: before every commit (`.githooks/pre-commit`, the identity git is about to use) and before every push (`.githooks/pre-push`, each commit the remote has not got). Set `git config --global user.email <id>+<login>@users.noreply.github.com` on every machine you commit from |
+| `check_commit_email.sh` | Refuse an author or committer address that is not GitHub's noreply one: before every commit (`.githooks/pre-commit`, the identity git is about to use) and before every push (`.githooks/pre-push`, each commit the remote has not got and an annotated tag's tagger). Set `git config --global user.email <id>+<login>@users.noreply.github.com` on every machine you commit from |
 | `run_tests.py` | pytest for `make test`: on a bind-mounted Windows drive in a synced copy under `~/.cache/sungrow-modbus-tests` (one per parallel run, safe to delete), elsewhere in the checkout. Ignored files are not copied, and a test that writes into the repository writes into the copy |
 | `develop.sh` | Boot HA on <http://localhost:8123> against `config/` |
 | `ha_onboard.py` | Walk a fresh instance through onboarding over the API, so nobody types `dev`/`dev` into a wizard. Both boot scripts run it in the background; idempotent, and it refuses a non-loopback URL |
@@ -265,7 +266,7 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | **`scripts/release/`** | **Release gates** |
 | `sync_version.py` | Single source of truth for the version: moves it into `manifest.json` and into the PEP 723 header of every script that pins the library (found by its pin); `--check` in CI, `--set X.Y.Z` to release |
 | `fetch_cards.py` | Put the pinned power and energy flow cards into `src/sungrow_modbus/cards/` (not committed) for the wheel; `--check dist/*` says whether a build carries it. `make build` and the release run both. A new upstream version is a new version and digest there (`POWER`, `ENERGY`), which Renovate proposes ([maintainer setup](maintainer_setup.md#10-the-dashboard-cards-updates)) |
-| `check_pinned_library.py` | Do the integration's `sungrow_modbus` imports resolve against the library version `manifest.json` pins? `--wheel dist/*.whl` asks it of a local build and gates CI; with no argument it asks it of **PyPI**, which is legitimately red between releases. It reads the **working tree**, so another agent's uncommitted library change fails it too; to judge a release, run it in a clean `git worktree` of the tag |
+| `check_pinned_library.py` | Do the integration's `sungrow_modbus` imports resolve against the library version `manifest.json` pins? `--wheel <the wheel>` asks it of a local build (`make build` does) and gates CI; with no argument it asks it of **PyPI**, which is legitimately red between releases. It reads the **working tree**, so another agent's uncommitted library change fails it too; to judge a release, run it in a clean `git worktree` of the tag |
 | **`scripts/helpers/`** | **One-off tools** |
 | `influx_migration.py` | Print Grafana regexes and rewrite recipes for InfluxDB users; connects to nothing |
 | `influx_copy.py` | Copy InfluxDB history from changed entity ids to their new ones (1.x and 2.x, HTTP API, standard library only); read-only without `--write`, only points older than the new series' first point |
@@ -544,8 +545,7 @@ Two steps are yours, and the script prints them before it boots:
 
 What it shows that :8123 cannot: the **commit hash** the Marketplace reports
 (what a bug report quotes), the library **pip-installed from PyPI** against
-the pin (`RequirementsNotFound` surfaces here), and the lag to the preview
-channel: a commit, a green CI run and a sync. It gets its own config
+the pin (`RequirementsNotFound` surfaces here). It gets its own config
 directory because the Marketplace downloads into
 `<config>/custom_components/`, which on the dev instance is a symlink into
 this repository.
@@ -674,13 +674,13 @@ device page, with the diagnostic sensors beside them, every name starting *Diagn
 | `button.<name>_diagnosis_tests_clear_history` | Forgets the kept runs. They are kept with no cap, so a long collection grows the store and the diagnostics download (19 runs were 265 kB): press it between collections |
 | `button.<name>_diagnosis_readings_clear_history` | Forgets what the plausibility checks gathered, which takes days to get back |
 | `switch.<name>_diagnosis_skip_completed_tests` | On (the default), a single extended run and the action leave out the checks the kept runs established (`ledger.established`, the restart included) and write only for what is missing; a check two runs contradict is never left out. Off, the full test. Auto repeat always leaves them out, and switches it on. A check whose `CHECK_REVISIONS` number rose since the run that established it is not established. Kept over a restart: it narrows writes, it grants none |
+| `switch.<name>_diagnosis_record`, `button.<name>_diagnosis_recording_clear` | The entry's own recording (`recording.py`): its readings every minute and its raw words now and then, into `.storage/sungrow_modbus/recording.<entry_id>.jsonl`, carried by the diagnosis document as `recording`. It writes to no device, so unlike auto repeat it resumes after a restart; the button deletes the file |
 
-They exist in both setup modes. A *Diagnostics only* entry has no readings at
-all, and these are the entirety of its device page — which is also why
-it has one: Home Assistant registers a device only as a side effect of an
-entity carrying its `device_info`. The capability test is there too: that mode is
-for the contributor who has hardware and offered to help, which is exactly whose
-inverter this project needs a write measurement from.
+They exist on every entry. Setup no longer offers a *Diagnostics only* entry
+(`MODE_DIAGNOSTICS` in `const.py`); one made while it did still loads, has no
+readings at all, and these are the entirety of its device page — which is
+also why it has one: Home Assistant registers a device only as a side effect
+of an entity carrying its `device_info`. The capability test is there too.
 
 ### Part B, which writes
 
@@ -794,7 +794,9 @@ clean in seconds. Not a bug.
 History and dashboards are keyed by `entity_id`, so the migration is the
 riskiest thing here. The rules are in `AGENTS.md`, the mechanism in the
 wiki's [adopting the legacy entity ids](../.wiki/wiki/concepts/legacy-id-adoption.md)
-and [legacy slot](../.wiki/wiki/concepts/legacy-slot.md) pages, the test in
-[tests/test_recorder_migration.py](../tests/test_recorder_migration.py), and
+and [legacy slot](../.wiki/wiki/concepts/legacy-slot.md) pages, the tests in
+[tests/test_migration.py](../tests/test_migration.py) (the integration's claim)
+and [tests/test_recorder_migration.py](../tests/test_recorder_migration.py)
+(what Home Assistant's recorder does with a renamed id), and
 the user's guide in [integration_migration.md](integration_migration.md).
 Read them before touching entity ids.

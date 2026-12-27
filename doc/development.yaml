@@ -438,7 +438,7 @@ capability_test:
     A Modbus stop takes about 2 s. Back to 0x0040 Running takes three to four
     minutes in daylight and over six at night, much of it in 0x0020 Starting,
     which is neither stopped nor running; generating follows within about
-    20 s. The deadlines are ten minutes to running and five each for the stop
+    20 s. The deadlines are fifteen minutes to running and five each for the stop
     and for generation, and the terminal prints a dot every 10 s while it
     waits. Settings survive the restart.
 
@@ -575,7 +575,7 @@ generated_files:
   files:
     - script: scripts/generate/descriptions.py
       targets: derived, numbers, switches, selects, times, buttons, strings, german, shipped (no argument = all)
-      writes: custom_components/sungrow_modbus/{derived,number,switch,select,time,button}_descriptions.py, strings.json (+ translations/en.json), translations/de.json
+      writes: custom_components/sungrow_modbus/{derived,number,switch,select,time,button}_descriptions.py, shipped_names.py, strings.json (+ translations/en.json), translations/de.json
       tables: scripts/generate/tables/writes.py, scripts/generate/tables/naming.py
     - script: scripts/generate/generate_compatibility.py
       writes: doc/compatibility.md
@@ -585,6 +585,8 @@ generated_files:
       writes: device-diagnosis/devices-wanted.md   # the coverage table between its markers only
     - script: scripts/generate/generate_contributors.py
       writes: README.md                               # the contributors between its markers only
+    - script: scripts/generate/generate_seen_firmware.py
+      writes: src/sungrow_modbus/hybrid_inverter/seen_firmware.py
     - script: scripts/generate/generate_simulator_registers.py
       writes: scripts/dev/simulator_registers.json   # also on every simulate.sh
     - script: scripts/helpers/review_names.py --markdown
@@ -642,7 +644,7 @@ packaging:
     before telling anyone to install something.
   rehearse_the_upload: >-
     Actions -> "Rehearse the PyPI publish" (manual). Uploads a .devN version to
-    TestPyPI over OIDC. Run it once before the first real tag.
+    TestPyPI over OIDC. Run it when the publishing setup changes.
   locally: |
     make build                     # build, twine check, the wheel gate
     make wheel                     # just the wheel, for SUNGROW_MODBUS_LIBRARY
