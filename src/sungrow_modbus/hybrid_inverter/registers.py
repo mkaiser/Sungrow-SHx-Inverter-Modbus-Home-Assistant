@@ -5,8 +5,9 @@ measurement: no test holds a field's address, type, scale, word order or poll
 interval to the YAML package, so a scale off by ten is caught by reading it.
 A field that differs from the YAML says so -- `layout.COUNTS` for a string
 length, `write_units_per_count` for a write scale -- never silently.
-Other register knowledge lives beside it: the identity and start/stop blocks
-in `components.py`, decoded enumerations and derived values in `derived.py`,
+Other register knowledge lives beside it: the start/stop block in
+`components.py` (the identity block is `sungrow_modbus/identity.py`),
+decoded enumerations and derived values in `derived.py`,
 the fault bits in `faults.py`; why some fields sit in components of their own
 is recorded in `layout.py`.
 
@@ -778,9 +779,9 @@ class InverterDischargeWeekday(Component):
     block, so the twenty unknown registers between them are never read.
 
     **Writable, and only where a write was watched**: moving every window
-    away from now stopped a discharge and the restore brought it back, at
-    three houses on P020, P022 and P023 over the cable, and on the SH-T's
-    P067 through a WiNet-S2 (`Capability.DISCHARGE_SCHEDULE_CONTROL`). The
+    away from now stopped a discharge and the restore brought it back, on
+    the firmware `capabilities.CONFIRMED_ON_FIRMWARE` lists for
+    `Capability.DISCHARGE_SCHEDULE_CONTROL`. The
     entities are gated on that capability, not on these fields answering.
 
     **Hour 24 is why the end of a window is not a `time` entity alone.** A
@@ -1041,8 +1042,8 @@ class InverterFirmwareBlockBattery(Component):
 
     YAML package: timed out on old firmware (51.0x reported, #660, #673) and on
     SHxRS, and the retries slowed every other sensor to a five minute cadence
-    (#664) and HA's start-up (#742). Measured: closes the connection on
-    SAPPHIRE 95.03, so not read at all there (capabilities.ABSENT_ON_FIRMWARE).
+    (#664) and HA's start-up (#742). Measured: closes the connection on some
+    firmware, which does not read it at all (capabilities.ABSENT_ON_FIRMWARE).
     """
 
 
@@ -1062,8 +1063,8 @@ class InverterFirmwareBlockCommunicationModule(Component):
 
     YAML package: timed out on old firmware (51.0x reported, #660, #673) and on
     SHxRS, and the retries slowed every other sensor to a five minute cadence
-    (#664) and HA's start-up (#742). Measured: closes the connection on
-    SAPPHIRE 95.03, so not read at all there (capabilities.ABSENT_ON_FIRMWARE).
+    (#664) and HA's start-up (#742). Measured: closes the connection on some
+    firmware, which does not read it at all (capabilities.ABSENT_ON_FIRMWARE).
     """
 
 
@@ -1081,8 +1082,8 @@ class InverterFirmwareBlockInverter(Component):
 
     YAML package: timed out on old firmware (51.0x reported, #660, #673) and on
     SHxRS, and the retries slowed every other sensor to a five minute cadence
-    (#664) and HA's start-up (#742). Measured: closes the connection on
-    SAPPHIRE 95.03, so not read at all there (capabilities.ABSENT_ON_FIRMWARE).
+    (#664) and HA's start-up (#742). Measured: closes the connection on some
+    firmware, which does not read it at all (capabilities.ABSENT_ON_FIRMWARE).
     """
 
 
@@ -1106,8 +1107,9 @@ class InverterSubControllerFirmware(Component):
 class InverterClock(Component):
     """6 holding fields, polled every 600s, read only.
 
-    The inverter's own clock, registers 5000-5005. Read for the energy
-    history: which of its twelve monthly registers is "this month" is the
+    The inverter's own clock, registers 5000-5005. Read for the day the grid
+    counters belong to (`grid_day`) and for the energy history: which of its
+    twelve monthly registers is "this month" is the
     inverter's calendar, not Home Assistant's, and the two can disagree for
     a few minutes either side of midnight on the first.
     """
@@ -1212,8 +1214,7 @@ COMPONENTS: dict[str, type[Component]] = {
     "forced_charging": InverterForcedCharging,
     "site_import_limit": InverterSiteImportLimit,
     "global_mpp_scan": InverterGlobalMppScan,
-    # The wallbox the inverter manages: its own module, because this one is
-    # held to the YAML package's record, which has no wallbox.
+    # The wallbox the inverter manages: its own module, with its evidence.
     "ev_charger": ev_charger.EvChargerControl,
     "discharge_weekday": InverterDischargeWeekday,
     "discharge_weekend": InverterDischargeWeekend,

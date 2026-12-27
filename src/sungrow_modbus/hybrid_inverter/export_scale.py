@@ -336,10 +336,11 @@ async def async_probe(
 
     Raises when the reads that decide whether to write fail: then nothing
     has been written, and the caller is owed the real error rather than a
-    `None` that looks like a considered answer. Once it has written, it
-    returns: a read *after* the write that fails leaves the register's state
-    unknown, which is reported as `left_changed`, because a house that may be
-    different from how it was found has to be treated as one that is.
+    `None` that looks like a considered answer. Once it has written, the lift
+    of 13087 included, it returns: a read *after* the write that fails leaves
+    the register's state unknown, which is reported as `left_changed`,
+    because a house that may be different from how it was found has to be
+    treated as one that is.
     """
     held = await _word(device, LIMIT)
     mode = await _word(device, MODE)
@@ -392,14 +393,39 @@ async def async_probe(
             mode=mode,
         )
 
+    lift_failed: str | None = None
+    response, answer = "not written", None
     try:
         # Inside the `try`: a lift whose answer is lost may have landed, and
         # only the `finally` puts 13087 back.
         if lift:
-            await device.async_write_word(MODE.address, MODE_ON)
-        response, answer = await _ask(device, plan)
+            try:
+                await device.async_write_word(MODE.address, MODE_ON)
+            except LOST as err:
+                lift_failed = f"{type(err).__name__}: {err}"
+        if lift_failed is None:
+            response, answer = await _ask(device, plan)
     finally:
         mode_back = not lift or await _restore_mode(device, mode)
+
+    if lift_failed is not None:
+        # Nothing was asked, but the lift went out: 13087 not read back at its
+        # old word is a house left changed, and a raise would lose that.
+        return Result(
+            None,
+            "feed-in limitation could not be switched on for the probe "
+            f"({lift_failed}), so nothing was asked; "
+            + (
+                "it is as it was"
+                if mode_back
+                else f"it could not be put back to 0x{mode:02X}, so the house "
+                f"may be capped at {held} W"
+            ),
+            held=held,
+            mode_lifted=True,
+            left_changed=not mode_back,
+            mode=mode,
+        )
 
     stuck = (
         ""

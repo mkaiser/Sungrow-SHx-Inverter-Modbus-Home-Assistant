@@ -133,6 +133,15 @@ def test_a_file_that_makes_no_sense_is_left_out() -> None:
     assert day.value(NAME) is None
 
 
+def test_a_kept_counter_with_a_wrong_value_is_left_out(stuck: _House) -> None:
+    """The right keys and a null would fail in every later poll."""
+    kept = json.loads(json.dumps(stuck.day.as_dict()))
+    kept["counters"][NAME]["baseline"] = None
+    day = GridDay()
+    day.restore(kept)
+    assert day.value(NAME) is None
+
+
 def test_without_the_inverters_clock_nothing_is_judged() -> None:
     house = _House()
     house.day = GridDay()

@@ -14,7 +14,6 @@ from typing import TypeGuard
 from modbus_connection import (
     ModbusConnectionError,
     ModbusError,
-    ModbusExceptionError,
     ModbusTimeoutError,
     ModbusUnit,
 )
@@ -22,7 +21,7 @@ from modbus_connection.model import Component
 
 from ..addresses import Address, field_address, read
 from ..const import model_for
-from ..device import RefusalMemory
+from ..device import RefusalMemory, async_link_back
 from ..identity import InverterIdentity
 from ..model import RegisterValue, UpdateReport, present
 from .capabilities import Capability, absent_on_firmware, probe, resolve
@@ -47,11 +46,6 @@ FIRMWARE_GATED_COMPONENTS: dict[Capability, tuple[str, ...]] = {
     ),
     Capability.METER_CHANNEL_2: ("meter_channel_2",),
 }
-
-#: How often `_async_link_back` asks. Each ask that gets nothing waits out the
-#: link's own timeout (10 s), so this outlasts the 20 s a proxy was measured to
-#: hold it (`prober.LINK_BACK_ASKS`, which this module cannot import).
-LINK_BACK_ASKS = 3
 
 #: What `async_update_firmware` reads, in order: the component carrying 2582,
 #: then the one carrying 13250, which 2582 may rule out.
@@ -231,8 +225,8 @@ class SungrowInverter(RefusalMemory):
     def probed_capabilities(self) -> frozenset[Capability]:
         """Return the capabilities whose registers actually answered.
 
-        The raw probe, before `resolve` weighs it against what the model is
-        *known* to have. `capabilities()` is what callers normally want; this
+        The raw probe, before `resolve` adds what the entry kept and what
+        the firmware removes. `capabilities()` is what callers normally want; this
         is for the diagnostics download, which reports the two side by side so
         that a table disagreeing with the hardware is visible rather than
         silently overruled.
@@ -347,17 +341,9 @@ class SungrowInverter(RefusalMemory):
         (#813), so ask for one word it always has until it comes. Without a
         proxy the first ask is answered at once. `Prober` waits the same way.
         """
-        address = field_address("device_type_code").address
-        for _ask in range(LINK_BACK_ASKS):
-            try:
-                await self._unit.read_input_registers(address, 1)
-            except ModbusExceptionError:
-                return True  # A refusal is an answer.
-            except (ModbusError, TimeoutError, OSError) as err:
-                _LOGGER.debug("The link is not back after a silent block: %s", err)
-                continue
-            return True
-        return False
+        return await async_link_back(
+            self._unit, field_address("device_type_code").address
+        )
 
     async def _async_update_components(self, names: tuple[str, ...]) -> UpdateReport:
         """Refresh each named component, collecting per-component failures.

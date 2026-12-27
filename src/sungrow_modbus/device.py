@@ -24,8 +24,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 import logging
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
+from modbus_connection import ModbusError, ModbusExceptionError
 from modbus_connection.model import Component
 
 from .addresses import Address, read
@@ -37,6 +38,31 @@ if TYPE_CHECKING:
     from .identity import InverterIdentity
 
 _LOGGER = logging.getLogger(__name__)
+
+#: How often `async_link_back` asks. Each ask that gets nothing waits out the
+#: link's own timeout (10 s), so this outlasts the 20 s a proxy was measured to
+#: hold the link.
+LINK_BACK_ASKS = 3
+
+
+async def async_link_back(unit: Any, address: int) -> bool:
+    """Ask a unit for one input word it always has until the link answers.
+
+    A Modbus proxy repeats an unanswered question itself and holds the link
+    for about 20 s, then closes the session; what is asked in that time is
+    lost although the device would answer it (#813). False when every ask got
+    nothing.
+    """
+    for _ask in range(LINK_BACK_ASKS):
+        try:
+            await unit.read_input_registers(address, 1)
+        except ModbusExceptionError:
+            return True  # A refusal is an answer.
+        except (ModbusError, TimeoutError, OSError) as err:
+            _LOGGER.debug("The link is not back after a silence: %s", err)
+            continue
+        return True
+    return False
 
 
 @runtime_checkable

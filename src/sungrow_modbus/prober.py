@@ -11,7 +11,6 @@ setup and the diagnosis scripts probe through it.
 from __future__ import annotations
 
 from collections.abc import Callable
-import logging
 from typing import Any
 
 from modbus_connection import (
@@ -22,13 +21,7 @@ from modbus_connection import (
 )
 
 from .battery import INVERTER_TYPE
-
-_LOGGER = logging.getLogger(__name__)
-
-#: How often the inverter is asked whether the link is back. Each ask that gets
-#: nothing waits out the link's own timeout (10 s), so this outlasts the 20 s
-#: measured.
-LINK_BACK_ASKS = 3
+from .device import async_link_back
 
 
 class Prober:
@@ -80,14 +73,7 @@ class Prober:
         if self._dead:
             return False
         unit = self._unit_for(self._inverter_unit)
-        for _ask in range(LINK_BACK_ASKS):
-            try:
-                await unit.read_input_registers(INVERTER_TYPE.address, 1)
-            except ModbusExceptionError:
-                return True  # A refusal is an answer.
-            except (ModbusError, TimeoutError, OSError) as err:
-                _LOGGER.debug("The link is not back after a silent unit: %s", err)
-                continue
+        if await async_link_back(unit, INVERTER_TYPE.address):
             return True
         self._dead = True
         return False

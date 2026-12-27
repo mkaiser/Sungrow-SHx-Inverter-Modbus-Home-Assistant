@@ -520,10 +520,38 @@ async def test_a_lift_whose_answer_was_lost_is_still_put_back() -> None:
     """
     inverter = LiftAnswerLost(True, 10000, 0, 10000, OFF)
 
-    with pytest.raises(TimeoutError):
-        await async_probe(inverter, lift_mode=True)
+    result = await async_probe(inverter, lift_mode=True)
 
     assert inverter.mode == OFF
+    assert result.write_units_per_count is None
+    assert not result.left_changed
+    assert not [word for address, word in inverter.writes if address == LIMIT.address]
+
+
+class LiftStaysOn(LiftAnswerLost):
+    """Takes the lift, loses its answer, and then answers nothing more."""
+
+    async def async_write_word(self, address: int, word: int) -> None:
+        """Lose every write after the lift landed."""
+        if self.mode == MODE_ON:
+            raise TimeoutError("the link is down")
+        await super().async_write_word(address, word)
+
+
+async def test_a_lost_lift_that_cannot_be_put_back_is_a_house_left_changed() -> None:
+    """The lift landed, the link went: that is reported, not raised past.
+
+    The lost answer was raised on past the restore's own verdict, so a caller
+    saw a link error and no `left_changed` with 13087 still switched on.
+    """
+    inverter = LiftStaysOn(True, 10000, 0, 10000, OFF)
+
+    result = await async_probe(inverter, lift_mode=True)
+
+    assert inverter.mode == MODE_ON
+    assert result.left_changed
+    assert result.mode_lifted
+    assert "could not be put back to 0x55" in result.reason
 
 
 async def test_a_probe_write_whose_answer_was_lost_is_still_checked() -> None:

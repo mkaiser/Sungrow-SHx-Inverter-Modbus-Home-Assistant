@@ -74,7 +74,7 @@ async def test_it_identifies_the_hardware(
     # The raw code as well as the name: a code this library does not know is
     # the whole point of some reports.
     assert report["device"]["device_type_code"] == "0x0E03"
-    assert report["device"]["output_type"] == "3P4L"
+    assert report["device"]["output_type"] == "three phase 3P4L"
     assert report["device"]["firmware"]["arm"].startswith("SAPPHIRE")
 
 

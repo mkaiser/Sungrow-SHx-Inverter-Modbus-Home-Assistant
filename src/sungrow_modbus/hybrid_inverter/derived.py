@@ -666,7 +666,7 @@ class Derived:
         (`_battery_discharge_w`), that is PV + battery - AC output.
 
         **Not from the meter and the load.** An inverter without a meter of
-        its own reads 0 for both, and PV + battery - export - load was then
+        its own reads 0 for both, and PV + battery - export - load is then
         the whole PV power (#820). Where the meter is there the two agree
         (wiki: `concepts/inverter-self-consumption.md`).
 
@@ -727,8 +727,8 @@ class Derived:
         The battery level (13023) runs 0-100 % across that usable range, so
         this is what the battery can still give before it stops at its minimum.
         The YAML package's `sg_battery_charge`, whose id and history this takes
-        over, to its rounding. Without the level it was the range's size, a
-        constant (#822).
+        over, to its rounding. Without the level it would be the range's size,
+        a constant (#822).
         """
         capacity = self._capacity_kwh()
         values = self._floats("battery_max_soc", "battery_min_soc", "battery_level")

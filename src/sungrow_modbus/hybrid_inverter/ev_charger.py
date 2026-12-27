@@ -10,12 +10,11 @@ inverter's LAN cable and through its WiNet-S alike; the wiki's
 `gerd-wallbox-inverter-control-2026-11-14` source has every write and what the
 car did.
 
-In its own module, as the wallbox's and the battery's maps are:
-`registers.py` is held field by field to the YAML package's record, which has
-no wallbox; it lists this component among the inverter's, polled on the
-medium tier. The four words are writable; the integration's write table
-(`scripts/generate/tables/writes.py`) is what exposes them, behind
-`Capability.EV_CHARGER`, granted only while the mode reads a named code.
+In its own module, as the wallbox's and the battery's maps are: it carries
+its own evidence and the helpers that decode it. `registers.py` lists this
+component among the inverter's, polled on the medium tier. The four words are
+writable; the integration's write table (`scripts/generate/tables/writes.py`)
+is what exposes them, behind `Capability.EV_CHARGER_CONTROL`.
 
 **What was measured** (register numbers, one above the protocol address):
 
@@ -112,8 +111,8 @@ class EvChargerControl(Component):
     register_space = "holding"
 
     ev_charger_access_port_raw = integer(reg(33539), signed=False, nan=0xFFFF)
-    """The charger access port: 161 RS485-1, 162 RS485-2, 85 Off. Measured
-    here; read only, it refuses a write."""
+    """The charger access port: 161 RS485-1, 162 RS485-2, 85 Off. It takes 85
+    and 161 over Modbus; nothing here writes it."""
 
     ev_charger_charging_raw = integer(
         reg(33540), signed=False, nan=0xFFFF, writable=True
@@ -260,7 +259,7 @@ def manages_a_wallbox(mode_raw: int | None, port_raw: int | None = None) -> bool
     The access port decides first: Off is no wallbox, whatever the mode reads,
     because the mode's factory state (161, PV surplus) is read on houses with
     none. A port and a named mode is a managed wallbox. Where the port says
-    nothing, a named mode is the only sign left, and it is taken as before.
+    nothing, a named mode is the only sign left, and it is taken.
     None when it cannot be told: the mode did not answer, or holds a code
     nobody has named.
     """

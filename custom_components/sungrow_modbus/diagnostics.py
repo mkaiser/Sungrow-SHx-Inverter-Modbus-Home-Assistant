@@ -58,7 +58,8 @@ from homeassistant.helpers.device_registry import DeviceEntry
 from sungrow_modbus import Capability
 from sungrow_modbus.addresses import field_address
 from sungrow_modbus.document_privacy import without_targets
-from sungrow_modbus.hybrid_inverter.capabilities import OUTPUT_TYPES, known_absent
+from sungrow_modbus.document_sections import OUTPUT_TYPES
+from sungrow_modbus.hybrid_inverter.capabilities import known_absent
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
 from . import documented_capability_test as documented, recording
@@ -437,7 +438,7 @@ def _capabilities(device: Any, resolved: frozenset[Capability]) -> dict[str, Any
     for means the table is wrong, which is a bug worth a report.
     """
     probed = device.probed_capabilities()
-    absent = known_absent(device.device_type_code)
+    absent = known_absent(device.device_type_code, device.firmware_strings)
     return {
         "resolved": sorted(c.value for c in resolved),
         "answered_when_probed": sorted(c.value for c in probed),

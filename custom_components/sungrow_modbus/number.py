@@ -337,8 +337,8 @@ class SungrowExportLimitNumber(SungrowNumber):
             )
         except ModbusError as err:
             # The probe failed before it could answer: guessing a factor here
-            # would be guessing at a real house's export limit. It puts back
-            # what it lifted on its way out (`export_scale.async_probe`).
+            # would be guessing at a real house's export limit. It raises only
+            # from the reads before its first write (`export_scale.async_probe`).
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="write_scale_unread",

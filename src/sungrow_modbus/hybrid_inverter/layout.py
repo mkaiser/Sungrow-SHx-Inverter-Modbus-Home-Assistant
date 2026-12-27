@@ -105,15 +105,15 @@ ISOLATE: dict[str, str] = {
     # immediate neighbours answered 3 of 3 in the same session.
     #
     # The three firmware strings are adjacent at 15 registers apiece, so they
-    # pooled into one 45-register read and took `slowest_input` with them --
-    # all 36 of its fields. One group each rather than one for the three,
+    # pooled into one 45-register read and took `slowest_input` with them,
+    # every field of it. One group each rather than one for the three,
     # because they are adjacent: any two in a group would pool back into a
     # single read and fail together again.
     "inverter_firmware_version": "firmware_block_inverter",
     "communication_module_firmware_version": "firmware_block_communication_module",
     "battery_firmware_version": "firmware_block_battery",
-    # And these four killed `fast_input`, all 41 fields of it, on a house
-    # whose 5.0-second tier is the one people actually watch. They are one
+    # And these four killed `fast_input`, every field of it, one of the
+    # tiers people actually watch. They are one
     # group because they are one optional device: a second meter either
     # answers or it does not.
     "meter_channel_2_total_active_power": "meter_channel_2",
@@ -126,7 +126,7 @@ ISOLATE: dict[str, str] = {
     # refused on **every** round while its neighbours answered, and each was
     # the only unanswerable read in a component that then lost every field it
     # had. One field apiece, so isolating them costs one extra read and saves
-    # 41 and 12 fields respectively.
+    # the rest of each component.
     #
     # Both answer on the same inverter through its WiNet-S, and on every other
     # machine measured, so this is the inverter's own LAN port on this

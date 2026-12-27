@@ -243,8 +243,8 @@ class Capability(StrEnum):
     """A wallbox is coupled to the inverter: its charger access port (33539)
     reads a port, RS485-1 (161) or RS485-2 (162).
 
-    Outside Sungrow's document; the installer's iSolarCloud sets it, and a
-    write over Modbus is refused. Granted only by a port's code
+    Outside Sungrow's document; the installer's iSolarCloud sets it, and
+    nothing here writes it. Granted only by a port's code
     (`GRANTED_ONLY_BY`): 85 is Off, read on every house without a
     wallbox, and 0 says nothing (wiki: register-33539). **This is the sign
     that a wallbox is there**, where `EV_CHARGER` is not, and so one of the
@@ -399,9 +399,9 @@ class Family(StrEnum):
 #: input to these rules is pinned to the specification, and an unrecognised
 #: model still returns None and is probed.
 #:
-#: Order matters. `MG12RL` and `SH8RL` both end in `RL`, so MG is tested
-#: first; `SH5K-30` and `SH10RT-20` both contain a hyphenated suffix, so the
-#: K series is matched on its closed set of codes rather than on a substring.
+#: `family_for` tests MG before these (`MG12RL` and `SH8RL` both end in
+#: `RL`) and matches the K series on its closed set of codes rather than on a
+#: substring (`SH5K-30` and `SH10RT-20` both contain a hyphenated suffix).
 _FAMILY_RULES: tuple[tuple[str, Family], ...] = (
     ("CX", Family.CX),
     ("RS", Family.RS),
@@ -512,7 +512,7 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
     # 2026-09-07 and again 2026-09-25: the three firmware strings at 13250,
     # 13265 and 13280, and the second meter channel at 13200, each closed the
     # connection 3 of 3 while their neighbours answered in the same session
-    # (`src/sungrow_modbus/hybrid_inverter/layout.py` has the transcript). Both
+    # (`src/sungrow_modbus/hybrid_inverter/layout.py` says what it cost). Both
     # machines identically.
     #   sh10rt-v112-3p-fwitten-anon-33442450531-battery-none-direct-lan.json
     #   sh10rt-v112-3p-fwitten-anon-86493117545-battery-sbr096-meter-direct-lan.json
@@ -549,10 +549,6 @@ ABSENT_ON_FIRMWARE: dict[str, frozenset[Capability]] = {
         {Capability.FIRMWARE_VERSIONS, Capability.METER_CHANNEL_2}
     ),
 }
-
-#: What register 5002 reports. Asking beats inferring, so this outranks the
-#: family table for THREE_PHASE.
-OUTPUT_TYPES: dict[int, str] = {0: "single phase", 1: "3P4L", 2: "3P3L"}
 
 #: 3P4L and 3P3L are both three-phase, so both resolve THREE_PHASE and get the
 #: same entities. But they are **not** interchangeable, and one register table
@@ -1003,8 +999,7 @@ GRANTED_ONLY_BY: dict[Capability, frozenset[int]] = {
 #: set up after dark gets its MPPT3 sensors at sunrise, and keeps them through
 #: every later night (`KEPT_ONCE_SEEN`). Granting on zero has
 #: no such recovery: nothing ever removes an entity, and a permanently empty
-#: one is what the YAML package's `doc/cleanup_entities.md` exists to help
-#: people delete.
+#: one is left for its owner to delete.
 #:
 #: Deliberately not conditional on the transport, though the transport is
 #: knowable (register 6100). A rule that reads the same everywhere is easier

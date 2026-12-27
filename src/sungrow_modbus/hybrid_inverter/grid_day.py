@@ -149,9 +149,16 @@ class GridDay:
         for name, kept in (stored.get("counters") or {}).items():
             if name in GRID_COUNTERS:
                 try:
-                    counters[name] = _Counter(**kept)
+                    counter = _Counter(**kept)
                 except TypeError:
                     continue
+                # The right keys with a wrong value would fail in `update`,
+                # on every poll.
+                if isinstance(counter.day, str) and all(
+                    isinstance(v, int | float) and not isinstance(v, bool)
+                    for v in (counter.baseline, counter.last, counter.at)
+                ):
+                    counters[name] = counter
         self._counters = counters
         offset = stored.get("offset")
         self._offset = float(offset) if isinstance(offset, int | float) else None
