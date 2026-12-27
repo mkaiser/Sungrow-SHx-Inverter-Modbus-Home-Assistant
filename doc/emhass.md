@@ -19,7 +19,7 @@ the battery: switch off any other automation, scene or energy manager that does.
 
 ## What you need
 
-- This integration, with *EMS mode* and *Battery forced charge discharge* on the
+- This integration, with *EMS mode* and *Battery forced charge/discharge* on the
   inverter's device page.
 - EMHASS, as a Home Assistant app or in docker:
   [installation](https://emhass.readthedocs.io/en/latest/installation_methods.html).
@@ -101,7 +101,7 @@ action* shows what it does:
 | `no_plan` | works as always | there is no plan younger than 45 minutes |
 | `off` | is yours | the switch is off |
 
-The package sets *EMS mode*, *Battery forced charge discharge* with its power, and
+The package sets *EMS mode*, *Battery forced charge/discharge* with its power, and
 *Battery max discharging power*. What you set there by hand is overwritten while the
 switch is on.
 

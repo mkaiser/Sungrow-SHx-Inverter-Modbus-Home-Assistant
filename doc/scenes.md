@@ -49,10 +49,10 @@ integration does not touch them.
   *Maximum feed-in* goes past it. If you have one, make a script from *Feed-in limit*
   with that number ([below](#more-blueprints)) and use it in place of *Maximum
   feed-in*.
-- **Is your limit 0 W, and you want a small one instead?** Check *Feed-in limit*
-  afterwards. If it shows a tenth of what you set, press *Maximum feed-in* once, then
-  set your limit again. Some firmware takes this number in other units, and the
-  integration can only tell with a limit above a tenth of the maximum.
+- **Is your limit 0 W, and you want a small one instead?** The integration may refuse
+  it, and a notification says so. Press *Maximum feed-in* once, then set your limit
+  again. Some firmware takes this number in other units, and the integration can only
+  ask the inverter which with a limit above a tenth of the maximum; it does not guess.
 - **Inverters in a master/slave cluster have no feed-in modes.** The limit is a
   reading there, because tests at clusters did not show it being held.
 - **There is no "do not import".** The house draws from the grid what the sun and the
@@ -85,7 +85,7 @@ The same blueprints can be imported by link. You then choose the inverter yourse
 - [Negative export price](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmkaiser%2FSungrow-SHx-Inverter-Modbus-Home-Assistant%2Fblob%2Fmain%2Fcustom_components%2Fsungrow_modbus%2Fblueprints%2Fautomation%2Fnegative_export_price.yaml)
 
 They find the inverter's controls by themselves, with the integration's own ids or
-the YAML package's. If you gave a control an id of your own, choose it under
+the YAML package's, a second inverter's included. If you gave a control an id of your own, choose it under
 *Advanced* in the form.
 
 ## If you kept the old scenes

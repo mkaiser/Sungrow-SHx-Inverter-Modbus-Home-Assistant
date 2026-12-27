@@ -21,7 +21,10 @@ running and stopped sets are derived from its labels.
 - **A stop command reads Key stop, not Stop**, at [mkaiser](installation-mkaiser.md)'s SH10RT on P020; a start from there
   went Standby, Starting, Running in 3 min 18 s by day. Anything that asks "is it stopped?" by name takes `key_stop` with
   `stop`: the export price blueprint's start guard did not, and left an inverter stopped
-  ([the run](../sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md)).
+  ([the run](../sources/mkaiser-blueprint-import-limit-export-price-2026-12-22-summary.md)). On the YAML package's ids the
+  state is the package's text, "Stop" and "Key stop" (`custom_components/sungrow_modbus/sensor.py`,
+  `SungrowRunningStateSensor`), so the guard compares it lower-cased with underscores
+  (`custom_components/sungrow_modbus/blueprints/automation/negative_export_price.yaml`).
 - **`0x0020 Starting`** is most of the wait after a Modbus start.
   `is_starting` recognises it.
 - **One `0xCF` is enough; a night boot waits in Standby.** At [gerd](installation-gerd.md)'s

@@ -251,7 +251,7 @@ One you took control of stays as it is. When the integration brings a newer
 layout, administrators see a notice on it that says what is new:
 
 - **Add it beside this one** makes a second dashboard and leaves yours alone.
-- **Hold to replace this one** downloads yours as a file, then makes it the
+- **Hold 3 s to replace this one** downloads yours as a file, then makes it the
   integration's again. Your own changes are then gone from it. A dashboard
   kept in YAML cannot be replaced this way.
 - **Dismiss** hides the notice until the next newer layout.

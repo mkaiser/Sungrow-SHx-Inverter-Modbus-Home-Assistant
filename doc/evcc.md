@@ -87,8 +87,10 @@ Before the first charge, once:
    a charge whatever evcc decided.
 3. **The window: a whole day.** In user-defined mode the inverter switches charging on
    at the window's start and ends the session at its end, every day, behind evcc's
-   back. Set it in the app to cover the whole day; *Wallbox charge mode* shows it as
-   `window_start` 00:00 and `window_end` 24:00 when it does.
+   back. Set it to cover the whole day, in the app or, where your inverter has them,
+   with *Wallbox window start* and *Wallbox window end* (00:00 as the end is 24:00);
+   *Wallbox charge mode* shows it as `window_start` 00:00 and `window_end` 24:00 when
+   it does.
 4. Leave the mode alone after that. Changing it can end a session, and evcc never does.
 
 Make a status evcc understands. The wallbox's own status can read *idle* with a car

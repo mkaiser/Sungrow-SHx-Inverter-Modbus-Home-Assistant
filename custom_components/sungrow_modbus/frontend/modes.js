@@ -30,14 +30,14 @@ export const MODES = [
 // entity, and the ids it finds by itself (the same patterns as in its file).
 const NEEDS = {
   battery_mode: [
-    ["ems_mode_entity", "ems_mode", /^select\.(.*_)?ems_mode(_\d+)?$/],
-    ["command_entity", "command", /^select\.(.*_)?battery_forced_charge_discharge(_\d+)?$/],
-    ["power_entity", "power", /^number\.(.*_)?battery_forced_charge_discharge_power(_\d+)?$/],
-    ["discharge_limit_entity", "discharge_limit", /^number\.(.*_)?battery_max_discharg(e|ing)_power(_\d+)?$/],
+    ["ems_mode_entity", "ems_mode", /^select\.(.*_)?ems_mode(_inv)?(_\d+)?$/],
+    ["command_entity", "command", /^select\.(.*_)?battery_forced_charge_discharge(_inv)?(_\d+)?$/],
+    ["power_entity", "power", /^number\.(.*_)?battery_forced_charge_discharge_power(_inv)?(_\d+)?$/],
+    ["discharge_limit_entity", "discharge_limit", /^number\.(.*_)?battery_max_discharg(e|ing)_power(_inv)?(_\d+)?$/],
   ],
   feed_in_limit: [
-    ["limit_entity", "feed_in_limit", /^number\.(.*_)?(feed_in|export_power)_limit(_\d+)?$/],
-    ["switch_entity", "feed_in_switch", /^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_\d+)?$/],
+    ["limit_entity", "feed_in_limit", /^number\.(.*_)?(feed_in|export_power)_limit(_inv)?(_\d+)?$/],
+    ["switch_entity", "feed_in_switch", /^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_inv)?(_\d+)?$/],
   ],
 };
 

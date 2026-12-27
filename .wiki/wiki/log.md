@@ -3864,3 +3864,6 @@ Four committed readings from three P023 SH10RTs show 5017 at 0 W while the MPPTs
 ## [2026-12-27] page | capability-test-restore: the global MPP scan is the third control never snapshotted
 
 Found in the code review: `NEVER_SNAPSHOTTED` in `capability_test/probes.py` holds the start word, the heartbeat 13080 and the global MPP scan; the page named two.
+## [2026-12-27] page | register-13000: on the YAML package's ids the running state is the package's text
+
+Found in the code review: `sensor.py` shows the YAML package's text ("Stop", "Key stop") on legacy ids, so the export price blueprint's start guard compares it normalised.
