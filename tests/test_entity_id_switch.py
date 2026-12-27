@@ -777,3 +777,39 @@ async def test_a_slave_whose_serial_the_package_recorded_is_offered_its_own(
     result = await _ask_on_a_site(hass, sungrow_unit, OTHER_SERIAL, SERIAL)
 
     assert result["step_id"] == "entity_ids_legacy"
+
+
+async def test_a_confirmed_move_stores_the_slot_its_plan_was_made_for(
+    hass: HomeAssistant,
+    recorder: None,
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """Measured again at the confirmation, the slot can come out undetermined.
+
+    The renames then ran for one slot while `None` was stored beside legacy
+    ids, which claims nothing at the next setup.
+    """
+    from custom_components.sungrow_modbus.options_flow_ids import SungrowIdSteps
+
+    entry = await _setup(hass, sungrow_unit, ENTITY_IDS_NEW)
+    await async_wait_recording_done(hass)
+    measured: list[str | None] = [""]
+
+    async def slot(_self: object) -> str | None:
+        return measured[-1]
+
+    with patch.object(SungrowIdSteps, "_async_slot", slot):
+        confirm = await _ask(hass, entry, ENTITY_IDS_MIGRATE)
+        assert confirm["step_id"] == "entity_ids_legacy"
+        # The package is removed while the confirmation page is open.
+        measured.append(None)
+        await _switch_confirm(hass, confirm)
+
+    assert entry.data[CONF_ENTITY_IDS] == ENTITY_IDS_MIGRATE
+    assert entry.data[CONF_LEGACY_SLOT] == ""
+
+
+async def _switch_confirm(hass: HomeAssistant, confirm: dict) -> None:
+    await hass.config_entries.options.async_configure(confirm["flow_id"], {})
+    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)

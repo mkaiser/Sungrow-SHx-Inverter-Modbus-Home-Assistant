@@ -92,15 +92,11 @@ from .entry_setup import (
     refuse_nothing_to_poll,
     unit_factory,
 )
-from .entry_subdevices import (
-    async_battery,
-    async_energybridge,
-    async_wallbox,
-    channel_2_counted,
-)
+from .entry_subdevices import async_battery, async_energybridge, async_wallbox
 from .external_descriptions import EXTERNAL_SENSORS
 from .migration import (
     async_claim_legacy_ids,
+    async_claim_needs_history,
     async_legacy_ids_with_history,
     keys_for,
     stored_legacy_slot,
@@ -266,9 +262,21 @@ async def _async_take_over_legacy_ids(
             entry.title,
         )
         return
-    with_history = keys_for(
-        await async_legacy_ids_with_history(hass, slot) or set(), slot
-    )
+    recorded = await async_legacy_ids_with_history(hass, slot)
+    if recorded is None and async_claim_needs_history(
+        hass, entry, serial, capabilities
+    ):
+        # No answer is not "no history": an entity created now on a
+        # device-scoped id is never claimed later, and the YAML package's
+        # history would be left behind for good. Only while something is
+        # still to be claimed, so an installation whose entities are all
+        # registered does not wait on a database that will not answer.
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="recorder_silent_at_claim",
+            translation_placeholders={"title": entry.title},
+        )
+    with_history = keys_for(recorded or set(), slot)
     claimed = async_claim_legacy_ids(hass, entry, serial, capabilities, with_history)
     _LOGGER.info(
         "%s took over %d entity ids from the YAML package",
@@ -377,12 +385,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         capacity_kwh=_capacity(inverter),
         battery_firmware=inverter.field("battery_firmware_version"),
     )
-    wallbox, wallbox_elsewhere = await async_wallbox(
+    wallbox, wallbox_elsewhere, wallbox_unit = await async_wallbox(
         hass, entry, inverter, intervals, prober
     )
+    # Not where a wallbox answered at its unit, read here or left to an entry
+    # of its own: the unit is the wallbox's, and the read would be wasted.
     energybridge = (
         await async_energybridge(hass, entry, inverter, intervals, prober)
-        if wallbox is None or wallbox.device.unit_id != ENERGYBRIDGE_UNIT
+        if wallbox_unit != ENERGYBRIDGE_UNIT
         else None
     )
     silent_units.async_keep(hass, entry, prober.silent, route)
@@ -403,7 +413,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
         wallbox_elsewhere=wallbox_elsewhere,
         energybridge=energybridge,
         energybridge_channel_2=energybridge is not None
-        and channel_2_counted(energybridge),
+        and energybridge.channel_2_counted,
         battery_has_cells=battery_has_cells,
         battery_modules=battery_modules,
         legacy_ids=style == ENTITY_IDS_MIGRATE,
@@ -638,6 +648,17 @@ def _capacity(inverter: SungrowInverter) -> float | None:
 
 
 @callback
+def _corrections_wanted(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
+    """Whether the owner's options name anything the load is corrected for."""
+    answers = [entry.options]
+    if entry.unique_id and (site := cluster.site_of(hass, entry.unique_id)) is not None:
+        # The Site has the channel's answer, where there is one.
+        answers.append(site.options)
+    return bool(entry.options.get(CONF_EXTERNAL_SOURCES)) or any(
+        options.get(CONF_METER_CHANNEL_2) == CHANNEL_2_GENERATOR for options in answers
+    )
+
+
 def _async_drop_unused_corrections(
     hass: HomeAssistant, entry: SungrowConfigEntry, serial: str
 ) -> None:
@@ -655,11 +676,18 @@ def _async_drop_unused_corrections(
     forever, so a page that was turned off keeps a dead sensor on every
     dashboard card it reached. That is worse than untidy: `restored` entities
     look like a broken integration rather than a setting somebody changed.
+
+    **Decided by the owner's options alone, never by a reading.** A generator
+    on the meter's channel 2 is served only where that channel answered
+    (`_with_owned_channel_2`), and a restart that lost that one read must not
+    delete what the owner asked for: the entities are not created this time,
+    and their registry entries wait for the next setup.
     """
     registry = er.async_get(hass)
     runtime = entry.runtime_data
+    wanted = _corrections_wanted(hass, entry)
     for description in EXTERNAL_SENSORS:
-        if runtime.serves(description) and runtime.corrects:
+        if wanted and (runtime.serves(description) or not runtime.corrects):
             continue
         entity_id = registry.async_get_entity_id(
             Platform.SENSOR, DOMAIN, f"{serial}_{description.key}"

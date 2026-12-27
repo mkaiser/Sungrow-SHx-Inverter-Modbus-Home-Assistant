@@ -28,7 +28,8 @@
       "ids_whose": "These IDs belonged to one inverter, and there is more than one here. Home Assistant cannot tell which. Take them over only if this is the inverter the package read: otherwise its history continues with another inverter's readings.",
       "wallbox_lost": "The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network.",
       "proxy_left": "This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.",
-      "wallbox_lost_proxy_left": "The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network. This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants."
+      "wallbox_lost_proxy_left": "The wallbox goes quiet. It is read through the WiNet-S today, and the inverter's own LAN port does not reach it. If the wallbox has a network connection of its own, add it as an entry of its own: Add integration, then Search my network. This moves off a Modbus proxy. The current address is Home Assistant's own, so the inverter is reached today through a proxy that shares its single Modbus port: everything that polls the inverter goes through one connection, and nothing has to wait for a session. The new address is the inverter itself. After the move this entry opens its own connection, and anything else still polling the inverter — the YAML package, evcc, another integration — competes with it for the few sessions a Sungrow grants.",
+      "ids_history_unknown": "Home Assistant's recorder did not answer, so it could not be checked whether the legacy YAML package `modbus_sungrow.yaml` left history here. If you ran that package, keep its IDs or move them; if you never did, choose **Start fresh**."
     },
     "step": {
       "entity_ids": {
@@ -2372,6 +2373,10 @@
     "silent_blocks": {
       "title": "{name} does not answer some of its registers",
       "description": "{name} never answered these blocks, three polls running, while it answered everything else: {blocks}. Sungrow Modbus no longer asks them, so they cannot slow down or interrupt the other reads (or other clients behind a Modbus proxy). Their entities stay unavailable; everything else works.\n\nThis firmware ({firmware}) has not been measured yet. A diagnosis of this inverter helps the project: run it from the Sungrow dashboard's Diagnosis view (read-only is enough) and send the file to the diagnosis thread. The next release then knows this firmware and does not ask these blocks at all.\n\nThe blocks are asked again after a restart or reload."
+    },
+    "export_limit_left_changed": {
+      "title": "{name}: check the export limit, a write may have left it changed",
+      "description": "Before its first write of the export limit, Sungrow Modbus measures how this firmware takes the value, with one write that it puts back. This time it could not put everything back, or could not read the result:\n\n{reason}\n\nCheck the export power limit (register 13074) and the feed-in limitation switch (register 13087) of {name}, in Home Assistant or in the app, and set them to what you want. Nothing else was written, and {entity_id} was not set.\n\nThis goes away once a later write of the export limit goes through cleanly, or when Home Assistant restarts."
     }
   },
   "options": {
@@ -2639,11 +2644,13 @@
       "wallbox_manager_inverter": "{manager} has a wallbox at its *Charger access port*, and none is linked to it here, so it probably controls this one. It would then overwrite this wallbox's own settings within seconds, and a test of them would measure nothing. If it does, switch *No inverter manages this wallbox* off and name it under *Which inverter manages this wallbox?*. If its wallbox is another one, you can ignore this.",
       "wallbox_manager_ihomemanager": "{manager} reports a charger, so it probably controls this wallbox. It may then overwrite this wallbox's own settings, and a test of them would measure nothing. If it does, leave *No inverter manages this wallbox* off. If its charger is another one, you can ignore this.",
       "wallbox_manager_ihomemanager_proven": "{manager} controls this wallbox: while a car charged, its charger power matched this wallbox's own. It overwrites this wallbox's own settings, so a test of them would measure nothing: switch *No inverter manages this wallbox* off.",
-      "wallbox_manager_detached": "{manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*)."
+      "wallbox_manager_detached": "{manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).",
+      "ids_history_unknown": "Home Assistant's recorder did not answer, so it could not be checked whether the legacy YAML package `modbus_sungrow.yaml` left history here. If you ran that package, keep its IDs or move them; if you never did, choose **Start fresh**."
     },
     "abort": {
       "micro_inverter_entry": "This entry shows a Sungrow microinverter's diagnosis and has no settings. Nothing of its map is published yet: its diagnosis is what will make sensors possible. If it moves to another address, **Reconfigure** on the entry points it there.",
-      "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there."
+      "unit_247_entry": "This entry shows a Sungrow Logger's diagnosis and has no settings. If the device moves to another address or port, **Reconfigure** on the entry points it there.",
+      "recorder_silent": "Home Assistant's recorder did not answer, so the change of entity IDs could not be planned. Nothing was changed. Try again in a moment."
     }
   },
   "services": {
@@ -2812,6 +2819,9 @@
     },
     "restore_in_progress": {
       "message": "{title}: a capability test is still putting this device's settings back. Home Assistant sets it up again when that is done."
+    },
+    "recorder_silent_at_claim": {
+      "message": "{title}: the recorder has not answered yet, and without it the legacy YAML package's history cannot be found. Home Assistant tries again shortly."
     }
   }
 }

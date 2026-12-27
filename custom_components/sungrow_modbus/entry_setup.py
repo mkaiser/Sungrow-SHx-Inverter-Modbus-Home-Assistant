@@ -320,6 +320,9 @@ def refuse_nothing_to_poll(
 async def async_route(inverter: Any) -> str | None:
     """Measure the path once, at setup (`route.route_key`).
 
+    The options page reads the answer kept on the coordinator, and asks 6100
+    itself only where this got none.
+
     This entry's own answer, and nowhere else's. The config flow measured the
     same address minutes earlier and can disagree -- through a Modbus proxy it
     reads 6100 where this does not -- and the flow's answer is deliberately

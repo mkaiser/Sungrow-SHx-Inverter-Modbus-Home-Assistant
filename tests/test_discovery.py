@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import socket
+import time
+from typing import Any, ClassVar
 from unittest.mock import patch
 
 import pytest
@@ -159,26 +161,56 @@ def _returns(value):
     return _call
 
 
-async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
-    """A cancelled browse cancels its browsers and closes zeroconf.
+def _fake_zeroconf(
+    heard: dict[str, list[str]], answer_after: float | None
+) -> tuple[dict[str, Any], list[object], list[bool]]:
+    """Stand-ins for `zeroconf`: browsers that hear ``heard``, by service type.
 
-    Left open, the browsers' threads keep running and port 5353 stays bound
-    for the rest of the process, which in Home Assistant is days.
+    ``answer_after`` is how long an instance takes to answer; None is never,
+    which costs the caller its whole timeout.
     """
     import types
 
-    from sungrow_modbus.network_names import async_mdns_services
-
+    added = object()
     browsers: list[object] = []
     closed: list[bool] = []
 
     class Browser:
-        def __init__(self, zc: object, service_type: str, handlers: object) -> None:
+        def __init__(self, zc: object, type_: object, handlers: list[Any]) -> None:
             self.cancelled = False
             browsers.append(self)
+            wanted = [type_] if isinstance(type_, str) else list(type_)  # type: ignore[call-overload]
+            for service_type in wanted:
+                for name in heard.get(service_type, []):
+                    handlers[0](
+                        zeroconf=zc,
+                        service_type=service_type,
+                        name=name,
+                        state_change=added,
+                    )
 
-        def cancel(self) -> None:
+        async def async_cancel(self) -> None:
             self.cancelled = True
+
+    class Info:
+        port = 80
+        properties: ClassVar[dict[bytes, bytes | None]] = {
+            b"model": b"x",
+            b"flag": None,
+        }
+
+        def __init__(self, service_type: str, name: str) -> None:
+            self.name = name
+
+        async def async_request(self, zc: object, timeout: float) -> bool:
+            if answer_after is None:
+                await asyncio.sleep(timeout / 1000)
+                return False
+            await asyncio.sleep(answer_after)
+            return True
+
+        def parsed_addresses(self) -> list[str]:
+            return ["192.168.1.20"]
 
     class AsyncZeroconf:
         zeroconf = object()
@@ -187,11 +219,24 @@ async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
             closed.append(True)
 
     zeroconf = types.ModuleType("zeroconf")
-    zeroconf.ServiceBrowser = Browser  # type: ignore[attr-defined]
-    zeroconf.ServiceStateChange = types.SimpleNamespace(Added=object())  # type: ignore[attr-defined]
+    zeroconf.ServiceStateChange = types.SimpleNamespace(Added=added)  # type: ignore[attr-defined]
     zeroconf_asyncio = types.ModuleType("zeroconf.asyncio")
     zeroconf_asyncio.AsyncZeroconf = AsyncZeroconf  # type: ignore[attr-defined]
+    zeroconf_asyncio.AsyncServiceBrowser = Browser  # type: ignore[attr-defined]
+    zeroconf_asyncio.AsyncServiceInfo = Info  # type: ignore[attr-defined]
     modules = {"zeroconf": zeroconf, "zeroconf.asyncio": zeroconf_asyncio}
+    return modules, browsers, closed
+
+
+async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
+    """A cancelled browse cancels its browser and closes zeroconf.
+
+    Left open, port 5353 stays bound for the rest of the process, which in
+    Home Assistant is days.
+    """
+    from sungrow_modbus.network_names import async_mdns_services
+
+    modules, browsers, closed = _fake_zeroconf({}, None)
     with patch.dict("sys.modules", modules):
         task = asyncio.create_task(async_mdns_services(10))
         await asyncio.sleep(0)
@@ -200,3 +245,50 @@ async def test_an_mdns_browse_cancelled_midway_closes_what_it_opened() -> None:
             await task
     assert closed == [True]
     assert browsers and all(browser.cancelled for browser in browsers)  # type: ignore[attr-defined]
+
+
+async def test_services_nobody_answers_for_cost_one_wait_together() -> None:
+    """Forty advertised instances that never resolve cost one timeout, not forty.
+
+    Measured with five such instances on the threaded browser: 13 s for a
+    2 s browse, and zeroconf's `EventLoopBlocked` at the end of it.
+    """
+    from sungrow_modbus import network_names
+
+    service = "_http._tcp.local."
+    heard = {
+        "_services._dns-sd._udp.local.": [service],
+        service: [f"ghost-{index}.{service}" for index in range(40)],
+    }
+    modules, browsers, closed = _fake_zeroconf(heard, None)
+    with (
+        patch.dict("sys.modules", modules),
+        patch.object(network_names, "RESOLVE_MS", 200),
+    ):
+        started = time.monotonic()
+        found = await network_names.async_mdns_services(0.01)
+        took = time.monotonic() - started
+    assert found == {}
+    assert took < 1.0, took
+    assert closed == [True]
+    assert all(browser.cancelled for browser in browsers)  # type: ignore[attr-defined]
+
+
+async def test_an_mdns_browse_lists_what_answered() -> None:
+    """An instance that answers is listed with its type, address, port and TXT."""
+    from sungrow_modbus.network_names import async_mdns_services
+
+    service = "_http._tcp.local."
+    name = f"box.{service}"
+    heard = {"_services._dns-sd._udp.local.": [service], service: [name]}
+    modules, _, _ = _fake_zeroconf(heard, 0.0)
+    with patch.dict("sys.modules", modules):
+        found = await async_mdns_services(0.01)
+    assert found == {
+        name: {
+            "type": service,
+            "addresses": ["192.168.1.20"],
+            "port": 80,
+            "properties": {"model": "x", "flag": ""},
+        }
+    }

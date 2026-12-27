@@ -1,20 +1,27 @@
 ---
 id: T-300
 title: Options flow double work
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-27T12:56:31Z'
+updated_date: '2026-12-28T05:50:32Z'
+field_updated_at:
+  status: '2026-12-28T05:50:32.533Z'
+  content: '2026-12-28T05:50:32.533Z'
 labels:
   - integration
   - agent
 milestone: m-0
 dependencies: []
+parent_task_id: T-313
 priority: low
 ordinal: 156000
 workflow_history:
   - at: '2026-12-27T12:56:32Z'
     status: Ready
-parent_task_id: T-313
+  - at: '2026-12-28T05:50:32Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -27,3 +34,9 @@ Small things in the options flow. Found in the code review of 2026-12-27, T-127 
 - __init__.py (about 371-375) asks for an EnergyBridge at unit 3 whenever wallbox is None, also where a wallbox answered at unit 3 and was left to its own entry; doc/architecture.md says it is asked only where no wallbox answered there. One wasted read. Fix the condition or the sentence.
 - entry_kinds.async_setup_site connects the same dispatcher signal twice.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28 06:50 CET: done, all five. Data and options are written in one update (measured before: two setups for one promotion with a changed poll interval; the new test fails on the old code). A confirmed id switch stores the slot its plan was made for. The options page words the route setup measured and reads 6100 only where setup got none; a route that changes while the entry runs shows after the next setup. No EnergyBridge is asked for where a wallbox answered at unit 3 (async_wallbox returns that unit). A Site connects the signal once. Full gate: 15123 passed, 1 failed, a test that set 6100's answer after setup; rewritten to set it before, it passes with its file; make quick exit 0. The next full gate covers it again.
+<!-- SECTION:NOTES:END -->

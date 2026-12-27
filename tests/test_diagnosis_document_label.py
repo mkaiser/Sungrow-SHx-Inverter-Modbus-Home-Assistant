@@ -386,6 +386,7 @@ def _sbr_probed() -> tuple[dict, dict]:
             "battery voltage": [1995],
             "battery level": [1000],
             "battery capacity (5639)": [960],
+            "meter phase A voltage (5741)": [2311],
         }
     }
     return probed, raw
@@ -1810,3 +1811,22 @@ def test_a_meter_probe_without_an_answer_defers_to_the_reading(
     state: str, reading: object, named: bool
 ) -> None:
     assert _meter_case(state, reading) is named
+
+
+@pytest.mark.parametrize(
+    ("values", "named"),
+    [
+        ([2359], True),
+        ([0], False),  # answered, with what a Logger says for a meter of its own
+        ([], False),
+    ],
+)
+def test_a_meter_probe_that_answered_zero_names_no_meter(
+    values: list[int], named: bool
+) -> None:
+    """Zero means absent: `present` only says the word was not the sentinel."""
+    document = json.loads(METER_TIMED_OUT.read_text(encoding="utf-8"))
+    document["capability_probes"][METER_PROBE] = {"state": "present", "values": values}
+    # The poll's reading is not asked where the probe answered.
+    document["readings"]["values"]["meter_phase_a_voltage"] = 235.9
+    assert ("-meter-" in label_for(document)) is named

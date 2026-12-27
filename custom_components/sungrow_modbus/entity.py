@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from typing import Any
@@ -393,6 +393,15 @@ def write_failed(entity_id: str, error: object) -> HomeAssistantError:
     )
 
 
+#: A value decided when its write's turn has come, None for no write after all
+#: (`WritingEntity._async_write`).
+Later = Callable[[], float | None]
+
+#: One write of an owner's, asked for when its turn has come: the write, and
+#: the words it sends by protocol address (`WritingEntity._async_send`).
+Step = Callable[[], tuple[Awaitable[None], Sequence[tuple[int, int | None]]] | None]
+
+
 class WritingEntity(EnglishEntityId):
     """What a control does with its field: write it, record it, read it back.
 
@@ -403,47 +412,87 @@ class WritingEntity(EnglishEntityId):
     coordinator: Any
     _runtime_data: SungrowRuntimeData
 
-    async def _async_write(self, *writes: tuple[str, float]) -> None:
-        """Write fields of this entity's component in order, then read back.
+    def _refuse_while_held(self) -> None:
+        """Raise while a capability test holds this entry's controls.
 
-        The refresh is not optimism about the write having worked — it is how
-        the user finds out that it did. An inverter can clamp a value to
-        something it prefers, and showing what was asked for rather than what
-        was accepted is how the YAML package's own readback automations came
-        to exist.
-
-        Refused, before anything is sent, while a capability test holds this
-        entry's controls or another cluster member's (`write_owner`).
+        Or another cluster member's (`write_owner`). Asked before anything is
+        sent, and again right before each write: a write may wait on reads of
+        its own, and a run that took the hold meanwhile would get the owner's
+        write inside its snapshot and restore, which undoes it.
         """
         refuse_while_test_writes(self._runtime_data, self.entity_id)
         refuse_while_cluster_tested(
             self.hass, self.coordinator.config_entry, self.entity_id
         )
-        name = self.entity_description.component
-        component = self.coordinator.device.component(name)
-        done: list[tuple[str, float]] = []
+
+    async def _async_send(self, component: str, *steps: Step) -> None:
+        """Send an owner's writes in order, record them, then read back.
+
+        Each step is asked for its write only when its turn has come, after
+        the refusals, so it can still decide on what the write before it did.
+        It returns the write and the words it sends, by protocol address, or
+        None where there is nothing to send after all.
+
+        The refresh is not optimism about the write having worked — it is how
+        the user finds out that it did. An inverter can clamp a value to
+        something it prefers, and showing what was asked for rather than what
+        was accepted is how the YAML package's own readback automations came
+        to exist. Where a later write fails, or is refused, the read back
+        shows what the earlier ones left: nothing is retried or undone.
+
+        What went through is the owner's, even if the rest did not: a
+        leftover snapshot must not write it back. So is the write whose
+        answer was lost, which may have landed; a refusal has not.
+        """
+        done: list[tuple[int, int | None]] = []
+        sent = False
         try:
-            for field, value in writes:
-                await component.write(field, value)
-                done.append((field, value))
-        except ModbusError as err:
-            # What went through is the owner's, even if the rest did not: a
-            # leftover snapshot must not write it back. So is the write whose
-            # answer was lost, which may have landed; a refusal has not.
-            if not isinstance(err, ModbusExceptionError):
-                done.append(writes[len(done)])
+            for step in steps:
+                self._refuse_while_held()
+                if (made := step()) is None:
+                    continue
+                send, words = made
+                try:
+                    await send
+                except ModbusExceptionError as err:
+                    raise write_failed(self.entity_id, err) from err
+                except ModbusError as err:
+                    sent = True
+                    done.extend(words)
+                    raise write_failed(self.entity_id, err) from err
+                sent = True
+                done.extend(words)
+        finally:
             if done:
                 await async_owner_wrote(
-                    self.hass,
-                    self.coordinator.config_entry,
-                    name,
-                    written(component, done),
+                    self.hass, self.coordinator.config_entry, component, done
                 )
-            raise write_failed(self.entity_id, err) from err
-        await async_owner_wrote(
-            self.hass, self.coordinator.config_entry, name, written(component, writes)
-        )
-        await self.async_refresh_after_write()
+            if sent:
+                await self.async_refresh_after_write()
+
+    async def _async_write(self, *writes: tuple[str, float | Later]) -> None:
+        """Write fields of this entity's component in order, then read back.
+
+        A value may be a function, asked for the value when its write's turn
+        has come. Refused, before anything is sent and before each write,
+        while a capability test holds the controls (`_async_send`).
+        """
+        self._refuse_while_held()
+        name = self.entity_description.component
+        component = self.coordinator.device.component(name)
+
+        def step(field: str, value: float | Later) -> Step:
+            def send() -> (
+                tuple[Awaitable[None], Sequence[tuple[int, int | None]]] | None
+            ):
+                now = value() if callable(value) else value
+                if now is None:
+                    return None
+                return component.write(field, now), written(component, [(field, now)])
+
+            return send
+
+        await self._async_send(name, *(step(field, value) for field, value in writes))
 
     async def _async_read_before_write(self) -> None:
         """Read this entity's block now, for a write that depends on it.
@@ -452,10 +501,7 @@ class WritingEntity(EnglishEntityId):
         have changed the block since. A lost read leaves what was polled.
         Refused where the write would be, before anything is sent.
         """
-        refuse_while_test_writes(self._runtime_data, self.entity_id)
-        refuse_while_cluster_tested(
-            self.hass, self.coordinator.config_entry, self.entity_id
-        )
+        self._refuse_while_held()
         component = self.coordinator.device.component(self.entity_description.component)
         with suppress(ModbusError):
             await component.async_update()

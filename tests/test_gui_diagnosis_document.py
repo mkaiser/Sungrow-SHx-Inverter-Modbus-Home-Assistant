@@ -762,31 +762,32 @@ async def test_a_fitted_dongle_is_not_read_as_a_dongle_in_the_path(
     assert "is in the path" not in measured
 
 
+@pytest.mark.parametrize("refused", [True, False], ids=["refused", "lost"])
 async def test_a_refused_6100_is_a_dongle_and_a_lost_read_is_neither(
-    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit, refused: bool
 ) -> None:
     """Same three answers as the capability test's probe, for the same reason.
 
     A refusal is the transport answering. A dropped read is not, and saying
-    "dongle" on one puts a guess into a published field.
+    "dongle" on one puts a guess into a published field. The page words what
+    setup measured, so the answer is the one 6100 gave then.
     """
     from modbus_connection import IllegalDataAddressError, ModbusConnectionError
 
+    sungrow_unit.fail_read(
+        6099,
+        IllegalDataAddressError(message="exception 0x02")
+        if refused
+        else ModbusConnectionError("Connection lost"),
+        register_type="input",
+    )
     entry = await _setup(hass, sungrow_unit)
 
-    sungrow_unit.fail_read(
-        6099, IllegalDataAddressError(message="exception 0x02"), register_type="input"
-    )
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert "WiNet-S" in result["description_placeholders"]["diagnosis"]
 
-    sungrow_unit.fail_read(
-        6099, ModbusConnectionError("Connection lost"), register_type="input"
-    )
-    result = await hass.config_entries.options.async_init(entry.entry_id)
     measured = result["description_placeholders"]["diagnosis"]
-    assert "could not be measured" in measured
-    assert "WiNet-S" not in measured
+    assert ("WiNet-S" in measured) is refused
+    assert ("could not be measured" in measured) is not refused
 
 
 async def test_every_sections_evidence_is_on_the_one_page(

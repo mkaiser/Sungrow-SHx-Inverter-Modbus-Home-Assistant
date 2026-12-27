@@ -108,7 +108,11 @@ async def async_battery(
         "present" if battery.has_cell_data else "absent on this path",
     )
     modules = battery.modules.fitted_modules
-    battery.poll_modules = _module_entity_enabled(hass, coordinator, modules)
+    # A module block that did not answer is asked again by the poll until it
+    # does (`settle_modules`), and a pack that turns out to have more reloads
+    # the entry (`SungrowSubDeviceCoordinator._async_recheck`).
+    coordinator.poll_modules_wanted = _module_entity_enabled(hass, coordinator, modules)
+    battery.poll_modules = coordinator.modules_unread or coordinator.poll_modules_wanted
     return coordinator, battery.has_cell_data, modules
 
 
@@ -142,7 +146,7 @@ async def async_wallbox(
     inverter: SungrowInverter,
     intervals: dict[str, int],
     prober: Prober,
-) -> tuple[SungrowWallboxCoordinator | None, str | None]:
+) -> tuple[SungrowWallboxCoordinator | None, str | None, int | None]:
     """Find the wallbox behind this inverter's dongle and poll it, or not.
 
     Unit 3 behind a WiNet-S, asked of the endpoint this entry already has.
@@ -153,8 +157,9 @@ async def async_wallbox(
     the same wallbox (its own serial), this entry leaves it out and removes
     the sub-device an earlier setup made, so one wallbox is one device.
 
-    Returns the coordinator, or None, and the serial of a wallbox left to its
-    own entry, so that entry's removal can hand it back.
+    Returns the coordinator, or None; the serial of a wallbox left to its
+    own entry, so that entry's removal can hand it back; and the unit a
+    wallbox answered at, read here or not, which nothing else is asked at.
 
     The probe reads the model *name*, not the serial below it (input
     registers 21201-21206) and not the device type code: a name is
@@ -173,11 +178,11 @@ async def async_wallbox(
         wallbox_unit = await wallbox_probe_units(prober, WALLBOX_UNITS)
     except ModbusError as err:
         _LOGGER.debug("%s: could not probe for a wallbox: %s", entry.title, err)
-        return None, paired
+        return None, paired, None
 
     if wallbox_unit is None:
         _LOGGER.debug("%s: no Sungrow wallbox on this endpoint", entry.title)
-        return None, paired
+        return None, paired, None
 
     device = polled(SungrowWallbox(unit_for(wallbox_unit), wallbox_unit))
     coordinator = SungrowWallboxCoordinator(
@@ -197,7 +202,7 @@ async def async_wallbox(
             entry.title,
             wallbox_unit,
         )
-        return None, paired
+        return None, paired, wallbox_unit
 
     if (own := coordinator.own_serial) is not None and _wallbox_entry_for(hass, own):
         # Read at its own address by an entry of its own: not here as well.
@@ -207,7 +212,7 @@ async def async_wallbox(
             entry.title,
         )
         _async_remove_wallbox_device(hass, entry, coordinator)
-        return None, own
+        return None, own, wallbox_unit
 
     _LOGGER.debug(
         "%s: wallbox on unit %s, model %s",
@@ -215,7 +220,7 @@ async def async_wallbox(
         wallbox_unit,
         device.model or "not named",
     )
-    return coordinator, None
+    return coordinator, None, wallbox_unit
 
 
 def _wallbox_managed_by(hass: HomeAssistant, entry: SungrowConfigEntry) -> str | None:
@@ -311,15 +316,3 @@ async def async_energybridge(
         device.model or "not named",
     )
     return coordinator
-
-
-def channel_2_counted(coordinator: SungrowEnergyBridgeCoordinator) -> bool:
-    """Whether the bridge's second channel has counted any energy since energised."""
-    counters = coordinator.device.energybridge_counters
-    return any(
-        bool(value)
-        for value in (
-            counters.channel_2_forward_energy,
-            counters.channel_2_reverse_energy,
-        )
-    )

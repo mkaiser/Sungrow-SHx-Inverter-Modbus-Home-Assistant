@@ -326,20 +326,21 @@ class SungrowInverter(RefusalMemory):
 
     async def _async_require_link(self, err: ModbusError) -> None:
         """Return once the inverter answers after `err`; raise if it does not."""
-        if await self._async_link_back():
+        if await self.async_link_back():
             return
         if isinstance(err, ModbusConnectionError):
             raise err
         raise ModbusConnectionError(str(err)) from err
 
-    async def _async_link_back(self) -> bool:
+    async def async_link_back(self) -> bool:
         """Wait until the inverter answers again after a block that got nothing.
 
         A Modbus proxy repeats an unanswered question itself and holds the link
         for about 20 s, twice its timeout, then closes the session. The next
         block asked in that time is lost although the inverter would answer it
         (#813), so ask for one word it always has until it comes. Without a
-        proxy the first ask is answered at once. `Prober` waits the same way.
+        proxy the first ask is answered at once. `Prober` waits the same way,
+        and so does a pack's poll, whose unit shares this link.
         """
         return await async_link_back(
             self._unit, field_address("device_type_code").address
@@ -363,7 +364,7 @@ class SungrowInverter(RefusalMemory):
         setting up. The retry reconnects.
 
         A block that still gets no answer, or loses the link again, is waited
-        out before the next one is asked (`_async_link_back`), and fails alone
+        out before the next one is asked (`async_link_back`), and fails alone
         if the inverter answers after it. A link that is really dead does not
         come back, and the poll ends.
 

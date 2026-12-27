@@ -132,6 +132,90 @@ async def test_an_endpoint_that_went_away_costs_the_wait_once() -> None:
     assert link.asked.count(1) == LINK_BACK_ASKS
 
 
+class LosesOne(Held):
+    """The same link, where one unit loses its first question and no more."""
+
+    def __init__(self, units: dict[int, dict[int, int]], flaky: int) -> None:
+        """Answer these units, `flaky` only from its second question on."""
+        super().__init__(units)
+        self.flaky = flaky
+        self.kept = units[flaky]
+
+    def __call__(self, unit_id: int) -> Held._Unit:
+        """Return one unit."""
+        unit = super().__call__(unit_id)
+        if unit_id != self.flaky:
+            return unit
+        link, read = self, unit.read_input_registers
+
+        async def read_input_registers(address: int, count: int) -> list[int]:
+            there = {**link.units, unit_id: link.kept}
+            if unit_id not in link.asked:
+                there.pop(unit_id)
+            link.units = there
+            return await read(address, count)
+
+        unit.read_input_registers = read_input_registers  # type: ignore[method-assign]
+        return unit
+
+
+async def test_a_unit_that_loses_one_read_is_asked_once_more_and_found() -> None:
+    """A busy dongle loses one read; that is not a pack that is not there."""
+    link = LosesOne({1: INVERTER, 200: PACK}, flaky=200)
+    prober = Prober(link, 1)
+
+    unit = prober(200)
+    assert await unit.read_input_registers(PACK_VOLTAGE.address, 1) == [1944]
+    assert link.asked.count(200) == 2
+    assert 200 not in prober.silent
+
+
+async def test_the_one_more_ask_waits_for_the_link_and_then_pauses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A short retry is not a retry: the pause is the contention backoff's."""
+    from sungrow_modbus import prober as prober_module
+
+    monkeypatch.setattr(prober_module, "RETRY_PAUSE", 7.5)
+    slept: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        slept.append(seconds)
+
+    monkeypatch.setattr(prober_module.asyncio, "sleep", sleep)
+    link = LosesOne({1: INVERTER, 200: PACK}, flaky=200)
+    await Prober(link, 1)(200).read_input_registers(PACK_VOLTAGE.address, 1)
+
+    assert 7.5 in slept
+    # The inverter answered between the two asks of the pack.
+    first, second = (i for i, unit in enumerate(link.asked) if unit == 200)
+    assert 1 in link.asked[first:second]
+
+
+async def test_a_unit_that_stays_silent_is_asked_twice_and_no_more() -> None:
+    link = Held({1: INVERTER})
+    prober = Prober(link, 1)
+
+    for _ in range(3):
+        with pytest.raises((ModbusTimeoutError, ModbusConnectionError)):
+            await prober(200).read_input_registers(PACK_VOLTAGE.address, 1)
+    assert link.asked.count(200) == 4
+    assert 200 in prober.silent
+
+
+async def test_a_unit_that_answered_before_is_not_asked_twice() -> None:
+    """Its lost read is the link's, and the poll asks again anyway."""
+    link = Held({1: INVERTER, 200: PACK})
+    prober = Prober(link, 1)
+    unit = prober(200)
+    await unit.read_input_registers(PACK_VOLTAGE.address, 1)
+
+    link.units = {1: INVERTER}
+    with pytest.raises((ModbusTimeoutError, ModbusConnectionError)):
+        await unit.read_input_registers(PACK_VOLTAGE.address, 1)
+    assert link.asked.count(200) == 2
+
+
 async def test_setup_reads_the_route_before_any_silent_unit(
     hass: HomeAssistant, sungrow_unit: MockModbusUnit
 ) -> None:

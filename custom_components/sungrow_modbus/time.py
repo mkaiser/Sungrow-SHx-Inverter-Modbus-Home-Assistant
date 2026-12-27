@@ -13,8 +13,6 @@ from __future__ import annotations
 
 from datetime import time
 
-from modbus_connection import ModbusError, ModbusExceptionError
-
 from homeassistant.components.time import TimeEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
@@ -26,10 +24,9 @@ from sungrow_modbus.hybrid_inverter import ev_charger
 
 from .const import DOMAIN
 from .coordinator import SungrowConfigEntry
-from .entity import SungrowEntity, SungrowTimeDescription, write_failed
+from .entity import SungrowEntity, SungrowTimeDescription
 from .number import ev_charger_mode_entity_id
 from .time_descriptions import TIME_DESCRIPTIONS
-from .write_owner import async_owner_wrote
 
 # One write at a time: see `number.py`. A time is two writes, and two of them
 # interleaved would leave each window half moved.
@@ -184,20 +181,14 @@ class EvChargerWindowTime(SungrowEntity, TimeEntity):
                 },
             )
         words = ev_charger.window_words(start, end, dt_util.now())
-        entry = self.coordinator.config_entry
         written = list(
             zip(range(ev_charger.WINDOW, ev_charger.WINDOW + 4), words, strict=True)
         )
-        try:
-            await self.coordinator.device.async_write_block(ev_charger.WINDOW, words)
-        except ModbusError as err:
-            # A lost answer may have landed; a refusal has not (`_async_write`).
-            if not isinstance(err, ModbusExceptionError):
-                await async_owner_wrote(
-                    self.hass, entry, self.entity_description.component, written
-                )
-            raise write_failed(self.entity_id, err) from err
-        await async_owner_wrote(
-            self.hass, entry, self.entity_description.component, written
+        # The read above took a round trip: the refusals are asked again there.
+        await self._async_send(
+            self.entity_description.component,
+            lambda: (
+                self.coordinator.device.async_write_block(ev_charger.WINDOW, words),
+                written,
+            ),
         )
-        await self.async_refresh_after_write()

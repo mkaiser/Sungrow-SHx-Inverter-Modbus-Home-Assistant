@@ -70,11 +70,14 @@ def _has_meter(document: dict[str, Any]) -> bool:
     every other reading, timed out once while the same document read 235.9 V
     from it. So a probe left at *no answer* defers to the poll's reading of
     the same register; a refusal or an unavailable word does not, and a 0 is
-    no meter (a dongle answers 0 for what is not there).
+    no meter in the probe or the reading (a dongle answers 0 for what is not
+    there, and so does a Logger whose meter is its own).
     """
-    if _answered(document, METER_PROBE):
-        return True
-    if _probe(document, METER_PROBE).get("state") != State.NO_ANSWER:
+    probe = _probe(document, METER_PROBE)
+    if probe.get("state") == State.PRESENT:
+        # `present` only says the word was not the sentinel, and a 0 is one.
+        return any(int(word) != 0 for word in probe.get("values") or ())
+    if probe.get("state") != State.NO_ANSWER:
         return False
     readings = document.get("readings")
     values = readings.get("values") if isinstance(readings, dict) else None

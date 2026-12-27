@@ -22,7 +22,7 @@ four minutes apart. Read only. Issue #791.
   exception 2, and so does the Logger, so the integration's setup cannot add it. **The Logger
   itself was not read.**
 - **[31211](register-31211.md) answers 0x55** on both; 33149 and 33150 answer 0xFFFF.
-- **The inverters' meter reads 0**: the owner lists the meter as a device of the Logger.
+- **The inverters' meter reads 0**: the owner lists the meter as a device of the Logger. Their documents' names say `-meter-` all the same: the meter probe answered 0, which named a meter when they were written. A probe's 0 names none now (`src/sungrow_modbus/document_label.py`), and a committed document keeps its name (`tests/test_document_filenames.py`).
 - **Another Home Assistant polled every device throughout** (it runs the battery control). The
   SH15T's intermittent holding blocks are read as [contention](../concepts/contention.md).
 

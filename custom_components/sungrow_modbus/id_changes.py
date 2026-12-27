@@ -26,6 +26,7 @@ this module's.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
@@ -38,11 +39,14 @@ from homeassistant.util import dt as dt_util
 from .const import DOCS_URL, DOMAIN, INFLUX_SKILL_URL, MIGRATION_SKILL_URL
 from .migration import (
     IdSwitch,
+    RecorderSilentError,
     async_legacy_ids_with_history,
     async_plan_id_switch,
     async_switch_entity_ids,
     keys_for,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 ISSUE_PREFIX = "ids_changed"
 STORAGE_VERSION = 1
@@ -154,7 +158,17 @@ async def async_finish_move(hass: HomeAssistant, entry: ConfigEntry) -> None:
     moving = (await async_load(hass, entry)).get("moving")
     if not moving:
         return
-    plan = await async_plan_id_switch(hass, entry, to_legacy=False, only=moving)
+    try:
+        plan = await async_plan_id_switch(hass, entry, to_legacy=False, only=moving)
+    except RecorderSilentError as err:
+        # Kept as moving: the next setup finishes it. Renamed without the
+        # answer, an id the recorder holds would keep its rows apart.
+        _LOGGER.warning(
+            "%s: its entities stay on the YAML package's ids for now, because %s",
+            entry.title,
+            err,
+        )
+        return
     async_switch_entity_ids(hass, entry, plan)
     await async_record(hass, entry, plan.renames, WHY_MOVED)
     # What its platform has not added yet has no name to make an id from.

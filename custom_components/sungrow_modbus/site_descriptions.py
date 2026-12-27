@@ -62,8 +62,16 @@ def _energy(
     key: str,
     value: Callable[[site.Site], float | None],
     *depends_on: str,
-    state_class: SensorStateClass | None = None,
 ) -> SungrowSiteSensorDescription:
+    """Return a Site energy: a sum over its members, with no state class.
+
+    No long-term statistics, the lifetime totals included: the value is a sum
+    over whoever the Site names now, so an inverter added, removed or swapped
+    steps it by a whole lifetime counter, and Home Assistant books every step
+    of a total as energy (and a moved `last_reset` as a counter begun again
+    at 0, which books the whole value). The members' own counters carry the
+    statistics; the Energy dashboard adds several sources itself.
+    """
     return SungrowSiteSensorDescription(
         key=key,
         translation_key=key,
@@ -71,7 +79,6 @@ def _energy(
         depends_on=depends_on,
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-        state_class=state_class,
         suggested_display_precision=1,
     )
 
@@ -96,7 +103,6 @@ SITE_SENSORS: tuple[SungrowSiteSensorDescription, ...] = (
         "site_total_pv_generation",
         site.total_pv_generation,
         "total_pv_generation",
-        state_class=SensorStateClass.TOTAL,
     ),
     _energy(
         "site_daily_consumed_energy",
@@ -111,7 +117,6 @@ SITE_SENSORS: tuple[SungrowSiteSensorDescription, ...] = (
         "total_pv_generation",
         "total_imported_energy",
         "total_exported_energy",
-        state_class=SensorStateClass.TOTAL,
     ),
     SungrowSiteSensorDescription(
         key="site_self_consumption_of_today",

@@ -213,6 +213,23 @@ async def test_the_house_is_added_up_from_both_inverters(house: House) -> None:
     assert house.value("inverters_counted") == 2
 
 
+def test_no_site_energy_goes_into_the_statistics() -> None:
+    """A sum over whoever the Site names now steps when that set changes.
+
+    Home Assistant books every step of a total as energy, so the lifetime
+    totals carry no state class either; the members' counters have it.
+    """
+    from custom_components.sungrow_modbus.site_descriptions import SITE_SENSORS
+    from homeassistant.components.sensor import SensorDeviceClass
+
+    energies = [d for d in SITE_SENSORS if d.device_class is SensorDeviceClass.ENERGY]
+    assert {d.key for d in energies} >= {
+        "site_total_pv_generation",
+        "site_total_consumed_energy",
+    }
+    assert [d.key for d in energies if d.state_class is not None] == []
+
+
 @pytest.mark.parametrize("more", [1, 2])
 async def test_three_or_four_inverters_add_up_the_same_way(
     house: House, more: int

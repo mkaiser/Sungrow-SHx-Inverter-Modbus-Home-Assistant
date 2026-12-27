@@ -107,13 +107,17 @@ class SungrowBattery(MappedDevice):
         ]
         return any(value for value in readings)
 
-    async def async_update(self, *, diagnosis: bool = False) -> UpdateReport:
+    async def async_update(
+        self, *, diagnosis: bool = False, only: tuple[str, ...] | None = None
+    ) -> UpdateReport:
         """Refresh the components, tolerating any one failing alone.
 
         `diagnosis` adds `DIAGNOSIS_COMPONENTS`, which a poll reads only with
         `poll_modules` set: otherwise their fields read None until a diagnosis
-        has asked.
+        has asked. `only` reads just those, for a block asked again.
         """
+        if only is not None:
+            return await self._async_update_components(only)
         extra = diagnosis or self.poll_modules
         return await self._async_update_components(
             {**COMPONENTS, **(DIAGNOSIS_COMPONENTS if extra else {})}

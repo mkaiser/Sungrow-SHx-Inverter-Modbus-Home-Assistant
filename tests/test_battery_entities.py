@@ -17,6 +17,11 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+from modbus_connection import (
+    IllegalDataAddressError,
+    ModbusConnectionError,
+    ModbusTimeoutError,
+)
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -28,8 +33,9 @@ from custom_components.sungrow_modbus.battery_descriptions import (
     PACK_DESCRIPTIONS,
 )
 from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.coordinator import GROWTH_RELOADS, UNSETTLED_POLLS
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT, EntityCategory
+from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.battery.registers import (
@@ -577,3 +583,213 @@ async def test_a_pack_that_is_gone_can_be_deleted_and_one_that_answers_cannot(
     assert entry.runtime_data.battery is None
     assert await async_remove_config_entry_device(hass, entry, pack)
     assert not await async_remove_config_entry_device(hass, entry, inverter)
+
+
+# -- a read lost at setup ---------------------------------------------------------
+#
+# What entities a pack gets is decided from its first read. A timeout there is
+# not an answer, and must not cost the entities until somebody reloads.
+
+
+def _lose(pack: MockModbusUnit, address: int) -> None:
+    pack.fail_read(address, ModbusTimeoutError("no answer"), register_type="input")
+
+
+def _answer(pack: MockModbusUnit, address: int) -> None:
+    pack.fail_read(address, None, register_type="input")
+
+
+async def test_a_cell_block_lost_at_setup_reloads_once_it_answers(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    pack = _pack({**PACK_WORDS, **CELL_WORDS})
+    _lose(pack, 10756)
+    entry = await _setup(hass, sungrow_unit, pack)
+    coordinator = entry.runtime_data.battery
+    assert not entry.runtime_data.battery_has_cells
+
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        await coordinator.async_refresh()
+        reload.assert_not_called()
+
+        _answer(pack, 10756)
+        await coordinator.async_refresh()
+        await coordinator.async_refresh()
+    reload.assert_called_once_with(entry.entry_id)
+
+
+async def test_a_cell_block_missed_again_after_its_reload_is_only_named(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A block empty at every setup and full afterwards must not reload for ever."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS})
+    _lose(pack, 10756)
+    entry = await _setup(hass, sungrow_unit, pack)
+    hass.data[GROWTH_RELOADS] = {(entry.entry_id, "battery", "its cell data")}
+    _answer(pack, 10756)
+
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        await entry.runtime_data.battery.async_refresh()
+    reload.assert_not_called()
+    assert "reload the integration" in caplog.text
+
+
+async def test_a_module_block_lost_at_setup_is_asked_again_and_reloads(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """No module entity exists yet, so nothing else would keep the block polled."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
+    _lose(pack, 10764)
+    entry = await _setup(hass, sungrow_unit, pack)
+    coordinator = entry.runtime_data.battery
+    assert entry.runtime_data.battery_modules == ()
+    assert coordinator.modules_unread
+    assert coordinator.device.poll_modules
+
+    _answer(pack, 10764)
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        await coordinator.async_refresh()
+    reload.assert_called_once_with(entry.entry_id)
+    assert not coordinator.modules_unread
+
+
+async def test_a_module_block_that_is_refused_is_not_asked_again(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """A refusal is an answer: a dongle that never forwards the block."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
+    pack.fail_read(10764, IllegalDataAddressError(), register_type="input")
+    entry = await _setup(hass, sungrow_unit, pack)
+    coordinator = entry.runtime_data.battery
+
+    assert entry.runtime_data.battery_modules == ()
+    assert not coordinator.modules_unread
+    assert not coordinator.device.poll_modules
+
+
+async def test_a_module_block_that_never_answers_is_given_up(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Not a timeout on every poll for good."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS, **MODULE_WORDS})
+    _lose(pack, 10764)
+    entry = await _setup(hass, sungrow_unit, pack)
+    coordinator = entry.runtime_data.battery
+
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        for _ in range(coordinator.MODULE_RETRIES):
+            assert coordinator.device.poll_modules
+            await coordinator.async_refresh()
+    assert not coordinator.device.poll_modules
+    assert not coordinator.modules_unread
+    reload.assert_not_called()
+
+
+# -- the inverter's session reset during the pack's read (#826) ---------------------
+#
+# The pack is read over the inverter's connection. An SH10RT-V112 resets a lone
+# client's session every few minutes, and the read in flight gets no answer:
+# about once a night that was the pack's, whose entities then went unavailable
+# with a warning.
+
+
+def _voltage_state(hass: HomeAssistant) -> str:
+    entity_id = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{SERIAL}_battery_pack_voltage"
+    )
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    return state.state
+
+
+@pytest.mark.parametrize(
+    "error", [ModbusTimeoutError("Response timeout"), ModbusConnectionError("lost")]
+)
+async def test_a_pack_read_lost_to_a_session_reset_is_asked_again_in_the_same_poll(
+    hass: HomeAssistant,
+    sungrow_unit: MockModbusUnit,
+    caplog: pytest.LogCaptureFixture,
+    error: Exception,
+) -> None:
+    pack = _pack({**PACK_WORDS, **CELL_WORDS})
+    entry = await _setup(hass, sungrow_unit, pack)
+    before = _voltage_state(hass)
+    read = pack.read_input_registers
+    lost: list[int] = []
+
+    async def reset_once(address: int, count: int) -> list[int]:
+        if address == 10740 and not lost:
+            lost.append(address)
+            raise error
+        return await read(address, count)
+
+    caplog.clear()
+    with patch.object(pack, "read_input_registers", reset_once):
+        await entry.runtime_data.battery.async_refresh()
+        await hass.async_block_till_done()
+
+    assert lost == [10740]
+    assert _voltage_state(hass) == before
+    assert "did not answer" not in caplog.text
+
+
+async def test_a_pack_that_stays_silent_keeps_its_values_for_a_few_polls(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """While the inverter answers: then it is the pack, and it goes."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS})
+    entry = await _setup(hass, sungrow_unit, pack)
+    coordinator = entry.runtime_data.battery
+    before = _voltage_state(hass)
+
+    for _ in range(UNSETTLED_POLLS - 1):
+        # A fresh error each poll, as a real timeout is.
+        pack.fail_read(10740, ModbusTimeoutError("no answer"), register_type="input")
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert _voltage_state(hass) == before
+    pack.fail_read(10740, ModbusTimeoutError("no answer"), register_type="input")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert _voltage_state(hass) == STATE_UNAVAILABLE
+
+    pack.fail_read(10740, None, register_type="input")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert _voltage_state(hass) == before
+
+
+async def test_a_pack_goes_with_an_inverter_that_does_not_come_back(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Nobody vouches for the link: nothing is kept."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS})
+    entry = await _setup(hass, sungrow_unit, pack)
+    coordinator = entry.runtime_data.battery
+
+    pack.fail_read(10740, ModbusTimeoutError("no answer"), register_type="input")
+    sungrow_unit.fail_requests(ModbusTimeoutError("no answer"))
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert not coordinator.last_update_success
+    assert _voltage_state(hass) == STATE_UNAVAILABLE
+
+
+async def test_a_refusal_takes_the_packs_entities_at_once(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """An exception response is an answer, and is not asked again."""
+    pack = _pack({**PACK_WORDS, **CELL_WORDS})
+    entry = await _setup(hass, sungrow_unit, pack)
+    reads = len(pack.read_events)
+
+    pack.fail_read(10740, IllegalDataAddressError(), register_type="input")
+    await entry.runtime_data.battery.async_refresh()
+    await hass.async_block_till_done()
+
+    assert _voltage_state(hass) == STATE_UNAVAILABLE
+    assert [event.address for event in pack.read_events[reads:]].count(10740) == 1

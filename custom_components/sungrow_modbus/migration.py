@@ -49,6 +49,7 @@ from homeassistant.components.recorder import DOMAIN as RECORDER_DOMAIN
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_RESTORED, Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import (
     area_registry as ar,
     device_registry as dr,
@@ -543,16 +544,60 @@ async def async_legacy_ids_with_history(
     return await _async_query_history(hass, legacy_entity_ids(suffix))
 
 
-async def async_ids_with_history(
-    hass: HomeAssistant, wanted: Collection[str]
-) -> set[str]:
-    """Return which of `wanted` the recorder holds rows for.
+class RecorderSilentError(HomeAssistantError):
+    """The recorder gave no answer about which ids hold history.
 
-    Nothing when the recorder is not set up or will not answer: no recorder
-    means no history to preserve, and an unanswered question is not a reason
-    to fail whatever asked it.
+    Raised where going on would treat "no answer" as "no history": a plan
+    made so renames into ids the recorder holds, which it refuses with a log
+    line, and a claim made so strands the YAML package's history for good.
     """
-    return await _async_query_history(hass, wanted) or set()
+
+
+@callback
+def async_claim_needs_history(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    serial: str,
+    capabilities: frozenset[Capability],
+) -> bool:
+    """Return whether a claim made now would depend on what the recorder holds.
+
+    True while an entity this entry will create is not registered yet and the
+    registry has no entry of the YAML package's for it: only the recorder can
+    say whether its legacy id carries history. An installation whose entities
+    are all registered is never claimed for again, so its setup does not wait
+    on a recorder that will not answer. The conditions are
+    `async_claim_legacy_ids`'s own.
+    """
+    suffix = stored_legacy_slot(entry)
+    if suffix is None:
+        return False
+    registry = er.async_get(hass)
+    legacy = async_legacy_entities(hass, suffix)
+    runtime = getattr(entry, "runtime_data", None)
+    for platform, description in DESCRIPTIONS:
+        if (platform, description.key) in legacy:
+            continue
+        if getattr(description, "legacy_only", False):
+            # Takes its one id where it is free, with or without history.
+            continue
+        if legacy_entity_id(platform, description, suffix) is None:
+            continue
+        if (
+            description.requires is not None
+            and description.requires not in capabilities
+        ):
+            continue
+        if runtime is not None and not runtime.serves(description):
+            continue
+        if (
+            registry.async_get_entity_id(
+                platform, DOMAIN, f"{serial}_{description.key}"
+            )
+            is None
+        ):
+            return True
+    return False
 
 
 async def _async_query_history(
@@ -886,7 +931,14 @@ async def async_plan_id_switch(
         # entities count as on a legacy id, and an undetermined entry claimed
         # none.
         suffix = stored_legacy_slot(entry) or ""
-    recorded = await async_legacy_ids_with_history(hass, suffix) if to_legacy else None
+    recorded: set[str] | None = set()
+    if (
+        to_legacy
+        and (recorded := await async_legacy_ids_with_history(hass, suffix)) is None
+    ):
+        raise RecorderSilentError(
+            "the recorder did not say which YAML package ids hold history"
+        )
     legacy = keys_for(recorded or set(), suffix) | async_legacy_entities(hass, suffix)
     every_legacy_id = legacy_entity_ids(suffix)
     reserved: set[str] = set()
@@ -957,7 +1009,11 @@ async def async_plan_id_switch(
             reserved.add(modern)
             targets[entity_id] = modern
 
-    occupied = await async_ids_with_history(hass, targets.values())
+    occupied = await _async_query_history(hass, targets.values())
+    if occupied is None:
+        raise RecorderSilentError(
+            "the recorder did not say which of the new ids hold history"
+        )
     for entity_id, target in targets.items():
         if target not in occupied:
             plan.renames[entity_id] = target
@@ -1073,7 +1129,11 @@ async def _async_archive_id(hass: HomeAssistant, entity_id: str) -> str:
         f"{entity_id}{ARCHIVE_SUFFIX}",
         *(f"{entity_id}{ARCHIVE_SUFFIX}_{n}" for n in range(2, 100)),
     ]
-    taken = await async_ids_with_history(hass, candidates)
+    taken = await _async_query_history(hass, candidates)
+    if taken is None:
+        raise RecorderSilentError(
+            f"the recorder did not say which archive ids of {entity_id} are taken"
+        )
     return next(c for c in candidates if c not in taken)
 
 

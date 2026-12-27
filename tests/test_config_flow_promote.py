@@ -248,3 +248,29 @@ async def test_an_undetermined_slot_is_said_and_promotes_on_new_ids(
     _assert_promoted(entry, ENTITY_IDS_NEW)
     # `None`, not `""`: an unanswered slot claims no ids at all.
     assert entry.data[CONF_LEGACY_SLOT] is None
+
+
+async def test_a_promotion_with_changed_options_sets_the_entry_up_once(
+    hass: HomeAssistant,
+) -> None:
+    """Data and options go in one update: two would each set the entry up again.
+
+    A setup is a round of probes, and an inverter grants few sessions.
+    """
+    from custom_components.sungrow_modbus import entry_setup
+
+    entry = await _diagnostics_entry(hass)
+    routes: list[object] = []
+    real = entry_setup.async_route
+
+    async def counted(inverter: object) -> str | None:
+        routes.append(inverter)
+        return await real(inverter)
+
+    with patch("custom_components.sungrow_modbus.async_route", counted):
+        result = await _promote(hass, entry)
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    _assert_promoted(entry, ENTITY_IDS_NEW)
+    assert len(routes) == 1

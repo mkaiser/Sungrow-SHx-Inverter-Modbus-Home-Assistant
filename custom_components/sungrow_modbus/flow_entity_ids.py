@@ -22,6 +22,7 @@ from .migration import (
     async_legacy_ids_known,
     async_legacy_ids_live,
     async_legacy_ids_with_history,
+    legacy_entity_ids,
 )
 from .texts import Texts, async_texts
 
@@ -35,7 +36,7 @@ async def flow_texts(flow: ConfigFlow | OptionsFlow) -> Texts:
     return texts
 
 
-async def async_legacy_ids(hass: HomeAssistant, slot: str) -> set[str]:
+async def async_legacy_ids(hass: HomeAssistant, slot: str) -> set[str] | None:
     """Return the YAML package's ids in `slot`, from the registry or the recorder.
 
     The registry is the good evidence, but not the only evidence.
@@ -44,15 +45,18 @@ async def async_legacy_ids(hass: HomeAssistant, slot: str) -> set[str]:
     their rows regardless. Asking it as well is what stops those users being
     handed new ids and a stranded history without ever being offered the
     choice.
+
+    `None` where the registry knows none and the recorder gave no answer:
+    not known to be none, so the question is still asked.
     """
-    return (
-        async_legacy_ids_known(hass, slot)
-        or await async_legacy_ids_with_history(hass, slot)
-        or set()
+    return async_legacy_ids_known(hass, slot) or await async_legacy_ids_with_history(
+        hass, slot
     )
 
 
-def entity_ids_placeholders(known: set[str], name: str) -> dict[str, str]:
+def entity_ids_placeholders(
+    known: set[str], name: str, *, unknown: bool = False
+) -> dict[str, str]:
     """Fill the id question's description: how many, and one example of each.
 
     Values only. What is true on this instance (the package still running,
@@ -62,14 +66,17 @@ def entity_ids_placeholders(known: set[str], name: str) -> dict[str, str]:
     (`texts.py`).
     """
     return {
-        "count": str(len(known)),
+        # Unknown how many: the recorder did not answer (`ids_history_unknown`).
+        "count": "?" if unknown else str(len(known)),
         "example": min(known),
         "new_example": f"sensor.{slugify(name)}_total_pv_input_power",
         "migration_skill": MIGRATION_SKILL_URL,
     }
 
 
-def entity_ids_warnings(live: set[str], sure: bool) -> dict[str, str]:
+def entity_ids_warnings(
+    live: set[str], sure: bool, unknown: bool = False
+) -> dict[str, str]:
     """Return the form errors the id question opens with.
 
     Shown before anything is chosen, stated as facts about this instance
@@ -79,6 +86,10 @@ def entity_ids_warnings(live: set[str], sure: bool) -> dict[str, str]:
     warnings: dict[str, str] = {}
     if live:
         warnings["base"] = "legacy_package_still_loaded"
+    elif unknown:
+        # Never both: a package still loaded is in the registry, which is an
+        # answer.
+        warnings["base"] = "ids_history_unknown"
     if not sure:
         warnings[CONF_ENTITY_IDS] = "ids_whose"
     return warnings
@@ -108,6 +119,12 @@ async def async_ask_entity_ids(
     says that the ids may be another inverter's.
     """
     known = await async_legacy_ids(flow.hass, slot)
+    unknown = known is None
+    if known is None:
+        # The recorder gave no answer. Asked all the same, with the package's
+        # ids as the example: somebody who ran it must be able to keep them,
+        # and somebody who never did reads that and starts fresh.
+        known = set(legacy_entity_ids(slot))
     if not known:
         return ENTITY_IDS_NEW
     live = async_legacy_ids_live(flow.hass, slot)
@@ -118,6 +135,6 @@ async def async_ask_entity_ids(
     return flow.async_show_form(
         step_id=step_id,
         data_schema=_entity_ids_schema(sure),
-        errors=entity_ids_warnings(live, sure),
-        description_placeholders=entity_ids_placeholders(known, name),
+        errors=entity_ids_warnings(live, sure, unknown),
+        description_placeholders=entity_ids_placeholders(known, name, unknown=unknown),
     )

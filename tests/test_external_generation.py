@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+from modbus_connection import ModbusTimeoutError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -380,6 +381,47 @@ async def test_an_idle_generator_at_night_keeps_its_correction(
     assert entry.runtime_data.channel_2_generator
     reported = float(hass.states.get(REPORTED).state)
     assert float(hass.states.get(CORRECTED).state) == pytest.approx(reported)
+
+
+async def test_a_restart_that_loses_channel_2_keeps_the_owners_entities(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """One lost read must not delete what the owner asked for.
+
+    The corrections cannot be built this time, so their entities are not
+    created; their registry entries, with the owner's names and history, wait
+    for the next setup.
+    """
+    _channel_2(sungrow_unit, -4654)
+    entry = await _setup(
+        hass, sungrow_unit, {CONF_METER_CHANNEL_2: CHANNEL_2_GENERATOR}
+    )
+    registry = er.async_get(hass)
+    unique_id = f"{SERIAL}_corrected_load_power"
+    assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None
+
+    sungrow_unit.fail_read(
+        CHANNEL_2, ModbusTimeoutError("no answer"), register_type="input"
+    )
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert not entry.runtime_data.corrects
+    assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is not None
+
+    # And back with the channel.
+    sungrow_unit.fail_read(CHANNEL_2, None, register_type="input")
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert hass.states.get(CORRECTED).state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
 def _channel_2_asked(result: dict) -> bool:

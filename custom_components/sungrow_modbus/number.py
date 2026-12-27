@@ -17,12 +17,12 @@ from __future__ import annotations
 from contextlib import suppress
 import logging
 
-from modbus_connection import ModbusError, ModbusExceptionError
+from modbus_connection import ModbusError
 
 from homeassistant.components.number import NumberEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 from sungrow_modbus import FALLBACK_W, Capability
@@ -54,11 +54,7 @@ from .entity import (
 )
 from .number_descriptions import NUMBER_DESCRIPTIONS
 from .string_inverter_descriptions import POWER_LIMIT
-from .write_owner import (
-    async_owner_wrote,
-    refuse_while_cluster_tested,
-    refuse_while_test_writes,
-)
+from .write_owner import async_owner_wrote
 
 # One at a time, and not for the usual reason. A Sungrow accepts very few
 # simultaneous Modbus sessions, and everything on this endpoint is already
@@ -243,6 +239,10 @@ class SungrowNumber(SungrowEntity, NumberEntity):
         )
 
 
+#: The repair for a write-scale probe that left 13074 or 13087 changed.
+EXPORT_LIMIT_LEFT_CHANGED = "export_limit_left_changed"
+
+
 class SungrowExportLimitNumber(SungrowNumber):
     """The export power limit, written at this inverter's own scale.
 
@@ -260,32 +260,58 @@ class SungrowExportLimitNumber(SungrowNumber):
     async def async_set_native_value(self, value: float) -> None:
         """Write the limit at the measured scale, probing for it first if need be."""
         # Before the probe too: its one write is a write.
-        refuse_while_test_writes(self._runtime_data, self.entity_id)
-        refuse_while_cluster_tested(
-            self.hass, self.coordinator.config_entry, self.entity_id
-        )
+        self._refuse_while_held()
         factor = await self._async_write_scale(value)
         word = export_scale.word_for(value, factor)
-        try:
-            await self.coordinator.device.async_write_word(
-                export_scale.LIMIT.address, word
-            )
-        except ModbusError as err:
-            # A lost answer may have landed: the owner's all the same.
-            if not isinstance(err, ModbusExceptionError):
-                await self._async_owner_wrote(word)
-            raise write_failed(self.entity_id, err) from err
-        await self._async_owner_wrote(word)
-        await self.async_refresh_after_write()
-
-    async def _async_owner_wrote(self, word: int) -> None:
-        """Record the limit as the owner's write (`write_owner`)."""
-        await async_owner_wrote(
-            self.hass,
-            self.coordinator.config_entry,
+        address = export_scale.LIMIT.address
+        # The probe took round trips: the refusals are asked again there.
+        await self._async_send(
             self.entity_description.component,
-            [(export_scale.LIMIT.address, word)],
+            lambda: (
+                self.coordinator.device.async_write_word(address, word),
+                [(address, word)],
+            ),
         )
+
+    @property
+    def _left_changed_id(self) -> str:
+        return f"{EXPORT_LIMIT_LEFT_CHANGED}_{self.coordinator.config_entry.entry_id}"
+
+    async def _async_left_changed(self, result: export_scale.Result) -> None:
+        """Say that the probe left a register changed, and whose it is now.
+
+        What it wrote is the owner's from here: a leftover snapshot of a
+        capability test must not put an older word back over it. The repair
+        names both registers the probe can touch and stays until a later
+        probe leaves nothing changed, or Home Assistant restarts.
+        """
+        touched: list[tuple[int, int | None]] = []
+        if result.wrote is not None:
+            touched.append((export_scale.LIMIT.address, None))
+        if result.mode_lifted:
+            touched.append((export_scale.MODE.address, None))
+        if touched:
+            await async_owner_wrote(
+                self.hass,
+                self.coordinator.config_entry,
+                self.entity_description.component,
+                touched,
+            )
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._left_changed_id,
+            is_fixable=False,
+            is_persistent=False,
+            severity=ir.IssueSeverity.ERROR,
+            translation_key=EXPORT_LIMIT_LEFT_CHANGED,
+            translation_placeholders={
+                "name": self.coordinator.config_entry.title,
+                "entity_id": self.entity_id,
+                "reason": result.reason,
+            },
+        )
+        await self.async_refresh_after_write()
 
     async def _async_write_scale(self, value: float) -> int:
         """Return this inverter's write factor, measuring it if it is not known.
@@ -349,7 +375,9 @@ class SungrowExportLimitNumber(SungrowNumber):
                 self.entity_id,
                 result.reason,
             )
+            await self._async_left_changed(result)
             raise write_failed(self.entity_id, result.reason)
+        ir.async_delete_issue(self.hass, DOMAIN, self._left_changed_id)
         if result.write_units_per_count is None:
             factor = export_scale.fallback(firmware, result.mode)
             if factor is None:

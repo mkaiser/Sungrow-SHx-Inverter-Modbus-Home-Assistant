@@ -18,6 +18,7 @@ from .config_flow_schemas import _other_inverter_schema
 from .const import (
     CLUSTER_SLAVES,
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
     CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
     CONF_ENTITY_IDS,
     CONF_KIND,
@@ -32,6 +33,7 @@ from .flow_entity_ids import async_ask_entity_ids
 from .id_changes import async_record_switch
 from .migration import (
     IdSwitch,
+    RecorderSilentError,
     async_legacy_ids_live,
     async_measured_slot,
     async_plain_slot_taken,
@@ -80,6 +82,9 @@ class SungrowIdSteps(OptionsFlow):
         #: promoted on the way out would otherwise lose everything typed
         #: beside the checkbox that promoted it.
         self._pending_options: dict[str, Any] | None = None
+        #: The cluster answers of the one page, held as its options are and
+        #: kept where they are written (`_async_save`).
+        self._pending_cluster: list[cluster.Record] = []
         #: *Add devices* ticked on the page that also asked the other-inverter
         #: question: promotion follows that question rather than being lost.
         self._then_promote = False
@@ -87,6 +92,42 @@ class SungrowIdSteps(OptionsFlow):
         #: The entity id style asked for, and what moving to it will do.
         self._switch_to = ENTITY_IDS_NEW
         self._switch: IdSwitch | None = None
+        #: The slot `_switch` was planned for, which is the one stored with it.
+        self._switch_slot: str | None = None
+
+    def _async_save(
+        self, options: dict[str, Any], data: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """End the flow: keep the page's cluster answers, then write its options.
+
+        With `data`, the entry's data is written in the same update as the
+        options. Written apart, each update calls the listener, and each call
+        finds the entry built from other inputs and sets it up again: two
+        rounds of probes, back to back, on a device with few sessions.
+
+        Here and nowhere earlier. Keeping an answer makes or changes a Site
+        and removes any other that counts the same inverter
+        (`cluster.async_store`), and the page that asked can still be refused
+        and every page after it closed: a Site would then exist, or be gone,
+        beside options that were never saved.
+
+        "None of them" is remembered on the inverters' own options, this
+        entry's among them, so that key is read back: `options` was built
+        before it was written and would put the entry's old one over it.
+        """
+        answers, self._pending_cluster = self._pending_cluster, []
+        for answer in answers:
+            cluster.async_store(self.hass, answer)
+        asked = self.config_entry.options.get(CONF_CLUSTER_ASKED)
+        if answers and asked is not None:
+            options = {**options, CONF_CLUSTER_ASKED: asked}
+        if data is not None:
+            # The flow's own update of the options, on the way out, then finds
+            # them as they are and calls nobody.
+            self.hass.config_entries.async_update_entry(
+                self.config_entry, data=data, options=options
+            )
+        return self.async_create_entry(data=options)
 
     def _entity_id_style(self) -> str:
         """Return which ids this entry's entities are on now."""
@@ -154,8 +195,11 @@ class SungrowIdSteps(OptionsFlow):
 
         # The init page refused legacy ids for an undetermined slot, so
         # `None` reaches here only towards modern ids, where it claims nothing
-        # and is stored as it is.
-        slot = await self._async_slot()
+        # and is stored as it is. A confirmation keeps the slot its plan was
+        # made for: measured again, the package may have gone meanwhile, and
+        # an undetermined slot would be stored beside the renames just made.
+        confirming = user_input is not None and self._switch is not None
+        slot = self._switch_slot if confirming else await self._async_slot()
         live = (
             async_legacy_ids_live(self.hass, slot)
             if to_legacy and slot is not None
@@ -171,23 +215,26 @@ class SungrowIdSteps(OptionsFlow):
             # the entry, which is what claims anything left unclaimed
             # (the raw sensors that exist with legacy ids only) and stops
             # creating them on the way back.
-            self.hass.config_entries.async_update_entry(
-                self.config_entry,
+            options = self._pending_options
+            self._pending_options = None
+            return self._async_save(
+                options if options is not None else dict(self.config_entry.options),
                 data={
                     **self.config_entry.data,
                     CONF_ENTITY_IDS: self._switch_to,
                     CONF_LEGACY_SLOT: slot,
                 },
             )
-            options = self._pending_options
-            self._pending_options = None
-            return self.async_create_entry(
-                data=options if options is not None else dict(self.config_entry.options)
-            )
 
-        self._switch = await async_plan_id_switch(
-            self.hass, self.config_entry, to_legacy=to_legacy, suffix=slot
-        )
+        try:
+            self._switch = await async_plan_id_switch(
+                self.hass, self.config_entry, to_legacy=to_legacy, suffix=slot
+            )
+            self._switch_slot = slot
+        except RecorderSilentError:
+            # A plan made without the answer renames into ids the recorder
+            # holds, which it refuses with a log line. Nothing was changed.
+            return self.async_abort(reason="recorder_silent")
         return self.async_show_form(
             step_id="entity_ids_legacy" if to_legacy else "entity_ids_modern",
             data_schema=probatio.Schema({}),
@@ -225,7 +272,7 @@ class SungrowIdSteps(OptionsFlow):
                 self._pending_options = {**options, **user_input}
                 return await self.async_step_promote()
             self._pending_options = None
-            return self.async_create_entry(data={**options, **user_input})
+            return self._async_save({**options, **user_input})
 
         return self.async_show_form(
             step_id="other_inverter",
@@ -290,8 +337,13 @@ class SungrowIdSteps(OptionsFlow):
         preference: it decides whether platforms are forwarded at all, and it
         is the same field the setup flow wrote.
         """
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
+        # With whatever the options page collected on the way here, or the
+        # entry's existing options when promotion was reached any other way.
+        # The one update reloads the entry.
+        return self._async_save(
+            self._pending_options
+            if self._pending_options is not None
+            else dict(self.config_entry.options),
             data={
                 **self.config_entry.data,
                 CONF_MODE: MODE_DEVICES,
@@ -302,13 +354,4 @@ class SungrowIdSteps(OptionsFlow):
                 # the single-inverter slot could be another device's history.
                 CONF_LEGACY_SLOT: self._slot,
             },
-        )
-        # Updating `data` already schedules a reload, so this only has to end
-        # the flow -- with whatever the options page collected on the way
-        # here, or the entry's existing options when promotion was reached
-        # any other way.
-        return self.async_create_entry(
-            data=self._pending_options
-            if self._pending_options is not None
-            else dict(self.config_entry.options)
         )

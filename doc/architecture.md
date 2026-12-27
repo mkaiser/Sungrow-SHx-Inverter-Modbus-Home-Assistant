@@ -115,7 +115,13 @@ effect. So a run holds its entry's controls from before the snapshot until
 the restore is checked (`async_test_owns_writes`, on both entries when a
 wallbox run writes an inverter's EV charger block), and `_async_write`, the
 feed-in limit and the start and stop actions refuse meanwhile, before a byte
-is sent. In a cluster, `_async_write` and the feed-in limit refuse while
+is sent. The refusals are asked again right before each write
+(`WritingEntity._async_send`, the one place an owner's write is sent and
+recorded): the feed-in limit's scale probe and a read before a write are round
+trips in which a run can take the hold. A control that writes several
+registers stops at the first that fails, undoes and retries nothing, and reads
+back at once so what the earlier writes left shows
+(`tests/test_half_applied_writes.py`). In a cluster, `_async_write` and the feed-in limit refuse while
 another member's run holds its own controls too, with the same message
 (`refuse_while_cluster_tested`): a slave's 13050 follows the master's, so an
 owner's write on one member changes what the other's run reads. They
@@ -139,8 +145,8 @@ tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and 
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
 (`_async_tier_coordinators`); resolve capabilities from that first poll; probe
 for the path (`async_route`, first, because behind a Modbus proxy the question
-right after a silent unit is lost), a pack (`async_battery`), a wallbox (`async_wallbox`) and, where the entry
-holds no wallbox at unit 3, an EnergyBridge (`async_energybridge`); register the
+right after a silent unit is lost), a pack (`async_battery`), a wallbox (`async_wallbox`) and, where no
+wallbox answered at unit 3, an EnergyBridge (`async_energybridge`); register the
 inverter's device so a sub-device can hang off it
 (`async_register_inverter`); assemble the runtime data and the diagnosis runner;
 drop correction entities the options no longer ask for; claim the legacy ids
@@ -169,7 +175,7 @@ on moves with the transport**, so none of them is asked for:
 | Inverter | **1**, or **2** for a cluster slave on its own LAN port | `identify()` sweeping 1 to 5. A dongle presents whatever is behind it as unit 1 regardless, so the address is only the role on a direct path |
 | SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
-| EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where the entry holds no wallbox at unit 3 (below) |
+| EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3, read by this entry or left to one of its own (below) |
 
 **A probe that got no answer waits for the inverter to answer again** before the
 next unit is asked (`sungrow_modbus.prober.Prober`), because a Modbus proxy can hold the
@@ -184,6 +190,17 @@ asks for it after 10 minutes, then after twice as long each time up to 6 hours,
 over the entry's own link and never while a run holds it. The entry reloads once
 the device answers a full read, not only its probe. One its owner deleted or
 disabled, or a wallbox read by its own entry, is not looked for.
+
+**One lost read at setup decides nothing for good.** What a sub-device's first
+read decides is rechecked after each poll, and the entry reloads when the device
+turns out to have more (`SungrowSubDeviceCoordinator._async_recheck`): a pack's
+cell block or modules, an EnergyBridge's second channel. Only growth reloads,
+once per finding and run of Home Assistant; a module block that timed out is
+asked again for `MODULE_RETRIES` polls, and a refusal is an answer. A unit that
+did not answer is asked once more, after the inverter answers again and
+`prober.RETRY_PAUSE`, before it counts as silent. And the correction entities
+are dropped by the owner's options alone (`_corrections_wanted`), never because
+the meter's channel 2 did not answer this time.
 
 **A unit that stayed silent is asked once, not at every start** (`silent_units.py`).
 Setup keeps them in the entry's data with the address and the path, and the next
@@ -308,9 +325,9 @@ the *fast* one and reads only its live block, refreshing identity, ratings and
 settings every 30th firing (`SLOW_EVERY`).
 
 An **EnergyBridge** answers at unit 3 behind a WiNet-S as the meter block
-from 4096; asked by its device code (input 4127) only where the entry holds
-no wallbox at unit 3 (so also where one answered there and was left to its own
-entry), and polled like the wallbox (`SungrowTieredCoordinator`):
+from 4096; asked by its device code (input 4127) only where no wallbox
+answered at unit 3 (one read by this entry, or one left to an entry of its
+own, has the unit to itself), and polled like the wallbox (`SungrowTieredCoordinator`):
 switch, voltage, frequency, power and current every firing; identity,
 counters and reactive power (diagnostic sensors) every 30th. It is dead while the house islands, so its entities go unavailable, and
 after a firing it does not answer it is asked once in six
@@ -529,9 +546,12 @@ automation the owner made from one, can edit and can delete.
 - **A lone session reset does not take an entity away either.** On the hybrid
   inverter, a block that answered before and got no answer is asked once more
   as soon as the inverter answers again, and if it still gets none it is
-  ridden out like a busy answer (`coordinator.RIDDEN_OUT`). Only there: the
-  hybrid's poll raises when the link stays dead, so a timeout in its report
-  is a lone block's; a battery's or wallbox's may be the whole device gone.
+  ridden out like a busy answer (`coordinator.RIDDEN_OUT`). A pack does the
+  same over the inverter's link (`SungrowBatteryCoordinator._async_ask_again`):
+  it asks the inverter, and is unavailable with it when that does not answer.
+  Only those two: their poll raises when the link stays dead, so a timeout in
+  the report is a lone block's; a wallbox's or an EnergyBridge's may be the
+  whole device gone.
   A block that never answered is asked once, because behind a proxy each
   unanswered read costs the other clients their link (#813). What must not count a kept value twice -- a moving
   average, a power integral, a delayed binary sensor -- asks whether this poll
@@ -590,7 +610,11 @@ automation the owner made from one, can edit and can delete.
   no inverter owns the house. It holds the record, its *Configure* is the one
   place that changes it, and deleting it ends it. An internal flow makes it out
   of the answer (`cluster.async_store`); the answer "none of them" is
-  remembered on the inverters instead (`CONF_CLUSTER_ASKED`). Its device and
+  remembered on the inverters instead (`CONF_CLUSTER_ASKED`). An inverter's
+  options page keeps the answer only where it writes its options
+  (`options_flow_ids._async_save`): the page can be refused and its follow-up
+  pages closed, and a Site made on the way would stand beside options never
+  saved. Its device and
   unique ids carry its entry id, not the master's serial, so naming another
   master keeps the sensors. A removed inverter leaves it standing, with a
   repair that names who is missing, and is counted again once it returns; the
@@ -616,8 +640,12 @@ automation the owner made from one, can edit and can delete.
   consumption are wrong for the house, so
   neither is summed: the load is the master's plus the others' AC output, the
   consumption one balance over every counter. No partial sum: a member not
-  answering makes the value unavailable. The daily sums carry no state class,
-  because two inverters reset at midnight by their own clocks. The ids are
+  answering makes the value unavailable. No energy sum carries a state
+  class: two inverters reset the daily ones at midnight by their own clocks,
+  and the lifetime totals step by a whole counter when an inverter joins,
+  leaves or is swapped, which Home Assistant's statistics would book as energy
+  (a moved `last_reset` books the whole value, measured). The statistics are
+  the members' own counters'. The ids are
   `sensor.site_…` in every language.
 - **The Site starts every member's diagnosis** (`site_diagnosis.py`): a mode,
   a Start, a Stop and a step on its device, handing the run to each member's

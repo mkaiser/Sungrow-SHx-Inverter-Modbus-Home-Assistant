@@ -356,3 +356,52 @@ async def test_a_bridge_in_use_cannot_be_deleted_and_one_that_is_gone_can(
 
     entry.runtime_data.energybridge = None
     assert await async_remove_config_entry_device(hass, entry, bridge)
+
+
+async def test_a_second_channel_that_counts_after_setup_reloads_the_entry(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Wired since, or its counters lost to the first read: once, by a reload."""
+    unit = bridge_unit(bridge_words(channel_2=False))
+    entry = await _setup(hass, sungrow_unit, unit)
+    coordinator = entry.runtime_data.energybridge
+    assert coordinator is not None
+    assert not entry.runtime_data.energybridge_channel_2
+
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        await coordinator.async_refresh()
+        reload.assert_not_called()
+
+        # The counters are on the slow tier: a full round of it, and one more.
+        unit.input.update(bridge_words(channel_2=True))
+        for _ in range(coordinator.SLOW_EVERY + 1):
+            await coordinator.async_refresh()
+    reload.assert_called_once_with(entry.entry_id)
+
+
+async def test_a_wallbox_left_to_its_own_entry_keeps_unit_3_to_itself(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """The wallbox answered at unit 3 and is read elsewhere: no bridge is asked for.
+
+    The unit here answers the bridge's probe as well, which no device does;
+    it is how the test sees whether the probe was sent.
+    """
+    from .wallbox_helpers import (
+        DATA as WALLBOX_DATA,
+        WALLBOX_SERIAL,
+        wallbox_serial_words,
+    )
+
+    MockConfigEntry(
+        domain=DOMAIN, data=WALLBOX_DATA, unique_id=WALLBOX_SERIAL
+    ).add_to_hass(hass)
+    unit = bridge_unit()
+    unit.input |= WALLBOX_WORDS["input"] | wallbox_serial_words(WALLBOX_SERIAL)
+    unit.holding = dict(WALLBOX_WORDS.get("holding", {}))
+
+    entry = await _setup(hass, sungrow_unit, unit)
+
+    assert entry.runtime_data.wallbox is None
+    assert entry.runtime_data.wallbox_elsewhere == WALLBOX_SERIAL
+    assert entry.runtime_data.energybridge is None

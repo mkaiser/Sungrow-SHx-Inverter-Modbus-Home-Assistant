@@ -55,6 +55,9 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   every reader of the proxy: 101 s at a house with none of the devices looked for
   ([the setup](../sources/mkaiser-proxy-setup-0-1-79-2026-12-20-summary.md)). So the integration asks a silent unit once and
   keeps that (`custom_components/sungrow_modbus/silent_units.py`).
+  Because that answer is kept, one lost read must not be it: a unit that did not answer is asked once more, after the
+  inverter answers again and a pause of the backoff's first step (`prober.RETRY_PAUSE`), and only then counts as silent
+  (`tests/test_prober.py`). That second ask is not measured on hardware: a simulated link.
   **A block the inverter does not answer does the same to the block after it**: at an SH10RT-V112 on 51.05 behind
   modbus-proxy 0.8.0, 13250 went unanswered and the realtime read after it timed out about 0.1 s before the
   proxy let go, so setup failed (#813, [the reading](../sources/sh10rt-v112-3p-anonymous-anon-01395416727-battery-sbr128-meter-direct-lan-summary.md);
@@ -69,6 +72,10 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
   So a block that answered before is asked once more when the inverter answers again, and a lone miss keeps its
   entities on their last value (`RIDDEN_OUT`, `custom_components/sungrow_modbus/coordinator.py`;
   `_async_update_components`, `src/sungrow_modbus/hybrid_inverter/device.py`), T-265 (Ride out session resets).
+  The pack's unit shares that session: at two more SH10RT-V112 over the LAN port its summary read (10741-10749 at unit
+  200) got no answer about once a night, a timeout or *connection lost before response* (#826, the owners' log lines;
+  no diagnosis came with them). Its poll waits for the inverter and asks again the same way
+  (`SungrowBatteryCoordinator._async_ask_again`, `tests/test_battery_entities.py`).
 - **One write lost the connection at the same place twice**: the charge window's write of
   register 33213 at [peter-sm](../entities/installation-peter-sm.md), in both capability tests of
   2026-11-02, over the cable. Whether that is the register or the link is
@@ -77,3 +84,13 @@ A Sungrow accepts **very few simultaneous sessions**, and the recovery is
 Diagnoses read while Home Assistant polled carry a `contention` block
 saying who polled and whether the block read test ran; for example
 [sisu70](../entities/installation-sisu70.md).
+
+## A setup is a round of probes
+
+So the integration avoids a second one. The options flow writes an entry's data and its options in one update:
+written apart, each update called the listener and each call set the entry up again, two setups back to back
+(`_async_save` in `custom_components/sungrow_modbus/options_flow_ids.py`, `tests/test_config_flow_promote.py`).
+The options page words the route setup measured and reads 6100 itself only where setup got no answer
+(`options_flow_page.py`, `tests/test_options_evidence.py`), and no EnergyBridge is asked for at a unit a wallbox
+answered at (`custom_components/sungrow_modbus/__init__.py`, `tests/test_energybridge.py`).
+

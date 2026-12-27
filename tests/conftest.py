@@ -208,6 +208,14 @@ def _no_export_scale_pause(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _no_probe_pause(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Drop the pause before a silent unit's second ask, which is for hardware."""
+    from sungrow_modbus import prober
+
+    monkeypatch.setattr(prober, "RETRY_PAUSE", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def _entries_stand_for_devices(
     request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ) -> None:

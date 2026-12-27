@@ -20,6 +20,7 @@ check against nine real readings from four houses, including the awkward ones
 
 import json
 from pathlib import Path
+import re
 
 import pytest
 
@@ -52,7 +53,7 @@ def test_a_committed_document_derives_its_own_filename(path: Path) -> None:
 
 
 #: The schema from which the battery and transport words follow today's rules
-#: (`diagnosis_document.SCHEMA`'s note on 30). A committed document is never
+#: (`device-diagnosis/reference.md`, 30). A committed document is never
 #: renamed, so one written before carries the words of its day.
 RULES_OF_30 = 30
 
@@ -70,7 +71,37 @@ def _derives(document: dict, stem: str) -> bool:
         names.append(label.replace("-battery-unknown", "-battery-thirdparty", 1))
         if label.endswith("-module"):
             names.append(label.removesuffix("-module") + "-winet")
+    if int(document.get("schema") or 0) < METER_RULE_OF_34:
+        names += [_with_meter(name) for name in list(names)]
     return any(stem == name or stem.startswith(f"{name}-") for name in names)
+
+
+#: The schema from which a meter probe that answered 0 names no meter. Two
+#: documents of one installation behind a Logger, written before, are named
+#: `-meter-` from such a 0, and a committed document is never renamed.
+METER_RULE_OF_34 = 34
+
+
+def _with_meter(label: str) -> str:
+    """Return `label` as it was when a probe's 0 named a meter."""
+    if "-meter-" in label:
+        return label
+    return re.sub(r"(-battery-[a-z0-9]+)(?=-)", r"\1-meter", label, count=1)
+
+
+def test_a_meter_named_from_a_zero_does_not_name_a_new_document() -> None:
+    """The allowance is for the past only: from 34 a 0 is no meter."""
+    path = next(
+        p
+        for p in INVERTER_DOCUMENTS
+        if "-meter-" in p.name
+        and "-meter-" not in label_for(json.loads(p.read_text(encoding="utf-8")))
+    )
+    document = json.loads(path.read_text(encoding="utf-8"))
+    assert _derives(document, path.stem)
+
+    document["schema"] = METER_RULE_OF_34
+    assert not _derives(document, path.stem)
 
 
 def test_the_words_of_before_30_do_not_name_a_new_document() -> None:

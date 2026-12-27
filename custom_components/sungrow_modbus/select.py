@@ -136,15 +136,24 @@ class EvChargerModeSelect(SungrowSelect):
         await self._async_read_before_write()
         block = self.coordinator.device.component(description.component)
         charging = getattr(block, "ev_charger_charging", None)
-        if CHARGING in self._runtime_data.held_off:
-            # Just switched off: the word reads on for some seconds more, and
-            # written back it would start the car again.
-            charging = False
         mode = description.values[option]
-        writes = ev_charger.mode_writes(mode, charge=bool(charging))
-        if charging is None:
-            # A word that is neither on nor off says nothing about a session:
-            # the mode alone, rather than an off nobody asked for.
-            writes = writes[:1]
-        fields = {ev_charger.MODE: description.field, ev_charger.CHARGING: CHARGING}
-        await self._async_write(*((fields[address], word) for address, word in writes))
+
+        def then_charging() -> float | None:
+            """Return the charging word to write after the mode, or None.
+
+            Asked once the mode is written: a switch-off since the read above
+            must not be written over with on.
+            """
+            keep = charging
+            if CHARGING in self._runtime_data.held_off:
+                # Just switched off: the word reads on for some seconds more,
+                # and written back it would start the car again.
+                keep = False
+            if keep is None:
+                # A word that is neither on nor off says nothing about a
+                # session: the mode alone, rather than an off nobody asked for.
+                return None
+            rest = ev_charger.mode_writes(mode, charge=bool(keep))[1:]
+            return rest[0][1] if rest else None
+
+        await self._async_write((description.field, mode), (CHARGING, then_charging))

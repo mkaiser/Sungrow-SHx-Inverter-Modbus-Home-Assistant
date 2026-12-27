@@ -4,9 +4,9 @@ title: Fable review follow-up
 status: Ready
 assignee: []
 created_date: '2026-12-27T14:23:21Z'
-updated_date: '2026-12-28T04:00:36Z'
+updated_date: '2026-12-28T07:41:55Z'
 field_updated_at:
-  content: '2026-12-28T04:00:36.896Z'
+  content: '2026-12-28T07:41:55.822Z'
 labels:
   - integration
   - agent
@@ -77,4 +77,14 @@ Archive this task after its last part.
 2026-12-28 03:47 CET: T-311 (Preview mirror leftovers), T-305 (Dev tooling pins), T-308 (Shipped names check) and T-307 (InfluxDB helper recipes) are edited, uncommitted, one gate running for the four; make hassfest is rebuilding .venv-marketplace on the clone's Home Assistant month to prove scripts/dev/ha_venv.sh. Deviations to report: T-305 (Dev tooling pins): the cards check sits in validate.yml's cards job (fetch_cards.py --check needs built archives that carry the cards, and that job has them already); T-308 (Shipped names check): the existing release test already catches a deleted name for 25 of 39 earlier names, 14 the release data cannot see (entities the recorded releases never created). Next: T-275 (Pack timeout after reset), T-314 (Transport probe order), T-315 (Gzipped download ingest), T-317 (Full LAN address).
 
 2026-12-28 05:00 CET: T-314 (Transport probe order), T-305 (Dev tooling pins), T-311 (Preview mirror leftovers), T-315 (Gzipped download ingest) and T-317 (Full LAN address) committed and archived, each on a green gate. Next: the remaining tasks an agent can do without hardware, T-281 (Serial stand-in strength) last.
+
+2026-12-28 06:13 CET: since 05:00 committed and archived, each on a green gate: T-286 (Lost reads as samples), T-299 (Cluster store before refusal), T-306 (Measured transport first), T-282 (One-shot serial word mask), T-284 (mDNS browse blocks loop), T-283 (Block test timeout evidence), T-293 (Diagnosis script exits); T-320 (Generator duplication) filed. Next: T-296 (Capability test drivers), T-300 (Options flow double work), then the duplication tasks, T-281 (Serial stand-in strength) last. Nothing pushed.
+
+2026-12-28 07:06 CET: T-296 (Capability test drivers), T-300 (Options flow double work) and T-279 (Device package duplication) done and archived, each on its gate. Next: T-303 (Entity platform repetition), T-310 (Test suite duplicates), T-320 (Generator duplication); T-281 (Serial stand-in strength) last.
+
+2026-12-28 07:44 CET: T-303 (Entity platform repetition) and T-310 (Test suite duplicates) done and archived, each on its gate. Open question from the latter for the maintainer: test_quality_scale.py decides the runtime-data rule by the literal hass.data[DOMAIN] being absent, while site_diagnosis.py, diagnosis.py and subdevice_retry.py keep per-entry state in hass.data under other keys; whether those count is theirs to say. Next: T-320 (Generator duplication), then T-281 (Serial stand-in strength).
+
+2026-12-28 08:05 CET: T-320 (Generator duplication) done and archived on its gate (15150 passed, make gen-check clean). Backlog revised: T-272 (PV power below 5017), T-301 (Site totals membership step), T-307 (InfluxDB helper recipes) and T-312 (Wallbox 21364 echo) show what they wait on. Running: a fork ingests four new #786 diagnoses for T-061 (Ingest new diagnoses), commits locally, drafts replies in tmp/replies.md. Next: T-281 (Serial stand-in strength) after the ingest; dry run ready in /tmp/t281/convert.py (574 files, 2942 mentions, 332 renames, 142 stand-ins, no shared six-digit form; --apply writes). Then the release, asking before push and tag. Uncommitted: this note.
+
+2026-12-28 08:41 CET: the ingest fork finished: four #786 diagnoses committed (fd654da, 3ff2288), T-321 (K family silent block) filed, drafts in tmp/replies.md; full gate on it exit 0, 15265 passed. T-301 (Site totals membership step) decided (c) and implemented, gate running. Asked of the maintainer, unanswered: go for that task on one document (the K answers 5720-5728 with 0xFFFF and never 5729-5746); address and poll rate for a read-only dusk recording at fwitten's over the tunnel for T-272 (PV power below 5017), no request to the owner; the runtime-data rule (site_diagnosis.py is the one real deviation); T-079 (Night restart Standby) and T-084 (Clean migration at gerd) to close; the wallbox enable register in old leftovers (my advice: keep). Then T-281 (Serial stand-in strength), then the release.
 <!-- SECTION:NOTES:END -->

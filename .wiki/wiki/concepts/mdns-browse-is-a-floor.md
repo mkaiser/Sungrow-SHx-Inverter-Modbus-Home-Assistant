@@ -73,6 +73,13 @@ learn which service types exist, then browses those types
 (`src/sungrow_modbus/network_names.py`). A device whose type announcement misses
 that first window is never asked about at all.
 
+An instance that was named but answers nobody for its address is left out of
+the result, and costs nothing beyond the one wait all instances share: the
+handlers only take names down, and every name is resolved at once on the loop
+(`RESOLVE_MS`). Resolving inside a threaded browser's handler stalled the loop
+instead: five such instances made a 2 s browse take 13 s and end in zeroconf's
+`EventLoopBlocked` (`tests/test_discovery.py`).
+
 The [RAK WiFi module](../entities/device-rak-wifi-module.md) is the measured
 case: it advertises under `_rak47x._tcp`, a type nothing else on the network
 uses, and it was heard in one browse and missed in two others the same

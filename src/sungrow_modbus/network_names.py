@@ -46,6 +46,10 @@ VENDOR = "SUNGROW"
 #: the rest is for a device on WLAN that is slow to wake.
 BROWSE_SECONDS = 5.0
 
+#: How long one instance has to answer for its address and TXT record, in
+#: milliseconds. Every instance is asked at once, so this is the whole wait.
+RESOLVE_MS = 3000
+
 #: Which field of a TXT value holds what, by key, as measured on one WiNet-S
 #: (`SAPPHIRE`-class firmware not known) and one AC22E-01, 2026-11-11. One
 #: house: a key laid out differently elsewhere parses to fewer facts, never
@@ -290,7 +294,7 @@ async def _async_browse(
         adverts: list[Advert] = []
         for name in sorted(names):
             info = AsyncServiceInfo(SERVICE_TYPE, name)
-            if not await info.async_request(zc, 3000):
+            if not await info.async_request(zc, RESOLVE_MS):
                 continue
             advert = Advert(
                 instance=instance_of(name),
@@ -318,11 +322,11 @@ async def async_mdns_services(seconds: float = 2.0) -> dict[str, dict[str, objec
     network sweep instead.
     """
     _require_zeroconf()
-    from zeroconf import ServiceBrowser, ServiceStateChange
-    from zeroconf.asyncio import AsyncZeroconf
+    from zeroconf import ServiceStateChange
+    from zeroconf.asyncio import AsyncServiceBrowser, AsyncServiceInfo, AsyncZeroconf
 
-    found: dict[str, dict[str, object]] = {}
     discovered_types: set[str] = set()
+    instances: set[tuple[str, str]] = set()
     azc = AsyncZeroconf()
     zc = azc.zeroconf
 
@@ -343,48 +347,51 @@ async def async_mdns_services(seconds: float = 2.0) -> dict[str, dict[str, objec
         state_change: object,
         **kwargs: object,
     ) -> None:
-        if state_change is not ServiceStateChange.Added:
-            return
-        info = zeroconf.get_service_info(service_type, name, timeout=2000)
-        if info is None:
-            return
-        properties = {
-            (key.decode(errors="replace") if isinstance(key, bytes) else key): (
-                value.decode(errors="replace") if isinstance(value, bytes) else value
-            )
-            for key, value in (info.properties or {}).items()
-        }
-        found[name] = {
+        if state_change is ServiceStateChange.Added:
+            instances.add((service_type, name))
+
+    async def resolved(service_type: str, name: str) -> dict[str, object] | None:
+        info = AsyncServiceInfo(service_type, name)
+        if not await info.async_request(zc, RESOLVE_MS):
+            return None
+        return {
             "type": service_type,
-            "addresses": [str(address) for address in info.parsed_addresses()],
+            "addresses": list(info.parsed_addresses()),
             "port": info.port,
-            "properties": properties,
+            "properties": text_properties(info.properties),
         }
 
+    # The handlers only take names down, and the names are resolved on the
+    # loop, all at once: a handler that resolves stalls the loop for its whole
+    # timeout per instance nobody answers for, and the browse's end with it.
     # Closed however the browse ends: a cancelled or failing caller would
-    # otherwise leave the browsers' threads running and port 5353 bound.
-    browsers: list[Any] = []
+    # otherwise leave port 5353 bound.
+    browser: Any = None
     try:
-        browsers.append(
-            ServiceBrowser(zc, "_services._dns-sd._udp.local.", handlers=[on_type])
+        browser = AsyncServiceBrowser(
+            zc, "_services._dns-sd._udp.local.", handlers=[on_type]
         )
         await asyncio.sleep(seconds)
-        browsers.pop().cancel()
-        types = sorted(discovered_types) or (
+        await browser.async_cancel()
+        browser = None
+        types = sorted(discovered_types) or [
             "_http._tcp.local.",
             "_workstation._tcp.local.",
             "_device-info._tcp.local.",
-        )
-        browsers = [
-            ServiceBrowser(zc, service_type, handlers=[on_change])
-            for service_type in types
         ]
+        browser = AsyncServiceBrowser(zc, types, handlers=[on_change])
         await asyncio.sleep(seconds)
+        heard = sorted(instances)
+        answers = await asyncio.gather(*(resolved(*instance) for instance in heard))
+        return {
+            name: answer
+            for (_, name), answer in zip(heard, answers, strict=True)
+            if answer is not None
+        }
     finally:
-        for browser in browsers:
-            browser.cancel()
+        if browser is not None:
+            await browser.async_cancel()
         await azc.async_close()
-    return found
 
 
 def _arp_lines_linux() -> str:

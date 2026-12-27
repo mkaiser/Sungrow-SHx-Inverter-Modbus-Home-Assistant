@@ -23,6 +23,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util.hass_dict import HassKey
 from sungrow_modbus import (
     COMPONENTS,
     MANUFACTURER,
@@ -128,7 +129,7 @@ class PausableCoordinator:
 UNSETTLED_POLLS = 3
 
 #: Where the device vouches that the link came back after a block got no
-#: answer, which the hybrid inverter does (`SungrowInverter._async_link_back`:
+#: answer, which the hybrid inverter does (`SungrowInverter.async_link_back`:
 #: a dead link raises and never reaches the report), a timeout or lost
 #: connection of a component that answered before says nothing about it
 #: either, and is ridden out like `SETTLES_NOTHING`. Elsewhere a timeout may
@@ -137,7 +138,9 @@ UNSETTLED_POLLS = 3
 #: under steady polling, the read in flight timing out, while every block
 #: answers with the polling held off (#826, T-265 (Ride out session resets));
 #: its entities blinked unavailable and a one-block tier raised
-#: `no_block_answered` each time.
+#: `no_block_answered` each time. A pack's unit shares that session, so its
+#: coordinator asks the inverter the same question
+#: (`SungrowBatteryCoordinator._async_ask_again`).
 RIDDEN_OUT: tuple[type[ModbusError], ...] = (
     *SETTLES_NOTHING,
     ModbusTimeoutError,
@@ -532,6 +535,10 @@ class SungrowStringInverterCoordinator(InverterCoordinator[SungrowStringInverter
         return nothing_answered(report)
 
 
+#: Where `hass.data` keeps the growth a sub-device already reloaded for.
+GROWTH_RELOADS: HassKey[set[tuple[str, str, str]]] = HassKey(f"{DOMAIN}_growth_reloads")
+
+
 class SungrowSubDeviceCoordinator(
     PausableCoordinator, TransitionLog, DataUpdateCoordinator[UpdateReport]
 ):
@@ -579,6 +586,52 @@ class SungrowSubDeviceCoordinator(
         self.device = device
         self._inverter = inverter
         self._init_transitions()
+        self._reload_scheduled = False
+
+    def _grew(self, runtime: SungrowRuntimeData) -> str | None:
+        """Name what this device answers now that setup decided it had not."""
+        return None
+
+    @callback
+    def _async_recheck(self) -> None:
+        """Reload the entry if the device turns out to have more than setup saw.
+
+        What entities a sub-device gets is decided from its first read, and
+        one lost read there would otherwise cost them until the next reload:
+        the inverter's rule (`_async_recheck_capabilities`), for the same
+        reason. Only growth reloads; nothing ever removes an entity.
+        """
+        if self._reload_scheduled:
+            return
+        runtime = getattr(self.config_entry, "runtime_data", None)
+        if runtime is None:
+            # Still inside the first refresh, which setup decides from.
+            return
+        if (gained := self._grew(runtime)) is None:
+            return
+        self._reload_scheduled = True
+        # Once per finding and run of Home Assistant: a block that reads
+        # empty at every setup and full afterwards would reload for ever.
+        done: set[tuple[str, str, str]] = self.hass.data.setdefault(
+            GROWTH_RELOADS, set()
+        )
+        key = (self.config_entry.entry_id, self.kind, gained)
+        if key in done:
+            _LOGGER.warning(
+                "%s answers for %s, which the setup after a reload missed "
+                "again; reload the integration to get those entities",
+                self.name,
+                gained,
+            )
+            return
+        done.add(key)
+        _LOGGER.info(
+            "%s answered for %s after setup had decided it could not; "
+            "reloading so those entities are created",
+            self.name,
+            gained,
+        )
+        self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
 
     @property
     def inverter_serial(self) -> str:
@@ -685,6 +738,9 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
 
     kind = "battery"
 
+    #: The inverter vouches for the link (`_async_ask_again`).
+    ridden_out = RIDDEN_OUT
+
     def _model(self) -> str | None:
         """Name the pack from its capacity, which is all it tells anyone.
 
@@ -700,14 +756,92 @@ class SungrowBatteryCoordinator(SungrowSubDeviceCoordinator):
         )
         return model
 
+    #: Whether the module block is polled once setup's question is answered:
+    #: only while one of the modules' entities is enabled (`entry_subdevices`).
+    poll_modules_wanted = False
+
+    #: Whether the module block has yet to answer. Setup reads it once to
+    #: count the modules, and a read lost there is asked again until one
+    #: answers: a refusal is an answer, a timeout is not.
+    modules_unread = False
+
+    #: How many polls ask again for a module block that never answers: a
+    #: read lost at a restart is back within one or two, and a block a dongle
+    #: never forwards must not cost a timeout on every poll for good.
+    MODULE_RETRIES = 5
+    _module_tries = 0
+
     async def _async_update_data(self) -> UpdateReport:
         """Poll the pack, tolerating either block failing on its own."""
         if (paused := self._skip_while_paused()) is not None:
             return paused
         async with self._reading():
             report: UpdateReport = await self.device.async_update()
+            report = await self._async_ask_again(report)
         self._log_transitions(report)
+        self.settle_modules(report)
+        self._async_recheck()
         return report
+
+    async def _async_ask_again(self, report: UpdateReport) -> UpdateReport:
+        """Ask once more for a block the inverter's session reset took.
+
+        The pack is read over the inverter's connection, and an SH10RT-V112
+        resets a lone client's session every few minutes: the read in flight
+        then times out or loses the connection, the pack's as readily as the
+        inverter's (#826). So, as the inverter's own poll does: wait until
+        the inverter answers again, then ask the blocks that answered before
+        once more in this poll. An inverter that does not answer raises, and
+        the pack is unavailable with it. What still fails after that is in
+        the report, and kept for `UNSETTLED_POLLS` polls (`ridden_out`).
+        """
+        lost = tuple(
+            name
+            for name, cause in report.failed.items()
+            if name in self._answered
+            and isinstance(cause, (ModbusTimeoutError, ModbusConnectionError))
+        )
+        if not lost or self._inverter is None:
+            return report
+        if not await self._inverter.async_link_back():
+            raise ModbusConnectionError(str(report.failed[lost[0]]))
+        self.logger.debug("%s: %s got no answer, asking again", self.name, lost)
+        again: UpdateReport = await self.device.async_update(only=lost)
+        if (
+            any(
+                isinstance(cause, (ModbusTimeoutError, ModbusConnectionError))
+                for cause in again.failed.values()
+            )
+            and not await self._inverter.async_link_back()
+        ):
+            raise ModbusConnectionError(str(next(iter(again.failed.values()))))
+        return report | again
+
+    def settle_modules(self, report: UpdateReport) -> None:
+        """Stop asking for the module block once it has answered either way."""
+        error = report.failed.get("modules")
+        answered = "modules" in report.updated or isinstance(
+            error, ModbusExceptionError
+        )
+        if self.device.poll_modules and not answered:
+            self._module_tries += 1
+            self.modules_unread = self._module_tries <= self.MODULE_RETRIES
+            if not self.modules_unread:
+                self.device.poll_modules = self.poll_modules_wanted
+        elif answered:
+            self._module_tries = 0
+            if self.modules_unread:
+                self.modules_unread = False
+                self.device.poll_modules = self.poll_modules_wanted
+
+    def _grew(self, runtime: SungrowRuntimeData) -> str | None:
+        """Name the cell block or the modules setup's first read missed."""
+        if self.device.has_cell_data and not runtime.battery_has_cells:
+            return "its cell data"
+        more = set(self.device.modules.fitted_modules) - set(runtime.battery_modules)
+        if more:
+            return "module " + ", ".join(str(module) for module in sorted(more))
+        return None
 
 
 class SungrowTieredCoordinator(SungrowSubDeviceCoordinator):
@@ -903,7 +1037,26 @@ class SungrowEnergyBridgeCoordinator(SungrowTieredCoordinator):
         dead = all(name in report.failed for name in self.fast)
         self._quiet = self.QUIET_FIRINGS - 1 if dead else 0
         self._quiet_error = None
+        self._async_recheck()
         return report
+
+    @property
+    def channel_2_counted(self) -> bool:
+        """Whether the second channel has counted any energy since energised."""
+        counters = self.device.energybridge_counters
+        return any(
+            bool(value)
+            for value in (
+                counters.channel_2_forward_energy,
+                counters.channel_2_reverse_energy,
+            )
+        )
+
+    def _grew(self, runtime: SungrowRuntimeData) -> str | None:
+        """Name the second channel once it counts: wired since, or missed."""
+        if self.channel_2_counted and not runtime.energybridge_channel_2:
+            return "its second channel"
+        return None
 
     async def _async_setup(self) -> None:
         """Read the bridge's serial once, for its device page only.

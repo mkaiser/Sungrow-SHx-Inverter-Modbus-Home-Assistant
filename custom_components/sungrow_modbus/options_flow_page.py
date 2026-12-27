@@ -81,7 +81,7 @@ from .const import (
     SG_CAPABILITY_TEST_OPTIONS,
 )
 from .options_flow_ids import SungrowIdSteps
-from .route import async_direct
+from .route import ROUTE_DIRECT, async_direct
 from .texts import Texts
 
 #: How the diagnosis section opens, on every options page that has one: never
@@ -533,10 +533,17 @@ class SungrowOptionsPage(SungrowIdSteps):
         if runtime is None:
             return texts("diagnosis_offline")
 
-        device = runtime.inverter_coordinator.device
+        coordinator = runtime.inverter_coordinator
+        device = coordinator.device
         model = device.model or texts("model_unidentified")
 
-        direct = await async_direct(device.async_read(DIRECT_ONLY_PROBE))
+        # What setup measured, where it could (`entry_setup.async_route`): a
+        # page must not put a read of its own on a link a diagnosis or a
+        # capability test holds. Asked again only where setup got no answer.
+        if coordinator.route is not None:
+            direct: bool | None = coordinator.route == ROUTE_DIRECT
+        else:
+            direct = await async_direct(device.async_read(DIRECT_ONLY_PROBE))
 
         if direct is True:
             key = "diagnosis_direct"

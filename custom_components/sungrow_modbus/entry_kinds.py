@@ -431,19 +431,9 @@ async def async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> bo
     Nothing here waits for an inverter. The sensors follow the members'
     entries (`site.py`), which may load later, or again.
     """
-
-    @callback
-    def _check(_change: ConfigEntryChange, other: ConfigEntry) -> None:
-        if other.domain == DOMAIN and other.entry_id != entry.entry_id:
-            cluster.async_check_members(hass, entry)
-            cluster.async_adopt_external(hass, entry)
-
     await cluster.async_take_over_corrected(hass, entry)
     cluster.async_check_members(hass, entry)
     cluster.async_adopt_external(hass, entry)
-    entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _check)
-    )
     entry.async_on_unload(entry.add_update_listener(_async_site_changed))
     # One diagnosis for the cluster, run by the members' own runners
     # (`site_diagnosis.py`); it follows each member as it loads.
@@ -452,13 +442,18 @@ async def async_setup_site(hass: HomeAssistant, entry: SungrowConfigEntry) -> bo
     diagnosis = site_diagnosis.site_diagnosis(hass, entry)
 
     @callback
-    def _follow(_change: ConfigEntryChange, other: ConfigEntry) -> None:
-        if other.domain == DOMAIN and other.unique_id in diagnosis.serials():
+    def _changed(_change: ConfigEntryChange, other: ConfigEntry) -> None:
+        if other.domain != DOMAIN:
+            return
+        if other.entry_id != entry.entry_id:
+            cluster.async_check_members(hass, entry)
+            cluster.async_adopt_external(hass, entry)
+        if other.unique_id in diagnosis.serials():
             diagnosis.async_follow()
             diagnosis.async_notify()
 
     entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _follow)
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _changed)
     )
     entry.async_on_unload(lambda: site_diagnosis.async_unload(hass, entry))
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))

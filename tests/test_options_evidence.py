@@ -143,3 +143,32 @@ async def test_the_load_reading_is_shown_as_the_evidence(
     placeholders = await _measured(hass, sungrow_unit, fields={"load_power": load})
 
     assert says in placeholders["external"]
+
+
+async def test_the_page_words_the_route_setup_measured_without_asking_again(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Opening the page puts no read of its own on the link.
+
+    A diagnosis or a capability test may be holding it, and the coordinator
+    has the answer from setup.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
+    )
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=sungrow_unit,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    sungrow_unit.fail_read(
+        DIRECT_ONLY_PROBE.address,
+        ModbusConnectionError("held by a run"),
+        register_type=DIRECT_ONLY_PROBE.space,
+    )
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert "its own LAN port" in result["description_placeholders"]["diagnosis"]

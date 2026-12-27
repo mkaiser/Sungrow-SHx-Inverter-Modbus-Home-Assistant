@@ -124,26 +124,25 @@ class SungrowOptionsFlow(SungrowDevicePages):
             ):
                 errors["base"] = "site_needs_generator"
             else:
+                # Held, not stored: an answer makes, changes or removes a
+                # Site, and this page can still be refused and the pages
+                # after it closed (`_async_save`).
+                self._pending_cluster = []
                 if SECTION_CLUSTER in user_input:
-                    # Before the rest of the page is built on this entry's
-                    # options, which the answer may be added to.
-                    cluster.async_store(
-                        self.hass,
+                    self._pending_cluster.append(
                         cluster.record(
                             asked.get(CLUSTER_MASTER),
                             asked.get(CLUSTER_SLAVES, []),
                             cluster.hybrid_entries(self.hass),
                             asked.get(CLUSTER_INDEPENDENT, []),
-                        ),
+                        )
                     )
                 serial = self.config_entry.unique_id
                 if make_site and serial and not asked.get(CLUSTER_MASTER):
                     # What is named in this section moves there by itself
                     # (`cluster.async_adopt_external`). Asked of this one only,
                     # so another hybrid set up later is still asked about.
-                    cluster.async_store(
-                        self.hass, cluster.record(serial, (), (serial,))
-                    )
+                    self._pending_cluster.append(cluster.record(serial, (), (serial,)))
                 options: dict[str, Any] = {
                     **self.config_entry.options,
                     CONF_INTERVALS: intervals,
@@ -211,7 +210,7 @@ class SungrowOptionsFlow(SungrowDevicePages):
                     self._pending_options = options
                     return await self.async_step_promote()
                 else:
-                    return self.async_create_entry(data=options)
+                    return self._async_save(options)
 
         texts = await flow_texts(self)
         return self.async_show_form(

@@ -134,6 +134,14 @@ is `doc/integration_migration.md`, and the record of what the YAML produces is
   that adjustment; it writes nothing before the confirm (`custom_components/sungrow_modbus/energy_sums.py`,
   `tests/test_energy_sums.py`). On a copy of a production database after such a gap it named every
   restarted counter, and the confirm made each continuous (T-050 (Migration at production scale)).
+- **A recorder that gives no answer is not one that holds no history.** `migration._async_query_history` returns
+  `None` where the database would not answer (a recorder that is not set up answers: none). Setup waits
+  (`ConfigEntryNotReady`) only while a claim depends on the answer: the entry's style claims, its slot is known, and an
+  entity it will create is neither registered nor matched by a registry entry of the package's
+  (`migration.async_claim_needs_history`); an installation whose entities are all registered never waits. The setup
+  question is still asked, and says it could not check (`ids_history_unknown`). A switch of ids is not planned
+  (`RecorderSilentError`): the options flow ends without a change, and a move left to finish at setup stays for the
+  next one. `tests/test_recorder_silence.py`.
 - **The recorder can know an id by its statistics alone.** It drops an id from `states_meta` once the id's last
   state is purged (`purge_keep_days`, ten days by default) and keeps its long-term statistics for good, and it refuses
   a statistics rename into such an id like any other. So whether an id has history is asked of both tables: setup then

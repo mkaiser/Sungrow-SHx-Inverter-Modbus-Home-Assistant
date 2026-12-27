@@ -21,12 +21,16 @@ from custom_components.sungrow_modbus.const import (
     CHANNEL_2_LOAD,
     CHANNEL_2_MEMBER,
     CONF_CLUSTER,
+    CONF_CLUSTER_ASKED,
+    CONF_DIAGNOSIS_OTHER_INVERTER,
+    CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL,
     CONF_EXTERNAL_SOURCES,
     CONF_MAKE_SITE,
     CONF_METER_CHANNEL_2,
     CONF_OTHERS,
     DOMAIN,
     SECTION_CLUSTER,
+    SECTION_DIAGNOSIS,
     SECTION_EXTERNAL,
 )
 from custom_components.sungrow_modbus.write_owner import cluster_busy
@@ -36,6 +40,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from sungrow_modbus import Capability
 from sungrow_modbus.addresses import reg
+from sungrow_modbus.diagnosis_document import OTHER_INVERTER_YES
 
 from .test_site import MASTER, SLAVE, House, house  # noqa: F401
 
@@ -278,6 +283,79 @@ async def test_the_owner_of_one_hybrid_can_ask_for_a_site(
     assert er.async_get(hass).async_get(CORRECTED).config_entry_id == site.entry_id
     # A second hybrid set up later is still asked about.
     assert cluster.known_answer(hass, SLAVE) is None
+
+
+async def test_a_page_closed_after_asking_leaves_no_site(
+    house: House,  # noqa: F811
+) -> None:
+    """The answer is kept where the options are written, not on the way.
+
+    A follow-up page can be closed, and the options are then never saved: a
+    Site made before it would stand beside an inverter that still corrects
+    its own load from the same sensor.
+    """
+    hass = house.hass
+    named = _sensor(hass, "sensor.other_power", "100")
+    owner = await house.add(OWNER, **{CONF_EXTERNAL_SOURCES: [named]})
+    before = dict(owner.options)
+
+    result, answer = await _page(hass, owner)
+    answer[SECTION_EXTERNAL] = {CONF_EXTERNAL_SOURCES: [named], CONF_MAKE_SITE: True}
+    answer[SECTION_DIAGNOSIS] = {
+        **answer[SECTION_DIAGNOSIS],
+        CONF_DIAGNOSIS_OTHER_INVERTER: OTHER_INVERTER_YES,
+    }
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], answer
+    )
+    assert result["step_id"] == "other_inverter"
+    await hass.async_block_till_done()
+    assert cluster.site_entries(hass) == []
+
+    hass.config_entries.options.async_abort(result["flow_id"])
+    await hass.async_block_till_done()
+    assert cluster.site_entries(hass) == []
+    assert dict(owner.options) == before
+
+    # Answered to the end, the same page makes it.
+    result, answer = await _page(hass, owner)
+    answer[SECTION_EXTERNAL] = {CONF_EXTERNAL_SOURCES: [named], CONF_MAKE_SITE: True}
+    answer[SECTION_DIAGNOSIS] = {
+        **answer[SECTION_DIAGNOSIS],
+        CONF_DIAGNOSIS_OTHER_INVERTER: OTHER_INVERTER_YES,
+    }
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], answer
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_DIAGNOSIS_OTHER_INVERTER_DETAIL: "another make, 5 kW"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    (site,) = cluster.site_entries(hass)
+    assert site.options[CONF_CLUSTER] == ALONE
+
+
+async def test_none_of_them_is_remembered_with_the_page(
+    house: House,  # noqa: F811
+) -> None:
+    """Written on this entry a line before its options are: both must hold."""
+    hass = house.hass
+    owner = await house.add(OWNER)
+    await house.add(SECOND)
+
+    result, answer = await _page(hass, owner)
+    # The page suggests the second one as a slave; the owner clears it.
+    answer[SECTION_CLUSTER] = {"slaves": [], "independent": []}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], answer
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    assert cluster.site_entries(hass) == []
+    assert owner.options[CONF_CLUSTER_ASKED] == sorted([MASTER, SLAVE])
+    assert cluster.known_answer(hass, MASTER) is not None
 
 
 async def test_without_asking_nothing_becomes_a_site(house: House) -> None:  # noqa: F811
