@@ -23,7 +23,7 @@ setting is 160" already rules out 0.01 A per count, before any write.
 inverter's energy management (its EV charger settings in iSolarCloud) ignores
 writes to its own registers: the inverter drives the output current and
 overwrites a write within seconds, and the charge is controlled through the
-inverter instead (measured 2026-11-14). So `--leave` writes nothing unless
+inverter instead (measured at gerd's). So `--leave` writes nothing unless
 `--standalone` says no inverter manages this one.
 
 With `--leave --standalone` it offers 6, 8 and 10 A (60, 80 and 100 counts).
@@ -55,7 +55,7 @@ Before you start:
   one only the raw word is checked, and the run says the scale is not settled.
 * **`--enable` and `--below-minimum` write nothing**: a disable ended a
   charge that the enable written back did not resume, and an offer under
-  6 A can leave the wallbox suspended (both measured 2026-11-13). **`--phase`
+  6 A can leave the wallbox suspended (both measured). **`--phase`
   switches the phase setting and back**, and only when nothing is flowing.
   **`--start-stop`** stops and starts the charge once, and only if the
   register reads 0 while a car charges.
@@ -72,6 +72,7 @@ from datetime import UTC, datetime
 import json
 import logging
 from pathlib import Path
+import shlex
 import sys
 from typing import Any
 
@@ -80,9 +81,10 @@ from modbus_connection.tmodbus import ModbusConnection
 import probe
 import wallbox_direct
 
+from sungrow_modbus.document_privacy import without_targets
 from sungrow_modbus.wallbox import capability_test as wct, ledger
 
-#: Why `--leave` alone writes nothing. Measured at gerd's on 2026-11-14.
+#: Why `--leave` alone writes nothing. Measured at gerd's.
 MANAGED = """
 Nothing was written. A wallbox managed by an inverter's energy management
 (a hybrid inverter's EV charger settings in iSolarCloud) ignores writes to its
@@ -181,13 +183,37 @@ class TlsPort:
 
 # -- asking and reporting -----------------------------------------------------
 
-QUESTION = """
-This writes to your wallbox's settings: the output current (60, 80 and 100
-counts, which is 6, 8 and 10 A at the reading this project holds and a tenth of
-that at the other), and whatever of --enable, --phase and --start-stop you gave.
-Each is put back afterwards and read back on a fresh session. A charge in
-progress may be interrupted.
-"""
+#: What each option that writes does, in the words the last question says.
+#: `--enable` and `--below-minimum` write nothing: they are recorded as never run.
+WRITES: tuple[tuple[str, str], ...] = (
+    ("follow", "the output current stepped from 6 A up to {cap:g} A (--follow)"),
+    ("above_rating", "an offer of the rating plus 1 A (--above-rating)"),
+    ("start_stop", "the charge stopped and started (--start-stop)"),
+    ("phase", "the phase switched (--phase)"),
+    ("phase_charging", "the phase switched while charging (--phase-charging)"),
+    ("fallback", "nothing asked for 75 s, to see it fall back (--fallback)"),
+)
+
+
+def question(args: argparse.Namespace) -> str:
+    """Return what this run writes, for the last question: every write named."""
+    lines = [
+        "",
+        "This writes to your wallbox's settings:",
+        "  * the output current: 60, 80 and 100 counts, which is 6, 8 and 10 A at",
+        "    the reading this project holds and a tenth of that at the other;",
+    ]
+    lines += [
+        f"  * {text.format(cap=args.max_amps)};"
+        for name, text in WRITES
+        if getattr(args, name, False)
+    ]
+    lines += [
+        "Each is put back afterwards and read back on a fresh session. A charge in",
+        "progress may be interrupted.",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def _ready(args: argparse.Namespace) -> bool:
@@ -197,7 +223,7 @@ def _ready(args: argparse.Namespace) -> bool:
     if not sys.stdin.isatty():
         print("No terminal and no --yes: not writing.", file=sys.stderr)
         return False
-    print(QUESTION, file=sys.stderr)
+    print(question(args), file=sys.stderr)
     answer = input("  Do you permit the test to write to the wallbox? [y/N] ")
     return answer.strip().lower() in ("y", "yes")
 
@@ -239,31 +265,39 @@ def report(outcome: wct.Outcome, *, leave: bool) -> str:
 
 
 def document(outcome: wct.Outcome, args: argparse.Namespace) -> dict[str, Any]:
-    """Return the run as a JSON document. No serial and no address."""
-    return {
-        "document": "wallbox_capability_test",
-        "script": "sungrow_wallbox_capability_test.py",
-        "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "leave": args.leave,
-        "transport": "tls",
-        "fresh_session": True,
-        "options": {
-            "max_amps": args.max_amps,
-            "cap_explicit": args.cap_explicit,
-            "enable": args.enable,
-            "phase": args.phase,
-            "start_stop": args.start_stop,
-            **{name: getattr(args, name, False) for name in FLAGS},
-        },
-        "code": outcome.code,
-        "conditions": {k: v for k, v in outcome.conditions.items() if k != "refusals"},
-        "refusals": {
-            str(k): v for k, v in outcome.conditions.get("refusals", {}).items()
-        },
-        "steps": [step._asdict() for step in outcome.steps],
-        "restores": [row._asdict() for row in outcome.restores],
-        "unestablished": list(outcome.unestablished),
-    }
+    """Return the run as a JSON document. No serial and no address.
+
+    A step that failed is recorded in the error's own words, and a reconnect
+    that failed names where it went: `without_targets` takes that out.
+    """
+    return without_targets(
+        {
+            "document": "wallbox_capability_test",
+            "script": "sungrow_wallbox_capability_test.py",
+            "read_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "leave": args.leave,
+            "transport": "tls",
+            "fresh_session": True,
+            "options": {
+                "max_amps": args.max_amps,
+                "cap_explicit": args.cap_explicit,
+                "enable": args.enable,
+                "phase": args.phase,
+                "start_stop": args.start_stop,
+                **{name: getattr(args, name, False) for name in FLAGS},
+            },
+            "code": outcome.code,
+            "conditions": {
+                k: v for k, v in outcome.conditions.items() if k != "refusals"
+            },
+            "refusals": {
+                str(k): v for k, v in outcome.conditions.get("refusals", {}).items()
+            },
+            "steps": [step._asdict() for step in outcome.steps],
+            "restores": [row._asdict() for row in outcome.restores],
+            "unestablished": list(outcome.unestablished),
+        }
+    )
 
 
 # -- the modes -------------------------------------------------------------------
@@ -273,7 +307,9 @@ async def _restore_mode(port: wct.WallboxPort, path: Path) -> int:
     """Put a saved snapshot back, and say what could not be put back."""
     data = json.loads(path.read_text(encoding="utf-8"))
     raw = {int(address): int(word) for address, word in data["raw"].items()}
-    touched = [int(address) for address in data.get("touched") or raw]
+    # A snapshot is saved before the first write, with nothing touched yet:
+    # an empty list is a run that wrote nothing, not one that names no register.
+    touched = [int(address) for address in data.get("touched", raw)]
     runner = wct.WallboxCapabilityTest(port, wct.Options())
     runner.snapshot = {
         "raw": raw,
@@ -462,6 +498,20 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _may_have_written(snapshot: Path) -> bool:
+    """Whether a snapshot on disk names a register a write went out to.
+
+    The snapshot is saved before the first write with nothing touched, and a
+    register is added before its write goes out. One that cannot be read is
+    taken for a run that wrote.
+    """
+    try:
+        data = json.loads(snapshot.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return True
+    return not isinstance(data, dict) or bool(data.get("touched", True))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse the arguments and run."""
     probe.use_utf8_console()
@@ -476,14 +526,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         code = asyncio.run(_run(args))
     except KeyboardInterrupt:
-        left = [path for path in _SNAPSHOTS if path.exists()]
+        left = [
+            path for path in _SNAPSHOTS if path.exists() and _may_have_written(path)
+        ]
         if not left:
             print("\nInterrupted. Nothing was written.", file=sys.stderr)
             return 1
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may carry "
             "this run's values. Run this again with the same address and\n"
-            f"  --restore {left[-1]}",
+            f"  --restore {shlex.quote(str(left[-1]))}",
             file=sys.stderr,
         )
         return 5

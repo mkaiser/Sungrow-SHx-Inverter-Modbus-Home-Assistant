@@ -19,8 +19,9 @@ field in it, often most of a tier. Two cases show the shapes:
   `src/sungrow_modbus/hybrid_inverter/layout.py` will fix it.
 
 Those two are why the tool reports *how* a block failed rather than just
-that it did: the first has a fix in `layout.COUNTS`, the second in
-`layout.ISOLATE`, and a link that merely drops has no fix here at all.
+that it did: the first has a fix in `layout.COUNTS`, a register one device
+never answers has one in `layout.ISOLATE`, and the second, like a link that
+merely drops, has no fix here at all.
 
 `src/sungrow_modbus/hybrid_inverter/layout.py` is where the fix goes, and it
 takes two things this tool produces: the register to isolate, and the length

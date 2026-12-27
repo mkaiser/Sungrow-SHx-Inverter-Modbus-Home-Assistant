@@ -171,7 +171,6 @@ def _summary(results: list[Outcome], echo) -> None:
             # somebody had shrugged at it.
             echo(f"  said  {key:<16} {inputs[key] or '(not asked -- read instead)'}")
         echo("")
-        _summary_unreadable(echo)
         echo("  Diagnosis has been written to")
         for path in result.written:
             echo(f"        {path}")
@@ -179,6 +178,7 @@ def _summary(results: list[Outcome], echo) -> None:
             _summary_control(result, path, echo)
         echo("=" * 72)
         echo("")
+    _summary_unreadable(echo)
 
 
 def _summary_features(result: Outcome, echo) -> None:
@@ -274,15 +274,15 @@ def _summary_unreadable(echo) -> None:
     iHomeManager or inverter answered through it. Said as a finding: a user
     told there is nothing on 516 would be told something false.
 
-    The address is said by its last two octets, never whole, because the
-    summary is what gets pasted.
+    Once for the run, and as a count per port: the summary is what gets
+    pasted, and nobody was asked whether these hosts' addresses may go out.
     """
     if not diagnosis_finding._UNREADABLE:
         return
     echo("  Answered, and nothing this diagnosis knows was behind it")
-    for host, port in diagnosis_finding._UNREADABLE:
-        tail = probe.last_two_octets(host) or "xxx.xxx"
-        echo(f"  read  tail {tail}, port {port}")
+    ports = [port for _host, port in diagnosis_finding._UNREADABLE]
+    for port in sorted(set(ports)):
+        echo(f"  read  {ports.count(port)} address(es), port {port}")
     echo("        Modbus over TLS, as a WiNet-S serves it, but no inverter,")
     echo("        wallbox, Logger or iHomeManager answered through it. A dongle")
     echo("        short of sessions looks like this: stop whatever else polls it,")

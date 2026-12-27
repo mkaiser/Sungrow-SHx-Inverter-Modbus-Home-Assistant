@@ -39,6 +39,8 @@ from sungrow_modbus.diagnosis import word_reader
 from sungrow_modbus.diagnosis_document import wallbox_document
 from sungrow_modbus.document_label import wallbox_label_for as label_for
 from sungrow_modbus.document_sections import wallbox_section
+from sungrow_modbus.model import SETTLES_NOTHING
+from sungrow_modbus.wallbox.discovery import IMPLAUSIBLE, NAME_PREFIX
 
 #: Where a wallbox answers at its own address. Constants, because they are
 #: the only values measured.
@@ -81,18 +83,18 @@ class NoAnswer(NamedTuple):
 async def async_identify(host: str, timeout: float = 6.0) -> Found | NoAnswer | None:
     """Return the wallbox answering at this address over TLS, or None.
 
-    The model *name*, never the serial just below it -- the same
-    probe the integration and `probe.py` use. A host whose 516 is a WiNet-S
-    answers nothing at unit 248, and comes back None; one whose link lost the
-    question comes back `NoAnswer`.
+    The model *name*, never the serial just below it, and a Sungrow
+    wallbox's -- what `wallbox.probe_units` asks for. Read here and not through
+    it, because it answers None for a lost read and for a refusal alike. A
+    host whose 516 is a WiNet-S refuses unit 248, and comes back None; one
+    whose link lost the question, or answered busy, comes back `NoAnswer`.
     """
     connection = ModbusConnection(params(host), timeout=timeout)
     try:
-        unit = connection.for_unit(UNIT)
-        if await wallbox_reader.probe_units(lambda _unit_id: unit, (UNIT,)) is None:
-            return None
-        words = await read(unit, wallbox_reader.MODEL_NAME)
-        model = wallbox_reader.model_name(words)
+        words = await read(connection.for_unit(UNIT), wallbox_reader.MODEL_NAME)
+    except SETTLES_NOTHING as err:
+        # What a busy dongle answers: it settles nothing about what is here.
+        return NoAnswer(host, f"{type(err).__name__}: {err}")
     except ModbusExceptionError:
         # The device answered, with a refusal: not a wallbox's name.
         return None
@@ -100,7 +102,12 @@ async def async_identify(host: str, timeout: float = 6.0) -> Found | NoAnswer | 
         return NoAnswer(host, f"{type(err).__name__}: {err}")
     finally:
         await connection.close()
-    return Found(host, model) if model else None
+    if not words or all(int(word) in IMPLAUSIBLE for word in words):
+        return None
+    model = wallbox_reader.model_name(words)
+    if not model or not model.upper().startswith(NAME_PREFIX):
+        return None
+    return Found(host, model)
 
 
 async def async_diagnosis(

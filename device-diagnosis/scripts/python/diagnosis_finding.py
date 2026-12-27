@@ -21,7 +21,8 @@ from sungrow_modbus import network_names
 from sungrow_modbus.discovery import NetworkTooLarge, async_hostname, hosts_in
 
 #: The ports a sweep looks at, what answering on each one means, and whether
-#: this tool can then read it.
+#: what answers is asked who it is as plain Modbus TCP (516 is asked inside
+#: TLS, by the readers of the devices that serve it).
 #:
 #: 502 and 503 are Modbus TCP and get identified. 516 is Modbus TCP **inside
 #: TLS** (`probe_link.link_params`), served by several devices. A **WiNet-S** has

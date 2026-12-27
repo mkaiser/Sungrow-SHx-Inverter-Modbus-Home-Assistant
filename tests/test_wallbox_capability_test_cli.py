@@ -178,6 +178,23 @@ async def test_restore_mode_puts_a_saved_snapshot_back(cli, tmp_path):
     assert box.holding[wct.OUTPUT_CURRENT] == 160
 
 
+async def test_restore_mode_writes_nothing_a_run_did_not_touch(cli, tmp_path):
+    """A run that died before its first write left a snapshot touching nothing.
+
+    The empty list was falsy and read as "no list", so every snapshotted
+    register was written back over whatever was set since.
+    """
+    box = FakeWallbox()
+    box.holding[wct.OUTPUT_CURRENT] = 100  # set by somebody else since
+    saved = tmp_path / "snapshot.json"
+    saved.write_text(json.dumps({"raw": {str(wct.OUTPUT_CURRENT): 160}, "touched": []}))
+
+    assert await cli._run(_args(cli, "--restore", str(saved)), box, FakeClock()) == 0
+
+    assert box.writes == []
+    assert box.holding[wct.OUTPUT_CURRENT] == 100
+
+
 async def test_restore_mode_exits_5_while_the_car_does_not_charge(cli, tmp_path):
     """The file says a car was charging; the register alone would read as back."""
     clock = FakeClock()
@@ -195,6 +212,35 @@ async def test_restore_mode_exits_5_while_the_car_does_not_charge(cli, tmp_path)
         assert await cli._run(_args(cli, "--restore", str(saved)), box, clock) == 5
 
     assert box.holding[wct.START_STOP] == wct.START_WORD
+
+
+def test_a_failed_reconnect_does_not_put_the_address_in_the_document(cli):
+    """A step that failed is kept in the error's own words, which name the host."""
+    text = f"ModbusConnectionError: could not connect to {HOST}:516"
+    outcome = wct.Outcome(
+        3,
+        (wct.Step("current 6 A", wct.DROPPED, text),),
+        (),
+        {"model": "AC22E-01", "refusals": {21202: text}, "guard": text},
+        (),
+    )
+
+    document = json.dumps(cli.document(outcome, _args(cli, "--leave")))
+
+    assert HOST not in document
+    assert "could not connect to the device" in document
+
+
+def test_the_last_question_names_every_write_the_run_was_given(cli):
+    """Leave is given to what the question says, so it says what will be written."""
+    asked = cli.question(
+        _args(cli, "--leave", "--follow", "--fallback", "--enable", "--max-amps", "13")
+    )
+
+    assert "from 6 A up to 13 A (--follow)" in asked
+    assert "--fallback" in asked
+    assert "--enable" not in asked, "it writes nothing"
+    assert "--phase" not in cli.question(_args(cli, "--leave"))
 
 
 def test_the_address_is_required(cli):
@@ -222,6 +268,46 @@ def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, c
     saved.write_text("{}")
     assert cli.main([HOST, "--leave"]) == 5
     assert f"--restore {saved}" in capsys.readouterr().err
+
+
+def test_an_interrupt_before_the_first_write_left_nothing(
+    cli, tmp_path, monkeypatch, capsys
+):
+    """The snapshot is saved before any write: touching nothing, it is no alarm."""
+    saved = tmp_path / "x-wallbox-snapshot.json"
+    saved.write_text(json.dumps({"raw": {"21202": 160}, "touched": []}))
+
+    def interrupted(coroutine):
+        coroutine.close()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
+
+    assert cli.main([HOST, "--leave"]) == 1
+    assert "Nothing was written" in capsys.readouterr().err
+    saved.write_text(json.dumps({"raw": {"21202": 160}, "touched": [21202]}))
+    assert cli.main([HOST, "--leave"]) == 5
+
+
+def test_the_restore_command_pastes_from_a_folder_with_a_space(
+    cli, tmp_path, monkeypatch, capsys
+):
+    """The one command exit 5 points to has to survive a paste."""
+    folder = tmp_path / "My Documents"
+    folder.mkdir()
+    saved = folder / "x-wallbox-snapshot.json"
+    saved.write_text("{}")
+
+    def interrupted(coroutine):
+        coroutine.close()
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
+
+    assert cli.main([HOST, "--leave"]) == 5
+    assert f"--restore '{saved}'" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("option", ["--restore", "--merge-into"])

@@ -185,6 +185,25 @@ def test_with_every_flag_given_nothing_is_asked(monkeypatch) -> None:
     assert answers.transport_given
 
 
+@pytest.mark.parametrize("address", ["hidden", "two_octets"])
+def test_a_tail_given_as_a_flag_is_published_only_with_the_owners_yes(
+    address: str,
+) -> None:
+    """`--address-tail` finds the device; `--address` says what may be published."""
+    flags = [
+        "two_octets" if word == "hidden" and address == "two_octets" else word
+        for word in ANSWERED[1:]
+    ]
+    args = sungrow_diagnosis._parser().parse_args(
+        ["192.0.2.10", "--address-tail", "002.010", *flags]
+    )
+    entry = diagnosis_finding.Found("192.0.2.10", 502, 2, None)
+    answers = asyncio.run(sungrow_diagnosis._ask_all(entry, args, lambda *_: None))
+
+    assert ("002.010" in answers.command_line) is (address == "two_octets")
+    assert ("--address-tail" in answers.command_line) is (address == "two_octets")
+
+
 def test_without_flags_every_question_is_asked(monkeypatch) -> None:
     """And the answers typed are the ones the line carries."""
     monkeypatch.setattr(probe_asking, "_ask_about_pollers", lambda: "yes")
@@ -311,6 +330,19 @@ def test_enter_at_the_question_runs_the_test(monkeypatch) -> None:
     args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
 
     assert sungrow_diagnosis._ask_capability_test(args) == "yes"
+
+
+def test_input_that_ends_at_the_question_is_a_no(monkeypatch) -> None:
+    """Ctrl+D, or a session that dropped there: nobody gave leave to write."""
+
+    def ended(*_a: object) -> str:
+        raise EOFError
+
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(builtins, "input", ended)
+    args = sungrow_diagnosis._parser().parse_args(["192.0.2.10"])
+
+    assert sungrow_diagnosis._ask_capability_test(args) == "no"
 
 
 def test_no_at_the_question_writes_nothing(monkeypatch) -> None:

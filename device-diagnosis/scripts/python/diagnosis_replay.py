@@ -9,7 +9,7 @@ import shlex
 import probe
 
 
-def _workspace() -> tuple[Path, Path]:
+def _workspace() -> Path:
     """Return where the document and the transcript go: `device-diagnosis/`.
 
     Anchored on the script, not the working directory, so the launcher, `make
@@ -19,7 +19,7 @@ def _workspace() -> tuple[Path, Path]:
     `.gitignore` covers both names, which matters because the transcript
     carries the real serial.
     """
-    return probe.HERE, probe.HERE
+    return probe.HERE
 
 
 #: The flags that answer a question, in the order the questions come. Each is

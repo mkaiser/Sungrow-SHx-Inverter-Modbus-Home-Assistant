@@ -868,17 +868,26 @@ def test_pressing_enter_on_the_transport_question_records_nothing() -> None:
 def test_the_command_line_reproduces_the_reading_without_the_address() -> None:
     """The one line that could undo the whole point of the document.
 
-    A diagnosis masks the first two address octets deliberately. The
-    published tail remains so the route can be identified without exposing
-    the full address, and `--save` is left out as a local path.
+    A diagnosis masks the first two address octets deliberately. With the
+    owner's yes the tail remains, so the route can be identified without
+    exposing the full address; without it the host is a placeholder, as in
+    the document. `--save` is left out as a local path.
     """
     import argparse
 
     from probe import _invocation
 
+    for address in (None, "hidden"):
+        withheld = _invocation(
+            argparse.Namespace(host="192.168.178.35", port=502, address=address)
+        )
+        assert "178" not in withheld, "the tail went out without the owner's yes"
+        assert shlex.split(withheld)[2] == "<host>"
+
     line = _invocation(
         argparse.Namespace(
             host="192.168.178.35",
+            address="two_octets",
             port=502,
             unit=1,
             timeout=10.0,
@@ -914,6 +923,7 @@ def test_the_command_line_reproduces_the_reading_without_the_address() -> None:
         "--transport",
         "--proxy",
         "--reporter",
+        "--address",
     ):
         assert flag in words, flag
 

@@ -654,6 +654,15 @@ def test_an_interrupt_exits_5_only_with_a_snapshot_on_disk(
     assert ("--restore" in capsys.readouterr().err) is on_disk
 
 
+def test_the_restore_commands_paste_from_a_folder_with_a_space(cli, tmp_path) -> None:
+    """The one command exit 5 points to has to survive a paste."""
+    snapshot = tmp_path / "My Documents" / "x-snapshot.json"
+    args = argparse.Namespace(host="192.0.2.1", port=502, unit=1)
+
+    assert cli._restore_command(args, snapshot).endswith(f"--restore '{snapshot}'")
+    assert cli.interrupted_command(snapshot).endswith(f"--restore '{snapshot}'")
+
+
 @pytest.mark.parametrize(
     ("state", "code"), [("never reached", 1), ("put back", 1), ("left", 5)]
 )
@@ -689,13 +698,29 @@ def test_the_diagnosis_interrupted_reads_the_capability_test_s_snapshot(
 
 @pytest.mark.parametrize(
     ("raised", "expected"),
-    [("timeout", "NoAnswer"), ("refused", None)],
+    [
+        ("timeout", "NoAnswer"),
+        ("lost", "NoAnswer"),
+        ("busy", "NoAnswer"),
+        ("refused", None),
+        ("zeros", None),
+        ("name", "Found"),
+    ],
 )
 async def test_a_wallbox_probe_tells_a_lost_read_from_a_refusal(
     monkeypatch, raised: str, expected: str | None
 ) -> None:
-    """A TLS read the link lost is no answer, not "no wallbox here"."""
-    from modbus_connection import IllegalFunctionError, ModbusTimeoutError
+    """A TLS read the link lost is no answer, not "no wallbox here".
+
+    Raised by the unit's own read: `wallbox.probe_units` answers None for a
+    lost read and a refusal alike, so going through it read both as absence.
+    """
+    from modbus_connection import (
+        IllegalFunctionError,
+        ModbusConnectionError,
+        ModbusTimeoutError,
+        ServerDeviceBusyError,
+    )
 
     monkeypatch.syspath_prepend(str(SCRIPT.parent))
     spec = importlib.util.spec_from_file_location(
@@ -705,27 +730,36 @@ async def test_a_wallbox_probe_tells_a_lost_read_from_a_refusal(
     direct = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(direct)
 
-    error = (
-        ModbusTimeoutError("no answer")
-        if raised == "timeout"
-        else IllegalFunctionError("refused")
-    )
+    errors = {
+        "timeout": ModbusTimeoutError("no answer"),
+        "lost": ModbusConnectionError("the session dropped"),
+        "busy": ServerDeviceBusyError(6, "server device busy"),
+        "refused": IllegalFunctionError("refused"),
+    }
+    length = direct.wallbox_reader.MODEL_NAME.length
+    name = [int.from_bytes(b"AC", "big"), int.from_bytes(b"22", "big")]
+    name += [int.from_bytes(b"E-", "big"), int.from_bytes(b"01", "big")]
+    words = {"zeros": [0] * length, "name": name + [0] * (length - len(name))}
+
+    class Unit:
+        async def read_input_registers(self, _address: int, _count: int) -> list[int]:
+            if raised in errors:
+                raise errors[raised]
+            return words[raised]
+
+        read_holding_registers = read_input_registers
 
     class Connection:
         def __init__(self, *_args: object, **_kwargs: object) -> None:
             pass
 
         def for_unit(self, _unit: int) -> object:
-            return object()
+            return Unit()
 
         async def close(self) -> None:
             pass
 
-    async def probe_units(*_args: object) -> object:
-        raise error
-
     monkeypatch.setattr(direct, "ModbusConnection", Connection)
-    monkeypatch.setattr(direct.wallbox_reader, "probe_units", probe_units)
 
     found = await direct.async_identify("192.0.2.1")
 

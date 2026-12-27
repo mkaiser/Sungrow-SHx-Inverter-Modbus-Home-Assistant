@@ -77,7 +77,7 @@ async def _diagnosis_wallbox(found: wallbox_direct.Found, args, echo) -> int:
             host=found.host,
         ),
     )
-    directory, _private = diagnosis_replay._workspace()
+    directory = diagnosis_replay._workspace()
     echo("  reading over TLS, unit 248, every read on a data point's start")
     try:
         reading = await wallbox_direct.async_diagnosis(
@@ -159,7 +159,7 @@ async def _diagnosis_ihomemanager(found: ihomemanager_direct.Found, args, echo) 
     diagnosis_replay._echo_replay(
         echo, diagnosis_replay.replay_command(asked, host=found.host)
     )
-    directory, _private = diagnosis_replay._workspace()
+    directory = diagnosis_replay._workspace()
     if found.kind == "logger":
         echo("  reading its identity, then the rest of its 8000 block raw;")
     elif found.kind == "micro_inverter":
@@ -222,7 +222,7 @@ async def _diagnosis_string_inverter(
     diagnosis_replay._echo_replay(
         echo, diagnosis_replay.replay_command(asked, host=found.host)
     )
-    directory, _private = diagnosis_replay._workspace()
+    directory = diagnosis_replay._workspace()
     echo("  reading the SG map raw: identity, PV, AC, meter, trackers, settings;")
     echo("  read only, nothing is written")
     try:

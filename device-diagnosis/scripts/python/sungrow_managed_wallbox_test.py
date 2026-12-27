@@ -56,6 +56,7 @@ from datetime import UTC, datetime
 import json
 import logging
 from pathlib import Path
+import shlex
 import sys
 from typing import Any
 
@@ -65,6 +66,7 @@ import probe
 import probe_link
 import wallbox_direct
 
+from sungrow_modbus.document_privacy import without_targets
 from sungrow_modbus.prober import Prober
 from sungrow_modbus.wallbox import (
     UNITS as WALLBOX_UNITS,
@@ -268,9 +270,11 @@ async def _run(
         for closer in closers:
             await closer.close()
     print(report(outcome, leave=args.leave), file=sys.stderr)
-    text = json.dumps(document(outcome, args, wallbox_unit), indent=2, default=str)
+    # A lost connection's own text names where it went: once by the shape of
+    # the error, and once by the two addresses this run was given.
+    block = without_targets(document(outcome, args, wallbox_unit))
+    text = json.dumps(block, indent=2, default=str)
     for address in filter(None, (args.host, args.wallbox)):
-        # A lost connection's own text names where it went.
         text = text.replace(address, "the device")
     path = directory / f"{_stamp()}-managed-wallbox-capability-test.json"
     try:
@@ -376,7 +380,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may carry "
             "this run's values. Run this again with the same address and\n"
-            f"  --restore {left[-1]}",
+            f"  --restore {shlex.quote(str(left[-1]))}",
             file=sys.stderr,
         )
         return 5

@@ -196,6 +196,13 @@ def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, c
     saved.write_text("{}")
     assert cli.main([HOST, "--leave"]) == 5
     assert f"--restore {saved}" in capsys.readouterr().err
+    spaced = tmp_path / "My Documents"
+    spaced.mkdir()
+    saved = spaced / saved.name
+    saved.write_text("{}")
+    monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
+    assert cli.main([HOST, "--leave"]) == 5
+    assert f"--restore '{saved}'" in capsys.readouterr().err
 
 
 def test_a_snapshot_that_is_not_there_is_said_before_anything_runs(

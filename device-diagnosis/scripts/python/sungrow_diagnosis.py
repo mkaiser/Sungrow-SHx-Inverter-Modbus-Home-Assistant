@@ -173,7 +173,7 @@ def _library() -> str:
     """Say which `sungrow-modbus` this runs on, and whether it is a release.
 
     The version alone cannot tell: a source tree carries the version of the
-    release it is heading for, and the tree and PyPI can both say 0.1.0a14
+    release it is heading for, and the tree and PyPI can both say one version
     while only one of them has the code being tested. What can tell is
     `direct_url.json`, which an installer writes for a library installed from
     a path -- `SUNGROW_MODBUS_LIBRARY`, `make scan-local`, an editable install
@@ -208,8 +208,9 @@ def _preamble(echo, transcript: Path) -> None:
     echo("    * diagnosis with capability tests -- the same reading, then the")
     echo("      capability test writes each setting, checks it and puts it back,")
     echo("      and the report says which features it confirmed.")
-    echo("  The answer defaults to read-only, and nothing is written before the")
-    echo("  reading is done.")
+    echo("  Enter at that question runs the tests; with nobody at a terminal")
+    echo("  the diagnosis is read-only. Nothing is written before the reading")
+    echo("  is done.")
     echo("")
     echo("  What it does, in order:")
     echo("    1  find the devices on your network and ask each one who it is")
@@ -312,8 +313,12 @@ async def _ask_all(entry: diagnosis_finding.Found, args, echo) -> argparse.Names
         if args.battery is not None
         else await probe_asking._ask_battery(entry.host, answers.port, answers.unit)
     )
-    answers.address_tail = args.address_tail or (
-        probe.last_two_octets(entry.host) if answers.address == "two_octets" else None
+    # Only with the owner's yes, a tail given as a flag included: the replay
+    # line it goes into is published.
+    answers.address_tail = (
+        (args.address_tail or probe.last_two_octets(entry.host))
+        if answers.address == "two_octets"
+        else None
     )
     answers.capability_test = _ask_capability_test(args)
     # The command that repeats this diagnosis without a single question: every
@@ -368,7 +373,8 @@ def _ask_capability_test(args) -> str:
     The test is what the project asks for (#786), so Enter runs it -- but only
     at a terminal, after every effect has been read out: that is the leave.
     Nobody at a terminal is a no: leave to write is never assumed, and a run
-    piped from somewhere else has nobody to give it.
+    piped from somewhere else has nobody to give it. So is input that ends at
+    the question (Ctrl+D, a session that dropped): nobody pressed Enter.
     """
     if args.capability_test is not None:
         return args.capability_test
@@ -379,6 +385,7 @@ def _ask_capability_test(args) -> str:
         allowed = probe_asking._ask_yes(
             "Run the capability tests after the reading, restart included?",
             True,
+            eof=False,
         )
     return "yes" if allowed else "no"
 
@@ -500,7 +507,7 @@ async def _diagnosis(
     echo("-" * 72)
     echo("5  Reading the registers")
     echo("-" * 72)
-    documents, _private = diagnosis_replay._workspace()
+    documents = diagnosis_replay._workspace()
     answers.save = str(documents)
     # Handed over before the document is written, so the block evidence is
     # published rather than left in a transcript the contributor keeps.
@@ -632,7 +639,7 @@ def _block_document(
 
 async def run(args) -> int:
     """Run the whole scan, and return the exit code."""
-    _documents, private = diagnosis_replay._workspace()
+    private = diagnosis_replay._workspace()
     private.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
     transcript = private / f"sungrow-scan-{stamp}.log"
@@ -706,10 +713,14 @@ async def run(args) -> int:
                 )
             )
         if not results and not device_codes:
+            diagnosis_summary._summary_unreadable(echo)
             return _finish(1, echo)
 
         if results:
             diagnosis_summary._summary(results, echo)
+        else:
+            # No inverter's summary to carry it: said on its own.
+            diagnosis_summary._summary_unreadable(echo)
         return _finish(
             diagnosis_summary._worst(
                 [result.code for result in results] + device_codes
@@ -796,8 +807,9 @@ def _parser() -> argparse.ArgumentParser:
         help="whether the capability test may run after the reading: a short forced "
         "charge and discharge, feed-in limitation for seconds, PV cut for about "
         "a minute, a forced-charging window and the discharge windows moved for "
-        "a minute or two, grid import capped during a forced charge, and a "
-        "restart of the inverter, each put back afterwards",
+        "a minute or two, grid import capped during a forced charge, a charge "
+        "under External EMS for under a minute, and a restart of the inverter, "
+        "each put back afterwards",
     )
     parser.add_argument(
         "--simulated",

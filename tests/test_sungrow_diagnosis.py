@@ -174,7 +174,7 @@ def test_a_run_writes_beside_the_script_from_any_directory(
             "elsewhere": tmp_path,
         }[start]
     )
-    assert diagnosis_replay._workspace() == (here, here)
+    assert diagnosis_replay._workspace() == here
     assert here == probe.HERE
 
 
@@ -501,15 +501,23 @@ def test_a_516_nothing_answered_through_is_reported_rather_than_dropped() -> Non
     """A user told there is nothing on 516 would be told something false."""
     diagnosis_finding._UNREADABLE.clear()
     diagnosis_finding._UNREADABLE.append(("192.0.2.7", 516))
+    diagnosis_finding._UNREADABLE.append(("192.0.2.9", 516))
     try:
         buffer = io.StringIO()
         diagnosis_summary._summary_unreadable(buffer.write)
         text = " ".join(buffer.getvalue().split())
+        # Once for the run, whatever was diagnosed: not once per inverter,
+        # and not left out where only other devices were read.
+        whole = io.StringIO()
+        diagnosis_summary._summary([], whole.write)
     finally:
         diagnosis_finding._UNREADABLE.clear()
 
-    assert "192.0.2.7" not in text, "the summary is pasted; it says the tail"
-    assert "tail 002.007, port 516" in text
+    assert whole.getvalue().count("nothing this diagnosis knows") == 1
+    # The summary is pasted, and nobody was asked for these hosts' addresses.
+    assert "192.0.2" not in text
+    assert "002.00" not in text
+    assert "2 address(es), port 516" in text
     assert "TLS" in text
     assert "wait 90 seconds" in text
 
@@ -685,7 +693,7 @@ def test_a_run_that_read_nothing_exits_1_not_3() -> None:
         "readings": {"values": {"device_type_code": None}},
         "register_dump": {"input": {"4999": None}, "holding": {}},
     }
-    reading = probe.Reading({}, {}, empty, [], ["device_type_code"])
+    reading = probe.Reading(empty, [], ["device_type_code"])
     answers = SimpleNamespace(transport="direct_lan")
 
     assert diagnosis_summary._code_for(reading, None, answers) == 1
@@ -882,7 +890,7 @@ def diagnosed(monkeypatch, tmp_path):
         sungrow_diagnosis.sungrow_capability_test, "async_main", control
     )
     monkeypatch.setattr(sungrow_diagnosis.asyncio, "sleep", no_sleep)
-    monkeypatch.setattr(diagnosis_replay, "_workspace", lambda: (tmp_path, tmp_path))
+    monkeypatch.setattr(diagnosis_replay, "_workspace", lambda: tmp_path)
 
     async def run(*flags: str, code: int = 0):
         result["code"] = code
@@ -1041,7 +1049,7 @@ async def test_a_device_that_failed_is_in_the_exit_code(monkeypatch, tmp_path) -
     async def nothing(*_args):
         return None
 
-    monkeypatch.setattr(diagnosis_replay, "_workspace", lambda: (tmp_path, tmp_path))
+    monkeypatch.setattr(diagnosis_replay, "_workspace", lambda: tmp_path)
     monkeypatch.setattr(diagnosis_finding, "_find", find)
     monkeypatch.setattr(diagnosis_finding, "_browse", nothing)
     monkeypatch.setattr(sungrow_diagnosis, "_diagnosis", diagnosis)

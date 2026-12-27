@@ -50,6 +50,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import shlex
 import sys
 from typing import Any
 
@@ -290,7 +291,7 @@ def report(outcome: Outcome, *, title: str) -> str:
     if outcome.conditions.get("direct_connection") is False:
         # The caveat goes above the table rather than only in the notes,
         # because a reader skims a table and believes the word "matched".
-        # Measured at gerd 2026-09-19: a dongle polled every 5 s for two
+        # Measured at gerd's: a dongle polled every 5 s for two
         # minutes never reported a value written over the cable, and the
         # figure it kept returning was hours old. So these verdicts describe
         # the dongle's cache, and no amount of waiting would change that.
@@ -498,7 +499,7 @@ def _restore_command(args: argparse.Namespace, snapshot: Path | str) -> str:
     """Return the command that puts `snapshot` back, as a person types it."""
     return (
         f"./diagnosis.sh tests {args.host} --port {args.port} --unit {args.unit} "
-        f"--restore {snapshot}"
+        f"--restore {shlex.quote(str(snapshot))}"
     )
 
 
@@ -510,7 +511,8 @@ def interrupted_command(snapshot: Path) -> str:
     """
     port, unit = _ENDPOINTS[-1] if _ENDPOINTS else (502, 1)
     return (
-        f"./diagnosis.sh tests <host> --port {port} --unit {unit} --restore {snapshot}"
+        f"./diagnosis.sh tests <host> --port {port} --unit {unit} "
+        f"--restore {shlex.quote(str(snapshot))}"
     )
 
 
@@ -643,8 +645,8 @@ async def _export_scale_mode(
             path = _merge(
                 Path(args.merge_into),
                 "export_scale",
-                # The date, as the document's own `read_on` gives it: the block
-                # is usually merged into a reading taken on another day.
+                # The date of this run: the block is usually merged into a
+                # reading taken on another day.
                 {
                     **export_scale.document(result),
                     "read_on": datetime.now().astimezone().date().isoformat(),
@@ -1101,7 +1103,7 @@ async def async_main(args: argparse.Namespace, drops: probe_link.LinkDrops) -> i
         # transcript loses `$?`, and a stack trace defeats that where it is
         # needed most.
         #
-        # Measured 2026-09-20 against a house over a VPN whose Home Assistant
+        # Measured against a house over a VPN whose Home Assistant
         # was polling: `read_input_registers(5114, 2): Connection lost before
         # response was received` -- 5114 being one of the three addresses
         # where such a run dies: the progressive signature of session

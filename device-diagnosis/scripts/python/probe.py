@@ -60,11 +60,10 @@ from sungrow_modbus.document_probes import UNAVAILABLE
 from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.network_names import async_mdns_services
 
-#: Where every file this folder's tools write goes: beside the scripts,
-#: whichever directory they were started from. `.gitignore` covers the names
-#: inside a checkout.
-# Published documents are chosen explicitly; private run artifacts belong
-# beside the launchers, not beside the Python implementation.
+#: Where every file this folder's tools write goes: `device-diagnosis/`,
+#: beside the launchers and not beside the Python implementation, whichever
+#: directory they were started from. `.gitignore` covers the names inside a
+#: checkout.
 HERE = Path(__file__).resolve().parents[2]
 
 #: Unit ids worth trying before any wider scan, with what convention says they
@@ -79,7 +78,7 @@ CANDIDATE_UNITS: dict[int, str] = {
     4: "inverter (slave)",
     5: "inverter (slave)",
     200: "SBR battery",
-    247: "iHomeManager (port 502 or 503)",
+    247: "iHomeManager (port 502 to 504)",
     248: "wallbox on RS485 (reported, not measured)",
 }
 
@@ -261,8 +260,11 @@ async def cmd_units(args: argparse.Namespace) -> int:
                 # facts, and only saying "ANSWERED" would hide the difference.
                 if values is None:
                     print(f"      {label:<32} -- {type(error).__name__}")
-                    # A refusal is the unit answering; anything else is not.
-                    lost += not isinstance(error, ModbusExceptionError)
+                    # A refusal is the unit answering; anything else is not,
+                    # a busy dongle's answer included.
+                    lost += not isinstance(error, ModbusExceptionError) or isinstance(
+                        error, SETTLES_NOTHING
+                    )
                 elif any(v not in (0, 0xFFFF) for v in values):
                     print(f"      {label:<32} == {values}")
                     kinds.append(f"{label}={values}")
@@ -291,8 +293,6 @@ class Reading(NamedTuple):
     published, rather than a third source of truth that could drift from both.
     """
 
-    raw: dict
-    probed: dict
     document: dict
     written: list[Path]
     missing: list[str]
@@ -349,7 +349,7 @@ INVOCATION_FLAGS = (
     ("--comment", "comment"),
     ("--other-inverter", "other_inverter"),
     ("--other-inverter-detail", "other_inverter_detail"),
-    ("--address-tail", "address_tail"),
+    ("--address", "address"),
 )
 
 
@@ -363,17 +363,19 @@ def _invocation(args: object | None) -> str:
     somebody can run -- their own reading, repeated, or a contributor's setup
     reproduced on request.
 
-    **The host is masked, not omitted.** The first two octets are replaced
-    with `***.***`, while the published tail remains visible so a contributor
-    can identify the route to reuse. Values are shell-quoted, so a comment
-    with spaces or an apostrophe pastes back intact.
+    **The host is masked.** Where the owner gave the address's tail
+    (`--address two_octets`) the first two octets are replaced with `***.***`
+    and the tail remains, so a contributor can identify the route to reuse;
+    otherwise the host is a placeholder, as it is in the document. Values are
+    shell-quoted, so a comment with spaces or an apostrophe pastes back intact.
     """
     script = _script_name()
     if args is None:
         return f"{script} capabilities <host>"
 
     host = str(getattr(args, "host", ""))
-    tail = last_two_octets(host)
+    permitted = getattr(args, "address", None) == "two_octets"
+    tail = last_two_octets(host) if permitted else None
     shown_host = f"***.***.{tail}" if tail else "<host>"
     parts = [script, "capabilities", shown_host]
     for flag, attribute in INVOCATION_FLAGS:
@@ -608,7 +610,7 @@ async def capabilities(args: argparse.Namespace) -> Reading:
         written = list(_save(Path(args.save), label, raw, probed))
         for path in written:
             print(f"  wrote {path}")
-    return Reading(raw, probed, document, written, missing)
+    return Reading(document, written, missing)
 
 
 async def cmd_capabilities(args: argparse.Namespace) -> int:

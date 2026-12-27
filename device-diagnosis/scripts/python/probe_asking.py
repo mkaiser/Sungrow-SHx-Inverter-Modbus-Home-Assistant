@@ -134,15 +134,20 @@ def _ask_address(host: str) -> str:
     return _ask_menu(list(ADDRESS_ANSWERS), labels, "two_octets")
 
 
-def _ask(question: str, default: str = "") -> str:
-    """Ask one question, offering a default that Enter accepts."""
+def _ask(question: str, default: str = "", *, eof: str | None = None) -> str:
+    """Ask one question, offering a default that Enter accepts.
+
+    `eof` is the answer when the input ends instead: the default unless given.
+    A question whose yes is leave to write gives its no, because input that
+    ran out is nobody answering.
+    """
     suffix = f" [{default}]" if default else ""
     try:
         answer = input(f"{question}{suffix}: ").strip()
     except EOFError:
-        # Piped input that ran out. Taking the default beats a traceback.
+        # Piped input that ran out. An answer beats a traceback.
         print()
-        return default
+        return default if eof is None else eof
     return answer or default
 
 
@@ -155,9 +160,13 @@ def _ask_unit(default: int) -> int:
         print(f"  {answer!r} is not a unit id: a whole number from 1 to 247.")
 
 
-def _ask_yes(question: str, default: bool = True) -> bool:
-    """Ask a yes/no question."""
-    answer = _ask(f"{question} (y/n)", "y" if default else "n").lower()
+def _ask_yes(question: str, default: bool = True, *, eof: bool | None = None) -> bool:
+    """Ask a yes/no question; `eof` is the answer when the input ends."""
+    answer = _ask(
+        f"{question} (y/n)",
+        "y" if default else "n",
+        eof=None if eof is None else ("y" if eof else "n"),
+    ).lower()
     return answer.startswith("y")
 
 
@@ -412,8 +421,9 @@ async def _ask_battery(host: str, port: int, unit_id: int) -> str:
         )
     else:
         print(
-            "\n  Battery: attached, but its own module block does not answer, so it\n"
-            "  is not a Sungrow pack. What the registers already say:"
+            "\n  Battery: attached, but its own module block did not answer just\n"
+            "  now, so it is not known to be a Sungrow pack. What the registers\n"
+            "  already say:"
         )
     for label, value, unit_name in (
         ("capacity (5639)", capacity, "kWh"),

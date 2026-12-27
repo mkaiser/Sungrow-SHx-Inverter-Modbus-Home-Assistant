@@ -113,14 +113,18 @@ class _Progress:
             print(line, file=sys.stderr)
 
 
+#: How many registers a dump asks for at once.
+DUMP_BLOCK = 32
+
+#: How long a dump may take. Enforced per block, so it can stop a run.
+#: Measured: the reference SH10RT's dump takes about 300 seconds -- it stops
+#: answering rather than refusing, so every unmapped address waits out a
+#: timeout -- and a budget of 240 would truncate a dump that completes.
+DUMP_BUDGET = 600.0
+
+
 async def _async_dump_bands(
     unit,
-    block: int = 32,
-    # Enforced per block, so it can stop a run. Measured: the reference
-    # SH10RT's dump takes about 300 seconds -- it stops answering rather than
-    # refusing, so every unmapped address waits out a timeout -- and a budget
-    # of 240 would truncate a dump that completes.
-    budget: float = 600.0,
     bands: tuple = DUMP_BANDS,
     what: str = "register dump",
     silent: Silent | None = None,
@@ -142,7 +146,7 @@ async def _async_dump_bands(
     print(f"  {'':<38}an address that does not answer costs a whole timeout -- so")
     print(f"  {'':<38}the bar can sit on one block for a minute. It says which")
     print(f"  {'':<38}register it is waiting on and for how long.")
-    bar = _Progress(what, register_dump.block_count(bands, block))
+    bar = _Progress(what, register_dump.block_count(bands, DUMP_BLOCK))
     current = {"why": "", "fell_back": 0.0}
 
     def on_block(_done: int, _total: int, why: str) -> None:
@@ -163,8 +167,8 @@ async def _async_dump_bands(
             word_reader(unit),
             on_progress=on_block,
             on_narrow=on_narrow,
-            budget=budget,
-            block=block,
+            budget=DUMP_BUDGET,
+            block=DUMP_BLOCK,
             bands=bands,
             silent=silent,
         )
@@ -253,7 +257,7 @@ async def _async_connection(unit, firmware: dict) -> dict:
     reading of them and somebody may later read them differently.
 
     **WiFi versus Ethernet on a WiNet-S is not determinable over Modbus.**
-    Settled on 2026-09-08 against the controlled
+    Settled against the controlled
     case: bar12's SH10RT-20, one dongle, read wired and then over WiFi. The
     structural diff is *nil* -- identical capability probe states, identical
     failed components, identical fields filled, identical firmware strings.
@@ -335,8 +339,8 @@ class _TerminalSource:
         return serial, firmware
 
     async def readings(self) -> dict:
-        # Every register the integration reads, decoded. 23 block reads for
-        # 105 fields, so the wider net costs almost nothing.
+        # Every register the integration reads, decoded: a block read per
+        # component, so the wider net costs almost nothing.
         readings = await _async_decoded_readings(
             self.unit, self.args.passes, silent=self.silent
         )
