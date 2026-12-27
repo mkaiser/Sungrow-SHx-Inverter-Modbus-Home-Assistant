@@ -15,7 +15,7 @@ Assistant stores the HTTP config in `<config>/.storage/http` as two configs
 - When nobody promotes it, `http/config.py` writes
   `error: "not_promoted"` and restarts onto stable.
 
-Not a corner case: left to the YAML, the HACS testbed serves :8124 for five
+Not a corner case: left to the YAML, the Marketplace testbed serves :8126 for five
 minutes, reverts itself to the default :8123, collides with the dev instance
 already on that port, and comes up with `http` dead -- no API, no frontend,
 and an onboarding script waiting for a port nothing is listening on.
@@ -25,7 +25,7 @@ directly and clears `pending`. That is the state a promotion would have left
 behind, reached without a websocket client, and it leaves no revert timer
 armed.
 
-    python scripts/dev/ha_http_port.py config-hacs 8124
+    python scripts/dev/ha_http_port.py config-marketplace 8126
 
 **Only ever run this against a stopped instance**, and only on a dev one:
 Home Assistant loads this store at startup and rewrites it on change, so

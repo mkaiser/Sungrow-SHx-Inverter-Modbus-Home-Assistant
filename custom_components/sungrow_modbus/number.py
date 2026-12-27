@@ -30,6 +30,7 @@ from sungrow_modbus.battery import LIMIT_FIELDS, ceiling as battery_ceiling, fam
 from sungrow_modbus.capability_test import FORCE_DISCHARGE, FORCED_CMD
 from sungrow_modbus.hybrid_inverter import ev_charger, export_scale
 from sungrow_modbus.hybrid_inverter.capabilities import Family, family_for
+from sungrow_modbus.hybrid_inverter.derived import EXTERNAL_EMS, VPP
 from sungrow_modbus.string_inverter.registers import LIMITATION_ON
 
 from .const import (
@@ -82,7 +83,7 @@ EV_CHARGER_MODE_KEY = "ev_charger_mode"
 EMS_HEARTBEAT = "ems_heartbeat"
 EMS_MODE = "ems_mode_selection_raw"
 EMS_MODE_KEY = "ems_mode"
-HEARTBEAT_MODES = (3, 4)
+HEARTBEAT_MODES = (EXTERNAL_EMS, VPP)
 
 #: The wallbox's own rated current (input 21263), which bounds that current.
 WALLBOX_RATED_CURRENT = "rated_current"

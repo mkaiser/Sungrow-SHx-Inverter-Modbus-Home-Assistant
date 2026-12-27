@@ -22,11 +22,9 @@ def _kind(path: Path) -> str | None:
     return json.loads(path.read_text(encoding="utf-8")).get("document")
 
 
-ALL_DOCUMENTS = sorted(
-    path
-    for folder in ("inverter", "wallbox", "ihomemanager", "logger", "string_inverter")
-    for path in (FOLDER / folder).glob("*.json")
-)
+#: Every committed document, whatever folders there are: a new kind's folder
+#: is read the day its first document lands.
+ALL_DOCUMENTS = sorted(FOLDER.glob("*/*.json"))
 WALLBOX_DOCUMENTS = [path for path in ALL_DOCUMENTS if _kind(path) == "wallbox"]
 IHOMEMANAGER_DOCUMENTS = [
     path for path in ALL_DOCUMENTS if _kind(path) == "ihomemanager"

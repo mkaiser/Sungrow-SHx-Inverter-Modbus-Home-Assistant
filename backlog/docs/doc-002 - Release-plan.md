@@ -101,7 +101,7 @@ the only path still answering:
 
 ## T-067 (Config flow badge) - The *Add integration* badge, once the merge lands.** The preview
 channel's badge (`marketplace_repository`, owner, repository and *Integration*
-prefilled) is in the README and in step 1 of `doc/installing_a_preview.md`.
+prefilled) is in the README.
 Left is `config_flow_start` (`?domain=sungrow_modbus`), which does nothing
 until the integration is installed, so it belongs beside the install
 instructions on `main` rather than above them. The redirect is
@@ -150,13 +150,11 @@ Marketplace, and the docs describe the Marketplace alone: a preview
 installed through HACS on 2026.9 or 2026.10 is adopted when its Home
 Assistant is upgraded, so nobody needs a HACS step (decided 2026-11-12;
 what the testbed checked is in `doc/maintainer_setup.md` §5). The testbed
-is `make marketplace` (`hacs_testbed.sh --marketplace`: 2026.11.0 from
-`.venv-marketplace/`, `config-marketplace/`, :8126, login dev/dev;
-`ARGS=--adopt-hacs` starts from a copy of `config-hacs/`).
+is `make marketplace` (`marketplace_testbed.sh`: Home Assistant from
+`.venv-marketplace/`, `config-marketplace/`, :8126, login dev/dev).
 
-Left: a screenshot of *Add from link* for
-`doc/installing_a_preview.md`, in place of HACS's custom-repository
-dialog, taken on `make marketplace`.
+Left: a screenshot of *Add from link* for `doc/installing.md`, in place of
+HACS's custom-repository dialog, taken on `make marketplace`.
 
 ## T-050 (Migration at production scale) - The production database.** The migration is verified at real scale
 only against the maintainer's years-old YAML install; what to collect and
@@ -172,7 +170,7 @@ mismatches are reported, no serial or address.
 
 ## T-051 (YAML docs pointer) - The YAML track's documentation, for the integration.** The pages
 below open with a note that they are for the YAML package, pointing at
-`doc/installing_a_preview.md` and `doc/integration_migration.md`; the
+`doc/installing.md` and `doc/integration_migration.md`; the
 first-line documentation of the integration is `strings.json`. At the
 release, the note points at the ordinary install instead of the preview.
 

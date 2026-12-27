@@ -4,6 +4,12 @@ from __future__ import annotations
 
 MANUFACTURER = "Sungrow"
 
+#: What Sungrow's on/off registers hold. One pair for every one of them: the
+#: hybrid inverter's mode registers, its EV charger block and its feed-in
+#: limitation (`hybrid_inverter`), which name it for what they switch.
+MODE_ENABLED = 0xAA
+MODE_DISABLED = 0x55
+
 #: Inverter model by the code in input register 5000 (protocol address 4999).
 #:
 #: Checked against Appendix 1 of Sungrow's *Communication Protocol of

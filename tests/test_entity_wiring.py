@@ -9,6 +9,7 @@ never did.
 
 from __future__ import annotations
 
+from pathlib import Path
 import sys
 
 from custom_components.sungrow_modbus.coordinator import (
@@ -23,7 +24,9 @@ from custom_components.sungrow_modbus.derived_descriptions import (
 from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
 from sungrow_modbus import DEFAULT_INTERVALS, Capability
 
-sys.path.insert(0, "scripts/generate/tables")
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate" / "tables")
+)
 
 from legacy_entities import ENTITIES
 

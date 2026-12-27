@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 from modbus_connection import ModbusError, ModbusExceptionError
 from modbus_connection.model import Component
 
-from .addresses import Address, read
+from .addresses import Address, read, read_words
 from .model import UpdateReport, present
 
 if TYPE_CHECKING:
@@ -268,9 +268,7 @@ class MappedDevice(RefusalMemory):
 
         Raises, because only the caller can tell a refusal from a timeout.
         """
-        if space == "holding":
-            return list(await self._unit.read_holding_registers(address, count))
-        return list(await self._unit.read_input_registers(address, count))
+        return await read_words(self._unit, space, address, count)
 
     async def async_read(self, where: Address) -> list[int]:
         """Read one named block -- see `addresses`. Raises, like `async_read_words`."""

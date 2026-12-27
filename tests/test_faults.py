@@ -8,18 +8,10 @@ entities say what is set rather than a number nobody can read.
 
 from __future__ import annotations
 
-from unittest.mock import patch
-
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import (
-    CONF_ENTITY_IDS,
-    CONF_UNIT_ID,
-    DOMAIN,
-    ENTITY_IDS_NEW,
-)
-from homeassistant.const import CONF_HOST, CONF_PORT
+from custom_components.sungrow_modbus.const import CONF_ENTITY_IDS, ENTITY_IDS_NEW
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.hybrid_inverter.faults import (
     BY_FIELD,
@@ -30,7 +22,7 @@ from sungrow_modbus.hybrid_inverter.faults import (
 )
 from sungrow_modbus.hybrid_inverter.registers import InverterFaults
 
-from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 
 
 def test_fifteen_adjacent_words_from_13050() -> None:
@@ -76,24 +68,9 @@ def test_a_label_on_several_bits_is_listed_once() -> None:
 
 
 async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={
-            CONF_HOST: "127.0.0.1",
-            CONF_PORT: 5020,
-            CONF_UNIT_ID: 1,
-            CONF_ENTITY_IDS: ENTITY_IDS_NEW,
-        },
-        unique_id=SERIAL,
-        title="SH10RT",
+    return await setup_inverter_entry(
+        hass, unit, data={CONF_ENTITY_IDS: ENTITY_IDS_NEW}
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def test_a_quiet_inverter_reports_nothing(

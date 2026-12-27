@@ -20,9 +20,7 @@ from custom_components.sungrow_modbus.const import (
     AUDIENCE_USERS,
     CONF_INTERVALS,
     CONF_PERMISSIONS,
-    CONF_UNIT_ID,
     DEFAULT_PERMISSIONS,
-    DOMAIN,
     INTERVAL_NEVER,
     PERMISSION_START_STOP,
     SECTION_ADVANCED,
@@ -33,14 +31,11 @@ from custom_components.sungrow_modbus.const import (
     SECTION_POLLING,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from sungrow_modbus import COMPONENTS, DEFAULT_INTERVALS, TIER_COMPONENTS
 
-from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import setup_inverter_entry
 
 
 def _submission(**sections: dict) -> dict:
@@ -66,20 +61,7 @@ def _submission(**sections: dict) -> dict:
 async def _setup(
     hass: HomeAssistant, unit: MockModbusUnit, options: dict | None = None
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options or {},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, options=options, check=False)
 
 
 async def test_the_defaults_are_the_yaml_packages_own_tiers(

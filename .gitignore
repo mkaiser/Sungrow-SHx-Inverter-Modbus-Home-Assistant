@@ -5,15 +5,14 @@ tmp/
 config/*
 !config/configuration.yaml
 
-# The HACS install testbed (scripts/dev/hacs_testbed.sh). Nothing here is a
-# template: the script writes the configuration and HACS downloads the rest,
-# including a copy of this integration that must never be mistaken for the
-# working tree.
-config-hacs/
-
-# The same for 2026.11's Marketplace (hacs_testbed.sh --marketplace), and the
-# venv that holds its Home Assistant apart from the dev environment's.
+# The Marketplace install testbed (scripts/dev/marketplace_testbed.sh).
+# Nothing here is a template: the script writes the configuration and the
+# Marketplace downloads the rest, including a copy of this integration that
+# must never be mistaken for the working tree. And the venv that holds its
+# Home Assistant apart from the dev environment's.
 config-marketplace/
+# A checkout from before the Marketplace may still hold the HACS testbed's.
+config-hacs/
 config-real/
 .venv-marketplace/
 

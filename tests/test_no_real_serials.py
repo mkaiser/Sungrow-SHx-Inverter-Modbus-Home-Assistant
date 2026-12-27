@@ -53,7 +53,12 @@ def _tracked() -> list[Path]:
     return [REPO / name for name in out.split("\0") if name]
 
 
-@pytest.mark.parametrize("path", _tracked(), ids=lambda p: p.name)
+def _tracked_id(path: Path) -> str:
+    """Name a test by the whole path: basenames repeat across folders."""
+    return path.relative_to(REPO).as_posix()
+
+
+@pytest.mark.parametrize("path", _tracked(), ids=_tracked_id)
 def test_no_unrecognised_serial_shaped_string_is_tracked(path: Path) -> None:
     """Every serial-shaped string in the tree is one we know we invented."""
     try:
@@ -73,7 +78,7 @@ def test_no_unrecognised_serial_shaped_string_is_tracked(path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize("path", _tracked(), ids=lambda p: p.name)
+@pytest.mark.parametrize("path", _tracked(), ids=_tracked_id)
 def test_no_serial_is_tracked_as_register_words(path: Path) -> None:
     """The same rule for a serial written as the words a device answered.
 

@@ -70,13 +70,14 @@ from modbus_connection import (
 )
 
 from ..addresses import Address, field_address
+from ..const import MODE_ENABLED
 
 #: What a multiplying firmware does to a written word.
 MULTIPLIER = 10
 
-#: Feed-in limitation on, as register 13087 holds it. Off is 0x55, but the
-#: probe never writes "off": it puts back whatever word it found.
-MODE_ON = 0xAA
+#: Feed-in limitation on, as register 13087 holds it. The probe never writes
+#: "off": it puts back whatever word it found.
+MODE_ON = MODE_ENABLED
 
 #: The refusals that mean "out of range". Measured as 0x04 at three houses;
 #: 0x03 is what the specification says an illegal value should be, so both

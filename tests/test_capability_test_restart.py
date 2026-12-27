@@ -8,6 +8,7 @@ from modbus_connection import (
     IllegalDataAddressError,
     IllegalDataValueError,
     ModbusConnectionError,
+    ModbusTimeoutError,
     ServerDeviceBusyError,
 )
 from modbus_connection.mock import MockModbusUnit
@@ -146,7 +147,7 @@ async def test_a_run_that_ended_on_a_lost_link_never_stops_the_inverter(
     run = CapabilityTest(inverter, options=Options(restart=True), clock=FakeClock())
 
     async def lost() -> list[Any]:
-        raise TimeoutError("no answer")
+        raise ModbusTimeoutError("no answer")
 
     run._effects = lost  # type: ignore[method-assign]
 

@@ -28,12 +28,17 @@ from collections.abc import Callable
 import contextlib
 import ipaddress
 import socket
-from typing import Any, NamedTuple, cast
+from typing import Any, NamedTuple
 
 from modbus_connection import ModbusError, ModbusTcpParams
 from modbus_connection.tmodbus import ModbusConnection
 
-from .addresses import IHOMEMANAGER_PROTOCOL, IHOMEMANAGER_TYPE, field_address
+from .addresses import (
+    IHOMEMANAGER_PROTOCOL,
+    IHOMEMANAGER_TYPE,
+    field_address,
+    read_words,
+)
 from .identity import MICRO_INVERTER, STRING_INVERTER, inverter_kind, inverter_model
 from .ihomemanager.registers import TYPE_CODE as IHOMEMANAGER_TYPE_CODE
 from .logger.registers import MODELS as LOGGER_MODELS
@@ -80,6 +85,9 @@ UNIT_247_DEVICE = "unit247"
 
 #: The kind of a Logger at unit 247, named by its type code (`LOGGER_MODELS`).
 LOGGER = "logger"
+
+#: The kind of an iHomeManager, by its documented type code at unit 247.
+IHOMEMANAGER = "ihomemanager"
 
 
 class Identity(NamedTuple):
@@ -324,11 +332,7 @@ async def async_identify_unit_247(
 
 async def _read_words(unit: Any, address: tuple[str, int, int]) -> list[int]:
     """Read one mapped field through the appropriate Modbus table."""
-    space, register, count = address
-    reader = (
-        unit.read_holding_registers if space == "holding" else unit.read_input_registers
-    )
-    return cast("list[int]", await reader(register, count))
+    return await read_words(unit, *address)
 
 
 async def _identify_ihomemanager(connection: Any) -> Identity | None:
@@ -372,12 +376,12 @@ async def async_identify_unit_247_on(unit: Any) -> Identity | None:
         raw = await _read_words(unit, (space, start, count))
     except (ModbusError, TimeoutError, OSError):
         return Identity(
-            None, code, "iHomeManager", None, IHOMEMANAGER_UNIT, "ihomemanager"
+            None, code, "iHomeManager", None, IHOMEMANAGER_UNIT, IHOMEMANAGER
         )
     # Low word first, as the map reads it: "AW0" arrives as 0x3000 0x4157.
     protocol = words_text(reversed(raw), "utf-8").strip()
     model = "iHomeManager" if not protocol else f"iHomeManager (protocol {protocol})"
-    return Identity(None, code, model, None, IHOMEMANAGER_UNIT, "ihomemanager")
+    return Identity(None, code, model, None, IHOMEMANAGER_UNIT, IHOMEMANAGER)
 
 
 def network_of(address: str, prefix: int) -> str:

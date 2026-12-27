@@ -5,10 +5,10 @@
 # Current core's hassfest is built against current core: it imports symbols
 # an older Home Assistant does not have (`LORAWAN_SCHEMA`), and the dev
 # environment follows the version core's test package, `pytest-homeassistant`,
-# is released for, which can lag. It runs in `.venv-marketplace/` instead, the
-# Home Assistant 2026.11 venv that `make marketplace` also uses, created here
-# when missing. Its two extra dependencies, tqdm and ruff, go into that venv,
-# never into the dev one.
+# is released for, which can lag. It runs in `.venv-marketplace/` instead,
+# which holds the Home Assistant of the reference clone's month
+# (`ha_venv.sh`) and which `make marketplace` also uses. Its two extra
+# dependencies, tqdm and ruff, go into that venv, never into the dev one.
 #
 # What it needs from core is read from the reference clone (`make refs`):
 # hassfest itself, the `packages/hassfest` library, and the strings that say
@@ -22,19 +22,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-VENV="${PWD}/.venv-marketplace"
 CORE="${PWD}/.reference/core"
 
 if [[ ! -d "${CORE}/script/hassfest" ]]; then
     echo "no reference clone of core; run make refs first" >&2
     exit 2
 fi
-if [[ ! -x "${VENV}/bin/python" ]]; then
-    echo "creating ${VENV} with homeassistant==2026.11.* -- a few minutes, once"
-    python3 -m venv "${VENV}"
-    "${VENV}/bin/pip" install --quiet --upgrade pip
-    "${VENV}/bin/pip" install --quiet "homeassistant==2026.11.*"
-fi
+# shellcheck source=scripts/dev/ha_venv.sh
+source "${PWD}/scripts/dev/ha_venv.sh"
 "${VENV}/bin/python" -c "import tqdm, ruff" 2>/dev/null \
     || "${VENV}/bin/pip" install --quiet tqdm ruff
 

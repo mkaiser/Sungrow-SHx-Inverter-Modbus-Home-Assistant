@@ -76,6 +76,7 @@ from ..capability_test.records import Clock, RealClock
 from ..shield import shielded
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
 from .registers import (
+    CHARGING,
     CHARGING_STATUS,
     PILOT_FREE,
     WallboxLive,
@@ -172,7 +173,6 @@ ZERO_UNPLUGGED = (
 START_WORD = 0
 STOP_WORD = 1
 
-CHARGING = 3
 
 #: The charge point's enable register, holding 21211: 1 enabled, 0 disabled.
 #: The opposite polarity to the start/stop register beside it.
@@ -262,7 +262,7 @@ DRY_RUN_MEANS = "dry run: the plan resolved, and nothing was written"
 SEVERITY = (0, 3, 4, 1, 2, 5)
 
 
-def _follows(offered: float) -> Callable[[Sample], bool]:
+def follows(offered: float) -> Callable[[Sample], bool]:
     """Return the test for a car that is charging at `offered`, within tolerance."""
 
     def test(sample: Sample) -> bool:
@@ -1161,7 +1161,7 @@ class WallboxCapabilityTest:
                 )
                 self._worst(3)
                 return
-            seconds = await self._timed(_follows(amps), FOLLOW_TIMEOUT)
+            seconds = await self._timed(follows(amps), FOLLOW_TIMEOUT)
             sample = await self._sample()
             # A car that stops following on the way up has met its own limit;
             # a step above that limit, either way, is not the wallbox's doing.

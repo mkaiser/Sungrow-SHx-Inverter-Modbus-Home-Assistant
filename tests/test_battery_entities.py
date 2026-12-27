@@ -32,10 +32,10 @@ from custom_components.sungrow_modbus.battery_descriptions import (
     MODULE_DESCRIPTIONS,
     PACK_DESCRIPTIONS,
 )
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.coordinator import GROWTH_RELOADS, UNSETTLED_POLLS
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, EntityCategory
+from homeassistant.const import STATE_UNAVAILABLE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.battery.registers import (
@@ -45,8 +45,7 @@ from sungrow_modbus.battery.registers import (
 )
 
 from .conftest import SERIAL, encode_string
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import setup_inverter_entry
 
 #: What one SBR096 said at unit 200 on 2026-09-09, over the inverter's own LAN
 #: port -- the only path that answers the cell block at all.
@@ -111,10 +110,6 @@ async def _setup(
     capacity: int | None = 960,
 ) -> MockConfigEntry:
     """Set up an entry where unit 200 answers as `pack`, or answers nothing."""
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
-    )
-    entry.add_to_hass(hass)
     if capacity is not None:
         inverter.input[CAPACITY_ADDRESS] = capacity
 
@@ -128,12 +123,7 @@ async def _setup(
             return pack
         return _pack({})
 
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, units=units)
 
 
 @pytest.mark.parametrize("description", BATTERY_DESCRIPTIONS, ids=lambda d: d.key)

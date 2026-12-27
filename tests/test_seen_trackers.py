@@ -11,20 +11,15 @@ from unittest.mock import patch
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import (
-    CONF_SEEN_TRACKERS,
-    CONF_UNIT_ID,
-    DOMAIN,
-)
+from custom_components.sungrow_modbus.const import CONF_SEEN_TRACKERS, DOMAIN
 from custom_components.sungrow_modbus.entry_setup import build_inputs
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.hybrid_inverter.registers import InverterFastInput
 
 from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA
 
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 VOLTAGE = InverterFastInput.__dict__["mppt3_voltage"].address
 CURRENT = InverterFastInput.__dict__["mppt3_current"].address
 

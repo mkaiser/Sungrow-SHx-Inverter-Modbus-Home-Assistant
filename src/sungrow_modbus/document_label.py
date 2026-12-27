@@ -5,11 +5,18 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from .addresses import declared_field
 from .battery import model_for_capacity
 from .const import model_for
 from .diagnosis_document import WALLBOX_DOCUMENT
-from .document_privacy import STAND_IN_PREFIX
-from .document_probes import WALLBOX_PROBES, State, battery_pack_unit
+from .document_privacy import STAND_IN_PREFIX, filename_part
+from .document_probes import (
+    BATTERY_CAPACITY_LABEL,
+    METER_VOLTAGE_LABEL,
+    WALLBOX_PROBES,
+    State,
+    battery_pack_unit,
+)
 from .document_transport import MEASURED_TRANSPORT_WORDS, TRANSPORT_WORDS, claim_of
 
 
@@ -25,9 +32,7 @@ def wallbox_label_for(document: Mapping[str, Any]) -> str:
     parts = [model.lower().replace("-", "").replace(".", "")]
     reporter = str((document.get("user_inputs") or {}).get("reporter") or "")
     if reporter:
-        parts.append(
-            "".join(c if c.isalnum() else "-" for c in reporter.lower()).strip("-")
-        )
+        parts.append(filename_part(reporter))
     serial = str(section.get("serial_anonymized_hashed") or "")
     if serial.startswith(STAND_IN_PREFIX):
         parts.append(serial)
@@ -42,7 +47,7 @@ def slug(text: str) -> str:
     into a public repository, so anything outside a-z, 0-9 and a dash becomes
     a dash.
     """
-    kept = "".join(c if c.isalnum() else "-" for c in text.strip().lower())
+    kept = filename_part(text.strip())
     return "-".join(part for part in kept.split("-") if part) or "anonymous"
 
 
@@ -58,8 +63,7 @@ def _answered(document: dict[str, Any], *names: str) -> bool:
     return any(_probe(document, name).get("state") == State.PRESENT for name in names)
 
 
-#: The probe that names a meter, and the reading of the same register.
-METER_PROBE = "meter phase A voltage (5741)"
+#: The reading of the register the meter's probe asks (`METER_VOLTAGE_LABEL`).
 METER_READING = "meter_phase_a_voltage"
 
 
@@ -73,7 +77,7 @@ def _has_meter(document: dict[str, Any]) -> bool:
     no meter in the probe or the reading (a dongle answers 0 for what is not
     there, and so does a Logger whose meter is its own).
     """
-    probe = _probe(document, METER_PROBE)
+    probe = _probe(document, METER_VOLTAGE_LABEL)
     if probe.get("state") == State.PRESENT:
         # `present` only says the word was not the sentinel, and a 0 is one.
         return any(int(word) != 0 for word in probe.get("values") or ())
@@ -107,9 +111,11 @@ def battery_word(document: dict[str, Any]) -> str:
     pack = document.get("battery_pack")
     pack_decoded = isinstance(pack, dict) and pack.get("unit") is not None
     if pack_decoded or battery_pack_unit(probe_states) is not None:
-        values = _probe(document, "battery capacity (5639)").get("values")
+        values = _probe(document, BATTERY_CAPACITY_LABEL).get("values")
         if values:
-            model = model_for_capacity(values[0] * 0.01)
+            # Decoded by the field that declares it, not by a copy of its scale.
+            capacity = declared_field("battery_capacity_high_precision")
+            model = model_for_capacity(values[0] * capacity.scale)
             if model is not None:
                 return f"battery-{model.name.lower()}"
         return "battery-sungrow"

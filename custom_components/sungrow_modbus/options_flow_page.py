@@ -63,14 +63,11 @@ from .const import (
     CONF_KIND,
     CONF_MAKE_SITE,
     CONF_METER_CHANNEL_2,
-    CONF_MODE,
     CONF_PERMISSIONS,
     DEFAULT_PERMISSIONS,
     INTERVAL_MINIMUM,
     INTERVAL_NEVER,
     KIND_STRING_INVERTER,
-    MODE_DEVICES,
-    MODE_DIAGNOSTICS,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
     SECTION_CLUSTER,
@@ -80,6 +77,7 @@ from .const import (
     SECTION_POLLING,
     SG_CAPABILITY_TEST_OPTIONS,
 )
+from .coordinator import diagnostics_only
 from .options_flow_ids import SungrowIdSteps
 from .route import ROUTE_DIRECT, async_direct
 from .texts import Texts
@@ -140,7 +138,7 @@ class SungrowOptionsPage(SungrowIdSteps):
 
         # Only where it means something: an entry that already has devices
         # would be offered a box that does nothing.
-        if self.config_entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS:
+        if diagnostics_only(self.config_entry):
             # The way across for an entry made while the two kinds were
             # offered. Ticking it leads to the entity-id question, which this
             # entry never had to answer.

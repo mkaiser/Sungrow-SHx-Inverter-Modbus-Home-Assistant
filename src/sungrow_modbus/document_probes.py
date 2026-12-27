@@ -57,6 +57,10 @@ FIRMWARE_BLOCK_LABEL = "firmware block (13250, spec V1.1.7+)"
 #: is part of the format: renaming one silently unrelates a new reading from
 #: every old one.
 #:
+#: The probes a document's label is read from (`document_label`), named once.
+METER_VOLTAGE_LABEL = "meter phase A voltage (5741)"
+BATTERY_CAPACITY_LABEL = "battery capacity (5639)"
+
 #: (label, space, address, count, axis)
 PROBES: tuple[tuple[str, str, int, int, str], ...] = (
     ("device type code (5000)", "input", reg(5000), 1, "model"),
@@ -69,12 +73,12 @@ PROBES: tuple[tuple[str, str, int, int, str], ...] = (
     ("phase A voltage", "input", reg(5019), 1, "phase"),
     ("phase B voltage", "input", reg(5020), 1, "phase"),
     ("phase C voltage", "input", reg(5021), 1, "phase"),
-    ("meter phase A voltage (5741)", "input", reg(5741), 1, "meter"),
+    (METER_VOLTAGE_LABEL, "input", reg(5741), 1, "meter"),
     ("meter phase A current (5744)", "input", reg(5744), 1, "meter"),
     ("battery voltage", "input", reg(13020), 1, "battery"),
     ("battery level", "input", reg(13023), 1, "battery"),
     ("battery temperature", "input", reg(13025), 1, "battery"),
-    ("battery capacity (5639)", "input", reg(5639), 1, "battery"),
+    (BATTERY_CAPACITY_LABEL, "input", reg(5639), 1, "battery"),
     # 6100 before 13250: a firmware that never answers 13250 leaves a proxy
     # holding the link, and the question after it then gets nothing (#813).
     (DIRECT_ONLY_LABEL, "input", reg(6100), 2, "transport"),

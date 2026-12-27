@@ -17,7 +17,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..document_privacy import address_fields
+from ..document_privacy import address_fields, filename_part
 from ..dump import DUMP_MASKED, masked
 from ..ihomemanager.document import masked_text, readings as decoded
 from ..model import words_text
@@ -109,6 +109,6 @@ def label_for(document: Mapping[str, Any]) -> str:
     model = (section_.get("readings") or {}).get("model") or {}
     name = model_of(str(model.get("value") or "")) or "micro"
     reporter = str((document.get("user_inputs") or {}).get("reporter") or "")
-    slug = "".join(c if c.isalnum() else "-" for c in reporter.lower()).strip("-")
+    slug = filename_part(reporter)
     parts = [name.lower(), slug, str(section_.get("serial_anonymized_hashed") or "")]
     return "-".join(part for part in parts if part)

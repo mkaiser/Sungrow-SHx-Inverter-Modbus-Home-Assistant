@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 from modbus_connection import (
     IllegalDataAddressError,
     ModbusConnectionError,
+    ModbusTimeoutError,
     ServerDeviceBusyError,
 )
 import pytest
@@ -49,6 +50,7 @@ async def test_6100_refused_is_a_module() -> None:
         ModbusConnectionError("lost"),
         ServerDeviceBusyError(message="busy"),
         TimeoutError(),
+        ModbusTimeoutError(),
     ],
 )
 async def test_a_failed_read_says_nothing(error: Exception) -> None:

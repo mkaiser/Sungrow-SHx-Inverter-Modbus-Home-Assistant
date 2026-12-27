@@ -451,6 +451,60 @@ async def test_the_grid_import_limit_is_set_within_what_it_takes(
     assert _ended(hass)
 
 
+# The integration's own id, the YAML package's, a second copy's and a second
+# inverter's slot. No legacy entity carries this name, so the pattern is held
+# here and not by `test_an_id_pattern_finds_every_slot_of_the_yaml_package`.
+@pytest.mark.parametrize(
+    "entity_id",
+    [
+        "number.sh10rt_grid_import_limit",
+        "number.grid_import_limit",
+        "number.grid_import_limit_2",
+        "number.grid_import_limit_inv_2",
+    ],
+)
+async def test_the_grid_import_limit_is_found_by_its_id(
+    hass: HomeAssistant, entry: MockConfigEntry, entity_id: str
+) -> None:
+    registry = er.async_get(hass)
+    domain, object_id = entity_id.split(".")
+    for platform, name in (("sensor", object_id), (domain, object_id)):
+        # The reading of the same name comes first and is not the control.
+        registry.async_get_or_create(
+            platform,
+            DOMAIN,
+            f"{SERIAL}_{platform}_import_limit_stand_in",
+            suggested_object_id=name,
+            config_entry=entry,
+            device_id=_device(hass),
+        )
+    assert registry.async_get(entity_id)
+    hass.states.async_set(entity_id, "5000", {"min": 10, "max": 50000})
+    calls = async_mock_service(hass, "number", "set_value")
+    await _script(hass, "grid_import_limit", power=4000)
+    assert [(call.data["entity_id"], call.data["value"]) for call in calls] == [
+        ([entity_id], 4000)
+    ]
+    assert not _notified(hass)
+
+
+async def test_a_number_of_another_name_is_not_the_grid_import_limit(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    er.async_get(hass).async_get_or_create(
+        "number",
+        DOMAIN,
+        f"{SERIAL}_import_limit_stand_in",
+        suggested_object_id="sh10rt_grid_import_limit_ramp",
+        config_entry=entry,
+        device_id=_device(hass),
+    )
+    calls = async_mock_service(hass, "number", "set_value")
+    await _script(hass, "grid_import_limit", power=4000)
+    assert calls == []
+    assert "can be set" in " ".join(_notified(hass)[0].split())
+
+
 async def _price(hass: HomeAssistant, value: float) -> None:
     hass.states.async_set("sensor.price", str(value))
     await _settle(hass)
@@ -556,12 +610,30 @@ async def test_a_start_of_home_assistant_starts_an_inverter_left_in_key_stop(
     assert full_unit.holding[START_STOP] == 0xCF
 
 
+# The device's name in front, the id the YAML package gave the state and a
+# second inverter's slot of it: the ids an entry that migrated has.
 @pytest.mark.parametrize(
     "entry", [{CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}], indirect=True
 )
+@pytest.mark.parametrize(
+    "state_id",
+    [
+        "sensor.sh10rt_running_state",
+        "sensor.sungrow_inverter_state",
+        "sensor.sungrow_inverter_state_inv_2",
+    ],
+)
 async def test_a_start_starts_an_inverter_whose_state_is_the_yaml_packages_text(
-    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    full_unit: MockModbusUnit,
+    state_id: str,
 ) -> None:
+    if state_id != "sensor.sh10rt_running_state":
+        er.async_get(hass).async_update_entity(
+            "sensor.sh10rt_running_state", new_entity_id=state_id
+        )
+        await _settle(hass)
     full_unit.on_write(
         lambda event: (
             full_unit.input.update({12999: 0x0002 if event.values[0] == 0xCE else 0})
@@ -571,7 +643,7 @@ async def test_a_start_starts_an_inverter_whose_state_is_the_yaml_packages_text(
     )
     await _watch_the_price(hass, reaction="stop")
     await _price(hass, -1)
-    assert hass.states.get("sensor.sh10rt_running_state").state == "Key stop"
+    assert hass.states.get(state_id).state == "Key stop"
     await hass.services.async_call(
         "automation", "turn_off", {"entity_id": "all"}, blocking=True
     )

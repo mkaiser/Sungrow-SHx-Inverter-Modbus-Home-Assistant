@@ -23,9 +23,8 @@ from pytest_homeassistant.components.recorder.common import (
 )
 from pytest_homeassistant.typing import RecorderInstanceContextManager
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from homeassistant.components.recorder import Recorder
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -33,6 +32,7 @@ from homeassistant.util import dt as dt_util
 from sungrow_modbus.hybrid_inverter.daily_cycle import HOLD, DailyCycle
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry as _setup
 
 _START = 10_000_000.0
 #: Protocol addresses of the five counters, in `depends_on`'s order, in 0.1 kWh.
@@ -117,22 +117,6 @@ async def mock_recorder_before_hass(
 
 def _count(unit: MockModbusUnit, values: tuple[int, ...]) -> None:
     unit.input.update(zip(COUNTERS, values, strict=True))
-
-
-async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def _poll_at(hass: HomeAssistant, entry: MockConfigEntry, now: float) -> None:

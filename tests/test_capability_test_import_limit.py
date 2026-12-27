@@ -9,8 +9,6 @@ and that the restore puts every word back.
 
 from __future__ import annotations
 
-from typing import Any
-
 from modbus_connection import (
     ModbusConnectionError,
     ServerDeviceBusyError,
@@ -18,17 +16,10 @@ from modbus_connection import (
 )
 from modbus_connection.mock import MockModbusUnit
 
-from sungrow_modbus import SungrowInverter
-from sungrow_modbus.capability_test import (
-    CONFIRMED,
-    INCONCLUSIVE,
-    NO_EFFECT,
-    CapabilityTest,
-    Options,
-)
+from sungrow_modbus.capability_test import CONFIRMED, INCONCLUSIVE, NO_EFFECT
 from sungrow_modbus.capability_test.probes import IMPORT_LIMIT
 
-from .conftest import FakeClock
+from .conftest import preflighted_run as _run
 
 #: Protocol addresses, one below the registers.
 BATTERY_POWER = 5213  # input 5214-5215, int32 low word first
@@ -88,15 +79,6 @@ def _house(unit: MockModbusUnit, *, pv: int = 0, obeys: bool = True) -> MockModb
     unit.write_register = write_register  # type: ignore[method-assign]
     settle()
     return unit
-
-
-async def _run(unit: MockModbusUnit, **options: Any) -> CapabilityTest:
-    inverter = SungrowInverter(unit)
-    await inverter.async_update()
-    run = CapabilityTest(inverter, options=Options(**options), clock=FakeClock())
-    run._plan_budget()
-    await run._preflight()
-    return run
 
 
 def _limit_writes(unit: MockModbusUnit) -> list[int]:

@@ -18,7 +18,6 @@ seen on any of a device's documents.
 
 from __future__ import annotations
 
-import argparse
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -32,13 +31,15 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from firmware_readings import NotRead, decode, tested  # noqa: E402
+from document_route import route_of  # noqa: E402
+from firmware_readings import tested, version_1  # noqa: E402
+from generated import main as write_or_check  # noqa: E402
 
 from sungrow_modbus import DEVICE_TYPES, family_for  # noqa: E402
 from sungrow_modbus.battery.power import MODELS as BATTERY_MODELS  # noqa: E402
 from sungrow_modbus.document_label import battery_word  # noqa: E402
 from sungrow_modbus.document_sections import OUTPUT_TYPES  # noqa: E402
-from sungrow_modbus.document_transport import claim_of  # noqa: E402
+from sungrow_modbus.document_transport import MEASURED_TRANSPORTS, REPORTED_TRANSPORTS  # noqa: E402
 from sungrow_modbus.hybrid_inverter.capabilities import Family  # noqa: E402
 from sungrow_modbus.string_inverter import MODELS as SG_MODELS  # noqa: E402
 
@@ -53,20 +54,6 @@ END = "<!-- coverage: end -->"
 #: which is looked up here rather than written, so renumbering the list never
 #: leaves the table pointing at another item.
 VERSION_1_ITEM = "Version 1 between"
-
-#: What each transport a contributor reports is called in the transport row.
-#: `unsure` is absent: it outranks nothing, so the measurement decides.
-REPORTED_ROUTES = {
-    "direct_lan": "direct LAN",
-    "winet_lan": "WiNet-S wired",
-    "winet_wlan": "WiNet-S over WiFi",
-    "winet": "WiNet-S",
-    "logger": "Logger",
-    "rs485": "RS485",
-}
-
-#: What a measured verdict claims (`claim_of`), as the transport row names it.
-VERDICT_ROUTES = {"direct": "direct LAN", "module": "WiNet-S or Logger"}
 
 
 #: A battery its owner named as a Sungrow one: the word, or a model the way
@@ -113,25 +100,21 @@ def _documents(folder: str) -> Iterable[dict[str, Any]]:
 
 
 def _route(document: dict[str, Any]) -> str:
-    """Return how one document reached its device, testimony first."""
-    said = str((document.get("user_inputs") or {}).get("transport") or "")
-    if said in REPORTED_ROUTES:
-        return REPORTED_ROUTES[said]
-    verdict = str((document.get("connection") or {}).get("verdict") or "")
-    return VERDICT_ROUTES.get(claim_of(verdict) or "", "")
+    """Return how one document reached its device, by its name in the row.
+
+    The owner's answer where it stands, the measured claim where they did not
+    say or it contradicts them (`route_of`).
+    """
+    route = route_of(document)
+    if route.said:
+        return REPORTED_TRANSPORTS[route.said].row
+    measured = MEASURED_TRANSPORTS.get(route.claim or "")
+    return measured.row if measured else ""
 
 
 def _code(device: dict[str, Any]) -> int | None:
     raw = str(device.get("device_type_code") or "")
     return int(raw, 16) if raw.startswith("0x") else None
-
-
-def _version_1(document: dict[str, Any]) -> str:
-    try:
-        value = decode(document.get("register_dump") or {}, "sungrow_version_1")
-    except (NotRead, KeyError):
-        return ""
-    return str(value).strip() if value else ""
 
 
 def inverters() -> dict[str, Inverter]:
@@ -153,8 +136,8 @@ def inverters() -> dict[str, Inverter]:
             firmware = document.get("firmware") or {}
             if firmware.get("inverter"):
                 inverter.firmware.add(str(firmware["inverter"]))
-            if version_1 := _version_1(document):
-                inverter.version_1.add(version_1)
+            if build := version_1(document):
+                inverter.version_1.add(build)
             module = (document.get("connection") or {}).get(
                 "communication_module_firmware"
             )
@@ -443,24 +426,13 @@ def render() -> str:
 
 def main() -> int:
     """Rewrite the table, or check the committed one is current."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-
-    rendered = render()
-    if args.check:
-        if OUTPUT.read_text(encoding="utf-8") != rendered:
-            print(
-                f"{OUTPUT.relative_to(REPO)}'s coverage table is stale.\n"
-                "Run scripts/generate/generate_devices_wanted.py and commit it.",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"{OUTPUT.relative_to(REPO)}'s coverage table matches the diagnoses")
-        return 0
-    OUTPUT.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {OUTPUT.relative_to(REPO)}'s coverage table")
-    return 0
+    return write_or_check(
+        __doc__,
+        __file__,
+        OUTPUT,
+        render,
+        what=f"{OUTPUT.relative_to(REPO)}'s coverage table",
+    )
 
 
 if __name__ == "__main__":

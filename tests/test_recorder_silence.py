@@ -25,7 +25,6 @@ from pytest_homeassistant.typing import RecorderInstanceContextManager
 
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
-    CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
@@ -37,17 +36,16 @@ from custom_components.sungrow_modbus.migration import (
 )
 from homeassistant.components.recorder import Recorder
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 
 from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA
 
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 SILENT = "custom_components.sungrow_modbus.migration._async_query_history"
 

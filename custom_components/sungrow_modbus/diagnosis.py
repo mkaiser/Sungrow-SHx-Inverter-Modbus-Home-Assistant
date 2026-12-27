@@ -69,8 +69,8 @@ from sungrow_modbus.wallbox import (
     management as wallbox_management,
     plausibility as wallbox_plausibility,
 )
-from sungrow_modbus.wallbox.capability_test import CHARGING as WALLBOX_CHARGING
 from sungrow_modbus.wallbox.plausibility import LOAD_INCLUDES
+from sungrow_modbus.wallbox.registers import CHARGING as WALLBOX_CHARGING
 
 from . import recording
 from .const import (

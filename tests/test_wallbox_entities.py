@@ -17,23 +17,20 @@ from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.wallbox_descriptions import (
     WALLBOX_BINARY_DESCRIPTIONS,
     WALLBOX_DESCRIPTIONS,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.wallbox.registers import COMPONENTS
 
 from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA, setup_inverter_entry
 from .wallbox_helpers import SESSION_DOCUMENT, WORDS, wallbox_unit
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
-
 
 #: The wallbox's own unique ids. A substring match will not do: the inverter
 #: has `battery_charging` and the pack has `battery_pack_voltage`, and both
@@ -59,10 +56,6 @@ async def _setup(
     words: dict | None = None,
 ) -> MockConfigEntry:
     """Set up an entry where a wallbox answers at `wallbox_at`, or nowhere."""
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
-    )
-    entry.add_to_hass(hass)
     empty = MockModbusConnection().for_unit(9)
     empty.input = {}
     empty.holding = {}
@@ -74,12 +67,7 @@ async def _setup(
             return wallbox_unit(unit_id, words)
         return empty
 
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, units=units)
 
 
 @pytest.mark.parametrize(

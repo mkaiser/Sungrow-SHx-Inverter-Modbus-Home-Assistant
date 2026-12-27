@@ -18,7 +18,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..addresses import reg
-from ..document_privacy import address_fields
+from ..document_privacy import address_fields, filename_part
 from ..dump import DUMP_MASKED, decoded_fields, masked
 from ..model import words_text
 from .registers import COMPONENTS, MODELS, SWITCH, WORK_STATES
@@ -179,10 +179,6 @@ def document(
     }
 
 
-def _slug(text: str) -> str:
-    return "".join(c if c.isalnum() else "-" for c in text.lower()).strip("-")
-
-
 def label_for(document: Mapping[str, Any]) -> str:
     """Name a document: model, phases, who read it, the stand-in serial.
 
@@ -196,5 +192,5 @@ def label_for(document: Mapping[str, Any]) -> str:
         phases = ""
     reporter = str((document.get("user_inputs") or {}).get("reporter") or "anonymous")
     stand_in = str(device.get("serial_anonymized_hashed") or "")
-    parts = [_slug(model), phases, _slug(reporter), stand_in]
+    parts = [filename_part(model), phases, filename_part(reporter), stand_in]
     return "-".join(part for part in parts if part)

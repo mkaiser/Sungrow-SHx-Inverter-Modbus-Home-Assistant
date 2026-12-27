@@ -25,10 +25,8 @@ from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_EXPORT,
     CONF_CAPABILITY_TEST_PV_CUT,
     CONF_CAPABILITY_TEST_RESTART,
-    CONF_UNIT_ID,
     DOMAIN,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
@@ -54,6 +52,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
 
 from .conftest import SERIAL, encode_string
 from .corpus import INVERTER_DOCUMENTS
+from .flow_helpers import setup_inverter_entry
 
 #: Every committed inverter document, read once.
 DOCUMENTS = [
@@ -64,7 +63,6 @@ PV_CUT_ADDRESS = 31210
 VERSION_ADDRESS = 2581
 INVERTER_FIRMWARE_ADDRESS = 13249
 METER_CHANNEL_2_ADDRESS = 13199
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 #: The firmware strings committed diagnoses answer 0x55 on, at 13250.
 ANSWERING = {
@@ -343,20 +341,7 @@ async def _setup(
     # Every permission refused unless the test grants it: they default to on,
     # and a restart nobody asked for costs a test its whole deadline.
     options = {**REFUSED, **options}
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options,
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, options=options)
 
 
 async def test_the_first_poll_already_skips_what_the_firmware_hangs_up_on(

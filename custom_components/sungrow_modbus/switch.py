@@ -29,8 +29,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 
-from .const import CONF_MODE, MODE_DEVICES, MODE_DIAGNOSTICS
-from .coordinator import SungrowConfigEntry
+from .coordinator import SungrowConfigEntry, diagnostics_only
 from .diagnosis_entities import SkipEstablishedCapabilityTestsSwitch, recording_entities
 from .entity import SungrowEntity, SungrowSwitchDescription
 from .switch_descriptions import SWITCH_DESCRIPTIONS
@@ -60,7 +59,7 @@ async def async_setup_entry(
     if (
         runtime_data.is_string_inverter
         or runtime_data.is_wallbox_only
-        or entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS
+        or diagnostics_only(entry)
     ):
         # None of them has controls to offer beside it.
         return

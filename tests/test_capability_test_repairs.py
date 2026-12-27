@@ -32,21 +32,18 @@ from custom_components.sungrow_modbus.capability_test import (
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_RESTART,
     CONF_MODE,
-    CONF_UNIT_ID,
     DOMAIN,
     MODE_DIAGNOSTICS,
 )
 from custom_components.sungrow_modbus.repairs import async_create_fix_flow, issue_id
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
 from sungrow_modbus.capability_test import RestoreResult, Snapshot, base
 
 from .capability_test_helpers import setup_capability_entry
-from .conftest import SERIAL, InstantClock
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .conftest import InstantClock
+from .flow_helpers import setup_inverter_entry
 
 #: A minimum state of charge of 3 % is what the procedure writes, and 10 % is a
 #: plausible thing for it to have been before. Left behind, this is a battery
@@ -71,19 +68,9 @@ def ready_unit(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
 
 
 async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_MODE: MODE_DIAGNOSTICS},
-        unique_id=SERIAL,
-        title="SH10RT",
+    return await setup_inverter_entry(
+        hass, unit, data={CONF_MODE: MODE_DIAGNOSTICS}, check=False
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def _with_leftover(

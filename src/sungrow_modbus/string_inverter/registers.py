@@ -37,7 +37,7 @@ from __future__ import annotations
 from modbus_connection.model import Component, gauge, int32, integer, uint32
 
 from ..addresses import reg
-from ..model import STRING_INVERTER_CEILING_KWH, RegisterValue, energy_counter
+from ..model import STRING_INVERTER_CEILING_KWH, energy_counter, meaning
 
 #: The protocol's "unavailable" for an unsigned double word.
 _U32 = 0xFFFFFFFF
@@ -500,13 +500,6 @@ def is_string_inverter(device_type_code: int | None) -> bool:
     return model_for(device_type_code) is not None
 
 
-def _meaning(table: dict[int, str], code: RegisterValue) -> str | None:
-    """Return what a code means, or None -- never a made-up label."""
-    if code is None:
-        return None
-    return table.get(int(code))
-
-
 def _tracker_power(number: int) -> property:
     """Return a property: one tracker's voltage times its current, in W.
 
@@ -605,7 +598,7 @@ class SgRealtime(Component):
     @property
     def work_state(self) -> str | None:
         """What the work state code means, from `WORK_STATES`."""
-        return _meaning(WORK_STATES, self.work_state_raw)
+        return meaning(WORK_STATES, self.work_state_raw)
 
     @property
     def fault_reported(self) -> bool | None:
@@ -821,12 +814,12 @@ class SgPowerLimit(Component):
     @property
     def power_limitation(self) -> str | None:
         """Whether the inverter is limiting its output."""
-        return _meaning(SWITCH, self.power_limitation_raw)
+        return meaning(SWITCH, self.power_limitation_raw)
 
     @property
     def start_stop(self) -> str | None:
         """The last start or stop command the inverter holds."""
-        return _meaning(START_STOP, self.start_stop_raw)
+        return meaning(START_STOP, self.start_stop_raw)
 
 
 #: Every component, by the attribute a device holds it under.

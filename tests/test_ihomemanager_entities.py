@@ -38,6 +38,8 @@ from homeassistant.setup import async_setup_component
 from sungrow_modbus.capability_test.documented import CONFIRMED
 from sungrow_modbus.ihomemanager import TIER_COMPONENTS, SungrowIHomeManager
 
+from .flow_helpers import setup_inverter_entry
+
 DOCUMENT = (
     Path(__file__).resolve().parent.parent
     / "device-diagnosis"
@@ -154,8 +156,9 @@ async def test_a_lost_link_once_is_retried_and_the_poll_goes_on() -> None:
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
+    return await setup_inverter_entry(
+        hass,
+        _measured(),
         data={
             CONF_HOST: HOST,
             CONF_PORT: 503,
@@ -166,14 +169,6 @@ async def _setup(hass: HomeAssistant) -> MockConfigEntry:
         unique_id=f"{KIND_IHOMEMANAGER}-{HOST}-503",
         title="iHomeManager",
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
-        return_value=_measured(),
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 def _keys(hass: HomeAssistant, entry: MockConfigEntry) -> dict[str, str]:

@@ -21,17 +21,20 @@ diagnosis is listed as untested rather than assumed to work, because
 
 from __future__ import annotations
 
-import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from document_route import route_of
+from generated import main as write_or_check
 
 from sungrow_modbus import DEVICE_TYPES, family_for, known_absent
 from sungrow_modbus.document_probes import State, battery_pack_unit
-from sungrow_modbus.document_transport import REPORTED_TRANSPORTS, claim_of
+from sungrow_modbus.document_transport import MEASURED_TRANSPORTS, REPORTED_TRANSPORTS
 from sungrow_modbus.dump import no_answer_addresses
 from sungrow_modbus.string_inverter import MODELS as SG_MODELS
 from sungrow_modbus.string_inverter.registers import COMPONENTS as SG_COMPONENTS
@@ -40,20 +43,15 @@ REPO = Path(__file__).resolve().parents[2]
 DOCUMENTS = REPO / "device-diagnosis" / "results" / "inverter"
 SG_DOCUMENTS = REPO / "device-diagnosis" / "results" / "string_inverter"
 
-#: What a measured verdict claims (`claim_of`), as a table cell.
-MEASURED_CELLS = {"direct": "direct LAN port", "module": "WiNet-S / Logger"}
 
-
-def _connection_cell(connection: dict, user_inputs: dict) -> str:
+def _connection_cell(document: dict) -> str:
     """Return the transport, short enough for a table cell.
 
-    A contributor's `--transport` outranks the measured verdict and is marked
-    as reported, so the distinction survives into the table. It has to
-    outrank it for one thing the measurement cannot reach at all: a WiNet-S
-    answers identically wired and over WiFi, so only a person can say which.
-
-    Taken from `user_inputs` since schema 5 gathered every claim there, and
-    from the connection block for documents written before that.
+    The measurement decides direct or module (`route_of`). A contributor's
+    `--transport` is shown where it stands, marked as reported: it says what
+    the measurement cannot reach at all, since a WiNet-S answers identically
+    wired and over WiFi. Where the measurement contradicts it the cell shows
+    both, and the row is read as the measurement says.
 
     A proxy in the path is noted here rather than given a column of its own,
     because it is a property of the *reading* and this is the column about how
@@ -62,18 +60,23 @@ def _connection_cell(connection: dict, user_inputs: dict) -> str:
     inverter and lends it out, so blocks that never drop describe the proxy,
     and it rebuilds every frame, which can hide or create a length quirk.
     """
-    reported = str(
-        user_inputs.get("transport") or connection.get("reported_by_hand") or ""
-    )
-    if reported in REPORTED_TRANSPORTS and REPORTED_TRANSPORTS[reported].table:
-        cell = f"{REPORTED_TRANSPORTS[reported].table} (reported)"
+    route = route_of(document)
+    claimed = MEASURED_TRANSPORTS.get(route.claim or "")
+    measured = claimed.table if claimed else ""
+    if route.said and REPORTED_TRANSPORTS[route.said].table:
+        cell = f"{REPORTED_TRANSPORTS[route.said].table} (reported)"
+    elif route.contradicted:
+        cell = (
+            f"{REPORTED_TRANSPORTS[route.contradicted].table} (reported); "
+            f"measured: {measured}"
+        )
+    elif measured:
+        cell = measured
     else:
-        verdict = str(connection.get("verdict", "") or "")
-        cell = MEASURED_CELLS.get(claim_of(verdict) or "", "")
-        if not cell:
-            cell = "not determined" if verdict else "—"
+        verdict = (document.get("connection") or {}).get("verdict")
+        cell = "not determined" if verdict else "—"
 
-    if user_inputs.get("modbus_proxy") == "yes":
+    if (document.get("user_inputs") or {}).get("modbus_proxy") == "yes":
         cell += ", **via a Modbus proxy**"
     return cell
 
@@ -265,6 +268,25 @@ def _sg_mark(document: dict, component: str, prefix: str) -> str:
     return "yes" if any(value != 0 for value in read) else "0 only"
 
 
+def _other_lines() -> list[str]:
+    """Say which documents this page has no table for, counted where they lie."""
+    folders = (("wallbox", "wallbox"), ("ihomemanager", "iHomeManager and Logger"))
+    counts = [
+        (name, len(list((DOCUMENTS.parent / folder).glob("*.json"))))
+        for folder, name in folders
+    ]
+    return [
+        "## Wallboxes, iHomeManagers and Loggers",
+        "",
+        "Not in a table here: each is read by a map of its own, and what its",
+        "diagnoses found is on its wiki page. The documents are in",
+        "`device-diagnosis/results/`: "
+        + ", ".join(f"{count} {name}" for name, count in counts)
+        + ".",
+        "",
+    ]
+
+
 def _sg_lines() -> list[str]:
     """Return the SG section: one row per diagnosis, then the models known."""
     reports = _sg_reports()
@@ -299,7 +321,7 @@ def _sg_lines() -> list[str]:
                 _typed(said.get("reporter") or "anonymous"),
                 f"{device.get('device_type', 'unknown')} "
                 f"(`{device.get('device_type_code', '—')}`)",
-                _connection_cell(document.get("connection") or {}, said),
+                _connection_cell(document),
                 f"`{(document.get('firmware') or {}).get('arm') or '—'}`",
                 str(device.get("output_type") or "—"),
                 *(
@@ -351,16 +373,15 @@ def _model(document: dict) -> tuple[str, str]:
 def _comparable(document: dict) -> tuple[str, str, str]:
     """Return (model, transport, inverter firmware) for one reading.
 
-    Where the owner did not say, or was unsure, the measured verdict's claim
-    stands in (`claim_of`: `direct` or `module`), so a cable and a dongle
-    reading are never pooled as one transport. "unstated" only where the
-    measurement concluded nothing either.
+    The owner's answer where it stands (`route_of`): it keeps wired from WiFi.
+    Where they did not say, were unsure, or the measurement contradicts them,
+    the measured claim stands in (`direct` or `module`), so a cable and a
+    dongle reading are never pooled as one transport. "unstated" only where
+    nothing claims anything.
     """
     firmware = (document.get("firmware") or {}).get("inverter")
-    said = str((document.get("user_inputs") or {}).get("transport") or "")
-    if not said or said == "unsure":
-        claim = claim_of(str((document.get("connection") or {}).get("verdict") or ""))
-        said = f"{claim} (measured)" if claim else "unstated"
+    route = route_of(document)
+    said = route.said or (f"{route.claim} (measured)" if route.claim else "unstated")
     return (
         _model(document)[0],
         said,
@@ -621,7 +642,7 @@ def render() -> str:
                     typed.get("reporter") or document.get("reporter") or "anonymous"
                 ),
                 f"{model} (`{code}`)",
-                _connection_cell(document.get("connection", {}), typed),
+                _connection_cell(document),
                 _typed(
                     typed.get("battery")
                     or device.get("battery_reported_by_hand")
@@ -629,7 +650,9 @@ def render() -> str:
                 ),
                 f"`{document.get('firmware', {}).get('arm') or '—'}`",
             ]
-            through_module = "WiNet" in row[3] or "Logger" in row[3]
+            # From what was measured, never from the cell's words: an owner
+            # who said "direct" through a dongle still read a dongle's zeros.
+            through_module = route_of(document).claim == "module"
             for name, register in COLUMNS:
                 if name == "Phases":
                     row.append(str(device.get("output_type", "—")))
@@ -756,6 +779,7 @@ def render() -> str:
 
     lines.append("")
     lines += _sg_lines()
+    lines += _other_lines()
 
     lines += [
         "## Sending one",
@@ -799,25 +823,13 @@ def render() -> str:
 
 def main() -> int:
     """Write the page, or check the committed one is current."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-
-    rendered = render()
-    if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
-            print(
-                f"{OUTPUT.relative_to(REPO)} is stale.\n"
-                "Run scripts/generate/generate_compatibility.py and commit the result.",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"{OUTPUT.relative_to(REPO)} matches the diagnoses")
-        return 0
-
-    OUTPUT.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {OUTPUT.relative_to(REPO)}: {len(_reports())} diagnosis(s)")
-    return 0
+    return write_or_check(
+        __doc__,
+        __file__,
+        OUTPUT,
+        render,
+        detail=lambda: f": {len(_reports())} diagnosis(s)",
+    )
 
 
 if __name__ == "__main__":

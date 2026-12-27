@@ -17,7 +17,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..const import model_for
+from ..const import (
+    MODE_DISABLED as MODE_DISABLED,
+    MODE_ENABLED as MODE_ENABLED,
+    model_for,
+)
 from .faults import FAULT_WORDS, Kind, reported
 from .registers import HISTORY_FIRST_YEAR, HISTORY_YEARS
 
@@ -75,6 +79,10 @@ SIGNED_13022_FIRMWARE: frozenset[str] = frozenset({"SAPPHIRE-H_01011.95.03"})
 #: 13050's External EMS mode: an energy manager drives the inverter.
 EXTERNAL_EMS = 3
 
+#: 13050's VPP mode: a virtual power plant does. Both modes run on the
+#: heartbeat (13080).
+VPP = 4
+
 #: What the inverter reads of the grid and the house, by field: its meter,
 #: the load (13008) and the flows computed from them. Under an energy manager
 #: whose meter is not on this inverter they all read 0, which is no
@@ -114,10 +122,8 @@ GRID_VERDICT_FIELDS: tuple[str, ...] = (
     "export_power_raw",
 )
 
-#: What Sungrow's writable mode registers mean. One pair, used by every one of
-#: them, and `scripts/generate/tables/writes.py` sends exactly these two values.
-MODE_ENABLED = 0xAA
-MODE_DISABLED = 0x55
+#: What Sungrow's writable mode registers mean: `const.MODE_ENABLED` and
+#: `MODE_DISABLED`, which `scripts/generate/tables/writes.py` sends from here.
 
 #: Bits of the power flow status register, which the YAML tested one at a time
 #: to produce seven binary sensors.

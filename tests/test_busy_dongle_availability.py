@@ -28,20 +28,19 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.coordinator import (
     RIDDEN_OUT,
     UNSETTLED_POLLS,
     TransitionLog,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus import UpdateReport
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import ENTRY_DATA
 
 EMS = "select.sh10rt_ems_mode"
 #: Protocol address of 13050, in the fast holding block.

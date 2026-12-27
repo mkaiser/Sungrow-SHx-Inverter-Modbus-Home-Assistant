@@ -740,7 +740,7 @@ async def test_a_link_lost_after_a_check_ran_is_not_nothing_ran(device, clock) -
         if calls == 2:
             # The first check ran and went back: nothing is touched now.
             run._run.snapshot["touched"].clear()
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         return await real(*args, **kwargs)
 
     run._apply = lost_on_the_second  # type: ignore[method-assign]

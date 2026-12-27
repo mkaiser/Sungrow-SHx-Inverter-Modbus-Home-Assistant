@@ -103,9 +103,34 @@ def _mypy_checks_integration() -> bool:
     )
 
 
+#: The modules that touch `hass.data`, each with why what it keeps there is not
+#: an entry's `runtime_data`: that is dropped at unload and exists only on a
+#: loaded device entry. A module not listed here fails the rule.
+HASS_DATA_USERS: dict[str, str] = {
+    # Home Assistant's own keys, read only.
+    "dashboard.py": "reads the frontend's key, to know there is a frontend",
+    "download.py": "reads the http component's content token",
+    "modes.py": "reads the script component's entities",
+    # Kept across a reload or an unload, which runtime data does not survive.
+    "diagnosis.py": "the document an entry offered, across a reload",
+    "__init__.py": "drops that document when the entry is removed",
+    "subdevice_retry.py": "how often a missing device was looked for, across reloads",
+    "coordinator.py": "the growth an entry already reloaded for, once per run",
+    "write_owner.py": "the runs holding an entry's link, across its unload",
+    # For an entry that has no runtime data.
+    "wallbox_address.py": "the other address of an entry still retrying its setup",
+    "site_diagnosis.py": "a Site's diagnosis: a Site has no runtime data by decision",
+    # Entry-long state that could be runtime data and is not yet.
+    "wallbox_manager.py": "a wallbox entry's verdict, which other entries read by id",
+}
+
+
 def _no_hass_data() -> bool:
-    return "hass.data[DOMAIN]" not in "".join(
-        path.read_text() for path in INTEGRATION.glob("*.py")
+    """Whether `hass.data` is used only where the list above gives a reason."""
+    texts = {path.name: path.read_text() for path in INTEGRATION.glob("*.py")}
+    users = {name for name, text in texts.items() if "hass.data" in text}
+    return users == set(HASS_DATA_USERS) and not any(
+        "hass.data[DOMAIN]" in text for text in texts.values()
     )
 
 

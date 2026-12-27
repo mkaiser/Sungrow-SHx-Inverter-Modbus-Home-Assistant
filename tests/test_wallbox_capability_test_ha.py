@@ -28,18 +28,15 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus import wallbox_capability_test as wbt
 from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_WALLBOX,
-    CONF_UNIT_ID,
     CONF_WALLBOX_MAX_AMPS,
     DOMAIN,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.wallbox import capability_test as wct, ledger
 
 from .conftest import SERIAL, InstantClock
+from .flow_helpers import ENTRY_DATA
 from .wallbox_capability_helpers import charging_wallbox, setup_wallbox_capability_entry
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
 @pytest.fixture(autouse=True)

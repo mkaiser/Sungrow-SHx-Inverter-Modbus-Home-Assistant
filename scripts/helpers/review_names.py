@@ -307,17 +307,17 @@ def _registers() -> dict[str, dict[str, tuple[str, int]]]:
     Sungrow's register number, the one its datasheets print: the address the
     map holds plus one.
     """
+    from sungrow_modbus.addresses import fields_of
     from sungrow_modbus.hybrid_inverter.registers import COMPONENTS as HYBRID
     from sungrow_modbus.string_inverter.registers import COMPONENTS as STRING
 
-    tables: dict[str, dict[str, tuple[str, int]]] = {}
-    for name, components in (("hybrid", HYBRID), ("sg", STRING)):
-        fields: dict[str, tuple[str, int]] = {}
-        for klass in components.values():
-            for field, spec in klass.declared_fields.items():
-                fields.setdefault(field, (klass.register_space, spec.address + 1))
-        tables[name] = fields
-    return tables
+    return {
+        name: {
+            field: (declared.klass.register_space, declared.field.address + 1)
+            for field, declared in fields_of(components).items()
+        }
+        for name, components in (("hybrid", HYBRID), ("sg", STRING))
+    }
 
 
 def _datasheet(device: Device, field: str | None) -> str:

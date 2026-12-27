@@ -10,6 +10,7 @@ dump puts them, and a house whose dongle refuses the block gets nothing.
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 import sys
 from typing import Any
 from unittest.mock import patch
@@ -22,12 +23,10 @@ from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_EXPORT,
     CONF_CAPABILITY_TEST_PV_CUT,
     CONF_CAPABILITY_TEST_RESTART,
-    CONF_UNIT_ID,
     DOMAIN,
 )
 from custom_components.sungrow_modbus.history_descriptions import HISTORY_DESCRIPTIONS
 from custom_components.sungrow_modbus.migration import legacy_entity_id
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.capability_test.plausibility import checks
@@ -43,10 +42,13 @@ from sungrow_modbus.hybrid_inverter.registers import COMPONENTS
 
 from .conftest import SERIAL
 
-sys.path.insert(0, "scripts/generate/tables")
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate" / "tables")
+)
 from legacy_entities import ENTITIES
 
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .conftest import FieldsInverter as _Inverter
+from .flow_helpers import setup_inverter_entry
 
 #: Protocol addresses, one below the registers.
 CLOCK = 4999  # holding 5000-5005
@@ -93,16 +95,6 @@ def _seed(
             address = yearly + 2 * (9 + index)
             unit.input[address] = total & 0xFFFF
             unit.input[address + 1] = total >> 16
-
-
-class _Inverter:
-    """Answers `field` from a dict, which is all `Derived` asks of it."""
-
-    def __init__(self, values: dict[str, Any]) -> None:
-        self.values = values
-
-    def field(self, name: str) -> Any:
-        return self.values.get(name)
 
 
 def _derived(year: int, month: int, **values: float) -> Derived:
@@ -167,20 +159,7 @@ async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
         CONF_CAPABILITY_TEST_EXPORT: False,
         CONF_CAPABILITY_TEST_PV_CUT: False,
     }
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options,
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, options=options)
 
 
 def _entity(hass: HomeAssistant, key: str) -> str | None:

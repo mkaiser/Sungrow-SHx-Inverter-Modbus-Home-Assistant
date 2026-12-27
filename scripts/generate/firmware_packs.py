@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import inspect
 import re
 
 from firmware_cells import NO, NOT_FITTED, UNTESTED, YES, cell_of, ranges
 from firmware_readings import REFUSALS, Column, behind_logger, printable
 from generate_compatibility import _reports
-from modbus_connection.model import Component
 import review_names
 
-from sungrow_modbus.battery import registers as battery_registers
+from sungrow_modbus.addresses import device_components, fields_of
 from sungrow_modbus.battery.device import PUBLISHED_NAMES
 from sungrow_modbus.battery.power import model_for_capacity
 
@@ -112,10 +110,8 @@ def pack_answer(reading: PackReading, description: object) -> str:
 def registers_by_pack_row() -> dict[str, str]:
     """Return {row label: registers} for every pack entity, all input registers."""
     declared = {
-        name: field
-        for klass in vars(battery_registers).values()
-        if inspect.isclass(klass) and issubclass(klass, Component)
-        for name, field in klass.declared_fields.items()
+        name: found.field
+        for name, found in fields_of(device_components()["battery"]).items()
     }
     names = review_names._names()
     found = {}

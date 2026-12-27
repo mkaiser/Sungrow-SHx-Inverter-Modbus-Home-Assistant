@@ -8,17 +8,13 @@ from unittest.mock import patch
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import (
-    CONF_UNIT_ID,
-    DOMAIN,
-    WALLBOX_TLS_UNIT,
-)
+from custom_components.sungrow_modbus.const import DOMAIN, WALLBOX_TLS_UNIT
 from custom_components.sungrow_modbus.entry_migration import MINOR_VERSION
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA
 from .wallbox_helpers import (
     DATA,
     WALLBOX_SERIAL,
@@ -26,8 +22,6 @@ from .wallbox_helpers import (
     wallbox_serial_words,
     wallbox_unit,
 )
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
 def unit_3_words() -> dict[str, dict[int, int]]:

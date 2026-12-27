@@ -15,7 +15,7 @@ So this does it over the API instead, in the order the frontend does:
    complete the remaining steps, which need that token -- without them the
    browser still opens on a wizard.
 
-    python scripts/dev/ha_onboard.py --url http://127.0.0.1:8124
+    python scripts/dev/ha_onboard.py --url http://127.0.0.1:8126
     python scripts/dev/ha_onboard.py --url http://127.0.0.1:8123 --wait 300
 
 **Idempotent, and that is the point**: it asks what is already done and does

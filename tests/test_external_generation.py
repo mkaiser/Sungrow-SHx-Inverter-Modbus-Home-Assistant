@@ -26,7 +26,6 @@ from custom_components.sungrow_modbus.const import (
     CHANNEL_2_LOAD,
     CONF_EXTERNAL_SOURCES,
     CONF_METER_CHANNEL_2,
-    CONF_UNIT_ID,
     DOMAIN,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
@@ -36,15 +35,14 @@ from custom_components.sungrow_modbus.const import (
     SECTION_POLLING,
 )
 from custom_components.sungrow_modbus.external import combined, external_power
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.addresses import reg
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import setup_inverter_entry
 
 FOREIGN = "sensor.fronius_power"
 SECOND = "sensor.microinverter_power"
@@ -68,20 +66,7 @@ def _report(
 async def _setup(
     hass: HomeAssistant, unit: MockModbusUnit, options: dict | None = None
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options or {},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, options=options, check=False)
 
 
 def _behind(*sources: str) -> dict:

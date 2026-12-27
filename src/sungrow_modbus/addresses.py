@@ -22,6 +22,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from modbus_connection import ModbusUnit
     from modbus_connection.model import Component
 
@@ -59,15 +61,21 @@ class Address(NamedTuple):
         return f"{self.space} register {self.register} (address {self.address})"
 
 
-async def read(unit: ModbusUnit, where: Address) -> list[int]:
-    """Read one named block, raising like the unit does.
+async def read_words(unit: Any, space: str, address: int, count: int) -> list[int]:
+    """Read raw words from the holding or the input table, raising like the unit.
 
-    Raises rather than returning nothing, because only the caller can tell a
-    refusal from a lost read, and the difference is usually the point.
+    The one place a space's name chooses the function code. Raises rather
+    than returning nothing, because only the caller can tell a refusal from a
+    lost read, and the difference is usually the point.
     """
-    if where.space == "holding":
-        return list(await unit.read_holding_registers(where.address, where.length))
-    return list(await unit.read_input_registers(where.address, where.length))
+    if space == "holding":
+        return list(await unit.read_holding_registers(address, count))
+    return list(await unit.read_input_registers(address, count))
+
+
+async def read(unit: ModbusUnit, where: Address) -> list[int]:
+    """Read one named block, raising like the unit does (`read_words`)."""
+    return await read_words(unit, where.space, where.address, where.length)
 
 
 #: Input register 6100, "PV power of today". Sungrow documents 6100-6195 as
@@ -134,6 +142,28 @@ def device_components() -> dict[Device, dict[str, type[Component]]]:
     }
 
 
+class Declared(NamedTuple):
+    """Where a field is declared."""
+
+    component: str
+    """The component's name in its device's table."""
+    klass: type[Component]
+    field: Any
+
+
+def fields_of(components: Mapping[str, type[Component]]) -> dict[str, Declared]:
+    """Return every field a table of components declares, by its name.
+
+    The one lookup from a field's name to its register: the first component
+    declaring a name has it, in the table's order.
+    """
+    found: dict[str, Declared] = {}
+    for component, klass in components.items():
+        for name, field in klass.declared_fields.items():
+            found.setdefault(name, Declared(component, klass, field))
+    return found
+
+
 def declared_field(name: str, device: Device = "inverter") -> Any:
     """Return the library's own field for a name, to decode a raw read with.
 
@@ -141,11 +171,10 @@ def declared_field(name: str, device: Device = "inverter") -> Any:
     copied out of it, so a scale changed in `registers.py` is followed by
     every caller.
     """
-    for klass in device_components()[device].values():
-        field = klass.declared_fields.get(name)
-        if field is not None:
-            return field
-    raise KeyError(f"no field named {name!r} on the {device}")
+    declared = fields_of(device_components()[device]).get(name)
+    if declared is None:
+        raise KeyError(f"no field named {name!r} on the {device}")
+    return declared.field
 
 
 def field_address(name: str, device: Device = "inverter") -> Address:

@@ -670,7 +670,7 @@ async def test_a_setting_that_cannot_be_read_is_not_written() -> None:
 
     async def read(space: str, address: int, count: int) -> list[int]:
         if space == "holding" and address == wct.PHASE_SETPOINT:
-            raise TimeoutError("no answer")
+            raise ModbusTimeoutError("no answer")
         return await real(space, address, count)
 
     box.read = read  # type: ignore[method-assign]
@@ -725,7 +725,7 @@ async def test_a_model_name_that_cannot_be_read_is_code_1_and_nothing_is_written
 
     async def read(space: str, address: int, count: int) -> list[int]:
         if address == MODEL_NAME.address:
-            raise TimeoutError("no answer")
+            raise ModbusTimeoutError("no answer")
         return await real(space, address, count)
 
     box.read = read  # type: ignore[method-assign]
@@ -777,7 +777,7 @@ async def test_a_link_lost_mid_run_is_reported_and_the_restore_still_runs() -> N
     async def read(space: str, address: int, count: int) -> list[int]:
         reads["n"] += 1
         if reads["n"] == 12:  # after the first write
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         return await real(space, address, count)
 
     box.read = read  # type: ignore[method-assign]
@@ -856,7 +856,7 @@ async def test_an_enable_register_that_cannot_be_read_is_not_written() -> None:
 
     async def read(space: str, address: int, count: int) -> list[int]:
         if space == "holding" and address == wct.ENABLED:
-            raise TimeoutError("no answer")
+            raise ModbusTimeoutError("no answer")
         return await real(space, address, count)
 
     box.read = read  # type: ignore[method-assign]
@@ -890,7 +890,7 @@ async def test_a_restore_whose_check_read_fails_is_tried_again_and_reported() ->
 
     async def read_fresh(space: str, address: int, count: int) -> list[int]:
         if state["restoring"]:
-            raise TimeoutError("no answer")
+            raise ModbusTimeoutError("no answer")
         return await real(space, address, count)
 
     box.write = write  # type: ignore[method-assign]
@@ -1642,7 +1642,7 @@ class _LosesOneAnswer(FakeWallbox):
         await super().write(address, word)
         if (address, word) == self.lost:
             self.lost = None
-            raise TimeoutError("the answer was lost")
+            raise ModbusTimeoutError("the answer was lost")
 
 
 @pytest.mark.parametrize("check", ["start_stop", "phase_charging"])
@@ -1784,7 +1784,7 @@ async def test_a_link_lost_while_watching_the_car_is_asked_again_then_exit_5() -
             stopped = (wct.START_STOP, wct.STOP_WORD) in self.writes
             starts = self.writes.count((wct.START_STOP, wct.START_WORD))
             if space == "input" and stopped and starts >= 2:
-                raise TimeoutError("no answer")
+                raise ModbusTimeoutError("no answer")
             return await super().read(space, address, count)
 
     outcome = await _stop_and_start(Deaf(clock=clock), clock)

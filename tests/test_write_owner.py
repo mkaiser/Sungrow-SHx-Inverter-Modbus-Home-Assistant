@@ -23,7 +23,6 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus.const import (
     CONF_EXPORT_WRITE_SCALE,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
-    CONF_UNIT_ID,
     DOMAIN,
 )
 from custom_components.sungrow_modbus.write_owner import (
@@ -48,7 +47,7 @@ from homeassistant.components.select import (
     SERVICE_SELECT_OPTION,
 )
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SERVICE_TURN_OFF
-from homeassistant.const import ATTR_ENTITY_ID, CONF_HOST, CONF_PORT
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import (
@@ -61,9 +60,8 @@ from sungrow_modbus.hybrid_inverter import ev_charger as ev, export_scale
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .conftest import SERIAL, encode_string
+from .flow_helpers import ENTRY_DATA
 from .wallbox_helpers import wallbox_unit
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 #: Protocol address of register 13250, the inverter's firmware.
 INVERTER_FIRMWARE_ADDRESS = 13249

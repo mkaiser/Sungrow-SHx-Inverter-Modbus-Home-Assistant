@@ -47,19 +47,6 @@ from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS, OTHER_INVER
 from .conftest import SERIAL
 
 
-class _TemporaryUnit:
-    """What `async_get_temporary_unit` returns: a unit, in a context manager."""
-
-    def __init__(self, unit: MockModbusUnit) -> None:
-        self._unit = unit
-
-    async def __aenter__(self) -> MockModbusUnit:
-        return self._unit
-
-    async def __aexit__(self, *args: object) -> None:
-        return None
-
-
 def _options(**sections: dict) -> dict:
     payload: dict = {
         SECTION_POLLING: {},

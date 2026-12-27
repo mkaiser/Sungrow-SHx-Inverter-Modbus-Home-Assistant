@@ -4,9 +4,9 @@ title: Fable review follow-up
 status: Ready
 assignee: []
 created_date: '2026-12-27T14:23:21Z'
-updated_date: '2026-12-28T07:41:55Z'
+updated_date: '2026-12-28T06:44:21Z'
 field_updated_at:
-  content: '2026-12-28T07:41:55.822Z'
+  content: '2026-12-28T06:44:21.074Z'
 labels:
   - integration
   - agent
@@ -83,8 +83,4 @@ Archive this task after its last part.
 2026-12-28 07:06 CET: T-296 (Capability test drivers), T-300 (Options flow double work) and T-279 (Device package duplication) done and archived, each on its gate. Next: T-303 (Entity platform repetition), T-310 (Test suite duplicates), T-320 (Generator duplication); T-281 (Serial stand-in strength) last.
 
 2026-12-28 07:44 CET: T-303 (Entity platform repetition) and T-310 (Test suite duplicates) done and archived, each on its gate. Open question from the latter for the maintainer: test_quality_scale.py decides the runtime-data rule by the literal hass.data[DOMAIN] being absent, while site_diagnosis.py, diagnosis.py and subdevice_retry.py keep per-entry state in hass.data under other keys; whether those count is theirs to say. Next: T-320 (Generator duplication), then T-281 (Serial stand-in strength).
-
-2026-12-28 08:05 CET: T-320 (Generator duplication) done and archived on its gate (15150 passed, make gen-check clean). Backlog revised: T-272 (PV power below 5017), T-301 (Site totals membership step), T-307 (InfluxDB helper recipes) and T-312 (Wallbox 21364 echo) show what they wait on. Running: a fork ingests four new #786 diagnoses for T-061 (Ingest new diagnoses), commits locally, drafts replies in tmp/replies.md. Next: T-281 (Serial stand-in strength) after the ingest; dry run ready in /tmp/t281/convert.py (574 files, 2942 mentions, 332 renames, 142 stand-ins, no shared six-digit form; --apply writes). Then the release, asking before push and tag. Uncommitted: this note.
-
-2026-12-28 08:41 CET: the ingest fork finished: four #786 diagnoses committed (fd654da, 3ff2288), T-321 (K family silent block) filed, drafts in tmp/replies.md; full gate on it exit 0, 15265 passed. T-301 (Site totals membership step) decided (c) and implemented, gate running. Asked of the maintainer, unanswered: go for that task on one document (the K answers 5720-5728 with 0xFFFF and never 5729-5746); address and poll rate for a read-only dusk recording at fwitten's over the tunnel for T-272 (PV power below 5017), no request to the owner; the runtime-data rule (site_diagnosis.py is the one real deviation); T-079 (Night restart Standby) and T-084 (Clean migration at gerd) to close; the wallbox enable register in old leftovers (my advice: keep). Then T-281 (Serial stand-in strength), then the release.
 <!-- SECTION:NOTES:END -->

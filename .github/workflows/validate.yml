@@ -20,10 +20,8 @@ on:
       - "device-diagnosis/**"
       - "LICENSE"
       - "README.md"
-      # pytest runs the wiki lint; gen-check holds the generated pages in
-      # doc/ (compatibility, firmware support, entity names); and the drift
-      # check compares doc/preview-mirror/sync.yml to the preview channel's
-      # running copy.
+      # pytest runs the wiki lint, and gen-check holds the generated pages in
+      # doc/ (compatibility, firmware support, entity names).
       - "doc/**"
       - ".wiki/**"
       - ".github/workflows/validate.yml"
@@ -73,6 +71,15 @@ jobs:
           python-version: "3.14"
       - name: The pinned cards fetch and patch
         run: python scripts/release/fetch_cards.py
+      # A broken `[tool.hatch.build] artifacts` entry leaves the cards out of
+      # the wheel without failing the build, and would otherwise be found at
+      # tag time. Here, because this job has the cards already: nothing is
+      # fetched a second time. `build` as requirements_dev.txt asks for it.
+      - name: The built library carries them
+        run: |
+          python -m pip install "$(grep '^build' requirements_dev.txt)"
+          python -m build
+          python scripts/release/fetch_cards.py --check dist/*
 
   lint-and-test:
     name: Lint and test
@@ -163,30 +170,3 @@ jobs:
       # for that question, before pointing anybody at a build.
       - name: The built wheel provides what the integration imports
         run: python scripts/release/check_pinned_library.py --wheel "$(ls dist/*.whl)"
-
-      # `doc/preview-mirror/sync.yml` is the source of record for the preview
-      # channel: the copy that runs lives in a separate repository which waits
-      # to be archived, so the documented one is what survives. Two files in
-      # two repositories, so no generator or equality test can hold them
-      # together; this comparison does.
-      # REMOVE-WHEN(T-052 (Preview users handover))
-      #
-      # Skips rather than fails when the file cannot be fetched: the preview
-      # repository is temporary by design, and its removal must not turn this
-      # branch red.
-      - name: The documented preview sync matches the one that runs
-        run: |
-          LIVE=https://raw.githubusercontent.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant-preview/main/.github/workflows/sync.yml
-          if ! curl -fsSL "$LIVE" -o /tmp/live-sync.yml; then
-            echo "skipped: the preview channel does not serve $LIVE"
-            exit 0
-          fi
-          if diff -u doc/preview-mirror/sync.yml /tmp/live-sync.yml; then
-            echo "doc/preview-mirror/sync.yml is what the preview channel runs"
-          else
-            echo
-            echo "The documented copy and the running copy have drifted."
-            echo "Whichever is right, make them one file again: the doc copy is"
-            echo "what outlives the preview repository."
-            exit 1
-          fi

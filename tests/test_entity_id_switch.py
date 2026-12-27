@@ -33,7 +33,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
     CONF_KIND,
     CONF_LEGACY_SLOT,
-    CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
@@ -55,7 +54,6 @@ from homeassistant.components.recorder.statistics import (
     statistics_during_period,
 )
 from homeassistant.components.recorder.util import session_scope
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import (
@@ -67,11 +65,11 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
 from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA
 
 OTHER_SERIAL = "B987654321"
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 UNIQUE_ID = f"{SERIAL}_total_pv_generation"
 
 

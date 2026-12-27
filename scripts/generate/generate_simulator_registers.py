@@ -21,7 +21,6 @@ scratch file.
 
 from __future__ import annotations
 
-import argparse
 import json
 from pathlib import Path
 import sys
@@ -32,6 +31,10 @@ from modbus_connection.model.fields import StringField
 from sungrow_modbus.addresses import reg
 from sungrow_modbus.hybrid_inverter.registers import COMPONENTS, HISTORY_FIRST_YEAR
 from sungrow_modbus.simulated import PLACEHOLDER_SERIAL
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from generated import main as write_or_check
 
 REPO = Path(__file__).resolve().parents[2]
 TARGET = REPO / "scripts" / "dev" / "simulator_registers.json"
@@ -220,27 +223,22 @@ def collect() -> dict[str, dict[str, list[int]]]:
 
 def main() -> int:
     """Write the seed, or check the committed one is current."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+    seed: dict[str, dict[str, list[int]]] = {}
 
-    seed = collect()
-    rendered = json.dumps(seed, indent=2) + "\n"
-    if args.check:
-        if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != rendered:
-            print(
-                f"{TARGET.relative_to(REPO)} is stale.\n"
-                "Run scripts/generate/generate_simulator_registers.py and commit "
-                "the result.",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"{TARGET.relative_to(REPO)} matches the register map")
-        return 0
-    TARGET.write_text(rendered, encoding="utf-8")
-    counts = ", ".join(f"{len(v)} {k}" for k, v in seed.items())
-    print(f"Wrote {TARGET.relative_to(REPO)} ({counts} registers)")
-    return 0
+    def render() -> str:
+        seed.update(collect())
+        return json.dumps(seed, indent=2) + "\n"
+
+    return write_or_check(
+        __doc__,
+        __file__,
+        TARGET,
+        render,
+        source="the register map",
+        detail=lambda: (
+            " (" + ", ".join(f"{len(v)} {k}" for k, v in seed.items()) + " registers)"
+        ),
+    )
 
 
 if __name__ == "__main__":

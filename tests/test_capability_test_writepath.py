@@ -33,7 +33,7 @@ from sungrow_modbus.capability_test.verdicts import (
 )
 from sungrow_modbus.capability_test.writepath import EMS_CHECK, WINDOW_2_CHECK
 
-from .conftest import FakeClock
+from .conftest import FakeClock, preflighted_run as _run
 
 #: Protocol addresses, one below the registers.
 SOC = 13022  # input 13023, 0.1 %
@@ -63,15 +63,6 @@ def house(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
     unit.holding.update({**dict.fromkeys(CHARGE_BLOCK, 0), CHARGE_ENABLE: 0x55})
     unit.holding[WEEKEND_ENABLE] = 0xAA
     return unit
-
-
-async def _run(unit: MockModbusUnit, **options: Any) -> CapabilityTest:
-    inverter = SungrowInverter(unit)
-    await inverter.async_update()
-    run = CapabilityTest(inverter, options=Options(**options), clock=FakeClock())
-    run._plan_budget()
-    await run._preflight()
-    return run
 
 
 def _refuse(unit: MockModbusUnit, address: int, when: Any = lambda _w: True) -> None:
@@ -315,7 +306,7 @@ def _lose_reads(run: CapabilityTest) -> None:
     """Make every holding read after preflight time out, as a lost link does."""
 
     async def lost(*_args: Any, **_kwargs: Any) -> list[int]:
-        raise TimeoutError("no answer")
+        raise ModbusTimeoutError("no answer")
 
     run.inverter.async_read_words = lost  # type: ignore[method-assign]
 

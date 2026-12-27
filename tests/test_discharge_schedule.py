@@ -9,7 +9,6 @@ midnight -- and that an inverter without them gets none of it.
 from __future__ import annotations
 
 from typing import Any
-from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
 import pytest
@@ -19,10 +18,8 @@ from custom_components.sungrow_modbus.const import (
     CONF_CAPABILITY_TEST_EXPORT,
     CONF_CAPABILITY_TEST_PV_CUT,
     CONF_CAPABILITY_TEST_RESTART,
-    CONF_UNIT_ID,
     DOMAIN,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.hybrid_inverter.capabilities import (
@@ -33,9 +30,8 @@ from sungrow_modbus.hybrid_inverter.capabilities import (
 )
 from sungrow_modbus.hybrid_inverter.derived import Derived
 
-from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .conftest import SERIAL, FieldsInverter as _Inverter
+from .flow_helpers import setup_inverter_entry
 
 #: Protocol addresses, one below the registers: 33151 is at 33150.
 WEEKDAY = 33150
@@ -53,16 +49,6 @@ SCHEDULE: dict[int, int] = {
 PARTS = tuple(
     f"{part}_{unit}" for part in ("start", "end") for unit in ("hour", "minute")
 )
-
-
-class _Inverter:
-    """Answers `field` from a dict, which is all `Derived` asks of it."""
-
-    def __init__(self, values: dict[str, Any]) -> None:
-        self.values = values
-
-    def field(self, name: str) -> Any:
-        return self.values.get(name)
 
 
 def _derived(day: str, number: int, words: tuple[int, int, int, int]) -> Derived:
@@ -111,20 +97,7 @@ async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
         CONF_CAPABILITY_TEST_EXPORT: False,
         CONF_CAPABILITY_TEST_PV_CUT: False,
     }
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options,
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, options=options)
 
 
 def _entity(hass: HomeAssistant, domain: str, key: str) -> str | None:

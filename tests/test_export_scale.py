@@ -25,6 +25,7 @@ import itertools
 
 from modbus_connection import (
     ModbusConnectionError,
+    ModbusTimeoutError,
     ServerDeviceBusyError,
     ServerDeviceFailureError,
 )
@@ -509,7 +510,7 @@ class LiftAnswerLost(Inverter):
         """Store the lift, then lose its answer."""
         await super().async_write_word(address, word)
         if address == MODE.address and word == MODE_ON:
-            raise TimeoutError("the answer was lost")
+            raise ModbusTimeoutError("the answer was lost")
 
 
 async def test_a_lift_whose_answer_was_lost_is_still_put_back() -> None:
@@ -534,7 +535,7 @@ class LiftStaysOn(LiftAnswerLost):
     async def async_write_word(self, address: int, word: int) -> None:
         """Lose every write after the lift landed."""
         if self.mode == MODE_ON:
-            raise TimeoutError("the link is down")
+            raise ModbusTimeoutError("the link is down")
         await super().async_write_word(address, word)
 
 
@@ -587,7 +588,7 @@ async def test_a_put_back_tries_on_past_a_read_that_fails() -> None:
         async def async_read(self, where: Address) -> list[int]:
             if where == LIMIT and self.lost:
                 self.lost -= 1
-                raise TimeoutError("lost")
+                raise ModbusTimeoutError("lost")
             return await super().async_read(where)
 
     # Moved from 3000 to 30000 by a word of 3000: the factor-10 candidate 300

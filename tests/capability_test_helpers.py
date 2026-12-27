@@ -16,17 +16,13 @@ from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_PROXY,
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_MODE,
-    CONF_UNIT_ID,
     DOMAIN,
     MODE_DIAGNOSTICS,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
-
+from .flow_helpers import ENTRY_DATA
 
 #: The capability test's permissions, each switched off.
 REFUSED: dict[str, bool] = {

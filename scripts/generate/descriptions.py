@@ -38,6 +38,7 @@ import sys
 from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tables"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "helpers"))
 # `strings` imports the integration's descriptions to name them.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -53,6 +54,7 @@ from naming import (
 )
 from writes import BUTTONS, NUMBERS, SELECTS, SWITCHES, TIMES, WINDOW_ENDS
 
+from sungrow_modbus.addresses import fields_of
 from sungrow_modbus.hybrid_inverter.faults import FAULT_WORDS
 from sungrow_modbus.hybrid_inverter.registers import (
     COMPONENTS,
@@ -88,10 +90,7 @@ def _component_declaring(field: str) -> str:
     For a register the YAML never read, which has no scan interval to derive a
     component name from: it sits in a component of its own, named for it.
     """
-    for attribute, component in COMPONENTS.items():
-        if field in component.declared_fields:
-            return attribute
-    raise KeyError(field)
+    return fields_of(COMPONENTS)[field].component
 
 
 def _formatted(text: str, filename: str) -> str:
@@ -1010,40 +1009,9 @@ GERMAN_TRANSLATION = COMPONENT / "translations" / "de.json"
 
 def descriptions() -> list[tuple[str, str, str]]:
     """Return (domain, key, legacy name) for every entity the integration has."""
-    from custom_components.sungrow_modbus.battery_descriptions import (
-        BATTERY_DESCRIPTIONS,
-    )
-    from custom_components.sungrow_modbus.button_descriptions import BUTTON_DESCRIPTIONS
-    from custom_components.sungrow_modbus.derived_descriptions import (
-        DERIVED_BINARY_SENSORS,
-        DERIVED_SENSORS,
-    )
-    from custom_components.sungrow_modbus.energybridge_descriptions import (
-        CHANNEL_2_DESCRIPTIONS,
-        ENERGYBRIDGE_DESCRIPTIONS,
-    )
-    from custom_components.sungrow_modbus.external_descriptions import EXTERNAL_SENSORS
-    from custom_components.sungrow_modbus.history_descriptions import (
-        HISTORY_DESCRIPTIONS,
-    )
-    from custom_components.sungrow_modbus.ihomemanager_descriptions import (
-        IHOMEMANAGER_DESCRIPTIONS,
-    )
-    from custom_components.sungrow_modbus.number_descriptions import NUMBER_DESCRIPTIONS
-    from custom_components.sungrow_modbus.select_descriptions import SELECT_DESCRIPTIONS
-    from custom_components.sungrow_modbus.sensor_descriptions import SENSOR_DESCRIPTIONS
-    from custom_components.sungrow_modbus.site_descriptions import SITE_SENSORS
-    from custom_components.sungrow_modbus.string_inverter_descriptions import (
-        STRING_INVERTER_BINARY_DESCRIPTIONS,
-        STRING_INVERTER_DESCRIPTIONS,
-        STRING_INVERTER_NUMBER_DESCRIPTIONS,
-    )
-    from custom_components.sungrow_modbus.switch_descriptions import SWITCH_DESCRIPTIONS
-    from custom_components.sungrow_modbus.time_descriptions import TIME_DESCRIPTIONS
-    from custom_components.sungrow_modbus.wallbox_descriptions import (
-        WALLBOX_BINARY_DESCRIPTIONS,
-        WALLBOX_DESCRIPTIONS,
-    )
+    # The one list of what an entry can create, which the review documents
+    # read too (`review_names._descriptions`).
+    from review_names import _descriptions
 
     # A specification addition has no legacy name, so its name comes from the
     # legacy entities, where it was written down from V1.1.11. Falling back to the
@@ -1061,38 +1029,7 @@ def descriptions() -> list[tuple[str, str, str]]:
     # accident -- so they are named in `naming.OVERRIDES` like any other
     # exception and checked by `test_naming_convention.py` like any other
     # name.
-    entries = [
-        ("sensor", d)
-        for d in (
-            *SENSOR_DESCRIPTIONS,
-            *DERIVED_SENSORS,
-            *HISTORY_DESCRIPTIONS,
-            *BATTERY_DESCRIPTIONS,
-            *WALLBOX_DESCRIPTIONS,
-            *ENERGYBRIDGE_DESCRIPTIONS,
-            *CHANNEL_2_DESCRIPTIONS,
-            *EXTERNAL_SENSORS,
-            *SITE_SENSORS,
-            *STRING_INVERTER_DESCRIPTIONS,
-            *IHOMEMANAGER_DESCRIPTIONS,
-        )
-    ]
-    entries += [
-        ("binary_sensor", d)
-        for d in (
-            *DERIVED_BINARY_SENSORS,
-            *WALLBOX_BINARY_DESCRIPTIONS,
-            *STRING_INVERTER_BINARY_DESCRIPTIONS,
-        )
-    ]
-    entries += [
-        ("number", d)
-        for d in (*NUMBER_DESCRIPTIONS, *STRING_INVERTER_NUMBER_DESCRIPTIONS)
-    ]
-    entries += [("switch", d) for d in SWITCH_DESCRIPTIONS]
-    entries += [("select", d) for d in SELECT_DESCRIPTIONS]
-    entries += [("time", d) for d in TIME_DESCRIPTIONS]
-    entries += [("button", d) for d in BUTTON_DESCRIPTIONS]
+    entries = [(domain, d) for _device, domain, d in _descriptions()]
     return [
         (
             domain,

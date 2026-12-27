@@ -15,7 +15,6 @@ inherited.
 from __future__ import annotations
 
 from datetime import timedelta
-from unittest.mock import patch
 
 from freezegun import freeze_time
 from modbus_connection.mock import MockModbusUnit
@@ -33,7 +32,6 @@ from sqlalchemy import select
 
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
-    CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
@@ -50,26 +48,19 @@ from homeassistant.components.recorder.db_schema import StatesMeta
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import (
-    ATTR_RESTORED,
-    CONF_HOST,
-    CONF_PORT,
-    EVENT_HOMEASSISTANT_START,
-    UnitOfEnergy,
-)
+from homeassistant.const import ATTR_RESTORED, EVENT_HOMEASSISTANT_START, UnitOfEnergy
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util, slugify
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 
 #: One of the YAML package's cumulative meters — the hardest case, because the
 #: Energy dashboard reads its long-term statistics.
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
 def _register_yaml_package(entity_registry: er.EntityRegistry) -> None:
@@ -87,20 +78,7 @@ async def _setup(
     hass: HomeAssistant, unit: MockModbusUnit, entity_ids: str
 ) -> MockConfigEntry:
     """Set up a config entry in one of the two id styles."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_ENTITY_IDS: entity_ids},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
-        return_value=unit,
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, data={CONF_ENTITY_IDS: entity_ids})
 
 
 def _entity_id(registry: er.EntityRegistry, key: str) -> str | None:
@@ -394,9 +372,12 @@ async def test_every_legacy_id_matches_the_generated_map() -> None:
     Derived by slugifying `legacy_name` rather than read from a table, so this
     is what stops the two drifting apart.
     """
+    from pathlib import Path
     import sys
 
-    sys.path.insert(0, "scripts/generate/tables")
+    sys.path.insert(
+        0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate" / "tables")
+    )
     from legacy_entities import ENTITIES
 
     mapped = {entity["entity_id"] for entity in ENTITIES}

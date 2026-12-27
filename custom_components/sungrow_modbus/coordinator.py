@@ -47,7 +47,7 @@ from sungrow_modbus.model import SETTLES_NOTHING
 from sungrow_modbus.wallbox.device import FAST as WALLBOX_FAST, SLOW as WALLBOX_SLOW
 
 from . import silent_blocks
-from .const import DOMAIN
+from .const import CONF_MODE, DOMAIN, MODE_DEVICES, MODE_DIAGNOSTICS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1484,3 +1484,11 @@ class SungrowRuntimeData:
 
 
 type SungrowConfigEntry = ConfigEntry[SungrowRuntimeData]
+
+
+def diagnostics_only(entry: ConfigEntry[Any]) -> bool:
+    """Whether an entry has the diagnosis and nothing else (`MODE_DIAGNOSTICS`).
+
+    No longer offered to a new entry; the ones that have it still load so.
+    """
+    return bool(entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS)

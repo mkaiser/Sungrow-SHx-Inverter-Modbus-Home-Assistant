@@ -61,9 +61,12 @@ TRANSPORT_MENU: dict[str, str] = {
     "unsure": "not sure",
 }
 
-#: Each answer whole: (menu line, verdict, table label, filename word).
+#: Each answer whole: (menu line, verdict, table label, filename word). The
+#: document's first three fields by position: a newer library's table carries
+#: more, which the diagnosis does not show.
 REPORTED_TRANSPORTS: dict[str, tuple[str, str, str, str]] = {
-    key: (TRANSPORT_MENU[key], *DOCUMENT_TRANSPORTS[key]) for key in TRANSPORT_CLAIMS
+    key: (TRANSPORT_MENU[key], *DOCUMENT_TRANSPORTS[key][:3])
+    for key in TRANSPORT_CLAIMS
 }
 
 

@@ -46,7 +46,7 @@ from __future__ import annotations
 from modbus_connection.model import Component, gauge, int32, integer, uint32
 
 from ..addresses import reg
-from ..model import RegisterValue, energy_counter, string
+from ..model import energy_counter, meaning, string
 
 #: The unit an iHomeManager answers on, fixed by Sungrow ("changes are not
 #: supported").
@@ -105,13 +105,6 @@ OUTPUT_TYPE: dict[int, str] = {
     1: "three phase, four wire",
     2: "three phase, three wire",
 }
-
-
-def _meaning(table: dict[int, str], code: RegisterValue) -> str | None:
-    """Return what a code means, or None for an unknown one, never a made-up label."""
-    if code is None:
-        return None
-    return table.get(int(code))
 
 
 def protocol_version(value: int | None) -> str | None:
@@ -266,7 +259,7 @@ class IHomeManagerMeters(Component):
     @property
     def charger_status(self) -> str | None:
         """What the charger is doing, in words."""
-        return _meaning(CHARGER_STATUS, self.charger_status_raw)
+        return meaning(CHARGER_STATUS, self.charger_status_raw)
 
 
 class IHomeManagerCharger(Component):
@@ -336,27 +329,27 @@ class IHomeManagerSettings(Component):
     @property
     def ems_mode(self) -> str | None:
         """The EMS mode, in words."""
-        return _meaning(EMS_MODE, self.ems_mode_raw)
+        return meaning(EMS_MODE, self.ems_mode_raw)
 
     @property
     def charge_command(self) -> str | None:
         """The battery command the EMS mode carries out, in words."""
-        return _meaning(CHARGE_COMMAND, self.charge_command_raw)
+        return meaning(CHARGE_COMMAND, self.charge_command_raw)
 
     @property
     def feed_in_limitation(self) -> str | None:
         """Whether feed-in is limited."""
-        return _meaning(FEED_IN_LIMITATION, self.feed_in_limitation_raw)
+        return meaning(FEED_IN_LIMITATION, self.feed_in_limitation_raw)
 
     @property
     def charger_enabled(self) -> str | None:
         """Whether the charger is enabled."""
-        return _meaning(ENABLED, self.charger_enabled_raw)
+        return meaning(ENABLED, self.charger_enabled_raw)
 
     @property
     def grid_draw_permitted(self) -> str | None:
         """Whether charging the battery from the grid is permitted."""
-        return _meaning(ENABLED, self.grid_draw_permitted_raw)
+        return meaning(ENABLED, self.grid_draw_permitted_raw)
 
 
 #: The components, by the name a document groups them under.

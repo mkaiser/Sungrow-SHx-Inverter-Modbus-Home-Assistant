@@ -15,16 +15,14 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
-from homeassistant.const import CONF_HOST, CONF_PORT
+from custom_components.sungrow_modbus.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.hybrid_inverter import capabilities
 from sungrow_modbus.hybrid_inverter.capabilities import Capability, resolve
 
 from .conftest import SERIAL, encode_string
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import setup_inverter_entry
 
 #: Protocol addresses, one below the register numbers 32998 and 13250.
 IMPORT_LIMIT_ADDRESS = 32997
@@ -56,16 +54,7 @@ async def _setup(
 ) -> MockConfigEntry:
     unit.input[INVERTER_FIRMWARE_ADDRESS] = encode_string(firmware, 15)
     unit.holding[IMPORT_LIMIT_ADDRESS] = word
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit)
 
 
 def _entity_id(hass: HomeAssistant, domain: str) -> str | None:

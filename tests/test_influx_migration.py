@@ -3,31 +3,20 @@
 Home Assistant's recorder follows a renamed entity and nothing outside it
 does, so this script exists to hand InfluxDB and Grafana users the text they
 need. Its value is entirely in being correct and inert: a wrong object id
-produces a regex matching nothing, and a `sed` that is not anchored rewrites
-the wrong series.
+produces a regex matching nothing.
 """
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-import shlex
-import subprocess
 import sys
 
 import pytest
 
-sys.path.insert(0, "scripts/helpers")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "helpers"))
 
-from influx_migration import (
-    Pair,
-    flux,
-    grafana,
-    influxql,
-    pairs,
-    pairs_from_download,
-    reversed_pairs,
-)
+from influx_migration import Pair, grafana, pairs, pairs_from_download, reversed_pairs
 
 ROWS = pairs("SH10RT")
 
@@ -95,60 +84,6 @@ def test_the_grafana_regex_matches_both_names_and_nothing_else() -> None:
     assert not pattern.fullmatch("total_dc_power_2")
 
 
-def test_the_sed_commands_are_anchored_on_the_tag() -> None:
-    """An unanchored rewrite would catch any id this one is a prefix of."""
-    text = influxql(ROWS, database="homeassistant")
-    for line in text.splitlines():
-        if line.startswith("sed "):
-            assert "(,domain=" in line
-            assert ",entity_id=" in line
-            assert "\\([, ]\\)/" in line, line
-
-
-def test_the_sed_commands_rewrite_the_tag_wherever_it_sits(tmp_path: Path) -> None:
-    """Rewrite `entity_id` whether a comma or a space ends it.
-
-    Line protocol sorts tags by key: with Home Assistant's own tags only,
-    `entity_id` is the last one and a space ends it.
-    """
-    text = influxql(ROWS, database="homeassistant")
-    command = next(
-        line.split("    #")[0]
-        for line in text.splitlines()
-        if line.startswith("sed ") and "entity_id=total_dc_power\\" in line
-    )
-    export = tmp_path / "ha-export.lp"
-    export.write_text(
-        "W,domain=sensor,entity_id=total_dc_power value=1 1\n"
-        "W,domain=sensor,editable=no,entity_id=total_dc_power,source=ha value=2 2\n"
-        "W,domain=sensor,entity_id=total_dc_power_2 value=3 3\n"
-        "W,domain=switch,entity_id=total_dc_power value=4 4\n"
-    )
-    subprocess.run(
-        [*shlex.split(command.replace("/tmp/ha-export.lp", str(export)))],
-        check=True,
-    )
-    assert export.read_text() == (
-        "W,domain=sensor,entity_id=sh10rt_total_pv_input_power value=1 1\n"
-        "W,domain=sensor,editable=no,entity_id=sh10rt_total_pv_input_power,source=ha"
-        " value=2 2\n"
-        "W,domain=sensor,entity_id=total_dc_power_2 value=3 3\n"
-        "W,domain=switch,entity_id=total_dc_power value=4 4\n"
-    )
-
-
-def test_the_destructive_steps_are_present_but_commented_out() -> None:
-    """Nobody has ever regretted keeping the old series a week longer."""
-    recipe = influxql(ROWS, database="homeassistant")
-    assert "# DROP DATABASE homeassistant" in recipe
-    assert "\nDROP DATABASE" not in recipe
-
-    queries = flux(ROWS, bucket="homeassistant")
-    assert "deleting the old series is deliberately not written out" in queries.lower()
-    # A copy, not a move: `to()` writes the new tag and leaves the old series.
-    assert queries.count("|> to(bucket:") == len(ROWS)
-
-
 @pytest.mark.parametrize("reverse", [False, True])
 def test_both_directions_are_offered(reverse: bool) -> None:
     """The migration is reversible, so its helper has to be too."""
@@ -166,10 +101,6 @@ def test_two_domains_that_share_an_id_go_their_own_ways() -> None:
     news = {p.domain: p.new for p in ROWS if p.old == "export_power_limit"}
     assert set(news) == {"number", "switch"}
     assert news["switch"] != news["number"]
-    queries = flux(ROWS, bucket="homeassistant")
-    assert (
-        'r["domain"] == "switch" and r["entity_id"] == "export_power_limit"' in queries
-    )
 
 
 def _download(path: Path, *steps: dict[str, str]) -> Path:

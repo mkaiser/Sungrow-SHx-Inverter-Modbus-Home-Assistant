@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from modbus_connection import ModbusTimeoutError
 import pytest
 
 from sungrow_modbus.discovery import async_identify
@@ -13,7 +14,7 @@ class _FakeUnit:
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         if address not in self.registers:
-            raise TimeoutError
+            raise ModbusTimeoutError
         return self.registers[address][:count]
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:

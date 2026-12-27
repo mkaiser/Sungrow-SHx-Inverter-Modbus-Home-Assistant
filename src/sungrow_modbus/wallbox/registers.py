@@ -48,7 +48,10 @@ from __future__ import annotations
 from modbus_connection.model import Component, gauge, integer, uint32
 
 from ..addresses import reg
-from ..model import RegisterValue, energy_counter, string
+from ..model import energy_counter, meaning, string
+
+#: The charging status that means a car is drawing current.
+CHARGING = 3
 
 #: What register 21317's charging status codes mean.
 #:
@@ -59,7 +62,7 @@ from ..model import RegisterValue, energy_counter, string
 CHARGING_STATUS: dict[int, str] = {
     1: "idle",
     2: "standby",
-    3: "charging",
+    CHARGING: "charging",
     4: "suspended by the charge point",
     5: "suspended by the vehicle",
     6: "completed",
@@ -107,18 +110,6 @@ MODELS: dict[int, str] = {
 }
 
 
-def _meaning(table: dict[int, str], code: RegisterValue) -> str | None:
-    """Return what a code means, or None -- never a made-up label.
-
-    `None` for an unknown code rather than "unknown", because an entity
-    reporting the string "unknown" looks like a reading and sorts among real
-    ones. A missing value is the honest form of not knowing.
-    """
-    if code is None:
-        return None
-    return table.get(int(code))
-
-
 class WallboxIdentity(Component):
     """What the wallbox is: model, type code, phase count, firmware.
 
@@ -157,7 +148,7 @@ class WallboxIdentity(Component):
     @property
     def model(self) -> str | None:
         """Name the model from its type code, falling back to the text."""
-        named = _meaning(MODELS, self.device_type_code)
+        named = meaning(MODELS, self.device_type_code)
         if named is not None:
             return named
         text = self.model_name
@@ -203,7 +194,7 @@ class WallboxRatings(Component):
     @property
     def phase_mode(self) -> str | None:
         """Whether it is charging on one phase or three."""
-        return _meaning(PHASE_MODE, self.phase_mode_raw)
+        return meaning(PHASE_MODE, self.phase_mode_raw)
 
 
 class WallboxLive(Component):
@@ -314,12 +305,12 @@ class WallboxLive(Component):
     @property
     def charging_status(self) -> str | None:
         """What the session is doing, in words."""
-        return _meaning(CHARGING_STATUS, self.charging_status_raw)
+        return meaning(CHARGING_STATUS, self.charging_status_raw)
 
     @property
     def start_mode(self) -> str | None:
         """How this session was started."""
-        return _meaning(START_MODE, self.start_mode_raw)
+        return meaning(START_MODE, self.start_mode_raw)
 
     @property
     def charging(self) -> bool | None:
@@ -333,7 +324,7 @@ class WallboxLive(Component):
         code = self.charging_status_raw
         if code is None:
             return None
-        return int(code) == 3
+        return int(code) == CHARGING
 
     @property
     def vehicle_connected(self) -> bool | None:
@@ -401,7 +392,7 @@ class WallboxSettings(Component):
     @property
     def phase_mode_setpoint(self) -> str | None:
         """How many phases it is configured to use."""
-        return _meaning(PHASE_MODE, self.phase_mode_setpoint_raw)
+        return meaning(PHASE_MODE, self.phase_mode_setpoint_raw)
 
     @property
     def charger_enabled(self) -> bool | None:

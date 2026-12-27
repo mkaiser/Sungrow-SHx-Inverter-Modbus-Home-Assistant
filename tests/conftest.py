@@ -5,11 +5,14 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Generator
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
+
+if TYPE_CHECKING:
+    from sungrow_modbus.capability_test import CapabilityTest
 
 SERIAL = "A123456789"
 
@@ -279,3 +282,28 @@ def full_unit(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
     for offset, word in enumerate(encode_string(REFERENCE_FIRMWARE, 15)):
         sungrow_unit.input[13249 + offset] = word
     return sungrow_unit
+
+
+class FieldsInverter:
+    """Answers `field` from a dict, which is all `Derived` asks of it."""
+
+    def __init__(self, values: dict[str, Any]) -> None:
+        """Keep the values to answer from."""
+        self.values = values
+
+    def field(self, name: str) -> Any:
+        """Return a field's value, None for one not given."""
+        return self.values.get(name)
+
+
+async def preflighted_run(unit: MockModbusUnit, **options: Any) -> CapabilityTest:
+    """Return a capability test on `unit`, planned and past its preflight."""
+    from sungrow_modbus import SungrowInverter
+    from sungrow_modbus.capability_test import CapabilityTest, Options
+
+    inverter = SungrowInverter(unit)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, options=Options(**options), clock=FakeClock())
+    run._plan_budget()
+    await run._preflight()
+    return run

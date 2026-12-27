@@ -13,7 +13,7 @@ from modbus_connection import ModbusExceptionError
 
 from ..device import MappedDevice
 from ..document_probes import UNAVAILABLE
-from ..model import UpdateReport, words_text
+from ..model import SETTLES_NOTHING, UpdateReport, words_text
 from .registers import (
     COMPONENTS,
     SERIAL_COUNT,
@@ -75,12 +75,16 @@ async def async_probe(unit: Any) -> bool:
     A code, not a dongle's 0 or the unavailable sentinel. The same test the
     diagnosis makes (`document_probes.meter_unit`). An exception response
     is an answer, False; a timeout or a lost link raises, so a caller can
-    tell "nothing here" from "could not ask".
+    tell "nothing here" from "could not ask". So does a busy dongle's 0x04 or
+    0x06, which says "ask me later" of any register (`SETTLES_NOTHING`), as
+    the pack's probe reads it (`battery/discovery.py`).
     """
     from ..addresses import METER_DEVICE_CODE
 
     try:
         words = await unit.read_input_registers(METER_DEVICE_CODE.address, 1)
+    except SETTLES_NOTHING:
+        raise
     except ModbusExceptionError:
         return False
     return bool(words) and int(words[0]) != 0 and int(words[0]) not in UNAVAILABLE

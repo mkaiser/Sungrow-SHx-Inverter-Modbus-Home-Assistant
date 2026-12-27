@@ -13,17 +13,10 @@ from typing import Any
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
-from sungrow_modbus import SungrowInverter
-from sungrow_modbus.capability_test import (
-    CONFIRMED,
-    NO_EFFECT,
-    CapabilityTest,
-    Options,
-    ledger,
-)
+from sungrow_modbus.capability_test import CONFIRMED, NO_EFFECT, CapabilityTest, ledger
 from sungrow_modbus.capability_test.records import Sample
 
-from .conftest import FakeClock
+from .conftest import preflighted_run as _run
 
 CHARGE_START = 33148  # holding 33149, 10 W
 DISCHARGE_START = 33149  # holding 33150, 10 W
@@ -37,15 +30,6 @@ def house(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
     sungrow_unit.holding[CHARGE_START] = 10
     sungrow_unit.holding[DISCHARGE_START] = 10
     return sungrow_unit
-
-
-async def _run(unit: MockModbusUnit, **options: Any) -> CapabilityTest:
-    inverter = SungrowInverter(unit)
-    await inverter.async_update()
-    run = CapabilityTest(inverter, options=Options(**options), clock=FakeClock())
-    run._plan_budget()
-    await run._preflight()
-    return run
 
 
 def _script(run: CapabilityTest, battery: list[float], *, export: float = 0.0) -> None:

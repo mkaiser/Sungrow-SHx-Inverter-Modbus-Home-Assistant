@@ -163,13 +163,14 @@ from(bucket: "Home Assistant")
   |> to(bucket: "Home Assistant")
 ```
 
-`scripts/helpers/influx_migration.py --format flux --bucket "<bucket>"`
-prints this for every pair, **without** the `stop:`. Add it before running
-anything: without it the copy overwrites the new series' own points wherever
-old and new overlap.
+The `stop:` is the point: without it the copy overwrites the new series' own
+points wherever old and new overlap.
 
 **Either version**: `scripts/helpers/influx_copy.py` does Steps 2 to 4 over
-the HTTP API, standard library only. Without `--write` it only reads and
+the HTTP API, standard library only. Its 2.x path was never run on a 2.x
+server: read the dry run's table and check one pair before the rest. Its
+pacing flags (`--pause`, `--since`, `--max-heap-mb`) are for 1.x, and it
+refuses them on 2.x. Without `--write` it only reads and
 prints a table per pair: the measurement (`V>A` where the unit changed and the
 copy goes to the new measurement), the cut-off, the points to copy, and
 *overlap*. With `--write` and `--only <object id>` it copies one pair and
@@ -211,10 +212,10 @@ is part of the series key and `SELECT … INTO` keeps it. There are two routes:
 - `influx_copy.py` above, which reads the old series in windows of seven days
   and writes each point back with the new `entity_id`. It works the same on
   every installation, and each window is checked.
-- The export, rewrite and import route the helper prints
-  (`--format influxql`): `influx_inspect export`, a `sed` per pair on the
-  line protocol, import into a **new** database. Use it for very large
-  series. It needs shell access to the InfluxDB host. The importer writes
+- Export, rewrite and import, by hand: `influx_inspect export`, a `sed` per
+  pair on the line protocol (anchored on `,entity_id=<old>` followed by a
+  comma or a space, and on the pair's `domain`), import into a **new**
+  database. Use it for very large series. It needs shell access to the InfluxDB host. The importer writes
   into the database the export file names in its `# CONTEXT-DATABASE:` line
   (and creates the one in `CREATE DATABASE`), whatever the command line
   says: change both lines to the new database's name before importing, or

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from unittest.mock import patch
 
 from modbus_connection import IllegalDataAddressError, IllegalDataValueError
 from modbus_connection.mock import MockModbusUnit
@@ -31,6 +30,7 @@ from sungrow_modbus.capability_test.documented import CONFIRMED
 from sungrow_modbus.string_inverter.firmware import POWER_LIMITATION_CONFIRMED
 
 from .conftest import SERIAL, encode_string
+from .flow_helpers import setup_inverter_entry
 from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
 RESULTS = (
@@ -83,19 +83,9 @@ def _unit(code: int = SG15RT, dsp: str = DSP, limited: bool = True) -> Sg:
 async def _setup(
     hass: HomeAssistant, unit: Sg, mode: str = MODE_DEVICES
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_MODE: mode},
-        unique_id=SERIAL,
-        title="SG15RT",
+    return await setup_inverter_entry(
+        hass, unit, data={**ENTRY_DATA, CONF_MODE: mode}, title="SG15RT"
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 def _ids(hass: HomeAssistant) -> dict[str, str]:

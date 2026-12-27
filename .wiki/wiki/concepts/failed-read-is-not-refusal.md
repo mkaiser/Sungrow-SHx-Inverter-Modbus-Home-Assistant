@@ -95,3 +95,12 @@ mid-block retry. Which failure depends on why it reconnected: after a hang-up
 it is a dropped connection, which is evidence; after a timeout it is a
 timeout, which never is (`block_test.attempt`, `RawClient.after_timeout`,
 `tests/test_block_read_test.py`).
+
+## A busy dongle is no answer about a register
+
+0x04 and 0x06 from a WiNet-S say "ask me later" of any register
+(`SETTLES_NOTHING` in `src/sungrow_modbus/model.py`). The pack's probe and
+the EnergyBridge's both raise on them instead of reading "nothing here"
+(`src/sungrow_modbus/battery/discovery.py`,
+`src/sungrow_modbus/energybridge/device.py`, `tests/test_energybridge.py`).
+

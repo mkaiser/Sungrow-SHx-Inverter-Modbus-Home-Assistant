@@ -20,14 +20,12 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
-from homeassistant.const import CONF_HOST, CONF_PORT
+from custom_components.sungrow_modbus.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.addresses import DIRECT_ONLY_PROBE
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import ENTRY_DATA
 
 
 async def _measured(

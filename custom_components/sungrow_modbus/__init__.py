@@ -58,13 +58,13 @@ from .const import (
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
     MODE_DEVICES,
-    MODE_DIAGNOSTICS,
     UNIT_247_KINDS,
 )
 from .coordinator import (
     SungrowConfigEntry,
     SungrowDataUpdateCoordinator,
     SungrowRuntimeData,
+    diagnostics_only,
 )
 from .dashboard import async_register as async_register_dashboard
 from .diagnosis import DiagnosisRunner
@@ -466,7 +466,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> b
     # readings. Everything above is what a diagnosis needs; the value platforms
     # are the part a contributor did not ask for. It is promoted from the
     # options flow, which is where the entity-ids question gets put.
-    if entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS:
+    if diagnostics_only(entry):
         _LOGGER.info(
             "%s set up for diagnostics only: %d components polling, "
             "the diagnosis mode, start, stop and history controls, and no "

@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING, Any
 from modbus_connection import ModbusError, ModbusExceptionError
 
 from .addresses import reg
-from .model import SETTLES_NOTHING, Silent
+from .model import SETTLES_NOTHING, Silent, runs
 
 if TYPE_CHECKING:
     from modbus_connection.model import Component
@@ -479,15 +479,9 @@ NO_ANSWER = "no_answer"
 
 def _spans(space: str, addresses: set[int]) -> list[str]:
     """Return sorted addresses as `NO_ANSWER` runs."""
-    runs: list[list[int]] = []
-    for address in sorted(addresses):
-        if runs and address == runs[-1][1] + 1:
-            runs[-1][1] = address
-        else:
-            runs.append([address, address])
     return [
         f"{space} {first}" if first == last else f"{space} {first}-{last}"
-        for first, last in runs
+        for first, last in runs(addresses)
     ]
 
 

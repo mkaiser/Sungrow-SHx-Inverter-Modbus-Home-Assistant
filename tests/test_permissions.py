@@ -43,7 +43,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_MODE,
     CONF_PERMISSIONS,
-    CONF_UNIT_ID,
     DOMAIN,
     MODE_DIAGNOSTICS,
     PERMISSION_CAPABILITY_TEST,
@@ -60,7 +59,7 @@ from homeassistant.components.select import (
     DOMAIN as SELECT_DOMAIN,
     SERVICE_SELECT_OPTION,
 )
-from homeassistant.const import ATTR_DEVICE_ID, ATTR_ENTITY_ID, CONF_HOST, CONF_PORT
+from homeassistant.const import ATTR_DEVICE_ID, ATTR_ENTITY_ID, CONF_HOST
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import device_registry as dr
@@ -71,8 +70,7 @@ from .conftest import (
     SH10RT_INPUT_REGISTERS,
     encode_string,
 )
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import ENTRY_DATA
 
 MIN_SOC = "number.sh10rt_battery_min_soc"
 EMS = "select.sh10rt_ems_mode"

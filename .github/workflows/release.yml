@@ -27,7 +27,13 @@
 #            index's cache first, eleven minutes.
 #
 # A re-run after a partial upload completes it: the upload skips the files
-# PyPI already has.
+# PyPI already has. The release job therefore fails when PyPI has the version
+# with other bytes than it built: a moved tag would otherwise end in a GitHub
+# release of code PyPI does not serve.
+#
+# Who may start it is not decided here: a tag push runs the tagged commit's
+# own copy of this file. The tag ruleset and the `pypi` environment's reviewer
+# and tag rule decide that (`doc/maintainer_setup.md`, section 1).
 name: Release integration
 
 on:
@@ -65,6 +71,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+
+      # Against a mistake, not against misuse: a tag set on a commit of a
+      # side branch, which no push to main ever checked.
+      - name: The tagged commit must be on main
+        run: |
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$(git rev-parse --short HEAD) is not on main: tag a commit of main"
+            exit 1
+          fi
 
       - name: Resolve version from the tag
         id: version
@@ -137,6 +153,17 @@ jobs:
             dist/sungrow_modbus-${{ steps.version.outputs.version }}-py3-none-any.whl
             dist/sungrow_modbus-${{ steps.version.outputs.version }}.tar.gz
           if-no-files-found: error
+
+      # The upload skips a file PyPI already has, so a second run of a
+      # version publishes nothing and would still create the GitHub release.
+      # The build is reproducible: other bytes mean another commit.
+      - name: A version PyPI already has must be these files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >-
+          python scripts/release/check_published_files.py "$VERSION"
+          "dist/sungrow_modbus-${VERSION}-py3-none-any.whl"
+          "dist/sungrow_modbus-${VERSION}.tar.gz"
 
       # Pinned to a commit, the branch named beside it; the
       # copier-agent-workflow-update review bumps both, here and in

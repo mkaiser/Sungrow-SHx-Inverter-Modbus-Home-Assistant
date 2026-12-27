@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Boot a second Home Assistant that installs this integration the way a user
-# does: through the Marketplace (or HACS), from this repository.
+# does: through the Marketplace, from this repository.
 #
 # ## Why this is not the dev instance
 #
@@ -8,74 +8,37 @@
 # repository, so the instance runs the working tree. That is what you want
 # while writing code and exactly wrong for testing an install:
 #
-# - HACS downloads into `<config>/custom_components/<domain>`. Through that
-#   symlink it would write *into the repository*, over tracked files, and drop
-#   its own `hacs/` directory next to the integration where hassfest and the
-#   test suite would then find it.
+# - The Marketplace downloads into `<config>/custom_components/<domain>`.
+#   Through that symlink it would write *into the repository*, over tracked
+#   files.
 # - The downloaded copy ships the same domain, `sungrow_modbus`. Two copies at
 #   one path is the conflict `doc/installing.md` warns users about,
 #   not an upgrade.
 #
-# So this is a separate config directory, on a separate port, holding a
-# separate Home Assistant. Nothing here symlinks anything: whatever runs in it
-# arrived the way a stranger's copy arrives.
+# So this is a separate config directory (`config-marketplace/`), on a
+# separate port (:8126), holding a separate Home Assistant from a venv of its
+# own (`.venv-marketplace/`, the reference clone's month: `ha_venv.sh`), so a
+# testbed's installs never reach the dev environment. Nothing here symlinks
+# anything: whatever runs in it arrived the way a stranger's copy arrives.
 #
-#     scripts/dev/hacs_testbed.sh                # set up if needed, then boot
-#     scripts/dev/hacs_testbed.sh --update       # re-download HACS first
-#     scripts/dev/hacs_testbed.sh --setup-only   # prepare it, do not boot
-#     scripts/dev/hacs_testbed.sh --reset        # delete the testbed and start over
-#     PORT=8130 scripts/dev/hacs_testbed.sh      # somewhere else
+#     scripts/dev/marketplace_testbed.sh                # set up if needed, then boot
+#     scripts/dev/marketplace_testbed.sh --setup-only   # prepare it, do not boot
+#     scripts/dev/marketplace_testbed.sh --reset        # delete the testbed and start over
+#     PORT=8130 scripts/dev/marketplace_testbed.sh      # somewhere else
 #
-# ## The Marketplace, from Home Assistant 2026.11
+# The Marketplace is HACS built into Home Assistant, from 2026.11, the
+# integration's minimum: Settings -> Marketplace. The HACS installer stops
+# there.
 #
-# 2026.11 builds HACS in, as Settings -> Marketplace, and the HACS installer
-# stops there. `--marketplace` boots that instead: Home Assistant 2026.11 from
-# a venv of its own (`.venv-marketplace/`, created on first use, so a
-# testbed's installs never reach the dev environment), against
-# `config-marketplace/` on :8126, with nothing downloaded. Add this
-# repository there with Add from link.
-#
-#     scripts/dev/hacs_testbed.sh --marketplace              # 2026.11, fresh
-#     scripts/dev/hacs_testbed.sh --marketplace --adopt-hacs # from a copy of config-hacs/
-#     scripts/dev/hacs_testbed.sh --marketplace --reset      # delete config-marketplace/
-#
-# `--adopt-hacs` starts it from a copy of `config-hacs/`, HACS and its
-# installed integration included: the upgrade a HACS user makes. `config-hacs/`
-# itself is not touched.
-#
-# The parts that cannot be scripted are printed before it boots: Home
-# Assistant's own onboarding, and HACS asking GitHub to authorise this
-# instance through a device code.
+# The parts that cannot be scripted are printed before it boots: connecting
+# GitHub through a device code, and adding the repository from a link.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-marketplace=false
-adopt=false
-for argument in "$@"; do
-    case "${argument}" in
-        --marketplace) marketplace=true ;;
-        --adopt-hacs) adopt=true ;;
-    esac
-done
-if [[ "${adopt}" == true && "${marketplace}" == false ]]; then
-    echo "--adopt-hacs only makes sense with --marketplace" >&2
-    exit 2
-fi
-
-if [[ "${marketplace}" == true ]]; then
-    NAME="config-marketplace"
-    PORT="${PORT:-8126}"
-    VENV="${PWD}/.venv-marketplace"
-    HASS="${VENV}/bin/hass"
-    HA_PIN="homeassistant==2026.11.*"
-else
-    NAME="config-hacs"
-    PORT="${PORT:-8124}"
-    HASS="hass"
-fi
+NAME="config-marketplace"
+PORT="${PORT:-8126}"
 CONFIG="${PWD}/${NAME}"
-HACS_URL="https://github.com/hacs/integration/releases/latest/download/hacs.zip"
 REPOSITORY="https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
 # REMOVE-WHEN(T-052 (Preview users handover)): the handover check installs the preview first.
 PREVIEW="${REPOSITORY}-preview"
@@ -111,13 +74,10 @@ print(pid)
 PYTHON
 }
 
-update=false
 boot=true
 for argument in "$@"; do
     case "${argument}" in
-        --update) update=true ;;
         --setup-only) boot=false ;;
-        --marketplace | --adopt-hacs) ;;
         --reset)
             if pid="$(running_pid)"; then
                 echo "${NAME} is being served right now by pid ${pid}." >&2
@@ -125,15 +85,10 @@ for argument in "$@"; do
                 exit 2
             fi
             # Deliberately not `rm -rf $CONFIG` from a variable that could be
-            # empty: an unset CONFIG would make that `rm -rf /`. Each path is
+            # empty: an unset CONFIG would make that `rm -rf /`. The path is
             # spelled out, and checked first.
-            if [[ "${marketplace}" == true ]]; then
-                target="${PWD}/config-marketplace"
-            else
-                target="${PWD}/config-hacs"
-            fi
-            if [[ -d "${target}" ]]; then
-                rm -rf "${target}"
+            if [[ -d "${PWD}/config-marketplace" ]]; then
+                rm -rf "${PWD}/config-marketplace"
                 echo "deleted ${NAME}/ -- the next run starts from nothing"
             else
                 echo "${NAME}/ does not exist; nothing to reset"
@@ -142,7 +97,7 @@ for argument in "$@"; do
             ;;
         *)
             echo "unknown option: ${argument}" >&2
-            echo "usage: $0 [--marketplace [--adopt-hacs]] [--update] [--setup-only] [--reset]" >&2
+            echo "usage: $0 [--setup-only] [--reset]" >&2
             exit 2
             ;;
     esac
@@ -163,27 +118,9 @@ ALREADY
     exit 0
 fi
 
-if [[ "${marketplace}" == true ]]; then
-    if [[ ! -x "${HASS}" ]]; then
-        echo "creating ${VENV} with ${HA_PIN} -- a few minutes, once"
-        python3 -m venv "${VENV}"
-        "${VENV}/bin/pip" install --quiet --upgrade pip
-        "${VENV}/bin/pip" install --quiet "${HA_PIN}"
-    fi
-    if [[ "${adopt}" == true ]]; then
-        if [[ -e "${CONFIG}" ]]; then
-            echo "${NAME}/ exists already; --reset it first to adopt config-hacs/ afresh." >&2
-            exit 2
-        fi
-        if [[ ! -f "${PWD}/config-hacs/custom_components/hacs/manifest.json" ]]; then
-            echo "config-hacs/ has no HACS install to adopt; run make hacs first." >&2
-            exit 2
-        fi
-        cp -a "${PWD}/config-hacs" "${CONFIG}"
-        rm -f "${CONFIG}/.ha_run.lock"
-        echo "copied config-hacs/ to ${NAME}/ -- 2026.11 takes HACS over on its first boot"
-    fi
-fi
+# shellcheck source=scripts/dev/ha_venv.sh
+source "${PWD}/scripts/dev/ha_venv.sh"
+HASS="${VENV}/bin/hass"
 
 mkdir -p "${CONFIG}"
 
@@ -201,15 +138,15 @@ fi
 #
 # Nothing here needs the bundle. `homeassistant/bootstrap.py`'s
 # DEFAULT_INTEGRATIONS already sets up frontend, analytics, person, backup
-# and the helpers unless recovery mode is on; HACS's manifest declares http,
-# websocket_api, lovelace, repairs and persistent_notification, and Home
-# Assistant sets a config entry's dependencies up when it loads. So the list
-# below is only what somebody looking at this instance would otherwise miss.
-if [[ ! -f "${CONFIG}/configuration.yaml" ]] || ! grep -q "hacs_testbed v3" "${CONFIG}/configuration.yaml"; then
+# and the helpers unless recovery mode is on, and Home Assistant sets a
+# config entry's dependencies up when it loads. So the list below is only
+# what somebody looking at this instance would otherwise miss.
+if [[ ! -f "${CONFIG}/configuration.yaml" ]] || ! grep -q "marketplace_testbed v4" "${CONFIG}/configuration.yaml"; then
     cat > "${CONFIG}/configuration.yaml" <<YAML
-# Written by scripts/dev/hacs_testbed.sh -- an instance for testing the HACS
-# install of this integration. Delete the directory to start over.
-# hacs_testbed v3
+# Written by scripts/dev/marketplace_testbed.sh -- an instance for testing
+# the Marketplace install of this integration. Delete the directory to start
+# over.
+# marketplace_testbed v4
 #
 # No \`http:\` block, deliberately. Home Assistant 2026.9 keeps the HTTP
 # config in .storage/http and ignores this file once it has migrated it --
@@ -228,32 +165,10 @@ history:
 logger:
   default: info
   logs:
-    custom_components.hacs: debug
     custom_components.sungrow_modbus: debug
     sungrow_modbus: debug
 YAML
     echo "wrote ${CONFIG}/configuration.yaml"
-fi
-
-# HACS is itself a custom integration, and it is not in HACS -- it is the one
-# thing you install by hand. Its release asset unpacks flat, so it goes into a
-# directory of its own.
-if [[ "${marketplace}" == false ]] && { [[ ! -f "${CONFIG}/custom_components/hacs/manifest.json" ]] || [[ "${update}" == true ]]; }; then
-    echo "downloading HACS from ${HACS_URL}"
-    rm -rf "${CONFIG}/custom_components/hacs"
-    mkdir -p "${CONFIG}/custom_components/hacs"
-    scratch="$(mktemp -d)"
-    trap 'rm -rf "${scratch}"' EXIT
-    curl -fsSL -o "${scratch}/hacs.zip" "${HACS_URL}"
-    python3 -c "
-import sys, zipfile
-zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])
-" "${scratch}/hacs.zip" "${CONFIG}/custom_components/hacs"
-    version="$(python3 -c "
-import json, pathlib, sys
-print(json.loads(pathlib.Path(sys.argv[1]).read_text())['version'])
-" "${CONFIG}/custom_components/hacs/manifest.json")"
-    echo "HACS ${version} unpacked into config-hacs/custom_components/hacs"
 fi
 
 # The port, written where 2026.9 reads it. Not in configuration.yaml: see
@@ -263,10 +178,10 @@ python3 "${PWD}/scripts/dev/ha_http_port.py" "${CONFIG}" "${PORT}"
 
 # Nothing is symlinked here. Said out loud because every other script in this
 # repository does the opposite, and because a symlink at this path would let
-# HACS write into tracked files.
+# the Marketplace write into tracked files.
 if [[ -L "${CONFIG}/custom_components" ]]; then
     echo "error: ${CONFIG}/custom_components is a symlink." >&2
-    echo "This testbed must hold real directories, or HACS writes into the repository." >&2
+    echo "This testbed must hold real directories, or the Marketplace writes into the repository." >&2
     exit 1
 fi
 
@@ -278,7 +193,6 @@ print(json.loads(pathlib.Path(sys.argv[1]).read_text())['version'])
 " "${CONFIG}/custom_components/sungrow_modbus/manifest.json")"
 fi
 
-if [[ "${marketplace}" == true ]]; then
 cat <<NEXT
 
 ========================================================================
@@ -312,69 +226,8 @@ ${NAME}/                                  http://localhost:${PORT}
 ========================================================================
 
 NEXT
-else
-cat <<NEXT
-
-========================================================================
-A Home Assistant for testing the HACS install
-config-hacs/                                       http://localhost:${PORT}
-========================================================================
-
-  This integration here:  ${installed}
-  HACS:                   $(python3 -c "
-import json, pathlib
-print(json.loads(pathlib.Path('${CONFIG}/custom_components/hacs/manifest.json').read_text())['version'])
-")
-
-  Onboarding is done for you, in the background, as soon as this
-  instance is serving: log in as dev / dev. Those credentials are
-  deliberately public and only ever acceptable because this directory is
-  gitignored and holds fabricated data.
-
-  What this script cannot do for you
-
-  1  Settings -> Devices & services -> Add integration -> HACS.
-     It asks you to authorise a GitHub account by typing a code at
-     https://github.com/login/device. That is HACS talking to GitHub, not
-     to this project, and it cannot be automated from here.
-
-  2  HACS -> three dots -> Custom repositories. Add
-     ${REPOSITORY}
-     with category Integration. Then open it and Download.
-
-  3  Restart Home Assistant. The library comes from PyPI on the way up,
-     which is the step that surprises people -- it needs working internet
-     and it makes that one boot slower.
-
-  4  Settings -> Devices & services -> Add integration ->
-     Sungrow Modbus.
-
-  What to watch for, because this is the install a user gets
-
-  - The version HACS shows is the release tag (v1.0.0 and on), the one a
-    bug report should quote.
-  - The library is pip-installed from PyPI against the pin in
-    manifest.json. If that fails, setup fails with RequirementsNotFound
-    and the integration never appears -- which is what
-    scripts/release/check_pinned_library.py exists to catch before a user does.
-  - Nothing in this directory is the working tree. A change you make in
-    the repository does **not** appear here until it is released.
-    Use \`make dev\` for the other thing.
-
-  First boot downloads component requirements and logs setup errors while
-  it does; the UI 404s until it settles. Not a bug.
-
-========================================================================
-
-NEXT
-fi
-
 if [[ "${boot}" == false ]]; then
-    if [[ "${marketplace}" == true ]]; then
-        echo "--setup-only: not booting. \`make marketplace\` when you want it."
-    else
-        echo "--setup-only: not booting. \`make hacs\` when you want it."
-    fi
+    echo "--setup-only: not booting. \`make marketplace\` when you want it."
     exit 0
 fi
 

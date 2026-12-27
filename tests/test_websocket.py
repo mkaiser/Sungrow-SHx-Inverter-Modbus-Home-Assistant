@@ -6,7 +6,6 @@ from dataclasses import replace
 import json
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
 
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry, MockUser
@@ -14,7 +13,6 @@ from pytest_homeassistant.common import MockConfigEntry, MockUser
 from custom_components.sungrow_modbus import diagnosis_settings
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
-    CONF_UNIT_ID,
     CONF_WALLBOX_MANAGED_BY,
     DIAGNOSIS_ISSUE_URL,
     DOMAIN,
@@ -28,25 +26,16 @@ from homeassistant.setup import async_setup_component
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 
 HOST = "192.0.2.7"
 
 
 async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
     assert await async_setup_component(hass, "websocket_api", {})
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={CONF_HOST: HOST, CONF_PORT: 502, CONF_UNIT_ID: 1},
-        unique_id=SERIAL,
-        title="SH10RT",
+    return await setup_inverter_entry(
+        hass, unit, data={CONF_HOST: HOST, CONF_PORT: 502}
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 def _device(hass: HomeAssistant, entry_id: str) -> str:

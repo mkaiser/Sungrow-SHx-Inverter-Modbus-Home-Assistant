@@ -18,12 +18,15 @@ names on documents of the same device (its stand-in serial), which is a typo
 
 from __future__ import annotations
 
-import argparse
 from collections import Counter
 import json
 from pathlib import Path
 import sys
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from generated import main as write_or_check
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "device-diagnosis" / "results"
@@ -122,24 +125,7 @@ def render() -> str:
 
 def main() -> int:
     """Rewrite the list, or check the committed one is current."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-
-    rendered = render()
-    if args.check:
-        if OUTPUT.read_text(encoding="utf-8") != rendered:
-            print(
-                f"{WHAT} is stale.\n"
-                "Run scripts/generate/generate_contributors.py and commit it.",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"{WHAT} matches the diagnoses")
-        return 0
-    OUTPUT.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {WHAT}")
-    return 0
+    return write_or_check(__doc__, __file__, OUTPUT, render, what=WHAT)
 
 
 if __name__ == "__main__":

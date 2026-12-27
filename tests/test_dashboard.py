@@ -17,16 +17,14 @@ import urllib.error
 
 from modbus_connection.mock import MockModbusUnit
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus import dashboard
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus import cards
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 
 SCRIPT = Path(__file__).parent.parent / "scripts" / "release" / "fetch_cards.py"
 spec = importlib.util.spec_from_file_location("fetch_cards", SCRIPT)
@@ -34,23 +32,13 @@ assert spec is not None and spec.loader is not None
 fetch_cards = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fetch_cards)
 
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
-
 
 def _module_urls(hass: HomeAssistant) -> list[str]:
     return [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if dashboard.URL_BASE in u]
 
 
 async def _setup(hass: HomeAssistant, unit: MockModbusUnit, serial: str) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=serial, title=serial
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    await setup_inverter_entry(hass, unit, unique_id=serial, title=serial)
 
 
 async def test_the_module_is_added_and_served(

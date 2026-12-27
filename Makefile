@@ -54,16 +54,12 @@ sim: ## Regenerate the register seed and serve it on :5020
 simulate: sim
 .PHONY: simulate
 
-hacs: ## Boot a second HA on :8124 that installs this integration through HACS
-	scripts/dev/hacs_testbed.sh $(ARGS)
-.PHONY: hacs
-
-hassfest: ## Run hassfest on the integration (2026.11 venv, the reference clone from make refs)
+hassfest: ## Run hassfest on the integration (a venv of the reference clone's Home Assistant, from make refs)
 	scripts/dev/hassfest.sh
 .PHONY: hassfest
 
-marketplace: ## Boot HA 2026.11 on :8126 that installs this integration through its Marketplace
-	scripts/dev/hacs_testbed.sh --marketplace $(ARGS)
+marketplace: ## Boot a second HA on :8126 that installs this integration through its Marketplace
+	scripts/dev/marketplace_testbed.sh $(ARGS)
 .PHONY: marketplace
 
 forget: ## Forget the stored inverter, so the next boot re-detects it

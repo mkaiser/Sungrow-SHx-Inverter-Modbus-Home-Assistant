@@ -17,8 +17,7 @@ from modbus_connection import IllegalDataAddressError, ServerDeviceFailureError
 from modbus_connection.mock import MockModbusUnit
 import pytest
 
-from sungrow_modbus import SungrowInverter
-from sungrow_modbus.capability_test import CONFIRMED, CapabilityTest, Options
+from sungrow_modbus.capability_test import CONFIRMED, CapabilityTest
 from sungrow_modbus.capability_test.choosing import (
     inverter_clock,
     window_around,
@@ -28,7 +27,7 @@ from sungrow_modbus.capability_test.probes import CHARGE_WINDOW, DISCHARGE_WINDO
 from sungrow_modbus.capability_test.records import EffectResult, Sample
 from sungrow_modbus.capability_test.verdicts import NO_EFFECT, TWO_ANSWERS
 
-from .conftest import FakeClock
+from .conftest import preflighted_run as _run
 
 #: Protocol addresses, one below the registers.
 CLOCK = 4999  # holding 5000-5005
@@ -67,15 +66,6 @@ def house(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
         unit.holding.update(dict(zip(block, (0, 0, 24, 0, 0, 0, 0, 0), strict=True)))
     unit.holding[WEEKEND_ENABLE] = 0xAA
     return unit
-
-
-async def _run(unit: MockModbusUnit, **options: Any) -> CapabilityTest:
-    inverter = SungrowInverter(unit)
-    await inverter.async_update()
-    run = CapabilityTest(inverter, options=Options(**options), clock=FakeClock())
-    run._plan_budget()
-    await run._preflight()
-    return run
 
 
 # -- the arithmetic ----------------------------------------------------------

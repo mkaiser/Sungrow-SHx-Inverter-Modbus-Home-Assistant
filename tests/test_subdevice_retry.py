@@ -18,7 +18,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
 from .conftest import SERIAL
-from .test_battery_entities import CELL_WORDS, ENTRY_DATA, PACK_WORDS
+from .flow_helpers import ENTRY_DATA
+from .test_battery_entities import CELL_WORDS, PACK_WORDS
 from .test_energybridge import bridge_words
 from .wallbox_helpers import WORDS as WALLBOX_WORDS
 

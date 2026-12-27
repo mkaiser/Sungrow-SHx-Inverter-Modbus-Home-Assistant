@@ -16,18 +16,20 @@ from modbus_connection import (
     GatewayTargetError,
     IllegalDataAddressError,
     ModbusTimeoutError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
 )
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.energybridge_descriptions import (
     CHANNEL_2_DESCRIPTIONS,
     ENERGYBRIDGE_DESCRIPTIONS,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.addresses import reg
@@ -35,9 +37,8 @@ from sungrow_modbus.energybridge import SungrowEnergyBridge, async_probe
 from sungrow_modbus.energybridge.registers import COMPONENTS
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 from .wallbox_helpers import WORDS as WALLBOX_WORDS
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 #: Invented: twenty characters, as the bridge's serial is.
 BRIDGE_SERIAL = "E123456789F123456789"
@@ -201,15 +202,20 @@ async def test_a_probe_that_got_no_answer_says_so() -> None:
         await async_probe(unit)
 
 
+@pytest.mark.parametrize("busy", [ServerDeviceBusyError, ServerDeviceFailureError])
+async def test_a_busy_dongle_is_not_an_absent_bridge(busy: type[Exception]) -> None:
+    """0x04 and 0x06 are "ask me later" of any register, not "nothing here"."""
+    unit = bridge_unit()
+    unit.fail_read(reg(4127), busy(), register_type="input")
+    with pytest.raises(busy):
+        await async_probe(unit)
+
+
 async def _setup(
     hass: HomeAssistant,
     inverter: MockModbusUnit,
     unit_3: MockModbusUnit | None,
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RS"
-    )
-    entry.add_to_hass(hass)
     empty = MockModbusConnection().for_unit(9)
     empty.input = {}
     empty.holding = {}
@@ -221,12 +227,7 @@ async def _setup(
             return unit_3
         return empty
 
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, units=units, title="SH10RS")
 
 
 def _readings(hass: HomeAssistant, entry_id: str) -> dict[str, str]:

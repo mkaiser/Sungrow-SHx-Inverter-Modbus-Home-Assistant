@@ -4,7 +4,7 @@
 Home Assistant's recorder follows a renamed entity; an InfluxDB does not. It
 keeps every point under the `entity_id` tag it was written with, so an id
 change splits each series in two. `influx_migration.py` prints the artefacts
-to read (Grafana regexes, recipes); this script does the copy, guided:
+to read (Grafana regexes, the table of ids); this script does the copy, guided:
 
 * **read-only unless `--write`**: without it, it connects, looks and prints a
   table per pair -- the measurement, the cut-off, how many points it would
@@ -42,9 +42,9 @@ included. Credentials come from the environment, never from the command line:
 
     # InfluxDB 1.x (the Home Assistant add-on: --url http://a0d7b954-influxdb:8086)
     python influx_copy.py --pairs diag.json --url http://influx:8086 \
-        --database homeassistant
+        --database home_assistant
     python influx_copy.py --pairs diag.json ... --only total_pv_generation --write
-    # InfluxDB 2.x
+    # InfluxDB 2.x (never run on a 2.x server: check one pair before the rest)
     python influx_copy.py --pairs diag.json --url http://influx:8086 \
         --org home --bucket "Home Assistant"
 
@@ -620,6 +620,9 @@ def split_series_key(key: str) -> tuple[str, dict[str, str]]:
 class V2:
     """InfluxDB 2.x through its HTTP API: Flux reads, counts and copies.
 
+    **Never run on a 2.x server**: written from the API's documentation and
+    held by `tests/test_influx_copy.py`'s fake alone.
+
     The copy keeps each point's `_measurement`: an entity whose unit changed
     keeps its old points in the old unit's measurement (not tried on a 2.x
     server; 1.x moves them, `V1.plan`).
@@ -802,9 +805,17 @@ def main() -> int:
         "for ids changed before the integration recorded them; repeat it, older first",
     )
     parser.add_argument("--url", required=True, help="e.g. http://localhost:8086")
-    parser.add_argument("--database", help="InfluxDB 1.x database")
+    parser.add_argument(
+        "--database",
+        help="InfluxDB 1.x database; Home Assistant's default is home_assistant",
+    )
     parser.add_argument("--org", help="InfluxDB 2.x organization")
-    parser.add_argument("--bucket", help="InfluxDB 2.x bucket")
+    parser.add_argument(
+        "--bucket",
+        help="InfluxDB 2.x bucket; Home Assistant's default is 'Home Assistant'. "
+        "The 2.x path was never run on a 2.x server: check the dry run's table "
+        "and one pair before the rest",
+    )
     parser.add_argument(
         "--only",
         action="append",
@@ -855,6 +866,11 @@ def main() -> int:
     if args.database and not (args.org or args.bucket):
         client: V1 | V2 = V1(args.url, args.database)
     elif args.org and args.bucket and not args.database:
+        if args.pause or args.since or args.max_heap_mb:
+            parser.error(
+                "--pause, --since and --max-heap-mb pace the 1.x copy only: on "
+                "2.x the server copies each pair's whole range in one query"
+            )
         client = V2(args.url, args.org, args.bucket)
     else:
         parser.error("give --database (1.x) or --org and --bucket (2.x)")

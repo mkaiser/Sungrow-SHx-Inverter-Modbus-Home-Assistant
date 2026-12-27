@@ -101,44 +101,24 @@ running:
       with the integration and Home Assistant would report a circular import
       when the config flow loads.
 
-  hacs_testbed:
-    why: >-
-      A second Home Assistant with the separate HACS installed, for one
-      question only: the upgrade of somebody who installed the preview
-      through HACS before 2026.11, which the Marketplace adopts on its first
-      start (marketplace_testbed's --adopt-hacs). Nobody installs through HACS
-      on 2026.11, the minimum.
-    command: scripts/dev/hacs_testbed.sh      # make hacs; --update, --setup-only, --reset
-    listens: 0.0.0.0:8124
-    config: config-hacs/                  # gitignored entirely
-    note: >-
-      Nothing in it is symlinked, which is the difference from the instance
-      above and is deliberate. HACS downloads into
-      <config>/custom_components/<domain>, so through a symlink it would write
-      into the repository over tracked files -- and the preview channel ships
-      the same domain, so two copies at one path is a conflict rather than an
-      upgrade. What runs here is what was published.
-    manual_steps: >-
-      Add integration -> HACS, which authorises a GitHub
-      account through a device code at https://github.com/login/device --
-      HACS talking to GitHub, not to this project, and not automatable. Then
-      Custom repositories -> this repository's URL, category Integration ->
-      Download -> restart. The script prints all of it before it boots.
-
   marketplace_testbed:
     why: >-
-      The install a user gets: Home Assistant 2026.11, the integration's
-      minimum, where HACS is built in as Settings -> Marketplace and its
-      installer stops. It runs from a venv of its own, so a testbed's installs
-      never reach the dev environment.
-    command: scripts/dev/hacs_testbed.sh --marketplace   # make marketplace; --adopt-hacs, --reset
+      The install a user gets: HACS is built into Home Assistant as Settings
+      -> Marketplace from 2026.11, the integration's minimum, and its
+      installer stops there. It runs from a venv of its own
+      (scripts/dev/ha_venv.sh: the Home Assistant of the reference clone's
+      month), so a testbed's installs never reach the dev environment.
+      Nothing in it is symlinked: the Marketplace downloads into
+      <config>/custom_components/<domain>, so through a symlink it would write
+      into the repository over tracked files. What runs here is what was
+      published.
+    command: scripts/dev/marketplace_testbed.sh   # make marketplace; --setup-only, --reset
     listens: 0.0.0.0:8126
     config: config-marketplace/           # gitignored entirely, like .venv-marketplace/
     manual_steps: >-
       Settings -> Marketplace -> Connect GitHub (the same device code), then
       Add from link -> this repository's URL, type Integration -> Download -> restart.
-      --adopt-hacs starts from a copy of config-hacs/ instead, the upgrade a
-      HACS user makes.
+      The script prints all of it before it boots.
 
   login:
     # Created by the onboarding API for this dev instance only.
@@ -294,7 +274,7 @@ real_hardware:
       Yes: --network=host shares the host's interfaces and multicast with it.
     what_it_changes:
       - >-
-        Ports: -p and --publish are ignored. Home Assistant (8123, 8124, 8125, 8126)
+        Ports: -p and --publish are ignored. Home Assistant (8123, 8125, 8126)
         and the simulator (5020) bind on the host itself, so they collide with
         anything there already on those ports. VS Code's forwardPorts still
         works.
@@ -477,7 +457,7 @@ web_gui:
 
   to_your_desktop:
     how: >-
-      Automatic. devcontainer.json declares forwardPorts [8123, 5020, 8124, 8125, 8126], so VS
+      Automatic. devcontainer.json declares forwardPorts [8123, 5020, 8125, 8126], so VS
       Code forwards 8123 to the host's localhost as soon as something listens.
     url: http://localhost:8123
     if_it_does_not_appear: >-

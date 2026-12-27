@@ -22,7 +22,7 @@ import urllib.request
 
 import pytest
 
-sys.path.insert(0, "scripts/helpers")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "helpers"))
 
 from influx_copy import (
     V1,
@@ -572,3 +572,36 @@ def test_a_window_of_no_days_is_refused(
         influx_copy.main()
     assert stopped.value.code == 2
     assert "above 0" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "flag", [["--pause", "30"], ["--since", "2024-01-01"], ["--max-heap-mb", "700"]]
+)
+def test_the_pacing_flags_are_refused_on_2x(
+    flag: list[str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """They pace the 1.x copy alone; silently ignored, they would promise it."""
+    import influx_copy
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "influx_copy.py",
+            "--pairs",
+            str(tmp_path / "none.json"),
+            "--url",
+            "http://influx",
+            "--org",
+            "home",
+            "--bucket",
+            "Home Assistant",
+            *flag,
+        ],
+    )
+    with pytest.raises(SystemExit) as stopped:
+        influx_copy.main()
+    assert stopped.value.code == 2
+    assert "1.x copy only" in capsys.readouterr().err

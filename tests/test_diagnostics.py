@@ -35,6 +35,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 from .wallbox_helpers import WALLBOX_SERIAL, setup_wallbox_entry as _setup_wallbox
 
 ENTRY_DATA = {
@@ -48,21 +49,7 @@ ENTRY_DATA = {
 async def _setup(
     hass: HomeAssistant, unit: MockModbusUnit, options: dict | None = None
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options or {},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
-        return_value=unit,
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, data=ENTRY_DATA, options=options)
 
 
 async def test_it_identifies_the_hardware(

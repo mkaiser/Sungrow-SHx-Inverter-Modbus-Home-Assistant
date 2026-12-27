@@ -141,6 +141,9 @@ class ReportedTransport(NamedTuple):
     """How `doc/compatibility.md` names it."""
     word: str
     """Its word in a filename."""
+    row: str
+    """How the wanted list's transport row names it: no comma, since the row
+    joins its routes with them."""
 
 
 #: What each `TRANSPORT_CLAIMS` key means once it is in a document.
@@ -159,26 +162,31 @@ REPORTED_TRANSPORTS: dict[str, ReportedTransport] = {
         "direct to the inverter's LAN port (reported by the contributor)",
         "direct LAN port",
         "direct-lan",
+        "direct LAN",
     ),
     "winet_lan": ReportedTransport(
         "through a WiNet-S, wired (reported by the contributor)",
         "WiNet-S, wired",
         "winet-lan",
+        "WiNet-S wired",
     ),
     "winet_wlan": ReportedTransport(
         "through a WiNet-S, over WiFi (reported by the contributor)",
         "WiNet-S, WiFi",
         "winet-wlan",
+        "WiNet-S over WiFi",
     ),
     "winet": ReportedTransport(
         "through a WiNet-S (reported by the contributor)",
         "WiNet-S",
         "winet",
+        "WiNet-S",
     ),
     "logger": ReportedTransport(
         "through a Logger (reported by the contributor)",
         "Logger",
         "logger",
+        "Logger",
     ),
     # Direct, as 6100 reads it: over the RS485 port the inverter answers as on
     # its LAN port, so only the owner can tell the two apart (T-270 (RS485
@@ -188,8 +196,9 @@ REPORTED_TRANSPORTS: dict[str, ReportedTransport] = {
         "(reported by the contributor)",
         "RS485",
         "rs485",
+        "RS485",
     ),
-    "unsure": ReportedTransport("", "", ""),
+    "unsure": ReportedTransport("", "", "", ""),
 }
 
 #: The filename word for each reported transport.
@@ -201,6 +210,22 @@ TRANSPORT_WORDS: dict[str, str] = {
 #: the owner said nothing. A WiNet-S and a Logger both refuse 6100, so the
 #: measurement names a module and never which one.
 MEASURED_TRANSPORT_WORDS: dict[str, str] = {"direct": "direct-lan", "module": "module"}
+
+
+class MeasuredTransport(NamedTuple):
+    """How the generated pages name what a measured verdict claims."""
+
+    table: str
+    """In `doc/compatibility.md`."""
+    row: str
+    """In the wanted list's transport row."""
+
+
+#: The names of what a measured verdict claims (`claim_of`).
+MEASURED_TRANSPORTS: dict[str, MeasuredTransport] = {
+    "direct": MeasuredTransport("direct LAN port", "direct LAN"),
+    "module": MeasuredTransport("WiNet-S / Logger", "WiNet-S or Logger"),
+}
 
 
 def claim_of(verdict: str) -> str | None:

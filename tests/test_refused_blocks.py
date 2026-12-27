@@ -17,20 +17,19 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.coordinator import TransitionLog
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus import UpdateReport
 from sungrow_modbus.hybrid_inverter.device import SungrowInverter
 
 from .conftest import SERIAL
+from .flow_helpers import ENTRY_DATA
 
 #: Protocol address of input 6227, where the monthly PV yields start: a block
 #: a WiNet-S refuses, polled in the slowest tier.
 HISTORY = 6226
 BLOCK = "pv_generation_history"
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
 def _refuse(unit: MockModbusUnit, error: Exception | None) -> None:

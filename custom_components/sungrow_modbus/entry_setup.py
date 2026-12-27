@@ -39,7 +39,6 @@ from .const import (
     CONF_EXPORT_WRITE_SCALE_PROBE,
     CONF_INTERVALS,
     CONF_KIND,
-    CONF_MODE,
     CONF_SEEN_TRACKERS,
     CONF_SILENT_UNITS,
     CONF_TLS,
@@ -50,10 +49,8 @@ from .const import (
     KIND_SITE,
     KIND_STRING_INVERTER,
     KIND_WALLBOX,
-    MODE_DEVICES,
-    MODE_DIAGNOSTICS,
 )
-from .coordinator import InverterCoordinator, SungrowConfigEntry
+from .coordinator import InverterCoordinator, SungrowConfigEntry, diagnostics_only
 from .diagnosis_settings import RUN_OPTIONS
 from .links import link_params
 from .route import async_direct, connection_text, route_key, web_interface
@@ -141,10 +138,7 @@ def platforms(entry: SungrowConfigEntry) -> list[Platform]:
         return IHOMEMANAGER_PLATFORMS
     if entry.data.get(CONF_KIND) in DIAGNOSIS_ONLY_KINDS:
         return UNIT_247_PLATFORMS
-    if (
-        entry.data.get(CONF_KIND) != KIND_WALLBOX
-        and entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS
-    ):
+    if entry.data.get(CONF_KIND) != KIND_WALLBOX and diagnostics_only(entry):
         return DIAGNOSTIC_PLATFORMS
     if entry.data.get(CONF_KIND) == KIND_STRING_INVERTER:
         return STRING_INVERTER_PLATFORMS

@@ -9,7 +9,11 @@ and `WallboxSide` the wallbox's own registers beside it
 
 from __future__ import annotations
 
-from modbus_connection import IllegalDataValueError, ServerDeviceFailureError
+from modbus_connection import (
+    IllegalDataValueError,
+    ModbusTimeoutError,
+    ServerDeviceFailureError,
+)
 
 from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.wallbox import capability_test as wct
@@ -208,9 +212,9 @@ class FakeWallbox:
         if self.drop_writes_after is not None and len(self.writes) >= (
             self.drop_writes_after
         ):
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         if self.restore_fails and word == self.original[address]:
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         self.writes.append((address, word))
         if (
             self.restore_lands_after_s is not None
@@ -314,7 +318,7 @@ class FakeHouse:
         if self.lose_inverter_after is not None and len(self.writes) >= (
             self.lose_inverter_after
         ):
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         if self.restore_refused and word == self.original.get(address) and self.writes:
             raise ServerDeviceFailureError(message="server device failure")
         if address == ev.USER_CURRENT:

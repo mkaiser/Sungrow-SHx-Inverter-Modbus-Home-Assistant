@@ -11,18 +11,17 @@ So this exists, and its limits are the point:
 
 * it **never connects to anything**. It reads the entity descriptions in
   this repository and prints text;
-* what it prints is **for review**, not for piping into a shell. Rewriting
-  someone's time-series database is not a thing to do on the strength of a
-  script that has never seen their data;
-* the **delete step is commented out**, always. Nobody has ever regretted
-  keeping the old series a week longer.
+* what it prints is **for review**: the Grafana regexes that match a series
+  under either name, or the plain table of old and new ids;
+* it prints **no rewrite recipe**. Copying the history is `influx_copy.py`'s,
+  which looks at the database first and copies only up to each new series'
+  first point.
 
 The cheapest fix is the first one: a Grafana regex matching both names costs
 nothing and needs no rewrite at all.
 
     python scripts/helpers/influx_migration.py --device SH10RT
-    python scripts/helpers/influx_migration.py --device SH10RT --format flux
-    python scripts/helpers/influx_migration.py --device SH10RT --format influxql
+    python scripts/helpers/influx_migration.py --device SH10RT --format table
     python scripts/helpers/influx_migration.py --device SH10RT --reverse
     python scripts/helpers/influx_migration.py --pairs <diagnostics download>.json
 
@@ -129,83 +128,6 @@ def grafana(rows: list[Pair]) -> str:
     return "\n".join(lines)
 
 
-def flux(rows: list[Pair], bucket: str) -> str:
-    """Return Flux that copies each series to the new tag value (InfluxDB 2.x)."""
-    lines = [
-        "// InfluxDB 2.x. Run one at a time, in the Data Explorer, and check the",
-        "// row count before and after. These COPY: the old series is untouched.",
-        "// Put the new series' first point in each range()'s stop: past it, the",
-        "// copy would overwrite points the new series already holds.",
-        "// influx_copy.py finds each cut-off and copies with it.",
-        "//",
-        f"// Bucket assumed to be {bucket!r}; change it if yours differs.",
-        "",
-    ]
-    lines += [
-        f"// {pair.why}\n"
-        f'from(bucket: "{bucket}")\n'
-        f"  |> range(start: 0)\n"
-        f'  |> filter(fn: (r) => r["domain"] == "{pair.domain}" and '
-        f'r["entity_id"] == "{pair.old}")\n'
-        f'  |> set(key: "entity_id", value: "{pair.new}")\n'
-        f'  |> to(bucket: "{bucket}")\n'
-        for pair in rows
-    ]
-    lines.append(
-        "// Deleting the old series is deliberately not written out here. Keep it\n"
-        "// until you have looked at a dashboard covering the seam, then remove it\n"
-        "// by hand with the delete API."
-    )
-    return "\n".join(lines)
-
-
-def influxql(rows: list[Pair], database: str) -> str:
-    """Return the export/rewrite/import recipe for InfluxDB 1.x.
-
-    InfluxQL cannot change a tag value: tags are part of the series key, so
-    `SELECT INTO` carries the old key with it. The only route is out to line
-    protocol, rewrite the text, and back in — which is why this prints a recipe
-    to read rather than commands to run.
-    """
-    lines = [
-        "# InfluxDB 1.x. A tag is part of the series key, so InfluxQL cannot",
-        "# rewrite one -- SELECT INTO carries the old key with it. The route is",
-        "# out to line protocol, rewrite the text, and back in.",
-        "#",
-        "# influx_copy.py does the copy through the HTTP API instead, without",
-        "# shell access to the InfluxDB host, and only up to each new series'",
-        "# first point; this recipe is for a database too large for it.",
-        "#",
-        "# 1. Export. Do this on the InfluxDB host, with the service running.",
-        "#    The Home Assistant add-on keeps its data under /data/influxdb.",
-        f"influx_inspect export -database {database} \\",
-        "  -datadir /var/lib/influxdb/data -waldir /var/lib/influxdb/wal \\",
-        "  -out /tmp/ha-export.lp -compress=false",
-        "",
-        "# 2. Rewrite the entity_id tag. Anchored on the tag at both ends, so a",
-        "#    value that is a prefix of another entity's cannot be caught by",
-        "#    mistake, and on the domain, since two domains can share an id. Line",
-        "#    protocol sorts tags by key: domain comes before entity_id, and a",
-        "#    space ends the last tag.",
-    ]
-    lines += [
-        f"sed -i 's/\\(,domain={pair.domain}\\(,.*\\)\\{{0,1\\}}\\)"
-        f",entity_id={pair.old}\\([, ]\\)/\\1,entity_id={pair.new}\\3/'"
-        f" /tmp/ha-export.lp    # {pair.why}"
-        for pair in rows
-    ]
-    lines += [
-        "",
-        "# 3. Import into a NEW database, then compare before switching Grafana.",
-        "influx -import -path=/tmp/ha-export.lp -precision=ns \\",
-        f"  -database={database}_migrated",
-        "",
-        "# 4. Deleting the old database is deliberately left commented out.",
-        f"# DROP DATABASE {database}",
-    ]
-    return "\n".join(lines)
-
-
 def reversed_pairs(rows: list[Pair]) -> list[Pair]:
     """Return the changes the other way round, modern ids to legacy ones."""
     return [pair._replace(old=pair.new, new=pair.old) for pair in rows]
@@ -234,17 +156,13 @@ def main() -> int:
     )
     parser.add_argument(
         "--format",
-        choices=("grafana", "flux", "influxql", "table"),
+        choices=("grafana", "table"),
         default="grafana",
     )
     parser.add_argument(
         "--reverse",
         action="store_true",
         help="migrating back: modern ids to legacy ones",
-    )
-    parser.add_argument("--bucket", default="homeassistant", help="InfluxDB 2.x bucket")
-    parser.add_argument(
-        "--database", default="homeassistant", help="InfluxDB 1.x database"
     )
     args = parser.parse_args()
 
@@ -267,12 +185,8 @@ def main() -> int:
         width = max(map(len, olds))
         for old, pair in zip(olds, rows, strict=True):
             print(f"{old:<{width}}  ->  {pair.domain}.{pair.new}")
-    elif args.format == "grafana":
-        print(grafana(rows))
-    elif args.format == "flux":
-        print(flux(rows, args.bucket))
     else:
-        print(influxql(rows, args.database))
+        print(grafana(rows))
 
     print(f"\n# {len(rows)} entities.", file=sys.stderr)
     if args.device:

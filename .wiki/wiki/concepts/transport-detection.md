@@ -39,6 +39,15 @@ capability varies by transport as well as by model.
   [the reading](../sources/silent-unit-proxy-and-dongle-2026-12-20-summary.md)). What
   tells a proxy from the inverter is its MAC, not a register:
   [telling a proxy from the inverter](telling-a-proxy-from-the-inverter.md).
+- **The generated tables read the measurement first** (`route_of` in
+  `scripts/generate/document_route.py`, for `doc/compatibility.md`,
+  `doc/firmware_support.md` and the wanted list): an owner's answer stands
+  where it agrees with the verdict or the verdict claims nothing, and adds
+  what no register says (wired or WiFi, a Logger, RS485). Contradicted, the
+  row is read as measured and its Connection cell shows both: three
+  documents whose owners said direct LAN while 6100 was refused had lost
+  their dongle mark, and printed a module's zeros as trackers the inverter
+  has (`tests/test_compatibility_table.py`).
 - **Not with 13265**, which names the fitted module, not the one in the path.
 - **Not with round-trip time**, which times the reader's path.
 - **WiFi versus Ethernet is not determinable** over Modbus.

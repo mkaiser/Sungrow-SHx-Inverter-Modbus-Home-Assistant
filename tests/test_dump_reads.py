@@ -10,7 +10,7 @@ falls back to reading singly, and what the budget does when it runs out.
 from collections.abc import Generator
 from unittest.mock import patch
 
-from modbus_connection import IllegalDataAddressError
+from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
 import pytest
 
 from sungrow_modbus.dump import async_dump, block_count, decoded_fields, masked
@@ -79,9 +79,9 @@ async def test_a_timed_out_address_is_recorded_apart_from_a_refused_one() -> Non
 
     async def read(space: str, address: int, count: int) -> list[int]:
         if count > 1 and address <= 120 < address + count:
-            raise TimeoutError
+            raise ModbusTimeoutError
         if address in (110, 111, 112):
-            raise TimeoutError
+            raise ModbusTimeoutError
         if address == 115:
             raise ServerDeviceBusyError
         if address == 117:
@@ -116,7 +116,7 @@ async def test_a_dropped_block_is_retried_before_it_is_believed() -> None:
     async def read(space: str, address: int, count: int) -> list[int]:
         attempts.append((address, count))
         if len(attempts) == 1:
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         return [0] * count
 
     dump = await async_dump(read, bands=BANDS)
@@ -186,7 +186,7 @@ async def test_a_quiet_address_is_waited_on_once_in_a_run() -> None:
         if count == 1:
             asked.append(address)
         if address <= quiet < address + count:
-            raise TimeoutError
+            raise ModbusTimeoutError
         if address <= refused < address + count:
             raise IllegalDataAddressError
         return [address + offset for offset in range(count)]

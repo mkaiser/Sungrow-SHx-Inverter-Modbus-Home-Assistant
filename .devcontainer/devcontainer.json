@@ -96,21 +96,13 @@
     "GH_CONFIG_DIR": "/home/vscode/.claude/gh-devcontainer"
   },
 
-  "forwardPorts": [8123, 5020, 8124, 8125, 8126],
+  "forwardPorts": [8123, 5020, 8125, 8126],
   "portsAttributes": {
     "8123": {
       "label": "Home Assistant",
       "onAutoForward": "notify"
     },
-    // A second Home Assistant, from scripts/dev/hacs_testbed.sh, which installs
-    // the integration through HACS instead of symlinking the working tree.
-    // Two instances at once is the point: one is the code you are writing,
-    // the other is what a user actually receives.
-    "8124": {
-      "label": "Home Assistant (HACS testbed)",
-      "onAutoForward": "notify"
-    },
-    // A third Home Assistant, from `make dev-real`: the same working tree as
+    // A second Home Assistant, from `make dev-real`: the same working tree as
     // :8123, against a real inverter instead of the simulator, with a config
     // directory of its own so a day on hardware leaves the simulator's
     // history and entity ids alone.
@@ -118,8 +110,10 @@
       "label": "Home Assistant (real hardware)",
       "onAutoForward": "notify"
     },
-    // The same on Home Assistant 2026.11, through its built-in Marketplace
-    // (hacs_testbed.sh --marketplace), from a venv of its own.
+    // Another, from scripts/dev/marketplace_testbed.sh, which installs the
+    // integration through the Marketplace instead of symlinking the working
+    // tree, from a venv of its own. Two instances at once is the point: one
+    // is the code you are writing, the other is what a user actually receives.
     "8126": {
       "label": "Home Assistant (Marketplace testbed)",
       "onAutoForward": "notify"

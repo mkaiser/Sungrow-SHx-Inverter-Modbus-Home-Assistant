@@ -61,12 +61,10 @@ REPO_PATH = re.compile(
 )
 
 #: Where diagnoses are committed, each of which must have a source page.
-DOCUMENT_DIRS = (
-    "device-diagnosis/results/inverter",
-    "device-diagnosis/results/wallbox",
-    "device-diagnosis/results/ihomemanager",
-    "device-diagnosis/results/logger",
-    "device-diagnosis/results/string_inverter",
+DOCUMENT_DIRS = tuple(
+    f"device-diagnosis/results/{folder.name}/"
+    for folder in sorted((REPO / "device-diagnosis" / "results").iterdir())
+    if folder.is_dir()
 )
 
 

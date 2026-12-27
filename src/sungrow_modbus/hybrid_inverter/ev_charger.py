@@ -67,10 +67,11 @@ from datetime import UTC, date, datetime, timedelta
 from modbus_connection.model import Component, gauge, integer, uint32
 
 from ..addresses import reg
+from ..const import MODE_DISABLED, MODE_ENABLED
 
 #: The words of the on/off register and of the grid-surplus flag.
-ON = 0xAA
-OFF = 0x55
+ON = MODE_ENABLED
+OFF = MODE_DISABLED
 
 FAST = 160
 PV_SURPLUS = 161
@@ -87,7 +88,7 @@ MODES: dict[int, str] = {
 }
 
 #: The charger access port's codes: a port, or Off.
-ACCESS_OFF = 0x55
+ACCESS_OFF = MODE_DISABLED
 ACCESS_PORTS: dict[int, str] = {0xA1: "rs485_1", 0xA2: "rs485_2"}
 
 #: The user-defined current's scale, in amperes per count. Settled by what the

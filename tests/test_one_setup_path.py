@@ -41,21 +41,9 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 
 from .conftest import SERIAL
+from .flow_helpers import TemporaryUnit as _TemporaryUnit
 
 HOST = "192.168.178.35"
-
-
-class _TemporaryUnit:
-    """What `async_get_temporary_unit` returns: a unit, in a context manager."""
-
-    def __init__(self, unit: MockModbusUnit) -> None:
-        self._unit = unit
-
-    async def __aenter__(self) -> MockModbusUnit:
-        return self._unit
-
-    async def __aexit__(self, *args: object) -> None:
-        return None
 
 
 async def _set_up(hass: HomeAssistant, unit: MockModbusUnit) -> dict:

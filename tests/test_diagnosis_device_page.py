@@ -32,7 +32,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_TRANSPORT,
     CONF_MODE,
     CONF_REPORTER,
-    CONF_UNIT_ID,
     DIAGNOSIS_ISSUE_URL,
     DIAGNOSIS_MODE_AUTO_REPEAT,
     DIAGNOSIS_MODE_READ_ONLY,
@@ -45,7 +44,7 @@ from custom_components.sungrow_modbus.const import (
 from custom_components.sungrow_modbus.diagnosis import DiagnosisRunner, DiagnosisState
 from custom_components.sungrow_modbus.diagnosis_entities import DIAGNOSIS_ENTITIES
 from custom_components.sungrow_modbus.texts import async_cached_texts
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE, Platform
+from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -53,8 +52,7 @@ from homeassistant.util import dt as dt_util
 from sungrow_modbus import block_test, document_probes
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import ENTRY_DATA, setup_inverter_entry
 
 #: What a diagnostics-only entry creates, and the whole of it.
 DIAGNOSTIC_ENTITIES = {
@@ -95,19 +93,6 @@ DIAGNOSTIC_ENTITIES = {
 CONNECTION = "sensor.sh10rt_connection"
 
 
-class _TemporaryUnit:
-    """What `async_get_temporary_unit` returns: a unit, in a context manager."""
-
-    def __init__(self, unit: MockModbusUnit) -> None:
-        self._unit = unit
-
-    async def __aenter__(self) -> MockModbusUnit:
-        return self._unit
-
-    async def __aexit__(self, *args: object) -> None:
-        return None
-
-
 async def _finished(hass: HomeAssistant, runner: Any) -> None:
     """Wait for a run, a background task `async_block_till_done` does not wait for.
 
@@ -122,19 +107,7 @@ async def _finished(hass: HomeAssistant, runner: Any) -> None:
 async def _setup(
     hass: HomeAssistant, unit: MockModbusUnit, mode: str = MODE_DEVICES
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, CONF_MODE: mode},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, data={CONF_MODE: mode}, check=False)
 
 
 # --- what a diagnostics-only entry is made of ------------------------------

@@ -357,7 +357,7 @@ async def test_a_lost_link_mid_run_is_still_put_back() -> None:
     async def write(address: int, word: int) -> None:
         calls["n"] += 1
         if calls["n"] == 3:
-            raise TimeoutError("the link dropped")
+            raise ModbusTimeoutError("the link dropped")
         house.lose_inverter_after = None
         await real(address, word)
 

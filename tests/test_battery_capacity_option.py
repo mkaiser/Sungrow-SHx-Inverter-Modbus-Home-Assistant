@@ -18,7 +18,6 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus.const import (
     CONF_BATTERY_CAPACITY,
     CONF_BATTERY_CAPACITY_REPORTED,
-    CONF_UNIT_ID,
     DOMAIN,
     SECTION_ADVANCED,
     SECTION_CAPABILITY_TEST,
@@ -27,14 +26,12 @@ from custom_components.sungrow_modbus.const import (
     SECTION_PERMISSIONS,
     SECTION_POLLING,
 )
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import setup_inverter_entry
 
 #: Register 5639's address: the inverter's report of the pack's size, x0.01 kWh.
 CAPACITY_ADDRESS = 5638
@@ -49,20 +46,7 @@ async def _setup(
     unit.input[CAPACITY_ADDRESS] = capacity
     # Max and min SoC, 90 % and 10 %: unseeded, every charge would be 0.
     unit.holding.update({13057: 900, 13058: 100})
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data=ENTRY_DATA,
-        options=options or {},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, options=options)
 
 
 def _battery_section(result: Any) -> dict[str, Any]:

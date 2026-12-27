@@ -8,11 +8,14 @@ fail if any of those properties stop holding.
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 import sys
 
 import pytest
 
-sys.path.insert(0, "scripts/generate/tables")
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate" / "tables")
+)
 
 from legacy_entities import ENTITIES
 

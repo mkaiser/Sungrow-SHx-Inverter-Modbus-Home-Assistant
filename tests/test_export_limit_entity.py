@@ -25,8 +25,6 @@ from custom_components.sungrow_modbus.const import (
     CONF_EXPORT_WRITE_SCALE,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
     CONF_EXPORT_WRITE_SCALE_PROBE,
-    CONF_UNIT_ID,
-    DOMAIN,
 )
 from custom_components.sungrow_modbus.diagnosis_document import async_build
 from homeassistant.components.number import (
@@ -34,13 +32,12 @@ from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
     SERVICE_SET_VALUE,
 )
-from homeassistant.const import ATTR_ENTITY_ID, CONF_HOST, CONF_PORT
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from .conftest import SERIAL, encode_string
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .conftest import encode_string
+from .flow_helpers import setup_inverter_entry
 
 LIMIT_ENTITY = "number.sh10rt_feed_in_limit"
 
@@ -108,19 +105,7 @@ async def _setup(
         unit.input[INVERTER_FIRMWARE] = encode_string(inverter_firmware, 15)
     unit.input[MINIMUM] = minimum // 10
     unit.input[MAXIMUM] = maximum // 10
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={**ENTRY_DATA, **(data or {})},
-        unique_id=SERIAL,
-        title="SH10RT",
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, unit, data=data)
 
 
 async def _set(hass: HomeAssistant, value: float) -> None:

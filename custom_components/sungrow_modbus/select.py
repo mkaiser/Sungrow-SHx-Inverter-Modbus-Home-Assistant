@@ -21,8 +21,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from sungrow_modbus.hybrid_inverter import ev_charger
 
-from .const import CONF_KIND, CONF_MODE, KIND_SITE, MODE_DEVICES, MODE_DIAGNOSTICS
-from .coordinator import SungrowConfigEntry
+from .const import CONF_KIND, KIND_SITE
+from .coordinator import SungrowConfigEntry, diagnostics_only
 from .diagnosis_entities import DiagnosisModeSelect
 from .entity import SungrowEntity, SungrowSelectDescription
 from .select_descriptions import SELECT_DESCRIPTIONS
@@ -61,7 +61,7 @@ async def async_setup_entry(
         runtime_data.is_wallbox_only
         or runtime_data.is_string_inverter
         or runtime_data.is_device_only
-        or entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS
+        or diagnostics_only(entry)
     ):
         # None of them has settings to offer beside it: an SG and an
         # iHomeManager are read only by decision, and the others have no

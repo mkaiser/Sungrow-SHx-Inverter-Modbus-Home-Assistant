@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Boot a minimal Home Assistant with the Sungrow SHx integration loaded.
-set -e
+set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
@@ -68,7 +68,7 @@ import sys
 config = Path(os.environ["SUNGROW_DEV_CONFIG_DIR"])
 # A running instance holds the entries in memory and writes them back, so the
 # forgotten one would return. Home Assistant leaves `.ha_run.lock` behind on
-# exit: only a live pid in it means an instance (`hacs_testbed.sh` says more).
+# exit: only a live pid in it means an instance (`marketplace_testbed.sh` says more).
 try:
     pid = json.loads((config / ".ha_run.lock").read_text(encoding="utf-8"))["pid"]
 except (OSError, ValueError, KeyError, TypeError):
@@ -148,5 +148,5 @@ fi
 # found. It is `http`'s own default for an instance with no stored port
 # (`default_server_port` in `homeassistant/components/http/config.py`), so
 # from the second boot on the pinned store decides and this is ignored.
-# `hacs_testbed.sh` does the same for the same reason.
+# `marketplace_testbed.sh` does the same for the same reason.
 SETUP_PORT="${PORT}" hass --config "${CONFIG}"

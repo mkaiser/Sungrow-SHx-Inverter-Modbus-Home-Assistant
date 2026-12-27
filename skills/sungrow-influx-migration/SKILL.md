@@ -84,6 +84,13 @@ python3 influx_copy.py --pairs diagnostics.json --url http://<host>:8086 --datab
 # 2.x: --org <org> --bucket "<bucket>" instead of --database
 ```
 
+**On InfluxDB 2.x, say so first**: the script's 2.x path was never run on a
+2.x server. The dry run reads only; read its table with the person, and
+check the first pair in Grafana or the Data Explorer before any other. The
+pacing flags below (`--pause`, `--since`, `--max-heap-mb`) are for 1.x; the
+script refuses them on 2.x, where the server copies a pair's whole range in
+one query.
+
 This run is not paced, whatever flags it gets: it asks every new series for
 its first point and counts every old series whole. On a small host look at
 the headroom first (step 5).
@@ -153,7 +160,7 @@ those seconds. So:
   about three hours the host ran so short that it answered nothing (not
   Home Assistant, not SSH) until someone restarted it on site, while the
   copy went on and finished: the guard watches InfluxDB, not the host.
-- **Pace it** on a small host: `--pause 30 --since <a date before the
+- **Pace it** on a small host (1.x only): `--pause 30 --since <a date before the
   oldest point> --max-heap-mb 700`. The copy goes window by window, every
   pair in a 7-day window (one shard) before the next; the pause lets the
   shards it left go cold; `--since` spares the server a first-point query

@@ -10,15 +10,12 @@ trackers' voltage, never by a readback.
 from __future__ import annotations
 
 from typing import Any
-from unittest.mock import patch
 
 from modbus_connection import ServerDeviceFailureError
 from modbus_connection.mock import MockModbusUnit
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
-from homeassistant.const import CONF_HOST, CONF_PORT
+from custom_components.sungrow_modbus.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus import SungrowInverter
@@ -40,6 +37,7 @@ from sungrow_modbus.hybrid_inverter import capabilities
 from sungrow_modbus.hybrid_inverter.capabilities import Capability, resolve
 
 from .conftest import SERIAL, FakeClock, encode_string
+from .flow_helpers import setup_inverter_entry as _setup
 
 #: Protocol addresses, one below the register numbers 30230, 5011 and 5013.
 SCAN_ADDRESS = 30229
@@ -49,7 +47,6 @@ INVERTER_FIRMWARE_ADDRESS = 13249
 FIRMWARE = "SAPPHIRE-H_B001.V000.P020"
 #: A firmware no scan was watched on.
 UNWATCHED = "PEARL-H_B000.V000.P069"
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
 def _house(unit: MockModbusUnit, *, sweeps: bool) -> list[int]:
@@ -239,19 +236,6 @@ def test_only_watched_firmware_is_confirmed() -> None:
 
 
 # -- the button --------------------------------------------------------------
-
-
-async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 def _button(hass: HomeAssistant) -> str | None:

@@ -50,6 +50,7 @@ from modbus_connection import (
 from . import raw_client
 from .hybrid_inverter.registers import COMPONENTS
 from .identity import InverterIdentity
+from .model import runs
 
 if TYPE_CHECKING:
     from modbus_connection.model import Component
@@ -459,18 +460,11 @@ class Finding:
 def register_ranges(numbers: Iterable[int]) -> str:
     """Return "13200-13207" for eight consecutive numbers, "5242" for one.
 
-    Runs rather than a list, because consecutive addresses are the usual
-    shape -- one absent measuring point is a block of them -- and eight
-    numbers separated by commas hide whether they are contiguous.
+    Runs rather than a list (`model.runs`): eight numbers separated by
+    commas hide whether they are contiguous.
     """
-    runs: list[tuple[int, int]] = []
-    for number in sorted(numbers):
-        if runs and number == runs[-1][1] + 1:
-            runs[-1] = (runs[-1][0], number)
-        else:
-            runs.append((number, number))
     return ", ".join(
-        str(start) if start == end else f"{start}-{end}" for start, end in runs
+        str(start) if start == end else f"{start}-{end}" for start, end in runs(numbers)
     )
 
 

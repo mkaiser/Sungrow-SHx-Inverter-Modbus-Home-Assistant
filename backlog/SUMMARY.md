@@ -6,27 +6,30 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 94. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): On-demand 2, Go 3, Dependency 8, Upstream-release 2, Event 7, Hands 24.
+Waiting (see [Waiting](#waiting)): On-demand 2, Go 2, Dependency 8, Upstream-release 2, Event 7, Hands 22.
 
 ## Start now
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (7)
+### Agent (10)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
-| [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md) | high | agent | Next |  | Give an SH5K-30 its readings and its battery back: one block it never answers empties the whole fast input component. |
+| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | medium | agent | Next | 1 | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |
+| [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md) | medium | agent | Next |  | Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry power, as SH-RT firmware P023 does below about 160-257 W. |
 | [T-281 (Serial stand-in strength)](tasks/t-281%20-%20Serial-stand-in-strength.md) | medium | agent | Next |  | Decide whether the serial stand-in's reversibility is accepted or the stand-in is shortened. document_privacy.stand_in is an unsalted SHA-256 of the serial, published with as many decimal digits as the serial has characters. |
+| [T-301 (Site totals membership step)](tasks/t-301%20-%20Site-totals-membership-step.md) | medium | agent | Next |  | Decide how the Site's lifetime totals behave when the set of inverters they add up changes. site_descriptions.py's site_total_pv_generation and site_total_consumed_energy are state_class total with no last_reset, and their value (site.py) is a sum over whoever the Site names now. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
 | [T-269 (evcc skill)](tasks/t-269%20-%20evcc-skill.md) | medium | agent | Future |  | Write a user-facing skill, fetched by raw URL from README and `llms.txt`, that has an owner's assistant set up evcc on top of this integration, using only evcc's `homeassistant` templates, so this integration is the only program that opens a Modbus session or writes to a Sungrow device. |
+| [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | agent-live | Next |  | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
 | [T-273 (Usage statistics)](tasks/t-273%20-%20Usage-statistics.md) | low | agent | Future |  | Collect public usage numbers for the integration into a tracked history, without any telemetry from users' installations. |
 | [T-318 (Unseen privacy guards)](tasks/t-318%20-%20Unseen-privacy-guards.md) | low | agent | Future |  | Widen scripts/dev/check_privacy.py to what it cannot see today. |
 
-### Maintainer (35)
+### Maintainer (32)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
@@ -36,11 +39,9 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 5 | hands: a car at gerd's and somebody beside it |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | medium | Hands | Future | 3 | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | medium | Hands | Future | 2 | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
-| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | medium | Hands | Next | 1 | hands: an InfluxDB 2.x server to run the recipes on |
 | [T-041 (First Logger diagnosis)](tasks/t-041%20-%20First-Logger-diagnosis.md) | medium | Hands | Future | 1 | hands: a contributor with a Logger1000/3000/4000 |
 | [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md) | medium | Hands | Next |  | hands: an inverter behind a WiNet-S whose owner lets the blueprints write |
 | [T-251 (Dialogs in one language)](tasks/t-251%20-%20Dialogs-in-one-language.md) | medium | Verify | Next |  | hands: the maintainer opens the converted dialogs on a Home Assistant whose system language is German and profile English |
-| [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md) | medium | Go | Next |  | go: the maintainer's go to ask a P023 owner for a dusk recording |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | medium | Hands | Future |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | medium | Hands | Future |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
 | [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | medium | Hands | Future |  | hands: a full backup at gerd's and his consent |
@@ -57,7 +58,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | Verify | Future |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
-| [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | Hands | Next |  | hands: a cleared installation's wallbox and its app, to change Plug&Play |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
 | [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md) | low | Hands | Future |  | hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9) |
@@ -93,13 +93,13 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-264 (Managed wallbox repair)](tasks/t-264%20-%20Managed-wallbox-repair.md) | Verify |  |  |  | 2026-12-26 | wallbox, agent | A standalone wallbox capability test's leftover snapshot on a wallbox the inverter manages never restores: the inverter writes holding 21203 itself (0 A idle), so the repair's read-back of the snapshot's value never matches and it aborts with restore_failed and the generic disabled-charger text. |  | event: the next release installed at gerd, then the wallbox repair confirmed there |
 | [T-267 (Reset logged as error)](tasks/t-267%20-%20Reset-logged-as-error.md) | Upstream-release |  |  |  | 2026-12-26 | integration, agent, upstream | Ask tmodbus (wlcrs/tmodbus) to log a connection the peer reset below ERROR, or have the integration say once that it reconnects, since since 1.0.8 the next read reconnects and nothing is lost (#826). |  | upstream-release: tmodbus logs a connection the peer reset below ERROR (wlcrs/tmodbus issue drafted in tmp/replies.md, for the maintainer to post) |
 | [T-271 (MPPT3 kept at night)](tasks/t-271%20-%20MPPT3-kept-at-night.md) | Verify |  |  | @mppt3-session | 2026-12-27 | inverter, agent | Keep an MPPT3/MPPT4 capability once the inverter has shown it carrying a string, so a restart after dark no longer drops its entities until sunrise (#831). |  | event: a release with it, then an SH-T owner from #831 reloads after dark and MPPT3 stays |
-| [T-313 (Fable review follow-up)](tasks/t-313%20-%20Fable-review-follow-up.md) | Ready, parts 33/37 |  |  |  | 2026-12-28 | integration, agent | Work off what the complete code and doc review of 2026-12-27 left open: its 37 tasks, the audit rows and the steps after them. |  |  |
-| [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md) | Go |  |  |  | 2026-12-27 | inverter, agent | Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry power, as SH-RT firmware P023 does below about 160-257 W. |  | go: the maintainer's go to ask a P023 owner for a dusk recording |
+| [T-313 (Fable review follow-up)](tasks/t-313%20-%20Fable-review-follow-up.md) | Ready, parts 32/37 |  |  |  | 2026-12-28 | integration, agent | Work off what the complete code and doc review of 2026-12-27 left open: its 37 tasks, the audit rows and the steps after them. |  |  |
+| [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md) | Ready |  |  |  | 2026-12-27 | inverter, agent | Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry power, as SH-RT firmware P023 does below about 160-257 W. |  |  |
 | [T-281 (Serial stand-in strength)](tasks/t-281%20-%20Serial-stand-in-strength.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent, privacy | Decide whether the serial stand-in's reversibility is accepted or the stand-in is shortened. document_privacy.stand_in is an unsalted SHA-256 of the serial, published with as many decimal digits as the serial has characters. |  |  |
+| [T-301 (Site totals membership step)](tasks/t-301%20-%20Site-totals-membership-step.md) | Ready, part of T-313 |  |  |  | 2026-12-28 | integration, agent | Decide how the Site's lifetime totals behave when the set of inverters they add up changes. site_descriptions.py's site_total_pv_generation and site_total_consumed_energy are state_class total with no last_reset, and their value (site.py) is a sum over whoever the Site names now. |  |  |
 | [T-304 (Release publishing guards)](tasks/t-304%20-%20Release-publishing-guards.md) | Verify, part of T-313 |  |  |  | 2026-12-27 | release, person | Decide which guards the release to PyPI gets; most are repository settings only the maintainer can change. |  | event: the next release run of release.yml on a pushed tag |
-| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Hands, part of T-313 |  | 1 |  | 2026-12-28 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  | hands: an InfluxDB 2.x server to run the recipes on |
-| [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | Hands, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent-live | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |  | hands: a cleared installation's wallbox and its app, to change Plug&Play |
-| [T-321 (K family silent block)](tasks/t-321%20-%20K-family-silent-block.md) | Ready |  |  |  | 2026-12-28 | inverter, agent | Give an SH5K-30 its readings and its battery back: one block it never answers empties the whole fast input component. |  |  |
+| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Ready, part of T-313 |  | 1 |  | 2026-12-28 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  |  |
+| [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent-live | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |  |  |
 
 ## Release
 
@@ -238,7 +238,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-29 |  |  |  | 2026-12-28 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-28 |  |  |  | 2026-12-27 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 
@@ -267,10 +267,9 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-039 (Wallbox signed registers)](tasks/t-039%20-%20Wallbox-signed-registers.md), Future: on-demand: a wallbox seen charging negative or past 32.7 kW
 - [T-249 (Stand-in drift)](tasks/t-249%20-%20Stand-in-drift.md), Next: on-demand: another device whose stand-in changes between two readings
 
-### Go (3)
+### Go (2)
 
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: go: 2027-01-05, two weeks after the handover repair reached the mirror
-- [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md), Next: go: the maintainer's go to ask a P023 owner for a dusk recording
 - [T-316 (Stop during a run)](tasks/t-316%20-%20Stop-during-a-run.md), Future: go: a time slot at the maintainer's SH10RT with the dev instance
 
 ### Dependency (8)
@@ -299,7 +298,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-243 (SG firmware version)](tasks/t-243%20-%20SG-firmware-version.md), Future: event: an SG diagnosis with a release after 0.1.86
 - [T-245 (Wallbox moves on proof)](tasks/t-245%20-%20Wallbox-moves-on-proof.md), Next: event: Omar reports how the wallbox behaves with its address typed in Reconfigure
 
-### Hands (24)
+### Hands (22)
 
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware
@@ -322,6 +321,4 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md), Future: hands: a master-and-slave cluster in daylight on 0.1.72 or later
 - [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md), Next: hands: an inverter behind a WiNet-S whose owner lets the blueprints write
 - [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md), Future: hands: an extended capability test in daylight on each firmware
-- [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md), Next: hands: an InfluxDB 2.x server to run the recipes on
-- [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md), Next: hands: a cleared installation's wallbox and its app, to change Plug&Play
 - [T-319 (Ctrl+C on Windows)](tasks/t-319%20-%20CtrlC-on-Windows.md), Future: hands: a Windows host with the diagnosis and a terminal

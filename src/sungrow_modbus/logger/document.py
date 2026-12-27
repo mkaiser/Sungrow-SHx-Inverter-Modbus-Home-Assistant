@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from ..document_privacy import address_fields
+from ..document_privacy import address_fields, filename_part
 from ..ihomemanager.document import masked_text, readings as decoded
 from .registers import CODES, COMPONENTS, CONFIDENCE, MODELS, UNIT
 
@@ -72,7 +72,7 @@ def label_for(document: Mapping[str, Any]) -> str:
     code = (section_.get("readings") or {}).get("device_type_code") or {}
     model = str(code.get("model") or "logger").lower()
     reporter = str((document.get("user_inputs") or {}).get("reporter") or "")
-    slug = "".join(c if c.isalnum() else "-" for c in reporter.lower()).strip("-")
+    slug = filename_part(reporter)
     parts = [model, slug]
     if port := section_.get("port"):
         parts.append(f"port{port}")

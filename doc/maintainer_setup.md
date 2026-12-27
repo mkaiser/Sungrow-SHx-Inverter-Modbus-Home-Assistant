@@ -49,7 +49,42 @@ then does the last job create the GitHub release (marked pre-release by PEP
 eleven minutes first: PyPI lets a client keep its index for ten, and a Home
 Assistant holding an older one finds no such version. A
 failed run is re-run from the Actions page: the upload skips the files PyPI
-already has. Write the tag message for users: it is the release note, and
+already has. Two checks stand before the upload: the tagged commit must be on
+`main`, and where PyPI already has the version, the files built must be
+PyPI's byte for byte (`scripts/release/check_published_files.py`), so a moved
+tag cannot end in a GitHub release of code PyPI does not serve.
+
+**The upload waits for an approval.** The `pypi` job stops at *Waiting for
+review*: open the run on the Actions page, *Review deployments*, tick `pypi`,
+*Approve and deploy*. Look at the tag and the commit it names first: this
+click is the last thing between a tag and an upload PyPI never takes back.
+A run started by hand must start from the tag, or the environment refuses it:
+
+```bash
+gh workflow run release.yml --ref v0.1.58 -f tag=v0.1.58
+```
+
+**The settings that guard a release** live on GitHub, and nothing in the
+repository holds them: read them back after any change there.
+
+- *Settings, Rules, Rulesets*: a tag ruleset on `refs/tags/v*`, active,
+  restricting creation, update and deletion and blocking force pushes, with
+  the repository admin as the only bypass. A collaborator with write access
+  can then not push a release tag.
+  `gh api repos/{owner}/{repo}/rulesets`
+- *Settings, Environments, `pypi`*: the maintainer as required reviewer
+  (self-review allowed: there is one maintainer), and under *Deployment
+  branches and tags* one rule, `v*`, of type **tag**. A rule of type branch
+  refuses every tag push and lets a branch named `v...` through.
+  `gh api repos/{owner}/{repo}/environments/pypi` and
+  `.../environments/pypi/deployment-branch-policies`
+- *Settings, Actions, General, Workflow permissions*: read only, and not
+  allowed to approve pull requests; `release.yml` asks for what each job needs.
+  `gh api repos/{owner}/{repo}/actions/permissions/workflow`
+- On PyPI, the project's publisher names this repository, `release.yml` and
+  the environment `pypi`.
+
+Write the tag message for users: it is the release note, and
 GitHub's own generator would list every commit since 2022. While the flow
 cards ship in the wheel, every note ends by naming their author and versions
 (the line is in `.agents/skills/release/SKILL.md`, step 3).
@@ -59,7 +94,7 @@ a comment beside each, in `release.yml` and `validate.yml` alike. The pin
 fixes the action's wrapper, not what it runs: both pull a container image by
 a moving tag, so `release.yml` hands the verified build on before either
 starts. The two publishing
-actions, `pypa/gh-action-pypi-publish` (also in `testpypi.yml`) and
+actions, `pypa/gh-action-pypi-publish` and
 `softprops/action-gh-release`, are pinned the same way, because they run with
 the release's credentials. GitHub's own actions keep their tags. The
 copier-agent-workflow-update review
@@ -94,11 +129,14 @@ every 0.x version, and every PEP 440 pre-release, as a GitHub pre-release;
 from 1.0.0 a release is a full one, which the Marketplace offers as the
 update. `v*` tags are the integration; the YAML package keeps its dated scheme.
 
+A developer preview is a pre-release through the same workflow: tag
+`vX.Y.ZbN`. It goes to the real PyPI, where `pip` skips it unless asked, and
+becomes a GitHub pre-release, which the Marketplace offers only where
+pre-releases are switched on for the integration. There is no other channel
+and no rehearsal upload.
+
 Uploads are immutable -- a version number can never be reused -- and PyPI
-treats `sungrow-modbus` and `sungrow_modbus` as the same project. The manual
-*Rehearse the PyPI publish* workflow (`testpypi.yml`) uploads a `.devN`
-version to TestPyPI over its own publisher and `testpypi` environment, for
-when the publishing setup changes.
+treats `sungrow-modbus` and `sungrow_modbus` as the same project.
 
 ## 2. Running things from the host instead of the container
 
@@ -201,10 +239,8 @@ HACS reads a repository's *default branch* unless there is a stable release
 default branch is `main`, with stable releases, so the Marketplace offers the
 latest release tag. Before the first stable release the integration reached
 Marketplace users through the preview channel: a second repository whose
-default branch *is* the integration, synced by `doc/preview-mirror/sync.yml`,
-which must stay byte-identical to the copy there (Validate's *documented
-preview sync matches* step). Its sync workflow is disabled now, and it waits
-to be archived (below). `make marketplace` installs from a link the way a user
+default branch *is* the integration. Its sync workflow is disabled now, and it
+waits to be archived (below). `make marketplace` installs from a link the way a user
 does; adding a repository from a link requires a GitHub account.
 
 A Home Assistant that already has a repository added from a link can keep
@@ -218,7 +254,7 @@ the **Marketplace** (Settings → Marketplace) and its installer stops there. It
 updates. It offers stable releases only, unless the user turns on that
 repository's *Pre-release* switch, an entity disabled by default. Whether that
 changes what the preview channel delivers: checked on 2026.11.0 with a
-copy of a HACS install (`make marketplace ARGS=--adopt-hacs`), the Marketplace
+copy of a HACS install, the Marketplace
 took it over and offered and installed the channel's newer commit without a
 GitHub connection. Adding the channel from a link (*Add from link*, the
 preview repository's URL) needs the connection: checked on

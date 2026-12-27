@@ -20,8 +20,8 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rs-b000v002p065-1p-jam3s97-anon-35122522532-battery-sbh300-winet-lan` | Jam3s97 | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p067-1p-bigz2012-anon-10002952285-battery-sungrow-winet-lan` | bigz2012 | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | 2 x Sungrow SBR224 (44.8 kWh total) | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p067-1p-brendan-anon-01362170354-battery-sungrow-winet-lan` | brendan | SH10RS (`0x0D1B`) | WiNet-S, wired (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
-| `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported), **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes | yes | yes | yes | — | yes | no |
-| `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported), **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes | yes | yes | yes | — | yes | no |
+| `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan-2` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported); measured: WiNet-S / Logger, **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
+| `sh10rs-b000v002p067-1p-maximo101-anon-09651441112-battery-sungrow-direct-lan` | Maximo101 | SH10RS (`0x0D1B`) | direct LAN port (reported); measured: WiNet-S / Logger, **via a Modbus proxy** | SBR192 x 2 | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rs-b000v002p073-1p-kuzoncode-anon-29001730873-battery-sbh300-winet-wlan` | KuzonCode | SH10RS (`0x0D1B`) | WiNet-S, WiFi (reported) | — | `ARM_SUNSTONE-H_V11_V01_A` | single phase | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | no |
 | `sh10rt-20-3p-sw14-anon-25617150722-battery-none-direct-lan` | sw14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | none at this inverter (connected to host inverter) | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | no | — | no | — | no |
 | `sh10rt-20-3p-swo14-anon-00541024454-battery-thirdparty-meter-direct-lan-2` | swo14 | SH10RT-20 (`0x0E13`) | direct LAN port (reported), **via a Modbus proxy** | BYD HVM 11kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | — | yes | — | no |
@@ -103,7 +103,7 @@ no diagnosis is listed as **untested** rather than assumed to work.
 | `sh10rt-v112-b001v000p023-3p-ulfben-anon-35703533520-battery-sbr256-meter-direct-lan` | ulfben | SH10RT-V112 (`0x0E0F`) | direct LAN port | Sungrow SBR256 25.6 kWh | `ARM_SAPPHIRE-H_V11_V01_B` | three phase 3P4L | no | no | yes | yes | yes | yes | no |
 | `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2` | BiergitKraft | SH10T (`0x0E23`) | WiNet-S, wired (reported) | Sungrow SBH100 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan` | BiergitKraft | SH10T (`0x0E23`) | WiNet-S, wired (reported) | — | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
-| `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan` | Omar | SH10T (`0x0E23`) | direct LAN port (reported), **via a Modbus proxy** | SHB100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | yes | yes | yes | — | yes | yes |
+| `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-direct-lan` | Omar | SH10T (`0x0E23`) | direct LAN port (reported); measured: WiNet-S / Logger, **via a Modbus proxy** | SHB100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan-2` | omar | SH10T (`0x0E23`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBH100 V11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh10t-b001v001p041-3p-omar-anon-60905054500-battery-sbh100-winet-lan` | omar | SH10T (`0x0E23`) | WiNet-S, wired (reported), **via a Modbus proxy** | SBH100 v11 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes?[^dongle] | yes?[^dongle] | yes | yes | — | yes | yes |
 | `sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan` | anonymous | SH15T (`0x0E25`) | direct LAN port, **via a Modbus proxy** | SBH100 | `ARM_PEARL-H_V11_V01_A` | three phase 3P4L | yes | no | yes | yes | yes | — | no |
@@ -357,7 +357,7 @@ that has only one would make the next pair.
 
 | Model | Transport | Inverter firmware |
 | --- | --- | --- |
-| SH10RS | direct_lan | B000.V002.P067 (2 readings) |
+| SH10RS | module (measured) | B000.V002.P067 (2 readings) |
 | SH10RS | winet_lan | B000.V002.P059 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P065 (1 reading) |
 | SH10RS | winet_lan | B000.V002.P067 (2 readings) |
@@ -381,7 +381,7 @@ that has only one would make the next pair.
 | SH10RT-V112 | winet | B001.V000.P023 (2 readings) |
 | SH10RT-V112 | winet | unknown (2 readings) |
 | SH10RT-V112 | winet_lan | unknown (1 reading) |
-| SH10T | direct_lan | B001.V001.P041 (1 reading) |
+| SH10T | module (measured) | B001.V001.P041 (1 reading) |
 | SH10T | winet_lan | B001.V001.P038 (2 readings) |
 | SH10T | winet_lan | B001.V001.P041 (2 readings) |
 | SH15T | direct (measured) | unknown (1 reading) |
@@ -711,6 +711,12 @@ Every SG model the source names, and whether anybody has tested one:
 | `0x2C86` | SG100CX-P3-CN | untested |
 | `0x2C89` | SG80CX-P3 | untested |
 | `0x2C8A` | SG110CX-P3 | untested |
+
+## Wallboxes, iHomeManagers and Loggers
+
+Not in a table here: each is read by a map of its own, and what its
+diagnoses found is on its wiki page. The documents are in
+`device-diagnosis/results/`: 7 wallbox, 8 iHomeManager and Logger.
 
 ## Sending one
 

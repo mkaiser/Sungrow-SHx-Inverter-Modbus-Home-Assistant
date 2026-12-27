@@ -18,17 +18,15 @@ from unittest.mock import patch
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN, LINK_VALID
+from custom_components.sungrow_modbus.const import DOMAIN, LINK_VALID
 from custom_components.sungrow_modbus.download import URL, async_download_url
 from homeassistant.components.http.auth import async_sign_path
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from sungrow_modbus.document_label import label_for
 
 from .conftest import SERIAL
 from .corpus import INVERTER_DOCUMENTS
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import ENTRY_DATA
 
 
 async def _entry(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:

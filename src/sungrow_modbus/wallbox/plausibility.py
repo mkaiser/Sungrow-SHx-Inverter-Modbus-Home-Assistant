@@ -22,9 +22,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import Any, Self
 
-from ..capability_test.plausibility import SCHEMA, Plausibility, revision_of
+from ..capability_test.plausibility import SCHEMA, Plausibility
 from ..capability_test.plausibility_checks import (
     MAX_GAP_S,
     MAX_RATIOS,
@@ -38,7 +38,7 @@ from ..capability_test.plausibility_checks import (
 )
 from ..capability_test.plausibility_relations import counter_rate, power_rate
 from ..capability_test.verdicts import INCONCLUSIVE, OFF_BY
-from .registers import PILOT_CHARGING, PILOT_CONNECTED, PILOT_FREE
+from .registers import CHARGING, PILOT_CHARGING, PILOT_CONNECTED, PILOT_FREE
 
 #: The wallbox's own fields the checks read, as the device names them, and
 #: the inverter's load, which `values` adds.
@@ -58,7 +58,6 @@ FIELDS = (
     "output_current_setting",
 )
 
-CHARGING = 3
 #: Statuses with a car plugged in and nothing drawn, and with nothing plugged in.
 CONNECTED = (2, 4, 5, 6, 7)
 UNPLUGGED = (1, 8)
@@ -304,22 +303,13 @@ class WallboxPlausibility(Plausibility):
         return out
 
     @classmethod
-    def from_dict(cls, state: Mapping[str, Any] | None) -> WallboxPlausibility:
+    def from_dict(cls, state: Mapping[str, Any] | None) -> Self:
         """Return a collection from `as_dict`, or a fresh one if it does not fit."""
-        out = cls()
+        # The counts and each check's state as the inverter's collection
+        # loads them, into this class's own checks; then what only this has.
+        out = super().from_dict(state)
         if not state or state.get("schema") != SCHEMA:
             return out
-        base = Plausibility.from_dict(state)
-        out.observations, out.first, out.last = base.observations, base.first, base.last
-        out._present = base._present
-        kept = state.get("checks") or {}
-        for check in out.checks:
-            held = kept.get(check.name)
-            # Judged by logic this library no longer runs: dropped, as
-            # `Plausibility.from_dict` does (`CHECK_REVISIONS`).
-            if held is None or int(held.get("revision", 1)) != revision_of(check.name):
-                continue
-            check.load(held)
         out.log = [dict(row) for row in state.get("log") or []][-MAX_LOG:]
         # The log is of changes: the word it last logged is what the first
         # poll after a restart is compared with.

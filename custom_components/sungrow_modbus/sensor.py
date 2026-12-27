@@ -29,15 +29,8 @@ from .battery_descriptions import (
     MODULE_DESCRIPTIONS,
     PACK_DESCRIPTIONS,
 )
-from .const import (
-    CONF_KIND,
-    CONF_MODE,
-    DOMAIN,
-    KIND_SITE,
-    MODE_DEVICES,
-    MODE_DIAGNOSTICS,
-)
-from .coordinator import SungrowConfigEntry, SungrowRuntimeData
+from .const import CONF_KIND, DOMAIN, KIND_SITE
+from .coordinator import SungrowConfigEntry, SungrowRuntimeData, diagnostics_only
 from .derived_descriptions import DERIVED_SENSORS
 from .diagnosis_entities import (
     CapabilityTestCountSensor,
@@ -117,13 +110,7 @@ async def async_setup_entry(
     # readings. An entity only for a field the device served on the first
     # poll, because nothing ever removes an entity once made.
     if runtime_data.is_device_only:
-        async_add_entities(
-            [
-                DiagnosisProgressSensor(runtime_data),
-                DiagnosisStepSensor(runtime_data),
-                DiagnosisResultSensor(runtime_data),
-            ]
-        )
+        async_add_entities(_diagnosis_sensors(runtime_data))
         _add_documented_test(entry, runtime_data, async_add_entities)
         polled = runtime_data.ihomemanager
         if polled:
@@ -149,9 +136,7 @@ async def async_setup_entry(
         # And the diagnosis's sensors, the capability test's beside them.
         async_add_entities(
             [
-                DiagnosisProgressSensor(runtime_data),
-                DiagnosisStepSensor(runtime_data),
-                DiagnosisResultSensor(runtime_data),
+                *_diagnosis_sensors(runtime_data),
                 DiagnosisNextStartSensor(runtime_data),
                 CapabilityTestStatusSensor(runtime_data),
                 *(
@@ -170,13 +155,7 @@ async def async_setup_entry(
     # the entry its owner already has. They are diagnostic-category entities:
     # Home Assistant files them under *Diagnostic* on the device page, below
     # what the owner came for.
-    async_add_entities(
-        [
-            DiagnosisProgressSensor(runtime_data),
-            DiagnosisStepSensor(runtime_data),
-            DiagnosisResultSensor(runtime_data),
-        ]
-    )
+    async_add_entities(_diagnosis_sensors(runtime_data))
     if runtime_data.is_string_inverter:
         _add_documented_test(entry, runtime_data, async_add_entities)
     else:
@@ -197,7 +176,7 @@ async def async_setup_entry(
 
     # A diagnostics-only entry is the diagnosis and nothing else. The mode is
     # not offered to a new entry; the ones that have it load like this.
-    if entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS:
+    if diagnostics_only(entry):
         return
 
     # An SG: its own map, and nothing else on this entry. An entity only for
@@ -285,6 +264,15 @@ async def async_setup_entry(
             SungrowDeviceSensor(energybridge, description)
             for description in descriptions
         )
+
+
+def _diagnosis_sensors(runtime_data: SungrowRuntimeData) -> list[SensorEntity]:
+    """Return the diagnosis's progress, step and result sensors."""
+    return [
+        DiagnosisProgressSensor(runtime_data),
+        DiagnosisStepSensor(runtime_data),
+        DiagnosisResultSensor(runtime_data),
+    ]
 
 
 def _year_holds_something(

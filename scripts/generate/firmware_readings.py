@@ -8,20 +8,19 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field as dataclass_field
-import inspect
 from typing import Any
 
+from document_route import route_of
 from generate_compatibility import _model, _pack_decoded, _reports
 from modbus_connection import ModbusExceptionError
-from modbus_connection.model import Component
 
 from sungrow_modbus import Capability
+from sungrow_modbus.addresses import device_components, fields_of
 from sungrow_modbus.capability_test import coverage, probes, verdicts
 from sungrow_modbus.diagnosis_document import capability_test_block
 from sungrow_modbus.document_sections import OUTPUT_TYPES
-from sungrow_modbus.document_transport import REPORTED_TRANSPORTS, claim_of
 from sungrow_modbus.dump import DUMP_MASKED, no_answer_addresses
-from sungrow_modbus.hybrid_inverter import capabilities, components, layout, registers
+from sungrow_modbus.hybrid_inverter import capabilities, layout
 from sungrow_modbus.model import SETTLES_NOTHING, present
 
 
@@ -85,21 +84,10 @@ class Column:
 
 def _fields() -> dict[str, tuple[str, Any]]:
     """Return {field name: (register space, field)} over every inverter component."""
-    found: dict[str, tuple[str, Any]] = {}
-    # `registers.COMPONENTS` as well as the modules' own classes: the EV
-    # charger's component lives in a module of its own.
-    classes = [*registers.COMPONENTS.values()]
-    for module in (registers, components):
-        classes += vars(module).values()
-    for klass in classes:
-        if (
-            inspect.isclass(klass)
-            and issubclass(klass, Component)
-            and klass is not Component
-        ):
-            for name, field in klass.declared_fields.items():
-                found.setdefault(name, (klass.register_space, field))
-    return found
+    return {
+        name: (declared.klass.register_space, declared.field)
+        for name, declared in fields_of(device_components()["inverter"]).items()
+    }
 
 
 FIELDS = _fields()
@@ -162,16 +150,19 @@ def _reader(dump: dict[str, dict[str, int | None]]) -> Callable[[str], object]:
     return read
 
 
-def _firmware(document: dict, dump: dict[str, dict[str, int | None]]) -> str:
+def version_1(document: Mapping[str, Any]) -> str:
+    """Return version 1 (2582) as the document's dump holds it, or nothing."""
+    try:
+        value = decode(document.get("register_dump") or {}, "sungrow_version_1")
+    except (NotRead, KeyError):
+        return ""
+    return str(value).strip() if value else ""
+
+
+def _firmware(document: dict) -> str:
     """Return the platform-prefixed firmware, from 13250 or else from 2582."""
     inverter = (document.get("firmware") or {}).get("inverter")
-    if inverter:
-        return str(inverter)
-    try:
-        value = decode(dump, "sungrow_version_1")
-    except NotRead:
-        value = None
-    return str(value).strip() if value else ""
+    return str(inverter) if inverter else version_1(document)
 
 
 def document_capabilities(
@@ -206,14 +197,10 @@ def document_capabilities(
 def _dongle(document: dict) -> bool | None:
     """Return whether a communication module was in the path, None if unknown.
 
-    The measured verdict first, then the owner's answer, both read by
-    `claim_of`: a Logger is a module as a WiNet-S is.
+    The measured verdict first, then the owner's answer (`route_of`): a
+    Logger is a module as a WiNet-S is.
     """
-    verdict = str((document.get("connection") or {}).get("verdict") or "")
-    reported = REPORTED_TRANSPORTS.get(
-        str((document.get("user_inputs") or {}).get("transport") or "")
-    )
-    claim = claim_of(verdict) or (claim_of(reported.verdict) if reported else None)
+    claim = route_of(document).claim
     return None if claim is None else claim == "module"
 
 
@@ -320,6 +307,8 @@ def printable(version: str) -> str:
 
 def _build(document: Mapping[str, Any]) -> str:
     """Return version 1 without its platform, `01011.95.14`, or nothing."""
+    # From the reading, not the dump: a dump masks or misses 2582 in documents
+    # whose reading has it.
     values = (document.get("readings") or {}).get("values") or {}
     return printable(str(values.get("sungrow_version_1") or "")).rpartition("_")[2]
 
@@ -331,7 +320,7 @@ def all_readings() -> tuple[list[Reading], list[str]]:
     for label, document in _reports():
         dump = document.get("register_dump") or {}
         dongle = _dongle(document)
-        firmware = _firmware(document, dump)
+        firmware = _firmware(document)
         platform, _, version = firmware.partition("_")
         version = printable(version)
         evidence = dump.get("input") or tested(document)

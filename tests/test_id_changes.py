@@ -27,7 +27,6 @@ from pytest_homeassistant.typing import RecorderInstanceContextManager
 
 from custom_components.sungrow_modbus.const import (
     CONF_ENTITY_IDS,
-    CONF_UNIT_ID,
     DOMAIN,
     ENTITY_IDS_MIGRATE,
     ENTITY_IDS_NEW,
@@ -48,7 +47,6 @@ from custom_components.sungrow_modbus.id_changes import (
 )
 from custom_components.sungrow_modbus.repairs import async_create_fix_flow
 from homeassistant.components.recorder import Recorder
-from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
@@ -59,9 +57,10 @@ from .conftest import SERIAL
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "helpers"))
 from influx_copy import Pair, pairs_from_download
 
+from .flow_helpers import ENTRY_DATA
+
 LEGACY_ID = "sensor.total_pv_generation"
 MODERN_ID = "sensor.sh10rt_total_pv_generation"
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 
 @pytest.fixture

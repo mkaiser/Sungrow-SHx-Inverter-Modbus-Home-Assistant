@@ -11,11 +11,12 @@ The release workflow runs the same check against the git tag.
 
 from __future__ import annotations
 
+from pathlib import Path
 import sys
 
 import pytest
 
-sys.path.insert(0, "scripts/release")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "release"))
 
 from sync_version import (
     NORMALISES_AWAY,

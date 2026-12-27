@@ -16,8 +16,8 @@ Open the repo in the devcontainer (VS Code: *Dev Containers: Reopen in
 Container*). It pins Python 3.14 - Home Assistant 2026.11 requires 3.14.2 or
 newer - installs Home Assistant and the tooling via
 `scripts/dev/setup.sh`, and forwards ports 8123 (Home Assistant), 5020 (the
-simulator), 8125 (`make dev-real`, the same tree against real hardware), 8126
-(the Marketplace testbed) and 8124 (the HACS testbed, for the upgrade only).
+simulator), 8125 (`make dev-real`, the same tree against real hardware) and
+8126 (the Marketplace testbed).
 
 The devcontainer is this project's own, on Microsoft's Python image. The one
 copier-agent-workflow can manage is not used here (`own_devcontainer` in
@@ -125,7 +125,7 @@ Rewriting the pinned diagnosis issue, for one, is then
 | `make dev-bg`, `make sim-bg`, `make stop` | The same two in the background, logging to `/tmp/ha.log` and `/tmp/sim.log`, and stopping them |
 | `make forget` | Drop the stored Sungrow config entry, so the next boot starts at *Add integration* |
 | `scripts/dev/fetch_references.sh` (`make refs`) | Clone upstream sources into `.reference/` for reading, hassfest included |
-| `scripts/dev/hassfest.sh` (`make hassfest`) | Run hassfest on the integration in the 2026.11 venv, against the clone from `make refs` |
+| `scripts/dev/hassfest.sh` (`make hassfest`) | Run hassfest on the integration in `.venv-marketplace/`, against the clone from `make refs` |
 | `scripts/dev/ha_watch.py` | The helper a one-off hardware watch presses through, so its restore does not depend on a token that expires; `--restore <note>` finishes a dead watch's |
 | `make test` | The whole suite in parallel, one worker a CPU thread, an idle worker taking tests over from a busy one: about 4.5 minutes on 4 cores with 8 threads. On a bind-mounted Windows drive it syncs the working tree, uncommitted files included, to the container's disk and tests that copy (`scripts/dev/run_tests.py`); `pytest` called directly runs in the checkout, at less than half the speed there. `pytest -q` runs the suite in one process. Without coverage: the floor (`fail_under` in `pyproject.toml`) is enforced only by `validate.yml` and `release.yml`; `pytest -q -n logical --dist worksteal --cov` checks it locally |
 | `pytest` | Library and integration tests (no network needed) |
@@ -240,12 +240,13 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `run_tests.py` | pytest for `make test`: on a bind-mounted Windows drive in a synced copy under `~/.cache/sungrow-modbus-tests` (one per parallel run, safe to delete), elsewhere in the checkout. Ignored files are not copied, and a test that writes into the repository writes into the copy |
 | `develop.sh` | Boot HA on <http://localhost:8123> against `config/` |
 | `ha_onboard.py` | Walk a fresh instance through onboarding over the API, so nobody types `dev`/`dev` into a wizard. Both boot scripts run it in the background; idempotent, and it refuses a non-loopback URL |
-| `hacs_testbed.sh` | Boot a **second** HA: with `--marketplace` (`make marketplace`) 2026.11 on :8126 against `config-marketplace/`, the install a user gets; without it, on :8124 against `config-hacs/` with HACS installed, the upgrade from HACS only; see [Testing the install a user actually gets](#testing-the-install-a-user-actually-gets) |
-| `ha_http_port.py` | Write a scripted instance's HTTP port where Home Assistant reads it (since 2026.9), the `stable` config in `.storage/http`. `http:` in `configuration.yaml` only becomes a pending config that reverts after five minutes unless somebody promotes it. `hacs_testbed.sh` and `develop.sh` call it |
+| `marketplace_testbed.sh` | Boot a **second** HA (`make marketplace`) on :8126 against `config-marketplace/`, the install a user gets; see [Testing the install a user actually gets](#testing-the-install-a-user-actually-gets) |
+| `ha_venv.sh` | Build `.venv-marketplace/` with the Home Assistant of the reference clone's month, and rebuild it when the clone moved on. Sourced by `marketplace_testbed.sh` and `hassfest.sh` |
+| `ha_http_port.py` | Write a scripted instance's HTTP port where Home Assistant reads it (since 2026.9), the `stable` config in `.storage/http`. `http:` in `configuration.yaml` only becomes a pending config that reverts after five minutes unless somebody promotes it. `marketplace_testbed.sh` and `develop.sh` call it |
 | `simulate.sh` | Regenerate the register seed and serve it on :5020 (`simulator.py`, seed in `simulator_registers.json`) |
 | `simulator.py` | Serve a seed over Modbus TCP, each run of registers as one dense block; `--port`, `--unit-id` and `--seed` pick the device, which is how `make sim-ihm-bg`, `sim-logger-bg` and `sim-sg-bg` serve the other seeds |
 | `simulator_house.py` | The simulator with a house behind it: PV by the clock, a load, and a battery that obeys EMS mode, forced power and the limits. `--refuse <file>` refuses writes while the file exists, all or the protocol addresses in it. What [emhass.md](emhass.md) was tried against |
-| `hassfest.sh` | Run hassfest the way CI does (`make hassfest`), in the 2026.11 venv `.venv-marketplace/`, with core's hassfest from the `make refs` clone |
+| `hassfest.sh` | Run hassfest the way CI does (`make hassfest`), in `.venv-marketplace/` (the clone's own Home Assistant month, `ha_venv.sh`), with core's hassfest from the `make refs` clone |
 | `fetch_references.sh` | Clone HA core + libs into `.reference/` (gitignored) |
 | `screenshot.py` | Retake a documentation screenshot from a scratch instance, on the screenshot venv's Python; see [Screenshots for the docs](#screenshots-for-the-docs) |
 | `seed_migration_testbed.py` | Make the dev instance look like a house that ran the YAML package for years; refuses while it runs, or a second time without `--reset`; see [Reviewing the migration by hand](#reviewing-the-migration-by-hand) |
@@ -259,6 +260,8 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | `tables/german_texts.json` | **Input table**: German for every `strings.json` text that is not an entity name, by path; read through `naming.GERMAN_TEXTS`. Feeds `translations/de.json` and `review_names.py --texts` (`doc/text_translation_review.md`) |
 | `tables/datasheet_names.json` | **Input table**: Sungrow's own name for every register an entity reads, as the hybrid's V1.1.11 and the SG's V1.1.58 datasheets print it, by `space:register`. Feeds the **Datasheet** column of `review_names.py` |
 | `generate_compatibility.py` | Build `doc/compatibility.md` from the committed diagnoses |
+| `document_route.py` | Part of the generators: the route a diagnosis took to its device, measured before reported |
+| `generated.py` | Part of the generators: the end every generator of one file shares, write it or `--check` the committed one |
 | `generate_devices_wanted.py` | Rewrite the coverage table of `device-diagnosis/devices-wanted.md` (and so of the pinned diagnosis issue) from the committed diagnoses, each device counted once by its stand-in serial; the wanted list above it stays hand-written |
 | `generate_contributors.py` | Rewrite the README's list of everyone who sent a diagnosis, between its markers, from the name each typed into it (`user_inputs.reporter`): anonymous ones and the maintainer's left out, names differing only in case or sharing a device's stand-in serial merged |
 | `generate_firmware_support.py` | Build `doc/firmware_support.md`: every inverter entity, with its registers, against every platform and firmware the diagnoses cover, the settings first (offered, confirmed, or only a reading: `CONFIRMED_ON_FIRMWARE` and the capability tests), each diagnosis's register dump replayed through the integration's decoding and capability probe; then every SBR/SBH pack entity against every BCU firmware, from the diagnoses' decoded pack readings |
@@ -271,9 +274,10 @@ VERSION=X.Y.Z` moves the version everywhere it must agree (see Pitfalls).
 | **`scripts/release/`** | **Release gates** |
 | `sync_version.py` | Single source of truth for the version: moves it into `manifest.json` and into the PEP 723 header of every script that pins the library (found by its pin); `--check` in CI, `--set X.Y.Z` to release |
 | `fetch_cards.py` | Put the pinned power and energy flow cards into `src/sungrow_modbus/cards/` (not committed) for the wheel; `--check dist/*` says whether a build carries it. `make build` and the release run both. A new upstream version is a new version and digest there (`POWER`, `ENERGY`), which Renovate proposes ([maintainer setup](maintainer_setup.md#10-the-dashboard-cards-updates)) |
+| `check_published_files.py` | Before a release uploads: where PyPI already has the version, its files must be the ones just built, by SHA-256; exit 1 on a difference, 2 when PyPI gave no answer (`release.yml`) |
 | `check_pinned_library.py` | Do the integration's `sungrow_modbus` imports resolve against the library version `manifest.json` pins? `--wheel <the wheel>` asks it of a local build (`make build` does) and gates CI; with no argument it asks it of **PyPI**, which is legitimately red between releases. It reads the **working tree**, so another agent's uncommitted library change fails it too; to judge a release, run it in a clean `git worktree` of the tag |
 | **`scripts/helpers/`** | **One-off tools** |
-| `influx_migration.py` | Print Grafana regexes and rewrite recipes for InfluxDB users; connects to nothing |
+| `influx_migration.py` | Print the Grafana regexes, or the table of old and new ids, for InfluxDB users; connects to nothing |
 | `influx_copy.py` | Copy InfluxDB history from changed entity ids to their new ones (1.x and 2.x, HTTP API, standard library only); read-only without `--write`, only points older than the new series' first point |
 | `review_names.py` | Lay the entity names out for review -- grouped by subject, each with the entity id it produces and its legacy name. `--markdown` prints the name table (redirect it into `doc/entity_names.md`), `--texts` the other texts of `strings.json` in English and German (into `doc/text_translation_review.md`), `--ids` each new entity id beside the YAML package's, for migrating users (into `doc/entity_ids.md`); `--check` fails when any of the three has drifted |
 | `diagnosis_issue_body.py` | Build the body of the pinned diagnosis issue (#786) from `device-diagnosis/diagnosis-issue.md` and `devices-wanted.md`, links made absolute; `.github/workflows/diagnosis-issue.yml` runs it. Prints to stdout |
@@ -388,7 +392,7 @@ Each of these is verified in a container or against hardware.
   <paths>`), and `make check` in the same shell; the real index stays as it
   was.
 - **Only :8123 reliably reaches the host's browser.** `devcontainer.json`
-  forwards 8124-8126 too, but an instance on :8125 was refused from the
+  forwards 8125 and 8126 too, but an instance on :8125 was refused from the
   Windows browser while :8123 worked. For a walkthrough someone clicks
   through, stop the simulator instance and run the other on 8123
   (`scripts/dev/ha_http_port.py <config> 8123`, then `SUNGROW_DEV_CONFIG=<config>
@@ -407,6 +411,16 @@ Each of these is verified in a container or against hardware.
   `python3 scripts/dev/check_line_endings.py --fix` does it by hand. The raw
   diagnoses in `device-diagnosis/results/` are kept byte for byte (`-text`),
   some of them with CRLF.
+- **Nothing the container installs is pinned, and that is accepted.** The
+  image is a floating tag, and `scripts/dev/setup.sh` installs pip packages,
+  Playwright and apt packages at whatever is current, as
+  `.agents/tools/setup.sh` installs the agent tooling at its newest release by
+  design. The container holds credentials and has NET_ADMIN, so a bad
+  upstream release would reach them; against that stands that a pinned
+  container goes stale silently and nobody reviews its bumps. What is
+  *shipped* is pinned where it matters: the library's pin in `manifest.json`,
+  the cards' digests (`scripts/release/fetch_cards.py`), the workflows'
+  actions by commit.
 - **Python lives in `/usr/local/python/current`**, not `/usr/local/bin`, in
   the devcontainer image (`mcr.microsoft.com/devcontainers/python:3.14-bookworm`).
   Its `bin/` comes first on the image's `PATH`, ahead of the image's own pipx
@@ -521,10 +535,10 @@ hassfest and the release, and fails only in a real install. The Marketplace
 refusing a repository whose default branch has no `custom_components/` is
 invisible from here entirely.
 
-`make marketplace` (`scripts/dev/hacs_testbed.sh --marketplace`) is the other
-instrument: a **second** Home Assistant, 2026.11 from a venv of its own,
+`make marketplace` (`scripts/dev/marketplace_testbed.sh`) is the other
+instrument: a **second** Home Assistant from a venv of its own,
 `.venv-marketplace/` (apart from the dev environment, so a testbed's installs
-never reach it), against `config-marketplace/` on :8126. Nothing in it is
+never reach it; the reference clone's month, `ha_venv.sh`), against `config-marketplace/` on :8126. Nothing in it is
 symlinked. The built-in **Marketplace** installs this integration from this
 repository, over the network, so what runs there is what was
 *published*.
@@ -532,7 +546,6 @@ repository, over the network, so what runs there is what was
 ```console
 $ make marketplace                         # sets up if needed, then boots
 $ make marketplace ARGS=--reset            # delete config-marketplace/ and start over
-$ make marketplace ARGS=--adopt-hacs       # from a copy of config-hacs/ (below)
 ```
 
 It onboards itself (`dev` / `dev`, same as the other instance) and refuses to
@@ -554,26 +567,6 @@ the pin (`RequirementsNotFound` surfaces here). It gets its own config
 directory because the Marketplace downloads into
 `<config>/custom_components/`, which on the dev instance is a symlink into
 this repository.
-
-### The HACS testbed, for the upgrade only
-
-Home Assistant 2026.11 is the integration's minimum, and the separate HACS
-installer stops there, so no user installs through HACS any more. What is
-left is the upgrade of somebody who installed the preview through HACS on
-2026.9 or 2026.10: the Marketplace adopts it on its first start (verified on
-2026.11.0, 2026-11-06). `make hacs` (`hacs_testbed.sh` without
-`--marketplace`) builds such an install in `config-hacs/` on :8124 (HACS's own
-GitHub device login, **⋮ → Custom repositories**), and
-`make marketplace ARGS=--adopt-hacs` boots a copy of it on 2026.11;
-`config-hacs/` is not touched. `make hacs` boots the dev environment's
-`hass`, which is 2026.11 now, so a new HACS install there is adopted at once:
-building one again needs a Home Assistant before 2026.11 on the `PATH`.
-
-```console
-$ make hacs                       # sets up if needed, then boots
-$ make hacs ARGS=--update         # re-download HACS first
-$ make hacs ARGS=--reset          # delete config-hacs/ and start over
-```
 
 ## Screenshots for the docs
 

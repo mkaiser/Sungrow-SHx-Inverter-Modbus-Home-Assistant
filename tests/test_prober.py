@@ -33,7 +33,8 @@ from sungrow_modbus.prober import Prober
 from sungrow_modbus.wallbox import probe_units as wallbox_probe_units
 
 from .conftest import SERIAL
-from .test_battery_entities import ENTRY_DATA, PACK_WORDS
+from .flow_helpers import ENTRY_DATA
+from .test_battery_entities import PACK_WORDS
 from .wallbox_helpers import WORDS as WALLBOX_WORDS
 
 TIMEOUT = 10.0

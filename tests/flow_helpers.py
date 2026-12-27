@@ -5,11 +5,14 @@ And one identified address, as the picker receives it.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from ipaddress import ip_address
+from typing import Any
 from unittest.mock import patch
 
 from modbus_connection import ModbusConnectionError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.sungrow_modbus.const import CONF_NETWORK, CONF_UNIT_ID, DOMAIN
 from homeassistant.config_entries import SOURCE_USER
@@ -177,3 +180,53 @@ def identified_address(
 
 
 ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+
+
+async def setup_inverter_entry(
+    hass: HomeAssistant,
+    unit: Any = None,
+    *,
+    units: Callable[..., Any] | None = None,
+    data: Mapping[str, Any] | None = None,
+    options: Mapping[str, Any] | None = None,
+    unique_id: str = SERIAL,
+    title: str = "SH10RT",
+    check: bool = True,
+) -> MockConfigEntry:
+    """Add an entry and set it up on a mock unit.
+
+    `unit` answers every unit id; `units` is called per unit id instead, for a
+    house with more than one. `data` goes over `ENTRY_DATA`. The mock serves
+    the setup alone: a reload after it needs a patch of the test's own.
+    `check=False` is for a setup the test expects to fail or retry.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**ENTRY_DATA, **(data or {})},
+        options=dict(options or {}),
+        unique_id=unique_id,
+        title=title,
+    )
+    entry.add_to_hass(hass)
+    served = {"side_effect": units} if units is not None else {"return_value": unit}
+    with patch("custom_components.sungrow_modbus.entry_setup.async_get_unit", **served):
+        done = await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert done or not check
+    return entry
+
+
+class TemporaryUnit:
+    """What `async_get_temporary_unit` returns: a unit, in a context manager."""
+
+    def __init__(self, unit: MockModbusUnit) -> None:
+        """Keep the unit to hand out."""
+        self._unit = unit
+
+    async def __aenter__(self) -> MockModbusUnit:
+        """Hand out the unit."""
+        return self._unit
+
+    async def __aexit__(self, *args: object) -> None:
+        """Close nothing: the unit is the test's."""
+        return

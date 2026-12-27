@@ -4,9 +4,9 @@ title: Opt-in device reporter
 status: Decision
 assignee: []
 created_date: '2026-12-27T10:25:48Z'
-updated_date: '2026-12-27T10:28:56Z'
+updated_date: '2026-12-27T22:02:49Z'
 field_updated_at:
-  content: '2026-12-27T10:28:56.151Z'
+  content: '2026-12-27T22:02:49.849Z'
 labels:
   - integration
   - agent
@@ -44,4 +44,6 @@ Decide: build it or not; if yes, hosting, payload, retention, and where the togg
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-27: created as a decision; waits on the maintainer. Cheaper routes in T-273 (Usage statistics) first. Nothing uncommitted.
+
+2026-12-27 23:0x CET: decided by the maintainer: not built. The reasoning is in doc/architecture.md, Decisions ('The integration sends nothing home'); the count of installations is T-273 (Usage statistics).
 <!-- SECTION:NOTES:END -->

@@ -208,11 +208,45 @@ async def test_every_release_s_migrated_entry_stays_on_the_yaml_ids(
     _assert_on_yaml_ids(hass)
 
 
+def _built_from_no_recorded_name() -> list[str]:
+    """Return the released ids that end in none of their entity's recorded names."""
+    return [
+        entity_id
+        for entity_id, key, *_ in RELEASED[ENTITY_IDS_NEW]
+        if (entity_id.split(".")[0], key) in YAML_IDS
+        and "sh10rt" not in _prefixes_of(entity_id, key)
+    ]
+
+
 def test_every_released_id_is_built_from_a_recorded_name() -> None:
-    """The table the switch reads knows each name a release gave an id from."""
-    for entity_id, key, *_ in RELEASED[ENTITY_IDS_NEW]:
-        if (entity_id.split(".")[0], key) in YAML_IDS:
-            assert "sh10rt" in _prefixes_of(entity_id, key), entity_id
+    """The table the switch reads knows each name a release gave an id from.
+
+    This is what holds `shipped_names.py` against a hand edit: its generator
+    renders from the file itself, so `gen-check` passes a deleted name.
+    """
+    assert _built_from_no_recorded_name() == [], (
+        "shipped_names.py lacks a name a release built these ids from; "
+        "names are only ever added"
+    )
+
+
+def test_deleting_a_name_a_release_shipped_is_caught() -> None:
+    """Every name but today's, of every entity renamed since: none can go.
+
+    Only what the recorded releases made on the simulated inverter can be
+    held so: a name of an entity they never created is not.
+    """
+    renamed = {
+        entity: names for entity, names in SHIPPED_NAMES.items() if len(names) > 1
+    }
+    held = 0
+    for entity, names in renamed.items():
+        for name in names[:-1]:
+            without = tuple(other for other in names if other != name)
+            with patch.dict(SHIPPED_NAMES, {entity: without}):
+                held += bool(_built_from_no_recorded_name())
+    assert renamed, "no entity was ever renamed: nothing to hold"
+    assert held, "no deleted name was noticed"
 
 
 def test_the_names_shipped_now_are_recorded() -> None:

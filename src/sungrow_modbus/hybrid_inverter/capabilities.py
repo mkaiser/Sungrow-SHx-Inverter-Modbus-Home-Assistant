@@ -27,7 +27,7 @@ from collections.abc import Callable, Iterable
 from enum import StrEnum
 
 from ..battery.power import family_of, model_for_capacity
-from ..const import model_for
+from ..const import MODE_DISABLED, MODE_ENABLED, model_for
 from . import ev_charger
 
 
@@ -980,7 +980,7 @@ PROBES: dict[Capability, tuple[str, ...]] = {
 }
 
 #: The two codes every Sungrow mode register uses.
-MODE_CODES: frozenset[int] = frozenset({0xAA, 0x55})
+MODE_CODES: frozenset[int] = frozenset({MODE_ENABLED, MODE_DISABLED})
 
 #: Capabilities granted only by one of a closed set of codes.
 #:
@@ -995,7 +995,7 @@ GRANTED_ONLY_BY: dict[Capability, frozenset[int]] = {
     Capability.FORCED_CHARGING: MODE_CODES,
     Capability.DISCHARGE_SCHEDULE: MODE_CODES,
     Capability.GLOBAL_MPP_SCAN: MODE_CODES,
-    Capability.CLUSTER_MEMBER: frozenset({0xAA}),
+    Capability.CLUSTER_MEMBER: frozenset({MODE_ENABLED}),
     Capability.EV_CHARGER: frozenset(ev_charger.MODES),
     Capability.EV_CHARGER_PORT: frozenset(ev_charger.ACCESS_PORTS),
 }

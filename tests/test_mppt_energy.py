@@ -16,18 +16,17 @@ from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
-from homeassistant.const import CONF_HOST, CONF_PORT
+from custom_components.sungrow_modbus.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus.energy_integral import EnergyIntegral
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry as _setup
 
 #: Far enough past the real clock that every patched poll comes after it.
 _START = 10_000_000.0
 
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 #: Protocol addresses of MPPT1's voltage and current (registers 5011, 5012).
 MPPT1_VOLTAGE = 5010
@@ -123,19 +122,6 @@ def test_the_count_starts_from_a_restored_total() -> None:
 
 
 # -- the entity -------------------------------------------------------------
-
-
-async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
-    )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def _poll_at(hass: HomeAssistant, entry: MockConfigEntry, now: float) -> None:

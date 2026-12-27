@@ -27,6 +27,11 @@ description: Release a new version of the integration and library (PyPI, GitHub 
    the versions from `scripts/release/fetch_cards.py`; a release that moves a
    card says so in a bullet of its own, with what changed upstream.
 4. With leave: `git push --follow-tags origin main`.
-5. `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
+5. The run stops before the upload, at the `pypi` environment's review: give
+   the maintainer the run's link (`gh run list -w release.yml -L 1 --json url
+   -q '.[0].url'`); they approve under *Review deployments*. Then
+   `gh run watch <release.yml run> --exit-status`, then `make pin-check`.
+   A run started by hand starts from the tag:
+   `gh workflow run release.yml --ref vX.Y.Z -f tag=vX.Y.Z`.
 6. `Fixes #n` in a commit on `main` closes the issue at the push: answer it,
    with the maintainer's leave for the text.

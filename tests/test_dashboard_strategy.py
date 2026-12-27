@@ -8,6 +8,7 @@ cards draw is checked by eye (`doc/development.md`, *Screenshots for the docs*).
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,7 +32,11 @@ def _module_folder(tmp_path_factory: pytest.TempPathFactory) -> None:
 
 _FOLDER: list[Path] = []
 
-pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+# Skipped on a machine without Node.js, never in CI: there a missing Node.js
+# fails every test here, so the dashboard cannot go unchecked into a release.
+pytestmark = pytest.mark.skipif(
+    NODE is None and not os.environ.get("CI"), reason="Node.js is not installed"
+)
 
 INVERTER = (
     "sensor.sungrow_inverter_state", "binary_sensor.alarm_reported",

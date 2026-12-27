@@ -35,7 +35,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import datetime
-from typing import Any
+from typing import Any, Self
 
 from .plausibility_checks import (
     Check,
@@ -440,7 +440,7 @@ class Plausibility:
         }
 
     @classmethod
-    def from_dict(cls, state: Mapping[str, Any] | None) -> Plausibility:
+    def from_dict(cls, state: Mapping[str, Any] | None) -> Self:
         """Return a collection from `as_dict`, or a fresh one if it does not fit."""
         out = cls()
         if not state or state.get("schema") != SCHEMA:

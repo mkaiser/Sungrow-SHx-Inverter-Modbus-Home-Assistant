@@ -233,3 +233,12 @@ def without_targets(value: Any) -> Any:
     if isinstance(value, list | tuple):
         return [without_targets(item) for item in value]
     return value
+
+
+def filename_part(text: str) -> str:
+    """Return text as one part of a document's filename: a-z, 0-9 and dashes.
+
+    A contributor's name arrives as free text and lands in a filename in a
+    public repository, so every other character becomes a dash.
+    """
+    return "".join(c if c.isalnum() else "-" for c in text.lower()).strip("-")

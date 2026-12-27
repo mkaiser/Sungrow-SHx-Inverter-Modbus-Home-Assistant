@@ -13,8 +13,6 @@ owner's answer (on until they turn it off), it never runs behind a button
 somebody is waiting on, and the serial number does not come out in it.
 """
 
-from unittest.mock import patch
-
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -22,8 +20,6 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus.const import (
     CONF_DIAGNOSIS_DUMP,
     CONF_MODE,
-    CONF_UNIT_ID,
-    DOMAIN,
     MODE_DIAGNOSTICS,
 )
 from custom_components.sungrow_modbus.diagnosis_document import async_build, summarise
@@ -35,30 +31,19 @@ from homeassistant.core import HomeAssistant
 from sungrow_modbus.dump import DUMP_BANDS, DUMP_MASKED
 
 from .conftest import SERIAL
+from .flow_helpers import setup_inverter_entry
 
 
 async def _setup(
     hass: HomeAssistant, unit: MockModbusUnit, options: dict | None = None
 ) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={
-            CONF_HOST: "192.168.178.35",
-            CONF_PORT: 502,
-            CONF_UNIT_ID: 1,
-            CONF_MODE: MODE_DIAGNOSTICS,
-        },
-        options=options or {},
-        unique_id=SERIAL,
-        title="SH10RT",
+    return await setup_inverter_entry(
+        hass,
+        unit,
+        data={CONF_HOST: "192.168.178.35", CONF_PORT: 502, CONF_MODE: MODE_DIAGNOSTICS},
+        options=options,
+        check=False,
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", return_value=unit
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def test_a_diagnosis_dumps_when_the_option_was_never_saved(

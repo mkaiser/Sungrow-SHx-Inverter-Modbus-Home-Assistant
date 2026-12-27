@@ -17,7 +17,7 @@ from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import DOMAIN
 from custom_components.sungrow_modbus.switch_descriptions import SWITCH_DESCRIPTIONS
 from homeassistant.components.number import (
     ATTR_VALUE,
@@ -34,7 +34,7 @@ from homeassistant.components.switch import (
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
 )
-from homeassistant.const import ATTR_ENTITY_ID, CONF_HOST, CONF_PORT
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -43,10 +43,9 @@ from sungrow_modbus.hybrid_inverter.capabilities import Capability, probe, resol
 from sungrow_modbus.wallbox import capability_test as wct
 
 from .conftest import SERIAL, encode_string
+from .flow_helpers import setup_inverter_entry
 from .one_device_helpers import Units, inverter_entry, set_up_entries, wallbox_entry
 from .wallbox_helpers import WORDS, wallbox_unit
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
 
 #: Protocol address of register 13250, the inverter's firmware.
 INVERTER_FIRMWARE_ADDRESS = 13249
@@ -89,10 +88,6 @@ async def _setup(
     port: int | None = None,
 ) -> MockConfigEntry:
     _seed(unit, firmware=firmware, mode=mode, charging=charging, port=port)
-    entry = MockConfigEntry(
-        domain=DOMAIN, data=ENTRY_DATA, unique_id=SERIAL, title="SH10RT"
-    )
-    entry.add_to_hass(hass)
     empty = MockModbusConnection().for_unit(9)
     empty.input = {}
     empty.holding = {}
@@ -104,12 +99,7 @@ async def _setup(
             return wallbox_unit(unit_id, _rated(rated))
         return empty
 
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit", side_effect=units
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
+    return await setup_inverter_entry(hass, units=units)
 
 
 def _entity_id(hass: HomeAssistant, domain: str, key: str) -> str | None:

@@ -41,8 +41,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import silent_units
 from .button_descriptions import BUTTON_DESCRIPTIONS
-from .const import CONF_KIND, CONF_MODE, KIND_SITE, MODE_DEVICES, MODE_DIAGNOSTICS
-from .coordinator import SungrowConfigEntry
+from .const import CONF_KIND, KIND_SITE
+from .coordinator import SungrowConfigEntry, SungrowRuntimeData, diagnostics_only
 from .diagnosis_entities import (
     ClearCapabilityTestHistoryButton,
     ClearCapabilityTestReadingsButton,
@@ -84,8 +84,7 @@ async def async_setup_entry(
         # Its diagnosis and capability test; the test writes only with leave.
         async_add_entities(
             [
-                DiagnosisStartButton(runtime_data),
-                DiagnosisStopButton(runtime_data),
+                *_start_and_stop(runtime_data),
                 ClearCapabilityTestHistoryButton(runtime_data),
                 ClearCapabilityTestReadingsButton(runtime_data),
             ]
@@ -93,16 +92,12 @@ async def async_setup_entry(
         return
     if runtime_data.is_device_only:
         # Its diagnosis, and an iHomeManager's own test, nothing else.
-        async_add_entities(
-            [DiagnosisStartButton(runtime_data), DiagnosisStopButton(runtime_data)]
-        )
+        async_add_entities(_start_and_stop(runtime_data))
         return
     # The diagnosis's own buttons, on every inverter entry whatever its mode:
     # the one thing this project needs from a device -- a measurement of what
     # it answers -- belongs on its device page, not behind Developer tools.
-    async_add_entities(
-        [DiagnosisStartButton(runtime_data), DiagnosisStopButton(runtime_data)]
-    )
+    async_add_entities(_start_and_stop(runtime_data))
     if runtime_data.is_string_inverter:
         # An SG's test keeps its runs per firmware and needs no clearing
         # buttons yet; and no commands: only its capability test writes.
@@ -116,7 +111,7 @@ async def async_setup_entry(
 
     # A diagnostics-only entry stops there: no commands, because it writes
     # nothing but the capability test's own probes.
-    if entry.data.get(CONF_MODE, MODE_DEVICES) == MODE_DIAGNOSTICS:
+    if diagnostics_only(entry):
         return
 
     async_add_entities([LookForNewDevicesButton(entry)])
@@ -125,6 +120,11 @@ async def async_setup_entry(
         for description in BUTTON_DESCRIPTIONS
         if runtime_data.serves(description)
     )
+
+
+def _start_and_stop(runtime_data: SungrowRuntimeData) -> list[ButtonEntity]:
+    """Return the diagnosis's Start and Stop, which every entry with one has."""
+    return [DiagnosisStartButton(runtime_data), DiagnosisStopButton(runtime_data)]
 
 
 class SungrowButton(SungrowEntity, ButtonEntity):

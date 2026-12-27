@@ -85,7 +85,7 @@ async def test_async_read_retrying_is_configurable_and_retries_failures() -> Non
         nonlocal attempts
         attempts += 1
         if attempts < 3:
-            raise TimeoutError
+            raise ModbusTimeoutError
         return [address, count]
 
     assert await async_read_retrying(read, 10, 2, delay=0) == [10, 2]
@@ -95,7 +95,7 @@ async def test_async_read_retrying_is_configurable_and_retries_failures() -> Non
 @pytest.mark.asyncio
 async def test_async_read_retrying_raises_a_refusal_at_once() -> None:
     """A refusal is the device answering; retried, a timeout could bury it."""
-    errors = [IllegalDataAddressError(), TimeoutError()]
+    errors = [IllegalDataAddressError(), ModbusTimeoutError()]
     attempts = 0
 
     async def read(address: int, count: int) -> list[int]:
@@ -148,6 +148,7 @@ def test_an_answer_that_settles_nothing_is_not_a_refusal() -> None:
 def test_failure_state_distinguishes_refusal_from_no_answer() -> None:
     assert failure_state(ModbusExceptionError.from_code(2)) == "refused"
     assert failure_state(TimeoutError()) == "no answer"
+    assert failure_state(ModbusTimeoutError()) == "no answer"
 
 
 def test_connection_block_uses_the_shared_transport_verdict() -> None:
@@ -296,7 +297,7 @@ async def test_async_probe_fields_returns_raw_values_and_states() -> None:
         async def read_input_registers(self, address: int, count: int) -> list[int]:
             if address == 10:
                 return [42] * count
-            raise TimeoutError
+            raise ModbusTimeoutError
 
         async def read_holding_registers(self, address: int, count: int) -> list[int]:
             return [99] * count
@@ -719,6 +720,7 @@ async def test_unread_firmware_is_absent_and_empty_firmware_is_none() -> None:
         (None, "answered"),
         (ModbusExceptionError.from_code(2), "refused"),
         (TimeoutError(), "no answer"),
+        (ModbusTimeoutError(), "no answer"),
     ],
 )
 async def test_6100_is_answered_refused_or_unanswered(raises, state) -> None:
@@ -760,7 +762,7 @@ async def test_a_sibling_refusal_is_recorded_as_one(monkeypatch) -> None:
             reads[self.unit] = reads.get(self.unit, 0) + 1
             if self.unit == 200:
                 raise IllegalDataAddressError
-            raise TimeoutError
+            raise ModbusTimeoutError
 
     _raw, states = await diagnosis.async_probe_siblings(Unit, attempts=2)
 
@@ -837,7 +839,9 @@ async def test_one_order_for_both_producers() -> None:
 async def test_a_step_the_link_loses_costs_only_its_own_section() -> None:
     from sungrow_modbus.diagnosis import Step, async_capability_diagnosis
 
-    source = _Source(fail={"register dump": TimeoutError(), "readings": OSError()})
+    source = _Source(
+        fail={"register dump": ModbusTimeoutError(), "readings": OSError()}
+    )
     lost: list[Step] = []
     diagnosis = await async_capability_diagnosis(
         source, on_failure=lambda step, _error: lost.append(step)
@@ -845,7 +849,7 @@ async def test_a_step_the_link_loses_costs_only_its_own_section() -> None:
     assert lost == [Step.READINGS, Step.REGISTER_DUMP]
     assert diagnosis.failed == {
         Step.READINGS: "OSError",
-        Step.REGISTER_DUMP: "TimeoutError",
+        Step.REGISTER_DUMP: "ModbusTimeoutError",
     }
     assert diagnosis.readings is None and diagnosis.register_dump is None
     # Everything after the lost steps was still taken.
@@ -880,7 +884,7 @@ async def test_salvage_waits_on_a_quiet_field_once_and_tells_the_next_narrowing(
         async def read_input_registers(self, address: int, count: int) -> list[int]:
             asked.append(address)
             if address == 13249:
-                raise TimeoutError
+                raise ModbusTimeoutError
             return [7] * count
 
     silent = Silent()

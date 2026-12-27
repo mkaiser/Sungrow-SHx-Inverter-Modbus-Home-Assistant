@@ -88,8 +88,28 @@ def words_text(words: Iterable[int], encoding: str = "ascii") -> str:
     a reading. Whitespace is the caller's to strip: a serial's exact text is
     what its stand-in is hashed from.
     """
-    raw = b"".join(int(word).to_bytes(2, "big") for word in words)
-    return raw.lstrip(b"\x00").split(b"\x00", 1)[0].decode(encoding, "replace")
+    return _text_bytes(words).decode(encoding, "replace")
+
+
+def _text_bytes(words: Iterable[int]) -> bytes:
+    """Return the bytes of a string field, high byte first, up to the first NUL."""
+    raw = b"".join((int(word) & 0xFFFF).to_bytes(2, "big") for word in words)
+    return raw.lstrip(b"\x00").split(b"\x00", 1)[0]
+
+
+def runs(numbers: Iterable[int]) -> list[tuple[int, int]]:
+    """Return sorted numbers as runs of consecutive ones: (first, last) each.
+
+    Consecutive addresses are the usual shape -- one absent measuring point
+    is a block of them -- and a list hides whether they are contiguous.
+    """
+    out: list[tuple[int, int]] = []
+    for number in sorted(numbers):
+        if out and number == out[-1][1] + 1:
+            out[-1] = (out[-1][0], number)
+        else:
+            out.append((number, number))
+    return out
 
 
 class TextField(StringField):
@@ -119,9 +139,7 @@ class TextField(StringField):
         """Return the text before the first NUL, as ASCII, dropping odd bytes."""
         if self.word_order == "little":
             words = list(reversed(words))
-        raw = b"".join((word & 0xFFFF).to_bytes(2, "big") for word in words)
-        text = raw.lstrip(b"\x00").split(b"\x00", 1)[0]
-        return text.decode("ascii", errors="ignore")
+        return _text_bytes(words).decode("ascii", errors="ignore")
 
 
 #: What a lifetime energy counter cannot honestly reach, in kWh.
@@ -327,3 +345,15 @@ class Silent:
             known == space and start < end and address < stop
             for known, start, stop in self._ranges
         )
+
+
+def meaning(table: dict[int, str], code: RegisterValue) -> str | None:
+    """Return what a code means, or None -- never a made-up label.
+
+    `None` for an unknown code rather than "unknown", because an entity
+    reporting the string "unknown" looks like a reading and sorts among real
+    ones. A missing value is the honest form of not knowing.
+    """
+    if code is None:
+        return None
+    return table.get(int(code))

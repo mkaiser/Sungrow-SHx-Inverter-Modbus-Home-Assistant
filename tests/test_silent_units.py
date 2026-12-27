@@ -29,7 +29,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from sungrow_modbus.prober import Prober
 
 from .conftest import SERIAL
-from .test_battery_entities import ENTRY_DATA
+from .flow_helpers import ENTRY_DATA
 from .test_prober import INVERTER, Held
 from .test_subdevice_retry import House
 

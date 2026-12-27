@@ -12,10 +12,13 @@ Only as fresh as the release it ships in.
 
 from __future__ import annotations
 
-import argparse
 import json
 from pathlib import Path
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from generated import main as write_or_check
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "device-diagnosis" / "results" / "inverter"
@@ -61,23 +64,7 @@ def render(results: Path = RESULTS) -> str:
 
 def main() -> int:
     """Write the module, or check the committed one is current."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    rendered = render()
-    if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
-            print(
-                f"{OUTPUT.relative_to(REPO)} is stale.\n"
-                "Run scripts/generate/generate_seen_firmware.py and commit the result.",
-                file=sys.stderr,
-            )
-            return 1
-        print(f"{OUTPUT.relative_to(REPO)} matches the diagnoses")
-        return 0
-    OUTPUT.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {OUTPUT.relative_to(REPO)}")
-    return 0
+    return write_or_check(__doc__, __file__, OUTPUT, render)
 
 
 if __name__ == "__main__":

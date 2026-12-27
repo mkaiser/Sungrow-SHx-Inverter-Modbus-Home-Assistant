@@ -58,8 +58,19 @@ from ..hybrid_inverter import ev_charger as ev
 from ..model import SETTLES_NOTHING
 from ..shield import shielded
 from . import capability_test as wct
+
+# The plan, the patience with a busy refusal and what counts as following an
+# offer are the wallbox's own test's: one car, judged alike on either path.
+from .capability_test import (
+    ASK_PAUSE as ASK_PAUSE,
+    ASKS as ASKS,
+    DEFAULT_MAX_AMPS as DEFAULT_MAX_AMPS,
+    PLAN_AMPS as PLAN_AMPS,
+    TOLERANCE_A as TOLERANCE_A,
+    follows,
+)
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
-from .registers import CHARGING_STATUS
+from .registers import CHARGING, CHARGING_STATUS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,19 +82,8 @@ _LOST = (TimeoutError, OSError)
 #: the restore reads nothing it did not read before (wiki: register-33539).
 BLOCK_COUNT = 11
 
-PLAN_AMPS = (6.0, 8.0, 10.0)
-DEFAULT_MAX_AMPS = 10.0
-
 #: Below the floor, for the refusal check. 5.0 A was refused at gerd's.
 BELOW_FLOOR_A = 5.0
-
-#: How many times a busy-looking refusal is asked before it is believed, and
-#: the pause between asks: as `hybrid_inverter.export_scale.ASKS`.
-ASKS = 3
-ASK_PAUSE = 1.5
-
-#: A car within this of the offer follows it. It drew about 0.5 A under.
-TOLERANCE_A = 1.5
 
 #: A lower current applied within six seconds, a higher one ramped in about
 #: twenty, a start took up to fifteen and the ramp to 16 A forty more.
@@ -106,7 +106,6 @@ MODE_SETTLE = 20.0
 RESTORE_PAUSE = 5.0
 RESTORE_ROUNDS = 6
 
-CHARGING = 3
 
 CONFIRMED = "the car did as it was told"
 CAR_LIMIT = "the car draws less than offered: its own limit"
@@ -217,15 +216,6 @@ class Block(NamedTuple):
     mode: int
     user_current: int
     grid: int
-
-
-def _follows(amps: float) -> Callable[[wct.Sample], bool]:
-    """Return the test for a car charging at `amps`, within tolerance."""
-
-    def test(sample: wct.Sample) -> bool:
-        return sample.status == CHARGING and abs(sample.draw_a - amps) <= TOLERANCE_A
-
-    return test
 
 
 def _status(code: int | None) -> str | int | None:
@@ -486,7 +476,7 @@ class ManagedWallboxTest:
                 verdict = REFUSED if answer.refused else INCONCLUSIVE
                 self._record(f"user current {amps:.0f} A", verdict, answer.detail)
                 return
-            seconds, sample = await self._until(_follows(amps), FOLLOW_TIMEOUT)
+            seconds, sample = await self._until(follows(amps), FOLLOW_TIMEOUT)
             rows.append(
                 {
                     "offered_a": amps,

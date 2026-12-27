@@ -17,16 +17,15 @@ from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
-from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
+from custom_components.sungrow_modbus.const import DOMAIN
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from sungrow_modbus import TIER_COMPONENTS, SungrowInverter
 from sungrow_modbus.hybrid_inverter.derived import EXTERNAL_EMS
 
 from .conftest import SERIAL
-
-ENTRY_DATA = {CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1}
+from .flow_helpers import ENTRY_DATA
 
 #: Protocol addresses: 13050 the EMS mode, 13008 the load, 5601 the meter,
 #: 13010 the export, each a two-word value low word first.

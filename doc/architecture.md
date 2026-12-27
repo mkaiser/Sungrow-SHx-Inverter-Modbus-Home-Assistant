@@ -912,6 +912,14 @@ automation the owner made from one, can edit and can delete.
   the most-copied file: the package on `archive/2026-legacy` carries it, and so does the
   notice at `main`'s root that answers links to the old location. An instruction file travels with
   neither.
+- **The integration sends nothing home.** A reporter of its own, opt-in, for
+  which models, firmware and transports are in use was weighed and rejected:
+  it needs a server, a privacy notice and a data controller for as long as the
+  integration exists, in a project whose first rules are about not publishing
+  its users' data. Which devices are in use comes from the diagnoses owners
+  choose to post ([compatibility.md](compatibility.md)); how many installations,
+  from Home Assistant's own opt-in analytics, which counts a custom integration
+  once it is in the HACS default list.
 
 ## Register sources
 

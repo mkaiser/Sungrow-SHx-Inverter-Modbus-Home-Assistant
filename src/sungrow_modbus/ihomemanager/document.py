@@ -18,7 +18,7 @@ from typing import Any
 
 from modbus_connection.model import Component
 
-from ..document_privacy import address_fields, stand_in
+from ..document_privacy import address_fields, filename_part, stand_in
 from ..dump import decoded_fields
 from .registers import CODES, COMPONENTS, CONFIDENCE, UNIT, protocol_version
 
@@ -199,10 +199,6 @@ def document(
     }
 
 
-def _slug(text: str) -> str:
-    return "".join(c if c.isalnum() else "-" for c in text.lower()).strip("-")
-
-
 def label_for(document: Mapping[str, Any]) -> str:
     """Name a document: what it is, its software, who read it, which port.
 
@@ -215,7 +211,7 @@ def label_for(document: Mapping[str, Any]) -> str:
         (readings_.get("application_software_version") or {}).get("value") or ""
     )
     reporter = str((document.get("user_inputs") or {}).get("reporter") or "")
-    parts = ["ihomemanager", _slug(software), _slug(reporter)]
+    parts = ["ihomemanager", filename_part(software), filename_part(reporter)]
     if port := section_.get("port"):
         parts.append(f"port{port}")
     return "-".join(part for part in parts if part)

@@ -8,9 +8,12 @@ raw word, where a wrong one shows.
 
 from __future__ import annotations
 
+from pathlib import Path
 import sys
 
-sys.path.insert(0, "scripts/generate/tables")
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1] / "scripts" / "generate" / "tables")
+)
 
 from writes import WRITABLE_FIELDS
 

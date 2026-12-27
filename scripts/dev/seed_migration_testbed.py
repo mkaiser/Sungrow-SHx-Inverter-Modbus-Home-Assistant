@@ -307,7 +307,7 @@ def _running_pid() -> int | None:
 
     Home Assistant writes its pid into `<config>/.ha_run.lock` and leaves the
     file behind on exit, so the pid decides, not the file (as in
-    `hacs_testbed.sh`).
+    `marketplace_testbed.sh`).
     """
     try:
         pid = int(json.loads((CONFIG / ".ha_run.lock").read_text())["pid"])

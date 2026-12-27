@@ -21,6 +21,7 @@ from ..attempts import spent, waited_for
 from ..capability_test import ledger as inverter_ledger, verdicts as inverter
 from ..document_privacy import without_targets
 from . import capability_test as wct, managed_test as mt
+from .registers import CHARGING
 
 #: Bumped when the shape of a folded ledger changes.
 LEDGER_SCHEMA = 1
@@ -102,7 +103,7 @@ class Live(NamedTuple):
     @property
     def charging(self) -> bool:
         """Whether a car is charging and drawing enough to be judged by."""
-        return self.status == wct.CHARGING and (self.draw_a or 0.0) >= 5.0
+        return self.status == CHARGING and (self.draw_a or 0.0) >= 5.0
 
     @property
     def idle(self) -> bool:

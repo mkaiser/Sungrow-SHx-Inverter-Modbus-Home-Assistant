@@ -12,13 +12,20 @@ import asyncio
 from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import partial
 from typing import Any, Protocol
 
 from modbus_connection import ModbusError, ModbusExceptionError
 from modbus_connection.model import Component
 
 from . import document_probes, document_sections, document_transport
-from .addresses import DIRECT_ONLY_PROBE, declared_field, field_address, read
+from .addresses import (
+    DIRECT_ONLY_PROBE,
+    declared_field,
+    field_address,
+    read,
+    read_words,
+)
 from .battery import INVERTER_TYPE
 from .device import async_link_back
 from .diagnosis_document import OTHER_INVERTER_YES
@@ -264,13 +271,7 @@ def word_reader(unit: Any) -> Callable[[str, int, int], Awaitable[list[int]]]:
     The seam `dump.async_dump`, `wallbox.async_mapped_words` and the probes
     read through, so one adapter serves every caller holding a bare unit.
     """
-
-    async def read_words(space: str, address: int, count: int) -> list[int]:
-        if space == "holding":
-            return list(await unit.read_holding_registers(address, count))
-        return list(await unit.read_input_registers(address, count))
-
-    return read_words
+    return partial(read_words, unit)
 
 
 def _span(space: str, descriptor: Any) -> tuple[str, int, int]:

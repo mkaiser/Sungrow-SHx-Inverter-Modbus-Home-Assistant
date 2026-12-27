@@ -14,7 +14,7 @@ import sys
 from typing import Any
 from unittest.mock import patch
 
-from modbus_connection import ModbusConnectionError
+from modbus_connection import ModbusConnectionError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -22,7 +22,6 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.sungrow_modbus.const import (
     CONF_KIND,
     CONF_UNIT_ID,
-    DOMAIN,
     KIND_MICRO_INVERTER,
 )
 from homeassistant.config_entries import ConfigEntryState
@@ -34,7 +33,7 @@ from sungrow_modbus import micro_inverter
 from sungrow_modbus.discovery import async_identify
 from sungrow_modbus.dump import MICRO_INVERTER_BANDS
 
-from .flow_helpers import finish_sweep, open_search
+from .flow_helpers import finish_sweep, open_search, setup_inverter_entry
 
 DIAGNOSIS = (
     Path(__file__).resolve().parents[1] / "device-diagnosis" / "scripts" / "python"
@@ -96,11 +95,11 @@ class _Unit:
 
     async def read_input_registers(self, address: int, count: int) -> list[int]:
         if address not in self.registers:
-            raise TimeoutError
+            raise ModbusTimeoutError
         return [self.registers.get(address + i, 0) for i in range(count)]
 
     async def read_holding_registers(self, address: int, count: int) -> list[int]:
-        raise TimeoutError
+        raise ModbusTimeoutError
 
 
 class _Connection:
@@ -263,25 +262,13 @@ async def test_the_search_offers_it_for_its_diagnosis(
 
 
 async def _setup(hass: HomeAssistant, unit: MockModbusUnit) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        data={
-            CONF_HOST: HOST,
-            CONF_PORT: 502,
-            CONF_UNIT_ID: 1,
-            CONF_KIND: KIND_MICRO_INVERTER,
-        },
-        unique_id=SERIAL,
+    return await setup_inverter_entry(
+        hass,
+        unit,
+        data={CONF_HOST: HOST, CONF_PORT: 502, CONF_KIND: KIND_MICRO_INVERTER},
         title="S1600S",
+        check=False,
     )
-    entry.add_to_hass(hass)
-    with patch(
-        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
-        return_value=unit,
-    ):
-        await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def test_its_entry_is_a_diagnosis_and_nothing_measured(
