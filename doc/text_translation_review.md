@@ -1,6 +1,6 @@
 # The texts, for review
 
-**643 texts**: everything in `strings.json` that is not an entity name, by its
+**641 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1442,7 +1442,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (154)
+## Selector options (158)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2050,6 +2050,42 @@ and bold are kept.
 
 > **DE** Das läuft im Hintergrund, du kannst diese Seite verlassen. **Diagnose: stoppen** beendet einen Lauf vorzeitig; jeder geänderte Wert wird trotzdem zurückgestellt.
 
+### `selector.flow_text.options.left_may_be_stopped`
+
+> **EN** Start/stop: the device may still be stopped
+
+> **DE** Start/Stopp: Das Gerät ist möglicherweise noch gestoppt
+
+### `selector.flow_text.options.summary_wallbox`
+
+> **EN** - **{model}**, read at its own address over TLS.
+> - {count} values decoded.
+> - Published as `{stand_in}` — a stand-in, not its serial number.
+
+> **DE** - **{model}**, unter ihrer eigenen Adresse über TLS gelesen.
+> - {count} Werte dekodiert.
+> - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.
+
+### `selector.flow_text.options.summary_micro_inverter`
+
+> **EN** - **{model}**, read raw at unit {unit}: {answered} registers answered.
+> - Published as `{stand_in}` — a stand-in, not its serial number.
+> - {masked} other text field(s) masked, in case one is a serial number.
+
+> **DE** - **{model}**, roh an Unit {unit} gelesen: {answered} Register haben geantwortet.
+> - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.
+> - {masked} weitere Textfelder maskiert, falls eines eine Seriennummer ist.
+
+### `selector.flow_text.options.summary_unit_247`
+
+> **EN** - **{name}** at unit 247, port {port}.
+> - {count} values decoded.
+> - {masked} undocumented text field(s) masked, in case one is a serial number.
+
+> **DE** - **{name}** an Unit 247, Port {port}.
+> - {count} Werte dekodiert.
+> - {masked} undokumentierte Textfelder maskiert, falls eines eine Seriennummer ist.
+
 ### `selector.flow_text.options.notice_wallbox_no_leave`
 
 > **EN** The capability test did not run: it writes to the wallbox only once you switch it on in this entry's options (**Configure**).
@@ -2100,9 +2136,9 @@ and bold are kept.
 
 ### `selector.flow_text.options.notice_send`
 
-> **EN** It carries a stand-in rather than the real serial number, and your address only if you allowed it. Send it to [the diagnosis issue]({url}).
+> **EN** It carries a stand-in rather than the real serial number, and the device's address only where it is a home-network one (such as 192.168.1.20), which says nothing about where you live. Send it to [the diagnosis issue]({url}).
 
-> **DE** Es enthält einen Platzhalter statt der echten Seriennummer und deine Adresse nur, wenn du es erlaubt hast. Schicke es an [das Diagnose-Issue]({url}).
+> **DE** Es enthält einen Platzhalter statt der echten Seriennummer und die Adresse des Geräts nur, wenn sie eine aus dem Heimnetz ist (etwa 192.168.1.20), die nichts darüber verrät, wo du wohnst. Schicke es an [das Diagnose-Issue]({url}).
 
 ### `selector.flow_text.options.notice_send_why`
 
@@ -2864,7 +2900,7 @@ and bold are kept.
 > Der Hinweis verschwindet, sobald ein späteres Schreiben der Einspeisebegrenzung sauber durchläuft, oder beim Neustart von Home Assistant.
 
 
-## Options flow (168)
+## Options flow (162)
 
 ### `options.step.init.title`
 
@@ -3200,12 +3236,6 @@ and bold are kept.
 
 > **DE** Sonst noch etwas Wissenswertes
 
-### `options.step.init.sections.diagnosis.data.publish_address`
-
-> **EN** Publish the last two octets of the address
-
-> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
-
 ### `options.step.init.sections.diagnosis.data.diagnosis_register_dump`
 
 > **EN** Also sweep the raw register bands (about five minutes)
@@ -3260,12 +3290,6 @@ and bold are kept.
 
 > **DE** Alles Ungewöhnliche an der Anlage – ein Verbund, ein zweiter Wechselrichter, eine Wallbox, ein Firmware-Update, an das du dich erinnerst.
 
-### `options.step.init.sections.diagnosis.data_description.publish_address`
-
-> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
-
-> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
-
 ### `options.step.init.sections.diagnosis.data_description.diagnosis_register_dump`
 
 > **EN** On, and worth turning off if you are in a hurry. Without it a diagnosis reads the registers this integration already knows about and takes a couple of seconds. With it, it also sweeps 2197 addresses across eighteen bands, including the ones no specification documents — which is how every undocumented register this project knows was found. That is slow because an address with nothing behind it goes quiet rather than refusing, so each empty one costs a full timeout: about five minutes on a direct cable, and considerably longer through a WiNet-S or a VPN. Your inverter keeps being polled throughout, and the diagnosis button on the device page shows how far along it is.
@@ -3274,9 +3298,9 @@ and bold are kept.
 
 ### `options.step.init.sections.diagnosis.data_description.register_dump`
 
-> **EN** Not the sweep above: this one adds every mapped register's raw value to Download diagnostics on the device page, which describes this setup with the serial number and address removed. Only useful when a value looks wrong and the decoding itself is in question. Producing it is a second full read of the register map on top of normal polling, which is slow over a WiNet-S dongle, so leave it off unless you have been asked for it.
+> **EN** Not the sweep above: this one adds every mapped register's raw value to Download diagnostics on the device page, which describes this setup without the serial number, and with no address but a home-network one. Only useful when a value looks wrong and the decoding itself is in question. Producing it is a second full read of the register map on top of normal polling, which is slow over a WiNet-S dongle, so leave it off unless you have been asked for it.
 
-> **DE** Nicht der Durchlauf darüber: Dies fügt den Rohwert jedes abgebildeten Registers zu „Diagnosedaten herunterladen“ auf der Geräteseite hinzu, die diese Einrichtung ohne Seriennummer und Adresse beschreibt. Nur nützlich, wenn ein Wert falsch aussieht und die Dekodierung selbst in Frage steht. Ihn zu erzeugen ist ein zweiter vollständiger Lesedurchlauf der Registerkarte zusätzlich zur normalen Abfrage, was über einen WiNet-S-Dongle langsam ist, lass es also aus, außer jemand hat danach gefragt.
+> **DE** Nicht der Durchlauf darüber: Dies fügt den Rohwert jedes abgebildeten Registers zu „Diagnosedaten herunterladen“ auf der Geräteseite hinzu, die diese Einrichtung ohne Seriennummer und ohne Adresse außer einer aus dem Heimnetz beschreibt. Nur nützlich, wenn ein Wert falsch aussieht und die Dekodierung selbst in Frage steht. Ihn zu erzeugen ist ein zweiter vollständiger Lesedurchlauf der Registerkarte zusätzlich zur normalen Abfrage, was über einen WiNet-S-Dongle langsam ist, lass es also aus, außer jemand hat danach gefragt.
 
 ### `options.step.init.sections.capability_test.name`
 
@@ -3664,12 +3688,6 @@ and bold are kept.
 
 > **DE** Sonst noch etwas Wissenswertes
 
-### `options.step.wallbox.sections.diagnosis.data.publish_address`
-
-> **EN** Publish the last two octets of the address
-
-> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
-
 ### `options.step.wallbox.sections.diagnosis.data_description.reporter`
 
 > **EN** Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.
@@ -3681,12 +3699,6 @@ and bold are kept.
 > **EN** Anything unusual about the installation: how the wallbox is wired, another charger controlling it (evcc, a cloud app), a firmware update you remember.
 
 > **DE** Alles Ungewöhnliche an der Installation: wie die Wallbox angeschlossen ist, ein anderes Programm, das sie steuert (evcc, eine Cloud-App), ein Firmware-Update, an das du dich erinnerst.
-
-### `options.step.wallbox.sections.diagnosis.data_description.publish_address`
-
-> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
-
-> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
 
 ### `options.step.ihomemanager.title`
 
@@ -3784,12 +3796,6 @@ and bold are kept.
 
 > **DE** Sonst noch etwas Wissenswertes
 
-### `options.step.ihomemanager.sections.diagnosis.data.publish_address`
-
-> **EN** Publish the last two octets of the address
-
-> **DE** Die letzten zwei Oktette der Adresse veröffentlichen
-
 ### `options.step.ihomemanager.sections.diagnosis.data_description.reporter`
 
 > **EN** Credited in the published reading, and who gets asked if a row raises a question. Leave empty to contribute anonymously.
@@ -3801,12 +3807,6 @@ and bold are kept.
 > **EN** Anything unusual about the installation: the inverters and battery it manages, another program controlling it (evcc, a cloud app), a firmware update you remember.
 
 > **DE** Alles Ungewöhnliche an der Installation: die Wechselrichter und Batterien, die er verwaltet, ein anderes Programm, das ihn steuert (evcc, eine Cloud-App), ein Firmware-Update, an das du dich erinnerst.
-
-### `options.step.ihomemanager.sections.diagnosis.data_description.publish_address`
-
-> **EN** On, and yours to turn off before you submit. Only the last two octets ever reach the document — never the third, which is what would identify your network — and clear this and it reads xxx.xxx instead. What it buys is telling several readings from one house apart: a master, a slave and two dongles otherwise produce four files that look alike.
-
-> **DE** An, und du kannst es vor dem Absenden ausschalten. Nur die letzten zwei Oktette gelangen je in das Dokument – nie das dritte, das dein Netzwerk identifizieren würde –, und wenn du das deaktivierst, steht stattdessen xxx.xxx. Der Nutzen: Mehrere Messungen aus einem Haus lassen sich unterscheiden – ein Master, ein Slave und zwei Dongles ergeben sonst vier gleich aussehende Dateien.
 
 ### `options.step.site.title`
 

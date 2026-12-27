@@ -19,9 +19,9 @@ dependencies:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Site-wide sensors for several inverters.
+Verify the Site's sensors (several inverters added up) on a real cluster.
 
-*Needs*: users asking for them; today the answer is documented helpers.
+Built and released: the Site entry and its sensors (`site_descriptions.py`, `doc/architecture.md`). Left: a cluster in daylight, T-206 (Cluster in daylight), showing the sums against the members; the totals' behaviour when the member set changes is T-301 (Site totals membership step).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

@@ -21,4 +21,6 @@ requires:
 A Sungrow wallbox no inverter manages is tested: its current, start/stop and phases at its own registers, with a car charging (devices-wanted, row 6).
 
 Event: T-003 (Finish wallbox control) and T-020 (Standalone wallbox inference) wait on it.
+
+T-240 (Standalone tests at gerd's) tests gerd's wallbox detached from its inverter and may deliver this event; open is whether a wallbox that was never managed is still needed beside it.
 <!-- SECTION:DESCRIPTION:END -->

@@ -1,20 +1,27 @@
 ---
 id: T-280
 title: Meter label on zero
-status: Decision
+status: Done
 assignee: []
 created_date: '2026-12-27T11:52:37Z'
+updated_date: '2026-12-28T02:15:26Z'
+field_updated_at:
+  content: '2026-12-28T02:15:26.214Z'
+  status: '2026-12-28T02:15:26.214Z'
 labels:
   - diagnosis
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
+parent_task_id: T-313
 priority: low
 ordinal: 136000
 workflow_history:
   - at: '2026-12-27T11:52:38Z'
     status: Ready
-parent_task_id: T-313
+  - at: '2026-12-28T02:15:26Z'
+    from: Ready
+    status: Done
 ---
 
 ## Description
@@ -28,3 +35,15 @@ Options:
 (a) Require a non-zero, non-sentinel word in the probe path and rename the two files (their wiki source pages and links with them).
 (b) The same rule gated on the document schema, as was done at schema 30, so the two keep their names.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Decided by the maintainer on 2026-12-27. (b). document_label._has_meter's probe path requires a non-zero, non-sentinel word (zero means absent), gated on the document schema as was done at schema 30, so the two committed documents of code-imstillalive's installation keep their names. A test for a probe answering 0 on the new schema.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done: gate exit 0, 15041 passed.
+<!-- SECTION:NOTES:END -->

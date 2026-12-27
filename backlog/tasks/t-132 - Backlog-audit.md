@@ -4,9 +4,9 @@ title: Backlog audit
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-27T14:11:08Z'
+updated_date: '2026-12-27T21:56:24Z'
 field_updated_at:
-  content: '2026-12-27T14:11:08.892Z'
+  content: '2026-12-27T21:56:24.418Z'
 due_date: '2027-01-18'
 labels:
   - tooling
@@ -138,4 +138,6 @@ No cycles. New work not in the backlog: pull request #807 (burakkavak) gives the
 Dependencies and overlaps among today's tasks: T-296 (Capability test drivers) is a Next task holding one decision (whether an old leftover with the wallbox's enable word is still served), which belongs in T-291 (Capability test leftovers). T-298 (Lost reads at setup) and T-275 (Pack timeout after reset) both change the pack coordinator: no merge, T-298 (Lost reads at setup) should name T-275 (Pack timeout after reset). T-311 (Preview mirror leftovers) depends on T-052 (Preview users handover) only under its option (a). T-300 (Options flow double work): its EnergyBridge bullet is half settled, doc/architecture.md states what the code does; the wasted read is left. T-310 (Test suite duplicates): doc/development.md cites tests/test_migration.py now; only AGENTS.md's row is left of that bullet. No merge: T-277 (Managed restore by touched) with T-296 (Capability test drivers); T-309 (Privacy guards reach) with T-281 (Serial stand-in strength). No cycle among the links read. Not checked: T-302 (Half-applied entity writes) against T-290 (Running guard everywhere), and the requires entries of the 53 open tasks outside the two sets of 37.
 
 Issues updated since 2026-12-18: every open one has a task but #824, whose fix (silent blocks learned) is released in 1.0.7; the issue is still open. Recurring due: T-061 (Ingest new diagnoses), due 2026-12-27, not run in this round; T-129 (Memory sweep) due 2026-12-30.
+
+2026-12-27 23:0x CET: the rows of 2026-12-27 applied on the maintainer's word (T-313 (Fable review follow-up), step 3). Merged and archived: T-005 (iHomeManager in real HA) into T-244 (iHomeManager connections per port), T-072 (Daily import at night) into T-229 (Stuck daily counters); doc/capability_tests.md names the latter now. Rewritten: T-034 (PV cut coverage), T-057 (Site-wide sensors), T-079 (Night restart Standby), T-084 (Clean migration at gerd), T-177 (Influx guide tested; depends on T-307 (InfluxDB helper recipes)), T-204 (Standalone wallbox), T-205 (Car at gerd's). Links: the leftover decision of T-296 (Capability test drivers) moved into T-291 (Capability test leftovers); T-298 (Lost reads at setup) names T-275 (Pack timeout after reset); T-300 (Options flow double work) and T-310 (Test suite duplicates) say what is left. T-311 (Preview mirror leftovers) was decided as (c), so no dependency on T-052 (Preview users handover). Not closed, the maintainer's to say: T-079 (Night restart Standby) and T-084 (Clean migration at gerd). derive.py run; next audit 2027-01-18.
 <!-- SECTION:NOTES:END -->

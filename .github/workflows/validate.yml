@@ -3,7 +3,7 @@ name: Validate integration
 
 on:
   push:
-    branches: [main, proper-ha-integration]
+    branches: [main]
     paths:
       - "custom_components/**"
       - "src/**"

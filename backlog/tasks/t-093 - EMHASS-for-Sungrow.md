@@ -4,12 +4,12 @@ title: EMHASS for Sungrow
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-27T22:39:04Z'
+updated_date: '2026-12-28T08:49:56Z'
 field_updated_at:
   status: '2026-12-19T18:52:01.441Z'
   assignee: '2026-12-19T18:52:01.441Z'
   labels: '2026-12-19T17:09:55.226Z'
-  content: '2026-12-27T22:39:04.757Z'
+  content: '2026-12-28T08:49:56.990Z'
 labels:
   - integration
   - agent-live
@@ -180,4 +180,6 @@ Sources: emhass.readthedocs.io/en/latest/cookbook/heatpump_preheat_house.html,
 2026-12-27 23:10 CET: live at the maintainer's house, plan only (maintainer's go for today): EMHASS add-on v0.21.0 installed, config with 3 deferrable loads (heating, hot water, wallbox), tariff helpers and dashboard; work and status in the house config's own backlog (its task 'EMHASS plans the house'), committed there. EMHASS replaces evcc's control of battery, heat pump and WARP2, one device at a time on the maintainer's go (decided 2026-12-27). Found: 0.21 add-on reads /addon_configs/<slug>/config.json and generates its API token (set your own via the add-on option emhass_api_token); a new load template sensor means no plan until it has history; hot water and car energy are asked again on every MPC run (count down before an applier acts). Next: from 2026-12-29 check plans are published; heat pump applier. Nothing from that house goes into this repo.
 
 2026-12-27 23:38 CET (save): heat pump step started at the maintainer's house: heating is EMHASS's thermal model, heating_rate 0.072 K/h at 900 W and cooling_constant 0.002 /h, fitted from 120 days of statistics (house config d7c7301, its task 'EMHASS plans the house'); comfort 20.5-23.5 °C, end target 21.5 °C; hot water 40/50 °C as heat pump setpoints. Plans publish, plan only. Next: from 2026-12-29 compare plans with what happened, then the heat pump applier on the maintainer's go. Nothing uncommitted here from this task.
+
+2026-12-28 09:49 CET: session closed. T-268 (EMHASS skill) done and squashed into one commit, 49367c9 (not pushed). The simulator run found that a fixed price lets EMHASS plan the battery idle, and the package then held it while buying from the grid; the template now keeps self consumption under a fixed price. The maintainer's house runs a fixed price and its package came from the earlier template: copy that guard into it, and settle its battery reading 0 % (Force H1 floor), before the battery go. Next: from 2026-12-29 compare the house's plans with what happened (its task 'EMHASS plans the house'); then heat pump, wallbox, battery, each on its own go. Nothing uncommitted from this task.
 <!-- SECTION:NOTES:END -->

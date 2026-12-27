@@ -23,7 +23,9 @@ requires:
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Extend the PV cut (31211) beyond its confirmed firmwares ([register 31211](../../.wiki/wiki/entities/register-31211.md)), and learn whether a cut survives a night.
 
-*Unblocked by*: a capability test on P057, P059, P068, P073 (SH-RS) or P041 (SH-T); one evening's watch on a confirmed device.
+Confirmed since this task was written: P069 (SH-T) and P070 (SH-RS), in `capabilities.CONFIRMED_ON_FIRMWARE`. Still without a watched write: P057, P059, P068, P073 (SH-RS) and P041 (SH-T).
+
+*Unblocked by*: a capability test on one of those five; one evening's watch on a confirmed device.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

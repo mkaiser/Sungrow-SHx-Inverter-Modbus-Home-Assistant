@@ -1,7 +1,7 @@
 ---
 id: T-307
 title: InfluxDB helper recipes
-status: Ready
+status: Hands
 assignee: []
 created_date: '2026-12-27T12:58:29Z'
 updated_date: '2026-12-28T02:56:35Z'
@@ -18,6 +18,8 @@ ordinal: 163000
 workflow_history:
   - at: '2026-12-27T12:58:31Z'
     status: Ready
+requires:
+  - "hands: an InfluxDB 2.x server to run the recipes on"
 ---
 
 ## Description

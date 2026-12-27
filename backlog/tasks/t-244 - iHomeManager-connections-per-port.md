@@ -29,6 +29,8 @@ requires:
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document.
+
+Takes in T-005 (iHomeManager in real HA), the same question: an entry in a real Home Assistant is seen (kev-wegn's recorded for six hours on 0.1.7x); how many clients a port takes is what this task measures.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Plan

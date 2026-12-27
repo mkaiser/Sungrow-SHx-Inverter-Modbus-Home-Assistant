@@ -35,6 +35,8 @@ requires:
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do.
+
+Takes in T-072 (Daily import at night), the same registers: on an SH6.0RS the daily import (13036) stayed at 0 at night ([#797](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/issues/797), closed until it happens again). A morning diagnosis download from an RS house that ran the integration overnight shows whether the day counted from the totals covers it.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Implementation Notes

@@ -1,7 +1,7 @@
 ---
 id: T-312
 title: Wallbox 21364 echo
-status: Ready
+status: Hands
 assignee: []
 created_date: '2026-12-27T13:57:16Z'
 labels:
@@ -15,6 +15,8 @@ workflow_history:
   - at: '2026-12-27T13:57:16Z'
     status: Ready
 parent_task_id: T-313
+requires:
+  - "hands: a cleared installation's wallbox and its app, to change Plug&Play"
 ---
 
 ## Description
