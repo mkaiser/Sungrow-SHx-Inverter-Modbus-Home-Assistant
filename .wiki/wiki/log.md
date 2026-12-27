@@ -3856,3 +3856,7 @@ The oldest PEARL-H read, anonymous, through a Modbus server on the inverter's RS
 ## [2026-12-27] code | MPPT3 kept through a night's zeros (#831)
 
 An update after dark reloaded SH-T entries while MPPT3 read 0 V and 0 A, and `ZERO_MEANS_ABSENT` hid it until sunrise. A tracker the probe once granted is now kept in the entry (`seen_trackers.py`, `KEPT_ONCE_SEEN`), T-271 (MPPT3 kept at night). Page: [zero means absent](concepts/zero-means-absent.md).
+
+## [2026-12-27] page | register 5017 reads 0 at low PV on P023
+
+Four committed readings from three P023 SH10RTs show 5017 at 0 W while the MPPTs carry 104-160 W and the inverter feeds AC; P020 and P022 report low power, and one P023 reading did too, so power alone does not decide it. A dusk recording on P023 is wanted before T-272 (PV power below 5017). Pages: [register 5017](entities/register-5017.md), [P023](entities/firmware-sapphire-h-b001-v000-p023.md), [inverter self consumption](concepts/inverter-self-consumption.md).

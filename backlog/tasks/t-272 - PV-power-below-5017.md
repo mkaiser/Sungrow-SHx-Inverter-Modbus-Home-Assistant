@@ -4,9 +4,9 @@ title: PV power below 5017
 status: Ready
 assignee: []
 created_date: '2026-12-27T10:16:56Z'
-updated_date: '2026-12-27T10:26:38Z'
+updated_date: '2026-12-27T10:38:11Z'
 field_updated_at:
-  content: '2026-12-27T10:26:38.475Z'
+  content: '2026-12-27T10:38:11.582Z'
 labels:
   - inverter
   - agent
@@ -37,5 +37,7 @@ Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry po
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-27 12:25 CET: opened from fwitten's screenshots (production HA, not committed): master and slave on P023 showed 5017 at 0 W while MPPT V*I was 137/179 W and AC 124/128 W, battery 0 W. Committed diagnoses agree: on P023, 5017 read 0 at MPPT V*I 104-160 W with AC positive and running state 0x0040 (sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-4.json and -13.json, sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan.json, sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan.json), and matched from 257 W up; P020 (mkaiser 173->139 W) and P022 (gerd 201->147 W) report low power. Also skews T-254 (Meterless self consumption): PV 0 makes it about -AC. Plan: where 5017 is 0 and the MPPT sum > 0, use the sum (total_dc_power consumers: flow card, site, self consumption, continuous.py); decide whether per firmware or always; wiki page on 5017.
+2026-12-27 11:25 CET: opened from fwitten's screenshots (a production Home Assistant, kept out of the repo), which showed the same at low PV. Committed diagnoses agree: on P023, 5017 read 0 at MPPT V*I 104-160 W with AC positive and running state 0x0040 (sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-4.json and -13.json, sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan.json, sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan.json), and matched from 257 W up; P020 (mkaiser 173->139 W) and P022 (gerd 201->147 W) report low power. Also skews T-254 (Meterless self consumption): PV 0 makes it about -AC. Plan: where 5017 is 0 and the MPPT sum > 0, use the sum (total_dc_power consumers: flow card, site, self consumption, continuous.py); decide whether per firmware or always; wiki page on 5017.
+
+2026-12-27 11:45 CET: wiki page entities/register-5017 written (committed diagnoses only; one P023 reading gave 105 W at an MPPT sum of 82 W, so the zero is not decided by power alone). Running: read-only dusk recording at mkaiser's SH10RT (P020, the baseline, not P023) 15:00-17:15 CET, every 5 s, script /tmp/dusk/record.py, data /tmp/dusk/dusk-2026-12-27.csv (5017, MPPT V/I, 13034, battery power, running state, SoC; 13002 each minute). Next: read it into a .wiki/raw note (P020 low-power tracking, MPPT-sum accuracy, 13002 vs 5017's integral); ask fwitten for the same on P023 (draft for the maintainer); then the two decisions in the plan's step 2-3.
 <!-- SECTION:NOTES:END -->

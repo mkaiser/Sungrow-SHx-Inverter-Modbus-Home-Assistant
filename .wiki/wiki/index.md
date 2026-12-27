@@ -83,6 +83,7 @@ page is worth less than nothing. Name the project and link the page:
 - [Installation tristangrichard](entities/installation-tristangrichard.md) — SH8.0RT-V112 on P023 with SBR096 over the cable, read only #installation #tristangrichard
 - [Installation ulfben](entities/installation-ulfben.md) — Master/slave pair of SH10RT-V112 on P023 with an SBR256; the site import limit and the export limit measured ignored at the master #installation #ulfben #cluster
 - [Register 13023 \(battery level\)](entities/register-13023.md) — The charge within the min-max SoC window, not the pack's absolute SoC; 0 % is at the minimum #register #input #battery #soc
+- [Register 5017 \(total DC power\)](entities/register-5017.md) — PV input power; on P023 it can read 0 W while the strings produce 104-160 W, P020 and P022 report low power #register #input #pv #firmware
 - [Register 13000 \(running state\)](entities/register-13000.md) — Running state; 0x0000 is Running, and a dongle re-encodes it #register #input #running-state
 - [Register 13074 \(export power limit\)](entities/register-13074.md) — Export power limit; writes x10 on B001 firmware, 1:1 on 01011.95.03 #register #holding #export-limit #write-scale
 - [Register 13080 \(External EMS heartbeat\)](entities/register-13080.md) — Seconds left before External EMS falls back to self-consumption; set by a write, counts down; runs in VPP (mode 4) too #register #holding #ems #heartbeat

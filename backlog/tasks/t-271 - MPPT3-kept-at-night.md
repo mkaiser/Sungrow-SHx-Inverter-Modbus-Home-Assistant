@@ -5,11 +5,11 @@ status: Verify
 assignee:
   - '@mppt3-session'
 created_date: '2026-12-27T10:16:55Z'
-updated_date: '2026-12-27T10:27:46Z'
+updated_date: '2026-12-27T10:38:12Z'
 field_updated_at:
   status: '2026-12-27T10:27:46.172Z'
   assignee: '2026-12-27T10:17:14.596Z'
-  content: '2026-12-27T10:27:46.172Z'
+  content: '2026-12-27T10:38:12.264Z'
 labels:
   - inverter
   - agent
@@ -39,7 +39,9 @@ Keep an MPPT3/MPPT4 capability once the inverter has shown it carrying a string,
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-27 12:25 CET: cause (#831 diagnostics, /tmp only): the 1.0.9 update reloaded after dark, MPPT3 read 0 V/0 A, ZERO_MEANS_ABSENT denied it; not a 1.0.9 code change. Fix: capabilities.KEPT_ONCE_SEEN (MPPT3, MPPT4), probe(read, seen), device.seen; custom_components/sungrow_modbus/seen_trackers.py keeps a granted tracker in entry.data[seen_trackers] (excluded from build_inputs, no reload). Tests: tests/test_seen_trackers.py, tests/test_capabilities.py; targeted 70 passed. Entries that never saw MPPT3 since this version still wait for the first daylight setup. Next: make check, commit, wiki log.
+2026-12-27 11:25 CET: cause (#831 diagnostics, /tmp only): the 1.0.9 update reloaded after dark, MPPT3 read 0 V/0 A, ZERO_MEANS_ABSENT denied it; not a 1.0.9 code change. Fix: capabilities.KEPT_ONCE_SEEN (MPPT3, MPPT4), probe(read, seen), device.seen; custom_components/sungrow_modbus/seen_trackers.py keeps a granted tracker in entry.data[seen_trackers] (excluded from build_inputs, no reload). Tests: tests/test_seen_trackers.py, tests/test_capabilities.py; targeted 70 passed. Entries that never saw MPPT3 since this version still wait for the first daylight setup. Next: make check, commit, wiki log.
 
-2026-12-27 12:40 CET: make check exit 0 (14582 passed, 1 skipped). Committed. Verify: after a release, an owner from #831 reloads after dark and MPPT3 stays.
+2026-12-27 11:28 CET: make check exit 0 (14582 passed, 1 skipped). Committed. Verify: after a release, an owner from #831 reloads after dark and MPPT3 stays.
+
+2026-12-27 11:45 CET: committed 9b52213, not pushed; waits on a release and an owner's reload after dark (requires).
 <!-- SECTION:NOTES:END -->

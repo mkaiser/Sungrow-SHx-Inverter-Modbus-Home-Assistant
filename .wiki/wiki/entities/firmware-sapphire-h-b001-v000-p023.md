@@ -26,6 +26,7 @@ The most-measured firmware in the corpus.
   ([sixteenth reading](../sources/sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-14-summary.md)).
   On an original SH10RT with a 10000 W battery ceiling ([anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md)),
   13059 (51 %), 13058 (101 %) and **13052 (10100 W)** all refuse with 0x04, while 33047 and 33048 still store 10100 W and 33149 and 33150 store 1010 W.
+- **[Register 5017](register-5017.md), total DC power, can read 0 W while the strings produce** 104-160 W, AC output positive, in four readings from three SH10RTs; P020 and P022 report the same low power.
 - **Register 13088 follows the export limit as a share of its maximum (5623)**, which on a 5 kW inverter is 6020 W ([mahagon](../sources/sh50rt-v112-b001v000p023-3p-mahagon-anon-11187075801-battery-sbr096-meter-direct-lan-2-summary.md)), over the cable: at
   [peter-sm](installation-peter-sm.md) (10000 W SH10RT-V112) with 13074 at 1250 W it read 12.5 %
   (92 % before the write;

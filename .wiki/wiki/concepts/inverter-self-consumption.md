@@ -25,3 +25,5 @@ The evidence is the committed diagnoses (`device-diagnosis/results/`), 130 of wh
 
 **Where it stays unknown:** an inverter with no battery that answers 5214 and 13022 with "unavailable" (fwitten's slave
 on `SAPPHIRE-H_01011.95.03`); on P023 the same inverter answers 5214 with 0.
+
+**On P023 at low PV** [5017](../entities/register-5017.md) can read 0 while the inverter produces, and the balance then reads about minus the AC output.
