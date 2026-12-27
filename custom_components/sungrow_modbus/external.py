@@ -153,8 +153,8 @@ def combined(base: float | None, external: float | None) -> float | None:
 
     The sign convention, stated so a test can hold it: `load_power` is
     positive when the house consumes, a generation sensor is positive when it
-    generates, and a house making more than it uses lands at a **negative**
-    corrected load -- which is a true statement about the supply and is left
+    generates. With every generator counted the corrected load is not
+    negative; one that is says a generator is still missing, and is left
     alone. Clamping it at zero would hide the very condition that tells an
     owner their generator is unmetered.
     """

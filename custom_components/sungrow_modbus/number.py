@@ -37,10 +37,7 @@ from .const import (
     CONF_EXPORT_WRITE_SCALE,
     CONF_EXPORT_WRITE_SCALE_FIRMWARE,
     CONF_EXPORT_WRITE_SCALE_PROBE,
-    CONF_MODE,
     DOMAIN,
-    MODE_DEVICES,
-    MODE_DIAGNOSTICS,
 )
 from .coordinator import (
     SungrowConfigEntry,
@@ -108,9 +105,8 @@ async def async_setup_entry(
     """Set up the settings this device actually has."""
     runtime_data = entry.runtime_data
     if runtime_data.is_string_inverter:
-        if entry.data.get(CONF_MODE, MODE_DEVICES) != MODE_DIAGNOSTICS and (
-            runtime_data.limits_sg_power
-        ):
+        # A diagnostics entry forwards no number platform (`platforms`).
+        if runtime_data.limits_sg_power:
             async_add_entities([SgPowerLimitNumber(runtime_data)])
         return
     async_add_entities(
@@ -482,7 +478,7 @@ class EvChargerUserCurrentNumber(SungrowNumber):
 
         The static one is 32 A, the largest Sungrow wallbox's rating, and on
         an AC011E-01 that is twice what the hardware takes: a wallbox reports
-        its own at input 21263, read 16.0 A on 2026-11-16. The lower of the
+        its own at input 21263, read 16.0 A there. The lower of the
         two, because a rating above the largest unit Sungrow makes is a
         misread rather than a bigger wallbox.
         """

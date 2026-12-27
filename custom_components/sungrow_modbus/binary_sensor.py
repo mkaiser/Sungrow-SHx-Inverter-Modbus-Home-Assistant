@@ -8,7 +8,7 @@ repeats it only once the bit has held for a minute -- fourteen entities from
 one register.
 
 Beside them: the decoded `0xAA`/`0x55` limitation modes, `Fault reported` and
-`Alarm reported` from the fault and alarm words, and the wallbox's two.
+`Alarm reported` from the fault and alarm words, and the wallbox's own.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ async def async_setup_entry(
         )
         return
 
-    # An SG: its own two, and nothing of the hybrid's.
+    # An SG: its own, and nothing of the hybrid's.
     if runtime_data.is_string_inverter:
         async_add_entities(
             SungrowStringInverterBinarySensor(
@@ -74,7 +74,7 @@ async def async_setup_entry(
     # Whether a capability test holds the controls, which refuse meanwhile.
     async_add_entities([ControlsHeldByTestBinarySensor(runtime_data)])
 
-    # The wallbox's two: whether it is charging, and whether it is enabled.
+    # The wallbox's own: charging, a vehicle connected, enabled, plug and play.
     # `Charging` is derived from the status code rather than from the power,
     # because a vehicle that has stopped drawing mid-session reads 0 W and is
     # still charging as far as the charge point is concerned.

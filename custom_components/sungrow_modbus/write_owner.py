@@ -78,7 +78,7 @@ OWNER_QUIET = timedelta(minutes=10)
 
 #: How long a wallbox run waits after the owner changed the EV charger block.
 #: Short enough that a car started from Home Assistant can be tested in its own
-#: session, which an hour outlasted (gerd's, 2026-11-24). A run interrupts the
+#: session, which an hour outlasted (gerd's). A run interrupts the
 #: charge for about two minutes, and a check that has passed is not run again.
 OWNER_QUIET_EV = timedelta(minutes=10)
 

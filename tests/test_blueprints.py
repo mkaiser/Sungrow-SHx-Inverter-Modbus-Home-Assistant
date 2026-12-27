@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+import re
 import shutil
 import threading
 from typing import Any
@@ -26,7 +27,16 @@ from pytest_homeassistant.common import (
 )
 
 from custom_components.sungrow_modbus import modes
-from custom_components.sungrow_modbus.const import CONF_UNIT_ID, DOMAIN
+from custom_components.sungrow_modbus.const import (
+    CONF_ENTITY_IDS,
+    CONF_UNIT_ID,
+    DOMAIN,
+    ENTITY_IDS_MIGRATE,
+)
+from custom_components.sungrow_modbus.migration import (
+    LEGACY_SUFFIXES,
+    legacy_entity_ids,
+)
 from homeassistant.components import automation, persistent_notification, script
 from homeassistant.components.blueprint import Blueprint
 from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_HOMEASSISTANT_STARTED
@@ -57,9 +67,15 @@ CHARGE, DISCHARGE, STOP = 0xAA, 0xBB, 0xCC
 
 @pytest.fixture
 async def entry(
-    hass: HomeAssistant, full_unit: MockModbusUnit, tmp_path: Path
+    hass: HomeAssistant,
+    full_unit: MockModbusUnit,
+    tmp_path: Path,
+    request: pytest.FixtureRequest,
 ) -> AsyncGenerator[MockConfigEntry]:
-    """Set up an inverter, and the blueprints where Home Assistant reads them."""
+    """Set up an inverter, and the blueprints where Home Assistant reads them.
+
+    A test's own entry data comes in as the fixture's parameter.
+    """
     hass.config.config_dir = str(tmp_path)
     for kind in ("script", "automation"):
         shutil.copytree(
@@ -77,7 +93,12 @@ async def entry(
     full_unit.holding[FEED_IN_LIMIT] = 10000
     entry = MockConfigEntry(
         domain=DOMAIN,
-        data={CONF_HOST: "127.0.0.1", CONF_PORT: 5020, CONF_UNIT_ID: 1},
+        data={
+            CONF_HOST: "127.0.0.1",
+            CONF_PORT: 5020,
+            CONF_UNIT_ID: 1,
+            **getattr(request, "param", {}),
+        },
         unique_id=SERIAL,
         title="SH10RT",
     )
@@ -329,20 +350,23 @@ async def test_a_charge_that_cannot_be_ended_is_said(
     assert "may still be in that mode" in said
 
 
+# `_2` is what Home Assistant numbered a second copy, `_inv_2` the slot of the
+# YAML package's file for a second inverter.
+@pytest.mark.parametrize("slot", ["_2", "_inv_2"])
 async def test_the_ids_of_the_yaml_package_and_a_second_inverter_are_found(
-    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit, slot: str
 ) -> None:
     registry = er.async_get(hass)
     for old, new in {
-        "select.sh10rt_ems_mode": "select.ems_mode_2",
+        "select.sh10rt_ems_mode": f"select.ems_mode{slot}",
         "select.sh10rt_battery_forced_charge_discharge": (
-            "select.battery_forced_charge_discharge_2"
+            f"select.battery_forced_charge_discharge{slot}"
         ),
         "number.sh10rt_battery_forced_charge_discharge_power": (
-            "number.battery_forced_charge_discharge_power_2"
+            f"number.battery_forced_charge_discharge_power{slot}"
         ),
         "number.sh10rt_battery_max_discharging_power": (
-            "number.battery_max_discharge_power_2"
+            f"number.battery_max_discharge_power{slot}"
         ),
     }.items():
         registry.async_update_entity(old, new_entity_id=new)
@@ -530,6 +554,64 @@ async def test_a_start_of_home_assistant_starts_an_inverter_left_in_key_stop(
     hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
     await _settle(hass)
     assert full_unit.holding[START_STOP] == 0xCF
+
+
+@pytest.mark.parametrize(
+    "entry", [{CONF_ENTITY_IDS: ENTITY_IDS_MIGRATE}], indirect=True
+)
+async def test_a_start_starts_an_inverter_whose_state_is_the_yaml_packages_text(
+    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+) -> None:
+    full_unit.on_write(
+        lambda event: (
+            full_unit.input.update({12999: 0x0002 if event.values[0] == 0xCE else 0})
+            if event.address == START_STOP
+            else None
+        )
+    )
+    await _watch_the_price(hass, reaction="stop")
+    await _price(hass, -1)
+    assert hass.states.get("sensor.sh10rt_running_state").state == "Key stop"
+    await hass.services.async_call(
+        "automation", "turn_off", {"entity_id": "all"}, blocking=True
+    )
+    await _price(hass, 1)
+    await hass.services.async_call(
+        "automation", "turn_on", {"entity_id": "all"}, blocking=True
+    )
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await _settle(hass)
+    assert full_unit.holding[START_STOP] == 0xCF
+
+
+async def test_a_second_inverters_feed_in_limit_is_found(
+    hass: HomeAssistant, entry: MockConfigEntry, full_unit: MockModbusUnit
+) -> None:
+    registry = er.async_get(hass)
+    for old, new in {
+        "number.sh10rt_feed_in_limit": "number.export_power_limit_inv_2",
+        "switch.sh10rt_feed_in_limit_mode": "switch.export_power_limit_inv_2",
+    }.items():
+        registry.async_update_entity(old, new_entity_id=new)
+    await _settle(hass)
+    await _script(hass, "feed_in_limit", limit="power", power=3000)
+    assert not _notified(hass)
+    assert full_unit.holding[FEED_IN_LIMIT] == 3000
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda path: path.stem)
+def test_an_id_pattern_finds_every_slot_of_the_yaml_package(path: Path) -> None:
+    """Each id a blueprint looks for is found in a second inverter's slot too."""
+    patterns = re.findall(r"select\('match', '([^']+)'\)", path.read_text())
+    assert patterns
+    for pattern in patterns:
+        for suffix in LEGACY_SUFFIXES:
+            assert sum(
+                bool(re.match(pattern, entity_id))
+                for entity_id in legacy_entity_ids(suffix)
+            ) == sum(
+                bool(re.match(pattern, entity_id)) for entity_id in legacy_entity_ids()
+            ), (pattern, suffix)
 
 
 # -- installing them, and the scripts the dashboard makes ------------------------

@@ -16,8 +16,8 @@ the guards in `sungrow_modbus.capability_test`, not a missing entity.
 **The commands** in `button_descriptions.py` come after, each gated on a
 capability only a watched write grants: a register that holds no state worth
 a switch, so a press writes one word and the device page shows nothing else.
-None exists yet (`writes.BUTTONS`): 13017 holds its state, so forced startup
-is a switch.
+The global MPP scan is one (`writes.BUTTONS`); 13017 holds its state, so
+forced startup is a switch.
 A diagnostics-only entry and an SG get none of them: the first writes nothing
 but the capability test's own probes, and nothing here writes to an SG at all.
 

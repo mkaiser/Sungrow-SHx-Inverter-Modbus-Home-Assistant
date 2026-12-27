@@ -97,7 +97,7 @@ WALLBOX_ALONE_INTERVAL = timedelta(minutes=15)
 
 #: How long auto repeat stays on only to watch the readings' checks, once no
 #: run is left to start: some need 100 kWh through the battery or 3 kWh of
-#: export, which a house may never give (maintainer, 2026-11-30). After this it
+#: export, which a house may never give (the maintainer's). After this it
 #: switches itself off and says what they still need.
 OBSERVE_LIMIT = timedelta(days=3)
 

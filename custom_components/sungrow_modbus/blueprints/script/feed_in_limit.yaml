@@ -85,11 +85,11 @@ variables:
   # The device's name in front, the YAML package's ids, or a second inverter's.
   limit_entity: >-
     {{ limit_input or
-       own | select('match', '^number\.(.*_)?(feed_in|export_power)_limit(_\d+)?$')
+       own | select('match', '^number\.(.*_)?(feed_in|export_power)_limit(_inv)?(_\d+)?$')
        | first | default('') }}
   switch_entity: >-
     {{ switch_input or
-       own | select('match', '^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_\d+)?$')
+       own | select('match', '^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_inv)?(_\d+)?$')
        | first | default('') }}
   notification: "sungrow_feed_in_limit_{{ inverter }}"
 

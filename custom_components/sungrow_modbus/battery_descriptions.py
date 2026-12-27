@@ -103,10 +103,10 @@ PACK_DESCRIPTIONS: tuple[SungrowSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
-    # `total_increasing` rather than `total`, matching how the inverter's own
-    # lifetime counters are declared: the pack's figure only climbs, and the
-    # class is what tells long-term statistics to treat a reset as a new
-    # cycle rather than as a negative delta.
+    # `total_increasing`, not the `total` the inverter's own lifetime counters
+    # keep from the YAML package: the pack's figure only climbs, no history is
+    # tied to another class, and the class is what tells long-term statistics
+    # to treat a reset as a new cycle rather than as a negative delta.
     SungrowSensorDescription(
         key="battery_pack_total_charge",
         component="pack",

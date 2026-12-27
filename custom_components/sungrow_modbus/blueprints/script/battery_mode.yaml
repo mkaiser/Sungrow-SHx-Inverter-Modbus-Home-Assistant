@@ -117,21 +117,21 @@ variables:
   discharge_limit_input: !input discharge_limit_entity
   own: "{{ device_entities(inverter) }}"
   # By the end of the id: with the device's name in front, as the YAML package
-  # had it, or as a second inverter has it (`_2`).
+  # had it, or as a second inverter has it (`_2`, `_inv_2`).
   ems_entity: >-
     {{ ems_mode_input or
-       own | select('match', '^select\.(.*_)?ems_mode(_\d+)?$') | first | default('') }}
+       own | select('match', '^select\.(.*_)?ems_mode(_inv)?(_\d+)?$') | first | default('') }}
   command_entity: >-
     {{ command_input or
-       own | select('match', '^select\.(.*_)?battery_forced_charge_discharge(_\d+)?$')
+       own | select('match', '^select\.(.*_)?battery_forced_charge_discharge(_inv)?(_\d+)?$')
        | first | default('') }}
   power_entity: >-
     {{ power_input or
-       own | select('match', '^number\.(.*_)?battery_forced_charge_discharge_power(_\d+)?$')
+       own | select('match', '^number\.(.*_)?battery_forced_charge_discharge_power(_inv)?(_\d+)?$')
        | first | default('') }}
   limit_entity: >-
     {{ discharge_limit_input or
-       own | select('match', '^number\.(.*_)?battery_max_discharg(e|ing)_power(_\d+)?$')
+       own | select('match', '^number\.(.*_)?battery_max_discharg(e|ing)_power(_inv)?(_\d+)?$')
        | first | default('') }}
   seconds: >-
     {{ timedelta(days=chosen_duration.days | default(0) | float,

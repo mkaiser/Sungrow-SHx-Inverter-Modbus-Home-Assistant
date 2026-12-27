@@ -66,7 +66,7 @@ variables:
   limit_entity: >-
     {{ limit_input or
        device_entities(inverter)
-       | select('match', '^number\.(.*_)?grid_import_limit(_\d+)?$') | first | default('') }}
+       | select('match', '^number\.(.*_)?grid_import_limit(_inv)?(_\d+)?$') | first | default('') }}
   notification: "sungrow_grid_import_limit_{{ inverter }}"
 
 sequence:

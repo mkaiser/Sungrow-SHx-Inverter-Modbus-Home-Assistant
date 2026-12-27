@@ -131,15 +131,15 @@ variables:
   # The device's name in front, the YAML package's ids, or a second inverter's.
   limit_entity: >-
     {{ limit_input or
-       own | select('match', '^number\.(.*_)?(feed_in|export_power)_limit(_\d+)?$')
+       own | select('match', '^number\.(.*_)?(feed_in|export_power)_limit(_inv)?(_\d+)?$')
        | first | default('') }}
   switch_entity: >-
     {{ switch_input or
-       own | select('match', '^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_\d+)?$')
+       own | select('match', '^switch\.(.*_)?(feed_in_limit_mode|export_power_limit)(_inv)?(_\d+)?$')
        | first | default('') }}
   state_entity: >-
     {{ state_input or
-       own | select('match', '^sensor\.(.*_)?(running_state|sungrow_inverter_state)(_\d+)?$')
+       own | select('match', '^sensor\.(.*_)?(running_state|sungrow_inverter_state)(_inv)?(_\d+)?$')
        | first | default('') }}
   needed: "{{ [state_entity] if reaction == 'stop' else [limit_entity, switch_entity] }}"
   notification: "sungrow_negative_export_price_{{ inverter }}"
@@ -181,10 +181,12 @@ actions:
          or normal_limit | float
             < state_attr(limit_entity, 'max') | float(normal_limit | float + 1) }}
   # At a start of Home Assistant a running inverter is not started again. A stop
-  # command leaves an SH-RT in Key stop, not Stop.
+  # command leaves an SH-RT in Key stop, not Stop. On the YAML package's ids the
+  # state is its text ("Key stop"), not the key.
   - condition: >-
       {{ reaction != 'stop' or trigger.platform != 'homeassistant'
-         or is_state(state_entity, ['stop', 'key_stop']) != negative }}
+         or (states(state_entity) | lower | replace(' ', '_')
+             in ['stop', 'key_stop']) != negative }}
   - repeat:
       sequence:
         - if: "{{ repeat.index > 1 }}"
