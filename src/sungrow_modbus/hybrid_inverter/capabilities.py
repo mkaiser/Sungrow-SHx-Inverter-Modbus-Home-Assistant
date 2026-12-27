@@ -1000,7 +1000,8 @@ GRANTED_ONLY_BY: dict[Capability, frozenset[int]] = {
 #: because the recovery is automatic and the alternative is not. Capabilities
 #: are re-probed after every poll and the integration reloads when they
 #: **grow**, so the first non-zero reading creates the entities -- an inverter
-#: set up after dark gets its MPPT3 sensors at sunrise. Granting on zero has
+#: set up after dark gets its MPPT3 sensors at sunrise, and keeps them through
+#: every later night (`KEPT_ONCE_SEEN`). Granting on zero has
 #: no such recovery: nothing ever removes an entity, and a permanently empty
 #: one is what the YAML package's `doc/cleanup_entities.md` exists to help
 #: people delete.
@@ -1027,6 +1028,17 @@ ZERO_MEANS_ABSENT: frozenset[Capability] = frozenset(
 )
 
 
+#: The trackers kept once they have carried a string. A third tracker reads
+#: 0 V and 0 A every night, which `ZERO_MEANS_ABSENT` cannot tell from a
+#: dongle's zero for a tracker that is not there, so an entry set up or
+#: reloaded after dark lost its MPPT3 entities until sunrise (#831). Once the
+#: probe has granted one, its owner keeps it (`seen`), and from then on an
+#: all-zero answer is a night, not absence. The sentinel still is absence.
+#: Not the battery, the second meter channel or the phase measurements: none
+#: of them goes to zero on a schedule.
+KEPT_ONCE_SEEN: frozenset[Capability] = frozenset({Capability.MPPT3, Capability.MPPT4})
+
+
 #: A signed register of all ones, which is absence for the same capabilities.
 #: An SH6.0RS answers 0xFFFFFFFF at all four registers of the second meter
 #: channel it does not have (icefest's, P066), not the S32 sentinel
@@ -1035,7 +1047,9 @@ ZERO_MEANS_ABSENT: frozenset[Capability] = frozenset(
 ALL_ONES = -1
 
 
-def probe(read: Callable[[str], object]) -> frozenset[Capability]:
+def probe(
+    read: Callable[[str], object], seen: frozenset[Capability] = frozenset()
+) -> frozenset[Capability]:
     """Return the capabilities whose registers actually answered.
 
     `read` returns a register's decoded value, or None where the inverter
@@ -1046,8 +1060,10 @@ def probe(read: Callable[[str], object]) -> frozenset[Capability]:
 
     Some hardware reports its absence as zeros instead of that sentinel; for
     the capabilities in `ZERO_MEANS_ABSENT`, an all-zero answer is therefore
-    read as absence too.
+    read as absence too -- except for a tracker in `seen` (`KEPT_ONCE_SEEN`),
+    which has carried a string on this device before.
     """
+    kept = seen & KEPT_ONCE_SEEN
     found: set[Capability] = set()
     for capability, fields in PROBES.items():
         try:
@@ -1056,7 +1072,11 @@ def probe(read: Callable[[str], object]) -> frozenset[Capability]:
             continue
         if not values or any(v is None for v in values):
             continue
-        if capability in ZERO_MEANS_ABSENT and all(v in (0, ALL_ONES) for v in values):
+        if (
+            capability in ZERO_MEANS_ABSENT
+            and capability not in kept
+            and all(v in (0, ALL_ONES) for v in values)
+        ):
             continue
         codes = GRANTED_ONLY_BY.get(capability)
         if codes is not None and not all(v in codes for v in values):

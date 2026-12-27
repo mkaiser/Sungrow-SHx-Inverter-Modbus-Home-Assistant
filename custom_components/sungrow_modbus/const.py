@@ -462,6 +462,10 @@ CONF_PUBLISH_ADDRESS = "publish_address"
 #: the entry's data so that the next setup does not ask them again.
 CONF_SILENT_UNITS = "silent_units"
 
+#: The trackers this inverter has shown carrying a string (`seen_trackers.py`),
+#: kept in the entry's data so that a setup after dark still makes them.
+CONF_SEEN_TRACKERS = "seen_trackers"
+
 #: Whether a diagnosis also sweeps the raw address bands (`dump.DUMP_BANDS`).
 #:
 #: On by default, and the only answer in this section that is not testimony:

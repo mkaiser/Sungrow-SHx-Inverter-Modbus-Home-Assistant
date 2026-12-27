@@ -40,6 +40,7 @@ from .const import (
     CONF_INTERVALS,
     CONF_KIND,
     CONF_MODE,
+    CONF_SEEN_TRACKERS,
     CONF_SILENT_UNITS,
     CONF_TLS,
     DIAGNOSIS_ONLY_KINDS,
@@ -386,6 +387,7 @@ def build_inputs(entry: SungrowConfigEntry) -> tuple[dict[str, Any], dict[str, A
         CONF_EXPORT_WRITE_SCALE,
         CONF_EXPORT_WRITE_SCALE_FIRMWARE,
         CONF_EXPORT_WRITE_SCALE_PROBE,
+        CONF_SEEN_TRACKERS,
         CONF_SILENT_UNITS,
     }
     data = {k: v for k, v in entry.data.items() if k not in measured}

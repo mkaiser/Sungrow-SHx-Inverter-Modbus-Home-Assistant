@@ -87,6 +87,10 @@ class SungrowInverter(RefusalMemory):
         #: The controls this device's own capability test watched work
         #: (`capability_test.unlock`), set by whoever keeps its runs.
         self.confirmed_here: frozenset[Capability] = frozenset()
+        #: The trackers this device has shown carrying a string
+        #: (`capabilities.KEPT_ONCE_SEEN`), set by whoever keeps the entry, so
+        #: a night's zeros do not read as absence.
+        self.seen: frozenset[Capability] = frozenset()
         # Field names are unique across components, which the tests assert, so
         # a derived value can ask for one without knowing where it lives.
         self._fields = {
@@ -219,7 +223,7 @@ class SungrowInverter(RefusalMemory):
         block looks absent, which is why setup reads before it asks.
         """
         if probed is None:
-            probed = probe(self._read_or_none)
+            probed = probe(self._read_or_none, self.seen)
         return resolve(
             self.output_type, probed, self.firmware_strings, self.confirmed_here
         )

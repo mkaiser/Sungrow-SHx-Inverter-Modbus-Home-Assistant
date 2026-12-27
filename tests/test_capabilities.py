@@ -319,6 +319,30 @@ def test_a_tracker_at_zero_volts_is_denied_and_then_granted_at_sunrise() -> None
     assert morning - night == {Capability.MPPT3}
 
 
+def test_a_tracker_seen_before_survives_a_night_of_zeros() -> None:
+    """#831: an update after dark took an SH15T's MPPT3 away until sunrise.
+
+    Once the entry has seen the tracker carry a string, a night's zeros are a
+    night; the sentinel is still absence, and the rule holds only for trackers.
+    """
+    seen = frozenset({Capability.MPPT3, Capability.METER_CHANNEL_2})
+    night = probe(
+        _reads(
+            {
+                "mppt3_voltage": 0.0,
+                "mppt3_current": 0.0,
+                "meter_channel_2_total_active_power": 0,
+            }
+        ),
+        seen,
+    )
+    assert Capability.MPPT3 in night
+    assert Capability.METER_CHANNEL_2 not in night
+
+    sentinel = probe(_reads({"mppt3_voltage": None, "mppt3_current": None}), seen)
+    assert Capability.MPPT3 not in sentinel
+
+
 def test_the_meter_phase_registers_read_zero_through_a_dongle() -> None:
     """Every WiNet-S path in the committed diagnoses, five houses.
 

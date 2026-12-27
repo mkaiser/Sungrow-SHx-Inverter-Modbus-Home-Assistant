@@ -1,0 +1,41 @@
+---
+id: T-272
+title: PV power below 5017
+status: Ready
+assignee: []
+created_date: '2026-12-27T10:16:56Z'
+updated_date: '2026-12-27T10:26:38Z'
+field_updated_at:
+  content: '2026-12-27T10:26:38.475Z'
+labels:
+  - inverter
+  - agent
+milestone: m-0
+dependencies: []
+priority: medium
+ordinal: 128000
+workflow_history:
+  - at: '2026-12-27T10:16:56Z'
+    status: Ready
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry power, as SH-RT firmware P023 does below about 160-257 W.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Measure first: a dusk recording on a P023 inverter (fwitten's master or slave; or the capability test's plausibility recording, if their ledger holds the polls) gives the threshold and says whether 13002 (daily PV) misses the same energy.
+2. Library: a derived PV power: 5017, or the MPPT V*I sum where 5017 reads 0, the sum is at least one current step (0.1 A) and the inverter is running. Behaviour, not a firmware gate: P020/P022 never take the fallback because 5017 is not 0 there.
+3. Point every consumer at it: the total PV input power sensor (keeps its legacy id, unit and state_class), the flow card, site PV power, inverter self consumption (T-254 (Meterless self consumption)), continuous.py's ledger and low-SoC standby check, the capability test's preflight/base/restore PV reads. The plausibility checks keep the raw register, since they judge it.
+4. Tests from the four committed P023 diagnoses; wiki page on 5017 (entities/register-5017) with the evidence; doc where the sensor is described.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 12:25 CET: opened from fwitten's screenshots (production HA, not committed): master and slave on P023 showed 5017 at 0 W while MPPT V*I was 137/179 W and AC 124/128 W, battery 0 W. Committed diagnoses agree: on P023, 5017 read 0 at MPPT V*I 104-160 W with AC positive and running state 0x0040 (sh10rt-v112-b001v000p023-3p-peter-sm-anon-91477823483-battery-sbr160-meter-direct-lan-4.json and -13.json, sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan.json, sh10rt-v112-b001v000p023-3p-anonymous-anon-33455145473-battery-sbr128-meter-direct-lan.json), and matched from 257 W up; P020 (mkaiser 173->139 W) and P022 (gerd 201->147 W) report low power. Also skews T-254 (Meterless self consumption): PV 0 makes it about -AC. Plan: where 5017 is 0 and the MPPT sum > 0, use the sum (total_dc_power consumers: flow card, site, self consumption, continuous.py); decide whether per firmware or always; wiki page on 5017.
+<!-- SECTION:NOTES:END -->

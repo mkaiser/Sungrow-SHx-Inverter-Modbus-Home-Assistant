@@ -47,3 +47,10 @@ created: '2026-10-29'
 
 Capabilities are re-probed every poll, and the entry reloads when they
 **grow**, since nothing ever removes an entity.
+
+- **But a real third tracker reads 0 V and 0 A every night.** An update after dark reloaded an
+  SH15T's and an SH20T's entries, and MPPT3 stayed unavailable until the first daylight poll
+  (#831). So a tracker the probe has once granted is kept in the entry
+  (`custom_components/sungrow_modbus/seen_trackers.py`, `KEPT_ONCE_SEEN` in `capabilities.py`):
+  from then on its zeros are a night, and only the sentinel is absence. Not the battery or the
+  second meter channel, which do not go to zero on a schedule.

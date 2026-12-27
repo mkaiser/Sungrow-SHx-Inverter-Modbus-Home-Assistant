@@ -3852,3 +3852,7 @@ The iHomeManager diagnosis asks each of 502-504 on a second connection (T-244 (i
 ## [2026-12-26] ingested | an SH15T on PEARL-H 01011.01.30 over RS485 (#786)
 
 The oldest PEARL-H read, anonymous, through a Modbus server on the inverter's RS485 port, with two capability-test runs. 13250-13280 and 13200 drop the connection as on the old SH-RT versions: 01.30 is gated in `ABSENT_ON_FIRMWARE`, and its watched heartbeat, site import limit and global MPP scan put it in `CONFIRMED_ON_FIRMWARE`. RS485 reads as direct again; no transport answer fits it, T-270 (RS485 transport answer). Pages: [the reading](sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md), [01.30](entities/firmware-pearl-h-01011-01-30.md), [SH-T](entities/device-sh-t.md), [firmware gating](concepts/firmware-gating.md), [13080](entities/register-13080.md), [30230](entities/register-30230.md), [32998](entities/register-32998.md).
+
+## [2026-12-27] code | MPPT3 kept through a night's zeros (#831)
+
+An update after dark reloaded SH-T entries while MPPT3 read 0 V and 0 A, and `ZERO_MEANS_ABSENT` hid it until sunrise. A tracker the probe once granted is now kept in the entry (`seen_trackers.py`, `KEPT_ONCE_SEEN`), T-271 (MPPT3 kept at night). Page: [zero means absent](concepts/zero-means-absent.md).
