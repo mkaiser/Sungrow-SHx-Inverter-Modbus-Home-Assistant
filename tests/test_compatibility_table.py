@@ -55,3 +55,24 @@ def test_no_pack_anywhere_keeps_the_probes_answer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assert _cell(_document(), "Sungrow battery", monkeypatch) == "no"
+
+
+def test_an_sg_block_of_nothing_but_the_unavailable_value_is_not_zeros() -> None:
+    """Every word answered, none of them a reading: the document lists no value."""
+    _, component, prefix = generate_compatibility.SG_COLUMNS[0]
+    block = generate_compatibility.SG_COMPONENTS[component]
+    words = {
+        str(field.address + offset): 0xFFFF
+        for name, field in block.declared_fields.items()
+        if name.startswith(prefix)
+        for offset in range(field.count)
+    }
+    document = {
+        "string_inverter": {
+            "register_dump": {block.register_space: words},
+            "readings": {},
+        }
+    }
+
+    assert words
+    assert generate_compatibility._sg_mark(document, component, prefix) == "no"

@@ -261,7 +261,7 @@ def written(document: dict, dongle: bool) -> frozenset[str]:
     return frozenset(
         str(entry["field"])
         for entry in test.get("readback") or []
-        if entry.get("verdict") == "matched" and entry.get("field")
+        if entry.get("verdict") == verdicts.MATCH and entry.get("field")
     )
 
 
@@ -287,7 +287,7 @@ def watched(document: dict, dongle: bool) -> frozenset[str]:
     )
 
 
-def _tested(document: dict) -> bool:
+def tested(document: dict) -> bool:
     """Whether the document holds a capability test's results, off hardware."""
     test = capability_test_block(document) or {}
     conditions = test.get("conditions") or {}
@@ -334,7 +334,7 @@ def all_readings() -> tuple[list[Reading], list[str]]:
         firmware = _firmware(document, dump)
         platform, _, version = firmware.partition("_")
         version = printable(version)
-        evidence = dump.get("input") or _tested(document)
+        evidence = dump.get("input") or tested(document)
         if not evidence or dongle is None or not version:
             skipped.append(label)
             continue

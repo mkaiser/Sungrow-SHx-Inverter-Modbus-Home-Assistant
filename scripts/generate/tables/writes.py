@@ -7,9 +7,10 @@ name, and `scripts/generate/descriptions.py` builds the entities from the same
 rows. A register the integration cannot write is a
 register it cannot write by accident.
 
-Every bound was read from two sources that agree: the YAML package's own
-`number:` templates, which are field-proven, and *Communication Protocol of
-Residential Hybrid Inverter* V1.1.11.
+Where both have the register, a bound is the one two sources agree on: the
+YAML package's own `number:` templates, which are field-proven, and
+*Communication Protocol of Residential Hybrid Inverter* V1.1.11. A register
+outside that document has the YAML package's bound, or a measured one, alone.
 
 Not here, deliberately: starting and stopping the inverter, which is two
 admin service actions rather than an entity (below, after `BUTTONS`).
@@ -176,8 +177,7 @@ NUMBERS += (
 #: table gets wrong.
 #:
 #: It does nothing on its own. Without `battery_forced_charge_discharge` set to
-#: charge or discharge, the inverter ignores it -- which is why the select came
-#: first and this follows rather than the other way round.
+#: charge or discharge, the inverter ignores it.
 NUMBERS += (
     {
         "field": "battery_forced_charge_discharge_power",
@@ -192,7 +192,7 @@ NUMBERS += (
 )
 
 #: The two thresholds that stop a battery cycling between charge and
-#: discharge. **Undocumented**, and the only entries here that are.
+#: discharge. **Undocumented.**
 #:
 #: They sit at YAML addresses 33148 and 33149 — **registers 33149 and 33150**
 #: — and neither register exists in specification V1.1.11. The specification
@@ -505,8 +505,7 @@ class Select(TypedDict):
 #: These are the settings the YAML guards behind its danger-mode toggle. Their
 #: worst case is not a wrong reading: putting an inverter into External EMS
 #: mode with no EMS on the other end, or leaving it in forced discharge, is a
-#: house that behaves oddly until somebody notices. So they arrive after the
-#: limits, once the write path had been exercised.
+#: house that behaves oddly until somebody notices.
 SELECTS: tuple[Select, ...] = (
     # Spec reg 13050, Read-Write. The specification calls value 2 "Compulsory
     # mode"; the YAML calls it "Forced mode" and its own comment notes the
@@ -627,7 +626,7 @@ class WindowEnd(TypedDict):
     requires: str
 
 
-#: Step 6b: a discharge window ends at **hour 24**, the end of the day, and a
+#: A discharge window ends at **hour 24**, the end of the day, and a
 #: Home Assistant `time` entity holds 00:00 to 23:59 only. Every untouched
 #: house reads `00:00` to `24:00`, so a `time` alone could read such a window
 #: (as None) but never write it back, and an owner who nudged one window

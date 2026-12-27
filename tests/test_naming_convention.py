@@ -42,7 +42,6 @@ from naming import (
     GERMAN_TERMS,
     GERMAN_TEXTS,
     LEGACY_ONLY,
-    NAME_DISCUSSION,
     text_leaves,
     violations,
 )
@@ -480,11 +479,6 @@ ENGLISH_BY_KEY = {key: name for _domain, key, name in EVERY_NAME}
 def test_every_name_has_a_german_suggestion_and_none_is_orphaned() -> None:
     """One German name per translation key, and none for a key that is gone."""
     assert sorted(GERMAN) == GERMAN_KEYS
-
-
-def test_every_open_question_is_on_a_name_that_exists() -> None:
-    """A discussion note for a key that is gone would never show on the sheet."""
-    assert set(NAME_DISCUSSION) <= set(GERMAN_KEYS)
 
 
 @pytest.mark.parametrize("key", GERMAN_KEYS)

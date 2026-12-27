@@ -192,12 +192,10 @@ def _short_firmware(version: str) -> str:
 
 def _reports() -> list[tuple[str, dict]]:
     """Return (label, document) for every committed diagnosis."""
-    documents = [
+    return [
         (path.stem, json.loads(path.read_text(encoding="utf-8")))
         for path in sorted(DOCUMENTS.glob("*.json"))
     ]
-    # A wallbox read at its own address has no `device` to put in a row.
-    return [(stem, d) for stem, d in documents if d.get("document") != "wallbox"]
 
 
 #: The SG blocks a user asks about, the column each becomes, and the fields
@@ -221,6 +219,8 @@ def _sg_reports() -> list[tuple[str, dict]]:
 
 def _sg_mark(document: dict, component: str, prefix: str) -> str:
     """Return what one SG block did: answered, answered only zeros, or not.
+
+    "no" too where it answered nothing but the unavailable value.
 
     "0 only" is kept apart from "yes" because an SG answers 0 where the
     source promises the unavailable value (meter, trackers past its own), and
@@ -258,6 +258,10 @@ def _sg_mark(document: dict, component: str, prefix: str) -> str:
         for name in fields
         if name.removesuffix("_raw") in readings
     ]
+    if not read:
+        # Answered, and every word the unavailable value, which the document
+        # leaves out of its readings: nothing is there, zeros included.
+        return "no"
     return "yes" if any(value != 0 for value in read) else "0 only"
 
 

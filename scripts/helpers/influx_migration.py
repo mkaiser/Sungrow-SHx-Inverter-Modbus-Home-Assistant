@@ -76,8 +76,32 @@ def pairs(device: str, area: str = "") -> list[Pair]:
             )
             for domain, description in DESCRIPTIONS
             if description.legacy_name
+            and not getattr(description, "legacy_only", False)
         ),
         key=lambda pair: (pair.old, pair.domain),
+    )
+
+
+def replaced() -> list[tuple[str, str]]:
+    """Return the legacy ids with no new id of their own, and what replaces each.
+
+    `naming.LEGACY_ONLY`: the new ids have no such entity, so there is no
+    series to copy to. The replacement is another entity, named as
+    `domain.translation_key`, and its series is not the old one under a new
+    name.
+    """
+    from naming import LEGACY_ONLY
+
+    from custom_components.sungrow_modbus.migration import DESCRIPTIONS
+    from homeassistant.util import slugify
+
+    return sorted(
+        (
+            f"{domain}.{slugify(description.legacy_name)}",
+            LEGACY_ONLY.get(f"{domain}.{description.key}", ""),
+        )
+        for domain, description in DESCRIPTIONS
+        if description.legacy_name and getattr(description, "legacy_only", False)
     )
 
 
@@ -251,6 +275,13 @@ def main() -> int:
         print(influxql(rows, args.database))
 
     print(f"\n# {len(rows)} entities.", file=sys.stderr)
+    if args.device:
+        for old, new in replaced():
+            print(
+                f"# No pair for {old}: the new ids have no such entity"
+                + (f"; {new} replaces it." if new else "."),
+                file=sys.stderr,
+            )
     return 0
 
 

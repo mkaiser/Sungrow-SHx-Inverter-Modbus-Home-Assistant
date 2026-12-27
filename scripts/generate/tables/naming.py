@@ -112,18 +112,6 @@ OVERRIDES: dict[str, str] = {
     "ev_charger_window_start": "Wallbox window start",
     "ev_charger_window_end": "Wallbox window end",
     "ev_charger_grid_purchase": "Wallbox grid purchase",
-    # -- the SBR pack, which is its own device on its own unit ------------
-    #
-    # These have no legacy name to derive from: the registers live in
-    # the YAML package's `additional_sensors/`, an opt-in file, and are not in
-    # `legacy_entities.py`. So every one is written out here.
-    #
-    # `Pack` rather than nothing, and it is not redundancy. Two of the bare
-    # names would collide with the inverter's -- `inverter_temperature` is
-    # already called "Temperature" -- and the word earns its place anyway: the
-    # inverter reports "Battery voltage" as *its* view of the pack, and this
-    # is the pack's own BMS reporting itself. A user comparing the two should
-    # be able to tell which is which from the name.
     # -- the diagnosis, which is tooling rather than a reading ---------------
     #
     # Also without a legacy name: these describe what the integration is
@@ -166,6 +154,17 @@ OVERRIDES: dict[str, str] = {
     "diagnosis_tests_inconclusive": "Diagnosis: tests inconclusive",
     "diagnosis_tests_not_run": "Diagnosis: tests not run yet",
     # -- the SBR pack, which is its own device on its own unit ------------
+    #
+    # These have no legacy name to derive from: the registers live in
+    # the YAML package's `additional_sensors/`, an opt-in file, and are not in
+    # `legacy_entities.py`. So every one is written out here.
+    #
+    # `Pack` rather than nothing, and it is not redundancy. Two of the bare
+    # names would collide with the inverter's -- `inverter_temperature` is
+    # already called "Temperature" -- and the word earns its place anyway: the
+    # inverter reports "Battery voltage" as *its* view of the pack, and this
+    # is the pack's own BMS reporting itself. A user comparing the two should
+    # be able to tell which is which from the name.
     "battery_pack_voltage": "Pack voltage",
     "battery_pack_current": "Pack current",
     "battery_pack_temperature": "Pack temperature",
@@ -682,10 +681,6 @@ LEGACY_ONLY: dict[str, str] = {
     "binary_sensor.negative_load_power_delay": "sensor.load_power",
 }
 
-#: Entities that belong under the device page's Diagnostic heading rather than
-#: among the readings: raw enumeration codes, identity and firmware strings,
-#: and nameplate constants. `_raw` entities are all here by rule — a raw code
-#: has a decoded counterpart, and that is the one a dashboard wants.
 #: The options of *Diagnosis: mode*, by `const.DIAGNOSIS_MODES` slug. No
 #: tooltip exists for a select option, so each label says what it does.
 DIAGNOSIS_MODE_LABELS: dict[str, str] = {
@@ -701,6 +696,10 @@ CONNECTION_LABELS: dict[str, str] = {
     "module": "Via a communication module",
 }
 
+#: Entities that belong under the device page's Diagnostic heading rather than
+#: among the readings: raw enumeration codes, identity and firmware strings,
+#: and nameplate constants. `_raw` entities are all here by rule — a raw code
+#: has a decoded counterpart, and that is the one a dashboard wants.
 DIAGNOSTIC: frozenset[str] = frozenset(
     {
         "active_power_limitation_ratio_raw",
@@ -1365,11 +1364,6 @@ GERMAN_EXEMPT: dict[str, frozenset[str]] = {
     # "Current" as in "now", not an electric current: "aktuell".
     "current": frozenset({"diagnosis_step"}),
 }
-
-#: **Open questions on a name**, by translation key, shown under its table in
-#: `doc/entity_names.md` as "To discuss". Each says what the entity is
-#: and offers names to choose from; an entry goes once its name is decided.
-NAME_DISCUSSION: dict[str, str] = {}
 
 
 #: **German for every other text in `strings.json`**: the setup and

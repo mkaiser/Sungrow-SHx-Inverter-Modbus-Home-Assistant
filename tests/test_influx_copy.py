@@ -545,3 +545,30 @@ def test_a_window_holding_both_units_is_complete_only_with_both() -> None:
     writes = influx.writes
     client.copy(by_unit["A"], timedelta(days=30), lambda _text: None, 0, sources)
     assert influx.writes == writes  # complete now: nothing written again
+
+
+def test_a_window_of_no_days_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Dividing a time range by it would raise in the middle of a copy."""
+    import influx_copy
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "influx_copy.py",
+            "--pairs",
+            str(tmp_path / "none.json"),
+            "--url",
+            "http://influx",
+            "--database",
+            "ha",
+            "--chunk-days",
+            "0",
+        ],
+    )
+    with pytest.raises(SystemExit) as stopped:
+        influx_copy.main()
+    assert stopped.value.code == 2
+    assert "above 0" in capsys.readouterr().err

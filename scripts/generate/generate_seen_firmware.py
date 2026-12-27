@@ -36,18 +36,26 @@ SEEN_FIRMWARE: frozenset[str] = frozenset(
 '''
 
 
-def render() -> str:
-    """Return the module's text."""
+def render(results: Path = RESULTS) -> str:
+    """Return the module's text.
+
+    A document is a contributor's file, and its strings land in a module that
+    ships: each is written as a quoted literal, and one holding anything but
+    printable ASCII is no firmware string and is left out.
+    """
     seen: set[str] = set()
-    for path in sorted(RESULTS.glob("*.json")):
+    for path in sorted(results.glob("*.json")):
         values = (
             json.loads(path.read_text(encoding="utf-8")).get("readings") or {}
         ).get("values") or {}
         for name in FIELDS:
             value = values.get(name)
-            if isinstance(value, str) and (text := value.partition("\0")[0].strip()):
+            if not isinstance(value, str):
+                continue
+            text = value.partition("\0")[0].strip()
+            if text and text.isascii() and text.isprintable():
                 seen.add(text)
-    lines = "".join(f'        "{value}",\n' for value in sorted(seen))
+    lines = "".join(f"        {json.dumps(value)},\n" for value in sorted(seen))
     return f"{HEADER}{lines}    }}\n)\n"
 
 

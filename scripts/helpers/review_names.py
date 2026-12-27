@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "generate" / "table
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from legacy_entities import ENTITIES
-from naming import GERMAN, GERMAN_TEXTS, LEGACY_ONLY, NAME_DISCUSSION, text_leaves
+from naming import GERMAN, GERMAN_TEXTS, LEGACY_ONLY, text_leaves
 
 REPO = Path(__file__).resolve().parents[2]
 STRINGS = REPO / "custom_components" / "sungrow_modbus" / "strings.json"
@@ -394,19 +394,16 @@ TOPICS: tuple[tuple[str, str], ...] = (
     ("version", "Identity and firmware"),
     ("software", "Identity and firmware"),
     ("serial", "Identity and firmware"),
-    ("model", "Identity and firmware"),
     ("device_type", "Identity and firmware"),
     ("ems", "Control"),
     ("power_limit", "Control"),
     ("limitation", "Control"),
-    ("start_stop", "Control"),
     ("forced_charging", "Control"),
     ("discharge_window", "Control"),
     ("weekend_discharge", "Control"),
     ("fault", "Faults and alarms"),
     ("alarm", "Faults and alarms"),
     ("temperature", "Temperatures"),
-    ("run_", "Actions"),
 )
 
 #: Units that make an entity an energy total. Matched on the unit rather than
@@ -538,25 +535,11 @@ def _render(markdown: bool) -> str:
             "English above German.\n"
         )
         print(
-            "A name with an open question has it **To discuss** under its "
-            "table: what the\nentity is and the names to choose from "
-            "(`NAME_DISCUSSION` in `naming.py`).\n"
-        )
-        print(
             f"A further {len(dropped)} entities exist **only in legacy mode** "
             "and are listed at the\nend. Their ids are the YAML package's, "
             "kept so that history keyed to them\ncarries on, and modern mode "
             "replaces each with something better.\n"
         )
-
-    def discuss(group: list[Row]) -> None:
-        """List the open questions on a table's names, beneath it."""
-        open_rows = [row for row in group if row.key in NAME_DISCUSSION]
-        if not open_rows:
-            return
-        print("\n**To discuss**\n")
-        for row in open_rows:
-            print(f"- **{row.name}** / **{row.german}**: {NAME_DISCUSSION[row.key]}")
 
     def table(group: list[Row], level: str, heading: str) -> None:
         group = sorted(group, key=lambda row: (row.name, row.entity_id))
@@ -574,7 +557,6 @@ def _render(markdown: bool) -> str:
                     f"| {row.datasheet} | {row.legacy}{changed} | {row.name} | "
                     f"{row.german} | `{row.entity_id}` | {legacy_id} | {row.unit} |"
                 )
-            discuss(group)
             return
         print(f"\n{heading} ({len(group)})")
         print("-" * 72)
@@ -587,8 +569,6 @@ def _render(markdown: bool) -> str:
                 print(f"    {'was: ' + row.legacy:<44}  <-- renamed")
             if row.legacy_id:
                 print(f"    {'yaml: ' + row.legacy_id}")
-            if row.key in NAME_DISCUSSION:
-                print(f"    discuss: {NAME_DISCUSSION[row.key]}")
 
     for device in DEVICES:
         group = by_device[device]
@@ -636,7 +616,6 @@ def _render(markdown: bool) -> str:
                     f"| {row.datasheet} | {row.legacy} | {row.name} | {row.german} | "
                     f"{legacy_id} | {replaced_by(replacement)} |"
                 )
-            discuss([row for row, _replacement in dropped])
         else:
             print(f"\nLegacy mode only ({len(dropped)})")
             print("-" * 72)

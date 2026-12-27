@@ -36,9 +36,23 @@ def test_every_entity_is_covered() -> None:
     """Everything the migration claims, the controls included."""
     from custom_components.sungrow_modbus.migration import DESCRIPTIONS
 
-    expected = {(domain, d.key) for domain, d in DESCRIPTIONS if d.legacy_name}
+    expected = {
+        (domain, d.key)
+        for domain, d in DESCRIPTIONS
+        if d.legacy_name and not getattr(d, "legacy_only", False)
+    }
     assert {(pair.domain, pair.why) for pair in ROWS} == expected
     assert ("select", "ems_mode") in expected
+
+
+def test_an_entity_the_new_ids_do_not_have_gets_no_pair() -> None:
+    """A copy to an id nothing will ever write is a series nobody reads."""
+    from influx_migration import replaced
+
+    gone = dict(replaced())
+    assert gone["sensor.backup_mode_raw"] == "switch.backup_mode"
+    assert "backup_mode_raw" not in {pair.old for pair in ROWS}
+    assert all(gone.values())
 
 
 def test_it_maps_object_ids_not_entity_ids() -> None:
@@ -145,9 +159,13 @@ def test_both_directions_are_offered(reverse: bool) -> None:
 
 
 def test_two_domains_that_share_an_id_go_their_own_ways() -> None:
-    """The YAML's export limit is a sensor, a number and a switch on one id."""
+    """The YAML's export limit is a sensor, a number and a switch on one id.
+
+    The sensor has no pair: the number shows the value in the new ids.
+    """
     news = {p.domain: p.new for p in ROWS if p.old == "export_power_limit"}
-    assert news["switch"] != news["sensor"]
+    assert set(news) == {"number", "switch"}
+    assert news["switch"] != news["number"]
     queries = flux(ROWS, bucket="homeassistant")
     assert (
         'r["domain"] == "switch" and r["entity_id"] == "export_power_limit"' in queries

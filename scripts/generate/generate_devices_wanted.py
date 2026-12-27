@@ -32,7 +32,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from firmware_readings import NotRead, decode  # noqa: E402
+from firmware_readings import NotRead, decode, tested  # noqa: E402
 
 from sungrow_modbus import DEVICE_TYPES, family_for  # noqa: E402
 from sungrow_modbus.battery.power import MODELS as BATTERY_MODELS  # noqa: E402
@@ -166,9 +166,7 @@ def inverters() -> dict[str, Inverter]:
             said = document.get("user_inputs") or {}
             inverter.batteries_said.add(str(said.get("battery") or ""))
             inverter.proxy |= said.get("modbus_proxy") == "yes"
-            inverter.capability_test |= bool(
-                document.get("capability_test") or document.get("control_test")
-            )
+            inverter.capability_test |= tested(document)
     return found
 
 

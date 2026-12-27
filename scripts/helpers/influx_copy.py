@@ -30,8 +30,9 @@ over years can grow the server by gigabytes; one killed for memory replays
 those writes when it starts. Watch its memory during the first pair; on a
 small host, `--pause 30 --since <date> --max-heap-mb 700` paces it: every
 pair is copied in one 7-day window (one shard) before the next window is
-touched, no series is asked for its first point, and a window waits while the
-server's heap is above the limit.
+touched, no old series is asked for its first point, and a window waits while
+the server's heap is above the limit. The dry run before it is not paced: it
+asks every new series for its first point and counts every old series whole.
 
 The pairs come from the entry's diagnostics download (`id_changes`), which
 holds the ids Home Assistant really gave. Nothing but the standard library is
@@ -47,7 +48,7 @@ included. Credentials come from the environment, never from the command line:
     python influx_copy.py --pairs diag.json --url http://influx:8086 \
         --org home --bucket "Home Assistant"
 
-Guide: `doc/influx_migration_llm_guide.md`; skill: `skills/sungrow-migration/`.
+Guide: `doc/influx_migration_llm_guide.md`; skill: `skills/sungrow-influx-migration/`.
 """
 
 from __future__ import annotations
@@ -710,16 +711,11 @@ class V2:
             + f"  |> to(bucket: {json.dumps(self.bucket)})"
         )
 
-    def copy(
-        self,
-        plan: Plan,
-        chunk: timedelta,
-        report: Callable[[str], None],
-        pause: float = 0,
-        sources: tuple[str, ...] = (),
-    ) -> int:
-        """Copy server-side with one Flux `to()`; return the points there afterwards."""
-        del chunk, pause, sources  # the server copies the whole range in one query
+    def copy(self, plan: Plan, report: Callable[[str], None]) -> int:
+        """Copy server-side with one Flux `to()`; return the points there afterwards.
+
+        The server copies the whole range in one query: no windows, no pause.
+        """
         self.flux(self.copy_script(plan))
         report(f"  copied up to {iso(plan.cutoff_ns)}")
         return self.count_new(plan)
@@ -853,6 +849,8 @@ def main() -> int:
         "caches (/debug/vars) are above this many MB",
     )
     args = parser.parse_args()
+    if args.chunk_days <= 0:
+        parser.error("--chunk-days is a number of days above 0")
 
     if args.database and not (args.org or args.bucket):
         client: V1 | V2 = V1(args.url, args.database)
@@ -884,8 +882,8 @@ def main() -> int:
         print("Dry run: nothing written (--write copies).", file=sys.stderr)
         return 0
 
-    chunk = timedelta(days=args.chunk_days)
     if isinstance(client, V1):
+        chunk = timedelta(days=args.chunk_days)
         since = to_ns(args.since) if args.since else None
         founds = client.copy_all(
             plans, chunk, print, args.pause, since=since, max_heap_mb=args.max_heap_mb
@@ -894,7 +892,7 @@ def main() -> int:
         founds = []
         for plan in plans:
             print(f"{plan.pair.domain}.{plan.pair.old} -> {plan.pair.new}")
-            founds.append(client.copy(plan, chunk, print, args.pause))
+            founds.append(client.copy(plan, print))
     failed = 0
     for plan, found in zip(plans, founds, strict=True):
         # Every old measurement whose copies land where this one's do.

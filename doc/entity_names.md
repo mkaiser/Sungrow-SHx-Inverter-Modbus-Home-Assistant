@@ -29,9 +29,6 @@ must use (`GERMAN_TERMS`). Every other text in `strings.json` -- the setup and
 options flows, repairs, actions and error messages -- is in
 [text_translation_review.md](text_translation_review.md), English above German.
 
-A name with an open question has it **To discuss** under its table: what the
-entity is and the names to choose from (`NAME_DISCUSSION` in `naming.py`).
-
 A further 27 entities exist **only in legacy mode** and are listed at the
 end. Their ids are the YAML package's, kept so that history keyed to them
 carries on, and modern mode replaces each with something better.
