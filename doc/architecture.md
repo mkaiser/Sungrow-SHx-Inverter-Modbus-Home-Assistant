@@ -139,8 +139,8 @@ tiers, the platforms) `entry_setup.py`, where every unit is opened. Connect and 
 (`_async_connect`), then read the firmware (`_async_read_firmware`); build and first-refresh the tier coordinators
 (`_async_tier_coordinators`); resolve capabilities from that first poll; probe
 for the path (`async_route`, first, because behind a Modbus proxy the question
-right after a silent unit is lost), a pack (`async_battery`), a wallbox (`async_wallbox`) and, where none
-answered at unit 3, an EnergyBridge (`async_energybridge`); register the
+right after a silent unit is lost), a pack (`async_battery`), a wallbox (`async_wallbox`) and, where the entry
+holds no wallbox at unit 3, an EnergyBridge (`async_energybridge`); register the
 inverter's device so a sub-device can hang off it
 (`async_register_inverter`); assemble the runtime data and the diagnosis runner;
 drop correction entities the options no longer ask for; claim the legacy ids
@@ -169,7 +169,7 @@ on moves with the transport**, so none of them is asked for:
 | Inverter | **1**, or **2** for a cluster slave on its own LAN port | `identify()` sweeping 1 to 5. A dongle presents whatever is behind it as unit 1 regardless, so the address is only the role on a direct path |
 | SBR pack | **200** direct, **2** through a WiNet-S | `battery.probe_units`, discriminating against a slave inverter — which also sits at 2 and answers a device type code where a pack does not |
 | Wallbox | **3** through a WiNet-S; 2 and 4 are tried once the endpoint has answered, 248 last | `wallbox.probe_units`, reading the model *name* rather than the code or the serial. Left out when a wallbox entry of its own has the same serial (below) |
-| EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where no wallbox answered at unit 3 (below) |
+| EnergyBridge | **3** through a WiNet-S | its device code (input 4127), asked only where the entry holds no wallbox at unit 3 (below) |
 
 **A probe that got no answer waits for the inverter to answer again** before the
 next unit is asked (`sungrow_modbus.prober.Prober`), because a Modbus proxy can hold the
@@ -293,9 +293,10 @@ as an iHomeManager's is; it waits through the night, when the unit is
 offline. An iHomeManager also has a capability test, as an SG does:
 a table of writes in the library (`ihomemanager.capability_test`,
 `string_inverter.capability_test`) on one shared engine
-(`capability_test.documented`), driven from `documented_capability_test.py`. Neither documents a serial, so the entry's unique id is
-kind, host and port. `DeviceDiagnosisRunner` is the runner
-these two kinds of entry share; the inverter's `DiagnosisRunner` is not used
+(`capability_test.documented`), driven from `documented_capability_test.py`. Neither an
+iHomeManager nor a Logger documents a serial, so their entry's unique id is
+kind, host and port; a microinverter's is its serial. `DeviceDiagnosisRunner` is the runner
+these three kinds of entry share; the inverter's `DiagnosisRunner` is not used
 for them. Sub-devices are probed
 again whenever the entry's endpoint changes, so a move from a dongle to a
 cable keeps the pack and loses a dongle-carried wallbox; the move step says
@@ -307,8 +308,9 @@ the *fast* one and reads only its live block, refreshing identity, ratings and
 settings every 30th firing (`SLOW_EVERY`).
 
 An **EnergyBridge** answers at unit 3 behind a WiNet-S as the meter block
-from 4096; asked by its device code (input 4127) only where no wallbox
-answered at unit 3, and polled like the wallbox (`SungrowTieredCoordinator`):
+from 4096; asked by its device code (input 4127) only where the entry holds
+no wallbox at unit 3 (so also where one answered there and was left to its own
+entry), and polled like the wallbox (`SungrowTieredCoordinator`):
 switch, voltage, frequency, power and current every firing; identity,
 counters and reactive power (diagnostic sensors) every 30th. It is dead while the house islands, so its entities go unavailable, and
 after a firing it does not answer it is asked once in six
@@ -326,7 +328,9 @@ manageable, and it is why the config flow probes and identifies devices by
 what answers rather than by unit id.
 
 The exception is a **Site**, which has no endpoint: the inverters behind one
-grid meter added up from their own entries ([below](#decisions)).
+grid meter added up from their own entries ([below](#decisions)). A wallbox at
+its own address, what answers at unit 247 and a microinverter are entries of
+their own kind (`CONF_KIND`, above), one device each.
 
 The unique id is the inverter's serial; the endpoint is the owner's choice.
 Reconfigure, or Add integration finding the same serial at another address,
@@ -427,7 +431,7 @@ Home Assistant and without an inverter. Core's `sofar` integration is the refere
 implementation for this shape.
 
 Inside it, **one subpackage per kind of device** -- `hybrid_inverter/`,
-`string_inverter/`, `battery/`, `wallbox/`, `energybridge/`, `ihomemanager/`, `logger/` -- each holding that device's map (`registers`), the object that
+`string_inverter/`, `battery/`, `wallbox/`, `energybridge/`, `ihomemanager/`, `logger/`, `micro_inverter/` -- each holding that device's map (`registers`), the object that
 reads it (`device`) and whatever only that device needs: how it is found on a
 unit, its capabilities, its derived values. What spans devices sits at the
 top: `device` (the seam every device offers, and `MappedDevice`, the base
@@ -763,7 +767,8 @@ automation the owner made from one, can edit and can delete.
   (`CONTROL_REQUIRES`, `WITHHELD_FROM`, applied by `capabilities.grant`).
   Narrower than the table: a behavioural check only, the newest run that
   settled it decides, a run that left the house changed (outcome 5) or was
-  simulated unlocks nothing, and the kept runs go with a firmware update, a
+  simulated unlocks nothing (only the terminal script stamps a run as simulated:
+  one started from Home Assistant against a simulator is not, T-295 (Simulator runs from HA)), and the kept runs go with a firmware update, a
   new diagnosis schema or *Clear test results*. A changed set reloads the
   entry once no run is going and auto repeat is off, since a reload ends
   both; the offered document is carried across it (`diagnosis.KEPT_STATES`).
@@ -860,8 +865,10 @@ automation the owner made from one, can edit and can delete.
   back: through a WiNet-S a setting that was taken can read as it was before for minutes,
   so a readback would write again, or undo, what is already set.
 - **Delivery is the Marketplace** (HACS as built into Home Assistant
-  2026.11, the minimum), through the preview channel until the merge into
-  `main` ([maintainer_setup.md](maintainer_setup.md)), then the catalog.
+  2026.11, the minimum; `hacs.json` pins it), from this repository added by its link
+  ([installing.md](installing.md)) until the catalog lists it (T-048 (HACS catalog submission));
+  the preview channel that delivered it before the merge into `main` is
+  retired ([maintainer_setup.md](maintainer_setup.md)).
 - **The brand mark is original**, not Sungrow's.
 - **Attribution is asked, never required.** The licence stays MIT, untouched,
   with its notice clause as the only binding condition; the ask to name this
@@ -873,8 +880,8 @@ automation the owner made from one, can edit and can delete.
   nobody is going to litigate is worth. The measures that survive an LLM
   lifting a snippet are the provenance line in each map's docstring and the
   three-line header of `modbus_sungrow.yaml`, which is the fifth surface and
-  the most-copied file: the package on `main` carries it, and so does the
-  notice at this branch's root that answers links to the old location. An instruction file travels with
+  the most-copied file: the package on `archive/2026-legacy` carries it, and so does the
+  notice at `main`'s root that answers links to the old location. An instruction file travels with
   neither.
 
 ## Register sources
