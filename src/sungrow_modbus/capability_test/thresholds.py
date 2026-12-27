@@ -10,7 +10,7 @@ from __future__ import annotations
 # Ten minutes, spent deliberately. The phases below add to 480 rather than to
 # 600, and the 120 seconds of slack is not an oversight: a phase budgeted to
 # the cap is a phase that kills the run on a slow link and loses the findings
-# it already had, which is the same reasoning as `blocks.NARROW_BUDGET`.
+# it already had, which is the same reasoning as `block_test.NARROW_BUDGET`.
 #
 # Every deadline is absolute and computed once at the start, never
 # cumulatively, so a preflight that overruns eats its own slack and never the
@@ -20,8 +20,6 @@ RUN_BUDGET = 600.0
 PREFLIGHT_BUDGET = 45.0
 READBACK_BUDGET = 180.0
 EFFECT_BUDGET = 210.0
-VERIFY_BUDGET = 45.0
-RESTART_BUDGET = 300.0
 PV_CUT_BUDGET = 180.0
 """Added to the behavioural phase only when the run may cut PV: a window
 before, one during and one after, the ramp down before the second

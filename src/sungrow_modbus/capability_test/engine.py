@@ -38,14 +38,10 @@ class CapabilityTest(WritePathSteps):
 
     # -- the run -------------------------------------------------------------
 
-    def _count_steps(self) -> int:
-        """Count this run's progress units. See `planned_steps`."""
-        return planned_steps(self.options)
-
     async def async_run(self) -> Outcome:
         """Run the whole procedure and put everything back, whatever happens."""
         self._plan_budget()
-        self._total = self._count_steps()
+        self._total = planned_steps(self.options)
         probes: list[ProbeResult] = []
         effects: list[EffectResult] = []
         restores: list[RestoreResult] = []

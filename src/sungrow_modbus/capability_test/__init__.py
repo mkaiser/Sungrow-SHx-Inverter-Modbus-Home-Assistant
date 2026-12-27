@@ -14,7 +14,7 @@ tautological. So every value is checked on three legs:
 
 * **A, plumbing** -- library write, library read. Did it land at all, at the
   right address, and did the device keep it.
-* **B, scale** -- the raw register word, against `spec_units_per_count` below,
+* **B, scale** -- the raw register word, against `probes.py`'s `spec_units_per_count`,
   which is typed by hand from *Communication Protocol of Residential Hybrid
   Inverter* V1.1.11 and **never reads `field.scale`**. That independence is
   the entire point; a column derived from the thing under test proves nothing.
@@ -27,7 +27,7 @@ argument. It takes a `SungrowInverter`, a clock it can be lied to about, and a
 progress callback; `device-diagnosis/scripts/python/sungrow_capability_test.py` and
 the integration's `capability_test.py` are the two drivers that give it those.
 
-**The rule that outranks every other rule in this file:** a restore is never
+**The rule that outranks every other rule in this package:** a restore is never
 budgeted, never deadlined, and never skipped. Every early exit goes through it.
 """
 

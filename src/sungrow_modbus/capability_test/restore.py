@@ -49,8 +49,8 @@ from .verdicts import CONFIRMED, DROPPED, INCONCLUSIVE, REFUSED, SKIPPED
 
 _LOGGER = logging.getLogger(__name__)
 
-#: What the restore walks, and in this order. Reverse of the order things are
-#: written, with one rule that outranks the reversal: the forced-charge command
+#: What the restore walks, and in this order. The order things are written,
+#: with one rule that outranks it: the forced-charge command
 #: goes back to Stop **first**, before anything else, because it is the only
 #: register in the set that makes the inverter do something rather than merely
 #: describe a limit. Putting a power back while the inverter is still forcing a
@@ -635,7 +635,13 @@ class RestoreSteps(CapabilityTestBase):
                 raise
 
         self._step("stopping the inverter; the restart may take some minutes")
-        failure = await self._write(START_WORD_PROBE, STOP_WORD)
+        try:
+            failure = await self._write(START_WORD_PROBE, STOP_WORD)
+        except BaseException:
+            # Raised before the stop went out (the snapshot's save, a
+            # cancellation): an inverter that runs on is no alarm.
+            self.snapshot.stopped_at = None
+            raise
         if failure == REFUSED and self.direct is True:
             # Answered over a cable: the inverter said no, so nothing was
             # stopped. Through a dongle a 0x04 has landed before (wiki:

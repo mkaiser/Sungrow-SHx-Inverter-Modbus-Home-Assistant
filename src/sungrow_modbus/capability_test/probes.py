@@ -59,14 +59,14 @@ class Probe(NamedTuple):
 
 #: The controls this procedure writes, safest first, in the order it writes
 #: them. The order matters twice over: the readback phase walks it forwards, and
-#: the restore walks it backwards.
+#: the restore keeps it but for what `restore.restore_order` moves.
 PROBES: tuple[Probe, ...] = (
     # Spec reg 13059, U16, 0.0~50.0, **0.1 %** per count.
     #
     # Probe 3 %: raw 30, so a decade error either way lands inside 0..50 and is
     # therefore *measurable* rather than refused. It is also far below any
     # plausible state of charge, which is what keeps it from commanding a grid
-    # charge -- see `_guard_soc`.
+    # charge -- see `_safe_soc_probe`.
     Probe(
         field="battery_min_soc",
         component="fast_holding",
@@ -82,9 +82,9 @@ PROBES: tuple[Probe, ...] = (
     # Spec reg 13058, U16, 50.0~100.0, **0.1 %** per count.
     #
     # No decade window exists: 10x50 is above 100 and 100/10 is below 50, so a
-    # scale error here can only ever surface as an exception. Reported as
-    # `NO_WINDOW` rather than quietly passing, because "matched" on this row
-    # means less than it does on the others.
+    # scale error here can only ever surface as an exception. The walk says
+    # so in a note, because "matched" on this row means less than it does on
+    # the others.
     Probe(
         field="battery_max_soc",
         component="fast_holding",
@@ -497,10 +497,18 @@ def bound_check(field: str) -> str:
     return f"upper bound of {field}"
 
 
+def _once(*probes: Probe) -> tuple[Probe, ...]:
+    """Return the probes, each field once: both windows name the days."""
+    seen: dict[str, Probe] = {}
+    for probe in probes:
+        seen.setdefault(probe.field, probe)
+    return tuple(seen.values())
+
+
 #: Every enumeration the run snapshots, restores and never walks. The import
 #: limit is not one, but it is snapshotted, restored and never walked the same
 #: way.
-ENUMERATIONS: tuple[Probe, ...] = (
+ENUMERATIONS: tuple[Probe, ...] = _once(
     EMS_MODE,
     FORCED_CMD,
     EXPORT_MODE,

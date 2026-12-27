@@ -86,7 +86,7 @@ class RestartResult(NamedTuple):
     The recovery time after a Modbus stop is undocumented upstream, and the
     five minutes the FAQ gives is for a physical cold boot, a different thing.
     Each run adds one more model, firmware and time of day to the measurements
-    the restart deadlines above are sized from.
+    the restart deadlines in `thresholds.py` are sized from.
     """
 
     stopped_after: float | None

@@ -66,7 +66,7 @@ exist so that a house is never left changed without anyone knowing.
 - **No check writes what the snapshot does not hold.** A control left out of it, because its reads did not agree or
   it did not answer, is written by nothing: `_write` and `_write_word` refuse it, and a check that needs it as a
   helper (EMS mode and the command for a forced charge, 13087 for the export limit) is left out with a note. Only the
-  start word and the heartbeat 13080 are exempt (`NEVER_SNAPSHOTTED` in `capability_test/probes.py`). The restore itself
+  start word, the heartbeat 13080 and the global MPP scan are exempt (`NEVER_SNAPSHOTTED` in `capability_test/probes.py`). The restore itself
   is never held off (`_withheld` in `capability_test/base.py`, `tests/test_capability_test_snapshot.py`).
 - **One field's error does not end the restore.** An exception nobody expected is logged with its traceback, that field
   is reported as not restored, and the rest still go back (`_restore_field` in `capability_test/restore.py`).

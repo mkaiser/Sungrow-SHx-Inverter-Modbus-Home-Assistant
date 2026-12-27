@@ -13,7 +13,7 @@ otherwise. It is held to the same standard as the table, and narrower:
   unlocks nothing);
 - never from a simulated or dry run, which is no evidence about a device.
 
-A firmware update, a new diagnosis schema or *Clear test results* drops the
+A firmware update, a new diagnosis schema or *Diagnosis: tests, clear history* drops the
 kept runs (`custom_components/sungrow_modbus/kept_firmware.py`), and with
 them what they unlocked. `resolve` still applies `CONTROL_REQUIRES` and
 `WITHHELD_FROM` to every control granted here.

@@ -33,9 +33,7 @@ from .thresholds import (
     PREFLIGHT_BUDGET,
     PV_CUT_BUDGET,
     READBACK_BUDGET,
-    RESTART_BUDGET,
     RUN_BUDGET,
-    VERIFY_BUDGET,
     WAIT_TICK,
     WINDOW_BUDGET,
 )
@@ -189,11 +187,9 @@ class CapabilityTestBase:
             ("preflight", PREFLIGHT_BUDGET),
             ("readback", READBACK_BUDGET),
             ("effect", effect),
-            ("verify", VERIFY_BUDGET),
         ):
             running += budget * share
             self._deadlines[name] = running
-        self._deadlines["restart"] = running + RESTART_BUDGET
 
     def request_stop(self) -> None:
         """Ask the run to end at its next check, then put everything back.

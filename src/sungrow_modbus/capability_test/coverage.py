@@ -142,11 +142,14 @@ CHECK_REVISIONS: dict[str, int] = {
     # words are read back first.
     # 4 since 2026-12-21: on an inverter back in Starting minutes after a
     # firmware update it read as `NO_EFFECT`. Now `INCONCLUSIVE`.
-    "forced charge": 4,
+    # 5 since 2026-12-27: a battery that stayed where it was, a tenth of the
+    # command or its size the other way, read as a decade or a sign finding.
+    "forced charge": 5,
     # 3 since 2026-12-10: at the backup reserve with backup mode on the battery
     # gives nothing, which read as `NO_EFFECT`, established. Now not tried.
     # 4 and 5 since 2026-12-21, as the forced charge's 3 and 4.
-    "forced discharge": 5,
+    # 6 since 2026-12-27, as the forced charge's 5.
+    "forced discharge": 6,
     # 2 since 2026-11-21, with the two below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to
@@ -192,7 +195,11 @@ CHECK_REVISIONS: dict[str, int] = {
     # 4 since 2026-12-13: a value refused through a dongle read as the bound
     # enforced (`CONFIRMED`). Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
     **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 4),
-    "feed-in ratio write": 1,
+    # 2 since 2026-12-27: 100 % is 13074's maximum, not the rating, and the
+    # ratio may read back a step lower, so a write that worked read as
+    # `NO_EFFECT`; so did a readback that was lost or a dongle's cache. The
+    # last two are `INCONCLUSIVE` now.
+    "feed-in ratio write": 2,
     "global MPP scan": 1,
 }
 

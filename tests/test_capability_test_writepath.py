@@ -604,6 +604,35 @@ async def test_the_ratio_is_written_once_and_put_back_with_the_limit(
 
 
 @pytest.mark.parametrize(
+    ("answered", "direct", "verdict"),
+    [(False, True, INCONCLUSIVE), (True, None, INCONCLUSIVE), (True, True, NO_EFFECT)],
+    ids=["read lost", "a dongle's cache", "a cable"],
+)
+async def test_a_ratio_read_back_unchanged_is_a_finding_only_over_a_cable(
+    house: MockModbusUnit, answered: bool, direct: bool | None, verdict: str
+) -> None:
+    """The ratio from before the write is a reading only if it was read.
+
+    A refresh that was lost keeps the component's last values, and a dongle
+    answers from its cache: both read as `NO_EFFECT`, which is kept for good.
+    """
+    _export(house, mode=0xAA, limit=6000, ratio=600)
+    run = await _run(house, enable_export_limit=True)
+    run.export_write_scale = 10
+    run.direct = direct
+
+    async def refresh(*names: str) -> bool:
+        return answered  # nothing re-read: the component holds the old ratio
+
+    run._refresh = refresh  # type: ignore[method-assign]
+
+    row = _by_check(await run._feed_in_ratio_write())["feed-in ratio write"]
+
+    assert row.verdict == verdict
+    assert house.holding[RATIO] == 600
+
+
+@pytest.mark.parametrize(
     ("back", "limit", "verdict"),
     [
         # mahagon's 5 kW inverter: 99 % of 6020 W, kept as 5950 W.

@@ -472,6 +472,8 @@ class WritePathSteps(EffectSteps):
         # 6020 W and not its rating.
         full = maximum or self._value("inverter_rated_output")
         if lift and (failure := await self._word(EXPORT_MODE, MODE_ON)) is not None:
+            # A lift whose answer was lost may have landed: back at once.
+            await self._word(EXPORT_MODE, mode)
             return [self._ratio_row(failure, "13087 did not take 0xAA", target)]
         # 13074 may follow the ratio: touched, so the restore checks it.
         await self._touch(limit_probe.field)
@@ -479,9 +481,11 @@ class WritePathSteps(EffectSteps):
         ratio_after = limit_after = None
         if failure is None:
             await self.clock.sleep(self.WRITE_SETTLE)
-            await self._refresh(FEED_IN_RATIO.component)
-            ratio_after = self._value(FEED_IN_RATIO.field)
-            limit_after = self._value(limit_probe.field)
+            # A component that did not answer keeps its last values, which
+            # are the ratio from before the write.
+            if await self._refresh(FEED_IN_RATIO.component):
+                ratio_after = self._value(FEED_IN_RATIO.field)
+                limit_after = self._value(limit_probe.field)
         # Back at once, in the restore's order; the restore checks them again.
         await self._word(FEED_IN_RATIO, held)
         await self._write(limit_probe, float(limit))
@@ -505,15 +509,18 @@ class WritePathSteps(EffectSteps):
             and round(float(ratio_after) * 10) != held
             and abs(float(ratio_after) * 10 - target) <= min(slack, RATIO_STEP / 20)
         )
-        return [
-            row(
-                check,
-                CONFIRMED if stored else NO_EFFECT,
-                detail,
-                commanded=target / 10,
-                unit="%",
-            )
-        ]
+        if stored:
+            verdict = CONFIRMED
+        elif ratio_after is None or self.direct is not True:
+            # Not read, or read from a dongle's cache: `NO_EFFECT` is kept as
+            # established and never asked again.
+            self._worst(3)
+            verdict = INCONCLUSIVE
+            if ratio_after is None:
+                detail += "; the read after the write was lost"
+        else:
+            verdict = NO_EFFECT
+        return [row(check, verdict, detail, commanded=target / 10, unit="%")]
 
     def _ratio_row(self, failure: str, detail: str, target: int) -> EffectResult:
         """Return the row for a write of the feed-in ratio check that failed."""
