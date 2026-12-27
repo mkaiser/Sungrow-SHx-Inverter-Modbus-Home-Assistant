@@ -4,14 +4,15 @@ Everything **Settings → Devices & services → Sungrow Modbus →
 Configure** offers, with its default. The dialog explains each option in
 more detail; this page is where to find one before opening it. On an
 inverter's entry Polling and *Contribute a capability diagnosis* start open
-and the rest collapsed; a wallbox's and an iHomeManager's open both their
-sections. The diagnosis section is open because its *Publish the last two
+and the rest collapsed, except *Inverters that belong together*, which is
+open until it has been answered; a wallbox's and an iHomeManager's open both
+their sections. The diagnosis section is open because its *Publish the last two
 octets of the address* is on until you clear it, and saving the page saves
 it. A section you do not open stays as it is.
 
 The host and unit id are not here: changing them means a different device,
-which is **Reconfigure** on the same page. A Logger's entry has no options at
-all; an iHomeManager's ([below](#an-ihomemanagers-entry)) and a wallbox's own
+which is **Reconfigure** on the same page. A Logger's entry and a
+microinverter's have no options at all; an iHomeManager's ([below](#an-ihomemanagers-entry)) and a wallbox's own
 entry ([below](#a-wallboxs-own-entry)) have their own short lists.
 
 ## At the top

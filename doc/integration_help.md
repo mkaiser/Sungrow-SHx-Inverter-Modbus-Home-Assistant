@@ -44,8 +44,8 @@ under **Configure → Permissions**; both default to administrators.
 
 An action that cannot be carried out says why: the device is not loaded, a
 diagnosis is already running, the inverter did not take the write, or a
-capability test holds the controls. The three writing actions are refused on an SG string
-inverter, whose own test is **Diagnosis: start** in an extended mode. The capability test also waits until three
+capability test holds the controls. Start, stop and *Forced startup only* are refused on an SG string
+inverter: they write to registers only a hybrid has. The capability test also waits until three
 of the diagnosis's questions under **Configure** are answered (see
 [the options](integration_options.md#contribute-a-capability-diagnosis)), and
 while another inverter of the same master/slave cluster is being tested.

@@ -132,7 +132,8 @@ class SungrowOptionsPage(SungrowIdSteps):
         sections between start collapsed: an open section is a claim that you
         probably want to change this, and most owners will never touch them.
         The diagnosis is open all the same, for the box it carries
-        (`DIAGNOSIS_SECTION`).
+        (`DIAGNOSIS_SECTION`), and so is the cluster question until it has
+        been answered (`_cluster_section`).
         """
         options = self.config_entry.options
         current = {**DEFAULT_INTERVALS, **options.get(CONF_INTERVALS, {})}
