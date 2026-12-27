@@ -239,8 +239,8 @@ async def _async_take_over_legacy_ids(
 
     Never for a diagnostics entry. Claiming an id is a change to somebody's
     registry made on behalf of entities that are not going to exist.
-    `_async_create` stores `ENTITY_IDS_NEW` for those; the mode is checked as
-    well, because the two must not be able to disagree.
+    Those entries carry `ENTITY_IDS_NEW`; the mode is checked as well, because
+    the two must not be able to disagree.
     """
     if (
         style not in (ENTITY_IDS_MIGRATE, ENTITY_IDS_MOVE)
@@ -720,6 +720,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
         cluster.async_site_removed(hass, entry)
         return
     _async_drop_issues(hass, entry)
+    # The diagnosis state an unload keeps for the next setup: none follows.
+    from .diagnosis import KEPT_STATES
+
+    hass.data.get(KEPT_STATES, {}).pop(entry.entry_id, None)
     # Imported here rather than at module level, matching
     # `_async_check_capability_test` above: `check_pinned_library.py` reads this
     # module's `sungrow_modbus` imports, and `capability_test` pulls in the

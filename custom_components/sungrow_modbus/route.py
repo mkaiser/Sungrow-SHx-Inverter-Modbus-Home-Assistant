@@ -21,11 +21,9 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.exceptions import HomeAssistantError
 from sungrow_modbus.battery import PACK_UNITS
 
+from .const import DEFAULT_PORT
 from .coordinator import SungrowConfigEntry
 from .texts import Texts
-
-#: The Modbus TCP port, left out of the address shown on the device page.
-DEFAULT_MODBUS_PORT = 502
 
 
 async def async_direct(probe: Awaitable[object]) -> bool | None:
@@ -98,8 +96,8 @@ def pack_units(route: str | None) -> tuple[int, ...]:
 def address(entry: SungrowConfigEntry) -> str:
     """Return the host, and the port where it is not Modbus TCP's own."""
     host = str(entry.data.get(CONF_HOST, ""))
-    port = entry.data.get(CONF_PORT, DEFAULT_MODBUS_PORT)
-    return host if port == DEFAULT_MODBUS_PORT else f"{host}:{port}"
+    port = entry.data.get(CONF_PORT, DEFAULT_PORT)
+    return host if port == DEFAULT_PORT else f"{host}:{port}"
 
 
 def web_interface(entry: SungrowConfigEntry, route: str | None) -> str | None:

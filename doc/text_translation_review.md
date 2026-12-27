@@ -1,6 +1,6 @@
 # The texts, for review
 
-**637 texts**: everything in `strings.json` that is not an entity name, by its
+**636 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -2834,7 +2834,7 @@ and bold are kept.
 > Nach einem Neustart oder Neuladen werden die Blöcke wieder abgefragt.
 
 
-## Options flow (167)
+## Options flow (166)
 
 ### `options.step.init.title`
 
@@ -3923,12 +3923,6 @@ and bold are kept.
 > **EN** {manager} is linked to this wallbox as the inverter that manages it, but its *Charger access port* is Off, so it controls no wallbox. If the wallbox was detached on purpose, clear *Which inverter manages this wallbox?*, and switch *No inverter manages this wallbox* on if nothing else controls it. To attach it again, set the port back in iSolarCloud (installer account, *Energy management parameters*).
 
 > **DE** {manager} ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*).
-
-### `options.progress.running_diagnosis`
-
-> **EN** Reading your inverter: 19 capability probes. Through a WiNet-S this can take a minute.
-
-> **DE** Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern.
 
 ### `options.abort.micro_inverter_entry`
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import timedelta
 import logging
 
-from modbus_connection import ModbusConnectionError, ModbusError
+from modbus_connection import ModbusError
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
@@ -67,7 +67,7 @@ async def async_battery(
     """
     try:
         pack_unit = await probe_units(prober, pack_units(route))
-    except (ModbusConnectionError, ModbusError) as err:
+    except ModbusError as err:
         # Not fatal, and not even worth a warning. The inverter is already
         # set up and working; this is an optional device that did not answer.
         _LOGGER.debug("%s: could not probe for a battery pack: %s", entry.title, err)
@@ -171,7 +171,7 @@ async def async_wallbox(
     unit_for = unit_factory(hass, entry)
     try:
         wallbox_unit = await wallbox_probe_units(prober, WALLBOX_UNITS)
-    except (ModbusConnectionError, ModbusError) as err:
+    except ModbusError as err:
         _LOGGER.debug("%s: could not probe for a wallbox: %s", entry.title, err)
         return None, paired
 

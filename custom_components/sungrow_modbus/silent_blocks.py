@@ -19,7 +19,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 
-from .const import DOMAIN
+from .const import DOCS_URL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,10 +27,7 @@ _LOGGER = logging.getLogger(__name__)
 ISSUE_PREFIX = "silent_blocks"
 
 #: How to run the diagnosis, step by step, from the Sungrow dashboard.
-DIAGNOSIS_URL = (
-    "https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant"
-    "/blob/main/doc/dashboard_diagnosis.md"
-)
+DIAGNOSIS_URL = f"{DOCS_URL}dashboard_diagnosis.md"
 
 
 def issue_id(entry: ConfigEntry) -> str:

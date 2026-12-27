@@ -331,3 +331,21 @@ async def test_a_unit_offline_at_night_waits(hass: HomeAssistant) -> None:
     entry = await _setup(hass, silent)
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_a_moved_entry_is_set_up_again_at_its_new_address(
+    hass: HomeAssistant,
+) -> None:
+    """A move changes a loaded entry's data and leaves the reload to it."""
+    entry = await _setup(hass, micro_unit())
+    with patch(
+        "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+        return_value=micro_unit(),
+    ) as opened:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_PORT: 503}
+        )
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert opened.call_args.args[2].port == 503

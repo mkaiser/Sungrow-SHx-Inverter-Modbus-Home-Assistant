@@ -212,7 +212,6 @@
  "options.error.cluster_no_master": "Es sind andere Wechselrichter ausgewählt, aber nicht der mit dem Netzzähler. Wähle ihn aus.",
  "options.error.cluster_no_slave": "Es ist nur der Wechselrichter mit dem Netzzähler ausgewählt. Wähle mindestens einen weiteren; mit ihm allein gibt es nichts zusammenzuzählen.",
  "options.error.cluster_master_is_slave": "Ein Wechselrichter ist in mehreren Feldern ausgewählt. Er kann nur in einem davon stehen.",
- "options.progress.running_diagnosis": "Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern.",
  "selector.flow_text.options.wallbox_left_charging_off": "Wallbox laden aus (33540 des Wechselrichters). In der App: Laden stoppen auf der Seite der Ladestation",
  "selector.flow_text.options.wallbox_left_charging_on": "Wallbox laden an (33540 des Wechselrichters). In der App: Laden starten auf der Seite der Ladestation",
  "selector.flow_text.options.wallbox_left_disabled": "Ladestation deaktiviert (Holding 21211). In der App: *Systemparameter* der Ladestation, *Ladegerät aktivieren*",

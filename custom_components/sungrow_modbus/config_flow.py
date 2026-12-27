@@ -25,7 +25,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from sungrow_modbus import network_names
 
-from . import config_flow_probes as probes, mac, wallbox_address
+from . import config_flow_probes as probes, entry_migration, mac, wallbox_address
 from .config_flow_schemas import (
     STEP_USER_DATA_SCHEMA,
     UNIT_247_DATA_SCHEMA,
@@ -60,10 +60,8 @@ class SungrowConfigFlow(SungrowSearchSteps, domain=DOMAIN):
     """Handle a Sungrow Modbus config flow."""
 
     VERSION = 1
-    #: 2 names the diagnosis and the capability test, 3 takes the wallbox
-    #: options from an inverter entry, 4 drops the other-inverter placement:
-    #: `entry_migration.py`, whose `MINOR_VERSION` this matches.
-    MINOR_VERSION = 5
+    #: What each step changed: `entry_migration.py`.
+    MINOR_VERSION = entry_migration.MINOR_VERSION
 
     @staticmethod
     @callback

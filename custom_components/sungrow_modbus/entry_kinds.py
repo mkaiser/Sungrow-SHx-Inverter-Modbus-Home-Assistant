@@ -324,6 +324,18 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
     return True
 
 
+def _reload_on_change(entry: SungrowConfigEntry) -> None:
+    """Reload a microinverter's entry when its address changes.
+
+    A move in the flow (`config_flow_entry.async_step_move`) changes the data
+    of a loaded entry and leaves the reload to this listener; without it the
+    entry would go on asking the old address until a restart. What is at unit
+    247 is moved by its own reconfigure step, which reloads by itself.
+    """
+    entry.async_on_unload(entry.add_update_listener(async_options_changed))
+    entry.runtime_data.built_from = build_inputs(entry)
+
+
 async def async_setup_micro_inverter(
     hass: HomeAssistant, entry: SungrowConfigEntry
 ) -> bool:
@@ -371,6 +383,7 @@ async def async_setup_micro_inverter(
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry, unit)
+    _reload_on_change(entry)
     await hass.config_entries.async_forward_entry_setups(entry, platforms(entry))
     return True
 

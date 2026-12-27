@@ -86,10 +86,7 @@ INTERVAL_MINIMUM = 5
 #: to disturb it.
 CONF_REGISTER_DUMP = "register_dump"
 
-#: An option: the wallbox's own LAN address, when it is reached there rather
-#: than through a WiNet-S. Empty or absent: the endpoint is probed for one at
-#: unit 3. Set: only that address is asked, so a dongle cannot find the same
-#: wallbox a second time.
+#: A wallbox reached on its own LAN address rather than through a WiNet-S.
 #:
 #: Measured on an AC22E-01: the wallbox serves Modbus TCP inside TLS on its
 #: own address, with no port 502, and answers only as unit 248. So the port
@@ -339,8 +336,8 @@ CONF_LEGACY_SLOT = "legacy_slot"
 #:
 #: Entry **data**, because it is a fact about the firmware on the far end of
 #: this endpoint and not a preference. Absent until the probe has answered;
-#: a probe that cannot answer writes at ten, the common case, and stores
-#: nothing, so the next write asks again.
+#: a probe that cannot answer stores nothing, so the next write asks again
+#: (what is written meanwhile: `number.py`'s export limit).
 CONF_EXPORT_WRITE_SCALE = "export_write_scale"
 
 #: The firmware `CONF_EXPORT_WRITE_SCALE` was measured on: both strings, 2582
@@ -470,8 +467,7 @@ CONF_SEEN_TRACKERS = "seen_trackers"
 #:
 #: On by default, and the only answer in this section that is not testimony:
 #: it changes what the diagnosis *does* rather than describing what the owner
-#: knows. So the diagnostics setup step does not ask it -- nobody has chosen a
-#: run at that point -- and only the options page's diagnosis section does.
+#: knows. Only the options page's diagnosis section asks it.
 #:
 #: Not free, which is why it stays a question. The dump reads every address
 #: in those bands, most of which nothing maps, and on a Sungrow an address with no
@@ -490,7 +486,7 @@ CONF_DIAGNOSIS_DUMP = "diagnosis_register_dump"
 #: reading an entry whose options were never saved runs without it.
 DEFAULT_DIAGNOSIS_DUMP = True
 
-#: What an entry is for, chosen at setup and changeable afterwards.
+#: What an entry is for, decided when the flow identified it and never changed.
 #:
 #: Which kind of inverter the entry's endpoint is, decided by its type code at
 #: input 5000 when the flow identified it (`sungrow_modbus.inverter_kind`).
@@ -514,11 +510,11 @@ KIND_SITE = "site"
 """A master and its slaves added up (`site.py`): no device and no connection
 of its own, only the other entries' readings."""
 
-#: Every kind whose entry is only a diagnosis, found at unit 247.
+#: Every kind found at unit 247.
 UNIT_247_KINDS = (KIND_IHOMEMANAGER, KIND_LOGGER)
 
-#: Every kind whose entry is only a diagnosis, its own device and nothing else:
-#: what a Logger is at unit 247, a microinverter is at unit 1.
+#: Every kind whose entry is its own device and its diagnosis, with no
+#: inverter behind it: what is at unit 247, and a microinverter at unit 1.
 DIAGNOSIS_ONLY_KINDS = (*UNIT_247_KINDS, KIND_MICRO_INVERTER)
 
 #: Entry data: the endpoint speaks Modbus inside TLS (port 516: a Logger, or
@@ -619,7 +615,7 @@ SECTION_EXTERNAL = "external"
 SECTION_ADVANCED = "advanced"
 SECTION_DIAGNOSIS = "diagnosis"
 
-#: The two consents part B needs, on their own so their description can say
+#: The consents part B needs, on their own so their description can say
 #: what they cost. Collapsed by default, like every section whose settings most
 #: people never touch.
 SECTION_CAPABILITY_TEST = "capability_test"

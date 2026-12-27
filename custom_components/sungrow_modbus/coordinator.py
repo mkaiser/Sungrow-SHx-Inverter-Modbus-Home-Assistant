@@ -544,7 +544,7 @@ class SungrowSubDeviceCoordinator(
     suffix because neither reports a usable one of its own, and both turn a
     `ModbusError` into an `UpdateFailed` that names which device failed.
 
-    The device is `self.device`, as on the inverter's coordinator, and the two
+    The device is `self.device`, as on the inverter's coordinator, and the
     subclasses hold only what genuinely differs: how a model name is found,
     and how often each block is worth reading.
     """
@@ -1150,7 +1150,9 @@ class SungrowRuntimeData:
         return self.coordinators[component]
 
     device: Any = None
-    """`(unique-id prefix, DeviceInfo)` of an iHomeManager or Logger entry.
+    """`(unique-id prefix, DeviceInfo)` of an entry that is its own device.
+
+    An iHomeManager, a Logger or a microinverter.
 
     `None` on every other entry. After `diagnosis`, for the reason it gives.
     """

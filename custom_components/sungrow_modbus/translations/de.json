@@ -2643,9 +2643,6 @@
       "wallbox_manager_ihomemanager_proven": "{manager} steuert diese Wallbox: Während ein Auto lud, stimmte seine Ladeleistung mit der eigenen dieser Wallbox überein. Er überschreibt ihre eigenen Einstellungen, ein Test davon würde also nichts messen: Schalte *Kein Wechselrichter verwaltet diese Wallbox* aus.",
       "wallbox_manager_detached": "{manager} ist mit dieser Wallbox als der Wechselrichter verknüpft, der sie verwaltet, aber sein *Charger access port* steht auf Aus: Er steuert keine Wallbox. Wurde die Wallbox absichtlich getrennt, leere *Welcher Wechselrichter verwaltet diese Wallbox?* und schalte *Kein Wechselrichter verwaltet diese Wallbox* ein, wenn nichts anderes sie steuert. Um sie wieder zu koppeln, stelle den Port in iSolarCloud zurück (Installateurskonto, *Energy management parameters*)."
     },
-    "progress": {
-      "running_diagnosis": "Dein Wechselrichter wird gelesen: 19 Funktionsprüfungen. Über ein WiNet-S kann das eine Minute dauern."
-    },
     "abort": {
       "micro_inverter_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Mikrowechselrichters und hat keine Einstellungen. Seine Registerbelegung ist noch nicht veröffentlicht: Erst seine Diagnose macht Sensoren möglich. Zieht er auf eine andere Adresse um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus.",
       "unit_247_entry": "Dieser Eintrag zeigt die Diagnose eines Sungrow-Loggers und hat keine Einstellungen. Zieht das Gerät auf eine andere Adresse oder einen anderen Port um, richtet **Neu konfigurieren** am Eintrag ihn darauf aus."
