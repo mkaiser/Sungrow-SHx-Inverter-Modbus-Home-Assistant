@@ -1,0 +1,125 @@
+# EMHASS plans the car at a wallbox the Sungrow inverter manages, as deferrable
+# load 0. Beside package.yaml: copy this to packages/emhass_wallbox.yaml and replace
+#   DEVICE        the inverter's part of your entity ids, as in package.yaml
+#   WALLBOX       the wallbox's part of its entity ids
+#   11            (marked) the car's highest charging power, kW
+
+input_boolean:
+  emhass_control_car:
+    name: EMHASS steers the car
+    icon: mdi:ev-station
+
+input_number:
+  # The energy the car still needs; it counts down as the wallbox charges.
+  emhass_car_energy:
+    name: EMHASS car energy still to charge
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: kWh
+    icon: mdi:ev-station
+
+template:
+  - sensor:
+      # The house without the car: with the plain load EMHASS would count the car
+      # twice, once in its forecast and once as planned.
+      - name: EMHASS load no var loads
+        unique_id: emhass_load_no_var_loads
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: "{{ has_value('sensor.DEVICE_load_power') }}"
+        state: >-
+          {{ [states('sensor.DEVICE_load_power') | float(0)
+              - states('sensor.WALLBOX_charging_power') | float(0), 0] | max | round(0) }}
+
+      # What the car still needs, in hours at its full power: read by
+      # script.emhass_plan. Counted down by what was charged, or EMHASS would
+      # plan the same hours again on every run.
+      - name: EMHASS deferrable hours
+        unique_id: emhass_deferrable_hours
+        state: "{{ now().isoformat() }}"
+        attributes:
+          hours: >-
+            {{ [(states('input_number.emhass_car_energy') | float(0) / 11) | round(1)] }}
+
+automation:
+  - id: emhass_car_energy_counts_down
+    alias: EMHASS car energy counts down
+    triggers:
+      - trigger: state
+        entity_id: sensor.WALLBOX_total_charged_energy
+    conditions:
+      - "{{ trigger.from_state is not none and has_value(trigger.from_state.entity_id) }}"
+      - "{{ 0 < trigger.to_state.state | float(0) - trigger.from_state.state | float(0) < 5 }}"
+    actions:
+      - action: input_number.set_value
+        target: {entity_id: input_number.emhass_car_energy}
+        data:
+          value: >-
+            {{ [states('input_number.emhass_car_energy') | float(0)
+                - (trigger.to_state.state | float(0) - trigger.from_state.state | float(0)), 0]
+               | max | round(1) }}
+
+  # The car charges at the planned power, in whole amperes on three phases, at
+  # least 6 A. The wallbox's charge mode is never touched: changing it can end a
+  # session (doc/evcc.md, The wallbox, for setting it up once).
+  - id: emhass_apply_car
+    alias: EMHASS apply the plan to the car
+    mode: queued
+    max: 2
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: [sensor.p_deferrable0, binary_sensor.emhass_plan_fresh, input_boolean.emhass_control_car]
+      - trigger: time_pattern
+        minutes: /1
+    variables:
+      current_entity: number.DEVICE_wallbox_user_defined_current
+      charge_entity: switch.DEVICE_wallbox_charge
+      planned: >-
+        {{ states('sensor.p_deferrable0') | float(0)
+           if is_state('input_boolean.emhass_control_car', 'on')
+           and is_state('binary_sensor.emhass_plan_fresh', 'on') else 0 }}
+      amps: "{{ [[(planned / 690) | round(0, 'floor') | int, 6] | max, state_attr(current_entity, 'max') | int(16)] | min }}"
+      want: "{{ 'on' if planned >= 4140 else 'off' }}"
+    conditions:
+      - >-
+        {{ is_state('input_boolean.emhass_control_car', 'on')
+           or (trigger.platform == 'state' and trigger.entity_id == 'input_boolean.emhass_control_car'
+               and trigger.to_state.state == 'off') }}
+      - >-
+        {{ not is_state(charge_entity, want)
+           or (want == 'on' and states(current_entity) | int(0) != amps) }}
+    actions:
+      - repeat:
+          sequence:
+            - if: "{{ want == 'on' and states(current_entity) | int(0) != amps }}"
+              then:
+                - action: number.set_value
+                  continue_on_error: true
+                  target: {entity_id: "{{ current_entity }}"}
+                  data: {value: "{{ amps }}"}
+            - if: "{{ not is_state(charge_entity, want) }}"
+              then:
+                - action: "switch.turn_{{ want }}"
+                  continue_on_error: true
+                  target: {entity_id: "{{ charge_entity }}"}
+            - wait_template: >-
+                {{ is_state(charge_entity, want)
+                   and (want == 'off' or states(current_entity) | int(0) == amps) }}
+              timeout: "00:00:20"
+          until:
+            - >-
+              {{ (is_state(charge_entity, want)
+                  and (want == 'off' or states(current_entity) | int(0) == amps))
+                 or repeat.index >= 3 }}
+      - if: "{{ not is_state(charge_entity, want) }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: emhass_car
+              title: EMHASS could not set the wallbox
+              message: >-
+                Wanted {{ want }} at {{ amps }} A; it reads {{ states(charge_entity) }} at
+                {{ states(current_entity) }} A.

@@ -2,11 +2,45 @@
 # Replace DEVICE with the inverter's part of your entity ids, and 5000 (marked)
 # with your battery's own maximum discharge power. secrets.yaml needs
 #   emhass_bearer: "Bearer <EMHASS's API token>"
+# A car at a wallbox the inverter manages as well: wallbox.yaml beside this file.
 
 input_boolean:
-  emhass_control:
+  emhass_control_battery:
     name: EMHASS steers the battery
     icon: mdi:battery-sync
+
+# The tariff, set on a dashboard. fixed: the two prices below. sensor: a price
+# sensor's attribute (see price_scale in script.emhass_plan). emhass: the
+# peak and off-peak periods in EMHASS's configuration.
+input_number:
+  emhass_price_import:
+    name: EMHASS price bought
+    min: 0
+    max: 1
+    step: 0.001
+    unit_of_measurement: EUR/kWh
+    mode: box
+    icon: mdi:cash-minus
+  emhass_price_feedin:
+    name: EMHASS price fed in
+    min: 0
+    max: 1
+    step: 0.001
+    unit_of_measurement: EUR/kWh
+    mode: box
+    icon: mdi:cash-plus
+
+input_select:
+  emhass_price_source:
+    name: EMHASS price source
+    options: [fixed, sensor, emhass]
+    icon: mdi:tag-multiple
+
+input_text:
+  emhass_price_sensor:
+    name: EMHASS price sensor
+  emhass_price_attribute:
+    name: EMHASS price attribute
 
 input_datetime:
   emhass_last_plan:
@@ -31,9 +65,22 @@ rest_command:
     payload: "{}"
 
 template:
+  # A plan younger than 45 minutes that EMHASS called optimal. What applies a
+  # plan applies none without it.
+  - binary_sensor:
+      - name: EMHASS plan fresh
+        unique_id: emhass_plan_fresh
+        icon: mdi:calendar-check
+        state: >-
+          {% set age = as_timestamp(now())
+             - state_attr('input_datetime.emhass_last_plan', 'timestamp') | float(0) %}
+          {{ -60 <= age < 2700 and states('sensor.optim_status').startswith('Optimal') }}
   # What the battery is to do now, and why. Only where the plan wants something
   # self consumption would not do is it forced or limited: an error in the load
-  # forecast then stays in the house instead of going to the grid.
+  # forecast then stays in the house instead of going to the grid. With one fixed
+  # price, keeping or grid-charging the battery is never worth anything: EMHASS's
+  # plan is then one of many equal ones, and holding the battery would only buy
+  # from the grid now what it gives later.
   - sensor:
       - name: EMHASS battery action
         unique_id: emhass_battery_action
@@ -43,9 +90,10 @@ template:
           {% set grid = states('sensor.p_grid_forecast') | float(none) %}
           {% set age = as_timestamp(now())
              - state_attr('input_datetime.emhass_last_plan', 'timestamp') | float(0) %}
-          {% if not is_state('input_boolean.emhass_control', 'on') %}off
+          {% if not is_state('input_boolean.emhass_control_battery', 'on') %}off
           {% elif battery is none or grid is none or not -60 <= age < 2700
              or not states('sensor.optim_status').startswith('Optimal') %}no_plan
+          {% elif is_state('input_select.emhass_price_source', 'fixed') %}self_consumption
           {% elif battery < -100 and grid > 100 %}charge
           {% elif battery > 100 and grid < -100 %}discharge
           {% elif grid > 100 %}limit
@@ -60,16 +108,76 @@ script:
     mode: single
     fields:
       runtime:
-        description: More of EMHASS's runtime parameters, prices for example.
+        description: More of EMHASS's runtime parameters, the sun forecast for example.
+    variables:
+      # The price sensor's unit: 1 for EUR/kWh, 0.01 for ct/kWh.
+      price_scale: 1
+      # 48 prices bought, the running half hour first; none for the source emhass.
+      # A sensor's attribute is a list of numbers (half hours, the running one
+      # first) or of entries with a start and a price; a half hour it does not
+      # reach takes the last price it names. Too few, or none: the fixed price.
+      prices: >-
+        {% set source = states('input_select.emhass_price_source') %}
+        {% set fixed = [states('input_number.emhass_price_import') | float(0)] * 48 %}
+        {% set slot = as_timestamp(now()) // 1800 * 1800 %}
+        {% set ns = namespace(at=[], price=[], plan=[]) %}
+        {% if source == 'sensor' %}
+          {% for x in state_attr(states('input_text.emhass_price_sensor'),
+                                 states('input_text.emhass_price_attribute')) or [] %}
+            {% if x is number %}
+              {% set ns.price = ns.price + [x * price_scale] %}
+            {% elif x is mapping %}
+              {% set start = x.get('start', x.get('startsAt', x.get('start_time', x.get('time')))) %}
+              {% set price = x.get('total', x.get('price', x.get('value', x.get('price_per_kwh')))) %}
+              {% if start is not none and price is not none %}
+                {% set ns.at = ns.at + [as_timestamp(start, 0)] %}
+                {% set ns.price = ns.price + [price | float(0) * price_scale] %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {% if ns.at %}
+            {% for i in range(48) %}
+              {% set ns.found = none %}
+              {% for at in ns.at %}
+                {% if at <= slot + i * 1800 %}{% set ns.found = ns.price[loop.index0] %}{% endif %}
+              {% endfor %}
+              {% set ns.plan = ns.plan + [ns.found] %}
+            {% endfor %}
+          {% else %}
+            {% set ns.plan = ns.price[:48] %}
+          {% endif %}
+        {% endif %}
+        {% if source == 'emhass' %}{{ none }}
+        {% elif ns.plan | count == 48 and none not in ns.plan %}{{ ns.plan | map('round', 4) | list }}
+        {% elif ns.plan | select('number') | list | count >= 12 and ns.plan[0] is number %}
+          {% set ns.last = ns.plan[0] %}{% set ns.full = [] %}
+          {% for v in ns.plan + [none] * (48 - ns.plan | count) %}
+            {% if v is number %}{% set ns.last = v %}{% endif %}
+            {% set ns.full = ns.full + [ns.last | round(4)] %}
+          {% endfor %}{{ ns.full[:48] }}
+        {% else %}{{ fixed }}{% endif %}
+      # From wallbox.yaml, where there is one: the hours the car still needs.
+      hours: "{{ state_attr('sensor.emhass_deferrable_hours', 'hours') }}"
     sequence:
       - condition: "{{ has_value('sensor.DEVICE_battery_level') }}"
+      # Not before the tariff is set: a price of 0 plans with free power.
+      - condition: >-
+          {{ is_state('input_select.emhass_price_source', 'emhass')
+             or states('input_number.emhass_price_import') | float(0) > 0 }}
       - action: rest_command.emhass_mpc
         response_variable: planned
         data:
           body: >-
-            {{ dict({'prediction_horizon': 48,
-                     'soc_init': states('sensor.DEVICE_battery_level') | float / 100},
-                    **(runtime | default({}, true))) }}
+            {% set body = {'prediction_horizon': 48,
+                           'soc_init': states('sensor.DEVICE_battery_level') | float / 100} %}
+            {% if prices is list %}
+              {% set body = dict(body, load_cost_forecast=prices,
+                  prod_price_forecast=[states('input_number.emhass_price_feedin') | float(0)] * 48) %}
+            {% endif %}
+            {% if hours is list %}
+              {% set body = dict(body, operating_hours_of_each_deferrable_load=hours) %}
+            {% endif %}
+            {{ dict(body, **(runtime | default({}, true))) }}
       # A failed run leaves the plan before it in EMHASS, and publishing would
       # give that a new date. So publish, and date the plan, only after a good one.
       - condition: "{{ planned.status in (200, 201) }}"
@@ -189,7 +297,7 @@ automation:
       # Switched off, the battery is the owner's again: nothing is written
       # after the one return to self consumption.
       - >-
-        {{ is_state('input_boolean.emhass_control', 'on')
+        {{ is_state('input_boolean.emhass_control_battery', 'on')
            or (trigger.platform == 'state' and trigger.to_state.state == 'off') }}
       - "{{ has_value('sensor.emhass_battery_action') }}"
     actions:
@@ -202,7 +310,7 @@ automation:
         event: shutdown
     conditions:
       - condition: state
-        entity_id: input_boolean.emhass_control
+        entity_id: input_boolean.emhass_control_battery
         state: "on"
     actions:
       - action: script.emhass_battery

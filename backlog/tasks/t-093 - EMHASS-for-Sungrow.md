@@ -4,12 +4,12 @@ title: EMHASS for Sungrow
 status: Ready
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-20T06:52:48Z'
+updated_date: '2026-12-27T22:39:04Z'
 field_updated_at:
   status: '2026-12-19T18:52:01.441Z'
   assignee: '2026-12-19T18:52:01.441Z'
   labels: '2026-12-19T17:09:55.226Z'
-  content: '2026-12-20T06:52:48.137Z'
+  content: '2026-12-27T22:39:04.757Z'
 labels:
   - integration
   - agent-live
@@ -176,4 +176,8 @@ Sources: emhass.readthedocs.io/en/latest/cookbook/heatpump_preheat_house.html,
   skills, the tariff (fixed or hourly), the heat pump's model and its controls.
 
 2026-12-20 07:52 CET: session closed; both skills are committed and go out with the push of 0.1.78. Still waiting on the maintainer: a read of both skills, the tariff, the heat pump.
+
+2026-12-27 23:10 CET: live at the maintainer's house, plan only (maintainer's go for today): EMHASS add-on v0.21.0 installed, config with 3 deferrable loads (heating, hot water, wallbox), tariff helpers and dashboard; work and status in the house config's own backlog (its task 'EMHASS plans the house'), committed there. EMHASS replaces evcc's control of battery, heat pump and WARP2, one device at a time on the maintainer's go (decided 2026-12-27). Found: 0.21 add-on reads /addon_configs/<slug>/config.json and generates its API token (set your own via the add-on option emhass_api_token); a new load template sensor means no plan until it has history; hot water and car energy are asked again on every MPC run (count down before an applier acts). Next: from 2026-12-29 check plans are published; heat pump applier. Nothing from that house goes into this repo.
+
+2026-12-27 23:38 CET (save): heat pump step started at the maintainer's house: heating is EMHASS's thermal model, heating_rate 0.072 K/h at 900 W and cooling_constant 0.002 /h, fitted from 120 days of statistics (house config d7c7301, its task 'EMHASS plans the house'); comfort 20.5-23.5 °C, end target 21.5 °C; hot water 40/50 °C as heat pump setpoints. Plans publish, plan only. Next: from 2026-12-29 compare plans with what happened, then the heat pump applier on the maintainer's go. Nothing uncommitted here from this task.
 <!-- SECTION:NOTES:END -->
