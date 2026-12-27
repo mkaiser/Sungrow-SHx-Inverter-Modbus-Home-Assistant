@@ -31,6 +31,9 @@ read. 13002 (daily PV) follows its integral at [mkaiser](installation-mkaiser.md
 - **The MPPT sum is coarse**: the currents come in 0.1 A steps, about 57 W per tracker at 570 V, so it can stand in for
   a 0 but not for the register.
 
-Wanted: a dusk recording on P023, every few seconds, with 5017, the MPPT voltages and currents, AC output, battery
-power and 13002, to find what decides the zero and whether 13002 misses the same energy. A fallback to the MPPT sum
+Wanted: a dusk recording on P023 with 5017, the MPPT voltages and currents, AC output, battery
+power and 13002, to find what decides the zero and whether 13002 misses the same energy. The entry's read-only
+*Diagnosis: recording* switch takes one: every polled reading once a minute, handed over by *Download diagnostics*
+(`custom_components/sungrow_modbus/recording.py`). The capability test does not, since it counts a poll as daylight
+only from 1000 W (`DAYLIGHT_W`). A fallback to the MPPT sum
 waits on it: T-272 (PV power below 5017).
