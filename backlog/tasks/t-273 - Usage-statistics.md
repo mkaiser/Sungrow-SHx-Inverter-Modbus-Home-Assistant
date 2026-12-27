@@ -4,6 +4,9 @@ title: Usage statistics
 status: Ready
 assignee: []
 created_date: '2026-12-27T10:22:12Z'
+updated_date: '2026-12-27T10:28:55Z'
+field_updated_at:
+  content: '2026-12-27T10:28:55.777Z'
 labels:
   - tooling
   - agent
@@ -37,3 +40,9 @@ Which devices are used stays with the opt-in diagnoses (doc/compatibility.md, de
 - [ ] #2 README or a doc shows the current numbers (badge or table)
 - [ ] #3 No data from users' installations beyond what Home Assistant's own opt-in analytics publishes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27: created. sungrow_modbus is not in analytics.home-assistant.io/custom_integrations.json (checked: 7977 domains, none ours); PR #1091 there closed unmerged, so a home-assistant/brands entry is the way in (maintainer posts it). PyPI recent: 412/day, 3231/week, 7175/month. Next: the Action and the data file. Nothing uncommitted.
+<!-- SECTION:NOTES:END -->

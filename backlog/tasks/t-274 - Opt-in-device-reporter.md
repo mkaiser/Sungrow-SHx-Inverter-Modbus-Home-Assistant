@@ -4,6 +4,9 @@ title: Opt-in device reporter
 status: Decision
 assignee: []
 created_date: '2026-12-27T10:25:48Z'
+updated_date: '2026-12-27T10:28:56Z'
+field_updated_at:
+  content: '2026-12-27T10:28:56.151Z'
 labels:
   - integration
   - agent
@@ -36,3 +39,9 @@ Decide: build it or not; if yes, hosting, payload, retention, and where the togg
 - [ ] #1 Decision recorded in doc/architecture.md
 - [ ] #2 If built: off by default, toggle in the options flow, payload documented for users and logged when sent, no serial or address, only aggregates published
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27: created as a decision; waits on the maintainer. Cheaper routes in T-273 (Usage statistics) first. Nothing uncommitted.
+<!-- SECTION:NOTES:END -->
