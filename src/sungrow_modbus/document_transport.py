@@ -37,12 +37,11 @@ TRANSPORT_CLAIMS: tuple[str, ...] = (
 PROXY_CLAIMS: tuple[str, ...] = ("yes", "no", "unknown")
 
 
-def measured_connection(
-    connection: Mapping[str, object],
-    claimed_key: str = "reported_by_hand",
-) -> dict[str, object]:
+def measured_connection(connection: Mapping[str, object]) -> dict[str, object]:
     """Remove owner testimony from the measured connection section."""
-    return {key: value for key, value in connection.items() if key != claimed_key}
+    return {
+        key: value for key, value in connection.items() if key != "reported_by_hand"
+    }
 
 
 #: What a document says about WiFi versus Ethernet, which is that it cannot say.

@@ -16,7 +16,6 @@ from sungrow_modbus import (
     battery_pack_section,
     capability_registers,
     connection_block,
-    local_time,
     measured_connection,
     publish_document,
     readings_section,
@@ -162,11 +161,6 @@ def test_publishable_is_case_insensitive_and_blocks_serial_names() -> None:
     assert publishable("battery voltage")
     assert not publishable("Sungrow inverter serial")
     assert not publishable("WALLBOX_SERIAL")
-
-
-def test_local_time_preserves_fallback_and_applies_zone() -> None:
-    assert local_time("2026-09-07T22:00:33+00:00") == "2026-09-08T00:00:33+02:00"
-    assert local_time("nonsense") == "nonsense"
 
 
 def test_capability_registers_never_publish_serial_values() -> None:

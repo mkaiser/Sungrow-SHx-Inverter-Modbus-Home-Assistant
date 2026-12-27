@@ -765,8 +765,8 @@ def _summarise_string_inverter(document: dict[str, Any]) -> str:
     section = document.get("string_inverter") or {}
     model = device.get("device_type") or device.get("device_type_code") or "an SG"
     lines = [
-        f"- **{model}**, read by the string inverter map, which is unmeasured: "
-        "the raw words are the evidence.",
+        f"- **{model}**, read by the string inverter map, measured only on "
+        "the models diagnosed so far: the raw words are the evidence.",
         f"- {len(section.get('readings') or {})} values decoded, "
         f"{answered(section.get('register_dump') or {})} raw addresses answered.",
         f"- Published as `{device.get('serial_anonymized_hashed', 'anon-…')}` — "

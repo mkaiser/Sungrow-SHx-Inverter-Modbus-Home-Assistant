@@ -38,7 +38,6 @@ from .diagnosis import (
 from .diagnosis_document import (
     assemble_document,
     attach_capability_test,
-    local_time,
     publish_document,
     wallbox_document,
 )
@@ -143,7 +142,6 @@ __all__ = [
     "inverter_model",
     "known_absent",
     "label_for",
-    "local_time",
     "measured_connection",
     "meter_from_dump",
     "meter_unit",

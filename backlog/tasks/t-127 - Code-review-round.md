@@ -2,11 +2,13 @@
 id: T-127
 title: Code review round
 status: Recurring
-assignee: []
+assignee:
+  - '@claude-review'
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-20T06:52:47Z'
+updated_date: '2026-12-27T12:04:32Z'
 field_updated_at:
-  content: '2026-12-20T06:52:47.682Z'
+  assignee: '2026-12-27T11:31:18.124Z'
+  content: '2026-12-27T12:04:32.194Z'
 due_date: '2027-01-03'
 labels:
   - tooling
@@ -204,4 +206,10 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 - Larger ones filed: T-214 (Missed sub-device at setup), T-215 (Car back at standalone).
 
 2026-12-20 07:52 CET: session closed on the maintainer's word; the review's fixes go out with 0.1.78. Nothing uncommitted. Not seen on hardware.
+
+2026-12-27 12:45 CET: on the maintainer's request a complete review of every unit, then the doc round of T-128 (Doc review round) and the audit of T-132 (Backlog audit). Unit tables brought up to the tree first (unlock.py, micro_inverter/, the integration's new modules, blueprints, services.yaml, .githooks/, .devcontainer/; docs: installing.md, master_slave.md, skills/). Four batches, one gate each, one commit per unit: A Hybrid inverter map, Library core, Other devices; B the two capability test units, Diagnosis scripts; C the three integration units; D Generators and helpers, Dev release and CI, Tests. Running: batch A's three read-only reviewer agents; their findings are checked here before a fix. Uncommitted: backlog/recurring/review-code.md, review-docs.md, this note.
+
+2026-12-27 12:55 CET: batch A read by three reviewer agents, every finding checked here. Hybrid inverter map: export_scale.async_probe raised a link error past the restore's verdict when the lift of 13087 lost its answer and could not be put back, so no left_changed and no exit 5; it returns a Result now (two tests). grid_day.restore leaves out a kept counter with a wrong value. One async_link_back in sungrow_modbus/device.py for the prober and the inverter; capabilities.OUTPUT_TYPES gone for document_sections'; diagnostics passes the firmware to known_absent. About 15 stale comments (33539 'refuses a write', registers.py 'held to the YAML record', layout's field counts). Other devices: managed wallbox test believed three busy answers (0x06) as a refusal, so the floor read CONFIRMED for good (test); the standalone test's lost-wallbox branch judged by answered writes, now by touched (no test: no path in the fakes reaches it); its restore goes on past an unexpected error in one register (test). Deleted: wallbox ledger.markdown, Management.load, Sample.power_w and its read, ENABLED_WORD, the 'disable' alias, snapshot taken_at, three re-exports; the SG map label's 'unmeasured'; lazy imports of document_privacy. Library core: Recording counts records, as replay and document do; local_time and measured_connection's claimed_key deleted; four stale texts. Filed: T-276 (Export limit map scale), T-277 (Managed restore by touched), T-278 (Wallbox fallback step), T-279 (Device package duplication), T-280 (Meter label on zero), T-281 (Serial stand-in strength), T-282 (One-shot serial word mask), T-283 (Block test timeout evidence), T-284 (mDNS browse blocks loop), T-285 (Schema history comment). Running: make check since 12:52 (log .testdata/gate-review-A.log, last line EXIT <code>), and batch B's three reviewers. Uncommitted: all of batch A; on EXIT 0 one commit per unit with .agents/tools/commit.py, no push.
+
+2026-12-27 13:04 CET: correction to the note before: the Recording count change is reverted (tests/test_recording_entry.py pins that an unchanged sample after a resume counts), so recording.py is untouched. The first gate was red on my own slip (a fake still used the removed wct.CHARGING_POWER, fixed) and on tests/test_recording_entry.py::test_a_recording_resumes_after_a_restart, which passes alone with and without the changes: a collision between parallel workers on the recording file, for the Tests unit. make check runs again since 13:04, same log.
 <!-- SECTION:NOTES:END -->

@@ -8,16 +8,15 @@ integration up has a working connection and otherwise no way to turn it into
 evidence. Every document in `device-diagnosis/` is read by one
 generator, whichever of the two wrote it.
 
-Nothing here talks to a device. `PROBES` says which addresses answer the
-question, `classify()` says what an answer means, and `stand_in()` is how a
-serial leaves the building. The reading itself belongs to whoever has the
-connection.
+Nothing here talks to a device. `document_probes.PROBES` says which addresses
+answer the question, its `classify()` says what an answer means, and
+`document_privacy.stand_in()` is how a serial leaves the building. The
+reading itself belongs to whoever has the connection.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import datetime
 import json
 from typing import Any, cast
 
@@ -482,14 +481,3 @@ def collected_nothing(document: Mapping[str, Any]) -> bool:
     if any(value is not None for value in values.values()):
         return False
     return not register_dump.answered(document.get("register_dump") or {})
-
-
-def local_time(read_at: str, zone: str = "Europe/Berlin") -> str:
-    """Render an ISO timestamp in the diagnosis's local zone when available."""
-    try:
-        from zoneinfo import ZoneInfo
-
-        moment = datetime.fromisoformat(read_at).astimezone(ZoneInfo(zone))
-    except (ValueError, KeyError, ModuleNotFoundError):
-        return read_at
-    return moment.isoformat(timespec="seconds")

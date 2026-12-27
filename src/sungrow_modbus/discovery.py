@@ -334,8 +334,8 @@ async def _read_words(unit: Any, address: tuple[str, int, int]) -> list[int]:
 async def _identify_ihomemanager(connection: Any) -> Identity | None:
     """Return what answers a type code at input 8000 on unit 247, or None.
 
-    An iHomeManager only when the code is its documented 0x072A; any other
-    code is `UNIT_247_DEVICE`, so a Logger is never read as one.
+    An iHomeManager only when the code is its documented 0x072A; a Logger's
+    code is a Logger, and any other is `UNIT_247_DEVICE`.
     """
     return await async_identify_unit_247_on(connection.for_unit(IHOMEMANAGER_UNIT))
 

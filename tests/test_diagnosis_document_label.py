@@ -38,7 +38,7 @@ import probe
 from probe import SCRIPT
 from probe_asking import host_from_tail
 
-from sungrow_modbus import diagnosis_document, document_privacy, document_probes
+from sungrow_modbus import document_privacy, document_probes
 from sungrow_modbus.diagnosis_document import COLLECTED_BY_INTEGRATION, publish_document
 from sungrow_modbus.document_label import battery_word, firmware_word, label_for, slug
 from sungrow_modbus.document_privacy import NEVER_PUBLISH, last_two_octets
@@ -789,24 +789,6 @@ def test_a_comparison_of_two_stored_values_is_not_stored() -> None:
 
     assert "transport" in document["user_inputs"]
     assert not [k for k in json.dumps(document).split('"') if "disagree" in k]
-
-
-def test_the_local_time_carries_its_offset_across_the_dst_boundary() -> None:
-    """Summer and winter differ by an hour, and the value has to say which.
-
-    A bare wall-clock time would be ambiguous twice a year, and these are
-    read minutes apart on purpose -- one machine on its LAN port and then
-    through its dongle.
-    """
-    local_time = diagnosis_document.local_time
-    assert local_time("2026-09-07T22:00:33+00:00") == "2026-09-08T00:00:33+02:00"
-    assert local_time("2026-01-15T08:30:00+00:00") == "2026-01-15T09:30:00+01:00"
-
-
-def test_an_unreadable_timestamp_is_passed_through_rather_than_invented() -> None:
-    """A wrong local time would be worse than an honest UTC one."""
-    assert diagnosis_document.local_time("nonsense") == "nonsense"
-    assert diagnosis_document.local_time("") == ""
 
 
 def test_the_menus_are_numbered_and_accept_the_value_itself() -> None:

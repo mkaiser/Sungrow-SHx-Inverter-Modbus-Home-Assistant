@@ -242,7 +242,7 @@ SG_BANDS: tuple[tuple[str, int, int, str], ...] = (
     ("input", reg(5160), 70, "above the documented block, export and meter power"),
     ("input", reg(7013), 20, "the per-string currents"),
     ("holding", reg(5000), 50, "clock, start/stop, power limitation, reactive power"),
-    # Last, because no SG was ever asked. The ARM and DSP strings are one pair
+    # Last, because it is not in the SG's document. The ARM and DSP strings are one pair
     # per family, so nothing known on an SG says it was updated; a hybrid keeps
     # that at 2582 and 13250, and a microinverter answers 2582 too.
     ("input", reg(2582), 48, "a hybrid's version strings, if it answers them"),
