@@ -36,8 +36,8 @@ and come back here after the device is added.
 
 1. **Which ids did they choose?** Settings -> Devices & services -> Sungrow
    Modbus -> the entry's menu -> **Download diagnostics**. Its `entry` section
-   holds the choice (`entity_ids`: adopt the YAML package's ids, `move` to
-   device-scoped ones, or start fresh), and `id_changes` lists every id Home
+   holds the choice (`entity_ids`: `migrate` adopts the YAML package's ids,
+   `move` goes to device-scoped ones, `new` starts fresh), and `id_changes` lists every id Home
    Assistant really changed, with the time. With the YAML ids adopted there is
    nothing to move anywhere: history, statistics, dashboards and InfluxDB
    carry on.

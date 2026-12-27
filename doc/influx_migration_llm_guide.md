@@ -56,7 +56,7 @@ On every point Home Assistant writes the tags `entity_id` and `domain`. The
 field `value`, a text state in `state`, and attributes become further fields.
 
 Filter on **both tags** wherever a query below names an id. Two domains can
-share an object id: the YAML package's `sensor.export_power_limit` and
+share an object id: the YAML package's `number.export_power_limit` and
 `switch.export_power_limit` do, and move to two different new ids.
 
 Check this against the data instead of assuming it:
@@ -89,8 +89,9 @@ generated one. Three ways to get them, the first the best:
   python scripts/helpers/influx_migration.py --pairs <download>.json --format table
   ```
 
-- **This repository's helper** prints every pair the integration produces,
-  given the device's name *exactly as Home Assistant shows it*, and its area if
+- **This repository's helper** prints the pair of every entity that has both
+  ids (the YAML package's raw-code sensors have no new id; it names what
+  replaces each), given the device's name *exactly as Home Assistant shows it*, and its area if
   it has one: Home Assistant puts the area in front, so "SH10RT" in the area
   "Garage" gives `garage_sh10rt_…`:
 
@@ -163,7 +164,9 @@ from(bucket: "Home Assistant")
 ```
 
 `scripts/helpers/influx_migration.py --format flux --bucket "<bucket>"`
-prints this for every pair. Add the `stop:` yourself.
+prints this for every pair, **without** the `stop:`. Add it before running
+anything: without it the copy overwrites the new series' own points wherever
+old and new overlap.
 
 **Either version**: `scripts/helpers/influx_copy.py` does Steps 2 to 4 over
 the HTTP API, standard library only. Without `--write` it only reads and
@@ -189,27 +192,33 @@ Home Assistant lost the events of those seconds each time; paced with the heap
 guard, InfluxDB survived and the copy finished, but the host, Home Assistant
 included, answered nothing for hours until it was restarted.
 Offer the Grafana regex there. On a host with room, add
-`--since <date> --max-heap-mb 700`: no first-point query per series (each
-reads the whole history), and a wait before each window while the server's
-heap is above the limit. The guard watches InfluxDB, not the host: watch the
+`--since <date> --max-heap-mb 700`: the copy then asks no old series for its
+first point (each such query reads the whole history), and waits before each
+window while the server's heap is above the limit. The run without `--write`
+before it is not paced: it asks every new series for its first point and
+counts every old series whole. The guard watches InfluxDB, not the host: watch the
 host's free memory and swap too.
 
 ```bash
-python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant
-python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database homeassistant \
+python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database <database>
+python influx_copy.py --pairs <download>.json --url http://<host>:8086 --database <database> \
   --only total_pv_generation --write
 ```
 
 **InfluxDB 1.x** by hand: InfluxQL cannot rewrite a tag value, because the tag
 is part of the series key and `SELECT … INTO` keeps it. There are two routes:
 
-- `influx_copy.py` above, which reads the old series in chunks of a month and
-  writes each point back with the new `entity_id`. It works the same on every
-  installation, and each chunk can be checked.
+- `influx_copy.py` above, which reads the old series in windows of seven days
+  and writes each point back with the new `entity_id`. It works the same on
+  every installation, and each window is checked.
 - The export, rewrite and import route the helper prints
   (`--format influxql`): `influx_inspect export`, a `sed` per pair on the
   line protocol, import into a **new** database. Use it for very large
-  series. It needs shell access to the InfluxDB host.
+  series. It needs shell access to the InfluxDB host. The importer writes
+  into the database the export file names in its `# CONTEXT-DATABASE:` line
+  (and creates the one in `CREATE DATABASE`), whatever the command line
+  says: change both lines to the new database's name before importing, or
+  the rewritten points land in the live database.
 
 Whichever route: one entity first, the counts compared (Step 3's count must
 now also be found under the new id), a Grafana panel spanning the migration

@@ -84,6 +84,10 @@ python3 influx_copy.py --pairs diagnostics.json --url http://<host>:8086 --datab
 # 2.x: --org <org> --bucket "<bucket>" instead of --database
 ```
 
+This run is not paced, whatever flags it gets: it asks every new series for
+its first point and counts every old series whole. On a small host look at
+the headroom first (step 5).
+
 A table per pair and measurement: the cut-off, the points to copy, and
 *overlap*. Explain it:
 
@@ -153,8 +157,8 @@ those seconds. So:
   oldest point> --max-heap-mb 700`. The copy goes window by window, every
   pair in a 7-day window (one shard) before the next; the pause lets the
   shards it left go cold; `--since` spares the server a first-point query
-  per series (each reads the whole history; in a row they got that host's
-  InfluxDB killed); `--max-heap-mb` waits before a window while InfluxDB's
+  per old series while copying (each reads the whole history; in a row they
+  got that host's InfluxDB killed); `--max-heap-mb` waits before a window while InfluxDB's
   heap and write caches (`/debug/vars`, no credentials needed) are above it.
   Its resting heap is a few hundred MB; leave room to the host's free memory.
   It guards InfluxDB only: the host's free memory and swap stay yours to

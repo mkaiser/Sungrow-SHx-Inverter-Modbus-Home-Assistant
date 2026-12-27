@@ -4,6 +4,9 @@ title: InfluxDB helper recipes
 status: Decision
 assignee: []
 created_date: '2026-12-27T12:58:29Z'
+updated_date: '2026-12-27T13:54:55Z'
+field_updated_at:
+  content: '2026-12-27T13:54:55.174Z'
 labels:
   - migration
   - agent
@@ -30,3 +33,9 @@ Found in the code review of 2026-12-27, T-127 (Code review round), by reading; n
 
 Options: (a) drop influx_migration.py's flux and import recipes in favour of influx_copy.py; (b) repair them (rewrite the CONTEXT-DATABASE line, a stop placeholder that fails if left in, quoting). For 2.x: (c) try it on a 2.x server before the skill offers it; (d) say untested in the skill.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-27 14:54 CET: the doc round of T-128 (Doc review round) put a warning beside both pointers in doc/influx_migration_llm_guide.md (the missing stop; the CONTEXT-DATABASE line), so the guide no longer sends anybody into them unwarned; whether the recipes stay is still this task. Also for it: --pause, --since and --max-heap-mb reach only the 1.x copy and are silently ignored with --bucket; the skill's pacing advice does not say so (say 1.x only, or refuse them).
+<!-- SECTION:NOTES:END -->
