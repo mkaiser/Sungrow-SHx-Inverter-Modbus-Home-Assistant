@@ -59,6 +59,13 @@ def _verdicts(outcome: mt.Outcome) -> dict[str, str]:
 # -- the straight run -------------------------------------------------------------
 
 
+async def test_a_run_against_a_simulator_says_so() -> None:
+    stamped, _ = await _run(FakeHouse(), leave=False, simulated=True)
+    assert "simulator" in stamped.conditions["simulated"]
+    plain, _ = await _run(FakeHouse(), leave=False)
+    assert "simulated" not in plain.conditions
+
+
 async def test_a_dry_run_reads_the_block_and_writes_nothing() -> None:
     house = FakeHouse()
     outcome, events = await _run(house, leave=False)
@@ -383,6 +390,36 @@ async def test_a_first_write_whose_answer_is_lost_is_still_put_back() -> None:
 
     assert house.block == house.original
     assert outcome.restored
+    assert outcome.code == 3
+
+
+async def test_a_stale_readback_does_not_keep_a_touched_word_in_the_house() -> None:
+    """Through a WiNet-S a readback can be stale: the restore writes, unasked.
+
+    The user current lands and loses its answer, and every read of the block
+    after it still shows the house as it was. A restore that wrote only where
+    the block reads changed wrote nothing, and left 6 A in the house.
+    """
+    house = FakeHouse()
+    real_write, real_read = house.write, house.read
+    lost = {"done": False}
+
+    async def write(address: int, word: int) -> None:
+        await real_write(address, word)
+        if address == ev.USER_CURRENT and not lost["done"]:
+            lost["done"] = True
+            raise ModbusTimeoutError("the answer was lost")
+
+    async def stale(address: int, count: int) -> list[int]:
+        await real_read(address, count)  # the house still settles
+        return [house.original.get(address + i, 0) for i in range(count)]
+
+    house.write = write  # type: ignore[method-assign]
+    house.read = stale  # type: ignore[method-assign]
+    outcome, _ = await _run(house)
+
+    assert lost["done"]
+    assert house.block == house.original
     assert outcome.code == 3
 
 

@@ -284,7 +284,8 @@ async def test_a_shutdown_hook_is_armed_before_the_stop_and_removed_after(
     with patch.object(hass, "async_add_shutdown_job", watch):
         await _press(hass, CONTROL_BUTTON)
 
-    assert armed_at == ["before"]
+    # Two jobs: the hold's, which waits for the restore, and the start's.
+    assert armed_at == ["before", "before"]
     assert ready_unit.input[12999] == 0x0000  # and it came back
 
 

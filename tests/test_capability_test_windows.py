@@ -308,6 +308,19 @@ async def test_a_window_that_starts_nothing_is_no_effect(house: MockModbusUnit) 
     assert "did not start" in (result.detail or "")
 
 
+async def test_a_window_that_starts_nothing_on_an_inverter_not_running_settles_nothing(
+    house: MockModbusUnit,
+) -> None:
+    """Fallen back to Starting mid-run (an update): "did not start" says nothing."""
+    house.on_write(lambda _event: house.input.update({12999: 0x0020}))
+    run = await _run(house, charge_window=True)
+
+    [result] = await run._charge_window_effect()
+
+    assert result.verdict not in (CONFIRMED, NO_EFFECT)
+    assert "not seen running: its state was Starting" in (result.detail or "")
+
+
 async def test_a_battery_already_charging_is_not_measured(
     house: MockModbusUnit,
 ) -> None:

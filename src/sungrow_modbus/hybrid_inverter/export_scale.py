@@ -9,9 +9,9 @@ measured. Its **write** side differs between firmwares:
   handed -- write 60, hold 60.
 
 The wiki's `register-13074` page has the houses behind each.
-`registers.AsymmetricNumberField` divides every write by ten, which is right on
-the first and sets a tenth of what was asked on the second. Nothing any
-register reports tells the two apart. This asks the inverter instead.
+Dividing every write by ten is right on the first and sets a tenth of what was
+asked on the second. Nothing any register reports tells the two apart. This
+asks the inverter instead.
 
 **The probe changes nothing, on either firmware, by construction.** Two facts
 make that possible: the multiply happens *before* the range check, and a
@@ -279,6 +279,9 @@ WRITE_SCALE_ON_FIRMWARE: dict[str, int] = {
     "PEARL-H_B000.V000.P071": 1,
     "PEARL-H_B000.V000.P073": 1,
     "PEARL-H_B001.V001.P041": 1,
+    # SH-T on the older numbering, which has no 13250: an anonymous SH15T,
+    # the capability test's probe (15000 W written back accepted).
+    "PEARL-H_01011.01.30": 1,
     # SH-RS: bleughb (P057), Jam3s97 (P065), icefest (P066), adelin (P070).
     "SUNSTONE-H_B000.V002.P057": 1,
     "SUNSTONE-H_B000.V002.P065": 1,

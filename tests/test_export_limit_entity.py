@@ -1,8 +1,8 @@
 """The export limit entity writes at the scale its own inverter measured.
 
 Register 13074 multiplies a written word by ten at three houses and stores it
-as handed at fwitten's pair. The library's field divides by ten for everyone,
-so the entity asks the inverter once --
+as handed at fwitten's pair. No one scale on the library's field is right for
+both, so the entity asks the inverter once --
 `sungrow_modbus.hybrid_inverter.export_scale` -- keeps the answer in the
 entry, and writes the raw word itself.
 

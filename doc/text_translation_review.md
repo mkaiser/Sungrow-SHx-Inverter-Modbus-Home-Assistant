@@ -1,6 +1,6 @@
 # The texts, for review
 
-**636 texts**: everything in `strings.json` that is not an entity name, by its
+**641 texts**: everything in `strings.json` that is not an entity name, by its
 path -- the setup and options flows, repairs, actions and error messages.
 Each is shown in English and with its German, which lives in
 `scripts/generate/tables/german_texts.json` and ships in
@@ -1436,7 +1436,7 @@ and bold are kept.
 > **DE** Start mit Karte
 
 
-## Selector options (154)
+## Selector options (158)
 
 ### `selector.meter_channel_2.options.not_set`
 
@@ -2043,6 +2043,42 @@ and bold are kept.
 > **EN** It runs in the background: you can leave this page. **Diagnosis: stop** ends a run early; every value it changed is still put back.
 
 > **DE** Das läuft im Hintergrund, du kannst diese Seite verlassen. **Diagnose: stoppen** beendet einen Lauf vorzeitig; jeder geänderte Wert wird trotzdem zurückgestellt.
+
+### `selector.flow_text.options.left_may_be_stopped`
+
+> **EN** Start/stop: the device may still be stopped
+
+> **DE** Start/Stopp: Das Gerät ist möglicherweise noch gestoppt
+
+### `selector.flow_text.options.summary_wallbox`
+
+> **EN** - **{model}**, read at its own address over TLS.
+> - {count} values decoded.
+> - Published as `{stand_in}` — a stand-in, not its serial number.
+
+> **DE** - **{model}**, unter ihrer eigenen Adresse über TLS gelesen.
+> - {count} Werte dekodiert.
+> - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.
+
+### `selector.flow_text.options.summary_micro_inverter`
+
+> **EN** - **{model}**, read raw at unit {unit}: {answered} registers answered.
+> - Published as `{stand_in}` — a stand-in, not its serial number.
+> - {masked} other text field(s) masked, in case one is a serial number.
+
+> **DE** - **{model}**, roh an Unit {unit} gelesen: {answered} Register haben geantwortet.
+> - Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.
+> - {masked} weitere Textfelder maskiert, falls eines eine Seriennummer ist.
+
+### `selector.flow_text.options.summary_unit_247`
+
+> **EN** - **{name}** at unit 247, port {port}.
+> - {count} values decoded.
+> - {masked} undocumented text field(s) masked, in case one is a serial number.
+
+> **DE** - **{name}** an Unit 247, Port {port}.
+> - {count} Werte dekodiert.
+> - {masked} undokumentierte Textfelder maskiert, falls eines eine Seriennummer ist.
 
 ### `selector.flow_text.options.notice_wallbox_no_leave`
 
@@ -4048,7 +4084,7 @@ and bold are kept.
 > **DE** Welcher Wechselrichter gestoppt werden soll.
 
 
-## Error messages (39)
+## Error messages (40)
 
 ### `exceptions.device_not_found.message`
 
@@ -4283,3 +4319,9 @@ and bold are kept.
 > **EN** A diagnosis is running on this inverter and is about to add to what this would clear. Wait until it has ended, or stop it first.
 
 > **DE** Auf diesem Wechselrichter läuft eine Diagnose und wird gleich ergänzen, was dies löschen würde. Warte, bis sie beendet ist, oder stoppe sie zuerst.
+
+### `exceptions.restore_in_progress.message`
+
+> **EN** {title}: a capability test is still putting this device's settings back. Home Assistant sets it up again when that is done.
+
+> **DE** {title}: Ein Funktionstest stellt noch die Einstellungen dieses Geräts wieder her. Home Assistant richtet es danach erneut ein.

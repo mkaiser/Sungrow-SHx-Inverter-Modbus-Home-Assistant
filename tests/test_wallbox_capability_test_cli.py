@@ -8,6 +8,7 @@ drive it with the fake wallbox of `test_wallbox_capability_test.py`.
 
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
 from pathlib import Path
@@ -261,7 +262,7 @@ def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, c
         coroutine.close()
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli.probe, "run", interrupted)
     monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
 
     assert cli.main([HOST, "--leave"]) == 1
@@ -281,11 +282,11 @@ def test_an_interrupt_before_the_first_write_left_nothing(
         coroutine.close()
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli.probe, "run", interrupted)
     monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
 
     assert cli.main([HOST, "--leave"]) == 1
-    assert "Nothing was written" in capsys.readouterr().err
+    assert "Nothing is left changed" in capsys.readouterr().err
     saved.write_text(json.dumps({"raw": {"21202": 160}, "touched": [21202]}))
     assert cli.main([HOST, "--leave"]) == 5
 
@@ -303,7 +304,7 @@ def test_the_restore_command_pastes_from_a_folder_with_a_space(
         coroutine.close()
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli.probe, "run", interrupted)
     monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
 
     assert cli.main([HOST, "--leave"]) == 5
@@ -342,3 +343,52 @@ async def test_a_document_that_cannot_take_the_run_keeps_the_runs_own_file(
     assert list(tmp_path.glob("*-wallbox-capability-test.json"))
     assert not list(tmp_path.glob("*-wallbox-snapshot.json"))
     assert "NOT merged" in capsys.readouterr().err
+
+
+async def test_a_ctrl_c_whose_restore_put_everything_back_leaves_no_snapshot(
+    cli, tmp_path
+) -> None:
+    """The finished restore decides, not the cancellation that threw its result away.
+
+    A Ctrl+C cancels the run once; the restore runs to its end behind its
+    shield. That used to end in exit 5 and an instruction to restore a house
+    that was already back.
+    """
+    box = FakeWallbox()
+    real = box.write
+    task: asyncio.Task[int]
+
+    async def write(address: int, word: int) -> None:
+        await real(address, word)
+        if len(box.writes) == 1:
+            task.cancel()
+
+    box.write = write  # type: ignore[method-assign]
+    task = asyncio.ensure_future(
+        cli._run(_args(cli, "--leave", "--standalone", "--yes"), box, FakeClock())
+    )
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert box.holding == box.original
+    assert not list(tmp_path.glob("*-wallbox-snapshot.json"))
+
+
+async def test_a_ctrl_c_whose_restore_failed_keeps_the_snapshot(cli, tmp_path) -> None:
+    box = FakeWallbox(restore_fails=True)
+    real = box.write
+    task: asyncio.Task[int]
+
+    async def write(address: int, word: int) -> None:
+        await real(address, word)
+        if len(box.writes) == 1:
+            task.cancel()
+
+    box.write = write  # type: ignore[method-assign]
+    task = asyncio.ensure_future(
+        cli._run(_args(cli, "--leave", "--standalone", "--yes"), box, FakeClock())
+    )
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert list(tmp_path.glob("*-wallbox-snapshot.json"))

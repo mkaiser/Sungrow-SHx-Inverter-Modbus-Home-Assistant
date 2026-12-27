@@ -129,78 +129,93 @@ RESTART = "restart"
 #: (`ledger.run_revision`). `tests/test_capability_ledger.py` holds the keys
 #: to `EFFECT_FIELDS`.
 CHECK_REVISIONS: dict[str, int] = {
-    # 2 since 2026-12-13: a write refused through a dongle, or a link not
+    # Every check judged by power or by a state went up one together, and the
+    # numbers below carry it without each saying so: a read that was lost left
+    # the poll before in its place, and that counted as a sample. So a window
+    # read through contention repeated the one before it (`NO_EFFECT`), a
+    # charge stayed "held" on a stale value (the heartbeat's `CONFIRMED`), a
+    # wake last read in its first seconds was "still in standby" at its end,
+    # and a scan was "not seen" by readings that all came after it. A lost
+    # read is no sample now (`base._now`), and too few are `INCONCLUSIVE`.
+    # 2: a write refused through a dongle, or a link not
     # known to be a cable, read as `REFUSED`, established; a busy WiNet-S
     # refuses writes it would take. Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
     READBACK: 2,
     RESTART: 1,
-    # 2 since 2026-11-29: a battery already charging (or discharging) at or
+    # 2: a battery already charging (or discharging) at or
     # above the command, and holding there, read as `NO_EFFECT` -- established,
     # so never asked again. It is now not measured.
-    # 3 since 2026-12-21: a battery slow to turn from discharging to charging
+    # 3: a battery slow to turn from discharging to charging
     # read as `NO_EFFECT`. It now has `FORCED_START_WAIT`, and the command's
     # words are read back first.
-    # 4 since 2026-12-21: on an inverter back in Starting minutes after a
+    # 4: on an inverter back in Starting minutes after a
     # firmware update it read as `NO_EFFECT`. Now `INCONCLUSIVE`.
-    # 5 since 2026-12-27: a battery that stayed where it was, a tenth of the
+    # 5: a battery that stayed where it was, a tenth of the
     # command or its size the other way, read as a decade or a sign finding.
-    "forced charge": 5,
-    # 3 since 2026-12-10: at the backup reserve with backup mode on the battery
+    "forced charge": 6,
+    # 3: at the backup reserve with backup mode on the battery
     # gives nothing, which read as `NO_EFFECT`, established. Now not tried.
-    # 4 and 5 since 2026-12-21, as the forced charge's 3 and 4.
-    # 6 since 2026-12-27, as the forced charge's 5.
-    "forced discharge": 6,
-    # 2 since 2026-11-21, with the two below: a stop verdict compared the
+    # 4 and 5, as the forced charge's 3 and 4.
+    # 6, as the forced charge's 5.
+    "forced discharge": 7,
+    # 2, with the two below: a stop verdict compared the
     # absolute power, so a battery charging while a discharge was to stop (or
     # discharging while a charge was) read as power the inverter failed to
     # stop. `NO_EFFECT` counts as established, so the wrong answer would
     # never be asked again. The PV cut shares the branch, but PV power is
     # never negative, and keeps its evidence.
-    "charge ceiling": 2,
-    # 2 since 2026-11-24: a run that skipped the readback of 13074 left the
+    # 3: `NO_EFFECT` on an inverter that was not running, on every check a
+    # bracket judges: the forced charge's 4, for the others. Now
+    # `INCONCLUSIVE` (the running state is read at the end of each bracket).
+    "charge ceiling": 4,
+    # 2: a run that skipped the readback of 13074 left the
     # write scale unasked with feed-in limitation off, so the check divided by
     # ten on a firmware that stores the word as handed, and judged a cap a
     # tenth of the one it meant (125 W for 1250 W, measured).
-    EXPORT_PV: 2,
+    # 3, as the charge ceiling's 3.
+    EXPORT_PV: 4,
     # Split off `EXPORT_PV`, with its number (`ledger.run_revision`).
-    EXPORT_DISCHARGE: 2,
-    "PV generation cut": 1,
-    "forced-charging window": 2,
-    "discharge windows away from now": 2,
-    "site import limit": 1,
-    "EMS heartbeat": 1,
-    # 2 since 2026-12-01: a 0xAA write that was lost, or a wake watched
+    EXPORT_DISCHARGE: 4,
+    # Each one up, as the charge ceiling's 3. The site import limit also
+    # judged a cap under a forced charge that had not taken.
+    "PV generation cut": 3,
+    "forced-charging window": 4,
+    "discharge windows away from now": 4,
+    "site import limit": 3,
+    "EMS heartbeat": 2,
+    # 2: a 0xAA write that was lost, or a wake watched
     # through lost reads, read `NO_EFFECT` -- established, so never asked
     # again. Now `INCONCLUSIVE`.
-    # 3 since 2026-12-19: the wake was watched for 600 s, and an inverter that
+    # 3: the wake was watched for 600 s, and an inverter that
     # took 664 s to leave standby read `NO_EFFECT`. Now 1200 s.
-    "forced startup under low SoC": 3,
-    "charging start threshold": 1,
-    "discharging start threshold": 2,
-    # 2 since 2026-12-13, as `READBACK`: a refusal through a dongle read as
+    "forced startup under low SoC": 4,
+    # Each one up, as the charge ceiling's 3.
+    "charging start threshold": 3,
+    "discharging start threshold": 4,
+    # 2, as `READBACK`: a refusal through a dongle read as
     # the register refusing writes, or as an EMS option the firmware lacks.
     **dict.fromkeys(WRITE_PATH_CHECKS, 2),
-    # 2 since 2026-12-01: a readback lost after the write read as a mismatch
+    # 2: a readback lost after the write read as a mismatch
     # (`NO_EFFECT`, established). Now `INCONCLUSIVE`.
     "forced-charging window 2 encoding": 2,
-    # 2 since 2026-11-17: the upper-bound check used to call any readback
+    # 2: the upper-bound check used to call any readback
     # word below the one written a clamp, without asking whether the stored
     # value was inside the bound. A register that rounds to its own step
     # stores less than it was given and still lands above the maximum, so a
     # bound the device does **not** enforce was recorded as enforced -- and
     # `CLAMPED` counts as established, so it would never be asked again.
     # Measured at a real house: 7374 W written, 7370 stored, bound 7274.
-    # 3 since 2026-12-01: a readback lost after the write read as a bound not
+    # 3: a readback lost after the write read as a bound not
     # enforced (`NO_EFFECT`, established). Now `INCONCLUSIVE`.
-    # 4 since 2026-12-13: a value refused through a dongle read as the bound
+    # 4: a value refused through a dongle read as the bound
     # enforced (`CONFIRMED`). Now `INCONCLUSIVE` (`DONGLE_REFUSAL`).
     **dict.fromkeys((bound_check(probe.field) for probe in bounded_probes()), 4),
-    # 2 since 2026-12-27: 100 % is 13074's maximum, not the rating, and the
+    # 2: 100 % is 13074's maximum, not the rating, and the
     # ratio may read back a step lower, so a write that worked read as
     # `NO_EFFECT`; so did a readback that was lost or a dongle's cache. The
     # last two are `INCONCLUSIVE` now.
     "feed-in ratio write": 2,
-    "global MPP scan": 1,
+    "global MPP scan": 2,
 }
 
 #: Every field the readback walk writes and checks by raw word.

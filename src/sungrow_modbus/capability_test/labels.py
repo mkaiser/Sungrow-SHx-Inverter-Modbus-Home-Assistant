@@ -21,7 +21,6 @@ from .verdicts import (
     NO_BOUNDS,
     NO_EFFECT,
     NO_SNAPSHOT,
-    NO_WINDOW,
     NOT_CAPABLE,
     OFF_BY,
     OUT_OF_TIME,
@@ -347,7 +346,6 @@ VERDICTS_DE: dict[str, str] = {
     NO_SNAPSHOT: "der aktuelle Wert ließ sich nicht lesen",
     TWO_ANSWERS: "der WiNet-S gab zwei verschiedene Werte dafür an",
     UNCHECKED: "der Wert des WiNet-S dafür ließ sich nicht prüfen",
-    NO_WINDOW: "kein Prüfwert kann hier einen Zehnerfehler zeigen",
 }
 
 #: What a check waits for, in German, by the words its need is written in

@@ -2159,6 +2159,10 @@
         "notice_wallbox_extended": "An extended test is running: the diagnosis, then the wallbox capability test. Most checks need a car charging; one that has none to judge is recorded as waiting. Every setting it changes is put back and read again.",
         "notice_wallbox_auto_repeat": "The wallbox capability test repeats on its own: whenever a check still missing can be answered (most need a car charging), a run starts, at most every 15 minutes, and leaves out what earlier runs established. **A charge in progress is interrupted** by some checks. **Diagnosis: current step** shows what it waits for; **Diagnosis: stop** ends it, and so does a restart.",
         "notice_wallbox_background": "It runs in the background: you can leave this page. **Diagnosis: stop** ends a run early; every value it changed is still put back.",
+        "left_may_be_stopped": "Start/stop: the device may still be stopped",
+        "summary_wallbox": "- **{model}**, read at its own address over TLS.\n- {count} values decoded.\n- Published as `{stand_in}` — a stand-in, not its serial number.",
+        "summary_micro_inverter": "- **{model}**, read raw at unit {unit}: {answered} registers answered.\n- Published as `{stand_in}` — a stand-in, not its serial number.\n- {masked} other text field(s) masked, in case one is a serial number.",
+        "summary_unit_247": "- **{name}** at unit 247, port {port}.\n- {count} values decoded.\n- {masked} undocumented text field(s) masked, in case one is a serial number.",
         "notice_wallbox_no_leave": "The capability test did not run: it writes to the wallbox only once you switch it on in this entry's options (**Configure**).",
         "notice_wallbox_running": "The diagnosis is running.",
         "notice_wallbox_nothing": "Nothing will run.",
@@ -2811,6 +2815,9 @@
     },
     "clear_while_running": {
       "message": "A diagnosis is running on this inverter and is about to add to what this would clear. Wait until it has ended, or stop it first."
+    },
+    "restore_in_progress": {
+      "message": "{title}: a capability test is still putting this device's settings back. Home Assistant sets it up again when that is done."
     }
   }
 }

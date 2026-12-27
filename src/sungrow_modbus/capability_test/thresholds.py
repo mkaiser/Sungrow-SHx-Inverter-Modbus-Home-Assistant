@@ -7,16 +7,15 @@ from __future__ import annotations
 
 # -- budgets -----------------------------------------------------------------
 #
-# Ten minutes, spent deliberately. The phases below add to 480 rather than to
-# 600, and the 120 seconds of slack is not an oversight: a phase budgeted to
-# the cap is a phase that kills the run on a slow link and loses the findings
+# Ten minutes, spent deliberately. The phases below add to 480 seconds rather
+# than to 600, and the 120 seconds of slack is not an oversight: a phase budgeted
+# to the cap is a phase that kills the run on a slow link and loses the findings
 # it already had, which is the same reasoning as `block_test.NARROW_BUDGET`.
 #
 # Every deadline is absolute and computed once at the start, never
 # cumulatively, so a preflight that overruns eats its own slack and never the
 # readback's.
 
-RUN_BUDGET = 600.0
 PREFLIGHT_BUDGET = 45.0
 READBACK_BUDGET = 180.0
 EFFECT_BUDGET = 210.0
@@ -34,6 +33,11 @@ SAMPLE_INTERVAL = 2.0
 
 WINDOW = 20.0
 """Seconds per window, so ten samples. A median of ten survives four outliers."""
+
+WINDOW_MIN_SAMPLES = 3
+"""Samples a window needs to be a reading at all. Lost reads are not samples,
+so a window read through contention may hold one or two: a median of those
+is one read's word, and a "during" that thin cannot say nothing moved."""
 
 SETTLE = 8.0
 """Seconds discarded after a write, before the window that measures it."""
@@ -308,6 +312,12 @@ SCAN_SWEEP_RATIO = 0.10
 """A tracker's voltage leaving its own range before the write by both this
 many volts and this share of its median is a sweep. The watched one left by
 56 V (13 %) at the least; clouds move an operating voltage by a few volts."""
+SCAN_SWEEP_S = 2.0
+"""Seconds after the write in which a sweep happens, if one does: the watched
+one's 1.6 s and a little. Readings after it saw the trackers back in place."""
+SCAN_SWEEP_MIN_SAMPLES = 2
+"""Readings inside `SCAN_SWEEP_S` it takes to say no tracker moved: with fewer
+the sweep itself went unread, however many readings followed it."""
 SCAN_MIN_SAMPLES = 5
 """Fewer samples than this after the write, and a sweep could have fallen
 between two of them."""

@@ -98,7 +98,6 @@ FIELD_FACTORIES = {
     "uint32",
     "string",
     "NumberField",
-    "AsymmetricNumberField",
 }
 
 

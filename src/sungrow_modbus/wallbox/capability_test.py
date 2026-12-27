@@ -71,6 +71,7 @@ from modbus_connection import (
     ServerDeviceFailureError,
 )
 
+from .. import simulated
 from ..capability_test.records import Clock, RealClock
 from ..shield import shielded
 from .discovery import MODEL_NAME, NAME_PREFIX, model_name
@@ -372,6 +373,10 @@ class Options:
     current driven by the inverter, which overwrites a write within seconds
     (gerd, 2026-11-14), and nothing on the wallbox alone tells the two apart."""
 
+    simulated: bool = False
+    """Stamp the result as evidence about nothing: the device is a simulator
+    (`sungrow_modbus.simulated`)."""
+
 
 class Step(NamedTuple):
     """One thing the run did or declined to do, and what it found."""
@@ -635,6 +640,8 @@ class WallboxCapabilityTest:
 
     async def async_run(self) -> Outcome:
         """Run the whole procedure and put everything back, whatever happens."""
+        if self.options.simulated:
+            self.conditions["simulated"] = simulated.MEANS
         try:
             await self._preflight()
             if self.options.leave:
@@ -1378,6 +1385,11 @@ class WallboxCapabilityTest:
         Only once 21203's own word is back and the cap is no higher than the
         house's setting, so whatever the wallbox falls back to, it is not
         something this run offered.
+
+        Confirmed only where the car still charges as before and the setting
+        reads as the house had it. What a wallbox does to either on fallback is
+        unmeasured, so anything else is "could not tell", and the restore puts
+        both back.
         """
         self._step("fall silent")
         if not self._needs_car("fallback") or not self._needs_cap("fallback"):
@@ -1395,6 +1407,11 @@ class WallboxCapabilityTest:
             if not row.restored:
                 self._skip("fallback", "the output current could not be put back first")
                 return
+        # Nothing is written here, but the wallbox may change either on its
+        # own in the silence: marked as touched, both go back by the ordinary
+        # restore, and the car that was charging is watched until it is again.
+        await self._touch(OUTPUT_CURRENT)
+        await self._touch(START_STOP)
         before = await self._sample()
         await self.clock.sleep(SILENCE_SECONDS)
         try:
@@ -1412,16 +1429,29 @@ class WallboxCapabilityTest:
             "setting_after_word": held,
         }
         left = after.status == CHARGING and after.draw_a >= before.draw_a - TOLERANCE_A
-        self.steps.append(
-            Step(
-                "fallback",
-                CONFIRMED,
-                f"after {SILENCE_SECONDS:.0f} s of silence the car draws "
-                f"{after.draw_a:.1f} A (before {before.draw_a:.1f} A), available "
-                f"{after.available_a} A, setting word {held}"
-                + ("; it is left charging at what it had" if left else ""),
-            )
+        measured = (
+            f"after {SILENCE_SECONDS:.0f} s of silence the car draws "
+            f"{after.draw_a:.1f} A (before {before.draw_a:.1f} A), available "
+            f"{after.available_a} A, setting word {held}"
         )
+        if left and held == original:
+            self.steps.append(
+                Step(
+                    "fallback",
+                    CONFIRMED,
+                    measured + "; it is left charging at what it had",
+                )
+            )
+            return
+        # A car that stopped, or a setting that moved, is a finding nobody has
+        # read yet: not an answer, so the ledger asks again.
+        changed = [] if left else ["the car no longer charges as before"]
+        if held != original:
+            changed.append(f"the setting word was {original}")
+        self.steps.append(
+            Step("fallback", INCONCLUSIVE, f"{measured}; {' and '.join(changed)}")
+        )
+        self._worst(3)
 
     async def async_restore(self) -> None:
         """Put back everything in the snapshot, shielded from cancellation.

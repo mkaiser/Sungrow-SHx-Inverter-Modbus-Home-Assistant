@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from sungrow_modbus.attempts import MAX_ATTEMPTS
 from sungrow_modbus.capability_test import ledger
 from sungrow_modbus.capability_test.coverage import (
     CHECK_REVISIONS,
@@ -163,6 +164,9 @@ def test_a_finding_against_a_match_is_shown_and_flagged() -> None:
         ({"write_units_per_count": None}, INCONCLUSIVE, 3),
         (None, INCONCLUSIVE, 3),
         ({"write_units_per_count": 1}, SLOPE_WRONG, 4),
+        # A run that says what it wrote at never guessed.
+        ({"write_units_per_count": None, "written_at": 10}, SLOPE_WRONG, 4),
+        ({"write_units_per_count": None, "written_at": 1}, SLOPE_WRONG, 4),
     ],
 )
 def test_a_decade_on_a_guessed_export_scale_is_the_guess_coming_back(
@@ -378,7 +382,6 @@ def test_the_status_line_fits_a_state() -> None:
     total = len(set(EFFECT_FIELDS) - ledger.MODES)
     assert line.startswith(f"0/{total} established · 1 run · waiting for: ")
     assert len(ledger.status_line(folded, limit=40)) == 40
-    assert "Still waiting for" in ledger.markdown(folded)
 
 
 def test_every_skip_note_names_a_check_the_fold_knows() -> None:
@@ -472,23 +475,22 @@ def _vain(check: str, runs: int, skipped: int = 0) -> dict[str, Any]:
 
 def test_a_check_tried_in_vain_three_times_is_no_longer_waited_for() -> None:
     """Omar's forced charge, refused through a WiNet-S on every run for two days."""
-    twice = _vain("forced charge", ledger.MAX_ATTEMPTS - 1)
+    twice = _vain("forced charge", MAX_ATTEMPTS - 1)
     assert "forced charge" in dict(ledger.awaited(twice))
-    assert twice["summary"]["forced charge"]["attempts"] == ledger.MAX_ATTEMPTS - 1
+    assert twice["summary"]["forced charge"]["attempts"] == MAX_ATTEMPTS - 1
 
-    thrice = _vain("forced charge", ledger.MAX_ATTEMPTS)
+    thrice = _vain("forced charge", MAX_ATTEMPTS)
     assert "forced charge" not in dict(ledger.awaited(thrice))
     assert ledger.due(thrice, NIGHT) == []
     # Still missing, and said so.
     item = next(i for i in thrice["still_missing"] if i["name"] == "forced charge")
     assert ledger.gave_up(item)
-    assert "not settled after 3 tries" in ledger.markdown(thrice)
 
 
 def test_a_check_given_up_is_left_out_of_a_run_started_for_another() -> None:
     """Mike Grant's forced-charging window, refused in 31 runs started for others."""
     assert "forced charge" not in ledger.futile(_vain("forced charge", 2))
-    thrice = _vain("forced charge", ledger.MAX_ATTEMPTS)
+    thrice = _vain("forced charge", MAX_ATTEMPTS)
     assert ledger.futile(thrice) == {"forced charge"}
     # Left out, not established: it stays missing, and the run says which.
     assert "forced charge" not in ledger.established(thrice)

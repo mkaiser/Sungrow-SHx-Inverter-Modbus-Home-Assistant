@@ -75,6 +75,7 @@ from sungrow_modbus.document_privacy import stand_in
 from sungrow_modbus.dump import CONTENTION_BACKOFF
 from sungrow_modbus.hybrid_inverter import export_scale
 from sungrow_modbus.prober import Prober
+from sungrow_modbus.shield import shielded
 
 _LOGGER = logging.getLogger("capability_test")
 
@@ -319,17 +320,28 @@ def report(outcome: Outcome, *, title: str) -> str:
     ]
     lines.append("")
     if "export_write_scale" in outcome.conditions:
-        scale = outcome.conditions["export_write_scale"]
-        lines += [
-            "`export_power_limit` was written at the factor this inverter "
-            + (
-                f"states: it {scale['answer']} ({scale['reason']})."
-                if scale and scale["write_units_per_count"] is not None
-                else "could not be asked for, so divided by ten"
-                + (f" ({scale['reason']})." if scale else ".")
-            ),
-            "",
-        ]
+        scale = outcome.conditions["export_write_scale"] or {}
+        reason = f" ({scale['reason']})" if scale else ""
+        factor = scale.get("written_at")
+        if scale.get("write_units_per_count") is not None:
+            said = (
+                f"was written at the factor this inverter states: it {scale['answer']}"
+            )
+        elif scale.get("written_while_off"):
+            said = (
+                "could not be asked for its write factor, and was written as "
+                "handed for its readback alone, with feed-in limitation off"
+            )
+        elif factor is not None:
+            said = (
+                "could not be asked for its write factor, and was written at "
+                "the one measured on this firmware: it " + export_scale.ANSWERS[factor]
+            )
+        elif outcome.conditions.get("simulated"):
+            said = "was written as handed: a simulator stores the word it is given"
+        else:
+            said = "was not written: its write factor is not known on this firmware"
+        lines += [f"`export_power_limit` {said}{reason}.", ""]
 
     if outcome.effects:
         lines += [
@@ -585,7 +597,11 @@ async def _restore_mode(
                 file=sys.stderr,
             )
             return 5
-    results = await run.async_restore(saved)
+    with probe.interrupted(
+        lambda: _all_back(run),
+        lambda: Path(args.restore).unlink(missing_ok=True),
+    ):
+        results = await shielded(run.async_restore(saved), "capability test")
     for row in results:
         mark = "restored" if row.restored else "COULD NOT RESTORE"
         print(f"  {row.field}: {mark} ({row.attempts} attempts)")
@@ -686,6 +702,16 @@ async def _start_only_mode(inverter: SungrowInverter) -> int:
     return 0 if started else 5
 
 
+def _all_back(run: CapabilityTest) -> bool:
+    """Whether an interrupted run's restore put everything back, the start included."""
+    rows = run.last_restores
+    return (
+        rows is not None
+        and all(row.restored for row in rows)
+        and run.snapshot.stopped_at is None
+    )
+
+
 async def _run(args: argparse.Namespace) -> int:
     """Do the whole thing, and return the exit code."""
     _ENDPOINTS.append((args.port, args.unit))
@@ -767,7 +793,10 @@ async def _run(args: argparse.Namespace) -> int:
             on_snapshot=None if args.dry_run else keep,
             sungrow_pack=pack_unit is not None,
         )
-        outcome = await run.async_run()
+        with probe.interrupted(
+            lambda: _all_back(run), lambda: snapshot_path.unlink(missing_ok=True)
+        ):
+            outcome = await run.async_run()
     finally:
         await connection.close()
 
@@ -1157,7 +1186,7 @@ def main(argv: list[str] | None = None) -> int:
         _say_drops(drops)
         left = [path for path in _SNAPSHOTS if path.exists()]
         if not left:
-            print("\nInterrupted before anything was written.", file=sys.stderr)
+            print("\nInterrupted. Nothing is left changed.", file=sys.stderr)
             return COULD_NOT_RUN
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may "

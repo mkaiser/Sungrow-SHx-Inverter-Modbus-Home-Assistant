@@ -29,7 +29,6 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import timedelta
 import logging
 from typing import Any
 
@@ -59,16 +58,13 @@ from .const import (
     KIND_STRING_INVERTER,
 )
 from .coordinator import SungrowConfigEntry
-from .kept_firmware import kept_under, to_keep
+from .diagnosis_settings import on_a_simulator
+from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, to_keep
 from .write_owner import async_test_owns_writes
 
 _LOGGER = logging.getLogger(__name__)
 
 STORE_VERSION = 1
-
-#: How many runs, and how old, the ledger keeps for one firmware.
-LEDGER_MAX_RUNS = 50
-LEDGER_MAX_AGE = timedelta(days=30)
 
 
 def _sg_checks(entry: SungrowConfigEntry) -> frozenset[str]:
@@ -254,9 +250,6 @@ def ledger_store(
 class DevicePort:
     """The entry's own connection to its device, as the engine's port."""
 
-    #: One connection, no second session: a readback is read twice.
-    fresh = False
-
     def __init__(self, device: Any) -> None:
         """Bind the device the coordinators poll."""
         self._device = device
@@ -265,10 +258,6 @@ class DevicePort:
         """Read on the entry's connection."""
         words: list[int] = await self._device.async_read_words(space, address, count)
         return words
-
-    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
-        """Read as `read`: `fresh` says there is no second session."""
-        return await self.read(space, address, count)
 
     async def write(self, address: int, words: Sequence[int]) -> None:
         """Write raw holding words."""
@@ -332,12 +321,21 @@ async def async_leftover(
 async def async_put_back(
     hass: HomeAssistant, entry: SungrowConfigEntry, leftover: dict[str, Any]
 ) -> documented.Outcome:
-    """Put a leftover snapshot back on the device, and return what came back."""
+    """Put a leftover snapshot back on the device, and return what came back.
+
+    What would not go back is kept in place of the leftover: the repair then
+    lists that, not the settings this restore has just put back.
+    """
     restorer = documented.DocumentedCapabilityTest(
         DevicePort(_device(entry)), _kind(entry).table
     )
     restorer.load_snapshot(leftover)
-    return await restorer.async_restore()
+    outcome = await restorer.async_restore()
+    if outcome.code == 5:
+        await snapshot_store(hass, entry).async_save(
+            {**restorer.snapshot, "taken_at": leftover.get("taken_at")}
+        )
+    return outcome
 
 
 async def async_restore_leftover(
@@ -356,6 +354,10 @@ async def async_restore_leftover(
     ):
         outcome = await async_put_back(hass, entry, leftover)
     if outcome.code == 5:
+        if (left := await async_leftover(hass, entry)) is not None:
+            from .repairs import async_raise_documented
+
+            async_raise_documented(hass, entry, left)
         return False
     await snapshot_store(hass, entry).async_remove()
     async_clear_documented(hass, entry)
@@ -393,17 +395,7 @@ async def async_ledger(
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return the firmware to keep runs under, and the runs kept for it."""
     data = await ledger_store(hass, entry).async_load()
-    keep_under = kept_under(data, firmware)
-    if data is None or keep_under is None:
-        return firmware, []
-    cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
-    runs = [
-        run
-        for run in data.get("runs") or []
-        if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
-        and when >= cutoff
-    ]
-    return keep_under, runs[-LEDGER_MAX_RUNS:]
+    return kept_runs(data, firmware)
 
 
 async def _async_ledger_add(
@@ -416,6 +408,9 @@ async def _async_ledger_add(
     keep_under, runs = await async_ledger(hass, entry, firmware)
     if not block.get("leave"):
         return [*runs, block]
+    if runs and ledger.fold_key(runs[-1]) != ledger.fold_key(block):
+        # A simulator's run beside a device's, or the other way: apart.
+        runs = []
     runs = [*runs, block][-LEDGER_MAX_RUNS:]
     await ledger_store(hass, entry).async_save(to_keep(keep_under, runs=runs))
     return runs
@@ -468,7 +463,11 @@ async def async_run(
     port = DevicePort(device)
     store = snapshot_store(hass, entry)
     options = documented.Options(
-        leave=True, checks=consented(entry), skip=skip, futile=futile
+        leave=True,
+        checks=consented(entry),
+        skip=skip,
+        futile=futile,
+        simulated=on_a_simulator(entry),
     )
 
     async def keep(snapshot: dict[str, Any]) -> None:
@@ -486,7 +485,9 @@ async def async_run(
             )
             back = await async_put_back(hass, entry, leftover)
             if back.code == 5:
-                async_raise_documented(hass, entry, leftover)
+                async_raise_documented(
+                    hass, entry, await async_leftover(hass, entry) or leftover
+                )
                 outcome = documented.Outcome(
                     5,
                     (),

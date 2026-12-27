@@ -32,7 +32,6 @@ from .verdicts import (
     STOPPED,
     UNCHANGED,
     UNCURABLE,
-    UNDETERMINED_SCALE,
     UNSAFE_STATE,
     classify_ratio,
 )
@@ -159,19 +158,6 @@ class ReadbackSteps(PreflightSteps):
             )
 
         verdict, ratio = classify_ratio(raw, expected)
-        if (
-            probe.field == "export_power_limit"
-            and self.export_write_scale is None
-            and verdict in (SCALED, OFF_BY)
-        ):
-            self._worst(3)
-            return blank._replace(
-                library_read=library_read,
-                raw_word=raw,
-                ratio=ratio,
-                verdict=INCONCLUSIVE,
-                detail=UNDETERMINED_SCALE,
-            )
         implicates = self._implicates(probe) if verdict == SCALED else None
         detail = None
         if verdict == SCALED:
@@ -235,25 +221,26 @@ class ReadbackSteps(PreflightSteps):
             taken.append(value)
             self._step(f"{probe.field}, writing {value:g} {probe.unit}".strip())
             lifted = await self._lift_export_mode(probe)
+            handed = False
             if probe.field == "export_power_limit":
                 await self._measure_export_scale()
-                if (unsafe := self._export_limit_unsafe()) is not None:
+                handed = not lifted and self._handed_while_off()
+                if not handed and (unsafe := self._export_limit_unsafe()) is not None:
                     results.append(self._skipped(probe, unsafe))
                     self._worst(3)
                     if lifted:
                         await self._lower_export_mode()
                     continue
-            first = await self._probe_once(probe, value, bounds)
-            if seen == DECADE_OUT_OF_RANGE:
-                self._note(
-                    f"{probe.field}: its bounds have no room for a value ten times "
-                    "larger or smaller, so a scale error here could only ever show "
-                    "as a refusal"
-                )
-            if probe.field in self.TWO_POINT and first.verdict in (MATCH, SCALED):
-                first = await self._slope(probe, first, bounds, taken)
+            if handed:
+                # For this register's own readback alone, and gone before any
+                # check that switches the limitation on.
+                self.export_write_scale = 1
+            try:
+                first = await self._walk_one(probe, value, bounds, taken, seen)
+            finally:
+                if handed:
+                    self.export_write_scale = None
             results.append(first)
-            await self._put_back(probe)
             if lifted:
                 # Straight back down, before the next probe rather than at the
                 # end of the phase. While it is up the house is capped at
@@ -284,6 +271,27 @@ class ReadbackSteps(PreflightSteps):
                 if lifted:
                     await self._lower_export_mode()
         return results
+
+    async def _walk_one(
+        self,
+        probe: Probe,
+        value: float,
+        bounds: tuple[float, float],
+        taken: list[float],
+        seen: str | None,
+    ) -> ProbeResult:
+        """Write one control, read it on both legs, and put it straight back."""
+        first = await self._probe_once(probe, value, bounds)
+        if seen == DECADE_OUT_OF_RANGE:
+            self._note(
+                f"{probe.field}: its bounds have no room for a value ten times "
+                "larger or smaller, so a scale error here could only ever show "
+                "as a refusal"
+            )
+        if probe.field in self.TWO_POINT and first.verdict in (MATCH, SCALED):
+            first = await self._slope(probe, first, bounds, taken)
+        await self._put_back(probe)
+        return first
 
     async def _slope(
         self,
@@ -412,11 +420,14 @@ class ReadbackSteps(PreflightSteps):
         where it was allowed, and where it was not the register ignores every
         write anyway. The probe's one write changes nothing on either firmware.
 
+        Where the probe cannot answer, the factor measured on this exact
+        firmware is used (`export_scale.WRITE_SCALE_ON_FIRMWARE`), and where
+        there is none 13074 is not written by any check: a factor is never
+        guessed.
+
         A simulator is not asked. It stores every word as handed, so it is a
-        1:1 firmware by construction, and where the probe declines -- the
-        seed's held limit leaves no word that changes nothing -- the run
-        would otherwise divide by ten and report the simulator's arithmetic
-        as a wrong slope.
+        1:1 firmware by construction, and the probe declines there -- the
+        seed's held limit leaves no word that changes nothing.
         """
         if self.options.simulated:
             self.export_write_scale = 1
@@ -441,34 +452,90 @@ class ReadbackSteps(PreflightSteps):
             # Raised by the reads before its write, so nothing went out.
             self.conditions["export_write_scale"] = None
             await self._export_limit_unmoved(moved_before)
+            reason = f"{type(err).__name__}: {err}"
+            if (factor := self._factor_on_firmware()) is not None:
+                self.conditions["export_write_scale"] = {
+                    **export_scale.document(export_scale.Result(None, reason)),
+                    "written_at": factor,
+                }
             self._note(
                 "the export limit's write scale could not be asked"
-                f"{self._guessed()}: {type(err).__name__}: {err}"
+                f"{self._instead(factor)}: {reason}"
             )
+            await self._keep_export_scale(factor)
             return
-        self.conditions["export_write_scale"] = export_scale.document(result)
+        block = export_scale.document(result)
+        self.conditions["export_write_scale"] = block
         if result.left_changed:
             self._worst(5)
-        self.export_write_scale = result.write_units_per_count
         if result.write_units_per_count is None:
             if not result.left_changed:
                 await self._export_limit_unmoved(moved_before)
+            factor = self._factor_on_firmware()
+            block["written_at"] = factor
+            self._export_mode_read = result.mode
             self._note(
                 "the export limit's write scale was not determined"
-                f"{self._guessed()}: {result.reason}"
+                f"{self._instead(factor)}: {result.reason}"
             )
+            await self._keep_export_scale(factor)
             return
-        self.snapshot.export_write_scale = result.write_units_per_count
+        block["written_at"] = result.write_units_per_count
+        await self._keep_export_scale(result.write_units_per_count)
+
+    async def _keep_export_scale(self, factor: int | None) -> None:
+        """Write 13074 at `factor` from here on, and tell the snapshot so."""
+        self.export_write_scale = factor
+        if factor is None:
+            return
+        self.snapshot.export_write_scale = factor
         if self._on_snapshot is not None and not self.options.dry_run:
             # Before the first limit goes out at this factor: a repair after a
             # run that died has no other way to know it.
             await self._on_snapshot(self.snapshot)
 
-    def _guessed(self) -> str:
-        """Say what an undetermined scale leads to on this link."""
-        if self._export_limit_unsafe() is None:
-            return ", so it was written divided by ten"
-        return ", so the limit was not written"
+    def _factor_on_firmware(self) -> int | None:
+        """Return the factor measured on this exact firmware, or None.
+
+        `export_scale.fallback` with the limitation's state left out: what it
+        adds for a limitation that is off holds only while it stays off, and
+        a run switches it on (`_handed_while_off`).
+        """
+        return export_scale.fallback(self.inverter.firmware_strings, None)
+
+    def _instead(self, factor: int | None) -> str:
+        """Say what a run without the probe's answer does about 13074."""
+        if factor is None:
+            return ", and this firmware has no measured one, so it was not written"
+        return (
+            ", so it was written at the one measured on this firmware ("
+            + export_scale.ANSWERS[factor]
+            + ")"
+        )
+
+    def _handed_while_off(self) -> bool:
+        """Whether 13074's own readback may write the word as handed.
+
+        Only with no factor known, feed-in limitation read as off and left
+        off: every firmware measured to multiply ignores a write then, and
+        every one measured to store it stores it as handed
+        (`export_scale.fallback`). Never for a check that switches the
+        limitation on.
+        """
+        if self.export_write_scale is not None or self.options.dry_run:
+            return False
+        if export_scale.fallback((), self._export_mode_read) is None:
+            return False
+        asked = self.conditions.get("export_write_scale")
+        if isinstance(asked, dict):
+            asked["written_at"] = 1
+            asked["written_while_off"] = True
+        self._note(
+            "the export limit was written as handed for its readback alone: "
+            "feed-in limitation is off, where a firmware that multiplies "
+            "ignores the write"
+        )
+        return True
 
     async def _export_limit_unmoved(self, moved_before: bool) -> None:
         """Take 13074 off the change log again where the scale probe moved nothing.
@@ -486,15 +553,10 @@ class ReadbackSteps(PreflightSteps):
     def _export_limit_unsafe(self) -> str | None:
         """Say why 13074 may not be written here, or None (`SCALE_UNKNOWN`).
 
-        A limit of 0 W goes back as 0 at any factor, so a house holding it is
-        tested without one.
+        On a cable too, and at a house holding 0 W: its restore needs no
+        factor, the test value does.
         """
-        if (
-            self.direct is True
-            or self.options.dry_run
-            or self.export_write_scale is not None
-            or self.snapshot.raw.get("export_power_limit") == 0
-        ):
+        if self.options.dry_run or self.export_write_scale is not None:
             return None
         asked = self.conditions.get("export_write_scale")
         if asked is not None and asked["wrote"] is None:

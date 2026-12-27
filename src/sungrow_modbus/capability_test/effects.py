@@ -192,7 +192,7 @@ class EffectSteps(ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
                 f"{probe.minimum:g} %"
             )
             return []
-        sample = await self._sample()
+        sample = await self._one_sample()
         charging = self._charging(sample) or 0.0
         if charging < STOPPED_W:
             self._note(
@@ -259,7 +259,7 @@ class EffectSteps(ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
                 "generation, so register 31211 was read and never written"
             )
             return []
-        sample = await self._sample()
+        sample = await self._one_sample()
         pv = sample.pv or 0.0
         if pv < PV_CUT_MIN_W:
             self._note(
@@ -339,7 +339,7 @@ class EffectSteps(ScanSteps, ScheduleSteps, GridSteps, ModeSteps):
             if probe is None:
                 continue
             high = float(self.snapshot.bounds[field][1])
-            sample = await self._sample()
+            sample = await self._one_sample()
             moving = flow(sample) or 0.0
             spill = other(sample) or 0.0
             if (

@@ -51,7 +51,6 @@ write. If the run dies, `--restore SNAPSHOT` puts it back.
 from __future__ import annotations
 
 import argparse
-import asyncio
 from datetime import UTC, datetime
 import json
 import logging
@@ -68,6 +67,7 @@ import wallbox_direct
 
 from sungrow_modbus.document_privacy import without_targets
 from sungrow_modbus.prober import Prober
+from sungrow_modbus.shield import shielded
 from sungrow_modbus.wallbox import (
     UNITS as WALLBOX_UNITS,
     managed_test as mt,
@@ -261,7 +261,10 @@ async def _run(
             on_snapshot=keep if args.leave else None,
             on_step=lambda label: print(f"  {label}", file=sys.stderr),
         )
-        outcome = await runner.async_run()
+        with probe.interrupted(
+            lambda: _all_back(runner), lambda: snapshot_path.unlink(missing_ok=True)
+        ):
+            outcome = await runner.async_run()
     except (ModbusError, TimeoutError, OSError):
         logging.getLogger(__name__).exception("lost a device")
         print("Lost a device before the run started.", file=sys.stderr)
@@ -303,6 +306,11 @@ async def _find_wallbox_unit(
     return unit
 
 
+def _all_back(runner: mt.ManagedWallboxTest) -> bool:
+    """Whether an interrupted run's restore put the house back, the charge included."""
+    return not runner.touched or (runner.put_back and runner.restored)
+
+
 async def _restore_mode(
     inverter: mt.InverterPort, wallbox: mt.WallboxReader, path: Path, clock: Any
 ) -> int:
@@ -310,7 +318,8 @@ async def _restore_mode(
     data = json.loads(path.read_text(encoding="utf-8"))
     runner = mt.ManagedWallboxTest(inverter, wallbox, mt.Options(), clock=clock)
     runner.snapshot = data
-    await runner.async_restore()
+    with probe.interrupted(lambda: _all_back(runner), _SNAPSHOTS.clear):
+        await shielded(runner.async_restore(), "managed wallbox test")
     print(
         f"  the inverter's block: {runner.conditions.get('restored_block')}",
         file=sys.stderr,
@@ -371,11 +380,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"--{name.replace('_', '-')}: no such file: {given}", file=sys.stderr)
             return 2
     try:
-        code = asyncio.run(_run(args))
+        code = probe.run(_run(args))
     except KeyboardInterrupt:
         left = [path for path in _SNAPSHOTS if path.exists()]
         if not left:
-            print("\nInterrupted. Nothing was written.", file=sys.stderr)
+            print("\nInterrupted. Nothing is left changed.", file=sys.stderr)
             return 1
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may carry "

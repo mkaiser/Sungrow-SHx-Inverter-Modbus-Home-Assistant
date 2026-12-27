@@ -17,7 +17,6 @@ import pytest
 from sungrow_modbus import SungrowInverter
 from sungrow_modbus.addresses import field_address
 from sungrow_modbus.capability_test import (
-    INCONCLUSIVE,
     MATCH,
     PROBES,
     CapabilityTest,
@@ -30,7 +29,8 @@ from sungrow_modbus.capability_test.probes import (
     FORCED_STARTUP_OFF,
     FORCED_STARTUP_ON,
 )
-from sungrow_modbus.capability_test.verdicts import UNDETERMINED_SCALE
+from sungrow_modbus.capability_test.verdicts import SCALE_UNKNOWN
+from sungrow_modbus.hybrid_inverter import export_scale
 
 from .capability_run_helpers import (
     CHARGE_ADDRESS,
@@ -41,6 +41,7 @@ from .capability_run_helpers import (
     firmware,
     preflighted,
     same,
+    states_firmware,
 )
 from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS, FakeClock
 
@@ -61,8 +62,18 @@ async def test_the_restore_runs_even_when_the_budget_is_gone(
     inverter = SungrowInverter(full_unit)
     await inverter.async_update()
     before = dict(full_unit.holding)
-    run = CapabilityTest(inverter, options=Options(run_budget=0.001), clock=FakeClock())
+    clock = FakeClock()
+    run = CapabilityTest(inverter, clock=clock)
     effects = run._effects
+    plan = run._plan_budget
+
+    def no_time_at_all() -> None:
+        # Every phase's deadline is the moment the run starts.
+        plan()
+        for phase in run._deadlines:
+            run._deadlines[phase] = clock.monotonic()
+
+    monkeypatch.setattr(run, "_plan_budget", no_time_at_all)
 
     async def leave_one_changed() -> list[Any]:
         # A step the budget cut off after its write: without this nothing
@@ -198,24 +209,8 @@ async def test_the_run_writes_the_export_limit_at_the_factor_the_device_states(
     assert unit.holding[EXPORT_LIMIT_ADDRESS] == 11880
 
 
-@pytest.mark.parametrize(
-    ("multiplies", "verdict"), [(False, INCONCLUSIVE), (True, MATCH)]
-)
-async def test_a_guessed_export_scale_is_not_a_finding_about_the_device(
-    *, multiplies: bool, verdict: str
-) -> None:
-    """At 0 W the scale probe has no word to ask with, so the run guesses.
-
-    BiergitKraft's SH10T held 0 W on 2026-11-21: the probe declined, the run
-    wrote 90 for 900 W, read 90 back through its WiNet-S2 and exited 4, a
-    "wrong slope" implicating the device. A 1:1 firmware reads the guess
-    back the same way, so that answer says nothing; a firmware that
-    multiplies stores the watts asked for, which is a match.
-    """
-    from modbus_connection.mock import MockModbusConnection
-
-    from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS
-
+async def _held_at_zero(*, multiplies: bool, known: bool) -> tuple[Any, Any, Any]:
+    """Run the readback at a house holding 0 W with feed-in limitation on."""
     unit = MockModbusConnection().for_unit(1)
     unit.input = dict(SH10RT_INPUT_REGISTERS)
     unit.holding = dict(SH10RT_HOLDING_REGISTERS)
@@ -223,22 +218,130 @@ async def test_a_guessed_export_scale_is_not_a_finding_about_the_device(
     unit.input[5622] = 1000
     unit.holding[EXPORT_LIMIT_ADDRESS] = 0
     unit.holding[EXPORT_MODE_ADDRESS] = 0xAA
+    if known:
+        states_firmware(unit)
     firmware(unit, multiplies=multiplies)
     inverter = SungrowInverter(unit)
     await inverter.async_update()
     run = CapabilityTest(inverter, clock=FakeClock())
     await run._preflight()
+    rows = await run._readback()
+    return unit, run, next(row for row in rows if row.field == "export_power_limit")
+
+
+@pytest.mark.parametrize("multiplies", [False, True])
+async def test_an_export_scale_nobody_measured_is_never_guessed(
+    *, multiplies: bool
+) -> None:
+    """At 0 W the scale probe has no word to ask with, and the run does not guess.
+
+    BiergitKraft's SH10T held 0 W on 2026-11-21: the probe declined, the run
+    wrote 90 for 900 W, read 90 back through its WiNet-S2 and exited 4, a
+    "wrong slope" implicating the device. On a firmware nobody measured the
+    limit is not written at all, and the run says so.
+    """
+    unit, run, row = await _held_at_zero(multiplies=multiplies, known=False)
+
+    assert run.export_write_scale is None
+    assert row.written is None
+    assert SCALE_UNKNOWN in (row.detail or "")
+    assert run.conditions["export_write_scale"]["written_at"] is None
+    assert any("no measured one" in note for note in run.unestablished)
+    assert 4 not in run._codes
+    assert unit.holding[EXPORT_LIMIT_ADDRESS] == 0
+
+
+async def test_a_probe_that_declines_writes_at_the_factor_of_its_firmware() -> None:
+    """The reference firmware multiplies: known from the table, not from a guess."""
+    unit, run, row = await _held_at_zero(multiplies=True, known=True)
+
+    assert run.export_write_scale == 10
+    assert run.snapshot.export_write_scale == 10
+    scale = run.conditions["export_write_scale"]
+    assert scale["write_units_per_count"] is None
+    assert scale["written_at"] == 10
+    assert row.verdict == MATCH, row
+    assert any("measured on this firmware" in note for note in run.unestablished)
+    assert unit.holding[EXPORT_LIMIT_ADDRESS] == 0
+
+
+async def test_a_probe_that_could_not_ask_writes_at_the_factor_of_its_firmware(
+    full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A lost link during the question is no reason to guess, or to give up."""
+    full_unit.holding[EXPORT_LIMIT_ADDRESS] = 5000
+    full_unit.holding[EXPORT_MODE_ADDRESS] = 0xAA
+    run = await preflighted(full_unit)
+
+    async def lost(*_args: Any, **_kwargs: Any) -> export_scale.Result:
+        raise ModbusConnectionError("lost")
+
+    monkeypatch.setattr(export_scale, "async_probe", lost)
 
     rows = await run._readback()
 
-    assert run.export_write_scale is None
+    scale = run.conditions["export_write_scale"]
+    assert scale["write_units_per_count"] is None
+    assert scale["written_at"] == 10
+    assert "lost" in scale["reason"]
     row = next(row for row in rows if row.field == "export_power_limit")
-    assert row.verdict == verdict, row
-    if not multiplies:
-        assert row.detail == UNDETERMINED_SCALE
-        assert row.implicates is None
-    assert 4 not in run._codes
-    assert unit.holding[EXPORT_LIMIT_ADDRESS] == 0
+    assert row.verdict == MATCH, row
+    assert full_unit.holding[EXPORT_LIMIT_ADDRESS] == 5000
+
+
+@pytest.mark.parametrize("leave", [False, True])
+async def test_with_limitation_off_the_readback_alone_writes_the_word_as_handed(
+    *, leave: bool
+) -> None:
+    """A firmware nobody measured that stores a write while limitation is off.
+
+    Every firmware measured to multiply ignores a write then, so the word as
+    handed is the one safe thing to send -- for this register's readback and
+    for nothing after it. With leave to switch the limitation on, the probe
+    can ask instead.
+    """
+    unit = MockModbusConnection().for_unit(1)
+    unit.input = dict(SH10RT_INPUT_REGISTERS)
+    unit.holding = dict(SH10RT_HOLDING_REGISTERS)
+    unit.input[5621] = 0
+    unit.input[5622] = 1000
+    unit.holding[EXPORT_LIMIT_ADDRESS] = 5000
+    unit.holding[EXPORT_MODE_ADDRESS] = 0x55
+    inverter = SungrowInverter(unit)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter, options=Options(enable_export_limit=leave), clock=FakeClock()
+    )
+    await run._preflight()
+    sent: list[int] = []
+    unit.on_write(
+        lambda event: (
+            sent.append(event.values[0])
+            if event.address == EXPORT_LIMIT_ADDRESS
+            else None
+        )
+    )
+
+    rows = await run._readback()
+
+    row = next(row for row in rows if row.field == "export_power_limit")
+    scale = run.conditions["export_write_scale"]
+    assert row.verdict == MATCH, row
+    assert row.written in sent
+    assert unit.holding[EXPORT_LIMIT_ADDRESS] == 5000
+    if leave:
+        # Switched on for the question, the probe could ask: a measurement.
+        assert scale["write_units_per_count"] == 1
+        assert run.export_write_scale == 1
+        return
+    assert scale["write_units_per_count"] is None
+    assert scale["written_at"] == 1
+    assert scale["written_while_off"] is True
+    assert any("as handed for its readback alone" in n for n in run.unestablished)
+    # Gone again: no later check may write at it.
+    assert run.export_write_scale is None
+    assert run.snapshot.export_write_scale is None
+    assert run._export_limit_unsafe() is not None
 
 
 async def test_a_simulator_is_written_one_to_one_and_reports_no_finding() -> None:
@@ -749,6 +852,42 @@ async def test_a_dongle_puts_back_everything_an_old_snapshot_names(
     assert row.restored
     assert row.attempts == 1
     assert full_unit.holding[CHARGE_ADDRESS] == 500
+
+
+@pytest.mark.parametrize("touched", [["renamed_since"], None])
+async def test_a_field_this_version_does_not_know_is_not_restored(
+    full_unit: MockModbusUnit, touched: list[str] | None
+) -> None:
+    """A leftover saved before a field was renamed must not read as put back."""
+    full_unit.holding[CHARGE_ADDRESS] = 500
+    run = await preflighted(full_unit)
+    run.snapshot.values["renamed_since"] = 7
+    run.snapshot.touched = touched
+    run.snapshot.moved = None
+
+    restores = await run.async_restore()
+
+    row = next(row for row in restores if row.field == "renamed_since")
+    assert not row.restored
+    assert row.original == 7
+    assert "unknown to this version" in (row.detail or "")
+    assert run.code == 5
+    # The fields it does know still go back.
+    assert next(r for r in restores if r.field == CHARGE_POWER).restored
+
+
+async def test_an_unknown_field_the_run_never_wrote_is_only_named(
+    full_unit: MockModbusUnit,
+) -> None:
+    run = await preflighted(full_unit)
+    run.snapshot.values["renamed_since"] = 7
+    run.snapshot.touched = [CHARGE_POWER]
+
+    restores = await run.async_restore()
+
+    assert all(row.field != "renamed_since" for row in restores)
+    assert all(row.restored for row in restores)
+    assert any("renamed_since" in note for note in run.unestablished)
 
 
 async def test_a_dongle_s_cache_does_not_keep_forced_startup_on(

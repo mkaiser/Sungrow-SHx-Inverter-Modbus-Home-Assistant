@@ -42,6 +42,7 @@ from .capability_run_helpers import (
     charge_probe,
     firmware,
     runner,
+    states_firmware,
 )
 from .conftest import SH10RT_HOLDING_REGISTERS, SH10RT_INPUT_REGISTERS, FakeClock
 
@@ -127,12 +128,10 @@ async def test_the_export_mode_goes_back_before_the_next_control(
 async def test_a_limit_left_out_for_its_unknown_factor_puts_the_mode_back(
     full_unit: MockModbusUnit, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Through a dongle, without a factor, 13074 is not written and 13087 goes back.
-
-    A limit of 0 W would be: it is 0 at any factor.
-    """
+    """Without a factor 13074 is not written, and 13087 goes back."""
     full_unit.holding[EXPORT_LIMIT_ADDRESS] = 5000
     full_unit.holding[EXPORT_MODE_ADDRESS] = MODE_OFF
+    states_firmware(full_unit, "")
     run = await _ready(full_unit, enable_export_limit=True)
     run.direct = False
 
@@ -198,16 +197,16 @@ async def test_the_scale_question_is_on_record_before_it_is_asked(
     [
         ({}, False),
         ({"direct": None}, False),
-        ({"direct": True}, True),
+        ({"direct": True}, False),
         ({"export_write_scale": 10}, True),
-        ({"held": 0}, True),
+        ({"held": 0}, False),
         ({"dry_run": True}, True),
     ],
 )
-def test_the_export_limit_is_written_blind_only_where_that_is_safe(
+def test_the_export_limit_is_written_only_at_a_known_factor(
     sungrow_unit: MockModbusUnit, state: dict[str, Any], safe: bool
 ) -> None:
-    """Off a cable and without a factor, a limit can land ten times off, unseen."""
+    """Without a factor a limit lands a decade off: on a cable and at 0 W too."""
     run = runner(sungrow_unit, dry_run=state.get("dry_run", False))
     run.direct = state.get("direct", False)
     run.export_write_scale = state.get("export_write_scale")

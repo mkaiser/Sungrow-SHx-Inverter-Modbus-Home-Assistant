@@ -189,7 +189,7 @@ def test_an_interrupt_names_the_snapshot_it_leaves(cli, tmp_path, monkeypatch, c
         coroutine.close()
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli.asyncio, "run", interrupted)
+    monkeypatch.setattr(cli.probe, "run", interrupted)
     monkeypatch.setattr(cli, "_SNAPSHOTS", [saved])
 
     assert cli.main([HOST, "--leave"]) == 1

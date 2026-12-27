@@ -451,10 +451,10 @@ capability_test:
     with 13087 off the register ignores writes entirely -- no exception, no
     change -- which is what UNCHANGED is in the verdict vocabulary for.
 
-    The integration handles both. registers.AsymmetricNumberField carries the
-    common times-ten case; sungrow_modbus.hybrid_inverter.export_scale asks the
-    inverter with one write that changes nothing on either firmware, and the
-    export limit number stores the answer per entry and firmware. From a
+    The integration handles both. The field itself carries no write scale;
+    sungrow_modbus.hybrid_inverter.export_scale asks the inverter with one
+    write that changes nothing on either firmware, and the export limit
+    number stores the answer per entry and firmware. No writer guesses one. From a
     terminal, `diagnosis.sh tests <host> --export-scale` asks the same
     question and does nothing else. The YAML package writes the word as
     typed, so on times-ten firmware it sets ten times what was asked.

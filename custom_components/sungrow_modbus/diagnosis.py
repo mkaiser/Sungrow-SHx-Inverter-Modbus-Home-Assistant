@@ -1094,22 +1094,10 @@ class DiagnosisRunner(DocumentedRuns):
             self.wallbox_plausibility = (
                 wallbox_plausibility.WallboxPlausibility.from_dict(state)
             )
-            await self._async_warn_wallbox_leftover()
         # Now that the kept readings are loaded -- starting any earlier is
         # pointless, because the load above replaces the object.
         self._async_start_observing()
         self._set(capability_test=self._folded)
-
-    async def _async_warn_wallbox_leftover(self) -> None:
-        """Say a wallbox run did not finish. Nothing is written at setup."""
-        from .wallbox_capability_test import async_leftover as wallbox_leftover
-
-        if await wallbox_leftover(self.hass, self.entry) is not None:
-            _LOGGER.warning(
-                "%s: a wallbox capability test did not finish putting things back. "
-                "The next run puts them back first; nothing is written at setup.",
-                self.entry.title,
-            )
 
     async def async_clear_ledger(self) -> None:
         """Forget every kept run.
@@ -1205,33 +1193,15 @@ class DiagnosisRunner(DocumentedRuns):
         # Imported late for the same reason as `async_build`: this module is
         # imported by the platforms, and `download` imports the HTTP stack.
         from .diagnosis_document import summarise
-        from .download import async_download_url
-
-        url = async_download_url(self.hass, self.entry)
-        lapses = dt_util.now() + LINK_VALID
+        from .download import async_offer_text
 
         texts = async_cached_texts(self.hass)
-        # Raw HTML with `target`, not `[text](url)`. A markdown link renders as
-        # a bare same-origin anchor, and the frontend's global click handler
-        # swallows exactly those: it takes any anchor with no `target`, no
-        # `download` and no `rel=external` whose origin matches the page, calls
-        # preventDefault(), and hands the path to the client-side router.
-        # `/api/...` is not a panel, so the router does nothing at all -- the
-        # link looks dead while the endpoint is answering 200. `target` is also
-        # the only one of those three escapes that survives Home Assistant's
-        # markdown sanitiser, whose whitelist for an anchor is exactly
-        # ("target", "href", "title").
-        link = f'<a href="{url}" target="_blank">{texts("notice_download")}</a>'
         # The summary is rendered from the document rather than from the run,
         # so it cannot promise something the file does not carry.
+        offer = async_offer_text(self.hass, self.entry, texts, summarise(document))
         persistent_notification.async_create(
             self.hass,
-            f"{summarise(document)}\n\n"
-            f"{texts('notice_link', link=link, time=lapses.strftime('%H:%M'))} "
-            f"{texts('notice_never_expires')}\n\n"
-            f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)} "
-            f"{texts('notice_send_why')}"
-            f"{self._worth_sending(texts)}",
+            f"{offer} {texts('notice_send_why')}{self._worth_sending(texts)}",
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )
@@ -1460,13 +1430,12 @@ class DiagnosisRunner(DocumentedRuns):
             return
         # Imported late, as above.
         from .diagnosis_document import summarise
+        from .download import lapsed_text
 
         texts = async_cached_texts(self.hass)
         persistent_notification.async_create(
             self.hass,
-            f"{summarise(document)}\n\n"
-            f"{texts('notice_expired')} {texts('notice_never_expires')}\n\n"
-            f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}",
+            lapsed_text(texts, summarise(document)),
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )

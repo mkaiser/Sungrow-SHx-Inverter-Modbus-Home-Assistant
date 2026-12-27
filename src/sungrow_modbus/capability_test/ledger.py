@@ -35,6 +35,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, NamedTuple
 
+from ..attempts import spent
 from .choosing import pv_export
 from .coverage import (
     CHECK_REVISIONS,
@@ -73,7 +74,6 @@ from .verdicts import (
     NO_BOUNDS,
     NO_EFFECT,
     NO_SNAPSHOT,
-    NO_WINDOW,
     NOT_CAPABLE,
     OFF_BY,
     OUT_OF_TIME,
@@ -93,15 +93,6 @@ from .verdicts import (
     UNSAFE_STATE,
     USER_DECLINED,
 )
-
-#: A check that ran this many times and settled nothing is no longer waited
-#: for: `awaited` leaves it out, and it stays in `still_missing` with its tries.
-#: Only a run in which the check ran counts (its row says it could not tell, or
-#: the link dropped); a run that skipped it for the moment does not. At Omar's
-#: SH10T through a WiNet-S, forced charge and the forced-charging window were
-#: refused with 0x04 on every run, which through a dongle settles nothing, and
-#: were due again every 30 to 60 minutes for two days.
-MAX_ATTEMPTS = 3
 
 #: The verdicts of a run in which a check ran and settled nothing.
 _UNSETTLED = frozenset({INCONCLUSIVE, DROPPED})
@@ -145,7 +136,6 @@ RANK: dict[str, int] = {
     NO_SNAPSHOT: 1,
     TWO_ANSWERS: 1,
     UNCHECKED: 1,
-    NO_WINDOW: 1,
     USER_DECLINED: 0,
     SKIPPED: 0,
 }
@@ -338,12 +328,13 @@ def _guessed_scale(
 ) -> Mapping[str, Any]:
     """Return a 13074 readback row of a run that guessed the scale, as evidence.
 
-    A run that could not determine the export limit's write scale wrote a
-    tenth of the watts, so a decade off is its own guess coming back
+    A kept run that could not determine the export limit's write scale wrote
+    a tenth of the watts, so a decade off is its own guess coming back
     (`UNDETERMINED_SCALE`). From block schema 2 the probe's answer is in
     `conditions.export_write_scale` (None where it could not be asked); a
-    block before it divided by ten everywhere. A simulated run wrote 1:1 and
-    is read as it is.
+    block before it divided by ten everywhere. A run whose scale block has
+    `written_at` never guessed, and a simulated run wrote 1:1: both are read
+    as they are.
     """
     if row.get("field") != "export_power_limit" or row.get("verdict") not in _GUESSED:
         return row
@@ -355,7 +346,9 @@ def _guessed_scale(
             return row
     else:
         scale = conditions["export_write_scale"]
-        if isinstance(scale, Mapping) and scale.get("write_units_per_count"):
+        if isinstance(scale, Mapping) and (
+            scale.get("write_units_per_count") or "written_at" in scale
+        ):
             return row
     return {
         **row,
@@ -777,13 +770,6 @@ def run_lines(folded: Mapping[str, Any]) -> list[str]:
     return lines
 
 
-def _source(row: Mapping[str, Any]) -> str:
-    """Name where a summary row's verdict came from, for a person."""
-    if row.get("kind") == PLAUSIBILITY:
-        return str(row.get("detail") or "readings")
-    return f"run {int(row['run']) + 1}"
-
-
 #: How a summary row from the readings, not from a run, is marked
 #: (`plausibility.KIND`).
 PLAUSIBILITY = "plausibility"
@@ -801,7 +787,7 @@ def with_plausibility(
     """Return the folded block with the readings' checks counted in it.
 
     `rows` is `Plausibility.summary()`. Its rows join `summary`, so the
-    counters, `progress` and the notification count them with the writes;
+    counters and `progress` count them with the writes;
     the unsettled ones join `still_missing`, marked so that `awaited` never
     starts a run for them -- a run cannot answer what only time can. The
     block a run publishes is never this one: `fold` builds that.
@@ -823,53 +809,6 @@ def with_plausibility(
         ),
     ]
     return out
-
-
-def markdown(folded: Mapping[str, Any], *, log_lines: int = 30) -> str:
-    """Render a folded block for a notification: progress, checks, the log."""
-    established, total = progress(folded)
-    runs = folded.get("runs") or []
-    out = [
-        f"**{established} of {total}** checks established over **{len(runs)}** "
-        f"run{'s' if len(runs) != 1 else ''}.",
-        "",
-    ]
-    for item in folded.get("contradictions") or []:
-        verdicts = ", ".join(
-            f"run {v['run'] + 1}: {v['verdict']}" for v in item["verdicts"]
-        )
-        out.append(f"- ⚠ **{item['name']}** disagrees between runs ({verdicts})")
-    if folded.get("contradictions"):
-        out.append("")
-    missing = folded.get("still_missing") or []
-    if missing:
-        out.append("**Still waiting for:**")
-        out.extend(
-            f"- **{item['name']}**: {item['why']}"
-            + (
-                f" (not settled after {item['attempts']} tries; not waited for)"
-                if gave_up(item)
-                else ""
-            )
-            for item in missing
-        )
-        out.append("")
-    done = [
-        (name, row)
-        for name, row in (folded.get("summary") or {}).items()
-        if row.get("established")
-    ]
-    if done:
-        out.append("**Established:**")
-        out.extend(f"- {name}: {row['verdict']} ({_source(row)})" for name, row in done)
-        out.append("")
-    lines = run_lines(folded)[-log_lines:]
-    if lines:
-        out.append("**Log** (latest last):")
-        out.append("```")
-        out.extend(lines)
-        out.append("```")
-    return "\n".join(out)
 
 
 # -- when to come back -------------------------------------------------------
@@ -1044,14 +983,18 @@ def _modes_only(folded: Mapping[str, Any]) -> bool:
 
 
 def gave_up(item: Mapping[str, Any]) -> bool:
-    """Whether a missing check ran `MAX_ATTEMPTS` times and settled nothing."""
-    return int(item.get("attempts") or 0) >= MAX_ATTEMPTS
+    """Whether a missing check ran `attempts.MAX_ATTEMPTS` times and settled nothing.
+
+    Only a run in which the check ran counts (its row says it could not tell,
+    or the link dropped); a run that skipped it for the moment does not.
+    """
+    return spent(int(item.get("attempts") or 0))
 
 
 def futile(folded: Mapping[str, Any] | None) -> frozenset[str]:
     """Return the checks a run may leave out because no run here will settle them.
 
-    `Options.futile`: a check tried `MAX_ATTEMPTS` times in vain, or one whose
+    `Options.futile`: a check tried `attempts.MAX_ATTEMPTS` times in vain, or one whose
     latest reason is something waiting cannot change (`UNCURABLE`). `awaited`
     already starts no run for either; this keeps a run started for another
     check from writing them again. A check that waits on the owner's leave is
@@ -1074,7 +1017,7 @@ def awaited(folded: Mapping[str, Any] | None) -> list[tuple[str, str]]:
 
     A readback field without a need of its own needs nothing but a run. Checks
     that wait on leave, and the modes of their own, are left out: no moment of
-    the day answers them. So is a check tried `MAX_ATTEMPTS` times in vain.
+    the day answers them. So is a check tried `attempts.MAX_ATTEMPTS` times in vain.
     """
     if folded is None or _modes_only(folded):
         return [("every check", "a first run")]

@@ -330,6 +330,45 @@ def test_the_battery_level_running_backwards_is_a_finding() -> None:
     assert _run(backwards)["battery level follows its power"]["verdict"] == OFF_BY
 
 
+def _level_check(polls: list[tuple[float, float, float | None]]) -> Any:
+    """Feed (level, battery power in W, minimum level) once a minute."""
+    check = plausibility_relations.SocDirection(
+        name="level", needs="", minimum=2, fields=("battery_level", "battery_power")
+    )
+    for minute, (level, power, floor) in enumerate(polls):
+        check.observe(
+            {"battery_level": level, "battery_power": power, "battery_min_soc": floor},
+            START + timedelta(minutes=minute),
+        )
+    return check
+
+
+@pytest.mark.parametrize(
+    ("held", "floor", "trickle", "then"),
+    [
+        # Full: 1.5 kWh trickles in, then the house draws a percent out.
+        (100.0, None, -1000.0, 99.0),
+        # Empty: the pack's own losses are fed for hours, then it charges.
+        (5.0, 5.0, 1000.0, 6.0),
+    ],
+)
+def test_energy_at_a_level_that_cannot_move_is_not_counted(
+    held: float, floor: float | None, trickle: float, then: float
+) -> None:
+    """What flows at 100 % or at the minimum cannot move the level."""
+    polls = [(held, trickle, floor)] * 90
+    polls += [(then, -trickle, floor)] * 5
+    check = _level_check(polls)
+    assert check.failures == []
+    assert check.passes == 0
+
+
+def test_energy_below_full_still_judges_the_level() -> None:
+    """The reset is for the two ends only."""
+    check = _level_check([(50.0, -1000.0, 5.0)] * 90 + [(49.0, -1000.0, 5.0)] * 2)
+    assert len(check.failures) == 1
+
+
 def test_an_unknown_running_state_is_named() -> None:
     """A code the table does not have."""
 
@@ -460,7 +499,6 @@ def test_rows_join_the_ledger_without_starting_runs() -> None:
     assert ledger.awaited(merged) == []
     assert not ledger.established(merged)
     assert {item["name"] for item in merged["still_missing"]} == set(unsettled)
-    assert "Still waiting for" in ledger.markdown(merged)
 
 
 def test_every_field_a_check_reads_is_collected() -> None:

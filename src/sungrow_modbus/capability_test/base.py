@@ -33,11 +33,11 @@ from .thresholds import (
     PREFLIGHT_BUDGET,
     PV_CUT_BUDGET,
     READBACK_BUDGET,
-    RUN_BUDGET,
+    SNAPSHOT_PAUSE,
     WAIT_TICK,
     WINDOW_BUDGET,
 )
-from .verdicts import DROPPED, NO_SNAPSHOT, REFUSED, SEVERITY
+from .verdicts import DROPPED, NO_SNAPSHOT, REFUSED, SCALE_UNKNOWN, SEVERITY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -130,10 +130,11 @@ class CapabilityTestBase:
         the charge limit already holds is exactly the collision that makes a
         write to the wrong address invisible."""
         self.export_write_scale: int | None = None
-        """How this firmware writes 13074, as `export_scale` measured it, or
-        `None` before it is asked or where it could not answer. `None` writes
-        through the field, which divides by ten: what the integration falls
-        back to as well."""
+        """How this firmware writes 13074: what `export_scale`'s probe answered,
+        else the factor measured on this exact firmware, else `None`. No check
+        writes 13074 while it is `None` (`_export_limit_unsafe`)."""
+        self._export_mode_read: int | None = None
+        """What 13087 held when the scale probe declined, or None."""
         self.accepted_forced_w: float | None = None
         """What the pack actually took for the last forced command.
 
@@ -147,6 +148,8 @@ class CapabilityTestBase:
         self._done = 0
         self._total = 1
         self._codes: set[int] = {0}
+        #: Components whose last refresh went unanswered (`_refresh`, `_now`).
+        self._unanswered: set[str] = set()
 
     # -- progress and budget -------------------------------------------------
 
@@ -175,7 +178,6 @@ class CapabilityTestBase:
         that would have found something.
         """
         start = self.clock.monotonic()
-        share = self.options.run_budget / RUN_BUDGET
         running = start
         effect = EFFECT_BUDGET + (PV_CUT_BUDGET if self.options.cut_pv else 0.0)
         effect += WINDOW_BUDGET * (
@@ -188,7 +190,7 @@ class CapabilityTestBase:
             ("readback", READBACK_BUDGET),
             ("effect", effect),
         ):
-            running += budget * share
+            running += budget
             self._deadlines[name] = running
 
     def request_stop(self) -> None:
@@ -253,7 +255,7 @@ class CapabilityTestBase:
         hardware, and a run that aborts on the first missing optional component
         would never complete on an inverter without a battery. Returns whether
         every one answered: one that did not keeps its last values, which are
-        no reading of now.
+        no reading of now, and `_now` gives none of them.
         """
         answered = True
         for name in names:
@@ -261,7 +263,10 @@ class CapabilityTestBase:
                 await self.inverter.component(name).async_update()
             except (ModbusError, TimeoutError, OSError) as err:
                 _LOGGER.debug("capability test: %s did not answer: %s", name, err)
+                self._unanswered.add(name)
                 answered = False
+            else:
+                self._unanswered.discard(name)
         return answered
 
     def _value(self, name: str) -> Any:
@@ -270,6 +275,20 @@ class CapabilityTestBase:
             return self.inverter.field(name)
         except AttributeError:
             return None
+
+    def _now(self, name: str) -> Any:
+        """Return a field as its component's last refresh read it, or None.
+
+        None where that refresh went unanswered: the component then still
+        holds the poll before, and a check that counted it would measure the
+        house of a moment ago -- a "during" window that repeats "before", a
+        charge still "held" because nothing said otherwise. `_value` gives
+        the last value read whatever its age, for a report that says so.
+        """
+        for component in self._unanswered:
+            if name in self.inverter.component(component).resolved_fields:
+                return None
+        return self._value(name)
 
     async def _raw(self, probe: Probe) -> int | None:
         """Read the register's own word, which is leg B's whole evidence.
@@ -297,16 +316,32 @@ class CapabilityTestBase:
         return words[0]
 
     async def _sample(self) -> Sample:
-        """Read one moment of the house."""
+        """Read one moment of the house; what did not answer is None in it."""
         await self._refresh(*SAMPLE_COMPONENTS)
         return Sample(
             at=self.clock.monotonic(),
-            pv=self._value("total_dc_power"),
-            battery=self._value("battery_power"),
-            export=self._value("export_power_raw"),
-            load=self._value("load_power"),
-            soc=self._value("battery_level"),
+            pv=self._now("total_dc_power"),
+            battery=self._now("battery_power"),
+            export=self._now("export_power_raw"),
+            load=self._now("load_power"),
+            soc=self._now("battery_level"),
         )
+
+    async def _one_sample(self) -> Sample:
+        """Read one moment a decision is made on alone, asking again if lost.
+
+        A window forgives a lost sample by having others. A check decided on
+        one sample -- is there PV to cut, is the battery charging -- has
+        nothing else, and on a link something else polls one read can drop
+        while the next answers: three attempts, as `_snapshot_read` has.
+        """
+        sample = await self._sample()
+        for _ in range(2):
+            if not self._unanswered.intersection(SAMPLE_COMPONENTS):
+                break
+            await self.clock.sleep(SNAPSHOT_PAUSE)
+            sample = await self._sample()
+        return sample
 
     # -- writing -------------------------------------------------------------
 
@@ -502,14 +537,17 @@ class CapabilityTestBase:
                 self._last_refused = probe.field
                 return failure
             return None
+        factor = self.export_write_scale
+        if probe.field == "export_power_limit" and factor is None:
+            # Every caller asks `_export_limit_unsafe` first, and the restore
+            # has words of its own (`_write_back`): a limit is never guessed.
+            self.refusals[probe.field] = SCALE_UNKNOWN
+            self._last_refused = probe.field
+            return DROPPED
         try:
-            if (
-                probe.field == "export_power_limit"
-                and self.export_write_scale is not None
-            ):
+            if probe.field == "export_power_limit" and factor is not None:
                 await self.inverter.async_write_word(
-                    export_scale.LIMIT.address,
-                    export_scale.word_for(value, self.export_write_scale),
+                    export_scale.LIMIT.address, export_scale.word_for(value, factor)
                 )
             else:
                 await self.inverter.component(probe.component).write(probe.field, value)

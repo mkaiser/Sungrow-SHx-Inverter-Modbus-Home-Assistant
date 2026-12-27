@@ -16,16 +16,24 @@ exist so that a house is never left changed without anyone knowing.
   cancellation on, so a run cancelled in its restore does not go on into a
   restart (`src/sungrow_modbus/shield.py`, which the inverter's engine, the
   documented-device engine and both wallbox tests await their restores through). **In Home Assistant
-  the shield does not keep the connection.** The restore writes through the
-  entry's shared Modbus connection, which Home Assistant closes when the entry
-  unloads or reloads (an options change included) and when it stops; by
-  reading its source it does so before the cancelled run's restore can use it,
-  and no test closes the connection under a restore. What did go back leaves
-  the snapshot, and what did not becomes the repair at the next setup
-  (`custom_components/sungrow_modbus/capability_test.py`); how the restore
-  keeps its connection is open, T-294 (Restore under closed link). At a
-  stop of Home Assistant only a stopped inverter's start is safe from it: a
-  shutdown job sends it before the connection goes (`_arm_shutdown_guard`). A failed snapshot
+  the run holds the connection itself.** The restore writes through the
+  entry's shared Modbus connection, which core closes for good when its last
+  holder lets go, and an entry lets go first thing when it unloads or reloads
+  (an options change included), before the run's task is even cancelled. So
+  every writing run and every repair takes a hold of its own that is tied to
+  no entry, for as long as it holds the controls
+  (`write_owner.async_test_owns_writes`); the setup that follows an unload
+  waits until it is let go (`write_owner.run_holds`), because entities set up
+  meanwhile could write into the restore. A reload ten writes into part B
+  puts every word back (`tests/test_capability_test_closed_link.py`; on the
+  code before, one stayed changed). **Home Assistant's stop is the limit**:
+  core closes every connection then, whoever holds it. A shutdown job asks
+  the run to end and waits for it, and core gives shutdown jobs 20 s together
+  (`STOPPING_STAGE_SHUTDOWN_TIMEOUT`); a stopped inverter's start is sent in a
+  job of its own (`_arm_shutdown_guard`). What had not gone back by then
+  stays in the snapshot and becomes the repair at the next setup
+  (`custom_components/sungrow_modbus/capability_test.py`). Read from core's
+  source; a stop during a run has not been watched on hardware. A failed snapshot
   save during the restore is logged and the restore goes on. **Seen on hardware**: *Diagnosis: stop* pressed
   60 s into part B, after six settings had been written and during the forced
   charge probe, put all seventeen back with zero mismatches in about 50 s,
@@ -86,7 +94,8 @@ exist so that a house is never left changed without anyone knowing.
   the inverter's snapshot drops the field and a managed wallbox's takes the
   owner's word, with the charge left off where the owner switched it off. A
   write whose answer was lost counts too, since it may have landed; a refusal
-  does not. While a run writes, the owner's controls refuse, a cluster member's
+  does not. While a run writes, the owner's controls refuse, before anything is sent and again right before
+  each write (`WritingEntity._async_send`, `tests/test_half_applied_writes.py`), a cluster member's
   while another member's run writes too, so this happens only between a run
   that did not finish and its repair (`custom_components/sungrow_modbus/write_owner.py`,
   `tests/test_write_owner.py`; the maintainer's decision of 2026-11-15, in
@@ -115,10 +124,18 @@ exist so that a house is never left changed without anyone knowing.
   There an accepted write is the evidence, and 13074 goes out at its measured
   factor alone (`src/sungrow_modbus/capability_test/restore.py`,
   `tests/test_capability_test_restore.py`). The same holds where the transport is unknown: that is not a cable.
+- **The managed wallbox's restore writes back every word the run wrote**, whatever the inverter's block reads, for
+  the same reason: a user current that landed and lost its answer would read as still original through a stale
+  readback and stay in the house. The mode the user current needs is set, not read. A word the run never wrote
+  goes back only where it reads changed (a mode change ends the session, so charging can be off untouched). Whether
+  a dongle caches this block is unmeasured (`_restore_once` in `src/sungrow_modbus/wallbox/managed_test.py`,
+  `tests/test_wallbox_managed_test.py`).
 - **13074's factor is saved in the snapshot** (`Snapshot.export_write_scale`) before the first limit goes out at it, so
-  a repair or `--restore` knows it. **Where no factor is known, off a cable, 13074 is not written at all**: 500 W written
-  back on a multiplying firmware stores 5000 W without an exception, and the dongle's readback cannot show it. A held
-  limit of 0 W is the exception, 0 at any factor (`_export_limit_unsafe` in `capability_test/readback.py`).
+  a repair or `--restore` knows it. **Where no factor is known, no check writes 13074 at all**: 500 W written
+  back on a multiplying firmware stores 5000 W without an exception, and a dongle's readback cannot show it
+  (`_export_limit_unsafe` in `capability_test/readback.py`). The restore is the one writer that may try both words, the
+  snapshot's and its tenth, because it knows where the register has to end (`_write_back` in
+  `capability_test/restore.py`).
 - **It puts back only what the run touched, and names what someone else changed.** Over a cable, a field the run never wrote
   that reads something other than the snapshot is left as it is; its row carries `changed_elsewhere` and the report a note
   (`_untouched` in `capability_test/restore.py`; the maintainer's decision of 2026-12-21). Before, an automation's change during a
@@ -167,10 +184,13 @@ exist so that a house is never left changed without anyone knowing.
   empty pack an inverter may wait in Standby for the sun. Only a poll that read the state counts, not a value kept
   through a lost read or a paused poll (`async_watch_stopped` in
   `custom_components/sungrow_modbus/capability_test.py`, `tests/test_capability_test_repairs.py`).
-- **A restore that cannot be read back is judged by effect.** A control whose readback is unproven (a
-  Logger's command register) is restored as unverified, code 3, only where nothing can see it; a table that
-  writes one carries an effect check that sees the restore. Where the device reads its commands back, the
-  control is read back like any other.
+- **A snapshot field this version does not know is not restored, and says so.** A leftover saved under a
+  name the code no longer has gets a not-restored row and exit 5, since there is no register to write it to;
+  one the snapshot's change log shows was never written is only named in the report (`_async_restore` in
+  `src/sungrow_modbus/capability_test/restore.py`, `tests/test_capability_test_restore.py`).
+- **Every documented control is restored by readback.** The documented engine has no control it writes
+  without reading it back: a restore is read twice on the one connection, the second answer kept, and
+  counts only when that is the snapshot value (`_held` in `src/sungrow_modbus/capability_test/documented.py`).
 - **A control left out as unrestorable is written by no check.** At Omar's the upper-bound check still offered
   1550 W to 33047 and 33048, which preflight had left out for holding 15000 W and 5000 W above a 1450 W live
   ceiling; the refused write made them touched, and the restore failed five times each to put back a value the
@@ -183,7 +203,16 @@ exist so that a house is never left changed without anyone knowing.
   ([busy WiNet-S](../queries/does-a-busy-winet-s-refuse-with-0x04.md); gerd's
   dongle refused a stop it had carried out two days before), so there the start
   goes out as well (`tests/test_capability_test_restart.py`,
-  `test_a_stop_a_dongle_refused_still_gets_its_start`).
+  `test_a_stop_a_dongle_refused_still_gets_its_start`). The documented engine (SG,
+  iHomeManager) does not know its transport, so there every refused stop gets its start, which is one harmless
+  write on a device that never stopped, and the control leaves the snapshot only once the device was seen running;
+  a 0x04 on a write counts as a lost answer, not a refusal, but on an iHomeManager, which answers for itself
+  and refuses that way (`Table.own_failure_answer` in `capability_test/documented.py`,
+  `tests/test_documented_capability_test.py`). Whether a WiNet-S caches an SG's 5006 to 5008 is unmeasured: that
+  engine's readbacks are trusted as read.
+- **A run that ended on a lost link is not followed by the restart check.** The stop word would go out over the
+  link that has just failed the run, and an inverter stopped over a link that drops again stays stopped until it
+  returns (`src/sungrow_modbus/capability_test/engine.py`, `tests/test_capability_test_restart.py`).
 - **The restart is not blamed for a failed restore.** Whether the settings
   survived the restart is judged only on the fields the restore put back: one it
   could not was already changed before the stop (`_restart`, from
@@ -228,6 +257,31 @@ exist so that a house is never left changed without anyone knowing.
   the restore's own result first, so the repair lists only what is still out. A CLI interrupt exits 5 only
   while a snapshot is on disk, and a `--restore` whose inverter is not seen running keeps its snapshot and
   exits 5.
+- **From a terminal, Ctrl+C cannot cut a restore short.** `asyncio.run` raises `KeyboardInterrupt` inside the
+  loop on the second Ctrl+C, which no shield absorbs. The scripts' runner (`run` in
+  `device-diagnosis/scripts/python/probe.py`) installs its own handler: the first Ctrl+C cancels the run once,
+  every later one only prints "restoring, please wait". The finished restore, not the cancellation, then decides
+  (`interrupted`, same file): where everything went back the snapshot is removed and the interrupt ends without
+  exit 5; a `--restore` is shielded the same way. A kill from outside (SIGTERM, a closed terminal) is not caught:
+  the snapshot stays on disk for `--restore` (`tests/test_probe_interrupt.py`,
+  `tests/test_wallbox_capability_test_cli.py`).
+- **A repair lists what is still changed, in all three Home Assistant drivers.** The inverter's narrows its stored
+  snapshot after each restore. The documented one (SG, iHomeManager) keeps what a restore of a leftover could not put
+  back in place of the leftover (`async_put_back` in `custom_components/sungrow_modbus/documented_capability_test.py`).
+  The wallbox's keeps every touched register, because its restore's order depends on which were written together (a
+  phase is never switched under load), and records beside them which a restore has put back (`back`); the repair lists
+  the rest (`still_changed` in `custom_components/sungrow_modbus/wallbox_capability_test.py`,
+  `tests/test_wallbox_repairs.py`, `tests/test_sg_capability_test.py`).
+- **`--export-scale` keeps no snapshot, so its write is remembered instead.** The probe tells its caller just
+  before the first write what 13074 and 13087 held (`on_write` in
+  `src/sungrow_modbus/hybrid_inverter/export_scale.py`). An interrupt or a lost link after that is exit 5 with
+  both values to check by hand; a probe that returned has read both back, and its `left_changed` decides. A
+  simulator's answer is refused a merge (`tests/test_capability_test_cli.py`).
+- **A snapshot that cannot be read is exit 5 too**: `--restore` given a damaged file writes nothing, keeps the
+  file and says so, since the file's existence is what says a house may be changed.
+- **A snapshot that cannot be saved before the restart's stop costs the restart, not the report**: no stop is
+  sent, the run says why, and what it measured and restored is still reported
+  (`_restart` in `src/sungrow_modbus/capability_test/restore.py`, `tests/test_capability_test_restart.py`).
 - **A failed restore is logged with its traceback** (`_LOGGER.exception` in
   `repairs.py`). It is the only record of why somebody's inverter still
   carries a test's values.

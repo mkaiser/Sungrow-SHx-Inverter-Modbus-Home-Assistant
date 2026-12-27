@@ -13,6 +13,7 @@ from typing import Any, TypedDict
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from sungrow_modbus import simulated
 from sungrow_modbus.diagnosis_document import OTHER_INVERTER_CLAIMS
 from sungrow_modbus.document_transport import PROXY_CLAIMS, TRANSPORT_CLAIMS
 
@@ -119,6 +120,16 @@ def permissions(options: Mapping[str, Any]) -> Permissions:
         import_limit=allowed(CONF_CAPABILITY_TEST_IMPORT_LIMIT),
         ems_heartbeat=allowed(CONF_CAPABILITY_TEST_EMS_HEARTBEAT),
     )
+
+
+def on_a_simulator(entry: Any) -> bool:
+    """Whether this entry's device counts as the development simulator.
+
+    By its placeholder serial or a loopback host (`sungrow_modbus.simulated`):
+    a run against it is stamped, kept apart from runs against a device, and
+    unlocks nothing. Erring towards True is the safe side.
+    """
+    return simulated.why(entry.unique_id, entry.data.get(CONF_HOST)) is not None
 
 
 #: Read when a run starts and by nothing at setup.

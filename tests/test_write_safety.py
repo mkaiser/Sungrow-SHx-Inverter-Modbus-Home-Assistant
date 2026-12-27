@@ -14,6 +14,7 @@ sys.path.insert(0, "scripts/generate/tables")
 
 from writes import WRITABLE_FIELDS
 
+from sungrow_modbus.hybrid_inverter import export_scale
 from sungrow_modbus.hybrid_inverter.registers import InverterFastHolding
 
 
@@ -61,36 +62,31 @@ def test_the_dangerous_registers_are_not_writable_yet() -> None:
         assert field not in WRITABLE_FIELDS
 
 
-def test_the_export_limit_writes_in_tens_and_reads_in_ones() -> None:
-    """Register 13074 is the one place the two directions disagree.
+def test_the_export_limit_field_reads_watts_and_carries_no_write_scale() -> None:
+    """Register 13074 is the one place the two directions can disagree.
 
-    It reads in watts -- 10000 back against a 10000 W maximum from register
-    5623, which is the read side agreeing with its own bounds -- and writes in
-    tens of watts, multiplying the word it is handed by ten before storing it.
-    Measured six times on the reference SH10RT with feed-in limitation on,
-    including values no rounding could produce, and replicated at a second
-    house on an SH10RT-20 through a dongle.
-
-    Every other register in the map shares one scale between `encode` and
-    `decode`, so the obvious tidy-up is to make this one an `integer()` like
-    its neighbours. That tidy-up sets ten times what the user asked for, and
-    it is invisible to a readback through the library because `encode` and
-    `decode` would agree with each other while both disagreed with the device.
-    So the assertion is deliberately about the **raw word**, which is the only
-    place the difference shows.
+    It reads in watts everywhere -- 10000 back against a 10000 W maximum from
+    register 5623. Writing differs by firmware: SH-RT B001 multiplies the word
+    it is handed by ten before storing it, other firmware stores it as handed.
+    So no scale belongs on the field, where it would be right at some houses
+    and a decade off at the others: the writers send the raw word at the
+    factor `export_scale` measured on the device, and the assertion is about
+    that **raw word**, the only place the difference shows.
     """
     field = InverterFastHolding.__dict__["export_power_limit"]
 
-    # The write side: what actually goes on the wire for a value a user types.
-    assert field.encode(900) == [90]
-    assert field.encode(10000) == [1000]
-    assert field.encode(0) == [0]
-
-    # The read side is untouched, and must stay so: the register contains watts.
+    # The field itself: watts in, the same word out, and back.
+    assert field.encode(900) == [900]
     assert field.decode([900]) == 900
     assert field.decode([10000]) == 10000
 
-    # Stated as the round trip through a device that behaves as measured.
+    # What goes on the wire for a value a user types, by measured factor.
+    assert export_scale.word_for(900, 10) == 90
+    assert export_scale.word_for(10000, 10) == 1000
+    assert export_scale.word_for(1255, 10) == 126  # rounded, not truncated
+    assert export_scale.word_for(900, 1) == 900
+    assert export_scale.word_for(0, 10) == 0
+
+    # Stated as the round trip through a firmware that multiplies.
     for watts in (100, 900, 3400, 10000):
-        (word,) = field.encode(watts)
-        assert field.decode([word * 10]) == watts
+        assert field.decode([export_scale.word_for(watts, 10) * 10]) == watts

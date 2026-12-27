@@ -19,7 +19,13 @@ from modbus_connection import (
 from modbus_connection.mock import MockModbusUnit
 
 from sungrow_modbus import SungrowInverter
-from sungrow_modbus.capability_test import CONFIRMED, NO_EFFECT, CapabilityTest, Options
+from sungrow_modbus.capability_test import (
+    CONFIRMED,
+    INCONCLUSIVE,
+    NO_EFFECT,
+    CapabilityTest,
+    Options,
+)
 from sungrow_modbus.capability_test.probes import IMPORT_LIMIT
 
 from .conftest import FakeClock
@@ -32,6 +38,8 @@ EMS_MODE = 13049  # holding 13050
 FORCED_CMD = 13050  # holding 13051
 FORCED_W = 13051  # holding 13052
 LIMIT = 32997  # holding 32998, 0.01 kW
+RUNNING_STATE = 12999  # input 13000
+STARTING = 0x0020
 
 LOAD_W = 600
 SNAPSHOT_WORD = 2000
@@ -76,6 +84,7 @@ def _house(unit: MockModbusUnit, *, pv: int = 0, obeys: bool = True) -> MockModb
         await plain(address, value)
         settle()
 
+    unit.plain = plain  # type: ignore[attr-defined]
     unit.write_register = write_register  # type: ignore[method-assign]
     settle()
     return unit
@@ -148,6 +157,46 @@ async def test_a_device_that_ignores_the_cap_is_no_effect_and_still_put_back(
 
     assert result.verdict == NO_EFFECT
     assert house.holding[LIMIT] == SNAPSHOT_WORD
+
+
+async def test_a_cap_ignored_by_an_inverter_that_fell_back_to_starting_settles_nothing(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """`NO_EFFECT` is never asked again, and it was not asked of a running inverter."""
+    house = _house(sungrow_unit, obeys=False)
+    house.on_write(
+        lambda event: (
+            house.input.update({RUNNING_STATE: STARTING})
+            if event.address == LIMIT
+            else None
+        )
+    )
+    run = await _run(house, import_limit=True)
+
+    [result] = await run._import_limit_effect()
+    await run.async_restore()
+
+    assert result.verdict == INCONCLUSIVE
+    assert "not seen running" in (result.detail or "")
+    assert house.holding[LIMIT] == SNAPSHOT_WORD
+
+
+async def test_a_forced_charge_that_did_not_take_leaves_the_limit_unwritten(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """The cap is sized on the import the charge makes: no charge, no check."""
+    house = _house(sungrow_unit)
+    words = _limit_writes(house)
+    run = await _run(house, import_limit=True)
+    # The command is taken and the battery does nothing with it.
+    house.write_register = house.plain  # type: ignore[attr-defined,method-assign]
+
+    assert await run._import_limit_effect() == []
+    await run.async_restore()
+
+    assert words == []
+    assert any("did not take" in note for note in run.unestablished)
+    assert (house.holding[EMS_MODE], house.holding[FORCED_CMD]) == (0, 0xCC)
 
 
 async def test_pv_covering_the_charge_leaves_the_limit_unwritten(

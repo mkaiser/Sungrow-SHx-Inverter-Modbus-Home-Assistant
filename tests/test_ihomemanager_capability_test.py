@@ -55,8 +55,6 @@ ACTIVE_RATIO = 8051  # 8052
 class FakeIHomeManager:
     """Holds its settings as the unit read on 2026-11-10 did, and takes writes."""
 
-    fresh = False
-
     def __init__(self) -> None:
         """Start as the unit read here: feed-in off, the active limitation unset."""
         self.holding = {
@@ -104,10 +102,6 @@ class FakeIHomeManager:
         if any(a not in table for a in range(address, address + count)):
             raise IllegalDataAddressError(message="illegal data address")
         return [table[a] for a in range(address, address + count)]
-
-    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
-        """Answer as `read`: one connection."""
-        return await self.read(space, address, count)
 
     async def write(self, address: int, words: Sequence[int]) -> None:
         """Take a write, refusing a ratio past 100 % as a device would."""

@@ -325,6 +325,7 @@ FIELDS: tuple[str, ...] = tuple(
     sorted(
         {name for check in checks() for name in check.fields}
         | {
+            "battery_min_soc",
             "mppt2_voltage",
             "mppt2_current",
             "mppt3_current",

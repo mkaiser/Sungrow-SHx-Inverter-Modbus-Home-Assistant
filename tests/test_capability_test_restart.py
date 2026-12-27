@@ -133,6 +133,33 @@ async def test_a_stopped_run_records_the_rest_and_never_restarts(
     assert {probe.detail for probe in rest} == {STOPPED}
 
 
+async def test_a_run_that_ended_on_a_lost_link_never_stops_the_inverter(
+    restartable: MockModbusUnit,
+) -> None:
+    """The stop word does not go out over the link that has just failed the run.
+
+    Stopped over a link that drops again, the inverter stays stopped until the
+    link returns. The settings still go back: that is the restore, not this.
+    """
+    inverter = SungrowInverter(restartable)
+    await inverter.async_update()
+    run = CapabilityTest(inverter, options=Options(restart=True), clock=FakeClock())
+
+    async def lost() -> list[Any]:
+        raise TimeoutError("no answer")
+
+    run._effects = lost  # type: ignore[method-assign]
+
+    outcome = await run.async_run()
+
+    assert outcome.code == 1
+    assert "TimeoutError" in outcome.conditions["failed"]
+    assert run.snapshot.values, "the restart was not skipped for want of a snapshot"
+    assert outcome.restart is None
+    assert restartable.holding.get(12999) is None, "no stop command went out"
+    assert "no restart: the run ended on a lost link" in run.unestablished
+
+
 async def test_a_restart_already_measured_is_left_out(
     restartable: MockModbusUnit,
 ) -> None:

@@ -110,6 +110,7 @@ from .sensor_descriptions import SENSOR_DESCRIPTIONS
 from .services import async_setup_services
 from .texts import async_texts
 from .websocket import async_register as async_register_websocket
+from .write_owner import run_holds
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -318,6 +319,17 @@ def _with_owned_channel_2(
 
 async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
     """Set up one entry: an inverter, another Sungrow device, or a Site."""
+    if run_holds(hass, entry):
+        # A capability test begun under the setup before this one is still
+        # putting its settings back. Its hold on the controls went with that
+        # setup's runtime, so entities set up now could write into its
+        # restore, and its leftover would be reported as a repair while it is
+        # being served. Home Assistant asks again.
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="restore_in_progress",
+            translation_placeholders={"title": entry.title},
+        )
     if entry.data.get(CONF_KIND) == KIND_SITE:
         return await async_setup_site(hass, entry)
     if entry.data.get(CONF_KIND) == KIND_STRING_INVERTER:

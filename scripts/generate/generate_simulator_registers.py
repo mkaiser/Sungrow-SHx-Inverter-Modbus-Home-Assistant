@@ -31,6 +31,7 @@ from modbus_connection.model.fields import StringField
 
 from sungrow_modbus.addresses import reg
 from sungrow_modbus.hybrid_inverter.registers import COMPONENTS, HISTORY_FIRST_YEAR
+from sungrow_modbus.simulated import PLACEHOLDER_SERIAL
 
 REPO = Path(__file__).resolve().parents[2]
 TARGET = REPO / "scripts" / "dev" / "simulator_registers.json"
@@ -139,7 +140,7 @@ HOLDING_ONLY: dict[int, list[int]] = {
 STRINGS = {
     reg(4954): "SAPPHIRE-H_01011.95.12",  # ARM software
     reg(4969): "SAPPHIRE-H_03011.95.12",  # DSP software
-    reg(4990): "A123456789",  # inverter serial
+    reg(4990): PLACEHOLDER_SERIAL,  # inverter serial
     reg(2582): "SAPPHIRE-H_01011.95.12",
     reg(2597): "SAPPHIRE-H_03011.95.12",
     reg(2613): "SUBCTL-S_04011.01.01",

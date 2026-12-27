@@ -8,7 +8,6 @@ from dataclasses import dataclass, field as dataclass_field
 import time
 from typing import Any, NamedTuple, Protocol
 
-from .thresholds import RUN_BUDGET
 from .verdicts import EFFECT_SCALED, SCALED, SIGN_INVERTED, SLOPE_WRONG
 
 #: Bumped when the shape of the published `capability_test` block changes, not
@@ -19,6 +18,13 @@ from .verdicts import EFFECT_SCALED, SCALED, SIGN_INVERTED, SLOPE_WRONG
 #: says so in `conditions.export_write_scale`. A block at 1 wrote it divided
 #: by ten everywhere, so its 13074 row from a 1:1 firmware is a refusal of a
 #: tenth of the probe value, not a finding about the register.
+#:
+#: A block whose `conditions.export_write_scale` has `written_at` wrote 13074
+#: only at a known factor: the probe's, else the one measured on its firmware,
+#: else None and the register was not written by any check. A block at 2
+#: without that key divided by ten where the probe did not answer
+#: (`ledger._guessed_scale`). The number stays: 3 is the folded ledger's
+#: (`ledger.LEDGER_SCHEMA`), which is told from a run's block by it.
 BLOCK_SCHEMA = 2
 
 
@@ -271,7 +277,7 @@ class Options:
 
     futile: frozenset[str] = frozenset()
     """Checks this run leaves out because no run here will settle them
-    (`ledger.futile`): tried `ledger.MAX_ATTEMPTS` times in vain, or noted as
+    (`ledger.futile`): tried `attempts.MAX_ATTEMPTS` times in vain, or noted as
     something waiting cannot change. Named like `skip`, left out the same way,
     and recorded apart, in `conditions.skipped_futile`, because they are not
     established. Without it a run started for another check wrote them again:
@@ -287,8 +293,6 @@ class Options:
     it should ever be asked for -- the disagreement `battery.ceiling` exists
     to prevent, and the only thing that bounds a manufactured charge or
     discharge on a battery whose owner wants it treated gently."""
-
-    run_budget: float = RUN_BUDGET
 
 
 Progress = Callable[[float, str], None]

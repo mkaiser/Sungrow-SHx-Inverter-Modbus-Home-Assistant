@@ -30,6 +30,7 @@ from modbus_connection import (
 )
 import pytest
 
+from sungrow_modbus.attempts import MAX_ATTEMPTS
 from sungrow_modbus.wallbox import capability_test as wct
 from sungrow_modbus.wallbox.discovery import MODEL_NAME
 
@@ -85,6 +86,13 @@ async def test_a_setting_another_controller_drives_is_never_written() -> None:
     assert outcome.code == 2
     assert "another controller drives it" in outcome.conditions["guard"]
     assert box.writes == []
+
+
+async def test_a_run_against_a_simulator_says_so() -> None:
+    stamped, _ = await _run(FakeWallbox(), leave=False, simulated=True)
+    assert "simulator" in stamped.conditions["simulated"]
+    plain, _ = await _run(FakeWallbox(), leave=False)
+    assert "simulated" not in plain.conditions
 
 
 async def test_a_dry_run_records_a_setting_that_moves() -> None:
@@ -1250,6 +1258,60 @@ async def test_the_fallback_waits_in_silence_and_reports_what_the_car_is_given()
     assert box.holding == box.original
 
 
+async def test_a_car_the_silence_stopped_is_not_an_answer_and_is_put_back() -> None:
+    """A wallbox that ends the session on fallback: asked again, and restored.
+
+    With the current and follow checks off nothing was written, so nothing
+    used to be put back or watched, and the step read as confirmed.
+    """
+    clock = FakeClock()
+
+    class Drops(FakeWallbox):
+        silent_since: float | None = None
+
+        async def read(self, space: str, address: int, count: int) -> list[int]:
+            self._traffic()
+            return await super().read(space, address, count)
+
+        async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
+            self._traffic()
+            return await super().read_fresh(space, address, count)
+
+        def _traffic(self) -> None:
+            last, self.silent_since = self.silent_since, clock.now
+            if last is not None and clock.now - last >= wct.SILENCE_SECONDS:
+                # The fallback of this wallbox: stop, and the setting at 6 A.
+                self.holding[wct.START_STOP] = wct.STOP_WORD
+                self.holding[wct.OUTPUT_CURRENT] = 60
+
+    async def kept(_snapshot: dict[str, Any]) -> None:
+        return None
+
+    box = Drops(setting=160)
+    run = wct.WallboxCapabilityTest(
+        box,
+        wct.Options(
+            leave=True,
+            standalone=True,
+            current=False,
+            fallback=True,
+            max_amps=10.0,
+            cap_explicit=True,
+        ),
+        clock=clock,
+        on_snapshot=kept,
+    )
+    outcome = await run.async_run()
+
+    step = next(s for s in outcome.steps if s.name == "fallback")
+    assert step.verdict == wct.INCONCLUSIVE
+    assert "the setting word was 160" in step.detail
+    assert outcome.code == 3
+    assert {wct.OUTPUT_CURRENT, wct.START_STOP} <= {a for a, _ in box.writes}
+    assert all(row.restored for row in run.restores)
+    assert box.holding == box.original
+
+
 async def test_the_fallback_runs_only_with_the_setting_already_back() -> None:
     box = FakeWallbox(setting=160, restore_fails=True)
     outcome, _ = await _run(box, fallback=True, max_amps=10.0, cap_explicit=True)
@@ -1331,7 +1393,7 @@ async def test_a_finding_outranks_a_later_pass() -> None:
 async def test_a_check_that_will_not_settle_is_given_up_after_three_tries() -> None:
     runs = [
         await _block(FakeWallbox(car_max_a=3.0, setting=160))
-        for _ in range(ledger.MAX_ATTEMPTS)
+        for _ in range(MAX_ATTEMPTS)
     ]
     folded = ledger.fold(runs)
 

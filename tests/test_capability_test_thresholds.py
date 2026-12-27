@@ -179,6 +179,7 @@ async def test_the_feed_in_ratio_is_recorded_beside_the_export_limit(
     house.input[5621] = 0  # export limit minimum
     house.input[5622] = 1000  # export limit maximum, 10 W per count
     run = await _run(house)
+    run.export_write_scale = 10  # what the readback leaves on B001
     _script(run, [0.0] * 40, export=3000.0)
 
     async def bracket(_check: str, *_args: Any, **_kwargs: Any) -> Any:

@@ -15,8 +15,9 @@ only the parts that assume an inverter replaced:
 - **the ledger and the plausibility** loaded at setup are the wallbox's alone;
 - **auto repeat** asks only the wallbox's ledger (`inverter_tests` is False).
 
-Nothing writes at setup: a snapshot a run left is logged, and put back first
-by the next run, which is an explicit act with leave.
+Nothing writes at setup: a snapshot a run left raises a repair there
+(`entry_kinds.py`), and is put back by the owner's confirmation or first by
+the next run, each an explicit act with leave.
 """
 
 from __future__ import annotations
@@ -38,7 +39,6 @@ from sungrow_modbus.wallbox.management import MANAGED
 from . import recording, wallbox_manager
 from .const import (
     CONF_WALLBOX_MANAGED_BY,
-    DIAGNOSIS_ISSUE_URL,
     DIAGNOSIS_MODE_EXTENDED,
     DIAGNOSIS_MODE_READ_ONLY,
     LINK_VALID,
@@ -227,7 +227,7 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
     def _summary(self, document: dict[str, Any]) -> str:
         """Say what the document holds: the read, the tests, a missing leave."""
         texts = async_cached_texts(self.hass)
-        lines = [wallbox_summary(document)]
+        lines = [wallbox_summary(texts, document)]
         block = document.get("wallbox_capability_test")
         if isinstance(block, dict):
             runs = block.get("runs")
@@ -240,20 +240,12 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
     @callback
     def _async_offer_the_document(self, document: dict[str, Any]) -> None:
         """Offer the wallbox's document, as the inverter's runner offers its own."""
-        from .download import async_download_url
+        from .download import async_offer_text
 
-        url = async_download_url(self.hass, self.entry)
-        lapses = dt_util.now() + LINK_VALID
         texts = async_cached_texts(self.hass)
-        # Raw HTML with `target`: `DiagnosisRunner._async_offer_the_document`
-        # says why a markdown link does nothing here.
-        link = f'<a href="{url}" target="_blank">{texts("notice_download")}</a>'
         persistent_notification.async_create(
             self.hass,
-            f"{self._summary(document)}\n\n"
-            f"{texts('notice_link', link=link, time=lapses.strftime('%H:%M'))} "
-            f"{texts('notice_never_expires')}\n\n"
-            f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}",
+            async_offer_text(self.hass, self.entry, texts, self._summary(document)),
             title=self._finished_title(texts),
             notification_id=self._notification_id,
         )
@@ -266,12 +258,12 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         document = self.state.document
         if document is None:
             return
+        from .download import lapsed_text
+
         texts = async_cached_texts(self.hass)
         persistent_notification.async_create(
             self.hass,
-            f"{self._summary(document)}\n\n"
-            f"{texts('notice_expired')} {texts('notice_never_expires')}\n\n"
-            f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}",
+            lapsed_text(texts, self._summary(document)),
             title=texts("notice_title_finished", title=self.entry.title),
             notification_id=self._notification_id,
         )
@@ -318,7 +310,6 @@ class WallboxDiagnosisRunner(DiagnosisRunner):
         self.wallbox_plausibility = wallbox_plausibility.WallboxPlausibility.from_dict(
             state
         )
-        await self._async_warn_wallbox_leftover()
         # The wallbox's readings are watched on the same always-on timer as an
         # inverter's, and for the same reason: observing writes nothing, so it
         # does not wait on the leave to write. Auto repeat (`continuous.py`)

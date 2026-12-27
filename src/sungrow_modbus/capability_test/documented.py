@@ -33,9 +33,6 @@ there is one restore to get right, not three.
   leave the fields after it unrestored.
 * *A stop write that drops still sends the start.* Whether the stop landed is
   not known, so the device is treated as stopped until it is seen running.
-* *Unproven readback* (a Logger's command register) is never taken for a
-  match: such a control's restore is written and recorded as unverified, code 3,
-  unless the table can see it in the device's behaviour.
 
 Nothing here talks to Home Assistant, opens a file or prints.
 """
@@ -45,10 +42,12 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 import logging
-from typing import Any, Literal, NamedTuple, Protocol
+from typing import Any, NamedTuple, Protocol
 
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
+from .. import simulated
+from ..model import SETTLES_NOTHING
 from ..shield import shielded
 from .records import Clock, RealClock
 from .thresholds import (
@@ -88,25 +87,15 @@ SAMPLE_INTERVAL = 5.0
 #: What a run that wrote nothing reports.
 DRY_RUN = "dry run: the plan resolved, and nothing was written"
 
-#: A word restored by writing it, where nothing can read it back.
-UNVERIFIED = "written back; the device does not read it back"
-
 #: One reading of the device: named values, whatever the table decodes.
 Sample = Mapping[str, Any]
 
 
 class Port(Protocol):
-    """What the driver gives a run: reads, writes, and a fresh session."""
-
-    #: Whether `read_fresh` opens a new session. False, and a readback is
-    #: taken on the session that wrote, read twice, the second answer kept.
-    fresh: bool
+    """What the driver gives a run: reads and writes on one open session."""
 
     async def read(self, space: str, address: int, count: int) -> list[int]:
         """Read words on the open session. Raises, never guesses."""
-
-    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
-        """Read words on a new session, so a stale answer cannot be given."""
 
     async def write(self, address: int, words: Sequence[int]) -> None:
         """Write one or more holding words. Raises `ModbusError` when refused."""
@@ -131,9 +120,6 @@ class Control:
     #: largest value the control's words hold.
     low: int = 0
     high: int | None = None
-    #: `word`: a fresh read shows what was written. `unproven`: the document
-    #: does not say a command register reads back.
-    readback: Literal["word", "unproven"] = "word"
     #: Restored in ascending rank, newest first within a rank. The iHomeManager
     #: puts its EMS mode back before the forced charge's command and power.
     restore_rank: int = 0
@@ -245,6 +231,11 @@ class Table:
     checks: tuple[Check, ...]
     #: Reads what the device is doing, from the port. Raises on a lost link.
     sample: Callable[[Port], Awaitable[Sample]]
+    #: Whether a 0x04 to a write is the device's own answer. It is where
+    #: nothing stands between (an iHomeManager refused 8031 that way while
+    #: 8028 was off); behind a WiNet-S it is also what the busy dongle says
+    #: for itself (`model.SETTLES_NOTHING`), so by default it settles nothing.
+    own_failure_answer: bool = False
 
     def controls(self, names: frozenset[str] | None = None) -> dict[str, Control]:
         """Return every control the named checks (all by default) may write."""
@@ -270,10 +261,13 @@ class Options:
     #: Checks earlier runs established, left out of this one (auto repeat,
     #: *skip completed tests*). Recorded as such, not as unconsented.
     skip: frozenset[str] = frozenset()
-    #: Checks tried `documented_ledger.MAX_ATTEMPTS` times without settling,
+    #: Checks tried `attempts.MAX_ATTEMPTS` times without settling,
     #: left out of a run started for another (`documented_ledger.given_up`),
     #: as the hybrid's `Options.futile`.
     futile: frozenset[str] = frozenset()
+    #: Stamp the result as evidence about nothing: the device is a simulator
+    #: (`sungrow_modbus.simulated`).
+    simulated: bool = False
 
 
 class Step(NamedTuple):
@@ -288,7 +282,7 @@ class Step(NamedTuple):
     #: refused was tried. A device whose own state leaves
     #: no safe value was tried. A verdict alone does not say, because an unmet
     #: gate is INCONCLUSIVE too; auto repeat counts only tries
-    #: (`documented_ledger.MAX_ATTEMPTS`).
+    #: (`attempts.MAX_ATTEMPTS`).
     tried: bool = True
 
 
@@ -313,16 +307,7 @@ class Outcome(NamedTuple):
     @property
     def not_restored(self) -> tuple[RestoreResult, ...]:
         """Anything the house still carries: code 5. Reported first, always."""
-        return tuple(
-            row
-            for row in self.restores
-            if not row.restored and row.detail != UNVERIFIED
-        )
-
-    @property
-    def unverified(self) -> tuple[RestoreResult, ...]:
-        """What was written back where nothing can read it: code 3."""
-        return tuple(row for row in self.restores if row.detail == UNVERIFIED)
+        return tuple(row for row in self.restores if not row.restored)
 
 
 class Guard(Exception):
@@ -424,6 +409,8 @@ class DocumentedCapabilityTest:
 
     async def async_run(self) -> Outcome:
         """Run the consented checks and put everything back, whatever happens."""
+        if self.options.simulated:
+            self._run.conditions["simulated"] = simulated.MEANS
         try:
             await self._preflight()
             if not self.options.leave:
@@ -580,7 +567,7 @@ class DocumentedCapabilityTest:
         missing = [c.name for c in needed if c.name not in self._run.snapshot["raw"]]
         if missing:
             # A read the device refused is its answer, and a try: auto repeat
-            # gives up after `MAX_ATTEMPTS` of them rather than start a run
+            # gives up after `attempts.MAX_ATTEMPTS` of them rather than start a run
             # every hour for a check that cannot run (an SG15RT-P2 through a
             # WiNet-S2 refused 5007 and 5008 on 19 runs in 26 hours). A lost
             # read is the moment, and no try.
@@ -670,13 +657,10 @@ class DocumentedCapabilityTest:
         run whose 11.2 % limit was then judged to have done nothing, while the
         pair's recording shows the output following every limit the
         automation set (`.wiki/raw/bleughb-sg-limit-recording-2026-12-26.md`).
-        A control whose readback is unproven, or whose read is lost, says
-        nothing either way.
+        A control whose read is lost says nothing either way.
         """
         for write in writes:
             control = write.control
-            if control.readback == "unproven":
-                continue
             wrote = values[control.name]
             held = await self._held(control)
             if held is not None and held != wrote:
@@ -714,9 +698,15 @@ class DocumentedCapabilityTest:
         await self._touch(control)
         try:
             await self.port.write(control.address, control.encode(value))
-        except ServerDeviceBusyError as err:
-            # 0x06, ask me later: an exception response that says nothing
-            # about the register, so no refusal.
+        except SETTLES_NOTHING as err:
+            # 0x06, ask me later, and 0x04, which a busy WiNet-S answers for
+            # itself: an exception response that says nothing about the
+            # register, so no refusal. The write may have been carried out.
+            if self.table.own_failure_answer and not isinstance(
+                err, ServerDeviceBusyError
+            ):
+                self._run.conditions.setdefault("refusals", {})[control.name] = str(err)
+                return REFUSED
             self._run.conditions.setdefault("refusals", {})[control.name] = (
                 f"{type(err).__name__}: {err}"
             )
@@ -732,15 +722,14 @@ class DocumentedCapabilityTest:
         return None
 
     async def _held(self, control: Control) -> int | None:
-        """Read what a control holds now: fresh where the port can, else twice."""
+        """Read what a control holds now: twice, the second answer kept.
+
+        On the session that wrote, where a first read can still be the answer
+        to an earlier request.
+        """
         try:
-            if self.port.fresh:
-                words = await self.port.read_fresh(
-                    "holding", control.address, control.words
-                )
-            else:
-                await self.port.read("holding", control.address, control.words)
-                words = await self.port.read("holding", control.address, control.words)
+            await self.port.read("holding", control.address, control.words)
+            words = await self.port.read("holding", control.address, control.words)
         except LOST:
             return None
         return control.value(words)
@@ -760,8 +749,6 @@ class DocumentedCapabilityTest:
             return SKIPPED, f"{value} is outside {control.name}'s documented range"
         if (failed := await self._send(control, value)) is not None:
             return failed, f"{control.name}: the write of {value} was {failed}"
-        if control.readback == "unproven":
-            return None
         held = await self._held(control)
         if held is None:
             return DROPPED, f"{control.name}: wrote {value}, the readback was lost"
@@ -799,9 +786,13 @@ class DocumentedCapabilityTest:
             raise
         stop_failed = await self._send(spec.control, spec.stop)
         if stop_failed == REFUSED:
-            # Answered, and changed nothing: there is no stop to undo.
-            self._run.snapshot["stopped_at"] = None
-            self._run.snapshot["touched"].remove(spec.control.name)
+            # A refusal is an answer, but this engine does not know its
+            # transport, and a dongle can refuse a stop it carried out. So the
+            # start goes out all the same: on a device that never stopped it
+            # is one harmless write. Nothing is left to undo only once the
+            # device was seen running; until then the restore owes the start.
+            if await self._ensure_running(spec) is not None:
+                self._run.snapshot["touched"].remove(spec.control.name)
             self._record(check.name, REFUSED, "the stop word was refused")
             return
         stopped_in, read = await self._until(spec.is_stopped, RESTART_STOP_DEADLINE)
@@ -911,7 +902,7 @@ class DocumentedCapabilityTest:
             )
 
     def _settle(self, row: RestoreResult) -> None:
-        """Keep a restore's result: back, back unverified (3), or not back (5).
+        """Keep a restore's result: back, or not back (5).
 
         A control tried again at the end, after failing in its check, is
         reported once, by its last attempt.
@@ -920,10 +911,8 @@ class DocumentedCapabilityTest:
             kept for kept in self._run.restores if kept.control != row.control
         ]
         self._run.restores.append(row)
-        if row.restored or row.detail == UNVERIFIED:
+        if row.restored:
             self._run.snapshot["touched"].remove(row.control)
-            if not row.restored:
-                self._worst(3)
         else:
             self._worst(5)
 
@@ -984,9 +973,7 @@ class DocumentedCapabilityTest:
         # here: a control that failed in its check and came back since is not
         # a house left changed, and one still out is, whatever came before.
         self._run.codes[:] = [code for code in self._run.codes if code != 5]
-        left = any(
-            not row.restored and row.detail != UNVERIFIED for row in self._run.restores
-        )
+        left = any(not row.restored for row in self._run.restores)
         if left or self._run.snapshot["stopped_at"] is not None:
             self._worst(5)
 
@@ -1000,7 +987,7 @@ class DocumentedCapabilityTest:
         controls = self._controls()
         for row in [r for r in self._run.restores if not r.restored]:
             control = controls.get(row.control)
-            if control is None or control.readback != "word":
+            if control is None:
                 continue
             if await self._held(control) == row.original:
                 self._settle(
@@ -1022,10 +1009,8 @@ class DocumentedCapabilityTest:
         """
         detail = ""
         for attempt in range(1, RESTORE_ATTEMPTS + 1):
-            written = False
             try:
                 await self.port.write(control.address, control.encode(original))
-                written = True
             except LOST as err:
                 detail = f"{type(err).__name__}: {err}"
                 _LOGGER.warning(
@@ -1035,16 +1020,10 @@ class DocumentedCapabilityTest:
                     detail,
                     attempt,
                 )
-            if control.readback == "unproven":
-                if written:
-                    return RestoreResult(
-                        control.name, original, False, attempt, UNVERIFIED
-                    )
-            else:
-                held = await self._held(control)
-                if held == original:
-                    return RestoreResult(control.name, original, True, attempt, detail)
-                detail = detail or f"read {held}, wanted {original}"
+            held = await self._held(control)
+            if held == original:
+                return RestoreResult(control.name, original, True, attempt, detail)
+            detail = detail or f"read {held}, wanted {original}"
             await self.clock.sleep(RESTORE_PAUSE)
         return RestoreResult(control.name, original, False, RESTORE_ATTEMPTS, detail)
 
@@ -1102,7 +1081,6 @@ __all__ = [
     "OFF_BY",
     "REFUSED",
     "SKIPPED",
-    "UNVERIFIED",
     "Check",
     "Control",
     "DocumentedCapabilityTest",

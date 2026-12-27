@@ -293,6 +293,10 @@ FORCED_STARTUP_OFF = 0x55
 #: with 0xAA held and ran after 749 s, so well past that: a wait that ends too
 #: early reads a slow wake as `NO_EFFECT`, which is never asked again.
 FORCED_STARTUP_WAKE = 1200.0
+#: How close to the end of that wait the running state must last have been
+#: read for "still in standby" to be said of the end: one read early and then
+#: a lost link saw the first seconds, not twenty minutes.
+FORCED_STARTUP_LAST_READ = 30.0
 #: How long it may take to go back to standby once 0x55 is written: ~20 s.
 FORCED_STARTUP_SLEEP = 120.0
 

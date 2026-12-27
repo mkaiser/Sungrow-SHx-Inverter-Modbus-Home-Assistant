@@ -206,6 +206,14 @@ the status every 30 s for it
 integration reads the wallbox on the inverter's fast tier
 (`custom_components/sungrow_modbus/coordinator.py`), inside that by default;
 a fast tier set above 60 s would let the wallbox drop the session.
+What the wallbox does to the output current or to the session on that
+fallback is unmeasured: the standalone capability test's fallback step
+(75 s of silence) marks both as touched before it falls silent, so the
+ordinary restore and the watch for the car apply, and it is confirmed only
+where the car still charges as before and the setting reads as the house had
+it; anything else is "could not tell" and asked again (`_fallback` in
+`src/sungrow_modbus/wallbox/capability_test.py`,
+`tests/test_wallbox_capability_test.py`).
 
 **Through a WiNet-S, not faster than every 10 s**: polled faster, the dongle
 goes into a fault state, by an ioBroker user's account

@@ -642,6 +642,9 @@ CAP_SWITCH_FIRST = (
 TABLE = Table(
     device="iHomeManager",
     sample=forced_sample,
+    # It answers on its own LAN port, no dongle between, and its 0x04 is how
+    # it refuses a ratio while the switch is off.
+    own_failure_answer=True,
     checks=(
         Check(
             name="feed_in_limitation_readback",

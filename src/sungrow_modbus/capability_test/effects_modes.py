@@ -13,6 +13,7 @@ from .probes import (
     FORCE_CHARGE,
     FORCED_CMD,
     FORCED_STARTUP,
+    FORCED_STARTUP_LAST_READ,
     FORCED_STARTUP_OFF,
     FORCED_STARTUP_ON,
     FORCED_STARTUP_SLEEP,
@@ -74,10 +75,13 @@ class ModeSteps(BracketSteps):
                     f"0xAA was {failure}",
                 )
             ]
-        seen: list[int] = []
+        # When each running state was read, in seconds after 0xAA: a lost
+        # read is none, and the wait may end on a run of them.
+        written = self.clock.monotonic()
+        seen: list[float] = []
 
         def woke(word: int) -> bool:
-            seen.append(word)
+            seen.append(self.clock.monotonic() - written)
             return is_starting(word) or is_running(word)
 
         starting, _word, _ = await self._await_state(FORCED_STARTUP_WAKE, woke)
@@ -92,14 +96,23 @@ class ModeSteps(BracketSteps):
             detail.append(f"left standby after {starting:.0f} s")
         if running is None:
             await self._write(FORCED_STARTUP, FORCED_STARTUP_OFF)
-            # Still in standby is an answer only if a state was read: a wake
-            # watched through lost reads saw nothing either way.
-            verdict = NO_EFFECT if starting is None and seen else INCONCLUSIVE
+            # Still in standby is an answer only if the state was read to the
+            # end of the wait: a wake watched through lost reads saw nothing
+            # either way, and one read before they began saw only its start.
+            to_the_end = bool(seen) and (
+                FORCED_STARTUP_WAKE - seen[-1] <= FORCED_STARTUP_LAST_READ
+            )
+            verdict = NO_EFFECT if starting is None and to_the_end else INCONCLUSIVE
             if starting is not None:
                 detail.append(f"not running {FORCED_STARTUP_WAKE:.0f} s after 0xAA")
-            elif seen:
+            elif to_the_end:
                 detail.append(
                     f"still in standby {FORCED_STARTUP_WAKE:.0f} s after 0xAA"
+                )
+            elif seen:
+                detail.append(
+                    f"in standby when last read, {seen[-1]:.0f} s after 0xAA, and "
+                    f"not read again in the {FORCED_STARTUP_WAKE:.0f} s of the wait"
                 )
             else:
                 detail.append(

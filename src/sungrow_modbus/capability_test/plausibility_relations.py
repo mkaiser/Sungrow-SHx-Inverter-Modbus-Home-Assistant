@@ -468,6 +468,11 @@ class SocDirection(EventCheck):
     The battery's energy is integrated from its power (positive while
     discharging). Once a kilowatt-hour has moved one way and the level has
     moved a whole percent, the level must have gone the other way.
+
+    At 100 % and at the minimum level the level cannot follow: what trickles
+    in or out there is not integrated, or the next percent moved would be
+    judged against energy that never could move it. The minimum level is
+    read where the device has one, which is why it is not in `fields`.
     """
 
     _energy: float = 0.0
@@ -493,6 +498,10 @@ class SocDirection(EventCheck):
             or self._soc is None
             or now - self._at > MAX_GAP_S
         ):
+            self._energy, self._soc, self._at, self._power = 0.0, soc, now, power
+            return
+        floor = reading(values, "battery_min_soc")
+        if soc >= 100.0 or (floor is not None and soc <= floor):
             self._energy, self._soc, self._at, self._power = 0.0, soc, now, power
             return
         self._energy += (power + self._power) / 2 * (now - self._at) / 3600.0 / 1000.0

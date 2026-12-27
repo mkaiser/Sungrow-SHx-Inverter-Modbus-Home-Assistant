@@ -4,7 +4,7 @@
 measurement: no test holds a field's address, type, scale, word order or poll
 interval to the YAML package, so a scale off by ten is caught by reading it.
 A field that differs from the YAML says so -- `layout.COUNTS` for a string
-length, `write_units_per_count` for a write scale -- never silently.
+length, `export_scale` for 13074's write scale -- never silently.
 Other register knowledge lives beside it: the start/stop block in
 `components.py` (the identity block is `sungrow_modbus/identity.py`),
 decoded enumerations and derived values in `derived.py`,
@@ -30,14 +30,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from modbus_connection.model import (
-    Component,
-    NumberField,
-    gauge,
-    int32,
-    integer,
-    uint32,
-)
+from modbus_connection.model import Component, gauge, int32, integer, uint32
 
 from ..addresses import reg
 from ..model import energy_counter, string
@@ -95,69 +88,6 @@ NAN_BEYOND_YAML: dict[str, int | tuple[int, ...]] = {
     "meter_phase_current": (32767, 65535),
     "backup_phase_power": 32767,
 }
-
-
-class AsymmetricNumberField(NumberField[int]):
-    """A register that reads in one unit and writes in another.
-
-    Every other register in this map uses one scale for both directions, which
-    is what `NumberField` is built for: `encode` and `decode` share `scale`.
-    Register 13074 does not. It **reads** in watts -- 10000 back against a
-    10000 W maximum from register 5623, so the read side agrees with its own
-    bounds -- and on most measured firmware **writes** in tens of watts,
-    multiplying the word it is handed by ten before storing it.
-
-    Measured on the reference SH10RT with feed-in limitation on, six times,
-    including values no rounding could produce (123 -> 1230, 47 -> 470), and
-    at a second house on an SH10RT-20 through a dongle: two models, two
-    transports.
-
-    The multiply happens **before** the range check, so writing 3400 becomes
-    34000, fails against the 10000 W maximum and returns exception 0x04 -- a
-    register holding 10000 refuses a plain write of 10000, and writing 1000
-    is how 10000 is put back.
-
-    So this is a device quirk rather than a second scale: `scale` stays 1
-    because that is what the register *contains*, and only the write side is
-    divided. The capability test's `spec_units_per_count` stays 1 for the same
-    reason, and its leg B is what checks this on hardware.
-
-    **Not every firmware multiplies**: 01011.95.03, the SH-RS and the SH-T
-    firmware measured store the word as handed (wiki: register-13074). This
-    field carries the SH-RT B001 case; `export_scale` asks a
-    device which one it is, and the integration and the capability test write the
-    raw word at the factor it answers.
-    """
-
-    def __init__(
-        self, address: int, *, write_units_per_count: float, **kwargs: Any
-    ) -> None:
-        """Initialize the field with a write scale of its own.
-
-        Refuses a field that also has a read `scale`. The two divisions would
-        compose -- `encode` would divide by the write scale and then the base
-        class would divide by the read one -- and the result would be wrong by
-        their product while still looking like a plain number in the register.
-        Nothing needs that combination today, so it is refused rather than
-        guessed at.
-        """
-        super().__init__(address, **kwargs)
-        if self.scale != 1:
-            raise ValueError(
-                "an asymmetric write scale needs a read scale of 1; "
-                f"{address} has {self.scale}"
-            )
-        self.write_units_per_count = write_units_per_count
-
-    def encode(self, value: Any, scale_exponent: int | None = None) -> list[int]:
-        """Encode the engineering value at the **write** scale.
-
-        Rounded here rather than left to the base class, which takes a fast
-        path on a scale-1 field -- `raw = int(value)` -- and would silently
-        **truncate** a value the division does not leave whole.
-        """
-        raw = round(float(value) / self.write_units_per_count)
-        return super().encode(float(raw), scale_exponent)
 
 
 class InverterRealtimeInput(Component):
@@ -510,15 +440,19 @@ class InverterFastHolding(Component):
     """Battery max SoC."""
     battery_min_soc = gauge(reg(13059), 0.1, signed=False, unit="%", writable=True)
     """Battery min SoC."""
-    export_power_limit = AsymmetricNumberField(
-        reg(13074), signed=False, unit="W", writable=True, write_units_per_count=10
-    )
-    """Export power limit.
+    export_power_limit = integer(reg(13074), signed=False, unit="W", writable=True)
+    """Export power limit, in watts as it reads.
+
+    **Not written through this field**: SH-RT B001 firmware multiplies a
+    written word by ten before storing it and other firmware stores it as
+    handed, so the integration and the capability test write the raw word at
+    the factor `export_scale` measured on the device. This field's own write
+    sends the watts as handed.
 
     YAML package: off by ten in one direction or the other since 2026-02 -- a
     divide by ten added for SHxRS and reverted (#666, #677), added for SHxRT
     and removed (#707), then 700 setting 7000 W on SH10RT-20 95.14 (#734,
-    #763). The write scale is per firmware: export_scale measures it.
+    #763).
     """
     backup_mode_raw = integer(reg(13075), signed=False, writable=True)
     """Backup mode raw."""

@@ -34,6 +34,7 @@ from .thresholds import (
     STOP_BRACKET_W,
     STOPPED_W,
     WINDOW,
+    WINDOW_MIN_SAMPLES,
     WINDOW_START_W,
 )
 from .verdicts import (
@@ -74,7 +75,12 @@ class BracketSteps(ReadbackSteps):
     async def _window(
         self, observable: Callable[[Sample], float | None]
     ) -> list[float]:
-        """Collect one window of samples, discarding the values that are None."""
+        """Collect one window of samples, or nothing where too few were read.
+
+        A value that is None is no sample, and a lost read gives None
+        (`_sample`). Under `WINDOW_MIN_SAMPLES` the window did not read: its
+        callers ask only whether it is empty.
+        """
         values: list[float] = []
         deadline = self.clock.monotonic() + WINDOW
         while self.clock.monotonic() < deadline:
@@ -83,7 +89,7 @@ class BracketSteps(ReadbackSteps):
             if value is not None:
                 values.append(float(value))
             await self.clock.sleep(SAMPLE_INTERVAL)
-        return values
+        return values if len(values) >= WINDOW_MIN_SAMPLES else []
 
     def _decade(self, observed: float, commanded: float) -> float | None:
         """Return the decade `observed` sits at relative to `commanded`, if any."""
@@ -122,11 +128,12 @@ class BracketSteps(ReadbackSteps):
         nothing -- a cloud that arrived during the measurement is a reason to
         have no opinion, never a reason to fail the inverter.
 
-        `holds` are the words a forced command leaves in its registers. Given
-        them, the battery has `FORCED_START_WAIT` to reach the command before
-        the window opens, and "nothing happened" is only said of a command
-        that was still standing at the end of it, on an inverter that was
-        still running then.
+        "Nothing happened" is only said of an inverter that was still running
+        at the end of the window. `holds` are the words a forced command
+        leaves in its registers. Given them, the battery has
+        `FORCED_START_WAIT` to reach the command before the window opens, and
+        "nothing happened" is also only said of a command that was still
+        standing at the end of it.
         """
         blank = EffectResult(
             check=check,
@@ -193,7 +200,7 @@ class BracketSteps(ReadbackSteps):
             # is. Through a dongle 0x04 settles nothing: a busy WiNet-S
             # answers it to writes it would take (wiki: busy WiNet-S), so
             # there it stays "could not tell", and auto repeat's three tries
-            # end the wait (`ledger.MAX_ATTEMPTS`).
+            # end the wait (`attempts.MAX_ATTEMPTS`).
             settled = failure == REFUSED and self.direct is True
             return blank._replace(
                 before=before_mid,
@@ -207,7 +214,8 @@ class BracketSteps(ReadbackSteps):
                 await self._await_power(observable, commanded)
             during = await self._window(observable)
             held = [(probe, word, await self._raw(probe)) for probe, word in holds]
-            state = await self._running_word() if holds else None
+            # Of every bracket, not only a forced one: see the end of this.
+            state = await self._running_word()
         finally:
             await undo()
         await self.clock.sleep(recovery)
@@ -243,8 +251,19 @@ class BracketSteps(ReadbackSteps):
             expect_stop=expect_stop,
             expect_start=expect_start,
         )
-        if result.verdict != NO_EFFECT or not held:
+        if result.verdict != NO_EFFECT:
             return result
+        if not held:
+            # "Nothing happened" is an answer only from an inverter that was
+            # running: one that had just been updated went from running back
+            # to starting mid-run, and `NO_EFFECT` is never asked again.
+            if is_running(state):
+                return result
+            return result._replace(
+                verdict=INCONCLUSIVE,
+                detail="the inverter was not seen running: its state "
+                + self._state_label(state),
+            )
         words = ", ".join(
             f"{probe.spec_register} read {'nothing' if read is None else read}"
             for probe, _word, read in held
@@ -265,11 +284,7 @@ class BracketSteps(ReadbackSteps):
         # Nor does a command given to an inverter that was not running: one that
         # had just been updated went from running back to starting mid-run.
         if not is_running(state):
-            label = (
-                "could not be read"
-                if state is None
-                else f"was {RUNNING_STATES.get(state, hex(state))}"
-            )
+            label = self._state_label(state)
             return result._replace(
                 verdict=INCONCLUSIVE,
                 detail=f"the inverter was not seen running: its state {label}; {words}",
@@ -277,6 +292,13 @@ class BracketSteps(ReadbackSteps):
         return result._replace(
             detail=f"{result.detail}; at the end {words}, 13000 read {state}"
         )
+
+    @staticmethod
+    def _state_label(state: int | None) -> str:
+        """Say a running state that was not Running, for a verdict's detail."""
+        if state is None:
+            return "could not be read"
+        return f"was {RUNNING_STATES.get(state, hex(state))}"
 
     async def _await_power(
         self, observable: Callable[[Sample], float | None], commanded: float

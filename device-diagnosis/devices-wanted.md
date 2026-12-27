@@ -42,6 +42,7 @@ details are under [Why each one](#why-each-one).
 | 18 | **An SH-RT exporting more than 2 kW from PV**, above all **in a master/slave cluster**, in daylight, with the capability test and feed-in limitation allowed | Whether the export limit (register 13074) holds back PV. On the SH-RT's current firmware (P020, P022, P023) it was only ever watched against an export made by discharging the battery: single inverters held that, two cluster masters did not. Until a cluster is watched holding PV export, the limit is a reading there, not a control. See [item 18](#18-an-export-limit-watched-on-pv) |
 | 19 | **A Sungrow microinverter** (S450S, S800S, S1000S, S1600S) with Modbus TCP switched on in the app's local access, **in daylight** | Nothing of its map is published or read here: one document is what sensors would be built from, and says whether it answers an inverter's identity block at all. See [item 19](#19-a-microinverter) |
 | 20 | **Any hybrid with a battery or PV on other firmware than P023 and the SH-T's P071, the capability test with feed-in limitation allowed, over a cable or through a dongle**, on integration 1.0.2 or later | Whether register 13088 (the feed-in ratio) stores a written ratio as handed, and whether 13074 follows it. Both hold on P023 and, over RS485, on the SH-T's P071; through a WiNet-S on P069 the answer may be the dongle's cache. If it does on every firmware, the feed-in limit can be written as a ratio and the ×10 question is gone. The check runs only where the same run measured 13074's write factor. See [item 20](#20-a-feed-in-ratio-written) |
+| 21 | **An SH10T on P038, or an SH-RS on `SUNSTONE-H` B000.V002.P067**, with feed-in limitation on: the export limit set once through the integration's number, to more than a tenth of the inverter's maximum, and then the diagnostics download | How these two firmwares write register 13074: multiplied by ten, or as handed. The capability test writes the limit only at a measured factor, so its export checks wait for this there. See [item 21](#21-an-export-limits-write-factor) |
 
 ## Not needed any more
 
@@ -312,6 +313,16 @@ Register 13074, the feed-in limit in watts, is multiplied by ten on some firmwar
 maximum, and Sungrow's document says it takes precedence. The capability test's *feed-in ratio write* writes it once, to a
 ratio that caps no less than the house's own, reads it and 13074 back, and puts both back. One reading per firmware says
 whether a ratio is the write path that needs no factor.
+
+### 21. An export limit's write factor
+
+Register 13074 is multiplied by ten on some firmware and stored as handed on others
+([register 13074](../.wiki/wiki/entities/register-13074.md)), and neither the integration nor the capability test guesses
+which: they ask the inverter with a write that changes nothing. At a house holding 0 W there is no such write, and with
+feed-in limitation off the register may ignore every write, so on the SH10T's P038 and on the SH-RS's B000.V002.P067 the
+question is still open. The integration's number asks with the limit it is given: more than a tenth of the maximum is
+set where the firmware stores it as handed and refused where it multiplies, and the answer is in the diagnostics
+download (`export_scale`).
 
 ## Also worth sending
 

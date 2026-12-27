@@ -18,6 +18,7 @@ from modbus_connection import (
     ModbusConnectionError,
     ModbusTimeoutError,
     ServerDeviceBusyError,
+    ServerDeviceFailureError,
 )
 import pytest
 
@@ -29,7 +30,6 @@ from sungrow_modbus.capability_test.documented import (
     NO_EFFECT,
     REFUSED,
     SKIPPED,
-    UNVERIFIED,
     Check,
     Control,
     DocumentedCapabilityTest,
@@ -48,7 +48,7 @@ RUN, STOPPED = 0x0000, 0x8000
 START_STOP = Control("start_stop", 5005)
 SWITCH = Control("limit_switch", 5006, encodings=((0xAA, 0x55), (1, 0)))
 SETTING = Control("limit_setting", 5007, low=0, high=1000, restore_rank=-1)
-COMMAND = Control("ratio", 8004, words=2, readback="unproven")
+COMMAND = Control("ratio", 8004, words=2)
 
 
 class FakeClock:
@@ -73,8 +73,6 @@ class FakeClock:
 
 class FakeDevice(Port):
     """A device that limits its output to the setting while the switch is on."""
-
-    fresh = True
 
     def __init__(self, clock: FakeClock) -> None:
         """Run at full PV, the limit off, started."""
@@ -108,10 +106,6 @@ class FakeDevice(Port):
             self.reads_as.get(a, self.holding.get(a, 0))
             for a in range(address, address + count)
         ]
-
-    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
-        """Answer as `read`: a fake has no stale session."""
-        return await self.read(space, address, count)
 
     async def write(self, address: int, words: Sequence[int]) -> None:
         """Take a write, or fail it as told."""
@@ -180,7 +174,12 @@ ALL = frozenset({"limit_readback", "limit_effect", "start_stop", "ratio"})
 
 
 def _run(
-    device: FakeDevice, clock: FakeClock, checks=ALL, leave=True, kept=None
+    device: FakeDevice,
+    clock: FakeClock,
+    checks=ALL,
+    leave=True,
+    kept=None,
+    simulated=False,
 ) -> DocumentedCapabilityTest:
     kept = kept if kept is not None else []
 
@@ -196,7 +195,7 @@ def _run(
     return DocumentedCapabilityTest(
         device,
         TABLE,
-        Options(leave=leave, checks=checks),
+        Options(leave=leave, checks=checks, simulated=simulated),
         clock=clock,
         on_snapshot=keep,
     )
@@ -224,16 +223,19 @@ async def test_a_full_run_measures_and_puts_everything_back(device, clock) -> No
     assert verdicts["limit_readback"] == MATCH
     assert verdicts["limit_effect"] == CONFIRMED
     assert verdicts["start_stop"] == CONFIRMED
-    # The command register cannot be read back: written, and back unverified.
     assert verdicts["ratio"] == MATCH
-    assert {r.control: r.detail for r in outcome.restores}["ratio"] == UNVERIFIED
-    assert outcome.code == 3
+    assert outcome.code == 0
     assert device.holding == before
     assert device.state == RUN
     assert outcome.not_restored == ()
-    assert [r.control for r in outcome.unverified] == ["ratio"]
     # A 32-bit value, low word first: 70000 is 0x0001_1170.
     assert (8004, [0x1170, 0x0001]) in device.writes
+
+
+async def test_a_run_against_a_simulator_says_so(device, clock) -> None:
+    stamped = await _run(device, clock, simulated=True).async_run()
+    assert "simulator" in stamped.conditions["simulated"]
+    assert "simulated" not in (await _run(device, clock).async_run()).conditions
 
 
 async def test_a_dry_run_writes_nothing(device, clock) -> None:
@@ -401,11 +403,63 @@ async def test_a_dropped_stop_still_sends_the_start(device, clock) -> None:
     assert not outcome.not_restored
 
 
-async def test_a_refused_stop_is_not_started_or_claimed(device, clock) -> None:
+async def test_a_refused_stop_still_gets_its_start_and_claims_nothing(
+    device, clock
+) -> None:
+    """The start is one harmless write on a device that never stopped."""
+    asked: list[list[int]] = []
+    device.on_write = lambda address, words: asked.append(words)
     device.refuse[5005] = IllegalDataValueError(message="illegal data value")
     outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
     assert _verdicts(outcome)["start_stop"] == REFUSED
+    assert asked == [[STOP], [START]]
     assert outcome.restores == ()
+    assert outcome.code == 3
+
+
+async def test_a_stop_refused_and_carried_out_is_started_again(device, clock) -> None:
+    """Through a dongle a refusal can be the dongle's, with the stop gone out.
+
+    This engine does not know its transport, so it does not take a refused
+    stop for a device that runs on: stopped, with the snapshot dropped and no
+    start sent, was how an SG behind a WiNet-S would have been left.
+    """
+    original = device.write
+
+    async def refused_and_done(address, words) -> None:
+        await original(address, words)
+        if words == [STOP]:
+            raise IllegalDataValueError(message="illegal data value")
+
+    device.write = refused_and_done  # type: ignore[method-assign]
+    outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
+    assert _verdicts(outcome)["start_stop"] == REFUSED
+    assert device.state == RUN
+    assert not outcome.not_restored
+
+
+async def test_a_stop_refused_and_never_running_again_is_code_5(device, clock) -> None:
+    original = device.write
+
+    async def refused_and_done(address, words) -> None:
+        await original(address, words)
+        if words == [STOP]:
+            raise IllegalDataValueError(message="illegal data value")
+
+    device.write = refused_and_done  # type: ignore[method-assign]
+    device.never_starts = True
+    outcome = await _run(device, clock, checks=frozenset({"start_stop"})).async_run()
+    assert device.state == STOPPED
+    assert outcome.code == 5
+
+
+async def test_a_dongles_own_0x04_is_not_a_refusal(device, clock) -> None:
+    """0x04 is what a busy WiNet-S answers for itself (`model.SETTLES_NOTHING`)."""
+    device.refuse[5007] = ServerDeviceFailureError(message="server device failure")
+    outcome = await _run(
+        device, clock, checks=frozenset({"limit_readback"})
+    ).async_run()
+    assert _verdicts(outcome)["limit_readback"] == DROPPED
 
 
 async def test_start_stop_only_from_running_and_the_start_word(device, clock) -> None:

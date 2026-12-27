@@ -120,3 +120,6 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 # Home Assistant aliases httpx on import; respx's own plugin must not load first.
 addopts = "-p no:respx"
+markers = [
+    "simulator: the entry counts as the development simulator, as its serial and host say",
+]

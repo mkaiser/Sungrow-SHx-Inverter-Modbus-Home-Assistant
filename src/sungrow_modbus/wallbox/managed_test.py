@@ -30,9 +30,11 @@ after each was answered. Anything less is "could not tell".
 **The restore puts the house back, not only the registers**, never budgeted,
 never deadlined and never skipped: the user current while still in user-
 defined mode (it is writable only there), then the mode, then charging on if
-it was on and a mode change ended the session. Each by a raw read of the
-block, then the car: if a car was charging, it must be charging again, and
-still charging a minute later. A mode change ends a session only after a
+it was on and a mode change ended the session. A word the run wrote goes
+back whatever the block reads (a stale readback must not suppress it), any
+other only where it reads changed; then a raw read of the block, then the
+car: if a car was charging, it must be charging again, and still charging a
+minute later. A mode change ends a session only after a
 delay (`MODE_SETTLE`), so the restore waits that long before it reads the
 charging word: on 2026-11-16 a restore that read at once saw the house back,
 and the inverter ended the session 28 s later. A house left changed is code
@@ -50,6 +52,7 @@ from typing import Any, NamedTuple, Protocol
 
 from modbus_connection import ModbusError, ModbusExceptionError, ServerDeviceBusyError
 
+from .. import simulated
 from ..capability_test.records import Clock, RealClock
 from ..hybrid_inverter import ev_charger as ev
 from ..model import SETTLES_NOTHING
@@ -165,6 +168,10 @@ class Options:
 
     start_stop: bool = False
     """Stop the charge and start it again. Off by default: an interruption."""
+
+    simulated: bool = False
+    """Stamp the result as evidence about nothing: the device is a simulator
+    (`sungrow_modbus.simulated`)."""
 
 
 class Step(NamedTuple):
@@ -362,6 +369,8 @@ class ManagedWallboxTest:
 
     async def async_run(self) -> Outcome:
         """Run every planned check and put the house back, whatever happens."""
+        if self.options.simulated:
+            self.conditions["simulated"] = simulated.MEANS
         try:
             await self._preflight()
             if self.options.leave:
@@ -568,18 +577,27 @@ class ManagedWallboxTest:
         self.conditions["on_site"] = ON_SITE
 
     async def _restore_once(self, raw: dict[int, int]) -> bool:
+        """Write back what the run touched, and what reads changed; then verify.
+
+        A word the run wrote goes back whatever the block reads: through a
+        WiNet-S a readback can be stale, and a write that landed and lost its
+        answer would read as still original and stay in the house. A word the
+        run never wrote goes back only where it reads changed (a mode change
+        ends the session, so charging can be off untouched).
+        """
+        touched = set(self.snapshot.get("touched", ()))
         block = await self._block()
         # The user current is writable only in user-defined mode: first.
-        if block.user_current != raw[ev.USER_CURRENT]:
-            if block.mode != ev.USER_DEFINED:
+        if ev.USER_CURRENT in touched or block.user_current != raw[ev.USER_CURRENT]:
+            if ev.MODE in touched or block.mode != ev.USER_DEFINED:
                 await self.inverter.write(ev.MODE, ev.USER_DEFINED)
             await self.inverter.write(ev.USER_CURRENT, raw[ev.USER_CURRENT])
             block = await self._block()
-        if block.mode != raw[ev.MODE]:
+        if ev.MODE in touched or block.mode != raw[ev.MODE]:
             await self.inverter.write(ev.MODE, raw[ev.MODE])
             await self.clock.sleep(MODE_SETTLE)
             block = await self._block()
-        if block.charging != raw[ev.CHARGING]:
+        if ev.CHARGING in touched or block.charging != raw[ev.CHARGING]:
             await self.inverter.write(ev.CHARGING, raw[ev.CHARGING])
             block = await self._block()
         now = {

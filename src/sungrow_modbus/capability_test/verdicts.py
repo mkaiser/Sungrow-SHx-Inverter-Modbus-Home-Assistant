@@ -39,7 +39,6 @@ TWO_ANSWERS = "the WiNet-S gave two different values for it"
 #: The read that held the cable's word at both houses measured is the dump's
 #: block. Without it, the other two can agree on one made-up word.
 UNCHECKED = "the WiNet-S's value for it could not be checked"
-NO_WINDOW = "no probe value can show a decade error here"
 
 #: Ends a skip note that no moment of the day will change, so that auto
 #: repeat never waits for it (`ledger.NEEDS_LEAVE`).
@@ -70,7 +69,7 @@ STALE_READBACK = (
 #: one it refused has landed (wiki: does-a-busy-winet-s-refuse-with-0x04). So
 #: the readback and the write-path checks record it "could not tell", as the
 #: behavioural checks do, and auto repeat's three tries end the wait
-#: (`ledger.MAX_ATTEMPTS`). A cable's refusal is the device's answer.
+#: (`attempts.MAX_ATTEMPTS`). A cable's refusal is the device's answer.
 DONGLE_REFUSAL = (
     "refused through a link not known to be the inverter's own port, where a "
     "busy WiNet-S refuses writes it would take, so the refusal says nothing "
@@ -78,12 +77,13 @@ DONGLE_REFUSAL = (
 )
 
 #: Why a 13074 readback that came back a decade off settles nothing when the
-#: export limit's write scale was not determined: the run wrote its own guess,
+#: export limit's write scale was not determined, in a run kept from before
+#: runs stopped guessing (`records.BLOCK_SCHEMA`): the run wrote its own guess,
 #: the word divided by ten, so a 1:1 firmware -- or a WiNet-S echoing the word
 #: it forwarded -- reads back exactly that guess. The probe declines where the
 #: house's own limit leaves it no word to ask with (0 W at BiergitKraft's SH10T,
 #: 2026-11-21), and no moment of the day changes the house's setting.
-#: `readback` records it so, and `ledger.fold` reads kept runs the same way.
+#: `ledger.fold` reads kept runs so.
 UNDETERMINED_SCALE = (
     "the export limit's write scale was not determined, so the run wrote its "
     "own guess, a tenth of the watts, and a readback a decade off is that guess "
@@ -91,14 +91,15 @@ UNDETERMINED_SCALE = (
     f"tell, {UNCURABLE}"
 )
 
-#: Why 13074 is not written through a link not known to be a cable while its
-#: write scale is not determined: the snapshot's word handed to a firmware that
-#: multiplies stores ten times the owner's limit, the write is taken, and no
-#: readback there can show it. The probe declines at ordinary limits too, 500 W
-#: of 10 kW among them (`export_scale.choose`).
+#: Why 13074 is not written while its write scale is not known: a firmware
+#: either multiplies the word by ten or stores it as handed, and a limit
+#: written at a guess lands a decade off -- through a WiNet-S unseen, the
+#: restore's word included. The probe declines at ordinary limits too, 500 W
+#: of 10 kW among them (`export_scale.choose`); the factor measured on the
+#: exact firmware is used then (`export_scale.fallback`).
 SCALE_UNKNOWN = (
-    "not written: without the export limit's write scale a restore through a "
-    "WiNet-S could store ten times the owner's limit unseen"
+    "not written: the export limit's write scale is not known on this "
+    "firmware, and a limit written at a guessed one lands a decade off"
 )
 
 #: Which side a finding implicates, when it can be told.

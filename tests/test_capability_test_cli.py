@@ -821,3 +821,28 @@ def test_a_restore_has_no_dry_run(cli, tmp_path, capsys) -> None:
 
     assert stopped.value.code == 2
     assert "no dry run" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("rows", "stopped_at", "back"),
+    [
+        (None, None, False),  # no restore ran: nothing is known to be back
+        ([True, True], None, True),
+        ([True, False], None, False),
+        ([True], 12.5, False),  # every setting back, the inverter still stopped
+        ([], None, True),
+    ],
+)
+def test_an_interrupted_run_is_judged_by_its_finished_restore(
+    cli, rows, stopped_at, back
+) -> None:
+    """After a Ctrl+C the snapshot goes only where everything went back."""
+    from types import SimpleNamespace
+
+    run = SimpleNamespace(
+        last_restores=None
+        if rows is None
+        else [SimpleNamespace(restored=row) for row in rows],
+        snapshot=SimpleNamespace(stopped_at=stopped_at),
+    )
+    assert cli._all_back(run) is back

@@ -767,8 +767,9 @@ automation the owner made from one, can edit and can delete.
   (`CONTROL_REQUIRES`, `WITHHELD_FROM`, applied by `capabilities.grant`).
   Narrower than the table: a behavioural check only, the newest run that
   settled it decides, a run that left the house changed (outcome 5) or was
-  simulated unlocks nothing (only the terminal script stamps a run as simulated:
-  one started from Home Assistant against a simulator is not, T-295 (Simulator runs from HA)), and the kept runs go with a firmware update, a
+  simulated unlocks nothing (the terminal script is told with `--simulated`; the integration stamps a run whose device
+  answers the simulator's placeholder serial or is reached on a loopback address, `sungrow_modbus.simulated`, and the
+  SG's, iHomeManager's and wallbox's runs are stamped and kept apart the same way), and the kept runs go with a firmware update, a
   new diagnosis schema or *Clear test results*. A changed set reloads the
   entry once no run is going and auto repeat is off, since a reload ends
   both; the offered document is carried across it (`diagnosis.KEPT_STATES`).

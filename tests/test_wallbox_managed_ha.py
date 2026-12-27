@@ -249,7 +249,13 @@ async def test_a_managed_leftover_is_put_back_through_the_inverter_first(
     with patch.object(units.inverter, "write_register", watching):
         await _run(hass, wallbox)
 
-    assert writes[:2] == [(ev.USER_CURRENT, 160), (ev.MODE, ev.FAST)]
+    # Both were touched, so both go back whatever the block reads, and the
+    # mode the current needs is set, not read.
+    assert writes[:3] == [
+        (ev.MODE, ev.USER_DEFINED),
+        (ev.USER_CURRENT, 160),
+        (ev.MODE, ev.FAST),
+    ]
     assert [units.inverter.holding[ev.CHARGING + i] for i in range(11)] == BLOCK
 
 

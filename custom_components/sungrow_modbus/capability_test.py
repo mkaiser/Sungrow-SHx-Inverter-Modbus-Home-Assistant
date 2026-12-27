@@ -27,14 +27,12 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence
-from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import CALLBACK_TYPE, HassJob, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
-from homeassistant.util import dt as dt_util
 from sungrow_modbus.capability_test import (
     CapabilityTest,
     Options,
@@ -46,8 +44,8 @@ from sungrow_modbus.capability_test import (
 from sungrow_modbus.capability_test.ledger import can_fold, fold_key
 
 from .const import CONF_BATTERY_MAX_POWER, DOMAIN
-from .diagnosis_settings import permissions
-from .kept_firmware import kept_under, key_of, to_keep
+from .diagnosis_settings import on_a_simulator, permissions
+from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, kept_under, key_of, to_keep
 from .write_owner import async_test_owns_writes, cluster_busy
 
 if TYPE_CHECKING:
@@ -217,11 +215,6 @@ def _unrestored(results: Sequence[RestoreResult]) -> set[str]:
 LEDGER_VERSION = 1
 LEDGER_KEY = f"{DOMAIN}.capability_ledger"
 
-#: How much the ledger keeps. A day's collection is a handful of runs; the
-#: bounds only stop a forgotten automation from growing it without end.
-LEDGER_MAX_RUNS = 50
-LEDGER_MAX_AGE = timedelta(days=30)
-
 
 def _ledger_store(
     hass: HomeAssistant, entry: SungrowConfigEntry
@@ -267,17 +260,7 @@ async def _async_ledger(
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return the firmware to keep runs under, and the runs kept for it."""
     data = await _ledger_store(hass, entry).async_load()
-    keep_under = kept_under(data, firmware)
-    if data is None or keep_under is None:
-        return firmware, []
-    cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
-    runs = [
-        run
-        for run in data.get("runs") or []
-        if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
-        and when >= cutoff
-    ]
-    return keep_under, runs[-LEDGER_MAX_RUNS:]
+    return kept_runs(data, firmware)
 
 
 async def async_ledger_add(
@@ -415,6 +398,9 @@ class CapabilityTestRunner:
             # would compute the unconstrained ceiling and could ask the pack
             # for more than its owner has said it should ever be asked for.
             configured_battery_w=options.get(CONF_BATTERY_MAX_POWER) or None,
+            # A simulator cannot produce a finding: its run is stamped, kept
+            # apart from a device's (`ledger.fold_key`) and unlocks nothing.
+            simulated=on_a_simulator(self.entry),
             **permissions(options),
         )
 
@@ -458,7 +444,7 @@ class CapabilityTestRunner:
 
     async def async_run(self, on_progress: Any = None) -> dict[str, Any]:
         """Run the procedure and return the block for the diagnosis document."""
-        from .repairs import async_raise
+        from .repairs import async_clear, async_raise
 
         runtime = self.entry.runtime_data
         coordinator = next(iter(runtime.coordinators.values()))
@@ -503,16 +489,21 @@ class CapabilityTestRunner:
         try:
             # The controls refuse from before the snapshot until the restore
             # is checked: a write in between would be undone by the restore,
-            # and read as this run's effect.
-            async with async_test_owns_writes([self.entry], self.entry.title):
+            # and read as this run's effect. The same hold keeps the link
+            # open under an unload and asks this run to end when Home
+            # Assistant stops (`async_test_owns_writes`).
+            async with async_test_owns_writes(
+                [self.entry], self.entry.title, stop=self.request_stop
+            ):
                 outcome = await self._test.async_run()
         except (asyncio.CancelledError, Exception):
             # A restart, an unload or a fault of the engine's own: its restore
-            # ran to its end before this reached here. On an unload and on
-            # Home Assistant's stop the shared connection may be closed under
-            # it, and then nothing went back. Keep only what did not go
-            # back, so a restore that completed leaves no repair behind, and
-            # say so at once where one did not.
+            # ran to its end before this reached here, on a link the run held
+            # itself (`async_test_owns_writes`), so an unload did not close it.
+            # Home Assistant's stop does: core closes every connection then,
+            # and what the restore had not written by then did not go back.
+            # Keep only what did not go back, so a restore that completed
+            # leaves no repair behind, and say so at once where one did not.
             restores = self._test.last_restores
             leftover = await async_leftover(self.hass, self.entry)
             if restores is not None and leftover is not None:
@@ -523,6 +514,10 @@ class CapabilityTestRunner:
                 )
             if leftover is not None:
                 async_raise(self.hass, self.entry, leftover)
+            else:
+                # The setup that followed an unload may have raised the repair
+                # from the snapshot this restore has served since.
+                async_clear(self.hass, self.entry)
             raise
         finally:
             self._disarm_shutdown_guard()

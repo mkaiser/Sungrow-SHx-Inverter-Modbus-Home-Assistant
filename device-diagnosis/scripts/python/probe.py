@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from collections.abc import Coroutine
+from collections.abc import Callable, Coroutine, Iterator
 import contextlib
 from datetime import UTC, datetime
 import ipaddress
@@ -35,6 +35,7 @@ import logging
 import os
 from pathlib import Path
 import shlex
+import signal
 import sys
 import time
 from typing import Any, NamedTuple
@@ -863,14 +864,75 @@ def _ignore_resets(loop: asyncio.AbstractEventLoop, context: dict) -> None:
     loop.default_exception_handler(context)
 
 
+#: What every Ctrl+C after the first prints, and nothing else happens.
+RESTORING = b"\nrestoring, please wait\n"
+
+
 def run[T](main: Coroutine[Any, Any, T]) -> T:
-    """`asyncio.run`, with a device's connection resets kept quiet."""
+    """`asyncio.run`, with Ctrl+C that cannot cut a restore short.
 
-    async def quiet() -> T:
-        asyncio.get_running_loop().set_exception_handler(_ignore_resets)
-        return await main
+    `asyncio.run` cancels the main task on the first Ctrl+C, which a restore's
+    shield absorbs, and raises `KeyboardInterrupt` inside the loop on the
+    second, which nothing absorbs: a restore was skipped half done from a
+    terminal. Here the first Ctrl+C cancels the run once and every later one
+    only says that a restore is going on. Ends in `KeyboardInterrupt` once the
+    cancelled run is through, as before.
 
-    return asyncio.run(quiet())
+    A plain `signal.signal` handler, not `loop.add_signal_handler`: the
+    diagnosis runs on Windows too, where asyncio has none. A kill from outside
+    is not caught: the snapshot stays for `--restore`.
+
+    Also keeps a device's connection resets quiet.
+    """
+
+    async def guarded() -> T:
+        loop = asyncio.get_running_loop()
+        loop.set_exception_handler(_ignore_resets)
+        task = asyncio.current_task()
+        assert task is not None
+        asked = False
+
+        def on_interrupt(_signum: int, _frame: Any) -> None:
+            nonlocal asked
+            if asked:
+                # Not print(): a handler may run inside a print of the run's.
+                with contextlib.suppress(OSError):
+                    os.write(2, RESTORING)
+                return
+            asked = True
+            loop.call_soon_threadsafe(task.cancel)
+
+        previous = signal.signal(signal.SIGINT, on_interrupt)
+        try:
+            return await main
+        finally:
+            signal.signal(signal.SIGINT, previous)
+
+    try:
+        return asyncio.run(guarded())
+    except asyncio.CancelledError:
+        raise KeyboardInterrupt from None
+
+
+@contextlib.contextmanager
+def interrupted(
+    put_back: Callable[[], bool], settle: Callable[[], object]
+) -> Iterator[None]:
+    """Let a finished restore, not the Ctrl+C, decide what an interrupted run left.
+
+    Around the await of a run or a restore. A Ctrl+C cancels it once (`run`),
+    the restore behind its shield runs to its end, and the cancellation then
+    arrives here with the result that would have been returned thrown away.
+    Where `put_back()` says everything went back, `settle()` removes the
+    snapshot or stops naming it, so the interrupt does not end in exit 5 and
+    an instruction to restore what is already back.
+    """
+    try:
+        yield
+    except asyncio.CancelledError:
+        if put_back():
+            settle()
+        raise
 
 
 def use_utf8_console() -> None:

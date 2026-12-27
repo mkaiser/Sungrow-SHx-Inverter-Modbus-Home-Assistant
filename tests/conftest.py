@@ -130,6 +130,9 @@ class InstantClock(FakeClock):
         await asyncio.sleep(0)
 
 
+#: The reference SH10RT's firmware string at register 13250.
+REFERENCE_FIRMWARE = "SAPPHIRE-H_B001.V000.P020"
+
 #: Protocol address of the export power limit (register 13074).
 EXPORT_LIMIT_ADDRESS = 13073
 
@@ -142,9 +145,8 @@ def sungrow_unit() -> MockModbusUnit:
     **13074 multiplies a write by ten before storing it** -- measured six times
     on the reference machine and replicated at a second house on a different
     model through a dongle -- so a double that stored the word it was handed
-    would be a device nobody owns, and the asymmetric write scale that
-    `registers.AsymmetricNumberField` exists for would look like a bug here and
-    be correct on a roof.
+    would be a device nobody owns, and writing at the factor `export_scale`
+    measures would look like a bug here and be correct on a roof.
 
     What is deliberately *not* modelled: the register only behaves this way
     while feed-in limitation is on, and ignores writes entirely while it is
@@ -206,6 +208,24 @@ def _no_export_scale_pause(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _entries_stand_for_devices(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep the suite's entries from counting as the development simulator.
+
+    They carry the placeholder serial on 127.0.0.1, both of which mark a
+    simulator (`sungrow_modbus.simulated`), and stand for devices all the
+    same: stamped, every run here would leave out what a simulator cannot
+    answer. A test of the stamp itself is marked `simulator`.
+    """
+    if "simulator" in request.keywords:
+        return
+    from sungrow_modbus import simulated
+
+    monkeypatch.setattr(simulated, "why", lambda _serial, _host: None)
+
+
+@pytest.fixture(autouse=True)
 def _no_network_names(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep the diagnosis's mDNS browse, DNS lookup and ARP read off the network.
 
@@ -239,8 +259,15 @@ def full_unit(sungrow_unit: MockModbusUnit) -> MockModbusUnit:
     faithful picture of a device that does not answer them -- and a run against
     it is worth having, because it exercises the path where the procedure
     declines to guess. This one is the other case.
+
+    It also states the reference machine's firmware at register 13250, which
+    multiplies a word written to 13074 as this double does: where the scale
+    probe declines, a run writes at the factor measured on that firmware
+    (`export_scale.WRITE_SCALE_ON_FIRMWARE`) and at none on an unnamed one.
     """
     sungrow_unit.input[5621] = 0  # export limit minimum, 10 W per count
     sungrow_unit.input[5622] = 1000  # export limit maximum: 10 kW
     sungrow_unit.input[5627] = 50  # BDC rated power, 100 W per count: 5 kW
+    for offset, word in enumerate(encode_string(REFERENCE_FIRMWARE, 15)):
+        sungrow_unit.input[13249 + offset] = word
     return sungrow_unit

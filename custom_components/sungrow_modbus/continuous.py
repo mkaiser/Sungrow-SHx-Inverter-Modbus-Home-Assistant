@@ -92,7 +92,7 @@ GAP_VAIN = timedelta(minutes=60)
 #: would leave most of it unused. Not shorter, because every run interrupts the
 #: charge (stop and start, a phase switch, 75 s unread), and a car stopped
 #: every few minutes may stop resuming. Only checks still missing
-#: run, each at most `ledger.MAX_ATTEMPTS` times, so it cannot run for ever.
+#: run, each at most `attempts.MAX_ATTEMPTS` times, so it cannot run for ever.
 WALLBOX_ALONE_INTERVAL = timedelta(minutes=15)
 
 #: How long auto repeat stays on only to watch the readings' checks, once no
@@ -451,7 +451,7 @@ class ContinuousCapabilityTest:
         device's own ledger (`documented_ledger.awaited`), judged by its table's
         needs on the last poll (an SG only while it feeds the grid), for the
         checks the owner allows and no run established, each tried at most
-        `documented_ledger.MAX_ATTEMPTS` times.
+        `attempts.MAX_ATTEMPTS` times.
         """
         waiting = self.runner.documented_awaited()
         if not waiting:

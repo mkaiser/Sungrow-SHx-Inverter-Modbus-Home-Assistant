@@ -469,6 +469,7 @@ def test_a_dongle_gets_no_fresh_session() -> None:
     assert ledger.fold_key({"transport": "dongle", "fresh_session": False}) == (
         "dongle",
         False,
+        False,
     )
 
 

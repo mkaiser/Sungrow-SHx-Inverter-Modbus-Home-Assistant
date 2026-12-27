@@ -253,3 +253,39 @@ async def test_a_car_left_stopped_is_an_error_until_it_charges_or_is_unplugged(
     wallbox.input[wct.PILOT] = 1190
     assert await wbt.async_restore_leftover(hass, entry)
     assert _issue(hass, entry) is None
+
+
+async def test_a_fix_that_puts_back_one_of_two_lists_only_the_other(
+    hass: HomeAssistant,
+) -> None:
+    """The repair names what is still changed, not what the fix has just put back.
+
+    The snapshot keeps both: the restore's order depends on which registers
+    were written together.
+    """
+    from modbus_connection import IllegalDataAddressError
+
+    wallbox = charging_wallbox(charging=False)
+    entry = await setup_wallbox_capability_entry(hass, wallbox)
+    wallbox.holding[wct.OUTPUT_CURRENT] = 0
+    wallbox.holding[wct.PHASE_SETPOINT] = 1
+    await _reload_with(hass, entry, _leftover(OUTPUT_CURRENT=320, PHASE_SETPOINT=0))
+    assert "32 A" in _issue(hass, entry).translation_placeholders["settings"]
+    real_write = wallbox.write_register
+
+    async def refuses_the_phase(address: int, value: int) -> Any:
+        if address == wct.PHASE_SETPOINT:
+            raise IllegalDataAddressError(message="illegal data address")
+        return await real_write(address, value)
+
+    with patch.object(wallbox, "write_register", refuses_the_phase):
+        assert not await wbt.async_restore_leftover(hass, entry)
+
+    assert wallbox.holding[wct.OUTPUT_CURRENT] == 320
+    leftover = await wbt.async_leftover(hass, entry)
+    assert leftover is not None
+    assert set(leftover["touched"]) == {wct.OUTPUT_CURRENT, wct.PHASE_SETPOINT}
+    assert wbt.still_changed(leftover) == [wct.PHASE_SETPOINT]
+    settings = _issue(hass, entry).translation_placeholders["settings"]
+    assert "32 A" not in settings
+    assert settings.count("\n") == 0

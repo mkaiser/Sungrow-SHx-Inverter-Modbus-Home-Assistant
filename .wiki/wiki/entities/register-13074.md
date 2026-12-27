@@ -24,6 +24,7 @@ entry.
 | [PEARL-H_B001.V001.P038](firmware-pearl-h-b001-v001-p038.md) (SH10T) | **unmeasured**: the house holds 0 W, so the probe has no word to ask with, and leg B's "wrong slope" is the run's own division by ten read back through a WiNet-S2 | [BiergitKraft](installation-biergitkraft.md) ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md)) |
 | [PEARL-H_B000.V000.P073](firmware-pearl-h-b000-v000-p073.md) (SH25T) | stored as handed, **by the integration's own write**: 10600 W asked, word 1060 sent by the divide-by-ten fallback, 1060 held -- with feed-in limitation **off** (#817) | [WS](installation-ws.md), through a WiNet-S2 ([the diagnosis](../sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md)) |
 | [PEARL-H_B000.V000.P069](firmware-pearl-h-b000-v000-p069.md) (SH15T) | stored as handed: the capability test's probe wrote the held 15000 W back and it was accepted, where 150000 W would be refused | [jusmop](installation-jusmop.md), through a WiNet-S ([the diagnosis](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)) |
+| [PEARL-H_01011.01.30](firmware-pearl-h-01011-01-30.md) (SH15T, no 13250) | stored as handed: the capability test's probe wrote the held 15000 W back and it was accepted, where 150000 W would be refused | an anonymous SH15T, over RS485 through a Modbus server ([the diagnosis](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)) |
 | [01011.95.03](firmware-sapphire-h-01011-95-03.md) | stored as handed | [fwitten](installation-fwitten.md) before P023 |
 | [01011.51.04](firmware-sapphire-h-01011-51-04.md) | stored as handed: the held 10000 accepted written back, 600 read back 600 over the cable | [JP](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md) |
 | 01011.95.07 (SH10RT) | stored as handed, **by the owner's report only**: the integration's probe accepted the held word and stored 1 (#802, a comment of 2026-12-06); no document | the [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) before P023 |
@@ -125,11 +126,13 @@ limit above now agrees with, though a dongle may equally report the word it forw
 
 ## How the code carries it
 
-- `registers.AsymmetricNumberField` holds the common case:
-  `write_units_per_count=10`, and `scale` 1 because that is what the register
-  contains. It cannot live in `modbus-connection`, whose `NumberField`
-  shares one scale by design. The difference from the YAML is declared on
-  the field, in `src/sungrow_modbus/hybrid_inverter/registers.py`.
+- **The field is plain**: `export_power_limit` in `src/sungrow_modbus/hybrid_inverter/registers.py` reads watts and
+  carries no write scale, because none is right at every house. Nothing writes the limit through it: the number
+  entity and the capability test send the raw word at a factor (`export_scale.word_for`), and
+  `tests/test_write_safety.py` holds the field and the two words apart.
+- **A factor is never guessed.** It is the probe's answer, else the one measured on the exact firmware
+  (`export_scale.WRITE_SCALE_ON_FIRMWARE`, each key held to this page by `tests/test_export_scale.py`), else, for
+  the number entity, the word as handed while feed-in limitation is off (`export_scale.fallback`), else no write.
 - **`sungrow_modbus.hybrid_inverter.export_scale` asks the inverter** with one
   write that changes nothing on either firmware. It writes the held word back
   when ten times that word would be out of range, or a tenth of it when that
@@ -169,9 +172,14 @@ limit above now agrees with, though a dongle may equally report the word it forw
   and back to the snapshot's word the moment the register is restored.
   It does so only with `--enable-export-limit`, because it curtails a real
   house.
-- **Off a cable the capability test writes 13074 only at a measured factor**, or where the house holds 0 W
-  ([the restore](../concepts/capability-test-restore.md)). A house whose limit leaves the probe no safe word, such as
-  500 W of 10 kW, gets no readback and no export check through a dongle; over the cable both run, divided by ten.
+- **The capability test writes 13074 only at a known factor**, on a cable too and at a house holding 0 W
+  ([the restore](../concepts/capability-test-restore.md)): the probe's, else the one measured on its firmware. A
+  house whose limit leaves the probe no safe word, such as 500 W of 10 kW or 0 W, on a firmware nobody measured
+  gets no export check and no feed-in ratio check, and the run says so (`SCALE_UNKNOWN`). The register's own
+  readback alone is written as handed where feed-in limitation is off and stays off (`_handed_while_off` in
+  `src/sungrow_modbus/capability_test/readback.py`). A run's block says what it wrote at
+  (`conditions.export_write_scale.written_at`); the factor table is built from the probe's answer alone
+  (`scripts/generate/firmware_measured.py`).
 - The export limit's behavioural check can only catch a decade that is too
   small. A cap ten times too large leaves the export where it was, so leg B
   is the only way to catch that direction.

@@ -330,7 +330,7 @@ class WritePathSteps(EffectSteps):
             # say the same, so it is noted as waiting cannot change it: the
             # next runs leave it out (`ledger.futile`) rather than write a
             # value over the battery's ceiling each time. An unknown transport
-            # may be a cable next time, so it is left to `MAX_ATTEMPTS`.
+            # may be a cable next time, so it is left to `attempts.MAX_ATTEMPTS`.
             cure = f", {UNCURABLE}" if self.direct is False else ""
             return [
                 row(

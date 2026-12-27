@@ -30,6 +30,7 @@ one for changed entity ids `id_changes.py`.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import logging
 
 from homeassistant.components.repairs import (
@@ -47,7 +48,7 @@ from sungrow_modbus.wallbox import capability_test as wct
 from .const import DOMAIN
 from .energy_sums import ISSUE_PREFIX as ENERGY_SUM_PREFIX
 from .id_changes import ISSUE_PREFIX as ID_CHANGES_PREFIX
-from .texts import Texts, async_texts
+from .texts import Texts, async_cached_texts, async_texts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,6 +105,13 @@ def wallbox_issue_id(entry: ConfigEntry) -> str:
     return f"{WALLBOX_ISSUE_PREFIX}_{entry.entry_id}"
 
 
+def _wallbox_changed(leftover: Mapping[str, object]) -> list[int]:
+    """Return the registers of a wallbox leftover that are still not back."""
+    from .wallbox_capability_test import still_changed
+
+    return still_changed(leftover)
+
+
 async def async_wallbox_settings(
     hass: HomeAssistant, leftover: dict[str, object]
 ) -> str:
@@ -115,7 +123,7 @@ async def async_wallbox_settings(
     """
     texts = await async_texts(hass)
     raw: dict[int, int] = leftover["raw"]  # type: ignore[assignment]
-    touched: list[int] = leftover["touched"]  # type: ignore[assignment]
+    touched = _wallbox_changed(leftover)
     lines = []
     for address in touched:
         word = raw.get(address)
@@ -170,7 +178,7 @@ async def async_raise_wallbox(
     morning, too late.
     """
     raw: dict[int, int] = leftover["raw"]  # type: ignore[assignment]
-    touched: list[int] = leftover["touched"]  # type: ignore[assignment]
+    touched = _wallbox_changed(leftover)
     serious = (
         bool(leftover.get("managed"))
         or (wct.ENABLED in touched and raw.get(wct.ENABLED) == 1)
@@ -251,7 +259,7 @@ def documented_issue_id(entry: ConfigEntry) -> str:
     return f"{DOCUMENTED_ISSUE_PREFIX}_{entry.entry_id}"
 
 
-def documented_settings(leftover: dict[str, object]) -> str:
+def documented_settings(texts: Texts, leftover: dict[str, object]) -> str:
     """List what is still changed: each control and the word it should hold."""
     raw: dict[str, int] = leftover.get("raw") or {}  # type: ignore[assignment]
     touched: list[str] = leftover.get("touched") or []  # type: ignore[assignment]
@@ -259,7 +267,7 @@ def documented_settings(leftover: dict[str, object]) -> str:
         f"- {name}: {raw[name]:#x} ({raw[name]})" for name in touched if name in raw
     ]
     if leftover.get("stopped_at") is not None:
-        lines.insert(0, "- start_stop: the inverter may still be stopped")
+        lines.insert(0, f"- {texts('left_may_be_stopped')}")
     return "\n".join(lines)
 
 
@@ -290,7 +298,7 @@ def async_raise_documented(
         translation_key=_documented_translation(entry),
         translation_placeholders={
             "name": entry.title,
-            "settings": documented_settings(leftover),
+            "settings": documented_settings(async_cached_texts(hass), leftover),
         },
         data={"entry_id": entry.entry_id, "documented": True},
     )
@@ -323,7 +331,9 @@ class DocumentedTestRepairFlow(RepairsFlow):
             return self.async_show_form(
                 step_id="confirm",
                 description_placeholders={
-                    "settings": documented_settings(self.leftover)
+                    "settings": documented_settings(
+                        async_cached_texts(self.hass), self.leftover
+                    )
                 },
             )
         from .documented_capability_test import async_restore_leftover

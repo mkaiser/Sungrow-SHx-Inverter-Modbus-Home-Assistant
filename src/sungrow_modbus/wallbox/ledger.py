@@ -17,6 +17,7 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
+from ..attempts import spent, waited_for
 from ..capability_test import ledger as inverter_ledger, verdicts as inverter
 from ..document_privacy import without_targets
 from . import capability_test as wct, managed_test as mt
@@ -26,10 +27,6 @@ LEDGER_SCHEMA = 1
 
 #: The document block's name.
 DOCUMENT = "wallbox_capability_test"
-
-#: A check whose need was met and still did not settle is tried this many
-#: times in all, then reported as not settled.
-MAX_ATTEMPTS = 3
 
 FINDING, ANSWERED, ESTABLISHED = 5, 4, 3
 RANK: dict[str, int] = {
@@ -227,9 +224,18 @@ def managed_block(
     return built
 
 
-def fold_key(run: Mapping[str, Any]) -> tuple[str, bool]:
-    """Return what two runs must share to be folded: the path and its session."""
-    return str(run.get("transport")), bool(run.get("fresh_session"))
+def fold_key(run: Mapping[str, Any]) -> tuple[str, bool, bool]:
+    """Return what two runs must share to be folded.
+
+    The path and its session, and whether the run was made against a
+    simulator: that is evidence about no device, and must not sit among runs
+    that are.
+    """
+    return (
+        str(run.get("transport")),
+        bool(run.get("fresh_session")),
+        bool((run.get("conditions") or {}).get("simulated")),
+    )
 
 
 def fold(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -296,17 +302,18 @@ def awaited(
 ) -> list[tuple[str, str]]:
     """Return (check, what it needs) for every allowed check still unsettled.
 
-    A check tried `MAX_ATTEMPTS` times without settling is not waited for: it
-    is reported as not settled, and a car's own limit never ends a day's run.
+    A check tried `attempts.MAX_ATTEMPTS` times without settling is not waited
+    for: it is reported as not settled, and a car's own limit never ends a
+    day's run. A try is a run whose need was met and that still did not settle.
     Nor is one a run never does (`NEVER_RUN`).
     """
     rows = (folded or {}).get("checks") or {}
     out: list[tuple[str, str]] = []
     for name in sorted(enabled_checks(options) - NEVER_RUN.keys()):
         row = rows.get(name)
-        if row is not None and row["established"]:
-            continue
-        if row is not None and row.get("attempts", 0) >= MAX_ATTEMPTS:
+        if row is not None and not waited_for(
+            established=row["established"], attempts=row.get("attempts", 0)
+        ):
             continue
         out.append((name, CHECKS[name][0]))
     return out
@@ -342,7 +349,7 @@ def still_missing(
             why = f"never run: {NEVER_RUN[name]}"
         elif row is None:
             why = f"never ran: needs {CHECKS[name][0]}"
-        elif row.get("attempts", 0) >= MAX_ATTEMPTS:
+        elif spent(row.get("attempts", 0)):
             why = f"not settled after {row['attempts']} tries: {row['detail']}"
         else:
             why = f"{row['verdict']}: {row['detail']}"

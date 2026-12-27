@@ -17,7 +17,7 @@ from sungrow_modbus.capability_test import (
     Snapshot,
 )
 
-from .conftest import FakeClock
+from .conftest import REFERENCE_FIRMWARE, FakeClock, encode_string
 
 #: Protocol address of register 13087, the feed-in limitation switch.
 EXPORT_MODE_ADDRESS = 13086
@@ -102,6 +102,16 @@ def firmware(unit: MockModbusUnit, *, multiplies: bool) -> None:
         await plain(address, stored)
 
     unit.write_register = write_register  # type: ignore[method-assign]
+
+
+def states_firmware(unit: MockModbusUnit, name: str = REFERENCE_FIRMWARE) -> None:
+    """Make the unit answer register 13250 with `name`.
+
+    The reference firmware multiplies a word written to 13074, as the shared
+    double does; "" is a firmware nobody measured.
+    """
+    for offset, word in enumerate(encode_string(name, 15)):
+        unit.input[13249 + offset] = word
 
 
 async def preflighted(unit: MockModbusUnit) -> CapabilityTest:

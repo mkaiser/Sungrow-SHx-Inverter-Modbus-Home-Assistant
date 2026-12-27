@@ -109,12 +109,14 @@ class PreflightSteps(RestoreSteps):
         In Home Assistant this list is the only protection a button press has,
         because a button has no confirmation dialog. So every refusal is worded
         as the whole explanation rather than as a code, and every one of them
-        is checked *before* the snapshot is spent.
+        is checked *before* the snapshot is spent. Each reads what the
+        preflight's refresh answered (`_now`), never the poll before it: a run
+        must not be let through on the running state of a minute ago.
         """
         if self.options.forced_startup:
             self._standby_guards()
             return
-        state = self._value("running_state_raw")
+        state = self._now("running_state_raw")
         if state is None:
             raise Guard(
                 "The inverter did not report a running state, so this run cannot "
@@ -130,7 +132,7 @@ class PreflightSteps(RestoreSteps):
                 "measurement here is about what it does while it works, so start "
                 "it and try again."
             )
-        pv = self._value("total_dc_power")
+        pv = self._now("total_dc_power")
         self.conditions["pv_w"] = pv
         # A restart alone writes no control and needs no sun: its generating
         # time is simply not measured in the dark.
@@ -141,7 +143,7 @@ class PreflightSteps(RestoreSteps):
                 "measures what the inverter does with the sun it has, so run it "
                 "while it is generating, or ask for the readback half alone."
             )
-        soc = self._value("battery_level")
+        soc = self._now("battery_level")
         self.conditions["soc_percent"] = soc
         if Capability.BATTERY in self.capabilities and soc is None:
             raise Guard(
@@ -163,7 +165,7 @@ class PreflightSteps(RestoreSteps):
                 "This inverter does not answer register 13017, so it has no "
                 "forced startup to test."
             )
-        state = self._value("running_state_raw")
+        state = self._now("running_state_raw")
         label = None if state is None else RUNNING_STATES.get(int(state))
         if label is None or label.lower() != "standby":
             shown = label or ("no state" if state is None else f"0x{int(state):04X}")
@@ -173,8 +175,8 @@ class PreflightSteps(RestoreSteps):
                 "at the minimum and no PV, so run it then -- usually at night "
                 "with an empty battery."
             )
-        soc = self._value("battery_level")
-        minimum = self._value("battery_min_soc")
+        soc = self._now("battery_level")
+        minimum = self._now("battery_min_soc")
         self.conditions["soc_percent"] = soc
         if soc is None or minimum is None:
             raise Guard(
@@ -187,7 +189,7 @@ class PreflightSteps(RestoreSteps):
                 f"{float(minimum):.0f} % minimum, so this standby is not the "
                 "low-SoC one register 13017 is for."
             )
-        pv = self._value("total_dc_power")
+        pv = self._now("total_dc_power")
         self.conditions["pv_w"] = pv
         if pv is not None and pv >= MIN_PV_W:
             raise Guard(
@@ -265,7 +267,9 @@ class PreflightSteps(RestoreSteps):
         """
         for attempt in (1, 2, 3):
             await self._refresh(probe.component)
-            value = self._value(probe.field)
+            # Not `_value`: after a lost refresh that is the poll before, and
+            # it would be stored beside a word read now.
+            value = self._now(probe.field)
             raw = await self._raw(probe)
             if value is not None and raw is not None:
                 return value, raw
@@ -357,7 +361,17 @@ class PreflightSteps(RestoreSteps):
     async def _preflight(self) -> None:
         """Read everything, resolve the plan, and persist the before-state."""
         self._step("reading the inverter")
-        await self._refresh(*STATE_COMPONENTS, *SAMPLE_COMPONENTS)
+        names = (*STATE_COMPONENTS, *SAMPLE_COMPONENTS)
+        await self._refresh(*names)
+        # The guards below decide whether anything may be written, on what
+        # these read *now* (`_now`): a lost read is asked again, as
+        # `_snapshot_read` does, before it counts as nothing read.
+        for _ in range(2):
+            lost = sorted(self._unanswered.intersection(names))
+            if not lost:
+                break
+            await self.clock.sleep(SNAPSHOT_PAUSE)
+            await self._refresh(*lost)
         self.capabilities = with_sungrow_battery(
             self.inverter.capabilities(),
             pack_found=self._sungrow_pack,

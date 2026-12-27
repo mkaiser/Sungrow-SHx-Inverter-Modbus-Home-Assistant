@@ -21,7 +21,12 @@ from sungrow_modbus.capability_test.probes import (
     FORCE_CHARGE,
     MODE_ON,
 )
-from sungrow_modbus.capability_test.verdicts import NO_SNAPSHOT, TWO_ANSWERS, UNCHECKED
+from sungrow_modbus.capability_test.verdicts import (
+    NO_SNAPSHOT,
+    SCALE_UNKNOWN,
+    TWO_ANSWERS,
+    UNCHECKED,
+)
 
 from .capability_run_helpers import (
     CHARGE_ADDRESS,
@@ -30,6 +35,7 @@ from .capability_run_helpers import (
     EXPORT_MODE_ADDRESS,
     charge_probe,
     preflighted,
+    states_firmware,
 )
 from .conftest import FakeClock
 
@@ -276,6 +282,7 @@ async def test_a_dongle_run_with_no_known_factor_leaves_the_export_limit_alone(
     full_unit.input[5622] = 1000
     full_unit.holding[EXPORT_LIMIT_ADDRESS] = 500
     full_unit.holding[EXPORT_MODE_ADDRESS] = MODE_ON
+    states_firmware(full_unit, "")
     run = await preflighted(full_unit)
     run.direct = False
     written: list[int] = []
@@ -292,14 +299,15 @@ async def test_a_dongle_run_with_no_known_factor_leaves_the_export_limit_alone(
     assert all(row.restored for row in restores)
 
 
-async def test_a_dongle_run_with_no_known_factor_still_tests_a_limit_of_zero(
+async def test_a_run_with_no_known_factor_does_not_test_a_limit_of_zero_either(
     full_unit: MockModbusUnit,
 ) -> None:
-    """0 W goes back as 0 at any factor, so this house's limit is still written."""
+    """0 W goes back as 0 at any factor; the test value does not go out at one."""
     full_unit.input[5621] = 0
     full_unit.input[5622] = 1000
     full_unit.holding[EXPORT_LIMIT_ADDRESS] = 0
     full_unit.holding[EXPORT_MODE_ADDRESS] = MODE_ON
+    states_firmware(full_unit, "")
     run = await preflighted(full_unit)
     run.direct = False
 
@@ -308,6 +316,7 @@ async def test_a_dongle_run_with_no_known_factor_still_tests_a_limit_of_zero(
 
     assert run.export_write_scale is None
     row = next(r for r in rows if r.field == "export_power_limit")
-    assert row.written is not None
+    assert row.written is None
+    assert SCALE_UNKNOWN in (row.detail or row.verdict)
     assert full_unit.holding[EXPORT_LIMIT_ADDRESS] == 0
     assert all(row.restored for row in restores)

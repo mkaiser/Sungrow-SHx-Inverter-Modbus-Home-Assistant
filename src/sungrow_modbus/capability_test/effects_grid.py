@@ -130,6 +130,22 @@ class GridSteps(BracketSteps):
                 self._note(f"no import limit check: the forced charge {failure}")
                 return []
             await self.clock.sleep(SETTLE)
+            # The cap is sized on, and judged against, the import this charge
+            # makes: a charge that did not take leaves the house's own import,
+            # and a cap halfway down it would read as "nothing moved".
+            taking = self._charging(await self._one_sample())
+            accepted = self.accepted_forced_w or charge
+            if taking is None or taking < accepted / 2:
+                self._worst(3)
+                self._note(
+                    "no import limit check: the forced charge did not take "
+                    + (
+                        "(the battery power did not read)"
+                        if taking is None
+                        else f"({taking:.0f} W of {accepted:.0f} W)"
+                    )
+                )
+                return []
             sizing = await self._window(self._importing)
             cap = None if not sizing else self._import_cap(median(sizing), charge)
             if cap is None:
@@ -390,7 +406,7 @@ class GridSteps(BracketSteps):
         target = export_cap()
         low, high = self.snapshot.bounds[probe.field]
         target = min(max(target, low), high)
-        sample = await self._sample()
+        sample = await self._one_sample()
         exporting = self._exporting(sample) or 0.0
         from_pv = pv_export(exporting, sample.battery) or 0.0
         if from_pv >= MIN_EXPORT_W:
@@ -428,7 +444,7 @@ class GridSteps(BracketSteps):
             discharging = await self._force_export(sample)
             if discharging is None:
                 return []
-            exporting = self._exporting(await self._sample()) or 0.0
+            exporting = self._exporting(await self._one_sample()) or 0.0
             if exporting < MIN_EXPORT_W:
                 await self._unforce()
                 self._note(

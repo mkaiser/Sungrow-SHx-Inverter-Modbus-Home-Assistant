@@ -434,6 +434,7 @@ async def test_the_export_limit_goes_back_while_feed_in_limitation_is_still_on(
     await run._preflight()
     before = dict(full_unit.holding)
     probes = {probe.field: probe for probe in PROBES}
+    run.export_write_scale = 10  # B001, as the double multiplies
     assert await run._write(EXPORT_MODE, 0xAA) is None
     assert await run._write(probes["export_power_limit"], 600.0) is None
     assert await run._write(probes["battery_max_soc"], 90.0) is None

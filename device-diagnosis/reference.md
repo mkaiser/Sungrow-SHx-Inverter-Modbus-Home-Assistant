@@ -511,8 +511,12 @@ The write is chosen so that it changes nothing on either firmware: a no-op
 under one reading, out of range and refused under the other. The answer is the
 **refusal**, not a readback, so unlike the readback table above it holds
 through a WiNet-S too. Its absence means the question was not asked. A
-`capability_test` block carries the factor its run wrote 13074 at in
-`conditions.export_write_scale`.
+`capability_test` block carries the same block in
+`conditions.export_write_scale`, with `written_at`: the factor its run wrote
+13074 at, which is the probe's answer, else the one measured on its firmware,
+and `null` where no factor was known and the limit was not written
+(`written_while_off` marks a readback written as handed with feed-in
+limitation off).
 
 ### A `meter` section, where a document has one
 

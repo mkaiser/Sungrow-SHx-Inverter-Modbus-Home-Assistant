@@ -2159,6 +2159,10 @@
         "notice_wallbox_extended": "Ein erweiterter Test läuft: die Diagnose, dann der Funktionstest der Wallbox. Die meisten Prüfungen brauchen ein ladendes Auto; fehlt es, wird die Prüfung als wartend vermerkt. Jede geänderte Einstellung wird zurückgestellt und erneut gelesen.",
         "notice_wallbox_auto_repeat": "Der Funktionstest der Wallbox wiederholt sich von selbst: Sobald eine noch fehlende Prüfung beantwortet werden kann (die meisten brauchen ein ladendes Auto), startet ein Lauf, höchstens alle 15 Minuten, und lässt aus, was frühere Läufe schon geklärt haben. Einige Prüfungen **unterbrechen einen laufenden Ladevorgang**. **Diagnose: aktueller Schritt** zeigt, worauf er wartet; **Diagnose: stoppen** beendet ihn, ein Neustart auch.",
         "notice_wallbox_background": "Das läuft im Hintergrund, du kannst diese Seite verlassen. **Diagnose: stoppen** beendet einen Lauf vorzeitig; jeder geänderte Wert wird trotzdem zurückgestellt.",
+        "left_may_be_stopped": "Start/Stopp: Das Gerät ist möglicherweise noch gestoppt",
+        "summary_wallbox": "- **{model}**, unter ihrer eigenen Adresse über TLS gelesen.\n- {count} Werte dekodiert.\n- Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.",
+        "summary_micro_inverter": "- **{model}**, roh an Unit {unit} gelesen: {answered} Register haben geantwortet.\n- Veröffentlicht als `{stand_in}` — ein Platzhalter, nicht die Seriennummer.\n- {masked} weitere Textfelder maskiert, falls eines eine Seriennummer ist.",
+        "summary_unit_247": "- **{name}** an Unit 247, Port {port}.\n- {count} Werte dekodiert.\n- {masked} undokumentierte Textfelder maskiert, falls eines eine Seriennummer ist.",
         "notice_wallbox_no_leave": "Der Funktionstest lief nicht: Er schreibt erst auf die Wallbox, wenn du ihn in den Optionen dieses Eintrags einschaltest (**Konfigurieren**).",
         "notice_wallbox_running": "Die Diagnose läuft.",
         "notice_wallbox_nothing": "Es wird nichts laufen.",
@@ -2811,6 +2815,9 @@
     },
     "clear_while_running": {
       "message": "Auf diesem Wechselrichter läuft eine Diagnose und wird gleich ergänzen, was dies löschen würde. Warte, bis sie beendet ist, oder stoppe sie zuerst."
+    },
+    "restore_in_progress": {
+      "message": "{title}: Ein Funktionstest stellt noch die Einstellungen dieses Geräts wieder her. Home Assistant richtet es danach erneut ein."
     }
   }
 }

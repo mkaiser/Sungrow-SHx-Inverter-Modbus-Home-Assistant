@@ -11,6 +11,7 @@ import math
 
 from modbus_connection import ModbusError
 
+from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.derived import RUNNING_STATES
 from .base import CapabilityTestBase
 from .probes import (
@@ -180,6 +181,24 @@ class RestoreSteps(CapabilityTestBase):
         if self.export_write_scale is None:
             self.export_write_scale = snapshot.export_write_scale
         results: list[RestoreResult] = []
+        for name in snapshot.values:
+            if self._probe_for(name) is not None:
+                continue
+            # A leftover saved under a name this version no longer has: there
+            # is no register to write it to, and that is not a restore.
+            if snapshot.touched is not None and name not in snapshot.touched:
+                self._note(f"{name} is in the snapshot and unknown here; never written")
+                continue
+            results.append(
+                RestoreResult(
+                    field=name,
+                    original=snapshot.values[name],
+                    readback=None,
+                    restored=False,
+                    attempts=0,
+                    detail="unknown to this version: no register to write it back to",
+                )
+            )
         for name in order:
             try:
                 result = await self._restore_field(snapshot, name)
@@ -428,7 +447,11 @@ class RestoreSteps(CapabilityTestBase):
         and is refused with 0x04, or a small word lands ten times too high --
         and only the scaled write puts it back. Each attempt is checked against
         the snapshot's word, so whichever firmware this is, the register ends
-        where it started and a wrong intermediate lasts one settle.
+        where it started and a wrong intermediate lasts one settle. With no
+        factor known for 13074 the second write is a tenth of the word, the
+        only other thing a firmware has been seen to want: the restore is the
+        one writer that may try both, because it knows where the register has
+        to end.
 
         Through a dongle the readback is a stale cache and proves nothing
         either way, so the write being taken is the evidence: the snapshot's
@@ -437,7 +460,8 @@ class RestoreSteps(CapabilityTestBase):
         nothing read back, a raw word a multiplying firmware takes would land
         ten times off unseen, so anywhere but on a cable 13074 goes out at its
         measured factor alone, and a run that has none does not write it
-        (`SCALE_UNKNOWN`). A snapshot saved without one gets its word.
+        (`SCALE_UNKNOWN`). A snapshot saved without one gets its word, and
+        a word the dongle refuses is followed by its tenth.
         """
         detail: str | None = None
         writes: list[Callable[[], Awaitable[str | None]]] = []
@@ -446,7 +470,11 @@ class RestoreSteps(CapabilityTestBase):
         )
         if word is not None and not (self.direct is not True and measured):
             writes.append(lambda: self._write_word(probe, word))
-        writes.append(lambda: self._write(probe, original))
+        if probe.field == "export_power_limit" and not measured:
+            tenth = export_scale.word_for(original, export_scale.MULTIPLIER)
+            writes.append(lambda: self._write_word(probe, tenth))
+        else:
+            writes.append(lambda: self._write(probe, original))
         for write in writes:
             failure = await write()
             if failure is None and self.direct is False:

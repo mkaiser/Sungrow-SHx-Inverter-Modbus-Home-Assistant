@@ -187,6 +187,30 @@ async def test_a_wake_watched_through_lost_reads_is_inconclusive(
     assert "no running state read" in str(effect.detail)
 
 
+async def test_a_wake_last_read_in_its_first_seconds_is_inconclusive(
+    asleep: MockModbusUnit,
+) -> None:
+    """Standby once, then twenty minutes of lost reads: its end went unread."""
+    inverter = SungrowInverter(asleep)
+    await inverter.async_update()
+    run = CapabilityTest(
+        inverter, options=Options(forced_startup=True), clock=FakeClock()
+    )
+    reads: list[int] = []
+
+    async def once_then_lost() -> int | None:
+        reads.append(1)
+        # The check's own read before the write, and one after it.
+        return STANDBY if len(reads) <= 2 else None
+
+    run._running_word = once_then_lost  # type: ignore[method-assign]
+    outcome = await run.async_run()
+
+    (effect,) = outcome.effects
+    assert effect.verdict == INCONCLUSIVE
+    assert "in standby when last read" in str(effect.detail)
+
+
 async def test_a_lost_wake_write_is_inconclusive(asleep: MockModbusUnit) -> None:
     """A write whose answer was lost may have landed: no verdict either way."""
     address = field_address(FORCED_STARTUP.field).address

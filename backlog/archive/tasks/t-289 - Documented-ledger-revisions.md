@@ -1,20 +1,23 @@
 ---
 id: T-289
 title: Documented ledger revisions
-status: Decision
+status: Ready
 assignee: []
 created_date: '2026-12-27T12:21:18Z'
+updated_date: '2026-12-28T00:47:49Z'
+field_updated_at:
+  content: '2026-12-28T00:47:49.346Z'
 labels:
   - capability-test
   - agent
-milestone: m-1
+milestone: m-0
 dependencies: []
+parent_task_id: T-313
 priority: medium
 ordinal: 145000
 workflow_history:
   - at: '2026-12-27T12:21:18Z'
     status: Ready
-parent_task_id: T-313
 ---
 
 ## Description
@@ -29,3 +32,17 @@ Options:
 (b) The newest N agreeing runs settle a dispute.
 The fold showing the newest verdict of a run that tried the check is a fix either way.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Decided by the maintainer on 2026-12-27. (a). documented_ledger.py gets per-check revisions as coverage.CHECK_REVISIONS and ledger.run_revision do it (the _moved_meanwhile change is the first bump); a measured-but-open run counts toward MAX_ATTEMPTS; the fold shows the newest verdict of a run that tried the check (CONFIRMED followed by a run that skipped it as established stays CONFIRMED), with a test. MAX_ATTEMPTS and the awaited/due/given-up logic exist three times (capability_test/ledger.py, documented_ledger.py, wallbox/ledger.py): one shared module the three use.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28 01:41 CET: implemented (a). src/sungrow_modbus/attempts.py: MAX_ATTEMPTS, spent, waited_for, used by the three ledgers (what counts as a try stays each ledger's own: the shapes differ). documented_ledger: CHECK_REVISIONS by device and check (2 for the three effect checks _moved_meanwhile judges), block carries 'revisions', checks() settles and counts only current-revision runs, an open check counts every tried run, 'last' is the newest verdict of a run that tried, each kept verdict carries its revision (additive in the published section). Six tests. Gate running.
+
+2026-12-28 01:47 CET: make check green (14987 passed); done.
+<!-- SECTION:NOTES:END -->

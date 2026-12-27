@@ -134,7 +134,7 @@ class ScheduleSteps(BracketSteps):
         # mkaiser a window took 772 W to 4499 W.
         pack = self.snapshot.battery_ceiling
         if pack is not None:
-            charging = self._charging(await self._sample()) or 0.0
+            charging = self._charging(await self._one_sample()) or 0.0
             if pack - charging < WINDOW_START_W:
                 self._note(
                     f"no charge window check: the battery already charges at "
@@ -235,7 +235,7 @@ class ScheduleSteps(BracketSteps):
                 "answer or could not be read before the run"
             )
             return []
-        sample = await self._sample()
+        sample = await self._one_sample()
         discharging = self._discharging(sample) or 0.0
         if discharging < STOP_BRACKET_W:
             self._note(

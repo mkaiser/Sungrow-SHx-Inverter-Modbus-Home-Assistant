@@ -36,13 +36,15 @@ from homeassistant.components.http import (
 )
 from homeassistant.components.http.auth import STORAGE_KEY, async_sign_path
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
 from sungrow_modbus.document_label import label_for
 from sungrow_modbus.document_privacy import without_targets
 
 if TYPE_CHECKING:
     from .coordinator import SungrowConfigEntry
+    from .texts import Texts
 
-from .const import DOMAIN, LINK_VALID
+from .const import DIAGNOSIS_ISSUE_URL, DOMAIN, LINK_VALID
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -166,6 +168,51 @@ def async_download_url(hass: HomeAssistant, entry: SungrowConfigEntry) -> str:
         URL.format(entry_id=entry.entry_id),
         expiration=LINK_VALID,
     )
+
+
+@callback
+def async_offer_text(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    texts: Texts,
+    summary: str,
+    *,
+    never_expires: bool = True,
+) -> str:
+    """Return a finished document's notification: summary, signed link, where to send.
+
+    Every runner's offer, so they cannot word the same link differently. The
+    link is good for `LINK_VALID` and the text names the time it lapses;
+    `never_expires` adds the route that does not, the device page's own
+    **Download diagnostics**.
+    """
+    lapses = dt_util.now() + LINK_VALID
+    # Raw HTML with `target`, not `[text](url)`. A markdown link renders as
+    # a bare same-origin anchor, and the frontend's global click handler
+    # swallows exactly those: it takes any anchor with no `target`, no
+    # `download` and no `rel=external` whose origin matches the page, calls
+    # preventDefault(), and hands the path to the client-side router.
+    # `/api/...` is not a panel, so the router does nothing at all -- the
+    # link looks dead while the endpoint is answering 200. `target` is also
+    # the only one of those three escapes that survives Home Assistant's
+    # markdown sanitiser, whose whitelist for an anchor is exactly
+    # ("target", "href", "title").
+    link = (
+        f'<a href="{async_download_url(hass, entry)}" target="_blank">'
+        f"{texts('notice_download')}</a>"
+    )
+    said = texts("notice_link", link=link, time=lapses.strftime("%H:%M"))
+    if never_expires:
+        said = f"{said} {texts('notice_never_expires')}"
+    return f"{summary}\n\n{said}\n\n{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}"
+
+
+def lapsed_text(texts: Texts, summary: str, *, never_expires: bool = True) -> str:
+    """Return the notification once its link has lapsed: the summary stays."""
+    said = texts("notice_expired")
+    if never_expires:
+        said = f"{said} {texts('notice_never_expires')}"
+    return f"{summary}\n\n{said}\n\n{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}"
 
 
 @callback

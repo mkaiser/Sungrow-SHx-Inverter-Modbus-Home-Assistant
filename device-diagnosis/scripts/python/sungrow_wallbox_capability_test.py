@@ -303,6 +303,16 @@ def document(outcome: wct.Outcome, args: argparse.Namespace) -> dict[str, Any]:
 # -- the modes -------------------------------------------------------------------
 
 
+def _all_back(runner: wct.WallboxCapabilityTest) -> bool:
+    """Whether an interrupted run's restore put back every register it touched."""
+    touched = runner.snapshot["touched"]
+    return (
+        runner.code != 5
+        and len(runner.restores) >= len(touched)
+        and all(row.restored for row in runner.restores)
+    )
+
+
 async def _restore_mode(port: wct.WallboxPort, path: Path) -> int:
     """Put a saved snapshot back, and say what could not be put back."""
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -316,7 +326,10 @@ async def _restore_mode(port: wct.WallboxPort, path: Path) -> int:
         "touched": touched,
         "charging_at_start": bool(data.get("charging_at_start")),
     }
-    await runner.async_restore()
+    # A snapshot given to --restore is the owner's file and is never removed:
+    # after an interrupt it is only no longer named as a house left changed.
+    with probe.interrupted(lambda: _all_back(runner), _SNAPSHOTS.clear):
+        await runner.async_restore()
     bad = [row for row in runner.restores if not row.restored]
     for row in runner.restores:
         print(
@@ -370,7 +383,10 @@ async def _run(
             on_snapshot=keep if args.leave else None,
             on_step=lambda label: print(f"  {label}", file=sys.stderr),
         )
-        outcome = await runner.async_run()
+        with probe.interrupted(
+            lambda: _all_back(runner), lambda: snapshot_path.unlink(missing_ok=True)
+        ):
+            outcome = await runner.async_run()
     except (ModbusError, TimeoutError, OSError):
         logging.getLogger(__name__).exception("lost the wallbox")
         print("Lost the wallbox before the run started.", file=sys.stderr)
@@ -524,13 +540,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"--{name.replace('_', '-')}: no such file: {given}", file=sys.stderr)
             return 2
     try:
-        code = asyncio.run(_run(args))
+        code = probe.run(_run(args))
     except KeyboardInterrupt:
         left = [
             path for path in _SNAPSHOTS if path.exists() and _may_have_written(path)
         ]
         if not left:
-            print("\nInterrupted. Nothing was written.", file=sys.stderr)
+            print("\nInterrupted. Nothing is left changed.", file=sys.stderr)
             return 1
         print(
             "\nInterrupted. The snapshot is still on disk, so the house may carry "

@@ -35,6 +35,7 @@ from sungrow_modbus.capability_test import (
 )
 from sungrow_modbus.capability_test.effects_scan import CHECK
 from sungrow_modbus.capability_test.probes import GLOBAL_MPP_SCAN, NEVER_SNAPSHOTTED
+from sungrow_modbus.capability_test.thresholds import SCAN_SWEEP_S
 from sungrow_modbus.hybrid_inverter import capabilities
 from sungrow_modbus.hybrid_inverter.capabilities import Capability, resolve
 
@@ -120,6 +121,31 @@ async def test_no_sweep_over_a_cable_is_no_effect(sungrow_unit: MockModbusUnit) 
     [row] = await run._global_mpp_scan_effect()
 
     assert row.verdict == NO_EFFECT
+
+
+async def test_a_sweep_nothing_read_is_not_a_sweep_not_seen(
+    sungrow_unit: MockModbusUnit,
+) -> None:
+    """Every reading came after the sweep was over: none of them saw it."""
+    written = _house(sungrow_unit, sweeps=False)
+    run = await _run(sungrow_unit)
+    run.direct = True
+    refresh = run._refresh
+    wrote: list[float] = []
+
+    async def lost_in_the_sweep(*names: str) -> bool:
+        if written and not wrote:
+            wrote.append(run.clock.monotonic())
+        if wrote and run.clock.monotonic() - wrote[0] <= SCAN_SWEEP_S:
+            return False
+        return await refresh(*names)
+
+    run._refresh = lost_in_the_sweep  # type: ignore[method-assign]
+
+    [row] = await run._global_mpp_scan_effect()
+
+    assert row.verdict == INCONCLUSIVE
+    assert "0 of them in its first" in row.detail
 
 
 async def test_no_sweep_through_a_dongle_settles_nothing(

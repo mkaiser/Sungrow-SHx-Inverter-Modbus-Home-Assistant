@@ -17,6 +17,7 @@ from datetime import timedelta
 from itertools import zip_longest
 from typing import Any
 
+from homeassistant.util import dt as dt_util
 from sungrow_modbus.diagnosis_document import SCHEMA
 
 #: How often a runner compares the polled version strings with the kept ones.
@@ -72,3 +73,30 @@ def kept_under(data: Mapping[str, Any] | None, now: str) -> str | None:
     if not data or data.get("schema") != SCHEMA:
         return None
     return kept_for(data.get("firmware"), now)
+
+
+#: How much a ledger of runs keeps. A day's collection is a handful of runs;
+#: the bounds only stop a forgotten automation from growing it without end.
+LEDGER_MAX_RUNS = 50
+LEDGER_MAX_AGE = timedelta(days=30)
+
+
+def kept_runs(
+    data: Mapping[str, Any] | None, firmware: str
+) -> tuple[str, list[dict[str, Any]]]:
+    """Return the firmware to keep runs under, and the runs a ledger keeps for it.
+
+    Oldest first and within the bounds, for every device's ledger alike: none
+    when the store is another firmware's or another schema's.
+    """
+    keep_under = kept_under(data, firmware)
+    if data is None or keep_under is None:
+        return firmware, []
+    cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
+    runs = [
+        run
+        for run in data.get("runs") or []
+        if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
+        and when >= cutoff
+    ]
+    return keep_under, runs[-LEDGER_MAX_RUNS:]

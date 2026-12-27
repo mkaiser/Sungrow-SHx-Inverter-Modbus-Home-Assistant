@@ -47,7 +47,6 @@ from .const import (
     CONF_DIAGNOSIS_COMMENT,
     CONF_PUBLISH_ADDRESS,
     CONF_REPORTER,
-    DIAGNOSIS_ISSUE_URL,
     DIAGNOSIS_MODE_READ_ONLY,
     DOMAIN,
     LINK_VALID,
@@ -56,7 +55,7 @@ from .coordinator import SungrowConfigEntry
 from .documented_runs import DocumentedRuns
 from .kept_firmware import FOLLOW_EVERY, kept_for
 from .network_records import async_network_names
-from .texts import async_cached_texts
+from .texts import Texts, async_cached_texts
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,8 +65,9 @@ Progress = Callable[[float, str], None]
 #: Reads the device whole and returns its document, or raises.
 Builder = Callable[[Progress], Awaitable[dict[str, Any]]]
 
-#: Turns a finished document into the notification's summary lines.
-Summary = Callable[[dict[str, Any]], str]
+#: Turns a finished document into the notification's summary lines, in the
+#: language of the texts it is handed.
+Summary = Callable[[Texts, dict[str, Any]], str]
 
 
 class _NeverRepeats:
@@ -346,19 +346,18 @@ class DeviceDiagnosisRunner(DocumentedRuns):
     @callback
     def _async_offer(self, document: dict[str, Any]) -> None:
         """Offer the document, as the inverter's diagnosis does (`diagnosis.py`)."""
-        from .download import async_download_url
+        from .download import async_offer_text
 
-        url = async_download_url(self.hass, self.entry)
-        lapses = dt_util.now() + LINK_VALID
         texts = async_cached_texts(self.hass)
-        # Raw HTML with `target`: `DiagnosisRunner._async_offer_the_document`
-        # says why a markdown link does nothing here.
-        link = f'<a href="{url}" target="_blank">{texts("notice_download")}</a>'
         persistent_notification.async_create(
             self.hass,
-            f"{self._summary(document)}\n\n"
-            f"{texts('notice_link', link=link, time=lapses.strftime('%H:%M'))}\n\n"
-            f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}",
+            async_offer_text(
+                self.hass,
+                self.entry,
+                texts,
+                self._summary(texts, document),
+                never_expires=False,
+            ),
             title=texts("notice_title_finished", title=self.entry.title),
             notification_id=self._notification_id,
         )
@@ -369,12 +368,14 @@ class DeviceDiagnosisRunner(DocumentedRuns):
         self._lapsed = None
         if self.state.document is None:
             return
+        from .download import lapsed_text
+
         texts = async_cached_texts(self.hass)
         persistent_notification.async_create(
             self.hass,
-            f"{self._summary(self.state.document)}\n\n"
-            f"{texts('notice_expired')}\n\n"
-            f"{texts('notice_send', url=DIAGNOSIS_ISSUE_URL)}",
+            lapsed_text(
+                texts, self._summary(texts, self.state.document), never_expires=False
+            ),
             title=texts("notice_title_finished", title=self.entry.title),
             notification_id=self._notification_id,
         )
@@ -466,16 +467,15 @@ def wallbox_builder(entry: SungrowConfigEntry) -> Builder:
     return build
 
 
-def wallbox_summary(document: dict[str, Any]) -> str:
+def wallbox_summary(texts: Texts, document: dict[str, Any]) -> str:
     """Say what a wallbox document holds, in the notification's words."""
     section = document.get("wallbox") or {}
     readings = section.get("readings") or {}
-    model = (readings.get("model_name") or {}).get("value") or "wallbox"
-    stand_in = section.get("serial_anonymized_hashed") or "anon-…"
-    return (
-        f"- **{model}**, read at its own address over TLS.\n"
-        f"- {len(readings)} values decoded.\n"
-        f"- Published as `{stand_in}` — a stand-in, not its serial number."
+    return texts(
+        "summary_wallbox",
+        model=(readings.get("model_name") or {}).get("value") or "Wallbox",
+        count=len(readings),
+        stand_in=section.get("serial_anonymized_hashed") or "anon-…",
     )
 
 
@@ -525,32 +525,28 @@ def unit_247_builder(entry: SungrowConfigEntry, unit: Any, package: Any) -> Buil
     return build
 
 
-def micro_inverter_summary(document: dict[str, Any]) -> str:
+def micro_inverter_summary(texts: Texts, document: dict[str, Any]) -> str:
     """Say what a microinverter document holds."""
     section = document.get("micro_inverter") or {}
     readings = section.get("readings") or {}
-    model = (readings.get("model") or {}).get("value") or "Microinverter"
-    stand_in = section.get("serial_anonymized_hashed") or "anon-…"
-    answered = register_dump.answered(section.get("register_dump") or {})
-    return (
-        f"- **{model}**, read raw at unit {section.get('unit')}: "
-        f"{answered} registers answered.\n"
-        f"- Published as `{stand_in}` — a stand-in, not its serial number.\n"
-        f"- {len(section.get('masked_text') or [])} other text field(s) masked, "
-        "in case one is a serial number."
+    return texts(
+        "summary_micro_inverter",
+        model=(readings.get("model") or {}).get("value") or "Microinverter",
+        unit=section.get("unit"),
+        answered=register_dump.answered(section.get("register_dump") or {}),
+        stand_in=section.get("serial_anonymized_hashed") or "anon-…",
+        masked=len(section.get("masked_text") or []),
     )
 
 
-def unit_247_summary(document: dict[str, Any]) -> str:
+def unit_247_summary(texts: Texts, document: dict[str, Any]) -> str:
     """Say what an iHomeManager or Logger document holds."""
     kind = str(document.get("document") or "device")
     section = document.get(kind) or {}
-    readings = section.get("readings") or {}
-    masked = section.get("masked_text") or []
-    name = "iHomeManager" if kind == "ihomemanager" else "Logger"
-    return (
-        f"- **{name}** at unit 247, port {section.get('port')}.\n"
-        f"- {len(readings)} values decoded.\n"
-        f"- {len(masked)} undocumented text field(s) masked, in case one is a "
-        "serial number."
+    return texts(
+        "summary_unit_247",
+        name="iHomeManager" if kind == "ihomemanager" else "Logger",
+        port=section.get("port"),
+        count=len(section.get("readings") or {}),
+        masked=len(section.get("masked_text") or []),
     )

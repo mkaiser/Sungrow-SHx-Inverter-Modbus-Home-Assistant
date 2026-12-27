@@ -74,6 +74,11 @@ class CapabilityTest(WritePathSteps):
         elif self.stopped:
             self.conditions["stopped"] = True
             self._note("no restart: the run was stopped by the owner")
+        elif "failed" in self.conditions and self.options.restart:
+            # The stop word would go out over the link that has just failed
+            # the run, and an inverter stopped over a link that drops again
+            # stays stopped until it returns.
+            self._note("no restart: the run ended on a lost link")
         elif self.options.restart and self._skips("restart"):
             self._note("no restart: an earlier run measured it already")
         elif (

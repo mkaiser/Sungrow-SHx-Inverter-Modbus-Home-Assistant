@@ -51,8 +51,6 @@ class Clock:
 class FakeSG:
     """A 5 kW SG making `pv` W, limited while 5007 is 0xAA."""
 
-    fresh = False
-
     def __init__(self) -> None:
         """Start at 4 kW, the limitation on at 100 % as the diagnoses read."""
         self.holding = {5005: 0xCF, 5006: 0xAA, 5007: 1000}
@@ -87,10 +85,6 @@ class FakeSG:
             5000: self.rated_hw,
         }
         return [live[a] for a in range(address, address + count)]
-
-    async def read_fresh(self, space: str, address: int, count: int) -> list[int]:
-        """Answer as `read`."""
-        return await self.read(space, address, count)
 
     async def write(self, address: int, words: Sequence[int]) -> None:
         """Take a write as the document describes it."""
@@ -393,25 +387,21 @@ async def test_an_sg_entry_runs_its_extended_test_and_keeps_the_runs(hass) -> No
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
-async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
-    hass,
-) -> None:
-    """A run that died leaves a snapshot: Repairs says so, setup writes nothing."""
-    from unittest.mock import patch
+def _sg_with_a_leftover(hass, refused: frozenset[int] = frozenset()):
+    """Return an SG entry, not yet set up, whose last run left two settings changed.
 
+    Left by the test: the limitation on at 45 %, where the owner had 100 %.
+    A write to an address in ``refused`` is answered with an exception.
+    """
     from modbus_connection import IllegalDataAddressError
     from pytest_homeassistant.common import MockConfigEntry
 
-    from custom_components.sungrow_modbus import documented_capability_test as dct
     from custom_components.sungrow_modbus.const import DOMAIN, MODE_DIAGNOSTICS
-    from custom_components.sungrow_modbus.repairs import documented_issue_id
-    from homeassistant.helpers import issue_registry as ir
 
     from .conftest import SERIAL
     from .sg_helpers import ENTRY_DATA, SG_INPUT, sg_unit
 
     unit = sg_unit(SG_INPUT)
-    # Left by the test: the limitation on at 45 %, where the owner had 100 %.
     unit.holding = {5005: 0xCF, 5006: 0xAA, 5007: 450}
     written: list[int] = []
 
@@ -424,6 +414,8 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
 
     async def write(address: int, value: int) -> None:
         written.append(address)
+        if address in refused:
+            raise IllegalDataAddressError(message="illegal data address")
         await real_write(address, value)
 
     unit.read_holding_registers = answer  # type: ignore[method-assign]
@@ -435,13 +427,29 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
         title="SG5.0RS",
     )
     entry.add_to_hass(hass)
-    await dct.snapshot_store(hass, entry).async_save(
-        {
-            "raw": {"power_limitation_switch": 0xAA, "power_limitation_setting": 1000},
-            "touched": ["power_limitation_switch", "power_limitation_setting"],
-            "stopped_at": None,
-        }
-    )
+    return entry, unit, written
+
+
+_SG_LEFTOVER = {
+    "raw": {"power_limitation_switch": 0xAA, "power_limitation_setting": 1000},
+    "touched": ["power_limitation_switch", "power_limitation_setting"],
+    "stopped_at": None,
+}
+
+
+async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
+    hass,
+) -> None:
+    """A run that died leaves a snapshot: Repairs says so, setup writes nothing."""
+    from unittest.mock import patch
+
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+    from custom_components.sungrow_modbus.const import DOMAIN
+    from custom_components.sungrow_modbus.repairs import documented_issue_id
+    from homeassistant.helpers import issue_registry as ir
+
+    entry, unit, written = _sg_with_a_leftover(hass)
+    await dct.snapshot_store(hass, entry).async_save(_SG_LEFTOVER)
     with (
         patch(
             "custom_components.sungrow_modbus.entry_setup.async_get_unit",
@@ -459,6 +467,41 @@ async def test_a_leftover_is_reported_at_setup_and_put_back_by_the_repair(
     assert unit.holding[5007] == 1000
     assert issues.async_get_issue(DOMAIN, documented_issue_id(entry)) is None
     assert await dct.async_leftover(hass, entry) is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_repair_that_puts_back_one_of_two_keeps_only_the_other(
+    hass,
+) -> None:
+    """What went back is not listed again, nor written again by the next try."""
+    from unittest.mock import patch
+
+    from custom_components.sungrow_modbus import documented_capability_test as dct
+    from custom_components.sungrow_modbus.const import DOMAIN
+    from custom_components.sungrow_modbus.repairs import documented_issue_id
+    from homeassistant.helpers import issue_registry as ir
+
+    entry, unit, _written = _sg_with_a_leftover(hass, refused=frozenset({5007}))
+    await dct.snapshot_store(hass, entry).async_save(_SG_LEFTOVER)
+    with (
+        patch(
+            "custom_components.sungrow_modbus.entry_setup.async_get_unit",
+            return_value=unit,
+        ),
+        patch("sungrow_modbus.capability_test.documented.RealClock", Clock),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert not await dct.async_restore_leftover(hass, entry)
+
+    leftover = await dct.async_leftover(hass, entry)
+    assert leftover is not None
+    assert leftover["touched"] == ["power_limitation_setting"]
+    assert unit.holding[5006] == 0xAA
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, documented_issue_id(entry))
+    assert issue is not None
+    assert "switch" not in str(issue.translation_placeholders)
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -674,3 +717,110 @@ async def test_skip_completed_tests_governs_an_sg_single_run(hass) -> None:
     runner.skip_established = False
     assert runner._documented_established() == frozenset()
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+# -- revisions, disputes and what the card shows --------------------------------
+
+
+def _run_of(
+    check: str, verdict: str, *, tried: bool = True, revision: int | None = None
+) -> dict[str, Any]:
+    run: dict[str, Any] = {
+        "device": "SG",
+        "read_at": "2026-12-01T12:00:00+00:00",
+        "steps": [{"check": check, "verdict": verdict, "detail": "", "tried": tried}],
+    }
+    if revision is not None:
+        run["revisions"] = {check: revision}
+    return run
+
+
+EFFECT = "power_limitation_effect"
+
+
+def test_every_revision_names_a_check_of_its_table() -> None:
+    from sungrow_modbus.ihomemanager import capability_test as ihm
+
+    tables = {table.device: table for table in (sg.TABLE, ihm.TABLE)}
+    for device, revisions in ledger.CHECK_REVISIONS.items():
+        names = {check.name for check in tables[device].checks}
+        assert set(revisions) <= names, device
+        assert all(number > 1 for number in revisions.values())
+
+
+def test_a_run_says_which_revision_judged_each_check() -> None:
+    outcome = SimpleNamespace(
+        code=0,
+        steps=[
+            SimpleNamespace(name=EFFECT, verdict=CONFIRMED, detail="", tried=True),
+            SimpleNamespace(
+                name="start_stop", verdict=CONFIRMED, detail="", tried=True
+            ),
+        ],
+        restores=[],
+        not_restored=[],
+        conditions={},
+    )
+    block = ledger.block(
+        outcome,
+        SimpleNamespace(leave=True, checks=frozenset()),
+        device="SG",
+        firmware="x",
+        read_at="now",
+    )
+    assert block["revisions"] == {
+        EFFECT: ledger.CHECK_REVISIONS["SG"][EFFECT],
+        "start_stop": 1,
+    }
+
+
+def test_a_verdict_of_an_older_revision_neither_settles_nor_disputes() -> None:
+    """A kept NO_EFFECT from before the judging changed stayed a dispute for ever."""
+    now = ledger.CHECK_REVISIONS["SG"][EFFECT]
+    old = _run_of(EFFECT, NO_EFFECT)  # from before the table: revision 1
+    row = ledger.checks([old])[EFFECT]
+    assert not row["established"] and not row["open"] and row["attempts"] == 0
+    assert row["last"] == NO_EFFECT, "still shown until this revision has spoken"
+
+    row = ledger.checks([old, _run_of(EFFECT, CONFIRMED, revision=now)])[EFFECT]
+    assert row["established"] and not row["open"]
+    assert row["last"] == CONFIRMED
+
+    stale = _run_of(EFFECT, CONFIRMED)
+    assert not ledger.checks([stale])[EFFECT]["established"]
+    assert EFFECT in dict(ledger.awaited([stale], sg.NEEDS, {EFFECT}))
+
+
+def test_a_disputed_check_is_given_up_after_three_tries() -> None:
+    """One NO_EFFECT and any number of CONFIRMED were asked again without end."""
+    now = ledger.CHECK_REVISIONS["SG"][EFFECT]
+    runs = [
+        _run_of(EFFECT, NO_EFFECT, revision=now),
+        _run_of(EFFECT, CONFIRMED, revision=now),
+    ]
+    row = ledger.checks(runs)[EFFECT]
+    assert row["open"] and row["attempts"] == 2
+    assert EFFECT in dict(ledger.awaited(runs, sg.NEEDS, {EFFECT}))
+
+    runs.append(_run_of(EFFECT, CONFIRMED, revision=now))
+    assert ledger.checks(runs)[EFFECT]["attempts"] == 3
+    assert ledger.awaited(runs, sg.NEEDS, {EFFECT}) == []
+    assert ledger.given_up(runs) == {EFFECT}
+
+
+def test_a_confirmed_check_alone_is_no_try() -> None:
+    runs = [_run_of("start_stop", CONFIRMED)] * 4
+    row = ledger.checks(runs)["start_stop"]
+    assert row["established"] and row["attempts"] == 0
+
+
+def test_a_run_that_left_a_check_out_does_not_unsay_it() -> None:
+    """CONFIRMED, then skipped as established: the card read "not run"."""
+    runs = [
+        _run_of("start_stop", CONFIRMED) | {"read_at": "first"},
+        _run_of("start_stop", SKIPPED, tried=False) | {"read_at": "second"},
+    ]
+    row = ledger.fold(runs)["summary"]["start_stop"]
+    assert row["verdict"] == CONFIRMED
+    assert row["read_at"] == "first"
+    assert row["established"]

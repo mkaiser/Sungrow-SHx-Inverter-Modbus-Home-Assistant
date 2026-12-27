@@ -17,9 +17,10 @@ says leg B is not independent, and what the car does is the evidence.
 the wallbox's coordinator included, and the run's own reads keep the session
 alive: a wallbox drops a quiet one after 60 s and applies its fallback current.
 
-**Nothing writes at setup.** A snapshot left by a run that did not finish is
-logged when the entry loads and put back first thing in the next run, which is
-an explicit act with leave.
+**Nothing writes at setup.** A snapshot left by a run that did not finish
+raises a repair when the entry loads (`entry_kinds.py`); the owner's
+confirmation there puts it back, or the next run does first thing, each an
+explicit act with leave.
 
 **A wallbox an inverter manages is tested at the inverter.** Its own registers
 are the inverter's to drive (gerd, 2026-11-14), so where an inverter entry in
@@ -33,7 +34,6 @@ from here at all: nothing an entry has can say no inverter manages it.
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -58,12 +58,13 @@ from .const import (
     DOMAIN,
     KIND_WALLBOX,
 )
-from .kept_firmware import kept_under, key_of, to_keep
+from .diagnosis_settings import on_a_simulator
+from .kept_firmware import LEDGER_MAX_RUNS, kept_runs, kept_under, key_of, to_keep
 from .repairs import async_clear_wallbox, async_raise_wallbox
 from .write_owner import async_test_owns_writes
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable, Mapping
 
     from .coordinator import SungrowConfigEntry
 
@@ -76,9 +77,6 @@ LEDGER_KEY = f"{DOMAIN}.wallbox_capability_ledger"
 PLAUSIBILITY_VERSION = 1
 PLAUSIBILITY_KEY = f"{DOMAIN}.wallbox_plausibility"
 
-#: How much the ledger keeps, as the inverter's does.
-LEDGER_MAX_RUNS = 50
-LEDGER_MAX_AGE = timedelta(days=30)
 
 #: How long a change to the plausibility state may wait before it is saved.
 PLAUSIBILITY_SAVE_DELAY = 600
@@ -250,6 +248,7 @@ def run_options(
         # manages this one (it may be another inverter's): unless declared,
         # the library writes nothing and says why.
         standalone=declared_standalone(entry),
+        simulated=on_a_simulator(entry),
         **wanted,
     )
 
@@ -265,6 +264,7 @@ def managed_run_options(
         current="user current" not in skip,
         floor="floor" not in skip,
         start_stop="start/stop" not in skip,
+        simulated=on_a_simulator(entry),
     )
 
 
@@ -302,7 +302,26 @@ async def async_leftover(
         "touched": [int(a) for a in data["touched"]],
         "managed": bool(data.get("managed")),
         "charging_at_start": bool(data.get("charging_at_start")),
+        "back": [int(a) for a in data.get("back") or ()],
     }
+
+
+def still_changed(leftover: Mapping[str, Any]) -> list[int]:
+    """Return the touched registers no restore has put back yet, in order.
+
+    What a repair lists. The snapshot itself keeps every touched register:
+    the restore's order depends on which were written together (a phase is
+    never switched under load), so it is given the whole list again.
+    """
+    back = set(leftover.get("back") or ())
+    return [address for address in leftover["touched"] if address not in back]
+
+
+def _note_back(leftover: dict[str, Any], restores: Iterable[Any]) -> None:
+    """Record on a leftover which registers a restore put back and read back."""
+    back = set(leftover.get("back") or ())
+    back |= {row.address for row in restores if row.restored}
+    leftover["back"] = [a for a in leftover["touched"] if a in back]
 
 
 #: What a managing inverter writes on a wallbox itself, so a standalone run's
@@ -324,6 +343,8 @@ async def async_put_back(
     desync can be anybody's, so a standalone wallbox whose enable was touched
     must also not report status 8 (*disabled*); the managed test checks that
     the charge is back. A managed leftover needs the inverter that manages it.
+    Where not everything went back, `leftover` is told what did (`back`), for
+    the caller to keep.
 
     A standalone run's snapshot on a wallbox an inverter manages now (one
     uncoupled for the run and coupled again since) leaves the output current
@@ -333,6 +354,7 @@ async def async_put_back(
     2026-12-25 and 2026-12-26; wiki: device-wallbox, managed-wallbox-phases).
     The rest goes back as ever.
     """
+    kept = leftover
     if leftover["managed"]:
         if inverter is None:
             return False
@@ -356,6 +378,7 @@ async def async_put_back(
     restorer.snapshot = leftover
     await restorer.async_restore()
     if any(not row.restored for row in restorer.restores):
+        _note_back(kept, restorer.restores)
         return False
     if wct.ENABLED in leftover["touched"] and leftover["raw"].get(wct.ENABLED) == 1:
         status = (await port.read_fresh("input", wct.CHARGING_STATUS_ADDRESS, 1))[0]
@@ -401,6 +424,10 @@ async def async_restore_leftover(
     if done:
         await snapshot_store(hass, entry).async_remove()
         async_clear_wallbox(hass, entry)
+    else:
+        # Listed anew: what this attempt did put back is not left to do.
+        await async_keep_leftover(hass, entry, leftover)
+        await async_raise_wallbox(hass, entry, leftover)
     return done
 
 
@@ -412,6 +439,7 @@ def _snapshot_data(snapshot: dict[str, Any]) -> dict[str, Any]:
         "taken_at": dt_util.utcnow().isoformat(),
         "managed": bool(snapshot.get("managed")),
         "charging_at_start": bool(snapshot.get("charging_at_start")),
+        "back": list(snapshot.get("back") or ()),
     }
 
 
@@ -448,17 +476,7 @@ async def _async_ledger(
 ) -> tuple[str, list[dict[str, Any]]]:
     """Return the firmware to keep runs under, and the runs kept for it."""
     data = await _ledger_store(hass, entry).async_load()
-    keep_under = kept_under(data, firmware)
-    if data is None or keep_under is None:
-        return firmware, []
-    cutoff = dt_util.utcnow() - LEDGER_MAX_AGE
-    runs = [
-        run
-        for run in data.get("runs") or []
-        if (when := dt_util.parse_datetime(str(run.get("read_at")))) is not None
-        and when >= cutoff
-    ]
-    return keep_under, runs[-LEDGER_MAX_RUNS:]
+    return kept_runs(data, firmware)
 
 
 async def async_ledger_add(
@@ -588,7 +606,8 @@ class WallboxTestRunner:
         ):
             # Kept: the registers still hold a test's values, and a new
             # snapshot would call them the owner's. The run is refused, and
-            # the owner is told in Repairs.
+            # the owner is told in Repairs, of what is still not back.
+            await async_keep_leftover(self.hass, self.entry, leftover)
             await self._async_raise(leftover)
             raise wct.Guard(
                 5,
@@ -604,6 +623,15 @@ class WallboxTestRunner:
         leftover = leftover or await async_leftover(self.hass, self.entry)
         if leftover is not None:
             await async_raise_wallbox(self.hass, self.entry, leftover)
+
+    async def _async_keep_rest(self, test: wct.WallboxCapabilityTest) -> None:
+        """Keep the snapshot with what the run's restore put back, and say the rest."""
+        leftover = await async_leftover(self.hass, self.entry)
+        if leftover is None:
+            return
+        _note_back(leftover, test.restores)
+        await async_keep_leftover(self.hass, self.entry, leftover)
+        await self._async_raise(leftover)
 
     def request_stop(self) -> None:
         """Not interruptible mid-step: a step ends in seconds and a restore follows."""
@@ -662,7 +690,7 @@ class WallboxTestRunner:
                     await store.async_remove()
                     async_clear_wallbox(self.hass, self.entry)
                 else:
-                    await self._async_raise()
+                    await self._async_keep_rest(self._test)
                 raise
         if outcome.not_restored:
             _LOGGER.error(
@@ -671,7 +699,7 @@ class WallboxTestRunner:
                 self.entry.title,
                 ", ".join(str(row.address + 1) for row in outcome.not_restored),
             )
-            await self._async_raise()
+            await self._async_keep_rest(self._test)
         else:
             await store.async_remove()
             async_clear_wallbox(self.hass, self.entry)

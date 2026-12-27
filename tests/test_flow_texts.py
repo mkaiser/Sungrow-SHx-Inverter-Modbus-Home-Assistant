@@ -24,7 +24,7 @@ from custom_components.sungrow_modbus.const import (
     DOMAIN,
 )
 from custom_components.sungrow_modbus.testimony import async_check
-from custom_components.sungrow_modbus.texts import async_texts
+from custom_components.sungrow_modbus.texts import KEY, PREFIX, Texts, async_texts
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
@@ -227,3 +227,43 @@ def test_a_sentence_in_a_placeholder_is_its_text_s_whole() -> None:
         inside = [text for text in texts_of if "{" + name + "}" in text]
         assert inside, name
         assert all(text == "{" + name + "}" for text in inside), (name, inside)
+
+
+def _german() -> Texts:
+    """Return the sentences as a German Home Assistant holds them."""
+    component = Path(__file__).resolve().parents[1] / "custom_components/sungrow_modbus"
+
+    def table(name: str) -> dict[str, str]:
+        options = json.loads((component / name).read_text(encoding="utf-8"))
+        return {
+            PREFIX + key: text
+            for key, text in options["selector"][KEY]["options"].items()
+        }
+
+    return Texts(table("translations/de.json"), table("strings.json"))
+
+
+def test_a_devices_summary_and_a_repairs_stop_are_in_the_owners_language() -> None:
+    """A notification or a repair is not German around an English sentence."""
+    from custom_components.sungrow_modbus import device_diagnosis, repairs
+
+    german = _german()
+    wallbox = device_diagnosis.wallbox_summary(german, {"wallbox": {"readings": {}}})
+    micro = device_diagnosis.micro_inverter_summary(
+        german, {"micro_inverter": {"unit": 1, "masked_text": ["a"]}}
+    )
+    logger = device_diagnosis.unit_247_summary(
+        german, {"document": "logger", "logger": {"port": 502}}
+    )
+    stopped = repairs.documented_settings(
+        german, {"raw": {}, "touched": [], "stopped_at": 1.0}
+    )
+
+    assert "Platzhalter" in wallbox
+    assert "Unit 1" in micro
+    assert "1 weitere Textfelder" in micro
+    assert "**Logger** an Unit 247, Port 502" in logger
+    assert stopped == "- Start/Stopp: Das Gerät ist möglicherweise noch gestoppt"
+    for text in (wallbox, micro, logger, stopped):
+        assert "serial number" not in text
+        assert "stopped" not in text

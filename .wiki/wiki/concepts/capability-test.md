@@ -51,11 +51,13 @@ house measures them again).
 
 **13074's leg B needs its write scale.** Where the scale probe cannot answer
 (the house holds a limit that leaves it no word to ask with, such as 0 W),
-the run writes a tenth of the watts as a guess (off a cable only where the house
-holds 0 W, [the restore](capability-test-restore.md)), and a readback a decade off is
-that guess coming back: *could not tell* (`UNDETERMINED_SCALE` in
-`src/sungrow_modbus/capability_test/verdicts.py`), not a finding. The fold
-reads kept runs the same way, and a run's outcome 4 stands only while one of
+the run writes at the factor measured on its exact firmware, and on a firmware
+nobody measured it does not write 13074 at all
+([register 13074](../entities/register-13074.md), `SCALE_UNKNOWN` in
+`src/sungrow_modbus/capability_test/verdicts.py`). A kept run from before
+wrote a tenth of the watts as a guess, and its readback a decade off is
+that guess coming back: *could not tell* (`UNDETERMINED_SCALE`), not a finding. The fold
+reads such runs so, and a run's outcome 4 stands only while one of
 its findings, measured with current logic, still does
 (`src/sungrow_modbus/capability_test/ledger.py`); at
 [BiergitKraft](../entities/installation-biergitkraft.md)'s SH10T that turns 4
@@ -106,6 +108,19 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   (or the link dropped), never `NO_EFFECT`, which the ledger keeps as settled:
   the forced startup check, the documented-device engine's start/stop and the
   write paths alike ([a failed read is not a refusal](failed-read-is-not-refusal.md)).
+- **A read that was lost is no sample.** A component that does not answer
+  keeps the values of the poll before, so a sample gives none of its fields
+  (`base._now`), a window under `WINDOW_MIN_SAMPLES` real samples did not
+  read, and a decision made on one sample asks three times
+  (`base._one_sample`). Counted, the old values made a "during" window that
+  repeated "before" (`NO_EFFECT`, established, never asked again), kept an EMS
+  heartbeat charge "held", stored a snapshot value older than its word, and
+  passed the running guard on the state of a poll ago. A forced startup is
+  "still in standby" only where the state was read in the wait's last
+  `FORCED_STARTUP_LAST_READ` seconds, and a global MPP scan "not seen" only
+  with `SCAN_SWEEP_MIN_SAMPLES` readings inside `SCAN_SWEEP_S` of the write.
+  Found by reading the code, not on hardware; held by
+  `tests/test_capability_test_lost_reads.py`.
 - **A stop is judged by its bracket, ahead of drift.** A check whose outcome
   is that something ceases (the PV cut, the charge ceiling) is `CONFIRMED`
   when the window during is under 200 W and both neighbours are at least
@@ -130,7 +145,14 @@ into 3 ([the diagnosis](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431
   is an enforced ceiling, not that its scale is right.
 - **A simulator cannot produce a finding.** It stores raw words with no
   scale, so legs A and B agree by construction and leg C has no signal. Hence
-  `--simulated`, which skips the behavioural phase and stamps the report.
+  `--simulated`, which skips the behavioural phase and stamps the report. The integration has nobody to tell it,
+  so it stamps a run itself where the device answers the simulator's placeholder serial or is reached on a loopback
+  address (`src/sungrow_modbus/simulated.py`, `on_a_simulator` in
+  `custom_components/sungrow_modbus/diagnosis_settings.py`): the inverter's, the SG's, the iHomeManager's and the
+  wallbox's runs alike. A stamped run is kept apart from a device's in each ledger (`fold_key`) and unlocks nothing.
+  Both signs err towards stamped: a real inverter behind a proxy or tunnel on 127.0.0.1 gets no behavioural checks
+  from Home Assistant, and a simulator on another host with a serial of its own is not seen
+  (`tests/test_simulated.py`).
 - **A run holds this entry's own polling off the inverter**, through
   `SungrowRuntimeData.async_paused()` and the `polling_paused` flag that each
   coordinator reads at the *poll*. Clearing `update_interval` does not cancel
@@ -284,7 +306,7 @@ them into one schema-3 block (`sungrow_modbus.capability_test.ledger`;
 is shown, a decade finding outranks a later match and is listed as a
 contradiction, and `still_missing` names what is still to come and why. The
 device's **Diagnosis: test summary** sensor (with how long a run in flight has
-taken) and a notification rewritten after each run show the progress; five
+taken) shows the progress; five
 counters (**Diagnosis: tests passed**, *failed*, *not supported*,
 *inconclusive*, *not run yet*, from `ledger.counts`) split the checks by
 outcome as `n/total`; **Download diagnostics** carries every run.
@@ -309,6 +331,13 @@ change it, such as an upper bound a dongle took. Before that a run started for a
 them again: at [Mike Grant's](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md) SH15T through a WiNet-S2 the forced-charging window was refused
 in 31 runs and 13052's upper bound written in 24, in three days. They are recorded in
 `conditions.skipped_futile`, apart from `skipped_established`.
+The three tries are one rule for all three ledgers (`src/sungrow_modbus/attempts.py`); what counts as a try is each
+ledger's own. The documented devices' ledger (SG, iHomeManager) has revisions per check as the hybrid's has
+(`documented_ledger.CHECK_REVISIONS`): only the runs that judged a check as the library now does settle or dispute it,
+so a `NO_EFFECT` from before a limit another writer moved was told apart no longer keeps a check open for ever. A
+check two current runs disagree on counts every run that tried it, measured ones included, and is given up after
+three; and the results card shows the newest verdict of a run that tried the check, so a run that left it out as
+established does not turn it into "not run" (`tests/test_sg_capability_test.py`).
 *Diagnosis: current step* says what it waits for. Once a minute it compares the polled readings with what each missing
 check needs (`ledger.NEEDS`: the import limit needs PV under 200 W and room in
 the battery, the PV cut needs PV above 700 W) and starts the ordinary run when
@@ -412,7 +441,7 @@ A later run there, from -209.5 W, landed on 1248 W: the inverter obeys, and that
 The forced discharge went to 3 on 2026-12-10, for the backup reserve above. On 2026-12-21 the charge went to 3 and the discharge to 4, then to 4
 and 5 for the running state. Since 3 and 4
 the window opens once the battery is at the command, or after `FORCED_START_WAIT` (60 s), and `NO_EFFECT` is said only when 13050 and 13051
-are read back holding the command, which its detail quotes; a read-back that fails is *could not tell* (`effects_bracket.py`). At 5 and 6
+are read back holding the command, which its detail quotes; a read-back that fails is *could not tell* (`effects_bracket.py`). Every check a bracket judges (the charge ceiling, the PV cut, both export limits, the windows, the start thresholds, the site import limit) reads the running state at the end of its window and says `NO_EFFECT` only of an inverter that was running; each went up one revision for it. The site import limit also first looks whether its own forced charge took, at half the accepted power or more, and is not run where it did not (`effects_grid.py`, `tests/test_capability_test_import_limit.py`, `tests/test_capability_test_windows.py`). At 5 and 6
 a decade or a sign finding needs the battery to have moved by more than the house moves by itself: one that stayed where it was, a tenth of
 the command or its size the other way, is "nothing moved", which is asked again. An SH25T stood at 0 W for the whole window, and nothing would have asked it again
 ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)). While no run has the

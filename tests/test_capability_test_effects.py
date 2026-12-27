@@ -496,6 +496,7 @@ async def test_an_export_cap_the_inverter_will_not_set_low_enough_is_not_tried(
     await inverter.async_update()
     run = runner(full_unit, enable_export_limit=True)
     await run._preflight()
+    run.export_write_scale = 10  # what the readback leaves on this firmware
     assert any(row.field == "export_power_limit" for row in run.plan)
     run.snapshot.bounds["export_power_limit"] = (11880.0, 24990.0)
     run.snapshot.values[EXPORT_MODE.field] = MODE_ON
@@ -609,6 +610,7 @@ async def _exporting_by_discharge(full_unit: MockModbusUnit) -> CapabilityTest:
     await inverter.async_update()
     run = runner(full_unit, enable_export_limit=True)
     await run._preflight()
+    run.export_write_scale = 10  # what the readback leaves on this firmware
     held = {at: full_unit.holding.get(at, 0) for at in (ems, command, power)}
     run.held = held  # type: ignore[attr-defined]
 
@@ -649,6 +651,7 @@ async def _exporting_from_pv(
     await SungrowInverter(full_unit).async_update()
     run = runner(full_unit, enable_export_limit=True, **options)
     await run._preflight()
+    run.export_write_scale = 10  # what the readback leaves on this firmware
 
     async def sample() -> Sample:
         held = min(export, full_unit.holding[EXPORT_LIMIT_ADDRESS] * 1.0)
@@ -734,9 +737,10 @@ def test_the_cap_is_stated_rather_than_derived(exporting: float) -> None:
     It was a tenth of the room, which made this check an independent second
     detector of the decade error: a device applying ten times the value still
     curtailed, and the `during` window caught it. That reason has expired --
-    `registers.AsymmetricNumberField` compensates the decade in the library now,
-    confirmed on three houses -- and keeping it would curtail every honest house
-    tenfold to catch something leg B already guards at commit time.
+    the limit is written at the factor measured on the device now
+    (`export_scale`), confirmed on three houses -- and keeping it would curtail
+    every honest house tenfold to catch something leg B already guards at
+    commit time.
     """
     from sungrow_modbus.capability_test import export_cap
 

@@ -43,8 +43,9 @@ What none of this can hold: a write that does not go through these entities,
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Iterable, Sequence
-from contextlib import asynccontextmanager
+import asyncio
+from collections.abc import AsyncIterator, Callable, Iterable, Sequence
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
@@ -52,7 +53,9 @@ from typing import TYPE_CHECKING, Any
 
 from modbus_connection.model import PackedBitsField, RegisterField
 
-from homeassistant.core import async_get_hass_or_none
+from homeassistant.components.modbus import async_get_temporary_unit
+from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.core import HassJob, async_get_hass_or_none, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
@@ -60,7 +63,8 @@ from sungrow_modbus.hybrid_inverter import ev_charger as ev
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
 from sungrow_modbus.hybrid_inverter.registers import COMPONENTS
 
-from .const import DOMAIN
+from .const import CONF_TLS, CONF_UNIT_ID, DOMAIN
+from .links import link_params
 
 if TYPE_CHECKING:
     from modbus_connection.model import Component
@@ -81,6 +85,9 @@ OWNER_QUIET = timedelta(minutes=10)
 #: session, which an hour outlasted (gerd's). A run interrupts the
 #: charge for about two minutes, and a check that has passed is not run again.
 OWNER_QUIET_EV = timedelta(minutes=10)
+
+#: `hass.data` key: how many runs hold each entry's link, by entry id.
+DATA_RUNS_HOLDING = f"{DOMAIN}_runs_holding"
 
 #: Translation key of the Repairs notice shown while a run holds an entry's
 #: controls; the issue id adds the entry id.
@@ -151,30 +158,113 @@ def _notify(entry: SungrowConfigEntry) -> None:
         runner.async_notify()
 
 
+def _link_of(entry: SungrowConfigEntry) -> Any:
+    """Return the link an entry talks over, or None where it has none (a Site)."""
+    host, port = entry.data.get(CONF_HOST), entry.data.get(CONF_PORT)
+    if host is None or port is None:
+        return None
+    return link_params(host, port, tls=entry.data.get(CONF_TLS, False))
+
+
+@callback
+def run_holds(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:
+    """Return whether a run of an earlier setup of this entry still holds its link.
+
+    True from before a run's snapshot until its restore is over, across an
+    unload of the entry: the run outlives the setup it began under.
+    """
+    return bool(hass.data.get(DATA_RUNS_HOLDING, {}).get(entry.entry_id))
+
+
 @asynccontextmanager
 async def async_test_owns_writes(
-    entries: Iterable[SungrowConfigEntry], by: str
+    entries: Iterable[SungrowConfigEntry],
+    by: str,
+    *,
+    stop: Callable[[], None] | None = None,
 ) -> AsyncIterator[None]:
-    """Hold these entries' controls for the duration, and let go in a `finally`.
+    """Hold these entries' controls and their link for the duration.
 
     A list per entry rather than a flag, so a run inside another's hold (a
     wallbox run beside an inverter run on the same entry) cannot release the
     other's.
+
+    **The link is held too, apart from the entry.** Core's shared connection
+    closes for good when its last holder lets go, and an entry lets go first
+    thing when it unloads: on a reload, an options change, a removal. A run's
+    restore comes after that, in a task the unload has only just cancelled,
+    and on a closed connection it puts nothing back. So the run takes a hold
+    of its own (`async_get_temporary_unit`, tied to no entry) and keeps it
+    until its restore is over; the setup that follows waits meanwhile
+    (`run_holds`). Home Assistant's stop is not covered by it: core closes
+    every connection then, whoever holds it
+    (`.wiki/wiki/concepts/capability-test-restore.md`).
+
+    **And Home Assistant's stop waits for it**, as long as core lets it: a
+    shutdown job asks the run to end (`stop`, where it can be asked) and
+    waits for the hold to be let go. Shutdown jobs run before background
+    tasks are cancelled and before core closes the connections, and core
+    gives them `STOPPING_STAGE_SHUTDOWN_TIMEOUT` (20 s) together. A restore
+    that needs longer loses its link there; its snapshot stays and the next
+    setup raises the repair.
+
+    The runtime is kept by reference, because an unloaded entry has none to
+    ask for when the hold is let go.
     """
     owner = WriteOwner(by=by, since=dt_util.utcnow())
-    held: list[SungrowConfigEntry] = []
-    try:
-        for entry in entries:
-            entry.runtime_data.write_owners.append(owner)
-            held.append(entry)
-            _async_restart_notice(entry)
-            _notify(entry)
-        yield
-    finally:
-        for entry in held:
-            entry.runtime_data.write_owners.remove(owner)
-            _async_restart_notice(entry)
-            _notify(entry)
+    held: list[tuple[SungrowConfigEntry, SungrowRuntimeData]] = []
+    hass = async_get_hass_or_none()
+    holding: dict[str, int] = (
+        hass.data.setdefault(DATA_RUNS_HOLDING, {}) if hass is not None else {}
+    )
+    over = asyncio.Event()
+
+    async def before_stop(*_args: Any) -> None:
+        if stop is not None:
+            stop()
+        await over.wait()
+
+    unhook = (
+        hass.async_add_shutdown_job(
+            HassJob(
+                before_stop, f"sungrow capability test: {by} puts its settings back"
+            )
+        )
+        if hass is not None
+        else None
+    )
+    async with AsyncExitStack() as links:
+        try:
+            for entry in entries:
+                runtime = entry.runtime_data
+                runtime.write_owners.append(owner)
+                held.append((entry, runtime))
+                holding[entry.entry_id] = holding.get(entry.entry_id, 0) + 1
+                link = _link_of(entry)
+                if hass is not None and link is not None:
+                    await links.enter_async_context(
+                        async_get_temporary_unit(
+                            hass, link, entry.data.get(CONF_UNIT_ID, 1)
+                        )
+                    )
+                _async_restart_notice(entry)
+                _notify(entry)
+            yield
+        finally:
+            over.set()
+            if unhook is not None:
+                unhook()
+            for entry, runtime in held:
+                runtime.write_owners.remove(owner)
+                holding[entry.entry_id] -= 1
+                if not holding[entry.entry_id]:
+                    del holding[entry.entry_id]
+                if getattr(entry, "runtime_data", None) is runtime:
+                    _async_restart_notice(entry)
+                    _notify(entry)
+                elif hass is not None:
+                    # Unloaded meanwhile: its notice has no hold left to show.
+                    ir.async_delete_issue(hass, DOMAIN, restart_notice_id(entry))
 
 
 def refuse_while_test_writes(runtime: SungrowRuntimeData, target: str) -> None:

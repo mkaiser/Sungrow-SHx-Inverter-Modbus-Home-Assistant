@@ -11,7 +11,9 @@ from .thresholds import (
     SCAN_MIN_SAMPLES,
     SCAN_MIN_W,
     SCAN_SAMPLE,
+    SCAN_SWEEP_MIN_SAMPLES,
     SCAN_SWEEP_RATIO,
+    SCAN_SWEEP_S,
     SCAN_SWEEP_V,
     SCAN_WATCH,
 )
@@ -25,6 +27,8 @@ TRACKERS = ("mppt1_voltage", "mppt2_voltage", "mppt3_voltage", "mppt4_voltage")
 TRACKER_COMPONENT = "fast_input"
 
 type Voltages = dict[str, float]
+#: One reading of the trackers: seconds into its window, and the voltages.
+type Reading = tuple[float, Voltages]
 
 
 class ScanSteps(BracketSteps):
@@ -49,12 +53,17 @@ class ScanSteps(BracketSteps):
             return []
         if Capability.GLOBAL_MPP_SCAN not in self.capabilities:
             return []
-        sample = await self._sample()
+        sample = await self._one_sample()
         pv = sample.pv or 0.0
         if pv < SCAN_MIN_W:
             self._note(
-                f"no global MPP scan check: PV was {pv:.0f} W, under the "
-                f"{SCAN_MIN_W:.0f} W at which the trackers are surely tracking"
+                "no global MPP scan check: "
+                + (
+                    "the PV power did not read"
+                    if sample.pv is None
+                    else f"PV was {pv:.0f} W, under the {SCAN_MIN_W:.0f} W at "
+                    "which the trackers are surely tracking"
+                )
             )
             return []
         if self._expired("effect"):
@@ -63,7 +72,7 @@ class ScanSteps(BracketSteps):
         if self.options.dry_run:
             return [_result(SKIPPED, "dry run: nothing was written")]
         before = await self._tracker_window(SCAN_BEFORE)
-        ranges = _ranges(before)
+        ranges = _ranges([voltages for _, voltages in before])
         if not ranges:
             self._worst(3)
             return [_result(INCONCLUSIVE, "no tracker voltage read before the write")]
@@ -88,9 +97,14 @@ class ScanSteps(BracketSteps):
             self._worst(3)
         return [result]
 
-    async def _tracker_window(self, seconds: float) -> list[Voltages]:
-        """Read every tracker's voltage as often as `SCAN_SAMPLE` allows."""
-        samples: list[Voltages] = []
+    async def _tracker_window(self, seconds: float) -> list[Reading]:
+        """Read every tracker's voltage as often as `SCAN_SAMPLE` allows.
+
+        Only reads that answered, each with its time into the window: a scan
+        is over in `SCAN_SWEEP_S`, so when a reading was taken decides what
+        it can have seen.
+        """
+        samples: list[Reading] = []
         started = self.clock.monotonic()
         while self.clock.monotonic() - started < seconds:
             if await self._refresh(TRACKER_COMPONENT):
@@ -100,16 +114,16 @@ class ScanSteps(BracketSteps):
                     if (value := self._value(name)) is not None
                 }
                 if voltages:
-                    samples.append(voltages)
+                    samples.append((self.clock.monotonic() - started, voltages))
             await self.clock.sleep(SCAN_SAMPLE)
         return samples
 
     def _scan_verdict(
-        self, ranges: dict[str, tuple[float, float, float]], after: list[Voltages]
+        self, ranges: dict[str, tuple[float, float, float]], after: list[Reading]
     ) -> EffectResult:
         """Name the tracker that left its range furthest, or say none did."""
         swept: tuple[float, str, float, float] | None = None
-        for voltages in after:
+        for _at, voltages in after:
             for name, value in voltages.items():
                 if name not in ranges:
                     continue
@@ -128,11 +142,13 @@ class ScanSteps(BracketSteps):
                 during=value,
                 delta=excursion,
             )
-        if len(after) < SCAN_MIN_SAMPLES:
+        in_sweep = sum(1 for at, _ in after if at <= SCAN_SWEEP_S)
+        if len(after) < SCAN_MIN_SAMPLES or in_sweep < SCAN_SWEEP_MIN_SAMPLES:
             return _result(
                 INCONCLUSIVE,
                 f"{len(after)} tracker readings in the {SCAN_WATCH:.0f} s after "
-                "the write, too few to have seen a sweep",
+                f"the write, {in_sweep} of them in its first {SCAN_SWEEP_S:.0f} s, "
+                "too few to have seen a sweep",
             )
         if self.direct is not True:
             return _result(
