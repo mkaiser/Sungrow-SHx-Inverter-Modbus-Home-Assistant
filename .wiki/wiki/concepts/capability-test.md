@@ -183,7 +183,7 @@ refused, by 0x10, and records the answers in `conditions.forced_charging_days_wr
 (`src/sungrow_modbus/capability_test/effects_schedules.py`). A word the snapshot found cannot change the
 house, and one word cannot be taken in part, as a refused block can.
 
-**The charge window works on P020, P022 and P023**: every run raised charge power while the
+**The charge window works on P020, P022, P023 and the SH-RT's version 1 51.04**: every run raised charge power while the
 window was open (battery charge power before, during, after):
 
 | Run | Before | During | After | Verdict |
@@ -192,6 +192,7 @@ window was open (battery charge power before, during, after):
 | [gerd, P022, WiNet-S](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-wallbox-winet-wlan-2-summary.md) | 1656 W | 4400 W | 1681.5 W | did as it was told |
 | [gerd, P022, cable](../sources/sh80rt-v112-b001v000p022-3p-gerd-anon-00267885816-battery-sbr096-meter-direct-lan-2-summary.md) | 2218 W | 4399.5 W | 1875 W | could not tell |
 | [mkaiser, P020, cable](../sources/sh10rt-b001v000p020-3p-mkaiser-anon-37323352958-battery-thirdparty-meter-direct-lan-2-summary.md) | 772 W | 4499 W | -245.5 W | could not tell |
+| [JP, SH10RT-V112 on 51.04, cable behind a proxy](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md) | -694 W | 7295 W | -2137.5 W | did as it was told |
 
 The two "could not tell" were the rule's, not the inverter's. A [2 s trace](../sources/mkaiser-charge-window-trace-2026-11-01-summary.md) at mkaiser shows
 the window starting a flat 4499 W charge within 4 s and stopping within 2 s of the enable going
@@ -209,7 +210,7 @@ The floor is fixed rather than set under the battery's estimated ceiling, which 
 ways: the same house's estimate was 2835 W, and a window there charged at 4499 W. Placed too high,
 it would make a battery at its real limit a `NO_EFFECT`, which a run never asks again
 (`src/sungrow_modbus/capability_test/effects_bracket.py`, `_verdict`).
-**The discharge window works on P020, P022, P023, P067 and P038**: moving every window away from now stopped the
+**The discharge window works on P020, P022, P023, P067, P038 and the SH-RT's version 1 51.04**: moving every window away from now stopped the
 discharge and the restore brought it back (battery discharge power before, during, after):
 
 | Run | Before | During | After | Verdict |
@@ -219,6 +220,7 @@ discharge and the restore brought it back (battery discharge power before, durin
 | [firetribe, P023, cable through a proxy](../sources/sh60rt-v112-b001v000p023-3p-firetribe-anon-56336064800-battery-sbr096-meter-direct-lan-2-summary.md) | 958.5 W | 0 W | 993.5 W | did as it was told |
 | [Mike Grant, SH15T on P067, through a WiNet-S2](../sources/sh15t-b000v000p067-3p-mike-grant-anon-88083037350-battery-sbh200-winet-lan-summary.md) | 1889 W | 0 W | 1996 W | did as it was told; the restored words cannot be read back through the dongle |
 | [BiergitKraft, SH10T on P038, through a WiNet-S2](../sources/sh10t-b001v001p038-3p-biergitkraft-anon-38431301666-battery-sbh100-winet-lan-2-summary.md) | 549.5 W | 0 W | 628 W | did as it was told; the same |
+| [JP, SH10RT-V112 on 51.04, cable behind a proxy](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md) | 1754.5 W | 0 W | 1069.5 W | did as it was told |
 
 The check needs the battery discharging at least 500 W: a first mkaiser run at 495 W skipped it,
 naming the floor, and a run with the house load raised passed. The snapshot's windows were 00:00

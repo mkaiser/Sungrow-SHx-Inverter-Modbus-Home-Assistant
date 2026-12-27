@@ -8,7 +8,7 @@ created: '2026-12-08'
 # Register 13080 (External EMS heartbeat)
 
 Holding register 13080, listed only by [V1.1.17](../sources/hybrid-protocol-v1-1-17-summary.md) as
-"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023 and the SH-RS's P070, where a write was
+"External EMS heartbeat, 0-1000 s, default 20 s", read-write. On P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's version 1 01.30, where a write was
 watched, it is the number *External EMS heartbeat*, 1-1000 s (`Capability.EMS_HEARTBEAT_CONTROL`,
 `EmsHeartbeatNumber` in `custom_components/sungrow_modbus/number.py`), refused outside External EMS and VPP, where the
 inverter drops the word; elsewhere it is the diagnostic sensor `ems_heartbeat`
@@ -63,4 +63,13 @@ under External EMS read 828 once ([the reading](../sources/sh10t-b001v001p041-3p
 **On an SH15T on [PEARL-H 01.30](firmware-pearl-h-01011-01-30.md)**, over RS485, the capability test's check: 40 written under External EMS ended
 a 1249 W charge 40 to 43 s later, and the inverter set its EMS mode to 0 ([the reading](../sources/sh15t-3p-anonymous-anon-15095347842-battery-sbh100-meter-direct-lan-summary.md)).
 
-Measured on P020, P022, P023, the SH-RS's P070 and the SH-T's version 1 01.30 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.
+**On an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md)**, over the cable behind a proxy, the same check: a
+1255 W charge ended 39 to 41 s after 40 was written, EMS mode set to 0 ([the reading](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md)).
+
+**On an SH15T on [P073](firmware-pearl-h-b000-v000-p073.md), through a WiNet-S2, the check did not end the charge**:
+40 written under External EMS, and the battery still charged 1251 W 66 s later ([the reading](../sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md)). The default 20 s
+alone would have ended it sooner, so either this firmware does not fall back at 0, or the count was written up again:
+by something else in the house (an iHomeManager wrote it on the other P073 machine, above), or the write of 13080
+never reached the inverter through the dongle. One run; P073 is not in `EMS_HEARTBEAT_CONTROL`.
+
+Measured on P020, P022, P023, the SH-RT's version 1 51.04, the SH-RS's P070 and the SH-T's version 1 01.30 only (VPP and the cloud's charge on P020 alone); the SH-T's other firmware, and the 330 and 599 in mode 0, are not.

@@ -18,7 +18,7 @@ its own LAN port, read only, attached to #813
 - **Behind a Modbus proxy that retries, the silent 13250 costs the next read too**, and the entry never set up (#813):
   the proxy holds the link for its second attempt while the integration has moved on.
 - 31211 and 13018 read 0xFFFF: no PV cut, no PV power limitation.
-- [Register 13074](register-13074.md)'s write scale is unmeasured here.
+- [Register 13074](register-13074.md)'s write scale is unmeasured here; the version before it, [51.04](firmware-sapphire-h-01011-51-04.md), stores a word as handed.
 
 ## Diagnoses
 

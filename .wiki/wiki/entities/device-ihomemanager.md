@@ -28,8 +28,10 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   SG15RT-P2 beside the SH10RT-20 had woken, on the third unit
   ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
 - **8031 refused a write while 8028 was off**: 1000 (100.0 %) and its own 0, with 0x04, on six runs, and on P014 on one
-  ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)), direct on port 502 ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)). With 8028
-  on it is unwritten.
+  ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)), direct on port 502 ([third](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
+- **With 8028 switched on first, 8031 takes the write**: on P023 the sixth unit refused 1000 with 8028 at 0x55, then,
+  8028 written to 0xAA, stored 1000 and read it back; both put back ([its second reading](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-2-summary.md)). So the ratio is
+  writable only while the limitation is on. The cap's effect on export is still unwatched.
 - **8031 holds the app's feed-in ratio while 8028 reads off**: 60.0 % with 8028 = 0x55, where iSolarCloud shows
   *Total active power feed-in limit* at 60.0 % (#815, [sixth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md)).
   So 8028 does not report the app's limitation, or reports it in another code; whether that house's export is held is

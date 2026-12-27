@@ -275,7 +275,15 @@ async def test_an_inverter_without_it_gets_none_of_it(
 
 def test_only_a_watched_window_grants_the_controls() -> None:
     assert capabilities.CONFIRMED_ON_FIRMWARE[Capability.FORCED_CHARGING_CONTROL] == (
-        frozenset({"SAPPHIRE-H_B001.V000.P020", "SAPPHIRE-H_B001.V000.P022", FIRMWARE})
+        frozenset(
+            {
+                # JP's SH10RT-V112, known by 2582 alone (2026-12-27).
+                "SAPPHIRE-H_01011.51.04",
+                "SAPPHIRE-H_B001.V000.P020",
+                "SAPPHIRE-H_B001.V000.P022",
+                FIRMWARE,
+            }
+        )
     )
     answered = frozenset({Capability.FORCED_CHARGING})
     assert Capability.FORCED_CHARGING_CONTROL in resolve(1, answered, FIRMWARE)

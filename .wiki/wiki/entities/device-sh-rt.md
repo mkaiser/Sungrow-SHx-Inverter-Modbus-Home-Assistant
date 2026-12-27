@@ -72,8 +72,10 @@ forced charge (1248 W for 1250 W) and discharge over eight runs ([third reading]
 [mahagon](installation-mahagon.md), [robbensonmio](installation-robbensonmio.md),
 [Oliver Schlecht](installation-oliver-schlecht.md) (an SH8.0RT, `0x0E02`, on [95.01](firmware-sapphire-h-01011-95-01.md)),
 [TheSimpleZ](installation-thesimplez.md) (an SH10RT-V112 on [71.21](firmware-sapphire-h-01011-71-21.md)),
+[JP](installation-jp.md) (an SH10RT-V112 on [51.04](firmware-sapphire-h-01011-51-04.md), whose heartbeat, import
+limit, charge window and discharge windows all did as told),
 and others published as `anonymous`, among them an SH10RT-V112 on [51.05](firmware-sapphire-h-01011-51-05.md) (#813).
-On all three of those older version-1 series, 13200, 13250, 13265 and 13280 time out, as on
+On all of those older version-1 series, 13200, 13250, 13265 and 13280 time out, as on
 [95.03](firmware-sapphire-h-01011-95-03.md).
 
 ## What Sungrow's datasheet adds

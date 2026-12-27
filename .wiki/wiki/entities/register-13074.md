@@ -25,6 +25,7 @@ entry.
 | [PEARL-H_B000.V000.P073](firmware-pearl-h-b000-v000-p073.md) (SH25T) | stored as handed, **by the integration's own write**: 10600 W asked, word 1060 sent by the divide-by-ten fallback, 1060 held -- with feed-in limitation **off** (#817) | [WS](installation-ws.md), through a WiNet-S2 ([the diagnosis](../sources/sh25t-b000v000p073-3p-ws-anon-05990242001-battery-sungrow-winet-lan-summary.md)) |
 | [PEARL-H_B000.V000.P069](firmware-pearl-h-b000-v000-p069.md) (SH15T) | stored as handed: the capability test's probe wrote the held 15000 W back and it was accepted, where 150000 W would be refused | [jusmop](installation-jusmop.md), through a WiNet-S ([the diagnosis](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)) |
 | [01011.95.03](firmware-sapphire-h-01011-95-03.md) | stored as handed | [fwitten](installation-fwitten.md) before P023 |
+| [01011.51.04](firmware-sapphire-h-01011-51-04.md) | stored as handed: the held 10000 accepted written back, 600 read back 600 over the cable | [JP](../sources/sh10rt-v112-3p-jp-anon-03502042584-battery-sbr128-meter-winet-lan-summary.md) |
 | 01011.95.07 (SH10RT) | stored as handed, **by the owner's report only**: the integration's probe accepted the held word and stored 1 (#802, a comment of 2026-12-06); no document | the [anonymous SH10RT](../sources/sh10rt-b001v000p023-3p-anonymous-anon-72533706553-battery-unknown-meter-direct-lan-summary.md) before P023 |
 | [SUNSTONE-H_B000.V002.P065](firmware-sunstone-h-b000-v002-p065.md) (SH-RS) | stored as handed | [Jam3s97](installation-jam3s97.md), through a WiNet-S: the probe's acceptance |
 | [SUNSTONE-H_B000.V002.P057](firmware-sunstone-h-b000-v002-p057.md) (SH-RS) | stored as handed | [bleughb](installation-bleughb.md), through a WiNet-S: the probe's acceptance |
@@ -86,7 +87,9 @@ back from it, so there it returned 98.8 %. Read only, an anonymous SH10RT-V112 o
 held 16000 W with 13088 at 88.8 %, a share of that maximum again
 ([the reading](../sources/sh10rt-v112-b001v000p023-3p-anonymous-anon-37645774452-battery-sbr128-meter-direct-lan-summary.md)):
 the maximum is not the rating even at 10 kW. On **P069** a WiNet-S answered 99.0 % and 14850 of 15000 W ([jusmop](../sources/sh15t-b000v000p069-3p-jusmop-anon-40178079973-battery-sbr224-winet-wlan-summary.md)),
-which may be its cache. Every other firmware is unmeasured.
+which may be its cache. On **P071**, over RS485, 69.8 % written read back 69.8 % and 13074 went from 17900 W to
+20890 W, 69.8 % of its 29920 W maximum ([oliver-graf](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)): the first SH-T, and the first firmware that stores 13074 as
+handed. Every other firmware is unmeasured.
 
 **A second dongle echoes a forwarded word, so an echo is not a measurement.** At
 [bigz2012](installation-bigz2012.md)'s SH10RS on

@@ -4,10 +4,10 @@ title: Slow forced charge
 status: Verify
 assignee: []
 created_date: '2026-12-21T12:56:18Z'
-updated_date: '2026-12-22T14:52:08Z'
+updated_date: '2026-12-27T22:14:42Z'
 field_updated_at:
   status: '2026-12-21T12:56:36.282Z'
-  content: '2026-12-22T14:52:08.425Z'
+  content: '2026-12-27T22:14:42.866Z'
 labels:
   - capability-test
   - agent
@@ -45,4 +45,6 @@ The capability test's forced charge and discharge wait for the battery and read 
 2026-12-22 15:40 CET: investigated with the maintainer. No new run from oligraf since 0.1.85 (#786). Reviewed the fix in 1.0.0: wait and read-back sound (signs per direction, undo in finally, wait only after the effect budget check). One gap fixed: a failed read of 13050 or 13051 (None) let NO_EFFECT stand; now 'could not tell', detail 'the command could not be read back'. Test: test_a_forced_charge_whose_command_could_not_be_read_is_asked_again. No revision raise: no recorded run has a failed read-back (the only standing-command NO_EFFECT, peter-sm 26 and 27, read both words, and is T-241 (Forced charge while starting)'s inverter in Starting). Ships with the next release. Still waits on oligraf's run.
 
 2026-12-22 15:55 CET (save): the read-back fix is committed (79de005), not pushed; the push waits for the maintainer's go. Nothing running. Next: push, then oligraf's run on the release that carries it. Uncommitted: this note.
+
+2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): oligraf's run on 1.0.9 arrived (#786, wiki source `sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary`). Forced charge 1249.5 W and forced discharge 1249 W for 1250 W asked, both *did as told*, but each started from a battery charging about 1500 W, not from a discharging one, so the event this task waits on (a forced charge from a discharging battery on P071) has not happened; the wait-and-read-back path was not exercised. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

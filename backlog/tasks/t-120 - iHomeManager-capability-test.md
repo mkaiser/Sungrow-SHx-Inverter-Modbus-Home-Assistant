@@ -4,9 +4,9 @@ title: iHomeManager capability test
 status: Hands
 assignee: []
 created_date: '2026-11-30T15:30:00Z'
-updated_date: '2026-12-24T12:07:49Z'
+updated_date: '2026-12-27T22:14:41Z'
 field_updated_at:
-  content: '2026-12-24T12:07:49.937Z'
+  content: '2026-12-27T22:14:41.727Z'
 labels:
   - ihomemanager
   - agent
@@ -106,4 +106,6 @@ Never written: the charger 8048-8050 (interrupts a car; the wallbox has its own 
 2026-12-24 00:21 CET (close): committed d768292, released 1.0.4 (c3aca3f, tag v1.0.4, pushed with leave). Reply to jellyneck84 drafted in tmp/replies.md, not posted. Next: his Extended run's download; read which 8031 order the unit takes, and whether compulsory+stop pauses a charging battery.
 
 2026-12-24 13:07 CET. #815: the owner was asked on 2026-12-24 00:20 CET for an extended run on 1.0.4; no answer yet.
+
+2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): the run asked of jellyneck84 in #815 arrived and is ingested (wiki source `ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-2-summary`). On P023: 8031 refused 1000 with 8028 at 0x55 (0x04), then with 8028 written to 0xAA first it stored 1000 and read it back; both restored, nothing left changed. The effect checks and the forced charge and discharge were not tried (import 1.1 kW, battery at 10 %). So the switch-first order is confirmed on hardware; the cap's effect and the forced checks still need a day with export or a battery between 20 and 90 %. Reply drafted in tmp/replies.md. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

@@ -5,12 +5,12 @@ status: Verify
 assignee:
   - '@claude'
 created_date: '2026-12-21T09:09:49Z'
-updated_date: '2026-12-24T14:51:39Z'
+updated_date: '2026-12-27T22:14:44Z'
 field_updated_at:
   status: '2026-12-24T12:46:52.947Z'
   assignee: '2026-12-24T12:28:20.936Z'
   labels: '2026-12-21T09:10:44.138Z'
-  content: '2026-12-24T14:51:39.705Z'
+  content: '2026-12-27T22:14:44.283Z'
 labels:
   - inverter
   - agent
@@ -59,4 +59,6 @@ Find out where the daily import and export counters (13036, 13045) stand at 0 wh
 2026-12-24 15:51 CET. Pushed and tagged v1.0.6 (0d87b62) on the maintainer's go; the release run 51605660738 was still building at this note (it waits 11 min before the GitHub release). Next: gh run view 51605660738, make pin-check, then confirm the release to the maintainer.
 
 2026-12-24 15:51 CET. 1.0.6 is out: PyPI and the GitHub release, pin-check green. Reply drafts in tmp/replies.md, not posted.
+
+2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): a second SH15T on P069 behind a WiNet-S P032 (the #831 download, wiki source `sh15t-b000v000p069-3p-anonymous-anon-82050831012-battery-sbh150-winet-lan-summary`) reads 13036 = 38.6 kWh and 13045 = 0.1 kWh at 18:22 UTC: the daily counters count there, on the firmware and dongle version where jusmop's stood at 0. So neither P069 nor WiNet-S P032 alone is the cause. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

@@ -8,7 +8,16 @@ created: '2026-10-29'
 # PEARL-H_B000.V000.P071
 
 [SH-T](device-sh-t.md) firmware. Read through a [WiNet-S](device-winet-s.md), and once over RS485 without a module
-([oliver-graf](installation-oliver-graf.md)), with a capability test ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)); every other write went through a WiNet-S.
+([oliver-graf](installation-oliver-graf.md)), with two capability tests ([the first](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md), [the second, in sunshine](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)); every other write went through a WiNet-S.
+
+- **Over RS485 the forced charge and discharge follow at once**: 1249.5 W and 1249 W for 1250 W asked, each from a
+  battery charging about 1500 W ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)).
+- **The export limit held export at 1253 W under a 1250 W cap**, from 9740 W, over RS485; not judged, PV having moved
+  2.8 kW across the measurement ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)).
+- **13088, the feed-in ratio, is a write path here**: 69.8 % written read back 69.8 %, and
+  [13074](register-13074.md) followed from 17900 W to 20890 W ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)).
+- **The global MPP scan works**: tracker 2 from 656 V to 323 V after [30230](register-30230.md) = 0xAA; in
+  `CONFIRMED_ON_FIRMWARE` ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)).
 
 - [Register 31211](register-31211.md) answers 0x55, and **the PV cut acts**: total DC power
   20421 W before, 28 W during, 20395 W after, at [ra1k-0](installation-ra1k-0.md), through a
@@ -54,3 +63,4 @@ created: '2026-10-29'
 - [SH20T, B000.V000.P071, anonymous, an SBH100 through a WiNet-S2 on Ethernet](../sources/sh20t-b000v000p071-3p-anonymous-anon-31392497938-battery-sbh100-winet-lan-summary.md)
 - [SH25T, B000.V000.P071, Oliver Graf, over RS485](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-summary.md)
 - [SH25T, B000.V000.P071, Oliver Graf, over RS485, second reading: the extended test](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)
+- [SH25T, B000.V000.P071, Oliver Graf, over RS485, third reading: the extended test in sunshine, with a recording](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)

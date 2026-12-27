@@ -4,9 +4,9 @@ title: Pack timeout after reset
 status: Ready
 assignee: []
 created_date: '2026-12-27T10:34:28Z'
-updated_date: '2026-12-27T10:34:40Z'
+updated_date: '2026-12-27T22:14:40Z'
 field_updated_at:
-  content: '2026-12-27T10:34:40.962Z'
+  content: '2026-12-27T22:14:40.494Z'
 labels:
   - battery
   - agent
@@ -38,4 +38,6 @@ Investigate and fix the battery pack's entities going unavailable on one timeout
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-27 11:40 CET: opened from #826 (Korsberg, polojoe on 1.0.9). Nothing changed yet.
+
+2026-12-27 23:15 CET (T-061 (Ingest new diagnoses) run): traced, nothing changed. The line is `TransitionLog._log_transitions` (`custom_components/sungrow_modbus/coordinator.py:236` in 1.0.8 and 1.0.9, the warning at 236-241 on main), reached because `SungrowBatteryCoordinator` (coordinator.py:669) inherits `ridden_out = SETTLES_NOTHING` (coordinator.py:172) while only `SungrowDataUpdateCoordinator` sets `RIDDEN_OUT` (coordinator.py:367, timeout and lost connection added by T-265 (Ride out session resets)). So a pack that answered before loses its entities on the first `ModbusTimeoutError` or `ModbusConnectionError` at its summary read (protocol 10740, 9 registers), with no count to `UNSETTLED_POLLS` and no same-poll retry; `_reading()` (coordinator.py:646) is not involved, the failure arrives inside the report. New against the plan: Korsberg's first line (2026-12-26 20:35, *Connection lost before response was received*) is on 1.0.8, so the gap is as old as the fix of T-265 (Ride out session resets), not a 1.0.9 change; all three lines are *1 occurrence*, one per night per house, and none says the entities stayed away (the next medium poll logs *answering again* at info). No diagnosis came with the three comments. A fourth SH10RT-V112 behind a proxy (JP, 51.04, ingested today) shows the same shape from the other side: blocks that time out at 10 s. Uncommitted: this note.
 <!-- SECTION:NOTES:END -->

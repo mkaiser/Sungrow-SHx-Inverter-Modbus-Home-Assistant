@@ -33,10 +33,15 @@ with the [SBH](device-sbh-battery.md) high-voltage battery, and with an
   6227-6637) answer `0xFFFF`. Its running state `0x8100` is its own word, not a dongle's.
 - **The inverter's battery counters are a few percent off the battery's own**, in both directions, at oliver-graf to 102 %
   discharged of charged. The battery's pair is the plausible one ([the comparison](../concepts/battery-energy-counters.md)).
-- **31211 answers 0x55** on P069, P071, P073, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on P071, P067, P069 (7580 W, 30 W, 7411 W at [jusmop](installation-jusmop.md)) and P038 (below):
+- **31211 answers 0x55** on P069, P071, P073, P067, P038 and P041, as on SH-RT P022/P023, and **the PV cut acts** on P071, P067, P069 (7580 W, 30 W, 7411 W at [jusmop](installation-jusmop.md)), P073 (1838 W, 1 W, 1133 W) and P038 (below):
   20421 W, 28 W, 20395 W at [ra1k-0](installation-ra1k-0.md) on P071 and 1828 W, 2 W, 1762 W at
   [Mike Grant](installation-mike-grant.md) on P067, each through a WiNet-S; see
   [register 31211](register-31211.md). The T also has 13018, which is unwritten.
+- **A second capability test at oliver-graf, in sunshine with the battery at 60 %** ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-rs485-summary.md)): the forced
+  charge and discharge followed at once (1249.5 W and 1249 W for 1250 W), export fell from 9740 W to 1253 W under a
+  1250 W cap (not judged, PV moved), 13088 took a ratio and 13074 followed, and the global MPP scan swept a tracker.
+- **The first capability test on P073**, through a WiNet-S2 ([the run](../sources/sh15t-b000v000p073-3p-anonymous-anon-40053399714-battery-sbh200-winet-lan-summary.md)): the PV cut and the global MPP scan act;
+  the [EMS heartbeat](register-13080.md) did not end a charge within 66 s.
 - **One capability test without a dongle**, at [oliver-graf](installation-oliver-graf.md) on P071 ([the run](../sources/sh25t-b000v000p071-3p-oliver-graf-anon-11291759090-battery-sbh400-meter-direct-lan-2-summary.md)): 13058, 13059, 13074,
   13100, 13052, 33047 and 33048 stored what they were given, the PV cut acts, and [33209](register-33209.md) refuses. A forced charge did not start
   within 28 s from a discharging battery ([13052](register-13052.md)).

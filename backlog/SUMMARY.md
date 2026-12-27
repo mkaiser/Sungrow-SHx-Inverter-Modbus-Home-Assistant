@@ -6,50 +6,71 @@ extension. What to start next: [Start now](#start-now), `python3 backlog/tools/n
 
 Open tasks: 128. Drafts (the maintainer's incoming items): 0.
 
-Waiting (see [Waiting](#waiting)): Decision 25, On-demand 2, Go 1, Dependency 7, Upstream-release 2, Event 7, Hands 24.
+Waiting (see [Waiting](#waiting)): Decision 1, On-demand 2, Go 1, Dependency 8, Upstream-release 2, Event 7, Hands 21.
 
 ## Start now
 
 By `priority` (unset last), then how many tasks each unblocks, then Next first. An epic stands by its parts.
 
-### Agent (20)
+### Agent (44)
 
 Ready, and an agent can do it (actor label).
 
 | Task | Priority | Actor | Section | Unblocks | What |
 |---|---|---|---|---|---|
+| [T-294 (Restore under closed link)](tasks/t-294%20-%20Restore-under-closed-link.md) | high | agent | Next |  | Decide how a capability test's restore keeps its connection when the entry unloads, reloads or Home Assistant stops while part B has written. |
+| [T-297 (Recorder silence at claim)](tasks/t-297%20-%20Recorder-silence-at-claim.md) | high | agent | Next |  | Decide what setup and the id pages do when the recorder gives no answer about which legacy ids have history. migration._async_query_history returns None for no answer, and three paths read that as 'no history' with 'or set()': flow_entity_ids.py (about lines 48-52: no id question is asked and ENTITY_IDS_NEW is stored), __init__.py's claim at setup (about 268-270: an entity is then created on a device-scoped id and never claimed later, because migration skips what is already registered), and migration.async_ids_with_history, used where a switch is planned (occupied targets planned as plain renames, which the recorder then refuses with a log line) and in _async_archive_id. _async_numbered_slots_seen in the same module handles None correctly. |
+| [T-309 (Privacy guards reach)](tasks/t-309%20-%20Privacy-guards-reach.md) | high | agent | Next |  | Decide what the two privacy guard tests have to see, and when they run. |
+| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | medium | agent | Next | 1 | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |
 | [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md) | medium | agent | Next |  | Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry power, as SH-RT firmware P023 does below about 160-257 W. |
 | [T-275 (Pack timeout after reset)](tasks/t-275%20-%20Pack-timeout-after-reset.md) | medium | agent | Next |  | Investigate and fix the battery pack's entities going unavailable on one timeout or lost connection at 10740 (#826, 1.0.9, about once a night at Korsberg's and polojoe's SH10RT-V112 over the LAN port). |
+| [T-277 (Managed restore by touched)](tasks/t-277%20-%20Managed-restore-by-touched.md) | medium | agent | Next |  | Decide whether the managed wallbox test's restore writes every touched word back unconditionally instead of only where the block reads differently. wallbox/managed_test.py _restore_once writes a word back only if the 33540 block reads another value; snapshot['touched'] decides only whether a restore runs. |
+| [T-278 (Wallbox fallback step)](tasks/t-278%20-%20Wallbox-fallback-step.md) | medium | agent | Next |  | Decide how the standalone wallbox test's fallback step (75 s of silence) is judged and restored. wallbox/capability_test.py _fallback records CONFIRMED whatever is read afterwards, a car that stopped charging included, so the ledger never asks again. |
 | [T-286 (Lost reads as samples)](tasks/t-286%20-%20Lost-reads-as-samples.md) | medium | agent | Next |  | Keep a read that was lost from counting as a sample or a reading in the capability test's behavioural checks. base._sample ignores _refresh's answer, and a component that did not answer keeps its last values. |
+| [T-281 (Serial stand-in strength)](tasks/t-281%20-%20Serial-stand-in-strength.md) | medium | agent | Next |  | Decide whether the serial stand-in's reversibility is accepted or the stand-in is shortened. document_privacy.stand_in is an unsalted SHA-256 of the serial, published with as many decimal digits as the serial has characters. |
 | [T-299 (Cluster store before refusal)](tasks/t-299%20-%20Cluster-store-before-refusal.md) | medium | agent | Next |  | options_flow.py stores the cluster answer (cluster.async_store: creates or updates a Site through an import flow, and async_replace_others removes other Site entries) in the middle of the options page, before the page's last refusal (legacy_slot_unknown) and before the follow-up pages (entity ids confirm, other inverter, promote) the owner can abandon. |
 | [T-306 (Measured transport first)](tasks/t-306%20-%20Measured-transport-first.md) | medium | agent | Next |  | One helper for a document's transport in the three generators, the measured claim first and the owner's testimony only where the verdict claims nothing. generate_compatibility.py lets user_inputs.transport outrank the measured verdict for the Connection cell and derives through_module from that cell's text, so a document whose owner said direct_lan while 6100 was refused loses the dongle mark: doc/compatibility.md prints MPPT3 and MPPT4 'yes' for the sh10t omar direct-lan document (winet_restricted_block_6100 refused, a WINET-S module firmware, both voltages 0), where the same inverter's two winet-lan rows print the questioned yes. |
+| [T-287 (Restart after failed run)](tasks/t-287%20-%20Restart-after-failed-run.md) | medium | agent | Next |  | Decide whether a run that ended on a lost link still goes on to the restart check. engine.py: a run that ended in except (ModbusError, TimeoutError, OSError) (code 1, conditions['failed']) still calls _restart() when options.restart is set; only 'refused' is excluded. |
+| [T-288 (Documented engine and dongles)](tasks/t-288%20-%20Documented-engine-and-dongles.md) | medium | agent | Next |  | Decide whether the documented capability test (SG, iHomeManager) learns the transport, as the hybrid's engine did. documented.py takes a refused stop as 'nothing to undo': stopped_at cleared, the control out of touched, no start sent. |
+| [T-289 (Documented ledger revisions)](tasks/t-289%20-%20Documented-ledger-revisions.md) | medium | agent | Next |  | Decide how the documented ledger forgets a verdict its engine no longer gives, and settles a dispute. documented_ledger.py has no revisions: documented.py changed its judging since (the _moved_meanwhile change), and a kept NO_EFFECT from before stays in CONTRADICTED. |
+| [T-292 (Second Ctrl+C in restore)](tasks/t-292%20-%20Second-CtrlC-in-restore.md) | medium | agent | Next |  | Decide whether a second Ctrl+C may cut the diagnosis scripts' restore short. asyncio.Runner cancels the main task on the first SIGINT, which shield.shielded absorbs, and raises KeyboardInterrupt inside the loop on the second, which no shield absorbs (probe.py's run, the two wallbox scripts). |
+| [T-295 (Simulator runs from HA)](tasks/t-295%20-%20Simulator-runs-from-HA.md) | medium | agent | Next |  | Decide how a capability test run from Home Assistant against the dev simulator is kept from counting as evidence. custom_components/sungrow_modbus/capability_test.py builds Options without 'simulated' (only a comment mentions a simulator). |
+| [T-298 (Lost reads at setup)](tasks/t-298%20-%20Lost-reads-at-setup.md) | medium | agent | Next |  | Decide how three setup decisions that one lost read makes for good are rechecked. |
+| [T-301 (Site totals membership step)](tasks/t-301%20-%20Site-totals-membership-step.md) | medium | agent | Next |  | Decide how the Site's lifetime totals behave when the set of inverters they add up changes. site_descriptions.py's site_total_pv_generation and site_total_consumed_energy are state_class total with no last_reset, and their value (site.py) is a sum over whoever the Site names now. |
+| [T-302 (Half-applied entity writes)](tasks/t-302%20-%20Half-applied-entity-writes.md) | medium | agent | Next |  | Decide what an entity does when a write of several registers fails part way, and when another writer gets in between its check and its write. |
 | [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | medium | agent-live | Future |  | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |
-| [T-268 (EMHASS skill)](tasks/t-268%20-%20EMHASS-skill.md) | medium | agent | Future |  | Write a user-facing skill, fetched by raw URL from README and `llms.txt`, that has an owner's assistant connect EMHASS to every device this integration brings into Home Assistant: inverter, PV, battery and wallbox, plus the owner's other loads. |
 | [T-269 (evcc skill)](tasks/t-269%20-%20evcc-skill.md) | medium | agent | Future |  | Write a user-facing skill, fetched by raw URL from README and `llms.txt`, that has an owner's assistant set up evcc on top of this integration, using only evcc's `homeassistant` templates, so this integration is the only program that opens a Modbus session or writes to a Sungrow device. |
+| [T-276 (Export limit map scale)](tasks/t-276%20-%20Export-limit-map-scale.md) | low | agent | Next |  | Decide whether the map's fixed divide-by-ten on 13074 (registers.AsymmetricNumberField, write_units_per_count=10) stays as the capability test's unknown-scale write. |
+| [T-280 (Meter label on zero)](tasks/t-280%20-%20Meter-label-on-zero.md) | low | agent | Next |  | Decide how document_label._has_meter stops calling a probe that answered 0 a meter, given that two committed documents are named by the wrong answer. |
 | [T-282 (One-shot serial word mask)](tasks/t-282%20-%20One-shot-serial-word-mask.md) | low | agent | Next |  | Make the one-shot diagnosis document mask a serial wherever its words appear in the dump, as the recording does. |
+| [T-285 (Schema history comment)](tasks/t-285%20-%20Schema-history-comment.md) | low | agent | Next |  | Decide where the 140 lines of schema history in diagnosis_document.py live. |
 | [T-284 (mDNS browse blocks loop)](tasks/t-284%20-%20mDNS-browse-blocks-loop.md) | low | agent | Next |  | Stop network_names.async_mdns_services from blocking the event loop. |
+| [T-290 (Running guard everywhere)](tasks/t-290%20-%20Running-guard-everywhere.md) | low | agent | Next |  | Decide whether every behavioural check, not only the two forced ones, refuses NO_EFFECT on an inverter that was not running. |
+| [T-291 (Capability test leftovers)](tasks/t-291%20-%20Capability-test-leftovers.md) | low | agent | Next |  | Decide four small things the code review left open in the capability test. |
 | [T-283 (Block test timeout evidence)](tasks/t-283%20-%20Block-test-timeout-evidence.md) | low | agent | Next |  | Keep a timeout, and a truncated frame, from becoming layout evidence in the block read test. |
 | [T-293 (Diagnosis script exits)](tasks/t-293%20-%20Diagnosis-script-exits.md) | low | agent | Next |  | Fix three wrong exits of the diagnosis scripts the code review found. |
 | [T-296 (Capability test drivers)](tasks/t-296%20-%20Capability-test-drivers.md) | low | agent | Next |  | Bring the three Home Assistant capability-test drivers (inverter, documented, wallbox) to one behaviour and one copy of what they share. |
 | [T-300 (Options flow double work)](tasks/t-300%20-%20Options-flow-double-work.md) | low | agent | Next |  | Small things in the options flow. |
 | [T-279 (Device package duplication)](tasks/t-279%20-%20Device-package-duplication.md) | low | agent | Next |  | Fold the repetition the code review found in the device packages into one place each. |
+| [T-305 (Dev tooling pins)](tasks/t-305%20-%20Dev-tooling-pins.md) | low | agent | Next |  | Decide four things about the dev tooling. |
 | [T-303 (Entity platform repetition)](tasks/t-303%20-%20Entity-platform-repetition.md) | low | agent | Next |  | Repetition in the entity platforms. |
+| [T-308 (Shipped names check)](tasks/t-308%20-%20Shipped-names-check.md) | low | agent | Next |  | Decide whether gen-check has to catch a hand edit of shipped_names.py. scripts/generate/descriptions.py's 'shipped --check' re-renders from the file itself plus today's names, so deleting an earlier name from shipped_names.py passes, though AGENTS.md lists the file among those gen-check holds. |
 | [T-310 (Test suite duplicates)](tasks/t-310%20-%20Test-suite-duplicates.md) | low | agent | Next |  | Repetition and loose ends in tests/. |
+| [T-311 (Preview mirror leftovers)](tasks/t-311%20-%20Preview-mirror-leftovers.md) | low | agent | Next |  | Decide what happens to doc/preview-mirror/sync.yml before the preview repository is archived. |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | low | agent-live | Next |  | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |
+| [T-314 (Transport probe order)](tasks/t-314%20-%20Transport-probe-order.md) | low | agent | Next |  | Ask register 6100 where a silent firmware block cannot cost it its answer, so the diagnosis's transport verdict does not read *not determined* behind a Modbus proxy. |
+| [T-315 (Gzipped download ingest)](tasks/t-315%20-%20Gzipped-download-ingest.md) | low | agent | Next |  | Say in the ingest skill, and decide for the generators, how a gzipped diagnosis download is committed. |
 | [T-040 (Wallbox unit identity)](tasks/t-040%20-%20Wallbox-unit-identity.md) | low | agent | Future |  | Settle whether 21211-21214 identify the unit, from a second wallbox's diagnosis. |
 | [T-273 (Usage statistics)](tasks/t-273%20-%20Usage-statistics.md) | low | agent | Future |  | Collect public usage numbers for the integration into a tracked history, without any telemetry from users' installations. |
 
-### Maintainer (58)
+### Maintainer (32)
 
 Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands, an account or hardware (Hands), or a person does it.
 
 | Task | Priority | State | Section | Unblocks | Needs |
 |---|---|---|---|---|---|
+| [T-304 (Release publishing guards)](tasks/t-304%20-%20Release-publishing-guards.md) | high | Ready | Next |  | a person does it: Decide which guards the release to PyPI gets; most are repository settings only the maintainer can change. |
 | [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md) | high | Go | Release |  | go: 2027-01-05, two weeks after the handover repair reached the mirror |
-| [T-294 (Restore under closed link)](tasks/t-294%20-%20Restore-under-closed-link.md) | high | Decision | Decision |  | the maintainer's answer |
-| [T-297 (Recorder silence at claim)](tasks/t-297%20-%20Recorder-silence-at-claim.md) | high | Decision | Decision |  | the maintainer's answer |
-| [T-304 (Release publishing guards)](tasks/t-304%20-%20Release-publishing-guards.md) | high | Decision | Decision |  | the maintainer's answer |
-| [T-309 (Privacy guards reach)](tasks/t-309%20-%20Privacy-guards-reach.md) | high | Decision | Decision |  | the maintainer's answer |
 | [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md) | medium | Hands | Future | 5 | hands: a car at gerd's and somebody beside it |
 | [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md) | medium | Hands | Future | 3 | hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6) |
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | medium | Hands | Future | 2 | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
@@ -65,7 +86,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-034 (PV cut coverage)](tasks/t-034%20-%20PV-cut-coverage.md) | medium | Hands | Future |  | hands: a capability test on one of the listed firmwares; hands: one evening's watch on a confirmed device |
 | [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | medium | Hands | Future |  | hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | medium | Hands | Future |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
-| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | medium | Hands | Future |  | hands: access to the maintainer's InfluxDB and a copy to write to |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | medium | Verify | Future |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
 | [T-187 (EnergyBridge meter device)](tasks/t-187%20-%20EnergyBridge-meter-device.md) | medium | Verify | Future |  | hands: KuzonCode on 0.1.75 or later: the EnergyBridge device on a live EB80S, the currents and reactive power beside the inverter's readings included |
 | [T-189 (Inverter over TLS 516)](tasks/t-189%20-%20Inverter-over-TLS-516.md) | medium | Verify | Future |  | hands: a house whose WiNet-S has 502 off sets the integration up over 516 |
@@ -73,36 +93,14 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md) | medium | Hands | Future |  | hands: an SG owner's export limit setting beside a reading (devices-wanted row 15) |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | medium | Verify | Future |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | medium | Verify | Future |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
-| [T-277 (Managed restore by touched)](tasks/t-277%20-%20Managed-restore-by-touched.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-278 (Wallbox fallback step)](tasks/t-278%20-%20Wallbox-fallback-step.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-281 (Serial stand-in strength)](tasks/t-281%20-%20Serial-stand-in-strength.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-287 (Restart after failed run)](tasks/t-287%20-%20Restart-after-failed-run.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-288 (Documented engine and dongles)](tasks/t-288%20-%20Documented-engine-and-dongles.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-289 (Documented ledger revisions)](tasks/t-289%20-%20Documented-ledger-revisions.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-292 (Second Ctrl+C in restore)](tasks/t-292%20-%20Second-CtrlC-in-restore.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-295 (Simulator runs from HA)](tasks/t-295%20-%20Simulator-runs-from-HA.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-298 (Lost reads at setup)](tasks/t-298%20-%20Lost-reads-at-setup.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-301 (Site totals membership step)](tasks/t-301%20-%20Site-totals-membership-step.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-302 (Half-applied entity writes)](tasks/t-302%20-%20Half-applied-entity-writes.md) | medium | Decision | Decision |  | the maintainer's answer |
-| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | medium | Decision | Decision |  | the maintainer's answer |
 | [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md) | low | Hands | Future |  | hands: one house without a meter |
-| [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | low | Hands | Future |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
 | [T-029 (Meter phase reads)](tasks/t-029%20-%20Meter-phase-reads.md) | low | Hands | Future |  | hands: a diagnosis from an affected owner |
 | [T-033 (SG MPPT counts)](tasks/t-033%20-%20SG-MPPT-counts.md) | low | Hands | Future |  | hands: a daylight diagnosis or a recording of any other SG (devices-wanted, row 9) |
 | [T-046 (Battery power fallback)](tasks/t-046%20-%20Battery-power-fallback.md) | low | Hands | Future |  | hands: a diagnosis from a house whose inverter refuses 5214 |
 | [T-064 (Start threshold maximum)](tasks/t-064%20-%20Start-threshold-maximum.md) | low | Hands | Future |  | hands: a watched hour at a house setting a threshold above the battery's maximum charging power |
-| [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md) | low | Hands | Future |  | hands: an iHomeManager owner trying a second client on one port |
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | low | Verify | Future |  | hands: an iHomeManager owner's diagnosis with all three ports opened in the app and other clients stopped, ingested |
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | low | Hands | Future |  | hands: an extended capability test in daylight on each firmware |
 | [T-274 (Opt-in device reporter)](tasks/t-274%20-%20Opt-in-device-reporter.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-276 (Export limit map scale)](tasks/t-276%20-%20Export-limit-map-scale.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-280 (Meter label on zero)](tasks/t-280%20-%20Meter-label-on-zero.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-285 (Schema history comment)](tasks/t-285%20-%20Schema-history-comment.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-290 (Running guard everywhere)](tasks/t-290%20-%20Running-guard-everywhere.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-291 (Capability test leftovers)](tasks/t-291%20-%20Capability-test-leftovers.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-305 (Dev tooling pins)](tasks/t-305%20-%20Dev-tooling-pins.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-308 (Shipped names check)](tasks/t-308%20-%20Shipped-names-check.md) | low | Decision | Decision |  | the maintainer's answer |
-| [T-311 (Preview mirror leftovers)](tasks/t-311%20-%20Preview-mirror-leftovers.md) | low | Decision | Decision |  | the maintainer's answer |
 
 ## Next
 
@@ -114,9 +112,9 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-170 (iHomeManager by address)](tasks/t-170%20-%20iHomeManager-by-address.md) | Verify |  |  | @claude | 2026-12-18 | integration, agent | Let the manual form of Add integration take an iHomeManager (or a Logger) by its address and port. |  | event: Jellyneck, or anybody, adds an iHomeManager or a Logger by its address on 0.1.70 or later, once with port 504 and once without a port |
 | [T-172 (Wallbox by address)](tasks/t-172%20-%20Wallbox-by-address.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | Let a wallbox be added and moved by its typed address, and name a dead link instead of blaming its serial. |  | event: Omar points the wallbox entry at its LAN address on the next release |
 | [T-226 (iHomeManager over mDNS)](tasks/t-226%20-%20iHomeManager-over-mDNS.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | Offer an iHomeManager that announces itself over mDNS, as a WiNet-S and a wallbox are offered. |  | event: Home Assistant offers a real iHomeManager by itself on a released version |
-| [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | Verify |  |  | @claude | 2026-12-24 | inverter, agent | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |  | event: an owner whose 13036 or 13045 stands still (jusmop, #786) runs a release with it and sees the day's energy |
+| [T-229 (Stuck daily counters)](tasks/t-229%20-%20Stuck-daily-counters.md) | Verify |  |  | @claude | 2026-12-27 | inverter, agent | Find out where the daily import and export counters (13036, 13045) stand at 0 while their totals rise, and derive the daily figures from the totals or hide the sensors where they do. |  | event: an owner whose 13036 or 13045 stands still (jusmop, #786) runs a release with it and sees the day's energy |
 | [T-234 (Wallbox address flipping)](tasks/t-234%20-%20Wallbox-address-flipping.md) | Verify |  |  |  | 2026-12-22 | wallbox, agent | A wallbox on LAN and WLAN announces two addresses for one serial. |  | event: Omar's wallbox entry, its address not typed, stays available on the release that carries this |
-| [T-235 (Slow forced charge)](tasks/t-235%20-%20Slow-forced-charge.md) | Verify |  |  |  | 2026-12-22 | capability-test, agent | The capability test's forced charge and discharge wait for the battery and read the command back before they say that nothing happened. |  | event: a forced charge from a discharging battery on an SH-T on P071, on the release that carries this |
+| [T-235 (Slow forced charge)](tasks/t-235%20-%20Slow-forced-charge.md) | Verify |  |  |  | 2026-12-27 | capability-test, agent | The capability test's forced charge and discharge wait for the battery and read the command back before they say that nothing happened. |  | event: a forced charge from a discharging battery on an SH-T on P071, on the release that carries this |
 | [T-238 (Wallbox under iHomeManager)](tasks/t-238%20-%20Wallbox-under-iHomeManager.md) | Verify |  |  |  | 2026-12-22 | wallbox, agent | Say that a wallbox is probably managed where an iHomeManager entry reports a charger or an inverter entry has a port for one, and warn where the owner's answer says otherwise. |  | event: a release with it runs in a house with an iHomeManager and a wallbox entry |
 | [T-245 (Wallbox moves on proof)](tasks/t-245%20-%20Wallbox-moves-on-proof.md) | Event |  |  |  | 2026-12-22 | wallbox, agent | A wallbox entry moves to its other announced address only once that address has answered with this wallbox's serial, and only after an outage longer than the TLS port's reconnect cool-down. |  | event: Omar reports how the wallbox behaves with its address typed in Reconfigure |
 | [T-246 (WiNet-S blueprint runs)](tasks/t-246%20-%20WiNet-S-blueprint-runs.md) | Hands |  |  |  | 2026-12-24 | integration, person | Run the shipped blueprints (battery modes, feed-in limit, grid import limit, negative export price) at an inverter behind a WiNet-S, where settings read back stale and 13000 is re-encoded. |  | hands: an inverter behind a WiNet-S whose owner lets the blueprints write |
@@ -132,86 +130,53 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-313 (Fable review follow-up)](tasks/t-313%20-%20Fable-review-follow-up.md) | Ready, parts 0/37 |  |  |  | 2026-12-27 | integration, agent | Work off what the complete code and doc review of 2026-12-27 left open: its 37 tasks, the audit rows and the steps after them. |  |  |
 | [T-272 (PV power below 5017)](tasks/t-272%20-%20PV-power-below-5017.md) | Ready |  |  |  | 2026-12-27 | inverter, agent | Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry power, as SH-RT firmware P023 does below about 160-257 W. |  |  |
 | [T-275 (Pack timeout after reset)](tasks/t-275%20-%20Pack-timeout-after-reset.md) | Ready |  |  |  | 2026-12-27 | battery, agent | Investigate and fix the battery pack's entities going unavailable on one timeout or lost connection at 10740 (#826, 1.0.9, about once a night at Korsberg's and polojoe's SH10RT-V112 over the LAN port). |  |  |
+| [T-276 (Export limit map scale)](tasks/t-276%20-%20Export-limit-map-scale.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether the map's fixed divide-by-ten on 13074 (registers.AsymmetricNumberField, write_units_per_count=10) stays as the capability test's unknown-scale write. |  |  |
+| [T-277 (Managed restore by touched)](tasks/t-277%20-%20Managed-restore-by-touched.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent | Decide whether the managed wallbox test's restore writes every touched word back unconditionally instead of only where the block reads differently. wallbox/managed_test.py _restore_once writes a word back only if the 33540 block reads another value; snapshot['touched'] decides only whether a restore runs. |  |  |
+| [T-278 (Wallbox fallback step)](tasks/t-278%20-%20Wallbox-fallback-step.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent | Decide how the standalone wallbox test's fallback step (75 s of silence) is judged and restored. wallbox/capability_test.py _fallback records CONFIRMED whatever is read afterwards, a car that stopped charging included, so the ledger never asks again. |  |  |
 | [T-286 (Lost reads as samples)](tasks/t-286%20-%20Lost-reads-as-samples.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Keep a read that was lost from counting as a sample or a reading in the capability test's behavioural checks. base._sample ignores _refresh's answer, and a component that did not answer keeps its last values. |  |  |
+| [T-280 (Meter label on zero)](tasks/t-280%20-%20Meter-label-on-zero.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Decide how document_label._has_meter stops calling a probe that answered 0 a meter, given that two committed documents are named by the wrong answer. |  |  |
+| [T-281 (Serial stand-in strength)](tasks/t-281%20-%20Serial-stand-in-strength.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent, privacy | Decide whether the serial stand-in's reversibility is accepted or the stand-in is shortened. document_privacy.stand_in is an unsalted SHA-256 of the serial, published with as many decimal digits as the serial has characters. |  |  |
 | [T-299 (Cluster store before refusal)](tasks/t-299%20-%20Cluster-store-before-refusal.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | integration, agent | options_flow.py stores the cluster answer (cluster.async_store: creates or updates a Site through an import flow, and async_replace_others removes other Site entries) in the middle of the options page, before the page's last refusal (legacy_slot_unknown) and before the follow-up pages (entity ids confirm, other inverter, promote) the owner can abandon. |  |  |
 | [T-306 (Measured transport first)](tasks/t-306%20-%20Measured-transport-first.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | docs, agent | One helper for a document's transport in the three generators, the measured claim first and the owner's testimony only where the verdict claims nothing. generate_compatibility.py lets user_inputs.transport outrank the measured verdict for the Connection cell and derives through_module from that cell's text, so a document whose owner said direct_lan while 6100 was refused loses the dongle mark: doc/compatibility.md prints MPPT3 and MPPT4 'yes' for the sh10t omar direct-lan document (winet_restricted_block_6100 refused, a WINET-S module firmware, both voltages 0), where the same inverter's two winet-lan rows print the questioned yes. |  |  |
 | [T-282 (One-shot serial word mask)](tasks/t-282%20-%20One-shot-serial-word-mask.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent, privacy | Make the one-shot diagnosis document mask a serial wherever its words appear in the dump, as the recording does. |  |  |
+| [T-285 (Schema history comment)](tasks/t-285%20-%20Schema-history-comment.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Decide where the 140 lines of schema history in diagnosis_document.py live. |  |  |
 | [T-284 (mDNS browse blocks loop)](tasks/t-284%20-%20mDNS-browse-blocks-loop.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Stop network_names.async_mdns_services from blocking the event loop. |  |  |
+| [T-287 (Restart after failed run)](tasks/t-287%20-%20Restart-after-failed-run.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether a run that ended on a lost link still goes on to the restart check. engine.py: a run that ended in except (ModbusError, TimeoutError, OSError) (code 1, conditions['failed']) still calls _restart() when options.restart is set; only 'refused' is excluded. |  |  |
+| [T-288 (Documented engine and dongles)](tasks/t-288%20-%20Documented-engine-and-dongles.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether the documented capability test (SG, iHomeManager) learns the transport, as the hybrid's engine did. documented.py takes a refused stop as 'nothing to undo': stopped_at cleared, the control out of touched, no start sent. |  |  |
+| [T-289 (Documented ledger revisions)](tasks/t-289%20-%20Documented-ledger-revisions.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide how the documented ledger forgets a verdict its engine no longer gives, and settles a dispute. documented_ledger.py has no revisions: documented.py changed its judging since (the _moved_meanwhile change), and a kept NO_EFFECT from before stays in CONTRADICTED. |  |  |
+| [T-290 (Running guard everywhere)](tasks/t-290%20-%20Running-guard-everywhere.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether every behavioural check, not only the two forced ones, refuses NO_EFFECT on an inverter that was not running. |  |  |
+| [T-291 (Capability test leftovers)](tasks/t-291%20-%20Capability-test-leftovers.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide four small things the code review left open in the capability test. |  |  |
+| [T-292 (Second Ctrl+C in restore)](tasks/t-292%20-%20Second-CtrlC-in-restore.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Decide whether a second Ctrl+C may cut the diagnosis scripts' restore short. asyncio.Runner cancels the main task on the first SIGINT, which shield.shielded absorbs, and raises KeyboardInterrupt inside the loop on the second, which no shield absorbs (probe.py's run, the two wallbox scripts). |  |  |
 | [T-283 (Block test timeout evidence)](tasks/t-283%20-%20Block-test-timeout-evidence.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Keep a timeout, and a truncated frame, from becoming layout evidence in the block read test. |  |  |
+| [T-294 (Restore under closed link)](tasks/t-294%20-%20Restore-under-closed-link.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide how a capability test's restore keeps its connection when the entry unloads, reloads or Home Assistant stops while part B has written. |  |  |
+| [T-295 (Simulator runs from HA)](tasks/t-295%20-%20Simulator-runs-from-HA.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide how a capability test run from Home Assistant against the dev simulator is kept from counting as evidence. custom_components/sungrow_modbus/capability_test.py builds Options without 'simulated' (only a comment mentions a simulator). |  |  |
 | [T-293 (Diagnosis script exits)](tasks/t-293%20-%20Diagnosis-script-exits.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Fix three wrong exits of the diagnosis scripts the code review found. |  |  |
+| [T-297 (Recorder silence at claim)](tasks/t-297%20-%20Recorder-silence-at-claim.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | migration, agent, legacy-ids | Decide what setup and the id pages do when the recorder gives no answer about which legacy ids have history. migration._async_query_history returns None for no answer, and three paths read that as 'no history' with 'or set()': flow_entity_ids.py (about lines 48-52: no id question is asked and ENTITY_IDS_NEW is stored), __init__.py's claim at setup (about 268-270: an entity is then created on a device-scoped id and never claimed later, because migration skips what is already registered), and migration.async_ids_with_history, used where a switch is planned (occupied targets planned as plain renames, which the recorder then refuses with a log line) and in _async_archive_id. _async_numbered_slots_seen in the same module handles None correctly. |  |  |
+| [T-298 (Lost reads at setup)](tasks/t-298%20-%20Lost-reads-at-setup.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Decide how three setup decisions that one lost read makes for good are rechecked. |  |  |
 | [T-296 (Capability test drivers)](tasks/t-296%20-%20Capability-test-drivers.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Bring the three Home Assistant capability-test drivers (inverter, documented, wallbox) to one behaviour and one copy of what they share. |  |  |
 | [T-300 (Options flow double work)](tasks/t-300%20-%20Options-flow-double-work.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Small things in the options flow. |  |  |
+| [T-301 (Site totals membership step)](tasks/t-301%20-%20Site-totals-membership-step.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Decide how the Site's lifetime totals behave when the set of inverters they add up changes. site_descriptions.py's site_total_pv_generation and site_total_consumed_energy are state_class total with no last_reset, and their value (site.py) is a sum over whoever the Site names now. |  |  |
+| [T-302 (Half-applied entity writes)](tasks/t-302%20-%20Half-applied-entity-writes.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Decide what an entity does when a write of several registers fails part way, and when another writer gets in between its check and its write. |  |  |
 | [T-279 (Device package duplication)](tasks/t-279%20-%20Device-package-duplication.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | tooling, agent | Fold the repetition the code review found in the device packages into one place each. |  |  |
+| [T-304 (Release publishing guards)](tasks/t-304%20-%20Release-publishing-guards.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | release, person | Decide which guards the release to PyPI gets; most are repository settings only the maintainer can change. |  |  |
+| [T-305 (Dev tooling pins)](tasks/t-305%20-%20Dev-tooling-pins.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | tooling, agent | Decide four things about the dev tooling. |  |  |
 | [T-303 (Entity platform repetition)](tasks/t-303%20-%20Entity-platform-repetition.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Repetition in the entity platforms. |  |  |
+| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Ready, part of T-313 |  | 1 |  | 2026-12-27 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  |  |
+| [T-308 (Shipped names check)](tasks/t-308%20-%20Shipped-names-check.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | tooling, agent | Decide whether gen-check has to catch a hand edit of shipped_names.py. scripts/generate/descriptions.py's 'shipped --check' re-renders from the file itself plus today's names, so deleting an earlier name from shipped_names.py passes, though AGENTS.md lists the file among those gen-check holds. |  |  |
+| [T-309 (Privacy guards reach)](tasks/t-309%20-%20Privacy-guards-reach.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | tooling, agent, privacy | Decide what the two privacy guard tests have to see, and when they run. |  |  |
 | [T-310 (Test suite duplicates)](tasks/t-310%20-%20Test-suite-duplicates.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | tooling, agent | Repetition and loose ends in tests/. |  |  |
+| [T-311 (Preview mirror leftovers)](tasks/t-311%20-%20Preview-mirror-leftovers.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | docs, agent | Decide what happens to doc/preview-mirror/sync.yml before the preview repository is archived. |  |  |
 | [T-312 (Wallbox 21364 echo)](tasks/t-312%20-%20Wallbox-21364-echo.md) | Ready, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent-live | Find out which input register echoes the wallbox's Plug&Play setting (holding 21298). |  |  |
+| [T-314 (Transport probe order)](tasks/t-314%20-%20Transport-probe-order.md) | Ready |  |  |  | 2026-12-27 | diagnosis, agent | Ask register 6100 where a silent firmware block cannot cost it its answer, so the diagnosis's transport verdict does not read *not determined* behind a Modbus proxy. |  |  |
+| [T-315 (Gzipped download ingest)](tasks/t-315%20-%20Gzipped-download-ingest.md) | Ready |  |  |  | 2026-12-27 | tooling, agent | Say in the ingest skill, and decide for the generators, how a gzipped diagnosis download is committed. |  |  |
 
 ## Decision
-
-### wallbox
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-277 (Managed restore by touched)](tasks/t-277%20-%20Managed-restore-by-touched.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent | Decide whether the managed wallbox test's restore writes every touched word back unconditionally instead of only where the block reads differently. wallbox/managed_test.py _restore_once writes a word back only if the 33540 block reads another value; snapshot['touched'] decides only whether a restore runs. |  |  |
-| [T-278 (Wallbox fallback step)](tasks/t-278%20-%20Wallbox-fallback-step.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | wallbox, agent | Decide how the standalone wallbox test's fallback step (75 s of silence) is judged and restored. wallbox/capability_test.py _fallback records CONFIRMED whatever is read afterwards, a car that stopped charging included, so the ledger never asks again. |  |  |
 
 ### integration
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
 | [T-274 (Opt-in device reporter)](tasks/t-274%20-%20Opt-in-device-reporter.md) | Decision |  |  |  | 2026-12-27 | integration, agent, privacy | Decide whether the integration gets its own opt-in usage reporter (which devices, firmware and transports are in use), and if so build it. |  |  |
-| [T-298 (Lost reads at setup)](tasks/t-298%20-%20Lost-reads-at-setup.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Decide how three setup decisions that one lost read makes for good are rechecked. |  |  |
-| [T-301 (Site totals membership step)](tasks/t-301%20-%20Site-totals-membership-step.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Decide how the Site's lifetime totals behave when the set of inverters they add up changes. site_descriptions.py's site_total_pv_generation and site_total_consumed_energy are state_class total with no last_reset, and their value (site.py) is a sum over whoever the Site names now. |  |  |
-| [T-302 (Half-applied entity writes)](tasks/t-302%20-%20Half-applied-entity-writes.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | integration, agent | Decide what an entity does when a write of several registers fails part way, and when another writer gets in between its check and its write. |  |  |
-
-### diagnosis
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-280 (Meter label on zero)](tasks/t-280%20-%20Meter-label-on-zero.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Decide how document_label._has_meter stops calling a probe that answered 0 a meter, given that two committed documents are named by the wrong answer. |  |  |
-| [T-281 (Serial stand-in strength)](tasks/t-281%20-%20Serial-stand-in-strength.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent, privacy | Decide whether the serial stand-in's reversibility is accepted or the stand-in is shortened. document_privacy.stand_in is an unsalted SHA-256 of the serial, published with as many decimal digits as the serial has characters. |  |  |
-| [T-285 (Schema history comment)](tasks/t-285%20-%20Schema-history-comment.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Decide where the 140 lines of schema history in diagnosis_document.py live. |  |  |
-| [T-292 (Second Ctrl+C in restore)](tasks/t-292%20-%20Second-CtrlC-in-restore.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | diagnosis, agent | Decide whether a second Ctrl+C may cut the diagnosis scripts' restore short. asyncio.Runner cancels the main task on the first SIGINT, which shield.shielded absorbs, and raises KeyboardInterrupt inside the loop on the second, which no shield absorbs (probe.py's run, the two wallbox scripts). |  |  |
-
-### capability-test
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-276 (Export limit map scale)](tasks/t-276%20-%20Export-limit-map-scale.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether the map's fixed divide-by-ten on 13074 (registers.AsymmetricNumberField, write_units_per_count=10) stays as the capability test's unknown-scale write. |  |  |
-| [T-287 (Restart after failed run)](tasks/t-287%20-%20Restart-after-failed-run.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether a run that ended on a lost link still goes on to the restart check. engine.py: a run that ended in except (ModbusError, TimeoutError, OSError) (code 1, conditions['failed']) still calls _restart() when options.restart is set; only 'refused' is excluded. |  |  |
-| [T-288 (Documented engine and dongles)](tasks/t-288%20-%20Documented-engine-and-dongles.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether the documented capability test (SG, iHomeManager) learns the transport, as the hybrid's engine did. documented.py takes a refused stop as 'nothing to undo': stopped_at cleared, the control out of touched, no start sent. |  |  |
-| [T-289 (Documented ledger revisions)](tasks/t-289%20-%20Documented-ledger-revisions.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide how the documented ledger forgets a verdict its engine no longer gives, and settles a dispute. documented_ledger.py has no revisions: documented.py changed its judging since (the _moved_meanwhile change), and a kept NO_EFFECT from before stays in CONTRADICTED. |  |  |
-| [T-290 (Running guard everywhere)](tasks/t-290%20-%20Running-guard-everywhere.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide whether every behavioural check, not only the two forced ones, refuses NO_EFFECT on an inverter that was not running. |  |  |
-| [T-291 (Capability test leftovers)](tasks/t-291%20-%20Capability-test-leftovers.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide four small things the code review left open in the capability test. |  |  |
-| [T-294 (Restore under closed link)](tasks/t-294%20-%20Restore-under-closed-link.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide how a capability test's restore keeps its connection when the entry unloads, reloads or Home Assistant stops while part B has written. |  |  |
-| [T-295 (Simulator runs from HA)](tasks/t-295%20-%20Simulator-runs-from-HA.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | capability-test, agent | Decide how a capability test run from Home Assistant against the dev simulator is kept from counting as evidence. custom_components/sungrow_modbus/capability_test.py builds Options without 'simulated' (only a comment mentions a simulator). |  |  |
-
-### migration
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-297 (Recorder silence at claim)](tasks/t-297%20-%20Recorder-silence-at-claim.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | migration, agent, legacy-ids | Decide what setup and the id pages do when the recorder gives no answer about which legacy ids have history. migration._async_query_history returns None for no answer, and three paths read that as 'no history' with 'or set()': flow_entity_ids.py (about lines 48-52: no id question is asked and ENTITY_IDS_NEW is stored), __init__.py's claim at setup (about 268-270: an entity is then created on a device-scoped id and never claimed later, because migration skips what is already registered), and migration.async_ids_with_history, used where a switch is planned (occupied targets planned as plain renames, which the recorder then refuses with a log line) and in _async_archive_id. _async_numbered_slots_seen in the same module handles None correctly. |  |  |
-| [T-307 (InfluxDB helper recipes)](tasks/t-307%20-%20InfluxDB-helper-recipes.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | migration, agent | Decide what scripts/helpers/influx_migration.py still prints, and whether influx_copy.py's 2.x path is offered before it ran on a 2.x server. |  |  |
-
-### release
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-304 (Release publishing guards)](tasks/t-304%20-%20Release-publishing-guards.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | release, person | Decide which guards the release to PyPI gets; most are repository settings only the maintainer can change. |  |  |
-
-### docs
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-311 (Preview mirror leftovers)](tasks/t-311%20-%20Preview-mirror-leftovers.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | docs, agent | Decide what happens to doc/preview-mirror/sync.yml before the preview repository is archived. |  |  |
-
-### tooling
-
-| Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
-|---|---|---|---|---|---|---|---|---|---|
-| [T-305 (Dev tooling pins)](tasks/t-305%20-%20Dev-tooling-pins.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | tooling, agent | Decide four things about the dev tooling. |  |  |
-| [T-308 (Shipped names check)](tasks/t-308%20-%20Shipped-names-check.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | tooling, agent | Decide whether gen-check has to catch a hand edit of shipped_names.py. scripts/generate/descriptions.py's 'shipped --check' re-renders from the file itself plus today's names, so deleting an earlier name from shipped_names.py passes, though AGENTS.md lists the file among those gen-check holds. |  |  |
-| [T-309 (Privacy guards reach)](tasks/t-309%20-%20Privacy-guards-reach.md) | Decision, part of T-313 |  |  |  | 2026-12-27 | tooling, agent, privacy | Decide what the two privacy guard tests have to see, and when they run. |  |  |
 
 ## Release
 
@@ -240,7 +205,6 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md) | Hands |  |  |  | 2026-11-30 | inverter, agent | Find out why the daily import (13036) stays at 0 at night on an SH6.0RS. |  | hands: a morning diagnosis download from an RS house that ran the integration overnight (#797) |
 | [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md) | Hands |  |  |  | 2026-12-20 | inverter, agent, firmware | Find which firmware and models support the site import limit. |  | hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware |
 | [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md) | Hands |  |  |  | 2026-12-21 | inverter, agent, firmware | Confirm 13074's scale on P071 with a second watched run, and 13018 / 33149-33150 on a second SH-T. |  | hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March) |
 | [T-063 (Forced startup on SH-T)](tasks/t-063%20-%20Forced-startup-on-SH-T.md) | Hands |  |  |  | 2026-11-30 | inverter, agent, firmware | Confirm forced startup (13017) on an SH-T firmware beyond P038 ([register 13017](../.wiki/wiki/entities/register-13017.md)). |  | hands: a watched run after dark, in low-SoC standby, at an SH-T on P071, P067 or P041 |
@@ -285,8 +249,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md) | Hands |  |  |  | 2026-12-18 | ihomemanager, agent | Find out how many connections an iHomeManager takes at once; the protocol says one per port. |  | hands: an iHomeManager owner trying a second client on one port |
-| [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-24 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
+| [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md) | Hands |  |  |  | 2026-12-27 | ihomemanager, agent | Test the iHomeManager's limitations, forced charge and start/stop from its protocol V1.0.2. |  | hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF |
 | [T-244 (iHomeManager connections per port)](tasks/t-244%20-%20iHomeManager-connections-per-port.md) | Verify |  |  |  | 2026-12-26 | ihomemanager, agent | Measure how many Modbus TCP connections an iHomeManager port takes, so the one-connection-a-port rule rests on a reading, not only on Sungrow's document. |  | hands: an iHomeManager owner's diagnosis with all three ports opened in the app and other clients stopped, ingested |
 | [T-260 (Charger mode through iHomeManager)](tasks/t-260%20-%20Charger-mode-through-iHomeManager.md) | Verify |  |  |  | 2026-12-26 | ihomemanager, agent | Find out whether writing the iHomeManager's charger mode (8048) changes what the wallbox does, and offer it as a control if so. |  | hands: an iHomeManager owner with a Sungrow charger runs the extended test with the charger's leave and no car plugged in (#816 offered) |
 
@@ -294,9 +257,9 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | Site-wide sensors for several inverters. | T-206 (Cluster in daylight) |  |
+| [T-057 (Site-wide sensors)](tasks/t-057%20-%20Site-wide-sensors.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | Verify the Site's sensors (several inverters added up) on a real cluster. | T-206 (Cluster in daylight) |  |
 | [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md) | Dependency | 1 |  |  | 2026-11-30 | integration, agent-live | Watch evcc drive a Sungrow through Home Assistant, following [the guide](../doc/evcc.md). | T-205 (Car at gerd's) | hands: verifybatterymodes on the maintainer's SH10RT |
-| [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | Ready |  |  |  | 2026-12-20 | integration, agent-live | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |  |  |
+| [T-093 (EMHASS for Sungrow)](tasks/t-093%20-%20EMHASS-for-Sungrow.md) | Ready |  |  |  | 2026-12-27 | integration, agent-live | Build a working EMHASS prototype on a Sungrow, then a guide and a web-callable skill that let users configure EMHASS for theirs quickly. |  |  |
 | [T-175 (Refused blocks polled)](tasks/t-175%20-%20Refused-blocks-polled.md) | Verify |  |  | @claude | 2026-12-13 | integration, agent | Stop polling, and warning about, the blocks a device answers with exception 0x02 from the start, such as a WiNet-S refusing 2612, the history from 6196 and the SBR's cells and modules. |  | event: a release that carries it runs behind a WiNet-S without the start-up warnings |
 | [T-176 (Site diagnosis button)](tasks/t-176%20-%20Site-diagnosis-button.md) | Verify | 1 |  | @claude | 2026-12-13 | integration, agent | One Diagnosis: start on the Site entry that runs the diagnosis, in the chosen mode, on each member inverter in turn, with a Diagnosis view of the Site's tab in the default dashboard. | T-206 (Cluster in daylight) |  |
 | [T-186 (Load under external EMS)](tasks/t-186%20-%20Load-under-external-EMS.md) | Verify |  |  | @claude | 2026-12-21 | integration, agent | An SH10RT-20 under an external EMS (13050 = 3, running state 0x4000) has no meter of its own: its meter registers and the load (13008) read 0 (.wiki/wiki/sources/sh10rt-20-b001v000p023-3p-anonymous-anon-81973857567-battery-unknown-module-summary.md). |  | hands: an iHomeManager house on a released version: the inverter's grid and load unavailable, the flow's grid and house the iHomeManager's, and the Energy view suggesting its counters |
@@ -306,7 +269,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 | [T-206 (Cluster in daylight)](tasks/t-206%20-%20Cluster-in-daylight.md) | Hands |  | 2 |  | 2026-12-18 | integration, person | A look at a real master-and-slave cluster in daylight on a released version. |  | hands: a master-and-slave cluster in daylight on 0.1.72 or later |
 | [T-213 (Site beyond clusters)](tasks/t-213%20-%20Site-beyond-clusters.md) | Verify |  |  | @claude | 2026-12-20 | integration, agent | Make the Site one grid meter and every generator behind it, not only a master and its slaves: a retrofitted Sungrow without a meter of its own and another make's inverter get the same sums, kWh and power flow. |  | hands: a retrofit house in daylight on a release with this (Firetribe, #809): the Site's Load power against both inverters' power, the meter and channel 2 |
 | [T-225 (S1600S microinverter support)](tasks/t-225%20-%20S1600S-microinverter-support.md) | Event |  |  |  | 2026-12-20 | integration, agent | Support Sungrow's S1600S microinverter as a device of its own: sensors, the diagnosis and the extended test, as for the other devices. |  | event: the owner's answer in discussion #773, with leave to use their register list; hands: an S1600S owner's diagnosis, then an extended test in daylight |
-| [T-268 (EMHASS skill)](tasks/t-268%20-%20EMHASS-skill.md) | Ready |  |  |  | 2026-12-26 | integration, agent | Write a user-facing skill, fetched by raw URL from README and `llms.txt`, that has an owner's assistant connect EMHASS to every device this integration brings into Home Assistant: inverter, PV, battery and wallbox, plus the owner's other loads. |  |  |
+| [T-268 (EMHASS skill)](tasks/t-268%20-%20EMHASS-skill.md) | WIP |  |  | @claude | 2026-12-27 | integration, agent | Write a user-facing skill, fetched by raw URL from README and `llms.txt`, that has an owner's assistant connect EMHASS to every device this integration brings into Home Assistant: inverter, PV, battery and wallbox, plus the owner's other loads. |  |  |
 | [T-269 (evcc skill)](tasks/t-269%20-%20evcc-skill.md) | Ready |  |  |  | 2026-12-26 | integration, agent | Write a user-facing skill, fetched by raw URL from README and `llms.txt`, that has an owner's assistant set up evcc on top of this integration, using only evcc's `homeassistant` templates, so this integration is the only program that opens a Modbus session or writes to a Sungrow device. |  |  |
 
 ### diagnosis
@@ -320,7 +283,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Verify |  |  |  | 2026-12-13 | capability-test, agent | What does Standby at the capability test's deadline mean, after a night restart on an empty pack? |  | event: a night capability test with an almost empty battery on the next release (peter-sm) |
+| [T-079 (Night restart Standby)](tasks/t-079%20-%20Night-restart-Standby.md) | Verify |  |  |  | 2026-12-13 | capability-test, agent | Decide whether anything is left to measure about Standby at the capability test's restart deadline after a night restart on an empty pack. peter-sm's 25th and 26th readings: in Standby, in the dark, the run is refused before any write, so no restart deadline is reached from that state. |  | event: a night capability test with an almost empty battery on the next release (peter-sm) |
 | [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md) | Hands |  |  |  | 2026-11-30 | capability-test, agent | Find out whether writing 33213 drops the link at peter_sm's because of the register or the house ([the query](../.wiki/wiki/queries/does-writing-33213-drop-the-link-at-peter-sm.md)); no code changes before the run. |  | hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value |
 | [T-255 (Global MPP scan rollout)](tasks/t-255%20-%20Global-MPP-scan-rollout.md) | Hands |  |  |  | 2026-12-24 | capability-test, person | Add each firmware on which a capability test confirmed the global MPP scan to CONFIRMED_ON_FIRMWARE, so the button reaches every user there (#819). |  | hands: an extended capability test in daylight on each firmware |
 
@@ -328,8 +291,8 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | Hands |  |  |  | 2026-12-18 | migration, agent-live, legacy-ids | Migrate gerd's installation cleanly from the YAML package's history. |  | hands: a full backup at gerd's and his consent |
-| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | Hands |  |  |  | 2026-12-18 | migration, agent-live, legacy-ids | Run doc/influx_migration_llm_guide.md and scripts/helpers/influx_migration.py against the maintainer's InfluxDB, which holds the YAML package's history, and fix what they get wrong. |  | hands: access to the maintainer's InfluxDB and a copy to write to |
+| [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md) | Hands |  |  |  | 2026-12-18 | migration, agent-live, legacy-ids | Say what a clean migration of gerd's installation from the YAML package's history still asks for, or close. |  | hands: a full backup at gerd's and his consent |
+| [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md) | Dependency | 1 |  |  | 2026-12-27 | migration, agent-live, legacy-ids | Run doc/influx_migration_llm_guide.md and scripts/helpers/influx_copy.py against the maintainer's InfluxDB, which holds the YAML package's history, and fix what they get wrong. influx_copy.py ran on gerd's InfluxDB 1.x (2026-12-26, wiki source gerd-influx-copy-2026-12-26). | T-307 (InfluxDB helper recipes) | hands: access to the maintainer's InfluxDB and a copy to write to |
 
 ### docs
 
@@ -350,7 +313,7 @@ Waits on the maintainer: an answer (Decision), an OK or a time slot (Go), hands,
 
 | Task | State | Waits on | Unblocks | Claimed | Updated | Labels | What | Depends on | Needs |
 |---|---|---|---|---|---|---|---|---|---|
-| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-27 |  |  |  | 2026-12-26 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
+| [T-061 (Ingest new diagnoses)](tasks/t-061%20-%20Ingest-new-diagnoses.md) | Recurring, due 2026-12-28 |  |  |  | 2026-12-27 | diagnosis, agent, recurring | Ingest the diagnoses posted since the last check, daily after noon (skill ingest-diagnoses). |  |  |
 
 ### docs
 
@@ -383,7 +346,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 
 - [T-052 (Preview users handover)](tasks/t-052%20-%20Preview-users-handover.md), Release: go: 2027-01-05, two weeks after the handover repair reached the mirror
 
-### Dependency (7)
+### Dependency (8)
 
 - [T-060 (evcc drives Sungrow)](tasks/t-060%20-%20evcc-drives-Sungrow.md), Future: T-205 (Car at gerd's); hands: verifybatterymodes on the maintainer's SH10RT
 - [T-116 (Short surplus charging)](tasks/t-116%20-%20Short-surplus-charging.md), Future: T-205 (Car at gerd's); event: a brighter day at gerd's, over 3 kW of surplus with the battery nearly full
@@ -391,6 +354,7 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-020 (Standalone wallbox inference)](tasks/t-020%20-%20Standalone-wallbox-inference.md), Future: T-204 (Standalone wallbox)
 - [T-004 (Writable wallbox settings)](tasks/t-004%20-%20Writable-wallbox-settings.md), Future: T-003 (Finish wallbox control)
 - [T-121 (Logger capability test)](tasks/t-121%20-%20Logger-capability-test.md), Future: T-041 (First Logger diagnosis); hands: a Logger recording (devices-wanted, row 4)
+- [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md), Future: T-307 (InfluxDB helper recipes); hands: access to the maintainer's InfluxDB and a copy to write to
 - [T-240 (Standalone tests at gerd's)](tasks/t-240%20-%20Standalone-tests-at-gerds.md), Future: T-205 (Car at gerd's)
 
 ### Upstream-release (2)
@@ -408,10 +372,9 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-243 (SG firmware version)](tasks/t-243%20-%20SG-firmware-version.md), Future: event: an SG diagnosis with a release after 0.1.86
 - [T-245 (Wallbox moves on proof)](tasks/t-245%20-%20Wallbox-moves-on-proof.md), Next: event: Omar reports how the wallbox behaves with its address typed in Reconfigure
 
-### Hands (24)
+### Hands (21)
 
 - [T-056 (Energy dashboard help)](tasks/t-056%20-%20Energy-dashboard-help.md), Future: hands: one house without a meter
-- [T-072 (Daily import at night)](tasks/t-072%20-%20Daily-import-at-night.md), Future: hands: a morning diagnosis download from an RS house that ran the integration overnight (#797)
 - [T-090 (Import limit support)](tasks/t-090%20-%20Import-limit-support.md), Future: hands: a cluster with backup mode off measured (devices-wanted row 13; benji-beit offered a cluster on #786), or a lone inverter on untried firmware
 - [T-026 (13074 scale on P071)](tasks/t-026%20-%2013074-scale-on-P071.md), Future: hands: an SH-T on P071 running one capability test (--enable-export-limit) while the house exports (s-hamann offered on #786; oligraf is asked there, not expected before March)
 - [T-084 (Clean migration at gerd)](tasks/t-084%20-%20Clean-migration-at-gerd.md), Future: hands: a full backup at gerd's and his consent
@@ -424,10 +387,8 @@ What each waiting task waits on, by status (what unblocks it); a task with sever
 - [T-046 (Battery power fallback)](tasks/t-046%20-%20Battery-power-fallback.md), Future: hands: a diagnosis from a house whose inverter refuses 5214
 - [T-064 (Start threshold maximum)](tasks/t-064%20-%20Start-threshold-maximum.md), Future: hands: a watched hour at a house setting a threshold above the battery's maximum charging power
 - [T-041 (First Logger diagnosis)](tasks/t-041%20-%20First-Logger-diagnosis.md), Future: hands: a contributor with a Logger1000/3000/4000
-- [T-005 (iHomeManager in real HA)](tasks/t-005%20-%20iHomeManager-in-real-HA.md), Future: hands: an iHomeManager owner trying a second client on one port
 - [T-120 (iHomeManager capability test)](tasks/t-120%20-%20iHomeManager-capability-test.md), Future: hands: an iHomeManager owner's run on 1.0.4 or later: both feed-in orders and the cap with the battery held (#815, devices-wanted, row 2); hands: for start/stop: a unit that reads 0xCF
 - [T-045 (33213 link drop)](tasks/t-045%20-%2033213-link-drop.md), Future: hands: one run at peter_sm's with --charge-window only, then a single write of 33213's held value
-- [T-177 (Influx guide tested)](tasks/t-177%20-%20Influx-guide-tested.md), Future: hands: access to the maintainer's InfluxDB and a copy to write to
 - [T-197 (SG export limit read)](tasks/t-197%20-%20SG-export-limit-read.md), Future: hands: an SG owner's export limit setting beside a reading (devices-wanted row 15)
 - [T-204 (Standalone wallbox)](tasks/t-204%20-%20Standalone-wallbox.md), Future: hands: an owner of a wallbox no inverter manages, with a car (devices-wanted row 6)
 - [T-205 (Car at gerd's)](tasks/t-205%20-%20Car-at-gerds.md), Future: hands: a car at gerd's and somebody beside it

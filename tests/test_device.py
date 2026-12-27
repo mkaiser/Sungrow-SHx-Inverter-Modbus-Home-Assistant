@@ -320,6 +320,7 @@ async def test_an_all_null_string_reads_as_no_value(unit: MockModbusUnit) -> Non
         "SAPPHIRE-H_01011.95.03",
         "SAPPHIRE-H_01011.95.01",
         "SAPPHIRE-H_01011.51.05",
+        "SAPPHIRE-H_01011.51.04",
         "SAPPHIRE-H_01011.71.21",
         "PEARL-H_01011.01.30",
     ],
@@ -330,7 +331,7 @@ async def test_firmware_that_hangs_up_on_a_block_is_never_asked(
     """Firmware that hangs up on 13250-13280 and 13200, or never answers them.
 
     95.03 at fwitten and PEARL-H 01.30 close the connection; 95.01, 51.05
-    (#813) and 71.21 time out.
+    (#813), 51.04 and 71.21 time out.
     `capabilities.ABSENT_ON_FIRMWARE` records it, and the device stops asking:
     not one read reaches those addresses once the firmware string is known,
     and nothing is reported as failed, because nothing was tried. It is learned
