@@ -4,10 +4,10 @@ title: Code review round
 status: Recurring
 assignee: []
 created_date: '2026-11-30T15:53:00Z'
-updated_date: '2026-12-27T13:43:42Z'
+updated_date: '2026-12-27T14:24:01Z'
 field_updated_at:
   assignee: '2026-12-27T13:43:42.945Z'
-  content: '2026-12-27T13:43:03.788Z'
+  content: '2026-12-27T14:24:01.137Z'
 due_date: '2027-01-10'
 labels:
   - tooling
@@ -221,4 +221,6 @@ Method: a scan for such patterns, coverage of the tests' own lines, and mutants 
 2026-12-27 14:20 CET: all twelve units read. Generators and helpers fixed in the tree (seen firmware written escaped; influx_migration leaves out legacy-only entities; the capability-test count of the wanted list by firmware_readings.tested, 26 of 53; an unread SG block is no; chunk-days 0 refused; dead code and stale comments), gen-check green. Tests: the reviewer found the cause of the test_recording_entry collision (a shared testing_config folder removed at teardown), wrong exception types in the wallbox fakes and two restore tests that pass without a restore; a fork is fixing these. Filed: T-309 (Privacy guards reach), T-310 (Test suite duplicates). Batches C and D not yet gated or committed.
 
 2026-12-27 14:43 CET: batches C and D gated green together (make check exit 0, 14707 passed, 1 skipped) and committed, one commit per unit, not pushed. Tests: test_recording_entry records into its own folder (the xdist collision of batch A's first gate); the wallbox fakes raise the real exception types; the two restore tests fail without a restore; 132 coded exceptions built properly; maps, pinned scripts and skills found by glob. Not covered: a wallbox answering 0x04 once to a stop or start has no test (the run ends with code 0 and no refused step). The complete review is done; next due two weeks on. The doc round follows under T-128 (Doc review round).
+
+2026-12-27 15:23 CET: pushed on the maintainer's word (main at f7c8cfa). What the review left open is collected in T-313 (Fable review follow-up), whose parts are the 37 tasks it filed; session closed.
 <!-- SECTION:NOTES:END -->
