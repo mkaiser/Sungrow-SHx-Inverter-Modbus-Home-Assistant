@@ -1,8 +1,11 @@
 {
   "_comment": "The dashboard strategy's layout (doc/architecture.md). An entity is named '<domain>.<translation_key>' and resolved in the device family of one inverter, never by entity id; 'a|b' takes the first that exists; a leading '~' resolves anywhere in the integration if unique, and never on its own keeps a card. '{n}' is expanded over a card's 'repeat'. In 'entities' an item is a reference, or an object with 'entity', 'name' and 'color'. 'view' makes a tap open that view. A section has 'cards', or 'groups' of them side by side, each with a heading. A section's 'control' is for administrators, locked, and kept by what '~' finds. 'below' puts a tile's input under its name. A card, section or view that resolves nothing is left out. 'each' is for a master/slave cluster: a badge, an entity or a card with one 'entity' once per inverter; in the 'site' card, what each inverter shows. 'in' says where a section, card or entity belongs: 'site' is a cluster's own views, 'member' those of one inverter in it, 'alone' those of an inverter by itself; without it, in all. tests/test_dashboard_layout.py holds every key to the integration's translations.",
-  "module": 11,
-  "revision": 21,
+  "module": 12,
+  "revision": 22,
   "changes": [
+    {"revision": 22, "text": {
+      "en": "*Interactive diagnosis* on an SG's or an iHomeManager's Diagnosis: you change one setting in the app, and the card shows which registers follow and keeps the result for the diagnosis document.",
+      "de": "*Interaktive Diagnose* in der Diagnose eines SG oder iHomeManagers: Du änderst eine Einstellung in der App, und die Karte zeigt, welche Register folgen, und bewahrt das Ergebnis für das Diagnose-Dokument auf."}},
     {"revision": 21, "text": {
       "en": "*Continuous mode* is a switch of its own beside the diagnosis mode, and *What follows* says whether another run starts after the current one.",
       "de": "Der *fortlaufende Modus* ist ein eigener Schalter neben dem Diagnosemodus, und *Wie es weitergeht* sagt, ob nach dem aktuellen Lauf ein weiterer startet."}},
@@ -701,7 +704,8 @@
                 {"entity": "switch.diagnosis_continuous", "name": {"en": "Continuous mode", "de": "Fortlaufender Modus"}},
                 {"entity": "sensor.diagnosis_what_follows", "name": {"en": "What follows", "de": "Wie es weitergeht"}},
                 {"entity": "switch.skip_established_capability_tests", "name": {"en": "Skip completed tests", "de": "Abgeschlossene überspringen"}}]},
-              {"type": "run", "part": "start", "roles": {"start": "button.diagnosis_start", "mode": "select.diagnosis_mode", "step": "sensor.diagnosis_step"}}]},
+              {"type": "run", "part": "start", "roles": {"start": "button.diagnosis_start", "mode": "select.diagnosis_mode", "step": "sensor.diagnosis_step"}},
+              {"type": "interactive", "anchor": "sensor.diagnosis_step"}]},
             {"heading": {"en": "Clear", "de": "Löschen"}, "locked": true, "cards": [
               {"type": "run", "part": "clear", "roles": {
                 "history": "button.clear_capability_test_history", "readings": "button.clear_capability_test_readings",

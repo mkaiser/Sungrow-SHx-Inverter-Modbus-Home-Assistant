@@ -60,6 +60,9 @@ ingest workflow); this is the order to apply them in.
      sentence should change;
    - **a question for the owner**: drafted for the maintainer to post;
    - **nothing**: say why.
+   A document's `interactive_diagnosis` (schema 35 on) is read the same way: each run's
+   `typed`, `before`, `after` and `changes` against the step's wanted item and
+   wiki page; its `verdict` is the step's judge, and the raw readings decide.
    The outcome (what it settles, what it changes, what it asks) goes into the
    report, the `log.md` entry and the last-checked line of T-061 (Ingest new diagnoses).
 8. **The wanted list**, `device-diagnosis/devices-wanted.md`, is the top of

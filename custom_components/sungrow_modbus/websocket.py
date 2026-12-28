@@ -17,11 +17,12 @@ from homeassistant.components import websocket_api
 from homeassistant.const import ATTR_DEVICE_ID, CONF_HOST
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from sungrow_modbus.capability_test import results, unlock
 from sungrow_modbus.capability_test.labels import CONTROLS
 from sungrow_modbus.hybrid_inverter.capabilities import awaiting_test
 
-from . import cluster, diagnosis_settings, modes
+from . import cluster, diagnosis_settings, interactive_diagnosis, modes
 from .const import DIAGNOSIS_ISSUE_URL, DOMAIN
 from .coordinator import SungrowConfigEntry
 from .download import async_download_url
@@ -37,6 +38,10 @@ def async_register(hass: HomeAssistant) -> None:
         ws_clusters,
         ws_modes,
         ws_install_modes,
+        ws_interactive_diagnosis,
+        ws_interactive_diagnosis_subscribe,
+        ws_interactive_diagnosis_start,
+        ws_interactive_diagnosis_end,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -237,3 +242,135 @@ async def ws_install_modes(
     """
     await modes.async_install(hass)
     connection.send_result(msg["id"], _modes_view(hass, msg[ATTR_DEVICE_ID]))
+
+
+#: What an entry whose kind has no interactive diagnosis steps answers.
+NO_STEPS: dict[str, Any] = {"steps": [], "running": None}
+
+
+def _steps_of(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> tuple[SungrowConfigEntry | None, Any]:
+    """Return the entry and its interactive diagnosis step runner, or send not found."""
+    if (entry := _entry_of(hass, msg[ATTR_DEVICE_ID])) is None:
+        connection.send_error(
+            msg["id"], websocket_api.ERR_NOT_FOUND, "No loaded Sungrow Modbus device"
+        )
+        return None, None
+    return entry, entry.runtime_data.interactive_diagnosis
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "sungrow_modbus/interactive_diagnosis",
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_interactive_diagnosis(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Send a device's interactive diagnosis: its steps, their runs, the one running."""
+    entry, runner = _steps_of(hass, connection, msg)
+    if entry is not None:
+        connection.send_result(msg["id"], NO_STEPS if runner is None else runner.view())
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "sungrow_modbus/interactive_diagnosis/subscribe",
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_interactive_diagnosis_subscribe(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Send the view now and on every change, until the card unsubscribes.
+
+    A running step reads every few seconds; the card shows each reading as
+    it comes, which polling the view would show late or read twice.
+    """
+    entry, runner = _steps_of(hass, connection, msg)
+    if entry is None:
+        return
+    if runner is None:
+        connection.send_result(msg["id"])
+        connection.send_message(websocket_api.event_message(msg["id"], NO_STEPS))
+        return
+
+    @callback
+    def send() -> None:
+        connection.send_message(websocket_api.event_message(msg["id"], runner.view()))
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(
+        hass, interactive_diagnosis.signal(entry.entry_id), send
+    )
+    connection.send_result(msg["id"])
+    send()
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "sungrow_modbus/interactive_diagnosis/start",
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        probatio.Required("step"): cv.string,
+        probatio.Optional("values", default={}): dict,
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_interactive_diagnosis_start(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Start an interactive diagnosis step, with the values the owner typed."""
+    entry, runner = _steps_of(hass, connection, msg)
+    if entry is None:
+        return
+    if runner is None:
+        connection.send_error(
+            msg["id"],
+            websocket_api.ERR_NOT_FOUND,
+            "This device has no interactive diagnosis steps",
+        )
+        return
+    try:
+        runner.async_start(msg["step"], msg["values"])
+    except interactive_diagnosis.Refused as err:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_ALLOWED, str(err))
+        return
+    except (TypeError, ValueError) as err:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
+        return
+    connection.send_result(msg["id"], runner.view())
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): "sungrow_modbus/interactive_diagnosis/end",
+        probatio.Required(ATTR_DEVICE_ID): cv.string,
+        probatio.Required("how"): probatio.In(["done", "cancelled"]),
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_interactive_diagnosis_end(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """End the running step: done, read once more and kept; or cancelled."""
+    entry, runner = _steps_of(hass, connection, msg)
+    if entry is None:
+        return
+    if runner is not None:
+        runner.async_end(msg["how"])
+    connection.send_result(msg["id"])

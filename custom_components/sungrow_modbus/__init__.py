@@ -32,6 +32,7 @@ from sungrow_modbus.prober import Prober
 from . import (
     cluster,
     grid_day,
+    interactive_diagnosis,
     modes,
     recording,
     seen_trackers,
@@ -789,6 +790,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> 
     from .documented_capability_test import async_clear as async_documented_clear
 
     await async_documented_clear(hass, entry)
+    await interactive_diagnosis.store(hass, entry.entry_id).async_remove()
     await wallbox_plausibility_store(hass, entry).async_remove()
     await wallbox_snapshot_store(hass, entry).async_remove()
     if entry.unique_id and entry.data.get(CONF_KIND) is None:

@@ -36,6 +36,15 @@ registers on theirs ([evcc cross-reference](../sources/cross-reference-evcc-summ
   *Total active power feed-in limit* at 60.0 % (#815, [sixth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md)).
   So 8028 does not report the app's limitation, or reports it in another code; whether that house's export is held is
   not measured.
+- **8029 matches the ratio times the PV array's size on one unit**: 7.3 kW beside 60.0 % on the sixth, whose owner
+  gives the array as 12.22 kWp (#815): 60 % of it is 7.33 kW. Not the ratio times the rated power (10 kW there).
+  But 4.9 kW ([fourth](../sources/ihomemanager-ihomemanager-sv930-001-00-p014-anonymous-port503-summary.md)) and 15.0 kW
+  ([fifth](../sources/ihomemanager-ihomemanager-sv930-001-00-p023-maximo101-port503-summary.md)) beside 0.0 %, and 0.0 kW on
+  the other three, all with 8028 = 0x55. So 8029 is likely the absolute export limit, which the app derives from the ratio
+  and the PV size when the limit is set in percent; one match, not a watched change, which the
+  [interactive diagnosis step](../concepts/interactive-diagnosis.md) `ihomemanager_feed_in_limit` watches. V1.0.2 does not list it.
+  Neither V1.0.2 nor the hybrid protocol documents the PV array's size; the SG protocol's holding 5016,
+  *Installed PV power* (0.01 kW), is for string inverters (`.wiki/raw/protocol-controls-sg-ihomemanager-logger-2026-11-28.md`).
 - **It may switch the inverter's own feed-in limitation back off**: an SH25T on P073 under an iHomeManager took
   the integration's export limit, but its feed-in limitation switch (13087) turned itself off again after a short
   time (owner, #817; one report, not measured). So the user help sends the limit to the iHomeManager, in the app

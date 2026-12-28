@@ -4025,3 +4025,19 @@ Every stand-in in the tree is cut to its first six digits, file names and wiki p
 ## [2026-12-28] updated | 5017's 0 W is not the inverter's own consumption
 
 [Register 5017](entities/register-5017.md): checked against the first-light recording of fwitten's pair. Where it answers it equals the tracker sum, and while it reads 0 the inverters feed out, so nothing is being subtracted.
+
+## [2026-12-28] updated | 8029 is not tied to 8031 on the iHomeManager
+
+Prompted by #815, where the owner says the app's 60 % applies to the PV array's kWp. Across the six units read, 8029 is 7.3 kW beside 60.0 % on one, but 4.9 kW and 15.0 kW beside 0.0 % on two others, and 0.0 kW on the rest, all with 8028 = 0x55. So 8029 is not the ratio times the rated power; what sets it is open. Page: [iHomeManager](entities/device-ihomemanager.md).
+
+## [2026-12-28] updated | 8029 matches 60 % of the array's kWp on the iHomeManager
+
+The #815 owner gives the PV array as 12.22 kWp; 60 % of it is 7.33 kW, the 7.3 kW in 8029. So 8029 is likely the limit in kW the app derives from the ratio and the array's size; one match, not a watched change, which T-326 (Guided steps) will take. The array's size is in no register documented for an iHomeManager or a hybrid; the SG protocol's holding 5016 has it for string inverters. Pages: [iHomeManager](entities/device-ihomemanager.md), [its sixth reading](sources/ihomemanager-ihomemanager-sv930-001-00-p023-anonymous-port503-summary.md).
+
+## [2026-12-28] created | Guided steps
+
+T-326 (Guided steps): the dashboard's steps card has the owner change one setting in the app while Home Assistant reads the registers that should follow; read only, kept per firmware, carried in the document as `interactive_diagnosis` (schema 35). Two steps, no run on hardware yet: the iHomeManager's feed-in limit (8028, 8029, 8031, with the array's kWp) and the SG's export limit (holding 5010, 5011, 5015, mapped as `SgExportLimit` and left unpolled). Pages: [Guided steps](concepts/interactive-diagnosis.md), [iHomeManager](entities/device-ihomemanager.md), [SG-RT](entities/device-sg-rt.md).
+
+## [2026-12-28] renamed | Guided steps are the interactive diagnosis
+
+The maintainer found "guided steps" unclear; the feature is now *Interactive diagnosis* (*Interaktive Diagnose*) on the dashboard, and `interactive_diagnosis` in the code, the websocket commands and the document key, before any release carried the old name. The entries above name it as it was then. Page: [Interactive diagnosis](concepts/interactive-diagnosis.md).

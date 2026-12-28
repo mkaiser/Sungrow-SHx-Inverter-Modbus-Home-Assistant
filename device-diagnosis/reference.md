@@ -92,7 +92,10 @@ Up to schema 24 the `capability_test` block is called `control_test`.
 ### What a person typed, and what a wire said
 
 Everything a contributor supplied lives in **`user_inputs`**, first in the
-file. Nothing else in the document came from a person.
+file, with one exception: an interactive diagnosis step's **`interactive_diagnosis.steps[].typed`**,
+the value the owner typed during that step (what the app showed, or the PV
+array's size), kept beside the readings it explains. Nothing else in the
+document came from a person.
 
 ```json
 "user_inputs": {
@@ -717,6 +720,16 @@ whose shape a reader must tell apart:
   kept over a new schema, and an SH's over a firmware update too, so a run in an older
   document may be from an earlier firmware than the one it names. An SG's dump also asks
   for 2582 and 13250 (`dump.SG_BANDS`).
+- **35** admits **`interactive_diagnosis`** (`sungrow_modbus.interactive_diagnosis`), with a `schema` of
+  its own: each interactive diagnosis step the owner ran on this firmware, from Home Assistant's
+  dashboard. The owner changes one setting in the app while the step polls its
+  watched registers; a step records the value typed (`typed`), the readings
+  `before` and `after`, each change with its second (`changes`), its `gaps` and
+  `refused` reads, how it ended (`ended_by`: done, time, cancelled, restart, lost)
+  and a `verdict` worked out from them by the step's judge. The raw readings decide
+  where the verdict and they disagree. Written by Home Assistant alone and only
+  once a step ran, so its absence means none did. Raising the number also starts
+  every house's kept results again.
 - **A meter probe that answered 0** names no meter in a document's filename
   (`document_label._has_meter`). The two documents named `-meter-` from such a
   0 were written at 23 and keep their names; `tests/test_document_filenames.py`

@@ -44,6 +44,11 @@ def reg(number: int) -> int:
     return number - 1
 
 
+def register_number(address: int) -> int:
+    """Return Sungrow's number for a protocol address: `reg` the other way."""
+    return address + 1
+
+
 class Address(NamedTuple):
     """One block of registers: which table, where, and how many words."""
 

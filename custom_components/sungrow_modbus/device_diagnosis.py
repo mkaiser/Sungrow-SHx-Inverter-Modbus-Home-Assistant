@@ -41,7 +41,7 @@ from sungrow_modbus import (
     dump as register_dump,
 )
 
-from . import recording
+from . import interactive_diagnosis, recording
 from .const import (
     CONF_DIAGNOSIS_COMMENT,
     CONF_REPORTER,
@@ -281,6 +281,7 @@ class DeviceDiagnosisRunner(DocumentedRuns):
                 if self.documented_tests and self._has_device():
                     await self._async_documented(document, capability_test)
             await recording.async_attach(document, self.entry)
+            await interactive_diagnosis.async_attach(document, self.entry)
         except asyncio.CancelledError:
             if not self._stop_requested:
                 raise

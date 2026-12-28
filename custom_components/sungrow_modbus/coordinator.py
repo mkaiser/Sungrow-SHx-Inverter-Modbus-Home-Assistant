@@ -1362,6 +1362,14 @@ class SungrowRuntimeData:
     After `diagnosis`, for the reason it gives.
     """
 
+    interactive_diagnosis: Any = None
+    """The entry's `interactive_diagnosis.InteractiveDiagnosisRunner`, or None.
+
+    None also where its kind has no steps.
+
+    After `diagnosis`, for the reason it gives.
+    """
+
     pauses: int = 0
     """How many runs hold polling off now (`async_paused`).
 

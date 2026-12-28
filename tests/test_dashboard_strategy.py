@@ -718,3 +718,25 @@ def test_a_script_names_only_the_entities_that_were_renamed() -> None:
             "ems_mode_entity": "select.cellar",
         },
     }
+
+
+def test_the_diagnosis_offers_the_interactive_diagnosis_beside_start() -> None:
+    # The card asks the server which steps the device has, and shows nothing
+    # where its kind has none; the layout puts it in every Start group.
+    diagnosis = (
+        "sensor.diagnosis_step", "button.diagnosis_start", "select.diagnosis_mode",
+    )  # fmt: skip
+    views = _views({"sg": INVERTER + diagnosis})
+
+    def within(card: dict[str, Any]) -> list[dict[str, Any]]:
+        inner = [*card.get("cards", []), *([card["card"]] if "card" in card else [])]
+        return [card, *(found for one in inner for found in within(one))]
+
+    cards = [
+        card
+        for section in views["diagnosis"]["sections"]
+        for top in section["cards"]
+        for card in within(top)
+        if card["type"] == "custom:sungrow-modbus-interactive-card"
+    ]
+    assert [card["device_id"] for card in cards] == ["sg"]

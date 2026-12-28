@@ -39,12 +39,12 @@ VIEW_IDS = [
 #: The layout's revision and the digest of its views. **A change to the views
 #: raises `revision` and adds a line to `changes`**: that is how the owner of a
 #: dashboard taken over learns of it. Then this pair follows.
-REVISION = (21, "3fddd27eef5b")
+REVISION = (22, "5084679f513e")
 #: What building the layout takes (`BUILDS` in the module) and the digest of the
 #: keys and card types it uses. **A new word the module has to understand raises
 #: `module` and `BUILDS`**, so that an older module says "reload" rather than fail.
-MODULE = (11, "b2b44c4d2397")
-#: Card types the strategy builds: the last twelve are its own, the rest core's.
+MODULE = (12, "baec859b305e")
+#: Card types the strategy builds: the last thirteen are its own, the rest core's.
 CARD_TYPES = {
     "tile",
     "entities",
@@ -57,6 +57,7 @@ CARD_TYPES = {
     "tests",
     "settings",
     "run",
+    "interactive",
     "history",
     "site",
     "modes",

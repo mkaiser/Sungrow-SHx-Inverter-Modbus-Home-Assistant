@@ -44,7 +44,7 @@ from .document_transport import measured_connection
 #: (`kept_firmware.py`), so raising it costs every house its kept results: do
 #: it where they should be measured again, or where a reader must tell the
 #: documents apart.
-SCHEMA = 34
+SCHEMA = 35
 
 #: The key part B's block is under, by schema: `control_test` before 25.
 CAPABILITY_TEST_KEY = "capability_test"

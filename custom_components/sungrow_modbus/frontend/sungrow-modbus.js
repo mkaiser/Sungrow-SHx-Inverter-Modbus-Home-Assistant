@@ -20,6 +20,7 @@ const TESTS_CARD = "sungrow-modbus-tests-card";
 const UPDATE_CARD = "sungrow-modbus-update-card";
 const SETTINGS_CARD = "sungrow-modbus-settings-card";
 const RUN_CARD = "sungrow-modbus-run-card";
+const INTERACTIVE_CARD = "sungrow-modbus-interactive-card";
 const ENERGY_SETUP_CARD = "sungrow-modbus-energy-setup-card";
 const HISTORY_CARD = "sungrow-modbus-history-card";
 const SITE_CARD = "sungrow-modbus-site-card";
@@ -41,7 +42,7 @@ const EACH_COLORS = ["deep-orange", "yellow", "brown"];
 
 // What this module can build. A tab open over an update still runs the old
 // module, but the server hands it the new layout, whose `module` says what it needs.
-const BUILDS = 11;
+const BUILDS = 12;
 
 const { DOCS, language, say, text } = await import(new URL(`shared.js${HERE.search}`, HERE));
 
@@ -253,6 +254,14 @@ const buildCard = (card, ctx) => {
         type: `custom:${RUN_CARD}`, part: card.part, device_id: ctx.hass.entities[anchor.entity].device_id, entities,
         grid_options: { columns: "full" },
       },
+    }];
+  }
+  if (card.type === "interactive") {
+    const anchor = resolve(card.anchor, family, everywhere);
+    if (!anchor?.anchor) return [];
+    return [{
+      anchor: true,
+      config: { type: `custom:${INTERACTIVE_CARD}`, device_id: ctx.hass.entities[anchor.entity].device_id, grid_options: { columns: "full" } },
     }];
   }
   if (card.type === "modes") {
@@ -764,6 +773,7 @@ if (SungrowModbusFlowCard) SungrowModbusFlowCard.getStubConfig = async (hass) =>
 };
 
 const SungrowModbusRunCard = await load("run.js", "SungrowModbusRunCard");
+const SungrowModbusInteractiveCard = await load("interactive.js", "SungrowModbusInteractiveCard");
 const SungrowModbusEnergySetupCard = await load("energy-setup.js", "SungrowModbusEnergySetupCard");
 const SungrowModbusHistoryCard = await load("history.js", "SungrowModbusHistoryCard");
 const SungrowModbusSiteCard = await load("site.js", "SungrowModbusSiteCard");
@@ -778,7 +788,7 @@ const CARDS = [
 // Parts of the dashboard, of no use in the card picker.
 for (const [tag, element] of [
   [TESTS_CARD, SungrowModbusTestsCard], [UPDATE_CARD, SungrowModbusUpdateCard], [SETTINGS_CARD, SungrowModbusSettingsCard],
-  [RUN_CARD, SungrowModbusRunCard], [ENERGY_SETUP_CARD, SungrowModbusEnergySetupCard],
+  [RUN_CARD, SungrowModbusRunCard], [INTERACTIVE_CARD, SungrowModbusInteractiveCard], [ENERGY_SETUP_CARD, SungrowModbusEnergySetupCard],
   [HISTORY_CARD, SungrowModbusHistoryCard], [SITE_CARD, SungrowModbusSiteCard],
   [MODES_CARD, SungrowModbusModesCard],
   [TABS_VIEW, SungrowModbusTabsView],

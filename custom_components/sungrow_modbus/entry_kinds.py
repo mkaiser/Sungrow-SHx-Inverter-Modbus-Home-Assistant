@@ -26,7 +26,13 @@ from sungrow_modbus import SungrowStringInverter
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 from sungrow_modbus.wallbox.device import SungrowWallbox
 
-from . import cluster, recording, wallbox_address, wallbox_manager
+from . import (
+    cluster,
+    interactive_diagnosis,
+    recording,
+    wallbox_address,
+    wallbox_manager,
+)
 from .const import (
     CONF_KIND,
     CONF_UNIT_ID,
@@ -97,6 +103,8 @@ async def async_setup_string_inverter(
     entry.runtime_data.diagnosis = DiagnosisRunner(hass, entry)
     entry.async_on_unload(entry.runtime_data.diagnosis.async_shutdown)
     recording.async_setup(hass, entry)
+    if (steps := interactive_diagnosis.async_setup(hass, entry)) is not None:
+        await steps.async_load()
     # Its own test's runs kept from before a restart, which auto repeat
     # decides by.
     await entry.runtime_data.diagnosis.async_load_documented_runs()
@@ -311,6 +319,8 @@ async def async_setup_unit_247(hass: HomeAssistant, entry: SungrowConfigEntry) -
     entry.runtime_data.diagnosis = runner
     entry.async_on_unload(runner.async_shutdown)
     recording.async_setup(hass, entry, unit)
+    if (steps := interactive_diagnosis.async_setup(hass, entry, unit)) is not None:
+        await steps.async_load()
     # An iHomeManager's own test: its kept runs, and a run that never finished
     # putting its settings back, reported and not written.
     await runner.async_load_ledger()

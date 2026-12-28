@@ -32,8 +32,9 @@ Read by the integration's diagnosis (schema 34), read only, attached to issue #8
   writes to it ([kev-wegn](ihomemanager-ihomemanager-sv930-001-00-p023-kev-wegn-port502-summary.md)).
 - **What 8028 reports is open.** The integration decodes 0x55 as off, as evcc measured on P015 and every unit here reads it.
   If the app's limitation were on, either 8028 does not reflect it (a Modbus-side switch only), or this firmware encodes it
-  differently. Whether the house's export is held at 6 kW is the measurement that tells; the owner is asked.
-- 8029, 7.3 kW, is a template field (`src/sungrow_modbus/ihomemanager/registers.py`), not in V1.0.2; its relation to the
-  60 % of 10 kW is unknown.
+  differently. Whether the house's export is held at 7.3 kW (60 % of the array) is the measurement that tells.
+- 8029, 7.3 kW, is a template field (`src/sungrow_modbus/ihomemanager/registers.py`), not in V1.0.2. The owner gives the
+  PV array as 12.22 kWp (#815), and 60 % of it is 7.33 kW: 8029 is likely the limit in kW that the app derives from the
+  ratio and the array's size.
 - The owner attached Sungrow's *iHM Communication Protocol* V1.0.2 (2026-01-21); its 8028 is 1 on, 0 off. It is
   marked not to be redistributed, so it is not copied into `raw/`.

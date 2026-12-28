@@ -98,6 +98,18 @@ finished. Please do not restart Home Assistant while it runs.
 **Stop** ends a run early and needs no unlocking. What was measured is kept,
 and everything the test changed is put back.
 
+### Interactive diagnosis (an SG or an iHomeManager)
+
+Some answers are in no register: which unit an SG's export limit is held in,
+or how an iHomeManager turns the app's feed-in percentage into kilowatts.
+*Run → Start → Interactive diagnosis* asks you to change one setting in iSolarCloud
+while the card watches the registers it should move: type the value it asks
+for, press **Start**, make the change in the app, and press **Done** once the
+values in the card have moved (the cloud can take a few minutes). Nothing is
+written to the device. The result is kept for this firmware and goes into the
+next diagnosis document; **Run again** adds another run. An SH hybrid has no
+interactive diagnosis steps, and the card does not show.
+
 ## A master and its slaves
 
 The *Site* tab has a **Diagnosis** tab of its own, with one **Start all** for

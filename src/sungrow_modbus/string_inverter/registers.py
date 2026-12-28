@@ -822,6 +822,27 @@ class SgPowerLimit(Component):
         return meaning(START_STOP, self.start_stop_raw)
 
 
+class SgExportLimit(Component):
+    """The export limitation as set, holding 5010, 5011 and 5015. Read only.
+
+    Not in `COMPONENTS`: nothing polls it and no entity shows it until an
+    interactive diagnosis step (`interactive_diagnosis.py`) has settled the
+    unit of 5011, on which Sungrow's documents disagree (devices-wanted
+    item 15).
+    """
+
+    register_space = "holding"
+
+    export_limitation_raw = integer(reg(5010), signed=False, nan=65535)
+    """0xAA on, 0x55 off, as V1.1.58 documents for some models."""
+
+    export_limit_raw = integer(reg(5011), signed=False, nan=65535)
+    """The limit's value, its unit unknown: 0.01 kW in V1.1.85, none in V1.1.58."""
+
+    export_limit_ratio = gauge(reg(5015), 0.1, signed=False, nan=65535, unit="%")
+    """The limit as a share, "Country set to Europe Area" in V1.1.58."""
+
+
 #: Every component, by the attribute a device holds it under.
 COMPONENTS: dict[str, type[Component]] = {
     "sg_realtime": SgRealtime,

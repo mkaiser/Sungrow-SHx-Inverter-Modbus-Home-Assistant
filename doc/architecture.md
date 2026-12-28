@@ -277,6 +277,20 @@ diagnosis document carries it as `recording`; the library's
 `sungrow_modbus.recording` does the encoding. A Logger, which has no
 coordinator, records the readings decoded from its dump.
 
+**Interactive diagnosis** (`interactive_diagnosis.InteractiveDiagnosisRunner`, the library's
+`sungrow_modbus.interactive_diagnosis` and a `interactive_diagnosis.py` beside each device's map)
+answer what only a known change can: the owner changes one setting in the app
+and types the value it shows, while the entry reads the step's watched fields
+every few seconds over its own connection, for up to ten minutes. A watched
+field is named by its map's component and field, never by address. Read only,
+so no leave, snapshot or restore; refused while a diagnosis runs or a test
+holds the writes, and it never pauses polling. Every run is kept per firmware
+in `.storage/sungrow_modbus.interactive_diagnosis.<entry_id>` and carried in the
+document as `interactive_diagnosis`: the typed value, the readings before and after,
+each change, and the step's verdict. The dashboard's steps card follows it
+over a websocket subscription (`sungrow_modbus/interactive_diagnosis/subscribe`). Only
+the SG and the iHomeManager have steps so far.
+
 Where no wallbox answered on 516 and no inverter on 502 or 503, the sweep asks
 there for an **inverter inside TLS**: a WiNet-S may come with 502 switched off
 and serve the inverter on 516 alone, which is Sungrow's default. The entry

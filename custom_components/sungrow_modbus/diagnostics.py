@@ -65,7 +65,7 @@ from sungrow_modbus.hybrid_inverter.capabilities import known_absent
 from sungrow_modbus.network_names import anonymised
 from sungrow_modbus.string_inverter import TIER_COMPONENTS as STRING_INVERTER_TIERS
 
-from . import documented_capability_test as documented, recording
+from . import documented_capability_test as documented, interactive_diagnosis, recording
 from .const import (
     CONF_CLUSTER,
     CONF_CLUSTER_ASKED,
@@ -140,6 +140,7 @@ async def async_get_config_entry_diagnostics(
     # Before the recording, which is days of words and holds no error text.
     report: dict[str, Any] = without_targets(await _async_report(hass, entry))
     await recording.async_attach(report, entry)
+    await interactive_diagnosis.async_attach(report, entry)
     from .id_changes import async_load as async_id_changes
 
     # Old and new ids, for `scripts/helpers/influx_migration.py --pairs`:
