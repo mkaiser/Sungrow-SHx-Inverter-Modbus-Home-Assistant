@@ -27,7 +27,7 @@ from ..model import RegisterValue, UpdateReport, present
 from .capabilities import Capability, absent_on_firmware, probe, resolve
 from .components import InverterControl
 from .derived import Derived
-from .grid_day import GridDay
+from .grid_day import GRID_COUNTERS, GridDay
 from .registers import COMPONENTS, TIER_COMPONENTS
 
 _LOGGER = logging.getLogger(__name__)
@@ -55,6 +55,13 @@ FIRMWARE_COMPONENTS: tuple[str, ...] = ("slowest_input", "firmware_block_inverte
 def _no_answer(err: ModbusError | None) -> TypeGuard[ModbusError]:
     """Whether a read got no answer at all: a timeout or a lost connection."""
     return isinstance(err, (ModbusConnectionError, ModbusTimeoutError))
+
+
+#: Register 5017, the PV input power.
+PV_POWER = "total_dc_power"
+
+#: The fields `SungrowInverter.shown` has a stand-in for.
+STOOD_IN_FOR: frozenset[str] = frozenset({*GRID_COUNTERS, PV_POWER})
 
 
 class SungrowInverter(RefusalMemory):
@@ -119,13 +126,17 @@ class SungrowInverter(RefusalMemory):
             raise AttributeError(f"no register named {name!r}")
         return present(getattr(self.component(attribute), name))
 
-    def counted(self, name: str) -> RegisterValue:
-        """Return `field(name)`, or the day's energy where that register stands still.
+    def shown(self, name: str) -> RegisterValue:
+        """Return `field(name)`, or what stands in where that register does not report.
 
-        For whatever shows or computes with a daily counter. What judges the
-        registers themselves -- the diagnosis, its plausibility checks -- reads
-        `field`.
+        Each of `STOOD_IN_FOR`: the day's energy where a daily counter stands
+        still, the tracker sum where the PV power reads 0 beside trackers
+        carrying current (`Derived.pv_power`). For whatever shows or computes
+        with one of them. What judges the registers themselves -- the
+        diagnosis, its plausibility checks -- reads `field`.
         """
+        if name == PV_POWER:
+            return self.derived.pv_power
         value = self.grid_day.value(name)
         return self.field(name) if value is None else value
 

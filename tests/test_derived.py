@@ -228,8 +228,11 @@ async def test_self_consumption_is_what_the_balance_leaves() -> None:
 
 
 async def test_self_consumption_while_charging_from_the_grid() -> None:
-    """Charging 800 W with 900 W taken in on the AC side: 0 - 800 + 900."""
-    device = await _inverter(_words({5016: 0, 5213: -800, 13033: -900}))
+    """Charging 800 W with 900 W taken in on the AC side: 0 - 800 + 900.
+
+    At night: no current on the trackers, so 5017's 0 W is the PV power.
+    """
+    device = await _inverter({5011: 0, **_words({5016: 0, 5213: -800, 13033: -900})})
     assert device.derived.inverter_self_consumption == 100
 
 
@@ -239,6 +242,60 @@ async def test_self_consumption_needs_no_meter() -> None:
         _words({5016: 6000, 5213: 0, 13033: 5850, 13009: 0, 13007: 0})
     )
     assert device.derived.inverter_self_consumption == 150
+
+
+#: fwitten's master at first light, 2026-12-28 08:52 (P023): 342.6 V and
+#: 0.2 A on tracker 1, 22.9 V and no current on tracker 2, running, and 5017
+#: at 0 W (`.wiki/raw/witten-low-light-5017-2026-12-28.md`).
+_FIRST_LIGHT = {5010: 3426, 5011: 2, 5012: 229, 5013: 0, 5016: 0, 5017: 0}
+
+
+async def test_pv_power_is_the_tracker_sum_where_5017_reads_zero() -> None:
+    """P023 reads 0 W at 5017 below about 100 W; the trackers still say 68 W."""
+    device = await _inverter(_FIRST_LIGHT)
+    assert device.derived.pv_power == 68
+    assert device.shown("total_dc_power") == 68
+
+
+async def test_the_register_itself_is_left_as_read() -> None:
+    """What judges 5017 reads 5017: the plausibility checks ask `field`."""
+    device = await _inverter(_FIRST_LIGHT)
+    assert device.field("total_dc_power") == 0
+
+
+async def test_a_5017_that_answers_is_never_replaced() -> None:
+    """P020 reports low power: 139 W beside a tracker sum of 173 W at mkaiser's."""
+    device = await _inverter(
+        {5010: 5770, 5011: 3, 5012: 0, 5013: 0, **_words({5016: 139})}
+    )
+    assert device.derived.pv_power == 139
+    assert device.shown("total_dc_power") == 139
+
+
+async def test_trackers_without_current_leave_the_zero() -> None:
+    """At night the strings may hold a voltage; no current, no power."""
+    device = await _inverter({**_FIRST_LIGHT, 5011: 0})
+    assert device.derived.pv_power == 0
+
+
+@pytest.mark.parametrize("state", [0x0008, 0x0001, 0x0100, 0x7777])
+async def test_an_inverter_that_is_not_running_keeps_the_zero(state: int) -> None:
+    """Standby, stopped, in fault or in a state nobody named: nothing is converted."""
+    device = await _inverter({**_FIRST_LIGHT, 12999: state})
+    assert device.derived.pv_power == 0
+
+
+async def test_pv_power_is_unknown_where_5017_was_never_read() -> None:
+    """None stays None: an unread register is not a 0 to stand in for."""
+    device = await _inverter(_FIRST_LIGHT)
+    device.fast_input.total_dc_power = None
+    assert device.derived.pv_power is None
+
+
+async def test_self_consumption_counts_the_pv_5017_does_not_report() -> None:
+    """68 W of PV, 21 W out on the AC side, the battery idle: 47 W, not -21 W."""
+    device = await _inverter({**_FIRST_LIGHT, **_words({5213: 0, 13033: 21})})
+    assert device.derived.inverter_self_consumption == 47
 
 
 async def _without_5214(overrides: dict[int, int]) -> SungrowInverter:

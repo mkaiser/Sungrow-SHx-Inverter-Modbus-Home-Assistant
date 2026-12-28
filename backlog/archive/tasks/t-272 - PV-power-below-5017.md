@@ -1,12 +1,13 @@
 ---
 id: T-272
 title: PV power below 5017
-status: Ready
+status: Done
 assignee: []
 created_date: '2026-12-27T10:16:56Z'
-updated_date: '2026-12-27T11:09:02Z'
+updated_date: '2026-12-28T09:03:34Z'
 field_updated_at:
-  content: '2026-12-27T11:09:02.654Z'
+  content: '2026-12-28T09:03:34.894Z'
+  status: '2026-12-28T09:03:34.894Z'
 labels:
   - inverter
   - agent
@@ -17,6 +18,11 @@ ordinal: 128000
 workflow_history:
   - at: '2026-12-27T10:16:56Z'
     status: Ready
+  - at: '2026-12-28T09:03:34Z'
+    from: Go
+    status: Done
+requires:
+  - "go: the maintainer's go to ask a P023 owner for a dusk recording"
 ---
 
 ## Description
@@ -42,4 +48,8 @@ Fall back to the MPPT sum where register 5017 reads 0 W while the MPPTs carry po
 2026-12-27 11:45 CET: wiki page entities/register-5017 written (committed diagnoses only; one P023 reading gave 105 W at an MPPT sum of 82 W, so the zero is not decided by power alone). Running: read-only dusk recording at mkaiser's SH10RT (P020, the baseline, not P023) 15:00-17:15 CET, every 5 s, script /tmp/dusk/record.py, data /tmp/dusk/dusk-2026-12-27.csv (5017, MPPT V/I, 13034, battery power, running state, SoC; 13002 each minute). Next: read it into a .wiki/raw note (P020 low-power tracking, MPPT-sum accuracy, 13002 vs 5017's integral); ask fwitten for the same on P023 (draft for the maintainer); then the two decisions in the plan's step 2-3.
 
 2026-12-27 11:50 CET: the P023 dusk data can come from the entry's Diagnosis: recording switch (read-only, every polled reading once a minute, in Download diagnostics); the capability test cannot, its daylight starts at 1000 W. Next: draft the request to fwitten (master and slave, afternoon to dark), on the maintainer's go.
+
+2026-12-28 09:42 CET: the request to an owner is dropped (the maintainer, 2026-12-28); measured instead read-only over fwitten's tunnel at both P023 inverters' LAN ports, 08:52 to 10:30 CET, every 5 s (.wiki/raw/witten-low-light-5017-2026-12-28.md; data /tmp/dusk/witten-{master,slave}-2026-12-28.csv). So far: 5017 reads 0 W on every poll below about 100 W of tracker sum, flickers between 0 and the real figure from 100 to about 200 W (last 0 at a sum of 197 W), holds above; where it answers it agrees with the sum within the current's step. Implemented, uncommitted, gate running: Derived.pv_power (5017, or the tracker sum where 5017 is 0, a tracker carries current and the inverter runs; is_running moved into derived.py), SungrowInverter.counted renamed shown and handing out the PV stand-in too (STOOD_IN_FOR), used by the PV sensor, the Site, total site PV, inverter self consumption, continuous.py and the capability test's guards, samples and restart wait; plausibility keeps field. Tests in tests/test_derived.py and tests/test_external_generation.py; doc/architecture.md. Next: at 10:30 the final numbers and whether 13002 misses the energy into the raw note, entities/register-5017 and the log; tunnel down; commit.
+
+2026-12-28 10:03 CET: done. Gate exit 0, 15289 passed, 1 skipped. The recording ended at 10:02 (830 polls per inverter, none failed), recorders stopped, tunnel down. 13002 stepped twice on each inverter at 5017's integral (0.100-0.104 and 0.199-0.209 kWh), the stand-in integral 0.025-0.03 kWh ahead: the inverter's day counter leaves the low-light energy out, and stays as the inverter counts it. Not done: the string inverter's map has no stand-in (no reading shows the zero there).
 <!-- SECTION:NOTES:END -->

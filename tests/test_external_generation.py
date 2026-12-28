@@ -50,6 +50,7 @@ SECOND = "sensor.microinverter_power"
 CORRECTED = "sensor.sh10rt_load_power_corrected"
 SITE = "sensor.sh10rt_total_site_pv_power"
 REPORTED = "sensor.sh10rt_load_power"
+OWN_PV = "sensor.sh10rt_total_pv_input_power"
 
 
 def _report(
@@ -178,6 +179,25 @@ async def test_site_production_adds_the_foreign_inverter(
 
     sungrow = float(hass.states.get("sensor.sh10rt_total_pv_input_power").state)
     assert float(hass.states.get(SITE).state) == pytest.approx(sungrow + 2000)
+
+
+async def test_the_pv_sensors_show_the_trackers_where_5017_reads_zero(
+    hass: HomeAssistant, sungrow_unit: MockModbusUnit
+) -> None:
+    """Firmware P023 at first light: 0 W at 5017, 342.6 V and 0.2 A on tracker 1.
+
+    The inverter's own PV sensor and the site total both show the 68 W the
+    trackers carry (`Derived.pv_power`), the foreign inverter's on top.
+    """
+    for register, word in {5011: 3426, 5012: 2, 5013: 229, 5014: 0}.items():
+        sungrow_unit.input[reg(register)] = word
+    sungrow_unit.input[reg(5017)] = sungrow_unit.input[reg(5018)] = 0
+    sungrow_unit.input[reg(13000)] = 0x0040
+    _report(hass, FOREIGN, "400")
+    await _setup(hass, sungrow_unit, _behind(FOREIGN))
+
+    assert float(hass.states.get(OWN_PV).state) == 68
+    assert float(hass.states.get(SITE).state) == 468
 
 
 async def test_a_silent_source_makes_the_entity_unknown_and_says_which(

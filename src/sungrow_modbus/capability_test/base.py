@@ -13,7 +13,7 @@ from modbus_connection.model import RegisterField
 from ..addresses import DIRECT_ONLY_PROBE
 from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.capabilities import Capability
-from ..hybrid_inverter.device import SungrowInverter
+from ..hybrid_inverter.device import PV_POWER, SungrowInverter
 from ..model import SETTLES_NOTHING
 from .probes import NEVER_SNAPSHOTTED, Probe
 from .records import (
@@ -276,6 +276,13 @@ class CapabilityTestBase:
         except AttributeError:
             return None
 
+    def _shown(self, name: str) -> Any:
+        """Return `_value(name)`, or its stand-in where the register does not report."""
+        try:
+            return self.inverter.shown(name)
+        except AttributeError:
+            return None
+
     def _now(self, name: str) -> Any:
         """Return a field as its component's last refresh read it, or None.
 
@@ -289,6 +296,17 @@ class CapabilityTestBase:
             if name in self.inverter.component(component).resolved_fields:
                 return None
         return self._value(name)
+
+    def _pv_now(self) -> Any:
+        """Return the PV power as the last refresh read it, or None.
+
+        `shown`, not the register: firmware P023 reads 0 W at 5017 below
+        about 100 W of PV, and a guard that took that for darkness would be
+        wrong about the house (`Derived.pv_power`).
+        """
+        if self._now(PV_POWER) is None:
+            return None
+        return self._shown(PV_POWER)
 
     async def _raw(self, probe: Probe) -> int | None:
         """Read the register's own word, which is leg B's whole evidence.
@@ -320,7 +338,7 @@ class CapabilityTestBase:
         await self._refresh(*SAMPLE_COMPONENTS)
         return Sample(
             at=self.clock.monotonic(),
-            pv=self._now("total_dc_power"),
+            pv=self._pv_now(),
             battery=self._now("battery_power"),
             export=self._now("export_power_raw"),
             load=self._now("load_power"),

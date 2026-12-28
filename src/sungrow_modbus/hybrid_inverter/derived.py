@@ -71,6 +71,24 @@ RUNNING_STATES: dict[int, str] = {
     0x9100: "Warn Running",
 }
 
+#: Words in a running-state label that mean the inverter is working.
+RUNNING_WORDS = ("running", "off-grid charge")
+
+
+def is_running(word: int | None) -> bool:
+    """Whether this running-state word means the inverter is working.
+
+    Strict on purpose: an unknown code is not running, because a procedure that
+    writes to an inverter should not proceed on a state nobody has a name for.
+    """
+    if word is None:
+        return False
+    label = RUNNING_STATES.get(int(word))
+    if label is None:
+        return False
+    return any(part in label.lower() for part in RUNNING_WORDS)
+
+
 #: Firmware whose 13022 is two's complement, not a magnitude: 62365 beside
 #: 5214's -3171 at swo14's (wiki: is-battery-power-firmware-dependent). The
 #: map keeps it unsigned: every other firmware measured reads a magnitude.
@@ -484,6 +502,44 @@ class Derived:
         return self._product("mppt4_voltage", "mppt4_current")
 
     @property
+    def pv_power(self) -> float | int | None:
+        """PV input power: register 5017, or the tracker sum where that reads 0.
+
+        An SH-RT on firmware P023 reads 0 W at 5017 while its strings carry
+        up to about 200 W: every poll below about 100 W, and every few polls
+        from there up, the others carrying the real figure (wiki:
+        `entities/register-5017.md`). The trackers' voltage times current is
+        there all the while, so it stands in for that 0, and only for it:
+        the currents come in steps of 0.1 A, about 50 W a tracker, which is
+        too coarse to replace a register that answers.
+
+        By behaviour, not by firmware: a 5017 that reports low power never
+        reads 0 beside a tracker carrying current, so no other firmware takes
+        this path. Only while the inverter runs, since a stopped one converts
+        nothing whatever its inputs read.
+
+        For whatever shows PV or computes with it. What judges the register
+        itself -- the plausibility checks -- reads `total_dc_power`.
+        """
+        reported = self._value("total_dc_power")
+        if reported != 0:
+            return reported  # type: ignore[return-value]
+        state = self._value("running_state_raw")
+        if state is None or not is_running(int(state)):
+            return reported
+        trackers = [
+            power
+            for power in (
+                self.mppt1_power,
+                self.mppt2_power,
+                self.mppt3_power,
+                self.mppt4_power,
+            )
+            if power is not None
+        ]
+        return sum(trackers) or reported
+
+    @property
     def phase_a_power(self) -> int | None:
         """Phase A voltage times its current."""
         return self._product("phase_a_voltage", "phase_a_current")
@@ -688,12 +744,11 @@ class Derived:
         the house load. Kept as a number there all the same, the
         maintainer's call (2026-11-21).
         """
-        values = self._floats("total_dc_power", "total_active_power")
+        pv, output = self.pv_power, self._value("total_active_power")
         battery = self._battery_discharge_w()
-        if values is None or battery is None:
+        if pv is None or output is None or battery is None:
             return None
-        pv, output = values
-        return round(pv + battery - output)
+        return round(float(pv) + battery - float(output))
 
     # -- battery capacity -------------------------------------------------
 
@@ -788,7 +843,7 @@ class Derived:
         upwards. This is a counter that cannot be negative at all.
         """
         values = [
-            self._inverter.counted(f"{period}_{counter}")
+            self._inverter.shown(f"{period}_{counter}")
             for counter in (
                 "pv_generation",
                 "exported_energy",

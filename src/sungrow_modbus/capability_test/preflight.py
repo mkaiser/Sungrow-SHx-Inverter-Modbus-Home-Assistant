@@ -132,7 +132,7 @@ class PreflightSteps(RestoreSteps):
                 "measurement here is about what it does while it works, so start "
                 "it and try again."
             )
-        pv = self._now("total_dc_power")
+        pv = self._pv_now()
         self.conditions["pv_w"] = pv
         # A restart alone writes no control and needs no sun: its generating
         # time is simply not measured in the dark.
@@ -189,7 +189,7 @@ class PreflightSteps(RestoreSteps):
                 f"{float(minimum):.0f} % minimum, so this standby is not the "
                 "low-SoC one register 13017 is for."
             )
-        pv = self._now("total_dc_power")
+        pv = self._pv_now()
         self.conditions["pv_w"] = pv
         if pv is not None and pv >= MIN_PV_W:
             raise Guard(

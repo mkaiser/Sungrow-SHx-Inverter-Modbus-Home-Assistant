@@ -44,3 +44,4 @@ On P023 the **slave's 13050 follows the master's** within a sample, and [registe
 - [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-summary.md)
 - [SH10RT-V112, B001.V000.P023, fwitten master, the inverter's own LAN port, second reading](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-meter-direct-lan-2-summary.md)
 - [SH10RT-V112, B001.V000.P023, fwitten master, a WiNet-S (medium not reported)](../sources/sh10rt-v112-b001v000p023-3p-fwitten-anon-864931-battery-sbr096-winet-summary.md)
+- [witten-low-light-5017-2026-12-28.md](../sources/witten-low-light-5017-2026-12-28-summary.md): 5017 at first light, both inverters

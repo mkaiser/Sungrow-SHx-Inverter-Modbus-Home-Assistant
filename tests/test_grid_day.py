@@ -180,5 +180,5 @@ async def test_the_house_consumption_uses_the_day_and_the_registers_stay_raw(
         await inverter.async_update_tier("medium")
 
     assert inverter.field(NAME) == 0
-    assert inverter.counted(NAME) == 2.0
+    assert inverter.shown(NAME) == 2.0
     assert inverter.derived.daily_consumed_energy == pytest.approx(before - 2.0)

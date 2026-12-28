@@ -567,6 +567,17 @@ automation the owner made from one, can edit and can delete.
   waits for the total to rise 1 kWh beside a register at 0, and believes the
   register again as soon as it moves. The day turns with the inverter's own
   clock, as its other daily counters do.
+- **A PV power of 0 W is replaced by the tracker sum while a tracker carries
+  current.** SH-RT firmware P023 reads 0 W at 5017 below about 100 W of PV and
+  on some polls up to about 200 W. `Derived.pv_power` takes the trackers'
+  voltage times current for that 0, while the inverter runs, and the register
+  everywhere else: the currents come in 0.1 A steps, too coarse to replace a
+  register that answers. Decided by what is read, not by firmware.
+- **What shows or computes reads `shown`, what judges reads `field`.**
+  `SungrowInverter.shown` hands out both stand-ins above (`STOOD_IN_FOR`): to
+  the sensors, the Site, the flow card, inverter self consumption and the
+  capability test's guards and samples. The diagnosis and the plausibility
+  checks read the register as it answered.
 - **The domain is `sungrow_modbus`** (`sungrow` is taken by another
   integration). The library is published to PyPI as `sungrow-modbus`, over
   OIDC trusted publishing with no stored token.

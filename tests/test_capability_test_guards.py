@@ -41,6 +41,7 @@ def _run(unit: MockModbusUnit, readings: dict[str, Any], **options: Any) -> Any:
     )
     run.capabilities = frozenset({Capability.BATTERY, Capability.FORCED_STARTUP})
     run._value = readings.get  # type: ignore[method-assign]
+    run._shown = readings.get  # type: ignore[method-assign]
     return run
 
 

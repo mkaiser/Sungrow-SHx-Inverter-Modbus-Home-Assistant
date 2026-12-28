@@ -13,6 +13,7 @@ from modbus_connection import ModbusError
 
 from ..hybrid_inverter import export_scale
 from ..hybrid_inverter.derived import RUNNING_STATES
+from ..hybrid_inverter.device import PV_POWER
 from .base import CapabilityTestBase
 from .probes import (
     CHARGE_ENABLE,
@@ -613,7 +614,7 @@ class RestoreSteps(CapabilityTestBase):
             except (ModbusError, TimeoutError, OSError):
                 refused += 1
             else:
-                power = self._value("total_dc_power")
+                power = self._shown(PV_POWER)
                 if power:
                     return self.clock.monotonic() - started, refused
             await self.clock.sleep(RESTART_POLL)

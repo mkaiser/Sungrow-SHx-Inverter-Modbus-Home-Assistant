@@ -1,9 +1,12 @@
 ---
 id: T-321
 title: K family silent block
-status: Ready
+status: Event
 assignee: []
 created_date: '2026-12-28T07:12:13Z'
+updated_date: '2026-12-28T07:52:05Z'
+field_updated_at:
+  content: '2026-12-28T07:52:05.982Z'
 labels:
   - inverter
   - agent
@@ -14,6 +17,8 @@ ordinal: 177000
 workflow_history:
   - at: '2026-12-28T07:12:14Z'
     status: Ready
+requires:
+  - "event: a second K-family reading, or this one repeated with the other poller stopped"
 ---
 
 ## Description
@@ -28,3 +33,11 @@ From the first K-family diagnosis (wiki source page sh5k-30-1p-scotchlinehome-an
 - 33047, 33048 and 5628 read 0xFFFF and decode to 655350 W and 6553500 W; 5635, 5636, 13087 and 31213 read 65535: fields without a sentinel.
 Options to weigh: the 5720 block in a component of its own (as 13200 is), gated for the K family or by the device's answer; a silent block given up per block instead of per component; the K family in ABSENT_ON_FIRMWARE by its version-1 string or by family. The owner's dump and block read test are the test data. Whether forced charging can be written on a K is unknown: nothing was written.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28 08:46 CET: read before building, nothing changed. The document's dump has 5720-5728 answering with 0xFFFF in every word and 5729-5746 never answering; none of the other 113 documents with a dump fails this block. Its block read test (through Home Assistant, 3 rounds, 2 attempts) gives all five blocks the outcome 'timed out', with 13010 for 26 intermittent, and the owner names a second poller on the same inverter (another Sungrow integration). block_test.EVIDENCE leaves a timeout out on purpose: from this end a silent inverter and a lost answer are the same event, so by the project's own rule this document is no ground for a change in layout.py or a component of its own. What would be: a block read test at the K with the other poller stopped, showing a refusal or a drop, or the same timeouts alone on the link. The maintainer decides whether to split 5720-5746 off on this document anyway (it costs the 113 answering devices nothing) or to wait for that run.
+
+2026-12-28 08:52 CET: the maintainer decided: wait for a second reading; no split on this document.
+<!-- SECTION:NOTES:END -->

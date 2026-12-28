@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from ..hybrid_inverter.derived import RUNNING_STATES
+from ..hybrid_inverter.derived import (
+    RUNNING_STATES,
+    RUNNING_WORDS as RUNNING_WORDS,
+    is_running as is_running,
+)
 from .thresholds import MIN_PV_W, SOC_MARGIN
 
 STOP_WORD = 0xCE
@@ -21,7 +25,6 @@ state, which is why the writable field is `control.start_stop` and not
 #: during a restart. A list derived from the labels cannot drift from them,
 #: and a new code added to the map is classified the moment it is named.
 STOPPED_WORDS = ("stop", "standby", "shutdown", "uninitialized")
-RUNNING_WORDS = ("running", "off-grid charge")
 
 #: A state that is neither, and the wait has to recognise it.
 #:
@@ -84,17 +87,3 @@ def low_soc_standby(
     if float(soc) > float(minimum) + SOC_MARGIN:
         return False
     return pv is None or float(pv) < MIN_PV_W
-
-
-def is_running(word: int | None) -> bool:
-    """Whether this running-state word means the inverter is working.
-
-    Strict on purpose: an unknown code is not running, because a procedure that
-    writes to an inverter should not proceed on a state nobody has a name for.
-    """
-    if word is None:
-        return False
-    label = RUNNING_STATES.get(int(word))
-    if label is None:
-        return False
-    return any(part in label.lower() for part in RUNNING_WORDS)

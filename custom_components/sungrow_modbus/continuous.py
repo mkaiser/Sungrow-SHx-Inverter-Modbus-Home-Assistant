@@ -56,6 +56,7 @@ from sungrow_modbus.capability_test import (
     low_soc_standby,
 )
 from sungrow_modbus.hybrid_inverter.capabilities import Capability
+from sungrow_modbus.hybrid_inverter.device import PV_POWER
 
 from .write_owner import (
     EV_CHARGER,
@@ -201,10 +202,19 @@ class ContinuousCapabilityTest:
             return None
         return None if found is None else float(found)
 
+    def _pv(self) -> float | None:
+        """Return the PV power last polled, the tracker sum where 5017 reads 0."""
+        device = self.entry.runtime_data.inverter_coordinator.device
+        try:
+            found = device.shown(PV_POWER)
+        except AttributeError:
+            return None
+        return None if found is None else float(found)
+
     def live(self) -> ledger.Live:
         """Return the house now, from what the coordinators last polled."""
         return ledger.Live(
-            pv=self._value("total_dc_power"),
+            pv=self._pv(),
             battery=self._value("battery_power"),
             export=self._value("export_power_raw"),
             soc=self._value("battery_level"),
@@ -243,7 +253,7 @@ class ContinuousCapabilityTest:
             None if word is None else int(word),
             self._value("battery_level"),
             self._value("battery_min_soc"),
-            self._value("total_dc_power"),
+            self._pv(),
         )
 
     def _missing(self, folded: dict[str, Any] | None) -> frozenset[str]:

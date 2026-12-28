@@ -82,6 +82,10 @@ class Device(Protocol):
         """Return one value by name, wherever it lives."""
         ...
 
+    def shown(self, name: str) -> object:
+        """Return `field(name)`, or its stand-in where that does not report."""
+        ...
+
     async def async_read_words(self, space: str, address: int, count: int) -> list[int]:
         """Read raw words at one protocol address; raises, never guesses."""
         ...
@@ -262,6 +266,10 @@ class MappedDevice(RefusalMemory):
         if attribute is None:
             raise AttributeError(f"no {type(self).__name__} value named {name!r}")
         return present(getattr(self.component(attribute), name))
+
+    def shown(self, name: str) -> object:
+        """Return `field(name)`: no register of this device has a stand-in."""
+        return self.field(name)
 
     async def async_read_words(self, space: str, address: int, count: int) -> list[int]:
         """Read raw words at one protocol address, for a diagnosis's dump.

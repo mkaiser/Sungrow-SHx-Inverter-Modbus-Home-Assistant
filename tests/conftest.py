@@ -295,6 +295,10 @@ class FieldsInverter:
         """Return a field's value, None for one not given."""
         return self.values.get(name)
 
+    def shown(self, name: str) -> Any:
+        """Return the same: a dict has no register to stand in for."""
+        return self.field(name)
+
 
 async def preflighted_run(unit: MockModbusUnit, **options: Any) -> CapabilityTest:
     """Return a capability test on `unit`, planned and past its preflight."""

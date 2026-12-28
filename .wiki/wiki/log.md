@@ -4005,3 +4005,7 @@ The Site's lifetime totals lose their state class: the sum steps by a whole coun
 ## [2026-12-28] convention | a stand-in has six digits
 
 Every stand-in in the tree is cut to its first six digits, file names and wiki page names included (150 stand-ins, none sharing its six digits; 340 files renamed), and both producers make six (`document_privacy.STAND_IN_DIGITS`, the wallbox's block stand-ins with it). As long as its serial, a stand-in left one or two candidates to anyone hashing every serial. The raw sources in `device-diagnosis/results/` and `.wiki/raw/` were changed for this once, by the maintainer's decision. Git history and the files posted in issues keep the long form. Page: `concepts/serial-anonymization`.
+
+## [2026-12-28] ingest | fwitten's pair at first light: 5017's zero, measured
+
+`raw/witten-low-light-5017-2026-12-28.md`, read-only at both P023 inverters' LAN ports every 5 s: 5017 reads 0 W on every poll below a tracker sum of about 100 W, flickers between 0 W and the real figure up to about 200 W, and holds above; 13002 stepped with 5017's integral, so it leaves that energy out. The integration now shows the tracker sum for that 0 (`Derived.pv_power`, handed out by `SungrowInverter.shown`), T-272 (PV power below 5017). Pages: sources/witten-low-light-5017-2026-12-28-summary (new), entities/register-5017 (rewritten, the wanted recording dropped), entities/firmware-sapphire-h-b001-v000-p023, index.

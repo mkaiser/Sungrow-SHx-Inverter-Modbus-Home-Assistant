@@ -216,7 +216,7 @@ class Site:
             or not coordinator.answering(component)
         ):
             raise NotReporting(field)
-        value = coordinator.device.counted(field)
+        value = coordinator.device.shown(field)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise NotReporting(field)
         return float(value)
